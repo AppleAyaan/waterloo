@@ -99,6 +99,8 @@ function landmark(b, p) {
     s = Math.sin(a),
     c = Math.cos(a);
   if (
+    id === "STC" ||
+    id === "B1" ||
     id === "MC" ||
     id === "BR" ||
     id === "QNC" ||

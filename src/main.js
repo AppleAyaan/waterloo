@@ -13,7 +13,7 @@ import { prepare, PI } from "./build";
 import { outdoors, forest } from "./grounds";
 import { human, crowd } from "./people";
 import { Player, delta, clamp, damp } from "./motion";
-import { places, byId, distance, scooters, arrival } from "./places";
+import { places, entries, byId, distance, scooters, arrival } from "./places";
 import { geese } from "./geese";
 import { maps } from "./map";
 import { room } from "./inside";
@@ -358,7 +358,7 @@ function proximity() {
         notify(zone.name + " · +$5");
       });
   } else {
-    const place = places.reduce(
+    const place = entries.reduce(
       (a, b) => (!b.interior || (a && distance(a, p) < distance(b, p)) ? a : b),
       null,
     );

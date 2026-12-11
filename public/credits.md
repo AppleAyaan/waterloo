@@ -17,7 +17,7 @@ This is an independent game. Locations, operating details, transit timing, activ
 
 ## Visual reference study
 
-I checked the approaches in [Google Maps aerial imagery](https://www.google.com/maps/@43.472634,-80.542,18z/data=!3m1!1e3) and looked at [student photographs](https://www.reddit.com/r/uwaterloo/comments/scpe5z) for tree cover, light and shadow. Street View did not load usable panoramas. The photographs and design renderings below informed the modeling. The game does not redistribute them or use Google map tiles.
+I checked the approaches in [Google Maps aerial imagery](https://www.google.com/maps/@43.472634,-80.542,18z/data=!3m1!1e3) and looked at [student photographs](https://www.reddit.com/r/uwaterloo/comments/scpe5z) for tree cover, light and shadow. The [Ring Road Street View preview](https://www.google.com/maps/@?api=1&map_action=pano&pano=F8zwlmnQigtnffZbECzLVg&heading=73) shows construction at STC. For the finished northwest entrance I used the [campus accessibility record](https://uwaterloo.ca/accessibility/catalogs/building-accessibility/stc-science-teaching-complex), mapped footways and [oblique imagery](https://earth.google.com/web/@43.4704824,-80.5439627,340a,57d,35y,63h,76t,0r). The door hardware and cladding details are interpretations. The photographs and design renderings below informed the modeling. The game does not redistribute them or use Google map tiles.
 
 | Location | Details studied | Selected sources |
 | --- | --- | --- |

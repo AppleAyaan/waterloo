@@ -31,3 +31,5 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 ![STC in the game](views/STC.jpg)
 
 ![EIT in the game](views/EIT.jpg)
+
+![B1 in the game](views/B1.jpg)

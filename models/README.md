@@ -25,12 +25,12 @@ The table lists mapped records with codes. Earth links show the reference angles
 | HH | J. G. Hagey Hall of the Humanities | Pending |  |
 | LIB | Dana Porter Library | [Blender](LIB.blend) | [NE](https://earth.google.com/web/@43.46972408,-80.54226519,340a,97d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.46972408,-80.54226519,340a,97d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.46972408,-80.54226519,340a,97d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.46972408,-80.54226519,340a,97d,35y,31h,60t,0r) |
 | SLC | Student Life Centre | Pending |  |
-| B2 | Biology 2 | Pending |  |
-| ESC | Earth Sciences & Chemistry | Pending |  |
+| B2 | Biology 2 | [Blender](B2.blend) | [NE](https://earth.google.com/web/@43.4707905,-80.54370414,340a,115d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.4707905,-80.54370414,340a,115d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.4707905,-80.54370414,340a,115d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.4707905,-80.54370414,340a,115d,35y,31h,60t,0r) |
+| ESC | Earth Sciences & Chemistry | [Blender](ESC.blend) | [NE](https://earth.google.com/web/@43.47136771,-80.54290321,340a,158d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47136771,-80.54290321,340a,158d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47136771,-80.54290321,340a,158d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47136771,-80.54290321,340a,158d,35y,31h,60t,0r) |
 | MC | Mathematics & Computer | [Blender](MC.blend) | [Elevation study](../public/credits.md#mc-elevation-study) |
-| PHY | Physics | Pending |  |
-| B1 | Biology 1 | Pending |  |
-| C2 | Chemistry 2 | Pending |  |
+| PHY | Physics | [Blender](PHY.blend) | [NE](https://earth.google.com/web/@43.47076643,-80.5417715,340a,197d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47076643,-80.5417715,340a,197d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47076643,-80.5417715,340a,197d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47076643,-80.5417715,340a,197d,35y,31h,60t,0r) |
+| B1 | Biology 1 | [Blender](B1.blend) | [NE](https://earth.google.com/web/@43.47073973,-80.54300044,340a,143d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47073973,-80.54300044,340a,143d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47073973,-80.54300044,340a,143d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47073973,-80.54300044,340a,143d,35y,31h,60t,0r) |
+| C2 | Chemistry 2 | [Blender](C2.blend) | [NE](https://earth.google.com/web/@43.47206529,-80.54296353,340a,105d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47206529,-80.54296353,340a,105d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47206529,-80.54296353,340a,105d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47206529,-80.54296353,340a,105d,35y,31h,60t,0r) |
 | CPH | Carl A. Pollock Hall | Pending |  |
 | SCH | South Campus Hall | Pending |  |
 | OPT | School of Optometry & Vision Science | Pending |  |

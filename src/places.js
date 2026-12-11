@@ -15,7 +15,7 @@ export const places = [
   ["PAC", "Physical Activities Complex", -75, -153, 0],
   ["QNC", "Quantum Nano Centre", -28.91, -33.92, -Math.PI / 2],
   ["LIB", "Dana Porter Library", 62, 215.2, 0, "Dana Porter Library"],
-  ["STC", "Science Teaching Complex", 28, 90.12, 0],
+  ["STC", "Science Teaching Complex", -28.23, 46.93, -Math.PI / 2],
   ["EIT", "Earth Sciences Museum", 171, -14.5, Math.PI],
   ["BR", "Engineering 5 Bridge", 323.0, 28.6, 0.34],
   ["E5", "Engineering 5", 379, 8.6, 0],
@@ -31,7 +31,7 @@ export const places = [
   ["AHS", "Health Expansion", -49, -318.18, 0],
   ["EV3", "Environment 3", -96, 355.42, 0],
   ["CMH", "Claudette Millar Hall", 533, 371, -Math.PI / 2],
-  ["B1", "Biology 1", 61, 112.95, 0],
+  ["B1", "Biology 1", 66.41, 88.58, Math.PI / 2],
   ["CPH", "Carl Pollock Hall", 343, 111.5, Math.PI],
 ].map(([id, name, x, z, angle, interior]) => ({
   id,
@@ -68,7 +68,8 @@ export function arrival(place, exit = false) {
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] = {
     DC: [22, -0.09],
-    STC: [37, -0.229, -0.563],
+    B1: [16, -0.143, 1.017],
+    STC: [18, -0.211, -1.347],
     EIT: [24, -0.26, 3.22],
     MC: [22, -0.245, 0.166],
     LIB: [43, -0.298, -0.401],
@@ -90,3 +91,10 @@ export function arrival(place, exit = false) {
     z: place.z + Math.cos(a) * d,
   };
 }
+
+// Secondary approaches share the destination but retain the door for the return trip.
+export const entries = [
+  ...places.filter((p) => p.interior),
+  { ...byId.STC, x: 21.294, z: 87.03, angle: 0 },
+  { ...byId.STC, x: 44.6, z: 94.49, angle: 0 },
+];
