@@ -113,7 +113,15 @@ function landmark(b, p) {
   const { id, x, z, angle: a, name } = p,
     s = Math.sin(a),
     c = Math.cos(a);
-  if (p.store || id === "ION" || id === "LZ" || id === "M4") return;
+  if (
+    id === "MC" ||
+    id === "BR" ||
+    p.store ||
+    id === "ION" ||
+    id === "LZ" ||
+    id === "M4"
+  )
+    return;
   if (p.interior) {
     b.walls.add(
       [x - 2.1 * c + 0.3 * s, z + 2.1 * s + 0.3 * c],

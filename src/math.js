@@ -1,149 +1,30 @@
-import * as T from "three";
 import { PI, textures as t } from "./build";
 const dark = 0x353a3a,
-  white = 0xe1dfd5,
-  bronze = 0x746b60;
+  white = 0xe1dfd5;
 
-function core(b, x, z) {
-  // Twin exposed board-formed stair shafts, with a vertical reveal.
-  for (const [offset, w, h] of [
-    [-1.78, 4.23, 27.9],
-    [2.45, 3.16, 26.1],
-  ]) {
-    const u = x + offset;
-    const corners = [
-      [u - w / 2, z + 4.8],
-      [u + w / 2, z + 4.8],
-      [u + w / 2, z - 4.8],
-      [u - w / 2, z - 4.8],
-    ];
-    for (let i = 0; i < 4; i++)
-      b.wall(corners[i], corners[(i + 1) % 4], 0, h, t.stone);
-    b.box(u, h, z, w + 0.12, 0.19, 9.71, 0x8b9390);
-  }
-  b.box(x, 13, z, 3, 26, 8.5, dark);
-  for (let i = 1; i <= 6; i++)
-    b.box(x + 0.56, i * 3.7, z + 4.35, 0.82, 1.01, 0.29, 0x90887c);
-  b.walls.rect(x, z, 8.09, 9.6);
-}
-function tie(b, x, z) {
-  const satin = new T.MeshStandardMaterial({
-    color: 0xe0427e,
-    roughness: 0.6,
-    side: T.DoubleSide,
-  });
-  // Add a centre fold and two smaller pleats, anchored to cables at the parapet.
-  const bands = [
-    [24.5, 0.98],
-    [23.34, 0.54],
-    [22.7, 0.565],
-    [19, 0.93],
-    [15.1, 1.34],
-    [13.8, 1.46],
-    [12.33, 0],
-  ];
-  const pts = bands.map(([y, r], j) =>
-    [-1, -0.57, 0, 0.32, 1].map((k, i) => [
-      x + k * r + 0.04 * Math.sin(j),
-      y,
-      z + (i % 2 ? 0.02 : 0.093) + 0.06 * Math.sin(j * 3.1 + i),
-    ]),
-  );
-  for (let j = 1; j < pts.length; j++)
-    for (let i = 1; i < 5; i++) {
-      b.face(
-        [pts[j - 1][i - 1], pts[j - 1][i], pts[j][i], pts[j][i - 1]],
-        satin,
-        [
-          [0, 0],
-          [1, 0],
-          [1, 1],
-          [0, 1],
-        ],
-      );
-    }
-  for (const s of [-1, 1])
-    b.tube([x + s * 0.69, 24.48, z], [x + s * 0.77, 28, z], 0.019, 0xa6a08d);
-}
 export function math(b) {
-  b.box(60.5, 5.83, -105, 56, 11.66, 74, dark);
-  for (let j = 0; j < 4; j++) {
-    const a = (j * PI) / 2,
-      s = Math.sin(a),
-      c = Math.cos(a),
-      w = j % 2 ? 80 : 63,
-      d = j % 2 ? 31.5 : 40;
-    const at = (u, v) => [60.5 + c * u + s * v, -105 - s * u + c * v];
-    const piece = (u, y, v, W, H, D, color, r = 0, mat) => {
-      const [x, z] = at(u, v);
-      b.box(x, y, z, W, H, D, color, a, r, 0, mat);
-    };
-    const band = (y, h, depth, offset = 0) =>
-      b.wall(
-        at(offset - w / 2, depth),
-        at(w / 2 - offset, depth),
-        y,
-        h,
-        t.stone,
-      );
-    band(11.7, 10.8, d);
-    for (let y of [14.42, 18.61]) {
-      piece(0, y, d + 0.02, w - 3.6, 2.83, 0.17, 0x817974, 0, t.windows);
-      piece(0, y - 1.46, d + 0.33, w - 3.4, 0.16, 0.71, bronze);
-      const n = Math.round((w - 3.5) / 1.49);
-      for (let i = 0; i < n; i++) {
-        const u = (w - 3.5) * ((i + 0.5) / n - 0.5);
-        piece(u, y, d + 0.34, 0.53, 2.83, 0.68, white, -0.105);
-        piece(u + 0.51, y, d + 0.135, 0.063, 2.74, 0.12, bronze);
-      }
-    }
-    piece(0, 22.47, d, w + 0.1, 0.14, 0.21, bronze);
-    piece(0, 11.71, d - 1.68, w, 0.28, 3.44, 0x776e61);
-    band(4.05, 2.01, d - 1, 2);
-    band(8, 2.48, d - 1, 2);
-    for (const y of [3.93, 6.11, 7.98, 10.48])
-      piece(0, y, d - 1, w - 4, 0.13, 0.36, bronze);
-    for (let i = 3.5; i < w; i += 7) {
-      piece(i - w / 2, 5.78, d - 1.69, 1.13, 11.56, 2.79, 0x9f9482);
-      b.wall(
-        at(i - w / 2 - 0.57, d - 0.28),
-        at(i - w / 2 + 0.57, d - 0.28),
-        0,
-        11.53,
-        t.stone,
-      );
-    }
-  }
-  b.box(60.5, 22.41, -105, 63, 0.17, 80, bronze);
-  for (const x of [38.5, 82.5]) for (const z of [-62, -144]) core(b, x, z);
-  tie(b, 80.72, -57.11);
-  for (let y of [1.65, 6.66]) {
-    b.wall([42, -57.1], [79, -57.1], y - 1.65, 3.3, t.windows);
-    for (let x = 42; x < 79; x += 1.5) b.box(x, y, -57, 0.081, 3.3, 0.16, dark);
-    b.box(60.5, y + 1.6, -58, 37, 0.22, 2.72, dark);
-  }
-  for (const y of [3.3, 8.3])
-    b.wall([42, -56.81], [79, -56.81], y, 1.73, t.stone);
-  for (let x = 44; x < 79; x += 7)
-    b.box(x, 4.98, -56.94, 0.47, 10, 0.53, 0x9c9385);
-  b.box(63, 3.07, -55.9, 9.37, 0.31, 2.47, dark);
-  b.sign(63, 3.52, -56.7, 6.46, 0.55, 0, "Mathematics & Computer", "#262528");
-  for (let x = 59; x <= 67; x += 2)
-    b.box(x, 2.89, -55.34, 0.95, 0.04, 0.15, white, 0, 0, 0, t.lit);
+  // Only the approach and collision are authored here. See models/MC.blend.
+  b.walls.rect(60, -150.03, 11.3, 5.74);
+  for (const z of [-74.42, -71.38, -68.37])
+    b.walls.add([28.73, z], [35.59, z], 0.076, false);
   b.floor(
     [
-      [55, -57],
-      [72, -57],
-      [70, -51],
-      [63, -38],
-      [61, -38],
-      [58, -51],
+      [61.21, -58.84],
+      [65.78, -58.84],
+      [65.48, -53.52],
+      [62.52, -53.62],
     ],
-    0.03,
+    0.029,
     t.path,
   );
+  for (const [x, z, w, d] of [
+    [63.44, -58.45, 8.2, 4.52],
+    [28.84, -81.41, 13, 16],
+    [31, -71.38, 11, 8],
+    [89, -80.37, 9, 13],
+  ])
+    b.contact(x, z, w, d);
 }
-
 export function m4(b) {
   // Ribbon of glazing with a continuous radiused corner towards Davis.
   const corners = [

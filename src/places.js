@@ -2,7 +2,7 @@ import { outlets, storefronts } from "./directory.js";
 // Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
 export const places = [
   ["DC", "Davis Centre", 237.6, -106, Math.PI / 2, "Davis Centre Library"],
-  ["MC", "Mathematics & Computer", 63, -56.7, 0, "MC third floor"],
+  ["MC", "Mathematics & Computer", 63.45, -58.46, 0, "MC third floor"],
   ["M4", "Mathematics 4", 139, -100.7, 0],
   ["M3", "Mathematics 3", 94, -196.6, 0, "M3 second floor"],
   [
@@ -69,7 +69,7 @@ export function arrival(place, exit = false) {
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] = {
     DC: [22, -0.09],
-    MC: [23, -0.18, -0.49],
+    MC: [22, -0.245, 0.166],
     LIB: [24, -0.15, 0.036],
     PSE: [21, -0.15],
     SLC: [14, -0.09],

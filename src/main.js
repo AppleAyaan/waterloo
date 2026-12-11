@@ -1,3 +1,4 @@
+import { loadModels } from "./models";
 import { groundPlan } from "./footprints";
 import { dress } from "./set-dressing";
 import "./style.css";
@@ -172,7 +173,7 @@ function enter(place, counter) {
   proximity();
   hud();
   if (!zone && !place.store) notify("Gold · activities     /     Green · exit");
-  else $("toast").classList.remove("show");
+  else $("toast").style.opacity = 0;
   tone(262, 0.21);
 }
 function close() {
@@ -363,6 +364,15 @@ function proximity() {
     );
     if (place && distance(place, p) < (place.store ? 2.44 : 3.6))
       offer("Enter " + place.interior, () => enter(place));
+    if (
+      !action &&
+      [
+        [35.59, -71.37],
+        [32.7, -144.3],
+        [89.17, -73.92],
+      ].some(([x, z]) => Math.hypot(x - p.x, z - p.z) < 2.5)
+    )
+      offer("Enter MC third floor", () => enter(byId.MC));
     const near = scooters.find(
       (s) => distance(p, s) < 2.5 && !action && p.speed <= 3,
     );
@@ -710,9 +720,10 @@ async function init() {
       $("progress").style.setProperty("--p", ++done * 15 + 12 + "%");
       return o;
     });
-  const [geo, env, student, npc, ...trees] = await Promise.all([
+  const [geo, env, buildings, student, npc, ...trees] = await Promise.all([
     fetch("/campus.json").then((r) => r.json()),
     new T.TextureLoader().loadAsync("/sky.webp"),
+    loadModels(loader),
     ...[
       "student",
       "walker",
@@ -734,6 +745,7 @@ async function init() {
   scene.backgroundRotation.y = -0.29;
   scene.environmentRotation.y = -0.29;
   world = outdoors(data);
+  world.group.add(...buildings);
   active = world;
   scene.add(world.group);
   forest(world, data, trees);

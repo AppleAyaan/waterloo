@@ -2,6 +2,8 @@
 // Trim their elevated lobes once, so render geometry, map and collision agree.
 export function groundPlan(code, outline) {
   const p = outline;
+  // The south patio projects over the brick entrance at street level.
+  if (code === "MC") return p.map(([x, z]) => [x, z > -58.8 ? -58.54 : z]);
   if (code === "E3")
     return p.filter(([x, z]) => !(x > 309 && z >= 8 && z < 35));
   if (code === "PSE")

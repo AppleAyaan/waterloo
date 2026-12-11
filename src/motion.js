@@ -192,6 +192,8 @@ export class Player {
 // Cross-section of the west bank at Engineering 5. The average tread
 // slope keeps the camera steady as each foot moves up to the next riser.
 export function groundY(x, z) {
+  if (x >= 28.74 && x <= 35.61 && z >= -74.45 && z <= -68.32)
+    return clamp((x - 28.74) / 5.505, 0, 1) * 2.52;
   if (x < 355 || x > 370 || z < -71.25 || z > 1.75) return 0;
   if (Math.abs(z + 32.25) <= 4.725)
     return clamp((x - 357.1) / 7.632, 0, 1) * 3.12;

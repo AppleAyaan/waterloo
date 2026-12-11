@@ -47,3 +47,17 @@ I checked the approaches in [Google Maps aerial imagery](https://www.google.com/
 ## Student Life Centre
 
 The [WUSA membership map, p. 18](https://wusa.ca/wp-content/uploads/2024/09/WUSA-Membership-Pocketbook-Final.pdf#page=18) shows the two public levels, including the placement of the food court and multi-purpose room. A [later edition](https://wusa.ca/wp-content/uploads/2024/09/Student-Handbook_2025_Digital.pdf#page=18) labels the Bomber and the convenience store. See also [campus accessibility](https://uwaterloo.ca/accessibility/catalogs/building-accessibility/slc-student-life-centre), [WUSA Thrift](https://wusa.ca/wusa-thrift/) and the [Bike Centre](https://wusa.ca/services/student-run-services/bike-centre/). Both SLC Facilities drawings required a university login. The game compresses the footprint and represents the change of floor via a lift.
+
+## MC elevation study
+
+The editable [MC scene](https://github.com/hanzpo/waterloo/blob/main/models/MC.blend) uses campus metres. The four elevations have different stair towers, recessed bays and entrances. The [Faculty tour](https://www.youtube.com/watch?v=MdxYAg8QEA8) opens with an aerial of the SLC side and shows the patio, lounge and C&D from 2m15s. [The faculty photograph](https://uwaterloo.ca/math/news/faculty-mathematics-graduates-feature-top-100-tech-companies) locates the pink tie on the stair core. [Campus Accessibility](https://uwaterloo.ca/accessibility/getting-around/building-accessibility/mathematics-and-computer-mc) and the [January 2025 Bulletin](https://uwaterloo.ca/daily-bulletin/2025-01-08) identify the southern entrance and interior ramp. The [Math Handbook](https://orientation.math.uwaterloo.ca/handbook/) confirms MC 3002.
+
+| Google Earth view | Detail checked |
+| --- | --- |
+| [Overhead](https://earth.google.com/web/@43.47207859,-80.54391159,339a,172d,35y,333.435h,0t,0r/) | Roof footprint, four raised volumes and two light wells |
+| [Rock Garden](https://earth.google.com/web/@43.47189346,-80.54378449,339a,112d,35y,333.435h,67t,0r/) | Deep projecting concrete faces above a brick base |
+| [SLC](https://earth.google.com/web/@43.4720303,-80.54404421,339a,144d,35y,63.435h,67t,0r/) | Side stair, paired shafts, exposed piers |
+| [M3](https://earth.google.com/web/@43.47225568,-80.54403316,339a,114d,35y,153.435h,67t,0r/) | Service court and projecting link |
+| [M4](https://earth.google.com/web/@43.47215104,-80.54371265,339a,144d,35y,243.435h,67t,0r/) | Two different core profiles and short returns |
+
+The shaded portal, exact window spacing, riser heights and depth of the reveals are estimates. Door interaction takes the player to the third floor. The interior ramp and intervening floors remain unmodelled.
