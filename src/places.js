@@ -48,3 +48,28 @@ export const scooters = [
   [-412, -224],
   [31, 437],
 ].map(([x, z], i) => ({ x, z, angle: 1.9 + i * 2 }));
+
+export function arrival(place, exit = false) {
+  // Frame approaches down the actual open space, especially along the two narrow lanes.
+  const [approach, elevation, angle = place.angle] = {
+    DC: [22, -0.09],
+    MC: [23, -0.18, -0.49],
+    LIB: [24, -0.15, 0.036],
+    PSE: [21, -0.15],
+    SLC: [14, -0.09],
+    M3: [14, -0.09],
+    LZ: [17, 0.018],
+    ION: [6, 0.008, -1.26],
+    E5: [19, -0.15],
+    QNC: [14.5, -0.19, -1.28],
+    M4: [38.5, -0.18, 1.3],
+  }[place.id] || [7.7, 0];
+  const d = exit ? 4.6 : approach,
+    a = exit ? place.angle : angle;
+  return {
+    yaw: exit ? a + Math.PI : a,
+    pitch: exit ? 0.095 : elevation,
+    x: place.x + Math.sin(a) * d,
+    z: place.z + Math.cos(a) * d,
+  };
+}

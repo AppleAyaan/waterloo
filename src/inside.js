@@ -1,3 +1,4 @@
+import { library, engineering, shawarma } from "./atria";
 import { Build, PI, textures as tx, rand, bounds } from "./build";
 const plaster = 0xd9d5c8,
   blue = 0x25616d,
@@ -28,7 +29,7 @@ export function room(place, data) {
   for (let side of [-1, 1]) {
     const x = side * (w / 2 - 0.16);
     for (let z = -d / 2 + 1.6; z < d / 2; z += 3.2) {
-      if (dc && Math.abs(z) < 3) continue;
+      if (food || (dc && Math.abs(z) < 3)) continue;
       b.box(x, 2.06, z, 0.062, 1.99, 3.1, 0x80a0a9, 0, 0, 0, tx.glass);
       b.box(x, 1, z, 0.29, 0.097, 3.17, 0x817971);
       b.box(x, 2.06, z - 1.52, 0.082, 2.07, 0.074, metal);
@@ -56,7 +57,13 @@ export function room(place, data) {
   }
   for (let x = -w / 2 + 2; x < w / 2; x += 4)
     for (let z = -d / 2 + 2; z < d / 2; z += 5)
-      b.box(x, h - 0.038, z, 2.2, 0.072, 0.35, 0xffffff);
+      b.box(x, h - 0.038, z, 2.2, 0.072, 0.35, 0xffffff, 0, 0, 0, tx.lit);
+  if (h <= 4) {
+    for (let x = -w / 2; x < w / 2; x += 1.2)
+      b.box(x, h - 0.012, 0, 0.017, 0.02, d, 0x827d73);
+    for (let z = -d / 2; z < d / 2; z += 1.2)
+      b.box(0, h - 0.012, z, w, 0.02, 0.017, 0x827d73);
+  }
   const [ex, ez] = entrance;
   b.box(
     dc ? w / 2 - 0.18 : ex,
@@ -79,6 +86,7 @@ export function room(place, data) {
     "#1d7045",
   );
   function table(x, z, lab = false) {
+    b.contact(x, z + 0.2, 3.91, 2.89, 0.012);
     b.box(x, 0.76, z, 2.4, 0.09, 1.28, wood);
     for (const s of [-1, 1]) {
       b.box(x + s, 0.37, z, 0.09, 0.74, 1.04, metal);
@@ -148,27 +156,7 @@ export function room(place, data) {
   if (food) {
     wall(0, -2, 6.6, 1.1, 0x992728, 1.07);
     b.box(0, 1.09, -2, 6.78, 0.12, 1.27, 0xdedacf);
-    b.box(0, 1.46, -2.34, 5, 0.62, 0.05, 0x9eafb1);
-    for (let i = -2; i < 3; i++)
-      b.pole(
-        i,
-        1.2,
-        -1.79,
-        0.39,
-        0.14,
-        [0x905430, 0x6b983e, 0xad3026, 0xf6df95, 0xe5be85][i + 2],
-      );
-    b.sign(0, 2.57, -4.15, 6.5, 0.85, 0, "LAZEEZ   SHAWARMA", "#bf232b");
-    for (let i = -1; i <= 1; i++)
-      b.sign(
-        i * 2.12,
-        1.84,
-        -4.1,
-        2.05,
-        0.51,
-        0,
-        ["ON THE ROCKS", "ON THE STICKS", "CHICKEN WRAP"][i + 1],
-      );
+    shawarma(b);
     for (const z of [2, 5]) table(-2.4, z);
     zone("Order at Lazeez", 0, -0.95);
   } else if (dc) {
@@ -204,41 +192,7 @@ export function room(place, data) {
         b.sign(X, 2.3, v + 106 + 0.15, 3, 0.5, 0, name);
       } else block(X, Z, u - x, v - z, name, 0x9dadaf);
     }
-    for (let s of [-1, 1]) {
-      for (const y of [4.5, 8.6]) {
-        b.box(s * 28, y, 0, 21, 0.3, d, 0xcccec2);
-        b.box(s * 17.4, y + 1.02, 0, 0.096, 0.093, d, 0xe3ab37);
-        for (let z = -58; z <= 58; z += 1.42)
-          b.pole(s * 17.4, y + 0.54, z, 0.054, 1, metal);
-      }
-      for (let z = -58; z < 60; z += 5.4) {
-        b.pole(17.6 * s, 6.5, z, 0.33, 13, blue);
-        for (let i = 0; i < 7; i++)
-          b.box(
-            s * (17.6 - 4 * (1 - Math.cos(i * 0.25))),
-            9 + 4 * Math.sin(i * 0.25),
-            z,
-            0.21,
-            1.07,
-            0.22,
-            blue,
-            0,
-            0,
-            s * i * 0.25,
-          );
-      }
-      for (let i = 0; i < 3; i++)
-        b.pole(
-          s * (18.5 + i * 0.4),
-          3.89,
-          0,
-          0.16,
-          d,
-          [0xb83231, 0x14807e, 0xefb840][i],
-          0,
-          PI / 2,
-        );
-    }
+    library(b, d);
     b.sign(0, 3.35, 9, 8, 0.86, PI, "DAVIS CENTRE LIBRARY", "#164958");
     // The public DC plan is rotated with respect to the atrium. Stacks run across the spine.
     for (let z = 27; z < 57; z += 2.38) {
@@ -292,6 +246,67 @@ export function room(place, data) {
         for (let i = 0; i < 3; i++) couch(25 + i * 4, z);
         table(29, z + 3);
       }
+      for (const x of [-17.5, -6.5, 4.5, 15.5]) {
+        b.box(x, 1.67, 15.58, 3.36, 1.43, 0.11, 0x62412c);
+        b.box(x, 1.67, 15.649, 3.22, 1.32, 0.042, 0xb38662);
+        const clubs = [
+          "MathSoc",
+          "Math C&D",
+          "Hackathon",
+          "Chess Club",
+          "WICS",
+          "Orientation",
+          "Math News",
+        ];
+        for (let j = 0; j < 7; j++) {
+          const u = x - 1.316 + j * 0.438,
+            v = 1.4 + rand() * 0.48;
+          b.box(
+            u,
+            v,
+            15.689,
+            0.396,
+            0.56,
+            0.012,
+            [0xf6eee0, 0xf6afc9, 0xf6cb58, 0xc0deec][j % 4],
+            0,
+            0,
+            rand() * 0.1 - 0.05,
+          );
+          b.sign(
+            u,
+            v + 0.146,
+            15.699,
+            0.38,
+            0.13,
+            0,
+            clubs[j],
+            j % 3 === 0 ? "#a9295c" : "#263446",
+          );
+          for (let k = 0; k < 5; k++)
+            b.box(
+              u,
+              v - 0.056 * k,
+              15.697,
+              0.304 * rand() + 0.03,
+              0.013,
+              0.003,
+              0x534840,
+            );
+        }
+      }
+      b.box(0, 3.06, 17.6, 5, 0.48, 0.12, metal);
+      b.sign(
+        0,
+        3.06,
+        17.67,
+        4.95,
+        0.44,
+        0,
+        "←  Help Centre     |     Comfy Lounge    →",
+        "#412336",
+      );
+      for (let x of [-2, 2]) b.pole(x, 3.58, 17.6, 0.022, 0.56, metal);
       zone("Take a break in Comfy", 25, 12);
     } else {
       for (const [x, z, W, D, n] of [
@@ -308,14 +323,7 @@ export function room(place, data) {
       zone("Work on a problem set", 1, 10);
     }
   } else if (id === "PSE") {
-    for (let y = 4; y < h; y += 4) {
-      for (const s of [-1, 1]) {
-        b.box(s * 8, y, 0, 6, 1.75, d, 0x263840);
-        b.box(s * 5.3, y + 1.96, 0, 0.11, 2.22, d, 0x58818a);
-      }
-      b.box(0, y, -9 + y * 0.57, 11, 0.32, 3, 0xa4b4b7);
-      b.box(Math.sin(y) * 3, y + 1, -7.48 + y * 0.57, 4, 1.8, 0.22, 0xcc372f);
-    }
+    engineering(b, d);
     for (let z = -18; z < 16; z += 5) table(-6, z);
     zone("Study in the atrium", -4, 12);
   } else if (id === "LIB") {

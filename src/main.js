@@ -1,6 +1,7 @@
+import { dress } from "./set-dressing";
 import "./style.css";
+import { film } from "./film";
 import { bindStick, cameraRate } from "./touch";
-const touchUI = matchMedia("(any-pointer: coarse), (max-width: 730px)");
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
@@ -9,16 +10,18 @@ import { prepare, PI } from "./build";
 import { outdoors, forest } from "./grounds";
 import { human, crowd } from "./people";
 import { Player, delta, clamp, damp } from "./motion";
-import { places, byId, distance, scooters } from "./places";
+import { places, byId, distance, scooters, arrival } from "./places";
 import { geese } from "./geese";
 import { maps } from "./map";
 import { room } from "./inside";
 
+const touchUI = matchMedia("(any-pointer: coarse), (max-width: 730px)");
 const $ = (id) => document.getElementById(id);
 const p = new Player(),
   panel = $("panel"),
   canvas = $("game");
 let renderer,
+  renderFrame,
   scene,
   camera,
   world,
@@ -32,8 +35,8 @@ let renderer,
   pose,
   walkers,
   flock;
-let yaw = 1.665,
-  pitch = 0.055,
+let yaw = 1.64,
+  pitch = 0.022,
   zoom = 5.55,
   cameraDistance = zoom,
   px = 1,
@@ -99,9 +102,9 @@ function setScene(inside) {
   world.group.visible = !inside;
   active.group.visible = true;
   scene.background = inside ? new T.Color(0xc2cace) : sky;
-  hemi.intensity = inside ? 2.5 : 1.65;
-  sun.intensity = inside ? 1.12 : 2.65;
-  scene.environmentIntensity = inside ? 0.38 : 0.62;
+  hemi.intensity = inside ? 2.5 : 1.34;
+  sun.intensity = inside ? 1.45 : 4.1;
+  scene.environmentIntensity = inside ? 0.45 : 0.69;
   cameraDistance = inside ? 2.3 : zoom;
 }
 function travel(place, exit = false) {
@@ -111,12 +114,12 @@ function travel(place, exit = false) {
     p.board.angle = p.angle;
   }
   setScene(null);
-  const a = place.angle,
-    d = exit ? 4.6 : place.id === "M4" ? 11 : 7.7;
-  yaw = exit ? a + PI : a;
-  pitch = place.id === "M4" ? -0.12 : 0.075;
-  p.place(place.x + Math.sin(a) * d, place.z + Math.cos(a) * d, yaw + PI);
+  const view = arrival(place, exit);
+  yaw = view.yaw;
+  pitch = view.pitch;
+  p.place(view.x, view.z, yaw + PI);
   world.walls.resolve(p, 0.33);
+  ui = -100;
   proximity();
   hud();
   tone(382, 0.2);
@@ -124,7 +127,7 @@ function travel(place, exit = false) {
 function enter(place) {
   setScene(place);
   yaw = place.id === "DC" ? PI / 2 : 0;
-  pitch = 0.16;
+  pitch = ["DC", "PSE"].includes(place.id) ? -0.12 : 0.075;
   p.place(...active.start, yaw + PI);
   proximity();
   hud();
@@ -359,7 +362,7 @@ function controls() {
   canvas.onpointermove = (e) => {
     if (orbit !== e.pointerId) return;
     yaw -= (e.clientX - dragX) * 0.005;
-    pitch = clamp(pitch + (e.clientY - dragY) * 0.004, -0.15, 0.98);
+    pitch = clamp(pitch + (e.clientY - dragY) * 0.004, -0.58, 0.98);
     dragX = e.clientX;
     dragY = e.clientY;
     lastDrag = performance.now();
@@ -444,7 +447,8 @@ function view(dt, now) {
     }
   cameraDistance = Math.min(d, damp(cameraDistance, d, 7, dt));
   const r = cameraDistance,
-    ty = 1.23 + p.ride * 0.15;
+    ty = 1.23 + p.ride * 0.15 + Math.max(-pitch, 0) * r;
+  pose.avatar.visible = r > 0.69;
   camera.position.set(
     p.x + sin * cp * r,
     Math.max(0.35, ty + Math.sin(pitch) * r),
@@ -458,7 +462,7 @@ function view(dt, now) {
     dt,
   );
   camera.updateProjectionMatrix();
-  sun.position.set(p.x + 38, 64, p.z + 28);
+  sun.position.set(p.x + 43, 32, p.z + 55);
   sun.target.position.set(p.x, 0, p.z);
 }
 function hud() {
@@ -494,7 +498,7 @@ function frame(now) {
   if (panel.open || document.hidden) return;
   if (look.x || look.y) {
     yaw -= cameraRate(look.x) * dt * 2.85;
-    pitch = clamp(pitch - cameraRate(look.y) * 1.52 * dt, -0.15, 0.98);
+    pitch = clamp(pitch - cameraRate(look.y) * 1.52 * dt, -0.58, 0.98);
     lastDrag = now;
   }
   acc += dt;
@@ -525,13 +529,18 @@ function frame(now) {
   if (now - ui > 100) {
     ui = now;
     hud();
+    if (!interior) world.visibility(camera.position, touchUI.matches);
     for (const o of world.group.children)
-      if (o.userData.tree)
+      if (o.userData.range)
+        o.visible =
+          o.userData.center.distanceToSquared(camera.position) <
+          o.userData.range ** 2;
+      else if (o.userData.tree)
         o.visible =
           o.boundingSphere.center.distanceTo(camera.position) <
           (touchUI.matches ? 108 : 155);
   }
-  renderer.render(scene, camera);
+  renderFrame(scene);
   measure += dt;
   frames++;
   if (measure > 2) {
@@ -561,17 +570,17 @@ async function init() {
     powerPreference: "high-performance",
   });
   scene = new T.Scene();
-  scene.fog = new T.FogExp2(0xc8d5de, 0.0048);
+  scene.fog = new T.FogExp2(0xe6d8c7, 0.0055);
   camera = new T.PerspectiveCamera(54, 1, 0.055, 480);
-  px = Math.min(devicePixelRatio, 1.35);
+  px = Math.min(devicePixelRatio, touchUI.matches ? 1.1 : 1.35);
   resize();
   addEventListener("resize", resize);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.04;
-  hemi = new T.HemisphereLight(0xddeaff, 0xb6a688, 1.65);
-  sun = new T.DirectionalLight(0xffead0, 2.65);
+  renderer.toneMappingExposure = 1.12;
+  hemi = new T.HemisphereLight(0xb6d2ff, 0xdab69a, 1.34);
+  sun = new T.DirectionalLight(0xffd49d, 4.1);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, {
     left: -43,
@@ -584,7 +593,8 @@ async function init() {
   sun.shadow.camera.updateProjectionMatrix();
   const resolution = touchUI.matches ? 1024 : 2048;
   sun.shadow.mapSize.set(resolution, resolution);
-  sun.shadow.normalBias = 0.027;
+  sun.shadow.normalBias = 0.023;
+  sun.shadow.radius = 2.15;
   sun.shadow.bias = -0.00015;
   scene.add(hemi, sun, sun.target);
   const ktx = new KTX2Loader().setWorkerLimit(2).detectSupport(renderer);
@@ -592,6 +602,7 @@ async function init() {
     .setKTX2Loader(ktx)
     .setMeshoptDecoder(MeshoptDecoder);
   prepare();
+  renderFrame = film(renderer, camera, touchUI.matches);
   let done = 0;
   const load = (name) =>
     loader.loadAsync("/" + name + ".glb").then((o) => {
@@ -615,22 +626,33 @@ async function init() {
   sky.mapping = T.EquirectangularReflectionMapping;
   sky.colorSpace = T.SRGBColorSpace;
   scene.environment = sky;
+  scene.backgroundIntensity = 1.42;
+  scene.backgroundRotation.y = -0.29;
+  scene.environmentRotation.y = -0.29;
   world = outdoors(data);
   active = world;
   scene.add(world.group);
   forest(world, data, trees);
+  Promise.all(
+    ["city-bicycle", "family-sedan", "suv", "hazel-shrub"].map((id) =>
+      loader.loadAsync("/art/" + id + ".glb"),
+    ),
+  )
+    .then((models) => dress(world, models))
+    .catch(console.error);
   flock = geese(world, tone);
   pose = human(scene, student, p);
   walkers = crowd(world.group, npc, data);
   map = maps(data, p, travel, close, notify);
   setScene(null);
-  p.place(265, -109.6, yaw + PI);
+  p.place(265, -109.05, yaw + PI);
   controls();
   hud();
   pose(0);
   view(0.016, performance.now());
-  world.track(0);
-  renderer.render(scene, camera);
+  world.visibility(camera.position, touchUI.matches);
+  world.track(0, p, tone);
+  renderFrame(scene);
   $("loading").style.opacity = 0;
   setTimeout(() => $("loading").remove(), 400);
   last = performance.now();

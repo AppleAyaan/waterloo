@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { places, scooters } from "../src/places.js";
+import { places, scooters, arrival } from "../src/places.js";
 import { Player, Walls } from "../src/motion.js";
 const data = JSON.parse(
   fs.readFileSync(new URL("../public/campus.json", import.meta.url)),
@@ -22,9 +22,13 @@ function blocked(x, z) {
   });
 }
 test("all fast travel and scooter spawns are outside campus buildings", () => {
-  for (const { x, z, id, angle: a } of places) {
-    const d = id === "M4" ? 11 : 7.7;
-    assert.equal(blocked(x + d * Math.sin(a), z + d * Math.cos(a)), false, id);
+  for (const place of places) {
+    const { x, z } = arrival(place);
+    assert.equal(blocked(x, z), false, place.id);
+    if (place.interior) {
+      const exit = arrival(place, true);
+      assert.equal(blocked(exit.x, exit.z), false, place.id + " exit");
+    }
   }
   for (const s of scooters)
     assert.equal(blocked(s.x, s.z), false, s.x.toString());

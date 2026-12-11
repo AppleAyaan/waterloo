@@ -1,3 +1,4 @@
+import { glazing } from "./glazing";
 import * as T from "three";
 import { Walls } from "./motion";
 export const PI = Math.PI;
@@ -23,7 +24,8 @@ export function canvas(w, h, draw) {
   tx.anisotropy = 4;
   return tx;
 }
-const cube = new T.BoxGeometry(),
+const quad = new T.PlaneGeometry(),
+  cube = new T.BoxGeometry(),
   cyl = new T.CylinderGeometry(0.5, 0.5, 1, 12),
   mat = new T.MeshStandardMaterial({ roughness: 0.77 }),
   white = 0xffffff;
@@ -36,8 +38,29 @@ export const texture = (name) => {
   return t;
 };
 export const textures = {};
+function linear(n) {
+  const t = texture("art/" + n);
+  t.colorSpace = T.NoColorSpace;
+  return t;
+}
+function surface(id, n, scale) {
+  const alt = ["pavers", "shingle"].includes(id);
+  const map = texture(alt ? "art/" + n + "-Diffuse" : n);
+  const mat = new T.MeshStandardMaterial({ map, side: T.DoubleSide });
+  if (id !== "tile") {
+    mat.normalMap = linear(n + "-nor_gl");
+    const strength = id === "grass" ? 0.6 : id === "pavers" ? 0.87 : 0.58;
+    mat.normalScale.setScalar(strength);
+    mat.roughnessMap = mat.aoMap = linear(n + "-arm");
+    mat.aoMapIntensity = 1.12;
+  }
+  mat.userData.scale = scale;
+  return mat;
+}
 export function prepare() {
   for (const [id, n, scale] of [
+    ["pavers", "concrete_pavers_02", 2.74],
+    ["shingle", "exterior_wall_cladding_02", 2.6],
     ["tile", "granite_tile_02", 3.6],
     ["grass", "grass_ground", 6],
     ["road", "asphalt_02", 6],
@@ -45,28 +68,69 @@ export function prepare() {
     ["stone", "concrete_wall_004", 5],
     ["brick", "red_brick_03", 3],
   ]) {
-    textures[id] = new T.MeshStandardMaterial({
-      map: texture(n),
-      roughness: 0.91,
-      side: T.DoubleSide,
-    });
-    textures[id].userData.scale = scale;
+    textures[id] = surface(id, n, scale);
   }
-  textures.grass.color.set(0xa9d27e);
-  textures.tile.roughness = 0.49;
+  const shade = canvas(96, 96, (g) => {
+    const ramp = g.createRadialGradient(48, 48, 1, 48, 48, 48);
+    ramp.addColorStop(0, "#150f09b8");
+    ramp.addColorStop(0.47, "#15110b6a");
+    ramp.addColorStop(1, "#18140900");
+    g.fillStyle = ramp;
+    g.fillRect(0, 0, 96, 96);
+  });
+  textures.contact = new T.MeshBasicMaterial({
+    map: shade,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
+  textures.grass.color.set(0x8ac969);
+  textures.pavers.color.setRGB(1.33, 1.38, 1.46);
+  textures.shingle.color.setRGB(0.42, 0.64, 0.77);
+  textures.lit = new T.MeshStandardMaterial({
+    emissive: 0xffdfad,
+    emissiveIntensity: 3.8,
+  });
+  textures.zinc = new T.MeshStandardMaterial({
+    metalness: 0.56,
+    roughness: 0.36,
+  });
+  textures.painted = new T.MeshStandardMaterial({
+    metalness: 0.31,
+    roughness: 0.28,
+  });
+
+  textures.tile.roughness = 0.43;
+  textures.tile.color.setRGB(1.9, 2.05, 2.15);
+  textures.daylight = new T.MeshStandardMaterial({
+    emissive: 0xdaf4ff,
+    emissiveIntensity: 2.6,
+  });
+  textures.sidelight = new T.MeshStandardMaterial({
+    color: 0xe7faff,
+    emissive: 0x8eaec7,
+    emissiveIntensity: 0.82,
+  });
   const env = texture("ballawley_park");
   env.mapping = T.EquirectangularReflectionMapping;
   textures.glass = new T.MeshStandardMaterial({
     envMap: env,
-    color: 0x8cacbc,
-    metalness: 0.72,
+    color: 0x83aabe,
+    metalness: 0.79,
     roughness: 0.102,
-    envMapIntensity: 1.04,
+    envMapIntensity: 1.62,
     side: T.DoubleSide,
   });
   textures.atrium = textures.glass.clone();
+  textures.windows = textures.glass.clone();
+  glazing(textures.windows);
   textures.atrium.transparent = true;
-  textures.atrium.opacity = 0.58;
+  textures.atrium.opacity = 0.42;
+  textures.atrium.color.set(0x9ecacf);
+  textures.atrium.envMapIntensity = 1.74;
+  textures.atrium.forceSinglePass = true;
   textures.atrium.depthWrite = false;
   textures.water = new T.MeshStandardMaterial({
     color: 0x526f65,
@@ -74,11 +138,6 @@ export function prepare() {
     roughness: 0.26,
     side: T.DoubleSide,
   });
-  textures.metal = new T.MeshStandardMaterial({
-    roughness: 0.32,
-    metalness: 0.52,
-  });
-  textures.plain = new T.MeshStandardMaterial({ side: T.DoubleSide });
 }
 export class Build {
   group = new T.Group();
@@ -100,11 +159,27 @@ export class Build {
     temp.updateMatrix();
     this.instances.get(key).list.push([temp.matrix.clone(), color]);
   }
+  contact(x, z, w, d, y = 0.041, angle = 0) {
+    this.shape(
+      quad,
+      x,
+      y,
+      z,
+      w,
+      d,
+      1,
+      white,
+      angle,
+      -PI / 2,
+      0,
+      textures.contact,
+    );
+  }
   box(x, y, z, w, h, d, c, ry = 0, rx = 0, rz = 0, m) {
     this.shape(cube, x, y, z, w, h, d, c, ry, rx, rz, m);
   }
-  pole(x, y, z, d, h, c, ry = 0, rx = 0, rz = 0) {
-    this.shape(cyl, x, y, z, d, h, d, c, ry, rx, rz);
+  pole(x, y, z, d, h, c, ry = 0, rx = 0, rz = 0, m) {
+    this.shape(cyl, x, y, z, d, h, d, c, ry, rx, rz, m);
   }
   line(a, b, y, w, h, c, m) {
     const dx = b[0] - a[0],
@@ -223,7 +298,9 @@ export class Build {
         mesh.setMatrixAt(i, matrix);
         mesh.setColorAt(i, new T.Color(color ?? white));
       });
-      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.computeBoundingBox();
+      mesh.castShadow = mesh.receiveShadow =
+        m !== textures.contact && m !== textures.atrium;
       this.group.add(mesh);
     }
     for (const { m, pos, uv, idx } of this.faces.values()) {
@@ -232,10 +309,13 @@ export class Build {
       g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
       g.setIndex(idx);
       g.computeVertexNormals();
+      g.computeBoundingBox();
       const mesh = new T.Mesh(g, m);
       mesh.castShadow = ![
         textures.grass,
         textures.path,
+        textures.pavers,
+        textures.atrium,
         textures.road,
         textures.water,
       ].includes(m);

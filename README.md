@@ -16,6 +16,12 @@ Start at the Davis Centre. Walk straight toward the red entrance structure to fi
 
 On phones, rotate to landscape. Move or steer with the left stick and look around with the right one. Tap Run to toggle sprinting. The Wave button turns gold when an action is available. On a scooter, push the left stick forward to accelerate, hold Brake to stop and tap Park. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
 
+## Campus art
+
+See the [before and after gallery](docs/views.md) and [visual reference study](public/credits.md#visual-reference-study). The main landmarks use separate architectural models over the mapped campus. Building surfaces combine colour, ambient occlusion, roughness and tangent-space normals. A window shader adds interior depth to secondary façades.
+
+Desktop browsers with floating-point render targets use screen-space ambient occlusion, highlight bloom and a colour grade. Touch devices use direct rendering with shadows, environmental reflections and adaptive resolution. The game loads parked cars, bicycles and shrubs after the main assets.
+
 ## Local development
 
 Use a current Node.js release and npm. Run the following commands from the repository root.

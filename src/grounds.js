@@ -1,3 +1,5 @@
+import { vehicle, station as platform } from "./ion";
+import { plazaFloor } from "./set-dressing";
 import * as T from "three";
 import { Build, PI, textures as tx, rand } from "./build";
 import { architecture } from "./architecture";
@@ -58,6 +60,7 @@ function road(b, p, t) {
   }
 }
 function bench(b, x, z) {
+  b.contact(x, z, 3.2, 1.34);
   for (let i = 0; i < 6; i++)
     b.box(x, 0.48, z - 0.24 + 0.094 * i, 1.9, 0.065, 0.078, 0x925333);
   for (let i = 0; i < 4; i++)
@@ -77,7 +80,7 @@ function bench(b, x, z) {
   b.walls.rect(x, z, 1.9, 0.58, false);
 }
 export function outdoors(data) {
-  const b = new Build();
+  const b = new Build(75);
   b.floor(
     [
       [-1400, -1400],
@@ -94,18 +97,29 @@ export function outdoors(data) {
   }
   for (const p of data.lots) b.floor(p, 0.006, tx.road);
   for (const [t, p] of data.paths) road(b, p, t);
+  plazaFloor(b);
   b.floor(
     [
-      [237, -116],
-      [260, -116],
-      [260, -102],
-      [249, -102],
-      [249, -98],
-      [237, -98],
+      [237, -116.5],
+      [244, -116.7],
+      [260, -119.8],
+      [269, -113.4],
+      [280, -111.9],
+      [280, -105.4],
+      [263, -105.5],
+      [258, -101.9],
+      [237, -101.9],
     ],
-    0.029,
-    tx.path,
+    0.033,
+    tx.pavers,
   );
+  for (let x = 246; x < 280; x += 8)
+    b.line([x, -111.9], [x, -105.5], 0.035, 0.094, 0.005, 0x94806c);
+  for (let x of [244, 254, 266]) {
+    b.box(x, 0.039, -110.7, 0.47, 0.01, 0.47, 0x505455);
+    for (let i = 0; i < 8; i++)
+      b.box(x - 0.185 + 0.051 * i, 0.045, -110.7, 0.024, 0.005, 0.41, 0x1e2828);
+  }
   b.floor(
     [
       [437, 60],
@@ -116,7 +130,7 @@ export function outdoors(data) {
     0.028,
     tx.path,
   );
-  for (const [x, z] of [...data.benches, [253, -112], [248, -112], [254, -101]])
+  for (const [x, z] of [...data.benches, [262, -113.9], [255, -101.4]])
     bench(b, x, z);
   for (const [x, z] of data.lights) {
     b.pole(x, 2.52, z, 0.12, 5, 0x303535);
@@ -125,14 +139,52 @@ export function outdoors(data) {
     b.walls.add([x, z], [x, z], 0.085);
   }
   for (let i = 0; i < 9; i++) {
-    const x = 242 + i * 0.91;
+    const x = 243 + i * 1.31;
     for (const s of [-1, 1])
       b.pole(x, 0.43, -113.5 + s * 0.39, 0.053, 0.86, 0x757e7d);
     b.box(x, 0.84, -113.5, 0.055, 0.059, 0.81, 0x757e7d);
   }
+  for (let x = 244; x < 255; x += 1.5) b.contact(x, -113.41, 2.9, 2.66);
+  for (let x = 244; x < 249; x += 1.5) b.contact(x, -102.86, 2.2, 2.7);
+  for (let x = 254; x < 257; x++) b.contact(x, -99, 2.8, 2.44);
+  for (let [x, z] of [
+    [38, -48],
+    [78, -49],
+    [80, -42],
+    [50, 230],
+    [85, 225],
+    [251, -95],
+    [257, -97],
+    [270, -115],
+    [423, 90],
+    [418, 72],
+    [-9, -135],
+  ]) {
+    data.trees.push([x, z]);
+    b.contact(x, z, 5.8, 5.35);
+  }
   architecture(b, data);
   const track = train(b, data);
-  return { group: b.finish(), walls: b.walls, track };
+  const group = b.finish();
+  // Static geometry is batched in campus coordinates. Keep distant silhouettes
+  // while omitting small trim, furniture and sign text as they recede into fog.
+  const cells = group.children.filter((o) => o.isMesh);
+  function visibility(position, mobile) {
+    for (const mesh of cells) {
+      if (mesh.isInstancedMesh) {
+        const r =
+          mesh.geometry.type === "CylinderGeometry" ? 96 : mobile ? 121 : 173;
+        mesh.visible = mesh.boundingBox.distanceToPoint(position) < r;
+      } else if (mesh.geometry.type === "PlaneGeometry") {
+        mesh.visible = mesh.position.distanceToSquared(position) < 95 ** 2;
+      } else {
+        mesh.visible =
+          mesh.geometry.boundingBox.distanceToPoint(position) <
+          (mobile ? 245 : 340);
+      }
+    }
+  }
+  return { group, walls: b.walls, track, visibility };
 }
 function train(b, data) {
   const points = data.rail
@@ -156,6 +208,19 @@ function train(b, data) {
         b.line(shift(a, u, r), shift(c, u, r), y, w, h, col);
       seg(k, 0.01, 3.2, 0.05, 0x776e65);
       for (let j of [-0.72, 0.72]) seg(k + j, 0.074, 0.09, 0.096, 0xa4a7a4);
+      if (Math.abs(a.z + 125) < 85)
+        for (let j = 0; j < 5; j++) {
+          b.box(
+            a.x + u.z * k + u.x * j * 0.6,
+            0.046,
+            a.z - u.x * k + u.z * j * 0.6,
+            2.48,
+            0.064,
+            0.19,
+            0x514d44,
+            Math.atan2(u.x, u.z),
+          );
+        }
       seg(k, 5.7, 0.027, 0.027, 0x25272a);
     }
     if (i % 24 === 0) {
@@ -163,79 +228,32 @@ function train(b, data) {
       b.box(a.x - 1.6, 6, a.z, 10.6, 0.11, 0.12, 0x687477);
     }
     if (a.z > -162 && a.z < -88) {
-      for (let k of [-3.25, 3.35]) {
+      for (let k of [-9.43, 3.35]) {
         b.line(shift(a, u, k), shift(c, u, k), 0.1, 2.95, 0.18, 0xc2bfb4);
         b.line(
-          shift(a, u, k - 1.32),
-          shift(c, u, k - 1.32),
+          shift(a, u, k - Math.sign(k) * 1.32),
+          shift(c, u, k - Math.sign(k) * 1.32),
           0.197,
           0.26,
           0.015,
           0xf9c432,
         );
-        if (i % 9 === 0)
-          b.pole(...[a.x + u.z * k, 1.7, a.z - u.x * k], 0.14, 3.46, 0x51565a);
-        segRoof(b, shift(a, u, k), shift(c, u, k));
+        if (k > 0) {
+          if (i % 9 === 0)
+            b.pole(
+              ...[a.x + u.z * k, 1.7, a.z - u.x * k],
+              0.14,
+              3.46,
+              0x51565a,
+            );
+          segRoof(b, shift(a, u, k), shift(c, u, k));
+        }
       }
     }
   }
-  b.sign(
-    309.5,
-    2.35,
-    -128,
-    6.7,
-    0.72,
-    -1.73,
-    "ION   University of Waterloo",
-    "#13518d",
-  );
-  const cars = [];
-  for (let i = 0; i < 5; i++) {
-    const car = new Build();
-    car.box(0, 1.8, 0, 2.6, 2.94, 5.78, 0xdedfdc);
-    car.box(0, 3.36, 0, 2.41, 0.24, 5.46, 0x64696e);
-    car.box(0, 0.74, 0, 2.65, 0.63, 5.8, 0x154981);
-    car.box(0, 1.15, 0, 2.68, 0.13, 5.8, 0x58b9d6);
-    car.box(0, 2.13, 0, 2.69, 1.63, 5.79, 0x163347);
-    for (let j = -2; j <= 2; j++)
-      car.box(0, 2.1, j, 2.7, 1.66, 0.074, 0x151a1e);
-    if (i % 2)
-      for (const s of [-1, 1])
-        car.box(0, 1.62, s * 0.43, 2.72, 2.5, 0.81, 0x202733);
-    if (i !== 4) car.box(0, 1.78, -3, 2.36, 2.8, 0.33, 0x353738);
-    for (const s of [-1, 1])
-      car.sign(
-        s * 1.35,
-        0.79,
-        1.95,
-        1.32,
-        0.48,
-        (s * PI) / 2,
-        "ION",
-        "#154981",
-      );
-    if (!i || i === 4) {
-      const s = i === 0 ? 1 : -1;
-      car.box(0, 1.63, s * 3.1, 2.47, 2.56, 0.68, 0x134982);
-      car.box(0, 2.18, s * 3.37, 2.38, 1.63, 0.26, 0x142633, 0, -s * 0.22);
-      for (const j of [-1, 1])
-        car.box(j * 0.92, 1, s * 3.48, 0.31, 0.13, 0.09, 0xfffadb);
-      car.sign(
-        0,
-        2.55,
-        s * 3.51,
-        1.88,
-        0.31,
-        s > 0 ? 0 : PI,
-        "301   FAIRWAY",
-        "#101416",
-        "#ffaa37",
-      );
-    }
-    const g = car.finish();
-    cars.push(g);
-    b.group.add(g);
-  }
+  platform(b);
+  const cars = Array.from({ length: 5 }, (_, i) => vehicle(i));
+  b.group.add(...cars);
   let elapsed = 0;
   return (dt, player, sound) => {
     if (
@@ -256,8 +274,13 @@ function train(b, data) {
     const d = station + 12 + progress;
     cars.forEach((g, i) => {
       const at = d - i * 6.04;
-      g.position.copy(sample(at));
-      g.lookAt(sample(at + 0.5));
+      const start = sample(at),
+        end = sample(at + 0.5);
+      const tangent = end.clone().sub(start).normalize();
+      g.position.set(start.x - 6.5 * tangent.z, 0, start.z + 6.5 * tangent.x);
+      g.lookAt(g.position.clone().add(tangent));
+      g.visible =
+        player && Math.hypot(player.x - start.x, player.z - start.z) < 175;
     });
   };
 }

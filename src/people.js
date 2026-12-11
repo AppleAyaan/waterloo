@@ -26,10 +26,29 @@ function scooter() {
 }
 function backpack(chest) {
   const bag = new T.Group();
+  const weave = canvas(256, 256, (g) => {
+    g.fillStyle = "#e1e1e1";
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 128; i++)
+      for (let j = 0; j < 128; j++) {
+        const level = (i + j) % 2 ? 168 : 242;
+        g.fillStyle = "rgb(" + [level, level, level].join(",") + ")";
+        g.fillRect(i * 2, j * 2, 1.5, 1.8);
+      }
+    g.strokeStyle = "#aaaaaa";
+    g.lineWidth = 1;
+    g.setLineDash([3, 3]);
+    g.strokeRect(21, 22, 214, 212);
+  });
+  weave.anisotropy = 4;
   function fabric(x, y, z, w, h, d, r, c) {
     const o = new T.Mesh(
-      new RoundedBoxGeometry(w, h, d, 3, r),
-      new T.MeshStandardMaterial({ color: c, roughness: 0.89 }),
+      new RoundedBoxGeometry(w, h, d, w > 0.2 ? 3 : 1, r),
+      new T.MeshStandardMaterial({
+        color: c,
+        map: w > 0.2 ? weave : null,
+        roughness: 0.83,
+      }),
     );
     o.position.set(x, y, z);
     o.castShadow = true;
@@ -75,6 +94,29 @@ function backpack(chest) {
     ).rotation.x = 0.29;
     fabric(s * 0.178, -0.117, 0, 0.04, 0.152, 0.109, 0.017, 0x313941);
   }
+  fabric(0, 0.233, 0, 0.136, 0.021, 0.028, 0.009, 0x11151f);
+  fabric(0.176, -0.135, 0, 0.074, 0.16, 0.151, 0.033, 0x202432);
+  const flask = new T.Mesh(
+    new T.CylinderGeometry(0.031, 0.032, 0.156, 16),
+    new T.MeshStandardMaterial({
+      color: 0x789891,
+      metalness: 0.52,
+      roughness: 0.32,
+    }),
+  );
+  flask.position.set(0.181, -0.036, 0.004);
+  bag.add(flask);
+  fabric(0.181, 0.047, 0.004, 0.064, 0.032, 0.061, 0.014, 0x181b22);
+  fabric(
+    -0.133,
+    0.014,
+    -0.111,
+    0.015,
+    0.051,
+    0.011,
+    0.003,
+    0x9c8861,
+  ).rotation.z = -0.18;
   bag.position.set(0, 1.26, -0.195);
   chest.updateWorldMatrix(true, false);
   chest.attach(bag);
@@ -150,7 +192,7 @@ export function human(scene, gltf, p) {
     wave = 0,
     look = 0;
   const original = Object.values(bones).map((o) => [o, o.quaternion.clone()]);
-  return (dt) => {
+  const update = (dt) => {
     root.position.set(p.x, 0, p.z);
     root.rotation.set(0, 0, 0);
     body.position.set(0, 0, 0);
@@ -243,6 +285,8 @@ export function human(scene, gltf, p) {
       s.object.rotation.y = s.angle;
     }
   };
+  update.avatar = body;
+  return update;
 }
 export function crowd(world, asset, data) {
   const paths = data.paths
@@ -262,6 +306,38 @@ export function crowd(world, asset, data) {
     [
       [254, -110],
       [239, -107],
+    ],
+    [
+      [247, -110.6],
+      [266, -113.5],
+    ],
+    [
+      [245, -103.7],
+      [269, -102.4],
+    ],
+    [
+      [425, 63.18],
+      [463, 62.43],
+    ],
+    [
+      [437, 74.1],
+      [462, 74.1],
+    ],
+    [
+      [48, -52],
+      [75, -52],
+    ],
+    [
+      [44, 225],
+      [82, 225],
+    ],
+    [
+      [390, 19],
+      [428, 19],
+    ],
+    [
+      [-9, -109],
+      [-9, -141],
     ],
     ...paths.filter(() => rand() < 0.36).slice(0, 85),
   ]) {
