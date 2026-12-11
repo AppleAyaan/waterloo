@@ -1,3 +1,4 @@
+import { multiplayer } from "./multiplayer";
 import { installMath } from "./math";
 import { inMath, mcDoors, mcLanding } from "./mc-floor";
 import { loadModels } from "./models";
@@ -25,7 +26,8 @@ const $ = (id) => document.getElementById(id);
 const p = new Player(),
   panel = $("panel"),
   canvas = $("game");
-let mathDoors,
+let network,
+  mathDoors,
   renderer,
   renderFrame,
   scene,
@@ -95,6 +97,7 @@ function setScene(inside) {
   clearPads();
   if (active !== world) active.group.visible = false;
   interior = inside;
+  p.indoor = !!inside;
   if (inside && !cache.has(inside.id)) {
     if (cache.size >= 5) {
       const oldest = cache.keys().next().value;
@@ -204,6 +207,7 @@ function open(title = "") {
     (title ? "<h2>" + title + "</h2>" : "");
   $("close").onclick = close;
   panel.showModal();
+  network?.send(performance.now());
 }
 function button(label, fn, gold = false) {
   const el = document.createElement("button");
@@ -244,6 +248,7 @@ function pause() {
       travel(interior, true);
       close();
     });
+  network.menu(button);
   button("Back to Davis Centre", () => {
     travel(byId.DC);
     close();
@@ -562,12 +567,16 @@ function view(dt, now) {
     }
   cameraDistance = Math.min(d, damp(cameraDistance, d, 7, dt));
   const r = cameraDistance,
-    ty = groundY(p.x, p.z) + 1.23 + p.ride * 0.15 + Math.max(-pitch, 0) * r;
+    ty =
+      (interior ? 0 : groundY(p.x, p.z)) +
+      1.23 +
+      p.ride * 0.15 +
+      Math.max(-pitch, 0) * r;
   pose.avatar.visible = r > 0.69;
   camera.position.set(
     p.x + sin * cp * r,
     Math.max(
-      groundY(p.x + sin * cp * r, p.z + cos * cp * r) + 0.35,
+      (interior ? 0 : groundY(p.x + sin * cp * r, p.z + cos * cp * r)) + 0.35,
       ty + Math.sin(pitch) * r,
     ),
     p.z + cos * cp * r,
@@ -645,11 +654,12 @@ function frame(now) {
     tone(90 + Math.random() * 18, 0.096, 0.052, "triangle");
   }
   proximity();
+  network.tick(dt, now);
   pose(dt);
   view(dt, now);
   if (!interior) {
-    mathDoors(p, dt);
-    world.track(dt, p, tone);
+    mathDoors(p, dt, network.peers);
+    world.track(dt, p, tone, network.clock());
     walkers(dt, p);
     flock(dt, p);
   }
@@ -774,9 +784,18 @@ async function init() {
     .then((models) => dress(world, models))
     .catch(console.error);
   flock = geese(world, tone);
+  network = multiplayer(
+    scene,
+    npc,
+    p,
+    () => interior?.id || "world",
+    () => panel.open || document.hidden,
+    notify,
+  );
+  $("party").onclick = pause;
   pose = human(scene, student, p);
   walkers = crowd(world.group, npc, data);
-  map = maps(data, p, travel, close, notify);
+  map = maps(data, p, travel, close, notify, network.peers);
   setScene(null);
   p.place(265, -109.05, yaw + PI);
   controls();
@@ -796,6 +815,7 @@ async function init() {
       travel,
       enter,
       byId,
+      network,
       world,
       scene,
       camera,

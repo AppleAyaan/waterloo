@@ -1,0 +1,111 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  channel: process.env.CHROME_CHANNEL || "chrome",
+  args: [
+    "--enable-webgl",
+    "--ignore-gpu-blocklist",
+    "--disable-background-timer-throttling",
+    "--disable-renderer-backgrounding",
+    "--disable-backgrounding-occluded-windows",
+  ],
+});
+try {
+  const errors = [];
+  const url = process.env.URL || "http://127.0.0.1:5173/";
+  async function load(url, touch) {
+    const page = await browser.newPage({
+      viewport: touch
+        ? { width: 844, height: 390 }
+        : { width: 1190, height: 714 },
+      hasTouch: touch,
+      isMobile: touch,
+    });
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(url);
+    await page
+      .locator("#loading")
+      .waitFor({ state: "detached", timeout: 35000 });
+    return page;
+  }
+  const a = await load(url, false);
+  await a.locator("#pause").click();
+  await a.getByText("Play with friends", { exact: true }).click();
+  const invite = await a.getByLabel("Room invite").inputValue();
+  assert.match(invite, /#room=[a-f0-9]{32}$/);
+  await a.locator("#close").click();
+  const b = await load(invite, true);
+  const count = (page, n) =>
+    page
+      .locator("#party")
+      .filter({ hasText: n + " / 8" })
+      .waitFor({ timeout: 8000 });
+  await Promise.all([count(a, 2), count(b, 2)]);
+  const move = async (page, name) => {
+    await page.locator("#mini").click();
+    await page.locator("#searchMap").fill(name);
+    await page.locator("#travel").click();
+  };
+  await Promise.all([
+    move(a, "Mathematics & Computer"),
+    move(b, "Mathematics & Computer"),
+  ]);
+  await a.bringToFront();
+  await a.keyboard.down("Shift");
+  await a.keyboard.down("w");
+  await a
+    .locator("#location")
+    .filter({ hasText: "MC second floor" })
+    .waitFor({ timeout: 15000 });
+  await a.keyboard.up("w");
+  await a.keyboard.up("Shift");
+  await b.bringToFront();
+  const debug = await b.evaluate(() => !!window.debugGame);
+  if (debug) {
+    await b.waitForFunction(
+      () => {
+        const peer = Array.from(debugGame.network.peers.values())[0];
+        return peer?.pose?.root.visible && peer.z < -58.5;
+      },
+      null,
+      { timeout: 7000 },
+    );
+  }
+  await b.waitForTimeout(600);
+  if (process.env.SHOTS)
+    await b.screenshot({ path: process.env.SHOTS + "/party.jpg" });
+  await move(a, "Math C&D");
+  if (debug)
+    await b.waitForFunction(
+      () => {
+        const [peer] = debugGame.network.peers.values();
+        return peer.zone === "MC" && !peer.pose?.root.visible;
+      },
+      null,
+      { timeout: 7000 },
+    );
+  await move(b, "Math C&D");
+  await a.keyboard.down("s");
+  await a.waitForTimeout(930);
+  await a.keyboard.up("s");
+  if (debug)
+    await b.waitForFunction(
+      () => {
+        const [peer] = debugGame.network.peers.values();
+        return peer.zone === "MC" && peer.pose?.root.visible;
+      },
+      null,
+      { timeout: 7000 },
+    );
+  await b.locator("#party").tap();
+  await b.getByText("Leave group", { exact: true }).tap();
+  await count(a, 1);
+  assert.equal(new URL(b.url()).hash, "");
+  assert.deepEqual(errors, []);
+  console.log(
+    "Group invite, membership, MC walk-through, indoor travel and clean disconnect passed",
+    debug ? "with rig visibility checks" : "on production",
+  );
+} finally {
+  await browser.close();
+}

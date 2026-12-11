@@ -1,0 +1,297 @@
+import { Sprite, SpriteMaterial, SRGBColorSpace } from "three";
+import { clone } from "three/addons/utils/SkeletonUtils.js";
+import { canvas } from "./build";
+import { human } from "./people";
+import { Player, clamp, delta } from "./motion";
+import {
+  playerNames,
+  roomKey,
+  snapshot,
+  states,
+  validSnapshot,
+} from "./session";
+
+function nameTag(name) {
+  const map = canvas(256, 64, (g, w, h) => {
+    g.fillStyle = "#11191fe6";
+    g.beginPath();
+    g.roundRect(0, 0, w, h, 19);
+    g.fill();
+    g.fillStyle = "#57ede2";
+    g.beginPath();
+    g.arc(33, 32, 10, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "white";
+    g.font = "800 35px Manrope,sans-serif";
+    g.textBaseline = "middle";
+    g.fillText(name, 59, 33, 175);
+  });
+  map.colorSpace = SRGBColorSpace;
+  const label = new Sprite(new SpriteMaterial({ map, depthWrite: false }));
+  label.position.y = 2.14;
+  return label;
+}
+
+export function multiplayer(scene, asset, player, zone, paused, notify) {
+  const pool = new Map(),
+    peers = new Map();
+  const badge = document.getElementById("party");
+  let room = "",
+    socket,
+    slot = -1,
+    timer,
+    retries = 0,
+    next = 0,
+    last = "",
+    offset = 0,
+    status = "";
+  function refresh() {
+    const summary =
+      slot < 0
+        ? status
+        : playerNames[slot] +
+          " · " +
+          (peers.size + 1) +
+          " / " +
+          playerNames.length;
+    badge.hidden = !room;
+    badge.textContent = summary;
+    const menu = document.getElementById("party-status");
+    if (menu)
+      menu.textContent =
+        summary +
+        (peers.size
+          ? "   ·   " +
+            [...peers.keys()].map((id) => playerNames[id]).join(", ")
+          : "");
+  }
+  function remove(id) {
+    const remote = peers.get(id);
+    if (remote?.pose) remote.pose.root.visible = false;
+    peers.delete(id);
+  }
+  function disconnect() {
+    clearTimeout(timer);
+    const old = socket;
+    socket = null;
+    old?.close(1000);
+    for (const id of peers.keys()) remove(id);
+    slot = -1;
+    last = "";
+    next = 0;
+  }
+  function send(now) {
+    if (
+      slot < 0 ||
+      socket?.readyState !== 1 ||
+      now < next ||
+      socket.bufferedAmount > 8192
+    )
+      return;
+    const state = snapshot(player, zone());
+    if (paused()) {
+      state[5] = 0;
+      state[8] = 0;
+      state[4] = player.board ? states.indexOf("coast") : 0;
+    }
+    const message = JSON.stringify(state);
+    if (message === last) return;
+    socket.send(message);
+    last = message;
+    next = now + 80;
+  }
+  function connect() {
+    status = retries ? "Reconnecting…" : "Connecting…";
+    refresh();
+    const ws = (socket = new WebSocket("/session?room=" + room));
+    ws.onmessage = (event) => {
+      if (socket !== ws) return;
+      const [id, data, time] = JSON.parse(event.data);
+      if (id === "hello") {
+        slot = data;
+        offset = time - performance.now();
+        retries = 0;
+        refresh();
+        send(performance.now());
+        return;
+      }
+      if (!Number.isInteger(id) || !playerNames[id] || id === slot) return;
+      if (!data) {
+        remove(id);
+        refresh();
+        notify(playerNames[id] + " left");
+        return;
+      }
+      if (!validSnapshot(data)) return;
+      const now = performance.now();
+      let peer = peers.get(id);
+      if (!peer) {
+        peer = {
+          ...new Player(),
+          name: playerNames[id],
+          samples: [],
+          zone: null,
+        };
+        peers.set(id, peer);
+        refresh();
+        notify(peer.name + " joined");
+      }
+      if (
+        peer.zone !== data[0] ||
+        Math.hypot(peer.x - data[1], peer.z - data[2]) > 7 ||
+        now - peer.last > 600
+      ) {
+        peer.samples.length = 0;
+        peer.zone = data[0];
+        peer.x = data[1];
+        peer.z = data[2];
+      }
+      peer.last = now;
+      peer.board = data[4] >= 3;
+      peer.samples.push({ at: now, data });
+      if (peer.samples.length > 6) peer.samples.shift();
+    };
+    ws.onclose = (e) => {
+      if (socket !== ws) return;
+      disconnect();
+      if (e.code === 4001 || e.code === 1008) {
+        status = e.code === 4001 ? "Room full" : "Session ended";
+        refresh();
+        return;
+      }
+      status = "Reconnecting…";
+      refresh();
+      timer = setTimeout(connect, Math.min(30000, 800 * 2 ** retries++));
+    };
+  }
+  function select(key) {
+    disconnect();
+    room = key;
+    retries = 0;
+    history.replaceState(
+      null,
+      "",
+      location.pathname + location.search + (room ? "#room=" + room : ""),
+    );
+    if (room) connect();
+    else refresh();
+  }
+  function tick(dt, now) {
+    if (slot < 0) return;
+    send(now);
+    const at = now - 110;
+    for (const [id, p] of peers) {
+      const q = p.samples;
+      while (q.length > 1 && q[1].at <= at) q.shift();
+      const a = q[0],
+        b = q[1] || a;
+      const t = clamp((at - a.at) / Math.max(1, b.at - a.at), 0, 1);
+      const blend = (i) => a.data[i] + (b.data[i] - a.data[i]) * t;
+      const x = blend(1),
+        z = blend(2);
+      const dist = Math.hypot(p.x - x, p.z - z);
+      p.x = x;
+      p.z = z;
+      const range = Math.hypot(player.x - x, player.z - z);
+      // Remote rigs are allocated on first sight and reused by room slot.
+      if (p.zone !== zone() || range > 78 || range < 0.57) {
+        if (p.pose) p.pose.root.visible = false;
+        continue;
+      }
+      if (!pool.has(id)) {
+        const other = new Player();
+        const pose = human(
+          scene,
+          { scene: clone(asset.scene), animations: asset.animations },
+          other,
+          [],
+        );
+        const tag = nameTag(playerNames[id]);
+        pose.root.add(tag);
+        pool.set(id, { pose, other, tag });
+      }
+      const { pose, other, tag } = pool.get(id);
+      p.pose = pose;
+      pose.root.visible = true;
+      other.indoor = p.zone !== "world";
+      other.x = x;
+      other.z = z;
+      other.angle = a.data[3] + delta(a.data[3], b.data[3]) * t;
+      const packet = t > 0.5 ? b.data : a.data;
+      other.change(states[packet[4]]);
+      other.time += dt;
+      other.speed = now - p.last > 450 ? 0 : blend(5);
+      other.ride = blend(6);
+      other.lean = blend(7);
+      other.board = packet[4] >= 3 ? { x, z, angle: other.angle } : null;
+      other.waving = packet[8] ? 0.5 : 0;
+      if (!other.board)
+        other.stride +=
+          dist / (1.58 + clamp((other.speed - 2) / 3, 0, 1) * 1.24);
+      pose(dt);
+      const width = clamp(range * 0.108, 0.814, 3.2);
+      tag.scale.set(width, width * 0.25, 1);
+    }
+  }
+  function menu(button) {
+    if (!room) {
+      button("Play with friends", (e) => {
+        e.currentTarget.remove();
+
+        select(crypto.randomUUID().replaceAll("-", ""));
+        show();
+      });
+    } else show();
+    function show() {
+      const panel = document.getElementById("panel");
+      const section = document.createElement("section");
+      section.id = "friends";
+      const summary = document.createElement("strong");
+      summary.id = "party-status";
+      section.append(summary);
+      const hint = document.createElement("p");
+      hint.textContent =
+        "Anyone with this link can join your group and see your in-game location.";
+      section.append(hint);
+      const input = document.createElement("input");
+      input.readOnly = true;
+      input.value = location.href;
+      input.setAttribute("aria-label", "Room invite");
+      input.onclick = () => input.select();
+      section.append(input);
+      panel.append(section);
+      button(
+        "Copy invite link",
+        async () => {
+          try {
+            await navigator.clipboard.writeText(location.href);
+            hint.textContent = "Invite link copied.";
+          } catch {
+            input.select();
+            hint.textContent = "Copy the selected invite link.";
+          }
+        },
+        true,
+      );
+      button("Leave group", () => {
+        select("");
+        panel.close();
+      });
+      refresh();
+      section.scrollIntoView({ block: "nearest" });
+    }
+  }
+  const key = new URLSearchParams(location.hash.slice(1)).get("room");
+  if (roomKey.test(key)) select(key);
+  addEventListener("pagehide", disconnect);
+  addEventListener("pageshow", () => {
+    if (room && !socket) connect();
+  });
+  return {
+    tick,
+    peers,
+    menu,
+    send,
+    clock: () => (slot < 0 ? null : (performance.now() + offset) / 1000),
+  };
+}

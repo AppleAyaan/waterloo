@@ -308,7 +308,7 @@ export function installMath(world) {
   }
   const group = b.finish();
   world.group.add(group);
-  return (player, dt) => {
+  return (player, dt, peers) => {
     const near = Math.hypot(player.x - 60, player.z + 103) < 85;
     group.visible = near;
     if (near)
@@ -322,17 +322,25 @@ export function installMath(world) {
     for (const frame of frames) {
       const { d, leaves, pivot } = frame;
       pivot.visible = near;
-      const dx = player.x - d.x,
-        dz = player.z - d.z;
-      const depth = d.angle === 0 ? dz : -dx;
-      const target =
-        near &&
-        !player.board &&
-        Math.abs(depth) < 4.9 &&
-        Math.abs(d.angle === 0 ? dx : dz) < d.width * 0.5 + 1.05
-          ? 1
-          : 0;
-      if (target && frame.opening < 0.003) frame.sign = depth > 0 ? -1 : 1;
+      let target = 0;
+      const sense = (p) => {
+        const dx = p.x - d.x,
+          dz = p.z - d.z;
+        const depth = d.angle === 0 ? dz : -dx;
+        if (
+          Math.abs(depth) >= 4.9 ||
+          Math.abs(d.angle === 0 ? dx : dz) >= d.width * 0.5 + 1.05
+        )
+          return;
+        if (frame.opening < 0.003) frame.sign = depth > 0 ? -1 : 1;
+        target = 1;
+      };
+      if (near && !player.board) sense(player);
+      if (near && !target)
+        for (const peer of peers.values()) {
+          if (peer.zone === "world" && !peer.board) sense(peer);
+          if (target) break;
+        }
       frame.opening = T.MathUtils.damp(
         frame.opening,
         target,

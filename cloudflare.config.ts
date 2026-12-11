@@ -1,6 +1,9 @@
-import { defineConfig } from "cf/config";
+import * as entrypoint from "./worker/index.js" with { type: "cf-worker" };
+import { defineConfig, exports } from "cf/config";
 export default defineConfig({
   worker: {
+    entrypoint,
+    exports: { CampusRoom: exports.durableObject({ storage: "sqlite" }) },
     name: "waterloo",
     compatibilityDate: "2026-12-11",
     domains: ["waterloo.hanzpo.com"],

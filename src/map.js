@@ -1,7 +1,7 @@
 import { outlets } from "./directory";
 import { byId, places, scooters, distance } from "./places";
 import { width } from "./grounds";
-export function maps(data, player, go, close, notify) {
+export function maps(data, player, go, close, notify, peers) {
   const directory = [
     ...places,
     ...[...places, byId.SLCB].flatMap((host) =>
@@ -75,6 +75,11 @@ export function maps(data, player, go, close, notify) {
         );
     for (const s of scooters)
       if (s !== player.board) marker(s, "●", "#a6ed45", mini ? 22 : 16);
+    for (const friend of peers.values()) {
+      const point = friend.zone === "world" ? friend : byId[friend.zone];
+      if (point)
+        marker(point, mini ? "◆" : friend.name, "#57ede2", mini ? 24 : 22);
+    }
     const here = interior || player;
     g.translate(here.x, here.z);
     g.rotate(-player.angle);
@@ -92,7 +97,7 @@ export function maps(data, player, go, close, notify) {
     g.fill();
     g.restore();
   }
-  function indoor(g, room, yaw) {
+  function indoor(g, room, yaw, zone) {
     const size = g.canvas.width,
       scale = (size - 42) / Math.hypot(room.w, room.d);
     g.clearRect(0, 0, size, size);
@@ -117,6 +122,8 @@ export function maps(data, player, go, close, notify) {
       g.fill();
     }
     for (const a of room.actions) dot(a.x, a.z, "#ffd137");
+    for (const friend of peers.values())
+      if (friend.zone === zone) dot(friend.x, friend.z, "#57ede2");
     dot(...room.entrance, "#93ebae");
     g.translate(player.x, player.z);
     g.rotate(-player.angle);
@@ -132,7 +139,7 @@ export function maps(data, player, go, close, notify) {
     g.restore();
   }
   function tick(yaw, interior, room) {
-    if (interior) indoor(radar, room, yaw);
+    if (interior) indoor(radar, room, yaw, interior.id);
     if (!interior) draw(radar, player.x, player.z, 1.44, yaw, true);
     const el = document.querySelector("#target");
     el.hidden = !target || !!interior;

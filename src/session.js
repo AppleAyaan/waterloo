@@ -1,0 +1,57 @@
+// A room is addressed by an unlisted 128-bit invite. The server assigns
+// the slot and name. No chat, account data or client-supplied display names.
+export const roomKey = /^[0-9a-f]{32}$/;
+export const playerNames = [
+  "Maple",
+  "Spruce",
+  "Goose",
+  "Birch",
+  "Pine",
+  "Cedar",
+  "Elm",
+  "Willow",
+];
+export const states = [
+  "idle",
+  "walk",
+  "run",
+  "mount",
+  "ride",
+  "brake",
+  "coast",
+  "dismount",
+];
+const round = (x) => Math.round(x * 1000) / 1000;
+export function snapshot(p, zone) {
+  return [
+    zone,
+    round(p.x),
+    round(p.z),
+    round(p.angle % (Math.PI * 2)),
+    states.indexOf(p.state),
+    round(p.speed),
+    round(p.ride),
+    round(p.lean),
+    p.waving > 0 ? 1 : 0,
+  ];
+}
+export function validSnapshot(s) {
+  return (
+    Array.isArray(s) &&
+    s.length === 9 &&
+    typeof s[0] === "string" &&
+    /^[A-Za-z0-9_-]{1,20}$/.test(s[0]) &&
+    s.slice(1).every(Number.isFinite) &&
+    Math.abs(s[1]) <= 970 &&
+    Math.abs(s[2]) <= 970 &&
+    Math.abs(s[3]) <= 6.284 &&
+    Number.isInteger(s[4]) &&
+    !!states[s[4]] &&
+    s[5] >= 0 &&
+    s[5] <= 14 &&
+    s[6] >= 0 &&
+    s[6] <= 1 &&
+    Math.abs(s[7]) <= 1 &&
+    (s[8] === 1 || s[8] === 0)
+  );
+}

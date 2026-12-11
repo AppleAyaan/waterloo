@@ -148,13 +148,13 @@ function shadow() {
   mesh.position.y = 0.043;
   return mesh;
 }
-export function human(scene, gltf, p) {
+export function human(scene, gltf, p, parked = scooters) {
   const body = gltf.scene,
     root = new T.Group(),
     bike = scooter();
   root.add(body, shadow(), bike);
   scene.add(root);
-  for (const s of scooters) {
+  for (const s of parked) {
     s.object = bike.clone();
     s.object.position.set(s.x, groundY(s.x, s.z), s.z);
     s.object.rotation.y = s.angle;
@@ -260,14 +260,15 @@ export function human(scene, gltf, p) {
         if (p.state === "dismount") body.position.x = 0.58 * (1 - t);
       }
     }
-    root.position.set(p.x, groundY(p.x, p.z), p.z);
+    root.position.set(p.x, p.indoor ? 0 : groundY(p.x, p.z), p.z);
     root.rotation.set(0, p.angle, p.lean, "YXZ");
-    for (const s of scooters) {
+    for (const s of parked) {
       s.object.visible = s !== p.board;
       s.object.position.set(s.x, groundY(s.x, s.z), s.z);
       s.object.rotation.y = s.angle;
     }
   };
+  update.root = root;
   update.avatar = body;
   return update;
 }

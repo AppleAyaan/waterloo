@@ -75,7 +75,7 @@ export function train(b, data) {
   b.group.add(...cars);
   const solve = articulated(line);
   let elapsed = -9;
-  return (dt, player, sound) => {
+  return (dt, player, sound, clock = null) => {
     if (
       elapsed < 3.6 &&
       elapsed + dt >= 3.6 &&
@@ -85,7 +85,7 @@ export function train(b, data) {
       sound(810, 0.84, 0.072);
       sound(1215, 0.69, 0.025);
     }
-    elapsed += dt;
+    elapsed = clock === null ? elapsed + dt : clock % 172;
     if (elapsed > 96) elapsed -= 172;
     const joints = solve(line.station + 15.1 + displacement(elapsed));
     const visible =

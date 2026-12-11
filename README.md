@@ -1,6 +1,6 @@
 # Waterloo
 
-[Play at waterloo.hanzpo.com](https://waterloo.hanzpo.com). A single-player WebGL 2 walk through the University of Waterloo and University Plaza. The map uses metres and is rotated to match the main academic buildings.
+[Play at waterloo.hanzpo.com](https://waterloo.hanzpo.com). A solo or multiplayer WebGL 2 walk through the University of Waterloo and University Plaza. The map uses metres and is rotated to match the main academic buildings.
 
 Start at the Davis Centre. Walk straight toward the red entrance structure to find a Lime. Use the map to set a waypoint or travel directly to a landmark. For lunch, enter Lazeez in University Plaza and walk up to the counter. Prices, wallet credits and sprint bonuses are game mechanics. State lasts until reload.
 
@@ -15,6 +15,12 @@ Start at the Davis Centre. Walk straight toward the red entrance structure to fi
 | F / V          | Wave / toggle sound          | Toggle sound with V           |
 
 On phones, rotate to landscape. Move or steer with the left stick and look around with the right one. Tap Run to toggle sprinting. The Wave button turns gold when an action is available. On a scooter, push the left stick forward to accelerate, hold Brake to stop and tap Park. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
+
+## Play with friends
+
+Open Pause → Play with friends → Copy invite link. Share the link with up to seven friends. The name beside your location is your temporary callsign. Blue-green diamonds on the radar show your group. Use the group button to copy the link or leave. Anyone with the invite can join, so treat it as private.
+
+By default the browser runs solo. Each invite connects to a separate Cloudflare Durable Object over WebSockets. The room relays position, floor, movement, waves and scooter poses, and provides a common clock for the ION. Avatars are visible to each other in the same space. Shopping, cash, parked scooters and ambient characters remain local. Each client controls its own movement. The server checks packet bounds and rate, without simulating physics or competitive play. No external account or voice chat is required.
 
 ## Campus art
 
@@ -38,11 +44,12 @@ npm test
 npm run play
 npm run verify
 npm run mobile
+npm run friends
 npm run build
 npx cf deploy --dry-run
 ```
 
-The Cloudflare Vite plugin builds the static assets under .cloudflare/output. With Cloudflare CLI authentication, npm run deploy builds and publishes the waterloo Worker and its custom domain. The site has no backend, accounts, real payments or remote model dependencies.
+The Cloudflare Vite plugin builds the static assets under .cloudflare/output. With Cloudflare CLI authentication, npm run deploy builds and publishes the waterloo Worker and its custom domain. The Worker serves /session for multiplayer. The site has no accounts, real payments or remote model dependencies.
 
 ## Map and motion
 
