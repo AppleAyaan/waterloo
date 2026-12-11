@@ -1,3 +1,4 @@
+import { models } from "./models";
 import { arcades, plazaShell } from "./retail";
 import { skywalk, engineeringWest } from "./crossing";
 import { shops, facets, slc, porter } from "./landmarks";
@@ -52,7 +53,7 @@ function shell(b, p, levels, code, material, base = 0) {
       w = Math.hypot(dx, dz);
     if (w < 0.06) continue;
     const angle = -Math.atan2(dz, dx);
-    if ((full && w > 3) || (code === "M3" && w > 7 && i % 3 !== 0)) {
+    if (full && w > 3) {
       pane(b, a, c, base, h, levels * 2, code);
       if (code === "PSE" && w > 6) facets(b, a, c, h);
     } else {
@@ -90,7 +91,7 @@ function shell(b, p, levels, code, material, base = 0) {
           );
       }
     }
-    b.line(a, c, base + h, 0.36, 0.34, code === "M3" ? white : steel);
+    b.line(a, c, base + h, 0.36, 0.34, steel);
   }
 }
 function landmark(b, p) {
@@ -210,28 +211,7 @@ export function architecture(b, data) {
     else if (code === "DC") {
       for (const [m, f, q] of data.dc) b.walls.poly(q);
       davis(b, data);
-    } else if (code === "LIB") {
-      shell(b, p, 2, code, "concrete");
-      b.box(62, 24, 190, 32, 32, 32, 0xebe5d6);
-      for (let j = 0; j < 4; j++)
-        for (let i = -14; i <= 14; i += 2) {
-          const a = (j * PI) / 2,
-            x = 62 + 16 * Math.sin(a) + i * Math.cos(a),
-            z = 190 + 16 * Math.cos(a) - i * Math.sin(a);
-          for (let k = 0; k < 8; k++)
-            b.box(x, 10 + k * 4, z, 0.34, 3.36, 0.22, 0x4a4e4d, a);
-          b.box(
-            x + 0.5 * Math.cos(a),
-            24,
-            z - 0.5 * Math.sin(a),
-            0.22,
-            32,
-            0.58,
-            white,
-            a,
-          );
-        }
-    } else
+    } else if (!models[code])
       shell(
         b,
         p,

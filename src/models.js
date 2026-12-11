@@ -4,6 +4,8 @@ import { textures } from "./build";
 // The GLBs are in metres around local project origins. Apply the same scanned
 // materials as the landscape without copying the images into every model.
 export const models = {
+  LIB: [62, 190],
+  M3: [103, -220],
   MC: [60, -103],
   QNC: [0, -22],
 };

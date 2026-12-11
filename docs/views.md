@@ -23,3 +23,7 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 ![Riding a scooter towards Davis Centre](views/mobile-scooter.jpg)
 
 [See the source photographs and project renderings](../public/credits.md#visual-reference-study)
+
+![M3 in the game](views/M3.jpg)
+
+![LIB in the game](views/LIB.jpg)

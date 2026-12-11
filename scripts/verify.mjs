@@ -20,7 +20,7 @@ try {
     for (const place of Object.values(g.byId).filter((q) => q.interior)) {
       g.travel(place);
       let near = Infinity;
-      for (let i = 0; i < 540; i++) {
+      for (let i = 0; i < 1620; i++) {
         const distance = Math.hypot(p.x - place.x, p.z - place.z);
         near = Math.min(near, distance);
         if (distance < (place.store ? 2.44 : 3.6)) break;

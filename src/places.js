@@ -69,10 +69,10 @@ export function arrival(place, exit = false) {
   const [approach, elevation, angle = place.angle] = {
     DC: [22, -0.09],
     MC: [22, -0.245, 0.166],
-    LIB: [24, -0.15, 0.036],
+    LIB: [43, -0.298, -0.401],
     PSE: [21, -0.15],
     SLC: [14, -0.09],
-    M3: [14, -0.09],
+    M3: [38, -0.204, -0.882],
     LZ: [17, 0.018],
     ION: [6, 0.008, -1.26],
     BR: [26, -0.035],
