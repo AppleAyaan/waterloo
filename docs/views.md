@@ -6,11 +6,14 @@ These are captures from the game in Chrome. The map now places you farther from 
 | --- | --- |
 | ![Earlier entry](views/entry-before.jpg) | ![Current entry](views/entry.jpg) |
 | ![Earlier MC](views/MC-before.jpg) | ![Current MC](views/MC.jpg) |
-| ![Earlier M4](views/M4-before.jpg) | ![Current M4](views/M4.jpg) |
 | ![Earlier LZ](views/LZ-before.jpg) | ![Current LZ](views/LZ.jpg) |
 | ![Earlier PSE](views/PSE-before.jpg) | ![Current PSE](views/PSE.jpg) |
 | ![Earlier PSEin](views/PSEin-before.jpg) | ![Current PSEin](views/PSEin.jpg) |
 | ![Earlier LZin](views/LZin-before.jpg) | ![Current LZin](views/LZin.jpg) |
+
+## Quantum Nano Centre
+
+![The IQC cantilever, atrium and honeycomb from Ring Road](views/QNC.jpg)
 
 ## Landscape controls
 

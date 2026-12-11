@@ -3,7 +3,6 @@ import { outlets, storefronts } from "./directory.js";
 export const places = [
   ["DC", "Davis Centre", 237.6, -106, Math.PI / 2, "Davis Centre Library"],
   ["MC", "Mathematics & Computer", 63.45, -58.46, 0, "MC third floor"],
-  ["M4", "Mathematics 4", 139, -100.7, 0],
   ["M3", "Mathematics 3", 94, -196.6, 0, "M3 second floor"],
   [
     "SLC",
@@ -14,7 +13,7 @@ export const places = [
     "Student Life Centre",
   ],
   ["PAC", "Physical Activities Complex", -75, -153, 0],
-  ["QNC", "Quantum Nano Centre", 15, 8.8, 0],
+  ["QNC", "Quantum Nano Centre", -28.91, -33.92, -Math.PI / 2],
   ["LIB", "Dana Porter Library", 62, 215.2, 0, "Dana Porter Library"],
   ["STC", "Science Teaching Complex", 28, 90.12, 0],
   ["EIT", "Earth Sciences Museum", 171, -14.5, Math.PI],
@@ -78,8 +77,7 @@ export function arrival(place, exit = false) {
     ION: [6, 0.008, -1.26],
     BR: [26, -0.035],
     E5: [19, -0.15],
-    QNC: [14.5, -0.19, -1.28],
-    M4: [38.5, -0.18, 1.3],
+    QNC: [52, -0.275, -0.955],
   }[place.id] || [place.store ? 4.7 : 7.7, 0];
   const d = exit ? (place.store ? 1.7 : 4.6) : approach,
     a = exit ? place.angle : angle;

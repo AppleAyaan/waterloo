@@ -36,6 +36,7 @@ Use a second terminal for the checks. The browser check expects Chrome and a run
 ```sh
 npm test
 npm run play
+npm run verify
 npm run mobile
 npm run build
 npx cf deploy --dry-run
@@ -48,7 +49,7 @@ The Cloudflare Vite plugin builds the static assets under .cloudflare/output. Wi
 - src/motion.js runs a fixed 90 Hz controller with turn rate limits, acceleration and braking, swept movement in small steps, and a grid of nearby collision segments.
 - src/people.js uses a skinned human and blends idle, walk, glance and wave. Walk phase follows actual distance. Run adds stride, knee, elbow and torso offsets. Mount and dismount blend limb targets toward the scooter.
 - src/build.js batches static shapes by material and spatial cell. src/architecture.js builds facades. src/grounds.js follows the mapped paths and ION alignment. The train stops on a simulated cycle.
-- src/inside.js contains seven separately loaded interior scenes. The scale and layouts are approximate. Only the public spaces represented in each scene are walkable. Some rooms and storefronts are scenery. M4 is an exterior construction scene. Most secondary buildings use procedural architecture following mapped outlines. Terrain is flat. This game is unsuitable for real-world navigation.
+- src/inside.js contains separately loaded interior scenes. The scale and layouts are approximate. Only the public spaces represented in each scene are walkable. Some rooms and storefronts are scenery. MC and QNC use editable Blender models. Most secondary buildings use procedural architecture following mapped outlines. Terrain is mostly flat. This game is unsuitable for real-world navigation.
 - See [references and credits](public/credits.md) for source links. No university photos, restricted plans or private login data are distributed.
 
 ## Rebuilding the geographic data

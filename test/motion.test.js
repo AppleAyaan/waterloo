@@ -132,3 +132,9 @@ test("through roads and bikeways are clear beneath bridges", () => {
   }
   assert.deepEqual(hits, []);
 });
+
+test("M4 has no remaining building, waypoint or footprint", () => {
+  assert.ok(!places.some((p) => p.id === "M4"));
+  assert.ok(!data.buildings.some((b) => b[0] === "M4" || b[1] === "M4"));
+  assert.ok(!blocked(139, -120));
+});

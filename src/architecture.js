@@ -1,14 +1,14 @@
 import { arcades, plazaShell } from "./retail";
 import { skywalk, engineeringWest } from "./crossing";
-import { shops, facets, quantum, slc, porter } from "./landmarks";
-import { math, m4 } from "./math";
+import { shops, facets, slc, porter } from "./landmarks";
+import { math } from "./math";
 import { davis } from "./davis";
 import { PI, textures as tx, bounds } from "./build";
 import { places } from "./places";
 const steel = 0x41494c,
   white = 0xd5d4ca,
   cream = 0xb8b1a1;
-const glass = ["E5", "PSE", "STC", "SLC", "QNC", "EIT", "EV3", "AHS", "EC5"];
+const glass = ["E5", "PSE", "STC", "SLC", "EIT", "EV3", "AHS", "EC5"];
 function pane(b, a, c, base, h, num, code) {
   const [x, z] = a,
     [u, v] = c,
@@ -55,22 +55,6 @@ function shell(b, p, levels, code, material, base = 0) {
     if ((full && w > 3) || (code === "M3" && w > 7 && i % 3 !== 0)) {
       pane(b, a, c, base, h, levels * 2, code);
       if (code === "PSE" && w > 6) facets(b, a, c, h);
-      if (code === "QNC" && a[1] < 6) {
-        for (let k = 0; k < w - 2; k += 3) {
-          b.box(
-            a[0] + (dx * (k + 1.5)) / w,
-            base + h * 0.53,
-            a[1] + (dz * (k + 1.5)) / w,
-            1.05,
-            h * 0.89,
-            0.52,
-            0x2e3841,
-            angle,
-            0,
-            0,
-          );
-        }
-      }
     } else {
       b.wall(a, c, base, h, isBrick ? tx.brick : tx.stone);
       if (w >= 2.6) {
@@ -116,10 +100,10 @@ function landmark(b, p) {
   if (
     id === "MC" ||
     id === "BR" ||
+    id === "QNC" ||
     p.store ||
     id === "ION" ||
-    id === "LZ" ||
-    id === "M4"
+    id === "LZ"
   )
     return;
   if (p.interior) {
@@ -205,11 +189,24 @@ export function architecture(b, data) {
       shops(b);
       continue;
     }
-    if (code === "QNC") quantum(b);
+    if (code === "QNC") {
+      b.walls.rect(-27.88, -33.914, 2.074, 5.479);
+      b.contact(-28.07, -33.89, 5.86, 7.81);
+      b.floor(
+        [
+          [-48, -36.95],
+          [-26.84, -36.95],
+          [-26.84, -29.58],
+          [-36, -29.58],
+        ],
+        0.032,
+        tx.pavers,
+      );
+      continue;
+    }
     if (code === "SLC") slc(b);
     if (code === "LIB") porter(b);
     if (code === "MC") math(b);
-    else if (code === "M4") m4(b);
     else if (code === "DC") {
       for (const [m, f, q] of data.dc) b.walls.poly(q);
       davis(b, data);

@@ -214,44 +214,6 @@ export function facets(b, a, c, height, west = false) {
     }
 }
 const facetMaterial = [];
-export function quantum(b) {
-  // Hexagonal exoskeleton stands proud of the nano tower; the computing wing has dark vertical fins.
-  for (let i = 0; i < 5; i++)
-    for (let j = 0; j < 3; j++) {
-      const x = 4 + i * 7.63,
-        z = 8.91,
-        y = 9.8 + j * 6.9 + (i % 2) * 3.45;
-      const points = Array.from({ length: 6 }, (_, k) => [
-        x + 4.99 * Math.cos((k * PI) / 3),
-        y + 3.97 * Math.sin((k * PI) / 3),
-        z,
-      ]);
-      points.forEach(([u, v, w], k) => {
-        const next = points[(k + 1) % 6];
-        if (next[1] > 27 || v > 27) return;
-        b.tube([u, v, w], next, 0.136, graphite);
-        b.tube([u, v, w], [u, v, w - 0.91], 0.17, 0x707a7c);
-        b.box(u, v, w, 0.41, 0.32, 0.18, 0x676c6e);
-      });
-    }
-  b.box(-14, 2.25, 8.55, 20, 4.5, 0.91, 0x362d22);
-  for (let i = 0; i < 14; i++) {
-    b.box(-23.12 + i * 1.4, 2.15, 9.04, 1.32, 3.72, 0.13, 0xd34213);
-    b.box(
-      -23.12 + i * 1.4,
-      0.38,
-      9.17,
-      1.31,
-      0.092,
-      0.09,
-      0xffc77c,
-      0,
-      0,
-      0,
-      t.lit,
-    );
-  }
-}
 export function slc(b) {
   b.box(-18.45, 3.41, -123, 3.28, 0.31, 31, silver);
   for (let z = -112; z > -144; z -= 5.8)

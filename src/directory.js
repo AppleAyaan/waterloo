@@ -870,10 +870,7 @@ const slc = [
   desk("Turnkey Desk", "222526", "ffcc36", "Campus information"),
 ];
 export const outlets = {
-  DC: [
-    tim,
-    desk("DC Bytes", "263a41", "f0b946", "Closed during M4 construction"),
-  ],
+  DC: [tim, desk("DC Bytes", "263a41", "f0b946", "Closed during construction")],
   SLC: slc,
   SLCB: [
     retail(

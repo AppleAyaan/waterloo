@@ -5,6 +5,7 @@ import { textures } from "./build";
 // materials as the landscape without copying the images into every model.
 export const models = {
   MC: [60, -103],
+  QNC: [0, -22],
 };
 export async function loadModels(loader) {
   return Promise.all(
@@ -19,6 +20,30 @@ export async function loadModels(loader) {
         if (name === "Brick") o.material = textures.brick;
         if (name === "Ribbon glazing") o.material = textures.windows;
         if (name === "Orientation tie") o.material.side = T.DoubleSide;
+        if (name === "Sedum") o.material = textures.grass;
+        if (name === "Slate") {
+          o.material = textures.stone.clone();
+          o.material.color.set(0x696970);
+        }
+        if (
+          name === "Reflective insulating glass" ||
+          name === "Blue curtain glass"
+        ) {
+          o.material = textures.glass.clone();
+          o.material.color.set(
+            name.startsWith("Reflective") ? 0x617a8e : 0x50677a,
+          );
+          o.material.envMapIntensity = 1.04;
+          o.material.roughness = 0.116;
+        }
+        if (name === "Steel enamel") {
+          o.material.color.set(0xededeb);
+          o.material.emissive.set(0x525354);
+        }
+        if (name === "Cleanroom orange") {
+          o.material.emissive.set(0x992409);
+          o.material.emissiveIntensity = 0.85;
+        }
         o.castShadow = o.receiveShadow = true;
       });
       scene.userData.range = 300;

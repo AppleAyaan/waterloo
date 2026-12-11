@@ -79,9 +79,9 @@ for t, p in ways:
     if (
         t.get("building")
         and t["building"] not in ["roof", "no", "bridge"]
-        or t.get("name") == "M4"
+        and t.get("name") != "M4" and t.get("ref") != "M4"
     ):
-        ref = t.get("ref") or {"Mathematics 3": "M3", "M4": "M4"}.get(t.get("name"), "")
+        ref = t.get("ref") or {"Mathematics 3": "M3"}.get(t.get("name"), "")
         out["buildings"].append(
             [
                 ref,
