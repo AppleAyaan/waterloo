@@ -71,3 +71,7 @@ The [roof](https://earth.google.com/web/@43.47117708,-80.54412157,341a,162d,35y,
 
 - [Dana Porter from the southwest](https://earth.google.com/web/@43.46972408,-80.54226519,340a,97d,35y,31h,60t,0r/) and [northeast](https://earth.google.com/web/@43.46972408,-80.54226519,340a,97d,35y,211h,60t,0r/), the [Daily Bulletin](https://uwaterloo.ca/daily-bulletin/2022-07-18) and the library photographs above informed the arched podium, folded roof and narrow stack windows.
 - [Math 3 exterior](https://commons.wikimedia.org/wiki/File:University_of_Waterloo_Mathematics_3.jpg), [access guide](https://uwaterloo.ca/accessibility/getting-around/building-accessibility/mathematics-3-m3), [southwest](https://earth.google.com/web/@43.47319023,-80.54408112,340a,92d,35y,31h,60t,0r/) and [northeast](https://earth.google.com/web/@43.47319023,-80.54408112,340a,92d,35y,211h,60t,0r/) informed the stair glazing, copper-coloured bays and distinct raised plinth on the long east facade.
+
+## Science buildings
+
+- [ZAS Architects](https://www.zasa.com/science-teaching-uwaterloo) shows the stepped STC curtain walls, the patterned band and the masonry stair tower. [Teeple Architects](https://teeplearch.com/portfolio/centre-for-environmental-and-information-technology/) and the [Earth Sciences Museum](https://uwaterloo.ca/earth-sciences-museum/visitors) informed the EIT study. See the exterior elevations in the [model catalogue](https://github.com/hanzpo/waterloo/blob/main/models/README.md). Masonry uses the CC0 [Yellow Brick](https://polyhaven.com/a/yellow_brick) material.

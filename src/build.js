@@ -44,7 +44,7 @@ function linear(n) {
   return t;
 }
 function surface(id, n, scale) {
-  const alt = ["wood", "pavers", "shingle", "ballast"].includes(id);
+  const alt = ["buff", "wood", "pavers", "shingle", "ballast"].includes(id);
   const map = texture(alt ? "art/" + n + "-Diffuse" : n);
   const mat = new T.MeshStandardMaterial({ map, side: T.DoubleSide });
   if (id !== "tile") {
@@ -59,6 +59,7 @@ function surface(id, n, scale) {
 }
 export function prepare() {
   for (const [id, n, scale] of [
+    ["buff", "yellow_brick", 2.36],
     ["wood", "wood_floor", 3.3],
     ["ballast", "gravel_stones", 1.65],
     ["pavers", "concrete_pavers_02", 2.74],

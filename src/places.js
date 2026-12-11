@@ -68,6 +68,8 @@ export function arrival(place, exit = false) {
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] = {
     DC: [22, -0.09],
+    STC: [37, -0.229, -0.563],
+    EIT: [24, -0.26, 3.22],
     MC: [22, -0.245, 0.166],
     LIB: [43, -0.298, -0.401],
     PSE: [21, -0.15],

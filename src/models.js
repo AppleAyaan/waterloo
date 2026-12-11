@@ -4,6 +4,8 @@ import { textures } from "./build";
 // The GLBs are in metres around local project origins. Apply the same scanned
 // materials as the landscape without copying the images into every model.
 export const models = {
+  STC: [11, 68],
+  EIT: [160, 22],
   LIB: [62, 190],
   M3: [103, -220],
   MC: [60, -103],
@@ -20,6 +22,7 @@ export async function loadModels(loader) {
         const name = o.material.name;
         if (name === "Board formed concrete") o.material = textures.stone;
         if (name === "Brick") o.material = textures.brick;
+        if (name === "Buff masonry") o.material = textures.buff;
         if (name === "Ribbon glazing") o.material = textures.windows;
         if (name === "Orientation tie") o.material.side = T.DoubleSide;
         if (name === "Sedum") o.material = textures.grass;

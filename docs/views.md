@@ -27,3 +27,7 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 ![M3 in the game](views/M3.jpg)
 
 ![LIB in the game](views/LIB.jpg)
+
+![STC in the game](views/STC.jpg)
+
+![EIT in the game](views/EIT.jpg)
