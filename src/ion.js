@@ -83,7 +83,7 @@ function cab(b, s) {
     1.05,
     0.23,
     s === 1 ? 0 : PI,
-    s === 1 ? "301  FAIRWAY" : "301  CONESTOGA",
+    "301  FAIRWAY",
     "#11171b",
     "#ffb53a",
   );
@@ -164,62 +164,4 @@ export function vehicle(i) {
     b.box(0, 5.64, 0.55, 1.77, 0.083, 0.21, ink);
   }
   return b.finish();
-}
-
-export function station(b) {
-  const a = -1.419,
-    x = 309.95,
-    z = -124,
-    s = Math.sin(a),
-    c = Math.cos(a);
-  const point = (u, d) => [x + u * c + d * s, z - u * s + d * c];
-  const panel = (u, y, offset, w, h, d, col, m) => {
-    const [X, Z] = point(u, offset);
-    b.box(X, y, Z, w, h, d, col, a, 0, 0, m);
-  };
-  const colors = [0xd4d5bf, 0x526562, 0x273f43, 0x7f9785, 0x91978c, 0x28363a];
-  panel(0, 2.99, 0, 5.06, 5.72, 0.64, steel, t.zinc);
-  for (let i = 0; i < 5; i++)
-    for (let j = 0; j < 5; j++) {
-      panel(
-        i - 2,
-        0.75 + j * 1.13,
-        0,
-        0.994,
-        1.117,
-        0.69,
-        colors[(i * 3 + j * 5 + i * j) % 6],
-        t.painted,
-      );
-    }
-  for (const side of [1, -1]) {
-    const [X, Z] = point(0, 0.36 * side);
-    b.sign(
-      X,
-      5.27,
-      Z,
-      5,
-      0.83,
-      side === 1 ? a : a + PI,
-      "ion    University of Waterloo    GRT",
-      "#19252a",
-    );
-  }
-  b.walls.add(point(-2.5, 0), point(2.5, 0), 0.34);
-  for (const k of [-1, 1]) {
-    panel(13 * k, 3.52, 0, 21, 0.15, 3.07, steel, t.zinc);
-    panel(13 * k, 3.61, 0, 21, 0.11, 3.15, 0x395950, t.glass);
-    for (let j = 4; j <= 24; j += 4) {
-      const u = k * j;
-      panel(u, 1.79, 0, 0.15, 3.46, 0.15, steel, t.zinc);
-      panel(u, 3.34, 0, 0.11, 0.16, 3, ink);
-      if (j < 24) {
-        panel(u + k * 2, 3.43, 0.94, 3.31, 0.036, 0.12, white, t.lit);
-        const [X, Z] = point(u + k * 2, 0.03);
-        b.wall(point(u, 0), point(u + k * 4, 0), 0.37, 2.73, t.atrium);
-        b.box(X, 0.67, Z, 3.41, 0.12, 0.71, steel, a);
-        b.walls.add(point(u, 0), point(u + k * 4, 0), 0.32);
-      }
-    }
-  }
 }

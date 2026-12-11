@@ -33,3 +33,38 @@ test("ION dwells without jumping on either side of the stop", () => {
     assert.ok(step >= 0 && step < 0.195001);
   }
 });
+
+import { location, point, length, deck, heightAt } from "../src/island.js";
+import { groundY } from "../src/motion.js";
+import { byId, arrival } from "../src/places.js";
+
+test("both tracks maintain boarding clearance along one continuous island", () => {
+  for (const offset of [-6.5, 0]) {
+    const line = railLine(data.rail, offset);
+    const side = offset < 0 ? -1 : 1;
+    let count = 0;
+    for (let d = line.station - 50; d < line.station + 60; d += 0.25) {
+      const p = line.sample(d);
+      const [s, r] = location(p.x, p.z);
+      if (s < 0 || s > length) continue;
+      assert.ok(Math.abs(side * r - 3.81) < 0.001);
+      if (s >= 7.1 && s <= length - 5.5) {
+        const gap = side * r - 1.392 - 2.3;
+        assert.ok(gap > 0.08 && gap < 0.15);
+        count++;
+      }
+    }
+    assert.ok(count > 260);
+  }
+  const { x, z } = arrival(byId.ION);
+  assert.equal(groundY(x, z), deck);
+  for (const r of [-1, 1]) {
+    let prior = 0;
+    for (let s = -1; s < length + 1; s += 0.05) {
+      const height = groundY(...point(s, r));
+      assert.ok(Math.abs(height - heightAt(s)) < 0.0001);
+      assert.ok(Math.abs(height - prior) < 0.005);
+      prior = height;
+    }
+  }
+});

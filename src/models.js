@@ -4,6 +4,7 @@ import { textures } from "./build";
 // The GLBs are in metres around local project origins. Apply the same scanned
 // materials as the landscape without copying the images into every model.
 export const models = {
+  ION: [316.6, -120.01],
   E5: [379, -40],
   E6: [484, -4],
   PSE: [416, -33],
@@ -57,7 +58,7 @@ export async function loadModels(loader) {
           o.material.emissive.set(0x992409);
           o.material.emissiveIntensity = 0.85;
         }
-        if (name === "Atrium laminate") {
+        if (name === "Atrium laminate" || name === "Heated glazing") {
           o.material = textures.atrium.clone();
           o.material.opacity = 0.27;
           o.material.depthWrite = false;

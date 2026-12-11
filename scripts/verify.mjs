@@ -76,9 +76,14 @@ try {
     const { groundY } = await import("/src/motion.js");
     const { mcLanding } = await import("/src/mc-floor.js");
     const { sitePoint } = await import("/src/engineering.js");
+    const { point } = await import("/src/island.js");
     const { x, z } = mcLanding;
     g.travel(g.byId.MC);
     for (const [name, route] of [
+      ...[-1, 1].map((r) => [
+        "ION platform " + r,
+        [point(-10, r), point(81, r)],
+      ]),
       [
         "E5 north walk",
         [

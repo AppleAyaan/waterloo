@@ -1,3 +1,4 @@
+import { fitTrack } from "./island.js";
 import { CatmullRomCurve3, Vector3 } from "three";
 export const wheelbase = 6.04;
 
@@ -22,6 +23,7 @@ export function railLine(ways, offset) {
       v = center.getTangentAt(u);
     pt.x += v.z * offset;
     pt.z -= v.x * offset;
+    fitTrack(pt, offset < 0);
     distance.push(i ? distance[i - 1] + pt.distanceTo(table[i - 1]) : 0);
     table.push(pt);
   }
@@ -42,7 +44,7 @@ export function railLine(ways, offset) {
   return {
     sample,
     length: distance[n],
-    station: distance[table.findIndex((p) => p.z >= -125)],
+    station: distance[table.findIndex((p) => p.z >= -126.79)],
   };
 }
 export function articulated(line) {

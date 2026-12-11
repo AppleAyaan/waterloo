@@ -76,3 +76,7 @@ Approach MC on foot from the Rock Garden, pink tie stair or northwest landing. E
 ## Comparing views
 
 Run `node scripts/street-view.mjs 'EXPANDED_GOOGLE_MAPS_URL'` with a Street View address copied from the browser. This prints the camera position in campus metres, yaw and pitch in radians, the panorama link and its preview when present. Check the capture date and compare against a second source. For example, Ring Road coverage at STC shows construction. Keep plans and survey imagery out of the game bundle.
+
+### East campus walks
+
+Travel to Engineering 5 for the two west stair flights. The lower walk branches north at the foot of the stair. The upper walk bends south towards the bridge. At Pearl Sullivan Engineering, walk straight through either set of south doors to explore the atrium and take the cross corridor out to the east. The upper flights are scenery. The ION destination starts on the central platform. Use the north ramp for the bus platforms and the south ramp for Laurel Trail. See the [editable station](models/ION.blend) and [building catalogue](models/README.md).

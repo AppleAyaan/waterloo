@@ -1,4 +1,5 @@
-import { vehicle, station } from "./ion";
+import { station } from "./station";
+import { vehicle } from "./ion";
 import { articulated, displacement, railLine } from "./rail";
 import { textures as t } from "./build";
 
@@ -27,7 +28,7 @@ function lay(b, line, side) {
     }
     strip(0, 5.71, 0.022, 0.022, 0x292525);
     strip(0, 6.32, 0.017, 0.017, 0x362c27);
-    if (crossing) {
+    if (crossing || (a.z > -189 && a.z < -171) || Math.abs(a.z + 80) < 3.1) {
       for (const [k, w] of [
         [0, 1.26],
         [-1.34, 1.035],
@@ -41,7 +42,13 @@ function lay(b, line, side) {
       }
     }
     if (d % 9 === 0) b.pole(a.x, 6.01, a.z, 0.019, 0.61, 0x383837);
-    if (side === 1 && d % 39 === 0 && !crossing && Math.abs(a.z - 24) > 8) {
+    if (
+      (a.z < -190 || a.z > -68) &&
+      side === 1 &&
+      d % 39 === 0 &&
+      !crossing &&
+      Math.abs(a.z - 24) > 8
+    ) {
       const [x, z] = left(-3.25);
       b.pole(x, 3.64, z, 0.224, 7.27, 0x555b5c);
       b.pole(x, 0.25, z, 0.51, 0.51, 0x898783);
@@ -50,18 +57,6 @@ function lay(b, line, side) {
         const [X, Z] = left(k);
         b.tube([x, 7, z], [X, 6.56, Z], 0.046, 0x474645);
         b.pole(X, 6.16, Z, 0.044, 0.86, 0x464341);
-      }
-    }
-    if (a.z > -162 && a.z < -88) {
-      strip(side * 3.24, 0.109, 3.15, 0.23, 0xbab9b1);
-      strip(side * 1.93, 0.233, 0.43, 0.019, 0xf1c440);
-      strip(side * 1.67, 0.221, 0.108, 0.023, 0x777570);
-      if (side === 1 && a.z > -144 && a.z < -103) {
-        strip(3.51, 3.49, 3.16, 0.15, 0x45616e, t.zinc);
-        if (d % 9 === 0) {
-          const [x, z] = left(3.81);
-          b.pole(x, 1.8, z, 0.16, 3.46, 0x676968);
-        }
       }
     }
   }

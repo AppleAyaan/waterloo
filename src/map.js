@@ -1,3 +1,4 @@
+import { point, length as islandLength } from "./island.js";
 import { outlets } from "./directory";
 import { byId, places, scooters, distance } from "./places";
 import { width } from "./grounds";
@@ -35,6 +36,8 @@ export function maps(data, player, go, close, notify, peers) {
     line(p, width(t) > 4 ? "#65716d" : "#3f4d49", width(t) * 0.81),
   );
   data.rail.forEach((p) => line(p, "#75c6df", 2));
+  line([point(-14, -3.81), point(islandLength + 12, -3.81)], "#75c6df", 2);
+  line([point(0), point(islandLength)], "#f8d671", 4.45);
   data.buildings.forEach(([id, , , , p]) =>
     line(p, id ? "#808884" : "#515d5c"),
   );
