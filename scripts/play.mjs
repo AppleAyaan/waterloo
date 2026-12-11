@@ -65,6 +65,26 @@ try {
     await key("m");
     await page.locator("#list button").filter({ hasText: place.name }).click();
     await page.locator("#travel").click();
+    if (place.id === "MC") {
+      await page.keyboard.down("Shift");
+      await page.keyboard.down("w");
+      const reach = async (id, text) =>
+        page.locator(id).filter({ hasText: text }).waitFor({ timeout: 16000 });
+      await reach("#location", "MC second floor");
+      await reach("#action", "Up to MC 3");
+      await page.keyboard.up("w");
+      await page.keyboard.up("Shift");
+      await key("e");
+      await reach("#location", "MC third floor");
+      await reach("#action", "Down to MC 2");
+      await key("e");
+      await reach("#location", "MC second floor");
+      await page.keyboard.down("w");
+      await reach("#location", place.name);
+      await page.keyboard.up("w");
+      console.log("Walked through MC and returned via the same opening");
+      continue;
+    }
     await walkTo("Enter");
     await page.waitForFunction(
       (label) => document.querySelector("#location").textContent === label,

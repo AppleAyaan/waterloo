@@ -559,8 +559,8 @@ export function fitOut(b, place, actions, layout, table, couch) {
       b.box(x, 0.824, 0.74, 0.037, 0.089, 1.76, 0x70201a);
     b.sign(15.2, 3.1, -2.01, 3.94, 0.6, PI / 2, "Tim Hortons   ↑", "#972024");
   } else if (id === "MC") {
-    install(list[0], 28, -18.82, 7.84);
-    install(list[1], -24, 22.26, 6, PI);
+    install(list[0], 33.18, -6.969, 5.14, Math.PI);
+    install(list[1], -23.955, 5.998, 7.638);
   } else if (id === "LIB") install(list[0], 11, 8, 6.8);
   else if (id === "SLC")
     greatHall(b, list, install, table, couch, actions, layout);

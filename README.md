@@ -49,7 +49,7 @@ The Cloudflare Vite plugin builds the static assets under .cloudflare/output. Wi
 - src/motion.js runs a fixed 90 Hz controller with turn rate limits, acceleration and braking, swept movement in small steps, and a grid of nearby collision segments.
 - src/people.js uses a skinned human and blends idle, walk, glance and wave. Walk phase follows actual distance. Run adds stride, knee, elbow and torso offsets. Mount and dismount blend limb targets toward the scooter.
 - src/build.js batches static shapes by material and spatial cell. src/architecture.js builds facades. src/grounds.js follows the mapped paths and ION alignment. The train stops on a simulated cycle.
-- src/inside.js contains separately loaded interior scenes. The scale and layouts are approximate. Only the public spaces represented in each scene are walkable. Some rooms and storefronts are scenery. MC and QNC use editable Blender models. Most secondary buildings use procedural architecture following mapped outlines. Terrain is mostly flat. This game is unsuitable for real-world navigation.
+- src/inside.js contains separately loaded interior scenes. The scale and layouts are approximate. Only the public spaces represented in each scene are walkable. Some rooms and storefronts are scenery. The [model catalogue](models/README.md) distinguishes editable Blender scenes from the remaining mapped shells. Most secondary buildings use procedural architecture following mapped outlines. Terrain is mostly flat. This game is unsuitable for real-world navigation.
 - See [references and credits](public/credits.md) for source links. No university photos, restricted plans or private login data are distributed.
 
 ## Rebuilding the geographic data
@@ -61,3 +61,11 @@ mkdir -p .refs
 curl -fL 'https://api.openstreetmap.org/api/0.6/map?bbox=-80.5535,43.464,-80.535,43.477' -o .refs/osm
 python3 scripts/map.py
 ```
+
+## Walk-through entrances
+
+Approach MC on foot from the Rock Garden, pink tie stair or northwest landing. Each doorway opens to its own second-floor approach. Use the stairs prompt at the south cross-corridor to reach level 3. Returning places you at the same junction. Other buildings still use interaction prompts. Stair heights and moving leaves are game adaptations. See [interior sources](public/credits.md#mc-interior-study).
+
+## Comparing views
+
+Run `node scripts/street-view.mjs 'EXPANDED_GOOGLE_MAPS_URL'` with a Street View address copied from the browser. This prints the camera position in campus metres, yaw and pitch in radians, the panorama link and its preview when present. Check the capture date and compare against a second source. For example, Ring Road coverage at STC shows construction. Keep plans and survey imagery out of the game bundle.

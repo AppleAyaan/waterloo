@@ -33,3 +33,11 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 ![EIT in the game](views/EIT.jpg)
 
 ![B1 in the game](views/B1.jpg)
+
+## MC walk-through
+
+| Rock Garden | Pink tie |
+| --- | --- |
+| ![2085](views/MC-2085.jpg) | ![2095](views/MC-2095.jpg) |
+
+![Comfy Lounge](views/MC-Comfy.jpg)

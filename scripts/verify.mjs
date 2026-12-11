@@ -71,6 +71,65 @@ try {
           failures.push([place.id, a.name, "obstruction"]);
       });
     }
+    // Run the real steering and collision solver through each MC doorway,
+    // around its turns to the 2084 junction and back out again.
+    const { groundY } = await import("/src/motion.js");
+    const { mcLanding } = await import("/src/mc-floor.js");
+    const { x, z } = mcLanding;
+    g.travel(g.byId.MC);
+    for (const [name, route] of [
+      [
+        "2085",
+        [
+          [63.45, -52],
+          [x, z],
+        ],
+      ],
+      [
+        "2095",
+        [
+          [26, -70.22],
+          [43, -70.22],
+          [43, z],
+          [x, z],
+        ],
+      ],
+      [
+        "2075",
+        [
+          [25, -144.24],
+          [40.15, -144.24],
+          [40.15, z],
+          [x, z],
+        ],
+      ],
+    ]) {
+      const [a, b] = route[0];
+      p.place(a, b, Math.atan2(route[1][0] - a, route[1][1] - b));
+      for (const [u, v] of [
+        ...route.slice(1),
+        ...route.slice(0, -1).reverse(),
+      ]) {
+        for (let i = 0; i < 2000 && Math.hypot(p.x - u, p.z - v) > 0.095; i++) {
+          const height = groundY(p.x, p.z);
+          p.step(
+            1 / 90,
+            { x: 0, y: 1, run: true },
+            Math.atan2(p.x - u, p.z - v),
+            g.world.walls,
+            false,
+          );
+          if (Math.abs(groundY(p.x, p.z) - height) > 0.06) {
+            failures.push([name, "step", p.x, p.z]);
+            break;
+          }
+        }
+        if (Math.hypot(p.x - u, p.z - v) > 0.1) {
+          failures.push([name, "passage", u, v, p.x, p.z]);
+          break;
+        }
+      }
+    }
     g.travel(g.byId.BR);
     for (let i = 0; i < 810; i++)
       p.step(1 / 90, { x: 0, y: 1, run: true }, 0.34, g.world.walls, false);

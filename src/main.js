@@ -1,3 +1,5 @@
+import { installMath } from "./math";
+import { inMath, mcDoors, mcLanding } from "./mc-floor";
 import { loadModels } from "./models";
 import { groundPlan } from "./footprints";
 import { dress } from "./set-dressing";
@@ -23,7 +25,8 @@ const $ = (id) => document.getElementById(id);
 const p = new Player(),
   panel = $("panel"),
   canvas = $("game");
-let renderer,
+let mathDoors,
+  renderer,
   renderFrame,
   scene,
   camera,
@@ -136,6 +139,16 @@ function setScene(inside) {
   cameraDistance = inside ? 2.3 : zoom;
 }
 function travel(place, exit = false) {
+  $("toast").style.opacity = 0;
+  if (exit && place.id === "MC") {
+    setScene(null);
+    yaw = Math.PI;
+    pitch = 0.05;
+    p.place(mcLanding.x, mcLanding.z, 0);
+    proximity();
+    hud();
+    return;
+  }
   if (p.board) {
     p.board.x = p.x;
     p.board.z = p.z;
@@ -158,7 +171,7 @@ function travel(place, exit = false) {
 }
 function enter(place, counter) {
   setScene(place);
-  yaw = place.id === "DC" ? PI / 2 : 0;
+  yaw = ["MC", "DC"].includes(place.id) ? PI / 2 : 0;
   pitch = ["DC", "PSE"].includes(place.id) ? -0.12 : 0.075;
   const zone = active.actions.filter((a) => a.store)[counter];
   if (zone) {
@@ -172,7 +185,8 @@ function enter(place, counter) {
   } else p.place(...active.start, yaw + PI);
   proximity();
   hud();
-  if (!zone && !place.store) notify("Gold · activities     /     Green · exit");
+  if (!zone && !place.store && place.id !== "MC")
+    notify("Gold · activities     /     Green · exit");
   else $("toast").style.opacity = 0;
   tone(262, 0.21);
 }
@@ -325,7 +339,10 @@ function proximity() {
           enter(byId.SLC);
           p.place(2.5, 9, PI);
         });
-      else offer("Go outside", () => travel(interior, true));
+      else
+        offer(interior.id === "MC" ? "Down to MC 2" : "Go outside", () =>
+          travel(interior, true),
+        );
     const zone = active.actions.reduce(
       (a, b) => (!a || distance(b, p) < distance(a, p) ? b : a),
       null,
@@ -364,15 +381,8 @@ function proximity() {
     );
     if (place && distance(place, p) < (place.store ? 2.44 : 3.6))
       offer("Enter " + place.interior, () => enter(place));
-    if (
-      !action &&
-      [
-        [35.59, -71.37],
-        [32.7, -144.3],
-        [89.17, -73.92],
-      ].some(([x, z]) => Math.hypot(x - p.x, z - p.z) < 2.5)
-    )
-      offer("Enter MC third floor", () => enter(byId.MC));
+    if (!action && distance(mcLanding, p) < 2.7)
+      offer("Up to MC 3 · Math C&D", () => enter(byId.MC));
     const near = scooters.find(
       (s) => distance(p, s) < 2.5 && !action && p.speed <= 3,
     );
@@ -535,7 +545,10 @@ function view(dt, now) {
   const sin = Math.sin(yaw),
     cos = Math.cos(yaw),
     cp = Math.cos(pitch);
-  let d = interior ? Math.min(2.85, zoom) : zoom + (p.board ? 1 : 0);
+  let d =
+    interior || inMath(p.x, p.z)
+      ? Math.min(2.85, zoom)
+      : zoom + (p.board ? 1 : 0);
   for (let t = 0.22; t < d; t += 0.16)
     if (
       active.walls.resolve(
@@ -583,6 +596,8 @@ function hud() {
   );
   const text =
     interior?.interior ||
+    (!interior && inMath(p.x, p.z) && "MC second floor") ||
+    (mcDoors.some((d) => distance(d, p) < 8) && byId.MC.name) ||
     (distance(near, p) < 72 ? near.name : "University of Waterloo");
   if ($("location").textContent !== text) $("location").textContent = text;
   const hint = p.board
@@ -633,6 +648,7 @@ function frame(now) {
   pose(dt);
   view(dt, now);
   if (!interior) {
+    mathDoors(p, dt);
     world.track(dt, p, tone);
     walkers(dt, p);
     flock(dt, p);
@@ -745,6 +761,7 @@ async function init() {
   scene.backgroundRotation.y = -0.29;
   scene.environmentRotation.y = -0.29;
   world = outdoors(data);
+  mathDoors = installMath(world);
   world.group.add(...buildings);
   active = world;
   scene.add(world.group);

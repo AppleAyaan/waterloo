@@ -1,3 +1,4 @@
+import { mathPerimeter } from "./mc-floor";
 import { models } from "./models";
 import { arcades, plazaShell } from "./retail";
 import { skywalk, engineeringWest } from "./crossing";
@@ -186,7 +187,8 @@ export function architecture(b, data) {
     const p = footprint;
     if (!p.length) continue;
     if (code === "E5") engineeringWest(b);
-    if (code !== "DC") b.walls.poly(p);
+    if (code === "MC") mathPerimeter(b.walls, p);
+    else if (code !== "DC") b.walls.poly(p);
     if (!code && plazaShell(name, p)) continue;
     if (!code && p.some(([x, z]) => x > 422 && x < 467 && z > 40 && z < 62)) {
       shops(b);

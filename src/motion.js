@@ -1,3 +1,4 @@
+import { mathHeight, mcDoors } from "./mc-floor.js";
 export const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const delta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -171,6 +172,20 @@ export class Player {
     this.x += this.vx * dt;
     this.z += this.vz * dt;
     walls.resolve(this, this.board ? 0.44 : 0.31);
+    if (this.board && !inside)
+      for (const door of mcDoors) {
+        const dx = this.x - door.x,
+          dz = this.z - door.z;
+        const depth = door.angle === 0 ? dz : -dx;
+        if (
+          depth >= 0 &&
+          depth < 0.59 &&
+          Math.abs(door.angle === 0 ? dx : dz) < door.width * 0.5 + 0.2
+        ) {
+          if (door.angle === 0) this.z = door.z + 0.59;
+          else this.x = door.x - 0.59;
+        }
+      }
     if (!inside) {
       const east = clamp((2 * this.x + this.z) / Math.sqrt(5), -677, 673);
       const south = clamp((-this.x + 2 * this.z) / Math.sqrt(5), -646, 650);
@@ -192,8 +207,7 @@ export class Player {
 // Cross-section of the west bank at Engineering 5. The average tread
 // slope keeps the camera steady as each foot moves up to the next riser.
 export function groundY(x, z) {
-  if (x >= 28.74 && x <= 35.61 && z >= -74.45 && z <= -68.32)
-    return clamp((x - 28.74) / 5.505, 0, 1) * 2.52;
+  if (x >= 28 && x < 87 && z < -58 && z > -147) return mathHeight(x, z);
   if (x < 355 || x > 370 || z < -71.25 || z > 1.75) return 0;
   if (Math.abs(z + 32.25) <= 4.725)
     return clamp((x - 357.1) / 7.632, 0, 1) * 3.12;

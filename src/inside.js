@@ -1,3 +1,4 @@
+import { thirdFloor } from "./math-third";
 import { shopFloor } from "./furnishings";
 import { fitOut } from "./retail";
 import { outlets } from "./directory";
@@ -14,7 +15,7 @@ export function room(place, data) {
   const [w, d, h] =
     {
       DC: [78, 121, 13],
-      MC: [75, 51, 3.85],
+      MC: [83.5, 49.5, 3.85],
       M3: [43, 40, 3.85],
       PSE: [22, 48, 22],
       SLC: [62, 38, 8.05],
@@ -41,8 +42,9 @@ export function room(place, data) {
     }
   }
   const zone = (name, x, z) => actions.push({ name, x, z });
-  const entrance = dc ? [37, 0] : [0, d / 2 - 2];
-  const start = dc ? [34.5, 0] : [0, d / 2 - 4.4];
+  const entrance = id === "MC" ? [28.55, -2.05] : dc ? [37, 0] : [0, d / 2 - 2];
+  const start =
+    id === "MC" ? [26.93, -2.05] : dc ? [34.5, 0] : [0, d / 2 - 4.4];
   b.floor(
     [
       [-w / 2, -d / 2],
@@ -70,26 +72,28 @@ export function room(place, data) {
       b.box(0, h - 0.012, z, w, 0.02, 0.017, 0x827d73);
   }
   const [ex, ez] = entrance;
-  b.box(
-    dc ? w / 2 - 0.18 : ex,
-    1.34,
-    dc ? ez : d / 2 - 0.18,
-    3.4,
-    2.7,
-    0.14,
-    blue,
-    dc ? PI / 2 : 0,
-  );
-  b.sign(
-    dc ? w / 2 - 0.27 : ex,
-    2.9,
-    dc ? ez : d / 2 - 0.27,
-    1.15,
-    0.4,
-    dc ? -PI / 2 : PI,
-    id === "SLCB" ? "LIFT" : "EXIT",
-    "#1d7045",
-  );
+  if (id !== "MC") {
+    b.box(
+      dc ? w / 2 - 0.18 : ex,
+      1.34,
+      dc ? ez : d / 2 - 0.18,
+      3.4,
+      2.7,
+      0.14,
+      blue,
+      dc ? PI / 2 : 0,
+    );
+    b.sign(
+      dc ? w / 2 - 0.27 : ex,
+      2.9,
+      dc ? ez : d / 2 - 0.27,
+      1.15,
+      0.4,
+      dc ? -PI / 2 : PI,
+      id === "SLCB" ? "LIFT" : "EXIT",
+      "#1d7045",
+    );
+  }
   function table(x, z, lab = false) {
     b.contact(x, z + 0.2, 3.91, 2.89, 0.012);
     b.box(x, 0.76, z, 2.4, 0.09, 1.28, wood);
@@ -214,111 +218,21 @@ export function room(place, data) {
     counter(3, 20, 6, "Course reserves");
     zone("Study at DC", -2, 15);
     zone("Study at DC", 9, 15);
-  } else if (id === "MC" || id === "M3") {
-    // Room blocks and corridors traced in the orientation of the MFCF diagrams.
-    const mc = id === "MC";
-    if (mc) {
-      for (const [x, label] of [
-        [-21, "3018"],
-        [-10, "3022"],
-        [1, "3027"],
-        [12, "3003"],
-      ]) {
-        block(x, -3, 10.85, 15, "MC " + label);
-        block(
-          x,
-          12,
-          10.85,
-          7,
-          "MC " +
-            { 3018: "3010", 3022: "3008", 3027: "3006", 3003: "3004" }[label],
-        );
-      }
-      block(-4, -18.8, 44, 8.5, "MC 3017  ·  Help Centre");
-      block(-33, -1, 6, 34, "MC 3015");
-      block(31, -1, 10, 7, "MC 3002A");
-      {
-        const z = 11;
-        b.sign(30, 2.7, z + 5, 6, 0.65, 0, "MC 3001   Comfy Lounge", "#9b3164");
-        for (let i = 0; i < 3; i++) couch(25 + i * 4, z);
-        table(29, z + 3);
-      }
-      for (const x of [-17.5, -6.5, 4.5, 15.5]) {
-        b.box(x, 1.67, 15.58, 3.36, 1.43, 0.11, 0x62412c);
-        b.box(x, 1.67, 15.649, 3.22, 1.32, 0.042, 0xb38662);
-        const clubs = [
-          "MathSoc",
-          "Math C&D",
-          "Hackathon",
-          "Chess Club",
-          "WICS",
-          "Orientation",
-          "Math News",
-        ];
-        for (let j = 0; j < 7; j++) {
-          const u = x - 1.316 + j * 0.438,
-            v = 1.4 + rand() * 0.48;
-          b.box(
-            u,
-            v,
-            15.689,
-            0.396,
-            0.56,
-            0.012,
-            [0xf6eee0, 0xf6afc9, 0xf6cb58, 0xc0deec][j % 4],
-            0,
-            0,
-            rand() * 0.1 - 0.05,
-          );
-          b.sign(
-            u,
-            v + 0.146,
-            15.699,
-            0.38,
-            0.13,
-            0,
-            clubs[j],
-            j % 3 === 0 ? "#a9295c" : "#263446",
-          );
-          for (let k = 0; k < 5; k++)
-            b.box(
-              u,
-              v - 0.056 * k,
-              15.697,
-              0.304 * rand() + 0.03,
-              0.013,
-              0.003,
-              0x534840,
-            );
-        }
-      }
-      b.box(0, 3.06, 17.6, 5, 0.48, 0.12, metal);
-      b.sign(
-        0,
-        3.06,
-        17.67,
-        4.95,
-        0.44,
-        0,
-        "←  Help Centre     |     Comfy Lounge    →",
-        "#412336",
-      );
-      for (let x of [-2, 2]) b.pole(x, 3.58, 17.6, 0.022, 0.56, metal);
-      zone("Take a break in Comfy", 25, 12);
-    } else {
-      for (const [x, z, W, D, n] of [
-        [-12, -8, 8, 15, 2134],
-        [-4, -8, 7.8, 15, 2101],
-        [3, -4, 6, 7, 2102],
-        [3, -12, 6, 7, 2119],
-        [10, -7, 7.8, 12, 2103],
-      ])
-        block(x, z, W, D, "M3 " + n);
-      for (let i = 0; i < 9; i++)
-        block(-16 + i * 4, -18.6, 3.93, 2.6, "M3 " + (2129 - i * 2));
-      for (let i = 0; i < 4; i++) table(-13 + 7 * i, 8, true);
-      zone("Work on a problem set", 1, 10);
-    }
+  } else if (id === "MC") {
+    thirdFloor(b, { wall, table, couch, zone });
+  } else if (id === "M3") {
+    for (const [x, z, W, D, n] of [
+      [-12, -8, 8, 15, 2134],
+      [-4, -8, 7.8, 15, 2101],
+      [3, -4, 6, 7, 2102],
+      [3, -12, 6, 7, 2119],
+      [10, -7, 7.8, 12, 2103],
+    ])
+      block(x, z, W, D, "M3 " + n);
+    for (let i = 0; i < 9; i++)
+      block(-16 + i * 4, -18.6, 3.93, 2.6, "M3 " + (2129 - i * 2));
+    for (let i = 0; i < 4; i++) table(-13 + 7 * i, 8, true);
+    zone("Work on a problem set", 1, 10);
   } else if (id === "PSE") {
     engineering(b, d);
     for (let z = -18; z < 16; z += 5) table(-6, z);

@@ -10,7 +10,7 @@ This is an independent game. Locations, operating details, transit timing, activ
 
 - [University of Waterloo campus map](https://uwaterloo.ca/map/) and [campus landmarks](https://uwaterloo.ca/news/10-waterloo-landmarks-shape-student-experience) for the Davis Centre, SLC, Dana Porter, Ring Road and Pearl Sullivan Engineering.
 - [Math alumni photo quiz](https://uwaterloo.ca/math-alumni-newsletter/news/m4-update-springsummer-2026) for the MC facade, M3 glazing and DC interior.
-- [Waterloo Facilities floor plan directory](https://uwaterloo.ca/facilities/floor-plans). The MC and DC PDF requests redirected to sign-in. Public diagrams below informed the walkable areas instead.
+- [Waterloo Facilities floor plan directory](https://uwaterloo.ca/facilities/floor-plans). The MC drawings were supplied privately. The DC and STC PDF links require sign-in. Public diagrams and photographs informed their current approximations.
 - [Math Faculty Computing Facility floor maps](https://uwaterloo.ca/math-faculty-computing-facility/about/location-and-maps) for MC level 3 and M3 level 2. The lab blocks, Comfy Lounge, C&D and selected room numbers follow these diagrams.
 - [Davis Centre Library main floor](https://clickable-floor-plans.lib.uwaterloo.ca/maps/davis-centre/dc-main) and [Dana Porter Library main floor](https://clickable-floor-plans.lib.uwaterloo.ca/maps/dana-porter/dp-main) for stacks, counters, study areas and room groupings.
 - [Lazeez locations](https://lazeezshawarma.com/locations) for 170 University Avenue West. The game uses the mapped storefront. The shop interior is imagined.
@@ -46,6 +46,10 @@ I checked the approaches in [Google Maps aerial imagery](https://www.google.com/
 ## Student Life Centre
 
 The [WUSA membership map, p. 18](https://wusa.ca/wp-content/uploads/2024/09/WUSA-Membership-Pocketbook-Final.pdf#page=18) shows the two public levels, including the placement of the food court and multi-purpose room. A [later edition](https://wusa.ca/wp-content/uploads/2024/09/Student-Handbook_2025_Digital.pdf#page=18) labels the Bomber and the convenience store. See also [campus accessibility](https://uwaterloo.ca/accessibility/catalogs/building-accessibility/slc-student-life-centre), [WUSA Thrift](https://wusa.ca/wusa-thrift/) and the [Bike Centre](https://wusa.ca/services/student-run-services/bike-centre/). Both SLC Facilities drawings required a university login. The game compresses the footprint and represents the change of floor via a lift.
+
+## MC interior study
+
+The author supplied all six Facilities drawings for local review. The level 2 and 3 studies use the sheets dated December 2024 and May 2023. The [faculty room guide](https://uwaterloo.ca/math-faculty-computing-facility/about/location-and-maps) and [W Store directory](https://wstore.uwaterloo.ca/pages/location-hours) informed the room uses. The [faculty tour](https://www.youtube.com/watch?v=MdxYAg8QEA8&t=123s) shows the lounge chairs, window rails, display and Math C&D. Public circulation, heights, stair details and furniture have been adapted for play. The drawings are not distributed.
 
 ## MC elevation study
 

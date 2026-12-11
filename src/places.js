@@ -71,7 +71,7 @@ export function arrival(place, exit = false) {
     B1: [16, -0.143, 1.017],
     STC: [18, -0.211, -1.347],
     EIT: [24, -0.26, 3.22],
-    MC: [22, -0.245, 0.166],
+    MC: [22, -0.106, 0],
     LIB: [43, -0.298, -0.401],
     PSE: [21, -0.15],
     SLC: [14, -0.09],
@@ -94,7 +94,7 @@ export function arrival(place, exit = false) {
 
 // Secondary approaches share the destination but retain the door for the return trip.
 export const entries = [
-  ...places.filter((p) => p.interior),
+  ...places.filter((p) => p.interior && p.id !== "MC"),
   { ...byId.STC, x: 21.294, z: 87.03, angle: 0 },
   { ...byId.STC, x: 44.6, z: 94.49, angle: 0 },
 ];
