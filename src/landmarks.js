@@ -157,63 +157,6 @@ export function shops(b) {
     b.walls.add([x - 4.12, z + 0.44], [x + 4.12, z + 0.14]);
   }
 }
-// Each triangular folded-aluminium facet is flat shaded, rather than a decal.
-export function facets(b, a, c, height, west = false) {
-  const dx = c[0] - a[0],
-    dz = c[1] - a[1],
-    len = Math.hypot(dx, dz),
-    n = west ? Math.round(len / 5) : Math.max(1, Math.round(len / 5.15)),
-    rows = 10;
-  const point = (i, k, r = 0.21) => [
-    a[0] + (dx * i) / n + (dz * r) / len,
-    7.6 + ((height - 7.6) * k) / rows,
-    a[1] + (dz * i) / n - (dx * r) / len,
-  ];
-  for (let i = 0; i < n; i++)
-    for (let k = 0; k < rows; k++) {
-      if (
-        west
-          ? ((a[1] > 0 ? i === n - 1 : i === 0) && k < 7) || k === 8
-          : n >= 5 &&
-            ((i === Math.floor(n * 0.28) && k < 6) ||
-              (dz > -0.8 &&
-                dx < 0 &&
-                k % 3 !== 2 &&
-                k < 5 &&
-                i > 0 &&
-                i < n - 1))
-      )
-        continue;
-      const corners = [
-        point(i, k),
-        point(i + 1, k),
-        point(i + 1, k + 1),
-        point(i, k + 1),
-      ];
-      const apex = point(i + 0.5, k + 0.5, 0.66);
-      for (let j = 0; j < 4; j++) {
-        const p = corners[j],
-          q = corners[(j + 1) % 4];
-        const mesh = (facetMaterial[j] ??= new T.MeshStandardMaterial({
-          color: [0x7e949e, 0xadc3cb, 0xe4edf0, 0xced8dd][j],
-          roughness: 0.36,
-          metalness: 0.28,
-          side: T.DoubleSide,
-        }));
-        b.face(
-          [p, q, apex],
-          mesh,
-          [
-            [0, 0],
-            [1, 0],
-            [0.5, 1],
-          ],
-          [0, 1, 2],
-        );
-      }
-    }
-}
-const facetMaterial = [];
 export function slc(b) {
   b.box(-18.45, 3.41, -123, 3.28, 0.31, 31, silver);
   for (let z = -112; z > -144; z -= 5.8)

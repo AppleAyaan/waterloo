@@ -46,7 +46,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | EC4 | East Campus 4 | Pending |  |
 | EV2 | Environment 2 | Pending |  |
 | EV1 | Environment 1 | Pending |  |
-| E5 | Engineering 5 | Pending |  |
+| E5 | Engineering 5 | [Blender](E5.blend) | [NE](https://earth.google.com/web/@43.47288076,-80.54005045,340a,149d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47288076,-80.54005045,340a,149d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47288076,-80.54005045,340a,149d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47288076,-80.54005045,340a,149d,35y,31h,60t,0r) |
 | EC5 | East Campus 5 | Pending |  |
 | TC | Tatham Centre for Co-operative Education and Career Action | Pending |  |
 | V1 | Student Village 1 Central Complex | Pending |  |
@@ -56,14 +56,14 @@ The table lists mapped records with codes. Earth links show the reference angles
 | DWE | Douglas Wright Engineering Building | Pending |  |
 | MKV | Mackenzie King Village | Pending |  |
 | ERC | Energy Research Centre | Pending |  |
-| E6 | Engineering 6 | Pending |  |
+| E6 | Engineering 6 | [Blender](E6.blend) | [NE](https://earth.google.com/web/@43.47298908,-80.53867543,340a,93d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47298908,-80.53867543,340a,93d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47298908,-80.53867543,340a,93d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47298908,-80.53867543,340a,93d,35y,31h,60t,0r) |
 | EV3 | Environment 3 | Pending |  |
 | QNC | Mike & Ophelia Lazaridis Quantum Nano Centre | [Blender](QNC.blend) | [Elevation study](../public/credits.md#qnc-elevation-study) |
 | EIT | Centre for Environmental and Information Technology | [Blender](EIT.blend) | [NE](https://earth.google.com/web/@43.47147357,-80.54211088,340a,141d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47147357,-80.54211088,340a,141d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47147357,-80.54211088,340a,141d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47147357,-80.54211088,340a,141d,35y,31h,60t,0r) |
 | GSC | General Services Complex | Pending |  |
 | STC | Science Teaching Complex | [Blender](STC.blend) | [NE](https://earth.google.com/web/@43.47048437,-80.54349239,340a,130d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47048437,-80.54349239,340a,130d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47048437,-80.54349239,340a,130d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47048437,-80.54349239,340a,130d,35y,31h,60t,0r) |
 | AHS | Applied Health Sciences Expansion Building | Pending |  |
-| PSE | Pearl Sullivan Engineering Building | Pending |  |
+| PSE | Pearl Sullivan Engineering Building | [Blender](PSE.blend) | [NE](https://earth.google.com/web/@43.47298107,-80.53940433,340a,164d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47298107,-80.53940433,340a,164d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47298107,-80.53940433,340a,164d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47298107,-80.53940433,340a,164d,35y,31h,60t,0r) |
 | REN | Renison University College | Pending |  |
 | M3 | Mathematics 3 | [Blender](M3.blend) | [NE](https://earth.google.com/web/@43.47319023,-80.54408112,340a,92d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47319023,-80.54408112,340a,92d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47319023,-80.54408112,340a,92d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47319023,-80.54408112,340a,92d,35y,31h,60t,0r) |
 | DC | Davis Centre | Pending |  |

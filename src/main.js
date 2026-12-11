@@ -1,3 +1,4 @@
+import { inAtrium } from "./engineering";
 import { multiplayer } from "./multiplayer";
 import { installMath } from "./math";
 import { inMath, mcDoors, mcLanding } from "./mc-floor";
@@ -329,6 +330,17 @@ const studied = new Map();
 function offer(name, fn) {
   action = { name, fn };
 }
+function study(id, name) {
+  if (performance.now() - (studied.get(id) ?? -Infinity) < 60000) {
+    notify("Take a break and come back in a minute");
+    return;
+  }
+  studied.set(id, performance.now());
+  money += 5;
+  $("cash").textContent = "$" + money.toFixed(2);
+  tone(627, 0.3);
+  notify(name + " · +$5");
+}
 function proximity() {
   action = null;
   if (p.board) {
@@ -366,18 +378,7 @@ function proximity() {
           buy();
           return;
         }
-        if (
-          performance.now() - (studied.get(interior.id) ?? -Infinity) <
-          60000
-        ) {
-          notify("Take a break and come back in a minute");
-          return;
-        }
-        studied.set(interior.id, performance.now());
-        money += 5;
-        $("cash").textContent = "$" + money.toFixed(2);
-        tone(627, 0.3);
-        notify(zone.name + " · +$5");
+        study(interior.id, zone.name);
       });
   } else {
     const place = entries.reduce(
@@ -388,6 +389,8 @@ function proximity() {
       offer("Enter " + place.interior, () => enter(place));
     if (!action && distance(mcLanding, p) < 2.7)
       offer("Up to MC 3 · Math C&D", () => enter(byId.MC));
+    if (!action && distance(p, { x: 398, z: -14.7 }) < 2.8)
+      offer("Study in the atrium", () => study("PSE", "Study in the atrium"));
     const near = scooters.find(
       (s) => distance(p, s) < 2.5 && !action && p.speed <= 3,
     );
@@ -606,6 +609,7 @@ function hud() {
   const text =
     interior?.interior ||
     (!interior && inMath(p.x, p.z) && "MC second floor") ||
+    (inAtrium(p.x, p.z) && "Pearl Sullivan Engineering · Atrium") ||
     (mcDoors.some((d) => distance(d, p) < 8) && byId.MC.name) ||
     (distance(near, p) < 72 ? near.name : "University of Waterloo");
   if ($("location").textContent !== text) $("location").textContent = text;

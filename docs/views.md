@@ -41,3 +41,11 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 | ![2085](views/MC-2085.jpg) | ![2095](views/MC-2095.jpg) |
 
 ![Comfy Lounge](views/MC-Comfy.jpg)
+
+![Lower path and stair cheek at E5](views/E5-north.jpg)
+
+![Inside the PSE concourse](views/PSE-hall.jpg)
+
+![E5 in the game](views/E5.jpg)
+
+![E6 in the game](views/E6.jpg)

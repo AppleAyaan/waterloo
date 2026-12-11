@@ -2,7 +2,7 @@ import { thirdFloor } from "./math-third";
 import { shopFloor } from "./furnishings";
 import { fitOut } from "./retail";
 import { outlets } from "./directory";
-import { library, engineering, shawarma } from "./atria";
+import { library, shawarma } from "./atria";
 import { Build, PI, textures as tx, rand, bounds } from "./build";
 const plaster = 0xd9d5c8,
   blue = 0x25616d,
@@ -17,7 +17,7 @@ export function room(place, data) {
       DC: [78, 121, 13],
       MC: [83.5, 49.5, 3.85],
       M3: [43, 40, 3.85],
-      PSE: [22, 48, 22],
+
       SLC: [62, 38, 8.05],
       SLCB: [46, 22, 3.78],
       LIB: [48, 49, 4],
@@ -233,10 +233,6 @@ export function room(place, data) {
       block(-16 + i * 4, -18.6, 3.93, 2.6, "M3 " + (2129 - i * 2));
     for (let i = 0; i < 4; i++) table(-13 + 7 * i, 8, true);
     zone("Work on a problem set", 1, 10);
-  } else if (id === "PSE") {
-    engineering(b, d);
-    for (let z = -18; z < 16; z += 5) table(-6, z);
-    zone("Study in the atrium", -4, 12);
   } else if (id === "LIB") {
     // Dana Porter main floor. South vestibule, central lounge, east reference stacks.
     block(-12, -19, 23, 10, "Library offices");

@@ -1,8 +1,9 @@
 import { mathPerimeter } from "./mc-floor";
+import { engineeringWalls } from "./engineering";
 import { models } from "./models";
 import { arcades, plazaShell } from "./retail";
 import { skywalk, engineeringWest } from "./crossing";
-import { shops, facets, slc, porter } from "./landmarks";
+import { shops, slc, porter } from "./landmarks";
 import { math } from "./math";
 import { davis } from "./davis";
 import { PI, textures as tx, bounds } from "./build";
@@ -56,7 +57,6 @@ function shell(b, p, levels, code, material, base = 0) {
     const angle = -Math.atan2(dz, dx);
     if (full && w > 3) {
       pane(b, a, c, base, h, levels * 2, code);
-      if (code === "PSE" && w > 6) facets(b, a, c, h);
     } else {
       b.wall(a, c, base, h, isBrick ? tx.brick : tx.stone);
       if (w >= 2.6) {
@@ -101,6 +101,8 @@ function landmark(b, p) {
     c = Math.cos(a);
   if (
     id === "STC" ||
+    id === "E5" ||
+    id === "PSE" ||
     id === "B1" ||
     id === "MC" ||
     id === "BR" ||
@@ -186,7 +188,12 @@ export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length) continue;
-    if (code === "E5") engineeringWest(b);
+    if (code === "E5") {
+      engineeringWest(b);
+      engineeringWalls(b.walls);
+      continue;
+    }
+    if (code === "PSE") continue;
     if (code === "MC") mathPerimeter(b.walls, p);
     else if (code !== "DC") b.walls.poly(p);
     if (!code && plazaShell(name, p)) continue;

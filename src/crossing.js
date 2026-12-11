@@ -1,6 +1,6 @@
 import * as T from "three";
 import { PI, textures as t } from "./build";
-import { facets } from "./landmarks";
+import { bank, foot, rise, flights, north, south, stairs } from "./engineering";
 const silver = 0xbabdb7,
   soffit = 0x999b95,
   graphite = 0x303a40,
@@ -167,60 +167,147 @@ export function skywalk(b) {
 }
 const steel = 0x737b7e;
 export function engineeringWest(b) {
-  // The large opening in the folded rainscreen is centred on the stair landing.
-  facets(b, [368.11, 8.28], [365.14, -32.37], 23.1, true);
-  facets(b, [365.14, -32.37], [363.96, -80.68], 23.1, true);
-  b.box(364.32, 23.47, -40, 1.23, 1.04, 71, graphite, 0.047);
-  const top = 3.12;
-  for (const s of [-1, 1]) {
-    const a = -32.25 + s * 4.72,
-      c = -32.25 + s * (s === 1 ? 34 : 39);
-    const x = (z) => 365.14 + (z + 32.37) * 0.047;
-    b.walls.add([x(c) - 7.33, c], [x(c), c]);
+  const center = (north + south) / 2,
+    width = south - north;
+  const concrete = 0xc4bcb0;
+  function surface(a, c, d, e, m = t.path) {
+    const vertices = [a, c, d, e];
+    b.face(
+      vertices,
+      m,
+      vertices.map(([x, y, z]) => [x, z + y * 0.34]),
+    );
+  }
+  function retaining(a, c, cap = 0.12) {
+    const [x, h, z] = a,
+      [u, k, v] = c,
+      length = Math.hypot(u - x, v - z);
     b.face(
       [
-        [x(a), top, a],
-        [x(c), top, c],
-        [x(c) - 7.33, 0.014, c],
-        [x(a) - 7.33, 0.014, a],
+        [x, -0.04, z],
+        [x, h + cap, z],
+        [u, k + cap, v],
+        [u, -0.04, v],
       ],
-      t.grass,
+      t.stone,
       [
         [0, 0],
-        [c - a, 0],
-        [c - a, 8],
-        [0, 8],
+        [0, h + cap],
+        [length, k + cap],
+        [length, 0],
       ],
     );
-    for (let i = 0; i < 7; i++) {
-      const z = a + s * (1 + i * 4);
-      b.pole(x(z) - 0.9, top + 0.34, z, 0.058, 1.16, graphite);
+    b.tube([x, h + cap, z], [u, k + cap, v], 0.118, concrete);
+    b.walls.add([x, z], [u, v], 0.086);
+  }
+  function rail(a, c) {
+    const [x, y, z] = a,
+      [u, k, v] = c;
+    b.tube([x, y + 0.97, z], [u, k + 0.97, v], 0.056, steel);
+    const count = Math.ceil(Math.hypot(u - x, v - z) / 1.66);
+    for (let j = 0; j <= count; j++) {
+      const r = j / count;
+      b.pole(
+        x + r * (u - x),
+        y + (k - y) * r + 0.461,
+        z + (v - z) * r,
+        0.049,
+        1.055,
+        steel,
+      );
     }
-    b.line(
-      [x(a) - 0.9, a],
-      [x(a) - 0.9, c],
-      top + 0.86,
-      0.054,
-      0.062,
-      graphite,
-    );
+    b.walls.add([x, z], [u, v], 0.037, false);
   }
-  for (let i = 0; i < 18; i++) {
-    const y = ((i + 1) * top) / 18,
-      x = 357.4 + i * 0.424;
-    b.box(x, y / 2, -32.25, 0.426, y, 9.45, 0xbab8ac);
-    b.box(x - 0.197, y, -32.25, 0.046, 0.016, 9.45, 0x817e78);
+  const tread = (from, to, z, w, h) => {
+    b.box((from + to) / 2, h / 2, z, to - from, h, w, concrete);
+    b.box(from + 0.039, h + 0.005, z, 0.05, 0.012, w - 0.09, 0x81796e);
+  };
+  for (const [a, c] of flights)
+    for (let j = 0; j < 12; j++) {
+      const x = a + j * 0.35;
+      tread(x, x + 0.35, center, width, stairs(x + 0.35));
+    }
+  tread(355.08, 357.16, center, width, rise / 2);
+  tread(361.36, 365.19, center, width, rise);
+  const xs = [350.88, 355.08, 357.16, 361.36, 365.12];
+  for (let i = 1; i < xs.length; i++) {
+    const a = xs[i - 1],
+      c = xs[i];
+    // The retaining cheek ends at the glass. The diagonal footpath on its
+    // north side remains at grade, all the way back to the service entrance.
+    retaining([a, stairs(a), north - 0.08], [c, stairs(c), north - 0.08], 0.29);
+    for (const z of [north + 0.2, center, south - 0.2])
+      if (i !== 4) rail([a, stairs(a), z], [c, stairs(c), z]);
   }
-  for (let z of [-36.81, -32.25, -27.69]) {
-    b.walls.add([357.04, z], [364.88, z], 0.051, false);
-    b.tube([357.04, 0.9, z], [364.88, 4.1, z], 0.065, steel);
-    for (let j = 0; j <= 5; j++)
-      b.pole(357.18 + j * 1.51, 0.49 + j * 0.62, z, 0.047, 1.03, steel);
+  // Paved base at the bike hoops and the lower north path.
+  b.floor(
+    [
+      [348.35, -39.29],
+      [353.82, -42.23],
+      [357.98, -40.15],
+      [360.82, -37.01],
+      [350.88, -36.68],
+    ],
+    0.043,
+    t.path,
+  );
+  for (let i = 0; i < 6; i++) {
+    const x = 351.07 + i * 1.01;
+    for (const z of [-38.24, -37.49]) b.pole(x, 0.448, z, 0.051, 0.81, steel);
+    b.tube([x, 0.85, -38.24], [x, 0.85, -37.49], 0.053, steel);
+    b.walls.add([x, -38.24], [x, -37.49], 0.035, false);
   }
-  for (let z = -35.71; z < -28; z += 1.21) {
-    b.box(365, 4.38, z, 0.58, 2.52, 1.19, graphite);
-    b.box(364.68, 4.41, z, 0.081, 2.29, 1.04, 0x648295, 0, 0, 0, t.glass);
-    b.box(364.62, 4.27, z, 0.092, 0.064, 0.96, silver);
+  b.floor(
+    [
+      [333, -34.54],
+      [347.65, -36.74],
+      [350.88, -36.74],
+      [350.88, -27.94],
+      [347.65, -27.94],
+      [333, -29.66],
+    ],
+    0.038,
+    t.path,
+  );
+  for (let i = 1; i < bank.length; i++) {
+    const section = ([z, l, h, r, y, e]) => [
+      [l - 2.55, h, z],
+      [l, h, z],
+      [r, y, z],
+      [e, y, z],
+    ];
+    const a = section(bank[i - 1]),
+      c = section(bank[i]);
+    for (let j = 0; j < 3; j++)
+      surface(a[j], c[j], c[j + 1], a[j + 1], j === 1 ? t.grass : t.path);
+    retaining(a[0], c[0], 0.043);
+    retaining(a[3], c[3], 0.08);
+    if (i === bank.length - 1) rail(a[2], [361.215, 2.2, 12.79]);
+    else rail(a[2], c[2]);
   }
-  b.sign(364.42, 6.1, -32.27, 7.3, 0.52, -PI / 2, "ENGINEERING 5", "#1b292e");
+  for (let i = 0; i < 16; i++) {
+    const z = 17.1 + 1.135 * i,
+      x = foot(z + 0.5675),
+      h = 2 - i / 8;
+    b.box(x, h / 2, z + 0.5675, 3.42, h, 1.135, concrete);
+    b.box(x, h + 0.004, z + 1.086, 3.31, 0.009, 0.054, 0x81796e);
+  }
+  for (const s of [-1, 1]) {
+    const a = [362.16 + 1.78 * s, 2, 17.1],
+      c = [361.28 + 1.78 * s, 0, 35.26];
+    retaining(a, c, 0.16);
+    rail(a, c);
+  }
+  // Fill the narrow triangular return at the shared landing.
+  b.floor(
+    [
+      [357.87, 17.1],
+      [363.85, 17.1],
+      [363.87, 17.16],
+      [360.45, 17.16],
+    ],
+    1.996,
+    t.path,
+  );
+  b.walls.add([357.87, 17.1], [360.45, 17.1], 0.05);
 }

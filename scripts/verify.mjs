@@ -75,9 +75,57 @@ try {
     // around its turns to the 2084 junction and back out again.
     const { groundY } = await import("/src/motion.js");
     const { mcLanding } = await import("/src/mc-floor.js");
+    const { sitePoint } = await import("/src/engineering.js");
     const { x, z } = mcLanding;
     g.travel(g.byId.MC);
     for (const [name, route] of [
+      [
+        "E5 north walk",
+        [
+          [348.76, -32.13],
+          [347.98, -39.21],
+          [361.67, -54.05],
+          [361.25, -74.47],
+        ],
+      ],
+      [
+        "E5 west to bridge",
+        [
+          [344, -30.3],
+          [363.12, -30.3],
+          [362.7, -3.18],
+          [362.29, 17.1],
+          [361.28, 35.26],
+        ],
+      ],
+      [
+        "E5 bank foot",
+        [
+          [348.76, -32.13],
+          [349.56, -27.94],
+          [357.46, -3.18],
+          [358.64, 8.48],
+          [361.03, 17.12],
+          [361.28, 35.26],
+        ],
+      ],
+      [
+        "PSE north to east",
+        [
+          [400.91, -72],
+          [400.91, -28.37],
+          [443, -28.37],
+        ].map((p) => sitePoint(...p)),
+      ],
+      ...[396.4, 406.27].map((u) => [
+        "PSE south " + u,
+        [
+          [u, 3],
+          [u, -6],
+          [401, -8],
+          [401, -28.37],
+        ].map((p) => sitePoint(...p)),
+      ]),
       [
         "2085",
         [
