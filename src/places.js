@@ -44,6 +44,12 @@ export const places = [
 }));
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
+byId.SLCB = {
+  ...byId.SLC,
+  id: "SLCB",
+  name: "Student Life Centre · Lower level",
+  interior: "SLC · Lower level",
+};
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export const scooters = [
   [255, -107.2],

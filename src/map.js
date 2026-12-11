@@ -1,10 +1,10 @@
 import { outlets } from "./directory";
-import { places, scooters, distance } from "./places";
+import { byId, places, scooters, distance } from "./places";
 import { width } from "./grounds";
 export function maps(data, player, go, close, notify) {
   const directory = [
     ...places,
-    ...places.flatMap((host) =>
+    ...[...places, byId.SLCB].flatMap((host) =>
       (outlets[host.id] || []).map((store, counter) => ({
         ...host,
         name: store.name,
@@ -182,9 +182,14 @@ export function maps(data, player, go, close, notify) {
       let first;
       Array.from(list.children).forEach((el, i) => {
         const item = directory[i];
-        el.hidden = !(item.name + " " + item.id + " " + (item.host?.name || ""))
-          .toLowerCase()
-          .includes(q);
+        const terms = (
+          item.name +
+          " " +
+          item.id +
+          " " +
+          (item.host?.name || "")
+        ).toLowerCase();
+        el.hidden = !q.split(/\s+/).every((word) => terms.includes(word));
         if (!el.hidden) first ??= item;
       });
       list.scrollTop = 0;

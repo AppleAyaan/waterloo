@@ -17,7 +17,8 @@ export function room(place, data) {
       MC: [75, 51, 3.85],
       M3: [43, 40, 3.85],
       PSE: [22, 48, 22],
-      SLC: [46, 36, 6.1],
+      SLC: [62, 38, 8.05],
+      SLCB: [46, 22, 3.78],
       LIB: [48, 49, 4],
       LZ: [8.1, 17.5, 3.4],
     }[id] || (place.store ? [8.8, 13.8, 3.66] : [25, 23, 4.4]);
@@ -86,7 +87,7 @@ export function room(place, data) {
     1.15,
     0.4,
     dc ? -PI / 2 : PI,
-    "EXIT",
+    id === "SLCB" ? "LIFT" : "EXIT",
     "#1d7045",
   );
   function table(x, z, lab = false) {

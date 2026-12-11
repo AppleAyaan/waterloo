@@ -172,6 +172,7 @@ function enter(place, counter) {
   proximity();
   hud();
   if (!zone && !place.store) notify("Gold · activities     /     Green · exit");
+  else $("toast").classList.remove("show");
   tone(262, 0.21);
 }
 function close() {
@@ -288,8 +289,12 @@ function order(store) {
       }
       money -= cost;
       $("cash").textContent = "$" + money.toFixed(2);
-      p.boost = 60;
-      notify(title + " · 60s sprint boost");
+      if (store.kind !== "retail") p.boost = 60;
+      notify(
+        store.kind === "retail"
+          ? "Bought " + title
+          : title + " · 60s sprint boost",
+      );
       tone(820, 0.24);
     });
   button("Leave", close);
@@ -314,13 +319,22 @@ function proximity() {
       });
   } else if (interior) {
     if (Math.hypot(p.x - active.entrance[0], p.z - active.entrance[1]) < 2.14)
-      offer("Go outside", () => travel(interior, true));
+      if (interior.id === "SLCB")
+        offer("Lift to Great Hall", () => {
+          enter(byId.SLC);
+          p.place(2.5, 9, PI);
+        });
+      else offer("Go outside", () => travel(interior, true));
     const zone = active.actions.reduce(
       (a, b) => (!a || distance(b, p) < distance(a, p) ? b : a),
       null,
     );
     if (!action && zone && distance(zone, p) < (zone.store ? 2.19 : 3.2))
       offer(zone.name, () => {
+        if (zone.level) {
+          enter(byId[zone.level]);
+          return;
+        }
         if (zone.store) {
           order(zone.store);
           return;

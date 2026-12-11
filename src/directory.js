@@ -867,6 +867,7 @@ const slc = [
     "Grilled vegetables",
     "Smokehouse",
   ),
+  desk("Turnkey Desk", "222526", "ffcc36", "Campus information"),
 ];
 export const outlets = {
   DC: [
@@ -874,6 +875,35 @@ export const outlets = {
     desk("DC Bytes", "263a41", "f0b946", "Closed during M4 construction"),
   ],
   SLC: slc,
+  SLCB: [
+    retail(
+      "Bike Centre",
+      "243c3a",
+      "e7ecaa",
+      "Patch kit",
+      "Bike bell",
+      "WUSA • bike repair",
+    ),
+    retail(
+      "WUSA Thrift",
+      "443668",
+      "f4ce85",
+      "Vintage tee",
+      "Scarf",
+      "Second-hand clothing",
+    ),
+    desk("Bank", "502337", "fff1db", "Banking services"),
+    desk("Physiotherapy", "234b69", "f0f4f3", "Reception"),
+    desk("Dental Office", "508a86", "ffffff", "Reception"),
+    retail(
+      "Pharmacy",
+      "14503c",
+      "f1f3ed",
+      "Hand cream",
+      "Tissues",
+      "Campus pharmacy",
+    ),
+  ],
   MC: [
     cafe("Math C&D", "412437", "ffa2cc", "Chocolate donut", "MathSoc"),
     { ...gear, name: "W Store Essentials" },

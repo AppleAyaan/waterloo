@@ -1,3 +1,4 @@
+import { greatHall, lowerHall } from "./student-centre";
 import { furnish } from "./furnishings";
 import * as T from "three";
 import { PI, textures as t } from "./build";
@@ -356,7 +357,7 @@ function counter(b, s, x, z, w, face = 0) {
     box(i - w / 2, 0.596, 0.425, 0.012, 0.817, 0.021, 0x42362f);
   box(0, 0.46, -2.09, w - 0.38, 0.92, 0.63, chrome, t.zinc);
   box(0, 0.951, -2.09, w - 0.37, 0.064, 0.75, metal);
-  const n = Math.max(s.menu.length, 1);
+  const n = s.kind === "desk" ? 0 : s.menu.length;
   for (let i = 0; i < n; i++) {
     const W = (w - 0.56) / n,
       u = (i - (n - 1) / 2) * W;
@@ -441,7 +442,38 @@ function counter(b, s, x, z, w, face = 0) {
           k % 2 ? ivory : accent,
         );
     }
-  } else if (s.kind === "retail" || s.kind === "desk") {
+  } else if (s.kind === "desk") {
+    box(0, 1.58, -2.36, w - 0.43, 2.34, 0.061, 0xded8ca);
+    box(0, 2.24, -1.54, w - 0.4, 0.925, 0.41, 0xded8ca);
+    pole(0.34, 1.169, -2, 0.182, 0.353, metal);
+    box(0.34, 1.351, -2, 0.657, 0.454, 0.087, metal);
+    box(-0.57, 1.086, -1.99, 0.76, 0.26, 0.49, 0x55585a);
+    box(-0.57, 1.238, -1.94, 0.67, 0.036, 0.44, 0xd1d4ce);
+    for (let i = 0; i < 6; i++)
+      box(
+        0.951 + i * 0.098,
+        1.184,
+        -1.97,
+        0.089,
+        0.431,
+        0.353,
+        i === 3 ? accent : 0x6a7c81,
+      );
+    box(w * 0.28, 1.132, 0.126, 0.386, 0.069, 0.25, 0xeeeeeb);
+    if (s.name === "DC Bytes") {
+      box(0, 1.298, 0.565, w - 0.33, 2.57, 0.071, 0x656464);
+      for (let j = 1; j < 26; j++)
+        box(0, j * 0.098, 0.608, w - 0.37, 0.013, 0.027, 0x424144);
+      screen(0, 1.635, 0.635, 3.4, 0.442, (g, W, H) => {
+        g.fillStyle = "#ffc347";
+        g.fillRect(0, 0, W, H);
+        g.fillStyle = "#181b1b";
+        g.font = "bold 25px Arial";
+        g.textAlign = "center";
+        g.fillText(s.subtitle, W / 2, H * 0.65, W * 0.92);
+      });
+    }
+  } else if (s.kind === "retail") {
     for (let j = 0; j < 3; j++) {
       box(0, 1 + j * 0.246, -1.8, w - 0.48, 0.039, 0.44, oak);
       for (let i = 0.48; i < w - 0.43; i += 0.23)
@@ -530,41 +562,10 @@ export function fitOut(b, place, actions, layout, table, couch) {
     install(list[0], 28, -18.82, 7.84);
     install(list[1], -24, 22.26, 6, PI);
   } else if (id === "LIB") install(list[0], 11, 8, 6.8);
-  else if (id === "SLC") {
-    const locations = [
-      [-16, -14],
-      [-8, -14],
-      [0, -14],
-      [8, -14],
-      [16, -14],
-      [-20, -6, half],
-      [-20, 2, half],
-      [-20, 10, half],
-      [20, -6, -half],
-      [20, 2, -half],
-      [20, 10, -half],
-      [-12, 14, PI],
-      [-5, 14, PI],
-      [12, 14, PI],
-    ];
-    list.forEach((s, i) => {
-      const [x, z, a] = locations[i];
-      install(s, x, z, 6.67, a);
-    });
-    b.sign(
-      0,
-      4.96,
-      -13,
-      10,
-      0.813,
-      0,
-      "B R U B A K E R S",
-      "#222527",
-      "#f5c74e",
-    );
-    for (let x of [-11, -5, 5, 11]) for (let z of [-8, -2, 4, 9]) table(x, z);
-    actions.push({ name: "Meet friends at the SLC", x: 4, z: 8 });
-  } else {
+  else if (id === "SLC")
+    greatHall(b, list, install, table, couch, actions, layout);
+  else if (id === "SLCB") lowerHall(b, list, install, table);
+  else {
     list.forEach((s, i) =>
       install(s, (i - (list.length - 1) / 2) * 7.45, -7.06, 7.21),
     );
@@ -572,4 +573,3 @@ export function fitOut(b, place, actions, layout, table, couch) {
     for (let x of [-9, 9]) couch(x, 7.21);
   }
 }
-const half = PI / 2;
