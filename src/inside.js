@@ -1,3 +1,6 @@
+import { shopFloor } from "./furnishings";
+import { fitOut } from "./retail";
+import { outlets } from "./directory";
 import { library, engineering, shawarma } from "./atria";
 import { Build, PI, textures as tx, rand, bounds } from "./build";
 const plaster = 0xd9d5c8,
@@ -8,15 +11,16 @@ export function room(place, data) {
   const { id } = place;
   const b = new Build(),
     actions = [];
-  const [w, d, h] = {
-    DC: [78, 121, 13],
-    MC: [75, 51, 3.85],
-    M3: [43, 40, 3.85],
-    PSE: [22, 48, 22],
-    SLC: [32, 30, 7],
-    LIB: [48, 49, 4],
-    LZ: [8.1, 17.5, 3.4],
-  }[id];
+  const [w, d, h] =
+    {
+      DC: [78, 121, 13],
+      MC: [75, 51, 3.85],
+      M3: [43, 40, 3.85],
+      PSE: [22, 48, 22],
+      SLC: [46, 36, 6.1],
+      LIB: [48, 49, 4],
+      LZ: [8.1, 17.5, 3.4],
+    }[id] || (place.store ? [8.8, 13.8, 3.66] : [25, 23, 4.4]);
   const dc = id === "DC",
     food = id === "LZ";
   const layout = [];
@@ -29,7 +33,7 @@ export function room(place, data) {
   for (let side of [-1, 1]) {
     const x = side * (w / 2 - 0.16);
     for (let z = -d / 2 + 1.6; z < d / 2; z += 3.2) {
-      if (food || (dc && Math.abs(z) < 3)) continue;
+      if (food || place.store || (dc && Math.abs(z) < 3)) continue;
       b.box(x, 2.06, z, 0.062, 1.99, 3.1, 0x80a0a9, 0, 0, 0, tx.glass);
       b.box(x, 1, z, 0.29, 0.097, 3.17, 0x817971);
       b.box(x, 2.06, z - 1.52, 0.082, 2.07, 0.074, metal);
@@ -46,7 +50,7 @@ export function room(place, data) {
       [-w / 2, d / 2],
     ],
     0,
-    tx.tile,
+    place.store ? shopFloor(id) : tx.tile,
   );
   b.box(0, h + 0.1, 0, w, 0.2, d, 0xe9e9e3);
   for (const s of [-1, 1]) {
@@ -232,17 +236,9 @@ export function room(place, data) {
       block(-4, -18.8, 44, 8.5, "MC 3017  ·  Help Centre");
       block(-33, -1, 6, 34, "MC 3015");
       block(31, -1, 10, 7, "MC 3002A");
-      for (const z of [-15, 11]) {
-        b.sign(
-          30,
-          2.7,
-          z + 5,
-          6,
-          0.65,
-          0,
-          z > 0 ? "MC 3001   Comfy Lounge" : "MC 3002   C&D",
-          "#9b3164",
-        );
+      {
+        const z = 11;
+        b.sign(30, 2.7, z + 5, 6, 0.65, 0, "MC 3001   Comfy Lounge", "#9b3164");
         for (let i = 0; i < 3; i++) couch(25 + i * 4, z);
         table(29, z + 3);
       }
@@ -338,7 +334,7 @@ export function room(place, data) {
     for (const z of [-9, -6]) for (const x of [9, 14, 19]) table(x, z, true);
     for (const x of [-2, 2]) for (const z of [-9, -5]) table(x, z);
     counter(-13, 9, 9, "Circulation  /  Help");
-    counter(11, 8, 7, "Browsers Café");
+
     counter(16, 16, 7, "IST Service Desk");
     for (const z of [13, 17, 21])
       for (const x of [-20, -16, -12]) table(x, z, true);
@@ -348,7 +344,7 @@ export function room(place, data) {
     b.sign(0, 2.86, 16, 7, 0.64, 0, "DANA PORTER LIBRARY", "#2c4147");
     zone("Read at Dana Porter", 0, -3);
     zone("Read at Dana Porter", 9, 19);
-  } else {
+  } else if (!place.store && !outlets[id]) {
     for (let z = -11; z < 12; z += 5) {
       for (let s of [-1, 1]) {
         table(4 * s, z);
@@ -362,6 +358,7 @@ export function room(place, data) {
       9,
     );
   }
+  fitOut(b, place, actions, layout, table, couch);
   return {
     group: b.finish(),
     walls: b.walls,

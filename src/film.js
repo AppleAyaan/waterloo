@@ -50,7 +50,8 @@ float visibility(vec3 pos, vec3 n){
 }
 void main(){
  vec3 p=viewPoint(st);
- vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+ vec3 n=cross(dFdx(p),dFdy(p));
+ n*=inversesqrt(max(dot(n,n),1.e-20));
  vec3 rgb=texture2D(image,st).rgb;
  if(p.z > -85.)rgb*=visibility(p,n);
  rgb+=min(texture2D(halation,st).rgb,vec3(3.8))*.108;

@@ -1,6 +1,8 @@
+import { groundPlan } from "./footprints";
 import { dress } from "./set-dressing";
 import "./style.css";
 import { film } from "./film";
+import { groundY } from "./motion";
 import { bindStick, cameraRate } from "./touch";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -90,6 +92,31 @@ function setScene(inside) {
   if (active !== world) active.group.visible = false;
   interior = inside;
   if (inside && !cache.has(inside.id)) {
+    if (cache.size >= 5) {
+      const oldest = cache.keys().next().value;
+      const { group } = cache.get(oldest);
+      cache.delete(oldest);
+      scene.remove(group);
+      group.traverse((o) => {
+        if (!o.isMesh) return;
+        if (o.isInstancedMesh) o.dispose();
+        if (
+          !o.isInstancedMesh ||
+          !["BoxGeometry", "CylinderGeometry", "PlaneGeometry"].includes(
+            o.geometry.type,
+          )
+        )
+          o.geometry.dispose();
+        if (
+          o.material.map?.isCanvasTexture &&
+          !o.isInstancedMesh &&
+          o.geometry.type === "PlaneGeometry"
+        ) {
+          o.material.map.dispose();
+          o.material.dispose();
+        }
+      });
+    }
     const r = room(inside, data);
     cache.set(inside.id, r);
     scene.add(r.group);
@@ -114,6 +141,10 @@ function travel(place, exit = false) {
     p.board.angle = p.angle;
   }
   setScene(null);
+  if (place.counter !== undefined) {
+    enter(place.host, place.counter);
+    return;
+  }
   const view = arrival(place, exit);
   yaw = view.yaw;
   pitch = view.pitch;
@@ -124,14 +155,23 @@ function travel(place, exit = false) {
   hud();
   tone(382, 0.2);
 }
-function enter(place) {
+function enter(place, counter) {
   setScene(place);
   yaw = place.id === "DC" ? PI / 2 : 0;
   pitch = ["DC", "PSE"].includes(place.id) ? -0.12 : 0.075;
-  p.place(...active.start, yaw + PI);
+  const zone = active.actions.filter((a) => a.store)[counter];
+  if (zone) {
+    yaw = zone.face;
+    pitch = 0.036;
+    p.place(
+      zone.x + Math.sin(yaw) * 1.32,
+      zone.z + Math.cos(yaw) * 1.32,
+      yaw + PI,
+    );
+  } else p.place(...active.start, yaw + PI);
   proximity();
   hud();
-  notify("Gold · activities     /     Green · exit");
+  if (!zone && !place.store) notify("Gold · activities     /     Green · exit");
   tone(262, 0.21);
 }
 function close() {
@@ -229,6 +269,31 @@ function buy() {
     });
   }
 }
+function order(store) {
+  open(store.name);
+  panel.insertAdjacentHTML(
+    "beforeend",
+    "<p>" +
+      store.subtitle +
+      " &nbsp; · &nbsp; $" +
+      money.toFixed(2) +
+      " in your wallet</p>",
+  );
+  for (const { title, cost } of store.menu)
+    button(title + " <b>$" + cost.toFixed(2) + "</b>", () => {
+      close();
+      if (money < cost) {
+        notify("Study on campus to earn $5");
+        return;
+      }
+      money -= cost;
+      $("cash").textContent = "$" + money.toFixed(2);
+      p.boost = 60;
+      notify(title + " · 60s sprint boost");
+      tone(820, 0.24);
+    });
+  button("Leave", close);
+}
 function interact() {
   if (!panel.open && action) {
     action.fn();
@@ -250,30 +315,40 @@ function proximity() {
   } else if (interior) {
     if (Math.hypot(p.x - active.entrance[0], p.z - active.entrance[1]) < 2.14)
       offer("Go outside", () => travel(interior, true));
-    for (const zone of active.actions)
-      if (distance(zone, p) < 3.2)
-        offer(zone.name, () => {
-          if (interior.id === "LZ") {
-            buy();
-            return;
-          }
-          if (
-            performance.now() - (studied.get(interior.id) ?? -Infinity) <
-            60000
-          ) {
-            notify("Take a break and come back in a minute");
-            return;
-          }
-          studied.set(interior.id, performance.now());
-          money += 5;
-          $("cash").textContent = "$" + money.toFixed(2);
-          tone(627, 0.3);
-          notify(zone.name + " · +$5");
-        });
+    const zone = active.actions.reduce(
+      (a, b) => (!a || distance(b, p) < distance(a, p) ? b : a),
+      null,
+    );
+    if (!action && zone && distance(zone, p) < (zone.store ? 2.19 : 3.2))
+      offer(zone.name, () => {
+        if (zone.store) {
+          order(zone.store);
+          return;
+        }
+        if (interior.id === "LZ") {
+          buy();
+          return;
+        }
+        if (
+          performance.now() - (studied.get(interior.id) ?? -Infinity) <
+          60000
+        ) {
+          notify("Take a break and come back in a minute");
+          return;
+        }
+        studied.set(interior.id, performance.now());
+        money += 5;
+        $("cash").textContent = "$" + money.toFixed(2);
+        tone(627, 0.3);
+        notify(zone.name + " · +$5");
+      });
   } else {
-    for (const place of places)
-      if (place.interior && distance(place, p) < 3.6)
-        offer("Enter " + place.interior, () => enter(place));
+    const place = places.reduce(
+      (a, b) => (!b.interior || (a && distance(a, p) < distance(b, p)) ? a : b),
+      null,
+    );
+    if (place && distance(place, p) < (place.store ? 2.44 : 3.6))
+      offer("Enter " + place.interior, () => enter(place));
     const near = scooters.find(
       (s) => distance(p, s) < 2.5 && !action && p.speed <= 3,
     );
@@ -427,6 +502,9 @@ function resize() {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 }
+const sunOffset = new T.Vector3(43, 32, 55);
+const lightX = new T.Vector3(55, 0, -43).normalize();
+const lightY = sunOffset.clone().cross(lightX).normalize();
 function view(dt, now) {
   if (p.board && now - lastDrag > 1250 && orbit === null)
     yaw += delta(yaw, p.angle + PI) * (1 - Math.exp(-4 * dt));
@@ -447,11 +525,14 @@ function view(dt, now) {
     }
   cameraDistance = Math.min(d, damp(cameraDistance, d, 7, dt));
   const r = cameraDistance,
-    ty = 1.23 + p.ride * 0.15 + Math.max(-pitch, 0) * r;
+    ty = groundY(p.x, p.z) + 1.23 + p.ride * 0.15 + Math.max(-pitch, 0) * r;
   pose.avatar.visible = r > 0.69;
   camera.position.set(
     p.x + sin * cp * r,
-    Math.max(0.35, ty + Math.sin(pitch) * r),
+    Math.max(
+      groundY(p.x + sin * cp * r, p.z + cos * cp * r) + 0.35,
+      ty + Math.sin(pitch) * r,
+    ),
     p.z + cos * cp * r,
   );
   camera.lookAt(p.x, ty, p.z);
@@ -462,8 +543,14 @@ function view(dt, now) {
     dt,
   );
   camera.updateProjectionMatrix();
-  sun.position.set(p.x + 43, 32, p.z + 55);
-  sun.target.position.set(p.x, 0, p.z);
+  // Snap in the light's own XY plane so stationary edges keep the same shadow texels.
+  const step = 86 / sun.shadow.mapSize.x;
+  const aim = sun.target.position.set(p.x, 0, p.z);
+  const along = aim.dot(lightX),
+    up = aim.dot(lightY);
+  aim.addScaledVector(lightX, Math.round(along / step) * step - along);
+  aim.addScaledVector(lightY, Math.round(up / step) * step - up);
+  sun.position.copy(aim).add(sunOffset);
 }
 function hud() {
   map.tick(yaw, interior, active);
@@ -571,7 +658,7 @@ async function init() {
   });
   scene = new T.Scene();
   scene.fog = new T.FogExp2(0xe6d8c7, 0.0055);
-  camera = new T.PerspectiveCamera(54, 1, 0.055, 480);
+  camera = new T.PerspectiveCamera(54, 1, 0.16, 420);
   px = Math.min(devicePixelRatio, touchUI.matches ? 1.1 : 1.35);
   resize();
   addEventListener("resize", resize);
@@ -621,6 +708,9 @@ async function init() {
     ].map(load),
     document.fonts.ready,
   ]);
+  geo.buildings = geo.buildings
+    .map(([code, name, l, m, p]) => [code, name, l, m, groundPlan(code, p)])
+    .filter((a) => a[4].length > 2);
   data = geo;
   sky = env;
   sky.mapping = T.EquirectangularReflectionMapping;
@@ -634,7 +724,7 @@ async function init() {
   scene.add(world.group);
   forest(world, data, trees);
   Promise.all(
-    ["city-bicycle", "family-sedan", "suv", "hazel-shrub"].map((id) =>
+    ["city-bicycle", "family-sedan-v1", "suv-v1", "hazel-shrub"].map((id) =>
       loader.loadAsync("/art/" + id + ".glb"),
     ),
   )
@@ -668,6 +758,10 @@ async function init() {
       camera,
       renderer,
       student,
+      pose,
+      get active() {
+        return active;
+      },
     };
 }
 init().catch((e) => {

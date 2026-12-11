@@ -1,3 +1,4 @@
+import { outlets, storefronts } from "./directory.js";
 // Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
 export const places = [
   ["DC", "Davis Centre", 237.6, -106, Math.PI / 2, "Davis Centre Library"],
@@ -15,24 +16,33 @@ export const places = [
   ["PAC", "Physical Activities Complex", -75, -153, 0],
   ["QNC", "Quantum Nano Centre", 15, 8.8, 0],
   ["LIB", "Dana Porter Library", 62, 215.2, 0, "Dana Porter Library"],
-  ["STC", "Science Teaching Complex", 20, 96.5, 0],
+  ["STC", "Science Teaching Complex", 28, 90.12, 0],
   ["EIT", "Earth Sciences Museum", 171, -14.5, Math.PI],
+  ["BR", "Engineering 5 Bridge", 323.0, 28.6, 0.34],
   ["E5", "Engineering 5", 379, 8.6, 0],
   ["PSE", "Pearl Sullivan Engineering", 402, -2, 0, "Engineering atrium"],
   ["ION", "University of Waterloo Station", 306, -128, -1.73],
   ["LZ", "Lazeez Shawarma", 452.8, 60.8, 0.0, "Lazeez Shawarma"],
   ["SCH", "South Campus Hall", 188, 338, 0],
-  ["V1", "Village 1", -406, -231, 0],
+  ["V1", "Village 1", -391, -241.21, 0],
   ["HH", "Hagey Hall", 30, 432, 0],
-  ["CIF", "Columbia Icefield", -99, -546, 0],
+  ["CIF", "Columbia Icefield", -95, -546.38, 0],
+  ["ML", "Modern Languages", -9, 276.22, 0],
+  ["EC5", "East Campus 5", 478, -298.43, 0],
+  ["AHS", "Health Expansion", -49, -318.18, 0],
+  ["EV3", "Environment 3", -96, 355.42, 0],
+  ["CMH", "Claudette Millar Hall", 533, 371, -Math.PI / 2],
+  ["B1", "Biology 1", 61, 112.95, 0],
+  ["CPH", "Carl Pollock Hall", 343, 111.5, Math.PI],
 ].map(([id, name, x, z, angle, interior]) => ({
   id,
   name,
   x,
   z,
   angle,
-  interior,
+  interior: interior || (outlets[id] ? name + " · Shops" : undefined),
 }));
+places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export const scooters = [
@@ -60,11 +70,12 @@ export function arrival(place, exit = false) {
     M3: [14, -0.09],
     LZ: [17, 0.018],
     ION: [6, 0.008, -1.26],
+    BR: [26, -0.035],
     E5: [19, -0.15],
     QNC: [14.5, -0.19, -1.28],
     M4: [38.5, -0.18, 1.3],
-  }[place.id] || [7.7, 0];
-  const d = exit ? 4.6 : approach,
+  }[place.id] || [place.store ? 4.7 : 7.7, 0];
+  const d = exit ? (place.store ? 1.7 : 4.6) : approach,
     a = exit ? place.angle : angle;
   return {
     yaw: exit ? a + Math.PI : a,

@@ -1,0 +1,27 @@
+// Surveyed polygons include the roofs of several links between buildings.
+// Trim their elevated lobes once, so render geometry, map and collision agree.
+export function groundPlan(code, outline) {
+  const p = outline;
+  if (code === "E3")
+    return p.filter(([x, z]) => !(x > 309 && z >= 8 && z < 35));
+  if (code === "PSE")
+    return p.filter(([x, z]) => !(x > 441 && z < -28 && z > -34));
+  if (code === "SLC")
+    return p.filter(([x, z]) => x < 0 || z < -150 || z > -144);
+  if (code === "STC")
+    return p.filter(([x, z]) => x >= -5.7 || z <= 68.46 || z > 84);
+  if (code === "ESC") {
+    const shell = p.filter(
+      ([x, z]) => x >= 95 && !(z < -40 && x > 105 && x < 111),
+    );
+    return [...shell, shell[0]];
+  }
+  if (
+    !code &&
+    p.some(([x, z]) => x > 352 && x < 358 && Math.abs(z - 235.9) < 0.15) &&
+    p.some(([x, z]) => x > 399 && z > 280)
+  )
+    return p.filter(([, z]) => z > 280);
+  if (!code && p.some(([x, z]) => x === 36.52 && z === 8.18)) return [];
+  return p;
+}

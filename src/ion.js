@@ -151,9 +151,9 @@ export function vehicle(i) {
       b.pole(s * 1.01, 0.39, z, 0.553, 0.19, ink, 0, 0, PI / 2);
   }
   if (i !== 4) {
-    b.box(0, 1.79, -3.025, 2.48, 2.85, 0.29, ink);
+    b.box(0, 1.79, -3.025, 2.48, 2.85, 0.34, ink);
     for (let k = 0; k < 5; k++)
-      b.box(0, 1.78, -2.9 - k * 0.06, 2.56, 2.91, 0.029, 0x404349);
+      b.box(0, 1.78, -2.9 - k * 0.06, 2.58, 2.91, 0.029, 0x404349);
   }
   if (end) cab(b, dir);
   if (i === 2) {
@@ -167,8 +167,8 @@ export function vehicle(i) {
 }
 
 export function station(b) {
-  const a = -1.718,
-    x = 309.97,
+  const a = -1.419,
+    x = 309.95,
     z = -124,
     s = Math.sin(a),
     c = Math.cos(a);

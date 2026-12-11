@@ -647,3 +647,43 @@ body {
     top: 39%;
   }
 }
+
+#searchMap {
+  position: absolute;
+  right: 72px;
+  top: 21px;
+  height: 35px;
+  width: min(42%, 305px);
+  border-radius: 6px;
+  border: 1px solid #ffffff36;
+  background: #15191d;
+  color: white;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 13px;
+}
+#list button[hidden] {
+  display: none;
+}
+@media (max-height: 540px), (max-width: 730px) {
+  #searchMap {
+    top: 8px;
+    right: 56px;
+    height: 32px;
+    width: 40%;
+    font-size: 12px;
+  }
+  dialog.map h2 {
+    font-size: 21px;
+  }
+}
+@media (max-width: 440px) {
+  #searchMap {
+    position: static;
+    width: 100%;
+    margin-top: 6px;
+  }
+  #list {
+    max-height: 20dvh;
+  }
+}

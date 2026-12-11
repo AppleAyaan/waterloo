@@ -1,3 +1,4 @@
+import { groundPlan } from "../src/footprints.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -7,7 +8,9 @@ const data = JSON.parse(
   fs.readFileSync(new URL("../public/campus.json", import.meta.url)),
 );
 const solids = [
-  ...data.buildings.filter((b) => b[0] !== "DC").map((b) => b[4]),
+  ...data.buildings
+    .filter((b) => b[0] !== "DC")
+    .map((b) => groundPlan(b[0], b[4])),
   ...data.dc.map((b) => b[2]),
 ];
 function blocked(x, z) {
@@ -96,4 +99,36 @@ test("fast riding cannot tunnel through a thin barrier", () => {
   p.mount({ x: 0, z: 0, angle: 0 });
   advance(5, { y: 1 });
   assert.ok(p.z >= -11.561 && p.z < -11.5);
+});
+test("all doors, spawns and exits are in the walkable region", () => {
+  for (const place of places)
+    for (const { x, z } of [place, arrival(place), arrival(place, true)]) {
+      const e = (2 * x + z) / Math.sqrt(5),
+        s = (-x + 2 * z) / Math.sqrt(5);
+      assert.ok(
+        e >= -677 && e <= 673 && s >= -646 && s <= 650,
+        place.id + " " + e + " " + s,
+      );
+    }
+});
+test("through roads and bikeways are clear beneath bridges", () => {
+  const hits = [];
+  for (const [kind, line] of data.paths) {
+    if (!["primary", "secondary", "unclassified", "cycleway"].includes(kind))
+      continue;
+    for (let i = 1; i < line.length; i++) {
+      const [x, z] = line[i - 1],
+        [u, v] = line[i];
+      const steps = Math.ceil(Math.hypot(u - x, v - z) / 0.75);
+      for (let j = 0; j < steps; j++) {
+        let a = x + ((u - x) * j) / steps,
+          b = z + ((v - z) * j) / steps;
+        if (blocked(a, b)) {
+          hits.push([a, b]);
+          break;
+        }
+      }
+    }
+  }
+  assert.deepEqual(hits, []);
 });

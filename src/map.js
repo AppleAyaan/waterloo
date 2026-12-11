@@ -1,6 +1,18 @@
+import { outlets } from "./directory";
 import { places, scooters, distance } from "./places";
 import { width } from "./grounds";
 export function maps(data, player, go, close, notify) {
+  const directory = [
+    ...places,
+    ...places.flatMap((host) =>
+      (outlets[host.id] || []).map((store, counter) => ({
+        ...host,
+        name: store.name,
+        host,
+        counter,
+      })),
+    ),
+  ];
   const cache = document.createElement("canvas");
   cache.width = cache.height = 2400;
   const g = cache.getContext("2d");
@@ -53,13 +65,14 @@ export function maps(data, player, go, close, notify) {
       g.fillText(label, 0, 0);
       g.restore();
     }
-    for (const p of places)
-      marker(
-        p,
-        p.id,
-        p === target || (!mini && p === selected) ? "#ffd137" : "#fff",
-        mini ? 23 : 24,
-      );
+    for (const p of directory)
+      if ((!p.store && !p.host) || p === selected || p === target)
+        marker(
+          p,
+          p.id,
+          p === target || (!mini && p === selected) ? "#ffd137" : "#fff",
+          mini ? 23 : 24,
+        );
     for (const s of scooters)
       if (s !== player.board) marker(s, "●", "#a6ed45", mini ? 22 : 16);
     const here = interior || player;
@@ -143,7 +156,7 @@ export function maps(data, player, go, close, notify) {
     panel.className = "map";
     panel.insertAdjacentHTML(
       "beforeend",
-      '<h2>Campus map</h2><div class="atlas"><canvas id="large" width="1340" height="1200"></canvas><div id="list"></div></div><footer><button id="pin"></button><button id="travel" class="gold">Fast travel</button></footer>',
+      '<h2>Campus map</h2><input id="searchMap" type="search" placeholder="Find a building or shop" aria-label="Find a building or shop"><div class="atlas"><canvas id="large" width="1340" height="1200"></canvas><div id="list"></div></div><footer><button id="pin"></button><button id="travel" class="gold">Fast travel</button></footer>',
     );
     const c = panel.querySelector("canvas"),
       list = panel.querySelector("#list"),
@@ -152,17 +165,32 @@ export function maps(data, player, go, close, notify) {
       selected = p;
       draw(c.getContext("2d"), 40, -55, 1, 0, false, interior);
       Array.from(list.children).forEach((el, i) =>
-        el.classList.toggle("selected", places[i] === p),
+        el.classList.toggle("selected", directory[i] === p),
       );
       pin.textContent =
         target === p ? "Clear waypoint" : "Set waypoint · " + p.id;
     }
-    for (const p of places) {
+    for (const p of directory) {
       const el = document.createElement("button");
-      el.innerHTML = p.name + "<b>" + p.id + "</b>";
+      el.innerHTML = p.name + "<b>" + (p.store ? "Plaza" : p.id) + "</b>";
       el.onclick = () => select(p);
       list.append(el);
     }
+    const search = panel.querySelector("#searchMap");
+    search.oninput = () => {
+      const q = search.value.toLowerCase().trim();
+      let first;
+      Array.from(list.children).forEach((el, i) => {
+        const item = directory[i];
+        el.hidden = !(item.name + " " + item.id + " " + (item.host?.name || ""))
+          .toLowerCase()
+          .includes(q);
+        if (!el.hidden) first ??= item;
+      });
+      list.scrollTop = 0;
+      pin.disabled = panel.querySelector("#travel").disabled = !first;
+      if (first) select(first);
+    };
     select(target || places[0]);
     c.onclick = (e) => {
       const r = c.getBoundingClientRect(),
@@ -170,6 +198,8 @@ export function maps(data, player, go, close, notify) {
           x: ((e.clientX - r.left) * 1340) / r.width - 630,
           z: ((e.clientY - r.top) * 1200) / r.height - 655,
         };
+      search.value = "";
+      search.oninput();
       select(
         places.reduce((a, b) => (distance(pos, a) < distance(pos, b) ? a : b)),
       );

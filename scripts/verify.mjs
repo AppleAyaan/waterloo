@@ -1,0 +1,110 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  channel: process.env.CHROME_CHANNEL || "chrome",
+  args: ["--enable-webgl", "--ignore-gpu-blocklist"],
+});
+try {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(process.env.URL || "http://127.0.0.1:5173/");
+  await page.waitForFunction(() => window.debugGame);
+  const results = await page.evaluate(async () => {
+    const g = window.debugGame,
+      { p, pose } = g;
+    const { outlets } = await import("/src/directory.js");
+    const failures = [];
+    let visited = 0,
+      counters = 0;
+    for (const place of Object.values(g.byId).filter((q) => q.interior)) {
+      g.travel(place);
+      let near = Infinity;
+      for (let i = 0; i < 540; i++) {
+        const distance = Math.hypot(p.x - place.x, p.z - place.z);
+        near = Math.min(near, distance);
+        if (distance < (place.store ? 2.44 : 3.6)) break;
+        p.step(
+          1 / 90,
+          { x: 0, y: 1, run: true },
+          Math.atan2(p.x - place.x, p.z - place.z),
+          g.active.walls,
+          false,
+        );
+      }
+      if (near >= (place.store ? 2.44 : 3.6))
+        failures.push([place.id, "door", near]);
+      g.enter(place);
+      visited++;
+      const stores = g.active.actions.filter((a) => a.store);
+      if (stores.length !== (place.store ? 1 : outlets[place.id]?.length || 0))
+        failures.push([place.id, "missing"]);
+      if (place.store) {
+        const goal = stores[0];
+        for (
+          let i = 0;
+          i < 200 && Math.hypot(p.x - goal.x, p.z - goal.z) > 1.7;
+          i++
+        )
+          p.step(
+            1 / 90,
+            { x: 0, y: 1, run: true },
+            Math.atan2(p.x - goal.x, p.z - goal.z),
+            g.active.walls,
+            true,
+          );
+        if (Math.hypot(p.x - goal.x, p.z - goal.z) > 2.19)
+          failures.push([place.id, "aisle"]);
+      }
+      stores.forEach((a, i) => {
+        counters++;
+        g.enter(place, i);
+        if (!document.querySelector("#action").textContent.includes(a.name))
+          failures.push([place.id, a.name, "prompt"]);
+        if (
+          g.active.walls.resolve(p, 0.31) ||
+          g.active.layout.some(
+            ([x, z, w, d]) =>
+              Math.abs(x - p.x) < w / 2 && Math.abs(z - p.z) < d / 2,
+          )
+        )
+          failures.push([place.id, a.name, "obstruction"]);
+      });
+    }
+    g.travel(g.byId.BR);
+    for (let i = 0; i < 810; i++)
+      p.step(1 / 90, { x: 0, y: 1, run: true }, 0.34, g.world.walls, false);
+    if (p.z >= 23) failures.push(["underpass", p.x, p.z]);
+    const bones = ["upperarm_L", "upperarm_R", "forearm_L", "forearm_R"].map(
+      (name) => g.student.scene.getObjectByName(name),
+    );
+    const prev = bones.map((o) => o.quaternion.clone());
+    let max = 0,
+      frame = 0;
+    for (let i = 0; i < 1800; i++) {
+      p.time = i / 60;
+      p.state = i < 720 || i >= 1560 ? "idle" : i < 1200 ? "walk" : "run";
+      p.speed = p.state === "idle" ? 0 : p.state === "run" ? 4.8 : 1.8;
+      if (i === 130) p.waving = 3.5;
+      if (i >= 720 && i < 1560)
+        p.stride = Math.floor(i / 60) + Math.max(0, (i % 60) - 2) / 58;
+      pose(1 / 60);
+      bones.forEach(({ quaternion: q }, j) => {
+        const a = prev[j].angleTo(q);
+        if (i > 0 && a > max) {
+          max = a;
+          frame = i;
+        }
+        if (!Number.isFinite(a)) throw Error("nonfinite pose");
+        prev[j].copy(q);
+      });
+    }
+    if (max > 0.65) failures.push(["arm snap", frame, max]);
+    return { visited, counters, max, frame, failures };
+  });
+  console.log(JSON.stringify(results));
+  assert.deepEqual(results.failures, []);
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

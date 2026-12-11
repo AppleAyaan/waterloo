@@ -8,7 +8,8 @@
     "test": "node --test",
     "deploy": "cf deploy",
     "play": "node scripts/play.mjs",
-    "mobile": "node scripts/mobile.mjs"
+    "mobile": "node scripts/mobile.mjs",
+    "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",

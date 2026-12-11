@@ -28,7 +28,7 @@ export function glazing(material) {
     vec2 id=floor(cell);
     float seed=fract(sin(dot(id,vec2(18.12,37.74)))*238.71);
     vec3 coord=vec3(fract(cell),0.);
-    vec3 distances=(step(vec3(0.),direction)-coord)/(direction+vec3(1.e-6));
+    vec3 distances=abs(step(vec3(0.),direction)-coord)/max(abs(direction),vec3(1.e-7));
     float time=min(min(distances.x,distances.y),distances.z);
     vec3 room=coord+direction*time;
     vec3 light=mix(vec3(.46,.67,.81),vec3(1.,.7,.39),smoothstep(.45,.62,seed));
@@ -38,7 +38,7 @@ export function glazing(material) {
     if(seed>.31)interior+=lamp*light*(.4+.64*seed);
     float blind=step(.99-.47*step(.64,seed)*seed,coord.y);
     interior=mix(interior,vec3(.117,.13,.126)*(.83+.17*sin(coord.y*194.)),blind);
-    float fresnel=pow(1.-abs(dot(normalWorld,normalize(ray))),3.);
+    float fresnel=pow(max(0.,1.-abs(dot(normalWorld,normalize(ray)))),3.);
     float blend=1.-smoothstep(65.,165.,length(ray));
     outgoingLight=mix(outgoingLight, outgoingLight*(.36+.18*seed+.49*fresnel)+interior*(1.-fresnel),blend);
     #include <opaque_fragment>

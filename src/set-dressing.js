@@ -50,12 +50,27 @@ function placeCopies(world, model, poses, length, axis = "z") {
       ),
   );
   for (const o of mergeParts(root)) {
-    const painted = /paint$|body2/.test(o.material.name);
+    const painted = /^paint(_body)?$|body2/.test(o.material.name);
     const mat = o.material.clone();
+    if (mat.transmission) {
+      // A single tinted reflective surface avoids drawing the whole scene a
+      // second time for the glass of every parked car.
+      mat.transmission = 0;
+      mat.transparent = false;
+      mat.opacity = 1;
+      mat.color.set(0x23303d);
+      mat.metalness = 0.61;
+      mat.roughness = 0.16;
+    }
     if (painted) {
       mat.color.set(0xffffff);
       mat.roughness = 0.29;
       mat.metalness = 0.48;
+    }
+    if (/gap|trim|mirror|lamp|light/.test(mat.name)) {
+      mat.polygonOffset = true;
+      mat.polygonOffsetFactor = -1;
+      mat.polygonOffsetUnits = -2;
     }
     const mesh = new T.InstancedMesh(o.geometry, mat, poses.length);
     matrices.forEach((m, i) => {
@@ -98,7 +113,12 @@ export function dress(world, models) {
   for (const z of [69.45, 82.6, 88.4])
     for (let j = 0; j < 11; j++) {
       const x = 424 + j * 3.64;
-      if ((x > 449 && x < 456) || rand() < 0.23) continue;
+      if (
+        (x > 449 && x < 456) ||
+        (z === 82.6 && Math.abs(x - 442) < 1.65) ||
+        rand() < 0.25
+      )
+        continue;
       const type = rand() > 0.48 ? 1 : 0;
       parking[type].push([
         x,
@@ -156,7 +176,7 @@ export function plazaFloor(b) {
   }
   for (let z of [67, 68, 69, 70, 71])
     b.box(452.8, 0.035, z, 2.73, 0.01, 0.39, 0xcbb576);
-  for (let x of [419, 467, 442]) {
+  for (let x of [419, 467, 464]) {
     b.pole(x, 3.71, 80, 0.15, 7.42, 0x353b3d);
     b.pole(x, 0.42, 80, 0.56, 0.84, 0xada499);
     b.box(x, 7.49, 80, 1.44, 0.15, 0.42, 0x29313a);

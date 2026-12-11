@@ -1,3 +1,5 @@
+import { arcades, plazaShell } from "./retail";
+import { skywalk, engineeringWest } from "./crossing";
 import { shops, facets, quantum, slc, porter } from "./landmarks";
 import { math, m4 } from "./math";
 import { davis } from "./davis";
@@ -111,7 +113,7 @@ function landmark(b, p) {
   const { id, x, z, angle: a, name } = p,
     s = Math.sin(a),
     c = Math.cos(a);
-  if (id === "ION" || id === "LZ" || id === "M4") return;
+  if (p.store || id === "ION" || id === "LZ" || id === "M4") return;
   if (p.interior) {
     b.walls.add(
       [x - 2.1 * c + 0.3 * s, z + 2.1 * s + 0.3 * c],
@@ -186,11 +188,11 @@ function landmark(b, p) {
 }
 export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
-    const p =
-      code === "SLC"
-        ? footprint.filter(([x, z]) => x < 0 || z < -150 || z > -144)
-        : footprint;
+    const p = footprint;
+    if (!p.length) continue;
+    if (code === "E5") engineeringWest(b);
     if (code !== "DC") b.walls.poly(p);
+    if (!code && plazaShell(name, p)) continue;
     if (!code && p.some(([x, z]) => x > 422 && x < 467 && z > 40 && z < 62)) {
       shops(b);
       continue;
@@ -233,8 +235,33 @@ export function architecture(b, data) {
         material,
       );
   }
+  b.box(83.72, 9.3, 38.36, 23.3, 4.1, 17.52, 0x998578);
+  for (let z of [29.59, 47.13])
+    b.box(83.72, 9.84, z, 22.8, 1.85, 0.22, 0x718592, 0, 0, 0, tx.windows);
+  skywalk(b);
   for (const path of [
-    ...data.bridges,
+    ...data.bridges.filter(
+      (path) =>
+        !(
+          path[0][0] > 369 &&
+          path[0][0] < 371 &&
+          path[0][1] > 7 &&
+          path[0][1] < 9
+        ),
+    ),
+    [
+      [38.12, 8.13],
+      [38.12, 16.8],
+    ],
+    [
+      [195.68, 22.53],
+      [195.68, 11.82],
+      [216, 11.82],
+    ],
+    [
+      [231.43, -35.83],
+      [231.43, -10.17],
+    ],
     [
       [-19, -146.8],
       [34, -146.8],
@@ -244,16 +271,6 @@ export function architecture(b, data) {
       const a = path[i - 1],
         c = path[i];
       b.line(a, c, 7.6, 3.7, 4.2, 0xb4d1dc, tx.windows);
-      if (a[0] > 300 && a[0] < 380 && a[1] > 7 && a[1] < 40) {
-        const len = Math.hypot(c[0] - a[0], c[1] - a[1]);
-        for (let q = 6; q < len; q += 19) {
-          const x = a[0] + ((c[0] - a[0]) * q) / len,
-            z = a[1] + ((c[1] - a[1]) * q) / len;
-          if (x > 331 && x < 354) continue;
-          b.pole(x, 2.72, z, 1.18, 5.5, cream);
-          b.walls.add([x, z], [x, z], 0.59);
-        }
-      }
       for (const h of [5.5, 9.7]) b.line(a, c, h, 4, 0.28, white);
       const n = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 2);
       for (let j = 0; j < n; j++)
@@ -268,18 +285,6 @@ export function architecture(b, data) {
           -Math.atan2(c[1] - a[1], c[0] - a[0]),
         );
     }
-  for (const [name, p] of data.shops) {
-    const [a, c, d, e] = bounds(p),
-      x = (a + c) / 2,
-      w = Math.min(15, c - a);
-    if (x < 380 || x > 540) continue;
-    if (x > 422 && x < 467 && e > 40 && e < 62) continue;
-    const z = e + 0.12;
-    b.box(x, 1.6, z, w, 3.2, 0.18, 0x344b51);
-    for (let i = 0; i < w; i += 1.5)
-      b.box(x - w / 2 + i, 1.6, z + 0.12, 0.09, 3.2, 0.2, steel);
-    b.walls.add([x - w / 2, z + 0.26], [x + w / 2, z + 0.26]);
-    b.sign(x, 3.9, z + 0.22, w, 1.25, 0, name, "#252c30");
-  }
+  arcades(b);
   places.forEach((p) => landmark(b, p));
 }

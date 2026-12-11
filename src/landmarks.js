@@ -46,7 +46,13 @@ export function shops(b) {
     b.pole(x, 6.51, 55, 0.29, 1.87, silver);
     b.pole(x, 7.39, 55, 0.41, 0.15, graphite);
   }
-  const signs = ["Chef Rani", "SEOUL  SOUL", "iPOTATO", "Lazeez", "Williams"];
+  const signs = [
+    "Reni Chettinand",
+    "SEOUL  SOUL",
+    "iPOTATO",
+    "Lazeez",
+    "Williams",
+  ];
   for (let j = 0; j < 5; j++) {
     const x = 428.05 + j * 8.24,
       z = front(x),
@@ -152,11 +158,11 @@ export function shops(b) {
   }
 }
 // Each triangular folded-aluminium facet is flat shaded, rather than a decal.
-export function facets(b, a, c, height) {
+export function facets(b, a, c, height, west = false) {
   const dx = c[0] - a[0],
     dz = c[1] - a[1],
     len = Math.hypot(dx, dz),
-    n = Math.max(1, Math.round(len / 5.15)),
+    n = west ? Math.round(len / 5) : Math.max(1, Math.round(len / 5.15)),
     rows = 10;
   const point = (i, k, r = 0.21) => [
     a[0] + (dx * i) / n + (dz * r) / len,
@@ -166,9 +172,16 @@ export function facets(b, a, c, height) {
   for (let i = 0; i < n; i++)
     for (let k = 0; k < rows; k++) {
       if (
-        n >= 5 &&
-        ((i === Math.floor(n * 0.28) && k < 6) ||
-          (dz > -0.8 && dx < 0 && k % 3 !== 2 && k < 5 && i > 0 && i < n - 1))
+        west
+          ? ((a[1] > 0 ? i === n - 1 : i === 0) && k < 7) || k === 8
+          : n >= 5 &&
+            ((i === Math.floor(n * 0.28) && k < 6) ||
+              (dz > -0.8 &&
+                dx < 0 &&
+                k % 3 !== 2 &&
+                k < 5 &&
+                i > 0 &&
+                i < n - 1))
       )
         continue;
       const corners = [

@@ -1,3 +1,5 @@
+import { groundY } from "./motion";
+import { contactSolver, poseSampler } from "./pose";
 import * as T from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { Build, PI, canvas, rand } from "./build";
@@ -19,6 +21,15 @@ function scooter() {
   b.tube([0, 0.14, 0.24], [0, 0.44, 0.44], 0.092, black);
   b.box(0, 0.83, 0.45, 0.098, 0.48, 0.068, 0xf2f6e9, 0, -0.097);
   b.pole(0, 1.23, 0.365, 0.047, 0.58, black, 0, 0, PI / 2);
+  for (const side of [-1, 1]) {
+    b.pole(side * 0.202, 1.23, 0.365, 0.056, 0.157, 0x161919, 0, 0, PI / 2);
+    b.tube(
+      [side * 0.133, 1.215, 0.373],
+      [side * 0.252, 1.189, 0.413],
+      0.013,
+      0x44484c,
+    );
+  }
   b.box(0, 1.26, 0.366, 0.119, 0.08, 0.129, black);
   b.box(0, 1.24, 0.437, 0.08, 0.042, 0.019, 0xfaf6c1);
   b.sign(0.102, 0.134, 0, 0.32, 0.074, PI / 2, "Lime", "#88d930", "#172719");
@@ -145,7 +156,7 @@ export function human(scene, gltf, p) {
   scene.add(root);
   for (const s of scooters) {
     s.object = bike.clone();
-    s.object.position.set(s.x, 0, s.z);
+    s.object.position.set(s.x, groundY(s.x, s.z), s.z);
     s.object.rotation.y = s.angle;
     scene.add(s.object);
   }
@@ -178,46 +189,42 @@ export function human(scene, gltf, p) {
       parent.clone().invert().multiply(q).multiply(parent),
     );
   }
-  function point(name, child, dir, amount) {
-    const bone = bones[name],
-      tip = bones[child];
-    if (!bone || !tip) return;
-    bone.parent.getWorldQuaternion(parent).invert();
-    v.copy(tip.position).normalize().applyQuaternion(bone.quaternion);
-    q.setFromUnitVectors(v, dir.normalize().applyQuaternion(parent));
-    bone.quaternion.slerp(q.multiply(bone.quaternion), amount);
-  }
+  const sample = poseSampler(mixer, bones);
+  const grip = contactSolver(bones);
+  let brake = 0;
   let walk = 0,
     run = 0,
     wave = 0,
     look = 0;
-  const original = Object.values(bones).map((o) => [o, o.quaternion.clone()]);
+
   const update = (dt) => {
-    root.position.set(p.x, 0, p.z);
+    root.position.set(0, 0, 0);
     root.rotation.set(0, 0, 0);
     body.position.set(0, 0, 0);
     body.rotation.set(0, 0, 0);
-    for (const [o, r] of original) o.quaternion.copy(r);
-    const riding = p.ride,
-      standing = p.state === "idle";
+
+    const standing = p.state === "idle";
     walk = damp(walk, p.board ? 0 : clamp(p.speed / 1.3, 0, 1), 16, dt);
     run = damp(run, p.board ? 0 : clamp((p.speed - 2.1) / 2.4, 0, 1), 10, dt);
     wave = damp(wave, standing && p.waving > 0 ? 1 : 0, 10, dt);
     look = damp(
       look,
-      standing && p.time > 5 && p.time % 12 < 5 && !wave ? 1 : 0,
+      standing && p.time > 5 && p.time % 12 < 5 && wave < 0.001 ? 1 : 0,
       4,
       dt,
     );
     p.waving = Math.max(0, (p.waving || 0) - dt);
-    actions.walk.time = p.stride % 1;
+    actions.walk.time = (p.stride % 1) * actions.walk.getClip().duration;
     actions.walk.paused = true;
     actions.walk.weight = walk;
     actions.wave.weight = wave * (1 - walk);
     actions.look_around.weight = look * (1 - walk) * (1 - wave);
     actions.idle.weight = (1 - walk) * (1 - wave) * (1 - look);
-    if (!wave) actions.wave.time = 0;
-    mixer.update(dt);
+    if (wave < 0.001) {
+      wave = 0;
+      actions.wave.time = 0;
+    }
+    sample(dt);
     const cycle = p.stride * PI * 2;
     if (run > 0.001) {
       rotate("spine", run * 0.19);
@@ -233,36 +240,11 @@ export function human(scene, gltf, p) {
     bike.visible = !!p.board;
     if (p.board) {
       const t = p.ride;
-      rotate("spine", t * (p.state === "brake" ? -0.08 : 0.105));
-      for (const s of ["L", "R"]) {
-        const side = s === "L" ? 1 : -1;
-        point(
-          "upperarm_" + s,
-          "forearm_" + s,
-          new T.Vector3(0.06 * side, -0.94, 0.36),
-          t,
-        );
-        point(
-          "forearm_" + s,
-          "hand_" + s,
-          new T.Vector3(-side * 0.09, -0.04, 1),
-          t,
-        );
-        point(
-          "thigh_" + s,
-          "calf_" + s,
-          new T.Vector3(-side * 0.08, -1, 0.28 + side * 0.31),
-          t,
-        );
-        point(
-          "calf_" + s,
-          "foot_" + s,
-          new T.Vector3(-side * 0.04, -1, -0.3 + side * 0.17),
-          t,
-        );
-      }
-      body.position.y += 0.14 * t;
-      body.position.z = -0.08 * t;
+      brake = damp(brake, p.state === "brake" ? 1 : 0, 10, dt);
+      rotate("spine", t * (0.121 - 0.163 * brake));
+      body.position.y += (0.107 - 0.032 * brake) * t;
+      body.position.z = (-0.087 - 0.023 * brake) * t;
+      grip(t, brake);
       if (p.state === "mount") {
         const dx = p.board.x - p.x,
           dz = p.board.z - p.z;
@@ -278,10 +260,11 @@ export function human(scene, gltf, p) {
         if (p.state === "dismount") body.position.x = 0.58 * (1 - t);
       }
     }
+    root.position.set(p.x, groundY(p.x, p.z), p.z);
     root.rotation.set(0, p.angle, p.lean, "YXZ");
     for (const s of scooters) {
       s.object.visible = s !== p.board;
-      s.object.position.set(s.x, 0, s.z);
+      s.object.position.set(s.x, groundY(s.x, s.z), s.z);
       s.object.rotation.y = s.angle;
     }
   };

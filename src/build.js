@@ -44,7 +44,7 @@ function linear(n) {
   return t;
 }
 function surface(id, n, scale) {
-  const alt = ["pavers", "shingle"].includes(id);
+  const alt = ["wood", "pavers", "shingle", "ballast"].includes(id);
   const map = texture(alt ? "art/" + n + "-Diffuse" : n);
   const mat = new T.MeshStandardMaterial({ map, side: T.DoubleSide });
   if (id !== "tile") {
@@ -59,6 +59,8 @@ function surface(id, n, scale) {
 }
 export function prepare() {
   for (const [id, n, scale] of [
+    ["wood", "wood_floor", 3.3],
+    ["ballast", "gravel_stones", 1.65],
     ["pavers", "concrete_pavers_02", 2.74],
     ["shingle", "exterior_wall_cladding_02", 2.6],
     ["tile", "granite_tile_02", 3.6],
@@ -86,6 +88,7 @@ export function prepare() {
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
   });
+  textures.ballast.color.set(0x858c95);
   textures.grass.color.set(0x8ac969);
   textures.pavers.color.setRGB(1.33, 1.38, 1.46);
   textures.shingle.color.setRGB(0.42, 0.64, 0.77);
@@ -241,7 +244,8 @@ export class Build {
       p.map(([x, z]) => [x, h, z]),
       m,
       p,
-      T.ShapeUtils.triangulateShape(pts, []).flat(),
+      // Earcut winds counterclockwise in XY. Swapping Y for Z flips the normal.
+      T.ShapeUtils.triangulateShape(pts, []).flatMap(([a, b, c]) => [a, c, b]),
     );
   }
   wall(a, b, base, h, m) {
@@ -277,6 +281,8 @@ export class Build {
     );
     mesh.rotation.y = rot;
     mesh.position.set(x, y, z);
+    mesh.userData.range = Math.min(160, 36 + w * 17);
+    mesh.userData.center = mesh.position;
     this.group.add(mesh);
     return mesh;
   }

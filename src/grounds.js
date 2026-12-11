@@ -1,4 +1,4 @@
-import { vehicle, station as platform } from "./ion";
+import { train } from "./transit";
 import { plazaFloor } from "./set-dressing";
 import * as T from "three";
 import { Build, PI, textures as tx, rand } from "./build";
@@ -185,107 +185,6 @@ export function outdoors(data) {
     }
   }
   return { group, walls: b.walls, track, visibility };
-}
-function train(b, data) {
-  const points = data.rail
-    .flat()
-    .filter(([x, z]) => z > -800 && z < 800)
-    .sort((a, c) => a[1] - c[1]);
-  const curve = new T.CatmullRomCurve3(
-    points.map(([x, z]) => new T.Vector3(x, 0, z)),
-  );
-  const length = curve.getLength(),
-    sample = (d) => curve.getPointAt(Math.max(0, Math.min(1, d / length)));
-  const shift = (a, u, r) => [a.x + u.z * r, a.z - u.x * r];
-  let station = 0;
-  for (let i = 0; i < length - 3; i += 3) {
-    const a = sample(i),
-      c = sample(i + 3),
-      u = c.clone().sub(a).normalize();
-    if (a.z < -125) station = i;
-    for (let k of [0, -6.5]) {
-      const seg = (r, y, w, h, col) =>
-        b.line(shift(a, u, r), shift(c, u, r), y, w, h, col);
-      seg(k, 0.01, 3.2, 0.05, 0x776e65);
-      for (let j of [-0.72, 0.72]) seg(k + j, 0.074, 0.09, 0.096, 0xa4a7a4);
-      if (Math.abs(a.z + 125) < 85)
-        for (let j = 0; j < 5; j++) {
-          b.box(
-            a.x + u.z * k + u.x * j * 0.6,
-            0.046,
-            a.z - u.x * k + u.z * j * 0.6,
-            2.48,
-            0.064,
-            0.19,
-            0x514d44,
-            Math.atan2(u.x, u.z),
-          );
-        }
-      seg(k, 5.7, 0.027, 0.027, 0x25272a);
-    }
-    if (i % 24 === 0) {
-      b.pole(a.x + 3.6, 3.35, a.z, 0.17, 6.7, 0x5c676b);
-      b.box(a.x - 1.6, 6, a.z, 10.6, 0.11, 0.12, 0x687477);
-    }
-    if (a.z > -162 && a.z < -88) {
-      for (let k of [-9.43, 3.35]) {
-        b.line(shift(a, u, k), shift(c, u, k), 0.1, 2.95, 0.18, 0xc2bfb4);
-        b.line(
-          shift(a, u, k - Math.sign(k) * 1.32),
-          shift(c, u, k - Math.sign(k) * 1.32),
-          0.197,
-          0.26,
-          0.015,
-          0xf9c432,
-        );
-        if (k > 0) {
-          if (i % 9 === 0)
-            b.pole(
-              ...[a.x + u.z * k, 1.7, a.z - u.x * k],
-              0.14,
-              3.46,
-              0x51565a,
-            );
-          segRoof(b, shift(a, u, k), shift(c, u, k));
-        }
-      }
-    }
-  }
-  platform(b);
-  const cars = Array.from({ length: 5 }, (_, i) => vehicle(i));
-  b.group.add(...cars);
-  let elapsed = 0;
-  return (dt, player, sound) => {
-    if (
-      elapsed < 12.6 &&
-      elapsed + dt >= 12.6 &&
-      player &&
-      Math.hypot(player.x - 314, player.z + 125) < 88
-    ) {
-      sound(810, 0.84, 0.072);
-      sound(1215, 0.69, 0.025);
-    }
-    elapsed = ((elapsed + dt + 38) % 76) - 38;
-    const time = elapsed - 9;
-    const seconds = Math.max(0, Math.abs(time) - 4);
-    const progress =
-      Math.sign(time) *
-      (seconds < 6 ? seconds * seconds * 1.04 : 37.44 + 12.48 * (seconds - 6));
-    const d = station + 12 + progress;
-    cars.forEach((g, i) => {
-      const at = d - i * 6.04;
-      const start = sample(at),
-        end = sample(at + 0.5);
-      const tangent = end.clone().sub(start).normalize();
-      g.position.set(start.x - 6.5 * tangent.z, 0, start.z + 6.5 * tangent.x);
-      g.lookAt(g.position.clone().add(tangent));
-      g.visible =
-        player && Math.hypot(player.x - start.x, player.z - start.z) < 175;
-    });
-  };
-}
-function segRoof(b, a, c) {
-  b.line(a, c, 3.48, 3.12, 0.16, 0x497ca0);
 }
 export function forest(world, data, models) {
   const groups = new Map();
