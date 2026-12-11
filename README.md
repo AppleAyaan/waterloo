@@ -14,7 +14,7 @@ Start at the Davis Centre. Walk straight toward the red entrance structure to fi
 | M / Esc        | Map / pause                  | Map / pause                   |
 | F / V          | Wave / toggle sound          | Toggle sound with V           |
 
-On touchscreens, drag the thumbstick to move and drag the world to look around. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
+On phones, rotate to landscape. Move or steer with the left stick and look around with the right one. Tap Run to toggle sprinting. The Wave button turns gold when an action is available. On a scooter, push the left stick forward to accelerate, hold Brake to stop and tap Park. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
 
 ## Local development
 
@@ -30,6 +30,7 @@ Use a second terminal for the checks. The browser check expects Chrome and a run
 ```sh
 npm test
 npm run play
+npm run mobile
 npm run build
 npx cf deploy --dry-run
 ```

@@ -270,7 +270,7 @@ export function forest(world, data, models) {
     ...data.trees,
     [255, -95],
     [263, -117],
-    [267, -105],
+    [270, -101],
     [250, -122],
     [261, -83],
     [277, -126],
@@ -295,6 +295,24 @@ export function forest(world, data, models) {
     model.updateMatrixWorld(true);
     model.traverse((o) => {
       if (!o.isMesh || o.material.name.includes("autumn")) return;
+      // Thin only foliage obstructing the camera. Keep distant trees and their shadows intact.
+      if (
+        o.material.isMeshStandardMaterial &&
+        /leaves|needles|twig/.test(o.material.name)
+      ) {
+        o.material.onBeforeCompile = (shader) => {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            "#include <alphatest_fragment>",
+            `
+            #include <alphatest_fragment>
+            float foreground=1.0-smoothstep(5.45,7.4,vViewPosition.z);
+            float middle=1.0-smoothstep(1.0,2.6,length(vViewPosition.xy));
+            float threshold=fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+            if (threshold < foreground*middle) discard;
+          `,
+          );
+        };
+      }
       const mesh = new T.InstancedMesh(o.geometry, o.material, list.length);
       list.forEach((m, i) =>
         mesh.setMatrixAt(i, m.clone().multiply(o.matrixWorld)),

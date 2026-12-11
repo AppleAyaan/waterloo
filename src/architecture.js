@@ -289,6 +289,10 @@ function landmark(b, p) {
     c = Math.cos(a);
   if (id === "ION" || id === "LZ" || id === "M4") return;
   if (p.interior) {
+    b.walls.add(
+      [x - 2.1 * c + 0.3 * s, z + 2.1 * s + 0.3 * c],
+      [x + 2.1 * c + 0.3 * s, z - 2.1 * s + 0.3 * c],
+    );
     b.box(x, 0.05, z, 5, 0.1, 2, cream, a);
     for (let i = -1; i <= 1; i++) {
       b.box(
@@ -423,6 +427,7 @@ export function architecture(b, data) {
     b.box(x, 1.6, z, w, 3.2, 0.18, 0x344b51);
     for (let i = 0; i < w; i += 1.5)
       b.box(x - w / 2 + i, 1.6, z + 0.12, 0.09, 3.2, 0.2, steel);
+    b.walls.add([x - w / 2, z + 0.26], [x + w / 2, z + 0.26]);
     if (main) {
       b.box(x, 1.47, z + 0.18, 1.56, 2.94, 0.16, 0x1d2123);
       b.box(x, 1.51, z + 0.29, 1.39, 2.67, 0.1, 0x91b4bb, 0, 0, 0, tx.glass);

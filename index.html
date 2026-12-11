@@ -6,6 +6,11 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover,user-scalable=no"
     />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
     <meta name="theme-color" content="#11171c" />
     <title>Waterloo · Campus walk</title>
     <link rel="icon" href="/mark.svg" />
@@ -38,7 +43,23 @@
         ><span><kbd>M</kbd> Map</span>
       </button>
       <div id="keys"></div>
-      <div id="stick"><div></div></div>
+      <div id="stick" class="pad" aria-label="Move and steer">
+        <div>
+          <svg viewBox="0 0 24 24">
+            <path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3" />
+          </svg>
+        </div>
+      </div>
+      <div id="look" class="pad" aria-label="Look around">
+        <div>
+          <svg viewBox="0 0 24 24">
+            <path d="M2 12q10-15 20 0-10 15-20 0Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </div>
+      </div>
+      <button id="use" aria-label="Wave">Wave</button>
+      <output id="speed" hidden></output>
       <button id="run">Run</button>
       <button id="action" hidden></button>
       <div id="toast" role="status"></div>

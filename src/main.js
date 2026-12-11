@@ -1,4 +1,6 @@
 import "./style.css";
+import { bindStick, cameraRate } from "./touch";
+const touchUI = matchMedia("(any-pointer: coarse), (max-width: 730px)");
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
@@ -39,8 +41,11 @@ let yaw = 1.665,
   money = 25;
 const keys = new Set(),
   stick = { x: 0, y: 0 },
+  look = { x: 0, y: 0 },
   cache = new Map();
 let touchRun = false,
+  touchBrake = false,
+  clearPads = () => {},
   orbit = null,
   lastDrag = 0,
   audio,
@@ -78,6 +83,7 @@ function sound() {
   tone(588, 0.24);
 }
 function setScene(inside) {
+  clearPads();
   if (active !== world) active.group.visible = false;
   interior = inside;
   if (inside && !cache.has(inside.id)) {
@@ -106,7 +112,7 @@ function travel(place, exit = false) {
   }
   setScene(null);
   const a = place.angle,
-    d = exit ? 2.1 : place.id === "M4" ? 11 : 7.7;
+    d = exit ? 4.6 : place.id === "M4" ? 11 : 7.7;
   yaw = exit ? a + PI : a;
   pitch = place.id === "M4" ? -0.12 : 0.075;
   p.place(place.x + Math.sin(a) * d, place.z + Math.cos(a) * d, yaw + PI);
@@ -131,8 +137,7 @@ function close() {
 }
 function open(title = "") {
   keys.clear();
-  stick.x = stick.y = 0;
-  touchRun = false;
+  clearPads();
   orbit = null;
   panel.className = "";
   panel.innerHTML =
@@ -156,10 +161,25 @@ function pause() {
   open("Waterloo");
   panel.insertAdjacentHTML(
     "beforeend",
-    "<p>WASD or arrows to move. Hold Shift to run. Drag to look around and scroll to zoom. Press E to interact and F to wave.</p><p>On a scooter, steer with A and D. Hold W to accelerate and S or Space to brake. Stop to park.</p>",
+    touchUI.matches
+      ? "<p>Steer with your left thumb and look around with your right. Tap Run to toggle sprinting. Tap the gold button to interact.</p><p>On a Lime, push forward to accelerate. Hold Brake to stop, then tap Park.</p>"
+      : "<p>WASD or arrows to move. Hold Shift to run. Drag to look around and scroll to zoom. Press E to interact and F to wave.</p><p>On a scooter, steer with A and D. Hold W to accelerate and S or Space to brake. Stop to park.</p>",
   );
   button("Resume", close, true);
-  button("Campus map <b>M</b>", showMap);
+  button(touchUI.matches ? "Campus map" : "Campus map <b>M</b>", showMap);
+  if (touchUI.matches && document.fullscreenEnabled)
+    button(
+      document.fullscreenElement ? "Exit fullscreen" : "Fullscreen",
+      async () => {
+        close();
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+        } catch {
+          notify("Fullscreen unavailable");
+        }
+      },
+    );
   if (interior)
     button("Return outside", () => {
       travel(interior, true);
@@ -265,6 +285,24 @@ function proximity() {
     $("action").dataset.text = label;
     $("action").hidden = !label;
     $("action").innerHTML = "<kbd>E</kbd>" + label;
+    const verb = label.split(" ")[0];
+    const use = $("use");
+    use.disabled = !!p.board && (!label || verb === "Brake");
+    use.textContent = label
+      ? {
+          Go: "Exit",
+          Take: "Rest",
+          Meet: "Meet",
+          Work: "Study",
+          Order: "Order",
+          Brake: "Ride",
+        }[verb] || verb
+      : p.board
+        ? "Ride"
+        : "Wave";
+    use.classList.toggle("available", !!label && verb !== "Brake");
+    use.setAttribute("aria-label", label || use.textContent);
+    $("hud").classList.toggle("braking", verb === "Brake");
   }
 }
 function controls() {
@@ -305,49 +343,80 @@ function controls() {
   addEventListener("keyup", (e) => keys.delete(e.code));
   addEventListener("blur", () => {
     keys.clear();
-    stick.x = stick.y = 0;
-    touchRun = false;
+    clearPads();
     orbit = null;
   });
+  let dragX = 0,
+    dragY = 0;
   canvas.onpointerdown = (e) => {
+    if (orbit !== null) return;
     orbit = e.pointerId;
+    dragX = e.clientX;
+    dragY = e.clientY;
     canvas.setPointerCapture(orbit);
   };
   canvas.onlostpointercapture = () => (orbit = null);
   canvas.onpointermove = (e) => {
     if (orbit !== e.pointerId) return;
-    yaw -= e.movementX * 0.005;
-    pitch = clamp(pitch + e.movementY * 0.004, -0.15, 0.98);
+    yaw -= (e.clientX - dragX) * 0.005;
+    pitch = clamp(pitch + (e.clientY - dragY) * 0.004, -0.15, 0.98);
+    dragX = e.clientX;
+    dragY = e.clientY;
     lastDrag = performance.now();
   };
   canvas.onwheel = (e) => {
     zoom = clamp(zoom + e.deltaY * 0.006, 2.3, 8);
   };
-  const el = $("stick");
-  el.onpointerdown = (e) => {
-    el.setPointerCapture(e.pointerId);
-    el.onpointermove(e);
+  const resetMove = bindStick($("stick"), stick),
+    resetLook = bindStick($("look"), look);
+  const run = $("run"),
+    use = $("use");
+  let brakeId = null;
+  function liftBrake(e) {
+    if (e && e.pointerId !== brakeId) return;
+    brakeId = null;
+    touchBrake = false;
+    run.classList.remove("pressed");
+  }
+  clearPads = () => {
+    resetMove();
+    resetLook();
+    liftBrake();
+    touchRun = false;
+    run.setAttribute("aria-pressed", "false");
+    orbit = null;
   };
-  el.onpointermove = (e) => {
-    if (!el.hasPointerCapture(e.pointerId)) return;
-    const r = el.getBoundingClientRect(),
-      x = e.clientX - r.left - 56,
-      y = e.clientY - r.top - 56,
-      d = Math.max(39, Math.hypot(x, y));
-    stick.x = x / d;
-    stick.y = -y / d;
-    el.firstElementChild.style.transform =
-      "translate(" + stick.x * 39 + "px," + -stick.y * 39 + "px)";
+  run.onpointerdown = (e) => {
+    if (p.board) {
+      if (brakeId !== null) return;
+      brakeId = e.pointerId;
+      run.setPointerCapture(e.pointerId);
+      touchBrake = true;
+      run.classList.add("pressed");
+    } else {
+      touchRun = !touchRun;
+      run.setAttribute("aria-pressed", String(touchRun));
+    }
   };
-  el.onlostpointercapture = () => {
-    stick.x = stick.y = 0;
-    el.firstElementChild.style.transform = "";
+  run.onpointerup = run.onpointercancel = run.onlostpointercapture = liftBrake;
+  use.onpointerdown = (e) => {
+    e.preventDefault();
+    if (action) {
+      touchRun = false;
+      run.setAttribute("aria-pressed", "false");
+      interact();
+    } else if (!p.board) p.waving = 3.5;
   };
-  $("run").onpointerdown = (e) => {
-    $("run").setPointerCapture(e.pointerId);
-    touchRun = true;
-  };
-  $("run").onlostpointercapture = () => (touchRun = false);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      keys.clear();
+      clearPads();
+    }
+  });
+  window.addEventListener("orientationchange", clearPads);
+  window.addEventListener("contextmenu", (e) => {
+    if (touchUI.matches) e.preventDefault();
+  });
 }
 function resize() {
   renderer.setPixelRatio(px);
@@ -408,6 +477,9 @@ function hud() {
     : "<span><kbd>W A S D</kbd> Move</span><span><kbd>Shift</kbd> Run</span><span><kbd>Drag</kbd> Look</span><span><kbd>E</kbd> Interact</span>";
   if ($("keys").innerHTML !== hint) $("keys").innerHTML = hint;
   $("run").textContent = p.board ? "Brake" : "Run";
+  $("run").hidden = !!interior;
+  $("speed").hidden = !p.board;
+  if (p.board) $("speed").textContent = Math.round(p.speed * 3.6) + " km/h";
 }
 let last = 0,
   acc = 0,
@@ -420,6 +492,11 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) * 0.001);
   last = now;
   if (panel.open || document.hidden) return;
+  if (look.x || look.y) {
+    yaw -= cameraRate(look.x) * dt * 2.85;
+    pitch = clamp(pitch - cameraRate(look.y) * 1.52 * dt, -0.15, 0.98);
+    lastDrag = now;
+  }
   acc += dt;
   const down = (a, b) => +(keys.has(a) || keys.has(b));
   if (p.speed < 0.1) keys.delete("autoBrake");
@@ -427,7 +504,7 @@ function frame(now) {
     x: stick.x + down("KeyD", "ArrowRight") - down("KeyA", "ArrowLeft"),
     y: stick.y + down("KeyW", "ArrowUp") - down("KeyS", "ArrowDown"),
     run: touchRun || down("ShiftLeft", "ShiftRight"),
-    brake: touchRun || down("Space", "autoBrake"),
+    brake: touchBrake || down("Space", "autoBrake"),
   };
   while (acc >= fixed) {
     p.step(fixed, input, yaw, active.walls, !!interior);
@@ -450,7 +527,9 @@ function frame(now) {
     hud();
     for (const o of world.group.children)
       if (o.userData.tree)
-        o.visible = o.boundingSphere.center.distanceTo(camera.position) < 155;
+        o.visible =
+          o.boundingSphere.center.distanceTo(camera.position) <
+          (touchUI.matches ? 108 : 155);
   }
   renderer.render(scene, camera);
   measure += dt;
@@ -459,7 +538,8 @@ function frame(now) {
     const fps = frames / measure,
       old = px;
     if (fps < 44) px = Math.max(0.7, px - 0.16);
-    else if (fps > 57) px = Math.min(devicePixelRatio, 1.55, px + 0.08);
+    else if (fps > 57)
+      px = Math.min(devicePixelRatio, touchUI.matches ? 1.4 : 1.55, px + 0.08);
     if (px !== old) resize();
     if (import.meta.env.DEV)
       window.stats = {
@@ -502,7 +582,8 @@ async function init() {
     far: 165,
   });
   sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.mapSize.set(2048, 2048);
+  const resolution = touchUI.matches ? 1024 : 2048;
+  sun.shadow.mapSize.set(resolution, resolution);
   sun.shadow.normalBias = 0.027;
   sun.shadow.bias = -0.00015;
   scene.add(hemi, sun, sun.target);

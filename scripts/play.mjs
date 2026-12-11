@@ -28,6 +28,7 @@ try {
   const page = await session();
   const key = (k) => page.keyboard.press(k);
   const walkTo = async (label) => {
+    if (label === "Enter") await page.keyboard.down("Shift");
     await page.keyboard.down("w");
     try {
       await page
@@ -36,8 +37,9 @@ try {
         .waitFor({ timeout: 11000 });
     } finally {
       await page.keyboard.up("w");
+      if (label === "Enter") await page.keyboard.up("Shift");
     }
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(125);
     await key("e");
   };
   await walkTo("Ride Lime");
@@ -64,11 +66,6 @@ try {
     await page.locator("#list button").filter({ hasText: place.name }).click();
     await page.locator("#travel").click();
     await walkTo("Enter");
-    console.log(
-      place.id,
-      await page.locator("#location").textContent(),
-      await page.locator("#action").textContent(),
-    );
     await page.waitForFunction(
       (label) => document.querySelector("#location").textContent === label,
       place.interior,
