@@ -1,0 +1,50 @@
+// Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
+export const places = [
+  ["DC", "Davis Centre", 237.6, -106, Math.PI / 2, "Davis Centre Library"],
+  ["MC", "Mathematics & Computer", 63, -56.7, 0, "MC third floor"],
+  ["M4", "Mathematics 4", 139, -100.7, 0],
+  ["M3", "Mathematics 3", 94, -196.6, 0, "M3 second floor"],
+  [
+    "SLC",
+    "Student Life Centre",
+    -23.3,
+    -106.5,
+    Math.PI / 2,
+    "Student Life Centre",
+  ],
+  ["PAC", "Physical Activities Complex", -75, -153, 0],
+  ["QNC", "Quantum Nano Centre", 15, 8.8, 0],
+  ["LIB", "Dana Porter Library", 62, 215.2, 0, "Dana Porter Library"],
+  ["STC", "Science Teaching Complex", 20, 96.5, 0],
+  ["EIT", "Earth Sciences Museum", 171, -14.5, Math.PI],
+  ["E5", "Engineering 5", 379, 8.6, 0],
+  ["PSE", "Pearl Sullivan Engineering", 402, -2, 0, "Engineering atrium"],
+  ["ION", "University of Waterloo Station", 306, -128, -1.73],
+  ["LZ", "Lazeez Shawarma", 452.8, 60.8, 0.0, "Lazeez Shawarma"],
+  ["SCH", "South Campus Hall", 188, 338, 0],
+  ["V1", "Village 1", -406, -231, 0],
+  ["HH", "Hagey Hall", 30, 432, 0],
+  ["CIF", "Columbia Icefield", -99, -546, 0],
+].map(([id, name, x, z, angle, interior]) => ({
+  id,
+  name,
+  x,
+  z,
+  angle,
+  interior,
+}));
+export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
+export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+export const scooters = [
+  [255, -107.2],
+  [70, -51],
+  [143, -94],
+  [104, -193],
+  [-16, -108],
+  [56, 221],
+  [408, 5],
+  [445, 67],
+  [300, -137],
+  [-412, -224],
+  [31, 437],
+].map(([x, z], i) => ({ x, z, angle: 1.9 + i * 2 }));

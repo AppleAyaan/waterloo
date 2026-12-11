@@ -1,0 +1,574 @@
+import "./style.css";
+import * as T from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { prepare, PI } from "./build";
+import { outdoors, forest } from "./grounds";
+import { human, crowd } from "./people";
+import { Player, delta, clamp, damp } from "./motion";
+import { places, byId, distance, scooters } from "./places";
+import { geese } from "./geese";
+import { maps } from "./map";
+import { room } from "./inside";
+
+const $ = (id) => document.getElementById(id);
+const p = new Player(),
+  panel = $("panel"),
+  canvas = $("game");
+let renderer,
+  scene,
+  camera,
+  world,
+  active,
+  data,
+  map,
+  interior = null,
+  sky,
+  hemi,
+  sun,
+  pose,
+  walkers,
+  flock;
+let yaw = 1.665,
+  pitch = 0.055,
+  zoom = 5.55,
+  cameraDistance = zoom,
+  px = 1,
+  action = null,
+  money = 25;
+const keys = new Set(),
+  stick = { x: 0, y: 0 },
+  cache = new Map();
+let touchRun = false,
+  orbit = null,
+  lastDrag = 0,
+  audio,
+  muted = true,
+  timer,
+  lastStep = 0;
+function notify(msg) {
+  clearTimeout(timer);
+  $("toast").textContent = msg;
+  $("toast").style.opacity = 1;
+  timer = setTimeout(() => ($("toast").style.opacity = 0), 2450);
+}
+function tone(f, d, g = 0.035, wave = "sine") {
+  if (!audio || muted) return;
+  const o = audio.createOscillator(),
+    v = audio.createGain(),
+    t = audio.currentTime;
+  o.type = wave;
+  o.frequency.value = f;
+  v.gain.setValueAtTime(g, t);
+  v.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(v);
+  v.connect(audio.destination);
+  o.start();
+  o.stop(t + d);
+}
+function sound() {
+  audio ??= new AudioContext();
+  audio.resume();
+  muted = !muted;
+  $("waves").setAttribute(
+    "d",
+    muted ? "m16 9 6 6m0-6-6 6" : "M15 8q4 4 0 8M18 5q7 7 0 14",
+  );
+  tone(588, 0.24);
+}
+function setScene(inside) {
+  if (active !== world) active.group.visible = false;
+  interior = inside;
+  if (inside && !cache.has(inside.id)) {
+    const r = room(inside, data);
+    cache.set(inside.id, r);
+    scene.add(r.group);
+  }
+  active = inside ? cache.get(inside.id) : world;
+  if (inside)
+    active.group.traverse((o) => {
+      if (o.isMesh && o.geometry?.type === "BoxGeometry") o.castShadow = false;
+    });
+  world.group.visible = !inside;
+  active.group.visible = true;
+  scene.background = inside ? new T.Color(0xc2cace) : sky;
+  hemi.intensity = inside ? 2.5 : 1.65;
+  sun.intensity = inside ? 1.12 : 2.65;
+  scene.environmentIntensity = inside ? 0.38 : 0.62;
+  cameraDistance = inside ? 2.3 : zoom;
+}
+function travel(place, exit = false) {
+  if (p.board) {
+    p.board.x = p.x;
+    p.board.z = p.z;
+    p.board.angle = p.angle;
+  }
+  setScene(null);
+  const a = place.angle,
+    d = exit ? 2.1 : place.id === "M4" ? 11 : 7.7;
+  yaw = exit ? a + PI : a;
+  pitch = place.id === "M4" ? -0.12 : 0.075;
+  p.place(place.x + Math.sin(a) * d, place.z + Math.cos(a) * d, yaw + PI);
+  world.walls.resolve(p, 0.33);
+  proximity();
+  hud();
+  tone(382, 0.2);
+}
+function enter(place) {
+  setScene(place);
+  yaw = place.id === "DC" ? PI / 2 : 0;
+  pitch = 0.16;
+  p.place(...active.start, yaw + PI);
+  proximity();
+  hud();
+  notify("Gold · activities     /     Green · exit");
+  tone(262, 0.21);
+}
+function close() {
+  panel.close();
+  keys.clear();
+}
+function open(title = "") {
+  keys.clear();
+  stick.x = stick.y = 0;
+  touchRun = false;
+  orbit = null;
+  panel.className = "";
+  panel.innerHTML =
+    '<button id="close" aria-label="Close">×</button>' +
+    (title ? "<h2>" + title + "</h2>" : "");
+  $("close").onclick = close;
+  panel.showModal();
+}
+function button(label, fn, gold = false) {
+  const el = document.createElement("button");
+  el.innerHTML = label;
+  el.onclick = fn;
+  if (gold) el.className = "gold";
+  panel.append(el);
+}
+function showMap() {
+  open();
+  map.open(panel, interior);
+}
+function pause() {
+  open("Waterloo");
+  panel.insertAdjacentHTML(
+    "beforeend",
+    "<p>WASD or arrows to move. Hold Shift to run. Drag to look around and scroll to zoom. Press E to interact and F to wave.</p><p>On a scooter, steer with A and D. Hold W to accelerate and S or Space to brake. Stop to park.</p>",
+  );
+  button("Resume", close, true);
+  button("Campus map <b>M</b>", showMap);
+  if (interior)
+    button("Return outside", () => {
+      travel(interior, true);
+      close();
+    });
+  button("Back to Davis Centre", () => {
+    travel(byId.DC);
+    close();
+  });
+  panel.insertAdjacentHTML(
+    "beforeend",
+    '<p><a href="/credits.md" target="_blank" rel="noopener" style="color:inherit">Campus references and credits</a></p>',
+  );
+}
+function buy() {
+  open("Lazeez Shawarma");
+  panel.insertAdjacentHTML(
+    "beforeend",
+    "<p>University Plaza &nbsp; / &nbsp; $" +
+      money.toFixed(2) +
+      " in your wallet</p>",
+  );
+  for (const [item, cost] of [
+    ["On the Rocks", 12.5],
+    ["On the Sticks", 13],
+    ["Chicken wrap", 9.5],
+  ]) {
+    button(item + " <b>$" + cost.toFixed(2) + "</b>", () => {
+      if (money < cost) {
+        close();
+        notify("Study on campus to earn $5");
+        return;
+      }
+      open("Hot sauce?");
+      for (const lines of [0, 2, 4, 8, 12])
+        button(lines ? lines + " lines" : "No hot sauce", () => {
+          money -= cost;
+          $("cash").textContent = "$" + money.toFixed(2);
+          p.boost = 90;
+          close();
+          tone(830, 0.25);
+          notify(item + " · " + lines + " lines · 90s sprint boost");
+        });
+    });
+  }
+}
+function interact() {
+  if (!panel.open && action) {
+    action.fn();
+    proximity();
+  }
+}
+const studied = new Map();
+function offer(name, fn) {
+  action = { name, fn };
+}
+function proximity() {
+  action = null;
+  if (p.board) {
+    if (p.state !== "mount" && p.state !== "dismount")
+      offer(p.speed < 1.5 ? "Park Lime" : "Brake", () => {
+        if (p.speed < 1.5) p.park();
+        else keys.add("autoBrake");
+      });
+  } else if (interior) {
+    if (Math.hypot(p.x - active.entrance[0], p.z - active.entrance[1]) < 2.14)
+      offer("Go outside", () => travel(interior, true));
+    for (const zone of active.actions)
+      if (distance(zone, p) < 3.2)
+        offer(zone.name, () => {
+          if (interior.id === "LZ") {
+            buy();
+            return;
+          }
+          if (
+            performance.now() - (studied.get(interior.id) ?? -Infinity) <
+            60000
+          ) {
+            notify("Take a break and come back in a minute");
+            return;
+          }
+          studied.set(interior.id, performance.now());
+          money += 5;
+          $("cash").textContent = "$" + money.toFixed(2);
+          tone(627, 0.3);
+          notify(zone.name + " · +$5");
+        });
+  } else {
+    for (const place of places)
+      if (place.interior && distance(place, p) < 3.6)
+        offer("Enter " + place.interior, () => enter(place));
+    const near = scooters.find(
+      (s) => distance(p, s) < 2.5 && !action && p.speed <= 3,
+    );
+    if (near)
+      offer("Ride Lime", () => {
+        p.mount(near);
+        if (p.board) tone(760, 0.22);
+      });
+  }
+  const label = action?.name || "";
+  if ($("action").dataset.text !== label) {
+    $("action").dataset.text = label;
+    $("action").hidden = !label;
+    $("action").innerHTML = "<kbd>E</kbd>" + label;
+  }
+}
+function controls() {
+  $("sound").onclick = sound;
+  $("pause").onclick = pause;
+  $("mini").onclick = showMap;
+  $("action").onclick = interact;
+  panel.oncancel = (e) => {
+    e.preventDefault();
+    close();
+  };
+  addEventListener("keydown", (e) => {
+    if (e.repeat) return;
+    if (panel.open) {
+      if (e.code === "KeyM") close();
+      return;
+    }
+    keys.add(e.code);
+    switch (e.code) {
+      case "KeyE":
+        interact();
+        break;
+      case "KeyM":
+        showMap();
+        break;
+      case "Escape":
+        e.preventDefault();
+        pause();
+        break;
+      case "KeyV":
+        sound();
+        break;
+      case "KeyF":
+        p.waving = 3.5;
+        break;
+    }
+  });
+  addEventListener("keyup", (e) => keys.delete(e.code));
+  addEventListener("blur", () => {
+    keys.clear();
+    stick.x = stick.y = 0;
+    touchRun = false;
+    orbit = null;
+  });
+  canvas.onpointerdown = (e) => {
+    orbit = e.pointerId;
+    canvas.setPointerCapture(orbit);
+  };
+  canvas.onlostpointercapture = () => (orbit = null);
+  canvas.onpointermove = (e) => {
+    if (orbit !== e.pointerId) return;
+    yaw -= e.movementX * 0.005;
+    pitch = clamp(pitch + e.movementY * 0.004, -0.15, 0.98);
+    lastDrag = performance.now();
+  };
+  canvas.onwheel = (e) => {
+    zoom = clamp(zoom + e.deltaY * 0.006, 2.3, 8);
+  };
+  const el = $("stick");
+  el.onpointerdown = (e) => {
+    el.setPointerCapture(e.pointerId);
+    el.onpointermove(e);
+  };
+  el.onpointermove = (e) => {
+    if (!el.hasPointerCapture(e.pointerId)) return;
+    const r = el.getBoundingClientRect(),
+      x = e.clientX - r.left - 56,
+      y = e.clientY - r.top - 56,
+      d = Math.max(39, Math.hypot(x, y));
+    stick.x = x / d;
+    stick.y = -y / d;
+    el.firstElementChild.style.transform =
+      "translate(" + stick.x * 39 + "px," + -stick.y * 39 + "px)";
+  };
+  el.onlostpointercapture = () => {
+    stick.x = stick.y = 0;
+    el.firstElementChild.style.transform = "";
+  };
+  $("run").onpointerdown = (e) => {
+    $("run").setPointerCapture(e.pointerId);
+    touchRun = true;
+  };
+  $("run").onlostpointercapture = () => (touchRun = false);
+}
+function resize() {
+  renderer.setPixelRatio(px);
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+function view(dt, now) {
+  if (p.board && now - lastDrag > 1250 && orbit === null)
+    yaw += delta(yaw, p.angle + PI) * (1 - Math.exp(-4 * dt));
+  const sin = Math.sin(yaw),
+    cos = Math.cos(yaw),
+    cp = Math.cos(pitch);
+  let d = interior ? Math.min(2.85, zoom) : zoom + (p.board ? 1 : 0);
+  for (let t = 0.22; t < d; t += 0.16)
+    if (
+      active.walls.resolve(
+        { x: p.x + sin * cp * t, z: p.z + cos * cp * t },
+        0.18,
+        true,
+      )
+    ) {
+      d = Math.max(0.21, t - 0.15);
+      break;
+    }
+  cameraDistance = Math.min(d, damp(cameraDistance, d, 7, dt));
+  const r = cameraDistance,
+    ty = 1.23 + p.ride * 0.15;
+  camera.position.set(
+    p.x + sin * cp * r,
+    Math.max(0.35, ty + Math.sin(pitch) * r),
+    p.z + cos * cp * r,
+  );
+  camera.lookAt(p.x, ty, p.z);
+  camera.fov = damp(
+    camera.fov,
+    (innerWidth < 680 ? 63 : 54) + Math.min(p.speed * 0.8, 6),
+    5,
+    dt,
+  );
+  camera.updateProjectionMatrix();
+  sun.position.set(p.x + 38, 64, p.z + 28);
+  sun.target.position.set(p.x, 0, p.z);
+}
+function hud() {
+  map.tick(yaw, interior, active);
+  const near = places.reduce((a, b) =>
+    distance(p, a) < distance(p, b) ? a : b,
+  );
+  const text =
+    interior?.interior ||
+    (distance(near, p) < 72 ? near.name : "University of Waterloo");
+  if ($("location").textContent !== text) $("location").textContent = text;
+  const hint = p.board
+    ? "<span><kbd>W</kbd> Accelerate</span><span><kbd>A D</kbd> Steer</span><span><kbd>Space</kbd> Brake</span><b>" +
+      Math.round(p.speed * 3.6) +
+      " km/h</b>"
+    : "<span><kbd>W A S D</kbd> Move</span><span><kbd>Shift</kbd> Run</span><span><kbd>Drag</kbd> Look</span><span><kbd>E</kbd> Interact</span>";
+  if ($("keys").innerHTML !== hint) $("keys").innerHTML = hint;
+  $("run").textContent = p.board ? "Brake" : "Run";
+}
+let last = 0,
+  acc = 0,
+  frames = 0,
+  measure = 0,
+  ui = 0;
+const fixed = 1 / 90;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (now - last) * 0.001);
+  last = now;
+  if (panel.open || document.hidden) return;
+  acc += dt;
+  const down = (a, b) => +(keys.has(a) || keys.has(b));
+  if (p.speed < 0.1) keys.delete("autoBrake");
+  const input = {
+    x: stick.x + down("KeyD", "ArrowRight") - down("KeyA", "ArrowLeft"),
+    y: stick.y + down("KeyW", "ArrowUp") - down("KeyS", "ArrowDown"),
+    run: touchRun || down("ShiftLeft", "ShiftRight"),
+    brake: touchRun || down("Space", "autoBrake"),
+  };
+  while (acc >= fixed) {
+    p.step(fixed, input, yaw, active.walls, !!interior);
+    acc -= fixed;
+  }
+  if (!p.board && p.speed > 0.2 && Math.floor(p.stride * 2) !== lastStep) {
+    lastStep = Math.floor(p.stride * 2);
+    tone(90 + Math.random() * 18, 0.096, 0.052, "triangle");
+  }
+  proximity();
+  pose(dt);
+  view(dt, now);
+  if (!interior) {
+    world.track(dt, p, tone);
+    walkers(dt, p);
+    flock(dt, p);
+  }
+  if (now - ui > 100) {
+    ui = now;
+    hud();
+    for (const o of world.group.children)
+      if (o.userData.tree)
+        o.visible = o.boundingSphere.center.distanceTo(camera.position) < 155;
+  }
+  renderer.render(scene, camera);
+  measure += dt;
+  frames++;
+  if (measure > 2) {
+    const fps = frames / measure,
+      old = px;
+    if (fps < 44) px = Math.max(0.7, px - 0.16);
+    else if (fps > 57) px = Math.min(devicePixelRatio, 1.55, px + 0.08);
+    if (px !== old) resize();
+    if (import.meta.env.DEV)
+      window.stats = {
+        fps,
+        px,
+        calls: renderer.info.render.calls,
+        tris: renderer.info.render.triangles,
+        state: p.state,
+        x: p.x,
+        z: p.z,
+      };
+    frames = measure = 0;
+  }
+}
+async function init() {
+  renderer = new T.WebGLRenderer({
+    canvas,
+    antialias: true,
+    powerPreference: "high-performance",
+  });
+  scene = new T.Scene();
+  scene.fog = new T.FogExp2(0xc8d5de, 0.0048);
+  camera = new T.PerspectiveCamera(54, 1, 0.055, 480);
+  px = Math.min(devicePixelRatio, 1.35);
+  resize();
+  addEventListener("resize", resize);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFShadowMap;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.04;
+  hemi = new T.HemisphereLight(0xddeaff, 0xb6a688, 1.65);
+  sun = new T.DirectionalLight(0xffead0, 2.65);
+  sun.castShadow = true;
+  Object.assign(sun.shadow.camera, {
+    left: -43,
+    right: 43,
+    top: 43,
+    bottom: -43,
+    near: 0.5,
+    far: 165,
+  });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.normalBias = 0.027;
+  sun.shadow.bias = -0.00015;
+  scene.add(hemi, sun, sun.target);
+  const ktx = new KTX2Loader().setWorkerLimit(2).detectSupport(renderer);
+  const loader = new GLTFLoader()
+    .setKTX2Loader(ktx)
+    .setMeshoptDecoder(MeshoptDecoder);
+  prepare();
+  let done = 0;
+  const load = (name) =>
+    loader.loadAsync("/" + name + ".glb").then((o) => {
+      $("progress").style.setProperty("--p", ++done * 15 + 12 + "%");
+      return o;
+    });
+  const [geo, env, student, npc, ...trees] = await Promise.all([
+    fetch("/campus.json").then((r) => r.json()),
+    new T.TextureLoader().loadAsync("/sky.webp"),
+    ...[
+      "student",
+      "walker",
+      "sugar-maple",
+      "silver-birch",
+      "norway-spruce",
+    ].map(load),
+    document.fonts.ready,
+  ]);
+  data = geo;
+  sky = env;
+  sky.mapping = T.EquirectangularReflectionMapping;
+  sky.colorSpace = T.SRGBColorSpace;
+  scene.environment = sky;
+  world = outdoors(data);
+  active = world;
+  scene.add(world.group);
+  forest(world, data, trees);
+  flock = geese(world, tone);
+  pose = human(scene, student, p);
+  walkers = crowd(world.group, npc, data);
+  map = maps(data, p, travel, close, notify);
+  setScene(null);
+  p.place(265, -109.6, yaw + PI);
+  controls();
+  hud();
+  pose(0);
+  view(0.016, performance.now());
+  world.track(0);
+  renderer.render(scene, camera);
+  $("loading").style.opacity = 0;
+  setTimeout(() => $("loading").remove(), 400);
+  last = performance.now();
+  requestAnimationFrame(frame);
+  if (import.meta.env.DEV)
+    window.debugGame = {
+      p,
+      travel,
+      enter,
+      byId,
+      world,
+      scene,
+      camera,
+      renderer,
+      student,
+    };
+}
+init().catch((e) => {
+  console.error(e);
+  $("loading").querySelector("p").textContent =
+    "Could not load campus. Check WebGL 2 and refresh.";
+});

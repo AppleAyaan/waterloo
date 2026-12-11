@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover,user-scalable=no"
+    />
+    <meta name="theme-color" content="#11171c" />
+    <title>Waterloo · Campus walk</title>
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <canvas
+      id="game"
+      aria-label="University of Waterloo campus, third-person game"
+    ></canvas>
+    <div id="hud">
+      <header>
+        <div class="word"><i></i> WATERLOO</div>
+        <h1 id="location">Davis Centre</h1>
+      </header>
+      <div id="tools">
+        <span id="cash">$25.00</span
+        ><button id="sound" aria-label="Toggle audio" title="Sound (V)">
+          <svg viewBox="0 0 24 24">
+            <path d="M11 4 5 9H2v6h3l6 5Z" />
+            <path id="waves" d="m16 9 6 6m0-6-6 6" />
+          </svg></button
+        ><button id="pause" title="Pause (Esc)" aria-label="Pause">
+          <svg viewBox="0 0 24 24">
+            <path d="M8 5v14M16 5v14" style="stroke-width: 4" />
+          </svg>
+        </button>
+      </div>
+      <button id="mini" aria-label="Open campus map">
+        <canvas width="380" height="380" id="radar"></canvas
+        ><span><kbd>M</kbd> Map</span>
+      </button>
+      <div id="keys"></div>
+      <div id="stick"><div></div></div>
+      <button id="run">Run</button>
+      <button id="action" hidden></button>
+      <div id="toast" role="status"></div>
+      <div id="target" hidden></div>
+      <a
+        id="credit"
+        href="https://www.openstreetmap.org/copyright"
+        target="_blank"
+        rel="noopener"
+        >© OpenStreetMap contributors</a
+      >
+    </div>
+    <dialog id="panel"></dialog>
+    <section id="loading">
+      <div class="word"><i></i> WATERLOO</div>
+      <div id="progress"></div>
+      <p>Arriving at Davis Centre</p>
+    </section>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,55 @@
+# Waterloo
+
+[Play at waterloo.hanzpo.com](https://waterloo.hanzpo.com). A single-player WebGL 2 walk through the University of Waterloo and University Plaza. The map uses metres and is rotated to match the main academic buildings.
+
+Start at the Davis Centre. Walk straight toward the red entrance structure to find a Lime. Use the map to set a waypoint or travel directly to a landmark. For lunch, enter Lazeez in University Plaza and walk up to the counter. Prices, wallet credits and sprint bonuses are game mechanics. State lasts until reload.
+
+| Control        | On foot                      | Scooter                       |
+| -------------- | ---------------------------- | ----------------------------- |
+| WASD or arrows | Move relative to camera      | Accelerate, steer, brake      |
+| Shift          | Run outdoors                 |                               |
+| E              | Enter, order, study or mount | Brake, then park at low speed |
+| Space          |                              | Brake                         |
+| Drag / wheel   | Orbit / zoom                 | Orbit / zoom                  |
+| M / Esc        | Map / pause                  | Map / pause                   |
+| F / V          | Wave / toggle sound          | Toggle sound with V           |
+
+On touchscreens, drag the thumbstick to move and drag the world to look around. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
+
+## Local development
+
+Use a current Node.js release and npm. Run the following commands from the repository root.
+
+```sh
+npm ci
+npm run dev
+```
+
+Use a second terminal for the checks. The browser check expects Chrome and a running dev server. Set URL to test a deployed build. ONLY=LZ,MC limits the building visits.
+
+```sh
+npm test
+npm run play
+npm run build
+npx cf deploy --dry-run
+```
+
+The Cloudflare Vite plugin builds the static assets under .cloudflare/output. With Cloudflare CLI authentication, npm run deploy builds and publishes the waterloo Worker and its custom domain. The site has no backend, accounts, real payments or remote model dependencies.
+
+## Map and motion
+
+- src/motion.js runs a fixed 90 Hz controller with turn rate limits, acceleration and braking, swept movement in small steps, and a grid of nearby collision segments.
+- src/people.js uses a skinned human and blends idle, walk, glance and wave. Walk phase follows actual distance. Run adds stride, knee, elbow and torso offsets. Mount and dismount blend limb targets toward the scooter.
+- src/build.js batches static shapes by material and spatial cell. src/architecture.js builds facades. src/grounds.js follows the mapped paths and ION alignment. The train stops on a simulated cycle.
+- src/inside.js contains seven separately loaded interior scenes. The scale and layouts are approximate. Only the public spaces represented in each scene are walkable. Some rooms and storefronts are scenery. M4 is an exterior construction scene. Most secondary buildings use procedural architecture following mapped outlines. Terrain is flat. This game is unsuitable for real-world navigation.
+- See [references and credits](public/credits.md) for source links. No university photos, restricted plans or private login data are distributed.
+
+## Rebuilding the geographic data
+
+The checked-in campus.json is sufficient to play. To refresh it, download the same bounding box, then run the Python standard-library importer. A newer map can change geometry. Check the landmarks and run the tests after importing.
+
+```sh
+mkdir -p .refs
+curl -fL 'https://api.openstreetmap.org/api/0.6/map?bbox=-80.5535,43.464,-80.535,43.477' -o .refs/osm
+python3 scripts/map.py
+```

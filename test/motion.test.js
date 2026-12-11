@@ -1,0 +1,95 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { places, scooters } from "../src/places.js";
+import { Player, Walls } from "../src/motion.js";
+const data = JSON.parse(
+  fs.readFileSync(new URL("../public/campus.json", import.meta.url)),
+);
+const solids = [
+  ...data.buildings.filter((b) => b[0] !== "DC").map((b) => b[4]),
+  ...data.dc.map((b) => b[2]),
+];
+function blocked(x, z) {
+  return solids.some((p) => {
+    let hit = false;
+    for (let i = 1; i < p.length; i++) {
+      let [a, b] = p[i - 1],
+        [c, d] = p[i];
+      if (b > z != d > z && x < ((c - a) * (z - b)) / (d - b) + a) hit = !hit;
+    }
+    return hit;
+  });
+}
+test("all fast travel and scooter spawns are outside campus buildings", () => {
+  for (const { x, z, id, angle: a } of places) {
+    const d = id === "M4" ? 11 : 7.7;
+    assert.equal(blocked(x + d * Math.sin(a), z + d * Math.cos(a)), false, id);
+  }
+  for (const s of scooters)
+    assert.equal(blocked(s.x, s.z), false, s.x.toString());
+});
+function session() {
+  const p = new Player(),
+    walls = new Walls();
+  p.place(0, 0, Math.PI);
+  function advance(n, input = {}) {
+    for (let i = 0; i < Math.round(n * 90); i++)
+      p.step(1 / 90, { x: 0, y: 0, ...input }, 0, walls, false);
+  }
+  return { p, walls, advance };
+}
+test("walking, running, and stopping are distance-driven with no residual drift", () => {
+  const { p, advance } = session();
+  advance(1, { y: 1 });
+  assert.equal(p.state, "walk");
+  assert.ok(Math.abs(p.speed - 1.88) < 0.001);
+  const first = p.stride;
+  advance(1, { y: 1, run: true });
+  assert.equal(p.state, "run");
+  assert.ok(p.stride > first + 1.6);
+  advance(1);
+  assert.equal(p.state, "idle");
+  const pos = p.z;
+  advance(10);
+  assert.ok(Math.abs(p.z - pos) < 0.00001);
+});
+test("diagonal movement is normalized and slides along walls", () => {
+  const { p, walls, advance } = session();
+  walls.add([-20, -3], [20, -3]);
+  advance(1, { x: 1, y: 1 });
+  assert.ok(p.speed < 1.89);
+  advance(2, { x: 1, y: 1, run: true });
+  assert.ok(p.x > 6);
+  assert.ok(p.z >= -2.691);
+});
+test("scooter requires braking before parking and leaves the deck behind", () => {
+  const { p, advance } = session();
+  const deck = { x: 0.5, z: -0.5, angle: 1 };
+  p.mount(deck);
+  advance(0.23);
+  assert.ok(p.ride > 0.4 && p.ride < 0.6);
+  advance(0.3);
+  assert.equal(p.state, "coast");
+  advance(2.5, { y: 1 });
+  assert.equal(p.state, "ride");
+  assert.ok(p.speed > 8);
+  p.park();
+  assert.equal(p.state, "ride");
+  advance(0.2, { brake: true });
+  assert.equal(p.state, "brake");
+  advance(1, { brake: true });
+  p.park();
+  assert.equal(p.state, "dismount");
+  advance(0.5);
+  assert.equal(p.board, null);
+  assert.equal(p.state, "idle");
+  assert.ok(deck.z < -12 && Math.abs(p.x - deck.x) > 0.5);
+});
+test("fast riding cannot tunnel through a thin barrier", () => {
+  const { p, advance, walls } = session();
+  walls.add([-1, -12], [1, -12]);
+  p.mount({ x: 0, z: 0, angle: 0 });
+  advance(5, { y: 1 });
+  assert.ok(p.z >= -11.561 && p.z < -11.5);
+});
