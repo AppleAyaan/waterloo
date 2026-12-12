@@ -39,3 +39,32 @@ test("The lift cannot move with a passenger outside or a landing door open", () 
       assert.ok(Math.abs(at(duration).y - levels[to]) < 0.0001);
     }
 });
+
+import { westGrade, contours, transects } from "../src/porter-grade.js";
+import { groundY } from "../src/motion.js";
+test("The west path ends on the lower floor and the loading apron meets the drive", () => {
+  for (const [name, path] of libraryRoutes.filter(([n]) =>
+    /science bank|downhill|transversal/.test(n),
+  )) {
+    try {
+      walkBothWays(new Walls(), path, path[0][2]);
+    } catch (e) {
+      e.message = name + " " + e.message;
+      throw e;
+    }
+  }
+  assert.equal(groundY(35.284, 187.832), levels[1]);
+  assert.ok(Math.abs(groundY(35.019, 177.481) - levels[1]) < 0.125);
+  assert.ok(groundY(62.35, 133.84) < -3);
+  assert.ok(groundY(62.35, 161.16) > -0.2);
+  for (const row of contours)
+    for (let i = 1; i < row.length; i++) {
+      assert.ok(Math.abs(westGrade(transects[i - 1], row[0]) - row[i]) < 1e-7);
+    }
+  for (let x = 2; x < 36.37; x += 0.151) {
+    assert.ok(Math.abs(groundY(x, 215.999) - groundY(x, 216.001)) < 0.012);
+  }
+  for (let x = 12; x < 58; x += 0.157) {
+    assert.ok(Math.abs(groundY(x, 224.479) - groundY(x, 224.481)) < 0.002);
+  }
+});

@@ -1,14 +1,6 @@
 import { axes } from "./plan";
 import { textures as t, PI } from "./build";
-import {
-  entryStair,
-  west,
-  east,
-  eastReturn,
-  dock,
-  access,
-  ground,
-} from "./library-floor";
+import { entryStair, east, eastReturn, access, ground } from "./library-floor";
 import { rectangle as rect } from "./student-market";
 const alloy = 0xa7a7a0,
   grit = 0xa49d90;
@@ -37,7 +29,7 @@ function approach(b, r, section) {
   const { width, steps, run, angle, surface, at, landing, start } = r;
   const rise = (r.high - r.low) / steps;
   const advance = (run - landing) / steps;
-  if (r !== dock && r !== access[0] && r !== access[1]) {
+  if (r !== access[0] && r !== access[1]) {
     for (let i = 0; i < steps; i++) {
       const u = (i + 0.5) * advance + (i >= steps / 2 ? landing : 0);
       const [x, z] = at(u, 0),
@@ -76,7 +68,7 @@ function approach(b, r, section) {
     ];
     b.face(
       points.map(([x, z], i) => [x, surface(i < 2 ? 0 : run), z]),
-      r === dock ? t.road : t.path,
+      t.path,
       points,
     );
   }
@@ -89,14 +81,6 @@ function approach(b, r, section) {
     const [x, z] = at((u + v) / 2, 0);
     const slope = Math.atan2(h - y, v - u);
     const d = Math.hypot(v - u, h - y);
-    if (r === dock) {
-      for (const s of [-1, 1]) {
-        const [a, c] = at((u + v) / 2, (s * width) / 2);
-        b.box(a, -0.999, c, run, 3.029, 0.22, 0xc2bdb5, angle);
-        guard(b, at(u, (s * width) / 2), at(v, (s * width) / 2), 0.466, 0.466);
-      }
-      continue;
-    }
     b.box(
       x,
       (h + y) / 2 - (section ? 0.122 : 0.19),
@@ -111,7 +95,7 @@ function approach(b, r, section) {
     );
     const bars = [-width / 2, width / 2];
     if (r === entryStair) bars.push(-2.896, 2.896);
-    if (r === east || r === west) bars.push(0);
+    if (r === east) bars.push(0);
     for (const side of bars) {
       const a = at(u, side),
         c = at(v, side);
@@ -142,10 +126,6 @@ export function peristyle(b) {
     ],
     [
       [36.183, 163.619],
-      [36.183, 181.296],
-    ],
-    [
-      [36.183, 193.054],
       [36.183, 215.581],
     ],
     [
@@ -166,8 +146,7 @@ export function peristyle(b) {
     ],
   ])
     w.add(...p, 0.059, false);
-  for (const f of [entryStair, west, east, eastReturn, dock])
-    approach(b, f, false);
+  for (const f of [entryStair, east, eastReturn]) approach(b, f, false);
   for (const f of access) approach(b, f, true);
   function slab(a, n, c, s, h = ground) {
     b.floor(rect(a, n, c, s), h, t.path);
@@ -184,20 +163,10 @@ export function peristyle(b) {
   slab(66.353, 215.72, 68.445, 217.937);
   slab(75.489, 215.787, 77.551, 217.937, 0.592);
   slab(88.26, 184.474, 90.634, 193.174);
-  slab(30.78, 181.296, 36.06, 193.054);
   guard(b, [66.353, 217.937], [68.445, 217.937], ground);
   guard(b, [75.489, 215.787], [77.551, 215.787], 0.592);
   guard(b, [77.551, 215.787], [77.551, 217.937], 0.592);
   guard(b, [88.26, 193.174], [90.634, 193.174], ground);
-  guard(b, [30.78, 193.054], [36.132, 193.054], ground);
-  guard(b, [30.78, 181.296], [36.132, 181.296], ground);
-  guard(b, [30.78, 181.296], [30.78, 182.54], ground);
-  b.floor(rect(32.43, 174.05, 36.37, 180.81), -2.568, t.road);
-  for (const z of [174.05, 180.81]) {
-    b.box(34.467, -1.011, z, 4.112, 3.011, 0.221, grit);
-    guard(b, [32.361, z], [36.131, z], 0.491);
-  }
-  w.add([36.063, 174.092], [36.063, 180.81], 0.064);
   // The stone plinth carries the continuous public walk round all four sides.
   for (const [x, z, r, d] of [
     [42.99, 211.311, 0, 3.15],

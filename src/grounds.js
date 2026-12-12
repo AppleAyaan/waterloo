@@ -1,5 +1,5 @@
-import { courtCut } from "./quad-floor";
-import { libraryCut, dockCut } from "./library-floor";
+import { hillCut, westGrade } from "./porter-grade";
+import { drape, northwest } from "./porter-landscape";
 import { libraryGarden } from "./arts-quad";
 import { cuts as studentCuts, union } from "./student-floor";
 import { lowerCut } from "./mc-floor";
@@ -41,6 +41,8 @@ function road(b, p, t) {
     // D-lot has its own crowned drive, two sidewalks and a recessed
     // parking entrance. A road strip at zero height would cover its steps.
     const [mx, mz] = [(p[i - 1][0] + p[i][0]) / 2, (p[i - 1][1] + p[i][1]) / 2];
+    if (t === "service" && mx > 16 && mx < 28 && mz > 119.45 && mz < 217)
+      continue;
     if (mx > 12 && mx < 57.89 && mz > 216 && mz < 271) continue;
     if (
       (mx > 26.2 && mx < 94 && mz > 162.5 && mz < 222.36) ||
@@ -86,6 +88,24 @@ function road(b, p, t) {
       dz = v - z,
       len = Math.hypot(dx, dz);
     if (len < 0.08) continue;
+    if (t === "footway" && mx > 5.8 && mx < 27 && mz > 143 && mz < 216) {
+      if (
+        (x === 22.27 && z === 187.84) ||
+        (x === 26.32 && z === 187.69) ||
+        (x === 26.43 && z === 183.53) ||
+        (x === 20.02 && z === 211.89)
+      )
+        continue;
+      if (u > 18.4 && u < 23.2) {
+        const edge = z > 190 ? 17.832 : 18.392;
+        v = z + ((v - z) * (edge - x)) / (u - x);
+        u = edge;
+      }
+      if (x === 23.82 && z === 150.87) continue;
+      dx = u - x;
+      dz = v - z;
+      len = Math.hypot(dx, dz);
+    }
     const a = (dx / len) * w * 0.5,
       c = (dz / len) * w * 0.5,
       h = m === tx.road ? 0.012 : 0.023;
@@ -93,7 +113,8 @@ function road(b, p, t) {
     u += a * 0.22;
     z -= c * 0.22;
     v += c * 0.22;
-    b.floor(
+    drape(
+      b,
       [
         [x - c, z + a],
         [u - c, v + a],
@@ -120,13 +141,14 @@ function road(b, p, t) {
   }
 }
 function bench(b, x, z) {
-  b.contact(x, z, 3.2, 1.34);
+  const y = westGrade(x, z) ?? 0;
+  b.contact(x, z, 3.2, 1.34, y + 0.041);
   for (let i = 0; i < 6; i++)
-    b.box(x, 0.48, z - 0.24 + 0.094 * i, 1.9, 0.065, 0.078, 0x925333);
+    b.box(x, y + 0.48, z - 0.24 + 0.094 * i, 1.9, 0.065, 0.078, 0x925333);
   for (let i = 0; i < 4; i++)
     b.box(
       x,
-      0.65 + i * 0.09,
+      y + 0.65 + i * 0.09,
       z - 0.26 - i * 0.012,
       1.9,
       0.074,
@@ -134,8 +156,8 @@ function bench(b, x, z) {
       0x935337,
     );
   for (const s of [-0.74, 0.74]) {
-    b.box(x + s, 0.23, z, 0.085, 0.46, 0.44, 0x303233);
-    b.box(x + s, 0.67, z - 0.27, 0.07, 0.6, 0.055, 0x303233, 0, -0.12);
+    b.box(x + s, y + 0.23, z, 0.085, 0.46, 0.44, 0x303233);
+    b.box(x + s, y + 0.67, z - 0.27, 0.07, 0.6, 0.055, 0x303233, 0, -0.12);
   }
   b.walls.rect(x, z, 1.9, 0.58, false);
 }
@@ -156,9 +178,7 @@ export function outdoors(data) {
     tx.grass,
     [
       ...studentCuts,
-      courtCut,
-      libraryCut,
-      dockCut,
+      hillCut,
       lowerCut,
       basementCut,
       apronCut,
@@ -172,7 +192,8 @@ export function outdoors(data) {
     b.walls.poly(p);
   }
   laurel(b, data, shore);
-  for (const p of data.lots) if (p[0][0] !== 22.32) b.floor(p, 0.006, tx.road);
+  northwest(b);
+  for (const p of data.lots) if (p[0][0] !== 22.32) drape(b, p, 0.006, tx.road);
   for (const [t, p] of data.paths) road(b, p, t);
   plazaFloor(b);
   b.floor(
@@ -293,7 +314,7 @@ export function forest(world, data, models) {
     const m = new T.Matrix4()
       .makeRotationY(angle ?? rand() * PI * 2)
       .scale(new T.Vector3().setScalar(size ?? 0.59 + rand() * 0.42))
-      .setPosition(x, 0, z);
+      .setPosition(x, westGrade(x, z) ?? 0, z);
     groups.get(k).push(m);
     world.walls.add([x, z], [x, z], species === 3 ? 0.562 : 0.18);
   }

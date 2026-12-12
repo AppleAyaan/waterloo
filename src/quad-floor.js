@@ -29,12 +29,6 @@ export const bank = [
   [263.645, 37.003, 40.769, 44.834, 0.44],
   [264.618, 37.279, 41.045, 44.993, 0.44],
 ];
-export const courtCut = [
-  [12, 216],
-  [57.89, 216],
-  [57.89, 270.63],
-  [12, 270.63],
-];
 export const pit = -1.154,
   lip = 0.042;
 const t = (u, a, b) => Math.max(0, Math.min(1, (u - a) / (b - a)));
@@ -68,7 +62,9 @@ export function quadY(x, z) {
   if (x < 12 || x > 57.89 || z < 216 || z > 270.63) return;
   let level = pit;
   if (z < 224.48) {
-    level = pit * t(z, 216, 224.48) * (1 - t(x, 30.82, 38.27));
+    const bank = pit * (1 - t(x, 30.82, 36.37));
+    const ramp = pit + (lip - pit) * t(x, 30.82, 57.89);
+    level = bank + (ramp - bank) * t(z, 216, 224.48);
   } else if (z < 228.35) level = pit + (lip - pit) * t(x, 30.82, 57.89);
   else {
     const [, a, b, c, w] = profile(z);

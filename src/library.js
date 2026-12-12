@@ -34,7 +34,7 @@ export function installLibrary(world) {
   make(
     "Patio",
     0,
-    walls.between(-3.19, 3.69),
+    walls.between(-4.37, 3.69),
     (p, d) => d < 118 ** 2 && p.y < 10,
     peristyle,
   );

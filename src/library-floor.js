@@ -30,18 +30,6 @@ export const directory = [
   "PR6068 – ZZ",
 ];
 export const portico = [36.06, 163.52, 88.26, 215.72];
-export const libraryCut = [
-  [36.37, 163.803],
-  [87.95, 163.803],
-  [87.95, 215.414],
-  [36.37, 215.414],
-];
-export const dockCut = [
-  [21.75, 174.05],
-  [36.321, 174.05],
-  [36.321, 180.81],
-  [21.75, 180.81],
-];
 export const gates = [60.529, 63.791].flatMap((x) =>
   [210.84, 208.117].map((z) => ({
     building: "LIB",
@@ -63,12 +51,6 @@ export const access = [
   flight([76.52, 0.039, 225.647], [76.52, 0.592, 217.937], 2.062, 12),
   flight([75.489, 0.592, 216.862], [68.445, ground, 216.862], 2.15, 12),
 ];
-export const west = flight(
-  [26.32, 0.016, 187.797],
-  [30.78, ground, 187.797],
-  10.514,
-  9,
-);
 export const east = flight(
   [92.897, 0.027, 188.824],
   [90.634, ground, 188.824],
@@ -82,13 +64,7 @@ export const eastReturn = flight(
   12,
   2.588,
 );
-export const dock = flight(
-  [21.75, 0, 177.43],
-  [32.43, -2.568, 177.43],
-  6.76,
-  13,
-);
-export const approaches = [entryStair, west, east, eastReturn, ...access, dock];
+export const approaches = [entryStair, east, eastReturn, ...access];
 export const wells = [
   {
     x: 51.724,
@@ -167,8 +143,6 @@ export function levelAtLibrary(x, z, y = 0) {
     )
       return f.surface(u);
   }
-  if (x >= 32.43 && x < 36.15 && z >= 174.05 && z <= 180.81) return -2.568;
-  if (x >= 30.78 && x <= 36.06 && z >= 181.296 && z <= 193.054) return ground;
   if (x >= 88.26 && x <= 90.634 && z >= 184.474 && z <= 193.174) return ground;
   if (z > 215.72) {
     if (x >= 75.489 && x <= 77.551 && z <= 217.937) return 0.592;

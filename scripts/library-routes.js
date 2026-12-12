@@ -1,3 +1,5 @@
+import { westGrade } from "../src/porter-grade.js";
+const onSlope = (...points) => points.map(([x, z]) => [x, z, westGrade(x, z)]);
 import { ground, levels, wells } from "../src/library-floor.js";
 export function throughWell(k, start = 1, end = wells[k].top) {
   const w = wells[k],
@@ -21,15 +23,13 @@ export const libraryRoutes = [
   ["LIB east stair lower to 10", throughWell(1)],
   ["LIB front stair lower to 3", throughWell(2)],
   [
-    "LIB west stair approach",
-    [
-      [24.79, 189.165],
-      [31.762, 189.165, ground],
-      [38.689, 189.165, ground],
-      [38.689, 213.169],
-      [60.529, 213.169],
-      [60.529, 200.544, ground],
-    ],
+    "LIB lower west doors",
+    onSlope(
+      [15.678, 190.667],
+      [21.93, 187.817],
+      [31.144, 187.789],
+      [35.284, 187.832],
+    ),
   ],
   [
     "LIB east stair approach",
@@ -71,13 +71,7 @@ export const libraryRoutes = [
       [63.791, 193.78, ground],
     ],
   ],
-  [
-    "LIB service lane",
-    [
-      [20.728, 177.481],
-      [35.019, 177.481, -2.568],
-    ],
-  ],
+  ["LIB service lane", onSlope([20.728, 177.481], [35.019, 177.481])],
   [
     "LIB lowered court",
     [
@@ -288,6 +282,33 @@ libraryRoutes.push(
       [57.368, 186.94],
       [68.526, 187.01],
       [68.561, 189.518],
+    ),
+  ],
+);
+
+libraryRoutes.push(
+  [
+    "LIB science bank",
+    onSlope(
+      [62.355, 133.834],
+      [58.415, 144.373],
+      [59.189, 156.515],
+      [59.416, 162.551],
+    ),
+  ],
+  [
+    "LIB downhill to Needles",
+    onSlope([21.724, 216], [21.625, 192.185], [22.715, 156.9], [22.35, 119.49]),
+  ],
+  [
+    "LIB transversal path",
+    onSlope(
+      [7, 161.007],
+      [22.211, 161.139],
+      [31.613, 146.27],
+      [46.317, 135.274],
+      [65.482, 134.732],
+      [87.27, 139.557],
     ),
   ],
 );

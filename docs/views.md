@@ -158,3 +158,6 @@ The approach from the relocated sign leads to the paired door banks. Continue th
 ![Learning Lab](views/DPlab.jpg)
 ![Ninth floor crossover](views/DPstacks.jpg)
 ![Group tables on the tenth floor](views/DPtables.jpg)
+
+![West doors and terrace from the drive](views/DPwest.jpg)
+![Heading up the service drive to the Arts Quad](views/DPdrive.jpg)

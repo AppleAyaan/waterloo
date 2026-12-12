@@ -1,3 +1,4 @@
+import { westGrade } from "./porter-grade.js";
 import { quadY } from "./quad-floor.js";
 import { levelAtLibrary } from "./library-floor.js";
 import { studentLevel } from "./student-floor.js";
@@ -235,6 +236,8 @@ export function groundY(x, z, height = 0) {
   if (arts !== undefined) return arts;
   const lib = levelAtLibrary(x, z, height);
   if (lib !== undefined) return lib;
+  const grade = westGrade(x, z);
+  if (grade !== undefined) return grade;
   const deck = deckHeight(x, z);
   if (deck !== undefined) return deck;
   const sl = studentLevel(x, z, height);
