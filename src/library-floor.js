@@ -30,17 +30,48 @@ export const directory = [
   "PR6068 – ZZ",
 ];
 export const portico = [36.06, 163.52, 88.26, 215.72];
-export const gates = [60.529, 63.791].flatMap((x) =>
-  [210.84, 208.117].map((z) => ({
+// Door centres are registered to the plans at the stair and lift cores.
+// Floor 3 has a separate corner room, an open study alcove, then five rooms.
+export const studyRooms = [
+  ["3A", 42.163, 165.517, 169.536, 168.798],
+  ["3B", 42.163, 180.626, 183.334, 182.749],
+  ["3C", 41.592, 183.334, 186.099, 185.487],
+  ["3D", 41.592, 186.099, 188.779, 188.18],
+  ["3E", 41.592, 188.779, 191.43, 190.774],
+  ["3F", 41.592, 191.43, 194.11, 193.525],
+];
+export const gates = [
+  ...[60.62, 63.7].flatMap((x) =>
+    [208.117, 205.371].map((z) => ({
+      building: "LIB",
+      kind: "vestibule",
+      x,
+      z,
+      y: ground,
+      width: 2.002,
+      clear: 1.868,
+      angle: 0,
+      internal: z < 208,
+      assist: true,
+      swing: 1,
+    })),
+  ),
+  ...studyRooms.map(([name, x, , , z]) => ({
     building: "LIB",
+    kind: "study",
+    name,
     x,
     z,
-    y: ground,
-    width: 2.17,
-    angle: 0,
-    internal: z < 210,
+    y: levels[3],
+    width: 0.987,
+    clear: 0.877,
+    angle: Math.PI / 2,
+    single: true,
+    internal: true,
+    hinge: -1,
+    swing: -1,
   })),
-);
+];
 export const entryStair = flight(
   [62.16, 0.037, 219.83],
   [62.16, ground, 215.72],
@@ -175,6 +206,7 @@ export function libraryLocation(x, z, y) {
   if (x < 36.06 || x > 88.26 || z < 163.52 || z > 215.72) return;
   const n = closestFloor(y);
   if (n === 2 && (x < 40.94 || x > 83.38 || z < 168.4 || z > 210.84)) return;
+  if (n === 2 && x > 57.976 && x < 66.344 && z > 208.117) return;
   const k = inWell(x, z);
   if (k >= 0 && (k !== 2 || n <= 3)) return "DP · Stairs · " + n;
   if (n === 1) {
@@ -193,7 +225,11 @@ export function libraryLocation(x, z, y) {
     if (x > 76.28 && z >= 194.21 && z < 200.528)
       return "DP · Sims Reading Room";
     if (x > 74.811 && z < 182.06) return "DP · Geospatial Centre";
-    if (x < 42.163 && z > 177.596 && z < 194.31) return "DP · Group study";
+    if (x > 38.1 && x < 42.163) {
+      for (const [id, front, a, b] of studyRooms)
+        if (x < front && z > a && z < b) return "DP · Study room " + id;
+      if (z > 169.536 && z < 180.626) return "DP · Group study";
+    }
     if (x < 49.38 && z < 195.612) return "DP · Government Publications";
   }
   if (n === 7 && x > 67.51 && x < 70.433 && z > 188 && z < 193.865)

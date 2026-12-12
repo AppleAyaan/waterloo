@@ -210,6 +210,60 @@ function catalogue() {
   });
   return stock;
 }
+// The side stiles bury the ends of the planks. The top and bottom planks
+// bury the caps of the dividers. Reuse the same four-sided extrusion in
+// both directions and terminate the metalwork inside the adjoining part.
+const folded = new T.BoxGeometry();
+const faces = [...folded.index.array];
+folded.clearGroups();
+folded.setIndex([...faces.slice(0, 12), ...faces.slice(24)]);
+
+// Small paired catalogue slips in a black metal holder. The writing on
+// each slip is below readable size in the aisle photograph.
+let holder;
+function drawerCard() {
+  if (holder) return holder;
+  const map = canvas(128, 96, (g) => {
+    g.fillStyle = "#302d29";
+    g.fillRect(0, 0, 128, 96);
+    g.fillStyle = "#6e6456";
+    g.fillRect(1, 1, 126, 3);
+    for (const x of [5, 66]) {
+      g.fillStyle = "#f2efe4";
+      g.fillRect(x, 6, 57, 84);
+      g.fillStyle = "#4c4a45";
+      g.fillRect(x + 7, 13, 43, 4);
+      for (const [j, w] of [34, 37, 41, 22, 39, 30, 42, 24].entries())
+        g.fillRect(x + 8, 23 + j * 8, w, j === 4 ? 2 : 1);
+    }
+  });
+  holder = new T.MeshStandardMaterial({ map, roughness: 0.66 });
+  return holder;
+}
+function shelfEnd(b, point, end, h, a, finish) {
+  const side = Math.sign(end);
+  const [X, Z] = point(end, 0);
+  b.box(X, h / 2, Z, 0.043, h, 0.592, finish, a);
+  const u = end + side * 0.026;
+  const [x, z] = point(u, side * 0.154);
+  const [q, r] = point(u, -side * 0.154);
+  const hi = h - 0.287;
+  b.face(
+    [
+      [x, hi - 0.231, z],
+      [q, hi - 0.231, r],
+      [q, hi, r],
+      [x, hi, z],
+    ],
+    drawerCard(),
+    [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+    ],
+  );
+}
 export function range(b, x, z, w, a = 0, n = 6, journal = false) {
   const { point } = axes(x, z, a);
   const h = 0.142 + n * 0.343,
@@ -217,21 +271,28 @@ export function range(b, x, z, w, a = 0, n = 6, journal = false) {
   const finish = 0xbeb9ac;
   b.walls.add(point(-end + 0.185, 0), point(end - 0.185, 0), 0.246, h > 1.16);
   b.box(x, 0.061, z, w - 0.06, 0.115, 0.466, 0x55504b, a);
-  b.box(x, h / 2, z, w - 0.02, h, 0.13, 0x493f33, a);
+  const height = h - 0.167,
+    center = 0.054 + h / 2;
+  b.shape(folded, x, center, z, w - 0.029, height, 0.13, 0x493f33, a);
   for (let j = 0; j <= n; j++)
-    b.box(x, 0.124 + 0.343 * j, z, w, 0.036, 0.574, finish, a);
-  for (const u of [-end, end]) {
-    const [X, Z] = point(u, 0);
-    b.box(X, h / 2, Z, 0.043, h, 0.592, finish, a);
-    const [x0, z0] = point(u + Math.sign(u) * 0.026, 0);
-    b.box(x0, h - 0.321, z0, 0.013, 0.187, 0.342, 0xe9e4cd, a);
-    for (const y of [h - 0.363, h - 0.3])
-      b.box(x0, y, z0, 0.019, 0.023, 0.236, 0x5f5c54, a);
-  }
+    b.shape(
+      folded,
+      x,
+      0.124 + 0.343 * j,
+      z,
+      0.036,
+      w - 0.025,
+      0.574,
+      finish,
+      a,
+      0,
+      PI / 2,
+    );
+  for (const u of [-end, end]) shelfEnd(b, point, u, h, a, 0xaa9b85);
   const sections = Math.ceil(w / 1.152);
   for (let i = 1; i < sections; i++) {
     const [X, Z] = point((i / sections - 0.5) * w, 0);
-    b.box(X, h * 0.5, Z, 0.026, h, 0.567, finish, a);
+    b.shape(folded, X, center, Z, 0.026, height, 0.567, finish, a);
   }
   const m = catalogue(),
     v0 = Math.round((x + z) * 7);

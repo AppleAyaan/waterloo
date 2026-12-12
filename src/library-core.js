@@ -48,10 +48,18 @@ export function plate(b, n, height) {
     if (n <= w.top) groundHoles.push(gap);
     if (n < w.top) ceilingHoles.push(gap);
   }
-  const flooring =
-    n === 2 ? greyOak() : n === 1 || n === 3 ? t.broadloom : speckled();
+  const flooring = n === 2 ? greyOak() : n === 1 ? t.broadloom : speckled();
   if (n === 2) {
     const plan = rect(40.868, 168.329, 83.451, 210.911);
+    // The terrace extends under the centre arch to the first doors.
+    plan.splice(
+      3,
+      0,
+      [66.344, 210.911],
+      [66.344, 208.117],
+      [57.976, 208.117],
+      [57.976, 210.911],
+    );
     b.floor(p, 0, t.path, [plan]);
     b.floor(plan, 0, flooring, groundHoles);
   } else b.floor(p, 0, flooring, groundHoles);

@@ -10,6 +10,7 @@ import { openings } from "./openings";
 import { libraryDoors } from "./davis-library-doors";
 import { davisSliders } from "./davis-entrance";
 import { mathEntrance } from "./mathematics-entrance";
+import { porterDoors } from "./porter-doors";
 import { shopEntrance } from "./shop-entrances";
 
 export function installDoors(world) {
@@ -65,10 +66,14 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: galleryDoors(pivot, d), d, opening: 0 });
       continue;
     }
+    if (d.building === "LIB") {
+      frames.push({ pivot, leaves: porterDoors(pivot, d), d, opening: 0 });
+      continue;
+    }
     const hardware =
       d.building === "SLC" && d.y > -0.3 && d.internal
         ? 0x414548
-        : ["LIB", "SLC", "AHS", "BMH", "PSE", "E5", "E3", "E6"].includes(
+        : ["SLC", "AHS", "BMH", "PSE", "E5", "E3", "E6"].includes(
               d.building,
             )
           ? 0xaab1aa

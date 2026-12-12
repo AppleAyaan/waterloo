@@ -25,7 +25,7 @@ export const places = [
     -Math.PI / 2,
     "Quantum Nano Centre",
   ],
-  ["LIB", "Dana Porter Library", 60.529, 210.84, 0, "Dana Porter Library"],
+  ["LIB", "Dana Porter Library", 60.071, 208.117, 0, "Dana Porter Library"],
   ["B2", "Biology 2", -27.79, 28.362, -Math.PI / 2, "Biology 2"],
   ["STC", "Science Teaching Complex", -28.23, 47.954, -Math.PI / 2],
   ["EIT", "Earth Sciences Museum", 171, -14.5, Math.PI],
@@ -102,7 +102,7 @@ byId.E5.walkIn = station(144, 591);
 byId.E5.walkHeight = levels[1];
 byId.PSE.walkIn = station(552, 208);
 byId.PSE.walkHeight = levels[0];
-byId.LIB.walkIn = [60.529, 201.178];
+byId.LIB.walkIn = [60.071, 201.178];
 byId.LIB.walkHeight = libraryDeck;
 byId.C2.walkIn = [144.617, -83.501];
 byId.C2.walkHeight = -2.546;
@@ -187,7 +187,9 @@ export function arrival(place, exit = false) {
       : place.angle === strip.angle
         ? [11.763, -0.108]
         : [place.store ? 4.7 : 7.7, 0]);
-  const d = exit ? (place.store ? 1.7 : 4.6) : approach,
+  // The Porter doors sit under the arcade. Exit on the outer landing
+  // between the line of the overhang and the first stair nosing.
+  const d = exit ? (place.id === "LIB" ? 7.05 : place.store ? 1.7 : 4.6) : approach,
     a = exit ? place.angle : angle;
   return {
     yaw: exit ? a + Math.PI : a,

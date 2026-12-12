@@ -1,3 +1,4 @@
+import { pane } from "./door-joinery";
 import { PI, textures as t } from "./build";
 import { axes } from "./plan";
 import {
@@ -35,70 +36,77 @@ export function glassLine(b, a, c, h, count = 3) {
   for (const y of [0.117, 2.294, h - 0.053])
     b.line(a, c, y, 0.078, 0.087, zinc);
 }
-// Open ends let the two circulation aisles run straight through.
 function vestibule(b, h) {
-  const metal = 0xbdb9b4;
-  for (const [z, d] of [
-    [210.84, 3.965],
-    [208.117, h],
-  ]) {
-    for (const s of [-1, 1]) {
-      const l = 62.16 + s * 2.744,
-        r = 62.16 + s * 4.184;
-      if (z < 210) glassLine(b, [l, z], [r, z], d, 1);
-      b.walls.add([62.16, z], [62.16 + s * 0.546, z], 0.051);
-      b.walls.add([l, z], [r, z], 0.046);
+  const metal = 0xbdbab5,
+    cx = 62.16,
+    mid = 205.371,
+    outer = 208.117;
+  // Two recessed leaves per side. One narrow centre light and a wider
+  // side light on either side continue down to separate kick rails.
+  for (const z of [outer, mid]) {
+    for (const [lo, hi] of [
+      [57.976, 59.619],
+      [61.621, 62.699],
+      [64.701, 66.344],
+    ]) {
+      const x = (lo + hi) / 2,
+        w = hi - lo;
+      b.walls.add([lo, z], [hi, z], 0.05);
+      pane(b, x, 1.166, z, w, 2.14, t.insideGlass);
+      for (const [y, height] of [
+        [0.088, 0.176],
+        [1.02, 0.087],
+      ])
+        b.box(x, y, z, w, height, 0.105, metal);
+      b.box(x, 2.1935, z, w, 0.085, 0.136, metal);
     }
-    if (z < 210) {
-      b.box(
-        62.16,
-        1.249,
-        z,
-        1.111,
-        2.475,
-        0.044,
-        0xe6faff,
-        0,
-        0,
-        0,
-        t.insideGlass,
-      );
-      b.box(62.16, 0.233, z, 1.075, 0.458, 0.128, metal);
-      b.box(
-        62.16,
-        3.264,
-        z,
-        5.431,
-        1.518,
-        0.044,
-        0xeaf2ff,
-        0,
-        0,
-        0,
-        t.insideGlass,
-      );
-      b.box(62.16, 2.524, z, 5.628, 0.129, 0.152, metal);
-      for (const x of [59.463, 61.612, 62.708, 64.869])
-        b.box(x, 3.307, z, 0.076, 1.557, 0.092, zinc);
-      b.box(62.16, 2.831, z - 0.112, 0.66, 0.365, 0.096, 0x284a40);
-      b.sign(62.16, 2.831, z - 0.175, 0.628, 0.303, PI, "EXIT", "#197346");
+    // The operator heads sit against the continuous overlight rail.
+    b.box(cx, 2.311, z, 8.368, 0.15, 0.158, metal);
+    b.box(cx, 2.253, z + 0.085, 8.345, 0.016, 0.017, 0x747576);
+    pane(b, cx, (h + 2.386) / 2, z, 8.368, h - 2.386, t.insideGlass);
+    for (const x of [59.653, 60.62, 61.587, 62.733, 63.7, 64.667])
+      b.box(x, (h + 2.386) / 2, z, 0.063, h - 2.386, 0.138, metal);
+    if (z === mid) {
+      b.box(cx, 2.68, z - 0.112, 0.578, 0.301, 0.084, 0x284a40);
+      b.sign(cx, 2.68, z - 0.161, 0.532, 0.267, PI, "EXIT", "#197346");
     }
   }
-  for (const s of [-1, 1]) {
-    const x = 62.16 + s * 4.184;
-    glassLine(b, [x, 203.279], [x, 210.841], h, 4);
+  // Single sheets along the sides. The first return runs from the front
+  // curtain wall all the way into the recess under the stone canopy.
+  for (const x of [57.976, 66.344]) {
+    const line = [203.279, mid, 206.744, outer, 209.465, 210.84];
+    for (const z of line.slice(0, -1))
+      b.box(x, h / 2, z, 0.126, h, 0.069, metal);
+    b.walls.add([x, 203.279], [x, 210.84], 0.065);
+    pane(b, x, h / 2, 207.0595, 7.561, h, t.insideGlass, 0xffffff, PI / 2);
+    for (const [y, height] of [
+      [0.087, 0.174],
+      [1.02, 0.084],
+      [2.31, 0.151],
+      [h - 0.061, 0.122],
+    ])
+      b.box(x, y, 207.0595, 0.107, height, 7.561, metal);
     b.box(x, h / 2, 203.116, 0.356, h, 0.356, 0xe9e7e2);
     b.walls.rect(x, 203.116, 0.357, 0.356);
   }
-  b.box(62.16, 0.012, 208.417, 8.244, 0.022, 4.646, 0x36373a);
-  for (let j = 0; j < 21; j++)
-    b.box(62.16, 0.023, 206.198 + j * 0.222, 8.201, 0.006, 0.02, 0x444544);
-  // Freestanding book detectors
-  for (const x of [58.391, 59.512, 61.539, 62.762, 64.817, 65.933]) {
-    b.box(x, 0.741, 203.641, 0.096, 1.482, 0.541, 0xd3d2cf);
-    b.box(x, 1.489, 203.641, 0.062, 0.045, 0.486, 0x69aead);
-    b.box(x, 0.083, 203.641, 0.165, 0.162, 0.57, 0x61626a);
-    b.walls.add([x, 203.403], [x, 203.88], 0.063);
+  b.box(cx, 0.005, 205.421, 8.238, 0.009, 5.331, 0x393937);
+  for (const z of [202.771, 208.071])
+    b.box(cx, 0.01, z, 8.25, 0.011, 0.031, 0x858580);
+  // The floor guide shows six blades, five lanes, and two returns.
+  const detector = 203.106;
+  for (const x of [59.548, 60.593, 61.638, 62.682, 63.727, 64.772]) {
+    b.box(x, 0.74, detector, 0.065, 1.424, 0.466, 0xd2d1ce);
+    b.box(x, 1.456, detector, 0.058, 0.019, 0.411, 0x75c2d5);
+    b.box(x, 0.068, detector, 0.152, 0.136, 0.545, 0x61626a);
+    for (const side of [-1, 1])
+      b.box(x, 0.753, detector + 0.235 * side, 0.072, 1.368, 0.027, 0xa1a29b);
+    b.walls.add([x, detector - 0.237], [x, detector + 0.237], 0.058);
+  }
+  for (const side of [-1, 1]) {
+    const x = cx + side * 3.383;
+    b.box(x, 0.631, detector, 1.494, 1.259, 0.084, 0xd7d5cf);
+    b.box(x, 1.262, detector, 1.494, 0.032, 0.096, 0x928e85);
+    b.walls.rect(x, detector, 1.494, 0.104);
   }
 }
 function welcome(b, h) {

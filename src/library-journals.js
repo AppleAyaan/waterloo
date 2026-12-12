@@ -1,3 +1,4 @@
+import { westernStudies } from "./porter-study";
 import { PI, textures as t } from "./build";
 import { axes } from "./plan";
 import {
@@ -347,41 +348,8 @@ function geospatial(b, h) {
   monitor(b, 76.63, 179.328, PI, 0.801);
 }
 function westWing(b, h) {
-  const wall = (x, z, u, v) => partition(b, [x, z], [u, v], h);
-  const ends = [180.623, 183.698, 186.471, 189.086, 191.706, 194.31];
-  wall(38.141, 177.596, 42.163, 177.596);
-  for (const [j, z] of ends.entries()) {
-    const last = ends[j - 1] ?? 177.596;
-    wall(38.148, z, 42.163, z);
-    wall(42.163, last, 42.163, z - 1.393);
-    wall(42.163, z - 0.323, 42.163, z);
-    arch(
-      b,
-      42.163,
-      z - 0.858,
-      1.096,
-      h,
-      PI / 2,
-      "3" + String.fromCharCode(65 + j),
-    );
-    b.box(
-      38.176,
-      1.676,
-      (last + z) / 2,
-      0.151,
-      3.352,
-      z - last - 0.093,
-      0xd7d2c8,
-    );
-    desk(b, 39.511, (last + z) * 0.5, 1.736, 0, 2, 0xe2d9be);
-    b.box(40.061, 1.545, last + 0.103, 1.955, 0.876, 0.061, 0xb5b3af);
-    b.box(40.061, 1.552, last + 0.145, 1.882, 0.811, 0.036, 0xf2f3ee);
-  }
-  wall(38.144, 169.638, 41.098, 169.638);
-  wall(42.127, 165.509, 42.127, 169.646);
-  desk(b, 39.974, 167.31, 1.769, 0, 1);
-  for (const z of [171.291, 173.984, 176.332]) groupTable(b, 39.499, z, 0);
-  computers(b, 44.872, 166.142, 4.627, 0, 3);
+  westernStudies(b, h);
+  computers(b, 45.074, 166.142, 3.61, 0, 2);
   b.box(46.723, 0.164, 168.512, 1.829, 0.183, 0.751, 0x3c3c41);
   b.box(46.755, 0.273, 168.512, 1.475, 0.054, 0.619, 0x5b5b5c);
   b.tube([47.449, 0.267, 168.552], [47.235, 1.311, 168.541], 0.096, pewter);
