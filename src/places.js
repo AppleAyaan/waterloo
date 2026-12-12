@@ -7,7 +7,14 @@ export const places = [
   ["M3", "Mathematics 3", 94, -196.6, 0, "M3 second floor"],
   ["SLC", "Student Life Centre", -23.67, -106.5, 0, "Student Life Centre"],
   ["PAC", "Physical Activities Complex", -89.15, -158.69, 0.817],
-  ["QNC", "Quantum Nano Centre", -28.91, -33.92, -Math.PI / 2],
+  [
+    "QNC",
+    "Quantum Nano Centre",
+    -26.912,
+    -33.896,
+    -Math.PI / 2,
+    "Quantum Nano Centre",
+  ],
   ["LIB", "Dana Porter Library", 62, 215.2, 0, "Dana Porter Library"],
   ["B2", "Biology 2", -27.79, 28.362, -Math.PI / 2, "Biology 2"],
   ["STC", "Science Teaching Complex", -28.23, 47.954, -Math.PI / 2],
@@ -48,6 +55,7 @@ export const places = [
 }));
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
+byId.QNC.walkIn = [-19.718, -33.112];
 byId.B2.walkIn = [-24.317, 28.372];
 byId.STC.walkIn = [-19.031, 47.925];
 byId.DC.walkIn = [233.2, -108.95];
@@ -99,7 +107,7 @@ export function arrival(place, exit = false) {
     ION: [10.5, -0.064, -2.994],
     BR: [26, -0.035],
     E5: [26, -0.294, -1.574],
-    QNC: [52, -0.275, -0.955],
+    QNC: [24.741, -0.221, -1.477],
   }[place.id] || [place.store ? 4.7 : 7.7, 0];
   const d = exit ? (place.store ? 1.7 : 4.6) : approach,
     a = exit ? place.angle : angle;

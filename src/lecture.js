@@ -4,7 +4,7 @@ import { auditorium, scienceFloors } from "./science-floor.js";
 
 // A single bent shell. Stations from the raised lip over the seat pan,
 // through the lumbar curve, to the rounded shoulders of the chair back.
-function swivelChair() {
+export function swivelChair() {
   const profile = [
     [0.041, -0.266, 0.172, 0.043],
     [0.037, -0.248, 0.218, 0.029],

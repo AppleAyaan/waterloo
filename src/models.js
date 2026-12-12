@@ -83,6 +83,60 @@ export async function loadModels(loader) {
         if (name === "Ribbon glazing") o.material = textures.windows;
         if (name === "Orientation tie") o.material.side = T.DoubleSide;
         if (name === "Sedum") o.material = textures.grass;
+        if (name === "Staggered slate") {
+          o.material = textures.quartz.clone();
+          o.material.onBeforeCompile = (shader) => {
+            shader.vertexShader =
+              "varying vec3 tilePos;\n" +
+              shader.vertexShader.replace(
+                "#include <worldpos_vertex>",
+                "#include <worldpos_vertex>\n tilePos=(modelMatrix*vec4(transformed,1.)).xyz;",
+              );
+            shader.fragmentShader =
+              "varying vec3 tilePos;\n" +
+              shader.fragmentShader.replace(
+                "#include <color_fragment>",
+                `#include <color_fragment>
+            float v=tilePos.y/.303;
+            float u=(tilePos.x+tilePos.z)/1.224+mod(floor(v),2.)*.5;
+            vec2 f=vec2(u,v);
+            vec2 fw=abs(fwidth(f));
+            vec2 grout=1.-smoothstep(vec2(.002,.008)-fw*.5,vec2(.005,.013)+fw*.5,abs(fract(f+.5)-.5));
+            float grain=fract(sin(dot(floor(f),vec2(67.17,43.78)))*1748.306);
+            diffuseColor.rgb*=.714+.514*grain+.415*step(.876,grain);
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.158),.71*max(grout.x,grout.y));`,
+              );
+          };
+        }
+        if (name === "Amber film") {
+          o.material = textures.atrium.clone();
+          o.material.color.set(0xb7320e);
+          o.material.opacity = 0.434;
+          o.material.roughness = 0.12;
+          o.material.metalness = 0.491;
+          o.material.emissive.set(0x751609);
+          o.material.envMapIntensity = 0.941;
+        }
+        if (name === "Amber troffers") {
+          o.material.emissive.set(0xff6e03);
+          o.material.emissiveIntensity = 2.993;
+        }
+        if (name === "Amber insulating glass") {
+          o.material = textures.glass.clone();
+          o.material.color.set(0xf06421);
+          o.material.envMapIntensity = 1.641;
+          o.material.roughness = 0.094;
+          o.material.metalness = 0.536;
+          o.material.emissive.set(0x75200a);
+        }
+        if (
+          name === "Clear interior glazing" ||
+          name === "Blue stair laminate"
+        ) {
+          o.material = textures.insideGlass.clone();
+          o.material.opacity = name === "Blue stair laminate" ? 0.569 : 0.203;
+          if (name === "Blue stair laminate") o.material.color.set(0x285277);
+        }
         if (name === "Slate") {
           o.material = textures.stone.clone();
           o.material.color.set(0x696970);
@@ -152,7 +206,13 @@ export async function loadModels(loader) {
           o.material = textures.daylight;
         }
         if (name === "Gallery light") o.material.emissive.set(0xffedbf);
-        o.castShadow = name !== "Atrium laminate" && name !== "Skylight frit";
+        o.castShadow = ![
+          "Amber film",
+          "Clear interior glazing",
+          "Blue stair laminate",
+          "Atrium laminate",
+          "Skylight frit",
+        ].includes(name);
         o.receiveShadow = true;
       });
       scene.userData.range = 300;

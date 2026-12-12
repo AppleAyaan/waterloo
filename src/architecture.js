@@ -1,3 +1,4 @@
+import { quantum } from "./quantum";
 import { science } from "./science";
 import { federation } from "./federation";
 import { pacWalls } from "./pac.js";
@@ -218,27 +219,16 @@ export function architecture(b, data) {
       continue;
     }
     if (code === "PSE") continue;
+    if (code === "QNC") {
+      quantum(b, data);
+      continue;
+    }
     if (code === "MC") mathPerimeter(b.walls, p);
     else if (code !== "DC") b.walls.poly(p);
     if (name === "Univ of Waterloo Interlocking") continue;
     if (!code && plazaShell(name, p)) continue;
     if (!code && p.some(([x, z]) => x > 422 && x < 467 && z > 40 && z < 62)) {
       shops(b);
-      continue;
-    }
-    if (code === "QNC") {
-      b.walls.rect(-27.88, -33.914, 2.074, 5.479);
-      b.contact(-28.07, -33.89, 5.86, 7.81);
-      b.floor(
-        [
-          [-48, -36.95],
-          [-26.84, -36.95],
-          [-26.84, -29.58],
-          [-36, -29.58],
-        ],
-        0.032,
-        tx.pavers,
-      );
       continue;
     }
     if (code === "SLC") slc(b);

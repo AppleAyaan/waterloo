@@ -1,3 +1,4 @@
+import { qDoors } from "./quantum-floor.js";
 import { scienceDoors } from "./science-floor.js";
 import { fedDoors } from "./federation-floor.js";
 import { healthDoors } from "./health-floor.js";
@@ -9,6 +10,7 @@ export const openings = [
   ...healthDoors,
   ...fedDoors,
   ...scienceDoors,
+  ...qDoors,
 ].map((d) => ({
   ...d,
   nx: Math.sin(d.angle),

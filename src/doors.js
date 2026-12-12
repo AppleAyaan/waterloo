@@ -6,7 +6,7 @@ import { openings } from "./openings";
 export function installDoors(world) {
   const frames = [];
   for (const d of openings) {
-    const hardware = ["AHS", "BMH", "STC", "B2"].includes(d.building)
+    const hardware = ["AHS", "BMH", "STC", "B2", "QNC"].includes(d.building)
       ? 0xaab1aa
       : d.library
         ? 0x10264c
@@ -97,8 +97,26 @@ export function installDoors(world) {
             [2.42, 0.101],
           ])
             leaf.box(x, y, 0, w, h, 0.094, hardware);
-          for (let f of [-1, 1])
-            leaf.box(x, 1.076, f * 0.104, w - 0.22, 0.057, 0.046, 0xbbbbb2);
+          for (let f of [-1, 1]) {
+            if (d.building === "QNC" && d.banks === 2) {
+              const stile = -side * (w - 0.13);
+              for (const h of [0.813, 1.609])
+                leaf.tube(
+                  [stile, h, 0.055 * f],
+                  [stile, h, 0.169 * f],
+                  0.043,
+                  hardware,
+                );
+              for (const h of [0.813, 1.609])
+                leaf.tube(
+                  [stile, h, 0.167 * f],
+                  [stile + side * 0.124, 1.213, 0.225 * f],
+                  0.049,
+                  hardware,
+                );
+            } else
+              leaf.box(x, 1.076, f * 0.104, w - 0.22, 0.057, 0.046, 0xbbbbb2);
+          }
           leaf.box(
             x,
             1.327,

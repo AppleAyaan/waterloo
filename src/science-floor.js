@@ -64,8 +64,8 @@ export const nhBridge = [
   [-17.836, 81.988],
 ];
 export const quantumBridge = [
-  [36.534, 8.15],
-  [39.751, 8.15],
+  [36.534, 8.127],
+  [39.751, 8.127],
   [39.751, 19.77],
   [36.534, 19.77],
 ];
@@ -398,10 +398,8 @@ export function scienceWalls(walls) {
   main.add([-28.207, 26.73], [-28.207, 27.213]);
   main.add([-28.207, 29.511], [-28.207, 30.152]);
   high.add([36.182, 19.679], [39.972, 19.679]);
-  mid.poly([
-    quantumBridge[3],
-    quantumBridge[0],
-    quantumBridge[1],
-    quantumBridge[2],
-  ]);
+  mid.add(quantumBridge[3], quantumBridge[0]);
+  mid.add(quantumBridge[2], quantumBridge[1]);
+  mid.add(quantumBridge[0], [37.045, 8.132]);
+  mid.add([39.248, 8.132], quantumBridge[1]);
 }

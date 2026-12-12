@@ -1,8 +1,10 @@
+import { courtPlants } from "./quantum-court";
 import { placeCopies } from "./set-dressing";
 
 // Island of sedge and late-summer flowers at the end of each timber rail.
 // The last column is the root elevation on the sloping bank, in metres.
 export function plantBanks(world, [reed, sedge, blooms, berries, rock, brush]) {
+  courtPlants(world, [sedge, berries, brush], placeCopies);
   const set = (model, width, points, range, tint) => {
     const batch = placeCopies(
       world,

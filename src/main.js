@@ -1,6 +1,7 @@
 import { plantBanks } from "./creek-planting";
 import { creekTime } from "./build";
 import { bounce } from "./bounce";
+import { qLocation } from "./quantum-floor";
 import { scienceLocation } from "./science-floor";
 import { fedLocation } from "./federation-floor";
 import { healthLocation } from "./health-floor";
@@ -587,6 +588,7 @@ function view(dt, now) {
     inMath(p.x, p.z) ||
     inDavis(p.x, p.z) ||
     healthLocation(p.x, p.z) ||
+    qLocation(p.x, p.z, p.y) ||
     scienceLocation(p.x, p.z, p.y) ||
     fedLocation(p.x, p.z)
       ? Math.min(2.85, zoom)
@@ -640,6 +642,7 @@ function hud() {
   const text =
     interior?.interior ||
     (!interior && inMath(p.x, p.z) && "MC second floor") ||
+    qLocation(p.x, p.z, p.y) ||
     scienceLocation(p.x, p.z, p.y) ||
     davisLocation(p.x, p.z) ||
     healthLocation(p.x, p.z) ||

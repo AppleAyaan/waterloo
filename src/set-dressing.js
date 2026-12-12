@@ -1,3 +1,4 @@
+import { courtTransport } from "./quantum-court";
 import { rampFrame, heightAt } from "./science-court-floor.js";
 import { courtPoint } from "./pac.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -103,6 +104,7 @@ export function placeCopies(
   return batch;
 }
 export function dress(world, models) {
+  courtTransport(world, models, placeCopies);
   const colors = [
     0x294150, 0xc7cfce, 0x762526, 0x232a31, 0x697378, 0xddd9cc, 0x233b53,
   ];

@@ -1,3 +1,4 @@
+import { qBasement, qAuditorium } from "./quantum-floor.js";
 import { laurel } from "./creek";
 import { isPond, isLake, shoreline, isCreekSpan } from "./creek-floor.js";
 import { apronCut } from "./science-court-floor.js";
@@ -121,7 +122,7 @@ export function outdoors(data) {
     ],
     -0.018,
     tx.grass,
-    [basementCut, apronCut, shore],
+    [basementCut, apronCut, shore, qBasement, qAuditorium],
   );
   for (const p of data.water) {
     b.floor(p, 0.002, tx.water);
@@ -189,7 +190,7 @@ export function outdoors(data) {
     [209.15, -166.63],
     [201.26, -166.67],
     [191.24, -166.31],
-    [38, -48],
+    [48.382, -45.931, 0, 0.706, 0.73],
     [78, -49],
     [80, -42],
     [50, 230],

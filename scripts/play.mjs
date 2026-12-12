@@ -65,6 +65,26 @@ try {
     await key("m");
     await page.locator("#list button").filter({ hasText: place.name }).click();
     await page.locator("#travel").click();
+    if (place.id === "QNC") {
+      await page.keyboard.down("Shift");
+      await page.keyboard.down("w");
+      try {
+        await page
+          .locator("#location")
+          .filter({ hasText: "Quantum Nano Centre · First floor" })
+          .waitFor({ timeout: 14500 });
+        await page.waitForTimeout(1370);
+      } finally {
+        await page.keyboard.up("w");
+        await page.keyboard.up("Shift");
+      }
+      assert.match(
+        await page.locator("#location").innerText(),
+        /Quantum Nano Centre/i,
+      );
+      console.log("Entered QNC from Ring Road");
+      continue;
+    }
     if (place.id === "B2") {
       await page.keyboard.down("Shift");
       await page.keyboard.down("w");

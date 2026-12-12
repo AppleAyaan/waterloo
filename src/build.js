@@ -45,6 +45,8 @@ function linear(n) {
 }
 function surface(id, n, scale) {
   const alt = [
+    "terrazzo",
+    "quartz",
     "humus",
     "streambed",
     "bark",
@@ -86,6 +88,8 @@ export function prepare() {
     ["marble", "marble_rock_01", 2.002],
     ["slateTile", "granite_tile_04", 2],
     ["bark", "bark_willow_02", 2.15],
+    ["terrazzo", "terrazzo_tiles", 2],
+    ["quartz", "granite_tile", 2.3],
     ["humus", "brown_mud_leaves_01", 1.3],
     ["streambed", "river_small_rocks", 2.9],
     ["grass", "grass_ground", 2.51],
@@ -113,6 +117,12 @@ export function prepare() {
     polygonOffsetUnits: -1,
   });
   textures.ballast.color.set(0x858c95);
+  textures.terrazzo.normalScale.setScalar(0.084);
+  textures.terrazzo.color.setRGB(1.91, 2.635, 3.586);
+  textures.terrazzo.roughness = 0.287;
+  textures.terrazzo.roughnessMap = null;
+  textures.quartz.normalScale.setScalar(0.35);
+  textures.quartz.color.setRGB(1.268, 1.276, 1.251);
   textures.grass.color.set(0x8ac969);
   textures.herring.normalScale.setScalar(0.287);
   textures.herring.color.setRGB(3.318, 3.38, 3.551);

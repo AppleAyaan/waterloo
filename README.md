@@ -20,6 +20,10 @@ On phones, rotate to landscape. Move or steer with the left stick and look aroun
 
 Fast travel to Science Teaching Complex and continue past the Ring Road doors. Take the short flight down to the Timeline of Elements or turn right past the opening into the main commons. Enter STC 1012 from the front and walk up its aisles to the second floor. Follow the window wall back on the ground floor for Starbucks. The stairs in the atrium reach both upper galleries. Biology 2 has its own outdoor entrance and connects to STC on three levels.
 
+## Exploring the Quantum Nano Centre
+
+Walk through the first set of doors from Ring Road. Turn left inside the vestibule to reach 1103A and the seating in 0101. Continue straight through the second set for the amber lab windows and the IQC reception lobby. At the blue glass stair, go down for the public piano or up for 2502. Follow the tables beside the east windows to cross into Biology 2. See the [plans, videos and limits of the model](public/credits.md#quantum-nano-centre-public-rooms-and-entrances).
+
 ## Play with friends
 
 Open Pause → Play with friends → Copy invite link. Share the link with up to seven friends. The name beside your location is your temporary callsign. Blue-green diamonds on the radar show your group. Use the group button to copy the link or leave. Anyone with the invite can join, so treat it as private.
@@ -65,9 +69,9 @@ The Cloudflare Vite plugin builds the static assets under .cloudflare/output. Wi
 
 ## Lighting interiors
 
-Science uses a local volume of baked indirect light. The browser requests the compressed grid on approach. The two channels store intensity and warmth. Sun shadows stay dynamic. Player and visitor heights travel with the pose so two players in the same stairwell can be on different floors.
+Science and QNC each use a local volume of baked indirect light. The browser requests the compressed grid on approach. The two channels store intensity and warmth. Sun shadows stay dynamic. Player and visitor heights travel with the pose so two players in the same stairwell can be on different floors.
 
-After changing the geometry, start the dev server and run `node scripts/lighting/capture.mjs science` from a second terminal with Chrome and uv available. It gathers the loaded triangles, uses Embree to check visibility of the light sources in `scripts/lighting/science.py`, then writes `public/art/science.volume`. The checked-in bake is sufficient to run the game.
+After changing the geometry, start the dev server and run `node scripts/lighting/capture.mjs science` from a second terminal with Chrome and uv available. It gathers the loaded triangles, uses Embree to check visibility of the light sources in `scripts/lighting/science.py`, then writes `public/art/science.volume`. Use `node scripts/lighting/capture.mjs quantum` for QNC. The checked-in volumes are sufficient to run the game.
 
 ## Rebuilding the geographic data
 

@@ -15,6 +15,14 @@ These are captures from the game in Chrome. The map now places you farther from 
 
 ![The IQC cantilever, atrium and honeycomb from Ring Road](views/QNC.jpg)
 
+![Amber cleanroom windows and west atrium](views/QNC-gallery.jpg)
+
+![Public stairs from the west lobby](views/QNC-stairs.jpg)
+
+![The stage and retractable seating in 0101](views/QNC-seminar.jpg)
+
+![Curved banks of desks inside 1502](views/QNC-front.jpg)
+
 ## Landscape controls
 
 Captured from the deployed site with an emulated 844 × 390 touch viewport.

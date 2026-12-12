@@ -1,3 +1,4 @@
+import { qHeight } from "./quantum-floor.js";
 import { deckHeight } from "./creek-floor.js";
 import { courtSurface } from "./science-court-floor.js";
 import { inScienceArea, scienceY } from "./science-floor.js";
@@ -228,6 +229,8 @@ export class Player {
 export function groundY(x, z, height = 0) {
   const deck = deckHeight(x, z);
   if (deck !== undefined) return deck;
+  const q = qHeight(x, z, height);
+  if (q !== undefined) return q;
   const court = courtSurface(x, z);
   if (court !== undefined && height < 1.95) return court;
   if (inScienceArea(x, z)) return scienceY(x, z, height);
