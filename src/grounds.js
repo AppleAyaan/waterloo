@@ -1,3 +1,5 @@
+import { distanceBatches } from "./detail";
+import { fixedBounds } from "./static-bounds";
 import { hillCut, westGrade } from "./porter-grade";
 import { drape, northwest } from "./porter-landscape";
 import { libraryGarden } from "./arts-quad";
@@ -163,6 +165,7 @@ function bench(b, x, z) {
 }
 export function outdoors(data) {
   const b = new Build(75);
+  b.faceSize = 246;
   const shore = shoreline(data.water.find(isLake), data.water.find(isPond));
   data.water = data.water.filter((p) => !isPond(p) && !isLake(p));
   b.actions = [];
@@ -275,6 +278,8 @@ export function outdoors(data) {
   // Static geometry is batched in campus coordinates. Keep distant silhouettes
   // while omitting small trim, furniture and sign text as they recede into fog.
   const cells = group.children.filter((o) => o.isMesh);
+  group.updateMatrixWorld(true);
+  for (const mesh of cells) fixedBounds(mesh);
   function visibility(position, mobile) {
     for (const mesh of cells) {
       if (mesh.isInstancedMesh) {
@@ -321,6 +326,8 @@ export function forest(world, data, models) {
   for (const [k, list] of groups) {
     const model = models[+k.split(",")[2]].scene;
     model.updateMatrixWorld(true);
+    const batch = new T.Group();
+    batch.name = "Trees";
     model.traverse((o) => {
       if (!o.isMesh || o.material.name.includes("autumn")) return;
       if (o.material.name === "Salix bark") o.material = tx.bark;
@@ -351,7 +358,9 @@ export function forest(world, data, models) {
       mesh.receiveShadow = true;
       mesh.computeBoundingSphere();
       mesh.userData.tree = true;
-      world.group.add(mesh);
+      batch.add(mesh);
     });
+    world.group.add(batch);
+    distanceBatches(world, batch, "tree");
   }
 }

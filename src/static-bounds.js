@@ -1,0 +1,17 @@
+import { Box3 } from "three";
+
+// Long flat batches frequently intersect the camera or the directional
+// shadow volume by their enclosing sphere alone. The static world already
+// has fixed transforms, so cache a second test in campus space.
+export function fixedBounds(o) {
+  const g = o.isInstancedMesh ? o : o.geometry;
+  if (!g.boundingBox) g.computeBoundingBox();
+  const box = new Box3()
+    .copy(g.boundingBox)
+    .applyMatrix4(o.matrixWorld)
+    .expandByScalar(0.039);
+  o.intersectsFrustum = function (frustum) {
+    return frustum.intersectsBox(box) && frustum.intersectsObject(this);
+  };
+  return box;
+}

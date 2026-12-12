@@ -329,7 +329,15 @@ export class Build {
     );
   }
   face(p, m, uv, index = [0, 1, 2, 0, 2, 3]) {
-    const key = this.key(p[0][0], p[0][2]) + "/" + m.id;
+    // Campus paths, roads and walls contain few triangles per block.
+    // Keep the finer grid for repeated three-dimensional props.
+    const size = this.faceSize ?? this.size;
+    const key =
+      Math.floor(p[0][0] / size) +
+      "," +
+      Math.floor(p[0][2] / size) +
+      "/" +
+      m.id;
     if (!this.faces.has(key))
       this.faces.set(key, { m, pos: [], uv: [], idx: [] });
     let f = this.faces.get(key),

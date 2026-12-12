@@ -1,3 +1,4 @@
+import { collectDoors } from "./door-batches";
 import * as T from "three";
 import { Build, textures as t } from "./build";
 import { openings } from "./openings";
@@ -19,7 +20,7 @@ export function installDoors(world) {
     const pivot = new T.Group();
     pivot.position.set(d.x, d.y, d.z);
     pivot.rotation.y = d.angle;
-    const posts = new Build();
+    const posts = new Build(Infinity);
     const count = d.banks ?? (d.name === "2095" ? 2 : 1);
     const width = d.width / count;
     const leaves = [];
@@ -164,7 +165,7 @@ export function installDoors(world) {
         posts.box(0, 2.623, 0, d.width, 0.241, 0.19, hardware);
       if (d.library) {
         for (const [leaf, side] of leaves) {
-          const sticker = new Build();
+          const sticker = new Build(Infinity);
           sticker.pole(
             -side * 0.248,
             1.378,
@@ -199,15 +200,15 @@ export function installDoors(world) {
         "#252625",
       );
     pivot.add(posts.finish());
-    world.group.add(pivot);
+
     frames.push({ pivot, leaves, d, opening: 0 });
   }
+  const batches = collectDoors(world, frames);
   return (player, dt, peers) => {
     for (const frame of frames) {
-      const { d, leaves, pivot } = frame;
+      const { d, leaves } = frame;
       const near = (player.x - d.x) ** 2 + (player.z - d.z) ** 2 < 90 ** 2;
-      pivot.visible = near;
-      if (!near) continue;
+      if (!near && !frame.opening) continue;
       let target = 0;
       const sense = (p) => {
         if (Math.abs((p.y ?? 0) - d.y) > 2.0) return;
@@ -228,14 +229,18 @@ export function installDoors(world) {
           if (peer.zone === "world" && !peer.board) sense(peer);
           if (target) break;
         }
+      if (frame.opening === target) continue;
       frame.opening = T.MathUtils.damp(
         frame.opening,
         target,
         target ? 9 : 4,
         dt,
       );
+      if (Math.abs(target - frame.opening) < 0.0001) frame.opening = target;
       for (const [leaf, side] of leaves)
         leaf.rotation.y = side * (frame.sign || 1) * frame.opening * 1.52;
+      batches.update(frame);
     }
+    batches.flush(player);
   };
 }

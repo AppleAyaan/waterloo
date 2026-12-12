@@ -1,0 +1,95 @@
+import * as T from "three";
+
+// A closed door costs one transform per rail and pane when it is built.
+// The same buffers then serve every entrance in the building, including
+// paired doors. Only moving frames rewrite a range of transforms.
+export function collectDoors(world, frames) {
+  const groups = new Map();
+  const local = new T.Matrix4(),
+    item = new T.Matrix4(),
+    inverse = new T.Matrix4(),
+    color = new T.Color();
+  for (const frame of frames) {
+    const { pivot, d } = frame;
+    const id = d.building ?? "MC";
+    if (!groups.has(id)) {
+      const root = new T.Group();
+      root.name = "Doors · " + id;
+      groups.set(id, { root, items: new Map(), bounds: new T.Box3() });
+      world.group.add(root);
+    }
+    const { root, items, bounds } = groups.get(id);
+    bounds.expandByPoint(pivot.position);
+    pivot.updateMatrixWorld(true);
+    const labels = [];
+    frame.transforms = [];
+    pivot.traverse((o) => {
+      if (!o.isMesh) return;
+      if (!o.isInstancedMesh) {
+        labels.push(o);
+        return;
+      }
+      const key = o.geometry.id + "-" + o.material.id;
+      if (!items.has(key)) items.set(key, { list: [], source: o });
+      const batch = items.get(key);
+      const swing = frame.leaves.find(
+        ([group]) => group === o.parent || group === o.parent.parent,
+      )?.[0];
+      if (swing) inverse.copy(swing.matrixWorld).invert();
+      for (let i = 0; i < o.count; i++) {
+        o.getMatrixAt(i, local);
+        item.multiplyMatrices(o.matrixWorld, local);
+        o.getColorAt(i, color);
+        if (swing)
+          frame.transforms.push({
+            swing,
+            batch,
+            at: batch.list.length,
+            local: new T.Matrix4().multiplyMatrices(inverse, item),
+          });
+        batch.list.push([item.clone(), color.clone()]);
+      }
+    });
+    // Artwork remains in its original world orientation.
+    for (const label of labels) root.attach(label);
+  }
+  for (const { root, items } of groups.values()) {
+    for (const batch of items.values()) {
+      const { list, source } = batch;
+      const mesh = new T.InstancedMesh(
+        source.geometry,
+        source.material,
+        list.length,
+      );
+      mesh.castShadow = source.castShadow;
+      mesh.receiveShadow = source.receiveShadow;
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      for (const [i, [matrix, color]] of list.entries()) {
+        mesh.setMatrixAt(i, matrix);
+        mesh.setColorAt(i, color);
+      }
+      mesh.computeBoundingSphere();
+      mesh.boundingSphere.radius += 3;
+      batch.mesh = mesh;
+      batch.list = null;
+      batch.source = null;
+      root.add(mesh);
+    }
+  }
+  const touched = new Set();
+  function update(frame) {
+    for (const [leaf] of frame.leaves) leaf.updateMatrixWorld(true);
+    for (const { swing, batch, at, local } of frame.transforms) {
+      const { mesh } = batch;
+      mesh.setMatrixAt(at, item.multiplyMatrices(swing.matrixWorld, local));
+      touched.add(mesh);
+    }
+  }
+  function flush(player) {
+    for (const mesh of touched) mesh.instanceMatrix.needsUpdate = true;
+    touched.clear();
+    for (const { root, bounds } of groups.values())
+      root.visible = bounds.distanceToPoint(player) < 90;
+  }
+  return { update, flush };
+}

@@ -60,14 +60,18 @@ try {
         !o.isMesh ||
         o.isSkinnedMesh ||
         o.userData.tree ||
+        o.userData.drawOnly ||
         o.material.transparent ||
-        !o.castShadow ||
+        (!o.castShadow && !o.userData.bakeMatrices) ||
         o.material.emissiveIntensity > 1.1
       )
         return;
       if (o.isInstancedMesh) {
-        for (let i = 0; i < o.count; i++) {
-          o.getMatrixAt(i, mat);
+        // The display lists are compacted around the current camera.
+        // Baking needs the complete original set even off screen.
+        const matrices = o.userData.bakeMatrices ?? o.instanceMatrix.array;
+        for (let i = 0; i < matrices.length; i += 16) {
+          mat.fromArray(matrices, i);
           include(o.geometry, mat.premultiply(o.matrixWorld));
         }
       } else include(o.geometry, o.matrixWorld);

@@ -43,7 +43,7 @@ export function indexRoutes(world) {
       }
     }
     group.traverse((o) => {
-      if (!o.isMesh || o.userData.range) return;
+      if (!o.isMesh || o.userData.drawOnly || o.userData.range) return;
       if (!o.isInstancedMesh) return insert(o, o.matrixWorld);
       for (let i = 0; i < o.count; i++) {
         o.getMatrixAt(i, m);

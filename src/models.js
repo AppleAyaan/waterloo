@@ -1,3 +1,5 @@
+import { prepareSkyline } from "./skyline";
+import { fixedBounds } from "./static-bounds";
 import { acousticTile } from "./acoustic";
 import * as T from "three";
 import { textures } from "./build";
@@ -39,9 +41,12 @@ export async function loadModels(loader) {
       const { scene } = await loader.loadAsync("/art/" + code + ".glb");
       scene.position.set(x, 0, z);
       scene.name = code;
+      scene.updateMatrixWorld(true);
+      const names = new Map();
       scene.traverse((o) => {
         if (!o.isMesh) return;
         const name = o.material.name;
+        names.set(o, name);
         if (
           [
             "Concrete spandrels",
@@ -281,7 +286,9 @@ export async function loadModels(loader) {
           "Skylight frit",
         ].includes(name);
         o.receiveShadow = true;
+        fixedBounds(o);
       });
+      prepareSkyline(scene, names);
       scene.userData.range = 300;
       scene.userData.center = scene.position;
       return scene;

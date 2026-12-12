@@ -1,3 +1,5 @@
+import { furnitureDetail } from "./detail";
+import { trackOcclusion } from "./occlusion";
 import { installLibrary } from "./library";
 import {
   libraryLocation,
@@ -190,6 +192,7 @@ function travel(place, exit = false) {
 }
 function enter(place, counter) {
   setScene(place.walkIn ? null : place);
+  ui = -100;
   yaw = place.walkIn ? place.angle : 0;
   pitch = ["DC", "PSE"].includes(place.id) ? -0.12 : 0.075;
   const zone = active.actions.filter(
@@ -744,16 +747,18 @@ function frame(now) {
     ui = now;
     hud();
     if (!interior) world.visibility(camera.position, touchUI.matches);
-    for (const o of world.group.children)
-      if (o.userData.range)
-        o.visible =
-          o.userData.center.distanceToSquared(camera.position) <
-          o.userData.range ** 2;
-      else if (o.userData.tree)
-        o.visible =
-          o.boundingSphere.center.distanceTo(camera.position) <
-          (touchUI.matches ? 108 : 155);
+    if (!interior) {
+      for (const group of world.details)
+        group(camera.position, touchUI.matches);
+      for (const o of world.group.children)
+        if (o.userData.range && !o.userData.perInstance) {
+          o.visible =
+            o.userData.center.distanceToSquared(camera.position) <
+            o.userData.range ** 2;
+        }
+    }
   }
+  if (!interior) world.sight(touchUI.matches);
   renderFrame(scene);
   measure += dt;
   frames++;
@@ -796,6 +801,8 @@ async function init() {
   renderer.toneMappingExposure = 1.12;
   hemi = new T.HemisphereLight(0xb6d2ff, 0xdab69a, 1.34);
   sun = new T.DirectionalLight(0xffd49d, 4.1);
+  camera.layers.enable(2);
+  sun.shadow.camera.layers.enable(1);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, {
     left: -43,
@@ -869,8 +876,10 @@ async function init() {
   studentHall = installStudent(world);
   doors = installDoors(world);
   world.group.add(...buildings);
+  world.sight = trackOcclusion(renderer, camera, buildings);
   active = world;
   scene.add(world.group);
+  furnitureDetail(world);
   forest(world, data, trees);
   const furniture = Promise.all(
     ["city-bicycle", "family-sedan-v1", "suv-v1", "hazel-shrub"].map((id) =>
@@ -911,6 +920,7 @@ async function init() {
   pose(0);
   view(0.016, performance.now());
   world.visibility(camera.position, touchUI.matches);
+  for (const group of world.details) group(camera.position, touchUI.matches);
   world.track(0, p, tone);
   renderFrame(scene);
   $("loading").style.opacity = 0;

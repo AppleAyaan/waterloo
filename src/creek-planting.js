@@ -21,7 +21,8 @@ export function plantBanks(world, [reed, sedge, blooms, berries, rock, brush]) {
             : 1,
     );
     batch.userData.range = range;
-    for (const { material } of batch.children) {
+    for (const { material, userData } of batch.children) {
+      if (userData.drawOnly) continue;
       if (tint) material.color.setRGB(...tint);
       if (material.alphaTest)
         material.alphaTest = Math.min(0.42, material.alphaTest);

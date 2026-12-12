@@ -1,3 +1,4 @@
+import { distanceBatches } from "./detail";
 import { courtTransport } from "./quantum-court";
 import { rampFrame, heightAt } from "./science-court-floor.js";
 import { courtPoint } from "./pac.js";
@@ -101,6 +102,13 @@ export function placeCopies(
     .getCenter(new T.Vector3());
   batch.userData.range = length > 3 ? 135 : 82;
   world.group.add(batch);
+  const bike = batch.children.some((mesh) =>
+    mesh.material.name.includes("bicycle"),
+  );
+  const car = batch.children.some((mesh) =>
+    /^paint(_body)?$/.test(mesh.material.name),
+  );
+  distanceBatches(world, batch, bike ? "bike" : car ? "car" : "shrub");
   return batch;
 }
 export function dress(world, models) {
