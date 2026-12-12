@@ -1,3 +1,4 @@
+import { graphiteFloor } from "./woodbridge-finish";
 import { workshopVinyl } from "./workshop-vinyl";
 import { engineeringDatum, stationDatum } from "./east-grade.js";
 import { printedGlass } from "./engineering-glass";
@@ -140,7 +141,7 @@ export async function loadModels(loader) {
             );
           };
         }
-        if (name === "E3 cream block") {
+        if (name === "E3 cream block" || name === "Sandstone block") {
           o.material.onBeforeCompile = (shader) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <color_fragment>",
@@ -156,7 +157,11 @@ export async function loadModels(loader) {
           };
         }
         if (name === "Davis broadloom") o.material = textures.broadloom;
-        if (name === "Batten diffuser" || name === "Overpass lens") {
+        if (
+          name === "Batten diffuser" ||
+          name === "Overpass lens" ||
+          name === "Porcelain cylinder"
+        ) {
           o.material.emissive.set(0xfff4dc);
           o.material.emissiveIntensity = 1.97;
         }
@@ -171,7 +176,10 @@ export async function loadModels(loader) {
               : [2.281, 2.511, 2.838]),
           );
         }
-        if (name === "Honed column" && (code === "PSE" || code === "E5")) {
+        if (
+          name === "Honed column" &&
+          (code === "PSE" || code === "E5" || code === "E6")
+        ) {
           o.material.normalScale.setScalar(0.041);
           o.material.onBeforeCompile = (shader) => {
             shader.fragmentShader = shader.fragmentShader.replace(
@@ -391,6 +399,20 @@ export async function loadModels(loader) {
           o.material.roughness = 0.099;
           o.material.envMapIntensity = 0.817;
         }
+        if (name === "Polished graphite")
+          o.material.onBeforeCompile = graphiteFloor;
+        if (
+          name === "E6 bridge glass" ||
+          name === "Woodbridge insulating glass"
+        ) {
+          const bridge = name === "E6 bridge glass";
+          o.material = textures.atrium.clone();
+          o.material.opacity = bridge ? 0.211 : 0.338;
+          o.material.color.set(bridge ? 0x97b3c0 : 0x70929f);
+          o.material.envMapIntensity = bridge ? 0.63 : 0.873;
+          o.material.roughness = 0.142;
+          o.material.depthWrite = false;
+        }
         if (name === "E7 insulated base") {
           o.material = textures.windows.clone();
           o.material.color.set(0x74929a);
@@ -523,6 +545,8 @@ export async function loadModels(loader) {
         o.castShadow = ![
           "Amber film",
           "E3 bridge glass",
+          "E6 bridge glass",
+          "Woodbridge insulating glass",
           "Davis bridge laminate",
           "Clear interior glazing",
           "Blue stair laminate",

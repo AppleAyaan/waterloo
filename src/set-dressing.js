@@ -1,4 +1,4 @@
-import { eastGrade, plazaDatum } from "./east-grade.js";
+import { eastGrade, plazaDatum, engineeringDatum } from "./east-grade.js";
 import { station, rotation, levels } from "./engineering-floor.js";
 import { engineeringHeight } from "./engineering.js";
 import { chemistryGrade } from "./chemistry-grade";
@@ -248,6 +248,15 @@ export function dress(world, models) {
     [354.97, -26.91, 3.219, 0x343439],
   ])
     bikes.push([x, z, a, 0.937, c, engineeringHeight(x, z) + 0.056]);
+  // The small rack between the four spaces beside E7 and the service gate.
+  for (const [x, z, dir, c] of [
+    [451.34, 3.617, 0.129, 0x303134],
+    [452.844, 3.668, 3.172, 0x853e29],
+    [456.404, 3.48, 3.107, 0x2b506a],
+    [458.626, 3.515, 0.17, 0x4c514d],
+  ]) {
+    bikes.push([x, z, dir, 0.969, c, engineeringDatum + 0.041]);
+  }
   const racks = new Map();
   for (const pose of bikes) {
     const key = Math.round(pose[0] / 85) + "," + Math.round(pose[1] / 85);
@@ -308,6 +317,71 @@ export function dress(world, models) {
       world.walls.rect(x, z, 1.93, 4.55);
       shadows.contact(x, z, 3.66, 6.44, plazaDatum + 0.041);
     }
+  // Lot B. The west row faces E6 and the south row backs onto the fence.
+  const lot = [[], []];
+  const layer = world.walls.between(
+    engineeringDatum - 0.86,
+    engineeringDatum + 1.804,
+  );
+  for (const [m, x, z, a, paint] of [
+    [0, 508.247, -22.406, 1.551, 0x253c53],
+    [1, 508.44, -16.853, -1.521, 0x8c9698],
+    [0, 508.93, 2.427, 1.605, 0x484244],
+    [0, 509.175, 8.037, -1.525, 0x19191d],
+    [1, 509.272, 10.851, -1.565, 0xd2d2ce],
+    [0, 521.736, -8.84, 1.619, 0x353735],
+    [1, 521.839, -3.393, 1.571, 0xe7e6e1],
+    [1, 522.1, 2.424, -1.544, 0x212532],
+    [0, 522.11, 5.109, -1.516, 0x6c2933],
+    [1, 522.43, 8.149, 1.611, 0x878784],
+    [0, 527.52, -11.63, -1.515, 0x2b2d32],
+    [0, 527.96, 0.085, 1.613, 0x36495e],
+    [1, 528.31, 5.493, -1.537, 0x303135],
+    [1, 528.191, 8.26, -1.532, 0xc0bfb6],
+    [0, 516.947, 20.932, 0.033, 0xced1cd],
+    [1, 520.01, 20.702, 3.154, 0x54515a],
+    [0, 522.711, 20.667, 0.036, 0x454a58],
+    [1, 525.463, 20.639, 0.023, 0xedeae1],
+    [1, 528.352, 20.56, 3.201, 0x767578],
+    [0, 534.008, 20.36, 3.127, 0x9a3029],
+  ]) {
+    lot[m].push([x, z, a, 0.984, paint, engineeringDatum + 0.026]);
+    shadows.contact(x, z, 3.448, 6.017, engineeringDatum + 0.041, a);
+    const sx = 1.324 * Math.sin(a),
+      sz = 1.324 * Math.cos(a);
+    layer.add([x - sx, z - sz], [x + sx, z + sz], 0.931);
+  }
+  for (let i = 0; i < 2; i++)
+    placeCopies(world, models[i + 1], lot[i], 4.59 + 0.163 * i);
+  placeCopies(
+    world,
+    models[3],
+    [
+      [464.028, -23.015, 1.336, 0.921],
+      [464.361, -21.226, 0.744, 1.155],
+      [464.761, -20.172, 2.06, 0.737],
+      [464.026, -15.724, 2.711, 0.694],
+      [464.765, -14.169, 3.12, 0.866],
+      [465.259, -12.881, 0.436, 0.912],
+      [464.79, -2.362, 0.862, 0.816],
+      [465.411, -1.279, 1.81, 0.854],
+      [465.394, 0.038, 2.97, 0.786],
+      [465.105, 5.697, 0.842, 1.116],
+      [465.492, 7.284, 1.821, 0.801],
+      [465.591, 8.642, 0.219, 1.038],
+      [465.761, 10.031, 2.652, 1.091],
+      [465.691, 11.468, 0.866, 0.941],
+      [465.871, 12.695, 1.047, 0.839],
+      [449.95, -2.874, 0.718, 0.791],
+      [452.352, -2.414, 1.313, 0.826],
+      [454.38, -2.729, 2.84, 0.945],
+      [458.883, -3.447, 2.089, 0.813],
+      [499.604, 17.147, 0.651, 0.899],
+      [500.941, 17.381, 0.315, 0.963],
+      [504.454, 17.802, 1.763, 1.129],
+    ].map(([x, z, a, s]) => [x, z, a, s, null, engineeringDatum - 0.013]),
+    1.977,
+  );
   world.group.add(shadows.finish());
   parking.forEach((p, i) =>
     placeCopies(world, models[1 + i], p, 4.62 + i * 0.14),

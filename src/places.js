@@ -1,3 +1,4 @@
+import { e6Doors, e6Point, e6Levels } from "./woodbridge-floor.js";
 import { towerY } from "./skywalk-floor.js";
 import { station, rotation, levels } from "./engineering-floor.js";
 import { ground as libraryDeck } from "./library-floor.js";
@@ -40,6 +41,14 @@ export const places = [
     Math.PI + rotation,
     "E7 atrium",
   ],
+  [
+    "E6",
+    "Engineering 6",
+    e6Doors[0].x,
+    e6Doors[0].z,
+    e6Doors[0].angle,
+    "E6 · Woodbridge Group Atrium",
+  ],
   ["ION", "University of Waterloo Station", 312.94, -137.96, -2.994],
   ["LZ", "Lazeez Shawarma", 452.8, 60.8, 0.0, "Lazeez Shawarma"],
   ["SCH", "South Campus Hall", 188, 338, 0],
@@ -75,6 +84,8 @@ places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
+byId.E6.walkIn = e6Point(386, 244);
+byId.E6.walkHeight = e6Levels[0];
 byId.E5.walkIn = station(144, 591);
 byId.E5.walkHeight = levels[1];
 byId.PSE.walkIn = station(552, 208);
@@ -142,6 +153,7 @@ export function arrival(place, exit = false) {
     E3: [11.27, -0.205],
     BR: [26, -0.035],
     E5: [26, -0.249],
+    E6: [17.106, -0.14],
     QNC: [24.741, -0.221, -1.477],
   }[place.id] || [place.store ? 4.7 : 7.7, 0];
   const d = exit ? (place.store ? 1.7 : 4.6) : approach,

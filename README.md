@@ -16,7 +16,7 @@ Start at the Davis Centre. Walk straight toward the red entrance structure to fi
 
 On phones, rotate to landscape. Move or steer with the left stick and look around with the right one. Tap Run to toggle sprinting. The Wave button turns gold when an action is available. On a scooter, push the left stick forward to accelerate, hold Brake to stop and tap Park. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
 
-## Engineering 3, 5 and 7
+## Engineering 3, 5, 6 and 7
 
 From the Davis stop, follow Ring Road south. Take the crossing beside the planter and climb onto Laurel Trail. Continue straight across the tracks to the long E5 stairs. [See the approach and platform](docs/views.md#eastern-approach).
 
@@ -29,6 +29,8 @@ The [engineering gallery](docs/views.md#engineering-5) shows the reception loung
 Choose Pearl Sullivan Engineering (E7) on the map. Pass through both banks of glass doors facing the north court. The stair is on your right past the donor panels. It connects all seven levels. At the first landing turn back to climb to 3. Follow the alternating red returns on the central bridges up to 6, then cross the landing to the last pair of flights. On 2 you can pass through the Conrad lobby or head to the banquet tables at the far end.
 
 For Engineering C&D, stay at ground level. Pass the RoboHub and keep left of the long glass storefront. Turn right at the south vestibule to enter room 1416. There is another Engineering C&D in Carl Pollock Hall.
+
+At Engineering 6, follow the walk under the bridge through both sets of doors. Walk straight through the Woodbridge atrium to exit toward Phillip Street, or turn right after the second pair of doors to find the west stair. Both staircases wrap around a square opening. One complete circuit takes you up one floor. On 3, the [glazed bridge](docs/views.md#engineering-6) to E7 is at the west end of the class photo gallery. Look for the upright piano at the opposite end. The elevator doors are scenery.
 
 ## Dana Porter Library
 
@@ -114,7 +116,7 @@ The game draws the Blender surfaces close up. A Web Worker groups distant surfac
 
 ## Lighting interiors
 
-Science, QNC, Mathematics, the Student Life Centre, Dana Porter, the Davis Centre and the E3, E5 and E7 complex each use a local volume of baked indirect light. Two volumes can overlap on the connecting bridges. The browser requests the compressed grid on approach. The two channels store intensity and warmth. Sun shadows stay dynamic. Player and visitor heights travel with the pose so two players in the same stairwell can be on different floors.
+Science, QNC, Mathematics, the Student Life Centre, Dana Porter, the Davis Centre and the E3, E5, E6 and E7 complex each use a local volume of baked indirect light. Two volumes can overlap on the connecting bridges. The browser requests the compressed grid on approach. The two channels store intensity and warmth. Sun shadows stay dynamic. Player and visitor heights travel with the pose so two players in the same stairwell can be on different floors.
 
 After changing the geometry, start the dev server and run `node scripts/lighting/capture.mjs science` from a second terminal with Chrome and uv available. It gathers the loaded triangles, uses Embree to check visibility of the light sources in `scripts/lighting/science.py`, then writes `public/art/science.volume`. Use `node scripts/lighting/capture.mjs quantum` for QNC, `node scripts/lighting/capture.mjs mathematics` for MC, `node scripts/lighting/capture.mjs student` for SLC, `node scripts/lighting/capture.mjs library` for Dana Porter, `node scripts/lighting/capture.mjs davis` for DC, `node scripts/lighting/capture.mjs engineering` for E5 and E7, and `node scripts/lighting/capture.mjs workshops` for E3. The checked-in volumes are sufficient to run the game.
 

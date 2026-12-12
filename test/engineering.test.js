@@ -113,3 +113,57 @@ test("E3 red stair splits at Davis and returns to two distinct doorways", () => 
   assert.match(workshopLabel(260.34, 15.9, towerY[0]), /Workshops/);
   assert.match(workshopLabel(260.34, 15.9, towerY[1]), /Machine shop/);
 });
+
+import { engineeringDatum } from "../src/east-grade.js";
+import {
+  e6Doors,
+  e6Point,
+  e6Plan,
+  e6Levels,
+  e6Stairs,
+  e6Span,
+  e6Location,
+  westApron,
+} from "../src/woodbridge-floor.js";
+test("Woodbridge vestibules, all ten stair doors and both link doors are clear and level", () => {
+  for (const { x, y, z, name } of e6Doors) {
+    assert.equal(walls.resolve({ x, y, z }, 0.314), false, name);
+    assert.ok(Math.abs(groundY(x, z, y) - y) < 0.00001, name);
+  }
+  const { from, to } = westApron;
+  let prev = engineeringDatum;
+  for (let i = 0; i <= 36; i++) {
+    const u = from + ((to - from) * i) / 36;
+    const p = e6Point(u, 244);
+    const y = groundY(...p, prev);
+    assert.ok(y >= prev && y - prev < 0.002);
+    const [a, b] = e6Plan(...p);
+    assert.ok(Math.hypot(a - u, b - 244) < 1e-8);
+    prev = y;
+  }
+  assert.equal(prev, e6Levels[0]);
+});
+test("E6 flight edges stay on their own turn even after an uneven frame", () => {
+  for (const core of e6Stairs)
+    for (const f of core)
+      for (const side of [-0.248, 0, 0.248])
+        for (const t of [0.05, 0.44, 0.65, 0.95]) {
+          const u = f.run * t;
+          const pos = f.at(u, side);
+          const y = f.surface(u);
+          for (const dh of [-0.224, 0.017, 0.218]) {
+            assert.ok(Math.abs(groundY(...pos, y + dh) - y) < 0.0001);
+          }
+        }
+});
+test("E7 to E6 bridge runs over a walkable drive, lawn and west entrance", () => {
+  for (const [[x, z], [a, b]] of e6Span.slice(1, -1))
+    for (const t of [0.15, 0.4, 0.73, 0.86]) {
+      const X = x + (a - x) * t,
+        Z = z + (b - z) * t;
+      assert.equal(groundY(X, Z, e6Levels[2]), e6Levels[2]);
+      assert.ok(groundY(X, Z, engineeringDatum) <= e6Levels[0]);
+      assert.match(e6Location(X, Z, e6Levels[2]), /bridge/);
+      assert.doesNotMatch(e6Location(X, Z, engineeringDatum), /bridge/);
+    }
+});

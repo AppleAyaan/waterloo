@@ -27,6 +27,10 @@ try {
     await new Promise((r) =>
       requestAnimationFrame(() => requestAnimationFrame(r)),
     );
+    g.travel(g.byId.E6);
+    await new Promise((r) =>
+      requestAnimationFrame(() => requestAnimationFrame(r)),
+    );
     const { outlets } = await import("/src/directory.js");
     const failures = [];
     let visited = 0,
@@ -1141,6 +1145,7 @@ try {
       const models = new Set(
         name.startsWith("PSE") ||
           name.startsWith("E5 ") ||
+          name.startsWith("E6 ") ||
           name.startsWith("E3 ") ||
           name.startsWith("DC 2836B")
           ? ["PSE", "E5", "E6", "E3"]
@@ -1167,6 +1172,7 @@ try {
         name.startsWith("PSE") ||
         name.startsWith("E3 ") ||
         name.startsWith("E5 ") ||
+        name.startsWith("E6 ") ||
         name.startsWith("C2") ||
         name.startsWith("DC") ||
         name.startsWith("SLC") ||

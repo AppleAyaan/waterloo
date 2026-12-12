@@ -262,3 +262,23 @@ The approach from the relocated sign leads to the paired door banks. Continue th
 ![North entrance on the service lane](views/e3front.jpg)
 
 ![Looking up the ramp to the lower workshops](views/e3hill.jpg)
+
+## Engineering 6
+
+![Bridge supports and path below the crossing from E7](views/e6cross.jpg)
+
+![Through the glass doors into the Woodbridge atrium](views/e6foyer.jpg)
+
+![Overlook above the atrium](views/e6rail.jpg)
+
+![West stair and its square well](views/e6stair.jpg)
+
+![Third-floor gallery and lift lobby](views/e6level3.jpg)
+
+![Composite portraits beside the stairs](views/e6frames.jpg)
+
+![The piano at the east windows](views/e6music.jpg)
+
+![Across the level 3 bridge to E7](views/e6link.jpg)
+
+![South elevation from University Plaza](views/e6road.jpg)

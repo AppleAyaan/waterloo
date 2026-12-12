@@ -195,7 +195,7 @@ function enter(place, counter) {
   setScene(place.walkIn ? null : place);
   ui = -100;
   yaw = place.walkIn ? place.angle : 0;
-  pitch = ["DC", "PSE", "E5"].includes(place.id) ? -0.12 : 0.075;
+  pitch = ["DC", "PSE", "E5", "E6"].includes(place.id) ? -0.12 : 0.075;
   const zone = active.actions.filter(
     (a) => a.store && (!place.walkIn || a.building === place.id),
   )[counter];

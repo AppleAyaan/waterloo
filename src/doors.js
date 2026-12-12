@@ -389,7 +389,7 @@ export function installDoors(world) {
 function engineeringStairDoor(leaf, d, w) {
   const third = d.name === "Stair 3",
     dc = d.name === "Davis 2",
-    finish = third ? 0x534e4d : 0x8b8982;
+    finish = d.floor ? 0xe2d9ca : third ? 0x534e4d : 0x8b8982;
   const slot = w - 0.241;
   leaf.box(w * 0.5, 0.463, 0, w, 0.908, 0.076, finish);
   leaf.box(w * 0.5, 2.252, 0, w, 0.36, 0.076, finish);
@@ -422,6 +422,32 @@ function engineeringStairDoor(leaf, d, w) {
     leaf.box(w * 0.5, 1.068, k * 0.129, w - 0.204, 0.059, 0.048, 0xc9c4b4);
     leaf.box(w - 0.108, 1.09, k * 0.083, 0.122, 0.179, 0.079, 0x524f47);
     leaf.box(w - 0.108, 1.094, k * 0.139, 0.098, 0.079, 0.044, 0xb3b2ab);
+  }
+  if (d.floor) {
+    leaf.sign(
+      w * 0.409,
+      1.732,
+      0.046,
+      0.245,
+      0.284,
+      0,
+      String(d.floor),
+      "#e2d9ca",
+      "#171919",
+    );
+    leaf.sign(
+      w * 0.409,
+      1.525,
+      0.046,
+      0.308,
+      0.096,
+      0,
+      d.name.toUpperCase(),
+      "#e2d9ca",
+      "#171919",
+    );
+    leaf.box(w * 0.478, 1.031, 0.144, w - 0.16, 0.072, 0.045, 0x222124);
+    return;
   }
   const outside = dc ? -1 : 1;
   const label = third ? "3" : dc ? "2" : d.name === "Upper passage" ? "3" : "2";

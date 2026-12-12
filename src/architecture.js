@@ -1,3 +1,4 @@
+import { woodbridgeHall } from "./woodbridge";
 import { workshops } from "./workshops";
 import {
   eastGrade,
@@ -218,6 +219,10 @@ export function architecture(b, data) {
     )
       continue;
     if (code === "B2" || code === "LIB") continue;
+    if (code === "E6") {
+      woodbridgeHall(b, data);
+      continue;
+    }
     if (code === "C2") {
       chemistry(b, data);
       continue;
@@ -343,6 +348,7 @@ export function architecture(b, data) {
     ...data.bridges.filter(
       // The E2 model owns its two high-level links to PHY and DWE.
       (path) =>
+        path[0][0] !== 469.25 && // glazed E7–E6 link
         path[0][0] !== 33.16 &&
         path[0][0] !== -6.05 &&
         path[0][0] !== 155.91 &&

@@ -110,3 +110,39 @@ def lights():
         for v in [713, 774, 844, 913, 973, 1038]:
             yield emitter(76 if n == 3 else 120, y+2.799, v)
             yield emitter(352, y+2.779, v)
+    # E7 – E6 link. The three sections of ceiling follow the skew in plan.
+    for x,z in [(437.18,-31.533),(439.22,-31.594),(441.45,-31.631),
+                (443.4,-31.695),(445.73,-31.74),(448.91,-31.583),
+                (451.88,-31.392),(454.82,-31.149),(457.7,-30.923),
+                (460.64,-30.857),(463.28,-30.738),(465.52,-30.623),
+                (467.77,-30.619),(469.87,-30.738)]:
+        yield x,13.681,z,6.58,.283,1.41
+    yield from woodbridge()
+
+def woodbridge():
+    from math import cos, sin
+    c,s=cos(.02125),sin(.02125)
+    def lamp(u,v,y,p=7.86,w=.358,r=1.39):
+        return (465.04+.01782*(u*c+v*s),y+2.195,-34.96+.01782*(v*c-u*s),p,w,r)
+    for u in [206,1945]:
+        yield lamp(u,198,3.112)
+        yield lamp(u,311,3.112)
+    for i, y in enumerate([.059,4.372,8.61,13.026,17.423]):
+        for u in [385,581,781,972,1171,1367,1563,1759]:
+            if i==1 and 440<u<1712:
+                yield lamp(u,181,y+2.534,19.32,.281,2.11)
+            else:
+                yield lamp(u,181,y+2.603,11.4,.438,1.615)
+        for u in [344,520,672,820,969,1133,1321,1477,1635,1793]:
+            yield lamp(u,336,y+2.982,5.183,.427,1.042)
+        for u,v in [(347,504),(820,517),(1042,642),(1799,501)]:
+            yield lamp(u,v,y+2.986)
+        for flip in [False,True]:
+            def hand(u):
+                return 2152-u if flip else u
+            yield lamp(hand(236),468,y+2.494,5.54,.275)
+            yield lamp(hand(147),477,y+2.028,5.87,.317)
+            if i==4:
+                continue
+            yield lamp(hand(91),641,y+4.354,7.17,.25)
+            yield lamp(hand(241),631,y+3.343,5.144,.24)

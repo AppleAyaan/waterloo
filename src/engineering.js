@@ -1,3 +1,4 @@
+import { e6Walls, e6Y, e6Location } from "./woodbridge-floor.js";
 import { workshopY, workshopWalls, workshopLabel } from "./workshop-floor.js";
 import { crossingRise, eastGrade, engineeringDatum } from "./east-grade.js";
 import { skyLocation, skyWalls, skyY } from "./skywalk-floor.js";
@@ -9,6 +10,7 @@ export function engineeringWalls(walls) {
   skyWalls(walls);
   e5Walls(walls);
   e7Walls(walls);
+  e6Walls(walls);
 }
 
 // West stair, intermediate landing and upper walk. Coordinates here are
@@ -36,7 +38,8 @@ export const bank = [
 ];
 export const foot = (z) => 362.16 - 0.88 * unit((z - 17.1) / 18.16);
 export function engineeringHeight(x, z, height = 0) {
-  const link = workshopY(x, z, height) ?? skyY(x, z, height);
+  const link =
+    workshopY(x, z, height) ?? skyY(x, z, height) ?? e6Y(x, z, height);
   if (link !== undefined) return link;
   if (x > 363 && x < 441 && z > -83 && z < 17) {
     const [u, v] = drawing(x, z);
@@ -73,6 +76,7 @@ function westWalk(x, z, rest) {
 
 export function engineeringLocation(x, z, h) {
   return (
+    e6Location(x, z, h) ||
     e7Location(x, z, h) ||
     e5Location(x, z, h) ||
     skyLocation(x, z, h) ||

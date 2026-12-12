@@ -8,8 +8,8 @@ export const volumes = {
   },
   engineering: {
     lo: [359, engineeringDatum - 1, -87],
-    hi: [444, 37 + engineeringDatum, 23],
-    size: [169, 79, 219],
+    hi: [508, 37 + engineeringDatum, 26],
+    size: [296, 79, 225],
   },
   chemistry: {
     lo: [81, -7.9, -100.1],

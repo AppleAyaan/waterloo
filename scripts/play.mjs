@@ -247,6 +247,21 @@ try {
       console.log("Walked EXP from Ring Road to the foyer");
       continue;
     }
+    if (place.id === "E6") {
+      await page.keyboard.down("w");
+      try {
+        await page
+          .locator("#location")
+          .filter({ hasText: "E6 · Woodbridge Group Atrium" })
+          .waitFor({ timeout: 21000 });
+      } finally {
+        await page.keyboard.up("w");
+      }
+      console.log(
+        "Walked through E6 vestibule 1801 into the Woodbridge atrium",
+      );
+      continue;
+    }
     if (place.id === "E3") {
       await page.keyboard.down("w");
       try {

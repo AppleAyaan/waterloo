@@ -1,4 +1,4 @@
-import { shopDatum, eastGrade } from "../src/east-grade.js";
+import { shopDatum, eastGrade, engineeringDatum } from "../src/east-grade.js";
 import { towerY } from "../src/skywalk-floor.js";
 import { levels, station } from "../src/engineering-floor.js";
 const [l1, l2, l3, l4, l5, l6, l7] = levels;
@@ -352,3 +352,99 @@ export const engineeringRoutes = [
     ),
   ],
 ];
+
+import { e6Point, e6Levels, reflect6 } from "../src/woodbridge-floor.js";
+const [atrium, overlook, link, , upper] = e6Levels;
+const halls6 = (reverse, ...points) =>
+  points.map(([u, v, h]) => [...e6Point(reflect6(u, reverse), v), h]);
+const approach6 = halls6(
+  false,
+  [-744, 244],
+  [117, 244, atrium],
+  [286, 244, atrium],
+  [355, 244],
+  [1835, 244],
+  [1866, 244, atrium],
+  [2035, 244, atrium],
+  [2627, 244],
+);
+engineeringRoutes.push(["E6 through 1801 and 1803", approach6]);
+const e6Cross = [
+  ...walk([537, 649, link], [735, 649], [735, 635], [969, 635, link]),
+  [447.102, -31.793, link],
+  [459.54, -30.776, link],
+  ...halls6(
+    false,
+    [286, 244, link],
+    [370, 244],
+    [846, 244],
+    [1668, 244],
+    [1811, 261, link],
+  ),
+];
+engineeringRoutes.push(["E6 bridge from E7 and class photographs", e6Cross]);
+engineeringRoutes.push([
+  "E6 through the atrium to the lift core",
+  halls6(
+    false,
+    [350, 253, atrium],
+    [414, 318],
+    [821, 324],
+    [823, 644],
+    [1060, 642, atrium],
+  ),
+]);
+engineeringRoutes.push([
+  "E6 below bridge on the service road",
+  [
+    [444.85, -46, engineeringDatum],
+    [445.35, -13, engineeringDatum],
+  ],
+]);
+for (const reverse of [false, true]) {
+  const hand = reverse ? "east" : "west";
+  const stairs = [
+    [351, 331, atrium],
+    [351, 473, atrium],
+    [244, 473, atrium],
+  ];
+  for (const y of e6Levels.slice(1))
+    stairs.push([244, 651], [89, 651], [89, 473], [244, 473, y]);
+  engineeringRoutes.push([
+    "E6 " + hand + " stair to level 5",
+    halls6(
+      reverse,
+      ...stairs,
+      [357, 473, upper],
+      [357, 228],
+      [1410, 209, upper],
+    ),
+  ]);
+  engineeringRoutes.push([
+    "E6 " + hand + " stair to atrium overlook",
+    halls6(
+      reverse,
+      ...stairs.slice(0, 7),
+      [347, 473, overlook],
+      [347, 328],
+      [1810, 328, overlook],
+    ),
+  ]);
+  if (reverse)
+    engineeringRoutes.push([
+      "DC 2836B to E6 and out through 1803",
+      [
+        ...shopLink,
+        ...towerRoute.slice(4, -2),
+        ...crossing,
+        ...e6Cross.slice(1),
+        ...halls6(
+          true,
+          ...stairs.slice(0, 11).reverse(),
+          [349, 244, atrium],
+          [110, 244],
+          [0, 244],
+        ),
+      ],
+    ]);
+}
