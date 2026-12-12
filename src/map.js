@@ -2,12 +2,17 @@ import { point, length as islandLength } from "./island.js";
 import { outlets } from "./directory";
 import { byId, places, scooters, distance } from "./places";
 import { width } from "./grounds";
-export function maps(data, player, go, close, notify, peers) {
+export function maps(data, player, go, close, notify, peers, actions) {
   const directory = [
     ...places,
     ...[...places, byId.SLCB].flatMap((host) =>
       (outlets[host.id] || []).map((store, counter) => ({
         ...host,
+        ...(host.walkIn
+          ? actions
+              .filter((a) => a.store && a.building === host.id)
+              .map(({ x, z }) => ({ x, z }))[counter]
+          : {}),
         name: store.name,
         host,
         counter,

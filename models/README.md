@@ -66,7 +66,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | PSE | Pearl Sullivan Engineering Building | [Blender](PSE.blend) | [NE](https://earth.google.com/web/@43.47298107,-80.53940433,340a,164d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47298107,-80.53940433,340a,164d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47298107,-80.53940433,340a,164d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47298107,-80.53940433,340a,164d,35y,31h,60t,0r) |
 | REN | Renison University College | Pending |  |
 | M3 | Mathematics 3 | [Blender](M3.blend) | [NE](https://earth.google.com/web/@43.47319023,-80.54408112,340a,92d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47319023,-80.54408112,340a,92d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47319023,-80.54408112,340a,92d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47319023,-80.54408112,340a,92d,35y,31h,60t,0r) |
-| DC | Davis Centre | Pending |  |
+| DC | Davis Centre | [Blender](DC.blend) | [NE](https://earth.google.com/web/@43.4723384,-80.54223386,340a,307d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.4723384,-80.54223386,340a,307d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.4723384,-80.54223386,340a,307d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.4723384,-80.54223386,340a,307d,35y,31h,60t,0r) |
 
 ## Uncoded footprint inventory
 

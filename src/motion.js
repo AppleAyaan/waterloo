@@ -1,7 +1,9 @@
 import { courtHeight } from "./pac.js";
 import { stationHeight } from "./island.js";
 import { engineeringHeight } from "./engineering.js";
-import { mathHeight, mcDoors } from "./mc-floor.js";
+import { inDavis } from "./davis-floor.js";
+import { keepOutside } from "./openings.js";
+import { mathHeight } from "./mc-floor.js";
 export const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const delta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -175,20 +177,7 @@ export class Player {
     this.x += this.vx * dt;
     this.z += this.vz * dt;
     walls.resolve(this, this.board ? 0.44 : 0.31);
-    if (this.board && !inside)
-      for (const door of mcDoors) {
-        const dx = this.x - door.x,
-          dz = this.z - door.z;
-        const depth = door.angle === 0 ? dz : -dx;
-        if (
-          depth >= 0 &&
-          depth < 0.59 &&
-          Math.abs(door.angle === 0 ? dx : dz) < door.width * 0.5 + 0.2
-        ) {
-          if (door.angle === 0) this.z = door.z + 0.59;
-          else this.x = door.x - 0.59;
-        }
-      }
+    if (this.board && !inside) keepOutside(this);
     if (!inside) {
       const east = clamp((2 * this.x + this.z) / Math.sqrt(5), -677, 673);
       const south = clamp((-this.x + 2 * this.z) / Math.sqrt(5), -646, 650);
@@ -210,6 +199,7 @@ export class Player {
 export function groundY(x, z) {
   if (x < -73 && x > -124 && z < -129 && z > -175) return courtHeight(x, z);
   if (x >= 28 && x < 87 && z < -58 && z > -147) return mathHeight(x, z);
+  if (inDavis(x, z)) return 0.046;
   if (x > 305 && x < 329 && z < -79 && z > -161) return stationHeight(x, z);
   if (x > 344 && x < 440) return engineeringHeight(x, z);
   return 0;

@@ -65,6 +65,26 @@ try {
     await key("m");
     await page.locator("#list button").filter({ hasText: place.name }).click();
     await page.locator("#travel").click();
+    if (place.id === "DC") {
+      await page.keyboard.down("Shift");
+      await page.keyboard.down("w");
+      await page
+        .locator("#location")
+        .filter({ hasText: "Davis Centre · Main hall" })
+        .waitFor({ timeout: 15000 });
+      await page.waitForFunction(
+        () =>
+          !document
+            .querySelector("#location")
+            .textContent.includes("Main hall"),
+        null,
+        { timeout: 23000 },
+      );
+      await page.keyboard.up("w");
+      await page.keyboard.up("Shift");
+      console.log("Crossed both exterior DC doors on foot");
+      continue;
+    }
     if (place.id === "MC") {
       await page.keyboard.down("Shift");
       await page.keyboard.down("w");

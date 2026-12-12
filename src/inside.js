@@ -2,8 +2,8 @@ import { thirdFloor } from "./math-third";
 import { shopFloor } from "./furnishings";
 import { fitOut } from "./retail";
 import { outlets } from "./directory";
-import { library, shawarma } from "./atria";
-import { Build, PI, textures as tx, rand, bounds } from "./build";
+import { shawarma } from "./atria";
+import { Build, PI, textures as tx, rand } from "./build";
 const plaster = 0xd9d5c8,
   blue = 0x25616d,
   metal = 0x343c40,
@@ -14,7 +14,6 @@ export function room(place, data) {
     actions = [];
   const [w, d, h] =
     {
-      DC: [78, 121, 13],
       MC: [83.5, 49.5, 3.85],
       M3: [43, 40, 3.85],
 
@@ -23,8 +22,7 @@ export function room(place, data) {
       LIB: [48, 49, 4],
       LZ: [8.1, 17.5, 3.4],
     }[id] || (place.store ? [8.8, 13.8, 3.66] : [25, 23, 4.4]);
-  const dc = id === "DC",
-    food = id === "LZ";
+  const food = id === "LZ";
   const layout = [];
   const wall = (x, z, W, D, c = plaster, H = h) => {
     layout.push([x, z, W, D]);
@@ -35,16 +33,15 @@ export function room(place, data) {
   for (let side of [-1, 1]) {
     const x = side * (w / 2 - 0.16);
     for (let z = -d / 2 + 1.6; z < d / 2; z += 3.2) {
-      if (food || place.store || (dc && Math.abs(z) < 3)) continue;
+      if (food || place.store) continue;
       b.box(x, 2.06, z, 0.062, 1.99, 3.1, 0x80a0a9, 0, 0, 0, tx.glass);
       b.box(x, 1, z, 0.29, 0.097, 3.17, 0x817971);
       b.box(x, 2.06, z - 1.52, 0.082, 2.07, 0.074, metal);
     }
   }
   const zone = (name, x, z) => actions.push({ name, x, z });
-  const entrance = id === "MC" ? [28.55, -2.05] : dc ? [37, 0] : [0, d / 2 - 2];
-  const start =
-    id === "MC" ? [26.93, -2.05] : dc ? [34.5, 0] : [0, d / 2 - 4.4];
+  const entrance = id === "MC" ? [28.55, -2.05] : [0, d / 2 - 2];
+  const start = id === "MC" ? [26.93, -2.05] : [0, d / 2 - 4.4];
   b.floor(
     [
       [-w / 2, -d / 2],
@@ -73,23 +70,14 @@ export function room(place, data) {
   }
   const [ex, ez] = entrance;
   if (id !== "MC") {
-    b.box(
-      dc ? w / 2 - 0.18 : ex,
-      1.34,
-      dc ? ez : d / 2 - 0.18,
-      3.4,
-      2.7,
-      0.14,
-      blue,
-      dc ? PI / 2 : 0,
-    );
+    b.box(ex, 1.34, d / 2 - 0.18, 3.4, 2.7, 0.14, blue, 0);
     b.sign(
-      dc ? w / 2 - 0.27 : ex,
+      ex,
       2.9,
-      dc ? ez : d / 2 - 0.27,
+      d / 2 - 0.27,
       1.15,
       0.4,
-      dc ? -PI / 2 : PI,
+      PI,
       id === "SLCB" ? "LIFT" : "EXIT",
       "#1d7045",
     );
@@ -168,56 +156,6 @@ export function room(place, data) {
     shawarma(b);
     for (const z of [2, 5]) table(-2.4, z);
     zone("Order at Lazeez", 0, -0.95);
-  } else if (dc) {
-    // DC ground floor. Local origin corresponds to the main cross-corridor.
-    for (const [name, p] of data.rooms) {
-      if (
-        ![
-          "Fishbowl",
-          "Theatre",
-          "Colloquium",
-          "1350",
-          "1351",
-          "Silent Study",
-          "Circulation Services",
-        ].includes(name) &&
-        !name.startsWith("Quiet Study Room")
-      )
-        continue;
-      const [x, u, z, v] = bounds(p);
-      const X = (x + u) / 2 - 216,
-        Z = (z + v) / 2 + 106;
-      if (name === "Silent Study") {
-        b.sign(X, 2.8, Z + 2, 4, 0.58, 0, "SILENT STUDY", "#18535e");
-        continue;
-      }
-      if (name === "Fishbowl" || name === "Colloquium" || name === "Theatre") {
-        for (let i = 1; i < p.length; i++) {
-          const a = [p[i - 1][0] - 216, p[i - 1][1] + 106],
-            c = [p[i][0] - 216, p[i][1] + 106];
-          b.line(a, c, 1.87, 0.12, 3.74, blue);
-          b.walls.add(a, c, 0.06);
-        }
-        b.sign(X, 2.3, v + 106 + 0.15, 3, 0.5, 0, name);
-      } else block(X, Z, u - x, v - z, name, 0x9dadaf);
-    }
-    library(b, d);
-    b.sign(0, 3.35, 9, 8, 0.86, PI, "DAVIS CENTRE LIBRARY", "#164958");
-    // The public DC plan is rotated with respect to the atrium. Stacks run across the spine.
-    for (let z = 27; z < 57; z += 2.38) {
-      stacks(-11, z, 7.8, true);
-      stacks(-1, z, 7.8, true);
-    }
-    for (let z = 32; z < 56; z += 2.6) stacks(20, z, 6.5, true);
-    for (let z = 15; z < 55; z += 4.2) {
-      table(-21, z);
-      table(9, z, z < 25);
-      table(13, z, z < 25);
-    }
-    for (let x = -11; x <= 0; x += 4.5) table(x, 17, true);
-    counter(3, 20, 6, "Course reserves");
-    zone("Study at DC", -2, 15);
-    zone("Study at DC", 9, 15);
   } else if (id === "MC") {
     thirdFloor(b, { wall, table, couch, zone });
   } else if (id === "M3") {

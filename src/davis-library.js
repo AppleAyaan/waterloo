@@ -1,0 +1,486 @@
+import * as T from "three";
+import { textures as t, canvas, PI } from "./build";
+
+const oak = 0xbd6832,
+  ash = 0xd2a574,
+  paper = 0xece4d2,
+  ink = 0x192336,
+  navy = 0x0d2351,
+  graphite = 0x353637;
+function entry(b) {
+  const w = b.walls;
+  // Coloured vinyl is broken up by the real glazing bars. Keep the doors
+  // clear all the way to the lintel, including while a leaf is swinging.
+  for (const [l, r] of [
+    [214.38, 219.33],
+    [221.55, 224.81],
+    [227.03, 229.36],
+  ]) {
+    b.box(
+      (l + r) / 2,
+      1.89,
+      -106.045,
+      r - l,
+      3.69,
+      0.068,
+      0xcae4e1,
+      0,
+      0,
+      0,
+      t.atrium,
+    );
+    for (let y of [0.169, 1.082, 1.956, 2.609, 3.617])
+      b.box((l + r) / 2, y, -106.05, r - l, 0.063, 0.125, navy);
+    for (let x = l; x < r; x += 1.06)
+      b.box(x, 1.932, -106.055, 0.067, 3.748, 0.125, navy);
+    w.add([l - 0.052, -106.05], [r + 0.052, -106.05]);
+  }
+  for (const x of [220.44, 225.92]) {
+    b.box(x, 3.165, -106.045, 2.22, 1.163, 0.059, 0xb2cdd8, 0, 0, 0, t.atrium);
+    b.box(x, 3.625, -106.055, 2.26, 0.072, 0.126, navy);
+    b.box(x, 3.023, -106.055, 2.26, 0.058, 0.126, navy);
+  }
+  b.box(220.44, 2.792, -106.161, 2.214, 0.44, 0.136, 0xb7b4a8);
+  b.sign(
+    220.44,
+    2.79,
+    -106.237,
+    2.163,
+    0.419,
+    PI,
+    "Library",
+    "#b8b3a6",
+    "#18284a",
+  );
+  for (const [x, d] of [
+    [215.55, 1.306],
+    [222.481, 0.161],
+    [222.889, 0.164],
+    [223.272, 0.164],
+    [224.357, 0.589],
+    [228.921, 0.491],
+  ]) {
+    b.box(x, 1.956, -106.103, d, 3.523, 0.154, oak);
+    for (let i = 0; i < d - 0.071; i += 0.137)
+      b.box(
+        x + i - 0.5 * d + 0.038,
+        1.964,
+        -106.188,
+        0.019,
+        3.455,
+        0.012,
+        0x985224,
+      );
+  }
+  for (const [x, y, colour, type] of [
+    [218.91, 3.322, "#673690", 1],
+    [219.706, 3.337, "#39b8db", 2],
+    [221.6, 3.31, "#efc217", 0],
+    [221.94, 0.623, "#156dda", 1],
+    [225.36, 3.35, "#aec72b", 2],
+    [226.29, 3.351, "#227fe0", 0],
+    [224.937, 0.462, "#ea6d27", 1],
+    [227.809, 1.604, "#9443b2", 2],
+    [228.513, 3.298, "#dccc1a", 0],
+  ]) {
+    b.panel(
+      x,
+      y,
+      -106.089,
+      0.649,
+      0.631,
+      PI,
+      (g, W, H) => {
+        g.fillStyle = g.strokeStyle = colour;
+        if (type === 1) {
+          g.lineWidth = W * 0.211;
+          g.beginPath();
+          g.arc(0.84 * W, H, W * 0.732, PI, 2 * PI);
+          g.stroke();
+        } else {
+          const path =
+            type === 2
+              ? [
+                  [0.03, 0.03],
+                  [0.4, 0.03],
+                  [0.4, 0.6],
+                  [0.997, 0.6],
+                  [0.997, 0.988],
+                  [0.03, 0.988],
+                ]
+              : [
+                  [0, 0.57],
+                  [0.38, 0.57],
+                  [0.38, 0.036],
+                  [0.663, 0.036],
+                  [0.663, 0.57],
+                  [1, 0.57],
+                  [0.532, 0.996],
+                ];
+          g.beginPath();
+          for (const [x, y] of path) g.lineTo(x * W, y * H);
+          g.closePath();
+          g.fill();
+        }
+      },
+      96,
+    );
+  }
+  // Return, service core and rear of the coffee outlet.
+  for (const [l, r, n, s, m] of [
+    [202.411, 214.031, -103.14, -98.461, paper],
+    [193.97, 202.46, -101.96, -98.51, 0xb6b2ab],
+    [229.411, 239.42, -101.96, -98.29, 0xb5afa5],
+    [229.6, 230.93, -106.05, -101.92, 0x20476b],
+    [202.07, 204.22, -106.07, -101.92, paper],
+    [212.56, 214.12, -106.065, -105.11, oak],
+  ]) {
+    b.box((l + r) / 2, 1.95, (n + s) / 2, r - l, 3.876, s - n, m);
+    w.rect((l + r) / 2, (n + s) / 2, r - l, s - n);
+  }
+  for (const x of [215.636, 216.17, 216.703, 217.236]) {
+    const c = [0x199c7e, 0x262829, 0x1368af, 0x4e5556][
+      Math.round((x - 215.636) / 0.533)
+    ];
+    b.box(x, 0.557, -106.473, 0.507, 1.01, 0.412, graphite);
+    b.box(x, 0.636, -106.702, 0.459, 0.783, 0.059, c);
+    b.box(x, 0.862, -106.741, 0.344, 0.118, 0.026, ink);
+    b.box(x, 0.674, -106.742, 0.212, 0.117, 0.015, paper);
+  }
+  w.rect(216.43, -106.506, 2.19, 0.503, false);
+}
+
+function libraryStacks(b) {
+  // A drawn atlas gives each shelf a different mix of spine widths, tape
+  // and binding colours without a mesh or a draw call for each book.
+  const map = canvas(1024, 512, (g, W, H) => {
+    const bindings = [
+      "#374347",
+      "#9d3324",
+      "#cca768",
+      "#9e8d6c",
+      "#222c35",
+      "#33585c",
+      "#1d2723",
+      "#412c39",
+      "#eedbae",
+      "#342930",
+      "#6c4127",
+      "#23536d",
+    ];
+    g.fillStyle = "#251d17";
+    g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 6; i++) {
+      let y = ((i + 1) * H) / 6;
+      for (let x = 0, j = 1; x < W; j++) {
+        const height = 52 + ((j * 47 + i * 37) % 25),
+          width = 5 + ((j * 17 + i * 11) % 8);
+        g.fillStyle = bindings[(j * 43 + i * 31 + (j % 5)) % bindings.length];
+        g.fillRect(x, y - height, width, height);
+        g.fillStyle = "#efe8d3a0";
+        g.fillRect(x + 1, y - 18, width - 2, 9);
+        g.fillStyle = "#b6925680";
+        g.fillRect(x + 1, y - height + 7, width - 2, 2);
+        x += width + 0.6;
+      }
+      g.fillStyle = "#bfb9a6";
+      g.fillRect(0, y - 4, W, 4);
+    }
+  });
+  const stacks = new T.MeshStandardMaterial({ map, roughness: 0.87 });
+  for (const [centre, width, end] of [
+    [207.71, 8.15, 22],
+    [217.14, 7.31, 18],
+    [243.57, 8.29, 6],
+  ]) {
+    const start = centre > 240 ? -47.69 : -41.254;
+    for (let j = 0; j < end; j++) {
+      const z = start - j * 1.667;
+      b.box(centre, 1.04, z, width, 1.997, 0.583, 0xd3c5ab);
+      for (const s of [-1, 1]) {
+        b.box(centre + width * 0.5 * s, 1.08, z, 0.084, 2.064, 0.69, 0xaf7b43);
+        b.box(
+          centre,
+          1.053,
+          z + s * 0.31,
+          width,
+          1.879,
+          0.022,
+          0xffffff,
+          s < 0 ? PI : 0,
+          0,
+          0,
+          stacks,
+        );
+      }
+      b.box(centre, 2.084, z, width + 0.23, 0.101, 0.751, 0xdbd2ba);
+      b.walls.rect(centre, z, width + 0.08, 0.693);
+      b.contact(centre, z, width * 1.13, 1.474, 0.054);
+    }
+  }
+}
+function chair(b, x, z, a) {
+  const c = Math.cos(a),
+    s = Math.sin(a);
+  const shape = (y, toward, w, h, d, m) =>
+    b.box(x + s * toward, y, z + c * toward, w, h, d, m, a);
+  shape(0.527, 0, 0.455, 0.085, 0.44, graphite);
+  shape(0.761, 0.211, 0.448, 0.415, 0.059, graphite);
+  for (const u of [-0.176, 0.176])
+    for (const v of [0.169, -0.169])
+      b.box(
+        x + c * u + s * v,
+        0.265,
+        z - s * u + c * v,
+        0.036,
+        0.48,
+        0.036,
+        ink,
+        a,
+      );
+}
+function readers(b) {
+  // West gallery chairs face each other across individual orange carrels.
+  const partition = new T.BufferGeometry();
+  const positions = [],
+    idx = [];
+  for (let i = 0; i <= 12; i++) {
+    const x = (i - 6) * 0.152;
+    positions.push(
+      x,
+      0.825,
+      0,
+      x,
+      0.891 + 0.53 * Math.sin((Math.PI * i) / 12) ** 0.52,
+      0,
+    );
+    if (i > 0)
+      idx.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1);
+  }
+  partition.setAttribute(
+    "position",
+    new T.Float32BufferAttribute(positions, 3),
+  );
+  partition.setIndex(idx);
+  partition.computeVertexNormals();
+  const fins = new T.MeshStandardMaterial({
+    side: T.DoubleSide,
+    roughness: 0.62,
+  });
+  for (const [l, r] of [
+    [-93.99, -87.96],
+    [-86.54, -81.39],
+    [-80.1, -74.41],
+    [-73.12, -66.46],
+    [-65.21, -59.44],
+    [-58.21, -53.16],
+    [-51.82, -46.42],
+    [-45.47, -40.84],
+  ]) {
+    const count = Math.max(2, Math.round((r - l) / 1.22));
+    const stride = (r - l) / count;
+    b.box(198.736, 0.818, (l + r) * 0.5, 1.832, 0.08, r - l, 0xdf993c);
+    b.box(198.736, 0.601, (l + r) * 0.5, 0.072, 1.105, r - l, oak);
+    b.walls.rect(198.736, (l + r) * 0.5, 2.631, r - l, false);
+    for (let i = 0; i <= count; i++) {
+      const z = l + i * stride;
+      b.shape(partition, 198.736, 0, z, 1, 1, 1, 0xf29d35, 0, 0, 0, fins);
+      b.box(198.736, 0.452, z, 1.546, 0.719, 0.047, 0xc78940);
+      if (i < count)
+        for (let k of [-1, 1])
+          chair(b, 198.736 + k * 1.105, z + stride * 0.5, (k * PI) / 2);
+    }
+    for (let x of [195.247, 201.874]) {
+      b.box(x, 0.81, (l + r) * 0.5, 0.771, 0.092, r - l, 0xca833f);
+      b.walls.rect(x, (l + r) * 0.5, 1.16, r - l, false);
+      for (let j = 0; j < count; j++)
+        chair(
+          b,
+          x + (x > 198 ? -0.625 : 0.625),
+          l + (j + 0.5) * stride,
+          x > 198 ? -PI / 2 : PI / 2,
+        );
+    }
+  }
+  // Stepped pairs in the opposite bay follow the library plan, retaining
+  // the rectangular aisle between the angled desks and the stacks.
+  function desk(x, z, a, n = 2) {
+    const c = Math.cos(a),
+      s = Math.sin(a),
+      width = n * 0.997;
+    b.box(x, 0.816, z, width, 0.083, 0.715, ash, a);
+    b.box(x - s * 0.332, 1.018, z - c * 0.332, width, 0.43, 0.063, oak, a);
+    for (let i = 0; i <= n; i++) {
+      const u = (i - n / 2) * 0.997;
+      b.box(x + c * u, 0.638, z - s * u, 0.04, 1.184, 0.758, oak, a);
+      if (i < n)
+        chair(
+          b,
+          x + c * (u + 0.495) + s * 0.539,
+          z - s * (u + 0.495) + c * 0.539,
+          a,
+        );
+    }
+    b.walls.add(
+      [x - (c * width) / 2, z + (s * width) / 2],
+      [x + (c * width) / 2, z - (s * width) / 2],
+      0.527,
+      false,
+    );
+  }
+  for (const [x, z, n] of [
+    [224.06, -39.79, 5],
+    [224.06, -48.56, 4],
+    [224.38, -56.68, 5],
+    [224.06, -66.34, 4],
+    [224.88, -71.37, 2],
+    [231.21, -39.79, 3],
+    [230.67, -44.34, 3],
+    [230.31, -49.38, 3],
+    [230.57, -54.07, 3],
+    [230.45, -59.59, 3],
+    [230.54, -65.17, 3],
+    [230.86, -69.58, 3],
+    [240.23, -39.72, 3],
+    [244.51, -39.72, 2],
+    [245.03, -64.87, 2],
+  ]) {
+    for (let j = 0; j < n; j++) desk(x + j * 0.993, z - j * 1.051, 0.03, 1);
+  }
+  for (let z of [-78.079, -83.13, -88.19])
+    for (const [x, n] of [
+      [226.85, 3],
+      [233.419, 4],
+      [237.565, 3],
+    ])
+      desk(x, z, 0, n);
+  for (let z of [-88.56, -84.92])
+    for (let x of [205.78, 208.333, 210.894, 213.372]) desk(x, z, 0, 2);
+  for (let z of [-99.325, -95.74]) desk(216.511, z, 0, 3);
+}
+
+export function readingRoom(b, actions) {
+  entry(b);
+  const w = b.walls;
+  for (const [l, r, n, s] of [
+    [183.37, 195.135, -101.9, -35.99],
+    [202.28, 230.21, -102.269, -35.962],
+    [237.516, 249.735, -101.84, -36.041],
+  ]) {
+    b.box((l + r) / 2, 3.92, (n + s) / 2, r - l, 0.117, s - n, 0xc4bcb1);
+    for (let x = l + 1.988; x < r - 1; x += 4.22)
+      for (let z = n + 2; z < s - 0.7; z += 4.1)
+        b.box(x, 3.845, z, 1.991, 0.058, 0.276, 0xfefaf0, 0, 0, 0, t.lit);
+  }
+  // Staff offices, circulation, seminar rooms and the quiet study wing.
+  for (const [l, r, n, s] of [
+    [187.55, 194.06, -98.48, -72.87],
+    [183.245, 187.74, -101.697, -72.87],
+    [183.28, 194.06, -72.88, -63.78],
+    [183.221, 194.09, -63.78, -52.68],
+    [183.251, 194.12, -52.68, -35.89],
+    [204.162, 216.291, -82.768, -79.086],
+    [239.64, 249.76, -95.07, -92.21],
+    [239.38, 245.36, -90.29, -82.04],
+    [245.36, 249.81, -92.206, -82.04],
+    [238.96, 242.74, -72.78, -67.99],
+    [225.139, 227.98, -90.939, -88.377],
+  ]) {
+    b.box((l + r) / 2, 1.968, (n + s) / 2, r - l, 3.86, s - n, paper);
+    b.box(
+      (l + r) / 2,
+      0.147,
+      (n + s) / 2,
+      r - l + 0.06,
+      0.213,
+      s - n + 0.071,
+      graphite,
+    );
+    w.rect((l + r) / 2, (n + s) / 2, r - l, s - n);
+  }
+  for (const [x, id] of [
+    [241.13, "E"],
+    [243.396, "D"],
+    [245.236, "C"],
+    [247.084, "B"],
+    [248.938, "A"],
+  ]) {
+    b.box(x, 1.284, -95.139, 1.132, 2.462, 0.093, ink);
+    b.box(x, 1.283, -95.204, 1.034, 2.351, 0.055, oak);
+    b.box(x + 0.212, 1.754, -95.241, 0.432, 0.709, 0.05, 0x354d56);
+    b.sign(x - 0.349, 1.661, -95.231, 0.212, 0.228, PI, id);
+  }
+  for (const [x, z, id] of [
+    [194.08, -85.14, "1554"],
+    [194.106, -58.46, "Circulation Services"],
+    [194.136, -44.57, "Study rooms"],
+  ]) {
+    b.box(x, 1.363, z, 0.124, 2.583, 1.105, oak);
+    b.sign(x + 0.08, 2.913, z, 0.108 * id.length + 0.356, 0.312, PI / 2, id);
+  }
+  for (const [a, q] of [
+    [
+      [204.14, -91.05],
+      [204.14, -82.75],
+    ],
+    [
+      [204.14, -91.05],
+      [208.47, -91.05],
+    ],
+    [
+      [210.62, -91.05],
+      [216.29, -91.05],
+    ],
+    [
+      [216.29, -91.05],
+      [216.29, -82.75],
+    ],
+  ]) {
+    b.line(a, q, 1.84, 0.067, 3.604, 0xbfdddf, t.atrium);
+    w.add(a, q, 0.047);
+    for (const h of [0.167, 1.356, 2.566, 3.661])
+      b.line(a, q, h, 0.123, 0.085, ink);
+    for (let j = 0; j <= 3; j++)
+      b.box(
+        a[0] + ((q[0] - a[0]) * j) / 3,
+        1.856,
+        a[1] + ((q[1] - a[1]) * j) / 3,
+        0.072,
+        3.66,
+        0.072,
+        ink,
+      );
+  }
+  b.sign(209.557, 2.819, -91.161, 2.786, 0.418, PI, "Silent study", "#184575");
+  b.box(218.956, 0.591, -84.514, 1.19, 1.088, 8.442, oak);
+  b.box(218.956, 1.171, -84.514, 1.366, 0.079, 8.645, paper);
+  w.rect(218.956, -84.514, 1.366, 8.645, false);
+  for (const z of [-87.127, -84.536, -82.495]) {
+    b.box(218.88, 1.344, z, 0.071, 0.325, 0.09, ink);
+    b.box(218.88, 1.539, z, 0.073, 0.401, 0.726, graphite);
+  }
+  b.sign(
+    219.147,
+    2.56,
+    -84.424,
+    3.451,
+    0.419,
+    PI / 2,
+    "Course reserves",
+    "#174372",
+  );
+  libraryStacks(b);
+  readers(b);
+  for (const [x, z] of [
+    [201.02, -92.76],
+    [211.05, -86.82],
+    [226.92, -86.65],
+    [216.72, -94.28],
+    [198.6, -87.25],
+    [208, -77.214],
+    [229.016, -67.362],
+    [218.65, -38.942],
+  ]) {
+    actions.push({ building: "DC", name: "Study at DC", x, z });
+  }
+}

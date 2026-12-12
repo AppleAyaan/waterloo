@@ -102,6 +102,7 @@ function landmark(b, p) {
     c = Math.cos(a);
   if (
     id === "SLC" ||
+    id === "DC" ||
     id === "PAC" ||
     id === "CPH" ||
     id === "STC" ||
@@ -191,7 +192,7 @@ function landmark(b, p) {
 export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
-    if (!p.length) continue;
+    if (!p.length || code === "DC-S") continue;
     if (code === "E5") {
       engineeringWest(b);
       engineeringWalls(b.walls);
@@ -226,7 +227,6 @@ export function architecture(b, data) {
     if (code === "LIB") porter(b);
     if (code === "MC") math(b);
     else if (code === "DC") {
-      for (const [m, f, q] of data.dc) b.walls.poly(q);
       davis(b, data);
     } else if (!models[code])
       shell(
@@ -291,6 +291,7 @@ export function architecture(b, data) {
     ...data.bridges.filter(
       // The E2 model owns its two high-level links to PHY and DWE.
       (path) =>
+        path[0][0] !== 155.91 &&
         path[0][0] !== -85.61 &&
         path[0][0] !== 191.34 &&
         path[0][0] !== 266.81 &&
@@ -304,15 +305,6 @@ export function architecture(b, data) {
     [
       [38.12, 8.13],
       [38.12, 16.8],
-    ],
-    [
-      [195.68, 22.53],
-      [195.68, 11.82],
-      [216, 11.82],
-    ],
-    [
-      [231.43, -35.83],
-      [231.43, -10.17],
     ],
   ])
     for (let i = 1; i < path.length; i++) {

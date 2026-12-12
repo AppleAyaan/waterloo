@@ -313,7 +313,8 @@ export function arcades(b) {
   }
 }
 // Counter components use shop-local metres. All counters are approachable on +Z.
-function counter(b, s, x, z, w, face = 0) {
+function counter(b, s, x, z, w, face = 0, dc = false) {
+  const dcTim = dc && s.kind === "tim";
   const c = Math.cos(face),
     r = Math.sin(face);
   const at = (u, d) => [x + u * c + d * r, z - u * r + d * c];
@@ -334,7 +335,12 @@ function counter(b, s, x, z, w, face = 0) {
     tim = s.kind === "tim";
   box(0, 1.73, -2.48, w, 3.46, 0.16, dark);
   box(0, 3.32, -1.06, w, 0.16, 3.14, 0x453b32);
-  box(0, 2.978, 0.29, w, 0.765, 0.34, dark);
+  box(0, 2.978, 0.29, w, 0.765, 0.34, dcTim ? 0xe7e3d9 : dark);
+  if (dcTim) {
+    box(0, 3.521, 0.245, w, 0.367, 0.385, 0xe7e3d9);
+    for (let k of [-1, 1])
+      box(k * (w / 2 - 0.321), 1.355, 0.297, 0.683, 2.578, 0.434, 0xeee9df);
+  }
   box(0, 2.591, 0.28, w - 0.08, 0.033, 0.09, ivory, t.lit);
   screen(
     0,
@@ -342,7 +348,13 @@ function counter(b, s, x, z, w, face = 0) {
     0.475,
     Math.min(w - 0.2, 6.1),
     0.71,
-    (g, W, H) => lettering(g, W, H, s),
+    (g, W, H) =>
+      lettering(
+        g,
+        W,
+        H,
+        dcTim ? { ...s, paint: "#e8e4de", ink: "#be1323" } : s,
+      ),
     768,
   );
   for (const side of [-1, 1]) {
@@ -518,7 +530,7 @@ function counter(b, s, x, z, w, face = 0) {
 export function fitOut(b, place, actions, layout, table, couch) {
   const { id, store } = place;
   const install = (s, x, z, w = 6, face = 0) => {
-    counter(b, s, x, z, w, face);
+    counter(b, s, x, z, w, face, id === "DC");
     const sin = Math.sin(face),
       cos = Math.cos(face);
     layout.push([
@@ -528,6 +540,7 @@ export function fitOut(b, place, actions, layout, table, couch) {
       Math.abs(sin) * w + Math.abs(cos) * 3,
     ]);
     actions.push({
+      building: id,
       name: (s.menu.length ? "Order at " : "Visit ") + s.name,
       x: x + sin * 1.31,
       z: z + cos * 1.31,
@@ -539,25 +552,25 @@ export function fitOut(b, place, actions, layout, table, couch) {
   const list = outlets[id];
   if (!list) return;
   if (id === "DC") {
-    install(list[0], -8.42, 4.05, 8.29, PI);
-    install(list[1], -8, -37, 6);
+    install(list[0], 208.38, -105.715, 8.37, PI);
+    install(list[1], 178.21, -151.194, 6.21);
     for (const [x, name] of [
-      [-11.61, "PICK UP"],
-      [-5.25, "ORDER HERE"],
+      [206.01, "PICK UP"],
+      [210.73, "ORDER HERE"],
     ]) {
-      b.box(x, 2.283, 3.58, 1.58, 0.318, 0.087, metal);
-      b.sign(x, 2.283, 3.525, 1.54, 0.29, PI, name, "#522c23");
+      b.box(x, 2.285, -106.19, 1.38, 0.315, 0.088, metal);
+      b.sign(x, 2.285, -106.246, 1.31, 0.274, PI, name, "#552e26");
       for (let k of [-1, 1])
-        b.pole(x + k * 0.59, 2.54, 3.58, 0.019, 0.27, metal);
+        b.pole(x + k * 0.49, 2.546, -106.19, 0.019, 0.27, metal);
     }
-    for (let x of [-11.18, -6.54])
-      for (let z of [-0.14, 1.62]) {
-        b.pole(x, 0.464, z, 0.047, 0.928, chrome, 0, 0, 0, t.zinc);
-        b.pole(x, 0.073, z, 0.335, 0.06, metal);
+    for (let x of [206.44, 210.57]) {
+      for (let z of [-108.17, -106.88]) {
+        b.pole(x, 0.517, z, 0.047, 0.928, chrome, 0, 0, 0, t.zinc);
+        b.pole(x, 0.108, z, 0.335, 0.061, metal);
       }
-    for (let x of [-11.18, -6.54])
-      b.box(x, 0.824, 0.74, 0.037, 0.089, 1.76, 0x70201a);
-    b.sign(15.2, 3.1, -2.01, 3.94, 0.6, PI / 2, "Tim Hortons   ↑", "#972024");
+      b.box(x, 0.889, -107.525, 0.037, 0.089, 1.29, 0x70201a);
+      b.walls.add([x, -108.17], [x, -106.88], 0.057, false);
+    }
   } else if (id === "MC") {
     install(list[0], 33.18, -6.969, 5.14, Math.PI);
     install(list[1], -23.955, 5.998, 7.638);

@@ -1,249 +1,311 @@
-import { PI, bounds, textures as t } from "./build";
-const cap = 0x394447,
-  champagne = 0xcbbda6,
-  scarlet = 0xc82d30,
-  teal = 0x33575d;
-// Low metal-clad lecture wings. The perimeter windows tuck below the horizontal fascia.
-function pavilion(b, p, levels) {
-  const h = levels * 3.91;
-  b.floor(p, h, t.stone);
-  for (let i = 1; i < p.length; i++) {
-    const a = p[i - 1],
-      c = p[i],
-      dx = c[0] - a[0],
-      dz = c[1] - a[1],
-      w = Math.hypot(dx, dz);
-    if (w < 0.07) continue;
-    const rot = -Math.atan2(dz, dx);
-    const panel = (u, y, width, height, d, col, m) =>
-      b.box(
-        a[0] + (dx * u) / w,
-        y,
-        a[1] + (dz * u) / w,
-        width,
-        height,
-        d,
-        col,
-        rot,
-        0,
-        0,
-        m,
-      );
-    b.wall(a, c, 0, h, t.stone);
-    for (let j = 0; j < levels; j++) {
-      const y = j * 3.91;
-      panel(w / 2, y + 0.16, w, 0.32, 0.13, 0x877c69);
-      panel(w / 2, y + 3.18, w, 1.33, 0.14, champagne, t.zinc);
-      for (let k = 0; k < 6; k++)
-        panel(w / 2, y + 2.58 + k * 0.215, w, 0.018, 0.152, 0x877f74);
-      const n = Math.max(1, Math.round(w / 1.29)),
-        span = w / n;
-      for (let k = 0; k < n; k++) {
-        const u = (k + 0.5) * span;
-        if (
-          w > 2.4 &&
-          ((j > 0 && k % 4 < 2) ||
-            (j === 0 && k >= Math.floor(n * 0.16) && k < Math.ceil(n * 0.68)))
-        ) {
-          panel(u, y + 1.43, span - 0.025, 2.22, 0.18, 0x423d34);
-          panel(u, y + 1.44, span - 0.108, 2.1, 0.19, 0x9a927a, t.windows);
-          panel(u, y + 0.36, span, 0.055, 0.32, 0xb8aa93);
-        } else {
-          panel(u, y + 1.42, span - 0.015, 2.19, 0.14, 0xc6b697, t.zinc);
-          for (let l = 0; l < 4; l++)
-            panel(
-              u + span * (l / 4 - 0.5),
-              y + 1.42,
-              0.018,
-              2.18,
-              0.166,
-              0xa89880,
-            );
-        }
-      }
-    }
-    panel(w / 2, h, w + 0.08, 0.19, 0.35, cap, t.zinc);
-    for (let k = 0; k < w; k += 1.3)
-      panel(k, h - 0.7, 0.014, 1.4, 0.158, 0x716a63);
-  }
-}
-// Extruded round elbow in the transverse section, continuous with the vertical riser.
-function duct(b, x, z, side) {
-  const R = 4.9;
-  const at = (a) => [x + side * R * Math.cos(a), 10.5 + R * Math.sin(a), z];
-  b.pole(x + side * R, 5.25, z, 0.78, 10.5, teal, 0, 0, 0, t.painted);
-  for (let i = 0; i < 24; i++) {
-    const a = (i * PI) / 48,
-      c = ((i + 1) * PI) / 48;
-    b.tube(at(a), at(c), 0.78, teal);
-    if (i % 6 === 0) b.tube(at(a), at(a + 0.023), 0.89, 0x29454a);
-  }
-  for (let y of [3.7, 8.95]) b.pole(x + side * R, y, z, 0.96, 0.15, cap);
-}
-function portico(b, x, side) {
-  const post = (u, z, h, d) => {
-    b.pole(u, h / 2, z, d, h, scarlet, 0, 0, 0, t.painted);
-    b.pole(u, 0.14, z, d + 0.15, 0.28, 0x9d9484);
-    for (let y = 0.46; y < h; y += 3.28) {
-      b.pole(u, y, z, d + 0.084, 0.066, 0x851c23);
-      b.pole(u, y + 0.048, z, d + 0.105, 0.03, scarlet);
-    }
-  };
-  for (const s of [-1, 1]) {
-    const z = -106 + s * 3.45,
-      u = x + side * 5.14;
-    post(u, z, 3.89, 0.19);
-    post(x + 0.48 * side, z, 8.87, 0.21);
-    b.tube([u, 3.59, z], [x + 0.51 * side, 6.14, z], 0.104, scarlet);
-    b.tube([u, 3.59, z], [x + 0.51 * side, 5.34, z], 0.05, 0x553a37);
-    b.box(x + side * 2.82, 3.41, z, 5.56, 0.29, 0.25, scarlet);
-    b.pole(u, 3.58, z, 0.33, 0.106, 0xb74941);
-    b.walls.add([u, z], [u, z], 0.1);
-  }
-  b.box(x + side * 2.76, 3.29, -106, 5.57, 0.19, 7.1, 0x5c4b43);
-  b.box(x + side * 5.52, 3.42, -106, 0.15, 0.33, 7.2, scarlet);
-  for (let z = -109.2; z < -102.6; z += 0.41)
-    b.box(x + side * 2.74, 3.18, z, 5.48, 0.045, 0.031, 0x302c28);
-  for (let z of [-108.5, -106, -103.5])
-    b.box(x + side * 3, 3.15, z, 1.2, 0.046, 0.21, 0xffeec6, 0, 0, 0, t.lit);
-  for (let z of [-113, -100.4]) {
-    post(x + side * 2.03, z, 10.26, 0.32);
-    b.tube([x, 7.75, z], [x + side * 2.03, 7.75, z], 0.135, scarlet);
-  }
-}
-// Both approaching views show the exposed floors and the diagonal yellow rails through the glazing.
+import { davisCourt } from "./davis-court";
+import { textures as t, Build, PI } from "./build";
+import { fitOut } from "./retail";
+import { byId } from "./places";
+import { readingRoom } from "./davis-library";
+
+const enamel = 0xe4ded2,
+  steel = 0x282e33,
+  teal = 0x007773,
+  blue = 0x184978,
+  wood = 0xb66c38;
 export function davis(b, data) {
-  for (const [m, f, p] of data.dc) {
-    if (m === "glass" && bounds(p)[0] < 210) continue;
-    if (m === "glass") {
-      b.floor(p, 10, t.stone);
-      for (let i = 1; i < p.length; i++)
-        b.wall(p[i - 1], p[i], 0, 10, t.windows);
-    } else pavilion(b, p, +f);
+  const w = b.walls;
+  // Bridges over the service lane, the C2 approach and the EIT passage
+  // leave the ground free except where their support piers actually sit.
+  for (const i of [0, 2, 5, 6, 7]) w.poly(data.dc[i][2]);
+  w.poly([
+    [215.79, -10.22],
+    [249.31, -10.2],
+    [249.39, 21.29],
+    [215.87, 21.27],
+    [215.79, -10.22],
+  ]);
+  for (const x of [229.97, 232.81])
+    for (const z of [-31.634, -15.26]) w.rect(x, z, 0.52, 0.47);
+  for (const x of [162.04, 180.98])
+    for (const z of [-85.09, -81.63]) w.add([x, z], [x, z], 0.157);
+  for (const z of [-155.94, -128.46, -97.31, -76.38, -55.52, -36.64]) {
+    for (const x of [194.428, 238.051]) w.add([x, z], [x, z], 0.616);
   }
-  for (const side of [-1, 1]) {
-    const X = 216.2 + side * 16.2,
-      x = X + 5 * side;
-    const curve = (a) => [X + side * 5 * Math.cos(a), 10.5 + 5 * Math.sin(a)];
-    for (let k = 0; k <= 12; k++) {
-      const [a, y] = curve((k * PI) / 24),
-        [u, v] = k ? curve(((k - 1) * PI) / 24) : [a, 0];
-      b.face(
-        [
-          [a, y, -156.5],
-          [a, y, -35.8],
-          [u, v, -35.8],
-          [u, v, -156.5],
-        ],
-        t.atrium,
-        [
-          [0, 0],
-          [1, 0],
-          [1, 1],
-          [0, 1],
-        ],
+  for (const [x, z, s] of [
+    [237.416, -108.95, 1],
+    [195.065, -108.64, -1],
+  ]) {
+    for (const u of [x + s * 5.084, x + s * 0.494])
+      for (const dir of [-1, 1]) {
+        const v = z + dir * 3.185;
+        w.add([u, v], [u, v], 0.13);
+      }
+    const v = z + s * 5.27,
+      u = x + s * 4.779;
+    w.add([u, v], [u, v], 0.19);
+  }
+  w.rect(181.77, -70.01, 2.46, 11.88, false);
+  for (const [x, z] of [
+    [242.732, -128.665],
+    [247.525, -128.665],
+    [253.034, -128.665],
+    [189.961, -128.665],
+    [185.138, -128.665],
+    [179.633, -128.665],
+  ]) {
+    const dz = 12.964 - 0.21 * Math.abs(x - (x > 216 ? 240.668 : 191.98));
+    for (const d of [-dz, dz]) w.add([x, z + d], [x, z + d], 0.21);
+  }
+  // Both gallery ends on Tutte Way. Only the central bays are clear.
+  w.poly([
+    [144.91, -156.53],
+    [197.35, -156.53],
+  ]);
+  w.poly([
+    [200.01, -156.53],
+    [232.85, -156.53],
+  ]);
+  w.poly([
+    [235.51, -156.53],
+    [237.4, -156.53],
+    [237.4, -110.49],
+  ]);
+  w.poly([
+    [237.4, -107.41],
+    [237.4, -101.97],
+    [249.87, -101.97],
+    [249.87, -35.78],
+    [183.1, -35.78],
+    [183.1, -101.97],
+    [195.075, -101.97],
+    [195.075, -107.1],
+  ]);
+  w.poly([
+    [195.075, -110.18],
+    [195.075, -149.1],
+  ]);
+  w.poly([
+    [195.075, -151.73],
+    [195.075, -156.53],
+  ]);
+  for (const [l, r] of [
+    [144.94, 156.18],
+    [158.54, 166.28],
+    [168.64, 191.8],
+    [194.16, 195.1],
+  ])
+    w.add([l, -143.74], [r, -143.74]);
+  for (const [l, r] of [
+    [145.01, 155.82],
+    [158.94, 165.92],
+    [169.04, 191.41],
+  ])
+    w.add([l, -147.986], [r, -147.986]);
+  w.add([145.01, -153.645], [195.03, -153.645]);
+  for (const x of [
+    151.11, 156.11, 161.11, 165.42, 171.11, 176.11, 181.11, 186.11, 191.11,
+  ])
+    w.add([x, -147.96], [x, -144.42]);
+  for (const x of [
+    150.27, 155.17, 160.43, 164.19, 170.81, 174.91, 181.76, 188.611,
+  ])
+    w.rect(x, -142.375, 2.37, 0.51, false);
+  for (const x of [
+    148.3, 149.1, 152.9, 153.7, 158.8, 159.6, 162.2, 163.1, 165.24, 169.32,
+    170.11, 174.07, 174.87,
+  ])
+    w.rect(x, -144.93, 0.71, 0.61, false);
+  for (const x of [195.925, 236.5])
+    for (const z of [
+      -150.144, -139.68, -129.21, -118.842, -113.602, -103.731, -93.52, -83.12,
+      -72.62, -62.21, -51.98, -41.36,
+    ])
+      w.rect(x, z, 0.44, 0.47);
+  for (const x of [200.97, 231.49])
+    for (const z of [-150.697, -140.57, -120.875, -115.275, -104.64])
+      w.rect(x, z, 0.44, 0.51);
+  for (const x of [203.27, 214.156, 229.38]) w.rect(x, -105.974, 0.604, 0.672);
+  for (const x of [203.849, 228.707])
+    for (const u of [x - 0.609, x + 0.609])
+      w.add([u, -114.324], [u, -114.324], 0.55);
+  w.rect(216.336, -115.073, 0.554, 0.594);
+  w.add([216.359, -119.327], [216.359, -119.327], 1.487);
+
+  b.floor(
+    [
+      [172.26, -119.92],
+      [195.06, -117.99],
+      [195.08, -101.95],
+      [183.03, -101.96],
+      [174.91, -101.41],
+      [167.19, -105.97],
+    ],
+    0.035,
+    t.court,
+  );
+  b.floor(
+    [
+      [129.03, -144.12],
+      [195.1, -144.15],
+      [195.11, -139.76],
+      [174.11, -137.46],
+      [171.88, -136.06],
+      [132.15, -136.46],
+    ],
+    0.03,
+    t.court,
+  );
+  for (const x of [198.68, 234.18])
+    b.floor(
+      [
+        [x - 2.23, -162],
+        [x + 2.23, -162],
+        [x + 2.23, -156.46],
+        [x - 2.23, -156.46],
+      ],
+      0.032,
+      t.path,
+    );
+  b.floor(
+    [
+      [144.92, -156.52],
+      [237.406, -156.52],
+      [237.406, -101.97],
+      [249.867, -101.97],
+      [249.867, -35.78],
+      [183.1, -35.78],
+      [183.1, -101.97],
+      [195.075, -101.97],
+      [195.075, -143.74],
+      [144.92, -143.74],
+    ],
+    0.046,
+    t.broadloom,
+  );
+  davisCourt(b, data);
+  const hall = new Build(300);
+  hall.walls = w;
+  lectureCorridors(hall, data);
+  fitOut(hall, byId.DC, b.actions, b.layout);
+  readingRoom(hall, b.actions);
+  b.group.add(...hall.finish().children.slice());
+}
+
+function lectureCorridors(b, data) {
+  const w = b.walls;
+  // DC 1301, 1302 and 1304 follow three different arcs. Keep the recesses
+  // and green fins around the glass, including the cut-in at 1301C.
+  for (const [name, p] of data.rooms) {
+    if (!["Fishbowl", "Colloquium", "Theatre", "1303", "1305"].includes(name))
+      continue;
+    w.poly(p);
+    const glazed = name === "Fishbowl";
+    for (let j = 1; j < p.length; j++) {
+      const a = p[j - 1],
+        q = p[j];
+      const inside = glazed && (j > 30 || (j >= 7 && j <= 17));
+      if (inside) continue;
+      b.line(
+        a,
+        q,
+        2.02,
+        0.094,
+        4.04,
+        glazed ? 0xb8dada : 0x285176,
+        glazed ? t.atrium : undefined,
       );
-      if (k % 2 === 0) b.box(a, y, -96.15, 0.073, 0.074, 120.71, 0x9aa9a0);
-      for (let j = 0; j <= 68; j++) {
-        const z = -156.48 + j * 1.774;
-        if (k === 0) b.box(a, 5.25, z, 0.147, 10.5, 0.069, 0xa4b3ac);
-        else
-          b.box(
-            (a + u) / 2,
-            (y + v) / 2,
-            z,
-            Math.hypot(a - u, y - v),
-            0.073,
-            0.073,
-            0xb8c4be,
-            0,
-            0,
-            Math.atan2(v - y, u - a),
-          );
-      }
+      b.line(a, q, 0.228, 0.151, 0.39, steel);
+      b.line(a, q, 3.566, 0.173, 0.938, glazed ? teal : blue);
+      if (glazed) b.line(a, q, 1.438, 0.099, 0.189, 0x91abaa);
+      b.box(a[0], 2.009, a[1], 0.133, 3.985, 0.13, glazed ? teal : steel);
     }
-    for (let i = 1; i < 8; i++)
-      b.box(x, i * 1.31, -96.15, 0.102, 0.058, 120.68, 0x9faea8);
-    for (let z of [-149, -129, -110, -85, -62, -42])
-      duct(b, X + side * 0.65, z, side);
-    portico(b, x, side);
-    for (let i = 0; i < 4; i++) {
-      const y = 3.5 + i * 3.05;
-      b.box(x - side * 6, y, -96.15, 8, 0.225, 120.5, 0x7a8984);
-      b.box(x - side * 2, y - 0.115, -96.15, 0.18, 0.34, 120.5, 0xb9bdb0);
-      b.box(x - side * 2, y + 1.02, -96.15, 0.08, 0.075, 120.5, 0xe99d32);
-      for (let z = -155; z < -36; z += 1.2)
-        b.box(x - side * 2, y + 0.54, z, 0.038, 1.01, 0.039, cap);
-      for (let k = 0; k < 30; k++) {
-        const z = -154 + k * 4;
+  }
+  // The classroom nameplates sit beside the two pairs of doors in the
+  // lecture hall recesses. The lecture theatres remain closed.
+  for (const [x, s, id] of [
+    [195.19, 1, 1351],
+    [237.22, -1, 1350],
+  ]) {
+    b.box(x, 2.11, -128.66, 0.262, 4.222, 21.32, blue);
+    for (const z of [-132.29, -124.95]) {
+      b.box(x + s * 0.18, 1.407, z, 0.16, 2.729, 2.156, steel);
+      for (let side of [-1, 1]) {
         b.box(
-          x - side * 5.2,
-          y - 0.24,
-          z,
-          0.17,
-          0.064,
-          2.5,
-          0xfff0cd,
-          0,
-          0,
-          0,
-          t.lit,
+          x + s * 0.269,
+          1.345,
+          z + side * 0.501,
+          0.079,
+          2.562,
+          0.969,
+          wood,
         );
-        b.pole(x - side * 3.72, y - 0.14, z, 0.135, 3, 0x1a7177, 0, PI / 2);
         b.box(
-          x - side * 7.86,
-          y + 1.48,
-          z,
-          0.18,
-          2.78,
-          3.74,
-          k % 3 === 0 ? 0x658281 : 0x2c464b,
+          x + s * 0.319,
+          1.731,
+          z + side * 0.272,
+          0.051,
+          0.78,
+          0.227,
+          steel,
+        );
+        b.box(
+          x + s * 0.363,
+          1.112,
+          z + side * 0.452,
+          0.082,
+          0.067,
+          0.773,
+          enamel,
         );
       }
+      b.sign(
+        x + s * 0.158,
+        1.847,
+        z + 1.492,
+        0.698,
+        0.314,
+        (s * PI) / 2,
+        "DC " + id,
+        "#213452",
+      );
     }
-    for (let j = 0; j < 3; j++)
-      for (let s of [1, -1]) {
-        const z = -114.5 - s * 1.32,
-          y = 3.55 + j * 3.05;
-        b.box(
-          x - side * (3.2 + j * 0.44),
-          y + 1.52,
-          z,
-          0.96,
-          0.26,
-          6.88,
-          0xe1b95b,
-          0,
-          s * 0.46,
-        );
-        b.tube(
-          [x - side * (2.66 + j * 0.44), y + 0.96, z + 3 * s],
-          [x - side * (2.66 + j * 0.44), y + 4, z - 3 * s],
-          0.08,
-          0xf1b935,
-        );
-      }
-    for (let z = -154; z < -35; z += 5.93)
-      b.pole(x - side * 1.84, 6.82, z, 0.22, 13.64, teal);
+    for (const v of [-137.433, -121.71]) {
+      b.box(x + s * 0.162, 1.648, v, 0.098, 1.433, 2.739, steel);
+      b.box(x + s * 0.216, 1.662, v, 0.042, 1.301, 2.641, 0xab8455);
+    }
   }
-  b.box(216.2, 6.62, -96.15, 16.6, 13.24, 120.35, 0x233839);
-  b.box(216.2, 15.43, -96.15, 32.4, 0.14, 120.65, 0x5f7e84);
-  for (let z of [-156.5, -35.8]) {
-    b.wall([195, z], [237.4, z], 0, 10.5, t.windows);
-    b.wall([200, z], [232.4, z], 10.5, 5, t.windows);
-    for (let i = 0; i <= 24; i++)
-      b.box(195.1 + i * 1.757, 5.25, z, 0.082, 10.5, 0.17, 0xaab9ae);
-    for (let i = 0; i <= 8; i++)
-      b.box(216.2, 1.31 * i, z, 42.4, 0.067, 0.14, 0xacbeba);
+  // North cross-corridor. Do not join the rooms to the rotunda.
+  for (const [l, r, n, s] of [
+    [202.37, 231.11, -156.299, -151.107],
+    [202.14, 227.27, -149.488, -145.538],
+  ]) {
+    b.box((l + r) / 2, 1.992, (n + s) / 2, r - l, 3.974, s - n, enamel);
+    w.rect((l + r) / 2, (n + s) / 2, r - l, s - n);
+    b.box((l + r) / 2, 0.162, s, r - l, 0.207, 0.092, steel);
+    for (let [name, p] of data.rooms) {
+      if (!name) continue;
+      const xs = p.map((q) => q[0]),
+        zs = p.map((q) => q[1]);
+      const x = (Math.min(...xs) + Math.max(...xs)) / 2,
+        z = Math.max(...zs);
+      if (Math.abs(z - s) > 0.152 || x < l || x > r) continue;
+      b.box(x, 1.293, s + 0.053, 1.201, 2.471, 0.071, steel);
+      b.box(x, 1.279, s + 0.108, 1.08, 2.393, 0.055, teal);
+      b.box(x - 0.423, 1.126, s + 0.176, 0.201, 0.038, 0.066, 0xbab4a6);
+      b.sign(
+        x + 0.371,
+        1.821,
+        s + 0.142,
+        0.27,
+        0.157,
+        0,
+        name.startsWith("ICR") ? "1316" : name,
+      );
+    }
   }
-  // Freestanding red vents by the bike corral
-  for (let j = 0; j < 4; j++) {
-    const x = 254.4 - j * 0.73,
-      z = -114.8,
-      h = 6.35 - j * 0.64;
-    b.pole(x, h / 2, z, 0.42, h, scarlet, 0, 0, 0, t.painted);
-    for (let y = 0.38; y < h; y += 2.22) b.pole(x, y, z, 0.5, 0.063, 0x9e2028);
-    b.box(x, h * 0.46, z + 0.23, 0.31, h * 0.83, 0.092, 0xaabbaf);
-    b.walls.add([x, z], [x, z], 0.21);
+  for (const x of [188.37, 192.34, 171.63, 161.97, 152.44]) {
+    b.box(x, 3.983, -150.62, 2.01, 0.039, 0.327, 0xffefd6, 0, 0, 0, t.lit);
+  }
+  for (const x of [163.16, 173.27, 179.19, 183.637, 188.543]) {
+    b.box(x, 0.798, -145.843, 1.506, 0.084, 1.09, 0xc39b70);
+    b.pole(x, 0.418, -145.843, 0.126, 0.763, steel);
+    w.rect(x, -145.843, 1.51, 1.09, false);
   }
 }

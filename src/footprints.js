@@ -3,6 +3,13 @@
 export function groundPlan(code, outline) {
   const p = outline;
   // The south patio projects over the brick entrance at street level.
+  if (code === "DC") {
+    // The South Wing and the C2 crossing both include high links over paths.
+    const main = p.filter(
+      ([x, z]) => z <= -35.77 && !(x < 183 && z > -85.01 && z < -81.1),
+    );
+    return [...main, main[0]];
+  }
   if (code === "MC") return p.map(([x, z]) => [x, z > -58.8 ? -58.54 : z]);
   // The link is also a separate, unlabelled roof polygon.
   if (!code && p.some(([x, z]) => x === 263.87 && z === 226.58)) return [];

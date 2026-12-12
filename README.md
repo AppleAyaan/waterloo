@@ -2,7 +2,7 @@
 
 [Play at waterloo.hanzpo.com](https://waterloo.hanzpo.com). A solo or multiplayer WebGL 2 walk through the University of Waterloo and University Plaza. The map uses metres and is rotated to match the main academic buildings.
 
-Start at the Davis Centre. Walk straight toward the red entrance structure to find a Lime. Use the map to set a waypoint or travel directly to a landmark. For lunch, enter Lazeez in University Plaza and walk up to the counter. Prices, wallet credits and sprint bonuses are game mechanics. State lasts until reload.
+Start at the Davis Centre. Walk straight toward the red entrance structure to find a Lime. Continue on foot through the red canopy to enter the main hall. Tim Hortons and the two library entrances are on your left. Both Tutte Way entrances and the café wing connect to the hall. Use the map to set a waypoint or travel directly to a landmark. For lunch, enter Lazeez in University Plaza and walk up to the counter. Prices, wallet credits and sprint bonuses are game mechanics. State lasts until reload.
 
 | Control        | On foot                      | Scooter                       |
 | -------------- | ---------------------------- | ----------------------------- |

@@ -1,5 +1,7 @@
 import { inAtrium } from "./engineering";
 import { multiplayer } from "./multiplayer";
+import { installDoors } from "./doors";
+import { inDavis, davisLocation } from "./davis-floor";
 import { installMath } from "./math";
 import { inMath, mcDoors, mcLanding } from "./mc-floor";
 import { loadModels } from "./models";
@@ -28,7 +30,8 @@ const p = new Player(),
   panel = $("panel"),
   canvas = $("game");
 let network,
-  mathDoors,
+  mathHall,
+  doors,
   renderer,
   renderFrame,
   scene,
@@ -174,10 +177,12 @@ function travel(place, exit = false) {
   tone(382, 0.2);
 }
 function enter(place, counter) {
-  setScene(place);
+  setScene(place.walkIn ? null : place);
   yaw = ["MC", "DC"].includes(place.id) ? PI / 2 : 0;
   pitch = ["DC", "PSE"].includes(place.id) ? -0.12 : 0.075;
-  const zone = active.actions.filter((a) => a.store)[counter];
+  const zone = active.actions.filter(
+    (a) => a.store && (!place.walkIn || a.building === place.id),
+  )[counter];
   if (zone) {
     yaw = zone.face;
     pitch = 0.036;
@@ -186,10 +191,11 @@ function enter(place, counter) {
       zone.z + Math.cos(yaw) * 1.32,
       yaw + PI,
     );
-  } else p.place(...active.start, yaw + PI);
+  } else if (place.walkIn) p.place(233.2, -108.95, yaw + PI);
+  else p.place(...active.start, yaw + PI);
   proximity();
   hud();
-  if (!zone && !place.store && place.id !== "MC")
+  if (!zone && !place.walkIn && !place.store && place.id !== "MC")
     notify("Gold · activities     /     Green · exit");
   else $("toast").style.opacity = 0;
   tone(262, 0.21);
@@ -391,6 +397,17 @@ function proximity() {
       offer("Up to MC 3 · Math C&D", () => enter(byId.MC));
     if (!action && distance(p, { x: 398, z: -14.7 }) < 2.8)
       offer("Study in the atrium", () => study("PSE", "Study in the atrium"));
+    if (!action) {
+      let closest = Infinity;
+      for (const zone of world.actions) {
+        const dist = distance(zone, p);
+        if (dist >= closest || dist >= (zone.store ? 2.19 : 3.2)) continue;
+        closest = dist;
+        offer(zone.name, () =>
+          zone.store ? order(zone.store) : study(zone.building, zone.name),
+        );
+      }
+    }
     const near = scooters.find(
       (s) => distance(p, s) < 2.5 && !action && p.speed <= 3,
     );
@@ -554,7 +571,7 @@ function view(dt, now) {
     cos = Math.cos(yaw),
     cp = Math.cos(pitch);
   let d =
-    interior || inMath(p.x, p.z)
+    interior || inMath(p.x, p.z) || inDavis(p.x, p.z)
       ? Math.min(2.85, zoom)
       : zoom + (p.board ? 1 : 0);
   for (let t = 0.22; t < d; t += 0.16)
@@ -609,6 +626,7 @@ function hud() {
   const text =
     interior?.interior ||
     (!interior && inMath(p.x, p.z) && "MC second floor") ||
+    davisLocation(p.x, p.z) ||
     (inAtrium(p.x, p.z) && "Pearl Sullivan Engineering · Atrium") ||
     (mcDoors.some((d) => distance(d, p) < 8) && byId.MC.name) ||
     (distance(near, p) < 72 ? near.name : "University of Waterloo");
@@ -662,7 +680,8 @@ function frame(now) {
   pose(dt);
   view(dt, now);
   if (!interior) {
-    mathDoors(p, dt, network.peers);
+    mathHall(p);
+    doors(p, dt, network.peers);
     world.track(dt, p, tone, network.clock());
     walkers(dt, p);
     flock(dt, p);
@@ -766,6 +785,20 @@ async function init() {
   geo.buildings = geo.buildings
     .map(([code, name, l, m, p]) => [code, name, l, m, groundPlan(code, p)])
     .filter((a) => a[4].length > 2);
+  // Separate polygon for the detached southern wing below the service road.
+  geo.buildings.push([
+    "DC-S",
+    "Davis Centre south wing",
+    3,
+    "glass",
+    [
+      [215.79, -10.22],
+      [249.31, -10.2],
+      [249.39, 21.29],
+      [215.87, 21.27],
+      [215.79, -10.22],
+    ],
+  ]);
   data = geo;
   sky = env;
   sky.mapping = T.EquirectangularReflectionMapping;
@@ -775,7 +808,8 @@ async function init() {
   scene.backgroundRotation.y = -0.29;
   scene.environmentRotation.y = -0.29;
   world = outdoors(data);
-  mathDoors = installMath(world);
+  mathHall = installMath(world);
+  doors = installDoors(world);
   world.group.add(...buildings);
   active = world;
   scene.add(world.group);
@@ -799,7 +833,7 @@ async function init() {
   $("party").onclick = pause;
   pose = human(scene, student, p);
   walkers = crowd(world.group, npc, data);
-  map = maps(data, p, travel, close, notify, network.peers);
+  map = maps(data, p, travel, close, notify, network.peers, world.actions);
   setScene(null);
   p.place(265, -109.05, yaw + PI);
   controls();

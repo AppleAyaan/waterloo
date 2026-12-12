@@ -4,6 +4,7 @@ import { textures } from "./build";
 // The GLBs are in metres around local project origins. Apply the same scanned
 // materials as the landscape without copying the images into every model.
 export const models = {
+  DC: [216, -83],
   SLC: [-55, -142],
   PAC: [-97, -206],
   RCH: [201, 190],
@@ -36,6 +37,26 @@ export async function loadModels(loader) {
       scene.traverse((o) => {
         if (!o.isMesh) return;
         const name = o.material.name;
+        if (name === "Davis corrugated trim") {
+          o.material.onBeforeCompile = (shader) => {
+            shader.vertexShader =
+              "varying float ribHeight;\n" +
+              shader.vertexShader.replace(
+                "#include <worldpos_vertex>",
+                "#include <worldpos_vertex>\nribHeight=(modelMatrix*vec4(transformed,1.)).y;",
+              );
+            shader.fragmentShader =
+              "varying float ribHeight;\n" +
+              shader.fragmentShader.replace(
+                "#include <color_fragment>",
+                `#include <color_fragment>
+              float wave = ribHeight*10.9;
+              float ridge = sin(wave*6.2831853);
+              float fade = 1.0-smoothstep(.14,.49,fwidth(wave));
+              diffuseColor.rgb *= .954+.384*ridge*fade;`,
+              );
+          };
+        }
         if (name === "Board formed concrete") o.material = textures.stone;
         if (name === "Brick") o.material = textures.brick;
         if (name === "Buff masonry") o.material = textures.buff;
@@ -67,7 +88,11 @@ export async function loadModels(loader) {
         }
         if (name === "Atrium laminate" || name === "Heated glazing") {
           o.material = textures.atrium.clone();
-          o.material.opacity = 0.27;
+          if (code === "DC") {
+            o.material.color.set(0x568ba0);
+            o.material.envMapIntensity = 0.86;
+          }
+          o.material.opacity = code === "DC" ? 0.514 : 0.27;
           o.material.depthWrite = false;
         }
         if (name === "Gallery light") o.material.emissive.set(0xffedbf);

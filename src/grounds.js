@@ -81,6 +81,8 @@ function bench(b, x, z) {
 }
 export function outdoors(data) {
   const b = new Build(75);
+  b.actions = [];
+  b.layout = [];
   b.floor(
     [
       [-1400, -1400],
@@ -100,18 +102,18 @@ export function outdoors(data) {
   plazaFloor(b);
   b.floor(
     [
-      [237, -116.5],
-      [244, -116.7],
-      [260, -119.8],
-      [269, -113.4],
+      [237, -117.95],
+      [241.03, -116.41],
+      [260.24, -120.63],
+      [269, -118.4],
       [280, -111.9],
       [280, -105.4],
-      [263, -105.5],
+      [261, -105.5],
       [258, -101.9],
       [237, -101.9],
     ],
     0.033,
-    tx.pavers,
+    tx.court,
   );
   for (let x = 246; x < 280; x += 8)
     b.line([x, -111.9], [x, -105.5], 0.035, 0.094, 0.005, 0x94806c);
@@ -130,8 +132,7 @@ export function outdoors(data) {
     0.028,
     tx.path,
   );
-  for (const [x, z] of [...data.benches, [262, -113.9], [255, -101.4]])
-    bench(b, x, z);
+  for (const [x, z] of data.benches) bench(b, x, z);
   for (const [x, z] of data.lights) {
     b.pole(x, 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, 5.1, z, 0.53, 0.23, 0xfdf5d4);
@@ -148,14 +149,20 @@ export function outdoors(data) {
   for (let x = 244; x < 249; x += 1.5) b.contact(x, -102.86, 2.2, 2.7);
   for (let x = 254; x < 257; x++) b.contact(x, -99, 2.8, 2.44);
   for (let [x, z] of [
+    [143.24, -133.18],
+    [151.94, -133.02],
+    [160.75, -133.31],
+    [167.72, -133.06],
+    [226.24, -166.72],
+    [218.39, -166.75],
+    [209.15, -166.63],
+    [201.26, -166.67],
+    [191.24, -166.31],
     [38, -48],
     [78, -49],
     [80, -42],
     [50, 230],
     [85, 225],
-    [251, -95],
-    [257, -97],
-    [270, -115],
     [423, 90],
     [418, 72],
     [-97.6, -92.45],
@@ -188,19 +195,18 @@ export function outdoors(data) {
       }
     }
   }
-  return { group, walls: b.walls, track, visibility };
+  return {
+    group,
+    walls: b.walls,
+    track,
+    visibility,
+    actions: b.actions,
+    layout: b.layout,
+  };
 }
 export function forest(world, data, models) {
   const groups = new Map();
-  const trees = [
-    ...data.trees,
-    [255, -95],
-    [263, -117],
-    [270, -101],
-    [250, -122],
-    [261, -83],
-    [277, -126],
-  ];
+  const trees = data.trees;
   for (const [x, z] of trees) {
     if (x === 9.95 && z === -148.89) continue;
     const k =

@@ -91,6 +91,10 @@ export function prepare() {
   });
   textures.ballast.color.set(0x858c95);
   textures.grass.color.set(0x8ac969);
+  textures.court = textures.pavers.clone();
+  textures.court.userData.scale = 2.04;
+  textures.court.color.setRGB(1.57, 1.85, 2.37);
+  textures.court.normalScale.setScalar(0.52);
   textures.pavers.color.setRGB(1.33, 1.38, 1.46);
   textures.shingle.color.setRGB(0.42, 0.64, 0.77);
   textures.lit = new T.MeshStandardMaterial({
@@ -106,6 +110,14 @@ export function prepare() {
     roughness: 0.28,
   });
 
+  textures.broadloom = new T.MeshStandardMaterial({
+    map: texture("art/carpet"),
+    normalMap: linear("carpet-nor_gl"),
+    color: 0x978e83,
+    roughness: 0.96,
+    normalScale: new T.Vector2(0.31, 0.31),
+  });
+  textures.broadloom.userData.scale = 1.12;
   textures.tile.roughness = 0.43;
   textures.tile.color.setRGB(1.9, 2.05, 2.15);
   textures.daylight = new T.MeshStandardMaterial({
@@ -322,6 +334,7 @@ export class Build {
         textures.grass,
         textures.path,
         textures.pavers,
+        textures.court,
         textures.atrium,
         textures.road,
         textures.water,

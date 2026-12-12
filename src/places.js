@@ -1,7 +1,7 @@
 import { outlets, storefronts } from "./directory.js";
 // Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
 export const places = [
-  ["DC", "Davis Centre", 237.6, -106, Math.PI / 2, "Davis Centre Library"],
+  ["DC", "Davis Centre", 237.4, -108.95, Math.PI / 2, "Davis Centre Library"],
   ["MC", "Mathematics & Computer", 63.45, -58.46, 0, "MC third floor"],
   ["M3", "Mathematics 3", 94, -196.6, 0, "M3 second floor"],
   ["SLC", "Student Life Centre", -23.67, -106.5, 0, "Student Life Centre"],
@@ -36,6 +36,7 @@ export const places = [
 }));
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
+byId.DC.walkIn = true;
 byId.SLCB = {
   ...byId.SLC,
   id: "SLCB",
@@ -88,7 +89,7 @@ export function arrival(place, exit = false) {
 
 // Secondary approaches share the destination but retain the door for the return trip.
 export const entries = [
-  ...places.filter((p) => p.interior && p.id !== "MC"),
+  ...places.filter((p) => p.interior && p.id !== "MC" && !p.walkIn),
   { ...byId.SLC, x: -18.33, z: -145.35, angle: Math.PI / 2 + 0.017 },
   { ...byId.SLC, x: -18.83, z: -175.82, angle: Math.PI / 2 + 0.052 },
   { ...byId.SLC, x: -41.65, z: -171.78, angle: -Math.PI / 2 },
