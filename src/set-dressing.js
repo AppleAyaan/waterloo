@@ -1,3 +1,4 @@
+import { bodyPaint, carFinish } from "./car-model.js";
 import { parkCourt } from "./court-parking";
 import { parkWest } from "./west-parking";
 import { north } from "./plaza-floor";
@@ -76,36 +77,29 @@ export function placeCopies(
         new T.Matrix4().makeTranslation(-center.x, -bounds.min.y, -center.z),
       ),
   );
-  for (const o of mergeParts(root)) {
-    const painted = /^paint(_body)?$|body2/.test(o.material.name);
-    const mat = o.material.clone();
-    if (mat.transmission) {
-      // A single tinted reflective surface avoids drawing the whole scene a
-      // second time for the glass of every parked car.
-      mat.transmission = 0;
-      mat.transparent = false;
-      mat.opacity = 1;
-      // The car windows and light covers have different optical finishes.
-      // Preserve the red of the rear lamps when replacing transmission.
-      const lens = mat.name === "lens" || mat.name === "lens_red";
-      mat.color.set(
-        mat.name === "lens_red" ? 0xa61518 : lens ? 0x9ca8b2 : 0x293847,
-      );
-      mat.metalness = lens ? 0.27 : 0.58;
-      mat.roughness = lens ? 0.23 : 0.19;
-    }
-    if (painted) {
-      mat.color.set(0xffffff);
-      mat.roughness = 0.29;
-      mat.metalness = 0.48;
-    }
-    if (/gap|trim|mirror|lamp|light/.test(mat.name)) {
+  const parts = mergeParts(root);
+  const car = parts.some((o) => /^paint(_body)?$/.test(o.material.name));
+  // The distance meshes retain the same paint, glazing and tire maps.
+  // Their wheel arches and window edges are fitted together offline.
+  const far = car && model.scenes?.[1];
+  const lod = new Map();
+  if (far) {
+    far.updateMatrixWorld(true);
+    for (const { material, geometry } of mergeParts(far))
+      lod.set(material.name, geometry);
+  }
+  for (const o of parts) {
+    const painted = bodyPaint(o.material.name);
+    const mat =
+      car || painted || o.material.transmission
+        ? carFinish(o.material)
+        : o.material.clone();
+    if (!car && /gap|trim|mirror|lamp|light/.test(mat.name)) {
       mat.polygonOffset = true;
-      // Slope bias pulled a seam through glass at grazing angles.
-      // Offset decals by one depth unit, independent of the surface slope.
       mat.polygonOffsetUnits = -1;
     }
     const mesh = new T.InstancedMesh(o.geometry, mat, poses.length);
+    if (lod.has(mat.name)) mesh.userData.parkedLOD = lod.get(mat.name);
     matrices.forEach((m, i) => {
       mesh.setMatrixAt(i, m);
       if (painted) mesh.setColorAt(i, new T.Color(poses[i][4]));
@@ -120,9 +114,6 @@ export function placeCopies(
   world.group.add(batch);
   const bike = batch.children.some((mesh) =>
     mesh.material.name.includes("bicycle"),
-  );
-  const car = batch.children.some((mesh) =>
-    /^paint(_body)?$/.test(mesh.material.name),
   );
   distanceBatches(world, batch, bike ? "bike" : car ? "car" : "shrub");
   return batch;

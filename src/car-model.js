@@ -1,0 +1,177 @@
+import * as T from "three";
+import { maxSteer, steeringRotation } from "./car-layout.js";
+
+export const bodyPaint = (name) => /^paint(_body)?$|body2/.test(name);
+
+// Both the parked batches and moving vehicles use this finish. The glass
+// is tinted and opaque so it never needs a second scene render on a phone.
+export function carFinish(source, paint = 0xffffff) {
+  const mat = source.clone();
+  if (bodyPaint(mat.name)) {
+    mat.color.set(paint);
+    mat.roughness = 0.29;
+    mat.metalness = 0.48;
+  }
+  if (mat.transmission) {
+    mat.transmission = 0;
+    mat.transparent = false;
+    mat.opacity = 1;
+    const lens = mat.name === "lens" || mat.name === "lens_red";
+    mat.color.set(
+      mat.name === "lens_red" ? 0xa61518 : lens ? 0x9ca8b2 : 0x293847,
+    );
+    mat.metalness = lens ? 0.27 : 0.58;
+    mat.roughness = lens ? 0.23 : 0.19;
+  }
+  if (/^light_rear/.test(mat.name)) {
+    mat.emissive.set(0xff2110);
+    mat.emissiveIntensity = 0.06;
+  }
+  if (mat.name === "reverse") {
+    mat.emissive.set(0xfff9e9);
+    mat.emissiveIntensity = 0;
+  }
+  return mat;
+}
+
+const sizes = new WeakMap();
+function dimensions(scene) {
+  if (sizes.has(scene)) return sizes.get(scene);
+  scene.updateMatrixWorld(true);
+  const bounds = new T.Box3().setFromObject(scene, true);
+  const center = bounds.getCenter(new T.Vector3());
+  const size = bounds.getSize(new T.Vector3());
+  center.y = bounds.min.y;
+  const data = { center, size };
+  sizes.set(scene, data);
+  return data;
+}
+
+// Both glTFs face +Z. Their left front wheels are on +X. A positive
+// steering angle turns towards the driver's left. The two right wheels
+// already have a half turn in the source, so roll in the axle frame.
+export function createCar(model, { length, paint }) {
+  const root = new T.Group();
+  const { center, size } = dimensions(model.scene);
+  const scale = length / size.z;
+  root.scale.setScalar(scale);
+  const materials = new Map(),
+    stops = [],
+    reverseLights = [];
+  function assembly(source) {
+    const hull = source.clone();
+    hull.position.sub(center);
+    hull.updateMatrixWorld(true);
+    const wheels = [];
+    hull.traverse((o) => {
+      const code = /^wheel_([FR][LR])(?:_\d+)?$/.exec(o.name)?.[1];
+      if (code) {
+        const pivot = o.getWorldPosition(new T.Vector3());
+        wheels.push({
+          object: o,
+          code,
+          x: pivot.x * scale,
+          y: pivot.y * scale,
+          z: pivot.z * scale,
+        });
+      }
+      if (!o.isMesh) return;
+      o.castShadow = o.receiveShadow = true;
+      const original = o.material;
+      if (!materials.has(original)) {
+        const mat = carFinish(original, paint);
+        materials.set(original, mat);
+        if (/^light_rear/.test(mat.name)) stops.push(mat);
+        if (mat.name === "reverse") reverseLights.push(mat);
+      }
+      o.material = materials.get(original);
+    });
+    for (const wheel of wheels) {
+      const { object } = wheel;
+      const pivot = new T.Group();
+      pivot.name = "axle_" + wheel.code;
+      pivot.position.copy(object.position);
+      object.position.set(0, 0, 0);
+      object.parent.add(pivot);
+      pivot.add(object);
+      wheel.pivot = pivot;
+    }
+    root.add(hull);
+    return { hull, wheels };
+  }
+  const near = assembly(model.scene);
+  const far = model.scenes?.[1] && assembly(model.scenes[1]);
+  if (far) far.hull.visible = false;
+  const front = near.wheels.find((wheel) => wheel.code === "FL");
+  const rear = near.wheels.find((wheel) => wheel.code === "RL");
+  const wheelbase = front.z - rear.z;
+  const radius = front.y;
+  const orientation = new T.Matrix4();
+  let last = 0,
+    steering = 0;
+  // Travel is signed, cumulative, and independent of update frequency.
+  function update({
+    x,
+    y,
+    z,
+    angle,
+    slope,
+    steer = 0,
+    travel = 0,
+    brake = false,
+    reverse = false,
+  }) {
+    root.position.set(x, y, z);
+    orientation.makeRotationY(angle);
+    if (slope) orientation.premultiply(slope);
+    root.quaternion.setFromRotationMatrix(orientation);
+    steer = T.MathUtils.clamp(steer, -maxSteer, maxSteer);
+    steering = steeringRotation(steer);
+    const curve = Math.tan(steer) / wheelbase;
+    const roll = (travel - last) / radius;
+    last = travel;
+    for (const wheel of near.wheels) {
+      const side = 1 - curve * wheel.x;
+      const sweep = wheel.code[0] === "F" ? curve * wheelbase : 0;
+      wheel.pivot.rotation.set(
+        (wheel.pivot.rotation.x + roll * Math.hypot(side, sweep)) %
+          (2 * Math.PI),
+        Math.atan2(sweep, side),
+        0,
+        "YXZ",
+      );
+    }
+    // Keep the pivots in phase across both distance levels.
+    if (far)
+      for (const wheel of far.wheels)
+        wheel.pivot.rotation.copy(wheel.near.pivot.rotation);
+    for (const mat of stops) mat.emissiveIntensity = brake ? 2.35 : 0.06;
+    for (const mat of reverseLights) mat.emissiveIntensity = reverse ? 1.43 : 0;
+  }
+  if (far)
+    for (const wheel of far.wheels)
+      wheel.near = near.wheels.find((other) => other.code === wheel.code);
+  function detail(distance, mobile = false) {
+    if (!far) return;
+    far.hull.visible =
+      distance > (mobile ? 11 : 23) + (far.hull.visible ? -1.25 : 1.25);
+    near.hull.visible = !far.hull.visible;
+  }
+  function dispose() {
+    root.removeFromParent();
+    // Only materials are per car. Geometry and texture storage are shared.
+    for (const mat of materials.values()) mat.dispose();
+  }
+  return {
+    root,
+    get steering() {
+      return steering;
+    },
+    wheelbase,
+    radius,
+    width: size.x * scale,
+    detail,
+    update,
+    dispose,
+  };
+}

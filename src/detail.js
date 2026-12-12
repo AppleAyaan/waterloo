@@ -93,7 +93,7 @@ function reduce(g, foliage) {
 
 // Select distance once for each instance. The camera and the directional
 // light can then select different subsets at that exact level of detail.
-function partBatch(source, castOnly = false, vegetation = false) {
+function partBatch(source, castOnly = false, vegetation = false, cars) {
   const geometry = source.geometry;
   const n = source.count;
   const matrices = source.instanceMatrix.array.slice();
@@ -104,12 +104,17 @@ function partBatch(source, castOnly = false, vegetation = false) {
     material.alphaTest > 0 ||
     /leaves|twig|needle|sedge|bilberry|reed|flower/.test(material.name);
   if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+  const parked = source.userData.parkedLOD;
+  if (parked && !parked.boundingSphere) parked.computeBoundingSphere();
+  const bounds = parked
+    ? geometry.boundingSphere.clone().union(parked.boundingSphere)
+    : geometry.boundingSphere;
   const temp = new T.Matrix4();
   const spheres = Array.from({ length: n }, (_, i) => {
     source.getMatrixAt(i, temp);
-    return geometry.boundingSphere.clone().applyMatrix4(temp);
+    return bounds.clone().applyMatrix4(temp);
   });
-  const distance = new Float32Array(n);
+  const distance = cars ? null : new Uint8Array(n);
   const near = source,
     far = castOnly ? null : new T.InstancedMesh(geometry, material, n);
   near.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -127,8 +132,8 @@ function partBatch(source, castOnly = false, vegetation = false) {
     far.count = 0;
   }
   let full = near.castShadow;
-  let reduced;
-  if (!castOnly)
+  let reduced = parked;
+  if (!castOnly && !reduced)
     reduce(geometry, leaves).then((g) => {
       reduced = g;
     });
@@ -167,6 +172,9 @@ function partBatch(source, castOnly = false, vegetation = false) {
           visible = false;
         for (let j = 0; j < active; j++) {
           const i = chosen[j];
+          // A parked instance has been taken over by a moving vehicle.
+          // This also runs for the shadow proxy, even if it loaded later.
+          if (cars?.away[i]) continue;
           const inside = frustum.intersectsSphere(spheres[i]);
           if (!inside && !shared) continue;
           visible ||= inside;
@@ -217,16 +225,18 @@ function partBatch(source, castOnly = false, vegetation = false) {
     if (reduced) far.geometry = reduced;
     for (let i = 0; i < n; i++) {
       const sphere = spheres[i];
-      const d = Math.max(0, p.distanceTo(sphere.center) - sphere.radius);
+      const d = cars
+        ? cars.distance[i]
+        : Math.max(0, p.distanceTo(sphere.center) - sphere.radius);
       if (d < range) {
         // Hysteresis keeps a stopped or orbiting camera from toggling detail.
         const coarse =
           reduced &&
           reduced !== geometry &&
-          d > first + (distance[i] ? -1.25 : 1.25);
-        distance[i] = +!!coarse;
+          (cars ? cars.coarse[i] : d > first + (distance[i] ? -1.25 : 1.25));
+        if (distance) distance[i] = +!!coarse;
         parts[coarse ? 1 : 0].add(i, d < shadow);
-      } else distance[i] = 0;
+      } else if (distance) distance[i] = 0;
     }
     for (const part of parts) part.finish();
   }
@@ -244,13 +254,15 @@ function partBatch(source, castOnly = false, vegetation = false) {
 // map. The painted body, wheels, glass and trim share the same pose.
 const silhouettes = new WeakMap();
 const depthMaterial = new T.MeshBasicMaterial();
-function transportShadow(originals, parts, batch) {
+function transportShadow(originals, parts, batch, cars) {
   const base = originals[0];
   if (!base) return;
   const placements = base.instanceMatrix.clone();
   let promise = silhouettes.get(base.geometry);
   if (!promise) {
-    promise = Promise.all(originals.map((o) => reduce(o.geometry, false))).then(
+    const transportGeometryForShadow = (mesh) =>
+      mesh.userData.parkedLOD ?? reduce(mesh.geometry, false);
+    promise = Promise.all(originals.map(transportGeometryForShadow)).then(
       async (all) => {
         const vertices = [],
           indices = [];
@@ -306,22 +318,63 @@ function transportShadow(originals, parts, batch) {
     proxy.castShadow = true;
     proxy.userData.drawOnly = true;
     proxy.raycast = () => {};
-    const { match } = partBatch(proxy, true);
+    const { match } = partBatch(proxy, true, false, cars);
     for (const part of parts) part.unlit();
     parts.push({ match: (p, _r, _f, shadow) => match(p, shadow, 0, shadow) });
     batch.add(proxy);
   });
 }
+
+// A car body, its glazing, wheels and seals must change together. Part
+// bounds still control frustum clipping, but never which model is selected.
+function parkedCars(batch, originals) {
+  const base = originals[0];
+  if (!base) return;
+  const n = base.count;
+  const away = new Uint8Array(n);
+  const distance = new Float32Array(n);
+  const coarse = new Uint8Array(n);
+  const bounds = new T.Box3();
+  for (const { geometry } of originals) {
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
+    bounds.union(geometry.boundingBox);
+  }
+  const sphere = bounds.getBoundingSphere(new T.Sphere());
+  const matrix = new T.Matrix4();
+  const spheres = Array.from({ length: n }, (_, i) => {
+    base.getMatrixAt(i, matrix);
+    return sphere.clone().applyMatrix4(matrix);
+  });
+  batch.userData.setParked = (index, parked) => {
+    if (Number.isInteger(index) && index >= 0 && index < n)
+      away[index] = +!parked;
+  };
+  return {
+    away,
+    distance,
+    coarse,
+    select(p, fine) {
+      for (let i = 0; i < n; i++) {
+        const { center, radius } = spheres[i];
+        const d = Math.max(0, p.distanceTo(center) - radius);
+        distance[i] = d;
+        coarse[i] = +(d > fine + (coarse[i] ? -1.25 : 1.25));
+      }
+    },
+  };
+}
+
 export function distanceBatches(world, batch, kind) {
   const originals = batch.children.filter((m) => m.isInstancedMesh);
+  const cars = kind === "car" ? parkedCars(batch, originals) : undefined;
   const parts = originals.map((m) =>
-    partBatch(m, false, kind === "tree" || kind === "shrub"),
+    partBatch(m, false, kind === "tree" || kind === "shrub", cars),
   );
   for (const { far } of parts) batch.add(far);
   const tree = kind === "tree",
     car = kind === "car",
     bike = kind === "bike";
-  if (car || bike) transportShadow(originals, parts, batch);
+  if (car || bike) transportShadow(originals, parts, batch, cars);
   const first = tree ? 34 : car ? 18 : bike ? 14 : 13;
   const shadow = tree ? 56 : car ? 39 : bike ? 33 : 28;
   const lo = new T.Box3().setFromObject(batch).expandByScalar(0.1);
@@ -334,10 +387,11 @@ export function distanceBatches(world, batch, kind) {
     const near = lo.distanceToPoint(pos) < range;
     batch.visible = near;
     if (!near) return;
-    // At phone resolution the high-poly rims and upholstery are visible
-    // only on the closest row. Keep the same body silhouette and paint.
+    // At phone resolution the wheel and trim detail is visible only
+    // on the closest row. Keep the same body silhouette and paint.
     const budget = mobile ? 0.79 : 1;
     const fine = mobile && car ? 5.9 : first * budget;
+    cars?.select(pos, fine);
     for (const item of parts) item.match(pos, range, fine, shadow * budget);
   }
   const byView = (car || bike) && world.sight?.watch;
