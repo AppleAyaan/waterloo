@@ -35,7 +35,8 @@ export function campusUploads({
 } = {}) {
   const group = new Group();
   group.name = "Campus uploads";
-  const jobs = new Set();
+  const jobs = new Set(),
+    compiling = new WeakMap();
   let current;
   function stage(root, distance) {
     const parts = [];
@@ -74,12 +75,14 @@ export function campusUploads({
         next.compiling = true;
         // Compile against the final scene and render target. Don't leave
         // a missing extension or failed precompile blocking geometry.
-        Promise.resolve()
+        const pending = Promise.resolve()
           .then(() => (next.root.userData.retired ? null : prepare(next.root)))
           .catch((e) => console.warn("Using lazy shader compilation", e))
           .finally(() => {
+            compiling.delete(next.root);
             next.compiled = true;
           });
+        compiling.set(next.root, pending);
       }
       return;
     }
@@ -108,5 +111,17 @@ export function campusUploads({
     }
     if (group.children.length) group.clear();
   }
-  return { group, stage, seed, begin, finish };
+  // A map jump can evict a building while KHR_parallel_shader_compile
+  // is still polling its programs. Hide it immediately, but keep the
+  // materials alive until the renderer has released its last reference.
+  function retire(root, dispose) {
+    if (root.userData.retired) return;
+    root.userData.retired = true;
+    root.removeFromParent();
+    for (const job of jobs) if (job.root === root) jobs.delete(job);
+    const pending = compiling.get(root);
+    if (pending) pending.then(() => dispose(root));
+    else dispose(root);
+  }
+  return { group, stage, seed, begin, finish, retire };
 }

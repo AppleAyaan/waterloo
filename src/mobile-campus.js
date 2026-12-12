@@ -153,6 +153,38 @@ export async function loadCampus(loader, spawn, mobile, player = spawn) {
   const shared = new Set(Object.values(textures));
   const sharedImages = new Set([...shared].map((m) => m.map?.source));
   let register;
+  function dispose(model) {
+    // Images are shared by building materials. Release this instance's
+    // vertex buffers and programs, leaving the shared maps available.
+    const materials = new Set(),
+      images = new Set();
+    model.traverse((o) => {
+      if (!o.isMesh) return;
+      o.geometry.dispose();
+      if (
+        o.userData.drawOnly ||
+        shared.has(o.material) ||
+        materials.has(o.material)
+      )
+        return;
+      materials.add(o.material);
+      const map = o.material.map;
+      // The pavilion blossoms, lamp weave and engineering snack labels
+      // are painted for a particular mesh when its GLB is opened.
+      if (
+        map?.isCanvasTexture &&
+        map.image &&
+        !sharedImages.has(map.source) &&
+        !images.has(map.source)
+      ) {
+        images.add(map.source);
+        map.dispose();
+        map.image.width = map.image.height = 0;
+        map.image = null;
+      }
+      o.material.dispose();
+    });
+  }
   const cache = buildingCache(entries, {
     load,
     parallel: mobile ? 1 : 2,
@@ -165,28 +197,7 @@ export async function loadCampus(loader, spawn, mobile, player = spawn) {
       entry.upload = uploads.stage(model, entry.distance);
     },
     release(model) {
-      model.userData.retired = true;
-      model.removeFromParent();
-      // Images are shared by building materials. Release this instance's
-      // vertex buffers and programs, leaving the shared maps available.
-      model.traverse((o) => {
-        if (!o.isMesh) return;
-        o.geometry.dispose();
-        if (o.userData.drawOnly || shared.has(o.material)) return;
-        const map = o.material.map;
-        // The pavilion blossoms, lamp weave and engineering snack labels
-        // are painted for a particular mesh when its GLB is opened.
-        if (
-          map?.isCanvasTexture &&
-          map.image &&
-          !sharedImages.has(map.source)
-        ) {
-          map.dispose();
-          map.image.width = map.image.height = 0;
-          map.image = null;
-        }
-        o.material.dispose();
-      });
+      uploads.retire(model, dispose);
     },
   });
   cache.step(spawn);

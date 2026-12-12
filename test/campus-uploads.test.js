@@ -153,3 +153,38 @@ test("The plaza worker preserves every triangle and interleaved vertex while bou
   });
   assert.equal(out.children.length, chunk);
 });
+
+test("Changing districts detaches immediately but does not delete a pending WebGL program", async () => {
+  const q = campusUploads(),
+    root = building(3);
+  const world = new Group();
+  world.add(root);
+  let disposeCount = 0,
+    complete;
+  const ticket = q.stage(root, () => 0);
+  q.begin(
+    null,
+    () =>
+      new Promise((done) => {
+        complete = done;
+      }),
+  );
+  await Promise.resolve();
+  const dispose = (removed) => {
+    assert.equal(removed, root);
+    disposeCount++;
+  };
+  q.retire(root, dispose);
+  q.retire(root, dispose);
+  assert.equal(root.parent, null);
+  assert.equal(disposeCount, 0);
+  q.begin(null);
+  assert.equal(q.group.children.length, 0);
+  complete();
+  await new Promise(setImmediate);
+  assert.equal(disposeCount, 1);
+  assert.equal(ticket.ready, false);
+  const next = building(2);
+  q.retire(next, (o) => assert.equal(o, next));
+  assert.ok(next.userData.retired);
+});
