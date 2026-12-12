@@ -74,3 +74,24 @@ export function groundPlan(code, outline) {
   if (!code && p.some(([x, z]) => x === 36.52 && z === 8.18)) return [];
   return p;
 }
+
+export function campusPlan(geo) {
+  geo.buildings = geo.buildings
+    .map(([code, name, l, m, p]) => [code, name, l, m, groundPlan(code, p)])
+    .filter((a) => a[4].length > 2);
+  // Separate polygon for the detached southern wing below the service road.
+  geo.buildings.push([
+    "DC-S",
+    "Davis Centre south wing",
+    3,
+    "glass",
+    [
+      [215.79, -10.22],
+      [249.31, -10.2],
+      [249.39, 21.29],
+      [215.87, 21.27],
+      [215.79, -10.22],
+    ],
+  ]);
+  return geo;
+}

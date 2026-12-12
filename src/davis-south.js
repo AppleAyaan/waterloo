@@ -139,7 +139,12 @@ export function southDoors([base, second, third]) {
       d((l + r) / 2, -35.786, 0, 2.445, y, "Service bridge"),
       d((l + r) / 2, far, Math.PI, 2.437, y, "South gallery"),
     ]),
-    { ...d(237.919, north, Math.PI, 1.14, base, "1811", false), single: true },
+    // Keep the short landing inside 1811 clear of the first riser.
+    {
+      ...d(237.919, north, Math.PI, 1.14, base, "1811", false),
+      single: true,
+      swing: 1,
+    },
     {
       ...d(237.919, 18.307, 0, 1.14, base, "1812"),
       single: true,

@@ -440,6 +440,7 @@ for (const reverse of [false, true]) {
         ...e6Cross.slice(1),
         ...halls6(
           true,
+          [375, 473, link],
           ...stairs.slice(0, 11).reverse(),
           [349, 244, atrium],
           [110, 244],

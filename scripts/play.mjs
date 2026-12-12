@@ -27,6 +27,15 @@ async function session(mobile = false) {
 try {
   const page = await session();
   const key = (k) => page.keyboard.press(k);
+  // Walking through an entrance now requires an intentional press with
+  // the door in reach. Leave the automatic sensors to the simulation.
+  await page.evaluate(() => {
+    const prompt = document.querySelector("#action");
+    new MutationObserver(() => {
+      if (!prompt.hidden && prompt.dataset.text === "Open door")
+        window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyE" }));
+    }).observe(prompt, { attributes: true, attributeFilter: ["data-text"] });
+  });
   const walkTo = async (label) => {
     if (label === "Enter") await page.keyboard.down("Shift");
     await page.keyboard.down("w");

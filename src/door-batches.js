@@ -68,7 +68,12 @@ export function collectDoors(world, frames) {
         source.material,
         list.length,
       );
-      mesh.castShadow = source.castShadow;
+      // A tinted single sheet and adhesive lettering should never cast
+      // an opaque rectangular shadow into the vestibule.
+      mesh.castShadow =
+        source.castShadow &&
+        !source.material.transparent &&
+        !source.material.alphaTest;
       mesh.receiveShadow = source.receiveShadow;
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       for (const [i, [matrix, color]] of list.entries()) {

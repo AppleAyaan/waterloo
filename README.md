@@ -8,13 +8,17 @@ Start at the Davis Centre. Walk straight toward the red entrance structure to fi
 | -------------- | ---------------------------- | ----------------------------- |
 | WASD or arrows | Move relative to camera      | Accelerate, steer, brake      |
 | Shift          | Run outdoors                 |                               |
-| E              | Enter, order, study or mount | Brake, then park at low speed |
+| E              | Open, order, study or mount  | Brake, then park at low speed |
 | Space          |                              | Brake                         |
 | Drag / wheel   | Orbit / zoom                 | Orbit / zoom                  |
 | M / Esc        | Map / pause                  | Map / pause                   |
 | F / V          | Wave / toggle sound          | Toggle sound with V           |
 
 On phones, rotate to landscape. Move or steer with the left stick and look around with the right one. Tap Run to toggle sprinting. The Wave button turns gold when an action is available. On a scooter, push the left stick forward to accelerate, hold Brake to stop and tap Park. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
+
+## Entrances
+
+Both sets of sliding doors open together when you approach either [Davis atrium entrance](docs/entrance-references.md) on foot. At a hinged door, approach the handle and press **E** or tap **Open**. One press operates the nearest pair or single leaf. Step clear and the closer brings it back to the latch. Friends in your room can hold the passage open by standing in it. Park the scooter outside.
 
 ## Engineering 3, 5, 6 and 7
 
@@ -99,7 +103,9 @@ npm ci
 npm run dev
 ```
 
-Use a second terminal for the checks. The browser check expects Chrome and a running dev server. Set URL to test a deployed build. ONLY=LZ,MC limits the building visits.
+Run `npm test` for the offline checks, including walks through the campus in both directions with moving doors and the full collision map. These run in Node without a renderer.
+
+Use a second terminal for the optional browser checks. The browser check expects Chrome and a running dev server. Set URL to test a deployed build. ONLY=LZ,MC limits the building visits.
 
 ```sh
 npm test

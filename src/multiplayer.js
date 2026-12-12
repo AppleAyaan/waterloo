@@ -32,7 +32,15 @@ function nameTag(name) {
   return label;
 }
 
-export function multiplayer(scene, asset, player, zone, paused, notify) {
+export function multiplayer(
+  scene,
+  asset,
+  player,
+  zone,
+  paused,
+  notify,
+  useDoor,
+) {
   const pool = new Map(),
     peers = new Map();
   const badge = document.getElementById("party");
@@ -100,6 +108,13 @@ export function multiplayer(scene, asset, player, zone, paused, notify) {
     last = message;
     next = now + 80;
   }
+  function openDoor(key) {
+    if (slot < 0 || socket?.readyState !== 1 || socket.bufferedAmount > 8192)
+      return;
+    next = 0;
+    send(performance.now());
+    socket.send(JSON.stringify(["open", key]));
+  }
   function connect() {
     status = retries ? "Reconnecting…" : "Connecting…";
     refresh();
@@ -107,6 +122,12 @@ export function multiplayer(scene, asset, player, zone, paused, notify) {
     ws.onmessage = (event) => {
       if (socket !== ws) return;
       const [id, data, time] = JSON.parse(event.data);
+      if (id === "open") {
+        const [key, s] = data;
+        if (validSnapshot(s) && s[0] === "world" && s[4] < 3)
+          useDoor({ x: s[1], z: s[2], y: s[9] ?? 0 }, key);
+        return;
+      }
       if (id === "hello") {
         slot = data;
         offset = time - performance.now();
@@ -294,6 +315,7 @@ export function multiplayer(scene, asset, player, zone, paused, notify) {
     peers,
     menu,
     send,
+    openDoor,
     clock: () => (slot < 0 ? null : (performance.now() + offset) / 1000),
   };
 }

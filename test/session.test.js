@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { snapshot, validSnapshot, roomKey } from "../src/session.js";
+import {
+  snapshot,
+  validSnapshot,
+  roomKey,
+  validDoorRequest,
+} from "../src/session.js";
 import { Player } from "../src/motion.js";
 test("anonymous invites use exactly 128 bits of hexadecimal", () => {
   assert.ok(roomKey.test(crypto.randomUUID().replaceAll("-", "")));
@@ -31,4 +36,24 @@ test("public packets carry only game state, stay bounded and wrap repeated turns
     copy[i] = value;
     assert.equal(validSnapshot(copy), false);
   }
+});
+test("a doorway event is transient and requires an on-foot world pose", () => {
+  const p = new Player();
+  const state = snapshot(p, "world");
+  const request = ["open", "37690/-75289/2520/0"];
+  assert.ok(validDoorRequest(request, state));
+  assert.equal(validSnapshot(request), false);
+  for (const invalid of [
+    [],
+    null,
+    ["open", 17],
+    ["open", "../../"],
+    [...request, 3],
+    ["open", "0/0/0/-1"],
+  ])
+    assert.equal(validDoorRequest(invalid, state), false);
+  assert.equal(validDoorRequest(request, null), false);
+  assert.equal(validDoorRequest(request, snapshot(p, "M3")), false);
+  p.state = "mount";
+  assert.equal(validDoorRequest(request, snapshot(p, "world")), false);
 });

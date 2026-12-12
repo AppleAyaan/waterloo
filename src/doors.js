@@ -1,7 +1,9 @@
+import { driveDoors } from "./door-motion.js";
 import { collectDoors } from "./door-batches";
 import * as T from "three";
 import { Build, textures as t } from "./build";
 import { openings } from "./openings";
+import { davisSliders } from "./davis-entrance";
 // Pair of opening leaves in a fixed aluminium frame. The middle handrail
 // separates the two banks of doors at the tie stair.
 export function installDoors(world) {
@@ -44,6 +46,10 @@ export function installDoors(world) {
     const pivot = new T.Group();
     pivot.position.set(d.x, d.y, d.z);
     pivot.rotation.y = d.angle;
+    if (d.kind === "slide" && d.building === "DC") {
+      frames.push({ pivot, leaves: davisSliders(pivot, d), d, opening: 0 });
+      continue;
+    }
     const posts = new Build(Infinity);
     const count = d.banks ?? (d.name === "2095" ? 2 : 1);
     const width = d.width / count;
@@ -286,7 +292,7 @@ export function installDoors(world) {
         const group = leaf.finish();
         group.position.set(centre + side * (d.single ? w * 0.5 : w), 0, 0);
         pivot.add(group);
-        leaves.push([group, side]);
+        leaves.push([group, side, { bank, width: w, depth: 0 }]);
       }
     }
     if (d.name === "2075") {
@@ -350,46 +356,7 @@ export function installDoors(world) {
 
     frames.push({ pivot, leaves, d, opening: 0 });
   }
-  const batches = collectDoors(world, frames);
-  return (player, dt, peers) => {
-    for (const frame of frames) {
-      const { d, leaves } = frame;
-      const near = (player.x - d.x) ** 2 + (player.z - d.z) ** 2 < 90 ** 2;
-      if (!near && !frame.opening) continue;
-      let target = 0;
-      const sense = (p) => {
-        if (Math.abs((p.y ?? 0) - d.y) > 2.0) return;
-        const dx = p.x - d.x,
-          dz = p.z - d.z;
-        const depth = dx * d.nx + dz * d.nz;
-        if (
-          Math.abs(depth) >= 4.9 ||
-          Math.abs(dx * d.nz - dz * d.nx) >= d.width * 0.5 + 1.05
-        )
-          return;
-        if (frame.opening < 0.003) frame.sign = depth > 0 ? -1 : 1;
-        target = 1;
-      };
-      if (!player.board) sense(player);
-      if (!target)
-        for (const peer of peers.values()) {
-          if (peer.zone === "world" && !peer.board) sense(peer);
-          if (target) break;
-        }
-      if (frame.opening === target) continue;
-      frame.opening = T.MathUtils.damp(
-        frame.opening,
-        target,
-        target ? 9 : 4,
-        dt,
-      );
-      if (Math.abs(target - frame.opening) < 0.0001) frame.opening = target;
-      for (const [leaf, side] of leaves)
-        leaf.rotation.y = side * (frame.sign || 1) * frame.opening * 1.52;
-      batches.update(frame);
-    }
-    batches.flush(player);
-  };
+  return driveDoors(world.walls, frames, collectDoors(world, frames));
 }
 
 // One latch-side vision light and a full-width crash bar. Orient the

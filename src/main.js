@@ -31,7 +31,7 @@ import { inMath, mcDoors, mathLabel } from "./mc-floor";
 import { loadModels } from "./models";
 import { loadCampus } from "./mobile-campus";
 import { sunDirection, shadowGrid } from "./daylight.js";
-import { groundPlan } from "./footprints";
+import { campusPlan } from "./footprints";
 import { dress } from "./set-dressing";
 import "./style.css";
 import { film } from "./film";
@@ -409,6 +409,11 @@ function proximity() {
         }
         study(interior.id, zone.name);
       });
+  } else if (doors.nearby(p)) {
+    offer("Open door", () => {
+      const key = doors.use(p);
+      if (key) network?.openDoor(key);
+    });
   } else {
     const place = entries.reduce(
       (a, b) => (!b.interior || (a && distance(a, p) < distance(b, p)) ? a : b),
@@ -794,6 +799,7 @@ function frame(now) {
     brake: touchBrake || down("Space", "autoBrake"),
   };
   while (acc >= fixed) {
+    if (!interior) doors.step(p, fixed, network.peers);
     if (libraryHall.lift.moving) libraryHall.lift.advance(p, fixed);
     else p.step(fixed, input, yaw, active.walls, !!interior);
     acc -= fixed;
@@ -812,7 +818,7 @@ function frame(now) {
     mathHall(p);
     libraryHall.update(p);
     studentHall(p);
-    doors(p, dt, network.peers);
+    doors.flush(p);
     world.track(dt, p, tone, network.clock());
     walkers(dt, p);
     flock(dt, p);
@@ -915,24 +921,7 @@ async function init() {
     ].map(load),
     document.fonts.ready,
   ]);
-  geo.buildings = geo.buildings
-    .map(([code, name, l, m, p]) => [code, name, l, m, groundPlan(code, p)])
-    .filter((a) => a[4].length > 2);
-  // Separate polygon for the detached southern wing below the service road.
-  geo.buildings.push([
-    "DC-S",
-    "Davis Centre south wing",
-    3,
-    "glass",
-    [
-      [215.79, -10.22],
-      [249.31, -10.2],
-      [249.39, 21.29],
-      [215.87, 21.27],
-      [215.79, -10.22],
-    ],
-  ]);
-  data = geo;
+  data = campusPlan(geo);
   // One small reflection source for all materials. The sky itself is a
   // solid clear colour, so it needs no cube conversion or HDR framebuffer.
   scene.environment = textures.glass.envMap;
@@ -976,6 +965,7 @@ async function init() {
     () => interior?.id || "world",
     () => panel.open || document.hidden,
     notify,
+    doors.use,
   );
   $("party").onclick = pause;
   pose = human(scene, student, p);
@@ -1001,7 +991,7 @@ async function init() {
   mathHall(p);
   libraryHall.update(p);
   studentHall(p);
-  doors(p, 0, network.peers);
+  doors.flush(p);
   refreshVisibility();
   world.sight(mobileGraphics);
   world.track(0, p, tone);
@@ -1019,6 +1009,7 @@ async function init() {
       enter,
       byId,
       network,
+      doors,
       world,
       scene,
       camera,

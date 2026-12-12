@@ -1,5 +1,10 @@
 import { DurableObject } from "cloudflare:workers";
-import { roomKey, playerNames, validSnapshot } from "../src/session.js";
+import {
+  roomKey,
+  playerNames,
+  validSnapshot,
+  validDoorRequest,
+} from "../src/session.js";
 export default {
   fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -70,6 +75,10 @@ export class CampusRoom extends DurableObject {
     try {
       state = JSON.parse(message);
     } catch {}
+    if (validDoorRequest(state, peer.state)) {
+      this.sendOthers(ws, "open", [state[1], peer.state]);
+      return;
+    }
     if (!validSnapshot(state)) {
       ws.close(1008, "Invalid state");
       return;

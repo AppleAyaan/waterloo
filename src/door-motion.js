@@ -1,0 +1,252 @@
+// A doorway owns one or more independent controls. A double leaf shares a
+// control, as do both pairs of automatic doors at each Davis vestibule.
+const reach = 1.52;
+const clearance = 0.035;
+const swing = Math.PI * 0.494;
+
+function point(d, u, v) {
+  return [d.x + u * d.nz + v * d.nx, d.z - u * d.nx + v * d.nz];
+}
+
+function prepare(walls, frame) {
+  const { d, leaves } = frame;
+  const sliding = d.kind === "slide";
+  const banks = new Map();
+  const layer = walls.between(d.y - 0.88, d.y + 1.58);
+  for (const [
+    leaf,
+    side,
+    { width, bank: pair, depth, slide: travel = 0 },
+  ] of leaves) {
+    const index = sliding ? 0 : pair;
+    const rest = leaf.position.x;
+    const first = sliding ? rest + side * width * 0.5 : rest;
+    const last = first - side * width;
+    if (!banks.has(index))
+      banks.set(index, {
+        key:
+          [d.x, d.z, d.y].map((n) => Math.round(n * 1000)).join("/") +
+          "/" +
+          index,
+        frame,
+        sliding,
+        panels: [],
+        left: Infinity,
+        right: -Infinity,
+        extent: 0,
+        amount: 0,
+        speed: 0,
+        hold: 0,
+        direction: 0,
+      });
+    const bank = banks.get(index);
+    bank.left = Math.min(bank.left, first, last);
+    bank.right = Math.max(bank.right, first, last);
+    bank.extent = Math.max(bank.extent, sliding ? travel : width);
+    const edge = layer.add(
+      point(d, first, depth),
+      point(d, last, depth),
+      clearance,
+      true,
+      sliding ? travel : width,
+    );
+    const panel = { leaf, side, rest, depth, travel, width, edge };
+    if (!sliding) edge.contact = (p, r) => backstep(bank, panel, p, r);
+    bank.panels.push(panel);
+  }
+  return banks.values();
+}
+
+// Pulling a door toward us requires a step back. Resolving against the
+// rotating face normal alone can instead shove us behind the hinge on
+// re-entry. Hold our lateral position and clear the rail or its round end.
+function backstep(bank, panel, p, radius) {
+  if (bank.speed <= 0) return false;
+  const {
+    frame: { d },
+    direction,
+  } = bank;
+  const { edge, side, width } = panel;
+  const dx = p.x - edge.x,
+    dz = p.z - edge.z;
+  const u = -side * (dx * d.nz - dz * d.nx);
+  const v = direction * (dx * d.nx + dz * d.nz);
+  const a = bank.amount * swing,
+    c = Math.cos(a),
+    s = Math.sin(a);
+  if (u <= 0 || v <= 0 || v * c < Math.min(u, width * c) * s) return false;
+  const tip = u - width * c;
+  const stop =
+    tip < -radius * s
+      ? (u * s + radius) / c
+      : width * s + Math.sqrt(Math.max(0, radius * radius - tip * tip));
+  p.x += d.nx * direction * (stop - v);
+  p.z += d.nz * direction * (stop - v);
+  return true;
+}
+
+function pose(bank) {
+  const {
+    frame: { d },
+    amount,
+    direction,
+    sliding,
+  } = bank;
+  for (const { leaf, side, rest, depth, travel, width, edge } of bank.panels) {
+    if (sliding) {
+      leaf.position.x = rest + side * amount * travel;
+      const u = leaf.position.x + side * width * 0.5;
+      edge.x = d.x + u * d.nz + depth * d.nx;
+      edge.z = d.z - u * d.nx + depth * d.nz;
+    } else {
+      const angle = side * direction * amount * swing;
+      leaf.rotation.y = angle;
+      // Rotate about the actual jamb. The free end of a closed leaf is
+      // at -side * width in local X, with +Z pointing out of the building.
+      const u = -side * width * Math.cos(angle);
+      const v = side * width * Math.sin(angle);
+      edge.dx = u * d.nz + v * d.nx;
+      edge.dz = -u * d.nx + v * d.nz;
+    }
+  }
+}
+
+function occupied(bank, p) {
+  const d = bank.frame.d;
+  if (!p || p.board || p.indoor || Math.abs((p.y ?? 0) - d.y) > 0.88)
+    return false;
+  const dx = p.x - d.x,
+    dz = p.z - d.z;
+  const u = dx * d.nz - dz * d.nx;
+  const v = dx * d.nx + dz * d.nz;
+  if (!bank.sliding) {
+    const depth = v * bank.direction;
+    return (
+      u > bank.left - 0.26 &&
+      u < bank.right + 0.26 &&
+      depth > -0.61 &&
+      depth < bank.extent + 0.38
+    );
+  }
+  // Beam between the doors and a short presence zone outside each pair.
+  // Extend that zone only along an approaching pedestrian's trajectory.
+  const inside = v < -d.vestibule;
+  const distance = inside ? -d.vestibule - v : v;
+  const vx = p.vx || 0,
+    vz = p.vz || 0;
+  const toward = (vx * d.nx + vz * d.nz) * (inside ? 1 : -1);
+  if (distance > Math.min(5.65, Math.max(2.05, toward * 0.98 + 0.33)))
+    return false;
+  const across =
+    distance <= 2.05 ? u : u + (vx * d.nz - vz * d.nx) * (distance / toward);
+  return across > bank.left - 0.28 && across < bank.right + 0.28;
+}
+
+// Limit acceleration, coast at a controlled speed and brake into each stop.
+// A reversal while closing carries the current velocity across the change.
+function advance(bank, open, dt) {
+  const { sliding, amount, extent } = bank;
+  const assisted = bank.frame.d.assist;
+  const remaining = open ? 1 - amount : amount;
+  if (!remaining && !bank.speed) return false;
+  const rate = sliding
+    ? (open ? 0.51 : 0.39) / extent
+    : open
+      ? assisted
+        ? 0.51
+        : 1.66
+      : 0.14 + 0.18 * Math.min(1, amount / 0.17);
+  const accel = sliding ? 2.3 / extent : assisted ? 1.4 : open ? 6.8 : 1.2;
+  const target =
+    Math.min(rate, Math.sqrt(2 * accel * remaining)) * (open ? 1 : -1);
+  const old = bank.speed;
+  bank.speed += Math.max(-accel * dt, Math.min(accel * dt, target - old));
+  bank.amount = Math.max(
+    0,
+    Math.min(1, amount + (old + bank.speed) * dt * 0.5),
+  );
+  if (bank.amount === 0 || bank.amount === 1) bank.speed = 0;
+  return bank.amount !== amount;
+}
+
+export function driveDoors(walls, frames, batches) {
+  const manual = new Map();
+  const active = new Set();
+  const dirty = new Set();
+  for (const frame of frames)
+    for (const bank of prepare(walls, frame)) {
+      if (bank.sliding) active.add(bank);
+      else manual.set(bank.key, bank);
+    }
+
+  function nearby(p, key) {
+    if (p.indoor || p.board) return;
+    let best,
+      score = Infinity;
+    // A keyed request is from another player. Use their precise door and
+    // tolerate only the millimetre rounding of network positions.
+    const slack = key ? 0.002 : 0;
+    for (const bank of key ? [manual.get(key)] : manual.values()) {
+      if (!bank || bank.hold > 0) continue;
+      const { d } = bank.frame;
+      const dx = p.x - d.x,
+        dz = p.z - d.z;
+      if (
+        Math.abs(dx) > d.width + reach ||
+        Math.abs(dz) > d.width + reach ||
+        Math.abs((p.y ?? 0) - d.y) > 0.88 + slack
+      )
+        continue;
+      const u = dx * d.nz - dz * d.nx;
+      if (u < bank.left - 0.12 - slack || u > bank.right + 0.12 + slack)
+        continue;
+      const v = dx * d.nx + dz * d.nz;
+      const offset = u - (bank.left + bank.right) / 2;
+      const dist = v * v + 0.34 * offset * offset;
+      if (dist > (reach + slack) ** 2 || dist >= score) continue;
+      score = dist;
+      best = bank;
+    }
+    return best;
+  }
+  function use(p, key) {
+    const bank = nearby(p, key);
+    if (!bank) return;
+    if (!bank.amount) {
+      const { d } = bank.frame;
+      const v = (p.x - d.x) * d.nx + (p.z - d.z) * d.nz;
+      bank.direction = d.swing ?? (v > 0 ? -1 : 1);
+    }
+    bank.hold = bank.frame.d.assist ? 4.25 : 2.15;
+    active.add(bank);
+    return bank.key;
+  }
+  function step(p, dt, peers) {
+    for (const bank of active) {
+      let present = occupied(bank, p);
+      if (!present && peers?.size)
+        for (const peer of peers.values()) {
+          if (peer.zone === "world" && occupied(bank, peer)) {
+            present = true;
+            break;
+          }
+        }
+      bank.hold = Math.max(
+        0,
+        bank.hold - dt,
+        present ? (bank.sliding ? 1.55 : 0.83) : 0,
+      );
+      if (advance(bank, bank.hold > 0, dt)) {
+        pose(bank);
+        dirty.add(bank.frame);
+      }
+      if (!bank.sliding && !bank.amount && !bank.hold) active.delete(bank);
+    }
+  }
+  function flush(p) {
+    for (const frame of dirty) batches.update(frame);
+    dirty.clear();
+    batches.flush(p);
+  }
+  return { nearby, use, step, flush };
+}

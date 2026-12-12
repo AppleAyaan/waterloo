@@ -56,3 +56,19 @@ export function validSnapshot(s) {
     (s[8] === 1 || s[8] === 0)
   );
 }
+
+// The server supplies the sender's last accepted pose, never a second
+// position in the request. Clients also check reach against their own jamb.
+export function validDoorRequest(event, state) {
+  return (
+    Array.isArray(event) &&
+    event.length === 2 &&
+    event[0] === "open" &&
+    typeof event[1] === "string" &&
+    /^-?\d{1,6}\/-?\d{1,6}\/-?\d{1,5}\/\d{1,2}$/.test(event[1]) &&
+    validSnapshot(state) &&
+    state[0] === "world" &&
+    state[4] < 3 &&
+    state[6] === 0
+  );
+}

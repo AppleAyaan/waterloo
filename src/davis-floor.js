@@ -5,10 +5,20 @@ import { flight, levelAt, stairEdges } from "./levels.js";
 const { PI } = Math;
 export const decks = [0.046, 4.23, 8.39];
 const annex = southWing(decks);
+// 1842G and 1841J have independent pairs of inner and outer tracks.
+// Width is the sliding opening in the 5.62 m glazed wall bay.
+const windLobbies = [
+  { x: 237.416, z: -108.95, angle: PI / 2 },
+  { x: 195.065, z: -108.64, angle: -PI / 2 },
+].map((location) => ({
+  ...location,
+  width: 2.68,
+  kind: "slide",
+  vestibule: 2.42,
+}));
 export const dcDoors = [
   ...southDoors(decks),
-  { x: 237.416, z: -108.95, angle: PI / 2, width: 3.26 },
-  { x: 195.065, z: -108.64, angle: -PI / 2, width: 3.26 },
+  ...windLobbies,
   { x: 198.68, z: -156.524, angle: PI, width: 2.8 },
   { x: 234.18, z: -156.524, angle: PI, width: 2.8 },
   ...[157.36, 167.46, 192.98].map((x) => ({
@@ -23,6 +33,7 @@ export const dcDoors = [
     angle: PI,
     width: 2.22,
     library: true,
+    assist: true,
   })),
 ].map((d) => ({ building: "DC", y: 0.046, ...d }));
 // 2832 rises towards Chemistry 2. Only feet already above the lane can
@@ -86,6 +97,29 @@ export function davisSurface(x, z, y = 0) {
 }
 export function davisWalls(walls) {
   annex.walls(walls);
+  const entry = walls.between(-0.83, 2.211);
+  for (const { x, z, angle, vestibule } of windLobbies) {
+    const s = Math.sign(angle);
+    // The two long posts are next to the library on both approaches.
+    for (const offset of [0.85, 3.862]) {
+      const u = x + s * offset;
+      entry.add([u, z + 2.123], [u, z + 2.123], 0.16);
+      entry.add([u, z - 2.031], [u, z - 2.031], 0.12);
+    }
+    const light = [x + s * 4.779, z + 5.27];
+    entry.add(light, light, 0.19);
+    // Stationary glass on both sides and across the ends. The four
+    // sliding panes are owned by the same controller as their visuals.
+    const outer = x - s * 0.081;
+    const inner = x - s * (vestibule - 0.081);
+    for (const side of [-1, 1]) {
+      const jamb = z + side * 1.343;
+      const corner = z + side * 2.776;
+      entry.add([outer, jamb], [outer, corner], 0.043);
+      entry.add([outer, corner], [inner, corner], 0.049);
+      entry.add([inner, corner], [inner, jamb], 0.043);
+    }
+  }
   const upper = walls.between(2.327, 10.051);
   const mezz = walls.between(2.631, 5.995);
   const third = walls.between(7.139, 10.112);

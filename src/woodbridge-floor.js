@@ -63,6 +63,9 @@ export const e6Doors = [
       floor: i + 1,
       single: true,
       kind: "split",
+      // At 1804 and 1808 the door is immediately alongside the turn.
+      // Keep its sweep clear of the treads.
+      swing: 1,
     })),
   ),
   {

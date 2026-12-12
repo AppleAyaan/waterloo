@@ -32,32 +32,30 @@ export class Walls {
     Object.assign(layer, { cells: this.cells, lowY, highY });
     return layer;
   }
-  add(a, b, r = 0, high = true) {
-    const [x, z] = a,
-      [u, v] = b;
+  // Index the entire travel of a moving panel once. All touched cells
+  // reference the same segment so the camera and feet see the same edge.
+  add(a, b, r = 0, high = true, travel = 0) {
+    const [x, z] = a, [u, v] = b;
+    const margin = 1 + r + travel;
+    const edge = {
+      x, z, dx: u - x, dz: v - z, r, high,
+      lowY: this.lowY, highY: this.highY,
+    };
     for (
-      let i = Math.floor((Math.min(x, u) - r - 1) / 10);
-      i <= Math.floor((Math.max(x, u) + r + 1) / 10);
+      let i = Math.floor((Math.min(x, u) - margin) / 10);
+      i <= Math.floor((Math.max(x, u) + margin) / 10);
       i++
     )
       for (
-        let j = Math.floor((Math.min(z, v) - r - 1) / 10);
-        j <= Math.floor((Math.max(z, v) + r + 1) / 10);
+        let j = Math.floor((Math.min(z, v) - margin) / 10);
+        j <= Math.floor((Math.max(z, v) + margin) / 10);
         j++
       ) {
         const key = i * 10000 + j;
         if (!this.cells.has(key)) this.cells.set(key, []);
-        this.cells.get(key).push({
-          x,
-          z,
-          dx: u - x,
-          dz: v - z,
-          r,
-          high,
-          lowY: this.lowY,
-          highY: this.highY,
-        });
+        this.cells.get(key).push(edge);
       }
+    return edge;
   }
   poly(p) {
     for (let i = 1; i < p.length; i++) this.add(p[i - 1], p[i]);
@@ -93,6 +91,7 @@ export class Walls {
       if (d < r + s.r) {
         if (camera) return true;
         hit = true;
+        if (s.contact?.(p, r + s.r)) continue;
         p.x += dx * ((s.r + r) / Math.max(d, 0.00001) - 1);
         p.z += dz * ((s.r + r) / Math.max(d, 0.00001) - 1);
       }
