@@ -1,3 +1,4 @@
+import { acousticTile } from "./acoustic";
 import * as T from "three";
 import { textures } from "./build";
 
@@ -63,6 +64,21 @@ export async function loadModels(loader) {
         }
         if (name === "Roof laminate" || name === "Extruded graphite fins")
           o.material.side = T.DoubleSide;
+        if (name === "Union brick" || name === "Dark textured union masonry") {
+          o.material = textures.brick.clone();
+          o.material.normalScale.setScalar(0.42);
+          if (name === "Union brick")
+            o.material.color.setRGB(1.36, 1.269, 1.04);
+          else o.material.color.setRGB(0.425, 0.455, 0.484);
+        }
+        if (name === "Opal pendant lens") {
+          o.material.emissive.set(0xffc57d);
+          o.material.emissiveIntensity = 2.4;
+        }
+        if (name === "Polycarbonate light wells") {
+          o.material.emissive.set(0xfff8e6);
+          o.material.emissiveIntensity = 0.94;
+        }
         if (name === "Waterstruck clay") o.material = textures.clay;
         if (name === "Ironspot clay brick") o.material = textures.ironspot;
         if (name === "Board formed concrete") o.material = textures.stone;
@@ -195,27 +211,14 @@ export async function loadModels(loader) {
         ) {
           // Lay-in mineral panels on a 24 inch suspension grid. Use the
           // underside only, with pixel coverage at the joint in the distance.
-          o.material.onBeforeCompile = (shader) => {
-            shader.vertexShader =
-              "varying vec3 ceilingPoint;\n" +
-              shader.vertexShader.replace(
-                "#include <worldpos_vertex>",
-                "#include <worldpos_vertex>\nceilingPoint=(modelMatrix*vec4(transformed,1.)).xyz;",
-              );
-            shader.fragmentShader =
-              "varying vec3 ceilingPoint;\n" +
-              shader.fragmentShader.replace(
-                "#include <normal_fragment_begin>",
-                `#include <normal_fragment_begin>
-                vec3 facing=(vec4(normal,0.)*viewMatrix).xyz;
-                vec2 coords=ceilingPoint.xz/0.6096;
-                vec2 fw=max(fwidth(coords),vec2(.0001));
-                vec2 sides=abs(fract(coords+.5)-.5);
-                vec2 seams=1.-smoothstep(vec2(.004)-fw*.5,vec2(.008)+fw*.5,sides);
-                seams*=min(vec2(1.),vec2(.012)/fw);
-                if(facing.y<-.97)diffuseColor.rgb*=1.-.379*max(seams.x,seams.y);`,
-              );
-          };
+          o.material.onBeforeCompile = acousticTile;
+        }
+        if (name === "Viridian insulating units") {
+          o.material = textures.atrium.clone();
+          o.material.color.set(0x428f8f);
+          o.material.envMapIntensity = 1.18;
+          o.material.roughness = 0.124;
+          o.material.opacity = 0.384;
         }
         if (name === "Internal glass") {
           o.material.color.set(0x56636e);
@@ -231,6 +234,7 @@ export async function loadModels(loader) {
           "Clear interior glazing",
           "Blue stair laminate",
           "Atrium laminate",
+          "Viridian insulating units",
           "Skylight frit",
         ].includes(name);
         o.receiveShadow = true;

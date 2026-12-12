@@ -1,4 +1,3 @@
-import { greatHall, lowerHall } from "./student-centre";
 import { furnish } from "./furnishings";
 import * as T from "three";
 import { PI, textures as t } from "./build";
@@ -313,7 +312,7 @@ export function arcades(b) {
   }
 }
 // Counter components use shop-local metres. All counters are approachable on +Z.
-function counter(b, s, x, z, w, face = 0, dc = false) {
+export function counter(b, s, x, z, w, face = 0, dc = false) {
   const dcTim = dc && s.kind === "tim";
   const c = Math.cos(face),
     r = Math.sin(face);
@@ -578,9 +577,6 @@ export function fitOut(b, place, actions, layout, table, couch) {
     install(list[0], 33.18, -6.969, 5.14, Math.PI);
     install(list[1], -23.955, 5.998, 7.638);
   } else if (id === "LIB") install(list[0], 11, 8, 6.8);
-  else if (id === "SLC")
-    greatHall(b, list, install, table, couch, actions, layout);
-  else if (id === "SLCB") lowerHall(b, list, install, table);
   else {
     list.forEach((s, i) =>
       install(s, (i - (list.length - 1) / 2) * 7.45, -7.06, 7.21),

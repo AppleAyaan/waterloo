@@ -1,3 +1,4 @@
+import { perimeter as studentPerimeter } from "./student-floor.js";
 import { quantum } from "./quantum";
 import { science } from "./science";
 import { federation } from "./federation";
@@ -224,6 +225,7 @@ export function architecture(b, data) {
       continue;
     }
     if (code === "MC") mathPerimeter(b.walls.between(-1.36, 3.927), p);
+    else if (code === "SLC") studentPerimeter(b.walls);
     else if (code !== "DC") b.walls.poly(p);
     if (name === "Univ of Waterloo Interlocking") continue;
     if (!code && plazaShell(name, p)) continue;

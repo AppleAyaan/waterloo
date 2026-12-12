@@ -72,10 +72,28 @@ export function thirdFloor(b, { wall, table, zone }) {
   door(-12.66, -9.08, 0, "3026");
   door(13.35, -9.08, 0, "3034");
   door(16.21, -19.57, 0, "3038");
-  mass(-41.65, -32.4, -24.21, 12.24);
+  mass(-40.22, -32.4, -24.21, 12.24);
   door(-32.4, -2.68, PI / 2, "3015");
-  mass(-41.65, -32.4, 19.34, 24.65);
-  door(-32.4, 21.49, PI / 2, "3012A");
+  // 3102 projects in front of the 3089 stair. Leave the passage on
+  // the north side clear from the double doors into gallery 3085.
+  mass(-38.913, -33.891, 19.19, 24.65);
+  mass(-38.913, -36.159, 16.787, 19.19);
+  mass(-33.891, -30.9, 20.661, 24.65);
+  mass(-31.642, -29.218, 16.348, 20.661);
+  mass(-31.642, -28.72, 20.661, 24.65);
+  door(-37.58, 16.787, PI, "3102");
+  door(-34.878, 19.19, PI, "3089   /   Stairs");
+  door(-30.466, 16.348, PI, "3071");
+  b.sign(
+    -35.02,
+    2.91,
+    12.261,
+    3.27,
+    0.385,
+    0,
+    "← SLC    |    3085 →",
+    "#28262b",
+  );
   // MC 3009 opens to 3085 across from the labs. Keep the actual shop
   // footprint and leave a continuous aisle in front of the counter.
   mass(-28.72, -28.39, 3.38, 12.04);

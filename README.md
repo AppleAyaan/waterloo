@@ -16,6 +16,10 @@ Start at the Davis Centre. Walk straight toward the red entrance structure to fi
 
 On phones, rotate to landscape. Move or steer with the left stick and look around with the right one. Tap Run to toggle sprinting. The Wave button turns gold when an action is available. On a scooter, push the left stick forward to accelerate, hold Brake to stop and tap Park. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
 
+## From Mathematics to the Student Life Centre
+
+From the MC third floor walk north from 3085 and take the dogleg into the green glass bridge. At the SLC end, take the six steps or parallel ramp toward the Black & Gold Room. The central stairs at the food court connect the lower atrium, Brubakers, the bridge level and Lounge on 3. The ground-floor route leads through the multipurpose room to the Great Hall and the ramp beside Flock Stop. There is also a separate lower approach beside the Bike Centre. All 21 SLC service points are searchable on the map. See the [references and limits](public/credits.md#student-life-centre) and [in-game views](docs/views.md#inside-the-student-life-centre).
+
 ## Walking through Science
 
 Fast travel to Science Teaching Complex and continue past the Ring Road doors. Take the short flight down to the Timeline of Elements or turn right past the opening into the main commons. Enter STC 1012 from the front and walk up its aisles to the second floor. Follow the window wall back on the ground floor for Starbucks. The stairs in the atrium reach both upper galleries. Biology 2 has its own outdoor entrance and connects to STC on three levels.
@@ -69,9 +73,9 @@ The Cloudflare Vite plugin builds the static assets under .cloudflare/output. Wi
 
 ## Lighting interiors
 
-Science, QNC and Mathematics each use a local volume of baked indirect light. Two volumes can overlap on the connecting bridges. The browser requests the compressed grid on approach. The two channels store intensity and warmth. Sun shadows stay dynamic. Player and visitor heights travel with the pose so two players in the same stairwell can be on different floors.
+Science, QNC, Mathematics and the Student Life Centre each use a local volume of baked indirect light. Two volumes can overlap on the connecting bridges. The browser requests the compressed grid on approach. The two channels store intensity and warmth. Sun shadows stay dynamic. Player and visitor heights travel with the pose so two players in the same stairwell can be on different floors.
 
-After changing the geometry, start the dev server and run `node scripts/lighting/capture.mjs science` from a second terminal with Chrome and uv available. It gathers the loaded triangles, uses Embree to check visibility of the light sources in `scripts/lighting/science.py`, then writes `public/art/science.volume`. Use `node scripts/lighting/capture.mjs quantum` for QNC and `node scripts/lighting/capture.mjs mathematics` for MC. The checked-in volumes are sufficient to run the game.
+After changing the geometry, start the dev server and run `node scripts/lighting/capture.mjs science` from a second terminal with Chrome and uv available. It gathers the loaded triangles, uses Embree to check visibility of the light sources in `scripts/lighting/science.py`, then writes `public/art/science.volume`. Use `node scripts/lighting/capture.mjs quantum` for QNC, `node scripts/lighting/capture.mjs mathematics` for MC and `node scripts/lighting/capture.mjs student` for SLC. The checked-in volumes are sufficient to run the game.
 
 ## Rebuilding the geographic data
 

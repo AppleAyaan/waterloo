@@ -813,7 +813,7 @@ const slc = [
     "Soda",
     "Convenience",
   ),
-  { ...gear, name: "W Store Essentials" },
+  desk("W Print", "231f20", "ffd24c", "Self-serve printing"),
   tea(
     "Jugo Juice",
     "52275e",
@@ -889,11 +889,11 @@ export const outlets = {
       "Scarf",
       "Second-hand clothing",
     ),
-    desk("Bank", "502337", "fff1db", "Banking services"),
+    desk("CIBC", "922043", "fff1db", "Banking services"),
     desk("Physiotherapy", "234b69", "f0f4f3", "Reception"),
-    desk("Dental Office", "508a86", "ffffff", "Reception"),
+    desk("Campus Dentist", "508a86", "ffffff", "Reception"),
     retail(
-      "Pharmacy",
+      "Student Health Pharmacy",
       "14503c",
       "f1f3ed",
       "Hand cream",

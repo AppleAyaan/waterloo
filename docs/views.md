@@ -124,3 +124,23 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 ![Bridge along the east shore of Strauss Lake](views/strauss.jpg)
 
 ![Willow and picnic table from the west path](views/willow.jpg)
+
+## Inside the Student Life Centre
+
+![Green skywalk from MC toward the SLC](views/SLC-skywalk.jpg)
+
+![Second-floor ramp and stair toward the Black & Gold Room](views/SLC-ramp.jpg)
+
+![Great Hall under the sixteen pendant lights](views/SLC-hall.jpg)
+
+![Multipurpose room from the Marketplace](views/SLC-market.jpg)
+
+![The three storefronts above the Lower Atrium](views/SLC-food.jpg)
+
+![Student Health Pharmacy below the food court](views/SLC-pharmacy.jpg)
+
+![The two separate entrances in the Bike Centre lane](views/SLC-bike.jpg)
+
+![CIBC, Thrift and the corridor from the lockers](views/SLC-thrift.jpg)
+
+![Lounge on 3 looking across the curved green roof](views/SLC-lounge.jpg)

@@ -44,9 +44,13 @@ def shade(points):
     # Always retain a little fill on the unlit side of the building.
     energy = np.full_like(open_space, .65)
     warmth = np.full_like(open_space, .107)
+    # Skip lamps whose reach misses this entire slab.
+    first_z, last_z = points[0,2], points[-1,2]
     for x, y, z, intensity, tint, radius in lamps:
-        delta = np.array([x,y,z], np.float32) - points
         reach = 19 if radius > 2 else 9
+        if z < first_z - reach or z > last_z + reach:
+            continue
+        delta = np.array([x,y,z], np.float32) - points
         dsq = np.einsum("ij,ij->i", delta, delta)
         where = np.flatnonzero((dsq < reach ** 2) & (delta[:,1] > -.7))
         if not len(where):

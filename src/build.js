@@ -341,7 +341,7 @@ export class Build {
       );
     }
   }
-  floor(p, h, m, holes = []) {
+  floor(p, h, m, holes = [], underside = false) {
     if (p.length < 3) return;
     const ring = (q) => q.map(([x, z]) => new T.Vector2(x, z));
     const pts = ring(p),
@@ -354,7 +354,9 @@ export class Build {
       m,
       vertices,
       // Earcut winds counterclockwise in XY. Swapping Y for Z flips the normal.
-      triangles.flatMap(([a, b, c]) => [a, c, b]),
+      underside
+        ? triangles.flat()
+        : triangles.flatMap(([a, b, c]) => [a, c, b]),
     );
   }
   wall(a, b, base, h, m) {

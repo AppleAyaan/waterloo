@@ -1,3 +1,4 @@
+import { union, mainLevel, flex } from "./student-floor.js";
 import { fed, fedDoors } from "./federation-floor.js";
 import { outlets, storefronts } from "./directory.js";
 // Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
@@ -62,9 +63,13 @@ byId.STC.walkIn = [-19.031, 47.925];
 byId.DC.walkIn = [233.2, -108.95];
 byId.FED.walkIn = fed.point(25.864, -2.641);
 byId.AHS.walkIn = [-22.54, -354.09];
+byId.SLC.walkIn = [-23.67, -111];
+byId.SLC.walkHeight = mainLevel;
 byId.SLCB = {
   ...byId.SLC,
   id: "SLCB",
+  walkIn: union.point(-12.88, 20.877),
+  walkHeight: flex,
   name: "Student Life Centre · Lower level",
   interior: "SLC · Lower level",
 };
@@ -120,13 +125,4 @@ export function arrival(place, exit = false) {
   };
 }
 
-// Secondary approaches share the destination but retain the door for the return trip.
-export const entries = [
-  ...places.filter((p) => p.interior && !p.walkIn),
-  { ...byId.SLC, x: -18.33, z: -145.35, angle: Math.PI / 2 + 0.017 },
-  { ...byId.SLC, x: -18.83, z: -175.82, angle: Math.PI / 2 + 0.052 },
-  { ...byId.SLC, x: -41.65, z: -171.78, angle: -Math.PI / 2 },
-  { ...byId.SLC, x: -93.24, z: -121.44, angle: -2.325 },
-  { ...byId.SLC, x: -101.08, z: -103.26, angle: -2.325 },
-  { ...byId.SLC, x: -80.28, z: -77.67, angle: -0.754 },
-];
+export const entries = places.filter((p) => p.interior && !p.walkIn);

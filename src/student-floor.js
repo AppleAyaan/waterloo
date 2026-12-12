@@ -1,0 +1,449 @@
+import { axes, onPlan, floorWalls } from "./plan.js";
+import { flight, stairEdges } from "./levels.js";
+import { third } from "./math-link.js";
+
+// The north end of MC 03 has a dogleg above 2075. The two runs of glazing
+// there are perpendicular to one another. Only the long leg changes grade.
+export const balcony = 4.496;
+export const pathThree = {
+  start: -18.448,
+  turn: 33.742,
+  end: 38.717,
+  north: -149.038,
+  south: -144.947,
+};
+export const bents = [-9.163, 1.923, 13.009, 24.095];
+export function bridgeLevel(x) {
+  const { start, turn } = pathThree;
+  return (
+    balcony +
+    (third - balcony) * Math.max(0, Math.min(1, (x - start) / (turn - start)))
+  );
+}
+export function onStudentBridge(x, z, y) {
+  const { start, turn, end, north, south } = pathThree;
+  return (
+    y > 3.73 &&
+    x >= start - 0.21 &&
+    x <= end + 0.09 &&
+    z >= north &&
+    z <= (x < turn ? south : -140.5)
+  );
+}
+// The four corner returns and original west wing register on the published
+// 1:300 plan at 0.08030 m per pixel on a 1738px-wide copy of schedule B.
+// Use two frames. The expansion turns away from the old Campus Centre grid.
+export const union = axes(-71.75, -105.36, -0.754);
+export const mainLevel = 0.052,
+  flex = -3.468,
+  flock = -0.562,
+  lounge = 8.361,
+  upperNorth = 5.534;
+const side = Math.PI / 2;
+const old = (u, v, a, w, y = mainLevel, inside = false) =>
+  union.door("SLC", u, v, a, w, y, inside);
+const plaza = axes(-41.24, -181.13, Math.atan2(-21.35, 1.25));
+const path3 = axes(-55.699, -194.673, -0.754);
+export const studentDoors = [
+  { ...old(12.858, 25.96, 0, 3.674, flock), banks: 2, name: "1501" },
+  { ...old(12.858, 21.781, 0, 3.674, flock, true), banks: 2, name: "1502" },
+  { ...old(-26.668, 2.993, -side, 3.224), banks: 2, name: "1510" },
+  { ...old(-19.959, 21.616, -side, 2.114, flex), name: "Bike lane" },
+  {
+    ...old(-19.959, 23.66, -side, 1.225, flex),
+    single: true,
+    name: "Bike Centre",
+  },
+  {
+    ...old(-14.938, 21.616, -side, 2.114, flex, true),
+    name: "Lower vestibule",
+  },
+  { ...old(33.95, -14.825, side, 3.196), banks: 2, name: "Bomber patio" },
+  old(-5.697, -24.971, Math.PI, 2.089, mainLevel, true),
+  old(5.426, -24.971, Math.PI, 2.089, mainLevel, true),
+  old(-5.697, -14.564, 0, 2.089, mainLevel, true),
+  old(5.426, -14.564, 0, 2.089, mainLevel, true),
+  {
+    building: "SLC",
+    name: "Garden",
+    x: -23.67,
+    z: -106.573,
+    y: mainLevel,
+    angle: 0,
+    width: 4.049,
+    banks: 2,
+  },
+  {
+    building: "SLC",
+    name: "Green",
+    x: -18.458,
+    z: -147.08,
+    y: mainLevel,
+    angle: side + 0.0175,
+    width: 3.812,
+    banks: 2,
+  },
+  {
+    building: "SLC",
+    name: "Path 3",
+    x: -19.049,
+    z: -175.824,
+    y: mainLevel,
+    angle: side + 0.056,
+    width: 3.89,
+    banks: 2,
+  },
+  {
+    building: "SLC",
+    name: "PAC",
+    x: -21.97,
+    z: -207.094,
+    y: mainLevel,
+    angle: side + 0.096,
+    width: 3.766,
+    banks: 2,
+  },
+  ...[2.105, 5.815, 9.523].map((d) => ({
+    ...plaza.door("SLC", d, 0, 0, 3.223, mainLevel),
+    banks: 2,
+  })),
+  { ...path3.door("SLC", 16.124, 0, 0, 3.35, mainLevel), banks: 2 },
+];
+const l = (...xz) => union.local(...xz);
+const northHalf = [
+  [-19.197, -34.724],
+  l(-63.06, -144.96),
+  l(-54.52, -156.13),
+  l(-50.53, -153.39),
+  l(-39.99, -159.78),
+  l(-41.24, -181.13),
+  l(-55.699, -194.673),
+  l(-46.94, -203.98),
+  l(-53.45, -210.09),
+  l(-27.36, -236.45),
+  l(-22.48, -236.36),
+  l(-22.264, -210.16),
+  l(-18.961, -175.823),
+  l(-18.364, -141.737),
+];
+// The slab turns inward at 1502 to leave room for the short ramp beside
+// Flock Stop. The old alcove at the other end lies below street level.
+export const groundPlate = [
+  [-20, 19.294],
+  [-26.779, 19.294],
+  [-26.779, 10.01],
+  [-25.208, 10.01],
+  [-25.208, 7.591],
+  [-26.668, 7.591],
+  [-26.668, -6.787],
+  [-25.667, -6.787],
+  [-25.667, -9.107],
+  [-32.01, -9.107],
+  [-32.01, -24.974],
+  [-21.94, -24.974],
+  [-21.94, -30.969],
+  [-19.197, -30.969],
+  ...northHalf,
+  l(-19.686, -141.736),
+  l(-19.661, -106.59),
+  l(-27.079, -106.573),
+  [36.56, -26.639],
+  [35.054, -25.089],
+  [35.054, -23.192],
+  [33.95, -23.192],
+  [33.95, -10.954],
+  [29.847, -10.954],
+  [29.847, -7.033],
+  [35.476, -7.033],
+  [35.476, -0.781],
+  [33.94, -0.781],
+  [33.94, 1.489],
+  [35.476, 1.489],
+  [35.476, 7.767],
+  [34.648, 7.767],
+  [34.648, 8.978],
+  [36.482, 8.978],
+  [36.482, 12.282],
+  [34.849, 12.282],
+  [34.849, 28.435],
+  [15.434, 28.435],
+  [15.434, 25.96],
+  [10.926, 25.96],
+  [10.926, 27.543],
+  [4.04, 27.543],
+  [4.04, 25.952],
+  [-3.93, 25.952],
+  [-3.93, 27.524],
+  [-10.737, 27.524],
+  [-10.737, 28.171],
+  [-20, 28.59],
+];
+export const westApproach = [
+  [-13.388, -32.841],
+  [-13.388, -37.968],
+  [-8.338, -47.964],
+  [-2.979, -54.929],
+  [5.382, -54.929],
+  [11.346, -49.311],
+  [11.346, -28.48],
+  [9.17, -28.48],
+  [9.17, 20.062],
+  [5.52, 20.062],
+  [5.52, 23.294],
+  [-11.347, 23.294],
+  [-11.347, 24.716],
+  [-19.949, 24.716],
+  [-19.949, 19.31],
+  [-16.187, 19.31],
+  [-16.187, -9.223],
+  [-13.388, -9.223],
+];
+// 1520 rises along the back of the Marketplace. A person at the same X/Z
+// can be walking the three flights, on the floor below, or above the stairs.
+export const risers = [
+  flight(
+    [-2.128, flex, -33.043],
+    [-10.258, mainLevel, -33.043],
+    2.223,
+    22,
+    1.468,
+  ),
+  flight(
+    [-2.128, mainLevel, -33.043],
+    [-10.258, balcony, -33.043],
+    2.223,
+    26,
+    0.94,
+  ),
+  flight(
+    [-2.128, balcony, -33.043],
+    [-10.258, lounge, -33.043],
+    2.223,
+    24,
+    1.158,
+  ),
+];
+export const eye = [
+  [-10.262, -31.926],
+  [-10.262, -34.152],
+  [-6.893, -36.387],
+  [-4.335, -39.464],
+  [-2.034, -44.295],
+  [0.055, -45.854],
+  [2.644, -44.781],
+  [6.613, -41.799],
+  [8.737, -38.197],
+  [9.79, -34.893],
+  [9.79, -34.157],
+  [-2.128, -34.157],
+  [-2.128, -31.926],
+];
+export const foyerStair = flight(
+  [13.988, mainLevel, 18.182],
+  [13.988, flock, 19.532],
+  2.794,
+  4,
+);
+export const foyerRamp = flight(
+  [11.546, mainLevel, 12.026],
+  [11.546, flock, 19.532],
+  1.992,
+  12,
+);
+export const wingSteps = flight(
+  [-23.873, balcony, -158.328],
+  [-23.873, upperNorth, -160.194],
+  3.671,
+  6,
+);
+export const wingRamp = flight(
+  [-20.448, balcony, -158.328],
+  [-20.448, upperNorth, -174.086],
+  1.568,
+  23,
+  1.514,
+);
+export const fromCourt = flight(
+  [-44.231, flex, 3.386],
+  [-39.016, mainLevel, 3.386],
+  8.535,
+  20,
+);
+export const dock = [
+  [-51.691, -0.882],
+  [-39.015, -0.882],
+  [-39.015, 7.653],
+  [-26.668, 7.653],
+  [-26.668, 19.294],
+  [-19.946, 19.294],
+  [-19.946, 25.688],
+  [-37.654, 25.688],
+  [-37.654, 38.478],
+  [-51.691, 38.478],
+];
+export const cuts = [
+  [
+    ...dock.slice(0, 6),
+    [-16.187, 19.294],
+    [-16.187, -9.223],
+    [-13.388, -9.223],
+    [-13.388, -37.968],
+    [-8.338, -47.964],
+    [-2.979, -54.929],
+    [5.382, -54.929],
+    [11.346, -49.311],
+    [11.346, -28.48],
+    [9.17, -28.48],
+    [9.17, 11.771],
+    [15.433, 11.771],
+    [15.433, 30.196],
+    [10.91, 30.196],
+    [10.91, 25.688],
+    ...dock.slice(7),
+  ].map((p) => union.point(...p)),
+];
+export function driveway(v) {
+  return flex * Math.max(0, Math.min(1, (38.478 - v) / 12.79));
+}
+export function entryY(v) {
+  return flock * Math.max(0, Math.min(1, (30.196 - v) / 4.236));
+}
+export function studentLevel(x, z, y) {
+  if (x < -141 || x > 39 || z < -236.7 || z > -59) return;
+  if (onStudentBridge(x, z, y)) return bridgeLevel(x);
+  if (x > -18.29) return;
+  const [u, v] = union.local(x, z);
+  if (v >= -0.882 && v <= 38.478 && u <= -19.9 && onPlan(u, v, dock)) {
+    if (v < 7.653 && u > -44.231) return fromCourt.surface(u + 44.231);
+    return driveway(v);
+  }
+  if (u >= 10.54 && u <= 15.438 && v >= 12.026 && v <= 30.196) {
+    if (v >= 25.96) return entryY(v);
+    if (v >= 19.532) return flock;
+    if (u < 12.568) return foyerRamp.surface(v - 12.026);
+    return foyerStair.surface(v - 18.182);
+  }
+  if (!onPlan(u, v, groundPlate)) return;
+  if (u >= -10.268 && u <= -2.121 && v >= -34.17 && v <= -31.92)
+    for (const r of risers) {
+      const value = r.sample(u, v, y);
+      if (value !== undefined) return value;
+    }
+  if (y < -1.73) return flex;
+  if (y < 2.274) return mainLevel;
+  if (y > 6.96) return lounge;
+  if (z <= -158.328 && x >= -26.005) {
+    if (x > -21.574 && z >= -174.086) return wingRamp.surface(-z - 158.328);
+    return wingSteps.surface(-z - 158.328);
+  }
+  if (z < -160.19) return upperNorth;
+  return balcony;
+}
+export function studentLocation(x, z, y) {
+  if (onStudentBridge(x, z, y)) return "SLC 2 / MC 3 · Bridge";
+  if (x < -107 || x > -18.293 || z < -236.7 || z > -59) return "";
+  const [u, v] = union.local(x, z);
+  if (!onPlan(u, v, groundPlate)) return "";
+  if (u >= -10.27 && u <= -2.119 && v >= -34.17 && v <= -31.92)
+    return "SLC · Marketplace stairs";
+  if (y < -1.33) return v < -25 ? "SLC · Lower Atrium" : "SLC · Lower level";
+  if (y > 7.26) return "SLC · Lounge on 3";
+  if (y > 3.26) return z < -163 ? "SLC · Black & Gold" : "SLC · Second floor";
+  if (z < -158) return "SLC · PAC expansion";
+  if (v < -30) return "SLC · Brubakers";
+  if (u > 15.12 && v < 6.992 && v > -24) return "SLC · The Bomber";
+  if (v < -14.59 && Math.abs(u) < 10.562 && v > -24.92)
+    return "SLC · Multipurpose Room";
+  return "Student Life Centre · Great Hall";
+}
+// Split each exterior segment at its measured door position. A moving
+// door can share an X/Z with a solid window on a different floor.
+export function rim(walls, points, doors, closed = true) {
+  for (let i = 0; i < (closed ? points.length : points.length - 1); i++) {
+    const a = points[i],
+      b = points[(i + 1) % points.length];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < 0.005) continue;
+    const c = (b[0] - a[0]) / len,
+      s = (b[1] - a[1]) / len;
+    let start = 0;
+    const at = (t) => [a[0] + c * t, a[1] + s * t];
+    const clear = [];
+    for (const door of doors) {
+      const x = door.x - a[0],
+        z = door.z - a[1],
+        dist = c * x + s * z;
+      if (
+        Math.abs(c * z - s * x) > 0.34 ||
+        Math.abs(Math.sin(door.angle) * c + Math.cos(door.angle) * s) > 0.12
+      )
+        continue;
+      const h = door.width / 2 - 0.084;
+      if (dist + h <= 0 || dist - h >= len) continue;
+      clear.push([dist - h, dist + h]);
+    }
+    for (const [left, right] of clear.sort((a, b) => a[0] - b[0])) {
+      if (left > start) walls.add(at(start), at(left));
+      start = Math.max(start, right);
+    }
+    if (start < len) walls.add(at(start), b);
+  }
+}
+export function perimeter(w) {
+  rim(
+    w.between(-0.911, 1.86),
+    groundPlate.map((p) => union.point(...p)),
+    studentDoors.filter((d) => !d.internal && d.y > -1),
+  );
+  rim(
+    w.between(-4.01, -1.824),
+    westApproach.map((p) => union.point(...p)),
+    studentDoors.filter((d) => !d.internal && d.y < -1),
+  );
+  for (const f of [...risers, foyerRamp, foyerStair, fromCourt]) {
+    const mapped = { ...f, at: (u, v) => union.point(...f.at(u, v)) };
+    stairEdges(w, mapped);
+  }
+  for (const f of [wingSteps, wingRamp]) stairEdges(w, f);
+  const land = floorWalls(w.between(-4, 1.72), union);
+  land.add([-19.95, 19.294], [-39.015, 19.294]);
+  land.add([-37.654, 25.688], [-19.94, 25.688]);
+  land.add([-19.949, 24.716], [-19.949, 25.688]);
+  land.add([-37.654, 25.688], [-37.654, 38.478]);
+  land.add([-51.691, 38.478], [-51.691, -0.882]);
+  land.add([-51.691, -0.882], [-39.015, -0.882]);
+  land.add([-39.015, 7.653], [-26.668, 7.653]);
+  land.add([-26.668, 7.653], [-26.668, 19.294]);
+  const g = floorWalls(w.between(-0.81, 1.649), union);
+  g.add([10.91, 25.96], [10.91, 30.196]);
+  g.add([15.43, 25.96], [15.43, 30.196]);
+  g.add([10.55, 12.025], [10.55, 25.97]);
+  g.add([15.389, 17.619], [15.389, 25.97]);
+  for (const u of [11.009, 14.699])
+    g.add([u, 21.781], [u < 12 ? 10.55 : 15.389, 21.781]);
+  const b = floorWalls(w.between(-4, -1.788), union);
+  b.add([-19.95, 22.708], [-14.947, 22.708]);
+  b.add([-19.95, 20.498], [-14.947, 20.498]);
+  b.add([-14.947, 22.708], [-14.947, 24.716]);
+  b.add([-14.947, 20.498], [-14.947, 19.31]);
+}
+export function spanWalls(walls) {
+  for (const x of bents)
+    for (const z of [-148.34, -145.647])
+      walls.between(-0.25, bridgeLevel(x) - 1.07).rect(x, z, 0.782, 0.582);
+  const { start, turn, end, north, south } = pathThree;
+  const high = walls.between(3.642, 7.7);
+  high.poly([
+    [start, north + 0.155],
+    [end - 0.106, north + 0.155],
+    [end - 0.106, -142.9],
+    [end + 0.052, -142.9],
+  ]);
+  high.poly([
+    [start, south - 0.171],
+    [turn + 0.131, south - 0.171],
+    [turn + 0.131, -140.668],
+    [end, -140.668],
+    [end, -140.78],
+  ]);
+}

@@ -84,9 +84,18 @@ try {
     const { crossings } = await import("/src/creek-floor.js");
     const { rampFrame } = await import("/src/science-court-floor.js");
     const { fed } = await import("/src/federation-floor.js");
+    const { union, mainLevel, balcony, lounge, flex, flock, upperNorth } =
+      await import("/src/student-floor.js");
+    const sl = (...path) =>
+      path.map(([u, v, y = mainLevel]) => [...union.point(u, v), y]);
     const hall = (...points) => points.map((q) => fed.point(...q));
     const { x, z } = mcLanding;
     g.travel(g.byId.MC);
+    const { indexRoutes } = await import("/scripts/route-geometry.js");
+    const intersection = indexRoutes(g.world.group);
+    const studentMeshes = g.world.group.children.filter((o) =>
+      o.name.startsWith("SLC"),
+    );
     for (const [name, route] of [
       ...[
         [
@@ -830,6 +839,146 @@ try {
         ],
       ],
       [
+        "SLC Ring Road to Great Hall",
+        sl(
+          [13.93, 31.129, 0],
+          [13.93, 24, flock],
+          [13.93, 20.336, flock],
+          [13.93, 17.12],
+          [13.93, 10.969],
+          [9.337, 10.62],
+          [5.675, 6.918],
+          [5.676, -3.611],
+        ),
+      ],
+      [
+        "SLC ramp to Flock Stop",
+        sl(
+          [11.938, 31.18, 0],
+          [11.938, 24.277, flock],
+          [11.881, 20.615, flock],
+          [11.5, 12.995, -0.027],
+          [11.46, 11.426],
+          [0.053, 11.382],
+          [0.056, 17.654],
+          [4.171, 17.893],
+        ),
+      ],
+      [
+        "SLC 1510 and multipurpose room",
+        sl(
+          [-45.669, 3.375, flex],
+          [-38.004, 3.375, 0],
+          [-29.139, 2.995, 0],
+          [-22.146, 2.995],
+          [-12.04, 2.995],
+          [-12.316, -11.498],
+          [-5.648, -11.498],
+          [-5.648, -19.468],
+          [-5.677, -28.195],
+        ),
+      ],
+      [
+        "SLC service lane to the lower atrium",
+        sl(
+          [-43.012, 39.557, 0],
+          [-43.012, 25.102, flex],
+          [-38.129, 24.11, flex],
+          [-27.447, 22.683, flex],
+          [-21.619, 21.605, flex],
+          [-12.744, 21.605, flex],
+          [-12.361, 19.141, flex],
+          [-12.266, 6.756, flex],
+          [-11.923, -8.067, flex],
+          [-11.884, -28.36, flex],
+          [-1.225, -28.36, flex],
+          [-1.225, -33.05, flex],
+          [-11.798, -33.05],
+        ),
+      ],
+      [
+        "SLC Great Hall to MC",
+        [
+          ...sl(
+            [5.493, -3.73],
+            [5.493, -20.116],
+            [5.493, -28.079],
+            [-1.211, -28.079],
+            [-1.211, -33.041],
+            [-11.842, -33.041, balcony],
+            [-11.421, -38.437, balcony],
+            [-7.855, -45.11, balcony],
+            [-7.888, -54.707, balcony],
+            [-5.509, -59.003, balcony],
+          ),
+          [-30.331, -149.585, balcony],
+          [-23.561, -146.927, balcony],
+          [-14.631, -146.927, 4.63],
+          [22.619, -146.927, 5.946],
+        ],
+      ],
+      [
+        "SLC food court to Lounge on 3",
+        sl(
+          [-11.852, -33.04, balcony],
+          [-11.867, -29.344, balcony],
+          [-1.04, -29.344, balcony],
+          [-1.04, -33.044, balcony],
+          [-11.801, -33.044, lounge],
+          [-11.788, -37.911, lounge],
+          [-8.487, -39.095, lounge],
+          [-8.422, -49.871, lounge],
+        ),
+      ],
+      [
+        "SLC bridge to Black and Gold steps",
+        [
+          [-15.846, -147.073, 4.588],
+          [-24.01, -147.073, balcony],
+          [-24.01, -157.278, balcony],
+          [-24.01, -167.971, upperNorth],
+          [-32.884, -167.971, upperNorth],
+        ],
+      ],
+      [
+        "SLC bridge to ramp",
+        [
+          [-20.467, -147.801, balcony],
+          [-20.467, -156.874, balcony],
+          [-20.467, -166.009, 5.015],
+          [-20.467, -175.069, upperNorth],
+        ],
+      ],
+      [
+        "SLC garden to Brubakers",
+        [
+          [-23.581, -101.941, 0],
+          [-23.581, -111.921, mainLevel],
+          [-23.581, -124.091, mainLevel],
+          [-23.581, -141.456, mainLevel],
+          [-31.371, -142.779, mainLevel],
+          ...sl([0.119, -53.727], [-3.542, -49.262], [-7.665, -43.431]),
+        ],
+      ],
+      [
+        "SLC east and west doors",
+        [
+          [-14.926, -175.55, 0],
+          [-23.391, -175.55, mainLevel],
+          [-36.123, -175.41, mainLevel],
+          [-45.332, -175.36, 0],
+        ],
+      ],
+      [
+        "SLC Bomber to patio",
+        sl(
+          [11.991, -12.807],
+          [17.553, -12.807],
+          [29.139, -14.047],
+          [34.848, -14.711, 0],
+        ),
+      ],
+      [
         "SLC covered walk",
         [
           [-18.16, -104],
@@ -837,6 +986,25 @@ try {
           [-18.15, -140.9],
           [-15.42, -144.34],
           [-15.98, -174.8],
+        ],
+      ],
+      [
+        "MC 3085 via 3012A across to SLC",
+        [
+          [46.256, -113.709, 6.34],
+          [46.256, -141.84, 6.34],
+          [36.298, -141.84, 6.34],
+          [36.298, -147.03, 6.34],
+          [33.587, -147.03, 6.335],
+          [8.31, -147.03, 5.442],
+          [-16.913, -147.03, 4.55],
+        ],
+      ],
+      [
+        "MC cross beneath bridge",
+        [
+          [18.777, -143.49, 0],
+          [18.777, -151.99, 0],
         ],
       ],
       [
@@ -960,11 +1128,11 @@ try {
         ],
       ],
     ]) {
-      const [a, b] = route[0];
-      p.place(a, b, Math.atan2(route[1][0] - a, route[1][1] - b));
+      const [a, b, startHeight = 0] = route[0];
+      p.place(a, b, Math.atan2(route[1][0] - a, route[1][1] - b), startHeight);
       const models = new Set(
         name.startsWith("MC")
-          ? ["MC", "QNC", "MC bridge", "MC 02", "MC 03"]
+          ? ["MC", "QNC", "MC bridge", "MC 02", "MC 03", "SLC"]
           : name.startsWith("QNC")
             ? ["QNC", "B2"]
             : name.startsWith("STC") || name.startsWith("B2")
@@ -972,6 +1140,8 @@ try {
               : [],
       );
       const chunks = g.world.group.children.filter((q) => models.has(q.name));
+      if (name.startsWith("SLC")) chunks.push(...studentMeshes);
+      const studentCheck = name.startsWith("SLC");
       const ray = new g.Raycaster();
       let last;
       for (const [u, v, level] of [
@@ -992,7 +1162,7 @@ try {
           // still go through an uncut panel in the GLB.
           if (
             chunks.length &&
-            ((name.startsWith("MC") &&
+            (((name.startsWith("MC") || studentCheck) &&
             (Math.abs(p.y - height) > 0.0005 || Math.abs(p.y - last.y) > 0.0005)
               ? i % 4 === 3
               : i % 31 === 30) ||
@@ -1007,7 +1177,7 @@ try {
               delta.normalize();
               for (const dy of [0.24, 1.59]) {
                 ray.set(last.clone().setY(last.y + dy), delta);
-                const hit = ray.intersectObjects(chunks, true)[0];
+                const hit = intersection(chunks, ray);
                 if (hit) {
                   failures.push([
                     name,

@@ -65,6 +65,41 @@ try {
     await key("m");
     await page.locator("#list button").filter({ hasText: place.name }).click();
     await page.locator("#travel").click();
+    if (place.id === "SLC") {
+      await page.keyboard.down("Shift");
+      await page.keyboard.down("w");
+      try {
+        await page
+          .locator("#location")
+          .filter({ hasText: "SLC · Brubakers" })
+          .waitFor({ timeout: 13000 });
+        await page.waitForTimeout(485);
+      } finally {
+        await page.keyboard.up("w");
+        await page.keyboard.up("Shift");
+      }
+      for (const [query, floor, action] of [
+        ["Quesada SLC", "Brubakers", "Order at Quesada"],
+        ["WUSA Thrift", "Lower level", "Order at WUSA Thrift"],
+        ["W Print", "Great Hall", "Visit W Print"],
+      ]) {
+        await key("m");
+        await page.locator("#searchMap").fill(query);
+        await page.locator("#travel").click();
+        await page
+          .locator("#location")
+          .filter({ hasText: floor })
+          .waitFor({ timeout: 3000 });
+        await page
+          .locator("#action")
+          .filter({ hasText: action })
+          .waitFor({ timeout: 3000 });
+      }
+      console.log(
+        "Walked into Brubakers, checked the lower level and Great Hall",
+      );
+      continue;
+    }
     if (place.id === "QNC") {
       await page.keyboard.down("Shift");
       await page.keyboard.down("w");

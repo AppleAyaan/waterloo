@@ -11,7 +11,7 @@ export function maps(data, player, go, close, notify, peers, actions) {
         ...(host.walkIn
           ? actions
               .filter((a) => a.store && a.building === host.id)
-              .map(({ x, z }) => ({ x, z }))[counter]
+              .map(({ x, y, z }) => ({ x, y, z }))[counter]
           : {}),
         name: store.name,
         host,
@@ -154,14 +154,16 @@ export function maps(data, player, go, close, notify, peers, actions) {
     if (!el.hidden) {
       const angle =
         Math.atan2(target.x - player.x, -(target.z - player.z)) + yaw;
+      const rise = (target.y ?? player.y) - player.y;
       el.textContent =
         "↑↗→↘↓↙←↖"[(Math.round((angle * 4) / Math.PI) + 8000) % 8] +
         "   " +
         target.id +
         "   " +
         Math.round(distance(target, player)) +
-        " m";
-      if (distance(target, player) < 5) {
+        " m" +
+        (rise > 1.85 ? " · upstairs" : rise < -1.85 ? " · downstairs" : "");
+      if (distance(target, player) < 5 && Math.abs(rise) <= 1.85) {
         notify("Reached " + target.name);
         target = null;
       }

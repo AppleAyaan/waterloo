@@ -1,3 +1,4 @@
+import { studentLink } from "./student-link";
 import { PI, textures as t } from "./build";
 const graphite = 0x2e383e,
   silver = 0xbac2c3,
@@ -257,8 +258,7 @@ export function slc(b) {
   for (const x of [-12.74, -3.26])
     for (const z of [-133.17, -128.09, -123.01, -117.93, -112.85])
       b.walls.rect(x, z, 0.114, 0.114);
-  for (const x of [-8.17, 4.54, 17.12, 29.74])
-    for (const z of [-148.36, -145.41]) b.walls.rect(x, z, 0.362, 0.472);
+  studentLink(b);
   b.walls.add([-85.61, -162.46], [-76.43, -153.8], 1.12);
   b.panel(-21.512, 7.56, -212.36, 3.37, 7.79, PI / 2, (g, w, h) => {
     g.fillStyle = "#17181b";

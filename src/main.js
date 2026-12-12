@@ -1,3 +1,5 @@
+import { installStudent } from "./student-centre";
+import { studentLocation } from "./student-floor.js";
 import { plantBanks } from "./creek-planting";
 import { creekTime } from "./build";
 import { bounce } from "./bounce";
@@ -39,6 +41,7 @@ const p = new Player(),
   canvas = $("game");
 let network,
   mathHall,
+  studentHall,
   doors,
   renderer,
   renderFrame,
@@ -192,7 +195,8 @@ function enter(place, counter) {
       yaw + PI,
       zone.y ?? 0,
     );
-  } else if (place.walkIn) p.place(...place.walkIn, yaw + PI);
+  } else if (place.walkIn)
+    p.place(...place.walkIn, yaw + PI, place.walkHeight ?? 0);
   else p.place(...active.start, yaw + PI);
   proximity();
   hud();
@@ -358,22 +362,13 @@ function proximity() {
       });
   } else if (interior) {
     if (Math.hypot(p.x - active.entrance[0], p.z - active.entrance[1]) < 2.14)
-      if (interior.id === "SLCB")
-        offer("Lift to Great Hall", () => {
-          enter(byId.SLC);
-          p.place(2.5, 9, PI);
-        });
-      else offer("Go outside", () => travel(interior, true));
+      offer("Go outside", () => travel(interior, true));
     const zone = active.actions.reduce(
       (a, b) => (!a || distance(b, p) < distance(a, p) ? b : a),
       null,
     );
     if (!action && zone && distance(zone, p) < (zone.store ? 2.19 : 3.2))
       offer(zone.name, () => {
-        if (zone.level) {
-          enter(byId[zone.level]);
-          return;
-        }
         if (zone.store) {
           order(zone.store);
           return;
@@ -573,6 +568,7 @@ function view(dt, now) {
     cp = Math.cos(pitch);
   let d =
     interior ||
+    studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||
     inMath(p.x, p.z) ||
     inDavis(p.x, p.z) ||
@@ -630,6 +626,7 @@ function hud() {
   );
   const text =
     interior?.interior ||
+    studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||
     mathLabel(p.x, p.z, p.y) ||
     qLocation(p.x, p.z, p.y) ||
@@ -693,6 +690,7 @@ function frame(now) {
   if (!interior) {
     creekTime.value = now * 0.001;
     mathHall(p);
+    studentHall(p);
     doors(p, dt, network.peers);
     world.track(dt, p, tone, network.clock());
     walkers(dt, p);
@@ -823,6 +821,7 @@ async function init() {
   scene.environmentRotation.y = -0.29;
   world = outdoors(data);
   mathHall = installMath(world);
+  studentHall = installStudent(world);
   doors = installDoors(world);
   world.group.add(...buildings);
   active = world;

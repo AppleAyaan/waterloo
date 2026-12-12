@@ -38,6 +38,16 @@ export function linkLevel(z) {
 export const linkDoors = [
   {
     building: "MC",
+    name: "3012A",
+    x: 38.796,
+    z: -141.84,
+    angle: -Math.PI / 2,
+    y: third,
+    width: 2.12,
+    internal: true,
+  },
+  {
+    building: "MC",
     name: "2068",
     x: 37.69,
     z: -75.289,

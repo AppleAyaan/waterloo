@@ -1,0 +1,689 @@
+import * as T from "three";
+import { Build, PI, textures as t } from "./build";
+import { staircase } from "./staircase";
+import { axes } from "./plan";
+import {
+  union,
+  balcony,
+  upperNorth,
+  wingSteps,
+  wingRamp,
+  rim,
+  lounge,
+  mainLevel,
+} from "./student-floor";
+import { solidRamp } from "./student-market";
+import {
+  frame,
+  oak,
+  chalk,
+  white,
+  partition,
+  closedBay,
+  taskLight,
+  desk,
+  armchair,
+  card,
+} from "./student-room";
+
+const side = PI / 2;
+const steel = 0xacaaa6;
+const halfShell = new T.SphereGeometry(0.5, 18, 10, 0, 2 * PI, PI / 2, PI / 2);
+const oval = new T.SphereGeometry(0.5, 18, 10);
+// Moulded bucket chairs on short angled legs. A shallow pad follows the
+// rake of the shell. The lower cushion and matching footrest sit horizontal.
+function pod(b, x, z, angle, color, stool = false) {
+  const { point } = axes(x, z, angle);
+  const [u, v] = point(0, -0.018);
+  b.shape(halfShell, u, 0.733, v, 0.883, 0.874, 1.205, 0xedece4, angle, 0.877);
+  const [X, Z] = point(0, -0.206);
+  b.shape(oval, X, 0.773, Z, 0.694, 0.198, 0.845, color, angle, 1.047);
+  const [X0, Z0] = point(0, 0.184);
+  b.shape(oval, X0, 0.433, Z0, 0.763, 0.127, 0.611, color, angle, 0.064);
+  b.pole(x, 0.297, z, 0.372, 0.156, white);
+  for (const s of [-1, 1])
+    for (const k of [-1, 1]) {
+      const [a, d] = point(s * 0.157, k * 0.192);
+      const [p, q] = point(s * 0.243, k * 0.286);
+      b.tube([a, 0.326, d], [p, 0.027, q], 0.059, chalk);
+    }
+  b.walls.add([x, z], [x, z], 0.434, false);
+  b.contact(x, z, 1.712, 1.652, 0.017, angle);
+  if (stool) {
+    const [a, d] = point(0, 1.228);
+    b.pole(a, 0.372, d, 0.74, 0.157, stool);
+    b.pole(a, 0.279, d, 0.677, 0.041, chalk);
+    for (const s of [-1, 1])
+      for (const k of [-1, 1]) {
+        const [l, r] = point(s * 0.185, 1.228 + k * 0.185);
+        b.tube(
+          [l, 0.279, r],
+          [l + s * 0.064, 0.015, r + k * 0.064],
+          0.048,
+          chalk,
+        );
+      }
+    b.contact(a, d, 1.292, 1.292, 0.018);
+    b.walls.add([a, d], [a, d], 0.367, false);
+  }
+}
+function loop(width, depth, radius, inset) {
+  const p = new T.Path(),
+    a = width / 2 - inset,
+    d = depth / 2 - inset,
+    r = radius - inset;
+  p.moveTo(r - a, -d);
+  p.lineTo(a - r, -d);
+  p.absarc(a - r, r - d, r, -side, 0);
+  p.lineTo(a, d - r);
+  p.absarc(a - r, d - r, r, 0, side);
+  p.lineTo(r - a, d);
+  p.absarc(r - a, d - r, r, side, PI);
+  p.lineTo(-a, r - d);
+  p.absarc(r - a, r - d, r, PI, 3 * side);
+  return p;
+}
+function lightBand(inset) {
+  const shape = new T.Shape(loop(2.081, 1.794, 0.431, inset).getPoints(6));
+  shape.holes.push(loop(2.081, 1.794, 0.431, inset + 0.061));
+  const g = new T.ExtrudeGeometry(shape, {
+    depth: 1,
+    curveSegments: 6,
+    bevelEnabled: false,
+  });
+  g.translate(0, 0, -0.5);
+  g.rotateX(-side);
+  return g;
+}
+const ring = lightBand(0);
+function fixture(b, u, v, a, red = false) {
+  const y = red ? 2.784 : 3.055;
+  b.shape(ring, u, y, v, 1, 0.106, 1, red ? 0xa5382e : 0x714d40, a);
+  b.shape(ring, u, y - 0.063, v, 1, 0.024, 1, white, a, 0, 0, t.lit);
+  for (const s of [-1, 1])
+    for (const d of [-1, 1]) {
+      const [x, z] = axes(u, v, a).point(s * 0.776, d * 0.802);
+      b.pole(x, (3.757 + y) / 2, z, 0.011, 3.757 - y, steel);
+    }
+}
+function alongArc(index, r) {
+  const a = (PI * index) / 32,
+    x = -27.03 + r * Math.cos(a),
+    z = -126.33 + r * Math.sin(a);
+  return [
+    ...union.local(x, z),
+    Math.atan2(-Math.cos(a), -Math.sin(a)) - union.angle,
+  ];
+}
+function sharedStudy(b) {
+  // Study rooms extend above the paired event rooms. Preserve access from
+  // both ends of the second-floor gallery, including the inlet by 1520.
+  partition(b, [-10.173, -23.114], [4.98, -23.114], 3.619, 0xa79b85);
+  partition(b, [7.498, -23.114], [13.981, -23.114], 3.619, 0xb69c78);
+  partition(b, [-10.18, -17.382], [-10.18, -23.224], 3.473, 0xac9a85);
+  for (const u of [-8.011, -4.829, -1.647, 1.535, 4.717, 7.899, 11.081]) {
+    b.box(u, 1.459, -23.19, 0.076, 2.917, 0.156, frame);
+    if (u < 4.7)
+      b.box(u + 1.576, 1.506, -23.231, 3.039, 2.513, 0.046, 0x556269);
+    taskLight(b, u, 3.117, -20.145, 2.31);
+  }
+  for (const u of [-7.731, -3.094, 1.542, 10.986]) desk(b, u, -19.721, 2.77);
+  b.sign(6.245, 2.838, -23.242, 2.673, 0.319, PI, "STUDY ROOMS");
+  b.box(1, 3.256, -19.836, 22.103, 0.219, 7.076, chalk);
+}
+export function upperLevel(b, world) {
+  sharedStudy(b);
+  for (const [u, v, a] of [
+    [-14.131, -42.938, side],
+    [-11.218, -50.911, 0.734],
+    [-10.737, -57.483, 0.428],
+    [-4.966, -52.521, 0],
+    [-1.675, -48.277, 1.57],
+    [5.214, -31.635, 0.367],
+    [10.428, -28.113, 0.091],
+    [18.224, -27.215, 0],
+    [22.236, -27.209, 0],
+    [26.248, -27.203, 0],
+  ]) {
+    desk(b, u, v, 2.736, a, 3, 0xcfc9bc);
+  }
+  // The tower elevator is being replaced. Its lobby lies west of
+  // 1520 and provides a direct sightline towards the bridge.
+  partition(b, [-14.032, -25.036], [-14.032, -35.087], 3.459, 0x9a6b49);
+  partition(b, [-14.032, -35.087], [-19.023, -35.087], 3.482, 0xab805b);
+  closedBay(b, -14.028, -31.576, 1.589, side, "", 0xa8a9a6);
+  b.sign(-13.887, 2.551, -31.572, 2.51, 0.25, side, "ELEVATOR");
+  b.sign(-13.884, 2.548, -34.013, 1.818, 0.238, side, "MC BRIDGE  →");
+  for (const v of [-28.433, -31.367, -34.587])
+    taskLight(b, -12.198, 3.292, v, 1.826);
+  for (const v of [-26.993, -29.248]) {
+    for (const u of [-6.411, 0.141, 6.693, 13.245, 19.797, 26.349])
+      taskLight(b, u, 3.177, v, 2.083);
+  }
+  for (const i of [
+    34.81, 36.369, 37.928, 39.487, 41.046, 42.605, 44.164, 45.723, 47.282,
+  ]) {
+    const [u, v, a] = alongArc(i, 18.623);
+    taskLight(b, u, 3.301, v, 1.919, a);
+  }
+  const [x, z] = union.point(14.481, -27.731);
+  world.actions.push({
+    building: "SLC",
+    x,
+    z,
+    y: balcony,
+    name: "Study above Brubakers",
+  });
+}
+function corridor(b, world) {
+  // The third floor turns north at the window overlooking the green roof.
+  // Furnish the addition in campus coordinates so its glazed edge follows
+  // the bend in the eastern facade rather than the original grid.
+  const lo = world.walls.between(7.382, 11.136);
+  const n = new Build(Infinity);
+  n.walls = lo;
+  const west = [
+    [-26.854, -159.673],
+    [-26.854, -183.424],
+    [-37.721, -193.778],
+    [-47.411, -196.663],
+    [-42.509, -201.887],
+    [-45.087, -204.318],
+    [-35.82, -214.091],
+    [-21.969, -201.023],
+  ];
+  for (let i = 0; i < west.length - 1; i++)
+    partition(n, west[i], west[i + 1], 4.058, chalk);
+  for (const [x, z, a] of [
+    [-22.841, -145.716, -0.077],
+    [-21.196, -144.777, 0.271],
+    [-24.541, -146.981, -0.569],
+    [-21.414, -151.639, -0.164],
+  ])
+    pod(n, x, z, a, 0xcabdae, 0xbd2d25);
+  for (const v of [-157.512, -162.082, -166.652, -171.222])
+    desk(n, -23.816, v, 2.811, 0, 3, 0xe6ddd2);
+  for (const v of [
+    -155.681, -160.794, -165.907, -171.02, -176.133, -181.246, -186.359,
+  ]) {
+    taskLight(n, -23.581, 3.217, v, 6.409);
+    n.pole(-25.864, 1.855, v, 0.451, 3.773, 0xbbb5ab);
+    n.walls.add([-25.864, v], [-25.864, v], 0.225);
+  }
+  n.box(-23.061, 3.374, -164.982, 7.14, 0.232, 41.917, chalk);
+  partition(n, [-24.605, -188.016], [-24.731, -195.194], 3.799, 0xb99873);
+  closedBay(n, -24.641, -190.561, 1.157, -side, "", oak);
+  n.sign(-24.754, 2.57, -190.563, 2.578, 0.282, -side, "MULTI-FAITH ROOM");
+  for (const [x, z, a] of [
+    [-36.185, -197.758, 0.741],
+    [-31.668, -200.394, 0.741],
+    [-35.293, -204.922, 0.741],
+  ])
+    desk(n, x, z, 2.803, a);
+  const content = n.finish(),
+    [X, Z] = union.local(0, 0);
+  content.position.set(X, 0, Z);
+  content.rotation.y = -union.angle;
+  b.group.add(content);
+}
+export function loungeOnThree(b, world) {
+  corridor(b, world);
+  // Amber, cyan and red seating clusters from the Lounge on 3 gallery.
+  for (const i of [25.884, 26.513, 27.142]) {
+    const [x, z, a] = alongArc(i, 22.563);
+    pod(b, x, z, a + PI + 0.144, 0x68a6bb, 0x498b9e);
+  }
+  for (const i of [28.824, 30.664, 36.682, 38.536])
+    desk(
+      b,
+      ...alongArc(i, 22.756).slice(0, 2),
+      2.693,
+      alongArc(i, 22.756)[2],
+      3,
+    );
+  for (const i of [40.397, 41.082, 41.767]) {
+    const [x, z, a] = alongArc(i, 22.363);
+    pod(b, x, z, a + PI - 0.431, 0xe4b946);
+  }
+  for (const i of [43.345, 45.238])
+    desk(
+      b,
+      ...alongArc(i, 22.774).slice(0, 2),
+      2.917,
+      alongArc(i, 22.774)[2],
+      3,
+    );
+  for (const [i, red] of [
+    [25.923, 0],
+    [27.497, 1],
+    [29.071, 0],
+    [30.645, 1],
+    [32.219, 0],
+    [33.793, 1],
+    [35.367, 0],
+    [36.941, 1],
+    [38.515, 0],
+    [40.089, 1],
+    [41.663, 0],
+    [43.237, 1],
+    [44.811, 0],
+    [46.385, 1],
+    [47.632, 0],
+  ])
+    fixture(b, ...alongArc(i, 22.806), red);
+  for (const r of [23.442, 23.876])
+    for (let n = 25; n <= 47; n++) {
+      const [u, v] = alongArc(n, r),
+        [x, z] = alongArc(n + 1, r);
+      b.tube([u, 3.451, v], [x, 3.451, z], 0.132, 0xc4bfb4);
+    }
+  for (const i of [
+    25.312, 27.845, 30.378, 36.982, 39.515, 42.048, 44.581, 47.114,
+  ]) {
+    const [x, z] = alongArc(i, 24.674);
+    b.pole(x, 1.861, z, 0.153, 3.719, 0xd7d4cc);
+    b.walls.add([x, z], [x, z], 0.086);
+    b.pole(x, 0.094, z, 0.197, 0.188, white);
+  }
+  for (const z of [-49.907, -45.777, -41.647]) {
+    b.box(-10.968, 0.754, z, 1.749, 0.079, 1.097, 0xe8dbcf);
+    b.box(-10.968, 0.381, z, 0.183, 0.748, 0.189, frame);
+    for (const s of [-1, 1]) {
+      b.box(-10.968, 0.283, z + s * 0.917, 1.906, 0.431, 0.654, 0xb42927);
+      b.box(-10.968, 0.7, z + s * 1.226, 1.906, 1.257, 0.189, 0xab2423);
+      b.box(-10.968, 0.081, z + s * 0.917, 1.873, 0.061, 0.647, steel);
+    }
+    b.walls.rect(-10.968, z, 1.916, 2.627, false);
+    taskLight(b, -10.441, 3.089, z);
+  }
+  partition(b, [-14.296, -35.664], [-14.296, -52.996], 3.386, 0xd6b082);
+  for (const x of [-12.467, -8.768, -5.069])
+    taskLight(b, x, 3.51, -37.867, 2.141);
+  card(
+    b,
+    -14.165,
+    1.677,
+    -46.103,
+    1.219,
+    1.914,
+    side,
+    "STUDENT LIFE",
+    "Lounge",
+    "LEVEL THREE",
+    "#292a28",
+    "#e7b45f",
+  );
+  partition(b, [-10.134, -24.957], [2.434, -24.957], 3.756, 0xbe9556);
+  for (const x of [-8.545, -4.919, -1.293])
+    closedBay(b, x, -24.958, 1.09, PI, "");
+  b.sign(-4.887, 2.662, -25.08, 3.241, 0.331, PI, "OMBUDSPERSON");
+  for (const x of [-10.72, -7.638, -4.556, -1.474])
+    taskLight(b, x, 3.363, -28.271, 1.908);
+  const [x, z] = union.point(-8.105, -45.616);
+  world.actions.push({
+    building: "SLC",
+    x,
+    z,
+    y: lounge,
+    name: "Study in Lounge on 3",
+  });
+}
+
+// Dark porcelain stairs and the adjacent sloping approach to the PAC wing
+// have different runs and a shared top landing. Both are reachable from MC.
+const northFloor = [
+  [-25.709, -160.194],
+  [-22.037, -160.194],
+  [-21.232, -160.194],
+  [-21.232, -174.086],
+  [-19.664, -174.086],
+  [-21.419, -193.738],
+  [-23.181, -203.592],
+  [-33.461, -213.48],
+  [-46.738, -204.044],
+  [-55.33, -194.717],
+  [-41.166, -181.188],
+  [-40.194, -160.217],
+];
+function wing(b, walls) {
+  const y = upperNorth;
+  b.floor(northFloor, y, t.broadloom);
+  b.floor(northFloor, y - 0.294, t.path, [], true);
+  staircase(b, wingSteps);
+  solidRamp(b, wingRamp, t.broadloom);
+  const high = walls.between(3.844, 6.994);
+  rim(high, northFloor, [
+    { x: -23.873, z: -160.194, width: 3.677, angle: 0 },
+    { x: -20.448, z: -174.086, width: 1.568, angle: 0 },
+  ]);
+  // A short strip covers the narrow reveal between the flights.
+  b.box(-21.628, 4.988, -159.325, 0.819, 1.067, 1.92, 0x82796f);
+  b.box(-21.631, 6.879, -159.245, 0.789, 2.698, 0.519, 0x262626);
+  b.panel(
+    -21.632,
+    7.101,
+    -158.976,
+    0.711,
+    1.876,
+    0,
+    (g, w, h) => {
+      g.fillStyle = "#262626";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "#f4c749";
+      g.font = "bold 69px Arial";
+      g.fillText("2", 29, 99);
+      g.fillStyle = "#fff";
+      g.font = "bold 39px Arial";
+      [
+        "↑   Black & Gold",
+        "      Room",
+        "↑   PAC",
+        "←  Student Life",
+        "      Centre",
+        "↓   Great Hall",
+        "↓   MC Bridge",
+      ].forEach((s, i) => g.fillText(s, 32, 175 + i * 58, w - 64));
+    },
+    304,
+  );
+  for (const v of [
+    -147.642, -152.877, -158.112, -163.347, -168.582, -173.817, -179.052,
+    -184.286,
+  ]) {
+    taskLight(b, -22.641, 7.932, v, 6.883);
+  }
+  for (const z of [-156.171, -163.045, -169.919, -176.793]) {
+    const x = -19.016 - (-z - 155) * 0.022;
+    b.tube([x, z < -174 ? y : balcony, z], [x, 8.066, z - 1.57], 0.19, white);
+  }
+  const hall = new Build(Infinity);
+  hall.walls = high;
+  partition(hall, [-26.062, -159.826], [-39.932, -159.826], 5.529, chalk);
+  high.add([-26.011, -158.387], [-26.011, -166.308], 0.1);
+  hall.box(-26.011, 2.615, -162.348, 0.156, 0.621, 7.922, 0xe4cdad);
+  hall.box(-26.011, 1.411, -159.68, 0.193, 2.811, 2.961, 0xe4cdad);
+  high.add([-26.011, -169.358], [-26.011, -181.09], 0.1);
+  hall.box(-26.011, 2.615, -175.224, 0.156, 0.621, 11.732, 0xe4cdad);
+  hall.box(-26.011, 1.46, -180.679, 0.201, 2.919, 0.822, 0xe4cdad);
+  hall.sign(
+    -25.891,
+    2.157,
+    -166.087,
+    1.979,
+    0.36,
+    side,
+    "BLACK & GOLD    2144",
+  );
+  hall.box(-26.034, 3.175, -167.858, 0.182, 0.946, 20.89, chalk);
+  hall.box(-26.02, -0.508, -162.339, 0.179, 1.028, 8.012, 0xe0c6a8);
+  // Preserve a long sightline through the glass folding wall. The interior
+  // room is deliberately left in the open event configuration.
+  for (const z of [
+    -161.781, -163.046, -164.311, -165.576, -170.106, -171.371, -172.636,
+    -173.901, -175.166, -176.431, -177.696, -178.961, -180.226,
+  ]) {
+    hall.box(
+      -26.049,
+      1.126,
+      z,
+      0.049,
+      2.412,
+      1.232,
+      0xc8d7d4,
+      0,
+      0,
+      0,
+      t.insideGlass,
+    );
+    hall.box(-26.044, 1.287, z + 0.619, 0.121, 2.592, 0.043, steel);
+    if (z < -169 || z > -166.18)
+      hall.panel(-25.991, 1.453, z, 1.182, 1.231, side, flockFilm, 192);
+  }
+  for (const z of [
+    -162.312, -165.158, -168.004, -170.85, -173.696, -176.542, -179.388,
+  ]) {
+    taskLight(hall, -33.07, 3.439, z, 12.718);
+  }
+  hall.box(-33.071, 3.561, -170.536, 13.817, 0.138, 20.994, chalk);
+  hall.box(-33.141, 1.678, -180.894, 5.552, 2.791, 0.151, frame);
+  hall.box(-33.141, 1.658, -180.81, 5.363, 2.595, 0.031, white);
+  for (const v of [-182.925, -186.048, -189.171]) desk(hall, -24.22, v, 2.318);
+  partition(hall, [-47.027, -187.051], [-41.307, -192.919], 3.631, 0xba9873);
+  for (const [x, z] of [
+    [-34.61, -189.146],
+    [-38.058, -192.312],
+    [-41.506, -195.478],
+    [-36.809, -199.214],
+  ])
+    desk(hall, x, z, 2.826, -0.754);
+  const lights = hall.finish();
+  lights.position.y = y;
+  b.group.add(lights);
+  for (const x of [-26.049, -40.041])
+    b.box(x, 4.965, -159.922, 0.206, 1.164, 0.494, 0xb3a899);
+  b.box(-33.051, 4.998, -159.879, 13.991, 1.099, 0.444, 0xd3cbbc);
+  b.box(-26.026, 5.042, -158.979, 0.175, 1.22, 1.725, 0xd3cbbc);
+  high.add([-26.016, -158.361], [-26.016, -160.21]);
+}
+function reading(b) {
+  // Bar along the eastern glazing. The chairs face the campus path.
+  for (const [z, count] of [
+    [-153.421, 5],
+    [-166.879, 7],
+    [-182.917, 6],
+    [-199.418, 5],
+  ]) {
+    const x =
+      z > -175 ? -19.732 - (-z - 153) * 0.017 : -20.252 - (-z - 175) * 0.096;
+    const a = z > -175 ? 0.017 : 0.096;
+    const { point } = axes(x, z, a);
+    b.box(x, 1.076, z, 0.72, 0.084, count * 1.206, 0xab7b47, a);
+    for (let i = 0; i < count; i++) {
+      const d = (i - (count - 1) / 2) * 1.206;
+      const [X, Z] = point(-0.778, d);
+      b.pole(X, 0.808, Z, 0.439, 0.083, 0x3e3b3a);
+      b.pole(X, 0.428, Z, 0.068, 0.79, 0x393b3d);
+      b.pole(X, 0.082, Z, 0.343, 0.089, 0x363437);
+      b.box(X - 0.194, 1.031, Z, 0.065, 0.431, 0.464, 0x474647, a, 0, 0.076);
+      const [U, V] = point(0.119, d);
+      b.box(U, 0.565, V, 0.078, 1.018, 0.117, frame, a);
+    }
+    b.walls.add(
+      point(-0.386, -count * 0.588),
+      point(-0.386, count * 0.588),
+      0.631,
+      false,
+    );
+  }
+}
+function climbing(b) {
+  const grey = 0xb4b6b7,
+    sand = 0xf5c43c,
+    light = 0xecebe4;
+  // Cut panels turn several times between the tall wall and bouldering
+  // end. The back volume sits behind the diagonal north wall of the PAC.
+  const wall = [
+    [-43.141, -215.744],
+    [-38.077, -220.588],
+    [-34.373, -224.518],
+    [-31.622, -227.116],
+    [-27.414, -231.501],
+  ];
+  const mats = [grey, light, sand, light],
+    tones = [0x13588e, 0x92a645, 0xd85746, 0x73346a, 0x2e2d32, 0xedd72b];
+  const pads = wall.concat([
+    [-22.761, -224.957],
+    [-22.641, -212.218],
+    [-33.141, -211.776],
+  ]);
+  b.floor(pads, 0.228, t.broadloom);
+  const grips = [
+    [0.14, 0.96, 0],
+    [0.46, 0.68, 1],
+    [0.686, 1.62, 3],
+    [0.832, 1.121, 3],
+    [0.442, 2.223, 0],
+    [0.096, 2.531, 1],
+    [0.361, 3.644, 2],
+    [0.73, 3.096, 4],
+    [0.86, 3.981, 2],
+    [0.418, 4.64, 2],
+    [0.286, 5.427, 3],
+    [0.677, 5.854, 2],
+    [0.86, 5.493, 4],
+    [0.783, 6.901, 1],
+    [0.399, 7.241, 4],
+    [0.219, 8.112, 3],
+    [0.483, 8.553, 4],
+    [0.769, 9.139, 1],
+    [0.373, 9.664, 0],
+    [0.16, 10.431, 0],
+    [0.643, 10.806, 2],
+    [0.857, 11.274, 4],
+  ];
+  const grip = new T.IcosahedronGeometry(0.5, 0);
+  for (let j = 0; j < 4; j++) {
+    const first = wall[j],
+      last = wall[j + 1],
+      len = Math.hypot(last[0] - first[0], last[1] - first[1]);
+    const a = Math.atan2(first[1] - last[1], last[0] - first[0]);
+    const { point } = axes(...first, a);
+    const h = j === 0 ? 6.854 : 11.561;
+    const c = point(0.5 * len, 0.108);
+    b.box(c[0], h * 0.5 + 0.241, c[1], len + 0.047, h, 0.266, mats[j], a);
+    for (const [k, y, i] of grips) {
+      if (y > h) continue;
+      const [x, z] = point((j % 2 ? k : 1 - k) * len, 0.309);
+      b.shape(
+        grip,
+        x,
+        y,
+        z,
+        0.288 + 0.222 * k,
+        0.168 + 0.068 * k,
+        0.291,
+        tones[(i + j) % 6],
+        a,
+        y * 0.348,
+        k * PI,
+      );
+    }
+    const [x, z] = point(0.28 * len, 0.362);
+    b.shape(
+      grip,
+      x,
+      h * 0.33,
+      z,
+      1.631,
+      1.855,
+      0.914,
+      0x59595b,
+      a,
+      0.31,
+      0.664,
+    );
+  }
+  b.walls.poly(wall);
+  for (const [x, z] of [
+    [-27.615, -220.075],
+    [-30.196, -217.41],
+    [-32.364, -214.97],
+  ]) {
+    b.pole(x, 11.761, z, 0.022, 3.122, steel);
+    b.pole(x, 10.23, z, 0.695, 0.174, white, 0, 0, 0, t.lit);
+  }
+  for (const z of [-221.388, -218.963, -216.538]) {
+    b.box(-24.135, 1.861, z, 0.412, 3.514, 2.47, 0x616668, 0, 0, 0.18);
+    b.box(-24.118, 3.696, z, 0.514, 0.35, 2.47, sand);
+    b.walls.rect(-24.479, z, 1.132, 2.451);
+  }
+}
+export function expansion(b, world) {
+  wing(b, world.walls);
+  reading(b);
+  climbing(b);
+  for (const [x, z] of [
+    [-26.288, -154.18],
+    [-26.288, -160.595],
+    [-26.288, -167.01],
+    [-26.288, -173.425],
+    [-26.288, -180.01],
+    [-26.288, -186.425],
+    [-32.92, -167.01],
+    [-32.92, -160.594],
+    [-32.92, -173.425],
+    [-35.403, -186.425],
+  ]) {
+    b.pole(x, 2.653, z, 0.571, 5.227, 0xdad5cb);
+    b.walls.add([x, z], [x, z], 0.284);
+  }
+  for (const z of [
+    -163.456, -168.637, -173.818, -178.999, -184.18, -189.361, -194.542,
+    -199.723,
+  ]) {
+    if (z > -174.12) taskLight(b, -23.819, 5.128, z, 4.778);
+    else taskLight(b, -23.601, 5.128, z, 6.734);
+    taskLight(b, -33.019, 5.128, z, 10.612);
+  }
+  for (const z of [-143.69, -148.441, -153.192, -157.943])
+    taskLight(b, -23.097, 4.064, z, 7.738);
+  b.box(-23.837, 1.763, -155.496, 0.709, 3.434, 0.32, 0x383637);
+  b.walls.rect(-23.837, -155.496, 0.707, 0.321);
+  b.sign(-23.839, 2.221, -155.317, 0.641, 0.298, 0, "PAC   ↑");
+  partition(b, [-36.142, -194.721], [-36.142, -187.401], 5.41, 0xc59a68);
+  partition(b, [-36.142, -187.401], [-33.201, -187.401], 5.411, 0xc59a68);
+  partition(b, [-36.142, -194.721], [-33.201, -194.721], 5.411, 0xc59a68);
+  for (const z of [-151.017, -155.928]) desk(b, -30.781, z, 2.541);
+  for (const z of [-188.067, -193.588, -199.109]) {
+    b.box(-27.62, 2.581, z, 1.014, 4.998, 1.478, 0xc59250);
+    b.walls.rect(-27.62, z, 1.014, 1.478);
+  }
+  for (const x of [-40.183, -34.728]) {
+    for (const v of [-197.695, -200.483]) armchair(b, x, v, PI, 0xe9ad36);
+  }
+  partition(b, [-41.414, -204.325], [-34.21, -211.391], 5.294, 0xeeeae3);
+  partition(b, [-31.303, -211.656], [-22.517, -211.656], 5.29, 0xdbb38e);
+  b.box(-32.764, 4.107, -211.451, 3.412, 2.329, 0.271, chalk);
+  b.sign(-32.748, 3.073, -211.194, 2.281, 0.302, 0, "CLIMBING WALL");
+}
+// Frosted film on the Black & Gold Room's folding glass wall. The
+// illustrated geese are original motifs, drawn in alternating profiles.
+function flockFilm(g, w, h) {
+  g.fillStyle = "rgba(223,224,218,.62)";
+  g.fillRect(0, 0, w, h);
+  for (let r = 0; r < 4; r++)
+    for (let j = 0; j < 4; j++) {
+      const i = j + 4 * r;
+      g.save();
+      g.translate(((j + 0.5) * w) / 4, ((r + 0.51) * h) / 4);
+      g.rotate(
+        [0.32, -0.341, 0.04, -0.256, 0.126, -0.212, 0.153, -0.035][i % 8],
+      );
+      g.scale((j + r) % 2 ? -1 : 1, 1);
+      g.fillStyle = ["#4c5150", "#544d4a", "#453933", "#655748", "#343735"][
+        i % 5
+      ];
+      g.beginPath();
+      g.moveTo(-15, 14);
+      g.bezierCurveTo(-10, 1, -19, -13, -5, -16);
+      g.bezierCurveTo(3, -18, 8, -12, 10, -7);
+      g.lineTo(19, -2);
+      g.lineTo(11, 0);
+      g.bezierCurveTo(5, 2, -4, -4, -3, 5);
+      g.lineTo(1, 15);
+      g.fill();
+      g.fillStyle = "#eee6ce";
+      g.beginPath();
+      g.ellipse(-4, -5, 5, 3, 0.422, 0, 2 * PI);
+      g.fill();
+      g.beginPath();
+      g.arc(2, -10, 1.62, 0, 2 * PI);
+      g.fill();
+      if (i === 3 || i === 8 || i === 13) {
+        g.fillStyle = i === 8 ? "#bf7a6b" : "#8c9baa";
+        g.fillRect(-14, -15, 23, 3);
+        g.fillRect(-10, -19, 15, 5);
+      }
+      g.restore();
+    }
+}

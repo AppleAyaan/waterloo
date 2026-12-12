@@ -1,3 +1,4 @@
+import { cuts as studentCuts, union } from "./student-floor";
 import { lowerCut } from "./mc-floor";
 import { qBasement, qAuditorium } from "./quantum-floor.js";
 import { laurel } from "./creek";
@@ -37,6 +38,16 @@ function road(b, p, t) {
     // D-lot has its own crowned drive, two sidewalks and a recessed
     // parking entrance. A road strip at zero height would cover its steps.
     const [mx, mz] = [(p[i - 1][0] + p[i][0]) / 2, (p[i - 1][1] + p[i][1]) / 2];
+    // The service drive drops a full storey to the Bike Centre door. Use
+    // the retaining walls and sloped sidewalk in student-market here.
+    if (mx < -63 && mx > -141 && mz < -49 && mz > -143) {
+      const [u, v] = union.local(mx, mz);
+      if (
+        (u > -51.8 && u < -19.8 && v > -0.9 && v < 38.48) ||
+        (u > 10.54 && u < 15.54 && v > 24.98 && v < 30.17)
+      )
+        continue;
+    }
     if (t === "service" && mx < -13.6 && mx > -63 && mz > 49 && mz < 76)
       continue;
     if (
@@ -123,7 +134,15 @@ export function outdoors(data) {
     ],
     -0.018,
     tx.grass,
-    [lowerCut, basementCut, apronCut, shore, qBasement, qAuditorium],
+    [
+      ...studentCuts,
+      lowerCut,
+      basementCut,
+      apronCut,
+      shore,
+      qBasement,
+      qAuditorium,
+    ],
   );
   for (const p of data.water) {
     b.floor(p, 0.002, tx.water);

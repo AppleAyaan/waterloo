@@ -14,9 +14,6 @@ export function room(place, data) {
   const [w, d, h] =
     {
       M3: [43, 40, 3.85],
-
-      SLC: [62, 38, 8.05],
-      SLCB: [46, 22, 3.78],
       LIB: [48, 49, 4],
       LZ: [8.1, 17.5, 3.4],
     }[id] || (place.store ? [8.8, 13.8, 3.66] : [25, 23, 4.4]);
@@ -68,16 +65,7 @@ export function room(place, data) {
   }
   const [ex, ez] = entrance;
   b.box(ex, 1.34, d / 2 - 0.18, 3.4, 2.7, 0.14, blue, 0);
-  b.sign(
-    ex,
-    2.9,
-    d / 2 - 0.27,
-    1.15,
-    0.4,
-    PI,
-    id === "SLCB" ? "LIFT" : "EXIT",
-    "#1d7045",
-  );
+  b.sign(ex, 2.9, d / 2 - 0.27, 1.15, 0.4, PI, "EXIT", "#1d7045");
   const table = (...a) => studyTable(b, layout, ...a);
   function stacks(x, z, length, across = false) {
     const W = across ? length : 0.61,
@@ -178,11 +166,7 @@ export function room(place, data) {
       }
     }
     b.sign(0, 2.6, -d / 2 + 0.2, 9, 1, 0, place.name.toUpperCase());
-    zone(
-      id === "LIB" ? "Read at Dana Porter" : "Meet friends at the SLC",
-      2,
-      9,
-    );
+    zone("Meet friends at " + place.name, 2, 9);
   }
   fitOut(b, place, actions, layout, table, couch);
   return {
