@@ -186,19 +186,28 @@ export function eastGrade(x, z) {
   return a[j][1] * (1 - f) + b[j + 1][1] * f + (x - diag) * slope;
 }
 
-// Inset concrete at the two crossings south of the station. The short
-// chamfers are also the transition from pavement to rail head for feet.
+// [centre x, centre z, yaw, width along the tracks, span across them].
+// The south ramp crosses only the west line. William Tutte Way carries
+// two pedestrian/cycle walks and the bus lane in a single paved table.
+export const plazaCrossing = [347.42, 36.37, 0.185, 4.76, 15.32];
+export const e5Crossing = [330.38, -31.79, 0.016, 6.414, 15.32];
+export const rampCrossing = [317.889, -78.744, 0.1478, 3.38, 5.876];
+export const tutteCrossing = [307.93, -179.34, 0.0248, 14.996, 19.44];
 export const crossings = [
-  [347.42, 36.37, 0.185, 4.76],
-  [330.38, -31.79, 0.016, 6.414],
+  tutteCrossing,
+  rampCrossing,
+  e5Crossing,
+  plazaCrossing,
 ];
+export const bevel = 0.444;
 export function crossingRise(x, z) {
-  if (x < 321 || x > 357 || z < -36 || z > 42) return 0;
-  for (const [cx, cz, a, width] of crossings) {
+  if (x < 297 || x > 357 || z < -188 || z > 42) return 0;
+  for (const [cx, cz, a, width, span] of crossings) {
+    if (Math.abs(z - cz) > width / 2 + 2) continue;
     const u = (x - cx) * Math.cos(a) - (z - cz) * Math.sin(a),
       v = (x - cx) * Math.sin(a) + (z - cz) * Math.cos(a);
-    const reach = Math.min(7.66 - Math.abs(u), width / 2 + 0.061 - Math.abs(v));
-    if (reach > 0) return Math.min(1, reach / 0.444) * 0.132;
+    const reach = Math.min(span / 2 - Math.abs(u), width / 2 - Math.abs(v));
+    if (reach > 0) return Math.min(1, reach / bevel) * 0.132;
   }
   return 0;
 }

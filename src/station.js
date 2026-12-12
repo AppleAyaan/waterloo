@@ -124,21 +124,7 @@ export function station(b, world) {
     ])
       b.walls.add(point(a, r), point(c, r), 0.04, false);
   }
-  // Outside poles clear the entire island. Cantilevers reach both wires.
-  for (const u of [2, 36, 71]) {
-    for (const sign of [-1, 1]) {
-      const [x, z] = point(u, sign * 6.19),
-        [a, c] = point(u, sign * 3.81);
-      b.pole(x, 3.61, z, 0.224, 7.22, metal);
-      b.pole(x, 0.23, z, 0.52, 0.46, 0xa4a096);
-      b.line([x, z], point(u, sign * 3.33), 6.57, 0.086, 0.1, metal);
-      b.tube([x, 7.1, z], [a, 6.58, c], 0.05, metal);
-      b.pole(a, 6.14, c, 0.041, 0.85, metal);
-    }
-  }
-  // Concrete crossings over the active track at the two ramp approaches.
-  b.line([302.57, -173.5], [315.1, -173.99], 0.124, 3.55, 0.05, 0xbbb3a5);
-  b.line([313.8, -78.07], [322.9, -79.55], 0.123, 2.68, 0.05, 0xbbb3a5);
+  // The two shared masts and the approaches use the measured track datum.
   for (let i = 0; i < 6; i++) {
     const x = 310.88 + i * 0.81;
     for (const z of [-81.17, -81.96]) b.pole(x, 0.44, z, 0.054, 0.88, metal);
@@ -180,12 +166,6 @@ function terminal(b) {
     0.019,
     t.road,
   );
-  for (const [x, z] of [
-    [304.04, -180.01],
-    [311.27, -180.19],
-  ]) {
-    b.box(x, 0.138, z, 2.78, 0.017, 11.08, 0x9e5146, 0.148);
-  }
   // Two northern roof runs separated by a skylight gap, one on the south.
   for (const [x, z, w, n, side] of [
     [329.42, -190.97, 40.27, 5, 1],
@@ -382,25 +362,4 @@ function approach(b, world) {
       a,
     );
   }
-  // Split pavement before the northern crossing and the ramp landing.
-  b.floor(
-    [
-      [306.21, -173.61],
-      [311.62, -173.92],
-      [312.68, -159.1],
-      [308.93, -158.63],
-    ],
-    0.032,
-    t.path,
-  );
-  b.floor(
-    [
-      [316.19, -80.05],
-      [324.2, -81.5],
-      [324.91, -78.52],
-      [316.64, -77.08],
-    ],
-    0.036,
-    t.path,
-  );
 }

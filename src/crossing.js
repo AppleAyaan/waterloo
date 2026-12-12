@@ -1,4 +1,3 @@
-import { crossings } from "./east-grade.js";
 import { drape } from "./paving";
 import { eastGrade, engineeringDatum, shopDatum } from "./east-grade.js";
 import { columns } from "./skywalk-floor.js";
@@ -272,62 +271,6 @@ export function skywalk(world) {
     [310, -38],
   ]) {
     world.contact(x, z, 3.46, 3.46, eastGrade(x, z) + 0.042);
-  }
-  // Two track crossings. The walk surface finishes flush with the rails.
-  for (const [x, z, a, width] of crossings) {
-    const b = world.raised(eastGrade(x, z));
-    const slab = (u, v, y, length, depth, h, m, rx = 0, rz = 0) =>
-      b.box(
-        x + u * Math.cos(a) + v * Math.sin(a),
-        y,
-        z - u * Math.sin(a) + v * Math.cos(a),
-        length,
-        h,
-        depth,
-        m,
-        a,
-        rx,
-        rz,
-      );
-    slab(0, 0, 0.056, 14.42, width - 0.72, 0.17, 0xb3a699);
-    for (const k of [-1, 1]) {
-      slab(
-        7.402 * k,
-        0,
-        0.057,
-        0.415,
-        width - 0.72,
-        0.086,
-        0xb1a698,
-        0,
-        -k * 0.219,
-      );
-      slab(
-        0,
-        (width / 2 - 0.186) * k,
-        0.062,
-        14.393,
-        0.402,
-        0.081,
-        0xae9e8a,
-        k * 0.235,
-      );
-      slab(6.862 * k, 0, 0.144, 0.116, width - 0.764, 0.007, 0xcba751);
-      slab(6.567 * k, 0, 0.144, 0.028, width - 0.752, 0.007, 0x6f655b);
-    }
-    for (const v of [-1, 1])
-      slab(0, (v * (width - 0.72)) / 6, 0.143, 14.39, 0.018, 0.004, 0x73685d);
-    for (let s of [-1, 1]) {
-      const u = x + s * 7.42,
-        v = z - s * 7.42 * Math.sin(a) + s * (width * 0.5 + 0.26);
-      b.pole(u, 1.5, v, 0.125, 3, steel);
-      b.box(u, 0.54, v, 0.61, 0.99, 0.48, 0x8c9191);
-      for (let k of [-1, 1]) {
-        b.box(u, 2.88, v, 1.37, 0.19, 0.044, ivory, PI / 2, 0, k * 0.65);
-        b.pole(u, 2.16, v + k * 0.26, 0.427, 0.211, graphite, 0, 0, PI / 2);
-        b.pole(u, 2.16, v + k * 0.26, 0.242, 0.217, 0x761c15, 0, 0, PI / 2);
-      }
-    }
   }
 }
 const steel = 0x737b7e;
