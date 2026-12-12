@@ -574,7 +574,8 @@ function furnishings(b, data) {
   ])
     w.add([u, v], [u, v], 0.423, false);
   for (const [u, v, kind, size, turn] of [
-    [x, z, 0, 0.669, 1.371],
+    // The maple crown clears both the west ribbon and its brick return.
+    [x, z, 0, 0.576, -0.576],
     [95.791, -88.366, 0, 0.823, -1.118],
     [108.347, -99.084, 0, 0.887, 0.742],
     [121.651, -98.191, 2, 0.795, 0.143],

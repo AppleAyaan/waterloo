@@ -4,7 +4,7 @@ import { DoubleSide, Raycaster, Vector3 } from "three";
 import { offlineWorld } from "../scripts/offline-world.mjs";
 import { walkBothWays } from "./walk.js";
 
-const sites = ["STC", "B2", "QNC"];
+const sites = ["STC", "B2", "QNC", "C2"];
 const { world } = await offlineWorld({ withBuildings: sites });
 world.group.updateMatrixWorld(true);
 const meshes = new Map();
@@ -170,4 +170,21 @@ test("Rock Garden specimens retain the colours assigned to their stone faces", (
     if (delta < -0.12) cool = true;
   }
   assert.ok(warm && cool);
+});
+
+test("C2 west windows follow the three different sill levels and the upper turn towards Davis", () => {
+  for (const y of [-0.917, 3.146, 7.17])
+    for (const z of [-81.119, -84.14]) view("C2", 105.26, y, z, 102, z);
+  view("C2", 152.341, 7.181, -83.209, 152.341, -86.218);
+});
+
+test("C2 entrance screens and both levels of the Earth Sciences bridge face outside", () => {
+  for (const x of [142.351, 143.179, 146.741])
+    view("C2", x, -0.884, -84.498, x, -88.922);
+  for (const z of [-57.494, -54.347])
+    view("C2", 154.302, -0.891, z, 157.184, z);
+  view("C2", 108.103, -0.881, -51.004, 108.103, -47.374);
+  for (const y of [3.167, 7.151])
+    for (const z of [-47.82, -43.687, -41.802, -39.538])
+      for (const x of [105.59, 110.95]) view("C2", 108.617, y, z, x, z);
 });
