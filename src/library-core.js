@@ -165,8 +165,12 @@ function shaftWalls(b, n, H, w, index) {
     b.box(u + s * 0.077, 1.127, w.front + 0.67, 0.047, 2.277, 1.22, 0x625842);
   }
   b.box(x, floorH / 2, end, 4.244, floorH, 0.162, chalk);
+  // The front wall is under the landing. Stop it inside the slab so its
+  // end grain never shares the carpet plane one level above. The side
+  // and back walls continue uninterrupted alongside the open well.
+  const lintel = n === w.top ? H : floorH - 0.036;
   if (n === 4 || n === 5) {
-    partition(b, [x - 2.062, w.front], [x + 2.062, w.front], floorH, chalk);
+    partition(b, [x - 2.062, w.front], [x + 2.062, w.front], lintel, chalk);
     closedBay(b, x, w.front, 1.924, 0, "", grey);
     b.sign(x, 1.698, w.front + 0.23, 1.06, 0.258, 0, "STAFF ONLY", "#514387");
   } else {
@@ -175,15 +179,15 @@ function shaftWalls(b, n, H, w, index) {
         b,
         [x + s * 1.211, w.front],
         [x + s * 2.074, w.front],
-        floorH,
+        lintel,
         chalk,
       );
     b.box(
       x,
-      (floorH + 2.341) / 2,
+      (lintel + 2.341) / 2,
       w.front,
       2.425,
-      floorH - 2.341,
+      lintel - 2.341,
       0.154,
       chalk,
     );
