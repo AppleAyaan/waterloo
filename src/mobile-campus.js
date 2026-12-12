@@ -3,6 +3,7 @@ import { asset } from "./asset.js";
 import { unpackDistance } from "./distant-mesh.js";
 import { buildingCache, planDistance, detailRadii } from "./building-cache.js";
 import { fixedBounds } from "./static-bounds";
+import { visiblePages } from "./visible-pages.js";
 import { baseOf, models } from "./model-list.js";
 import { loadModels } from "./models";
 import { textures } from "./build";
@@ -70,7 +71,10 @@ async function distant(code) {
   add(sun, depth, caster);
   for (const part of [group, caster]) {
     part.updateMatrixWorld(true);
-    for (const o of part.children) fixedBounds(o);
+    for (const o of part.children) {
+      fixedBounds(o);
+      visiblePages(o);
+    }
   }
   return {
     code,

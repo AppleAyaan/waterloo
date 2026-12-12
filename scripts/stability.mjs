@@ -2,7 +2,7 @@
 // quantization or the tie breaker for two fragments at the same depth.
 // Capture within a frame so students, doors, sun and traffic cannot move.
 import { chromium } from "playwright";
-import { LessDepth, LessEqualDepth } from "three";
+import { DynamicDrawUsage, LessDepth, LessEqualDepth } from "three";
 import { openings } from "../src/openings.js";
 
 const views = [
@@ -54,6 +54,7 @@ for (const code of [
 
 async function check({
   view: [id, x, y, z, u, v, w],
+  DynamicDrawUsage,
   LessDepth,
   LessEqualDepth,
 }) {
@@ -86,9 +87,16 @@ async function check({
   }
   // Exclude occlusion queries from these extra draws.
   const probes = [],
+    clipped = [],
     materials = new Set();
   world.group.traverseVisible((o) => {
     if (o.name === "Sightline") probes.push(o);
+    if (
+      o.isMesh &&
+      o.frustumCulled &&
+      o.geometry.index?.usage === DynamicDrawUsage
+    )
+      clipped.push(o);
     if (
       o.isMesh &&
       o.material.depthWrite &&
@@ -100,13 +108,24 @@ async function check({
   for (const o of probes) o.visible = false;
   try {
     draw(previous);
-    const a = draw(previous),
-      b = draw(previous + 6.17);
+    const a = draw(previous);
+    // A turn which changes the selected runs must produce the same pixels
+    // as submitting every face, including during the light pass.
+    for (const o of clipped) o.frustumCulled = false;
+    const full = draw(previous);
+    for (const o of clipped) o.frustumCulled = true;
+    const b = draw(previous + 6.17);
     for (const m of materials) m.depthFunc = LessDepth;
     const c = draw(previous);
     let unstable = 0,
       peak = 0;
     for (let i = 0; i < a.length; i += 4) {
+      if (
+        a[i] !== full[i] ||
+        a[i + 1] !== full[i + 1] ||
+        a[i + 2] !== full[i + 2]
+      )
+        throw Error("Off-screen culling changed a pixel at " + id);
       let d = 0;
       for (let j = i; j < i + 3; j++)
         d = Math.max(d, Math.abs(a[j] - b[j]), Math.abs(a[j] - c[j]));
@@ -117,6 +136,7 @@ async function check({
       throw Error("Invalid frame at " + id);
     return { id, unstable, peak, pixels: width * height };
   } finally {
+    for (const o of clipped) o.frustumCulled = true;
     for (const o of probes) o.visible = true;
     for (const m of materials) m.depthFunc = LessEqualDepth;
     camera.far = previous;
@@ -145,7 +165,12 @@ try {
     const results = [];
     for (const view of views)
       results.push(
-        await page.evaluate(check, { view, LessDepth, LessEqualDepth }),
+        await page.evaluate(check, {
+          view,
+          DynamicDrawUsage,
+          LessDepth,
+          LessEqualDepth,
+        }),
       );
     console.log(phone ? "Touch" : "Desktop");
     console.table(results);

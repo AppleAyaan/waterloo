@@ -7,6 +7,7 @@ import { snackDisplay } from "./snack-display";
 import { glazing } from "./glazing";
 import { prepareSkyline } from "./skyline";
 import { fixedBounds } from "./static-bounds";
+import { visiblePages } from "./visible-pages.js";
 import { acousticTile } from "./acoustic";
 import * as T from "three";
 import { textures } from "./build";
@@ -538,6 +539,7 @@ export async function loadModels(
         ].includes(name);
         o.receiveShadow = true;
         fixedBounds(o);
+        if (hasDistant) visiblePages(o);
       });
       if (!hasDistant) prepareSkyline(scene, names);
       scene.userData.range = 300;
