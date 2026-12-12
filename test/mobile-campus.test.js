@@ -15,9 +15,10 @@ test("distant campus uses the same local origin with every index and height in b
     );
     assert.ok(mesh.scale > 0 && mesh.scale < 0.004, name);
     assert.ok(mesh.solid.length > 0, name);
+    assert.ok(mesh.sun.length > 0, name);
     assert.equal(mesh.positions.length, mesh.colours.length, name);
     const count = mesh.positions.length / 3;
-    for (const ids of [mesh.solid, mesh.glass])
+    for (const ids of [mesh.solid, mesh.glass, mesh.sun])
       assert.ok(
         ids.every((i) => i < count),
         name,
@@ -41,6 +42,7 @@ test("distant index ranges support both small and large buildings without a copy
       scale: 0.001,
       solid: [0, 4, length - 2],
       glass: [0, 1, length - 1],
+      sun: [1, 0, length - 3],
       hash: new Uint8Array(20),
     };
     const bytes = packDistance(data),
@@ -48,6 +50,8 @@ test("distant index ranges support both small and large buildings without a copy
     assert.equal(m.positions.buffer, bytes);
     assert.deepEqual([...m.solid], data.solid);
     assert.deepEqual([...m.glass], data.glass);
+    assert.deepEqual([...m.sun], data.sun);
+    assert.equal(m.sun.buffer, bytes);
     assert.throws(() => unpackDistance(bytes.slice(0, bytes.byteLength - 1)));
   }
 });

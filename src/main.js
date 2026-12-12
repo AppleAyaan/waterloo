@@ -29,7 +29,8 @@ import { installMath } from "./math";
 import { upperLabel } from "./math-link";
 import { inMath, mcDoors, mathLabel } from "./mc-floor";
 import { loadModels } from "./models";
-import { mobileCampus } from "./mobile-campus";
+import { loadCampus } from "./mobile-campus";
+import { sunDirection, shadowGrid } from "./daylight.js";
 import { groundPlan } from "./footprints";
 import { dress } from "./set-dressing";
 import "./style.css";
@@ -595,8 +596,8 @@ function resize() {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 }
-const sunOffset = new T.Vector3(43, 32, 55);
-const lightX = new T.Vector3(55, 0, -43).normalize();
+const sunOffset = new T.Vector3(...sunDirection);
+const lightX = new T.Vector3(sunOffset.z, 0, -sunOffset.x).normalize();
 const lightY = sunOffset.clone().cross(lightX).normalize();
 function view(dt, now) {
   if (p.board && now - lastDrag > 1250 && orbit === null)
@@ -871,7 +872,7 @@ async function init() {
   camera.layers.enable(2);
   sun.shadow.camera.layers.enable(1);
   sun.castShadow = true;
-  const span = mobileGraphics ? 32 : 43;
+  const { span, resolution } = shadowGrid(mobileGraphics);
   Object.assign(sun.shadow.camera, {
     left: -span,
     right: span,
@@ -881,7 +882,6 @@ async function init() {
     far: mobileGraphics ? 129 : 165,
   });
   sun.shadow.camera.updateProjectionMatrix();
-  const resolution = mobileGraphics ? 1024 : 2048;
   sun.shadow.mapSize.set(resolution, resolution);
   sun.shadow.normalBias = 0.023;
   sun.shadow.radius = 2.15;
@@ -902,8 +902,8 @@ async function init() {
   const spawn = { x: 265, z: -109.05 };
   const [geo, campus, student, npc, ...trees] = await Promise.all([
     fetch(asset("/campus.json")).then((r) => r.json()),
-    mobileGraphics && window.DecompressionStream
-      ? mobileCampus(loader, spawn)
+    window.DecompressionStream
+      ? loadCampus(loader, spawn, mobileGraphics)
       : loadModels(loader).then((buildings) => ({ buildings })),
     ...[
       "student",

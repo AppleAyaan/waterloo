@@ -6,7 +6,8 @@ import { createHash } from "node:crypto";
 import { Box3, Color, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { models } from "../src/model-list.js";
+import { sunlight, outside } from "./exposed.mjs";
+import { models, baseOf } from "../src/model-list.js";
 import { paint } from "../src/distance-colours.js";
 import { packDistance, unpackDistance } from "../src/distant-mesh.js";
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -24,6 +25,14 @@ const glazing = new Set([
   "Heated glazing",
   "Viridian insulating units",
   "Skylight frit",
+]);
+const diffusers = new Set([
+  "Batten diffuser",
+  "Overpass lens",
+  "Porcelain cylinder",
+  "Opal pendant lens",
+  "Conrad LED",
+  "Amber troffers",
 ]);
 const finish = {
   ...paint,
@@ -67,12 +76,16 @@ function encode(code, scene, hash) {
   const lower = bounds.min.toArray(),
     upper = bounds.max.toArray();
   const d = bounds.getSize(new Vector3());
-  const scale = Math.max(d.x, d.y, d.z) / 65534;
+  // Match the full 16-bit lattice used by the source GLBs, including
+  // the last code point. Requantizing even a millimetre off this grid
+  // can move mullion shadows between texels.
+  const scale = Math.max(d.x, d.y, d.z) / 65535;
   const shared = new Map(),
     positions = [],
     colours = [],
     solid = [],
-    glass = [];
+    glass = [],
+    sun = [];
   const a = new Vector3(),
     b = new Vector3(),
     c = new Vector3(),
@@ -86,6 +99,7 @@ function encode(code, scene, hash) {
     const rgb = tone(code, o.material);
     const group =
       glazing.has(o.material.name) || o.material.transparent ? glass : solid;
+    const casts = group === solid && !diffusers.has(o.material.name);
     const key = rgb.join(",");
     if (!shared.has(key)) shared.set(key, new Map());
     const verts = shared.get(key);
@@ -101,7 +115,7 @@ function encode(code, scene, hash) {
         positions.push(x, y, z);
         colours.push(...rgb);
       }
-      group.push(idx);
+      return idx;
     }
     const point = (p, i) =>
       p
@@ -119,20 +133,50 @@ function encode(code, scene, hash) {
         b.distanceToSquared(c),
       );
       const area = cross.crossVectors(ab, ac).lengthSq();
-      // Same screen-space cutoff as the full-quality renderer's far pass.
-      if (area <= 0.048 ** 2 || area <= 0.031 ** 2 * longest) continue;
-      emit(a);
-      emit(b);
-      emit(c);
+      const view = area > 0.048 ** 2 && area > 0.031 ** 2 * longest;
+      const cast = casts && area > 0.003 ** 2 && area > 0.009 ** 2 * longest;
+      if (!view && !cast) continue;
+      const x = emit(a),
+        y = emit(b),
+        z = emit(c);
+      if (view) group.push(x, y, z);
+      if (cast) sun.push(x, y, z);
     }
   });
+  const [x, z] = models[code];
+  const origin = [x, baseOf(code), z].map((v, i) => v + Math.fround(lower[i]));
+  const step = Math.fround(scale);
+  const xyz = Float64Array.from(positions, (v, i) => origin[i % 3] + step * v);
+  const before = [solid.length / 3, sun.length / 3];
+  sunlight(xyz, sun);
+  outside(xyz, solid);
+  if (process.env.DETAIL_STATS)
+    console.log(code, before[0], solid.length / 3, before[1], sun.length / 3);
+  // A vertex referenced by both passes shares its quantized position.
+  const map = new Int32Array(positions.length / 3).fill(-1);
+  const verts = [],
+    rgb = [];
+  for (const indices of [solid, glass, sun]) {
+    for (let i = 0; i < indices.length; i++) {
+      const v = indices[i];
+      if (map[v] === -1) {
+        map[v] = verts.length / 3;
+        for (let j = 0; j < 3; j++) {
+          verts.push(positions[v * 3 + j]);
+          rgb.push(colours[v * 3 + j]);
+        }
+      }
+      indices[i] = map[v];
+    }
+  }
   if (!solid.length) throw Error(code + " has no solid elevations");
   return packDistance({
     lower,
     upper,
     scale,
-    positions,
-    colours,
+    positions: verts,
+    colours: rgb,
+    sun,
     solid,
     glass,
     hash,
@@ -141,6 +185,8 @@ function encode(code, scene, hash) {
 const inputs = await Promise.all(
   [
     import.meta.url,
+    new URL("./exposed.mjs", import.meta.url),
+    new URL("../src/daylight.js", import.meta.url),
     new URL("../src/distance-colours.js", import.meta.url),
     new URL("../src/distant-mesh.js", import.meta.url),
   ].map((v) => readFile(new URL(v))),
@@ -154,6 +200,7 @@ for (const code of Object.keys(models)) {
   const bin = await readFile("public/art/" + code + ".glb");
   const h = createHash("sha256").update(bin);
   for (const b of inputs) h.update(b);
+  h.update(JSON.stringify([models[code], baseOf(code)]));
   const hash = h.digest().subarray(0, 20);
   const path = dest + "/" + code + ".distant";
   let bytes, compressed;

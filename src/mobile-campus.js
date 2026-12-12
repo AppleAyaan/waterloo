@@ -7,6 +7,7 @@ import { baseOf, models } from "./model-list.js";
 import { loadModels } from "./models";
 import { textures } from "./build";
 
+const depth = new T.MeshBasicMaterial();
 const matte = new T.MeshStandardMaterial({
   roughness: 0.56,
   vertexColors: true,
@@ -37,6 +38,7 @@ async function distant(code) {
     colours,
     solid,
     glass: panes,
+    sun,
   } = unpackDistance(data);
   const [x, z] = models[code];
   const group = new T.Group();
@@ -44,26 +46,36 @@ async function distant(code) {
   group.scale.setScalar(scale);
   const coords = new T.BufferAttribute(positions, 3);
   const tones = new T.BufferAttribute(colours, 3, true);
-  function add(indices, material) {
+  function add(indices, material, parent = group) {
     if (!indices.length) return;
     const geo = new T.BufferGeometry();
     geo.setAttribute("position", coords);
-    geo.setAttribute("color", tones);
+    if (material !== depth) geo.setAttribute("color", tones);
     geo.setIndex(new T.BufferAttribute(indices, 1));
     const mesh = new T.Mesh(geo, material);
-    mesh.castShadow = material === matte;
-    mesh.receiveShadow = true;
+    mesh.castShadow = material === depth;
+    mesh.receiveShadow = material !== depth;
+    mesh.layers.set(material === depth ? 1 : 2);
     mesh.userData.drawOnly = true;
     mesh.raycast = () => {};
-    group.add(mesh);
+    parent.add(mesh);
   }
   add(solid, matte);
   add(panes, glass);
-  group.updateMatrixWorld(true);
-  for (const o of group.children) fixedBounds(o);
+  // Shadow geometry shares the exact same vertex buffer but must never
+  // vanish with camera occlusion or when a new model finishes loading.
+  const caster = new T.Group();
+  caster.position.copy(group.position);
+  caster.scale.copy(group.scale);
+  add(sun, depth, caster);
+  for (const part of [group, caster]) {
+    part.updateMatrixWorld(true);
+    for (const o of part.children) fixedBounds(o);
+  }
   return {
     code,
     group,
+    caster,
     distance: planDistance(
       positions,
       scale,
@@ -72,32 +84,30 @@ async function distant(code) {
     ),
   };
 }
+const desktopRadii = { show: 80, hide: 86 };
 function host(entry) {
   const { code, group: shell, distance } = entry;
   const root = (entry.root = new T.Group());
-  root.add(shell);
+  root.add(shell, entry.caster);
   root.name = code;
   const [x, z] = models[code];
   root.userData.range = 300;
   root.userData.center = new T.Vector3(x, baseOf(code), z);
   let near = false;
-  root.userData.detail = (p, mobile, hidden) => {
+  root.userData.detail = (p, mobile, hidden = false) => {
     const model = entry.model;
-    near =
-      !!model && distance(p) < (near ? detailRadii.hide : detailRadii.show);
+    const limit = mobile ? detailRadii : desktopRadii;
+    near = !!model && distance(p) < (near ? limit.hide : limit.show);
+    // Keep the selected level independent of an occlusion query. A map
+    // jump can bring it back into sight before a full mesh is available.
     shell.visible = !near;
-    if (near) {
-      model.visible = true;
-      model.userData.detail?.(p, mobile, hidden);
-    } else {
-      if (model) model.visible = false;
-      for (const o of shell.children) o.layers.set(hidden ? 1 : 0);
-    }
+    if (!near) for (const mesh of shell.children) mesh.visible = !hidden;
+    if (model) model.visible = near && !hidden;
   };
   return root;
 }
 
-export async function mobileCampus(loader, spawn) {
+export async function loadCampus(loader, spawn, mobile) {
   const load = async ({ code, group }) =>
     (
       await loadModels(
@@ -106,23 +116,32 @@ export async function mobileCampus(loader, spawn) {
         { hasDistant: !!group },
       )
     )[0];
-  const shared = new Set(Object.values(textures));
-  const sharedImages = new Set([...shared].map((m) => m.map?.source));
-  const buildings = [],
-    entries = [];
-  // A failed coarse download should never punch a hole in the scene.
-  await Promise.all(
+  const entries = [];
+  // Start each desktop GLB as its matching distance mesh arrives. Keep the
+  // scene order deterministic even if the network completes out of order.
+  const buildings = await Promise.all(
     Object.keys(models).map(async (code) => {
+      let entry;
       try {
-        const entry = await distant(code);
-        entries.push(entry);
-        buildings.push(host(entry));
+        entry = await distant(code);
       } catch (e) {
         console.warn("Using original mesh for " + code, e);
-        buildings.push(await load({ code }));
+        return load({ code });
       }
+      const root = host(entry);
+      if (mobile) entries.push(entry);
+      else {
+        entry.model = await load(entry);
+        root.add(entry.model);
+        entry.model.updateMatrixWorld(true);
+        root.userData.detail(spawn, false);
+      }
+      return root;
     }),
   );
+  if (!mobile) return { buildings };
+  const shared = new Set(Object.values(textures));
+  const sharedImages = new Set([...shared].map((m) => m.map?.source));
   let register;
   const cache = buildingCache(entries, {
     load,

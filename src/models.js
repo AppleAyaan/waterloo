@@ -30,7 +30,8 @@ export async function loadModels(
       scene.traverse((o) => {
         if (!o.isMesh) return;
         const name = o.material.name;
-        names.set(o, name);
+        if (hasDistant) o.layers.set(2);
+        else names.set(o, name);
         if (
           [
             "Concrete spandrels",
@@ -538,7 +539,7 @@ export async function loadModels(
         o.receiveShadow = true;
         fixedBounds(o);
       });
-      prepareSkyline(scene, names, hasDistant);
+      if (!hasDistant) prepareSkyline(scene, names);
       scene.userData.range = 300;
       scene.userData.center = scene.position;
       return scene;

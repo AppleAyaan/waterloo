@@ -132,7 +132,7 @@ Run `node scripts/render-work.mjs` with the dev server running to sample draw ca
 
 Run `node scripts/stability.mjs` to test 28 camera positions with desktop and phone graphics. At each stop it renders the same instant with slightly different depth precision and a different depth tie breaker. It counts pixels with an RGB channel change greater than 20 out of 255. Large patches of changed pixels can expose overlapping geometry. It complements visual checks in motion, especially for transparencies, small surfaces and specular highlights.
 
-The game draws the Blender surfaces close up. A Web Worker groups distant surfaces and shadow casters from the same triangles. The renderer asks the GPU whether the whole building is hidden. Moving the camera invalidates old results. Nearby doors use shared buffers with independent hinges. These optimizations do not change collision geometry.
+The game draws the Blender surfaces close up. The build step bakes a distant copy from the same triangles and a separate index for opaque surfaces exposed to sunlight. The two passes share a 16-bit position buffer. The sun direction and texel sizes in `src/daylight.js` match the two fixed shadow grids. Changing these settings, a model, or its origin causes the affected assets to rebuild at startup. The renderer asks the GPU whether the whole building is hidden. Moving the camera invalidates old results. Nearby doors use shared buffers with independent hinges. These optimizations do not change collision geometry.
 
 ## Lighting interiors
 
