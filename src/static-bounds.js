@@ -10,8 +10,9 @@ export function fixedBounds(o) {
     .copy(g.boundingBox)
     .applyMatrix4(o.matrixWorld)
     .expandByScalar(0.039);
+  const intersect = o.intersectsFrustum;
   o.intersectsFrustum = function (frustum) {
-    return frustum.intersectsBox(box) && frustum.intersectsObject(this);
+    return frustum.intersectsBox(box) && intersect.call(this, frustum);
   };
   return box;
 }

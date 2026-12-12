@@ -30,10 +30,43 @@ export function bitmapSize(w, h, phone, panel = false) {
   ];
 }
 
+// Choose a stable drawing buffer for this viewport. Recreating the colour,
+// depth, MSAA and bloom targets in the middle of an orbit can cost more than
+// the original turn. Preserve the full CSS viewport on large displays.
+export function surfaceScale(width, height, ratio, phone) {
+  const pixels = phone ? 950000 : 2457600;
+  return Math.min(
+    ratio,
+    phone ? 1.2 : 1.5,
+    Math.sqrt(pixels / Math.max(1, width * height)),
+  );
+}
+
+// Large graphics don't need a multi-megapixel canvas just because they
+// are tall. Preserve the original coordinates in the drawing callback.
+export function panelSize(w, h, phone) {
+  if (phone) return bitmapSize(w, h, true, true);
+  const ratio = Math.min(1, 1280 / Math.max(w, h), Math.sqrt(524288 / (w * h)));
+  return [
+    Math.max(1, Math.round(w * ratio)),
+    Math.max(1, Math.round(h * ratio)),
+  ];
+}
+
 // A sign is only rasterized when it actually survives camera culling. Keep
 // nearby signs warm across quick camera turns, then release *both* WebGL's
 // texture and WebKit's 2D backing store. Never evict a visible sign.
-export function panelCache(maxPixels, idleFrames = 120) {
+export function panelCache(
+  maxPixels,
+  idleFrames = 300,
+  {
+    perFrame = mobileGraphics ? 2 : 4,
+    area = mobileGraphics ? 96000 : 360000,
+  } = {},
+) {
+  const recipes = new WeakMap(),
+    requests = new Map();
+  let eye;
   const entries = new Map();
   let pixels = 0,
     frame = 0;
@@ -60,7 +93,41 @@ export function panelCache(maxPixels, idleFrames = 120) {
     entry.frame = frame;
     entries.set(map, entry);
   }
-  function finish() {
+  // A frustum pass only nominates signs. Drop requests that no longer
+  // face the camera each frame, so a turn cannot leave a long backlog.
+  function register(map, create, size) {
+    recipes.set(map, { create, size });
+  }
+  function request(map, matrix) {
+    const recipe = recipes.get(map);
+    if (!recipe || !eye) return true;
+    if (entries.has(map)) {
+      use(map, recipe.create);
+      return true;
+    }
+    const m = matrix.elements;
+    const d =
+      (eye.x - m[12]) ** 2 + (eye.y - m[13]) ** 2 + (eye.z - m[14]) ** 2;
+    const old = requests.get(map);
+    if (!old || d < old.d) requests.set(map, { map, d, ...recipe });
+    return false;
+  }
+  function finish(upload) {
+    let used = 0,
+      built = 0;
+    if (requests.size) {
+      const queue = [...requests.values()].sort((a, b) => a.d - b.d);
+      requests.clear();
+      for (const { map, create, size } of queue) {
+        if (built >= perFrame || (built && used + size > area)) break;
+        if (entries.has(map)) continue;
+        use(map, create);
+        upload?.(map);
+        built++;
+        used += size;
+      }
+    }
+
     for (const [map, entry] of entries) {
       if (
         entry.frame === frame ||
@@ -72,6 +139,11 @@ export function panelCache(maxPixels, idleFrames = 120) {
     frame++;
   }
   return {
+    register,
+    begin(position) {
+      eye = position;
+    },
+    request,
     use,
     finish,
     get pixels() {

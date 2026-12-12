@@ -21,6 +21,10 @@ export function trackOcclusion(renderer, camera, buildings) {
   const view = new T.Frustum(),
     matrix = new T.Matrix4();
   const records = [];
+  const lastPosition = new T.Vector3(),
+    lastRotation = new T.Quaternion();
+  let active = false,
+    issued = 0;
   function watch(root) {
     const i = records.length;
     const bounds = new T.Box3().setFromObject(root).expandByScalar(1.3);
@@ -36,7 +40,8 @@ export function trackOcclusion(renderer, camera, buildings) {
     probe.renderOrder = 9999;
     root.add(probe);
     let pending = false,
-      hidden = false,
+      misses = 0,
+      next = i % 9,
       aspect,
       fov,
       query;
@@ -56,29 +61,44 @@ export function trackOcclusion(renderer, camera, buildings) {
     };
     const update = (frame, mobile) => {
       probe.visible = false;
-      if (!root.visible) return;
-      if (pending && gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) {
-        hidden = !gl.getQueryParameter(query, gl.QUERY_RESULT);
-        pending = false;
+      if (!root.visible) {
+        misses = 0;
+        return;
       }
       const eligible =
+        !active &&
         bounds.distanceToPoint(camera.position) > 12 &&
         view.intersectsBox(bounds);
+      const relevant =
+        eligible &&
+        aspect === camera.aspect &&
+        camera.position.distanceToSquared(at) < 0.09 &&
+        Math.abs(camera.quaternion.dot(angle)) > 0.999997 &&
+        Math.abs(fov - camera.fov) < 0.08;
+      // A late query from the previous direction (or a single missed
+      // sample) must never blank a building or a parked row for a frame.
+      if (!relevant) misses = 0;
       if (
-        hidden &&
-        (!eligible ||
-          camera.position.distanceToSquared(at) > 0.49 ||
-          Math.abs(camera.quaternion.dot(angle)) < 0.99999 ||
-          Math.abs(fov - camera.fov) > 0.18 ||
-          aspect !== camera.aspect)
-      )
-        hidden = false;
-      if (eligible && !pending && (frame + i) % (hidden ? 3 : 9) === 0)
+        eligible &&
+        pending &&
+        gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)
+      ) {
+        misses =
+          relevant && !gl.getQueryParameter(query, gl.QUERY_RESULT)
+            ? Math.min(2, misses + 1)
+            : 0;
+        pending = false;
+        next = frame + (misses ? 2 : 9);
+      }
+      if (eligible && !pending && frame >= next && issued > 0) {
         probe.visible = true;
-      root.userData.detail?.(camera.position, mobile, hidden, view);
+        issued--;
+      }
+      root.userData.detail?.(camera.position, mobile, misses >= 2, view);
     };
     update.reset = () => {
-      pending = hidden = false;
+      pending = false;
+      misses = 0;
       query = null;
     };
     records.push(update);
@@ -99,7 +119,15 @@ export function trackOcclusion(renderer, camera, buildings) {
       camera.coordinateSystem,
       camera.reversedDepth,
     );
-    for (const update of records) update(frame, mobile);
+    active =
+      lastPosition.distanceToSquared(camera.position) > 0.04 ||
+      Math.abs(camera.quaternion.dot(lastRotation)) < 0.999997;
+    lastPosition.copy(camera.position);
+    lastRotation.copy(camera.quaternion);
+    issued = mobile ? 2 : 5;
+    // Rotate the first candidate so adjacent dense blocks share query slots.
+    for (let i = 0; i < records.length; i++)
+      records[(frame + i) % records.length](frame, mobile);
   }
   sight.watch = watch;
   return sight;

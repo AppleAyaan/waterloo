@@ -1,6 +1,6 @@
 import { actorLibrary } from "./actor-library.js";
 import { actors, actorId, choosePlayer } from "./appearance.js";
-import { mobileGraphics } from "./render-budget.js";
+import { mobileGraphics, surfaceScale } from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
 import { shopAt } from "./plaza-floor.js";
@@ -606,7 +606,12 @@ function controls() {
   });
 }
 function resize() {
-  renderer.setDrawingBufferSize(innerWidth, innerHeight, px);
+  if (!innerWidth || !innerHeight) return;
+  px = surfaceScale(innerWidth, innerHeight, devicePixelRatio, mobileGraphics);
+  const width = Math.floor(innerWidth * px),
+    height = Math.floor(innerHeight * px);
+  if (canvas.width !== width || canvas.height !== height)
+    renderer.setDrawingBufferSize(innerWidth, innerHeight, px);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 }
@@ -847,28 +852,24 @@ function frame(now) {
     if (!interior) refreshVisibility();
   }
   if (!interior) world.sight(mobileGraphics);
+  signs.begin(camera.position);
   renderFrame(scene);
-  signs.finish();
+  signs.finish(renderer.initTexture);
+  if (!import.meta.env.DEV) return;
   measure += dt;
   frames++;
   if (measure > 2) {
-    const fps = frames / measure,
-      old = px;
-    if (fps < 44) px = Math.max(0.7, px - 0.16);
-    else if (fps > 57)
-      px = Math.min(devicePixelRatio, mobileGraphics ? 1.2 : 1.55, px + 0.08);
-    if (px !== old) resize();
-    if (import.meta.env.DEV)
-      window.stats = {
-        fps,
-        px,
-        calls: renderer.info.render.calls,
-        tris: renderer.info.render.triangles,
-        state: p.state,
-        x: p.x,
-        y: p.y,
-        z: p.z,
-      };
+    const fps = frames / measure;
+    window.stats = {
+      fps,
+      px,
+      calls: renderer.info.render.calls,
+      tris: renderer.info.render.triangles,
+      state: p.state,
+      x: p.x,
+      y: p.y,
+      z: p.z,
+    };
     frames = measure = 0;
   }
 }
@@ -884,7 +885,6 @@ async function init() {
   scene = new T.Scene();
   scene.fog = new T.FogExp2(0xe6d8c7, 0.0055);
   camera = new T.PerspectiveCamera(54, 1, 0.16, 420);
-  px = Math.min(devicePixelRatio, mobileGraphics ? 1 : 1.35);
   resize();
   addEventListener("resize", resize);
   renderer.shadowMap.enabled = true;
@@ -1026,8 +1026,9 @@ async function init() {
   refreshVisibility();
   world.sight(mobileGraphics);
   world.track(0, p, tone);
+  signs.begin(camera.position);
   renderFrame(scene);
-  signs.finish();
+  signs.finish(renderer.initTexture);
   $("loading").style.opacity = 0;
   setTimeout(() => $("loading").remove(), 400);
   last = performance.now();

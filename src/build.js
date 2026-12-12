@@ -1,5 +1,6 @@
 import {
   bitmapSize,
+  panelSize,
   panelCache,
   mobileGraphics,
   materialPath,
@@ -21,9 +22,21 @@ export function rand() {
   return seed / 2147483647;
 }
 export const signs = panelCache((mobileGraphics ? 4 : 24) * 1024 * 1024);
+// A shared texture may have multiple copies in the scene. Test the
+// individual sign's transform so the closest copy determines its priority.
+class PrintedPanel extends T.Mesh {
+  intersectsFrustum(view) {
+    return (
+      super.intersectsFrustum(view) &&
+      signs.request(this.material.map, this.matrixWorld)
+    );
+  }
+}
 function raster(w, h, draw, panel) {
   const c = document.createElement("canvas");
-  const [width, height] = bitmapSize(w, h, mobileGraphics, panel);
+  const [width, height] = panel
+    ? panelSize(w, h, mobileGraphics)
+    : bitmapSize(w, h, mobileGraphics);
   c.width = width;
   c.height = height;
   const context = c.getContext("2d");
@@ -423,7 +436,7 @@ export class Build {
     const map = lazy ? new T.CanvasTexture(null) : canvas(px, height, draw);
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = mobileGraphics ? 2 : 4;
-    const mesh = new T.Mesh(
+    const mesh = new PrintedPanel(
       new T.PlaneGeometry(w, h),
       new T.MeshBasicMaterial({
         map,
@@ -434,8 +447,9 @@ export class Build {
     );
     if (lazy) {
       const create = () => raster(px, height, draw, true);
-      // Cloned scooters share their decal material. Bind to that
-      // material so every copy still participates in the cache.
+      const [width, rows] = panelSize(px, height, mobileGraphics);
+      signs.register(map, create, width * rows);
+      // Keep the non-culling path available for offline art inspection.
       mesh.material.onBeforeRender = () => signs.use(map, create);
     }
     mesh.rotation.y = rot;
