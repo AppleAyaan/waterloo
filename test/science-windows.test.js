@@ -3,8 +3,14 @@ import assert from "node:assert/strict";
 import { DoubleSide, Raycaster, Vector3 } from "three";
 import { offlineWorld } from "../scripts/offline-world.mjs";
 import { walkBothWays } from "./walk.js";
+import {
+  bridgeLevel,
+  pacLevel,
+  studentDoors,
+  union,
+} from "../src/student-floor.js";
 
-const sites = ["STC", "B2", "QNC", "C2"];
+const sites = ["STC", "B2", "QNC", "C2", "SLC"];
 const { world } = await offlineWorld({ withBuildings: sites });
 world.group.updateMatrixWorld(true);
 const meshes = new Map();
@@ -19,7 +25,7 @@ for (const group of world.group.children) {
 
 // Trace across the complete wall depth, including the inner lining and
 // exterior rainscreen. A box used as a pane produces two hits here.
-function view(code, x, y, z, endX, endZ, endY = y) {
+function view(code, x, y, z, endX, endZ, endY = y, finish = "Science vision") {
   const origin = new Vector3(x, y, z);
   const path = new Vector3(endX, endY, endZ).sub(origin);
   const far = path.length();
@@ -29,7 +35,7 @@ function view(code, x, y, z, endX, endZ, endY = y) {
   const where = code + " from " + origin.toArray().join(", ");
   assert.deepEqual(
     hits.map(({ object }) => object.userData.surface),
-    ["Science vision"],
+    [finish],
     where,
   );
   const [{ object, face }] = hits;
@@ -187,4 +193,82 @@ test("C2 entrance screens and both levels of the Earth Sciences bridge face outs
   for (const y of [3.167, 7.151])
     for (const z of [-47.82, -43.687, -41.802, -39.538])
       for (const x of [105.59, 110.95]) view("C2", 108.617, y, z, x, z);
+});
+
+test("SLC original office, Flock Stop and café windows cut through both returns", () => {
+  for (const [u, v, a, b] of [
+    [-17.74, 21.661, -21, 21.661],
+    [-17.74, 25.018, -21, 25.018],
+    [-17.9, 29.341, -21, 29.341],
+    [-14.788, 27.029, -13.884, 30.48],
+    [-6.21, 26, -6.21, 29],
+    [6.327, 25, 6.327, 29],
+    [32.85, 26.378, 36.77, 26.378],
+    [23.069, 26.7, 23.069, 30],
+  ]) {
+    const [x, z] = union.point(u, v);
+    view("SLC", x, 1.692, z, ...union.point(a, b));
+  }
+});
+
+test("SLC expansion looks over the lawn on all three levels and around the south corner", () => {
+  view("SLC", -24.773, 1.69, -120.947, -16.235, -120.947);
+  for (const y of [1.69, 6.972, 9.993]) {
+    view("SLC", -22.815, y, -154.863, -16.22, -154.863);
+    view("SLC", -22.669, y, -181.235, -17.106, -181.235);
+  }
+  for (const y of [6.131, 9.998])
+    view("SLC", -21.907, y, -144.628, -21.907, -139.991);
+  view("SLC", -24.951, 1.699, -224.758, -20, -224.758);
+});
+
+test("SLC has one pane each side of both skywalks, including the bend over MC 2075", () => {
+  for (const u of [-44.372, -30.531, -24.891]) {
+    const [x, z] = union.point(u, -32);
+    for (const v of [-35, -29])
+      view("SLC", x, pacLevel(u) + 1.612, z, ...union.point(u, v));
+  }
+  for (const x of [-9.883, 6.247, 24.239, 35.316]) {
+    const y = bridgeLevel(x) + 1.693;
+    for (const z of x > 34 ? [-151.903] : [-151.903, -141.916])
+      view("SLC", x, y, -146.918, x, z, y, "Student bridge vision");
+  }
+  view(
+    "SLC",
+    36.228,
+    7.985,
+    -147.558,
+    40.762,
+    -147.558,
+    7.985,
+    "Student bridge vision",
+  );
+});
+
+test("SLC concrete piers, brickwork and glazing leave each moving doorway clear", () => {
+  for (const d of studentDoors) {
+    const a = Math.sin(d.angle),
+      c = Math.cos(d.angle);
+    for (let bank = 0; bank < (d.banks ?? 1); bank++) {
+      const centre = d.banks === 2 ? ((bank - 0.5) * d.clear) / 2 : 0;
+      for (const offset of [-0.26, 0, 0.26]) {
+        const u = centre + offset;
+        for (const y of [d.y + 0.128, d.y + 1.637, d.y + 1.927]) {
+          const origin = new Vector3(
+            d.x + u * c - 0.934 * a,
+            y,
+            d.z - u * a - 0.934 * c,
+          );
+          const ray = new Raycaster(origin, new Vector3(a, 0, c), 0.001, 1.864);
+          ray.layers.enableAll();
+          const hits = ray.intersectObjects(meshes.get("SLC"), false);
+          assert.deepEqual(
+            hits.map((hit) => hit.object.userData.surface),
+            [],
+            d.name || origin.toArray().join(", "),
+          );
+        }
+      }
+    }
+  }
 });

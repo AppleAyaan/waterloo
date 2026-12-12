@@ -44,11 +44,54 @@ const old = (u, v, a, w, y = mainLevel, inside = false) =>
   union.door("SLC", u, v, a, w, y, inside);
 const plaza = axes(-41.24, -181.13, Math.atan2(-21.35, 1.25));
 const path3 = axes(-55.699, -194.673, -0.754);
+// Red South is on the older building grid. The ramp starts clear of the
+// lower roof and ends at a level landing in front of the automatic pair.
+export const pacLink = {
+  end: -48.906,
+  start: -19.148,
+  v: -32,
+  width: 2.196,
+  ramp: [-35.812, -21.425],
+};
+export function pacLevel(u) {
+  const [a, b] = pacLink.ramp;
+  return (
+    4.131 + (balcony - 4.131) * Math.min(1, Math.max(0, (u - a) / (b - a)))
+  );
+}
+function onPacLink(u, v, y) {
+  return (
+    y > 3.423 &&
+    y < 6.11 &&
+    u >= pacLink.end - 0.092 &&
+    u < pacLink.start + 0.11 &&
+    Math.abs(v - pacLink.v) < pacLink.width / 2
+  );
+}
+export const pacDoor = {
+  ...old(pacLink.start, pacLink.v, -side, pacLink.width, balcony, true),
+  name: "Red South",
+  assist: true,
+};
+// Schedule B shows the two pairs on the Great Hall side closer together
+// than those facing the Marketplace. The room can divide between them.
+export const eventFronts = [
+  { v: -24.971, d: -1, width: 1.954, left: -2.334, right: 2.081 },
+  { v: -14.564, d: 1, width: 1.806, left: -1.628, right: 1.677 },
+];
 export const studentDoors = [
+  pacDoor,
   { ...old(12.858, 25.96, 0, 3.674, flock), banks: 2, name: "1501" },
   { ...old(12.858, 21.781, 0, 3.674, flock, true), banks: 2, name: "1502" },
-  { ...old(-26.668, 2.993, -side, 3.224), banks: 2, name: "1510" },
-  { ...old(-19.959, 21.616, -side, 2.114, flex), name: "Bike lane" },
+  // 1510 is a shallow recessed vestibule. The central pair is flanked
+  // by two fixed lights, with a second pair set back from the concrete.
+  { ...old(-25.648, 2.993, -side, 3.224), name: "1510", clear: 1.988 },
+  { ...old(-23.522, 2.993, -side, 2.184, mainLevel, true), name: "1510 inner" },
+  {
+    ...old(-19.959, 21.616, -side, 2.114, flex),
+    name: "Bike lane",
+    assist: true,
+  },
   {
     ...old(-19.959, 23.66, -side, 1.225, flex),
     single: true,
@@ -59,10 +102,12 @@ export const studentDoors = [
     name: "Lower vestibule",
   },
   { ...old(33.95, -14.825, side, 3.196), banks: 2, name: "Bomber patio" },
-  old(-5.697, -24.971, Math.PI, 2.089, mainLevel, true),
-  old(5.426, -24.971, Math.PI, 2.089, mainLevel, true),
-  old(-5.697, -14.564, 0, 2.089, mainLevel, true),
-  old(5.426, -14.564, 0, 2.089, mainLevel, true),
+  { ...old(34.85, 20.3315, side, 1.209), single: true, name: "1124" },
+  ...eventFronts.flatMap(({ v, d, width, left, right }) =>
+    [left, right].map((u) =>
+      old(u, v, d < 0 ? Math.PI : 0, width, mainLevel, true),
+    ),
+  ),
   {
     building: "SLC",
     name: "Garden",
@@ -108,7 +153,16 @@ export const studentDoors = [
     banks: 2,
   })),
   { ...path3.door("SLC", 16.124, 0, 0, 3.35, mainLevel), banks: 2 },
-];
+].map((door) => ({
+  ...door,
+  clear: door.clear ?? door.width - 0.138,
+  assist:
+    door.assist ||
+    ["1501", "1502", "Garden", "Green", "PAC", "1510", "1510 inner"].includes(
+      door.name,
+    ),
+  ...(door.banks === 2 ? { post: 0.092 } : {}),
+}));
 const l = (...xz) => union.local(...xz);
 const northHalf = [
   [-19.197, -34.724],
@@ -135,6 +189,10 @@ export const groundPlate = [
   [-25.208, 10.01],
   [-25.208, 7.591],
   [-26.668, 7.591],
+  [-26.668, 4.605],
+  [-25.648, 4.605],
+  [-25.648, 1.381],
+  [-26.668, 1.381],
   [-26.668, -6.787],
   [-25.667, -6.787],
   [-25.667, -9.107],
@@ -176,7 +234,7 @@ export const groundPlate = [
   [-3.93, 27.524],
   [-10.737, 27.524],
   [-10.737, 28.171],
-  [-20, 28.59],
+  [-20, 30.961],
 ];
 export const westApproach = [
   [-13.388, -32.841],
@@ -313,6 +371,7 @@ export function studentLevel(x, z, y) {
   if (onStudentBridge(x, z, y)) return bridgeLevel(x);
   if (x > -18.29) return;
   const [u, v] = union.local(x, z);
+  if (onPacLink(u, v, y)) return pacLevel(u);
   if (v >= -0.882 && v <= 38.478 && u <= -19.9 && onPlan(u, v, dock)) {
     if (v < 7.653 && u > -44.231) return fromCourt.surface(u + 44.231);
     return driveway(v);
@@ -343,6 +402,7 @@ export function studentLocation(x, z, y) {
   if (onStudentBridge(x, z, y)) return "SLC 2 / MC 3 · Bridge";
   if (x < -107 || x > -18.293 || z < -236.7 || z > -59) return "";
   const [u, v] = union.local(x, z);
+  if (onPacLink(u, v, y)) return "SLC 2 · PAC Red South link";
   if (!onPlan(u, v, groundPlate)) return "";
   if (u >= -10.27 && u <= -2.119 && v >= -34.17 && v <= -31.92)
     return "SLC · Marketplace stairs";
@@ -390,6 +450,11 @@ export function rim(walls, points, doors, closed = true) {
   }
 }
 export function perimeter(w) {
+  const bridge = floorWalls(w.between(3.423, 6.11), union);
+  const { start, end, v } = pacLink;
+  for (const edge of [v - 0.887, v + 0.887])
+    bridge.add([start, edge], [end, edge]);
+  bridge.add([end, v - 0.887], [end, v + 0.887]);
   rim(
     w.between(-0.911, 1.86),
     groundPlate.map((p) => union.point(...p)),
@@ -415,6 +480,11 @@ export function perimeter(w) {
   land.add([-39.015, 7.653], [-26.668, 7.653]);
   land.add([-26.668, 7.653], [-26.668, 19.294]);
   const g = floorWalls(w.between(-0.81, 1.649), union);
+  for (const sign of [-1, 1]) {
+    const v = 2.993 + sign * 1.612;
+    g.add([-25.648, v], [-23.522, v]);
+    g.add([-23.522, v], [-23.522, 2.993 + sign * 1.092]);
+  }
   g.add([10.91, 25.96], [10.91, 30.196]);
   g.add([15.43, 25.96], [15.43, 30.196]);
   g.add([10.55, 12.025], [10.55, 25.97]);

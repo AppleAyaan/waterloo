@@ -40,7 +40,7 @@ function vestibule(b) {
     0,
     t.broadloom,
   );
-  for (const u of [-19.939, -14.944]) {
+  for (const u of [-19.842, -14.944]) {
     b.box(u, 2.872, 21.609, 0.237, 0.654, 2.274, concrete);
     b.box(u, 2.87, 23.662, 0.235, 0.647, 2.146, concrete);
   }

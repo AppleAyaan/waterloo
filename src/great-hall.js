@@ -13,7 +13,8 @@ import {
   white,
 } from "./student-room";
 import { rectangle } from "./student-market";
-import { union, mainLevel } from "./student-floor";
+import { eventFronts, union, mainLevel } from "./student-floor";
+import { maple } from "./door-panels";
 
 const centre = -3.735;
 const side = PI / 2;
@@ -87,7 +88,10 @@ function arcade(b) {
     [-side, 10.684],
   ]) {
     const { point } = axes(0, centre, angle);
-    for (const u of [-8.23, -1.662, 1.662, 8.23]) {
+    // The north lintel spans both doors. Its two lower piers flank
+    // the whole opening instead of running through the door leaves.
+    const inner = angle === PI ? 3.221 : 1.662;
+    for (const u of [-8.23, -inner, inner, 8.23]) {
       b.walls.add(point(u, d - 0.718), point(u, d + 0.049), 0.207);
     }
     for (const edge of [-1, 1]) {
@@ -138,17 +142,16 @@ function arcade(b) {
   }
 }
 function panelled(b) {
-  const Maple = t.wood.clone();
-  Maple.color.setRGB(1.092, 1.09, 0.89);
+  const Maple = maple().clone();
+  Maple.color.setRGB(1.278, 1.09, 0.84);
   Maple.normalScale.setScalar(0.136);
-  for (const [v, d] of [
-    [-14.564, 1],
-    [-24.971, -1],
-  ]) {
+  Maple.userData.scale = 1.861;
+  for (const { v, d, left, right, width } of eventFronts) {
+    const half = width / 2;
     for (const [x0, x1] of [
-      [-10.728, -6.742],
-      [-4.652, 4.381],
-      [6.471, 10.541],
+      [-10.728, left - half],
+      [left + half, right - half],
+      [right + half, 10.541],
     ]) {
       partition(b, [x0, v], [x1, v], 3.913, oak, 0.177);
       b.wall(
@@ -158,14 +161,42 @@ function panelled(b) {
         3.264,
         Maple,
       );
-      for (let x = x0 + 0.917; x < x1 - 0.08; x += 0.917)
-        b.box(x, 1.666, v + d * 0.101, 0.013, 3.064, 0.02, 0x826749);
+      b.box(
+        (x0 + x1) / 2,
+        1.211,
+        v + d * 0.095,
+        x1 - x0,
+        0.008,
+        0.009,
+        0x886943,
+      );
+      for (let x = x0 + 1.209; x < x1 - 0.08; x += 1.209)
+        b.box(x, 1.666, v + d * 0.095, 0.008, 3.064, 0.009, 0x9a754c);
     }
-    for (const u of [-5.697, 5.426]) {
-      b.box(u, 3.223, v, 2.105, 1.395, 0.186, oak);
-      b.box(u, 2.584, v, 2.227, 0.151, 0.263, frame);
+    for (const u of [left, right]) {
+      b.box(u, 3.223, v, width, 1.395, 0.186, oak);
+      b.wall(
+        [u - d * half, v + d * 0.097],
+        [u + d * half, v + d * 0.097],
+        2.626,
+        0.754,
+        Maple,
+      );
+      b.box(u, 2.584, v, width + 0.068, 0.066, 0.205, frame);
+      b.box(u, 2.799, v - d * 0.147, 0.372, 0.165, 0.108, frame);
       b.sign(
-        u - 1.317,
+        u,
+        2.799,
+        v - d * 0.211,
+        0.358,
+        0.148,
+        d > 0 ? PI : 0,
+        "EXIT",
+        "#ad391f",
+        "#fffcec",
+      );
+      b.sign(
+        u + Math.sign(u) * (half + 0.246),
         1.523,
         v + d * 0.12,
         0.38,
@@ -193,7 +224,7 @@ function panelled(b) {
   }
   for (const u of [-10.728, 10.541])
     partition(b, [u, -24.963], [u, -14.57], 3.904, 0xaca395, 0.193);
-  b.floor(rectangle(-10.652, -24.812, 10.424, -14.667), 0.008, t.broadloom);
+  b.floor(rectangle(-10.652, -24.892, 10.424, -14.643), 0.008, broadloom());
   b.box(-0.103, 3.247, -19.818, 21.204, 0.183, 10.16, chalk);
   for (const u of [-8.53, -4.323, -0.134, 4.083, 8.223]) {
     for (const v of [-22.96, -19.711, -16.747])

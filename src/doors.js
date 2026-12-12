@@ -1,5 +1,6 @@
 import { galleryDoors } from "./davis-gallery-doors";
 import { scienceEntrance } from "./science-entrances";
+import { studentEntrance } from "./student-entrances";
 import { tunnelPair } from "./mc-tunnel-door";
 import { theatreDoors } from "./davis-lecture-doors";
 import { driveDoors } from "./door-motion.js";
@@ -37,6 +38,10 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: scienceEntrance(pivot, d), d, opening: 0 });
       continue;
     }
+    if (d.building === "SLC") {
+      frames.push({ pivot, leaves: studentEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
     if (d.kind === "tunnel") {
       frames.push({ pivot, leaves: tunnelPair(pivot, d), d, opening: 0 });
       continue;
@@ -70,14 +75,11 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: porterDoors(pivot, d), d, opening: 0 });
       continue;
     }
-    const hardware =
-      d.building === "SLC" && d.y > -0.3 && d.internal
-        ? 0x414548
-        : ["SLC", "AHS", "BMH", "PSE", "E5", "E3", "E6"].includes(
-              d.building,
-            )
-          ? 0xaab1aa
-          : 0x383935;
+    const hardware = ["AHS", "BMH", "PSE", "E5", "E3", "E6"].includes(
+      d.building,
+    )
+      ? 0xaab1aa
+      : 0x383935;
     const posts = new Build(Infinity);
     const count = d.banks ?? 1;
     const width = d.width / count;

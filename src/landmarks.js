@@ -106,7 +106,7 @@ export function slc(b) {
     for (const z of [-133.17, -128.09, -123.01, -117.93, -112.85])
       b.walls.rect(x, z, 0.114, 0.114);
   studentLink(b);
-  b.walls.add([-85.61, -162.46], [-76.43, -153.8], 1.12);
+  b.walls.between(-0.35, 3.602).add([-85.61, -162.46], [-76.43, -153.8], 1.12);
   b.panel(-21.512, 7.56, -212.36, 3.37, 7.79, PI / 2, (g, w, h) => {
     g.fillStyle = "#17181b";
     g.fillRect(0, 0, w, h);

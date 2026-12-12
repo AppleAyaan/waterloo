@@ -17,6 +17,8 @@ import {
   foyerRamp,
   foyerStair,
   fromCourt,
+  pacLevel,
+  pacLink,
   entryY,
   driveway,
 } from "./student-floor";
@@ -136,6 +138,21 @@ export function courtAccess(b) {
     t.path,
   );
   staircase(b, fromCourt);
+  b.floor(
+    [
+      [-39.019, -0.783],
+      [-26.669, -0.783],
+      [-26.669, 1.379],
+      [-25.648, 1.379],
+      [-25.648, 4.604],
+      [-26.669, 4.604],
+      [-26.669, 7.636],
+      [-39.019, 7.636],
+    ],
+    0.035,
+    t.path,
+  );
+  b.floor(rectangle(34.848, 18.829, 40.018, 21.776), 0.037, t.path);
   for (const [l, n, r, s] of [
     [-51.698, -0.955, -39.014, -0.836],
     [-39.06, 7.626, -26.651, 7.751],
@@ -240,22 +257,11 @@ export function courtAccess(b) {
   for (const u of [11.013, 14.687]) {
     b.box(u, 1.065, 21.798, 0.213, 3.32, 0.261, 0x664940);
   }
-  for (const v of [25.96, 21.78]) {
-    b.box(12.862, 2.046, v, 3.77, 0.124, 0.182, guard);
-    b.box(
-      12.862,
-      2.717,
-      v,
-      3.737,
-      1.274,
-      0.033,
-      0xb1c8d9,
-      0,
-      0,
-      0,
-      t.insideGlass,
-    );
-  }
+  // The outer transom belongs to the brick opening. The inner glass
+  // ends at the lowered ceiling over the ramp beyond door 1502.
+  b.box(12.862, 2.067, 21.78, 3.77, 0.082, 0.153, guard);
+  b.wall([11.018, 21.78], [14.692, 21.78], 2.103, 1.269, t.insideGlass);
+  b.box(12.862, 3.739, 21.78, 3.86, 0.754, 0.171, 0xe5e3da);
   b.box(
     12.841,
     flock + 0.009,
@@ -381,7 +387,38 @@ export function marketplace(b, walls) {
   };
   b.floor(westApproach, flex, lino);
   b.floor(secondDeck, balcony, t.broadloom, [upperEye]);
+  const { end, start, v, ramp } = pacLink;
+  const stations = [end - 0.202, ...ramp, start];
+  for (let i = 1; i < stations.length; i++) {
+    const l = stations[i - 1],
+      r = stations[i];
+    const p = [
+      [l, v - 1.094],
+      [l, v + 1.094],
+      [r, v + 1.094],
+      [r, v - 1.094],
+    ];
+    b.face(
+      p.map(([x, z]) => [x, pacLevel(x), z]),
+      t.slateTile,
+      p,
+    );
+  }
+  b.box(start, balcony - 0.009, v, 0.304, 0.023, 2.176, 0xb9b9af);
+  b.sign(end + 0.013, 6.638, v, 1.821, 0.23, PI / 2, "PAC  •  RED SOUTH");
   b.floor(thirdDeck, lounge, t.broadloom, [core]);
+  b.floor(
+    [
+      union.local(-21.969, -201.023),
+      union.local(-19.721, -175.791),
+      union.local(-18.448, -141.746),
+      union.local(-17.732, -141.746),
+      union.local(-18.342, -175.791),
+      union.local(-20.839, -201.023),
+    ],
+    lounge,
+    t.broadloom,
+  );
   guards(b, walls, eye, mainLevel, [
     [0, 12],
     [1, 2],

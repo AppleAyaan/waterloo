@@ -7,6 +7,7 @@ import {
   balcony,
   lounge,
   upperNorth,
+  pacDoor,
   rim,
 } from "./student-floor";
 import {
@@ -59,6 +60,7 @@ export function installStudent(world) {
   const high = walls.between(balcony - 0.82, upperNorth + 1.237);
   const local = (p) => union.point(...p);
   rim(high, secondDeck.map(local), [
+    pacDoor,
     { x: -18.448, z: -146.991, width: 4.037, angle: Math.PI * 0.5 },
     { x: -22.448, z: -158.328, width: 7.206, angle: Math.PI },
   ]);

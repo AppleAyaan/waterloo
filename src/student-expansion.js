@@ -12,6 +12,7 @@ import {
   lounge,
   mainLevel,
 } from "./student-floor";
+import { climbing } from "./student-climbing";
 import { solidRamp } from "./student-market";
 import {
   frame,
@@ -28,18 +29,71 @@ import {
 
 const side = PI / 2;
 const steel = 0xacaaa6;
-const halfShell = new T.SphereGeometry(0.5, 18, 10, 0, 2 * PI, PI / 2, PI / 2);
+// The rim sweeps up behind the sitter. Each station defines the outside,
+// the eased edge and the shallow inner face of one continuous moulding.
+function chairShell() {
+  const positions = [],
+    indices = [],
+    n = 24;
+  for (let i = 0; i < n; i++) {
+    const angle = (2 * PI * i) / n;
+    const s = Math.sin(angle),
+      c = Math.cos(angle);
+    const back = (1 - c) * 0.5;
+    const rise = 0.849 * back ** 2.58;
+    const width = 0.469 - 0.061 * back;
+    const sections = [
+      [0.164, 0.262, 0.143],
+      [0.305, 0.294, 0.283],
+      [width * 0.92, 0.367 + rise * 0.161, 0.358],
+      [width, 0.431 + rise * 0.633, 0.436],
+      [width * 0.967, 0.473 + rise, 0.458],
+      [width * 0.916, 0.492 + rise, 0.427],
+      [width * 0.854, 0.441 + rise * 0.865, 0.372],
+      [0.264, 0.363, 0.256],
+      [0.083, 0.343, 0.083],
+    ];
+    const count = sections.length;
+    for (let j = 0; j < count; j++) {
+      const [w, y, d] = sections[j];
+      positions.push(w * s, y, d * c);
+      if (j === 0) continue;
+      const a = i * count + j - 1,
+        b = ((i + 1) % n) * count + j - 1;
+      indices.push(a, b, b + 1, a, b + 1, a + 1);
+    }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  return g;
+}
+const shell = chairShell();
+const footPad = new T.LatheGeometry(
+  [
+    [0.01, -0.072],
+    [0.325, -0.072],
+    [0.361, -0.056],
+    [0.369, -0.031],
+    [0.369, 0.039],
+    [0.354, 0.066],
+    [0.339, 0.074],
+    [0, 0.075],
+  ].map(([x, y]) => new T.Vector2(x, y)),
+  24,
+);
 const oval = new T.SphereGeometry(0.5, 18, 10);
 // Moulded bucket chairs on short angled legs. A shallow pad follows the
 // rake of the shell. The lower cushion and matching footrest sit horizontal.
 function pod(b, x, z, angle, color, stool = false) {
   const { point } = axes(x, z, angle);
   const [u, v] = point(0, -0.018);
-  b.shape(halfShell, u, 0.733, v, 0.883, 0.874, 1.205, 0xedece4, angle, 0.877);
-  const [X, Z] = point(0, -0.206);
-  b.shape(oval, X, 0.773, Z, 0.694, 0.198, 0.845, color, angle, 1.047);
-  const [X0, Z0] = point(0, 0.184);
-  b.shape(oval, X0, 0.433, Z0, 0.763, 0.127, 0.611, color, angle, 0.064);
+  b.shape(shell, u, 0, v, 1, 1, 1, 0xedece4, angle);
+  const [X, Z] = point(0, -0.265);
+  b.shape(oval, X, 0.824, Z, 0.545, 0.126, 0.888, color, angle, 1.283);
+  const [X0, Z0] = point(0, 0.081);
+  b.shape(oval, X0, 0.421, Z0, 0.768, 0.116, 0.719, color, angle, -0.082);
   b.pole(x, 0.297, z, 0.372, 0.156, white);
   for (const s of [-1, 1])
     for (const k of [-1, 1]) {
@@ -51,7 +105,7 @@ function pod(b, x, z, angle, color, stool = false) {
   b.contact(x, z, 1.712, 1.652, 0.017, angle);
   if (stool) {
     const [a, d] = point(0, 1.228);
-    b.pole(a, 0.372, d, 0.74, 0.157, stool);
+    b.shape(footPad, a, 0.372, d, 1, 1, 1, stool);
     b.pole(a, 0.279, d, 0.677, 0.041, chalk);
     for (const s of [-1, 1])
       for (const k of [-1, 1]) {
@@ -149,11 +203,18 @@ export function upperLevel(b, world) {
   }
   // The tower elevator is being replaced. Its lobby lies west of
   // 1520 and provides a direct sightline towards the bridge.
-  partition(b, [-14.032, -25.036], [-14.032, -35.087], 3.459, 0x9a6b49);
+  partition(b, [-14.032, -25.036], [-14.032, -30.768], 3.459, 0x9a6b49);
+  partition(b, [-14.032, -33.232], [-14.032, -35.087], 3.459, 0x9a6b49);
+  partition(b, [-19.069, -30.768], [-14.032, -30.768], 3.459, 0xdcd7ca);
+  partition(b, [-19.069, -33.232], [-14.032, -33.232], 3.459, 0xdcd7ca);
+  b.box(-14.032, 3.051, -32, 0.146, 0.816, 2.464, 0x9a6b49);
+  b.sign(-13.887, 2.893, -32, 2.281, 0.254, side, "PAC  •  RED SOUTH");
+  b.sign(-14.128, 2.893, -32, 2.281, 0.254, -side, "SLC  •  SECOND FLOOR");
+  taskLight(b, -16.548, 3.292, -32, 1.826);
   partition(b, [-14.032, -35.087], [-19.023, -35.087], 3.482, 0xab805b);
-  closedBay(b, -14.028, -31.576, 1.589, side, "", 0xa8a9a6);
-  b.sign(-13.887, 2.551, -31.572, 2.51, 0.25, side, "ELEVATOR");
-  b.sign(-13.884, 2.548, -34.013, 1.818, 0.238, side, "MC BRIDGE  →");
+  closedBay(b, -14.028, -28.576, 1.589, side, "", 0xa8a9a6);
+  b.sign(-13.887, 2.551, -28.572, 2.51, 0.25, side, "ELEVATOR");
+  b.sign(-13.884, 2.548, -34.148, 1.631, 0.238, side, "MC BRIDGE  →");
   for (const v of [-28.433, -31.367, -34.587])
     taskLight(b, -12.198, 3.292, v, 1.826);
   for (const v of [-26.993, -29.248]) {
@@ -194,13 +255,65 @@ function corridor(b, world) {
   ];
   for (let i = 0; i < west.length - 1; i++)
     partition(n, west[i], west[i + 1], 4.058, chalk);
-  for (const [x, z, a] of [
-    [-22.841, -145.716, -0.077],
-    [-21.196, -144.777, 0.271],
-    [-24.541, -146.981, -0.569],
-    [-21.414, -151.639, -0.164],
+  // The two sides of this corner overlook the green roof and MC link.
+  // Preserve a clear lane behind the pods, with the footrests at the glass.
+  for (const [x, z] of [
+    [-20.179, -142.562],
+    [-18.779, -150.666],
   ])
-    pod(n, x, z, a, 0xcabdae, 0xbd2d25);
+    lo.add([x, z], [x, z], 0.244);
+  for (const x of [-25.764, -24.39, -23.016, -21.642])
+    pod(n, x, -143.984, -0.059, 0xb9bcb2, 0xbd2d25);
+  for (const z of [-145.371, -146.774, -148.177, -149.58])
+    pod(n, -20.133, z, side + 0.018, 0xb9bcb2, 0xbd2d25);
+  const pattern = [
+    "ggbbbbbggggbbb",
+    "bbgggbbggyygbb",
+    "bbggggbbgggggb",
+    "gggbbbbbggbbgg",
+    "gyyggbbbbbbggg",
+    "gggggbbbgggggg",
+    "gbbbbggggbbbyy",
+    "bbbgggbgggbbgg",
+    "gbggbbbgggbbbg",
+    "ggggbbggbbbbgg",
+    "gyybggggbbgggg",
+    "gggbbbggggbbbg",
+    "bgggbbbyygggbb",
+    "bbgbbgggggbbbb",
+    "bggbbgggbbbggg",
+  ];
+  const carpet = {};
+  for (const [shade, r, g, b] of [
+    ["b", 0.092, 0.113, 0.112],
+    ["y", 3.16, 1.895, 0.17],
+    ["g", 1.046, 1.142, 1.107],
+  ]) {
+    const tile = t.broadloom.clone();
+    tile.color.setRGB(r, g, b);
+    carpet[shade] = tile;
+  }
+  for (let row = 0; row < pattern.length; row++) {
+    const bands = pattern[row].match(/(.)\1*/g);
+    let left = -26.76;
+    const z = -141.777 - row * 0.609;
+    for (const band of bands) {
+      const right = left + band.length * 0.609;
+      n.floor(
+        [
+          [left, z],
+          [right, z],
+          [right, z - 0.609],
+          [left, z - 0.609],
+        ],
+        0.007,
+        carpet[band[0]],
+      );
+      left = right;
+    }
+  }
+  for (const z of [-143.314, -145.999, -148.684, -151.369])
+    taskLight(n, -22.455, 3.225, z, 7.46);
   for (const v of [-157.512, -162.082, -166.652, -171.222])
     desk(n, -23.816, v, 2.811, 0, 3, 0xe6ddd2);
   for (const v of [
@@ -210,7 +323,7 @@ function corridor(b, world) {
     n.pole(-25.864, 1.855, v, 0.451, 3.773, 0xbbb5ab);
     n.walls.add([-25.864, v], [-25.864, v], 0.225);
   }
-  n.box(-23.061, 3.374, -164.982, 7.14, 0.232, 41.917, chalk);
+  n.box(-23.151, 3.374, -163.86, 7.317, 0.232, 44.214, chalk);
   partition(n, [-24.605, -188.016], [-24.731, -195.194], 3.799, 0xb99873);
   closedBay(n, -24.641, -190.561, 1.157, -side, "", oak);
   n.sign(-24.754, 2.57, -190.563, 2.578, 0.282, -side, "MULTI-FAITH ROOM");
@@ -494,108 +607,6 @@ function reading(b) {
       0.631,
       false,
     );
-  }
-}
-function climbing(b) {
-  const grey = 0xb4b6b7,
-    sand = 0xf5c43c,
-    light = 0xecebe4;
-  // Cut panels turn several times between the tall wall and bouldering
-  // end. The back volume sits behind the diagonal north wall of the PAC.
-  const wall = [
-    [-43.141, -215.744],
-    [-38.077, -220.588],
-    [-34.373, -224.518],
-    [-31.622, -227.116],
-    [-27.414, -231.501],
-  ];
-  const mats = [grey, light, sand, light],
-    tones = [0x13588e, 0x92a645, 0xd85746, 0x73346a, 0x2e2d32, 0xedd72b];
-  const pads = wall.concat([
-    [-22.761, -224.957],
-    [-22.641, -212.218],
-    [-33.141, -211.776],
-  ]);
-  b.floor(pads, 0.228, t.broadloom);
-  const grips = [
-    [0.14, 0.96, 0],
-    [0.46, 0.68, 1],
-    [0.686, 1.62, 3],
-    [0.832, 1.121, 3],
-    [0.442, 2.223, 0],
-    [0.096, 2.531, 1],
-    [0.361, 3.644, 2],
-    [0.73, 3.096, 4],
-    [0.86, 3.981, 2],
-    [0.418, 4.64, 2],
-    [0.286, 5.427, 3],
-    [0.677, 5.854, 2],
-    [0.86, 5.493, 4],
-    [0.783, 6.901, 1],
-    [0.399, 7.241, 4],
-    [0.219, 8.112, 3],
-    [0.483, 8.553, 4],
-    [0.769, 9.139, 1],
-    [0.373, 9.664, 0],
-    [0.16, 10.431, 0],
-    [0.643, 10.806, 2],
-    [0.857, 11.274, 4],
-  ];
-  const grip = new T.IcosahedronGeometry(0.5, 0);
-  for (let j = 0; j < 4; j++) {
-    const first = wall[j],
-      last = wall[j + 1],
-      len = Math.hypot(last[0] - first[0], last[1] - first[1]);
-    const a = Math.atan2(first[1] - last[1], last[0] - first[0]);
-    const { point } = axes(...first, a);
-    const h = j === 0 ? 6.854 : 11.561;
-    const c = point(0.5 * len, 0.108);
-    b.box(c[0], h * 0.5 + 0.241, c[1], len + 0.047, h, 0.266, mats[j], a);
-    for (const [k, y, i] of grips) {
-      if (y > h) continue;
-      const [x, z] = point((j % 2 ? k : 1 - k) * len, 0.309);
-      b.shape(
-        grip,
-        x,
-        y,
-        z,
-        0.288 + 0.222 * k,
-        0.168 + 0.068 * k,
-        0.291,
-        tones[(i + j) % 6],
-        a,
-        y * 0.348,
-        k * PI,
-      );
-    }
-    const [x, z] = point(0.28 * len, 0.362);
-    b.shape(
-      grip,
-      x,
-      h * 0.33,
-      z,
-      1.631,
-      1.855,
-      0.914,
-      0x59595b,
-      a,
-      0.31,
-      0.664,
-    );
-  }
-  b.walls.poly(wall);
-  for (const [x, z] of [
-    [-27.615, -220.075],
-    [-30.196, -217.41],
-    [-32.364, -214.97],
-  ]) {
-    b.pole(x, 11.761, z, 0.022, 3.122, steel);
-    b.pole(x, 10.23, z, 0.695, 0.174, white, 0, 0, 0, t.lit);
-  }
-  for (const z of [-221.388, -218.963, -216.538]) {
-    b.box(-24.135, 1.861, z, 0.412, 3.514, 2.47, 0x616668, 0, 0, 0.18);
-    b.box(-24.118, 3.696, z, 0.514, 0.35, 2.47, sand);
-    b.walls.rect(-24.479, z, 1.132, 2.451);
   }
 }
 export function expansion(b, world) {
