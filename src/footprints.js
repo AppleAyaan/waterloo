@@ -1,3 +1,4 @@
+import { courtOutline } from "./court-floor.js";
 import { westOutline } from "./west-plaza-floor.js";
 import { phoOutline } from "./pho-floor.js";
 import { rowOutline } from "./plaza-floor.js";
@@ -5,6 +6,10 @@ import { rowOutline } from "./plaza-floor.js";
 // Trim their elevated lobes once, so render geometry, map and collision agree.
 export function groundPlan(code, outline) {
   const p = outline;
+  if (!code && p[0]?.[0] === 480.83 && p[0][1] === 101.52) return courtOutline;
+  // The survey also has a duplicate polygon inside the high dining room.
+  if (!code && p[0]?.[0] === 576.82 && p[0][1] === 108.34) return [];
+
   if (!code && p[0]?.[0] === 389.31 && p[0][1] === 82.66) return westOutline;
   if (!code && p[0]?.[0] === 453.98 && p[0][1] === 158.43) return [];
 

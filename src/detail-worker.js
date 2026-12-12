@@ -1,4 +1,4 @@
-import { silhouette } from "./silhouette.js";
+import { silhouette, compactShadow } from "./silhouette.js";
 import { MeshoptSimplifier as reducer } from "three/addons/libs/meshopt_simplifier.module.js";
 
 // Reuse the artist's vertices, UVs, normals and material groups. Only
@@ -13,12 +13,17 @@ self.onmessage = async ({
     foliage,
     sources,
     phone,
+    shadowOnly,
     depth,
   },
 }) => {
   try {
     if (sources) {
-      const coarse = silhouette(sources, phone);
+      const coarse = silhouette(sources, phone, shadowOnly);
+      if (shadowOnly && coarse.points.length) {
+        await reducer.ready;
+        compactShadow(coarse, reducer.generatePositionRemap(coarse.points, 3));
+      }
       postMessage(
         { id, coarse },
         Object.values(coarse).map((a) => a.buffer),

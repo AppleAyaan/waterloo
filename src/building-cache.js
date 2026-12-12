@@ -27,6 +27,10 @@ export function planDistance(positions, scale, x0, z0) {
 // This queue is independent of frame rate and network order. Only one
 // preview is kept for the open map. Recheck distance *after* every download
 // so a rapid sequence of jumps cannot reattach models from the last stop.
+// Keep some overlap in both directions. The download starts twelve metres
+// before the change in detail, with room for a short reversal after leaving.
+export const detailRadii = { show: 36, hide: 41, load: 48, unload: 61 };
+
 export function buildingCache(
   entries,
   {
@@ -48,7 +52,7 @@ export function buildingCache(
     ready: !!entry.model,
     loading: false,
   }));
-  const wanted = (t) => t.d <= 69 || preview === t;
+  const wanted = (t) => t.d <= detailRadii.load || preview === t;
   function pump() {
     const now = clock();
     while (limit < parallel) {
@@ -95,7 +99,7 @@ export function buildingCache(
     preview = null;
     for (const t of tasks) {
       t.d = t.entry.distance(p);
-      if (t.ready && t.d > 90) {
+      if (t.ready && t.d > detailRadii.unload) {
         release(t.entry.model);
         t.ready = false;
         t.entry.model = null;
@@ -114,7 +118,7 @@ export function buildingCache(
       }
     }
     for (const t of tasks) {
-      if (t.ready && t.d > 90 && t !== preview) {
+      if (t.ready && t.d > detailRadii.unload && t !== preview) {
         release(t.entry.model);
         t.entry.model = null;
         t.ready = false;

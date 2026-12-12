@@ -356,3 +356,51 @@ The approach from the relocated sign leads to the paired door banks. Continue th
 ![Lower walkway and gable](views/wa13.jpg)
 
 ![Hakka Nation backlit bar](views/inHN.jpg)
+
+## Plaza court
+
+![Chungchun and Campus Pizza patio](views/ct11.jpg)
+
+![Rice dogs and condiment shelf](views/inCC.jpg)
+
+![The standing bar and slice case](views/inCP.jpg)
+
+![West end of the covered walk at 160 University](views/ct1.jpg)
+
+![Shinwa dining room](views/inSW.jpg)
+
+![Subway sandwich counter](views/inSUB.jpg)
+
+![High desk at Nuri Village](views/inNV.jpg)
+
+![Frontage along the central aisle](views/ct3.jpg)
+
+![Dining room at Yummy Chongqing](views/inYC.jpg)
+
+![Home Garden buffet](views/deskHG.jpg)
+
+![Akkila reception](views/deskAD.jpg)
+
+![Open frame across the dessert court](views/ct5.jpg)
+
+![Looking past the curved cake case at D Spot](views/cakeA.jpg)
+
+![D Spot wall mural](views/cakeC.jpg)
+
+![Mosaic and ice cream case](views/cakeD.jpg)
+
+![Entrance to Xiang and lighted stairs](views/xi1.jpg)
+
+![Long table and booths in the upper dining room](views/xi4.jpg)
+
+![Condiment counter and individual ladles](views/xi8.jpg)
+
+![Low booths below the lanterns](views/xi7.jpg)
+
+![East arcade](views/ct12.jpg)
+
+![Souper broth counter](views/inHP.jpg)
+
+![Qing Shu ingredient case](views/inQS.jpg)
+
+![Kismet from the vestibule](views/inKS.jpg)

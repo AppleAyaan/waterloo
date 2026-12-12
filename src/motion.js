@@ -268,6 +268,6 @@ export function groundY(x, z, height = 0) {
     const island = stationHeight(x, z);
     if (island !== undefined) return island;
   }
-  if (x > 249.343 && x < 504) return engineeringHeight(x, z, height);
+  if (x > 249.343) return engineeringHeight(x, z, height);
   return eastGrade(x, z) ?? 0;
 }

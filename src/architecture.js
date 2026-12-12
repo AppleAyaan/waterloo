@@ -1,3 +1,5 @@
+import { courtOutline } from "./court-floor.js";
+import { courtShops } from "./court-shops";
 import { westOutline } from "./west-plaza-floor.js";
 import { westShops } from "./west-shops";
 import { phoOutline } from "./pho-floor.js";
@@ -216,6 +218,10 @@ export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S") continue;
+    if (p === courtOutline) {
+      courtShops(b, data);
+      continue;
+    }
     if (p === westOutline) {
       westShops(b);
       continue;

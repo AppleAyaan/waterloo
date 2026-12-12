@@ -18,11 +18,7 @@ const coffee = (s) => ["tim", "tea", "coffee"].includes(s.kind);
 
 const names = new Set(storefronts.map((o) => o.name));
 export function plazaShell(name, p) {
-  const [x, z] = p[0];
-  return (
-    (x > 375 && names.has(name)) ||
-    [[480.83, 101.52]].some(([u, v]) => u === x && v === z)
-  );
+  return p[0][0] > 375 && names.has(name);
 }
 function lettering(g, w, h, s) {
   const { name, kind, subtitle, paint, ink } = s;
@@ -261,13 +257,6 @@ export function arcades(b) {
   }
   // Back and party walls of the three continuous retail blocks.
   for (const p of [
-    [
-      [480.03, 81.17],
-      [480.83, 101.52],
-      [541.69, 102.1],
-      [541.88, 108.6],
-      [576.82, 108.34],
-    ],
     [
       [490, 51],
       [490, 38],

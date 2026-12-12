@@ -1,3 +1,4 @@
+import { courtRegisters } from "./court-floor.js";
 import { strip } from "./west-plaza-floor.js";
 import { shopFront } from "./plaza-floor.js";
 import { e6Doors, e6Point, e6Levels } from "./woodbridge-floor.js";
@@ -145,6 +146,13 @@ export function arrival(place, exit = false) {
   const [approach, elevation, angle = place.angle] =
     {
       DC: [22, -0.09],
+      XI: [4.941, -0.054, -1.28],
+      DS: [13.617, -0.094, 0.19],
+      HG: [12.12, -0.093, 0.135],
+      AD: [12.62, -0.116, -0.141],
+      CC: [12.534, -0.09, 0.013],
+      KS: [12.28, -0.127, 1.482],
+      HP: [12.37, -0.106, 1.317],
       C2: [5.647, 0.14, Math.PI],
       FED: [21.089, -0.129],
       AHS: [19.1, -0.192],
@@ -174,9 +182,11 @@ export function arrival(place, exit = false) {
       E6: [17.106, -0.14],
       QNC: [24.741, -0.221, -1.477],
     }[place.id] ||
-    (place.angle === strip.angle
-      ? [11.763, -0.108]
-      : [place.store ? 4.7 : 7.7, 0]);
+    (courtRegisters[place.id]
+      ? [12.402, -0.127]
+      : place.angle === strip.angle
+        ? [11.763, -0.108]
+        : [place.store ? 4.7 : 7.7, 0]);
   const d = exit ? (place.store ? 1.7 : 4.6) : approach,
     a = exit ? place.angle : angle;
   return {

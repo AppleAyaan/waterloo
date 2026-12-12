@@ -3,19 +3,6 @@ import { PI, textures as t } from "./build";
 // Counter centre, width, left and right fixtures, floor finish and upholstery.
 // The lease lines aren't the same as the usable width behind the counter.
 const plans = {
-  CC: [-0.82, -3.05, 6.92, "pair", "rail", "stone", 0xe3b73a],
-  CP: [0.18, -3.62, 8.14, "cooler", "rail", "tile", 0xae291e],
-  SW: [0.14, -4.03, 8.26, "booth", "grill", "wood", 0x773532],
-  SUB: [-0.51, -3.43, 7.49, "sub", "shelf", "wood", 0x85ac31],
-  NV: [-0.54, -3.97, 7.39, "four", "grill", "wood", 0x89482f],
-  YC: [0.46, -3.6, 7.44, "rail", "grill", "stone", 0xa23726],
-  HG: [-0.21, -3.94, 7.99, "booth", "four", "tile", 0x435845],
-  AD: [-0.93, -3.32, 6.53, "waiting", "rail", "wood", 0x51706a],
-  DS: [0, -4, 8.55, "booth", "booth", "wood", 0x603e39],
-  MV: [0.43, -3.92, 7.5, "grill", "grill", "stone", 0x7d3029],
-  KS: [-0.48, -3.92, 7.55, "booth", "pair", "wood", 0x6d2932],
-  QS: [0.53, -3.3, 7.26, "cooler", "grill", "tile", 0x2d6553],
-  HP: [0.62, -3.89, 7.24, "grill", "four", "stone", 0x9d392a],
   MB: [0.72, -3.31, 6.87, "rail", "pair", "tile", 0xad533c],
   PX: [-0.15, -3.48, 8.14, "rail", "waiting", "wood", 0x314537],
   BG: [-0.58, -3.43, 7.22, "four", "cooler", "tile", 0x76332b],

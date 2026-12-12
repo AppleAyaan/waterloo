@@ -14,7 +14,11 @@ import { textures } from "./build";
 import { models, baseOf } from "./model-list.js";
 export { models } from "./model-list.js";
 
-export async function loadModels(loader, catalog = models) {
+export async function loadModels(
+  loader,
+  catalog = models,
+  { hasDistant = false } = {},
+) {
   return Promise.all(
     Object.entries(catalog).map(async ([code, [x, z]]) => {
       const { scene } = await loader.loadAsync(asset("/art/" + code + ".glb"));
@@ -510,7 +514,12 @@ export async function loadModels(loader, catalog = models) {
           o.material = textures.daylight;
         }
         if (name === "Gallery light") o.material.emissive.set(0xffedbf);
-        if (code === "Plaza" || code === "PH" || code === "West")
+        if (
+          code === "Plaza" ||
+          code === "PH" ||
+          code === "West" ||
+          code === "Court"
+        )
           finishPlaza(o, name, textures, code);
         o.castShadow = ![
           "Plaza storefront",
@@ -529,7 +538,7 @@ export async function loadModels(loader, catalog = models) {
         o.receiveShadow = true;
         fixedBounds(o);
       });
-      prepareSkyline(scene, names);
+      prepareSkyline(scene, names, hasDistant);
       scene.userData.range = 300;
       scene.userData.center = scene.position;
       return scene;

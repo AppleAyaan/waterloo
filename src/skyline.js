@@ -15,7 +15,7 @@ const farMaterial = new T.MeshStandardMaterial({
 // Layer 0 is used by both views. Layer 1 casts shadows only and layer 2
 // goes to the player's camera only. Keep the originals for baked lighting,
 // ray intersections and collision tests.
-export function prepareSkyline(scene, names) {
+export function prepareSkyline(scene, names, shadowOnly = false) {
   const solids = [],
     sources = [];
   const origin = new T.Matrix4().makeTranslation(
@@ -67,8 +67,12 @@ export function prepareSkyline(scene, names) {
     bounds.expandByObject(o);
   });
   if (!sources.length) return;
-  prepareDetail({ sources, phone: mobileGraphics }).then((data) => {
-    if (scene.userData.retired || !data?.lit.length || !data.shade.length)
+  prepareDetail({ sources, phone: mobileGraphics, shadowOnly }).then((data) => {
+    if (
+      scene.userData.retired ||
+      !data?.shade.length ||
+      (!shadowOnly && !data.lit.length)
+    )
       return;
     const { points, lit, rgb, shade, chunks } = data;
     const pos = new T.BufferAttribute(points, 3);
@@ -104,6 +108,17 @@ export function prepareSkyline(scene, names) {
       start = end;
     }
     for (const o of solids) o.layers.set(2);
+    // A hosted phone building already has a silhouette with glass. The
+    // shadow pass needs only the local depth mesh, even after a map jump.
+    if (shadowOnly) {
+      let suppressed = false;
+      scene.userData.detail = (_p, _mobile, hidden = false) => {
+        if (suppressed === hidden) return;
+        suppressed = hidden;
+        for (const o of solids) o.visible = !hidden;
+      };
+      return;
+    }
     const far = attach(lit, farMaterial);
     far.geometry.setAttribute("color", new T.BufferAttribute(rgb, 3, true));
     far.receiveShadow = true;

@@ -123,8 +123,8 @@ test("local detail survives a short reversal and the map keeps a single preview"
   cache.step({ x: 0 });
   requests[0].ok();
   await cache.settle();
-  cache.step({ x: 79 });
-  cache.step({ x: 57 });
+  cache.step({ x: 60 });
+  cache.step({ x: 38 });
   assert.deepEqual(wanted, ["DC"]);
   cache.previewPlace({ id: "STC", x: 359 });
   requests[1].ok();

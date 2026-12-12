@@ -1,7 +1,7 @@
 // Combine static building surfaces for the sun and the far side of campus.
 // Work exclusively from the final packed triangles. No inferred floor plates,
 // filled windows or alternative building footprints.
-export function silhouette(parts, phone = false) {
+export function silhouette(parts, phone = false, shadowOnly = false) {
   // Phone shadows have a 62.5 mm texel. Fine bevels which cannot
   // fill even a third of one are still present in the camera pass.
   const areaLimit = (phone ? 0.007 : 0.003) ** 2;
@@ -32,7 +32,7 @@ export function silhouette(parts, phone = false) {
         m[1] * x + m[5] * y + m[9] * z + m[13],
         m[2] * x + m[6] * y + m[10] * z + m[14],
       );
-      colours.push(...color);
+      if (!shadowOnly) colours.push(...color);
       return (ids[i] = k);
     }
     // The exported mesh is uniformly quantized. Measure the altitude of
@@ -62,7 +62,8 @@ export function silhouette(parts, phone = false) {
       // Keep the joints smaller than a texel in the near shadow map. In
       // the distant view retain long slender mullions and horizontal fins.
       const sun = cast && area2 > areaLimit && area2 > heightLimit * longest;
-      const view = area2 > 0.048 ** 2 && area2 > 0.031 ** 2 * longest;
+      const view =
+        !shadowOnly && area2 > 0.048 ** 2 && area2 > 0.031 ** 2 * longest;
       if (!view && !sun) continue;
       const x0 = resolve(indices[i]),
         x1 = resolve(indices[i + 1]),
@@ -120,4 +121,28 @@ function splitShadows(shade, xyz) {
     j += 6;
   }
   return chunks;
+}
+
+// Depth passes can share exact positions split by baked UVs and hard
+// normals. Leave the bin boundaries and triangle order untouched.
+export function compactShadow(mesh, representative) {
+  const { points, shade } = mesh;
+  const remap = new Int32Array(representative.length).fill(-1);
+  let count = 0;
+  for (let i = 0; i < representative.length; i++) {
+    const key = representative[i];
+    if (remap[key] === -1) remap[key] = count++;
+  }
+  const packed = new Float32Array(count * 3);
+  for (let i = 0; i < representative.length; i++) {
+    const id = remap[representative[i]] * 3;
+    packed[id] = points[3 * i];
+    packed[id + 1] = points[3 * i + 1];
+    packed[id + 2] = points[3 * i + 2];
+  }
+  const indices = count < 65535 ? new Uint16Array(shade.length) : shade;
+  for (let i = 0; i < shade.length; i++)
+    indices[i] = remap[representative[shade[i]]];
+  mesh.points = packed;
+  mesh.shade = indices;
 }

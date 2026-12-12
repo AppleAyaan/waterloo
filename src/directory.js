@@ -290,42 +290,30 @@ shopUnit(
   ),
 );
 const south = Math.PI;
-bay(
+shopUnit(
   "CC",
-  483.27,
-  81.04,
-  south,
-  6.44,
   dine(
     "Chungchun",
-    "e5ad2b",
+    "f1eee4",
     "362723",
     "Mozzarella dog",
     "Rice hotdog",
     "Rice hotdog",
   ),
 );
-bay(
+shopUnit(
   "CP",
-  489.54,
-  81.03,
-  south,
-  6.04,
   oven(
     "Campus Pizza",
-    "bd221d",
-    "fff3cf",
+    "fddd38",
+    "af2021",
     "Cheese slice",
     "Two slices",
     "Slices • pizza • wings",
   ),
 );
-bay(
+shopUnit(
   "SW",
-  499.84,
-  81.05,
-  south,
-  14.39,
   noodle(
     "Shinwa Asian Cuisine",
     "342827",
@@ -335,20 +323,12 @@ bay(
     "Asian cuisine",
   ),
 );
-bay(
+shopUnit(
   "SUB",
-  511.02,
-  81.09,
-  south,
-  7.76,
   dine("Subway", "144b36", "ffdf42", "Turkey sub", "Veggie sub", "Sandwiches"),
 );
-bay(
+shopUnit(
   "NV",
-  518.32,
-  81.09,
-  south,
-  6.72,
   dine(
     "Nuri Village",
     "f1e8d9",
@@ -358,14 +338,10 @@ bay(
     "Korean restaurant",
   ),
 );
-bay(
+shopUnit(
   "YC",
-  524.8,
-  81.1,
-  south,
-  6.14,
   noodle(
-    "Yummy Chongqin",
+    "Yummy Chongqing",
     "a62d23",
     "f8ecc7",
     "Spicy beef noodles",
@@ -373,14 +349,10 @@ bay(
     "Noodle bar",
   ),
 );
-bay(
+shopUnit(
   "HG",
-  531.39,
-  81.11,
-  south,
-  6.9,
   dine(
-    "Home Garden",
+    "Home Garden Taste of Taiwan",
     "365334",
     "ffebba",
     "Tofu rice bowl",
@@ -388,36 +360,24 @@ bay(
     "Chinese restaurant",
   ),
 );
-bay(
+shopUnit(
   "AD",
-  538,
-  81.12,
-  south,
-  6.15,
   desk("Akkila Dental Clinic", "eff4ef", "1c736b", "Dental reception"),
 );
-bay(
+shopUnit(
   "DS",
-  544.46,
-  81.13,
-  south,
-  6.64,
   cafe(
-    "D Spot Dessert Cafe",
+    "D Spot Dessert Café",
     "382728",
     "ffbd35",
     "Chocolate crepe",
     "Dessert café",
   ),
 );
-bay(
-  "MV",
-  554.94,
-  81.16,
-  south,
-  14.11,
+shopUnit(
+  "XI",
   noodle(
-    "Morals Village",
+    "Xiang Hotpot",
     "872e20",
     "ffce7a",
     "Tomato hot pot",
@@ -425,12 +385,8 @@ bay(
     "Hot pot",
   ),
 );
-bay(
+shopUnit(
   "KS",
-  576.98,
-  85.52,
-  half,
-  8.24,
   dine(
     "Kismet",
     "702b28",
@@ -440,12 +396,8 @@ bay(
     "Indian cuisine",
   ),
 );
-bay(
+shopUnit(
   "QS",
-  577,
-  94.1,
-  half,
-  8.81,
   noodle(
     "青蔬麻辣烫 Qing Shu Hot Pot (Malatang)",
     "075e45",
@@ -455,14 +407,10 @@ bay(
     "Qing Shu • malatang",
   ),
 );
-bay(
+shopUnit(
   "HP",
-  577,
-  103.47,
-  half,
-  9.67,
   noodle(
-    "Souper Hot Pot",
+    "Souper Hot Pot & Tea",
     "c63228",
     "ffe1a2",
     "Mushroom hot pot",

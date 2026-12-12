@@ -401,7 +401,7 @@ try {
       try {
         await walkTo(
           place.store.kind === "desk"
-            ? "Reception"
+            ? place.store.subtitle
             : place.store.kind === "retail"
               ? "Shop at"
               : "Order",

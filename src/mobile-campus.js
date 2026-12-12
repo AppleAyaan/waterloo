@@ -1,7 +1,7 @@
 import * as T from "three";
 import { asset } from "./asset.js";
 import { unpackDistance } from "./distant-mesh.js";
-import { buildingCache, planDistance } from "./building-cache.js";
+import { buildingCache, planDistance, detailRadii } from "./building-cache.js";
 import { fixedBounds } from "./static-bounds";
 import { baseOf, models } from "./model-list.js";
 import { loadModels } from "./models";
@@ -83,7 +83,8 @@ function host(entry) {
   let near = false;
   root.userData.detail = (p, mobile, hidden) => {
     const model = entry.model;
-    near = !!model && distance(p) < (near ? 57 : 51);
+    near =
+      !!model && distance(p) < (near ? detailRadii.hide : detailRadii.show);
     shell.visible = !near;
     if (near) {
       model.visible = true;
@@ -97,8 +98,14 @@ function host(entry) {
 }
 
 export async function mobileCampus(loader, spawn) {
-  const load = async ({ code }) =>
-    (await loadModels(loader, { [code]: models[code] }))[0];
+  const load = async ({ code, group }) =>
+    (
+      await loadModels(
+        loader,
+        { [code]: models[code] },
+        { hasDistant: !!group },
+      )
+    )[0];
   const shared = new Set(Object.values(textures));
   const sharedImages = new Set([...shared].map((m) => m.map?.source));
   const buildings = [],

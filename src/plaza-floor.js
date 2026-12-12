@@ -1,3 +1,4 @@
+import { courtAt, courtFront } from "./court-floor.js";
 import { westAt, westFront } from "./west-plaza-floor.js";
 import { phoAt, phoFront } from "./pho-floor.js";
 // University Shops Plaza • north row, units 19–25. Stations follow
@@ -44,7 +45,7 @@ export const shopDoors = [
   door("WF", 43.386, -10.339, 2.018, east),
 ];
 export function shopFront(id) {
-  const unit = westFront(id);
+  const unit = westFront(id) ?? courtFront(id);
   if (unit) return unit;
   if (id === "PH" || id === "BM") return phoFront(id);
   const { x, z, angle, u } = shopDoors.find((d) => d.building === id);
@@ -59,7 +60,7 @@ export function shopFront(id) {
   };
 }
 export function shopAt(x, z) {
-  if (z > 72) return westAt(x, z);
+  if (z > 72) return x > 479 ? courtAt(x, z) : westAt(x, z);
   if (x < 420) return phoAt(x, z);
   if (x > 465 || z < 40 || z > 61) return;
   const [u, v] = north.local(x, z);

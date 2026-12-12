@@ -70,3 +70,22 @@ test("shadow partitions retain every index and enclose complete slab triangles a
   }
   assert.equal(cursor, shade.length);
 });
+
+test("a streamed phone mesh keeps every shadow triangle without a second colour pass", async () => {
+  const { compactShadow } = await import("../src/silhouette.js");
+  const { MeshoptSimplifier } =
+    await import("three/addons/libs/meshopt_simplifier.module.js");
+  await MeshoptSimplifier.ready;
+  const input = [wall, wall, { ...wall, cast: false }];
+  const full = silhouette(input, true);
+  const depth = silhouette(input, true, true);
+  compactShadow(
+    depth,
+    MeshoptSimplifier.generatePositionRemap(depth.points, 3),
+  );
+  assert.equal(depth.rgb.length + depth.lit.length, 0);
+  assert.equal(depth.points.length, 12);
+  const xyz = ({ shade, points }) =>
+    Array.from(shade, (i) => points.slice(i * 3, i * 3 + 3));
+  assert.deepEqual(xyz(depth), xyz(full));
+});

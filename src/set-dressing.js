@@ -1,3 +1,4 @@
+import { parkCourt } from "./court-parking";
 import { parkWest } from "./west-parking";
 import { north } from "./plaza-floor";
 import { parkNorth, northLot } from "./north-lot";
@@ -303,6 +304,7 @@ export function dress(world, models) {
   }
   parkNorth(world, parking, shadows);
   parkWest(world, parking, shadows);
+  parkCourt(world, parking, shadows);
   placeCopies(
     world,
     models[3],

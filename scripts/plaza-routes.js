@@ -178,3 +178,81 @@ shopRoutes.push(
     ),
   ],
 );
+
+import {
+  courtDoors,
+  courtRegisters,
+  courtSurface,
+} from "../src/court-floor.js";
+const courtWalk = (...pts) =>
+  pts.map(([x, z]) => [x, z, courtSurface(x, z) ?? eastGrade(x, z)]);
+for (const { x, z, angle, building: id } of courtDoors) {
+  const [a, v, dir] = courtRegisters[id];
+  const at = (d) => [x + d * Math.sin(angle), z + d * Math.cos(angle)];
+  const extra =
+    id === "SUB" && x > 503.717
+      ? [
+          [x, 94.195],
+          [502.809, 94.195],
+        ]
+      : id === "NV"
+        ? [[x, 96.902]]
+        : id === "CP"
+          ? [[x, 97.796]]
+          : [];
+  const approach =
+    id === "XI"
+      ? [
+          [539.221, 111.227],
+          [539.221, 103.996],
+        ]
+      : id === "SW"
+        ? [[x, 102.611]]
+        : id === "HP"
+          ? [
+              [579.124, 102.876],
+              [578.046, 102.876],
+            ]
+          : id === "KS"
+            ? [[579.156, 84.493]]
+            : [at(3.643)];
+  shopRoutes.push([
+    "Plaza court " + id + (id === "SUB" && x > 503.717 ? " east" : ""),
+    courtWalk(...approach, at(0.812), [x, z], at(-1.462), ...extra, [
+      a + 1.28 * Math.sin(dir),
+      v + 1.28 * Math.cos(dir),
+    ]),
+  ]);
+}
+shopRoutes.push(
+  [
+    "Plaza stair at Xiang",
+    courtWalk(
+      [539.61, 102.362],
+      [543.982, 102.362],
+      [545.594, 102.362],
+      [546.401, 102.014],
+      [548.438, 102.014],
+      [549.526, 102.014],
+      [549.526, 92.323],
+      [551.849, 92.323],
+    ),
+  ],
+  [
+    "Plaza dessert court to the high walk",
+    courtWalk(
+      [538.376, 104.804],
+      [538.574, 109.061],
+      [546.34, 109.145],
+      [560.714, 109.161],
+      [569.31, 109.207],
+      [577.124, 109.269],
+      [577.065, 101.871],
+      [578.986, 101.737],
+    ),
+  ],
+  [
+    "Plaza walk from Campus Pizza to D Spot",
+    courtWalk([489.038, 100.704], [541.615, 100.663], [541.7, 99.441]),
+  ],
+);

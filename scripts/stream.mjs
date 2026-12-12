@@ -71,11 +71,24 @@ try {
   await visible("Plaza");
   assert.equal(attempts, 2);
   console.log("Full detail returned on retry");
-  for (const id of ["SD", "DC", "SD", "PSE", "DC"]) {
+  assert(
+    !requests.includes("/art/PSE.glb"),
+    "Loaded Engineering 7 across the lot",
+  );
+  assert(
+    !requests.includes("/art/E6.glb"),
+    "Loaded Engineering 6 across the lot",
+  );
+  for (const id of ["SD", "DC", "LZ", "CC", "XI", "QS", "SD", "PSE", "DC"]) {
     await travel(id);
-    await visible(id === "SD" ? "West" : id);
+    await visible(
+      { SD: "West", CC: "Court", XI: "Court", QS: "Court", LZ: "Plaza" }[id] ??
+        id,
+    );
     await page.waitForTimeout(721);
     const mib = await buffers();
+    if (id === "LZ") assert(mib < 91, "Unexpected resident geometry at Lazeez");
+    if (id === "QS") await visible("West", false);
     if (id === "DC") {
       await visible("West", false);
       assert(mib < initial + 8, "Geometry not released when returning to DC");

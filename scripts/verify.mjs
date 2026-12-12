@@ -35,6 +35,24 @@ try {
     await new Promise((r) =>
       requestAnimationFrame(() => requestAnimationFrame(r)),
     );
+    g.travel(g.byId.DS);
+    await new Promise((r) =>
+      requestAnimationFrame(() => requestAnimationFrame(r)),
+    );
+    // A sign may never face the camera on these walks. Exercise every
+    // remaining lazy drawing once, releasing each backing store at once.
+    const tested = new Set();
+    g.world.group.traverse((o) => {
+      const m = o.material,
+        map = m?.map;
+      if (!map?.isCanvasTexture || map.image || tested.has(map)) return;
+      tested.add(map);
+      m.onBeforeRender();
+      if (!map.image?.width || !map.image.height)
+        throw Error("No sign image at " + o.position.toArray());
+      map.dispose();
+    });
+    if (!tested.size) throw Error("No lazy signs found");
     const { shopRoutes } = await import("/scripts/plaza-routes.js");
     const { outlets } = await import("/src/directory.js");
     const failures = [];
@@ -1150,7 +1168,7 @@ try {
       p.place(a, b, Math.atan2(route[1][0] - a, route[1][1] - b), startHeight);
       const models = new Set(
         name.startsWith("Plaza ")
-          ? ["Plaza", "PH", "West"]
+          ? ["Plaza", "PH", "West", "Court"]
           : name.startsWith("PSE") ||
               name.startsWith("E5 ") ||
               name.startsWith("E6 ") ||
@@ -1277,7 +1295,7 @@ try {
       });
     }
     if (max > 0.65) failures.push(["arm snap", frame, max]);
-    return { visited, counters, max, frame, failures };
+    return { visited, counters, signs: tested.size, max, frame, failures };
   });
   console.log(JSON.stringify(results));
   assert.deepEqual(results.failures, []);

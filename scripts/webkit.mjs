@@ -92,6 +92,8 @@ try {
       });
   }
   assert(models.has("/mobile/art/West.distant"));
+  assert(models.has("/mobile/art/Court.distant"));
+  assert(!models.has("/art/Court.glb"), "Full court loaded on startup");
   assert(models.has("/art/DC.glb"));
   assert(!models.has("/art/West.glb"), "Distant shops loaded in full at spawn");
   await turn("DC towards Plaza", -449);
@@ -106,10 +108,14 @@ try {
     await travel("Lazeez");
     await turn("Plaza " + i, 620);
     await turn("Lazeez " + i, -620);
+    await travel(i === 1 ? "D Spot Dessert" : "Qing Shu");
+    await turn("Court " + i, -517);
+    await turn("Return " + i, 517);
     await travel("Davis Centre");
     await turn("East " + i, -449);
   }
   assert(models.has("/art/West.glb") && models.has("/art/Plaza.glb"));
+  assert(models.has("/art/Court.glb"));
   assert.equal(navigations, 1, "Unexpected Safari reload");
   assert(textures.size > 1);
   assert(

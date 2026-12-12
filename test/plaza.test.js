@@ -92,6 +92,7 @@ const northWall = new Walls();
 northWalls(northWall);
 phoWalls(northWall);
 westWalls(northWall);
+courtWalls(northWall);
 for (const [name, path] of shopRoutes) {
   test(name + " is walkable in both directions", () =>
     walkBothWays(northWall, path, path[0][2] ?? plazaDatum),
@@ -216,4 +217,71 @@ test("Cars rest on a rigid plane across the crossfall by the west shops", () => 
         );
       }
   }
+});
+
+import {
+  courtWalls,
+  courtRegisters,
+  courtDoors,
+  courtSurface,
+  arcadeLevel,
+  upperWalk,
+  hotpotStair,
+} from "../src/court-floor.js";
+test("The central storefronts look south, east and into the court. The loading wall has no entrances", () => {
+  for (const { x, z, y, width, building, angle } of courtDoors) {
+    const tenant = byId[building];
+    assert.ok(tenant.walkIn);
+    assert.equal(shopAt(...tenant.walkIn), building);
+    assert.equal(shopAt(...courtRegisters[building]), building);
+    assert.equal(terrainAt(tenant.walkIn), y);
+    assert.equal(terrainAt(courtRegisters[building]), y);
+    assert.equal(entries.includes(tenant), false);
+    assert.equal(northWall.resolve({ x, y, z }, 0.31), false, building);
+    assert.equal(
+      shopAt(x + 0.385 * Math.sin(angle), z + 0.385 * Math.cos(angle)),
+      undefined,
+    );
+    assert.equal(
+      shopAt(x - 0.385 * Math.sin(angle), z - 0.385 * Math.cos(angle)),
+      building,
+    );
+    for (const dir of [-1, 1])
+      assert.equal(
+        northWall.resolve(
+          {
+            x: x + Math.cos(angle) * width * 0.67 * dir,
+            y,
+            z: z - Math.sin(angle) * width * 0.67 * dir,
+          },
+          0.31,
+        ),
+        true,
+        building,
+      );
+  }
+  function terrainAt([x, z]) {
+    return courtSurface(x, z);
+  }
+  assert.equal(courtDoors.length, 14);
+  assert.equal(courtDoors.filter((d) => d.building === "SUB").length, 2);
+  assert.equal(
+    northWall.resolve({ x: 489.45, z: 80.259, y: arcadeLevel }, 0.31),
+    true,
+  );
+});
+test("Xiang's upper dining room is on the Kismet side of the split", () => {
+  const { foot, top } = hotpotStair;
+  const z = 102.18;
+  for (let i = 0; i <= 100; i++) {
+    const x = foot + ((top - foot) * i) / 100;
+    assert.ok(
+      Math.abs(
+        courtSurface(x, z) -
+          (arcadeLevel + ((upperWalk - arcadeLevel) * i) / 100),
+      ) < 0.001,
+    );
+    assert.equal(shopAt(x, z), "XI");
+  }
+  assert.equal(courtSurface(552.284, 95), upperWalk);
 });

@@ -1,3 +1,4 @@
+import { finishCourt } from "./court-finishes";
 import { finishWest } from "./west-finishes";
 import { finishPho } from "./pho-finishes";
 // Surface details specific to the Plaza. The repeating printed patterns use
@@ -78,18 +79,26 @@ export function finishPlaza(o, name, textures, code) {
     localFinish(
       m,
       detail,
-      code === "PH" ? restaurant : code === "West" ? west : row,
+      code === "Court"
+        ? " "
+        : code === "PH"
+          ? restaurant
+          : code === "West"
+            ? west
+            : row,
     );
   if (code === "PH") finishPho(o, name, finish, textures);
-  if (code === "West") finishWest(o, name, finish);
+  if (code === "West" || code === "Court") finishWest(o, name, finish);
+  if (code === "Court") finishCourt(o, name, finish);
 
   if (name === "Plaza storefront") {
     o.material = textures.atrium.clone();
     o.material.color.set(0x453e33);
-    o.material.opacity = code === "West" ? 0.308 : 0.49;
-    // West has solid, closed glass panes. Render just the near face
+    const solid = code === "West" || code === "Court";
+    o.material.opacity = solid ? 0.308 : 0.49;
+    // West and Court have solid, closed glass panes. Render just the near face
     // from either direction so tint is applied once per crossing.
-    if (code === "West") o.material.side = 0;
+    if (solid) o.material.side = 0;
     o.material.roughness = 0.116;
     o.material.envMapIntensity = 0.931;
     o.material.depthWrite = false;

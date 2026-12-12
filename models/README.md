@@ -70,6 +70,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | Plaza | University Shops Plaza north row | [Blender](Plaza.blend) | [Storefront and interior study](../public/credits.md#university-shops-plaza-north-row) |
 | PH | Phở Anh Vũ and Bánh Mì Saigon | [Blender](PH.blend) | [Patio and dining rooms](../public/credits.md#plaza-pavilion) |
 | West | University Shops Plaza west row and bank | [Blender](West.blend) | [Street views and dining rooms](../public/credits.md#plaza-west-row) |
+| Court | 160 University Avenue West | [Blender](Court.blend) | [Court, storefronts and interiors](../public/credits.md#plaza-court) |
 
 ## Uncoded footprint inventory
 
