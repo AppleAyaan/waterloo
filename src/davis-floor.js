@@ -1,4 +1,9 @@
 import {
+  lectureSurface,
+  lectureWalls,
+  lectureDoors,
+} from "./davis-lecture-floor.js";
+import {
   lowerSurface,
   lowerLabel,
   lowerWalls,
@@ -25,6 +30,7 @@ const windLobbies = [
 export const dcDoors = [
   ...southDoors(decks),
   ...windLobbies,
+  ...lectureDoors,
   studyRoomDoor,
   { x: 198.68, z: -156.524, angle: PI, width: 2.8 },
   { x: 234.18, z: -156.524, angle: PI, width: 2.8 },
@@ -58,7 +64,7 @@ export function inDavis(x, z, y = 0) {
   if (z < -156.53 || z > -35.78) return false;
   if (z >= -101.973) return x > 183.1 && x < 249.867;
   if (z < -143.74 && x >= 144.92 && x < 195.075) return true;
-  return x >= 195.075 && x <= 237.404;
+  return (x >= 195.075 && x <= 237.404) || lectureSurface(x, z) !== undefined;
 }
 export function davisLocation(x, z, y = 0) {
   if (onOverpass(x, z, y)) return "DC 2832 · Chemistry 2 bridge";
@@ -104,11 +110,16 @@ export function davisSurface(x, z, y = 0) {
     return 5.53 - 1.3 * Math.min(1, Math.max(0, (x - 161.191) / 17.639));
   if (z >= -35.78) return annex.surface(x, z, y);
   if (!inDavis(x, z)) return;
-  return lowerSurface(x, z, y) ?? levelAt(x, z, y, decks, openFlights);
+  return (
+    lectureSurface(x, z) ??
+    lowerSurface(x, z, y) ??
+    levelAt(x, z, y, decks, openFlights)
+  );
 }
 export function davisWalls(walls) {
   annex.walls(walls);
   lowerWalls(walls);
+  lectureWalls(walls);
   const entry = walls.between(-0.83, 2.211);
   for (const { x, z, angle, vestibule } of windLobbies) {
     const s = Math.sign(angle);

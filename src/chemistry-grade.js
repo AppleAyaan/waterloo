@@ -384,9 +384,15 @@ const west = chemistryX[0],
   east = chemistryX.at(-1),
   north = chemistryRows[0][0],
   south = chemistryRows.at(-1)[0];
+// The north-east corner of the survey overlaps DC 1351. Stop the
+// lawn at the last transect before the hall so both terrain cuts remain
+// disjoint. Raw surveyed samples remain available for paving edges.
+export const lectureCorner = [170.154, -117.8];
 export const chemistryCut = [
   [west, north],
-  [east, north],
+  [lectureCorner[0], north],
+  lectureCorner,
+  [east, lectureCorner[1]],
   [east, south],
   [west, south],
 ];

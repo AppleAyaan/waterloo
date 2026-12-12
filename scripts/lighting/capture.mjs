@@ -93,6 +93,18 @@ try {
   const emitters = [];
   if (name === "davis") {
     const { basementLamps } = await import("../../src/davis-basement-floor.js");
+    const { lectureLamps } = await import("../../src/davis-lecture-floor.js");
+    for (const [x, y, z] of lectureLamps) {
+      const lobby = y < 3;
+      emitters.push([
+        x,
+        y - 0.107,
+        z,
+        lobby ? 6.22 : 17.34,
+        0.136,
+        lobby ? 0.87 : 1.66,
+      ]);
+    }
     for (const [x, y, z] of basementLamps)
       emitters.push([x, y - 0.074, z, 7.034, 0.161, 1.147]);
     for (const y of [-1.31, 2.14])

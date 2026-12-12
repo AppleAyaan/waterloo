@@ -9,6 +9,7 @@ import {
   chemistryGrade as grade,
   chemistryX,
   chemistryRows,
+  lectureCorner,
 } from "./chemistry-grade";
 import { drape } from "./paving";
 
@@ -25,9 +26,12 @@ function earth(b) {
         r = chemistryX[i];
       // This is the one well where the basement flight breaks through the first floor.
       const n = l === 113.332 && a[0] === -88.158 ? -88.009 : d[0];
+      const edge =
+        l >= lectureCorner[0] ? Math.max(a[0], lectureCorner[1]) : a[0];
+      if (edge >= n) continue;
       const pts = [
-        [l, a[0]],
-        [r, a[0]],
+        [l, edge],
+        [r, edge],
         [r, n],
         [l, n],
       ];

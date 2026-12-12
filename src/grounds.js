@@ -13,6 +13,7 @@ import { chemistryGrade, chemistryCut } from "./chemistry-grade";
 import { libraryGarden } from "./arts-quad";
 import { cuts as studentCuts, union } from "./student-floor";
 import { lowerCut } from "./mc-floor";
+import { lectureCuts } from "./davis-lecture-floor.js";
 import { davisCuts } from "./davis-basement-floor.js";
 import { qBasement, qAuditorium } from "./quantum-floor.js";
 import { laurel } from "./creek";
@@ -294,6 +295,7 @@ export function outdoors(data) {
       hillCut,
       lowerCut,
       ...davisCuts,
+      ...lectureCuts,
       chemistryCut,
       eastCut,
       basementCut,

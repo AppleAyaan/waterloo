@@ -1,3 +1,4 @@
+import { lectureHalls } from "./davis-lectures";
 import { davisBasement } from "./davis-basement";
 import { davisCuts } from "./davis-basement-floor";
 import { rooms2836, rooms2837, southPoint } from "./davis-south";
@@ -11,14 +12,13 @@ import { readingRoom } from "./davis-library";
 const enamel = 0xe4ded2,
   steel = 0x282e33,
   teal = 0x007773,
-  blue = 0x184978,
-  wood = 0xb66c38;
+  blue = 0x184978;
 export function davis(b, data) {
   davisWalls(b.walls);
   const w = b.walls.between(-0.83, 2.211);
   // Bridges over the service lane, the C2 approach and the EIT passage
   // leave the ground free except where their support piers actually sit.
-  for (const i of [0, 2, 5, 6, 7]) w.poly(data.dc[i][2]);
+  for (const i of [0, 2, 5]) w.poly(data.dc[i][2]);
   for (const z of [-155.94, -128.46, -97.31, -76.38, -55.52, -36.64]) {
     for (const x of [194.428, 238.051]) w.add([x, z], [x, z], 0.616);
   }
@@ -46,6 +46,10 @@ export function davis(b, data) {
   w.poly([
     [235.51, -156.53],
     [237.4, -156.53],
+    [237.4, -139.36],
+  ]);
+  w.poly([
+    [237.4, -117.97],
     [237.4, -111.726],
   ]);
   w.poly([
@@ -60,6 +64,10 @@ export function davis(b, data) {
   ]);
   w.poly([
     [195.075, -111.416],
+    [195.075, -117.97],
+  ]);
+  w.poly([
+    [195.075, -139.36],
     [195.075, -149.1],
   ]);
   w.poly([
@@ -162,6 +170,7 @@ export function davis(b, data) {
     davisCuts,
   );
   davisBasement(b);
+  lectureHalls(b);
   davisCourt(b, data);
   const hall = new Build(300);
   hall.walls = w;
@@ -203,60 +212,6 @@ function lectureCorridors(b, data) {
       b.line(a, q, 3.566, 0.173, 0.938, glazed ? teal : blue);
       if (glazed) b.line(a, q, 1.438, 0.099, 0.189, 0x91abaa);
       b.box(a[0], 2.009, a[1], 0.133, 3.985, 0.13, glazed ? teal : steel);
-    }
-  }
-  // The classroom nameplates sit beside the two pairs of doors in the
-  // lecture hall recesses. The lecture theatres remain closed.
-  for (const [x, s, id] of [
-    [195.19, 1, 1351],
-    [237.22, -1, 1350],
-  ]) {
-    b.box(x, 2.11, -128.66, 0.262, 4.222, 21.32, blue);
-    for (const z of [-132.29, -124.95]) {
-      b.box(x + s * 0.18, 1.407, z, 0.16, 2.729, 2.156, steel);
-      for (let side of [-1, 1]) {
-        b.box(
-          x + s * 0.269,
-          1.345,
-          z + side * 0.501,
-          0.079,
-          2.562,
-          0.969,
-          wood,
-        );
-        b.box(
-          x + s * 0.319,
-          1.731,
-          z + side * 0.272,
-          0.051,
-          0.78,
-          0.227,
-          steel,
-        );
-        b.box(
-          x + s * 0.363,
-          1.112,
-          z + side * 0.452,
-          0.082,
-          0.067,
-          0.773,
-          enamel,
-        );
-      }
-      b.sign(
-        x + s * 0.158,
-        1.847,
-        z + 1.492,
-        0.698,
-        0.314,
-        (s * PI) / 2,
-        "DC " + id,
-        "#213452",
-      );
-    }
-    for (const v of [-137.433, -121.71]) {
-      b.box(x + s * 0.162, 1.648, v, 0.098, 1.433, 2.739, steel);
-      b.box(x + s * 0.216, 1.662, v, 0.042, 1.301, 2.641, 0xab8455);
     }
   }
   // North cross-corridor. Do not join the rooms to the rotunda.

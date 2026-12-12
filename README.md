@@ -74,6 +74,10 @@ From the first floor of MC follow the hall to the pair of brown doors near 1076.
 
 From the main hall, open either pair of navy doors under the Library sign. Take the stairs at either end of the reading room or use the elevator across from circulation. Press **E** or tap **Lift** at the elevator to ride between the two floors. Downstairs, walk between the periodicals and the study tables, find the W Print station or follow the signs to O, the quiet study room in DC 0505. The printer is scenery. The [drawings and reference notes](docs/entrance-references.md#davis-centre-library) explain the two stairways and which rooms are open.
 
+## Davis lecture theatres
+
+Find DC 1350 and DC 1351 along opposite sides of the atrium. Turn into the blue recess beside the projection booth. Use **E** or tap **Open** at each of the two sets of doors, then walk down the centre aisle to the lectern. Each hall has two rear vestibules. The front service doors are closed.
+
 ## Davis Centre South Wing
 
 From the east gallery overlooking the main hall, follow the blue wall past the round tables in 2820. Continue straight through the glass doors into the enclosed bridge. On the far side, turn left past the stairs to follow corridor 2837 around the offices. The other end brings you back to the south windows. The 2812 stair beside the window counter leads down to the south exit. Stair 2811 opens directly onto the recessed service lane. [Views along the route](docs/views.md#davis-south-wing).

@@ -1,3 +1,4 @@
+import { theatreDoors } from "./davis-lecture-doors";
 import { driveDoors } from "./door-motion.js";
 import { collectDoors } from "./door-batches";
 import * as T from "three";
@@ -47,6 +48,10 @@ export function installDoors(world) {
     pivot.rotation.y = d.angle;
     if (!d.building || d.building === "MC") {
       frames.push({ pivot, leaves: mathEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "DC" && d.kind === "theatre") {
+      frames.push({ pivot, leaves: theatreDoors(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "DC" && (d.kind === "study" || d.library)) {

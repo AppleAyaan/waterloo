@@ -1,6 +1,6 @@
 import { flight, stairEdges } from "./levels.js";
 import { first } from "./mc-floor.js";
-import { chemistryGrade } from "./chemistry-grade.js";
+import { chemistryGrade, lectureCorner } from "./chemistry-grade.js";
 
 export const chemistryLevels = [-6.492, -2.546, 1.514, 5.53];
 const [basement, ground, second, third] = chemistryLevels;
@@ -260,6 +260,7 @@ function floorIndex(y) {
 }
 export function chemistryY(x, z, y = 0) {
   if (x < 82.097 || x > 183.081 || z < -129.046 || z > -25.529) return;
+  if (x > lectureCorner[0] && z < lectureCorner[1]) return;
   if (inTunnel(x, z, y)) return tunnelDown.surface(x - 82.614);
   if (x < 85.621) return;
   if (x >= 103.433 && x <= 156.322 && z >= -88.01 && z <= -37.8) {
