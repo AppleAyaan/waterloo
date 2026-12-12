@@ -38,36 +38,6 @@ export const southPiers = [
   [413, 207],
   [413, 560],
 ];
-export const rooms2837 = [
-  [2702, 78],
-  [2704, 198],
-  [2708, 254],
-  [2710, 301],
-  [2712, 354],
-  [2714, 460],
-  [2716, 517],
-  [2718, 571],
-  [2720, 592],
-  [2724, 696],
-  [2703, 150],
-  [2705, 207],
-  [2707, 265],
-  [2709, 321],
-  [2711, 368],
-  [2713, 421],
-  [2715, 488],
-  [2717, 559],
-];
-export const rooms2836 = [
-  [2727, 147],
-  [2731, 248],
-  [2733, 339],
-  [2737, 477],
-  [2728, 151],
-  [2730, 209],
-  [2732, 288],
-  [2734, 463],
-];
 // Separate walls at the two T junctions. 2837 is a loop around
 // offices 2703–2717. The diagonal arrival from EIT meets 2836D.
 export const southBlocks = [
@@ -88,6 +58,10 @@ export const firstBlocks = [
   [107, 396, 682, 814],
 ];
 const hall = [231.069, 233.418];
+// The pair into 1830 ends against a return beside the concrete column.
+const [lobbyLeft, lobbyAt] = groundPoint(520, 681);
+const lobbySpan = 1.822;
+const [lobbyRight] = groundPoint(577, 681);
 // The two concrete cores sit on opposite sides of the annex. Walk
 // north along the turn at 1812, then south at 2812 or vice versa.
 export function annexStairs(decks) {
@@ -113,53 +87,107 @@ export function annexStairs(decks) {
   });
 }
 export function southDoors([base, second, third]) {
-  const d = (x, z, angle, width, y, name, internal = true) => ({
+  const frame = (x, z, angle, width, y, name, clear, options = {}) => ({
     building: "DC",
     name,
     x,
     z,
-    y,
     angle,
     width,
-    internal,
+    y,
+    clear,
+    internal: true,
+    ...options,
   });
+  const stair = { single: true, kind: "stair" };
   return [
-    d(groundPoint(451, 814)[0], south, 0, 2.089, base, "South Wing", false),
-    ...[second, third].map((y) =>
-      d(
+    frame(groundPoint(451, 814)[0], south, 0, 2.089, base, "1701", 1.842, {
+      internal: false,
+      swing: 1,
+    }),
+    frame(
+      lobbyLeft + lobbySpan / 2,
+      lobbyAt,
+      0,
+      lobbySpan,
+      base,
+      "1830",
+      1.555,
+      {
+        swing: 1,
+        returnWidth: lobbyRight - lobbyLeft - lobbySpan,
+      },
+    ),
+    ...[second, third].flatMap((y) => [
+      frame(
         (hall[0] + hall[1]) / 2,
         -103.035,
         0,
         hall[1] - hall[0],
         y,
-        "Library gallery",
+        y === second ? "2840A" : "3840A",
+        1.885,
+        { swing: 1 },
       ),
-    ),
-    ...[second, third].flatMap((y) => [
-      d((l + r) / 2, -35.786, 0, 2.445, y, "Service bridge"),
-      d((l + r) / 2, far, Math.PI, 2.437, y, "South gallery"),
+      // The two banks sit between the steel bents, inward of each
+      // building line, and open toward one another on the bridge.
+      frame(
+        (l + r) / 2,
+        redBents[0],
+        0,
+        2.406,
+        y,
+        y === second ? "2835" : "3835",
+        1.885,
+        { swing: 1 },
+      ),
+      frame(
+        (l + r) / 2,
+        redBents[1],
+        Math.PI,
+        2.406,
+        y,
+        y === second ? "2835" : "3835",
+        1.885,
+        { swing: 1 },
+      ),
     ]),
-    // Keep the short landing inside 1811 clear of the first riser.
-    {
-      ...d(237.919, north, Math.PI, 1.14, base, "1811", false),
-      single: true,
+    frame(237.919, north, Math.PI, 1.14, base, "1811", 0.956, {
+      ...stair,
+      internal: false,
       swing: 1,
-    },
-    {
-      ...d(237.919, 18.307, 0, 1.14, base, "1812"),
-      single: true,
-      kind: "link",
-    },
-    {
-      ...d(237.275, -8.021, -Math.PI / 2, 1.324, second, "2811"),
-      single: true,
-      kind: "link",
-    },
-    {
-      ...d(237.275, 19.118, -Math.PI / 2, 1.324, second, "2812"),
-      single: true,
-      kind: "link",
-    },
+      hinge: -1,
+    }),
+    frame(237.919, south, 0, 1.14, base, "1812 outer", 0.956, {
+      ...stair,
+      internal: false,
+      swing: 1,
+      hinge: -1,
+    }),
+    frame(237.919, 18.408, 0, 1.14, base, "1812", 0.956, {
+      ...stair,
+      swing: 1,
+      hinge: -1,
+    }),
+    frame(237.275, -8.021, -Math.PI / 2, 1.324, second, "2811", 0.954, {
+      ...stair,
+      swing: -1,
+      hinge: 1,
+    }),
+    // The leaf off 2811 leads to a short lobby with a second,
+    // opposing door, separate from the adjacent stair enclosure.
+    ...[237.275, southPoint(597, 124)[0]].map((x, i) =>
+      frame(x, -6.556, -Math.PI / 2, 1.763, second, "2836A", 0.954, {
+        ...stair,
+        swing: i ? 1 : -1,
+        hinge: 1,
+      }),
+    ),
+    frame(237.275, 19.118, -Math.PI / 2, 1.324, second, "2812", 0.954, {
+      ...stair,
+      swing: -1,
+      hinge: -1,
+    }),
   ];
 }
 export function southWing(decks) {
@@ -239,13 +267,19 @@ export function southWing(decks) {
       [238.489, north],
       [east, north],
       [east, south],
+      [238.489, south],
+    ]);
+    ground.poly([
+      [237.349, south],
       [center + 1.045, south],
     ]);
     batch(ground, groundPoint, firstBlocks);
+    add(ground, lobbyLeft + lobbySpan, lobbyAt, lobbyRight, lobbyAt);
     batch(mezz, southPoint, southBlocks);
     add(mezz, ...southPoint(43, 541), ...southPoint(43, 589));
     for (const [u, v] of southPiers) {
       const [x, z] = southPoint(u, v);
+      if (u === 500 && v !== 58 && v !== 708) ground.rect(x, z, 0.512, 0.536);
       if (
         v === 58 ||
         v === 708 ||
@@ -265,12 +299,12 @@ export function southWing(decks) {
         b = k + sign * 0.627;
       ground.add([242.881, a], [242.881, b], 0.064);
       mezz.add([242.881, a], [242.881, b], 0.064);
-      add(ground, sign > 0 ? 238.489 : 237.968, a, 242.881, a);
+      add(ground, 238.489, a, 242.881, a);
       add(ground, 238.443, b, 242.881, b);
       add(mezz, 237.278, a, 242.881, a);
       add(mezz, 237.278, b, 242.881, b);
       add(ground, 237.311, a, 237.311, b);
-      if (sign < 0) add(ground, 237.311, a, 237.968, a);
+
       add(mezz, 237.274, a, 237.274, center);
 
       add(mezz, 237.274, center, 238.426, center);

@@ -1,3 +1,4 @@
+import { galleryDoors } from "./davis-gallery-doors";
 import { scienceEntrance } from "./science-entrances";
 import { tunnelPair } from "./mc-tunnel-door";
 import { theatreDoors } from "./davis-lecture-doors";
@@ -23,28 +24,6 @@ export function installDoors(world) {
   smoked.color.set(0x405064);
   smoked.envMapIntensity = 0.825;
   for (const d of openings) {
-    const hardware =
-      d.name === "Library gallery"
-        ? 0xe4e0d8
-        : d.building === "SLC" && d.y > -0.3 && d.internal
-          ? 0x414548
-          : [
-                "LIB",
-                "SLC",
-                "AHS",
-                "BMH",
-                "STC",
-                "B2",
-                "QNC",
-                "PSE",
-                "E5",
-                "E3",
-                "E6",
-              ].includes(d.building)
-            ? 0xaab1aa
-            : d.building === "DC"
-              ? 0x273338
-              : 0x383935;
     const pivot = new T.Group();
     pivot.position.set(d.x, d.y, d.z);
     pivot.rotation.y = d.angle;
@@ -72,6 +51,18 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: davisSliders(pivot, d), d, opening: 0 });
       continue;
     }
+    if (d.building === "DC") {
+      frames.push({ pivot, leaves: galleryDoors(pivot, d), d, opening: 0 });
+      continue;
+    }
+    const hardware =
+      d.building === "SLC" && d.y > -0.3 && d.internal
+        ? 0x414548
+        : ["LIB", "SLC", "AHS", "BMH", "PSE", "E5", "E3", "E6"].includes(
+              d.building,
+            )
+          ? 0xaab1aa
+          : 0x383935;
     const posts = new Build(Infinity);
     const count = d.banks ?? 1;
     const width = d.width / count;
@@ -255,8 +246,6 @@ export function installDoors(world) {
       }
     }
     posts.box(0, 2.509, 0, d.width, 0.144, 0.185, hardware);
-    if (d.angle !== 0 && d.building === "DC")
-      posts.box(0, 2.623, 0, d.width, 0.241, 0.19, hardware);
     pivot.add(posts.finish());
 
     frames.push({ pivot, leaves, d, opening: 0 });

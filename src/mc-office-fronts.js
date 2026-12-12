@@ -108,7 +108,7 @@ export function corridorTile() {
 // Each run is a measured face of a room block. Markers are the
 // individual hinge locations translated to door centres on that run.
 // Draw only solid spans, with a lintel and its separate head return.
-export function officeFronts(b, spans, level, top) {
+export function officeFronts(b, spans, level, top, style = {}) {
   const face = b.raised(level);
   const eggshell = plaster();
   const tag = numberSheet([
@@ -143,7 +143,11 @@ export function officeFronts(b, spans, level, top) {
     let current = lo;
     for (const [u, room, hinge, kind] of openings) {
       const double = kind === "pair";
-      const width = double ? 1.912 : kind === "narrow" ? 0.921 : 1.008;
+      const width = double
+        ? (style.pair ?? 1.912)
+        : kind === "narrow"
+          ? 0.921
+          : (style.single ?? 1.008);
       const l = u - width / 2,
         r = u + width / 2,
         height = 2.159;
@@ -154,8 +158,8 @@ export function officeFronts(b, spans, level, top) {
         const data = roomFront(face, xx, zz, a, {
           width: w,
           hand: hand * direction,
-          paint: kind === "utility" ? 0x6b655b : 0x3c3d44,
-          frame: 0xc4bdb0,
+          paint: kind === "utility" ? 0x6b655b : (style.paint ?? 0x3c3d44),
+          frame: style.frame ?? 0xc4bdb0,
           inset: 0.072,
           kick: kind === "utility" || double,
         });

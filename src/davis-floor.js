@@ -32,13 +32,27 @@ export const dcDoors = [
   ...windLobbies,
   ...lectureDoors,
   studyRoomDoor,
-  { x: 198.68, z: -156.524, angle: PI, width: 2.8 },
-  { x: 234.18, z: -156.524, angle: PI, width: 2.8 },
+  // The two glazed ends on Tutte Way each have one outward
+  // swinging leaf in a wider glass wall.
+  ...[198.68, 234.18].map((x) => ({
+    x,
+    z: -156.524,
+    angle: PI,
+    width: 2.8,
+    clear: 0.966,
+    kind: "north",
+    single: true,
+    hinge: 1,
+    swing: 1,
+  })),
   ...[157.36, 167.46, 192.98].map((x) => ({
     x,
     z: -143.74,
     angle: 0,
     width: 2.51,
+    clear: 1.966,
+    kind: "court",
+    swing: 1,
   })),
   ...[218.436, 223.438].map((x) => ({
     x,

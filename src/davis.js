@@ -1,7 +1,7 @@
 import { lectureHalls } from "./davis-lectures";
 import { davisBasement } from "./davis-basement";
 import { davisCuts } from "./davis-basement-floor";
-import { rooms2836, rooms2837, southPoint } from "./davis-south";
+import { annexFrontages } from "./davis-annex";
 import { davisWalls } from "./davis-floor";
 import { davisCourt } from "./davis-court";
 import { textures as t, Build, PI } from "./build";
@@ -172,6 +172,13 @@ export function davis(b, data) {
   davisBasement(b);
   lectureHalls(b);
   davisCourt(b, data);
+  const rooms = new Build(Infinity);
+  annexFrontages(rooms);
+  const detail = rooms.finish();
+  detail.name = "DC · South Wing";
+  detail.userData.range = 75;
+  detail.userData.center = detail.position.clone().set(235, 4, 6);
+  b.group.add(detail);
   const hall = new Build(300);
   hall.walls = w;
   lectureCorridors(hall, data);
@@ -256,25 +263,6 @@ function lectureCorridors(b, data) {
 // Floor 02 room numbers follow 2852 westward. The opposite sides skip
 // different numbers, particularly at the stair landing by 2103.
 function directions(b) {
-  for (const [rooms, l, r] of [
-    [rooms2837, 620, 658],
-    [rooms2836, 160, 196],
-  ]) {
-    for (const [id, v] of rooms) {
-      const sign = id % 2 ? 1 : -1;
-      const [x, z] = southPoint(sign > 0 ? l : r, v);
-      b.sign(
-        x + 0.107 * sign,
-        5.809,
-        z + 0.697 * sign,
-        0.23,
-        0.165,
-        (sign * PI) / 2,
-        String(id),
-        "#144368",
-      );
-    }
-  }
   for (const [z, north, south] of [
     [-99.232, "SOUTH WING   ↑", "LIBRARY   •   DC 1301"],
     [-82.673, "SOUTH WING    ↑", "MAIN HALL    ↑"],
