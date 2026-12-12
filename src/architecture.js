@@ -100,6 +100,7 @@ function landmark(b, p) {
     s = Math.sin(a),
     c = Math.cos(a);
   if (
+    id === "CPH" ||
     id === "STC" ||
     id === "E5" ||
     id === "PSE" ||
@@ -235,10 +236,59 @@ export function architecture(b, data) {
   b.box(83.72, 9.3, 38.36, 23.3, 4.1, 17.52, 0x998578);
   for (let z of [29.59, 47.13])
     b.box(83.72, 9.84, z, 22.8, 1.85, 0.22, 0x718592, 0, 0, 0, tx.windows);
+  b.walls.poly([
+    [344, 230.48],
+    [351.55, 230.48],
+    [354.8, 231.05],
+    [356.26, 231.78],
+    [357.74, 233.1],
+    [358.38, 235.99],
+    [345.14, 236.08],
+    [344, 230.48],
+  ]);
+  for (const x of [328.79, 343.44])
+    for (const z of [211.6, 232.1]) b.walls.rect(x, z, 0.56, 0.73);
+  b.floor(
+    [
+      [313, 218],
+      [326, 209],
+      [339, 210],
+      [357, 219],
+      [352, 233.84],
+      [324, 233.84],
+    ],
+    0.029,
+    tx.pavers,
+  );
+  b.floor(
+    [
+      [304.54, 35.13],
+      [308.51, 35.13],
+      [310.6, 30.9],
+      [318.14, 30.43],
+      [322.46, 44.84],
+      [304.54, 44.84],
+    ],
+    0.031,
+    tx.path,
+  );
+  b.sign(
+    191.99,
+    3.42,
+    249.45,
+    2.06,
+    0.52,
+    -PI / 2,
+    "DOUGLAS WRIGHT ENGINEERING",
+    "#282a2c",
+  );
   skywalk(b);
   for (const path of [
     ...data.bridges.filter(
+      // The E2 model owns its two high-level links to PHY and DWE.
       (path) =>
+        path[0][0] !== 191.34 &&
+        path[0][0] !== 266.81 &&
         !(
           path[0][0] > 369 &&
           path[0][0] < 371 &&

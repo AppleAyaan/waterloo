@@ -8,10 +8,10 @@ The table lists mapped records with codes. Earth links show the reference angles
 | --- | --- | --- | --- |
 | TH | Tutor's Houses | Pending |  |
 | PAC | Physical Activities Complex | Pending |  |
-| E2 | Engineering 2 | Pending |  |
-| E3 | Engineering 3 | Pending |  |
+| E2 | Engineering 2 | [Blender](E2.blend) | [NE](https://earth.google.com/web/@43.47073792,-80.54031249,340a,251d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47073792,-80.54031249,340a,251d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47073792,-80.54031249,340a,251d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47073792,-80.54031249,340a,251d,35y,31h,60t,0r) |
+| E3 | Engineering 3 | [Blender](E3.blend) | [NE](https://earth.google.com/web/@43.47175357,-80.54054571,340a,285d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47175357,-80.54054571,340a,285d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47175357,-80.54054571,340a,285d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47175357,-80.54054571,340a,285d,35y,31h,60t,0r) |
 | PAS | Psychology, Anthropology & Sociology | Pending |  |
-| RCH | J. R. Coutts Engineering Lecture Hall | Pending |  |
+| RCH | J. R. Coutts Engineering Lecture Hall | [Blender](RCH.blend) | [NE](https://earth.google.com/web/@43.4702732,-80.54072508,340a,107d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.4702732,-80.54072508,340a,107d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.4702732,-80.54072508,340a,107d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.4702732,-80.54072508,340a,107d,35y,31h,60t,0r) |
 | UTD | United College | Pending |  |
 | MHR | Minota Hagey Residence | Pending |  |
 | CGR | Conrad Grebel University College | Pending |  |
@@ -31,7 +31,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | PHY | Physics | [Blender](PHY.blend) | [NE](https://earth.google.com/web/@43.47076643,-80.5417715,340a,197d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47076643,-80.5417715,340a,197d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47076643,-80.5417715,340a,197d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47076643,-80.5417715,340a,197d,35y,31h,60t,0r) |
 | B1 | Biology 1 | [Blender](B1.blend) | [NE](https://earth.google.com/web/@43.47073973,-80.54300044,340a,143d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47073973,-80.54300044,340a,143d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47073973,-80.54300044,340a,143d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47073973,-80.54300044,340a,143d,35y,31h,60t,0r) |
 | C2 | Chemistry 2 | [Blender](C2.blend) | [NE](https://earth.google.com/web/@43.47206529,-80.54296353,340a,105d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47206529,-80.54296353,340a,105d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47206529,-80.54296353,340a,105d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47206529,-80.54296353,340a,105d,35y,31h,60t,0r) |
-| CPH | Carl A. Pollock Hall | Pending |  |
+| CPH | Carl A. Pollock Hall | [Blender](CPH.blend) | [NE](https://earth.google.com/web/@43.47095239,-80.53933064,340a,191d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47095239,-80.53933064,340a,191d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47095239,-80.53933064,340a,191d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47095239,-80.53933064,340a,191d,35y,31h,60t,0r) |
 | SCH | South Campus Hall | Pending |  |
 | OPT | School of Optometry & Vision Science | Pending |  |
 | CIF | Columbia Icefield | Pending |  |
@@ -53,7 +53,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | LHI | Lyle S. Hallman Institute for Health Promotion | Pending |  |
 | UWP | UW Place Grand Commons | Pending |  |
 | GH | Graduate House | Pending |  |
-| DWE | Douglas Wright Engineering Building | Pending |  |
+| DWE | Douglas Wright Engineering Building | [Blender](DWE.blend) | [NE](https://earth.google.com/web/@43.46994525,-80.53954817,340a,236d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.46994525,-80.53954817,340a,236d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.46994525,-80.53954817,340a,236d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.46994525,-80.53954817,340a,236d,35y,31h,60t,0r) |
 | MKV | Mackenzie King Village | Pending |  |
 | ERC | Energy Research Centre | Pending |  |
 | E6 | Engineering 6 | [Blender](E6.blend) | [NE](https://earth.google.com/web/@43.47298908,-80.53867543,340a,93d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47298908,-80.53867543,340a,93d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47298908,-80.53867543,340a,93d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47298908,-80.53867543,340a,93d,35y,31h,60t,0r) |

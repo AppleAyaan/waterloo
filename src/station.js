@@ -11,6 +11,52 @@ export function station(b) {
       const [x, z] = point(u, r * side);
       b.panel(x, y, z, w, h, angle + (side > 0 ? PI : 0), draw, 768);
     };
+    at(32.57, 1.79, 0.104, 1.61, 1.93, (g, w, h) => {
+      g.fillStyle = "#e8e9e4";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "#0671a2";
+      g.fillRect(0, 0, w, 76);
+      g.fillStyle = "white";
+      g.font = "bold 44px Arial";
+      g.fillText("ION   /   Route 301", 32, 55);
+      g.fillStyle = "#132938";
+      g.font = "bold 32px Arial";
+      // An original line diagram. The filmed stop has a full network map.
+      for (const [i, name] of [
+        "Conestoga",
+        "Northfield",
+        "Research and Technology",
+        "University of Waterloo",
+        "Laurier – Waterloo Park",
+        side < 0 ? "Willis Way" : "Waterloo Public Square",
+        "Allen",
+        "Grand River Hospital",
+        "Central Station",
+        "Fairway",
+      ].entries()) {
+        const y = 134 + i * 70;
+        g.fillStyle = "#0671a2";
+        if (i < 9) g.fillRect(64, y, 12, 70);
+        g.fillStyle = i === 3 ? "#e09f1f" : "#15374b";
+        g.beginPath();
+        g.arc(70, y, 15, 0, 2 * PI);
+        g.fill();
+        g.fillText(name, 116, y + 11);
+      }
+      g.fillStyle = "#15374b";
+      g.font = "26px Arial";
+      g.fillText("Selected stops", 116, h - 33);
+    });
+    const [infoX, infoZ] = point(32.57, 0.108 * side);
+    b.sign(
+      infoX,
+      3.06,
+      infoZ,
+      2.54,
+      0.283,
+      angle + (side > 0 ? PI : 0),
+      "ⓘ   Information",
+    );
     at(15.36, 5.12, 0.27, 4.92, 1.09, (g, w, h) => {
       g.textAlign = "center";
       g.shadowBlur = 4;
@@ -58,7 +104,7 @@ export function station(b) {
     [18, 18.2, 0.13],
     [22, 25.91, 0.51],
     [30, 30.1, 0.14],
-    [30.7, 31.58, 0.34],
+    [30.7, 33.54, 0.34],
     [33.57, 37.84, 0.51],
     [38, 38.12, 0.14],
     [42, 42.1, 0.12],

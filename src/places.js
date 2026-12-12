@@ -32,7 +32,7 @@ export const places = [
   ["EV3", "Environment 3", -96, 355.42, 0],
   ["CMH", "Claudette Millar Hall", 533, 371, -Math.PI / 2],
   ["B1", "Biology 1", 66.41, 88.58, Math.PI / 2],
-  ["CPH", "Carl Pollock Hall", 343, 111.5, Math.PI],
+  ["CPH", "Carl Pollock Hall", 337.32, 113.64, 2.48],
 ].map(([id, name, x, z, angle, interior]) => ({
   id,
   name,

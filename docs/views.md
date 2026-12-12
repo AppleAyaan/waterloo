@@ -51,3 +51,17 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 ![E6 in the game](views/E6.jpg)
 
 ![ION in the game](views/ION.jpg)
+
+![E2 to DWE](views/E2-link.jpg)
+
+![Fare machine and route board](views/ION-map.jpg)
+
+![CPH in the game](views/CPH.jpg)
+
+![E2 in the game](views/E2.jpg)
+
+![E3 in the game](views/E3.jpg)
+
+![RCH in the game](views/RCH.jpg)
+
+![DWE in the game](views/DWE.jpg)

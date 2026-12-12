@@ -4,6 +4,23 @@ export function groundPlan(code, outline) {
   const p = outline;
   // The south patio projects over the brick entrance at street level.
   if (code === "MC") return p.map(([x, z]) => [x, z > -58.8 ? -58.54 : z]);
+  // The link is also a separate, unlabelled roof polygon.
+  if (!code && p.some(([x, z]) => x === 263.87 && z === 226.58)) return [];
+  if (code === "E2") {
+    // Both the service lane and the 102 m cross-path run below links.
+    return p.filter(([x, z]) => x > 197 && (z >= 103 || x < 280));
+  }
+  // The top-floor span to DWE covers a continuous public walkway.
+  if (code === "CPH") {
+    return [
+      ...p.slice(0, p.findIndex(([x, z]) => x === 351.55 && z === 216) + 1),
+      [339.03, 216],
+      [339.03, 210.82],
+      [328.34, 210.82],
+      ...p.slice(p.findIndex(([x, z]) => x === 323.55 && z === 210.61)),
+    ];
+  }
+  if (!code && p[0]?.[0] === 363.35 && p[0][1] === 207.17) return [];
   if (code === "E3")
     return p.filter(([x, z]) => !(x > 309 && z >= 8 && z < 35));
   if (code === "PSE")
