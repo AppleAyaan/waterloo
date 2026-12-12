@@ -1,7 +1,9 @@
 import { DurableObject } from "cloudflare:workers";
 import {
   roomKey,
-  playerNames,
+  publicKey,
+  roomCapacity,
+  inSight,
   validSnapshot,
   validDoorRequest,
   validGesture,
@@ -16,47 +18,94 @@ export default {
     if (request.headers.get("Origin") !== url.origin)
       return new Response(null, { status: 403 });
     const key = url.searchParams.get("room") || "";
-    if (!roomKey.test(key)) return new Response(null, { status: 400 });
+    if (!roomKey.test(key) && !publicKey.test(key))
+      return new Response(null, { status: 400 });
     return ctx.exports.CampusRoom.getByName(key).fetch(request);
   },
 };
 export class CampusRoom extends DurableObject {
   clients = new Map();
+  key = "";
   constructor(ctx, env) {
     super(ctx, env);
     for (const ws of ctx.getWebSockets()) {
-      const { id, state } = ws.deserializeAttachment();
-      this.clients.set(ws, { id, state, credit: 20, time: Date.now() });
+      const { id, state, key } = ws.deserializeAttachment();
+      this.key = key;
+      this.clients.set(ws, {
+        id,
+        state,
+        known: new Set(),
+        credit: 20,
+        time: Date.now(),
+      });
+    }
+    for (const a of this.clients.values())
+      for (const b of this.clients.values())
+        if (a !== b && b.state && this.near(a, b)) a.known.add(b.id);
+  }
+  near(a, b) {
+    return !publicKey.test(this.key) || inSight(a.state, b.state);
+  }
+  post(target, message) {
+    if (target.readyState !== 1) return;
+    try {
+      target.send(
+        typeof message === "string" ? message : JSON.stringify(message),
+      );
+    } catch {
+      target.close(1011, "Connection lost");
     }
   }
-  fetch() {
+  census() {
+    const message = JSON.stringify(["count", this.clients.size]);
+    for (const target of this.clients.keys()) this.post(target, message);
+  }
+  fetch(request) {
+    this.key = new URL(request.url).searchParams.get("room");
     const pair = new WebSocketPair(),
       ws = pair[1];
     const used = new Set(Array.from(this.clients.values(), (c) => c.id));
-    const id = playerNames.findIndex((_, i) => !used.has(i));
-    if (id < 0) {
+    let id = 0;
+    while (used.has(id)) id++;
+    if (id >= roomCapacity(this.key)) {
       ws.accept();
       ws.close(4001, "Room full");
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
     this.ctx.acceptWebSocket(ws);
-    ws.serializeAttachment({ id, state: null });
-    this.clients.set(ws, { id, state: null, credit: 20, time: Date.now() });
+    ws.serializeAttachment({ id, state: null, key: this.key });
+    this.clients.set(ws, {
+      id,
+      state: null,
+      known: new Set(),
+      credit: 20,
+      time: Date.now(),
+    });
     ws.send(JSON.stringify(["hello", id, Date.now()]));
-    for (const peer of this.clients.values())
-      if (peer.state) ws.send(JSON.stringify([peer.id, peer.state]));
+    this.census();
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
-  sendOthers(source, id, state) {
-    const msg = JSON.stringify([id, state]);
-    for (const target of this.clients.keys())
-      if (target !== source && target.readyState === 1) {
-        try {
-          target.send(msg);
-        } catch {
-          target.close(1011, "Connection lost");
+  watchers(source, peer) {
+    return Array.from(this.clients).filter(
+      ([target, other]) => target !== source && other.known.has(peer.id),
+    );
+  }
+  update(source, peer) {
+    const message = JSON.stringify([peer.id, peer.state]);
+    for (const [target, other] of this.clients) {
+      if (target === source || !other.state) continue;
+      if (this.near(peer, other)) {
+        this.post(target, message);
+        other.known.add(peer.id);
+        if (!peer.known.has(other.id)) {
+          this.post(source, [other.id, other.state]);
+          peer.known.add(other.id);
         }
+      } else {
+        if (other.known.delete(peer.id)) this.post(target, ["gone", peer.id]);
+        if (peer.known.delete(other.id)) this.post(source, ["gone", other.id]);
       }
+    }
   }
   webSocketMessage(ws, message) {
     const peer = this.clients.get(ws);
@@ -81,12 +130,14 @@ export class CampusRoom extends DurableObject {
       const key = Math.abs(hand) === 2 ? "reaction" : "swing";
       if (now - (peer[key] ?? 0) > 520) {
         peer[key] = now;
-        this.sendOthers(ws, "gesture", [peer.id, hand]);
+        const out = JSON.stringify(["gesture", [peer.id, hand]]);
+        for (const [target] of this.watchers(ws, peer)) this.post(target, out);
       }
       return;
     }
     if (validDoorRequest(state, peer.state)) {
-      this.sendOthers(ws, "open", [state[1], peer.state]);
+      const out = JSON.stringify(["open", [state[1], peer.state]]);
+      for (const [target] of this.watchers(ws, peer)) this.post(target, out);
       return;
     }
     if (!validSnapshot(state)) {
@@ -94,14 +145,19 @@ export class CampusRoom extends DurableObject {
       return;
     }
     peer.state = state;
-    ws.serializeAttachment({ id: peer.id, state });
-    this.sendOthers(ws, peer.id, state);
+    ws.serializeAttachment({ id: peer.id, state, key: this.key });
+    this.update(ws, peer);
   }
   webSocketClose(ws) {
     const peer = this.clients.get(ws);
     if (!peer) return;
+    const message = JSON.stringify([peer.id, null]);
+    for (const [target, other] of this.watchers(ws, peer)) {
+      other.known.delete(peer.id);
+      this.post(target, message);
+    }
     this.clients.delete(ws);
-    this.sendOthers(ws, peer.id, null);
+    this.census();
   }
   webSocketError(ws) {
     this.webSocketClose(ws);

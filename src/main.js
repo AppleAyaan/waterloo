@@ -1061,7 +1061,14 @@ async function init() {
     campus.cache?.previewPlace,
   );
   setScene(null);
-  p.place(spawn.x, spawn.z, yaw + PI);
+  const scatter = Math.random() * PI * 2,
+    reach = 3 * Math.sqrt(Math.random());
+  p.place(
+    spawn.x + Math.sin(scatter) * reach,
+    spawn.z + Math.cos(scatter) * reach,
+    yaw + PI,
+  );
+  active.walls.resolve(p, 0.31);
   controls();
   hud();
   pose(0);

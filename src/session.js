@@ -1,7 +1,12 @@
 import { validLook } from "./appearance.js";
-// A room is addressed by an unlisted 128-bit invite. The server assigns
-// the slot and name. No chat, account data or client-supplied display names.
+// A private room is addressed by an unlisted 128-bit invite. The public room
+// is split into numbered shards. The server assigns the slot and name. No
+// chat, account data or client-supplied display names.
 export const roomKey = /^[0-9a-f]{32}$/;
+export const publicKey = /^public-([0-9]|[1-5][0-9]|6[0-3])$/;
+export const publicRoom = (shard) => "public-" + shard;
+export const roomCapacity = (key) => (publicKey.test(key) ? 100 : 8);
+export const sightRange = 90;
 export const playerNames = [
   "Maple",
   "Spruce",
@@ -12,6 +17,20 @@ export const playerNames = [
   "Elm",
   "Willow",
 ];
+export function playerName(id) {
+  const base = playerNames[id % playerNames.length];
+  return id < playerNames.length
+    ? base
+    : base + " " + (Math.floor(id / playerNames.length) + 1);
+}
+export function inSight(a, b) {
+  return (
+    !!a &&
+    !!b &&
+    a[0] === b[0] &&
+    Math.hypot(a[1] - b[1], a[2] - b[2]) <= sightRange
+  );
+}
 export const states = [
   "idle",
   "walk",

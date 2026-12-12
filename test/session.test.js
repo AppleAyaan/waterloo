@@ -4,6 +4,11 @@ import {
   snapshot,
   validSnapshot,
   roomKey,
+  publicKey,
+  publicRoom,
+  roomCapacity,
+  playerName,
+  inSight,
   validDoorRequest,
 } from "../src/session.js";
 import { Player } from "../src/motion.js";
@@ -11,6 +16,31 @@ test("anonymous invites use exactly 128 bits of hexadecimal", () => {
   assert.ok(roomKey.test(crypto.randomUUID().replaceAll("-", "")));
   for (const s of ["", "lobby", "x".repeat(32), "1".repeat(33)])
     assert.ok(!roomKey.test(s));
+});
+test("public shards are numbered and hold more players than private rooms", () => {
+  assert.ok(publicKey.test(publicRoom(0)));
+  assert.ok(publicKey.test(publicRoom(63)));
+  for (const s of ["public", "public-64", "public-01", "public-x"])
+    assert.ok(!publicKey.test(s));
+  assert.equal(roomCapacity(publicRoom(4)), 100);
+  assert.equal(roomCapacity("a".repeat(32)), 8);
+  const names = new Set(Array.from({ length: 100 }, (_, i) => playerName(i)));
+  assert.equal(names.size, 100);
+  assert.equal(playerName(0), "Maple");
+  assert.equal(playerName(8), "Maple 2");
+});
+test("players see others only in the same zone and nearby", () => {
+  const p = new Player();
+  p.place(0, 0, 0);
+  const a = snapshot(p, "world");
+  p.place(60, 60, 0);
+  const b = snapshot(p, "world");
+  p.place(80, 80, 0);
+  const c = snapshot(p, "world");
+  assert.ok(inSight(a, b));
+  assert.ok(!inSight(a, c));
+  assert.ok(!inSight(a, snapshot(p, "MC")));
+  assert.ok(!inSight(a, null));
 });
 test("public packets carry only game state, stay bounded and wrap repeated turns", () => {
   const p = new Player();

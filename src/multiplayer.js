@@ -5,7 +5,10 @@ import { canvas } from "./build";
 import { human } from "./people";
 import { Player, clamp, delta } from "./motion";
 import {
-  playerNames,
+  playerName,
+  publicKey,
+  publicRoom,
+  roomCapacity,
   roomKey,
   snapshot,
   states,
@@ -54,16 +57,17 @@ export function multiplayer(
     next = 0,
     last = "",
     offset = 0,
+    count = 0,
+    shard = 0,
     status = "";
+  const crowd = () => publicKey.test(room);
   function refresh() {
     const summary =
       slot < 0
         ? status
-        : playerNames[slot] +
+        : playerName(slot) +
           " · " +
-          (peers.size + 1) +
-          " / " +
-          playerNames.length;
+          (crowd() ? count + " online" : count + " / " + roomCapacity(room));
     badge.hidden = !room;
     badge.textContent = summary;
     const menu = document.getElementById("party-status");
@@ -71,8 +75,7 @@ export function multiplayer(
       menu.textContent =
         summary +
         (peers.size
-          ? "   ·   " +
-            [...peers.keys()].map((id) => playerNames[id]).join(", ")
+          ? "   ·   " + [...peers.keys()].map(playerName).join(", ")
           : "");
   }
   function remove(id) {
@@ -154,6 +157,15 @@ export function multiplayer(
           useDoor({ x: s[1], z: s[2], y: s[9] ?? 0 }, key);
         return;
       }
+      if (id === "count") {
+        count = data;
+        refresh();
+        return;
+      }
+      if (id === "gone") {
+        remove(data);
+        return;
+      }
       if (id === "hello") {
         slot = data;
         offset = time - performance.now();
@@ -162,11 +174,17 @@ export function multiplayer(
         send(performance.now());
         return;
       }
-      if (!Number.isInteger(id) || !playerNames[id] || id === slot) return;
+      if (
+        !Number.isInteger(id) ||
+        id < 0 ||
+        id >= roomCapacity(room) ||
+        id === slot
+      )
+        return;
       if (!data) {
         remove(id);
         refresh();
-        notify(playerNames[id] + " left");
+        if (!crowd()) notify(playerName(id) + " left");
         return;
       }
       if (!validSnapshot(data)) return;
@@ -175,13 +193,13 @@ export function multiplayer(
       if (!peer) {
         peer = {
           ...new Player(),
-          name: playerNames[id],
+          name: playerName(id),
           samples: [],
           zone: null,
         };
         peers.set(id, peer);
         refresh();
-        notify(peer.name + " joined");
+        if (!crowd()) notify(peer.name + " joined");
       }
       if (
         peer.zone !== data[0] ||
@@ -201,6 +219,11 @@ export function multiplayer(
     ws.onclose = (e) => {
       if (socket !== ws) return;
       disconnect();
+      if (e.code === 4001 && crowd() && shard < 63) {
+        room = publicRoom(++shard);
+        connect();
+        return;
+      }
       if (e.code === 4001 || e.code === 1008) {
         status = e.code === 4001 ? "Room full" : "Session ended";
         refresh();
@@ -213,15 +236,16 @@ export function multiplayer(
   }
   function select(key) {
     disconnect();
-    room = key;
+    shard = 0;
+    room = key || publicRoom(shard);
     retries = 0;
+    count = 0;
     history.replaceState(
       null,
       "",
-      location.pathname + location.search + (room ? "#room=" + room : ""),
+      location.pathname + location.search + (key ? "#room=" + key : ""),
     );
-    if (room) connect();
-    else refresh();
+    connect();
   }
   function tick(dt, now) {
     if (slot < 0) return;
@@ -265,7 +289,7 @@ export function multiplayer(
         const other = new Player();
         const actor = cast.make(a.data[10] ?? id % dyes, range < 14);
         const pose = human(scene, actor, other, []);
-        const tag = nameTag(playerNames[id]);
+        const tag = nameTag(playerName(id));
         pose.root.add(tag);
         pool.set(id, { pose, other, tag, actor });
       }
@@ -296,32 +320,28 @@ export function multiplayer(
     }
   }
   function menu(button) {
-    if (!room) {
-      button("Play with friends", (e) => {
-        e.currentTarget.remove();
-
+    const panel = document.getElementById("panel");
+    const section = document.createElement("section");
+    section.id = "friends";
+    const summary = document.createElement("strong");
+    summary.id = "party-status";
+    section.append(summary);
+    panel.append(section);
+    if (crowd()) {
+      button("Create private room", () => {
         select(crypto.randomUUID().replaceAll("-", ""));
-        show();
+        panel.close();
       });
-    } else show();
-    function show() {
-      const panel = document.getElementById("panel");
-      const section = document.createElement("section");
-      section.id = "friends";
-      const summary = document.createElement("strong");
-      summary.id = "party-status";
-      section.append(summary);
+    } else {
       const hint = document.createElement("p");
       hint.textContent =
-        "Anyone with this link can join your group and see your in-game location.";
-      section.append(hint);
+        "Anyone with this link can join your room and see your in-game location.";
       const input = document.createElement("input");
       input.readOnly = true;
       input.value = location.href;
       input.setAttribute("aria-label", "Room invite");
       input.onclick = () => input.select();
-      section.append(input);
-      panel.append(section);
+      section.append(hint, input);
       button(
         "Copy invite link",
         async () => {
@@ -335,16 +355,22 @@ export function multiplayer(
         },
         true,
       );
-      button("Leave group", () => {
+      button("Leave private room", () => {
         select("");
         panel.close();
       });
-      refresh();
-      section.scrollIntoView({ block: "nearest" });
     }
+    refresh();
   }
-  const key = new URLSearchParams(location.hash.slice(1)).get("room");
-  if (roomKey.test(key)) select(key);
+  const invite = () => {
+    const key = new URLSearchParams(location.hash.slice(1)).get("room");
+    return roomKey.test(key) ? key : "";
+  };
+  select(invite());
+  addEventListener("hashchange", () => {
+    const key = invite();
+    if (key !== room && (key || !crowd())) select(key);
+  });
   addEventListener("pagehide", disconnect);
   addEventListener("pageshow", () => {
     if (room && !socket) connect();

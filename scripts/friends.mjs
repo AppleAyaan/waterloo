@@ -30,7 +30,8 @@ try {
   }
   const a = await load(url, false);
   await a.locator("#pause").click();
-  await a.getByText("Play with friends", { exact: true }).click();
+  await a.getByText("Create private room", { exact: true }).click();
+  await a.locator("#pause").click();
   const invite = await a.getByLabel("Room invite").inputValue();
   assert.match(invite, /#room=[a-f0-9]{32}$/);
   await a.locator("#close").click();
