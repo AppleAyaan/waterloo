@@ -793,14 +793,18 @@ let last = 0,
 const fixed = 1 / 90;
 // Apply the range limits on the first frame, too. Even a single uncapped
 // render uploads signs and geometry across the whole campus.
+// Range and detail belong to the player. An orbit can move the camera
+// sixteen metres without a single step. Cull against the real camera
+// separately, and keep the same model and caster through that turn.
+const focus = new T.Vector3();
 function refreshVisibility() {
-  world.visibility(camera.position, mobileGraphics);
-  for (const group of world.details) group(camera.position, mobileGraphics);
+  focus.set(p.x, p.y + 1.36, p.z);
+  world.visibility(focus, mobileGraphics);
+  for (const group of world.details) group(focus, mobileGraphics);
   for (const o of world.group.children)
     if (o.userData.range && !o.userData.perInstance) {
       o.visible =
-        o.userData.center.distanceToSquared(camera.position) <
-        o.userData.range ** 2;
+        o.userData.center.distanceToSquared(focus) < o.userData.range ** 2;
     }
 }
 function frame(now) {
@@ -855,7 +859,7 @@ function frame(now) {
   }
   if (!interior) {
     uploads?.begin(p, precompile);
-    world.sight(mobileGraphics);
+    world.sight(mobileGraphics, focus);
   }
   signs.begin(camera.position);
   renderFrame(scene);
@@ -1034,7 +1038,7 @@ async function init() {
   studentHall(p);
   doors.flush(p);
   refreshVisibility();
-  world.sight(mobileGraphics);
+  world.sight(mobileGraphics, focus);
   world.track(0, p, tone);
   signs.begin(camera.position);
   renderFrame(scene);

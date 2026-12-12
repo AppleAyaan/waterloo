@@ -7,9 +7,8 @@ import * as T from "three";
 export function trackOcclusion(renderer, camera, buildings) {
   const gl = renderer.getContext();
   if (!gl.createQuery)
-    return (mobile) => {
-      for (const root of buildings)
-        root.userData.detail?.(camera.position, mobile);
+    return (mobile, focus = camera.position) => {
+      for (const root of buildings) root.userData.detail?.(focus, mobile);
     };
   const geometry = new T.BoxGeometry();
   const material = new T.MeshBasicMaterial({
@@ -59,7 +58,7 @@ export function trackOcclusion(renderer, camera, buildings) {
       gl.endQuery(target);
       pending = true;
     };
-    const update = (frame, mobile) => {
+    const update = (frame, mobile, focus) => {
       probe.visible = false;
       if (!root.visible) {
         misses = 0;
@@ -94,7 +93,7 @@ export function trackOcclusion(renderer, camera, buildings) {
         probe.visible = true;
         issued--;
       }
-      root.userData.detail?.(camera.position, mobile, misses >= 2, view);
+      root.userData.detail?.(focus, mobile, misses >= 2, view);
     };
     update.reset = () => {
       pending = false;
@@ -108,7 +107,7 @@ export function trackOcclusion(renderer, camera, buildings) {
     for (const update of records) update.reset?.();
   });
   let frame = 0;
-  function sight(mobile) {
+  function sight(mobile, focus = camera.position) {
     frame++;
     camera.updateMatrixWorld();
     view.setFromProjectionMatrix(
@@ -127,7 +126,7 @@ export function trackOcclusion(renderer, camera, buildings) {
     issued = mobile ? 2 : 5;
     // Rotate the first candidate so adjacent dense blocks share query slots.
     for (let i = 0; i < records.length; i++)
-      records[(frame + i) % records.length](frame, mobile);
+      records[(frame + i) % records.length](frame, mobile, focus);
   }
   sight.watch = watch;
   return sight;

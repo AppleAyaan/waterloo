@@ -90,3 +90,79 @@ test("Shared shadow and colour passes keep their original topology", () => {
   const { draw, ids } = scene(0);
   assert.deepEqual(draw(12), ids);
 });
+
+test("Guarded index updates keep every on-screen face through an orbit, aperture change and reversal", () => {
+  // Mimic the GPU updates over a sequence of overlapping but unequal
+  // views. Compare to all the original positions at each independent view.
+  const vertices = [],
+    ids = [];
+  for (let page = 0; page < 125; page++) {
+    const angle = (page * Math.PI) / 62.5;
+    for (let i = 0; i < (page === 124 ? 9 : 32); i++) {
+      const p = vertices.length / 3;
+      const x = 9 * Math.sin(angle),
+        z = 12 * Math.cos(angle),
+        y = i * 0.02 - 0.31;
+      vertices.push(x, y, z, x + 0.01, y, z, x, y + 0.01, z);
+      ids.push(p, p + 1, p + 2);
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  g.setIndex(ids);
+  const o = new Mesh(g);
+  o.position.set(110, 2, -125);
+  o.layers.set(2);
+  o.updateMatrixWorld();
+  fixedBounds(o);
+  visiblePages(o);
+  const cam = new PerspectiveCamera(54, 1.8, 0.16, 420);
+  const frustum = new Frustum();
+  const point = new Vector3();
+  const gpu = g.index.array.slice();
+  let partial = false;
+  const seen = new Uint8Array(g.attributes.position.count);
+  for (let i = 0; i < 170; i++) {
+    const a = i < 110 ? (i * Math.PI) / 55 : (110 - i) * 0.041;
+    cam.fov = 45 + 10 * Math.cos(i / 4);
+    cam.aspect = i < 130 ? 1.75 : 0.7;
+    cam.position
+      .copy(o.position)
+      .add(new Vector3(Math.cos(i / 9), 0, Math.sin(i / 7)));
+    cam.rotation.y = a;
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(
+      new Matrix4().multiplyMatrices(
+        cam.projectionMatrix,
+        cam.matrixWorldInverse,
+      ),
+    );
+    assert.ok(o.intersectsFrustum(frustum));
+    o.onBeforeRender();
+    for (const { start, count } of g.index.updateRanges) {
+      if (start > 0) partial = true;
+      gpu.set(g.index.array.subarray(start, start + count), start);
+    }
+    g.index.clearUpdateRanges();
+    assert.deepEqual(
+      gpu.subarray(0, g.drawRange.count),
+      g.index.array.subarray(0, g.drawRange.count),
+    );
+    seen.fill(0);
+    for (const index of gpu.subarray(0, g.drawRange.count)) seen[index] = 1;
+    for (let j = 0; j < seen.length; j++) {
+      if (
+        !seen[j] &&
+        frustum.containsPoint(
+          point
+            .fromBufferAttribute(g.attributes.position, j)
+            .applyMatrix4(o.matrixWorld),
+        )
+      )
+        assert.fail("Omitted vertex " + j + " on pass " + i);
+    }
+    o.onAfterRender();
+  }
+  assert.ok(partial, "Exercise the suffix upload path");
+});

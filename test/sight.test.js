@@ -80,3 +80,31 @@ test("A rapid camera turn never reads queries or hides geometry based on the pre
   domElement.dispatchEvent(new Event("webglcontextrestored"));
   assert.equal(step().read, 0);
 });
+
+test("Distance levels follow the player while the camera orbits", () => {
+  const camera = new PerspectiveCamera(50, 1.33, 0.16, 420),
+    group = new Group();
+  group.position.set(0, 0, -29);
+  group.add(new Mesh(new BoxGeometry(4, 4, 4)));
+  const player = camera.position.clone().set(0, 1.36, 0);
+  let count = 0;
+  group.userData.detail = (p) => {
+    assert.equal(p, player);
+    count++;
+  };
+  const renderer = {
+    getContext: () => ({
+      createQuery() {
+        return null;
+      },
+    }),
+    domElement: new EventTarget(),
+  };
+  const sight = trackOcclusion(renderer, camera, [group]);
+  for (let i = 0; i < 19; i++) {
+    camera.position.set(8 * Math.sin(i), 2, 8 * Math.cos(i));
+    camera.lookAt(player);
+    sight(true, player);
+  }
+  assert.equal(count, 19);
+});

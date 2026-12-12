@@ -27,6 +27,65 @@ export function pageBounds(positions, indices, matrix) {
   return result;
 }
 
+// Keep a little extra geometry beyond the view edges. At the next
+// camera position, bound the change in signed plane distance for every
+// vertex in the mesh. If no plane moved by the margin, no omitted page
+// can have entered the image. Including a little extra is safe even for
+// a camera inside the building or a reversed depth projection.
+function coverage(o, shadow) {
+  const g = o.geometry;
+  if (!g.boundingBox) g.computeBoundingBox();
+  const b = g.boundingBox.clone().applyMatrix4(o.matrixWorld);
+  const centre = b.getCenter(new Vector3()),
+    half = b.getSize(new Vector3()).multiplyScalar(0.5);
+  const reference = new Float64Array(24);
+  // Stagger updates for adjoining materials with the same transform.
+  const fraction = 0.013 + (g.id % 11) * 0.0019;
+  let margin = 0;
+  function valid(planes) {
+    if (!margin) return false;
+    for (let i = 0; i < 6; i++) {
+      const { normal: n, constant } = planes[i],
+        k = i * 4;
+      const x = n.x - reference[k],
+        y = n.y - reference[k + 1],
+        z = n.z - reference[k + 2];
+      const offset =
+        x * centre.x +
+        y * centre.y +
+        z * centre.z +
+        constant -
+        reference[k + 3];
+      if (
+        Math.abs(offset) +
+          Math.abs(x) * half.x +
+          Math.abs(y) * half.y +
+          Math.abs(z) * half.z >=
+        margin
+      )
+        return false;
+    }
+    return true;
+  }
+  return (planes) => {
+    if (valid(planes)) return 0;
+    for (let i = 0; i < 6; i++) {
+      const plane = planes[i];
+      plane.normal.toArray(reference, i * 4);
+      reference[i * 4 + 3] = plane.constant;
+    }
+    margin = shadow
+      ? 0.165
+      : Math.min(
+          3.8,
+          0.113 +
+            fraction *
+              (Math.abs(planes[5].distanceToPoint(centre)) + half.length()),
+        );
+    return margin;
+  };
+}
+
 // For static, independently indexed meshes on the separate building
 // layer. A shadow camera uses a different frustum and a different mesh.
 export function visiblePages(o, eager = false) {
@@ -47,6 +106,8 @@ export function visiblePages(o, eager = false) {
     return;
   const whole = index.array;
   const outer = o.intersectsFrustum;
+  const check = coverage(o, shadow);
+  let visible = false;
   const box = new Box3();
   const mask = new Uint8Array(Math.ceil(whole.length / page)).fill(1);
   let boxes =
@@ -55,28 +116,47 @@ export function visiblePages(o, eager = false) {
     compact,
     count = whole.length;
   let previous = whole,
+    offset = 0,
     dirty = false;
   index.setUsage(DynamicDrawUsage);
   o.intersectsFrustum = function (frustum) {
     if (!outer.call(this, frustum)) return false;
+    const margin = check(frustum.planes);
+    if (!margin) return visible;
     boxes ??= pageBounds(g.attributes.position, whole, this.matrixWorld);
     let kept = 0,
-      changed = false;
+      first = -1,
+      prefix = 0;
     for (let i = 0; i < mask.length; i++) {
       box.min.fromArray(boxes, i * 6);
       box.max.fromArray(boxes, i * 6 + 3);
-      const show = +frustum.intersectsBox(box);
+      const show = +frustum.intersectsBox(box.expandByScalar(margin));
+      if (first < 0 && mask[i] !== show) {
+        first = i;
+        prefix = kept * page;
+      }
       kept += show;
-      changed ||= mask[i] !== show;
       mask[i] = show;
     }
-    if (!kept) return false;
-    if (changed) {
+    visible = kept > 0;
+    if (!visible) {
+      dirty = true;
+      offset = 0;
+      return false;
+    }
+    if (first >= 0) {
       count = whole.length;
       if (kept < mask.length) {
         compact ??= new whole.constructor(whole.length);
-        count = 0;
-        for (let i = 0; i < mask.length;) {
+        // Preserve the packed prefix on both the CPU and GPU. If only
+        // the tail left the view, a shorter draw range is sufficient.
+        if (!dirty && previous === compact) count = prefix;
+        else {
+          first = 0;
+          count = 0;
+        }
+        offset = count;
+        for (let i = first; i < mask.length;) {
           if (!mask[i]) {
             i++;
             continue;
@@ -87,8 +167,8 @@ export function visiblePages(o, eager = false) {
           compact.set(whole.subarray(start, end), count);
           count += end - start;
         }
-        dirty = true;
-      }
+      } else offset = 0;
+      dirty = true;
     }
     return true;
   };
@@ -100,9 +180,12 @@ export function visiblePages(o, eager = false) {
     const selected = partial ? compact : whole;
     const size = partial ? count : whole.length;
     if (selected !== previous || (partial && dirty)) {
-      index.clearUpdateRanges();
-      index.addUpdateRange(0, size);
-      index.needsUpdate = true;
+      const start = selected !== previous ? 0 : offset;
+      if (start < size) {
+        index.clearUpdateRanges();
+        index.addUpdateRange(start, size - start);
+        index.needsUpdate = true;
+      }
       previous = selected;
       dirty = false;
     }
