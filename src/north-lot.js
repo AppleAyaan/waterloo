@@ -81,12 +81,12 @@ const rows = [
   [0, 475.13, 48.246, -1.56, 0x1f354f],
   [1, 475.118, 51.091, 1.581, 0x9e9d9a],
 ];
-export function parkNorth(world, parking, shadows) {
+export function parkNorth(parking) {
   for (const [m, x, z, a, paint] of [
     ...stalls.map(([m, u, v, a, c]) => [m, ...north.point(u, v), a, c]),
     ...rows,
   ]) {
-    parkOnSlope(world, parking, shadows, m, x, z, a, paint);
+    parkOnSlope(parking, m, x, z, a, paint);
   }
 }
 export function northLot(world) {

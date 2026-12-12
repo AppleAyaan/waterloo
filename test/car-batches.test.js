@@ -95,3 +95,32 @@ test("an occupied bay disappears from the camera and late shadow batch and can b
   assert.deepEqual(cars(farLamps), [2]);
   assert.deepEqual(cars(shadow), [0, 1, 2]);
 });
+
+test("Parking across campus updates an unchanged instance slot and its late shadow", async () => {
+  const { batch, view } = parkingLot();
+  const [body, lamps] = batch.children;
+  const park = batch.userData.setParked;
+  const placement = new T.Matrix4().makeTranslation(111, 0, 400);
+  const actual = new T.Matrix4();
+  view(0);
+  assert.deepEqual(cars(body), [0, 1]);
+  park(0, false);
+  park(0, true, placement);
+  await new Promise(setImmediate);
+  // Check a frame in which this car is the only one at its new position.
+  for (const mesh of batch.children) {
+    if (mesh.layers.mask !== 2 && mesh !== body && mesh !== lamps) continue;
+    view(400);
+    // Move within the same active slot to invalidate its old transform.
+    const target = new T.Matrix4().makeTranslation(1, 0, 404);
+    park(0, true, target);
+    view(404);
+    assert.equal(batch.visible, true);
+    assert.equal(mesh.visible, true);
+    assert.equal(mesh.intersectsFrustum(all), true);
+    assert.equal(mesh.count, 1);
+    mesh.getMatrixAt(0, actual);
+    assert.deepEqual(actual.elements, target.elements);
+    park(0, true, placement);
+  }
+});

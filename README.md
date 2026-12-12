@@ -17,6 +17,12 @@ Start at the Davis Centre. Walk straight toward the red entrance structure to fi
 
 On phones, rotate to landscape. Move or steer with the left stick and look around with the right one. Tap Run to toggle sprinting. The Wave button turns gold when an action is available. On a scooter, push the left stick forward to accelerate, hold Brake to stop and tap Park. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
 
+## Driving
+
+Find a parked sedan or SUV in the plaza, at Lot B beside Engineering 6 or along the west side of the Quantum Nano Centre. Face a front door and press **E** or tap **Drive**. The two display cars inside Engineering 5 stay in the workshop.
+
+Use **W** to accelerate, **A/D** to steer and **Space** to brake. Hold **S** to slow to a stop and reverse. On a phone, push the left stick forward or back and press **Brake** to stop. Press **E** or tap **Exit** when stopped. If the doors are blocked, pull forward until one side is clear. Your car stays where you leave it during the session.
+
 ## People
 
 Each new game picks one of [four MakeHuman characters](docs/character-references.md) and one of six clothing colours. Reloading in the same tab picks another character. Your appearance stays the same when you travel, enter a building or join friends. People on campus use the same wardrobe. The far models keep the same underlying skeleton so a change in detail preserves the pose and stride.

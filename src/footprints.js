@@ -1,3 +1,4 @@
+import { removeLotBOverlays } from "./lot-b.js";
 import { courtOutline } from "./court-floor.js";
 import { westOutline } from "./west-plaza-floor.js";
 import { phoOutline } from "./pho-floor.js";
@@ -76,6 +77,7 @@ export function groundPlan(code, outline) {
 }
 
 export function campusPlan(geo) {
+  removeLotBOverlays(geo);
   geo.buildings = geo.buildings
     .map(([code, name, l, m, p]) => [code, name, l, m, groundPlan(code, p)])
     .filter((a) => a[4].length > 2);

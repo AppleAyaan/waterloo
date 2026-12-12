@@ -1,3 +1,4 @@
+import { lotBCars } from "./lot-b.js";
 import { bodyPaint, carFinish } from "./car-model.js";
 import { parkCourt } from "./court-parking";
 import { parkWest } from "./west-parking";
@@ -118,8 +119,12 @@ export function placeCopies(
   distanceBatches(world, batch, bike ? "bike" : car ? "car" : "shrub");
   return batch;
 }
+function vehicles(world, model, poses, length) {
+  const batch = placeCopies(world, model, poses, length);
+  world.fleet.register(model, poses, length, batch);
+}
 export function dress(world, models) {
-  courtTransport(world, models, placeCopies);
+  courtTransport(world, models, placeCopies, vehicles);
   const colors = [
     0x294150, 0xc7cfce, 0x762526, 0x232a31, 0x697378, 0xddd9cc, 0x233b53,
   ];
@@ -299,9 +304,9 @@ export function dress(world, models) {
     const [x, z] = station(u, v);
     shadows.contact(x, z, 3.551, 6.038, levels[0] + 0.019, a);
   }
-  parkNorth(world, parking, shadows);
-  parkWest(world, parking, shadows);
-  parkCourt(world, parking, shadows);
+  parkNorth(parking);
+  parkWest(parking);
+  parkCourt(parking);
   placeCopies(
     world,
     models[3],
@@ -329,40 +334,11 @@ export function dress(world, models) {
   );
   // Lot B. The west row faces E6 and the south row backs onto the fence.
   const lot = [[], []];
-  const layer = world.walls.between(
-    engineeringDatum - 0.86,
-    engineeringDatum + 1.804,
-  );
-  for (const [m, x, z, a, paint] of [
-    [0, 508.247, -22.406, 1.551, 0x253c53],
-    [1, 508.44, -16.853, -1.521, 0x8c9698],
-    [0, 508.93, 2.427, 1.605, 0x484244],
-    [0, 509.175, 8.037, -1.525, 0x19191d],
-    [1, 509.272, 10.851, -1.565, 0xd2d2ce],
-    [0, 521.736, -8.84, 1.619, 0x353735],
-    [1, 521.839, -3.393, 1.571, 0xe7e6e1],
-    [1, 522.1, 2.424, -1.544, 0x212532],
-    [0, 522.11, 5.109, -1.516, 0x6c2933],
-    [1, 522.43, 8.149, 1.611, 0x878784],
-    [0, 527.52, -11.63, -1.515, 0x2b2d32],
-    [0, 527.96, 0.085, 1.613, 0x36495e],
-    [1, 528.31, 5.493, -1.537, 0x303135],
-    [1, 528.191, 8.26, -1.532, 0xc0bfb6],
-    [0, 516.947, 20.932, 0.033, 0xced1cd],
-    [1, 520.01, 20.702, 3.154, 0x54515a],
-    [0, 522.711, 20.667, 0.036, 0x454a58],
-    [1, 525.463, 20.639, 0.023, 0xedeae1],
-    [1, 528.352, 20.56, 3.201, 0x767578],
-    [0, 534.008, 20.36, 3.127, 0x9a3029],
-  ]) {
+  for (const [m, x, z, a, paint] of lotBCars) {
     lot[m].push([x, z, a, 0.984, paint, engineeringDatum + 0.026]);
-    shadows.contact(x, z, 3.448, 6.017, engineeringDatum + 0.041, a);
-    const sx = 1.324 * Math.sin(a),
-      sz = 1.324 * Math.cos(a);
-    layer.add([x - sx, z - sz], [x + sx, z + sz], 0.931);
   }
   for (let i = 0; i < 2; i++)
-    placeCopies(world, models[i + 1], lot[i], 4.59 + 0.163 * i);
+    vehicles(world, models[i + 1], lot[i], 4.59 + 0.163 * i);
   placeCopies(
     world,
     models[3],
@@ -393,9 +369,8 @@ export function dress(world, models) {
     1.977,
   );
   world.group.add(shadows.finish());
-  parking.forEach((p, i) =>
-    placeCopies(world, models[1 + i], p, 4.62 + i * 0.14),
-  );
+  parking.forEach((p, i) => vehicles(world, models[1 + i], p, 4.62 + i * 0.14));
+  world.fleet.finish();
 
   // Low clipped hedge against the stones. Its roots follow the slope
   // under the bike terrace, so the two ends sit at different heights.
@@ -573,7 +548,7 @@ export function dress(world, models) {
     [55, 218.62, 8, PI],
     [79.32, 219.34, 8, 0],
     [410, 1, 10, 0.2],
-    [-102, -95.2, 5, 0.741],
+    [-105.764, -94.001, 5, 0.46],
     [-95, -87, 7, 0.739],
     [-75.7, -68.3, 6, 0.739],
     [109, -191, 8, 0],

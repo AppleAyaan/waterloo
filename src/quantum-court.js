@@ -313,10 +313,6 @@ export function quantumCourt(b, data) {
   mathCourt(b);
   west(b);
   northPaving(b);
-  for (const [x, z] of lot) {
-    b.walls.rect(x, z, 4.61, 1.913);
-    b.contact(x, z, 6.188, 3.346, 0.064);
-  }
   b.floor(
     [
       [23.422, -54.938],
@@ -410,9 +406,9 @@ export function quantumCourt(b, data) {
     [-41.868, -62.752, 0, 0.596, 0.034],
   );
 }
-export function courtTransport(world, models, place) {
-  place(world, models[1], [lot[0], lot[2], lot[4]], 4.618);
-  place(world, models[2], [lot[1], lot[3]], 4.784);
+export function courtTransport(world, models, place, vehicles) {
+  vehicles(world, models[1], [lot[0], lot[2], lot[4]], 4.618);
+  vehicles(world, models[2], [lot[1], lot[3]], 4.784);
   const racks = [
     [-42.294, -29.879, 0.127, 0.991, 0x293c50],
     [-41.389, -29.971, 3.017, 0.989, 0x884225],

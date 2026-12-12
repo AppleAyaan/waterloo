@@ -66,6 +66,7 @@ export function trackOcclusion(renderer, camera, buildings) {
       }
       const eligible =
         !active &&
+        !root.userData.relocated &&
         bounds.distanceToPoint(camera.position) > 12 &&
         view.intersectsBox(bounds);
       const relevant =

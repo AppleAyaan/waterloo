@@ -21,17 +21,9 @@ const stalls = [
   [0, 70.542, 5.702, 3.139, 0xbcbec7],
   [0, 73.216, 5.604, 3.111, 0xc9c7c4],
 ];
-export function parkWest(world, parking, shadows) {
+export function parkWest(parking) {
   for (const [m, u, v, a, paint] of stalls)
-    parkOnSlope(
-      world,
-      parking,
-      shadows,
-      m,
-      ...strip.point(u, v),
-      strip.angle + a,
-      paint,
-    );
+    parkOnSlope(parking, m, ...strip.point(u, v), strip.angle + a, paint);
 }
 function access(g, ink) {
   circle(g, 36, 19, 9, ink);

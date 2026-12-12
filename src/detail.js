@@ -96,7 +96,7 @@ function reduce(g, foliage) {
 function partBatch(source, castOnly = false, vegetation = false, cars) {
   const geometry = source.geometry;
   const n = source.count;
-  const matrices = source.instanceMatrix.array.slice();
+  const matrices = cars?.matrices ?? source.instanceMatrix.array.slice();
   const colours = source.instanceColor?.array.slice();
   if (!castOnly && source.castShadow) source.userData.bakeMatrices = matrices;
   const material = source.material;
@@ -110,10 +110,12 @@ function partBatch(source, castOnly = false, vegetation = false, cars) {
     ? geometry.boundingSphere.clone().union(parked.boundingSphere)
     : geometry.boundingSphere;
   const temp = new T.Matrix4();
-  const spheres = Array.from({ length: n }, (_, i) => {
-    source.getMatrixAt(i, temp);
-    return bounds.clone().applyMatrix4(temp);
-  });
+  const spheres =
+    cars?.spheres ??
+    Array.from({ length: n }, (_, i) => {
+      source.getMatrixAt(i, temp);
+      return bounds.clone().applyMatrix4(temp);
+    });
   const distance = cars ? null : new Uint8Array(n);
   const near = source,
     far = castOnly ? null : new T.InstancedMesh(geometry, material, n);
@@ -163,7 +165,14 @@ function partBatch(source, castOnly = false, vegetation = false, cars) {
     }
     function install(target) {
       const slots = new Int32Array(n).fill(-1);
+      let revision = 0;
       target.intersectsFrustum = function (frustum) {
+        if (cars && revision !== cars.revision) {
+          // A driver can return to the same instance slot on the next
+          // frame. Invalidate cached slot numbers even if order is stable.
+          revision = cars.revision;
+          slots.fill(-1);
+        }
         // While a transport silhouette loads, both passes share a buffer.
         // Its contents must remain the same until the frame is finished.
         const shared = target === mesh && !castOnly && target.castShadow;
@@ -345,11 +354,23 @@ function parkedCars(batch, originals) {
     base.getMatrixAt(i, matrix);
     return sphere.clone().applyMatrix4(matrix);
   });
-  batch.userData.setParked = (index, parked) => {
-    if (Number.isInteger(index) && index >= 0 && index < n)
-      away[index] = +!parked;
+  // One transform and one conservative sphere for every part of a
+  // vehicle, including a shadow proxy that may finish after it moved.
+  const matrices = base.instanceMatrix.array.slice();
+  batch.userData.setParked = (index, parked, placement) => {
+    if (!Number.isInteger(index) || index < 0 || index >= n) return;
+    away[index] = +!parked;
+    if (placement) {
+      placement.toArray(matrices, 16 * index);
+      spheres[index].copy(sphere).applyMatrix4(placement);
+      cars.revision++;
+      cars.include(spheres[index]);
+    }
   };
-  return {
+  const cars = {
+    revision: 0,
+    matrices,
+    spheres,
     away,
     distance,
     coarse,
@@ -362,6 +383,7 @@ function parkedCars(batch, originals) {
       }
     },
   };
+  return cars;
 }
 
 export function distanceBatches(world, batch, kind) {
@@ -378,6 +400,18 @@ export function distanceBatches(world, batch, kind) {
   const first = tree ? 34 : car ? 18 : bike ? 14 : 13;
   const shadow = tree ? 56 : car ? 39 : bike ? 33 : 28;
   const lo = new T.Box3().setFromObject(batch).expandByScalar(0.1);
+  if (cars) {
+    cars.include = ({ center, radius }) => {
+      // An occlusion probe is fitted to the ORIGINAL parking row.
+      // Expand the range check and stop hiding the row behind that probe
+      // when one of its cars has been parked outside the initial bounds.
+      const corner = new T.Vector3();
+      for (const sign of [-1, 1])
+        lo.expandByPoint(corner.copy(center).addScalar(sign * radius));
+      batch.userData.relocated = true;
+      batch.visible = true;
+    };
+  }
   const groups = (world.details ??= []);
   // Newly downloaded groups can arrive between two range checks. Never
   // submit the unfiltered instance count on their first frame.

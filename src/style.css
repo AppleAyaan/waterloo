@@ -399,6 +399,7 @@ body {
   #keys,
   #mini kbd,
   #action kbd,
+  .driving #action,
   .braking #action {
     display: none;
   }
