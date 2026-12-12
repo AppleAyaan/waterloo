@@ -76,6 +76,30 @@ export function vinyl(w, h, draw) {
   });
 }
 
+let caution;
+export function cautionLabel() {
+  return (caution ??= vinyl(128, 160, (g, w, h) => {
+    g.fillStyle = "#25538e";
+    g.fillRect(3, 93, 122, 65);
+    g.fillStyle = "#edb317";
+    g.beginPath();
+    g.arc(64, 59, 58, 0, 2 * Math.PI);
+    g.fill();
+    g.fillStyle = "#28231c";
+    g.fillRect(8, 44, 112, 27);
+    g.textAlign = "center";
+    g.font = "bold 13px Arial";
+    g.fillText("AUTOMATIC", 64, 38);
+    g.fillText("DOOR", 64, 91);
+    g.fillStyle = "#fffcec";
+    g.font = "bold 19px Arial";
+    g.fillText("CAUTION", 64, 64);
+    g.font = "bold 12px Arial";
+    g.fillText("ACTIVATE", 64, 132);
+    g.fillText("SWITCH", 64, 148);
+  }));
+}
+
 // The same bent tube serves as a short D pull or an extended ladder pull.
 // Its return legs touch the plate, and its corner radii are independent
 // of the width of the glazed leaf.

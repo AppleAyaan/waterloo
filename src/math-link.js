@@ -147,6 +147,8 @@ export const linkDoors = [
   {
     building: "QNC",
     name: "2844",
+    clear: 1.929,
+    assist: true,
     x: 34.436,
     z: -44.193,
     angle: 0,

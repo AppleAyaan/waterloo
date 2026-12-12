@@ -1,3 +1,4 @@
+import { scienceEntrance } from "./science-entrances";
 import { tunnelPair } from "./mc-tunnel-door";
 import { theatreDoors } from "./davis-lecture-doors";
 import { driveDoors } from "./door-motion.js";
@@ -49,6 +50,10 @@ export function installDoors(world) {
     pivot.rotation.y = d.angle;
     if (!d.building || d.building === "MC") {
       frames.push({ pivot, leaves: mathEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (["STC", "B2", "QNC"].includes(d.building)) {
+      frames.push({ pivot, leaves: scienceEntrance(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.kind === "tunnel") {
@@ -223,24 +228,7 @@ export function installDoors(world) {
           ])
             leaf.box(x, y, 0, w, h, 0.094, hardware);
           for (let f of [-1, 1]) {
-            if (d.building === "QNC" && d.banks === 2) {
-              const stile = -side * (w - 0.13);
-              for (const h of [0.813, 1.609])
-                leaf.tube(
-                  [stile, h, 0.055 * f],
-                  [stile, h, 0.169 * f],
-                  0.043,
-                  hardware,
-                );
-              for (const h of [0.813, 1.609])
-                leaf.tube(
-                  [stile, h, 0.167 * f],
-                  [stile + side * 0.124, 1.213, 0.225 * f],
-                  0.049,
-                  hardware,
-                );
-            } else
-              leaf.box(x, 1.076, f * 0.104, w - 0.22, 0.057, 0.046, 0xbbbbb2);
+            leaf.box(x, 1.076, f * 0.104, w - 0.22, 0.057, 0.046, 0xbbbbb2);
           }
           leaf.box(
             x,

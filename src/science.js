@@ -109,8 +109,10 @@ export function science(b, data) {
   b.floor(rect(-28.107, 44.06, -24.09, 49.772), g + 0.01, t.broadloom);
   b.floor(rect(41.31, 90.967, 47.61, 94.146), g + 0.01, t.broadloom);
   b.sign(-27.634, 2.851, 28.386, 2.089, 0.315, -PI / 2, "BIOLOGY 2");
+  // The two entrance plaques sit outboard of the transom mullions.
+  b.box(-28.375, 2.879, 46.92, 0.065, 0.368, 3.912, night);
   b.sign(
-    -28.308,
+    -28.413,
     2.879,
     46.92,
     3.866,
@@ -118,7 +120,8 @@ export function science(b, data) {
     -PI / 2,
     "SCIENCE TEACHING COMPLEX",
   );
-  b.sign(44.571, 2.939, 94.549, 2.895, 0.238, 0, "SCIENCE TEACHING COMPLEX");
+  b.box(44.571, 2.939, 94.615, 2.941, 0.279, 0.065, night);
+  b.sign(44.571, 2.939, 94.653, 2.895, 0.238, 0, "SCIENCE TEACHING COMPLEX");
   for (const y of scienceFloors.slice(1)) {
     b.sign(38.122, y + 2.851, 43.102, 1.821, 0.327, 0, "BIOLOGY 2   ↑");
     b.sign(38.122, y + 2.851, 42.716, 1.831, 0.327, PI, "STC   ↑");

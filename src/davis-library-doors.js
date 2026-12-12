@@ -1,32 +1,8 @@
-import { Build, textures as t, PI } from "./build";
-import { hingedLeaves, hinges, pane, rail, vinyl } from "./door-joinery";
+import { Build, textures as t } from "./build";
+import { hingedLeaves, hinges, pane, rail, cautionLabel } from "./door-joinery";
 
 const navy = 0x142a54;
 const alloy = 0xb9b6aa;
-let caution;
-function cautionLabel() {
-  return (caution ??= vinyl(128, 160, (g, w, h) => {
-    g.fillStyle = "#25538e";
-    g.fillRect(3, 93, 122, 65);
-    g.fillStyle = "#edb317";
-    g.beginPath();
-    g.arc(64, 59, 58, 0, 2 * PI);
-    g.fill();
-    g.fillStyle = "#28231c";
-    g.fillRect(8, 44, 112, 27);
-    g.textAlign = "center";
-    g.font = "bold 13px Arial";
-    g.fillText("AUTOMATIC", 64, 38);
-    g.fillText("DOOR", 64, 91);
-    g.fillStyle = "#fffcec";
-    g.font = "bold 19px Arial";
-    g.fillText("CAUTION", 64, 64);
-    g.font = "bold 12px Arial";
-    g.fillText("ACTIVATE", 64, 132);
-    g.fillText("SWITCH", 64, 148);
-  }));
-}
-
 function lever(b, s, x, y) {
   for (const f of [-1, 1]) {
     b.box(x, y, f * 0.032, 0.058, 0.237, 0.018, 0x898783, 0, 0, 0, t.zinc);

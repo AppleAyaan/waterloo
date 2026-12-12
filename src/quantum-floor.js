@@ -132,34 +132,70 @@ export const teachingArc = (x) =>
 export function rakeZ(x) {
   return qRooms.front + teachingArc(x);
 }
-export const qDoors = [
-  // Two banks in each face of the metal entrance 1801.
-  [-26.912, -33.896, -PI / 2, 4.332, g, false, 2],
-  [-22.013, -33.896, -PI / 2, 4.332, g, true, 2],
-  [-24.379, -36.554, PI, 2.137, g, true],
-  [-23.941, -54.319, PI, 2.341, g],
-  [35.321, -43.235, PI, 2.199, g],
-  [35.321, -35.501, PI, 2.199, g, true],
-  [38.843, 8.107, 0, 2.181, g],
-  [38.142, 8.129, 0, 2.238, up, true],
-  [-32.013, -39.691, PI / 2, 2.075, g, true, 1, "lecture"],
-  [-40.09, -40.689, 0, 2.183, g, true, 1, "lecture"],
-  [-1.11, -35.373, 0, 2.077, g, true],
-  [-1.091, -37.052, 0, 2.052, up, true],
-  ...[g, up].flatMap((y) =>
-    [18.393, 32.604].map((x) => [x, -29.033, PI, 2.208, y, true, 1, "lecture"]),
-  ),
-].map(([x, z, angle, width, y, internal = false, banks = 1, kind]) => ({
+// Door arcs on the published QNC first-floor plan. Positive swing
+// opens towards the local front of the frame. The 1801 cross-door
+// opens south into the vestibule, opposite the north exit on that axis.
+const iqcDoors = [
+  [-32.013, -39.691, PI / 2, 2.075, "1103A", -1],
+  [-40.09, -40.689, 0, 2.183, "1103", -1],
+].map(([x, z, angle, width, name, hinge]) => ({
   x,
   z,
   angle,
   width,
-  y,
-  internal,
-  banks,
-  kind,
-  building: "QNC",
+  name,
+  hinge,
+  y: g,
 }));
+const classroomDoors = [g, up].flatMap((y) =>
+  [18.393, 32.604].map((x, i) => ({
+    x,
+    z: -29.033,
+    angle: PI,
+    width: 2.208,
+    y,
+    name: y === g ? "1502" : "2502",
+    hinge: i ? -1 : 1,
+  })),
+);
+export const qDoors = [
+  ...[
+    // Both pairs open toward Ring Road. Keep the dividing mullion fixed.
+    [-26.912, -33.896, -PI / 2, 4.332, g, "1801", false, 1, true],
+    [-22.013, -33.896, -PI / 2, 4.332, g, "1801", true, 1, true],
+    [-24.379, -36.554, PI, 2.137, g, "1801 north", true, -1],
+    [-23.941, -54.319, PI, 2.341, g, "1817", false, 1, true],
+    [35.321, -43.235, PI, 2.199, g, "1841", false, 1, true],
+    [35.321, -35.501, PI, 2.199, g, "1841", true, 1, true],
+    [38.843, 8.107, 0, 2.181, g, "1861", false, 1],
+    [38.843, 4.957, 0, 2.181, g, "1861", true, 1],
+    [38.142, 8.129, 0, 2.238, up, "B2", true, undefined, true],
+    [-1.11, -35.373, 0, 2.077, g, "1826", true, -1],
+    [-1.091, -37.052, 0, 2.052, up, "Gallery", true],
+  ].map(([x, z, angle, width, y, name, internal, swing, assist]) => ({
+    x,
+    z,
+    angle,
+    width,
+    y,
+    name,
+    internal,
+    swing,
+    assist,
+    ...(name === "1801"
+      ? { banks: 2, clear: 3.94, post: 0.124 }
+      : { banks: 1, clear: name === "1817" ? 1.882 : 1.929 }),
+  })),
+  ...[...iqcDoors, ...classroomDoors].map((d) => ({
+    ...d,
+    clear: 0.958,
+    kind: "lecture",
+    internal: true,
+    single: true,
+    swing: 1,
+    banks: 1,
+  })),
+].map((d) => ({ ...d, building: "QNC" }));
 export function atQNC(x, z) {
   return x >= -54.061 && x < 41.199 && z >= -58.411 && z < 11.845;
 }
@@ -376,6 +412,9 @@ export function quantumWalls(walls) {
     [37.187, 1.714],
     [37.187, 7.942],
   ]);
+  // Inner sidelights at the B2 vestibule. The overpass runs above.
+  bar(main, 37.162, 4.957, 37.752, 4.957);
+  bar(main, 39.934, 4.957, 41.086, 4.957);
   bar(main, -0.129, -6.15, 1.96, -6.15);
   high.add([-0.667, -29.09], [2.202, -29.09]);
   high.add([30.955, -8.7], [30.955, 1.738]);

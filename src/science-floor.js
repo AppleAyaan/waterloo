@@ -40,8 +40,10 @@ export const stcOutline = [
   [18.94, 83.96],
   [14.476, 83.96],
   [-18.17, 61.76],
-  [-18.319, 54.462],
-  [-23.408, 54.462],
+  [-18.313, 54.565],
+  [-20.172, 54.565],
+  [-20.172, 52.303],
+  [-23.408, 52.303],
   [-23.407, 50.266],
   [-28.228, 50.266],
 ];
@@ -116,6 +118,14 @@ export const scienceDoors = [
   building,
   banks,
   kind,
+  ...(banks === 2
+    ? { clear: 4.054, post: 0.106 }
+    : {
+        clear: kind === "lecture" ? 1.931 : building === "B2" ? 1.844 : 1.904,
+      }),
+  ...(building === "B2" && z === 42.944 && y === ground
+    ? { assist: true }
+    : {}),
 }));
 
 export function inScienceArea(x, z) {
@@ -174,8 +184,10 @@ export function scienceWalls(walls) {
     [-28.24, 49.16],
     [-28.24, 50.2],
     [-23.399, 50.2],
-    [-23.399, 54.465],
-    [-18.295, 54.465],
+    [-23.399, 52.303],
+    [-20.172, 52.303],
+    [-20.172, 54.565],
+    [-18.313, 54.565],
     [-18.17, 61.76],
     [14.476, 83.96],
     [18.942, 83.96],
@@ -200,6 +212,14 @@ export function scienceWalls(walls) {
     [50.292, 43.041],
     [39.232, 43.041],
   ]);
+  // Ring Road stair tower, service room and screen beside the bicycle racks.
+  main.poly([
+    [-23.399, 50.2],
+    [-18.228, 50.2],
+    [-18.228, 54.565],
+  ]);
+  main.add([-21.04, 53.24], [-21.04, 56.92], 0.066);
+  main.add([23.413, 86.889], [34.084, 86.889]);
   main.add([-23.871, 43.041], [-23.871, 44.68]);
   main.add([-23.871, 49.16], [-23.871, 50.218]);
   main.add([41.018, 90.85], [43.416, 90.85]);
@@ -221,6 +241,10 @@ export function scienceWalls(walls) {
     [20.84, 54.295],
   ]);
   both.add([1.603, 54.295], [18.525, 54.295]);
+  // Short plaster returns either side of the two portals at the teaching wall.
+  for (const x of [0.445, 19.683])
+    for (const side of [-1, 1])
+      main.add([x + side * 1.093, 54.369], [x + side * 1.169, 55.128], 0.074);
   main.add([9.257, 70.256], [11.587, 70.256]);
   mid.add([-0.708, 54.295], [20.84, 54.295]);
   const { front, back, banks } = auditorium;
@@ -343,8 +367,8 @@ export function scienceWalls(walls) {
   ]);
   high.poly([
     [20.42, 49.716],
-    [-16.217, 49.716],
-    [-16.217, 61.518],
+    [-18.12, 49.716],
+    [-18.12, 61.518],
     [-9.04, 61.518],
     nhBridge[0],
     nhBridge[3],
