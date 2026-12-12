@@ -96,7 +96,12 @@ try {
     const studentMeshes = g.world.group.children.filter((o) =>
       o.name.startsWith("SLC"),
     );
+    const { libraryRoutes } = await import("/scripts/library-routes.js");
+    const libraryMeshes = g.world.group.children.filter(
+      (o) => o.name.startsWith("LIB") && o.name !== "LIB Lift",
+    );
     for (const [name, route] of [
+      ...libraryRoutes,
       ...[
         [
           "QNC link from tie",
@@ -1141,7 +1146,8 @@ try {
       );
       const chunks = g.world.group.children.filter((q) => models.has(q.name));
       if (name.startsWith("SLC")) chunks.push(...studentMeshes);
-      const studentCheck = name.startsWith("SLC");
+      if (name.startsWith("LIB")) chunks.push(...libraryMeshes);
+      const studentCheck = name.startsWith("SLC") || name.startsWith("LIB");
       const ray = new g.Raycaster();
       let last;
       for (const [u, v, level] of [

@@ -144,3 +144,17 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 ![CIBC, Thrift and the corridor from the lockers](views/SLC-thrift.jpg)
 
 ![Lounge on 3 looking across the curved green roof](views/SLC-lounge.jpg)
+
+## Dana Porter and the Arts Quad
+
+The approach from the relocated sign leads to the paired door banks. Continue through the lobby and turn left to reach the elevators.
+
+![Black lettering, terrace and tower](views/DPquad.jpg)
+![Doors under the groined soffit](views/DPstairs.jpg)
+![Main floor seating](views/DPlounge.jpg)
+![Browsers Café](views/DPcafe.jpg)
+![Lift near the circulation desk](views/DPlift.jpg)
+![Sims Reading Room](views/DPsims.jpg)
+![Learning Lab](views/DPlab.jpg)
+![Ninth floor crossover](views/DPstacks.jpg)
+![Group tables on the tenth floor](views/DPtables.jpg)

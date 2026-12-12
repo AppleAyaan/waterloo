@@ -1,3 +1,10 @@
+import { installLibrary } from "./library";
+import {
+  libraryLocation,
+  closestFloor,
+  levels as libraryLevels,
+  inWell,
+} from "./library-floor";
 import { installStudent } from "./student-centre";
 import { studentLocation } from "./student-floor.js";
 import { plantBanks } from "./creek-planting";
@@ -41,6 +48,7 @@ const p = new Player(),
   canvas = $("game");
 let network,
   mathHall,
+  libraryHall,
   studentHall,
   doors,
   renderer,
@@ -110,6 +118,7 @@ function sound() {
   tone(588, 0.24);
 }
 function setScene(inside) {
+  libraryHall?.lift.cancel();
   clearPads();
   if (active !== world) active.group.visible = false;
   interior = inside;
@@ -354,7 +363,13 @@ function study(id, name) {
 }
 function proximity() {
   action = null;
-  if (p.board) {
+  if (libraryHall?.lift.moving) {
+    // The lift owns the transition until the passenger clears the threshold.
+  } else if (!interior && libraryHall?.lift.at(p)) {
+    offer("Use elevator", () =>
+      libraryHall.lift.call(p, open, button, close, tone),
+    );
+  } else if (p.board) {
     if (p.state !== "mount" && p.state !== "dismount")
       offer(p.speed < 1.5 ? "Park Lime" : "Brake", () => {
         if (p.speed < 1.5) p.park();
@@ -563,11 +578,17 @@ const lightY = sunOffset.clone().cross(lightX).normalize();
 function view(dt, now) {
   if (p.board && now - lastDrag > 1250 && orbit === null)
     yaw += delta(yaw, p.angle + PI) * (1 - Math.exp(-4 * dt));
+  const trip = libraryHall.lift.camera;
+  if (trip) {
+    yaw += delta(yaw, trip.heading + PI) * (1 - Math.exp(-12 * dt));
+    pitch = damp(pitch, 0.012, 12, dt);
+  }
   const sin = Math.sin(yaw),
     cos = Math.cos(yaw),
     cp = Math.cos(pitch);
   let d =
     interior ||
+    libraryLocation(p.x, p.z, p.y) ||
     studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||
     inMath(p.x, p.z) ||
@@ -590,8 +611,9 @@ function view(dt, now) {
       break;
     }
   cameraDistance = Math.min(d, damp(cameraDistance, d, 7, dt));
-  const r = cameraDistance,
-    ty = p.y + 1.23 + p.ride * 0.15 + Math.max(-pitch, 0) * r;
+  let r = cameraDistance;
+  if (trip) r *= 1 - trip.inside;
+  const ty = p.y + 1.23 + p.ride * 0.15 + Math.max(-pitch, 0) * r;
   pose.avatar.visible = r > 0.69;
   camera.position.set(
     p.x + sin * cp * r,
@@ -602,10 +624,27 @@ function view(dt, now) {
     ),
     p.z + cos * cp * r,
   );
-  camera.lookAt(p.x, ty, p.z);
+  if (!interior && libraryLocation(p.x, p.z, p.y)) {
+    const n = closestFloor(p.y);
+    const limit =
+      inWell(p.x, p.z) >= 0
+        ? p.y + 2.337
+        : n === 3
+          ? 8.774
+          : (libraryLevels[n + 1] ?? 34.56) - 0.547;
+    camera.position.y = trip
+      ? p.y + 1.42 + 0.132 * trip.inside
+      : Math.min(camera.position.y, limit);
+  }
+  if (trip && trip.inside > 0.01) {
+    const g = trip.inside;
+    camera.lookAt(p.x - g * sin, ty + 0.623 * g, p.z - g * cos);
+  } else camera.lookAt(p.x, ty, p.z);
   camera.fov = damp(
     camera.fov,
-    (innerWidth < 680 ? 63 : 54) + Math.min(p.speed * 0.8, 6),
+    (innerWidth < 680 ? 63 : 54) +
+      Math.min(p.speed * 0.8, 6) +
+      (trip?.inside ?? 0) * 18,
     5,
     dt,
   );
@@ -626,6 +665,9 @@ function hud() {
   );
   const text =
     interior?.interior ||
+    (libraryHall.lift.moving &&
+      "DP · Elevator to " + libraryHall.lift.destination) ||
+    libraryLocation(p.x, p.z, p.y) ||
     studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||
     mathLabel(p.x, p.z, p.y) ||
@@ -675,7 +717,8 @@ function frame(now) {
     brake: touchBrake || down("Space", "autoBrake"),
   };
   while (acc >= fixed) {
-    p.step(fixed, input, yaw, active.walls, !!interior);
+    if (libraryHall.lift.moving) libraryHall.lift.advance(p, fixed);
+    else p.step(fixed, input, yaw, active.walls, !!interior);
     acc -= fixed;
   }
   if (!p.board && p.speed > 0.2 && Math.floor(p.stride * 2) !== lastStep) {
@@ -690,6 +733,7 @@ function frame(now) {
   if (!interior) {
     creekTime.value = now * 0.001;
     mathHall(p);
+    libraryHall.update(p);
     studentHall(p);
     doors(p, dt, network.peers);
     world.track(dt, p, tone, network.clock());
@@ -821,6 +865,7 @@ async function init() {
   scene.environmentRotation.y = -0.29;
   world = outdoors(data);
   mathHall = installMath(world);
+  libraryHall = installLibrary(world);
   studentHall = installStudent(world);
   doors = installDoors(world);
   world.group.add(...buildings);

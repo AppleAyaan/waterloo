@@ -1,0 +1,326 @@
+import { PI, textures as t } from "./build";
+import { axes } from "./plan";
+import { range } from "./bookcase";
+import { partition, closedBay, taskLight, armchair } from "./student-room";
+import { levels, directory } from "./library-floor";
+const birch = 0xc48d5a,
+  linen = 0xe7e5d7,
+  grey = 0x5b5c5c;
+export function monitor(b, x, z, a = 0, y = 0.782) {
+  const p = axes(x, z, a).point;
+  const part = (u, h, v, w, l, d, c, m) => {
+    const [x, z] = p(u, v);
+    b.box(x, y + h, z, w, l, d, c, a, 0, 0, m);
+  };
+  part(0, 0.018, 0, 0.232, 0.036, 0.172, 0x38383a);
+  part(0, 0.187, -0.012, 0.059, 0.314, 0.061, 0x3d3b3f);
+  part(0, 0.365, 0.025, 0.571, 0.336, 0.05, 0x29292e);
+  part(0, 0.366, 0.054, 0.536, 0.296, 0.011, 0x315677);
+  part(-0.146, 0.364, 0.061, 0.188, 0.167, 0.01, 0x89b5c2);
+  part(-0.137, 0.406, 0.069, 0.11, 0.009, 0.012, 0xd5dbcb);
+  part(0, 0.017, 0.316, 0.454, 0.023, 0.144, 0x444444);
+  part(0.342, 0.022, 0.322, 0.074, 0.044, 0.087, 0x36363a);
+}
+export function carrel(b, x, z, a, finish = birch) {
+  const { point } = axes(x, z, a);
+  const part = (u, h, v, w, H, d, c, rx = 0) => {
+    const [X, Z] = point(u, v);
+    b.box(X, h, Z, w, H, d, c, a, rx);
+  };
+  part(0, 0.742, 0, 1.129, 0.061, 0.728, 0xe8dfcc);
+  part(0, 0.946, -0.351, 1.117, 0.538, 0.033, finish);
+  part(0, 0.131, -0.312, 1.112, 0.122, 0.054, grey);
+  for (const s of [-1, 1]) {
+    part(0.547 * s, 0.516, 0, 0.037, 1.025, 0.72, finish);
+    part(0.548 * s, 1.107, -0.117, 0.041, 0.205, 0.493, finish);
+    part(0.548 * s, 1.072, 0.22, 0.041, 0.132, 0.274, finish, 0.312);
+    part(0.544 * s, 0.045, 0, 0.041, 0.076, 0.745, grey);
+    part(0.201 * s, 0.225, 0.496, 0.035, 0.423, 0.031, grey);
+    part(0.201 * s, 0.232, 0.874, 0.035, 0.417, 0.031, grey);
+    part(0.18 * s, 0.632, 0.886, 0.028, 0.45, 0.028, grey, 0.107);
+  }
+  part(0, 0.427, 0.67, 0.449, 0.089, 0.475, 0x424658);
+  part(0, 0.738, 0.902, 0.495, 0.329, 0.074, 0x49526b, 0.184);
+  b.contact(...point(0, 0.268), 1.699, 1.939, 0.016, a);
+  b.walls.add(point(-0.342, 0.153), point(0.342, 0.153), 0.417, false);
+}
+function row(b, x, z, length, depth, n) {
+  const ctr = x + length * 0.5;
+  for (let j = 0; j < n; j++) range(b, ctr, z + j * depth, length);
+}
+function commons(b, n, h) {
+  // Two washrooms, stack support, study rooms and the catalogue terminals.
+  const wall = (x, z, u, v) => partition(b, [x, z], [u, v], h);
+  const tenth = n === 10;
+  wall(57.034, 177.669, 66.396, 177.669);
+  wall(57.034, 177.669, 57.034, 182.624);
+  wall(66.396, 177.669, 66.396, 184.466);
+  wall(61.721, 180.138, 61.721, 184.466);
+  wall(57.034, 182.624, 61.721, 182.624);
+  wall(61.721, 184.466, 66.396, 184.466);
+  closedBay(b, 57.034, 181.719, 1.046, -PI / 2, "", 0xb29e89);
+  closedBay(b, 66.396, 183.417, 1.047, PI / 2, "", 0xb29e89);
+  for (const [x, z, a] of [
+    [56.838, 180.668, -PI / 2],
+    [66.593, 182.347, PI / 2],
+  ])
+    b.sign(x, 1.55, z, 0.758, 0.228, a, "Washroom", "#3b347c");
+  const z = tenth ? 185.814 : 184.765;
+  partition(b, [57.036, 182.506], [57.036, z], h);
+  if (!tenth) wall(61.713, 184.459, 61.713, z);
+  if (tenth) {
+    wall(61.717, 184.469, 61.717, z);
+    wall(65.676, 184.468, 65.676, 186.776);
+    wall(60.696, z, 61.718, z);
+    wall(61.704, 186.776, 65.677, 186.776);
+    b.line(
+      [61.815, 186.788],
+      [65.604, 186.788],
+      1.637,
+      0.052,
+      1.73,
+      0x9ecac4,
+      t.insideGlass,
+    );
+    closedBay(b, 62.477, 186.776, 1.052, 0, "");
+    b.sign(64.62, 1.513, 186.878, 0.596, 0.266, 0, "10B", "#473776");
+  }
+  wall(57.038, z, 60.789, z);
+  closedBay(b, 58.064, z, 1.089, 0, "");
+  b.sign(59.391, 1.531, z + 0.12, 0.645, 0.253, 0, n + "A", "#433973");
+  if (!tenth) {
+    const xx = n === 6 ? 63.837 : 60.084;
+    b.box(xx, 0.745, 185.478, 2.963, 0.063, 0.78, birch);
+    for (const x of [xx - 0.874, xx, xx + 0.874]) {
+      b.box(x, 0.347, 185.404, 0.146, 0.735, 0.723, grey);
+      monitor(b, x, 185.259, 0);
+    }
+    b.walls.add([xx - 1.233, 185.477], [xx + 1.233, 185.477], 0.347, false);
+  } else {
+    b.box(66.476, 0.736, 187.166, 1.262, 0.086, 0.837, linen);
+    b.box(66.476, 0.34, 187.042, 1.055, 0.671, 0.244, grey);
+    monitor(b, 66.476, 186.921);
+    b.walls.rect(66.476, 187.166, 1.162, 0.737, false);
+  }
+  // The central east room changes use and depth between the plans.
+  if (n === 6) {
+    for (const x of [67.875, 68.291, 68.707, 69.123, 69.539, 69.955]) {
+      for (let i = 0; i < 3; i++) {
+        b.box(x, 0.413 + i * 0.649, 193.421, 0.398, 0.627, 0.496, 0xb4b1a5);
+        b.box(
+          x + 0.112,
+          0.389 + i * 0.649,
+          193.159,
+          0.074,
+          0.109,
+          0.032,
+          0x535559,
+        );
+        for (const y of [0.552, 0.588, 0.624])
+          b.box(x, y + i * 0.649, 193.164, 0.201, 0.013, 0.024, grey);
+      }
+    }
+    b.walls.rect(68.974, 193.402, 2.493, 0.478);
+    for (const z of [189.468, 190.923, 192.378])
+      range(b, 68.818, z, 2.448, 0, 4);
+  } else {
+    const x = tenth ? 69.116 : 67.608,
+      start = tenth ? 189.849 : 188.006;
+    wall(x, start, x, 193.725);
+    wall(x, 193.725, 70.502, 193.725);
+    if (n === 7) {
+      wall(x, start, 67.89, start);
+      wall(69.103, start, 70.492, start);
+      b.sign(
+        69.591,
+        1.508,
+        start - 0.112,
+        0.918,
+        0.254,
+        PI,
+        "Reflection Space",
+        "#463775",
+      );
+      for (const x of [68.421, 69.592]) {
+        b.box(x, 0.019, 191.22, 0.748, 0.032, 2.165, 0x496c6c);
+        b.box(x, 0.083, 192.223, 0.775, 0.116, 0.169, 0x8a6445);
+      }
+    } else wall(x, start, 70.503, start);
+  }
+  b.sign(69.27, 2.175, 193.849, 1.651, 0.317, 0, "FLOOR " + n, "#413578");
+}
+export function groupTable(b, x, z, a, seat = 0x364250) {
+  const { point } = axes(x, z, a);
+  b.box(x, 0.731, z, 1.907, 0.076, 1.04, 0xd6ba8e, a);
+  for (const u of [-0.821, 0.821])
+    for (const s of [-1, 1]) {
+      const [X, Z] = point(u, s * 0.409);
+      b.box(X, 0.359, Z, 0.061, 0.724, 0.061, grey, a);
+    }
+  for (const side of [-1, 1])
+    for (const u of [-0.439, 0.439]) {
+      const [X, Z] = point(u, side * 0.783);
+      const theta = a + (side > 0 ? PI : 0);
+      b.box(X, 0.444, Z, 0.48, 0.08, 0.48, seat, theta);
+      const [x0, z0] = point(u, 0.984 * side);
+      b.box(x0, 0.682, z0, 0.485, 0.339, 0.072, seat, theta, -0.153);
+      for (const v of [-0.199, 0.199])
+        for (const r of [-0.19, 0.19]) {
+          const [x1, z1] = point(u + v, side * 0.783 + r);
+          b.box(x1, 0.225, z1, 0.034, 0.41, 0.032, grey, theta);
+        }
+    }
+  b.walls.add(point(-0.221, 0), point(0.221, 0), 0.813, false);
+  b.contact(x, z, 3.061, 2.951, 0.017, a);
+}
+function southCarrels(b) {
+  // Only the south side of 10 still has single carrels.
+  for (let k = 0; k < 17; k++)
+    carrel(b, 48.402 + k * 1.736, 204.625, PI, 0xc0a480);
+}
+export function tower(b, world, n, h) {
+  // The deep recesses are lined independently of the rough exterior casts.
+  for (const a of [0, PI / 2, PI, -PI / 2]) {
+    const { point } = axes(62.16, 189.62, a);
+    const piece = (u, y, v, w, h, d, c) => {
+      const [x, z] = point(u, v);
+      b.box(x, y, z, w, h, d, c, a);
+    };
+    piece(0, 0.337, 15.416, 30.844, 0.674, 0.289, 0xe9e5db);
+    piece(0, 0.684, 15.513, 30.832, 0.057, 0.521, 0xe3dfd1);
+    piece(0, 2.862, 15.487, 30.743, 0.47, 0.347, 0xe9e6db);
+    piece(0, 2.612, 15.523, 30.878, 0.067, 0.434, 0xb7afa1);
+    for (let k = -11; k <= 11; k++) {
+      const u = k * 1.37;
+      if (k < 11)
+        piece(u + 0.685, 1.657, 15.597, 0.986, 1.978, 0.291, 0xe9e6d8);
+      for (const sign of [-1, 1]) {
+        piece(u + sign * 0.192, 1.657, 15.693, 0.035, 1.94, 0.156, 0xc8c8c5);
+      }
+    }
+  }
+  commons(b, n, h);
+  const tenth = n === 10;
+  // Sill convectors and blinds are visible from the perimeter seats.
+  for (const a of [0, PI, -PI / 2, PI / 2]) {
+    const { point } = axes(62.16, 189.62, a);
+    const piece = (u, y, v, w, H, d, c) => {
+      const [x, z] = point(u, v);
+      b.box(x, y, z, w, H, d, c, a);
+    };
+    piece(0, 0.303, 15.201, 30.366, 0.602, 0.181, 0xe5e5d7);
+    piece(0, 0.622, 15.17, 30.333, 0.105, 0.142, 0xc2bdad);
+    for (const u of [
+      -13.7, -10.96, -8.22, -5.48, -2.74, 0, 2.74, 5.48, 8.22, 10.96, 13.7,
+    ]) {
+      piece(u, 0.641, 15.108, 2.684, 0.044, 0.082, 0x8e897e);
+      if (tenth) {
+        piece(u, 1.93, 15.314, 1.067, 1.382, 0.041, 0xb2a992);
+        piece(u, 1.236, 15.319, 1.081, 0.043, 0.063, 0x887f72);
+      }
+    }
+  }
+  for (const [x, z, w, q] of [
+    [52.629, 177.83, 3.641, 2],
+    [49.995, 180.993, 6.276, 4],
+    [67.843, 178.229, 5.841, 1],
+    [67.843, 179.611, 6.182, 5],
+    [58.717, 188.074, tenth ? 8.4 : 6.923, 5],
+    [50.288, 195.846, 5.801, 6],
+    [58.24, 195.862, 7.449, 6],
+    [67.913, 195.818, 5.796, 6],
+  ]) {
+    row(b, x, z, w, 1.34, q);
+  }
+  b.box(51.329, 1.482, 178.574, 2.141, 2.957, 2.093, 0xc9bfab);
+  b.walls.rect(51.329, 178.574, 2.149, 2.104);
+  southCarrels(b);
+  if (tenth) {
+    for (let j = 0; j < 9; j++)
+      groupTable(b, 50.346 + j * 2.915, 175.53, PI / 2, 0x7c394b);
+    for (let j = 0; j < 10; j++)
+      for (const x of [48.14, 76.203])
+        groupTable(b, x, 176.484 + j * 2.87, 0, 0x7c394b);
+  } else if (n === 6) {
+    for (const x of [49.443, 61.927, 74.832])
+      for (const d of [-1.087, 0, 1.087]) carrel(b, x + d * 1.137, 174.585, 0);
+    for (const x of [54.302, 57.441, 66.972, 70.491])
+      groupTable(b, x, 175.44, PI / 2);
+    for (const x of [48.096, 76.214])
+      for (const z of [179.741, 182.551, 197.107, 200.038])
+        groupTable(b, x, z, 0);
+    for (const z of [185.293, 186.698, 191.389, 192.842, 194.278])
+      carrel(b, 77.208, z, -PI / 2);
+    for (const z of [187.491, 188.951, 191.517, 192.959]) {
+      armchair(b, 47.432, z, PI / 2, 0x4e626b);
+      armchair(b, 48.926, z, -PI / 2, 0x6e4946);
+      b.walls.add([47.22, z], [49.118, z], 0.316, false);
+    }
+  } else {
+    for (let j = 0; j < 14; j++) carrel(b, 48.991 + 2.011 * j, 174.611, 0);
+    for (let k = 0; k < 13; k++) {
+      const z = 176.951 + k * 2.097;
+      if (n !== 9 || z < 186.378 || z > 193.253) carrel(b, 47.116, z, PI / 2);
+      carrel(b, 77.184, z, -PI / 2);
+    }
+    if (n === 9) {
+      for (let k = 0; k < 4; k++) {
+        const z = 188.152 + k * 1.093;
+        armchair(b, 47.197, z, PI / 2, 0x515451);
+        armchair(b, 49.001, z, -PI / 2, 0x3b5b75);
+        b.walls.add([47.116, z], [49.127, z], 0.386, false);
+      }
+    }
+  }
+  for (const x of [50.149, 55.719, 60.458, 65.047, 70.061, 75.298]) {
+    for (const z of [
+      176.267, 180.304, 184.341, 187.395, 190.099, 192.776, 195.166, 197.85,
+      200.516, 203.166,
+    ]) {
+      if (
+        (x < 56.42 && z > 187.5 && z < 194) ||
+        (x > 69.62 && x < 74.724 && z > 186 && z < 194) ||
+        (x > 56 && x < 67.7 && z > 177 && z < 185)
+      )
+        continue;
+      taskLight(b, x, h - 0.097, z, 2.272);
+    }
+  }
+  b.sign(
+    56.468,
+    2.497,
+    188.587,
+    0.748,
+    0.2,
+    PI / 2,
+    n === 10
+      ? "Group study"
+      : [7, 8].includes(n)
+        ? "Silent study"
+        : "Quiet study",
+    "#30416c",
+  );
+  b.sign(
+    60.21,
+    1.731,
+    187.739,
+    2.32,
+    0.279,
+    PI,
+    directory[n],
+    "#f3ebdb",
+    "#2b2821",
+  );
+  world.actions.push({
+    building: "LIB",
+    name:
+      n === 10
+        ? "Meet a study group"
+        : n === 7 || n === 8
+          ? "Read in silence"
+          : "Study by the windows",
+    x: 57.183,
+    y: levels[n],
+    z: 202.884,
+  });
+}

@@ -576,8 +576,7 @@ export function fitOut(b, place, actions, layout, table, couch) {
   } else if (id === "MC") {
     install(list[0], 33.18, -6.969, 5.14, Math.PI);
     install(list[1], -23.955, 5.998, 7.638);
-  } else if (id === "LIB") install(list[0], 11, 8, 6.8);
-  else {
+  } else {
     list.forEach((s, i) =>
       install(s, (i - (list.length - 1) / 2) * 7.45, -7.06, 7.21),
     );

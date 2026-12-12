@@ -2,7 +2,7 @@ import { shopFloor } from "./furnishings";
 import { fitOut } from "./retail";
 import { outlets } from "./directory";
 import { shawarma } from "./atria";
-import { Build, PI, textures as tx, rand } from "./build";
+import { Build, PI, textures as tx } from "./build";
 const plaster = 0xd9d5c8,
   blue = 0x25616d,
   metal = 0x343c40,
@@ -14,7 +14,6 @@ export function room(place, data) {
   const [w, d, h] =
     {
       M3: [43, 40, 3.85],
-      LIB: [48, 49, 4],
       LZ: [8.1, 17.5, 3.4],
     }[id] || (place.store ? [8.8, 13.8, 3.66] : [25, 23, 4.4]);
   const food = id === "LZ";
@@ -67,39 +66,6 @@ export function room(place, data) {
   b.box(ex, 1.34, d / 2 - 0.18, 3.4, 2.7, 0.14, blue, 0);
   b.sign(ex, 2.9, d / 2 - 0.27, 1.15, 0.4, PI, "EXIT", "#1d7045");
   const table = (...a) => studyTable(b, layout, ...a);
-  function stacks(x, z, length, across = false) {
-    const W = across ? length : 0.61,
-      D = across ? 0.61 : length;
-    wall(x, z, W, D, 0x453d35, 1.84);
-    const n = Math.floor(length / 0.235);
-    for (let j = 0; j < 5; j++) {
-      b.box(x, 0.12 + j * 0.35, z, W + 0.11, 0.039, D + 0.11, wood);
-      for (let i = 0; i < n; i++) {
-        const a = length * ((i + 0.5) / n - 0.5);
-        const H = 0.24 + rand() * 0.077;
-        b.box(
-          x + (across ? a : 0),
-          0.14 + j * 0.35 + H / 2,
-          z + (across ? 0 : a),
-          across ? 0.213 : 0.67,
-          H,
-          across ? 0.67 : 0.213,
-          [0x6a4534, 0x294a58, 0x95674d, 0x4e5346, 0xc2aa86][
-            Math.floor(rand() * 5)
-          ],
-        );
-      }
-    }
-  }
-  function counter(x, z, W, title) {
-    wall(x, z, W, 1.25, 0x885539, 1.07);
-    b.box(x, 1.1, z, W + 0.16, 0.08, 1.42, 0xddd3bc);
-    b.sign(x, 2.7, z, W * 0.84, 0.48, 0, title, "#273537");
-    for (let i = -1; i <= 1; i += 2) {
-      b.box(x + i * W * 0.28, 1.44, z, 0.62, 0.39, 0.076, metal);
-      b.pole(x + i * W * 0.28, 1.2, z, 0.072, 0.24, metal);
-    }
-  }
   function couch(x, z) {
     wall(x, z, 2.85, 1.08, 0x9e3c38, 0.46);
     b.box(x, 0.79, z - 0.39, 2.85, 0.67, 0.32, 0x8e3432);
@@ -136,28 +102,6 @@ export function room(place, data) {
       block(-16 + i * 4, -18.6, 3.93, 2.6, "M3 " + (2129 - i * 2));
     for (let i = 0; i < 4; i++) table(-13 + 7 * i, 8, true);
     zone("Work on a problem set", 1, 10);
-  } else if (id === "LIB") {
-    // Dana Porter main floor. South vestibule, central lounge, east reference stacks.
-    block(-12, -19, 23, 10, "Library offices");
-    block(-19, -4, 9, 19, "Staff area");
-    block(-10, 0, 6, 9, "Elevators");
-    block(10, 0, 6, 9, "Stairs");
-    block(-8, -8, 10, 4, "Librarians by subject");
-    for (const x of [11, 13, 15, 17, 19, 21]) stacks(x, -18, 8);
-    for (const x of [15, 17, 19, 21]) stacks(x, 0, 8);
-    for (const z of [-9, -6]) for (const x of [9, 14, 19]) table(x, z, true);
-    for (const x of [-2, 2]) for (const z of [-9, -5]) table(x, z);
-    counter(-13, 9, 9, "Circulation  /  Help");
-
-    counter(16, 16, 7, "IST Service Desk");
-    for (const z of [13, 17, 21])
-      for (const x of [-20, -16, -12]) table(x, z, true);
-    for (const x of [7, 11, 15, 19]) couch(x, 21);
-    for (const x of [-5, 5]) wall(x, 20, 0.25, 8, metal, 2.8);
-    for (const x of [-3, 3]) wall(x, 17, 0.14, 1.3, 0x827c6c, 1.3);
-    b.sign(0, 2.86, 16, 7, 0.64, 0, "DANA PORTER LIBRARY", "#2c4147");
-    zone("Read at Dana Porter", 0, -3);
-    zone("Read at Dana Porter", 9, 19);
   } else if (!place.store && !outlets[id]) {
     for (let z = -11; z < 12; z += 5) {
       for (let s of [-1, 1]) {

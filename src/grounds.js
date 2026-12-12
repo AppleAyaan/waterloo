@@ -1,3 +1,6 @@
+import { courtCut } from "./quad-floor";
+import { libraryCut, dockCut } from "./library-floor";
+import { libraryGarden } from "./arts-quad";
 import { cuts as studentCuts, union } from "./student-floor";
 import { lowerCut } from "./mc-floor";
 import { qBasement, qAuditorium } from "./quantum-floor.js";
@@ -38,6 +41,23 @@ function road(b, p, t) {
     // D-lot has its own crowned drive, two sidewalks and a recessed
     // parking entrance. A road strip at zero height would cover its steps.
     const [mx, mz] = [(p[i - 1][0] + p[i][0]) / 2, (p[i - 1][1] + p[i][1]) / 2];
+    if (mx > 12 && mx < 57.89 && mz > 216 && mz < 271) continue;
+    if (
+      (mx > 26.2 && mx < 94 && mz > 162.5 && mz < 222.36) ||
+      (mx > 22 && mx < 36.15 && mz > 173 && mz < 181.45)
+    )
+      continue;
+    if (
+      t === "footway" &&
+      mx > 27 &&
+      mx < 126 &&
+      mz >= 222.36 &&
+      mz < 257.95 &&
+      !(mz > 253 && mx < 54)
+    )
+      continue;
+    if (t === "footway" && mx > 92 && mx < 119 && mz > 192 && mz < 223)
+      continue;
     // The service drive drops a full storey to the Bike Centre door. Use
     // the retaining walls and sloped sidewalk in student-market here.
     if (mx < -63 && mx > -141 && mz < -49 && mz > -143) {
@@ -136,6 +156,9 @@ export function outdoors(data) {
     tx.grass,
     [
       ...studentCuts,
+      courtCut,
+      libraryCut,
+      dockCut,
       lowerCut,
       basementCut,
       apronCut,
@@ -149,7 +172,7 @@ export function outdoors(data) {
     b.walls.poly(p);
   }
   laurel(b, data, shore);
-  for (const p of data.lots) b.floor(p, 0.006, tx.road);
+  for (const p of data.lots) if (p[0][0] !== 22.32) b.floor(p, 0.006, tx.road);
   for (const [t, p] of data.paths) road(b, p, t);
   plazaFloor(b);
   b.floor(
@@ -184,6 +207,7 @@ export function outdoors(data) {
     0.028,
     tx.path,
   );
+  libraryGarden(data);
   for (const [x, z] of data.benches) bench(b, x, z);
   for (const [x, z] of data.lights) {
     b.pole(x, 2.52, z, 0.12, 5, 0x303535);
@@ -213,8 +237,6 @@ export function outdoors(data) {
     [48.382, -45.931, 0, 0.706, 0.73],
     [78, -49],
     [80, -42],
-    [50, 230],
-    [85, 225],
     [423, 90],
     [418, 72],
     [-97.6, -92.45],

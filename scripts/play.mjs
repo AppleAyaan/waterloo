@@ -65,6 +65,44 @@ try {
     await key("m");
     await page.locator("#list button").filter({ hasText: place.name }).click();
     await page.locator("#travel").click();
+    if (place.id === "LIB") {
+      await page.keyboard.down("Shift");
+      await page.keyboard.down("w");
+      try {
+        await page
+          .locator("#location")
+          .filter({ hasText: "DP · 2 · Main floor" })
+          .waitFor({ timeout: 14000 });
+        await page.waitForTimeout(1750);
+      } finally {
+        await page.keyboard.up("w");
+        await page.keyboard.up("Shift");
+      }
+      assert.match(
+        await page.locator("#location").innerText(),
+        /DP · 2 · MAIN FLOOR/i,
+      );
+      await key("m");
+      await page.locator("#searchMap").fill("Browsers Café");
+      await page.locator("#travel").click();
+      await page
+        .locator("#action")
+        .filter({ hasText: "Order at Browsers Café" })
+        .waitFor({ timeout: 3700 });
+      const balance = async () =>
+        Number((await page.locator("#cash").innerText()).slice(1));
+      const before = await balance();
+      await key("e");
+      await page
+        .locator("dialog button")
+        .filter({ hasText: "Cappuccino" })
+        .click();
+      assert.equal(await balance(), before - 3.5);
+      console.log(
+        "Walked through the DP vestibule and bought a cappuccino at Browsers",
+      );
+      continue;
+    }
     if (place.id === "SLC") {
       await page.keyboard.down("Shift");
       await page.keyboard.down("w");

@@ -42,6 +42,43 @@ export async function loadModels(loader) {
       scene.traverse((o) => {
         if (!o.isMesh) return;
         const name = o.material.name;
+        if (
+          [
+            "Concrete spandrels",
+            "Porter limestone",
+            "Bush hammered soffit",
+          ].includes(name)
+        ) {
+          o.material = textures.pebbled.clone();
+          o.material.normalScale.setScalar(
+            name === "Porter limestone" ? 0.078 : 0.176,
+          );
+          const tint =
+            name === "Porter limestone"
+              ? [4.163, 4.541, 5.12]
+              : name === "Bush hammered soffit"
+                ? [3.052, 3.18, 3.5]
+                : [2.682, 2.937, 3.113];
+          o.material.color.setRGB(...tint);
+          o.material.side = T.FrontSide;
+        }
+        if (name === "Glacial splitface block") {
+          o.material = textures.quartz.clone();
+          o.material.normalScale.setScalar(0.68);
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <map_fragment>",
+              `#include <map_fragment>
+             vec2 unit=vMapUv*vec2(3.773,7.546);
+             unit.x+=.5*mod(floor(unit.y),2.);
+             vec2 edge=abs(fract(unit+.5)-.5);
+             float groove=min(edge.x,edge.y*.5);
+             float vari=fract(52.982*fract(dot(floor(unit),vec2(.0671,.00583))));
+             float seam=smoothstep(.003,.018+min(.02,fwidth(groove)),groove);
+             diffuseColor.rgb *= vec3(.99,1.02,1.04)*(.81+.4*vari)*(.54+.46*seam);`,
+            );
+          };
+        }
         if (name === "Davis corrugated trim") {
           o.material.onBeforeCompile = (shader) => {
             shader.vertexShader =
@@ -203,6 +240,12 @@ export async function loadModels(loader) {
             o.material.envMapIntensity = 0.86;
           }
           o.material.opacity = code === "DC" ? 0.514 : 0.27;
+          if (code === "LIB") {
+            o.material.envMapIntensity = 0.81;
+            o.material.color.set(0x41606b);
+            o.material.roughness = 0.155;
+            o.material.opacity = 0.42;
+          }
           o.material.depthWrite = false;
         }
         if (

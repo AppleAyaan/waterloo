@@ -1,3 +1,4 @@
+import { gates } from "./library-floor.js";
 import { qDoors } from "./quantum-floor.js";
 import { scienceDoors } from "./science-floor.js";
 import { fedDoors } from "./federation-floor.js";
@@ -7,6 +8,7 @@ import { linkDoors } from "./math-link.js";
 import { mcDoors, baseDoors } from "./mc-floor.js";
 import { studentDoors } from "./student-floor.js";
 export const openings = [
+  ...gates,
   ...studentDoors,
   ...mcDoors,
   ...linkDoors,

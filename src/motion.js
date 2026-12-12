@@ -1,3 +1,5 @@
+import { quadY } from "./quad-floor.js";
+import { levelAtLibrary } from "./library-floor.js";
 import { studentLevel } from "./student-floor.js";
 import { qHeight } from "./quantum-floor.js";
 import { deckHeight } from "./creek-floor.js";
@@ -229,6 +231,10 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  const arts = quadY(x, z);
+  if (arts !== undefined) return arts;
+  const lib = levelAtLibrary(x, z, height);
+  if (lib !== undefined) return lib;
   const deck = deckHeight(x, z);
   if (deck !== undefined) return deck;
   const sl = studentLevel(x, z, height);

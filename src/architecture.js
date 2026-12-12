@@ -8,7 +8,7 @@ import { engineeringWalls } from "./engineering";
 import { models } from "./models";
 import { arcades, plazaShell } from "./retail";
 import { skywalk, engineeringWest } from "./crossing";
-import { shops, slc, porter } from "./landmarks";
+import { shops, slc } from "./landmarks";
 import { math } from "./math";
 import { health } from "./health";
 import { davis } from "./davis";
@@ -200,7 +200,7 @@ export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S") continue;
-    if (code === "B2") continue;
+    if (code === "B2" || code === "LIB") continue;
     if (code === "STC") {
       science(b, data);
       continue;
@@ -235,7 +235,6 @@ export function architecture(b, data) {
     }
     if (code === "SLC") slc(b);
     if (code === "PAC") pacWalls(b.walls);
-    if (code === "LIB") porter(b);
     if (code === "MC") math(b);
     else if (code === "DC") {
       davis(b, data);

@@ -276,7 +276,10 @@ export function crowd(world, asset, data) {
   const paths = data.paths
     .filter(([t, p]) => t === "footway" && p.length > 1)
     .flatMap(([, p]) => p.slice(1).map((v, i) => [p[i], v]))
-    .filter(([a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) > 21);
+    .filter(([a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) > 21)
+    .filter(([a, b]) =>
+      [a, b].every(([x, z]) => x < 18 || x > 131 || z < 161 || z > 263),
+    );
   const people = [];
   for (const [a, b] of [
     [
@@ -312,8 +315,8 @@ export function crowd(world, asset, data) {
       [75, -52],
     ],
     [
-      [44, 225],
-      [82, 225],
+      [41.741, 226.371],
+      [90.637, 226.463],
     ],
     [
       [390, 19],
@@ -322,6 +325,26 @@ export function crowd(world, asset, data) {
     [
       [-9, -109],
       [-9, -141],
+    ],
+    [
+      [114.38, 207.231],
+      [123.482, 255.13],
+    ],
+    [
+      [103.718, 200.068],
+      [87.445, 251.473],
+    ],
+    [
+      [43.283, 214.237],
+      [80.921, 214.275],
+    ],
+    [
+      [60.517, 232.916],
+      [60.517, 212.384],
+    ],
+    [
+      [69.977, 260.321],
+      [62.564, 251.576],
     ],
     ...paths.filter(() => rand() < 0.36).slice(0, 85),
   ]) {
@@ -360,6 +383,7 @@ export function crowd(world, asset, data) {
       n.t = (n.t + (dt * n.speed) / n.len) % 2;
       const k = 1 - Math.abs(1 - n.t);
       o.position.set(a[0] + (b[0] - a[0]) * k, 0, a[1] + (b[1] - a[1]) * k);
+      o.position.y = groundY(o.position.x, o.position.z);
       o.visible = Math.hypot(o.position.x - p.x, o.position.z - p.z) < 93;
       if (o.visible) {
         o.rotation.y =

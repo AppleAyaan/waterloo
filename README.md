@@ -16,6 +16,12 @@ Start at the Davis Centre. Walk straight toward the red entrance structure to fi
 
 On phones, rotate to landscape. Move or steer with the left stick and look around with the right one. Tap Run to toggle sprinting. The Wave button turns gold when an action is available. On a scooter, push the left stick forward to accelerate, hold Brake to stop and tap Park. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
 
+## Dana Porter Library
+
+Start at Dana Porter Library in the map. Walk up the stairs or follow the switchback ramp onto the patio. Both door lanes open onto floor 2. Find Browsers Café to the right and circulation to the left. Continue past the desk toward the blue chairs and turn left to find two elevators. Press E or tap **Use elevator** to ride to any public floor. The staircases on either side of the core reach floors 1–10. The front stair beside the café connects the three lower public floors.
+
+Try the microform reader on 1, the Sims Reading Room on 3, the reflection space on 7 and the group tables on 10. The library's [eight public floor maps and photos](public/credits.md#dana-porter-and-the-arts-quad) informed the layout. Staff floors, service areas and restricted collections stay closed. Room dimensions, step counts and interior fittings are approximate.
+
 ## From Mathematics to the Student Life Centre
 
 From the MC third floor walk north from 3085 and take the dogleg into the green glass bridge. At the SLC end, take the six steps or parallel ramp toward the Black & Gold Room. The central stairs at the food court connect the lower atrium, Brubakers, the bridge level and Lounge on 3. The ground-floor route leads through the multipurpose room to the Great Hall and the ramp beside Flock Stop. There is also a separate lower approach beside the Bike Centre. All 21 SLC service points are searchable on the map. See the [references and limits](public/credits.md#student-life-centre) and [in-game views](docs/views.md#inside-the-student-life-centre).

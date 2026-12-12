@@ -45,6 +45,7 @@ function linear(n) {
 }
 function surface(id, n, scale) {
   const alt = [
+    "pebbled",
     "terrazzo",
     "quartz",
     "humus",
@@ -76,6 +77,7 @@ function surface(id, n, scale) {
 export function prepare() {
   // Each texture repeat covers the capture width in metres from Poly Haven.
   for (const [id, n, scale] of [
+    ["pebbled", "granular_concrete", 2.4],
     ["buff", "yellow_brick", 2],
     ["ironspot", "brick_wall_11", 4],
     ["clay", "red_brick", 1.4],

@@ -1,3 +1,4 @@
+import { ground as libraryDeck } from "./library-floor.js";
 import { union, mainLevel, flex } from "./student-floor.js";
 import { fed, fedDoors } from "./federation-floor.js";
 import { outlets, storefronts } from "./directory.js";
@@ -16,7 +17,7 @@ export const places = [
     -Math.PI / 2,
     "Quantum Nano Centre",
   ],
-  ["LIB", "Dana Porter Library", 62, 215.2, 0, "Dana Porter Library"],
+  ["LIB", "Dana Porter Library", 60.529, 210.84, 0, "Dana Porter Library"],
   ["B2", "Biology 2", -27.79, 28.362, -Math.PI / 2, "Biology 2"],
   ["STC", "Science Teaching Complex", -28.23, 47.954, -Math.PI / 2],
   ["EIT", "Earth Sciences Museum", 171, -14.5, Math.PI],
@@ -56,6 +57,8 @@ export const places = [
 }));
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
+byId.LIB.walkIn = [60.529, 201.178];
+byId.LIB.walkHeight = libraryDeck;
 byId.MC.walkIn = [63.45, -76.52];
 byId.QNC.walkIn = [-19.718, -33.112];
 byId.B2.walkIn = [-24.317, 28.372];
@@ -104,7 +107,7 @@ export function arrival(place, exit = false) {
     STC: [20.056, -0.153, -1.934],
     EIT: [24, -0.26, 3.22],
     MC: [22, -0.106, 0],
-    LIB: [43, -0.298, -0.401],
+    LIB: [20.884, -0.127, 0],
     PSE: [28, -0.244, -0.022],
     SLC: [18, -0.172, 0.317],
     PAC: [17, -0.236, 0.288],
