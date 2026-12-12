@@ -80,7 +80,7 @@ By default the browser runs solo. Each invite connects to a separate Cloudflare 
 
 See the [before and after gallery](docs/views.md) and [visual reference study](public/credits.md#visual-reference-study). The main landmarks use separate architectural models over the mapped campus. Building surfaces combine colour, ambient occlusion, roughness and tangent-space normals. A window shader adds interior depth to secondary façades.
 
-Desktop browsers with floating-point render targets use screen-space ambient occlusion, highlight bloom and a colour grade. Touch devices use direct rendering with shadows, environmental reflections and adaptive resolution. The game loads parked cars, bicycles and shrubs after the main assets.
+Desktop browsers with floating-point render targets use screen-space ambient occlusion, highlight bloom and a colour grade. Touch devices use direct rendering with shadows, environmental reflections and adaptive resolution. Signs are rasterized on first view and evicted as you travel. On touch devices the game uses smaller source images from `public/mobile`. To refresh those after a material change, run `node scripts/mobile-materials.mjs` with libwebp installed. The sky uses a solid blue background. The game loads parked cars, bicycles and shrubs after the main assets.
 
 ## Local development
 
@@ -98,6 +98,8 @@ npm test
 npm run play
 npm run verify
 npm run mobile
+npx playwright install webkit
+node scripts/webkit.mjs
 npm run friends
 node scripts/render-work.mjs
 npm run build

@@ -1,3 +1,4 @@
+import { mobileGraphics } from "./render-budget.js";
 import { asset } from "./asset.js";
 import { shopAt } from "./plaza-floor.js";
 import { engineeringLocation } from "./engineering";
@@ -37,7 +38,7 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { prepare, PI } from "./build";
+import { prepare, PI, signs, textures } from "./build";
 import { outdoors, forest } from "./grounds";
 import { human, crowd } from "./people";
 import { Player, delta, clamp, damp } from "./motion";
@@ -66,7 +67,6 @@ let network,
   data,
   map,
   interior = null,
-  sky,
   hemi,
   sun,
   pose,
@@ -129,7 +129,7 @@ function setScene(inside) {
   interior = inside;
   p.indoor = !!inside;
   if (inside && !cache.has(inside.id)) {
-    if (cache.size >= 5) {
+    if (cache.size >= (mobileGraphics ? 2 : 5)) {
       const oldest = cache.keys().next().value;
       const { group } = cache.get(oldest);
       cache.delete(oldest);
@@ -165,7 +165,7 @@ function setScene(inside) {
     });
   world.group.visible = !inside;
   active.group.visible = true;
-  scene.background = inside ? new T.Color(0xc2cace) : sky;
+  scene.background = inside ? new T.Color(0xc2cace) : new T.Color(0x89b9e4);
   hemi.intensity = inside ? 2.5 : 1.34;
   sun.intensity = inside ? 1.45 : 4.1;
   scene.environmentIntensity = inside ? 0.45 : 0.69;
@@ -576,8 +576,7 @@ function controls() {
   });
 }
 function resize() {
-  renderer.setPixelRatio(px);
-  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setDrawingBufferSize(innerWidth, innerHeight, px);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 }
@@ -695,7 +694,7 @@ function view(dt, now) {
   );
   camera.updateProjectionMatrix();
   // Snap in the light's own XY plane so stationary edges keep the same shadow texels.
-  const step = 86 / sun.shadow.mapSize.x;
+  const step = (2 * sun.shadow.camera.right) / sun.shadow.mapSize.x;
   const aim = sun.target.position.set(p.x, p.y, p.z);
   const along = aim.dot(lightX),
     up = aim.dot(lightY);
@@ -747,6 +746,18 @@ let last = 0,
   measure = 0,
   ui = 0;
 const fixed = 1 / 90;
+// Apply the range limits on the first frame, too. Even a single uncapped
+// render uploads signs and geometry across the whole campus.
+function refreshVisibility() {
+  world.visibility(camera.position, mobileGraphics);
+  for (const group of world.details) group(camera.position, mobileGraphics);
+  for (const o of world.group.children)
+    if (o.userData.range && !o.userData.perInstance) {
+      o.visible =
+        o.userData.center.distanceToSquared(camera.position) <
+        o.userData.range ** 2;
+    }
+}
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) * 0.001);
@@ -793,20 +804,11 @@ function frame(now) {
   if (now - ui > 100) {
     ui = now;
     hud();
-    if (!interior) world.visibility(camera.position, touchUI.matches);
-    if (!interior) {
-      for (const group of world.details)
-        group(camera.position, touchUI.matches);
-      for (const o of world.group.children)
-        if (o.userData.range && !o.userData.perInstance) {
-          o.visible =
-            o.userData.center.distanceToSquared(camera.position) <
-            o.userData.range ** 2;
-        }
-    }
+    if (!interior) refreshVisibility();
   }
-  if (!interior) world.sight(touchUI.matches);
+  if (!interior) world.sight(mobileGraphics);
   renderFrame(scene);
+  signs.finish();
   measure += dt;
   frames++;
   if (measure > 2) {
@@ -814,7 +816,7 @@ function frame(now) {
       old = px;
     if (fps < 44) px = Math.max(0.7, px - 0.16);
     else if (fps > 57)
-      px = Math.min(devicePixelRatio, touchUI.matches ? 1.4 : 1.55, px + 0.08);
+      px = Math.min(devicePixelRatio, mobileGraphics ? 1.2 : 1.55, px + 0.08);
     if (px !== old) resize();
     if (import.meta.env.DEV)
       window.stats = {
@@ -839,7 +841,7 @@ async function init() {
   scene = new T.Scene();
   scene.fog = new T.FogExp2(0xe6d8c7, 0.0055);
   camera = new T.PerspectiveCamera(54, 1, 0.16, 420);
-  px = Math.min(devicePixelRatio, touchUI.matches ? 1.1 : 1.35);
+  px = Math.min(devicePixelRatio, mobileGraphics ? 1 : 1.35);
   resize();
   addEventListener("resize", resize);
   renderer.shadowMap.enabled = true;
@@ -851,16 +853,17 @@ async function init() {
   camera.layers.enable(2);
   sun.shadow.camera.layers.enable(1);
   sun.castShadow = true;
+  const span = mobileGraphics ? 32 : 43;
   Object.assign(sun.shadow.camera, {
-    left: -43,
-    right: 43,
-    top: 43,
-    bottom: -43,
+    left: -span,
+    right: span,
+    top: span,
+    bottom: -span,
     near: 0.5,
-    far: 165,
+    far: mobileGraphics ? 129 : 165,
   });
   sun.shadow.camera.updateProjectionMatrix();
-  const resolution = touchUI.matches ? 1024 : 2048;
+  const resolution = mobileGraphics ? 1024 : 2048;
   sun.shadow.mapSize.set(resolution, resolution);
   sun.shadow.normalBias = 0.023;
   sun.shadow.radius = 2.15;
@@ -871,16 +874,15 @@ async function init() {
     .setKTX2Loader(ktx)
     .setMeshoptDecoder(MeshoptDecoder);
   prepare();
-  renderFrame = film(renderer, camera, touchUI.matches);
+  renderFrame = film(renderer, camera, mobileGraphics);
   let done = 0;
   const load = (name) =>
     loader.loadAsync(asset("/" + name + ".glb")).then((o) => {
       $("progress").style.setProperty("--p", ++done * 15 + 12 + "%");
       return o;
     });
-  const [geo, env, buildings, student, npc, ...trees] = await Promise.all([
+  const [geo, buildings, student, npc, ...trees] = await Promise.all([
     fetch(asset("/campus.json")).then((r) => r.json()),
-    new T.TextureLoader().loadAsync(asset("/sky.webp")),
     loadModels(loader),
     ...[
       "student",
@@ -910,12 +912,9 @@ async function init() {
     ],
   ]);
   data = geo;
-  sky = env;
-  sky.mapping = T.EquirectangularReflectionMapping;
-  sky.colorSpace = T.SRGBColorSpace;
-  scene.environment = sky;
-  scene.backgroundIntensity = 1.42;
-  scene.backgroundRotation.y = -0.29;
+  // One small reflection source for all materials. The sky itself is a
+  // solid clear colour, so it needs no cube conversion or HDR framebuffer.
+  scene.environment = textures.glass.envMap;
   scene.environmentRotation.y = -0.29;
   world = outdoors(data);
   mathHall = installMath(world);
@@ -966,10 +965,15 @@ async function init() {
   hud();
   pose(0);
   view(0.016, performance.now());
-  world.visibility(camera.position, touchUI.matches);
-  for (const group of world.details) group(camera.position, touchUI.matches);
+  mathHall(p);
+  libraryHall.update(p);
+  studentHall(p);
+  doors(p, 0, network.peers);
+  refreshVisibility();
+  world.sight(mobileGraphics);
   world.track(0, p, tone);
   renderFrame(scene);
+  signs.finish();
   $("loading").style.opacity = 0;
   setTimeout(() => $("loading").remove(), 400);
   last = performance.now();

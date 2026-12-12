@@ -1,4 +1,5 @@
 import { point, length as islandLength } from "./island.js";
+import { mobileGraphics } from "./render-budget.js";
 import { outlets } from "./directory";
 import { byId, places, scooters, distance } from "./places";
 import { width } from "./grounds";
@@ -20,10 +21,11 @@ export function maps(data, player, go, close, notify, peers, actions) {
     ),
   ];
   const cache = document.createElement("canvas");
-  cache.width = cache.height = 2400;
+  const side = mobileGraphics ? 1152 : 2400;
+  cache.width = cache.height = side;
   const g = cache.getContext("2d");
-  g.translate(1200, 1200);
-  g.scale(4 / 3, 4 / 3);
+  g.translate(side / 2, side / 2);
+  g.scale(side / 1800, side / 1800);
   function line(p, c, w = 0) {
     g.beginPath();
     p.forEach(([x, z]) => g.lineTo(x, z));

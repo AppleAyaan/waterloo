@@ -268,9 +268,11 @@ export function distanceBatches(world, batch, kind) {
     const near = lo.distanceToPoint(pos) < range;
     batch.visible = near;
     if (!near) return;
+    // At phone resolution the high-poly rims and upholstery are visible
+    // only on the closest row. Keep the same body silhouette and paint.
     const budget = mobile ? 0.79 : 1;
-    for (const item of parts)
-      item.match(pos, range, first * budget, shadow * budget);
+    const fine = mobile && car ? 5.9 : first * budget;
+    for (const item of parts) item.match(pos, range, fine, shadow * budget);
   });
   batch.userData.perInstance = true;
   const total = batch.children.reduce(

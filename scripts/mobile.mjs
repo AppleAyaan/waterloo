@@ -86,27 +86,28 @@ try {
   await shot("landscape-map");
   await page.locator("#list button").filter({ hasText: "Lazeez" }).tap();
   await page.locator("#travel").tap();
-  await touch("touchStart", move);
-  await page.locator("#use.available").waitFor({ timeout: 8000 });
+  // The storefront is part of the outdoor scene. Walk through the moving
+  // leaves and up to the counter in one gesture.
+  if ((await page.locator("#run").getAttribute("aria-pressed")) !== "true")
+    await page.locator("#run").tap();
+  await touch("touchStart", await pad("#stick", 0, -1, 1));
+  await page
+    .locator("#use.available")
+    .filter({ hasText: "Order" })
+    .waitFor({ timeout: 12000 });
   await touch("touchEnd");
-  await wait(200);
-  await shot("mobile-action");
-  await page.locator("#use").tap();
-  await page.waitForFunction(
-    () =>
-      document.querySelector("#location").textContent === "Lazeez Shawarma" &&
-      document.querySelector("#run").hidden,
+  await wait(240);
+  assert.equal(
+    await page.locator("#location").textContent(),
+    "Lazeez Shawarma",
   );
-  await touch("touchStart", move);
-  await page.locator("#use.available").waitFor({ timeout: 8000 });
-  await touch("touchEnd");
-  await wait(150);
+  await shot("mobile-action");
   await page.locator("#use").tap();
   await page.locator("dialog button").filter({ hasText: "Chicken wrap" }).tap();
   await page.getByText("2 lines", { exact: true }).tap();
   assert.equal(await page.locator("#cash").innerText(), "$15.50");
   await page.locator("#pause").tap();
-  await page.getByText("Return outside", { exact: true }).tap();
+  await page.getByText("Back to Davis Centre", { exact: true }).tap();
   await rotate(667, 320);
   await shot("small");
   await touch("touchStart", await pad("#stick", 1, 0, 1));

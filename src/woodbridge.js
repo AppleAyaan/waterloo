@@ -112,6 +112,7 @@ function display(b, list) {
     2048,
   );
   const print = group.material.map;
+  const preparePrint = group.material.onBeforeRender;
   group.material.dispose();
   group.material = new MeshStandardMaterial({
     map: print,
@@ -119,6 +120,7 @@ function display(b, list) {
     roughness: 0.602,
     alphaTest: 0.32,
   });
+  group.material.onBeforeRender = preparePrint;
   group.userData.range = 29;
 }
 export function woodbridgeHall(b, data) {

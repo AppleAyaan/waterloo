@@ -1,4 +1,9 @@
-import { asset } from "./asset.js";
+import {
+  bitmapSize,
+  panelCache,
+  mobileGraphics,
+  materialPath,
+} from "./render-budget.js";
 import { glazing } from "./glazing";
 import * as T from "three";
 import { Walls } from "./motion";
@@ -15,12 +20,19 @@ export function rand() {
   seed = (seed * 16807) % 2147483647;
   return seed / 2147483647;
 }
-export function canvas(w, h, draw) {
+export const signs = panelCache((mobileGraphics ? 4 : 24) * 1024 * 1024);
+function raster(w, h, draw, panel) {
   const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  draw(c.getContext("2d"), w, h);
-  const tx = new T.CanvasTexture(c);
+  const [width, height] = bitmapSize(w, h, mobileGraphics, panel);
+  c.width = width;
+  c.height = height;
+  const context = c.getContext("2d");
+  context.scale(width / w, height / h);
+  draw(context, w, h);
+  return c;
+}
+export function canvas(w, h, draw) {
+  const tx = new T.CanvasTexture(raster(w, h, draw, false));
   tx.colorSpace = T.SRGBColorSpace;
   tx.anisotropy = 4;
   return tx;
@@ -32,7 +44,7 @@ const quad = new T.PlaneGeometry(),
   white = 0xffffff;
 const temp = new T.Object3D();
 export const texture = (name) => {
-  const t = new T.TextureLoader().load(asset("/" + name + ".webp"));
+  const t = new T.TextureLoader().load(materialPath(name));
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 4;
@@ -402,7 +414,12 @@ export class Build {
     );
   }
   panel(x, y, z, w, h, rot, draw, px = 512) {
-    const map = canvas(px, Math.max(48, Math.round((px * h) / w)), draw);
+    const height = Math.max(48, Math.round((px * h) / w));
+    // The tiny live floor display in the DP elevators is edited in place.
+    const lazy = px > 128 || height > 128;
+    const map = lazy ? new T.CanvasTexture(null) : canvas(px, height, draw);
+    map.colorSpace = T.SRGBColorSpace;
+    map.anisotropy = mobileGraphics ? 2 : 4;
     const mesh = new T.Mesh(
       new T.PlaneGeometry(w, h),
       new T.MeshBasicMaterial({
@@ -412,6 +429,12 @@ export class Build {
         side: T.DoubleSide,
       }),
     );
+    if (lazy) {
+      const create = () => raster(px, height, draw, true);
+      // Cloned scooters share their decal material. Bind to that
+      // material so every copy still participates in the cache.
+      mesh.material.onBeforeRender = () => signs.use(map, create);
+    }
     mesh.rotation.y = rot;
     mesh.position.set(x, y + this.datum, z);
     mesh.userData.range = Math.min(160, 36 + w * 17);
