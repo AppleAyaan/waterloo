@@ -1,0 +1,36 @@
+// Only use on outward-wound single panes in a room with an actual interior.
+// The two sides see different relative brightness. The reflection of an
+// illuminated sky dominates from the pavement, while a dark interior gives
+// only a faint reflection when looking out. No framebuffer refraction pass.
+const finishes = {
+  "Engineering vision": [0x90b6c5, 0.134, 0.48, 1.17],
+  "Porter clear lights": [0x8baeba, 0.121, 0.53, 1.13],
+};
+export const visionNames = Object.keys(finishes);
+
+export function visionGlass(base, name) {
+  const [colour, inside, outside, strength] = finishes[name];
+  const pane = base.clone();
+  pane.name = name;
+  pane.color.set(colour);
+  pane.opacity = inside;
+  pane.envMapIntensity = strength;
+  pane.metalness = 0.49;
+  pane.roughness = 0.108;
+  pane.forceSinglePass = true;
+  pane.depthWrite = false;
+  pane.customProgramCacheKey = () => "clear-light";
+  pane.onBeforeCompile = (shader) => {
+    shader.uniforms.exteriorOpacity = { value: outside };
+    shader.fragmentShader =
+      "uniform float exteriorOpacity;\n" +
+      shader.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `float paneDot = abs(dot(normalize(vViewPosition), normal));
+        float grazing = pow(clamp(1.0 - paneDot, 0.0, 1.0), 4.0);
+        diffuseColor.a = mix(gl_FrontFacing ? exteriorOpacity : opacity, 0.88, grazing);
+        #include <opaque_fragment>`,
+      );
+  };
+  return pane;
+}

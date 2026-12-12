@@ -73,7 +73,7 @@ function heightFace(b, pts, material) {
     [0, 2, 1, 0, 3, 2],
   );
 }
-function terrace(b) {
+function banks(b) {
   const path = t.path;
   const steps = t.quartz;
   function join(a, d, lo, hi, y, h, m = path) {
@@ -201,6 +201,8 @@ function terrace(b) {
       d = tail[i];
     apron(a, 264.618, d, 270.63, i === 1 ? t.grass : path);
   }
+}
+function terrace(b) {
   b.walls.add([30.82, 228.35], [56.942, 228.35], 0.078, false);
   // Stainless barrier on the raised edge of the long parallel ramp.
   const rise = (x) => quadY(x, 227);
@@ -727,9 +729,10 @@ function inlaidBrick() {
   };
   return mat;
 }
-export function artsQuad(b) {
-  terrace(b);
-  circuits(b);
+// This surface fills the cut in the campus ground. It stays visible
+// from high windows when distance culling drops railings and furniture.
+export function quadSurface(b) {
+  banks(b);
   b.floor(
     [
       [57.89, 219.675],
@@ -815,6 +818,10 @@ export function artsQuad(b) {
   strip(110.293, 185.684, 119.072, 227.549, 5.187, 0.044);
   strip(118.392, 224.223, 124.584, 259.215, 5.249, 0.047);
   strip(108.252, 189.058, 86.184, 257.627, 5.603, 0.049);
+}
+export function artsQuad(b) {
+  terrace(b);
+  circuits(b);
   for (const [x, z] of [
     [68.5, 229.2],
     [83.933, 237.18],

@@ -75,8 +75,11 @@ export async function offlineWorld({ withBuildings = false } = {}) {
             });
         },
       };
+      const subset = Array.isArray(withBuildings)
+        ? Object.fromEntries(withBuildings.map((id) => [id, models[id]]))
+        : models;
       world.group.add(
-        ...(await loadModels(loader, models, { hasDistant: true })),
+        ...(await loadModels(loader, subset, { hasDistant: true })),
       );
     }
     return { world, doors, textures, davisLift, library };

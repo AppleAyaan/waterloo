@@ -1,0 +1,97 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { DoubleSide, Raycaster, Vector3 } from "three";
+import { offlineWorld } from "../scripts/offline-world.mjs";
+import { levels } from "../src/library-floor.js";
+import { axes } from "../src/plan.js";
+
+const { world, library } = await offlineWorld({ withBuildings: ["LIB"] });
+world.group.updateMatrixWorld(true);
+const ray = new Raycaster();
+ray.layers.enableAll();
+function surfaces(names) {
+  const set = [];
+  for (const g of world.group.children)
+    if (names.includes(g.name))
+      g.traverseVisible((o) => {
+        if (o.isMesh) set.push(o);
+      });
+  return set;
+}
+
+function through(set, eye, end, expected) {
+  const target = new Vector3(...end);
+  ray.ray.origin.set(...eye);
+  ray.far = ray.ray.origin.distanceTo(target);
+  ray.ray.direction.subVectors(target, ray.ray.origin).normalize();
+  const hits = ray.intersectObjects(set, false);
+  const records = hits.map((h) => h.object.userData.surface ?? h.object.name);
+  assert.deepEqual(
+    records,
+    expected,
+    "Window ray from " + eye.join(",") + " through " + records.join(","),
+  );
+  for (const { object, face } of hits) {
+    assert.equal(object.material.side, DoubleSide);
+    assert.ok(object.material.transparent && object.material.opacity < 0.32);
+    assert.ok(!object.material.depthWrite && !object.castShadow);
+    // The shader applies the stronger reflection to the exterior only.
+    assert.ok(
+      face.normal
+        .clone()
+        .transformDirection(object.matrixWorld)
+        .dot(ray.ray.direction) > 0.9,
+    );
+  }
+}
+test("Dana Porter keeps all four slot elevations clear above the desks, with one pane at seated and standing height", () => {
+  for (const n of [6, 7, 8, 9, 10]) {
+    const h = levels[n];
+    library.update({ x: 62, z: 190, y: h });
+    const set = surfaces(["LIB", "LIB Stacks " + n, "LIB Plate " + n]);
+    for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+      const { point } = axes(62.16, 189.62, a);
+      for (let k = -11; k <= 11; k++) {
+        const [x, z] = point(k * 1.37, 15.116);
+        const [u, v] = point(k * 1.37, 16.75);
+        for (const height of [1.239, 1.654])
+          through(
+            set,
+            [x, h + height, z],
+            [u, h + height, v],
+            ["Porter clear lights"],
+          );
+      }
+    }
+  }
+});
+
+test("The DP courtyard glazing and the third-floor reading light have no opaque backing", () => {
+  for (const [n, x, z, v] of [
+    [2, 76.445, 208.756, 211.07],
+    [3, 67.105, 212.67, 214.732],
+  ]) {
+    const y = levels[n];
+    library.update({ x, z, y });
+    through(
+      surfaces([
+        "LIB",
+        "LIB Plate " + n,
+        n === 2 ? "LIB Foyer" : "LIB Journals",
+      ]),
+      [x, y + 1.595, z],
+      [x, y + 1.595, v],
+      ["Porter clear lights"],
+    );
+  }
+});
+
+test("The recessed paths in the Arts Quad remain below DP when ground-level furniture is culled", () => {
+  library.update({ x: 63.53, z: 203, y: levels[10] });
+  ray.ray.origin.set(63.53, levels[10] + 1.65, 204.62);
+  ray.ray.direction.set(-7.41, -32.8, 54.76).normalize();
+  ray.far = 67;
+  const hits = ray.intersectObjects(surfaces(["LIB Quad surface"]), false);
+  assert.ok(hits.length > 0);
+  assert.ok(Math.abs(hits[0].point.y) < 0.21);
+});

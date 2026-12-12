@@ -1,3 +1,4 @@
+import { visionNames, visionGlass } from "./vision-glass.js";
 import { asset } from "./asset.js";
 import { finishPlaza } from "./plaza-finishes";
 import { graphiteFloor } from "./woodbridge-finish";
@@ -466,6 +467,8 @@ export async function loadModels(
           o.material.emissive.set(0x992409);
           o.material.emissiveIntensity = 0.85;
         }
+        if (visionNames.includes(name))
+          o.material = visionGlass(textures.atrium, name);
         if (name === "Atrium laminate" || name === "Heated glazing") {
           o.material = textures.atrium.clone();
           if (code === "DC") {
@@ -524,6 +527,7 @@ export async function loadModels(
         )
           finishPlaza(o, name, textures, code);
         o.castShadow = ![
+          ...visionNames,
           "Plaza storefront",
           "Amber film",
           "E3 bridge glass",

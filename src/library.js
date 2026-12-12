@@ -3,7 +3,7 @@ import { lower } from "./library-lower";
 import { foyer } from "./library-main";
 import { tower } from "./library-stacks";
 import { Build } from "./build";
-import { artsQuad } from "./arts-quad";
+import { artsQuad, quadSurface } from "./arts-quad";
 import { peristyle } from "./library-terrace";
 import { libraryLift } from "./library-lift";
 import { levels, ground, wells } from "./library-floor";
@@ -24,6 +24,7 @@ export function installLibrary(world) {
     world.group.add(group);
     groups.push({ group, labels, near });
   }
+  make("Quad surface", 0, walls, () => true, quadSurface);
   make(
     "Arts Quad",
     0,
