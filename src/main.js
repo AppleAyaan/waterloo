@@ -16,7 +16,7 @@ import { qLocation } from "./quantum-floor";
 import { scienceLocation } from "./science-floor";
 import { fedLocation } from "./federation-floor";
 import { healthLocation } from "./health-floor";
-import { inAtrium } from "./engineering";
+import { e7Location } from "./engineering-floor";
 import { multiplayer } from "./multiplayer";
 import { installDoors } from "./doors";
 import { chemistryLabel, inTunnel, wellAt } from "./chemistry-floor";
@@ -405,8 +405,6 @@ function proximity() {
     );
     if (place && distance(place, p) < (place.store ? 2.44 : 3.6))
       offer("Enter " + place.interior, () => enter(place));
-    if (!action && distance(p, { x: 398, z: -14.7 }) < 2.8)
-      offer("Study in the atrium", () => study("PSE", "Study in the atrium"));
     if (!action) {
       let closest = Infinity;
       for (const zone of world.actions) {
@@ -597,6 +595,7 @@ function view(dt, now) {
     upperLabel(p.x, p.z, p.y) ||
     inMath(p.x, p.z) ||
     chemistryLabel(p.x, p.z, p.y) ||
+    e7Location(p.x, p.z, p.y) ||
     inDavis(p.x, p.z, p.y) ||
     healthLocation(p.x, p.z) ||
     qLocation(p.x, p.z, p.y) ||
@@ -629,6 +628,9 @@ function view(dt, now) {
     ),
     p.z + cos * cp * r,
   );
+  if (!interior && e7Location(p.x, p.z, p.y)) {
+    camera.position.y = Math.min(camera.position.y, p.y + 2.414);
+  }
   if (!interior && chemistryLabel(p.x, p.z, p.y)) {
     const cam = camera.position;
     if (inTunnel(p.x, p.z, p.y)) {
@@ -705,7 +707,7 @@ function hud() {
     davisLocation(p.x, p.z, p.y) ||
     healthLocation(p.x, p.z) ||
     fedLocation(p.x, p.z) ||
-    (inAtrium(p.x, p.z) && "Pearl Sullivan Engineering · Atrium") ||
+    e7Location(p.x, p.z, p.y) ||
     (mcDoors.some((d) => distance(d, p) < 8) && byId.MC.name) ||
     (distance(near, p) < 72 ? near.name : "University of Waterloo");
   if ($("location").textContent !== text) $("location").textContent = text;

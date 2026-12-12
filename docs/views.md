@@ -179,3 +179,17 @@ The approach from the relocated sign leads to the paired door banks. Continue th
 ![Checkerboard at the north stair](views/C2-hall.jpg)
 
 ![Bridge from C2 level three to Davis level two](views/C2-bridge.jpg)
+
+## Pearl Sullivan Engineering (E7)
+
+![North approach to the folded stair](views/psemain.jpg)
+
+![Looking over the red return](views/pseabove.jpg)
+
+![Robots behind the folding glass doors](views/pserobot.jpg)
+
+![Conrad School at the light well](views/pseconrad.jpg)
+
+![Event Space in its banquet layout](views/psevent.jpg)
+
+![Snacks and coolers in room 1416](views/psecoffee.jpg)

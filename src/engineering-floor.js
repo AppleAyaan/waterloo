@@ -1,0 +1,362 @@
+import { flight, stairEdges } from "./levels.js";
+
+// Perkins&Will plans. Stations are measured on the 2000 px drawings
+// relative to the crop at (366, 440). East and south are scaled separately
+// against the outside faces of the two wings. Coordinates refer to the
+// walking surface. Local north differs from campus north by 1.31 degrees.
+const dx = 0.0755468,
+  dz = 0.07315,
+  c = 0.99974,
+  s = 0.0228,
+  scale = c * c + s * s;
+export const rotation = Math.atan2(s, c);
+export const X = (u) => 365.14 + dx * (u - 35.276);
+export const Z = (v) => -75.907 + dz * (v - 6.12);
+export const sitePoint = (x, z) => [
+  365.14 + c * (x - 365.14) + s * (z + 32.37),
+  -32.37 + c * (z + 32.37) - s * (x - 365.14),
+];
+export const planPoint = (x, z) => [
+  365.14 + (c * (x - 365.14) - s * (z + 32.37)) / scale,
+  -32.37 + (c * (z + 32.37) + s * (x - 365.14)) / scale,
+];
+export const station = (u, v) => sitePoint(X(u), Z(v));
+export function drawing(x, z) {
+  const [a, b] = planPoint(x, z);
+  return [35.276 + (a - 365.14) / dx, 6.12 + (b + 75.907) / dz];
+}
+export const levels = [0.059, 4.24, 8.61, 12.98, 17.35, 21.72, 26.09];
+const [ground, second] = levels;
+const north = Math.PI,
+  east = Math.PI / 2,
+  south = 0;
+function door(name, u, v, angle, internal = false, span = 26, y = ground) {
+  const [x, z] = station(u, v);
+  return {
+    building: "PSE",
+    name,
+    x,
+    z,
+    y,
+    angle: angle + rotation,
+    width: span * (angle === east ? dz : dx),
+    internal,
+  };
+}
+// The booking plans show two pairs at the east vestibule. The published
+// architectural ground plan shows a longer bank than the fitted building.
+export const e7Doors = [
+  ...[520, 552].flatMap((u) => [
+    door("North court", u, 102, north),
+    door("North lobby", u, 153, north, true),
+  ]),
+  ...[577, 617].flatMap((v) => [
+    door("East walk", 947, v, east),
+    door("East lobby", 887, v, east, true),
+  ]),
+  door("South walk", 468, 1007, south),
+  door("South lobby", 468, 963, south, true),
+  door("1416", 531, 963, south, true, 30),
+];
+
+// The first flight crosses the donor wall. Level 2 has two parallel flights
+// above the first, then the red stairs alternate sides of the central link.
+// Each landing has its own height even where several coincide in plan.
+const point = (u, v, y) => {
+  const [x, z] = station(u, v);
+  return [x, y, z];
+};
+const steps = (u, v, y, t, h, n = 13, pad = 0) =>
+  flight(point(u, v, y), point(u, t, h), dx * 24, n, pad);
+export const firstClimb = steps(485, 393, ground, 553, second, 24, 3.31);
+export const redStairs = [
+  // lower level, ascend at, return at, bridge edge, turn, outside edge
+  [2, 511, 485, 553, 503, 472],
+  [3, 485, 511, 686, 742, 766],
+  [4, 511, 485, 611, 556, 531],
+  [5, 485, 511, 686, 742, 766],
+  [6, 553, 579, 686, 742, 766],
+].map(([level, a, b, edge, turn, end]) => {
+  const low = levels[level - 1],
+    high = levels[level],
+    mid = (low + high) / 2;
+  return {
+    level,
+    a,
+    b,
+    edge,
+    turn,
+    end,
+    low,
+    high,
+    mid,
+    l: Math.min(a, b) - 12,
+    r: Math.max(a, b) + 12,
+    up: steps(a, edge, low, turn, mid),
+    back: steps(b, turn, mid, edge, high),
+  };
+});
+export const redFlights = [
+  firstClimb,
+  ...redStairs.flatMap((r) => [r.up, r.back]),
+];
+
+// Segments are traced independently for each landing. The two short links
+// overlook the pitch and event rooms. They end one storey below Faculty Hall.
+export const guards = [
+  [],
+  [
+    [460, 185, 605, 185],
+    [460, 185, 460, 553],
+    [460, 553, 473, 553],
+    [523, 553, 605, 553],
+    [778, 597, 868, 597],
+    [868, 597, 868, 642],
+    [868, 642, 778, 642],
+    [778, 642, 778, 597],
+  ],
+  [
+    [436, 611, 473, 611],
+    [473, 611, 473, 553],
+    [497, 553, 497, 611],
+    [497, 611, 605, 611],
+    [436, 686, 473, 686],
+    [497, 686, 605, 686],
+  ],
+  [
+    [436, 611, 499, 611],
+    [523, 611, 605, 611],
+    [436, 686, 499, 686],
+    [523, 686, 605, 686],
+  ],
+  [
+    [436, 611, 473, 611],
+    [497, 611, 605, 611],
+    [436, 686, 473, 686],
+    [497, 686, 605, 686],
+  ],
+  [
+    [436, 611, 605, 611],
+    [436, 686, 499, 686],
+    [523, 686, 541, 686],
+    [565, 686, 605, 686],
+  ],
+  [
+    [540, 611, 605, 611],
+    [540, 611, 540, 686],
+    [540, 686, 567, 686],
+    [591, 686, 605, 686],
+  ],
+];
+for (let n = 2; n <= 5; n++)
+  for (const v of [153, 185, 969, 1003]) guards[n].push([436, v, 605, v]);
+
+// Each break in the long walls is a real connection across a lobby,
+// vestibule or office spine, in the same coordinate frame as the model.
+const groundPlan = [
+  [493, 102, 493, 176, 463, 176, 463, 550, 436, 550, 436, 963, 455, 963],
+  [481, 963, 516, 963],
+  [546, 963, 564, 963, 564, 743, 436, 743],
+  [497, 963, 497, 793, 436, 793],
+  [497, 793, 497, 743],
+  [436, 963, 436, 1007, 455, 1007],
+  [481, 1007, 601, 1007, 601, 1254, 1008, 1254, 1008, 685, 947, 685],
+  [436, 102, 507, 102],
+  [533, 102, 539, 102],
+  [565, 102, 601, 102, 601, 6, 1008, 6, 1008, 555, 947, 555],
+  [436, 153, 507, 153],
+  [533, 153, 539, 153],
+  [565, 153, 1008, 153],
+  [605, 185, 797, 185, 797, 315, 605, 315, 605, 185],
+  [605, 401, 797, 401, 797, 555, 605, 555, 605, 401],
+  [838, 185, 1008, 185],
+  [838, 185, 838, 555, 887, 555],
+  [605, 685, 680, 685, 680, 808, 605, 808, 605, 685],
+  [605, 808, 605, 963, 601, 963, 601, 1007],
+  [908, 685, 908, 830, 680, 830, 680, 808],
+  [908, 685, 947, 685],
+  [887, 555, 947, 555],
+  [887, 685, 947, 685],
+  ...[887, 947].flatMap((u) => [
+    [u, 555, u, 564],
+    [u, 590, u, 604],
+    [u, 630, u, 685],
+  ]),
+  // Low headroom under the foot of the red stair, then an open crossing.
+  [473, 393, 473, 492, 497, 492, 497, 393],
+  [436, 102, 418, 102],
+  [436, 1007, 418, 1007],
+];
+// Level 2 opens out to Pitch and Event, 3–6 connect to E5, 7 ends
+// in a short landing high above the atrium.
+export function e7Walls(walls) {
+  const line = (layer, p, high = true, r = 0.042) => {
+    for (let k = 2; k < p.length; k += 2)
+      layer.add(station(p[k - 2], p[k - 1]), station(p[k], p[k + 1]), r, high);
+  };
+  const full = walls.between(-0.815, 1.24);
+  line(full, [435, -255, 435, 102]);
+  line(full, [435, -255, 415, -255]);
+  for (const u of [507, 565]) full.add(station(u, 94), station(u, 94), 0.081);
+  full.add(station(997, 667), station(997, 667), 0.447);
+  for (const u of [474, 536, 598, 660, 722, 784, 846, 908])
+    for (const v of [-251, -216]) full.add(station(u, v), station(u, v), 0.098);
+  for (const [u, v] of [
+    [619, -69],
+    [705, -69],
+    [789, -69],
+    [880, -69],
+  ])
+    line(full, [u - 23, v, u + 23, v], false, 0.391);
+  for (const p of groundPlan) line(full, p);
+  const obstacle = (wall, l, r, n, b, high = false) =>
+    line(wall, [l, n, r, n, r, b, l, b, l, n], high, 0.018);
+  for (const a of [
+    [497, 509, 793, 888],
+    [508, 552, 747, 764],
+    [554, 564, 777, 914],
+    [531, 543, 795, 862],
+    [533, 545, 875, 897],
+    [498, 515, 908, 950],
+    [551, 561, 926, 960],
+    [536, 541, 936, 939],
+    [556, 577, 249, 287],
+    [556, 577, 353, 391],
+    [546, 565, 457, 492],
+    [455, 471, 650, 699],
+    [533, 550, 654, 698],
+  ])
+    obstacle(full, ...a);
+  for (const [u, v] of [
+    [493, 110],
+    [493, 174],
+    [605, 191],
+    [605, 310],
+    [605, 429],
+    [605, 550],
+    [605, 691],
+    [605, 768],
+    [605, 887],
+    [704, 550],
+    [843, 550],
+    [493, 691],
+  ])
+    full.add(station(u, v), station(u, v), 0.341);
+  for (let n = 1; n < 7; n++) {
+    const y = levels[n],
+      floor = walls.between(y - 0.89, y + 1.12);
+    for (const guard of guards[n])
+      line(floor, guard, guard[0] === 460 && guard[2] === 460);
+    if (n === 1) {
+      line(floor, [436, 44, 605, 44, 605, 153]);
+      line(floor, [436, 44, 436, 1045, 605, 1045, 605, 1003]);
+      line(floor, [605, 185, 605, 553, 675, 553]);
+      line(floor, [605, 685, 605, 969]);
+      for (const [u, v] of eventTables)
+        floor.add(station(u, v), station(u, v), 1.224, false);
+      for (const a of [
+        [470, 558, 65, 122],
+        [570, 581, 67, 121],
+        [595, 605, 68, 139],
+        [436, 443, 72, 107],
+        [688, 732, 533, 552],
+        [888, 931, 571, 584],
+        [888, 931, 652, 665],
+      ])
+        obstacle(floor, ...a);
+    } else {
+      if (n !== 6) {
+        line(floor, [436, 153, 436, 185]);
+        line(floor, [436, 611, 436, 686]);
+        line(floor, [436, 969, 436, 1003]);
+        line(floor, [605, 185, 638, 185, 638, 553, 605, 553, 605, 611]);
+        line(floor, [605, 686, 605, 969]);
+      } else {
+        line(floor, [605, 611, 605, 553, 672, 553, 672, 185]);
+        line(floor, [605, 686, 672, 686, 672, 969]);
+        line(floor, [605, 153, 605, 185, 672, 185]);
+        line(floor, [672, 969, 605, 969, 605, 1003]);
+      }
+    }
+    // Main cross-hall and the four arms around the occupied rooms.
+    line(
+      floor,
+      [
+        605, 153, 672, 153, 672, 69, 940, 69, 940, 553, 969, 553, 969, 685, 940,
+        685, 940, 1208, 672, 1208, 672, 1003, 605, 1003,
+      ],
+    );
+    line(floor, [703, 103, 908, 103, 908, 553, 703, 553, 703, 103]);
+    line(floor, [703, 685, 908, 685, 908, 1175, 703, 1175, 703, 685]);
+    if (n === 1) {
+      line(floor, [605, 185, 672, 185, 672, 553]);
+      line(floor, [605, 685, 672, 685, 672, 969, 605, 969]);
+    } else if (n !== 6) {
+      line(floor, [605, 185, 638, 185]);
+      line(floor, [605, 686, 672, 686, 672, 969, 605, 969]);
+    }
+  }
+  for (const f of redFlights) stairEdges(walls, f);
+  for (const { mid, l, r, turn, end } of redStairs)
+    line(
+      walls.between(mid - 0.64, mid + 0.74),
+      [l, turn, l, end, r, end, r, turn],
+      false,
+      0.054,
+    );
+}
+// E7 2472 banquet layout. Eight rows of three 60-inch rounds.
+export const eventTables = [716, 757, 798, 839, 880, 921, 962, 1003].flatMap(
+  (v) => [
+    [468, v],
+    [518, v],
+    [568, v],
+  ],
+);
+export function e7Y(u, v, x, z, h) {
+  if (u < 436 || u > 1008 || v < 6 || v > 1254) return;
+  if (u < 601 && (v < 44 || v > 1045)) return;
+  if (u < 601 && h < 1.84 && (v < 102 || v > 1007)) return;
+  if (u > 947 && v > 555 && v < 685 && h < 1.84) return;
+  if (u > 472 && u < 592 && v > 392 && v < 767) {
+    for (const f of redFlights) {
+      const value = f.sample(x, z, h);
+      if (value !== undefined) return value;
+    }
+    for (const { l, r, mid, turn, end } of redStairs)
+      if (
+        u >= l &&
+        u <= r &&
+        (v - turn) * (v - end) <= 0.0001 &&
+        Math.abs(h - mid) < 0.16
+      )
+        return mid;
+  }
+  return levels[Math.max(0, Math.min(6, Math.round((h - ground) / 4.33)))];
+}
+export function e7Location(x, z, h) {
+  if (x < 393 || x > 441 || z < -79 || z > 17) return "";
+  const [u, v] = drawing(x, z);
+  if (e7Y(u, v, x, z, h) === undefined) return "";
+  const n = Math.max(1, Math.min(7, Math.round((h - ground) / 4.33) + 1));
+  if (Math.abs(h - levels[n - 1]) > 0.088) return "E7 · Red stair";
+  if (n === 1) {
+    if (u > 497 && u < 564 && v > 743 && v < 963)
+      return "E7 · Engineering C&D · 1416";
+    if (v >= 963 && u < 605) return "E7 · South lobby";
+    if (v <= 153 && u < 605) return "E7 · North lobby";
+    if (u < 605 && v > 401 && v < 553) return "E7 · RoboHub";
+    if (u > 887 && v > 555 && v < 685) return "E7 · East lobby";
+    return "Pearl Sullivan Engineering · Atrium";
+  }
+  if (n === 2) {
+    if (u < 605 && v < 153) return "E7 · Pitch Space";
+    if (u < 605 && v > 686) return "E7 · Event Space";
+    if (u > 605 && v < 686) return "E7 · Conrad School";
+  }
+  if (n >= 3 && u < 606)
+    return n === 7 ? "E7 · Upper landing" : "E5 – E7 · Level " + n + " bridge";
+  return n === 7
+    ? "E7 · Dean’s office"
+    : "Pearl Sullivan Engineering · Level " + n;
+}

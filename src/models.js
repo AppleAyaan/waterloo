@@ -1,3 +1,6 @@
+import { printedGlass } from "./engineering-glass";
+import { snackDisplay } from "./snack-display";
+import { glazing } from "./glazing";
 import { prepareSkyline } from "./skyline";
 import { fixedBounds } from "./static-bounds";
 import { acousticTile } from "./acoustic";
@@ -140,7 +143,17 @@ export async function loadModels(loader) {
               : [2.281, 2.511, 2.838]),
           );
         }
-        if (name === "Honed column" && code !== "C2") {
+        if (name === "Honed column" && (code === "PSE" || code === "E5")) {
+          o.material.normalScale.setScalar(0.041);
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <map_fragment>",
+              `
+            #include <map_fragment>
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.509,.486,.431),.747);`,
+            );
+          };
+        } else if (name === "Honed column" && code !== "C2") {
           o.material.onBeforeCompile = (shader) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <map_fragment>",
@@ -296,6 +309,34 @@ export async function loadModels(loader) {
               );
           };
         }
+        if (name.startsWith("Ceramic • ")) printedGlass(o.material);
+        if (name === "E7 insulated base") {
+          o.material = textures.windows.clone();
+          o.material.color.set(0x74929a);
+          o.material.metalness = 0.56;
+          o.material.envMapIntensity = 0.651;
+          glazing(o.material);
+        }
+        if (name === "Deli wrappers") {
+          o.material.map = snackDisplay();
+          o.material.map.flipY = false;
+          o.material.metalness = 0.084;
+          o.material.roughness = 0.283;
+        }
+        if (name === "Conrad coffers") {
+          o.material.emissive.set(0x002caa);
+          o.material.emissiveIntensity = 1.345;
+        }
+        if (name === "Conrad LED") {
+          o.material.emissive.set(0x338aff);
+          o.material.emissiveIntensity = 3.14;
+        }
+        if (name === "Engineering skylight") {
+          o.material = textures.atrium.clone();
+          o.material.opacity = 0.424;
+          o.material.emissive.set(0xafcee5);
+          o.material.emissiveIntensity = 0.75;
+        }
         if (name === "Amber film") {
           o.material = textures.atrium.clone();
           o.material.color.set(0xb7320e);
@@ -400,6 +441,7 @@ export async function loadModels(loader) {
           "Atrium laminate",
           "Viridian insulating units",
           "Skylight frit",
+          "Engineering skylight",
         ].includes(name);
         o.receiveShadow = true;
         fixedBounds(o);

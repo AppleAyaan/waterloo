@@ -5,6 +5,7 @@ import { science } from "./science";
 import { federation } from "./federation";
 import { pacWalls } from "./pac.js";
 import { mathPerimeter } from "./mc-floor";
+import { pearlSullivan } from "./pearl-sullivan";
 import { engineeringWalls } from "./engineering";
 import { models } from "./models";
 import { arcades, plazaShell } from "./retail";
@@ -224,7 +225,10 @@ export function architecture(b, data) {
       engineeringWalls(b.walls);
       continue;
     }
-    if (code === "PSE") continue;
+    if (code === "PSE") {
+      pearlSullivan(b, data);
+      continue;
+    }
     if (code === "QNC") {
       quantum(b, data);
       continue;

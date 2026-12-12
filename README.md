@@ -16,6 +16,12 @@ Start at the Davis Centre. Walk straight toward the red entrance structure to fi
 
 On phones, rotate to landscape. Move or steer with the left stick and look around with the right one. Tap Run to toggle sprinting. The Wave button turns gold when an action is available. On a scooter, push the left stick forward to accelerate, hold Brake to stop and tap Park. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
 
+## The red stair in Engineering 7
+
+Choose Pearl Sullivan Engineering (E7) on the map. Pass through both banks of glass doors facing the north court. The stair is on your right past the donor panels. It connects all seven levels. At the first landing turn back to climb to 3. Follow the alternating red returns on the central bridges up to 6, then cross the landing to the last pair of flights. On 2 you can pass through the Conrad lobby or head to the banquet tables at the far end.
+
+For Engineering C&D, stay at ground level. Pass the RoboHub and keep left of the long glass storefront. Turn right at the south vestibule to enter room 1416. There is another Engineering C&D in Carl Pollock Hall.
+
 ## Dana Porter Library
 
 Start at Dana Porter Library in the map. Walk up the stairs or follow the switchback ramp onto the patio. Both door lanes open onto floor 2. Find Browsers Café to the right and circulation to the left. Continue past the desk toward the blue chairs and turn left to find two elevators. Press E or tap **Use elevator** to ride to any public floor. The staircases on either side of the core reach floors 1–10. The front stair beside the café connects the three lower public floors.

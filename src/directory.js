@@ -988,6 +988,15 @@ export const outlets = {
     ),
   ],
   B1: [cafe("Science C&D", "223a68", "ddedff", "Croissant", "SciSoc")],
+  PSE: [
+    cafe(
+      "Engineering C&D",
+      "452555",
+      "ead1ff",
+      "Chocolate doughnut",
+      "EngSoc · E7 1416",
+    ),
+  ],
   CPH: [
     cafe("Engineering C&D", "452555", "ead1ff", "Blueberry muffin", "EngSoc"),
   ],

@@ -1,0 +1,274 @@
+import * as T from "three";
+import { station, rotation, levels } from "./engineering-floor";
+import { outlets } from "./directory";
+import { canvas, textures } from "./build";
+
+// Different shades of the same tile set out the Waterloo wordmark.
+// Keep the inlay in a single lit surface under the stair. A transparent
+// sign here would draw on top of the glass guard from the upper links.
+function inlay(b) {
+  const [x, z] = station(532, 359);
+  const width = 10.96,
+    depth = 28.212;
+  const map = canvas(768, 1976, (g, w, h) => {
+    g.fillStyle = "#a7a8a9";
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = "#c4c2bc";
+    for (const [u, v, a, c] of [
+      [0, 0, 3, 6],
+      [3, 6, 2, 2],
+      [3, 8, 4, 6],
+      [7, 0, 5, 10],
+      [18, 0, 6, 7],
+      [28, 7, 8, 1],
+      [5, 17, 7, 4],
+      [1, 14, 3, 10],
+      [15, 14, 7, 6],
+      [27, 13, 10, 16],
+      [9, 19, 3, 10],
+      [0, 24, 12, 4],
+      [15, 28, 5, 9],
+      [0, 35, 6, 7],
+      [22, 38, 13, 5],
+      [7, 44, 10, 12],
+      [2, 56, 9, 14],
+      [13, 52, 7, 7],
+      [25, 54, 5, 3],
+      [28, 50, 9, 6],
+      [29, 61, 6, 14],
+      [0, 73, 3, 8],
+      [29, 81, 7, 14],
+      [13, 77, 3, 16],
+      [3, 87, 9, 3],
+      [22, 89, 7, 5],
+    ])
+      g.fillRect(u * 21, v * 21, a * 21, c * 21);
+    g.fillStyle = "#b7b6b1";
+    g.fillRect(105, 168, 273, 1575);
+    g.save();
+    g.translate(268, 962);
+    g.rotate(-Math.PI / 2);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = "900 206px Arial";
+    g.fillStyle = "#d5d3cd";
+    for (const [i, c] of Array.from("WATERLOO").entries())
+      g.fillText(c, (i - 3.5) * 192, 0, 180);
+    g.restore();
+    for (const j of [5, 17, 29, 41, 53, 65, 77, 89])
+      for (const i of [3, 17, 31]) {
+        g.fillStyle = "#e0dfd7";
+        g.fillRect(i * 21, j * 21, 21, 21);
+      }
+    g.fillStyle = "#716c683b";
+    for (let y = 0; y < h; y += 21) g.fillRect(0, y, w, 1);
+    for (let x = 0; x < w; x += 21) g.fillRect(x, 0, 1, h);
+  });
+  const floor = new T.Mesh(
+    new T.PlaneGeometry(width, depth),
+    new T.MeshStandardMaterial({ map, roughness: 0.372 }),
+  );
+  floor.rotation.set(-Math.PI / 2, rotation, 0, "YXZ");
+  floor.position.set(x, levels[0] + 0.005, z);
+  floor.receiveShadow = true;
+  b.group.add(floor);
+}
+
+export function pearlSullivan(b, data) {
+  engineeringCourts(b, data);
+  const [ground, second] = levels;
+  const [x, z] = station(519, 924);
+  const store = outlets.PSE[0];
+  b.actions.push({
+    x,
+    z,
+    y: ground,
+    name: "Order at " + store.name,
+    store,
+    building: "PSE",
+    face: Math.PI / 2 + rotation,
+  });
+  for (const [u, v, y, name] of [
+    [572, 311, ground, "Study in the atrium"],
+    [552, 730, ground, "Study in the atrium"],
+    [488, 887, second, "Study in the Event Space"],
+    [820, 655, second, "Study at Conrad"],
+  ]) {
+    const [x, z] = station(u, v);
+    b.actions.push({ x, z, y, building: "PSE", name });
+  }
+  inlay(b);
+  function panel(u, v, y, ang, w, h, draw, res = 512) {
+    const [x, z] = station(u, v);
+    const mesh = b.panel(x, y, z, w, h, rotation + ang, draw, res);
+    mesh.material.side = T.FrontSide;
+    return mesh;
+  }
+  // Pale, interrupted lettering across the two outreach rooms.
+  panel(
+    604.61,
+    248.2,
+    1.947,
+    -Math.PI / 2,
+    8.442,
+    1.32,
+    (g, w, h) => {
+      g.font = "300 144px Arial";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillStyle = "#b3aaa397";
+      g.fillText("O U T     R E A C H", w * 0.49, h * 0.51, w * 0.981);
+      g.clearRect(0, h * 0.417, w, h * 0.194);
+      g.fillStyle = "#b3aaa3a2";
+      g.font = "9px Arial";
+      for (let i = 0; i < 4; i++)
+        g.fillText(
+          "WATERLOO ENGINEERING OUTREACH   ".repeat(9),
+          w * 0.5,
+          h * 0.42 + i * 9,
+          w,
+        );
+    },
+    1152,
+  );
+  panel(
+    604.18,
+    475,
+    1.383,
+    -Math.PI / 2,
+    9.123,
+    0.917,
+    (g, w, h) => {
+      g.font = "bold 77px Arial";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillStyle = "#dddace96";
+      g.fillText("R O B O H U B", w * 0.5, h * 0.52, w * 0.912);
+      g.globalCompositeOperation = "destination-out";
+      for (let x = 2; x < w; x += 6)
+        for (let y = 0; y < h; y += 6) {
+          g.beginPath();
+          g.arc(x, y, 1.63, 0, Math.PI * 2);
+          g.fill();
+        }
+    },
+    960,
+  );
+  panel(530, 965.39, 2.897, 0, 2.548, 0.334, (g, w, h) => {
+    g.fillStyle = "#412354";
+    g.fillRect(0, 0, w, h);
+    g.font = "bold 36px Arial";
+    g.fillStyle = "#fff";
+    g.textAlign = "center";
+    g.fillText("Engineering C&D", w * 0.5, h * 0.69, w * 0.94);
+  });
+  panel(
+    794,
+    556.61,
+    second + 1.788,
+    0,
+    3.976,
+    2.231,
+    (g, w, h) => {
+      g.fillStyle = "#171721";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "#2c3144";
+      g.fillRect(6, 6, w / 2 - 9, h / 2 - 9);
+      g.fillStyle = "#542677";
+      g.fillRect(w / 2 + 4, h / 2 + 4, w / 2 - 9, h / 2 - 10);
+      g.fillStyle = "#e5e5eb";
+      g.fillRect(w / 2 + 4, 6, w / 2 - 10, h / 2 - 9);
+      g.fillStyle = "#252637";
+      g.font = "bold 32px Arial";
+      g.fillText("WATERLOO", w * 0.532, 53);
+      g.fillStyle = "#734c88";
+      g.fillRect(w * 0.535, 66, 187, 6);
+      g.fillStyle = "#373344";
+      g.font = "24px Arial";
+      g.fillText("Engineering", w * 0.532, 107);
+      g.fillText("E7   /   Second floor", w * 0.532, 232);
+      g.fillStyle = "#e7e8f8";
+      g.textAlign = "center";
+      g.font = "bold 32px Arial";
+      for (const [i, s] of [
+        "Conrad School",
+        "of Entrepreneurship",
+        "and Business",
+      ].entries())
+        g.fillText(s, w * 0.25, h * 0.69 + i * 35);
+      g.font = "bold 45px Arial";
+      g.fillText("Conrad", w * 0.25, h * 0.259);
+      g.fillText("MBET", w * 0.75, h * 0.778);
+    },
+    1024,
+  );
+}
+// Exterior walks follow the expansion joints, inset beds and two parallel
+// paver strips in the aerial. Keep the road open between E7 and E6.
+function engineeringCourts(b, data) {
+  const rect = (u, r, v, s, h, finish) =>
+    b.floor(
+      [station(u, v), station(r, v), station(r, s), station(u, s)],
+      h,
+      finish,
+    );
+  const joint = (u, v, a, c, h = 0.038) =>
+    b.line(station(u, v), station(a, c), h, 0.024, 0.004, 0x928575);
+  rect(435, 1008, -283, 6, 0.032, textures.path);
+  rect(436, 601, 6, 102, 0.033, textures.path);
+  rect(1008, 1032, -283, 1254, 0.033, textures.court);
+  rect(50, 1008, 1254, 1494, 0.034, textures.path);
+  rect(50, 436, 1153, 1254, 0.035, textures.path);
+  rect(436, 601, 1007, 1254, 0.035, textures.path);
+  for (const [u, r] of [
+    [435, 473],
+    [568, 602],
+  ]) {
+    rect(u, r, 1007, 1489, 0.046, textures.pavers);
+    for (const a of [u, r]) joint(a, 1007, a, 1490, 0.051);
+  }
+  for (const v of [-260, -207, -149, -89, -26]) joint(438, v, 1008, v);
+  for (const u of [462, 522, 582, 642, 702, 762, 822, 882, 942, 1002])
+    joint(u, -261, u, -4);
+  for (const v of [1083, 1140, 1197, 1254]) joint(436, v, 600, v, 0.049);
+  for (const v of [1308, 1366, 1425, 1482]) joint(60, v, 1007, v);
+  for (const u of [
+    126, 185, 243, 303, 361, 412, 466, 526, 585, 653, 719, 785, 851, 917, 983,
+  ])
+    joint(u, 1255, u, 1485);
+  for (const [u, r, v, s] of [
+    [616, 940, -64, -37],
+    [283, 383, 1183, 1231],
+    [716, 843, 1443, 1499],
+  ]) {
+    rect(u, r, v, s, 0.063, textures.grass);
+    for (const [a, d] of [
+      [station(u, v), station(r, v)],
+      [station(r, v), station(r, s)],
+      [station(r, s), station(u, s)],
+      [station(u, s), station(u, v)],
+    ])
+      b.line(a, d, 0.102, 0.183, 0.203, 0xc4bbaa);
+  }
+  for (const [u, v, k, s, a] of [
+    [634, -49, 2, 0.483, 0.431],
+    [731, -50, 0, 0.391, 1.44],
+    [818, -52, 0, 0.527, -0.781],
+    [913, -49, 2, 0.442, 0.452],
+    [307, 1204, 0, 0.537, -0.451],
+    [349, 1207, 2, 0.606, 2.042],
+    [154, 1472, 2, 0.555, -0.317],
+    [244, 1474, 0, 0.414, 2.197],
+    [337, 1471, 0, 0.594, 0.04],
+    [433, 1468, 0, 0.522, 0.729],
+    [635, 1462, 0, 0.333, 0.551],
+    [753, 1464, 2, 0.719, -0.437],
+    [812, 1469, 0, 0.663, 0.147],
+  ]) {
+    const [x, z] = station(u, v);
+    data.trees.push([x, z, k, s, a]);
+    b.contact(x, z, s * 4.56, s * 3.742, 0.079);
+  }
+  for (const v of [-241, -231])
+    b.walls.add(station(607, v), station(900, v), 0.21, false);
+}

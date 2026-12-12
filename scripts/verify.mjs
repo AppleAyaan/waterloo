@@ -78,7 +78,8 @@ try {
     // Run the real steering and collision solver through each MC doorway,
     // around its turns to the 2084 junction and back out again.
     const { mcLanding } = await import("/src/mc-floor.js");
-    const { sitePoint } = await import("/src/engineering.js");
+    const { engineeringRoutes } =
+      await import("/scripts/engineering-routes.js");
     const { courtPoint } = await import("/src/pac.js");
     const { point } = await import("/src/island.js");
     const { crossings } = await import("/src/creek-floor.js");
@@ -1089,23 +1090,7 @@ try {
           [361.28, 35.26],
         ],
       ],
-      [
-        "PSE north to east",
-        [
-          [400.91, -72],
-          [400.91, -28.37],
-          [443, -28.37],
-        ].map((p) => sitePoint(...p)),
-      ],
-      ...[396.4, 406.27].map((u) => [
-        "PSE south " + u,
-        [
-          [u, 3],
-          [u, -6],
-          [401, -8],
-          [401, -28.37],
-        ].map((p) => sitePoint(...p)),
-      ]),
+      ...engineeringRoutes,
       [
         "2085",
         [
@@ -1140,15 +1125,17 @@ try {
       const [a, b, startHeight = 0] = route[0];
       p.place(a, b, Math.atan2(route[1][0] - a, route[1][1] - b), startHeight);
       const models = new Set(
-        name.startsWith("C2")
-          ? ["C2", "C2 passages", "DC", "MC", "MC 02", "ESC"]
-          : name.startsWith("MC")
-            ? ["MC", "QNC", "MC bridge", "MC 02", "MC 03", "SLC"]
-            : name.startsWith("QNC")
-              ? ["QNC", "B2"]
-              : name.startsWith("STC") || name.startsWith("B2")
-                ? ["STC", "B2"]
-                : [],
+        name.startsWith("PSE")
+          ? ["PSE", "E5", "E6"]
+          : name.startsWith("C2")
+            ? ["C2", "C2 passages", "DC", "MC", "MC 02", "ESC"]
+            : name.startsWith("MC")
+              ? ["MC", "QNC", "MC bridge", "MC 02", "MC 03", "SLC"]
+              : name.startsWith("QNC")
+                ? ["QNC", "B2"]
+                : name.startsWith("STC") || name.startsWith("B2")
+                  ? ["STC", "B2"]
+                  : [],
       );
       const chunks = g.world.group.children.filter((q) => models.has(q.name));
       if (name.startsWith("DC"))
@@ -1160,6 +1147,7 @@ try {
       if (name.startsWith("SLC")) chunks.push(...studentMeshes);
       if (name.startsWith("LIB")) chunks.push(...libraryMeshes);
       const studentCheck =
+        name.startsWith("PSE") ||
         name.startsWith("C2") ||
         name.startsWith("DC") ||
         name.startsWith("SLC") ||

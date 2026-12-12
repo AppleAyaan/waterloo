@@ -261,6 +261,6 @@ export function groundY(x, z, height = 0) {
   const dc = davisSurface(x, z, height);
   if (dc !== undefined) return dc;
   if (x > 305 && x < 329 && z < -79 && z > -161) return stationHeight(x, z);
-  if (x > 344 && x < 440) return engineeringHeight(x, z);
+  if (x > 344 && x < 441) return engineeringHeight(x, z, height);
   return 0;
 }

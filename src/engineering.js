@@ -1,13 +1,5 @@
-// Plan coordinates share the grid used for the two Blender scenes. Undo its
-// small rotation before testing a doorway or interpolating a flight.
-export const sitePoint = (x, z) => [
-  x - 0.00026 * (x - 365.14) + 0.0228 * (z + 32.37),
-  z - 0.00026 * (z + 32.37) - 0.0228 * (x - 365.14),
-];
-export const planPoint = (x, z) => [
-  x - 0.00026 * (x - 365.14) - 0.0228 * (z + 32.37),
-  z - 0.00026 * (z + 32.37) + 0.0228 * (x - 365.14),
-];
+import { sitePoint, drawing, e7Walls, e7Y } from "./engineering-floor.js";
+export { sitePoint, planPoint } from "./engineering-floor.js";
 export function engineeringWalls(walls) {
   const edge = (...points) =>
     walls.poly(points.map(([x, z]) => sitePoint(x, z)));
@@ -21,49 +13,7 @@ export function engineeringWalls(walls) {
     [393.99, 8.5],
     [365.14, 8.5],
   );
-  // Four pairs of open doors. Keep the glass jambs out of the clear widths.
-  edge([394, -1.53], [395.24, -1.53], [395.24, -2.71]);
-  edge([397.59, -2.71], [397.59, -1.53], [405.09, -1.53], [405.09, -2.71]);
-  edge(
-    [407.45, -2.71],
-    [407.45, -1.53],
-    [409, -1.53],
-    [409, 16.6],
-    [438.68, 16.6],
-    [438.68, -27.08],
-    [437.51, -27.08],
-  );
-  edge(
-    [437.51, -29.66],
-    [438.68, -29.66],
-    [438.68, -75],
-    [407.79, -75],
-    [407.79, -67.85],
-    [402.08, -67.85],
-    [402.08, -66.68],
-  );
-  edge([394, -67.85], [399.69, -67.85], [399.69, -66.68]);
-  edge([407.84, -67.85], [407.84, -33.07], [438.68, -33.07]);
-  edge([407.84, -1.53], [407.84, -23.68], [438.68, -23.68]);
-  edge(
-    [396.88, -47.14],
-    [399.15, -47.14],
-    [399.15, -42.7],
-    [396.88, -42.7],
-    [396.88, -47.14],
-  );
-  for (const z of [-10, -14, -18]) {
-    const [x, v] = sitePoint(396.33, z);
-    walls.rect(x, v, 1.95, 2.72, false);
-  }
-}
-export function inAtrium(x, z) {
-  if (x < 392 || x > 440 || z < -70 || z > 0) return false;
-  const [u, v] = planPoint(x, z);
-  return (
-    (u >= 394 && u < 407.9 && v > -67.85 && v < -1.53) ||
-    (u >= 407.9 && u < 438.7 && v > -33.07 && v < -23.68)
-  );
+  e7Walls(walls);
 }
 
 // West stair, intermediate landing and upper walk. Coordinates here are
@@ -89,8 +39,9 @@ export const bank = [
   [17.1, 360.42, 2, 361.25, 2, 363.85],
 ];
 export const foot = (z) => 362.16 - 0.88 * unit((z - 17.1) / 18.16);
-export function engineeringHeight(x, z) {
-  if (x > 391 && inAtrium(x, z)) return 0.059;
+export function engineeringHeight(x, z, height = 0) {
+  if (x > 393 && z > -79 && z < 17)
+    return e7Y(...drawing(x, z), x, z, height) ?? 0;
   if (x < 345 || x > 367 || z < north || z > 35.26) return 0;
   if (z <= south) return x < 365.4 ? stairs(x) : 0;
   if (z >= 17.1)

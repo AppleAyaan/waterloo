@@ -241,6 +241,44 @@ try {
       console.log("Walked EXP from Ring Road to the foyer");
       continue;
     }
+    if (place.id === "PSE") {
+      await page.keyboard.down("Shift");
+      await page.keyboard.down("w");
+      try {
+        await page
+          .locator("#location")
+          .filter({ hasText: "Pearl Sullivan Engineering · Atrium" })
+          .waitFor({ timeout: 16000 });
+      } finally {
+        await page.keyboard.up("w");
+        await page.keyboard.up("Shift");
+      }
+      await key("m");
+      await page
+        .locator("#list button")
+        .filter({ hasText: "Engineering C&D" })
+        .filter({ hasText: "PSE" })
+        .click();
+      await page.locator("#travel").click();
+      await page
+        .locator("#action")
+        .filter({ hasText: "Order at Engineering C&D" })
+        .waitFor({ timeout: 4000 });
+      await page
+        .locator("#location")
+        .filter({ hasText: "1416" })
+        .waitFor({ timeout: 3300 });
+      const wallet = async () =>
+        Number((await page.locator("#cash").innerText()).slice(1));
+      const before = await wallet();
+      await key("e");
+      await page.locator("dialog button").filter({ hasText: "Coffee" }).click();
+      assert.equal(await wallet(), before - 2);
+      console.log(
+        "Crossed both north door banks at E7 and bought coffee in 1416",
+      );
+      continue;
+    }
     if (place.id === "C2") {
       await page.keyboard.down("w");
       try {

@@ -10,7 +10,18 @@ export function installDoors(world) {
     const hardware =
       d.building === "SLC" && d.y > -0.3 && d.internal
         ? 0x414548
-        : ["LIB", "SLC", "AHS", "BMH", "STC", "B2", "QNC"].includes(d.building)
+        : [
+              "LIB",
+              "SLC",
+              "AHS",
+              "BMH",
+              "STC",
+              "B2",
+              "QNC",
+              "PSE",
+              "E5",
+              "E6",
+            ].includes(d.building)
           ? 0xaab1aa
           : d.library
             ? 0x10264c

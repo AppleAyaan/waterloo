@@ -1,3 +1,4 @@
+import { station, rotation, levels } from "./engineering-floor.js";
 import { ground as libraryDeck } from "./library-floor.js";
 import { union, mainLevel, flex } from "./student-floor.js";
 import { fed, fedDoors } from "./federation-floor.js";
@@ -24,7 +25,13 @@ export const places = [
   ["EIT", "Earth Sciences Museum", 171, -14.5, Math.PI],
   ["BR", "Engineering 5 Bridge", 323.0, 28.6, 0.34],
   ["E5", "Engineering 5", 365.14, -32.37, -Math.PI / 2],
-  ["PSE", "Pearl Sullivan Engineering", 406.99, -2.48, 0],
+  [
+    "PSE",
+    "Pearl Sullivan Engineering (E7)",
+    ...station(552, 102),
+    Math.PI + rotation,
+    "E7 atrium",
+  ],
   ["ION", "University of Waterloo Station", 312.94, -137.96, -2.994],
   ["LZ", "Lazeez Shawarma", 452.8, 60.8, 0.0, "Lazeez Shawarma"],
   ["SCH", "South Campus Hall", 188, 338, 0],
@@ -58,6 +65,8 @@ export const places = [
 }));
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
+byId.PSE.walkIn = station(552, 208);
+byId.PSE.walkHeight = levels[0];
 byId.LIB.walkIn = [60.529, 201.178];
 byId.LIB.walkHeight = libraryDeck;
 byId.C2.walkIn = [144.617, -83.501];
@@ -112,7 +121,7 @@ export function arrival(place, exit = false) {
     EIT: [24, -0.26, 3.22],
     MC: [22, -0.106, 0],
     LIB: [20.884, -0.127, 0],
-    PSE: [28, -0.244, -0.022],
+    PSE: [18.2, -0.231],
     SLC: [18, -0.172, 0.317],
     PAC: [17, -0.236, 0.288],
     M3: [38, -0.204, -0.882],
