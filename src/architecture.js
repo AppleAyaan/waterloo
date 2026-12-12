@@ -1,3 +1,4 @@
+import { pacWalls } from "./pac.js";
 import { mathPerimeter } from "./mc-floor";
 import { engineeringWalls } from "./engineering";
 import { models } from "./models";
@@ -100,6 +101,8 @@ function landmark(b, p) {
     s = Math.sin(a),
     c = Math.cos(a);
   if (
+    id === "SLC" ||
+    id === "PAC" ||
     id === "CPH" ||
     id === "STC" ||
     id === "E5" ||
@@ -219,6 +222,7 @@ export function architecture(b, data) {
       continue;
     }
     if (code === "SLC") slc(b);
+    if (code === "PAC") pacWalls(b.walls);
     if (code === "LIB") porter(b);
     if (code === "MC") math(b);
     else if (code === "DC") {
@@ -287,6 +291,7 @@ export function architecture(b, data) {
     ...data.bridges.filter(
       // The E2 model owns its two high-level links to PHY and DWE.
       (path) =>
+        path[0][0] !== -85.61 &&
         path[0][0] !== 191.34 &&
         path[0][0] !== 266.81 &&
         !(
@@ -308,10 +313,6 @@ export function architecture(b, data) {
     [
       [231.43, -35.83],
       [231.43, -10.17],
-    ],
-    [
-      [-19, -146.8],
-      [34, -146.8],
     ],
   ])
     for (let i = 1; i < path.length; i++) {

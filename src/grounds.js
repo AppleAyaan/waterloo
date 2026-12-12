@@ -158,7 +158,11 @@ export function outdoors(data) {
     [270, -115],
     [423, 90],
     [418, 72],
-    [-9, -135],
+    [-97.6, -92.45],
+    [-87.71, -79.81],
+    [-27.17, -93.64],
+    [-121.44, -164.7],
+    [-129.07, -169.33],
   ]) {
     data.trees.push([x, z]);
     b.contact(x, z, 5.8, 5.35);
@@ -198,6 +202,7 @@ export function forest(world, data, models) {
     [277, -126],
   ];
   for (const [x, z] of trees) {
+    if (x === 9.95 && z === -148.89) continue;
     const k =
       Math.floor(x / 70) +
       "," +

@@ -25,6 +25,8 @@ export function groundPlan(code, outline) {
     return p.filter(([x, z]) => !(x > 309 && z >= 8 && z < 35));
   if (code === "PSE")
     return p.filter(([x, z]) => !(x > 441 && z < -28 && z > -34));
+  // The PAC-to-SLC link is elevated over the paved court.
+  if (!code && p[0]?.[0] === -85.99 && p[0][1] === -162.07) return [];
   if (code === "SLC")
     return p.filter(([x, z]) => x < 0 || z < -150 || z > -144);
   if (code === "STC")

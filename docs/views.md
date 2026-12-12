@@ -65,3 +65,11 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 ![RCH in the game](views/RCH.jpg)
 
 ![DWE in the game](views/DWE.jpg)
+
+![SLC Plaza from the PAC link](views/SLC-plaza.jpg)
+
+![SLC athletics entrance](views/SLC-east.jpg)
+
+![SLC in the game](views/SLC.jpg)
+
+![PAC in the game](views/PAC.jpg)

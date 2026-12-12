@@ -1,3 +1,4 @@
+import { courtPoint } from "./pac.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import * as T from "three";
 import { Build, PI, rand, textures as tx } from "./build";
@@ -40,11 +41,11 @@ function placeCopies(world, model, poses, length, axis = "z") {
   const fit = length / Math.max(size.z, size.x);
   const align = (axis === "z") === size.z > size.x ? 0 : PI / 2;
   const batch = new T.Group();
-  const matrices = poses.map(([x, z, angle, scale = 1]) =>
+  const matrices = poses.map(([x, z, angle, scale = 1, , y = 0.033]) =>
     new T.Matrix4()
       .makeRotationY(align + angle)
       .scale(new T.Vector3().setScalar(fit * scale))
-      .setPosition(x, 0.033, z)
+      .setPosition(x, y, z)
       .multiply(
         new T.Matrix4().makeTranslation(-center.x, -bounds.min.y, -center.z),
       ),
@@ -135,6 +136,35 @@ export function dress(world, models) {
     placeCopies(world, models[1 + i], p, 4.62 + i * 0.14),
   );
 
+  const corner = [
+    [30, 38.4],
+    [31.1, 39.28],
+    [32.11, 38.53],
+    [33.5, 38.67],
+    [35, 38.9],
+    [36, 38.33],
+    [37.45, 39.2],
+    [38.78, 38.72],
+    [39.41, 37.2],
+    [40.13, 35.87],
+    [39.51, 34.14],
+    [41.54, 33.48],
+    [41.21, 35.38],
+    [41.51, 38.54],
+    [41.28, 40.14],
+  ];
+  placeCopies(
+    world,
+    models[3],
+    corner.map(([u, v], i) => [
+      ...courtPoint(u, v),
+      i * 1.42,
+      0.92 + (i % 3) * 0.091,
+      null,
+      2.398,
+    ]),
+    2.31,
+  );
   for (const [x, z, n, angle] of [
     [251, -99, 6, 0.12],
     [261.2, -117.7, 3, 1.72],
@@ -143,7 +173,9 @@ export function dress(world, models) {
     [55, 218, 8, PI],
     [73, 218, 8, 0],
     [410, 1, 10, 0.2],
-    [-22, -123, 10, 1.45],
+    [-102, -95.2, 5, 0.741],
+    [-95, -87, 7, 0.739],
+    [-75.7, -68.3, 6, 0.739],
     [109, -191, 8, 0],
   ]) {
     const beds = [];

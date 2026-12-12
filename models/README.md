@@ -7,7 +7,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | Code | Location | Editable scene | Exterior references |
 | --- | --- | --- | --- |
 | TH | Tutor's Houses | Pending |  |
-| PAC | Physical Activities Complex | Pending |  |
+| PAC | Physical Activities Complex | [Blender](PAC.blend) | [NE](https://earth.google.com/web/@43.47233297,-80.54616321,340a,224d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47233297,-80.54616321,340a,224d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47233297,-80.54616321,340a,224d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47233297,-80.54616321,340a,224d,35y,31h,60t,0r) |
 | E2 | Engineering 2 | [Blender](E2.blend) | [NE](https://earth.google.com/web/@43.47073792,-80.54031249,340a,251d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47073792,-80.54031249,340a,251d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47073792,-80.54031249,340a,251d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47073792,-80.54031249,340a,251d,35y,31h,60t,0r) |
 | E3 | Engineering 3 | [Blender](E3.blend) | [NE](https://earth.google.com/web/@43.47175357,-80.54054571,340a,285d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47175357,-80.54054571,340a,285d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47175357,-80.54054571,340a,285d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47175357,-80.54054571,340a,285d,35y,31h,60t,0r) |
 | PAS | Psychology, Anthropology & Sociology | Pending |  |
@@ -24,7 +24,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | ML | Modern Languages | Pending |  |
 | HH | J. G. Hagey Hall of the Humanities | Pending |  |
 | LIB | Dana Porter Library | [Blender](LIB.blend) | [NE](https://earth.google.com/web/@43.46972408,-80.54226519,340a,97d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.46972408,-80.54226519,340a,97d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.46972408,-80.54226519,340a,97d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.46972408,-80.54226519,340a,97d,35y,31h,60t,0r) |
-| SLC | Student Life Centre | Pending |  |
+| SLC | Student Life Centre | [Blender](SLC.blend) | [NE](https://earth.google.com/web/@43.47206074,-80.5451933,340a,312d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47206074,-80.5451933,340a,312d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47206074,-80.5451933,340a,312d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47206074,-80.5451933,340a,312d,35y,31h,60t,0r) |
 | B2 | Biology 2 | [Blender](B2.blend) | [NE](https://earth.google.com/web/@43.4707905,-80.54370414,340a,115d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.4707905,-80.54370414,340a,115d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.4707905,-80.54370414,340a,115d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.4707905,-80.54370414,340a,115d,35y,31h,60t,0r) |
 | ESC | Earth Sciences & Chemistry | [Blender](ESC.blend) | [NE](https://earth.google.com/web/@43.47136771,-80.54290321,340a,158d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47136771,-80.54290321,340a,158d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47136771,-80.54290321,340a,158d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47136771,-80.54290321,340a,158d,35y,31h,60t,0r) |
 | MC | Mathematics & Computer | [Blender](MC.blend) | [Elevation study](../public/credits.md#mc-elevation-study) |

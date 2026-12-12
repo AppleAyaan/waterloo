@@ -76,10 +76,62 @@ try {
     const { groundY } = await import("/src/motion.js");
     const { mcLanding } = await import("/src/mc-floor.js");
     const { sitePoint } = await import("/src/engineering.js");
+    const { courtPoint } = await import("/src/pac.js");
     const { point } = await import("/src/island.js");
     const { x, z } = mcLanding;
     g.travel(g.byId.MC);
     for (const [name, route] of [
+      [
+        "PAC red doors",
+        [
+          [26.67, 54.8],
+          [26.67, 45.1],
+          [26.67, 38.3],
+        ].map((q) => courtPoint(...q)),
+      ],
+      [
+        "PAC corner entrance",
+        [
+          [44.82, 53.5],
+          [44.82, 45.11],
+          [45.62, 30.38],
+          [39.4, 30.38],
+        ].map((q) => courtPoint(...q)),
+      ],
+      [
+        "PAC to SLC Plaza",
+        [
+          [40, 27.38],
+          [46, 27.38],
+          [53.36, 30.93],
+          [59.3, 23.4],
+        ].map((q) => courtPoint(...q)),
+      ],
+      [
+        "PAC service court",
+        [
+          [-79.23, -146.9],
+          [-69.79, -148.31],
+          [-42, -169],
+        ],
+      ],
+      [
+        "SLC covered walk",
+        [
+          [-18.16, -104],
+          [-18.19, -125],
+          [-18.15, -140.9],
+          [-15.42, -144.34],
+          [-15.98, -174.8],
+        ],
+      ],
+      [
+        "MC walk beneath bridge",
+        [
+          [-15.04, -146.86],
+          [26.8, -146.86],
+        ],
+      ],
       [
         "E2 service lane",
         [

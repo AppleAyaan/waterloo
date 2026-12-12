@@ -1,3 +1,4 @@
+import { courtHeight } from "./pac.js";
 import { stationHeight } from "./island.js";
 import { engineeringHeight } from "./engineering.js";
 import { mathHeight, mcDoors } from "./mc-floor.js";
@@ -207,6 +208,7 @@ export class Player {
 }
 
 export function groundY(x, z) {
+  if (x < -73 && x > -124 && z < -129 && z > -175) return courtHeight(x, z);
   if (x >= 28 && x < 87 && z < -58 && z > -147) return mathHeight(x, z);
   if (x > 305 && x < 329 && z < -79 && z > -161) return stationHeight(x, z);
   if (x > 344 && x < 440) return engineeringHeight(x, z);
