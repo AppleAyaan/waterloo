@@ -278,6 +278,15 @@ export function e7Walls(walls) {
         line(floor, [672, 969, 605, 969, 605, 1003]);
       }
     }
+    // The office row gives way to a glazed end gallery on the teaching
+    // floors. The north bay opens on 4 and 5, the south bay on 3 through 5.
+    const northEnd = n === 3 || n === 4 ? 6 : 69;
+    const southEnd = n >= 2 && n <= 4 ? 1254 : 1208;
+    for (const u of [704, 803, 899]) {
+      if (northEnd === 6) floor.add(station(u, 15), station(u, 15), 0.361);
+      if (southEnd === 1254)
+        floor.add(station(u, 1245), station(u, 1245), 0.361);
+    }
     // Main cross-hall and the four arms around the occupied rooms.
     line(floor, [
       605,
@@ -285,9 +294,9 @@ export function e7Walls(walls) {
       672,
       153,
       672,
-      69,
+      northEnd,
       940,
-      69,
+      northEnd,
       940,
       553,
       969,
@@ -302,9 +311,9 @@ export function e7Walls(walls) {
       940,
       685,
       940,
-      1208,
+      southEnd,
       672,
-      1208,
+      southEnd,
       672,
       1003,
       605,

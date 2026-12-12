@@ -111,7 +111,9 @@ export function e5Walls(walls) {
     const wall = (...points) => line(floor, points);
     // The vertical wall on the east side is punctured by all three links.
     wall(35, -66, 436, -66, 436, 153, 366, 153, 366, 42, 337, 42);
-    wall(366, 185, 436, 185, 436, 611, 366, 611, 366, 185);
+    // The corridor wraps past the stair core to the glass opposite E7.
+    wall(366, 185, 436, 185, 436, 611);
+    wall(366, 185, 366, 548, 436, 548);
     wall(366, 686, 436, 686, 436, 969, 366, 969, 366, 686);
     wall(366, 1003, 436, 1003, 436, 1097, level === 3 ? 116 : 35, 1097);
     if (level === 3) wall(62, 1097, 35, 1097);
@@ -124,7 +126,10 @@ export function e5Walls(walls) {
       wall(135, 687, 337, 687, 337, 969, 135, 969, 135, 687);
       post(floor, 46, 635);
     } else {
-      wall(35, 153, 107, 153, 107, -20, 135, -20, 135, 153, 337, 153, 337, 42);
+      // The north window gallery serves the rooms above the loading dock.
+      wall(35, 153, 107, 153, 107, -66);
+      wall(366, -66, 366, -20, 135, -20, 135, 153, 337, 153, 337, 42);
+      for (const u of [139, 235, 333]) post(floor, u, -57);
       wall(35, 185, 107, 185, 107, 552, 35, 552);
       wall(135, 185, 337, 185, 337, 549, 135, 549, 135, 185);
       if (level === 3) {
