@@ -8,7 +8,7 @@ import { distanceBatches } from "./detail";
 import { fixedBounds } from "./static-bounds";
 import { hillCut, westGrade } from "./porter-grade";
 import { northwest } from "./porter-landscape";
-import { drape, roadLine } from "./paving";
+import { drape, gradeFace, roadLine } from "./paving";
 import { chemistryGrade, chemistryCut } from "./chemistry-grade";
 import { libraryGarden } from "./arts-quad";
 import { cuts as studentCuts, union } from "./student-floor";
@@ -62,7 +62,8 @@ function eastBank(b) {
           ? tx.streambed
           : tx.humus
         : tx.grass;
-      b.face(
+      gradeFace(
+        b,
         p,
         finish,
         p.map(([x, , z]) => [x, z]),

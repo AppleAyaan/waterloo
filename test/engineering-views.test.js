@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { DoubleSide, Raycaster, Vector3 } from "three";
 import { offlineWorld } from "../scripts/offline-world.mjs";
 import { station, levels } from "../src/engineering-floor.js";
+import { engineeringDatum } from "../src/east-grade.js";
+import { foot, returnRise } from "../src/engineering.js";
 import { e6Point, e6Levels, e6Span } from "../src/woodbridge-floor.js";
 import { walkBothWays } from "./walk.js";
 
@@ -142,5 +144,51 @@ test("E5 retaining cuts close the stair cheek and the south end of the turf bank
     );
     assert.equal(faces.length, 2);
     assert.ok(faces[1].distance - faces[0].distance > 0.18);
+  }
+});
+
+test("The engineering cladding stands clear of the structure after compression", () => {
+  // Probe along the face normal. A zero gap lets both colours win the
+  // same depth sample as the camera moves past the building.
+  for (const [map, u, v, a, b, h, finish] of [
+    [station, 444, -180, 428, -180, 3.51, "Black porcelain"],
+    [station, 1011, 696, 1003, 696, 19.35, "Stainless returns"],
+    [station, 1011, 553, 1003, 553, 17.52, "Stainless returns"],
+    [station, 1011, 610, 1003, 610, 21.6, "Polished grey terrazzo"],
+    [station, 290, 680, 290, 692, 7.78, "Pale composite"],
+    [station, 443, 831, 429, 831, 8.45, "Black stair casing"],
+    [station, 622, 467, 598, 467, 8.21, "Black porcelain"],
+    [station, 605, 165, 605, 147, 6.13, "Black porcelain"],
+    [station, 151, 1101, 151, 1092, 3.01, "Ceramic • frost"],
+    [e6Point, 400, 3097, 430, 3097, 4.377, "Pewter flashing"],
+    [e6Point, 400, 2900, 430, 2900, 19.77, "Reflective insulating glass"],
+  ]) {
+    const [front, next] = trace(map(u, v), map(a, b), engineeringDatum + h);
+    const label = finish + " at " + [u, v, h].join(", ");
+    assert.equal(front?.object.userData.surface, finish, label);
+    if (next) assert.ok(next.distance - front.distance > 0.01, label);
+  }
+});
+
+test("The E5 return flight has one tread at each riser", () => {
+  for (let i = 0; i < 12; i++) {
+    const z = 17.1 + (18.16 * (i + 1)) / 12;
+    const x = foot(z) + 0.3;
+    const y = engineeringDatum + returnRise * (1 - i / 12);
+    const ray = new Raycaster(
+      new Vector3(x, y + 0.05, z - 0.008),
+      new Vector3(0, -1, 0),
+      0.045,
+      0.055,
+    );
+    ray.layers.enableAll();
+    const tread = ray.intersectObject(world.group);
+    assert.equal(tread.length, 1, "tread " + (i + 1));
+    assert.equal(tread[0].object.material, textures.pebbled);
+    const riser = trace([x, z + 0.06], [x, z - 0.06], y - returnRise / 24, [
+      world.group,
+    ]);
+    assert.equal(riser.length, 1, "riser " + (i + 1));
+    assert.ok(Math.abs(riser[0].distance - 0.06) < 0.001);
   }
 });

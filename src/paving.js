@@ -1,4 +1,5 @@
 import { alleyCut } from "./plaza-grade.js";
+import { phoOutline } from "./pho-floor.js";
 import { eastGrade, eastCut, transects as eastern } from "./east-grade.js";
 import { ShapeUtils, Vector2 } from "three";
 import {
@@ -23,6 +24,7 @@ function halves(ring, offset) {
     if (s * h < 0) {
       const f = s / (s - h),
         r = [p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1])];
+      if (p.length > 2) r.push(p[2] + f * (q[2] - p[2]));
       a.push(r);
       b.push(r);
     }
@@ -36,20 +38,78 @@ function halves(ring, offset) {
 // Trim the apron at the four sides of a sunken drive *after* expanding the
 // centreline to its full width. A curved approach can leave two pieces.
 export function outsideCut(points, [[west, north], , [east, south]]) {
-  const patches = [];
-  let inside = points;
-  for (const distance of [
+  return outside(points, [
     ([x]) => x - west,
     ([x]) => east - x,
     ([, z]) => z - north,
     ([, z]) => south - z,
-  ]) {
+  ]);
+}
+function outside(points, boundaries) {
+  const patches = [];
+  let inside = points;
+  for (const distance of boundaries) {
     const [next, outer] = halves(inside, distance);
     if (outer.length >= 3) patches.push(outer);
     if (next.length < 3) break;
     inside = next;
   }
   return patches;
+}
+
+// The service lane is higher than the restaurant floor. Cut both the
+// asphalt and the underlying bank at the masonry, preserving each survey
+// triangle's slope right up to the wall. The rear extension makes the
+// pavilion concave, so subtract it separately from the main footprint.
+const pavilionCuts = [
+  [...phoOutline.slice(0, 5), ...phoOutline.slice(7, -1)],
+  phoOutline.slice(4, 8),
+].map((ring) =>
+  ring.map(([x, z], i) => {
+    const [u, v] = ring[(i + 1) % ring.length];
+    return ([a, c]) => (u - x) * (c - z) - (v - z) * (a - x);
+  }),
+);
+export function gradeFace(b, p, material, uv, index) {
+  if (
+    p.every(([x]) => x < 387) ||
+    p.every(([x]) => x > 415) ||
+    p.every(([, , z]) => z < 40) ||
+    p.every(([, , z]) => z > 72)
+  )
+    return b.face(p, material, uv, index);
+  for (let i = 0; i < index.length; i += 3) {
+    const triangle = index.slice(i, i + 3).map((k) => [...uv[k], p[k][1]]);
+    let pieces = [triangle];
+    for (const cut of pavilionCuts)
+      pieces = pieces.flatMap((piece) =>
+        cut.some((d) => piece.every((v) => d(v) <= 0))
+          ? [piece]
+          : outside(piece, cut),
+      );
+    for (const piece of pieces) {
+      const tris = [];
+      for (let j = 2; j < piece.length; j++)
+        if (faceArea(piece[0], piece[j - 1], piece[j]) < 0)
+          tris.push(0, j - 1, j);
+      if (tris.length)
+        b.face(
+          piece.map(([x, z, y]) => [x, y, z]),
+          material,
+          piece.map(([x, z]) => [x, z]),
+          tris,
+        );
+    }
+  }
+}
+
+function faceArea(a, c, d) {
+  const x = Math.fround(a[0]),
+    z = Math.fround(a[1]);
+  return (
+    (Math.fround(c[0]) - x) * (Math.fround(d[1]) - z) -
+    (Math.fround(d[0]) - x) * (Math.fround(c[1]) - z)
+  );
 }
 export function drape(b, points, h, m, cut, clipped = false) {
   if (cut) {
@@ -111,14 +171,6 @@ export function drape(b, points, h, m, cut, clipped = false) {
   }
   const sourceHeight = ([x, z]) => [x, (grade(x, z) ?? 0) + h, z];
   const pieces = [];
-  function faceArea(a, c, d) {
-    const x = Math.fround(a[0]),
-      z = Math.fround(a[1]);
-    return (
-      (Math.fround(c[0]) - x) * (Math.fround(d[1]) - z) -
-      (Math.fround(d[0]) - x) * (Math.fround(c[1]) - z)
-    );
-  }
   function patch(poly) {
     if (poly.length < 3) return;
     const tris = [];
@@ -152,12 +204,12 @@ export function drape(b, points, h, m, cut, clipped = false) {
             ),
           )
         ) {
-          b.face(p, m, ring, [0, 2, 1]);
+          gradeFace(b, p, m, ring, [0, 2, 1]);
           return;
         }
       }
     }
-    for (const [poly, uv, index] of pieces) b.face(poly, m, uv, index);
+    for (const [poly, uv, index] of pieces) gradeFace(b, poly, m, uv, index);
   }
   for (const tri of ShapeUtils.triangulateShape(
     points.map(([x, z]) => new Vector2(x, z)),

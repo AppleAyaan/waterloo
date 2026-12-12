@@ -1,0 +1,105 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Raycaster, Vector3 } from "three";
+import { offlineWorld } from "../scripts/offline-world.mjs";
+import { eastGrade } from "../src/east-grade.js";
+import { phoOutline } from "../src/pho-floor.js";
+import { lowRow, strip } from "../src/west-plaza-floor.js";
+
+const { world, textures } = await offlineWorld({
+  withBuildings: ["West", "Court", "Plaza", "PH"],
+});
+world.group.updateMatrixWorld(true);
+const models = Object.fromEntries(world.group.children.map((o) => [o.name, o]));
+const terrain = [];
+world.group.traverse((o) => {
+  if (o.material === textures.road || o.material === textures.grass)
+    terrain.push(o);
+});
+
+function hits(objects, from, to) {
+  const eye = new Vector3(...from);
+  const direction = new Vector3(...to).sub(eye);
+  const length = direction.length();
+  const ray = new Raycaster(eye, direction.normalize(), 0, length);
+  ray.layers.enableAll();
+  return ray.intersectObjects(objects);
+}
+
+test("The service lane and bank meet every wall of the pavilion without entering the restaurant", () => {
+  for (let i = 1; i < phoOutline.length; i++) {
+    const [x, z] = phoOutline[i - 1];
+    const [a, b] = phoOutline[i];
+    const scale = 0.2 / Math.hypot(a - x, b - z);
+    const dx = (b - z) * scale,
+      dz = (x - a) * scale;
+    for (const f of [0.15, 0.54, 0.8]) {
+      const u = x + (a - x) * f,
+        v = z + (b - z) * f;
+      const ground = (r, s) => hits(terrain, [r, 3.8, s], [r, 2.45, s]);
+      assert.equal(ground(u - dx, v - dz).length, 0, "inside wall " + i);
+      // The paving on the service drive overlaps the original roadbed.
+      const outside = ground(u + dx, v + dz);
+      const road = outside[0],
+        earth = outside.at(-1);
+      const y = eastGrade(u + dx, v + dz);
+      assert.equal(road.object.material, textures.road);
+      assert.equal(earth.object.material, textures.grass);
+      assert.ok(Math.abs(road.point.y - y - 0.028) < 0.0001);
+      assert.ok(Math.abs(earth.point.y - y + 0.018) < 0.0001);
+    }
+  }
+  for (const [x, z] of [
+    [410.46, 46.62],
+    [395.27, 40.61],
+    [414, 47],
+  ]) {
+    const [floor] = hits([models.PH, ...terrain], [x, 3.8, z], [x, 3, z]);
+    assert.equal(floor.object.userData.surface, "Charcoal ceramic");
+  }
+});
+
+test("Plaza flashing, the bank trim and the upper court curb project beyond their backing", () => {
+  for (const [code, front, back, x, y, z, dz] of [
+    [
+      "Court",
+      "Curb aggregate",
+      "Apron broom finish",
+      563.92,
+      4.626,
+      110.48,
+      -0.7,
+    ],
+    [
+      "Plaza",
+      "Brown aluminum flashing",
+      "Champagne siding",
+      441.84,
+      6.383,
+      62.12,
+      -0.7,
+    ],
+    ["West", "Warm black frames", "Cobalt blue", 451.153, 5.425, 153.68, 0.4],
+  ]) {
+    const [trim, backing] = hits([models[code]], [x, y, z], [x, y, z + dz]);
+    assert.equal(trim.object.userData.surface, front);
+    assert.equal(backing.object.userData.surface, back);
+    assert.ok(backing.distance - trim.distance > 0.02, front);
+  }
+});
+
+test("Farah Foods drink labels replace the covered section of each bottle and can", () => {
+  const center = -13.798;
+  for (const u of [25.395, 26.485, 27.575]) {
+    const [x, z] = strip.point(u + 0.007, center + 0.3);
+    const [a, b] = strip.point(u + 0.007, center + 0.18);
+    for (const h of [0.47, 0.87]) {
+      const y = lowRow + h;
+      const surfaces = hits([models.West], [x, y, z], [a, y, b]);
+      assert.deepEqual(
+        surfaces.map((hit) => hit.object.userData.surface),
+        ["White china"],
+      );
+    }
+  }
+});

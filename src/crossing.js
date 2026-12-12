@@ -570,13 +570,14 @@ export function engineeringWest(world, data) {
       [a + 1.71, y, z],
       t.pebbled,
     );
-    b.line(
+    // Only the south face is exposed. A solid riser would share its top
+    // with the tread for the full width of the flight.
+    b.wall(
       [c - 1.71, v],
       [c + 1.71, v],
-      y - returnRise / (2 * count),
-      0.032,
+      y - returnRise / count,
       returnRise / count,
-      concrete,
+      t.pebbled,
     );
     b.box(c, y + 0.004, v - 0.049, 3.31, 0.009, 0.054, 0x81796e);
   }

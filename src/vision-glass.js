@@ -7,6 +7,11 @@ const finishes = {
   "MC south vision": [0x98aaac, 0.116, 0.52, 0.96],
   "Engineering vision": [0x90b6c5, 0.134, 0.48, 1.17],
   "Science vision": [0x8ab0bf, 0.127, 0.48, 1.14],
+  "Student bridge vision": [0x68a398, 0.119, 0.49, 1.16],
+  // The curved gallery reflects blue sky. The reading windows facing
+  // the service lane have a much warmer reflective coating.
+  "Davis gallery vision": [0x6e9cad, 0.114, 0.533, 1.06],
+  "Davis study vision": [0xbfa483, 0.132, 0.686, 1.31],
   "Porter clear lights": [0x8baeba, 0.121, 0.53, 1.13],
 };
 export const visionNames = Object.keys(finishes);
