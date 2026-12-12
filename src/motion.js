@@ -1,3 +1,4 @@
+import { courtSurface } from "./science-court-floor.js";
 import { inScienceArea, scienceY } from "./science-floor.js";
 import { inFedBounds, fedHeight } from "./federation-floor.js";
 import { healthHeight } from "./health-floor.js";
@@ -36,18 +37,16 @@ export class Walls {
       ) {
         const key = i * 10000 + j;
         if (!this.cells.has(key)) this.cells.set(key, []);
-        this.cells
-          .get(key)
-          .push({
-            x,
-            z,
-            dx: u - x,
-            dz: v - z,
-            r,
-            high,
-            lowY: this.lowY,
-            highY: this.highY,
-          });
+        this.cells.get(key).push({
+          x,
+          z,
+          dx: u - x,
+          dz: v - z,
+          r,
+          high,
+          lowY: this.lowY,
+          highY: this.highY,
+        });
       }
   }
   poly(p) {
@@ -226,6 +225,8 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  const court = courtSurface(x, z);
+  if (court !== undefined && height < 1.95) return court;
   if (inScienceArea(x, z)) return scienceY(x, z, height);
   if (inFedBounds(x, z)) return fedHeight(x, z);
   if (x >= -38.2 && x < 54 && z > -358.09 && z < -298.7)

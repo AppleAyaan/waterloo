@@ -79,11 +79,24 @@ try {
     const { sitePoint } = await import("/src/engineering.js");
     const { courtPoint } = await import("/src/pac.js");
     const { point } = await import("/src/island.js");
+    const { rampFrame } = await import("/src/science-court-floor.js");
     const { fed } = await import("/src/federation-floor.js");
     const hall = (...points) => points.map((q) => fed.point(...q));
     const { x, z } = mcLanding;
     g.travel(g.byId.MC);
     for (const [name, route] of [
+      [
+        "STC west steps",
+        [
+          [-22.278, 47.949, 0.055],
+          [-29.147, 47.949, 0.047],
+          [...rampFrame.point(0.79, -0.95), 0.047],
+          [...rampFrame.point(0.79, 2.46), -0.473],
+          [...rampFrame.point(0.79, 6.97), -0.58],
+          [...rampFrame.point(-15.99, 6.97), 0],
+          [-53.86, 53.55, 0],
+        ],
+      ],
       [
         "STC 1012 main aisle",
         [

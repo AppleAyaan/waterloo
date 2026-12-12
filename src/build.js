@@ -47,6 +47,8 @@ function surface(id, n, scale) {
   const alt = [
     "buff",
     "slateTile",
+    "herring",
+    "marble",
     "wood",
     "pavers",
     "shingle",
@@ -77,6 +79,8 @@ export function prepare() {
     ["pavers", "concrete_pavers_02", 2],
     ["shingle", "exterior_wall_cladding_02", 1.99],
     ["tile", "granite_tile_02", 1.88],
+    ["herring", "herringbone_pavement", 2],
+    ["marble", "marble_rock_01", 2.002],
     ["slateTile", "granite_tile_04", 2],
     ["grass", "grass_ground", 2.51],
     ["road", "asphalt_02", 3],
@@ -104,6 +108,14 @@ export function prepare() {
   });
   textures.ballast.color.set(0x858c95);
   textures.grass.color.set(0x8ac969);
+  textures.herring.normalScale.setScalar(0.287);
+  textures.herring.color.setRGB(3.318, 3.38, 3.551);
+  textures.marble.normalScale.setScalar(0.72);
+  textures.marble.color.setRGB(1.375, 1.492, 1.754);
+  textures.line = new T.MeshStandardMaterial({
+    color: 0xe0b33b,
+    side: T.DoubleSide,
+  });
   textures.court = textures.pavers.clone();
   textures.ironspot.color.setRGB(1.44, 1.19, 1.016);
   textures.clay.color.setRGB(1.39, 1.22, 1.1);

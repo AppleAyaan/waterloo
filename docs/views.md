@@ -100,3 +100,5 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 | ![Group tables](views/STC-study.jpg) | ![Paired tables in B2](views/B2-study.jpg) |
 
 ![B2 in the game](views/B2.jpg)
+
+![STC west stairs and parking entrance from across D Lot](views/STC-lot.jpg)

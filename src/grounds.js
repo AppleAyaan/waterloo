@@ -1,3 +1,4 @@
+import { apronCut } from "./science-court-floor.js";
 import { basementCut } from "./science-floor.js";
 import { train } from "./transit";
 import { plazaFloor } from "./set-dressing";
@@ -23,6 +24,21 @@ function road(b, p, t) {
   const w = width(t),
     m = w >= 5 && t !== "pedestrian" ? tx.road : tx.path;
   for (let i = 1; i < p.length; i++) {
+    // D-lot has its own crowned drive, two sidewalks and a recessed
+    // parking entrance. A road strip at zero height would cover its steps.
+    const [mx, mz] = [(p[i - 1][0] + p[i][0]) / 2, (p[i - 1][1] + p[i][1]) / 2];
+    if (t === "service" && mx < -13.6 && mx > -63 && mz > 49 && mz < 76)
+      continue;
+    if (
+      (t === "footway" || t === "steps") &&
+      mx < -16.1 &&
+      mx > -54 &&
+      mz > 46 &&
+      mz < 64.6
+    )
+      continue;
+    if (t === "footway" && mx < -16 && mx > -53 && mz > 64 && mz < 74.91)
+      continue;
     let [x, z] = p[i - 1],
       [u, v] = p[i],
       dx = u - x,
@@ -46,6 +62,8 @@ function road(b, p, t) {
       h,
       m,
     );
+    if (t === "unclassified" && mz > 21 && mz < 102 && mx < -49 && mx > -71)
+      continue;
     if (w >= 7) {
       b.line([x, z], [u, v], 0.022, 0.09, 0.014, 0xdba94e);
       for (const s of [1, -1])
@@ -93,7 +111,7 @@ export function outdoors(data) {
     ],
     -0.018,
     tx.grass,
-    [basementCut],
+    [basementCut, apronCut],
   );
   for (const p of data.water) {
     b.floor(p, 0.002, tx.water);

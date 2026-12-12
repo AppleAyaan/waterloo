@@ -1,3 +1,4 @@
+import { rampFrame, heightAt } from "./science-court-floor.js";
 import { courtPoint } from "./pac.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import * as T from "three";
@@ -162,6 +163,22 @@ export function dress(world, models) {
     bikes.push([x, z, rot, 0.98, colors[i % colors.length]]);
   // Visibility is evaluated at each batch centre. A single centre for
   // both ends of campus would cull the bikes next to the player.
+  for (const [u, v, a, paint] of [
+    [-11.159, -1.496, 0.417, 0x96361f],
+    [-9.085, -1.672, 3.54, 0x3a444b],
+    [-8.106, -1.511, -0.173, 0x8496a2],
+    [-6.916, -1.687, 0.112, 0x2a3d4d],
+    [-4.977, -1.493, 3.383, 0xc9c8c3],
+    [-2.789, -1.55, 0.192, 0x565c62],
+  ]) {
+    bikes.push([
+      ...rampFrame.point(u, v),
+      rampFrame.angle + a,
+      0.982,
+      paint,
+      0.051,
+    ]);
+  }
   const racks = new Map();
   for (const pose of bikes) {
     const key = Math.round(pose[0] / 85) + "," + Math.round(pose[1] / 85);
@@ -197,6 +214,66 @@ export function dress(world, models) {
     placeCopies(world, models[1 + i], p, 4.62 + i * 0.14),
   );
 
+  // Low clipped hedge against the stones. Its roots follow the slope
+  // under the bike terrace, so the two ends sit at different heights.
+  const hedge = [
+    [-12.04, 1.461],
+    [-11.08, 1.545],
+    [-10.259, 1.64],
+    [-9.542, 1.561],
+    [-8.72, 1.63],
+    [-7.949, 1.776],
+    [-7.06, 1.531],
+    [-6.34, 1.572],
+    [-5.54, 1.616],
+    [-4.67, 1.532],
+    [-3.844, 1.545],
+    [-3.098, 1.437],
+  ].map(([u, v], i) => [
+    ...rampFrame.point(u, v),
+    1.67 * i,
+    0.82 + (i % 3) * 0.06,
+    null,
+    heightAt(u, v) - 0.061,
+  ]);
+  placeCopies(world, models[3], hedge, 1.832);
+  const canopy = [
+    [-35.42, 40.275],
+    [-34.55, 40.726],
+    [-33.397, 40.633],
+    [-31.562, 40.117],
+    [-30.685, 40.353],
+    [-30.06, 41.721],
+    [-33.086, 39.534],
+    [-31.843, 38.927],
+    [-26.186, 52.804],
+    [-24.845, 53.426],
+    [-23.228, 54.172],
+    [-22.052, 54.498],
+    [0.637, 76.983],
+    [1.85, 77.685],
+    [3.394, 78.611],
+    [5.552, 80.442],
+    [6.465, 81.38],
+    [7.69, 82.189],
+    [9.21, 83.266],
+    [9.739, 84.786],
+    [11.483, 85.678],
+    [12.338, 86.442],
+    [13.596, 86.935],
+    [14.231, 88.168],
+    [15.442, 88.687],
+    [16.666, 89.524],
+    [17.93, 88.976],
+    [18.794, 88.939],
+    [19.929, 88.177],
+  ];
+  placeCopies(
+    world,
+    models[3],
+    canopy.map(([x, z], j) => [x, z, j * 2.673, 0.71 + 0.04 * (j % 4)]),
+    1.514,
+  );
   const corner = [
     [30, 38.4],
     [31.1, 39.28],

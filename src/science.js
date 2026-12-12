@@ -1,3 +1,4 @@
+import { scienceCourt } from "./science-court";
 import { commons } from "./science-commons";
 import { lecture } from "./lecture";
 import { exhibits } from "./science-exhibits";
@@ -29,6 +30,7 @@ const rect = (x, z, xx, zz) => [
 ];
 export function science(b, data) {
   scienceWalls(b.walls);
+  scienceCourt(b, data);
   const tile = (p, y = g, holes = []) => b.floor(p, y, t.slateTile, holes);
   const f = (x, z, xx, zz, y) => tile(rect(x, z, xx, zz), y);
   b.floor(stcOutline, g, t.slateTile, [well]);

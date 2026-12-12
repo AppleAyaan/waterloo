@@ -77,6 +77,7 @@ export async function loadModels(loader) {
             );
           };
         }
+        if (name === "Pale fieldstone") o.material = textures.marble;
         if (name === "Brick") o.material = textures.brick;
         if (name === "Buff masonry") o.material = textures.buff;
         if (name === "Ribbon glazing") o.material = textures.windows;

@@ -10,7 +10,7 @@ export const places = [
   ["QNC", "Quantum Nano Centre", -28.91, -33.92, -Math.PI / 2],
   ["LIB", "Dana Porter Library", 62, 215.2, 0, "Dana Porter Library"],
   ["B2", "Biology 2", -27.79, 28.362, -Math.PI / 2, "Biology 2"],
-  ["STC", "Science Teaching Complex", -28.23, 46.93, -Math.PI / 2],
+  ["STC", "Science Teaching Complex", -28.23, 47.954, -Math.PI / 2],
   ["EIT", "Earth Sciences Museum", 171, -14.5, Math.PI],
   ["BR", "Engineering 5 Bridge", 323.0, 28.6, 0.34],
   ["E5", "Engineering 5", 365.14, -32.37, -Math.PI / 2],
@@ -72,6 +72,9 @@ export const scooters = [
   [300, -137],
   [-412, -224],
   [31, 437],
+  [-46.31, 43.367],
+  [-45.239, 43.353],
+  [-44.294, 43.88],
 ].map(([x, z], i) => ({ x, z, angle: 1.9 + i * 2 }));
 
 export function arrival(place, exit = false) {
@@ -84,7 +87,7 @@ export function arrival(place, exit = false) {
     LHI: [16.22, -0.13, -0.05],
     B1: [16, -0.143, 1.017],
     B2: [12.51, -0.164, -1.568],
-    STC: [18, -0.211, -1.347],
+    STC: [20.056, -0.153, -1.934],
     EIT: [24, -0.26, 3.22],
     MC: [22, -0.106, 0],
     LIB: [43, -0.298, -0.401],
