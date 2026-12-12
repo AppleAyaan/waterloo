@@ -49,6 +49,15 @@ def lights():
         while x < right - 1:
             z = north + 2
             while z < -36.747:
-                yield x, 3.436, z, 9.451, .157, 1.237
+                if not (x > 239 and z < -95.07):
+                    yield x, 3.436, z, 9.451, .157, 1.237
                 z += 4.1
             x += 4.22
+
+    # Paired pools along the 5.48 m ceiling runs at 1509 and the five
+    # study booth diffusers on the other side of the screen.
+    for x in [241.272, 243.114, 244.953, 246.797, 248.628]:
+        for z in [-99.92, -97.15]:
+            yield x, 3.164, z, 5.553, .235, 1.103
+    for x in [240.94, 243.186, 245.04, 246.869, 248.767]:
+        yield x, 3.065, -93.61, 5.086, .188, .995

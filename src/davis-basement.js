@@ -147,7 +147,26 @@ function studyWells(b) {
       w = r - l,
       d = s - n;
     b.box(x, 3.792, z, w + 0.008, 0.156, d + 0.022, cream);
-    for (const u of [l, r]) b.box(u, 1.692, z, 0.106, 4.261, d, 0xd5d1c9);
+    // In section, these returns meet the *outside* gallery glass.
+    // The inboard side borders the stair core and stays enclosed.
+    const east = l > 216,
+      inner = east ? l : r,
+      outer = east ? r : l,
+      cap = east ? 237.404 : 195.075,
+      end = -101.975;
+    b.box(inner, 1.692, z, 0.106, 4.261, d, 0xd5d1c9);
+    b.box(outer, 1.692, (s + end) / 2, 0.106, 4.261, s - end, 0xd5d1c9);
+    const depth = Math.abs(outer - cap) + 0.081;
+    const centre = (outer + cap) / 2;
+    for (const [height, rise] of [
+      [-0.065, 0.756],
+      [3.486, 0.663],
+    ])
+      b.box(centre, height, (n + end) / 2, depth, rise, end - n, 0xd5d1c9);
+    for (const edge of [n, end])
+      b.box(centre, 1.731, edge, depth, 2.887, 0.109, navy);
+    for (const height of [0.293, 3.163])
+      b.box(outer, height, (n + end) / 2, 0.082, 0.067, end - n, navy);
     b.box(x, 1.687, s, w, 4.255, 0.113, cream);
     b.box(x, 0.058, n, w, 1.033, 0.114, navy);
     b.box(x, 3.533, n, w, 0.663, 0.119, navy);

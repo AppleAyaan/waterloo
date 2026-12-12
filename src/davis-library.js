@@ -1,3 +1,6 @@
+import { studyBooths } from "./davis-booths";
+import { readingWindows } from "./davis-reading";
+import { libraryChair } from "./davis-study-areas";
 import { shelves } from "./davis-periodicals";
 import { pane, vinyl } from "./door-joinery";
 import * as T from "three";
@@ -257,27 +260,9 @@ function libraryStacks(b) {
     }
   }
 }
-function chair(b, x, z, a) {
-  const c = Math.cos(a),
-    s = Math.sin(a);
-  const shape = (y, toward, w, h, d, m) =>
-    b.box(x + s * toward, y, z + c * toward, w, h, d, m, a);
-  shape(0.527, 0, 0.455, 0.085, 0.44, graphite);
-  shape(0.761, 0.211, 0.448, 0.415, 0.059, graphite);
-  for (const u of [-0.176, 0.176])
-    for (const v of [0.169, -0.169])
-      b.box(
-        x + c * u + s * v,
-        0.265,
-        z - s * u + c * v,
-        0.036,
-        0.48,
-        0.036,
-        ink,
-        a,
-      );
-}
 function readers(b) {
+  const raised = b.raised(0.046);
+  const chair = (x, z, a) => libraryChair(raised, x, z, a, graphite);
   // West gallery chairs face each other across individual orange carrels.
   const partition = new T.BufferGeometry();
   const positions = [],
@@ -326,14 +311,13 @@ function readers(b) {
       b.box(198.736, 0.452, z, 1.546, 0.719, 0.047, 0xc78940);
       if (i < count)
         for (let k of [-1, 1])
-          chair(b, 198.736 + k * 1.105, z + stride * 0.5, (k * PI) / 2);
+          chair(198.736 + k * 1.105, z + stride * 0.5, (k * PI) / 2);
     }
     for (let x of [195.247, 201.874]) {
       b.box(x, 0.81, (l + r) * 0.5, 0.771, 0.092, r - l, 0xca833f);
       b.walls.rect(x, (l + r) * 0.5, 1.16, r - l, false);
       for (let j = 0; j < count; j++)
         chair(
-          b,
           x + (x > 198 ? -0.625 : 0.625),
           l + (j + 0.5) * stride,
           x > 198 ? -PI / 2 : PI / 2,
@@ -353,7 +337,6 @@ function readers(b) {
       b.box(x + c * u, 0.638, z - s * u, 0.04, 1.184, 0.758, oak, a);
       if (i < n)
         chair(
-          b,
           x + c * (u + 0.495) + s * 0.539,
           z - s * (u + 0.495) + c * 0.539,
           a,
@@ -408,7 +391,8 @@ export function readingRoom(b, actions) {
     b.box((l + r) / 2, 3.92, (n + s) / 2, r - l, 0.117, s - n, 0xc4bcb1);
     for (let x = l + 1.988; x < r - 1; x += 4.22)
       for (let z = n + 2; z < s - 0.7; z += 4.1)
-        b.box(x, 3.845, z, 1.991, 0.058, 0.276, 0xfefaf0, 0, 0, 0, t.lit);
+        if (x < 239 || z > -95.07)
+          b.box(x, 3.845, z, 1.991, 0.058, 0.276, 0xfefaf0, 0, 0, 0, t.lit);
   }
   // Staff offices, circulation, seminar rooms and the quiet study wing.
   for (const [l, r, n, s] of [
@@ -418,7 +402,6 @@ export function readingRoom(b, actions) {
     [183.221, 194.09, -63.78, -52.68],
     [183.251, 194.12, -52.68, -35.89],
     [204.162, 216.291, -82.768, -79.086],
-    [239.64, 249.76, -95.07, -92.21],
     [239.38, 245.36, -90.29, -82.04],
     [245.36, 249.81, -92.206, -82.04],
     [238.96, 242.74, -72.78, -67.99],
@@ -435,18 +418,7 @@ export function readingRoom(b, actions) {
     );
     w.rect((l + r) / 2, (n + s) / 2, r - l, s - n);
   }
-  for (const [x, id] of [
-    [241.13, "E"],
-    [243.396, "D"],
-    [245.236, "C"],
-    [247.084, "B"],
-    [248.938, "A"],
-  ]) {
-    b.box(x, 1.284, -95.139, 1.132, 2.462, 0.093, ink);
-    b.box(x, 1.283, -95.204, 1.034, 2.351, 0.055, oak);
-    b.box(x + 0.212, 1.754, -95.241, 0.432, 0.709, 0.05, 0x354d56);
-    b.sign(x - 0.349, 1.661, -95.231, 0.212, 0.228, PI, id);
-  }
+  studyBooths(b, actions);
   for (const [x, z, id] of [
     [194.08, -85.14, "1554"],
     [194.106, -58.46, "Circulation Services"],
@@ -508,6 +480,7 @@ export function readingRoom(b, actions) {
   );
   libraryStacks(b);
   readers(b);
+  readingWindows(b, actions);
   for (const [x, z] of [
     [201.02, -92.76],
     [211.05, -86.82],

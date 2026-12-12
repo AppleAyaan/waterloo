@@ -27,7 +27,31 @@ const windLobbies = [
   kind: "slide",
   vestibule: 2.42,
 }));
+// 1512 has the wider bay at the passage. Each opening begins just
+// inside its own return. All five leaves swing into the study rooms.
+export const quietRooms = [
+  ["1512", 239.64, 242.24],
+  ["1513", 242.24, 244.132],
+  ["1514", 244.132, 245.948],
+  ["1515", 245.948, 247.79],
+  ["1516", 247.79, 249.744],
+].map(([name, left, right]) => ({
+  name,
+  left,
+  right,
+  x: left + 0.641,
+  z: -95.081,
+  angle: 0,
+  width: 1.016,
+  clear: 0.912,
+  single: true,
+  internal: true,
+  hinge: -1,
+  swing: 1,
+  kind: "study",
+}));
 export const dcDoors = [
+  ...quietRooms,
   ...southDoors(decks),
   ...windLobbies,
   ...lectureDoors,
@@ -100,6 +124,10 @@ export function davisLocation(x, z, y = 0) {
       : "Davis Centre · Second floor";
   }
   if (x < 195.075 && z < -143.74) return "Davis Centre · Food court";
+  if (z > -95.08 && z < -92.236) {
+    const room = quietRooms.find((d) => x >= d.left && x < d.right);
+    if (room) return "Davis Centre Library · " + room.name;
+  }
   if ((z >= -106.045 && x >= 202.3 && x <= 230.7) || z >= -101.97)
     return "Davis Centre Library";
   if (z < -115.6)

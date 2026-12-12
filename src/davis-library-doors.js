@@ -1,3 +1,5 @@
+import { handle } from "./interior-jambs";
+import { panelSection, flushPanel } from "./door-panels";
 import { Build, textures as t } from "./build";
 import { hingedLeaves, hinges, pane, rail, cautionLabel } from "./door-joinery";
 
@@ -68,32 +70,23 @@ function libraryLeaf(b, w, s) {
   b.box(c, 0.029, -0.024, w - 0.012, 0.017, 0.009, 0x0f1726);
 }
 
-function studyLeaf(b, w, s) {
+const light = panelSection(0.134, 0.835, 0.446, 0.903);
+function studyLeaf(b, w, s, swing) {
   const x = (-s * w) / 2;
-  // The classroom door has a framed light. A lower solid panel and
-  // kick plate protect the bottom of the leaf on both faces.
-  const gap = w - 0.265;
-  b.box(x, 0.489, 0, w, 0.946, 0.047, 0x12223a);
-  b.box(x, 2.042, 0, w, 0.201, 0.047, 0x12223a);
-  for (const [at, span] of [
-    [0.059, 0.118],
-    [w - 0.0735, 0.147],
-  ])
-    b.box(-s * at, 1.452, 0, span, 0.98, 0.047, 0x12223a);
-  pane(
-    b,
-    -s * (0.118 + gap / 2),
-    1.452,
-    0,
-    gap,
-    0.979,
-    t.insideGlass,
-    0xcedde4,
-  );
-  for (const f of [-1, 1])
+  flushPanel(b, s, w, 0.016, 2.142, light, 0x152a43, t.painted, 0x0f1821);
+  for (const f of [-1, 1]) {
     b.box(x, 0.12, f * 0.026, w - 0.013, 0.189, 0.01, alloy, 0, 0, 0, t.zinc);
-  hinges(b, s, -1, 0.016, 2.142, alloy);
-  lever(b, s, -s * (w - 0.073), 0.976);
+    handle(
+      b,
+      -s * (w - 0.073),
+      0.961,
+      f * 0.028,
+      f === 1 ? 0 : Math.PI,
+      s * f,
+      alloy,
+    );
+  }
+  hinges(b, s, swing, 0.016, 2.142, alloy);
 }
 
 export function libraryDoors(pivot, d) {
@@ -124,7 +117,7 @@ export function libraryDoors(pivot, d) {
   pivot.add(b.finish());
   return hingedLeaves(pivot, d, d, (s, w) => {
     const leaf = new Build(Infinity);
-    if (study) studyLeaf(leaf, w, s);
+    if (study) studyLeaf(leaf, w, s, d.swing);
     else libraryLeaf(leaf, w, s);
     return leaf.finish();
   });
