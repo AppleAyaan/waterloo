@@ -45,7 +45,12 @@ function eastBank(b) {
     const { z: n, points: a } = eastern[j - 1],
       { z: s, points: c } = eastern[j];
     for (let i = 1; i < a.length; i++) {
-      if (i <= 2 && n >= laneCut[0][1] && s <= laneCut[3][1]) continue;
+      if (
+        a[i][0] <= laneCut[1][0] &&
+        n >= laneCut[0][1] &&
+        s <= laneCut[3][1]
+      )
+        continue;
       if (i === 11 && n >= 26.02 && s <= 39.64) continue;
       const p = [
         [a[i - 1], n],

@@ -5,8 +5,12 @@ import {
   contours as porterRows,
   transects as porterX,
   westGrade,
-} from "./porter-grade";
-import { chemistryRows, chemistryX, chemistryGrade } from "./chemistry-grade";
+} from "./porter-grade.js";
+import {
+  chemistryRows,
+  chemistryX,
+  chemistryGrade,
+} from "./chemistry-grade.js";
 // Clip each paving triangle on a surveyed grade break. Keeping the same
 // breaklines in both surfaces prevents the paths vanishing into the hill.
 function halves(ring, offset) {
@@ -105,33 +109,63 @@ export function drape(b, points, h, m, cut, clipped = false) {
     b.floor(points, h, m);
     return;
   }
+  const sourceHeight = ([x, z]) => [x, (grade(x, z) ?? 0) + h, z];
+  const pieces = [];
+  function faceArea(a, c, d) {
+    const x = Math.fround(a[0]),
+      z = Math.fround(a[1]);
+    return (
+      (Math.fround(c[0]) - x) * (Math.fround(d[1]) - z) -
+      (Math.fround(d[0]) - x) * (Math.fround(c[1]) - z)
+    );
+  }
   function patch(poly) {
     if (poly.length < 3) return;
-    let tris = [];
+    const tris = [];
     for (let j = 2; j < poly.length; j++) {
       const a = poly[0],
         c = poly[j - 1],
         d = poly[j];
-      if (
-        Math.abs(
-          (c[0] - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (c[1] - a[1]),
-        ) > 1e-8
-      )
-        tris.push(0, j, j - 1);
+      // The vertex buffer uses floats. Remove clipped slivers that
+      // collapse or reverse when two points round to the same location.
+      if (faceArea(a, c, d) > 0) tris.push(0, j, j - 1);
     }
-    if (tris.length)
-      b.face(
-        poly.map(([x, z]) => [x, (grade(x, z) ?? 0) + h, z]),
-        m,
-        poly,
-        tris,
-      );
+    if (tris.length) pieces.push([poly.map(sourceHeight), poly, tris]);
+  }
+  // The survey includes sections which are level for many panels, in
+  // particular along the station apron and E7. If all the clipped vertices
+  // agree with one plane, keeping the original face is exact. Checking only
+  // its three corners could bridge an unseen grade break.
+  function emit(ring) {
+    if (pieces.length > 1) {
+      const p = ring.map(sourceHeight);
+      const [[x, y, z], [u, v, w], [r, s, t]] = p;
+      const det = (u - x) * (t - z) - (w - z) * (r - x);
+      if (det > 1e-7 && faceArea(...ring) > 0) {
+        const dx = ((v - y) * (t - z) - (w - z) * (s - y)) / det;
+        const dz = ((u - x) * (s - y) - (v - y) * (r - x)) / det;
+        if (
+          pieces.every(([row]) =>
+            row.every(
+              ([a, b, c]) =>
+                Math.abs(b - y - dx * (a - x) - dz * (c - z)) < 1e-7,
+            ),
+          )
+        ) {
+          b.face(p, m, ring, [0, 2, 1]);
+          return;
+        }
+      }
+    }
+    for (const [poly, uv, index] of pieces) b.face(poly, m, uv, index);
   }
   for (const tri of ShapeUtils.triangulateShape(
     points.map(([x, z]) => new Vector2(x, z)),
     [],
   )) {
-    let tail = tri.map((i) => points[i]);
+    const ring = tri.map((i) => points[i]);
+    pieces.length = 0;
+    let tail = ring;
     const count = across ? eastern.length : contours.length;
     for (let j = 0; j < count && tail.length >= 3; j++) {
       const z = across ? eastern[j].z : contours[j][0];
@@ -176,6 +210,7 @@ export function drape(b, points, h, m, cut, clipped = false) {
       patch(row);
     }
     patch(tail);
+    emit(ring);
   }
 }
 
