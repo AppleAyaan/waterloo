@@ -79,7 +79,9 @@ try {
     await b.waitForFunction(
       () => {
         const [peer] = debugGame.network.peers.values();
-        return peer.zone === "MC" && !peer.pose?.root.visible;
+        return (
+          peer.zone === "world" && peer.y > 6.21 && peer.pose?.root.visible
+        );
       },
       null,
       { timeout: 7000 },
@@ -92,7 +94,11 @@ try {
     await b.waitForFunction(
       () => {
         const [peer] = debugGame.network.peers.values();
-        return peer.zone === "MC" && peer.pose?.root.visible;
+        return (
+          peer.zone === "world" &&
+          Math.abs(peer.y - 6.34) < 0.04 &&
+          peer.pose?.root.visible
+        );
       },
       null,
       { timeout: 7000 },

@@ -1,9 +1,16 @@
+import { firstFloor } from "./math-first";
+import { thirdFloor } from "./math-third";
+import { bridgeAndStairs } from "./math-bridge";
+import { mcGrid, third } from "./math-link";
+import { floorWalls } from "./plan";
+import { studyTable } from "./inside";
+import { fitOut } from "./retail";
 import { Build, textures as t } from "./build";
 export function math(b) {
   // The outer shell in models/MC.blend has openings for the landings below.
   b.walls.rect(60, -150.03, 11.3, 5.74);
-  for (const z of [-74.42, -71.38, -68.37])
-    b.walls.add([28.73, z], [35.59, z], 0.076, false);
+  for (const z of [-74.965, -71.838, -68.78, -65.541])
+    b.walls.between(-0.9, 3.61).add([28.621, z], [34.151, z], 0.076, false);
   b.floor(
     [
       [61.21, -58.84],
@@ -29,8 +36,8 @@ const level = 2.52,
   head = 5.931;
 // The entrance floor lives in the outdoor scene. No change of camera,
 // controls, collision space or animation mixer on either side of a sill.
-function hall(b) {
-  function room(l, r, n, s, c = enamel, bottom = 0) {
+function hall(b, walls) {
+  function room(l, r, n, s, c = enamel, bottom = 2.421) {
     const w = r - l,
       d = s - n,
       x = (l + r) / 2,
@@ -79,22 +86,11 @@ function hall(b) {
     b.box(x, 5.728, z, 2.34, 0.04, 0.29, 0xffffff, a, 0, 0, t.lit);
   }
   // 2085, between the two raked lecture theatres.
-  slab(61.45, 65.45, -62.83, -58.56, 0);
-  slab(61.45, 65.45, -74.15, -70.28);
-  b.box(63.45, head, -66.555, 4, 0.135, 7.45, enamel);
+  firstFloor(b, walls, label);
+  slab(61.45, 65.45, -59.656, -58.54, 0);
+  b.box(63.45, head, -66.903, 4, 0.133, 14.501, enamel);
   room(46.5, 61.45, -74.15, -58.88);
   room(65.45, 83.37, -74.15, -58.88);
-  for (let j = 0; j < 15; j++) {
-    const y = (j + 1) * 0.168,
-      z = -62.83 - ((j + 0.5) * 7.45) / 15;
-    b.box(63.45, y / 2, z, 4, y, 0.497, 0xc6b7a1);
-    b.box(63.45, y + 0.007, z + 0.204, 3.99, 0.014, 0.077, 0x5c5143);
-  }
-  for (const x of [61.61, 65.29]) {
-    b.tube([x, 0.95, -62.48], [x, 3.54, -70.46], 0.059, trim);
-    for (let j = 0; j <= 5; j++)
-      b.pole(x, 0.505 + 0.504 * j, -62.83 - j * 1.49, 0.056, 0.94, trim);
-  }
   for (const [x, a, n] of [
     [61.45, Math.PI / 2, "2066"],
     [65.45, -Math.PI / 2, "2065"],
@@ -105,13 +101,67 @@ function hall(b) {
   b.box(63.45, 0.065, -59.827, 3.79, 0.037, 2.36, 0x414347);
   for (let z of [-61, -65, -69, -73]) downlight(63.45, z);
   // 2084 spans the full south end, with 2093 and 2095 on the stair side.
-  slab(35.59, 84.98, -79.58, -74.15);
-  slab(35.59, 46.5, -74.15, -68.52);
-  room(35.59, 46.5, -68.52, -58.9);
-  room(35.62, 38.91, -79.58, -74.15);
+  slab(39.303, 84.98, -79.58, -74.15);
+  slab(35.59, 39.303, -75.282, -74.15);
+  slab(35.59, 46.5, -74.15, -65.372);
+  b.floor(
+    [
+      [33.475, -75.161],
+      [35.594, -75.161],
+      [35.594, -65.314],
+      [33.475, -65.314],
+    ],
+    2.546,
+    t.court,
+  );
+  b.walls.add([33.469, -65.377], [46.523, -65.377]);
+  b.walls.add([42.201, -75.212], [42.201, -70.585]);
+  b.walls.add([42.201, -65.667], [42.201, -65.372]);
+  b.walls.add([39.272, -75.282], [42.652, -75.282]);
+  b.walls.add([46.385, -75.282], [46.48, -75.282]);
+  room(39.453, 41.115, -80.315, -75.277);
+  for (const [x, w] of [
+    [37.862, 2.26],
+    [41.625, 1.215],
+  ]) {
+    b.walls.rect(x, -71.134, w, 0.665);
+    b.walls.rect(x, -65.287, w, 0.665);
+  }
+  b.box(
+    44.616,
+    3.995,
+    -65.376,
+    3.742,
+    2.847,
+    0.067,
+    0xffffff,
+    0,
+    0,
+    0,
+    t.atrium,
+  );
+  for (const x of [42.767, 43.957, 45.147, 46.337])
+    b.box(x, 3.973, -65.377, 0.075, 2.878, 0.121, hardware);
+  b.box(44.616, 5.661, -65.38, 3.82, 0.549, 0.204, hardware);
+  b.box(44.512, 5.493, -75.24, 3.977, 0.919, 0.175, 0x515556);
+  b.sign(
+    44.511,
+    5.401,
+    -75.14,
+    2.196,
+    0.288,
+    0,
+    "2093    /    MC 2",
+    "#31262b",
+  );
+  b.sign(44.511, 5.401, -75.345, 1.092, 0.288, Math.PI, "EXIT", "#245634");
+  b.box(42.717, 4.223, -73.11, 0.483, 3.36, 4.12, 0x313233);
+  b.walls.rect(42.717, -73.111, 0.487, 4.123);
+  b.box(42.85, 2.582, -68.081, 1.324, 0.047, 4.351, 0x2f3133);
+  for (let x of [37.697, 41.868, 44.672]) downlight(x, -69.267);
   room(82.11, 85.39, -79.58, -74.15);
   room(83.37, 85.39, -74.15, -58.91);
-  for (let x of [38.83, 43.1]) downlight(x, -71.381);
+
   for (let x of [43.2, 48, 53.12, 58.03, 63.45, 68.55, 73.5, 78.5])
     downlight(x, -76.82, Math.PI / 2);
   for (let [x, n] of [
@@ -122,21 +172,25 @@ function hall(b) {
   ])
     label(x, -74.15, Math.PI, n);
   // 2072, 2098, 2076 and 2073 form the east/west and north/south circulation.
-  slab(35.59, 85.39, -141.91, -79.58);
-  room(35.59, 38.91, -141.91, -79.58);
+  slab(35.59, 85.39, -141.91, -80.358);
+  slab(39.304, 85.39, -80.358, -79.58);
+  room(35.59, 38.91, -141.91, -82.464);
+  room(35.51, 35.672, -82.463, -80.321);
+  downlight(37.593, -81.269);
   room(82.11, 85.39, -141.91, -79.58);
   room(41.46, 79.54, -141.91, -128.64);
   room(41.46, 59.23, -125.46, -106.84);
   room(61.88, 79.54, -125.46, -106.84);
-  room(41.46, 59.23, -104.31, -79.58);
+  room(41.46, 43.578, -104.31, -82.493);
+  room(43.578, 59.23, -104.31, -79.58);
   room(61.88, 79.54, -104.31, -79.58);
   room(59.23, 61.88, -91.53, -79.58);
   room(59.23, 61.88, -125.46, -115.63);
   // Access across 2075 via the more compact stair at the north end.
   slab(32.71, 33.42, -146.16, -142.19, 0);
   slab(38.22, 41.46, -146.16, -141.91);
-  room(32.71, 41.46, -146.54, -146.16);
-  room(32.71, 38.91, -142.19, -141.91);
+  room(32.71, 41.46, -146.54, -146.16, enamel, 0);
+  room(32.71, 38.91, -142.19, -141.91, enamel, 0);
   room(41.46, 41.74, -146.16, -141.91);
   b.box(35.82, head, -144.175, 4.8, 0.135, 3.97, enamel);
   for (let j = 0; j < 15; j++) {
@@ -195,7 +249,8 @@ function hall(b) {
   ])
     label(82.11, z, -Math.PI / 2, n);
   for (const [x, z, a, title] of [
-    [63.45, -79.58, 0, "↑   MC 3   /   Math C&D"],
+    [63.45, -79.58, 0, "←   2068   /   MC 3   /   Math C&D"],
+    [43.04, -79.58, 0, "←   Stairs   /   QNC"],
     [41.45, -144.24, -Math.PI / 2, "MC 2075   /   2072   →"],
     [46.49, -71.38, -Math.PI / 2, "←   2084   /   2093"],
     [63.45, -73.18, Math.PI, "EXIT"],
@@ -213,22 +268,152 @@ function hall(b) {
     );
   }
 }
+// Keep the MC 03 drawing frame for the fit-out, and register the entire
+// floor including both shops in campus coordinates.
+function lounges(world) {
+  const b = new Build(96),
+    actions = [],
+    layout = [];
+  const h = 3.309;
+  const wall = (x, z, w, d, c = 0xebebe2, height = h) => {
+    b.box(x, height / 2, z, w, height, d, c);
+    b.walls.rect(x, z, w, d, height > 1.61);
+    if (height > 2.111)
+      b.box(x, 0.061, z, w + 0.031, 0.122, d + 0.031, 0x3b3937);
+  };
+  const table = (...p) => studyTable(b, layout, ...p);
+  const zone = (name, x, z) => actions.push({ name, x, z });
+  b.walls = floorWalls(world.walls.between(4.725, 8.772), mcGrid);
+  // Cut the floor edge around the 3080 stair, 3081 and the entry to QNC.
+  b.floor(
+    [
+      [-40.34, -24.61],
+      [41.739, -24.61],
+      [41.739, 24.75],
+      [29.528, 24.75],
+      [29.528, 18.07],
+      [26.298, 18.07],
+      [26.298, 21.077],
+      [21.265, 21.077],
+      [21.265, 24.75],
+      [-40.34, 24.75],
+    ],
+    0,
+    t.tile,
+  );
+  b.box(0.7, h + 0.067, 0, 82.11, 0.134, 49.52, 0xf1efe6);
+  wall(0.685, -24.644, 82.172, 0.171);
+  wall(-40.334, 0, 0.174, 49.51);
+  wall(41.67, 0, 0.181, 49.51);
+  wall(-10.413, 24.687, 59.58, 0.138);
+  wall(35.586, 24.687, 12.102, 0.138);
+  wall(19.449, 21.605, 0.171, 6.342);
+  // Staggered fixtures in the two long galleries, 3084, the west stair
+  // and the shop aisles. No lamps above the void at the balcony.
+  const lamp = (x, z, a = 0) =>
+    b.box(x, h - 0.051, z, 1.718, 0.093, 0.353, 0xffffff, a, 0, 0, t.lit);
+  for (const x of [
+    -30.455, -26.19, -21.924, -17.659, -13.394, -9.129, -4.864, -0.6, 3.665,
+    7.93, 12.195, 16.46, 20.725,
+  ]) {
+    lamp(x, 14.04);
+    lamp(x, -7.142);
+    if (x > -30 && x < 19) lamp(x, -18.737);
+  }
+  for (const z of [
+    -16.003, -11.961, -7.919, -3.877, 0.164, 4.204, 8.246, 12.289, 16.33,
+  ]) {
+    lamp(23.409, z, Math.PI / 2);
+    if (z > -8.1) lamp(-30.765, z, Math.PI / 2);
+  }
+  for (const x of [28.177, 32.689, 37.201, 40.494]) {
+    lamp(x, -18.651);
+    lamp(x, -14.695);
+    lamp(x, -10.686);
+  }
+  for (const x of [-26.327, -22.299, -19.821]) {
+    lamp(x, 5.336);
+    lamp(x, 9.376);
+  }
+  for (const z of [19.29, 22.383]) lamp(20.414, z, Math.PI / 2);
+  lamp(27.745, 16.153, Math.PI / 2);
+  for (const [v, label] of [
+    [8.13, "3001   Comfy Lounge"],
+    [-11.81, "3002   Math C&D"],
+  ]) {
+    b.sign(23.458, 2.843, v + 2.3, 3.071, 0.385, 0, label, "#782447");
+    b.box(23.458, 2.849, v + 2.239, 3.098, 0.396, 0.111, 0x272726);
+    b.sign(
+      23.458,
+      2.843,
+      v + 2.176,
+      3.071,
+      0.385,
+      Math.PI,
+      "QNC   /   Stairs   ↑",
+      "#382632",
+    );
+  }
+  b.sign(
+    26.402,
+    2.814,
+    14.078,
+    3.18,
+    0.371,
+    Math.PI,
+    "QNC   /   Stairs   →",
+    "#36262c",
+  );
+  thirdFloor(b, { wall, table, zone });
+  fitOut(b, { id: "MC" }, actions, layout, table);
+  for (const a of actions) {
+    const [x, z] = mcGrid.point(a.x, a.z);
+    world.actions.push({
+      ...a,
+      x,
+      z,
+      building: "MC",
+      y: third,
+      face: (a.face ?? 0) + mcGrid.angle,
+    });
+  }
+  for (const [u, v, w, d] of layout)
+    world.layout.push([...mcGrid.point(u, v), d, w, third]);
+  const group = b.finish();
+  const [x, z] = mcGrid.point(0, 0);
+  group.rotation.y = mcGrid.angle;
+  group.position.set(x, third, z);
+  return group;
+}
 export function installMath(world) {
   const b = new Build();
-  b.walls = world.walls;
-  hall(b);
-  const group = b.finish();
-  world.group.add(group);
+  b.walls = world.walls.between(1.122, 4.016);
+  hall(b, world.walls);
+  const lower = b.finish();
+  const span = new Build();
+  bridgeAndStairs(span, world.walls);
+  const link = span.finish();
+  const upper = lounges(world);
+  lower.name = "MC 02";
+  upper.name = "MC 03";
+  link.name = "MC bridge";
+  world.group.add(lower, upper, link);
+  const signs = [lower, upper, link].flatMap((group) =>
+    group.children
+      .filter((m) => m.userData.range)
+      .map((mesh) => {
+        const p = mesh.position;
+        const [x, z] = group === upper ? mcGrid.point(p.x, p.z) : [p.x, p.z];
+        return { mesh, x, z };
+      }),
+  );
   return (player) => {
     const near = Math.hypot(player.x - 60, player.z + 103) < 85;
-    group.visible = near;
-    if (near)
-      for (const mesh of group.children)
-        if (mesh.userData.range) {
-          mesh.visible =
-            (player.x - mesh.position.x) ** 2 +
-              (player.z - mesh.position.z) ** 2 <
-            24 ** 2;
-        }
+    lower.visible = near;
+    upper.visible = near && player.y > 1.88;
+    link.visible = Math.hypot(player.x - 35, player.z + 64) < 80;
+    if (near || link.visible)
+      for (const { mesh, x, z } of signs)
+        mesh.visible = (player.x - x) ** 2 + (player.z - z) ** 2 < 26 ** 2;
   };
 }

@@ -95,6 +95,7 @@ export function thirdFloor(b, { wall, table, zone }) {
   b.sign(-26.505, 2.494, 11.811, 1.49, 0.33, PI, "EXIT", "#245947");
   // Stair 3096 divides the lounge and C&D. Side openings on 3084.
   mass(30.63, 35.68, -4.55, 2.82);
+  door(30.63, -1.84, -PI / 2, "3096");
   mass(35.68, 41.71, -9.83, 6.43);
   mass(30.66, 35.68, 2.82, 6.43);
   for (const [n, s] of [
@@ -121,7 +122,14 @@ export function thirdFloor(b, { wall, table, zone }) {
     );
     for (let z of [n, s]) b.box(26.03, 1.86, z, 0.185, 3.72, 0.108, 0x34393a);
   }
-  mass(26.03, 41.69, 14.17, 24.65);
+  // View onto the porch balcony. The corridor reaches the vestibule
+  // between 3070 and the open side of 3001.
+  mass(29.53, 41.69, 14.17, 24.65);
+  mass(26.03, 29.53, 14.17, 14.315);
+  mass(29.411, 29.53, 14.17, 18.09);
+  mass(21.264, 26.291, 18.07, 21.078);
+  door(22.634, 18.07, PI, "3070");
+
   mass(26.03, 41.69, -24.66, -21.4);
   // The Faculty tour shows clusters of low upholstered chairs on grey
   // carpet, a dark window rail and the pink display case along the stair.
@@ -202,8 +210,8 @@ export function thirdFloor(b, { wall, table, zone }) {
   }
   for (const z of [7.85, 11.772])
     for (const x of [28.6, 32.3, 36.6, 40.11]) {
-      b.pole(x, 3.799, z, 0.378, 0.063, 0x282623);
-      b.pole(x, 3.758, z, 0.29, 0.033, 0xffffff, 0, 0, 0, textures.lit);
+      b.pole(x, 3.242, z, 0.378, 0.063, 0x282623);
+      b.pole(x, 3.202, z, 0.29, 0.033, 0xffffff, 0, 0, 0, textures.lit);
     }
   b.box(33.13, 1.67, 6.51, 3.56, 1.973, 0.173, 0x967358);
   b.panel(33.13, 1.67, 6.61, 3.383, 1.803, 0, (g, w, h) => {
@@ -282,27 +290,6 @@ export function thirdFloor(b, { wall, table, zone }) {
     -PI / 2,
     "3002    Math C&D",
     "#892a56",
-  );
-  b.box(30.23, 1.34, -2.052, 0.82, 2.681, 3.39, 0x48423d);
-  for (let j = 0; j < 3; j++)
-    b.box(
-      29.63 - j * 0.25,
-      0.11 + j * 0.101,
-      -2.05,
-      0.25,
-      0.216 + j * 0.202,
-      3.13,
-      0xaa9b89,
-    );
-  b.sign(
-    29.796,
-    2.417,
-    -2.05,
-    2.981,
-    0.39,
-    -PI / 2,
-    "↓   MC 2   /   2085",
-    "#22684b",
   );
   // Noticeboards along the lab corridor.
   for (const [x, title, color] of [

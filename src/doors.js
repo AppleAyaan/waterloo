@@ -32,8 +32,9 @@ export function installDoors(world) {
           0.16,
           hardware,
         );
+        if (d.single && side === 1) continue;
         const leaf = new Build(),
-          w = width * 0.5 - 0.06;
+          w = d.single ? width - 0.14 : width * 0.5 - 0.06;
         const x = -side * w * 0.5;
         if (d.kind === "lecture") {
           const wood = 0xae8a60;
@@ -132,7 +133,7 @@ export function installDoors(world) {
           );
         }
         const group = leaf.finish();
-        group.position.set(centre + side * w, 0, 0);
+        group.position.set(centre + side * (d.single ? w * 0.5 : w), 0, 0);
         pivot.add(group);
         leaves.push([group, side]);
       }

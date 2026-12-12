@@ -27,3 +27,20 @@ export function axes(x0, z0, angle) {
   };
   return { angle, point, local, door };
 }
+
+// Register the collisions in the same frame as a floor mesh. This keeps the
+// original drawing coordinates in the modelling code, including seat banks.
+export function floorWalls(walls, frame) {
+  const add = (a, b, ...args) =>
+    walls.add(frame.point(...a), frame.point(...b), ...args);
+  function rect(x, z, w, d, high = true) {
+    const corners = [
+      [x - w / 2, z - d / 2],
+      [x + w / 2, z - d / 2],
+      [x + w / 2, z + d / 2],
+      [x - w / 2, z + d / 2],
+    ];
+    corners.forEach((p, i) => add(p, corners[(i + 1) % 4], 0, high));
+  }
+  return { add, rect };
+}

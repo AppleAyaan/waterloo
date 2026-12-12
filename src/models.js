@@ -79,6 +79,26 @@ export async function loadModels(loader) {
         }
         if (name === "Pale fieldstone") o.material = textures.marble;
         if (name === "Brick") o.material = textures.brick;
+        if (code === "MC" && name === "Brick") {
+          o.material = textures.brick.clone();
+          o.material.normalScale.setScalar(0.256);
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <map_fragment>",
+              `#include <map_fragment>
+             float mcGray = dot(diffuseColor.rgb,vec3(.46,.39,.15));
+             diffuseColor.rgb = vec3(.11,.092,.082) + 1.28*mix(vec3(mcGray),diffuseColor.rgb,.276);`,
+            );
+          };
+        }
+        if (
+          (code === "MC" || code === "QNC") &&
+          name === "Board formed concrete"
+        ) {
+          o.material = textures.stone.clone();
+          o.material.normalScale.setScalar(0.296);
+          o.material.color.setRGB(1.584, 1.719, 1.91);
+        }
         if (name === "Buff masonry") o.material = textures.buff;
         if (name === "Ribbon glazing") o.material = textures.windows;
         if (name === "Orientation tie") o.material.side = T.DoubleSide;

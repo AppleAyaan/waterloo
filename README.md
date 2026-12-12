@@ -69,9 +69,9 @@ The Cloudflare Vite plugin builds the static assets under .cloudflare/output. Wi
 
 ## Lighting interiors
 
-Science and QNC each use a local volume of baked indirect light. The browser requests the compressed grid on approach. The two channels store intensity and warmth. Sun shadows stay dynamic. Player and visitor heights travel with the pose so two players in the same stairwell can be on different floors.
+Science, QNC and Mathematics each use a local volume of baked indirect light. Two volumes can overlap on the connecting bridges. The browser requests the compressed grid on approach. The two channels store intensity and warmth. Sun shadows stay dynamic. Player and visitor heights travel with the pose so two players in the same stairwell can be on different floors.
 
-After changing the geometry, start the dev server and run `node scripts/lighting/capture.mjs science` from a second terminal with Chrome and uv available. It gathers the loaded triangles, uses Embree to check visibility of the light sources in `scripts/lighting/science.py`, then writes `public/art/science.volume`. Use `node scripts/lighting/capture.mjs quantum` for QNC. The checked-in volumes are sufficient to run the game.
+After changing the geometry, start the dev server and run `node scripts/lighting/capture.mjs science` from a second terminal with Chrome and uv available. It gathers the loaded triangles, uses Embree to check visibility of the light sources in `scripts/lighting/science.py`, then writes `public/art/science.volume`. Use `node scripts/lighting/capture.mjs quantum` for QNC and `node scripts/lighting/capture.mjs mathematics` for MC. The checked-in volumes are sufficient to run the game.
 
 ## Rebuilding the geographic data
 
@@ -85,7 +85,7 @@ python3 scripts/map.py
 
 ## Walk-through entrances
 
-Approach MC on foot from the Rock Garden, pink tie stair or northwest landing. Each doorway opens to its own second-floor approach. Use the stairs prompt at the south cross-corridor to reach level 3. Returning places you at the same junction. Several buildings still use interaction prompts. Stair heights and moving leaves are game adaptations. See [interior sources](public/credits.md#mc-interior-study).
+Walk into MC from the Rock Garden through 2085. The left ramp descends to the first floor and the stair on your right leads to the second. Turn left on the second floor and go through 2093 to the covered landing. Take the west stair at 2068 up to 3080. Turn right for the sloping bridge into QNC or left for the Comfy Lounge and Math C&D. You can also reach the first floor from the bike racks through the sunken doorway at 1109. Several other buildings still use interaction prompts. See [interior sources](public/credits.md#mc-interior-study).
 
 ## Comparing views
 

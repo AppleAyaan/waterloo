@@ -9,6 +9,7 @@ import { stationHeight } from "./island.js";
 import { engineeringHeight } from "./engineering.js";
 import { inDavis } from "./davis-floor.js";
 import { keepOutside } from "./openings.js";
+import { mathUpperHeight } from "./math-link.js";
 import { mathHeight } from "./mc-floor.js";
 export const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -229,6 +230,8 @@ export class Player {
 export function groundY(x, z, height = 0) {
   const deck = deckHeight(x, z);
   if (deck !== undefined) return deck;
+  const mc = mathUpperHeight(x, z, height);
+  if (mc !== undefined) return mc;
   const q = qHeight(x, z, height);
   if (q !== undefined) return q;
   const court = courtSurface(x, z);
@@ -238,7 +241,8 @@ export function groundY(x, z, height = 0) {
   if (x >= -38.2 && x < 54 && z > -358.09 && z < -298.7)
     return healthHeight(x, z);
   if (x < -73 && x > -124 && z < -129 && z > -175) return courtHeight(x, z);
-  if (x >= 28 && x < 87 && z < -58 && z > -147) return mathHeight(x, z);
+  if (x >= 28 && x < 87 && z < -56.78 && z > -147)
+    return mathHeight(x, z, height);
   if (inDavis(x, z)) return 0.046;
   if (x > 305 && x < 329 && z < -79 && z > -161) return stationHeight(x, z);
   if (x > 344 && x < 440) return engineeringHeight(x, z);

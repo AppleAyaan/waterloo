@@ -194,18 +194,27 @@ try {
       const reach = async (id, text) =>
         page.locator(id).filter({ hasText: text }).waitFor({ timeout: 16000 });
       await reach("#location", "MC second floor");
-      await reach("#action", "Up to MC 3");
+      await page.waitForTimeout(3320);
       await page.keyboard.up("w");
       await page.keyboard.up("Shift");
-      await key("e");
-      await reach("#location", "MC third floor");
-      await reach("#action", "Down to MC 2");
-      await key("e");
       await reach("#location", "MC second floor");
-      await page.keyboard.down("w");
+      assert.doesNotMatch(
+        await page.locator("#action").textContent(),
+        /Up to MC/,
+      );
+      await page.keyboard.down("s");
+      await page.keyboard.down("Shift");
       await reach("#location", place.name);
-      await page.keyboard.up("w");
-      console.log("Walked through MC and returned via the same opening");
+      await page.keyboard.up("s");
+      await page.keyboard.up("Shift");
+      await key("m");
+      await page.locator("#searchMap").fill("Math C&D");
+      await page.locator("#travel").click();
+      await reach("#location", "MC third floor");
+      await reach("#action", "Order at Math C&D");
+      console.log(
+        "MC Rock Garden entrance, second-floor return and third-floor C&D passed",
+      );
       continue;
     }
     await walkTo("Enter");

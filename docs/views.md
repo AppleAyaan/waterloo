@@ -48,7 +48,13 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 | --- | --- |
 | ![2085](views/MC-2085.jpg) | ![2095](views/MC-2095.jpg) |
 
-![Comfy Lounge](views/MC-Comfy.jpg)
+| Bike court at 1109 | Inside 2085 |
+| --- | --- |
+| ![Recessed entrance](views/mc1109.jpg) | ![Ramp and stair](views/mcramp.jpg) |
+| ![West stair](views/mcstair.jpg) | ![Cross-corridor](views/mccross.jpg) |
+| ![Comfy Lounge](views/mccomfy.jpg) | ![Math C&D](views/mcshop.jpg) |
+
+![Looking down the bridge from MC 3 to QNC 2](views/mcinlink.jpg)
 
 ![Lower path and stair cheek at E5](views/E5-north.jpg)
 

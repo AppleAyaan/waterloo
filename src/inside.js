@@ -1,4 +1,3 @@
-import { thirdFloor } from "./math-third";
 import { shopFloor } from "./furnishings";
 import { fitOut } from "./retail";
 import { outlets } from "./directory";
@@ -14,7 +13,6 @@ export function room(place, data) {
     actions = [];
   const [w, d, h] =
     {
-      MC: [83.5, 49.5, 3.85],
       M3: [43, 40, 3.85],
 
       SLC: [62, 38, 8.05],
@@ -40,8 +38,8 @@ export function room(place, data) {
     }
   }
   const zone = (name, x, z) => actions.push({ name, x, z });
-  const entrance = id === "MC" ? [28.55, -2.05] : [0, d / 2 - 2];
-  const start = id === "MC" ? [26.93, -2.05] : [0, d / 2 - 4.4];
+  const entrance = [0, d / 2 - 2];
+  const start = [0, d / 2 - 4.4];
   b.floor(
     [
       [-w / 2, -d / 2],
@@ -69,37 +67,18 @@ export function room(place, data) {
       b.box(0, h - 0.012, z, w, 0.02, 0.017, 0x827d73);
   }
   const [ex, ez] = entrance;
-  if (id !== "MC") {
-    b.box(ex, 1.34, d / 2 - 0.18, 3.4, 2.7, 0.14, blue, 0);
-    b.sign(
-      ex,
-      2.9,
-      d / 2 - 0.27,
-      1.15,
-      0.4,
-      PI,
-      id === "SLCB" ? "LIFT" : "EXIT",
-      "#1d7045",
-    );
-  }
-  function table(x, z, lab = false) {
-    b.contact(x, z + 0.2, 3.91, 2.89, 0.012);
-    b.box(x, 0.76, z, 2.4, 0.09, 1.28, wood);
-    for (const s of [-1, 1]) {
-      b.box(x + s, 0.37, z, 0.09, 0.74, 1.04, metal);
-      b.box(x + s * 0.53, 0.47, z + 0.87, 0.51, 0.09, 0.52, blue);
-      b.pole(x + s * 0.53, 0.22, z + 0.87, 0.085, 0.44, metal);
-      b.box(x + s * 0.53, 0.73, z + 1.08, 0.5, 0.53, 0.074, blue);
-      if (lab) {
-        b.box(x + s * 0.55, 1.18, z - 0.18, 0.76, 0.47, 0.065, metal);
-        b.box(x + s * 0.55, 1.18, z - 0.14, 0.68, 0.39, 0.01, 0x3772a0);
-        b.box(x + s * 0.55, 0.92, z - 0.18, 0.07, 0.28, 0.07, metal);
-        b.box(x + s * 0.55, 0.823, z + 0.21, 0.47, 0.025, 0.17, metal);
-      }
-    }
-    layout.push([x, z + 0.2, 2.4, 1.7]);
-    b.walls.rect(x, z + 0.2, 2.4, 1.7, false);
-  }
+  b.box(ex, 1.34, d / 2 - 0.18, 3.4, 2.7, 0.14, blue, 0);
+  b.sign(
+    ex,
+    2.9,
+    d / 2 - 0.27,
+    1.15,
+    0.4,
+    PI,
+    id === "SLCB" ? "LIFT" : "EXIT",
+    "#1d7045",
+  );
+  const table = (...a) => studyTable(b, layout, ...a);
   function stacks(x, z, length, across = false) {
     const W = across ? length : 0.61,
       D = across ? 0.61 : length;
@@ -156,8 +135,6 @@ export function room(place, data) {
     shawarma(b);
     for (const z of [2, 5]) table(-2.4, z);
     zone("Order at Lazeez", 0, -0.95);
-  } else if (id === "MC") {
-    thirdFloor(b, { wall, table, couch, zone });
   } else if (id === "M3") {
     for (const [x, z, W, D, n] of [
       [-12, -8, 8, 15, 2134],
@@ -218,4 +195,22 @@ export function room(place, data) {
     w,
     d,
   };
+}
+export function studyTable(b, layout, x, z, lab = false) {
+  b.contact(x, z + 0.2, 3.91, 2.89, 0.012);
+  b.box(x, 0.76, z, 2.4, 0.09, 1.28, wood);
+  for (const s of [-1, 1]) {
+    b.box(x + s, 0.37, z, 0.09, 0.74, 1.04, metal);
+    b.box(x + s * 0.53, 0.47, z + 0.87, 0.51, 0.09, 0.52, blue);
+    b.pole(x + s * 0.53, 0.22, z + 0.87, 0.085, 0.44, metal);
+    b.box(x + s * 0.53, 0.73, z + 1.08, 0.5, 0.53, 0.074, blue);
+    if (lab) {
+      b.box(x + s * 0.55, 1.18, z - 0.18, 0.76, 0.47, 0.065, metal);
+      b.box(x + s * 0.55, 1.18, z - 0.14, 0.68, 0.39, 0.01, 0x3772a0);
+      b.box(x + s * 0.55, 0.92, z - 0.18, 0.07, 0.28, 0.07, metal);
+      b.box(x + s * 0.55, 0.823, z + 0.21, 0.47, 0.025, 0.17, metal);
+    }
+  }
+  layout.push([x, z + 0.2, 2.4, 1.7]);
+  b.walls.rect(x, z + 0.2, 2.4, 1.7, false);
 }

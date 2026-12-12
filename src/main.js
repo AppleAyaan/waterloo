@@ -10,7 +10,8 @@ import { multiplayer } from "./multiplayer";
 import { installDoors } from "./doors";
 import { inDavis, davisLocation } from "./davis-floor";
 import { installMath } from "./math";
-import { inMath, mcDoors, mcLanding } from "./mc-floor";
+import { upperLabel } from "./math-link";
+import { inMath, mcDoors, mathLabel } from "./mc-floor";
 import { loadModels } from "./models";
 import { groundPlan } from "./footprints";
 import { dress } from "./set-dressing";
@@ -155,15 +156,6 @@ function setScene(inside) {
 }
 function travel(place, exit = false) {
   $("toast").style.opacity = 0;
-  if (exit && place.id === "MC") {
-    setScene(null);
-    yaw = Math.PI;
-    pitch = 0.05;
-    p.place(mcLanding.x, mcLanding.z, 0);
-    proximity();
-    hud();
-    return;
-  }
   if (p.board) {
     p.board.x = p.x;
     p.board.z = p.z;
@@ -186,7 +178,7 @@ function travel(place, exit = false) {
 }
 function enter(place, counter) {
   setScene(place.walkIn ? null : place);
-  yaw = place.walkIn ? place.angle : place.id === "MC" ? PI / 2 : 0;
+  yaw = place.walkIn ? place.angle : 0;
   pitch = ["DC", "PSE"].includes(place.id) ? -0.12 : 0.075;
   const zone = active.actions.filter(
     (a) => a.store && (!place.walkIn || a.building === place.id),
@@ -198,12 +190,13 @@ function enter(place, counter) {
       zone.x + Math.sin(yaw) * 1.32,
       zone.z + Math.cos(yaw) * 1.32,
       yaw + PI,
+      zone.y ?? 0,
     );
   } else if (place.walkIn) p.place(...place.walkIn, yaw + PI);
   else p.place(...active.start, yaw + PI);
   proximity();
   hud();
-  if (!zone && !place.walkIn && !place.store && place.id !== "MC")
+  if (!zone && !place.walkIn && !place.store)
     notify("Gold · activities     /     Green · exit");
   else $("toast").style.opacity = 0;
   tone(262, 0.21);
@@ -370,10 +363,7 @@ function proximity() {
           enter(byId.SLC);
           p.place(2.5, 9, PI);
         });
-      else
-        offer(interior.id === "MC" ? "Down to MC 2" : "Go outside", () =>
-          travel(interior, true),
-        );
+      else offer("Go outside", () => travel(interior, true));
     const zone = active.actions.reduce(
       (a, b) => (!a || distance(b, p) < distance(a, p) ? b : a),
       null,
@@ -401,8 +391,6 @@ function proximity() {
     );
     if (place && distance(place, p) < (place.store ? 2.44 : 3.6))
       offer("Enter " + place.interior, () => enter(place));
-    if (!action && distance(mcLanding, p) < 2.7)
-      offer("Up to MC 3 · Math C&D", () => enter(byId.MC));
     if (!action && distance(p, { x: 398, z: -14.7 }) < 2.8)
       offer("Study in the atrium", () => study("PSE", "Study in the atrium"));
     if (!action) {
@@ -585,6 +573,7 @@ function view(dt, now) {
     cp = Math.cos(pitch);
   let d =
     interior ||
+    upperLabel(p.x, p.z, p.y) ||
     inMath(p.x, p.z) ||
     inDavis(p.x, p.z) ||
     healthLocation(p.x, p.z) ||
@@ -641,7 +630,8 @@ function hud() {
   );
   const text =
     interior?.interior ||
-    (!interior && inMath(p.x, p.z) && "MC second floor") ||
+    upperLabel(p.x, p.z, p.y) ||
+    mathLabel(p.x, p.z, p.y) ||
     qLocation(p.x, p.z, p.y) ||
     scienceLocation(p.x, p.z, p.y) ||
     davisLocation(p.x, p.z) ||

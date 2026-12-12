@@ -223,7 +223,7 @@ export function architecture(b, data) {
       quantum(b, data);
       continue;
     }
-    if (code === "MC") mathPerimeter(b.walls, p);
+    if (code === "MC") mathPerimeter(b.walls.between(-1.36, 3.927), p);
     else if (code !== "DC") b.walls.poly(p);
     if (name === "Univ of Waterloo Interlocking") continue;
     if (!code && plazaShell(name, p)) continue;
@@ -300,6 +300,7 @@ export function architecture(b, data) {
     ...data.bridges.filter(
       // The E2 model owns its two high-level links to PHY and DWE.
       (path) =>
+        path[0][0] !== 33.16 &&
         path[0][0] !== -6.05 &&
         path[0][0] !== 155.91 &&
         path[0][0] !== -85.61 &&

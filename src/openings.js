@@ -3,9 +3,12 @@ import { scienceDoors } from "./science-floor.js";
 import { fedDoors } from "./federation-floor.js";
 import { healthDoors } from "./health-floor.js";
 import { dcDoors } from "./davis-floor.js";
-import { mcDoors } from "./mc-floor.js";
+import { linkDoors } from "./math-link.js";
+import { mcDoors, baseDoors } from "./mc-floor.js";
 export const openings = [
   ...mcDoors,
+  ...linkDoors,
+  ...baseDoors,
   ...dcDoors,
   ...healthDoors,
   ...fedDoors,

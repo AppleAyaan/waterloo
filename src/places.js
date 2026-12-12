@@ -55,6 +55,7 @@ export const places = [
 }));
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
+byId.MC.walkIn = [63.45, -76.52];
 byId.QNC.walkIn = [-19.718, -33.112];
 byId.B2.walkIn = [-24.317, 28.372];
 byId.STC.walkIn = [-19.031, 47.925];
@@ -114,14 +115,14 @@ export function arrival(place, exit = false) {
   return {
     yaw: exit ? a + Math.PI : a,
     pitch: exit ? 0.095 : elevation,
-    x: place.x + Math.sin(a) * d,
+    x: place.x + Math.sin(a) * d + (place.id === "MC" ? 0.942 : 0),
     z: place.z + Math.cos(a) * d,
   };
 }
 
 // Secondary approaches share the destination but retain the door for the return trip.
 export const entries = [
-  ...places.filter((p) => p.interior && p.id !== "MC" && !p.walkIn),
+  ...places.filter((p) => p.interior && !p.walkIn),
   { ...byId.SLC, x: -18.33, z: -145.35, angle: Math.PI / 2 + 0.017 },
   { ...byId.SLC, x: -18.83, z: -175.82, angle: Math.PI / 2 + 0.052 },
   { ...byId.SLC, x: -41.65, z: -171.78, angle: -Math.PI / 2 },

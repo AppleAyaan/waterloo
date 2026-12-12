@@ -49,7 +49,7 @@ The [WUSA membership map, p. 18](https://wusa.ca/wp-content/uploads/2024/09/WUSA
 
 ## MC interior study
 
-The author supplied all six Facilities drawings for local review. The level 2 and 3 studies use the sheets dated December 2024 and May 2023. The [faculty room guide](https://uwaterloo.ca/math-faculty-computing-facility/about/location-and-maps) and [W Store directory](https://wstore.uwaterloo.ca/pages/location-hours) informed the room uses. The [faculty tour](https://www.youtube.com/watch?v=MdxYAg8QEA8&t=123s) shows the lounge chairs, window rails, display and Math C&D. Public circulation, heights, stair details and furniture have been adapted for play. The drawings are not distributed.
+The author supplied all six Facilities drawings for local review. The entrance study uses the first-floor plan in conjunction with the level 2 and 3 sheets dated December 2024 and May 2023. The [faculty room guide](https://uwaterloo.ca/math-faculty-computing-facility/about/location-and-maps) and [W Store directory](https://wstore.uwaterloo.ca/pages/location-hours) informed the room uses. The [faculty tour](https://www.youtube.com/watch?v=MdxYAg8QEA8&t=123s) shows the lounge chairs, window rails, display and Math C&D. Public circulation, heights, stair details and furniture have been adapted for play. The drawings are not distributed.
 
 ## MC elevation study
 
@@ -63,7 +63,7 @@ The editable [MC scene](https://github.com/hanzpo/waterloo/blob/main/models/MC.b
 | [M3](https://earth.google.com/web/@43.47225568,-80.54403316,339a,114d,35y,153.435h,67t,0r/) | Service court and projecting link |
 | [M4](https://earth.google.com/web/@43.47215104,-80.54371265,339a,144d,35y,243.435h,67t,0r/) | Two different core profiles and short returns |
 
-The shaded portal, exact window spacing, riser heights and depth of the reveals are estimates. Door interaction takes the player to the third floor. The interior ramp and intervening floors remain unmodelled.
+The first three levels share the same world coordinates. Door and ramp positions follow the plans. Compare the [split entrance](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=43.4715831%2C-80.5437693&heading=348.91&pitch=0&fov=75&pano=MngQ2TRrsALCgP59rAAeKw), [recess and racks](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=43.4716418%2C-80.5437131&heading=292.80&pitch=0&fov=75&pano=Hduwm0uJvTikXQIklK4nAw), [bridge span](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=43.4716243%2C-80.5442014&heading=83.29&pitch=-12&fov=75&pano=3-v1Y7dp_fyk8J2rTPZJgw), [canopy](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=43.471582%2C-80.5439168&heading=329.33&pitch=-34&fov=75&pano=RNRM1ffI_RMN9R73osJfEg) and [covered stair](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=43.471582%2C-80.5439168&heading=344.86&pitch=-3&fov=75&pano=RNRM1ffI_RMN9R73osJfEg) in Street View. The [QNC access guide](https://uwaterloo.ca/accessibility/getting-around/building-accessibility/quantum-nano-centre-qnc) confirms the floor change from MC 3 to QNC 2. The [lighting designer’s photographs](https://www.mcld.ca/lighting-projects/university-of-waterloo-quantum-nano-centre) show the diagonal light strips, tubular steel and handrails. The exact floor heights, glazing depths, light levels and furnishing dimensions are visual estimates. Only part of the first floor is open.
 
 ## QNC elevation study
 
