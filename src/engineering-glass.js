@@ -36,3 +36,38 @@ export function printedGlass(material) {
     );
   };
 }
+
+// The few fritted bays in occupied rooms use a single vision pane. Their UVs
+// advance across the full printed module, including pieces cut by jambs.
+// U=0 is unprinted, 1..2 carries the four triangles and 3..4 omits the low
+// triangle at the base of a curtain wall. V in the exported GLB runs down.
+export function visionFrit(shader) {
+  shader.vertexShader =
+    "varying vec2 panelCoordinates;\n" +
+    shader.vertexShader.replace(
+      "#include <uv_vertex>",
+      "#include <uv_vertex>\npanelCoordinates = uv;",
+    );
+  shader.fragmentShader =
+    "varying vec2 panelCoordinates;\n" +
+    shader.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      `
+    if (panelCoordinates.x > 0.5) {
+      bool openBase = panelCoordinates.x > 2.5;
+      vec2 p = panelCoordinates - vec2(openBase ? 3.5 : 1.5, 0.5);
+      float density = abs(p.y) > abs(p.x)
+        ? (p.y > 0.0 ? (openBase ? 0.0 : 0.21) : 0.79)
+        : (p.x < 0.0 ? 0.62 : 0.45);
+      vec2 dots = p * vec2(470.0, 169.0);
+      float fade = 1.0 - smoothstep(0.06, 0.37, max(fwidth(dots.x), fwidth(dots.y)));
+      dots.x += 0.5 * mod(floor(dots.y), 2.0);
+      float dotInk = 1.0 - smoothstep(0.19, 0.44, length(fract(dots) - 0.5));
+      float ink = density * (1.0 + fade * (dotInk - 0.34) * 0.62);
+      outgoingLight = mix(outgoingLight, vec3(0.64, 0.66, 0.69) + reflectedLight.indirectSpecular,
+                          ink * (gl_FrontFacing ? 0.82 : 0.32));
+      diffuseColor.a = mix(diffuseColor.a, 1.0, ink * (gl_FrontFacing ? 0.84 : 0.28));
+    }
+    #include <opaque_fragment>`,
+    );
+}
