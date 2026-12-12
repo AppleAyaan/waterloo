@@ -958,9 +958,11 @@ async function init() {
     .then(([models, ...herbs]) => plantBanks(world, [...herbs, models[3]]))
     .catch(console.error);
   flock = geese(world, tone);
+  // Other players use the lightweight crowd skin and the student's full
+  // performance, including idle, running, the scooter and waves.
   network = multiplayer(
     scene,
-    npc,
+    { scene: npc.scene, animations: student.animations },
     p,
     () => interior?.id || "world",
     () => panel.open || document.hidden,

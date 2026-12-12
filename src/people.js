@@ -1,10 +1,9 @@
-import { groundY } from "./motion";
-import { contactSolver, poseSampler } from "./pose";
+import { delta, groundY } from "./motion";
+import { studentPose } from "./pose";
 import * as T from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { Build, PI, canvas, rand } from "./build";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { clamp, damp, delta } from "./motion";
 import { scooters } from "./places";
 function scooter() {
   const b = new Build(),
@@ -163,88 +162,16 @@ export function human(scene, gltf, p, parked = scooters) {
   body.traverse((o) => {
     if (o.isMesh) o.castShadow = o.receiveShadow = true;
   });
-  const mixer = new T.AnimationMixer(body),
-    actions = {};
-  for (const clip of gltf.animations) {
-    const action = mixer.clipAction(clip);
-    action.setEffectiveWeight(0);
-    action.play();
-    actions[clip.name] = action;
-  }
-  const bones = {};
-  body.traverse((o) => {
-    if (o.isBone) bones[o.name] = o;
-  });
-  if (bones.chest) backpack(bones.chest);
-  const q = new T.Quaternion(),
-    v = new T.Vector3(),
-    parent = new T.Quaternion();
-  // Apply offsets in character space so left and right mirrored bone axes behave alike.
-  function rotate(name, x, z = 0) {
-    const bone = bones[name];
-    if (!bone) return;
-    bone.parent.getWorldQuaternion(parent);
-    q.setFromEuler(new T.Euler(x, 0, z));
-    bone.quaternion.premultiply(
-      parent.clone().invert().multiply(q).multiply(parent),
-    );
-  }
-  const sample = poseSampler(mixer, bones);
-  const grip = contactSolver(bones);
-  let brake = 0;
-  let walk = 0,
-    run = 0,
-    wave = 0,
-    look = 0;
-
+  const chest = body.getObjectByName("chest");
+  if (chest) backpack(chest);
+  const animate = studentPose(gltf, p);
   const update = (dt) => {
     root.position.set(0, 0, 0);
     root.rotation.set(0, 0, 0);
-    body.position.set(0, 0, 0);
-    body.rotation.set(0, 0, 0);
-
-    const standing = p.state === "idle";
-    walk = damp(walk, p.board ? 0 : clamp(p.speed / 1.3, 0, 1), 16, dt);
-    run = damp(run, p.board ? 0 : clamp((p.speed - 2.1) / 2.4, 0, 1), 10, dt);
-    wave = damp(wave, standing && p.waving > 0 ? 1 : 0, 10, dt);
-    look = damp(
-      look,
-      standing && p.time > 5 && p.time % 12 < 5 && wave < 0.001 ? 1 : 0,
-      4,
-      dt,
-    );
-    p.waving = Math.max(0, (p.waving || 0) - dt);
-    actions.walk.time = (p.stride % 1) * actions.walk.getClip().duration;
-    actions.walk.paused = true;
-    actions.walk.weight = walk;
-    actions.wave.weight = wave * (1 - walk);
-    actions.look_around.weight = look * (1 - walk) * (1 - wave);
-    actions.idle.weight = (1 - walk) * (1 - wave) * (1 - look);
-    if (wave < 0.001) {
-      wave = 0;
-      actions.wave.time = 0;
-    }
-    sample(dt);
-    const cycle = p.stride * PI * 2;
-    if (run > 0.001) {
-      rotate("spine", run * 0.19);
-      for (const s of ["L", "R"]) {
-        const swing = Math.sin(cycle) * (s === "L" ? 1 : -1);
-        rotate("thigh_" + s, run * (0.29 * swing - 0.13));
-        rotate("calf_" + s, run * (0.28 + 0.55 * Math.max(0, -swing)));
-        rotate("upperarm_" + s, run * (-0.31 * swing + 0.43));
-        rotate("forearm_" + s, -run * 1.05);
-      }
-      body.position.y += run * 0.055 * Math.abs(Math.sin(cycle));
-    }
+    animate(dt);
     bike.visible = !!p.board;
     if (p.board) {
       const t = p.ride;
-      brake = damp(brake, p.state === "brake" ? 1 : 0, 10, dt);
-      rotate("spine", t * (0.121 - 0.163 * brake));
-      body.position.y += (0.107 - 0.032 * brake) * t;
-      body.position.z = (-0.087 - 0.023 * brake) * t;
-      grip(t, brake);
       if (p.state === "mount") {
         const dx = p.board.x - p.x,
           dz = p.board.z - p.z;
@@ -268,10 +195,45 @@ export function human(scene, gltf, p, parked = scooters) {
       s.object.rotation.y = s.angle;
     }
   };
+  update(0);
   update.root = root;
   update.avatar = body;
   return update;
 }
+// Reuse the same skin, skeleton layout and texture atlas for each coat.
+// Only a small RGB stream varies. Hands, face and shoes keep their colours.
+function crowdCoats(asset) {
+  const mesh = asset.scene.getObjectByProperty("isSkinnedMesh", true);
+  const count = mesh.geometry.attributes.position.count;
+  const point = new T.Vector3();
+  const coat = [];
+  asset.scene.updateMatrixWorld();
+  for (let i = 0; i < count; i++) {
+    mesh.getVertexPosition(i, point);
+    if (point.y > 0.844 && point.y < 1.485 && Math.abs(point.x) < 0.554)
+      coat.push(i);
+  }
+  const material = mesh.material.clone();
+  material.vertexColors = true;
+  return [0x995746, 0xf4eee2, 0x5a839e, 0x404652, 0xd3a66d, 0x638976].map(
+    (tint) => {
+      const colour = new T.Color(tint);
+      const colours = new T.BufferAttribute(
+        new Uint8Array(count * 3).fill(255),
+        3,
+        true,
+      );
+      for (const i of coat) colours.setXYZ(i, colour.r, colour.g, colour.b);
+      const geometry = new T.BufferGeometry();
+      geometry.setIndex(mesh.geometry.index);
+      for (const [name, attr] of Object.entries(mesh.geometry.attributes))
+        geometry.setAttribute(name, attr);
+      geometry.setAttribute("color", colours);
+      return { geometry, material };
+    },
+  );
+}
+
 export function crowd(world, asset, data) {
   const paths = data.paths
     .filter(([t, p]) => t === "footway" && p.length > 1)
@@ -281,6 +243,7 @@ export function crowd(world, asset, data) {
       [a, b].every(([x, z]) => x < 18 || x > 131 || z < 161 || z > 263),
     );
   const people = [];
+  const coats = crowdCoats(asset);
   for (const [a, b] of [
     [
       [244, -109],
@@ -349,32 +312,38 @@ export function crowd(world, asset, data) {
     ...paths.filter(() => rand() < 0.36).slice(0, 85),
   ]) {
     const o = clone(asset.scene),
+      coat = coats[Math.floor(rand() * coats.length)],
+      scale = 0.92 + rand() * 0.12,
+      t = rand() * 2,
+      speed = 1.1 + rand() * 0.52,
+      stroll = speed < 1.41,
       mixer = new T.AnimationMixer(o),
       walk = mixer
-        .clipAction(asset.animations.find((a) => a.name === "walk"))
+        .clipAction(
+          asset.animations.find((a) => a.name === (stroll ? "stroll" : "walk")),
+        )
         .play();
     o.traverse((c) => {
-      if (c.isMesh) {
+      if (c.isSkinnedMesh) {
         c.castShadow = true;
-        c.material = c.material.clone();
-        c.material.color.set(
-          [0x9b6e5a, 0xf4eee2, 0x65819f, 0x414754, 0xb9a87b][
-            Math.floor(rand() * 5)
-          ],
-        );
+        c.material = coat.material;
+        c.geometry = coat.geometry;
       }
     });
-    o.scale.multiplyScalar(0.92 + rand() * 0.12);
+    o.scale.multiplyScalar(scale);
     world.add(o);
     people.push({
       o,
       a,
       b,
       mixer,
-      walk,
-      t: rand() * 2,
+      t,
+      speed,
       len: Math.hypot(a[0] - b[0], a[1] - b[1]),
-      speed: 1.1 + rand() * 0.52,
+      heading: Math.atan2(b[0] - a[0], b[1] - a[1]),
+      rate:
+        (speed * walk.getClip().duration) / ((stroll ? 1.41 : 1.58) * scale),
+      elapsed: t,
     });
   }
   return (dt, p) => {
@@ -383,13 +352,22 @@ export function crowd(world, asset, data) {
       n.t = (n.t + (dt * n.speed) / n.len) % 2;
       const k = 1 - Math.abs(1 - n.t);
       o.position.set(a[0] + (b[0] - a[0]) * k, 0, a[1] + (b[1] - a[1]) * k);
+      const distance = Math.hypot(o.position.x - p.x, o.position.z - p.z);
+      const justVisible = !o.visible;
+      o.visible = distance < 93;
+      n.elapsed += dt;
+      if (!o.visible) continue;
       o.position.y = groundY(o.position.x, o.position.z);
-      o.visible = Math.hypot(o.position.x - p.x, o.position.z - p.z) < 93;
-      if (o.visible) {
-        o.rotation.y =
-          Math.atan2(b[0] - a[0], b[1] - a[1]) + (n.t > 1 ? PI : 0);
-        n.mixer.update((dt * n.speed) / 1.58);
-      }
+      const end = Math.round(n.t);
+      const u = T.MathUtils.smoothstep(
+        ((n.t - end) * n.len) / n.speed,
+        -0.23,
+        0.23,
+      );
+      o.rotation.y = n.heading + (end - 1 + u) * PI;
+      if (distance > 36 && n.elapsed < 1 / 12 && !justVisible) continue;
+      n.mixer.update(n.elapsed * n.rate);
+      n.elapsed = 0;
     }
   };
 }

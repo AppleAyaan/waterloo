@@ -100,6 +100,19 @@ export class Walls {
   }
 }
 export class Player {
+  // Cycles are retimed to start at left heel strike. The distances below
+  // are one complete stride in metres, including both footfalls.
+  static gait(speed) {
+    if (speed < 1.88) return clamp((speed - 1.22) / 0.66, 0, 1);
+    if (speed < 2.8) return 1 + (speed - 1.88) / 0.92;
+    return 2 + Math.min(1, (speed - 2.8) / 1.8);
+  }
+  static strideLength(speed) {
+    const gait = Player.gait(speed);
+    if (gait < 1) return (1.41 + 0.17 * gait) * clamp(speed / 1.1, 0.2, 1);
+    if (gait < 2) return 1.58 + 0.58 * (gait - 1);
+    return 2.16 + 0.66 * (gait - 2);
+  }
   x = 0;
   y = 0;
   z = 0;
@@ -111,7 +124,8 @@ export class Player {
   time = 0;
   ride = 0;
   board = null;
-  stride = 0;
+  stride = 0.26;
+  turn = 0;
   lean = 0;
   boost = 0;
   change(state) {
@@ -129,6 +143,8 @@ export class Player {
       vx: 0,
       vz: 0,
       speed: 0,
+      stride: 0.26,
+      turn: 0,
       ride: 0,
       board: null,
       lean: 0,
@@ -140,6 +156,7 @@ export class Player {
     if (this.board || this.speed > 3) return;
     this.board = board;
     this.mountStart = { x: this.x, z: this.z };
+    this.turn = 0;
     this.change("mount");
     this.vx = this.vz = this.speed = 0;
   }
@@ -199,15 +216,33 @@ export class Player {
     } else {
       const mag = Math.hypot(x, y),
         moving = mag > 0.05;
-      const target = cam + Math.atan2(-x, y) + Math.PI;
+      const target = moving ? cam + Math.atan2(-x, y) + Math.PI : this.angle;
       const diff = delta(this.angle, target);
-      if (moving) this.angle += clamp(diff, -dt * 12, dt * 12);
-      const v =
-        (inside ? 2.4 : run ? 5.1 + (this.boost ? 1.1 : 0) : 1.88) *
-        Math.min(mag, 1) *
-        Math.max(0.05, Math.cos(diff));
-      this.vx = damp(this.vx, Math.sin(target) * v, moving ? 12 : 18, dt);
-      this.vz = damp(this.vz, Math.cos(target) * v, moving ? 12 : 18, dt);
+      // A planted runner brakes before reversing. Ease the shoulders into
+      // the turn while momentum still carries the player along the old line.
+      const limit = 10.8 - Math.min(5, this.speed);
+      this.turn = damp(this.turn, clamp(diff * 16, -limit, limit), 28, dt);
+      const yaw = this.turn * dt;
+      if (Math.abs(yaw) > Math.abs(diff)) {
+        this.angle += diff;
+        this.turn = 0;
+      } else this.angle += yaw;
+
+      const pace = inside ? 2.4 : run ? 5.1 + (this.boost ? 1.1 : 0) : 1.88;
+      const speed = moving
+        ? pace * Math.min(mag, 1) * Math.max(0, Math.cos(diff))
+        : 0;
+      const dx = Math.sin(target) * speed - this.vx;
+      const dz = Math.cos(target) * speed - this.vz;
+      const braking = dx * this.vx + dz * this.vz < 0;
+      const rate = braking
+        ? 14 + 2.4 * this.speed + 15 * Math.min(1, Math.abs(diff))
+        : run
+          ? 11.6
+          : 9.2;
+      const fraction = Math.min(1, (dt * rate) / (Math.hypot(dx, dz) || 1));
+      this.vx += dx * fraction;
+      this.vz += dz * fraction;
       this.lean = damp(this.lean, 0, 10, dt);
     }
     this.x += this.vx * dt;
@@ -227,8 +262,7 @@ export class Player {
     } else {
       this.speed = speed;
       this.change(speed < 0.09 ? "idle" : speed > 3 ? "run" : "walk");
-      this.stride +=
-        (speed * dt) / (1.58 + clamp((speed - 2) / 3, 0, 1) * 1.24);
+      this.stride += (speed * dt) / Player.strideLength(speed);
     }
   }
 }

@@ -213,6 +213,12 @@ export function multiplayer(
       const dist = Math.hypot(p.x - x, p.z - z);
       p.x = x;
       p.z = z;
+      p.angle = a.data[3] + delta(a.data[3], b.data[3]) * t;
+      p.speed = now - p.last > 450 ? 0 : blend(5);
+      // Let automatic doors anticipate an approaching friend even when
+      // their character is outside the current visibility radius.
+      p.vx = Math.sin(p.angle) * p.speed;
+      p.vz = Math.cos(p.angle) * p.speed;
       p.y = (a.data[9] ?? 0) * (1 - t) + (b.data[9] ?? 0) * t;
       const range = Math.hypot(player.x - x, player.z - z, player.y - p.y);
       // Remote rigs are allocated on first sight and reused by room slot.
@@ -239,18 +245,16 @@ export function multiplayer(
       other.x = x;
       other.z = z;
       other.y = p.y;
-      other.angle = a.data[3] + delta(a.data[3], b.data[3]) * t;
+      other.angle = p.angle;
       const packet = t > 0.5 ? b.data : a.data;
       other.change(states[packet[4]]);
       other.time += dt;
-      other.speed = now - p.last > 450 ? 0 : blend(5);
+      other.speed = p.speed;
       other.ride = blend(6);
       other.lean = blend(7);
       other.board = packet[4] >= 3 ? { x, z, angle: other.angle } : null;
       other.waving = packet[8] ? 0.5 : 0;
-      if (!other.board)
-        other.stride +=
-          dist / (1.58 + clamp((other.speed - 2) / 3, 0, 1) * 1.24);
+      if (!other.board) other.stride += dist / Player.strideLength(other.speed);
       pose(dt);
       const width = clamp(range * 0.108, 0.814, 3.2);
       tag.scale.set(width, width * 0.25, 1);
