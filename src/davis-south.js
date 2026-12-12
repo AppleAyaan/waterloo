@@ -209,7 +209,10 @@ export function southWing(decks) {
         add(wall, x, -35.781, x < 232 ? 230.351 : 237.307, -35.781);
       for (const x of [west, east]) {
         add(wall, x, north, x === west ? l : r, north);
-        add(wall, x, north, x, south);
+        if (x === east && y === second) {
+          add(wall, x, north, x, 16.147);
+          add(wall, x, 17.381, x, south);
+        } else add(wall, x, north, x, south);
       }
       add(wall, west, south, east, south);
       for (const z of galleryTables) {

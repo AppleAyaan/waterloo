@@ -1,3 +1,4 @@
+import { workshopVinyl } from "./workshop-vinyl";
 import { engineeringDatum, stationDatum } from "./east-grade.js";
 import { printedGlass } from "./engineering-glass";
 import { snackDisplay } from "./snack-display";
@@ -296,6 +297,52 @@ export async function loadModels(loader) {
           o.material.color.setRGB(1.584, 1.719, 1.91);
         }
         if (name === "Buff masonry") o.material = textures.buff;
+        if (code === "E3" && name === "Buff masonry") {
+          o.material = textures.buff.clone();
+          o.material.normalScale.setScalar(0.262);
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <map_fragment>",
+              `#include <map_fragment>
+              vec3 buff=diffuseColor.rgb;
+              float charcoal=dot(buff,vec3(.36,.479,.161));
+              diffuseColor.rgb=mix(buff,vec3(charcoal),.354)*.63+vec3(.218,.155,.098);
+            `,
+            );
+          };
+        }
+        if (
+          name === "West lab insulating glass" ||
+          name === "Shop floor laminate"
+        ) {
+          const top = name === "West lab insulating glass";
+          o.material = textures.glass.clone();
+          o.material.color.set(top ? 0x64738a : 0x5f686f);
+          o.material.roughness = top ? 0.146 : 0.093;
+          o.material.envMapIntensity = top ? 1.134 : 1.242;
+          o.material.metalness = top ? 0.758 : 0.716;
+        }
+        if (name === "Workshop vinyl" || name === "E3 linen border") {
+          o.material.onBeforeCompile = workshopVinyl;
+          o.material.roughness = 0.331;
+          o.material.envMapIntensity = 0.219;
+        }
+        if (name === "Studded stair rubber") {
+          // Round moulded studs disappear into a single tone beyond the landing.
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <color_fragment>",
+              `#include <color_fragment>
+            vec3 center3=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
+            vec2 reset3=vec2(center3.x,center3.z)/0.042;
+            vec2 coord3=fract(reset3)-.5;
+            float aa3=min(.48,max(fwidth(reset3.x),fwidth(reset3.y)));
+            float raised3=1.-smoothstep(.305-.47*aa3,.305+.47*aa3,length(coord3));
+            diffuseColor.rgb*=1.+(.24*raised3-.39*raised3*coord3.y)*(1.-smoothstep(.12,.4,aa3));
+            `,
+            );
+          };
+        }
         if (code === "C2" && name === "Buff masonry") {
           o.material = textures.buff.clone();
           o.material.normalScale.setScalar(0.322);
@@ -430,6 +477,11 @@ export async function loadModels(loader) {
             o.material.envMapIntensity = 0.86;
           }
           o.material.opacity = code === "DC" ? 0.514 : 0.27;
+          if (code === "E3") {
+            o.material.opacity = 0.519;
+            o.material.color.set(0x51637a);
+            o.material.envMapIntensity = 1.013;
+          }
           if (code === "LIB") {
             o.material.envMapIntensity = 0.81;
             o.material.color.set(0x41606b);

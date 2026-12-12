@@ -3,8 +3,8 @@ import { engineeringDatum } from "./east-grade.js";
 export const volumes = {
   workshops: {
     lo: [210, -1.16, -39],
-    hi: [375, 17.88, 48],
-    size: [314, 42, 171],
+    hi: [375, 17.88, 96],
+    size: [314, 42, 260],
   },
   engineering: {
     lo: [359, engineeringDatum - 1, -87],

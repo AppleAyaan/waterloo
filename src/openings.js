@@ -1,3 +1,4 @@
+import { workshopDoors } from "./workshop-floor.js";
 import { skyDoors } from "./skywalk-floor.js";
 import { e5Doors } from "./design-floor.js";
 import { e7Doors } from "./engineering-floor.js";
@@ -15,6 +16,7 @@ export const openings = [
   ...e7Doors,
   ...e5Doors,
   ...skyDoors,
+  ...workshopDoors,
   ...chemistryDoors,
   ...gates,
   ...studentDoors,

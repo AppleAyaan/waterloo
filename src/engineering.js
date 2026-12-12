@@ -1,9 +1,11 @@
+import { workshopY, workshopWalls, workshopLabel } from "./workshop-floor.js";
 import { crossingRise, eastGrade, engineeringDatum } from "./east-grade.js";
-import { skyWalls, skyY } from "./skywalk-floor.js";
-import { e5Walls, e5Y } from "./design-floor.js";
-import { drawing, e7Walls, e7Y } from "./engineering-floor.js";
+import { skyLocation, skyWalls, skyY } from "./skywalk-floor.js";
+import { e5Location, e5Walls, e5Y } from "./design-floor.js";
+import { e7Location, drawing, e7Walls, e7Y } from "./engineering-floor.js";
 export { sitePoint, planPoint } from "./engineering-floor.js";
 export function engineeringWalls(walls) {
+  workshopWalls(walls);
   skyWalls(walls);
   e5Walls(walls);
   e7Walls(walls);
@@ -34,7 +36,7 @@ export const bank = [
 ];
 export const foot = (z) => 362.16 - 0.88 * unit((z - 17.1) / 18.16);
 export function engineeringHeight(x, z, height = 0) {
-  const link = skyY(x, z, height);
+  const link = workshopY(x, z, height) ?? skyY(x, z, height);
   if (link !== undefined) return link;
   if (x > 363 && x < 441 && z > -83 && z < 17) {
     const [u, v] = drawing(x, z);
@@ -67,4 +69,13 @@ function westWalk(x, z, rest) {
       : at(2) + ((x - l) * (b[4] - b[2])) / (b[3] - b[1]);
   }
   return 0;
+}
+
+export function engineeringLocation(x, z, h) {
+  return (
+    e7Location(x, z, h) ||
+    e5Location(x, z, h) ||
+    skyLocation(x, z, h) ||
+    workshopLabel(x, z, h)
+  );
 }

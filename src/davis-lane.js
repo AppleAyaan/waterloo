@@ -23,7 +23,7 @@ export function serviceLane(b) {
     const a = sections[i - 1],
       c = sections[i],
       x = (a.x + c.x) * 0.5;
-    const van = x >= 257.513 && x < 269.673;
+    const van = x >= 257.513 && x < 293.001;
     const turn = x >= 198.6 && x < 204.71;
     const level =
       (x > 212.99 && x < 215.245) ||
@@ -50,6 +50,26 @@ export function serviceLane(b) {
                       : t.grass;
       const h = m === t.grass ? -0.011 : 0.013;
       strip([at(a, j, h), at(c, j, h), at(c, j + 1, h), at(a, j + 1, h)], m);
+    }
+    // The taxi stand sits below the courtyard datum. Close the return
+    // to the grass behind the tower without covering the rising passage.
+    if (a.x >= 252.186 && c.x <= 266.62) {
+      const l = at(a, 13),
+        r = at(c, 13);
+      strip(
+        [l, r, [c.x, r[1], -9.863], [a.x, l[1], -9.863]],
+        van ? t.court : t.grass,
+      );
+      if (!van)
+        strip(
+          [
+            [a.x, l[1], -9.863],
+            [c.x, r[1], -9.863],
+            [c.x, 0, 3.481],
+            [a.x, 0, 3.481],
+          ],
+          t.grass,
+        );
     }
     const tick = (a, j, offset) => {
       const [u, y, v] = flag(a, j);

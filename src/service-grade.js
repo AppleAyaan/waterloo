@@ -2,6 +2,7 @@
 // falls below the doors and rises again at the northeast corner of E3.
 // Each section follows the change of bearing under 2835. Stations
 // at the curb drops and both foundations give sharp breaks in grade.
+export const taxiLevel = -0.466;
 const stations = [
   // x, centre of drive, asphalt, upper edge of north bank, toes of south wall
   [183.098, -21.115, 0, 0, 0],
@@ -28,6 +29,7 @@ const stations = [
   [259.392, -22.468, -1.051, -0.774, -0.729],
   [261.819, -22.472, -0.973, -0.75, -0.694],
   [265.011, -22.427, -0.859, -0.651, -0.647],
+  [266.62, -22.408, -0.806, -0.63, -0.609],
   [269.673, -22.36, -0.708, -0.52, -0.617],
   [275.639, -22.27, -0.48, -0.318, -0.361],
   [283.2, -22.163, -0.272, -0.134, -0.198],
@@ -45,6 +47,7 @@ export const laneCut = [
   [west, south],
 ];
 export const sections = stations.map(([x, z, y, bank, ret]) => {
+  const loading = x >= 257.513 && x <= 265.011;
   const drop = x >= 215.245 && x <= 249.389;
   const berm = x > west && x < east;
   const sidewalk = y + (berm ? 0.095 : 0);
@@ -61,10 +64,10 @@ export const sections = stations.map(([x, z, y, bank, ret]) => {
       [z + 3.745, y],
       [z + 3.871, sidewalk],
       [z + 5.938, sidewalk],
-      [z + 6.019, drop ? sidewalk : ret * 0.44 + sidewalk * 0.56],
-      [z + 6.252, ret],
-      [z + 8.428, ret * 0.596],
-      [south, 0],
+      [z + 6.019, drop || loading ? sidewalk : ret * 0.44 + sidewalk * 0.56],
+      [z + 6.252, loading ? sidewalk + 0.016 : ret],
+      [z + 8.428, loading ? ret - 0.046 : ret * 0.596],
+      [south, loading ? taxiLevel - 0.023 : 0],
     ],
   };
 });
@@ -84,4 +87,22 @@ export function serviceGrade(x, z) {
   const ramp = z > diag ? a : b;
   const slope = (ramp[j + 1][1] - ramp[j][1]) / (ramp[j + 1][0] - ramp[j][0]);
   return a[j][1] * (1 - u) + b[j + 1][1] * u + (z - diag) * slope;
+}
+
+export function taxiGrade(x, z) {
+  if (z > south) {
+    // Flare of the taxi forecourt and adjoining lawn. The lower
+    // workshop ramp takes over at the glass doors.
+    if (x < 252.186 || x > 266.62 || z > 3.481 || (z >= -9.867 && x >= 257.914))
+      return;
+    return (
+      (taxiLevel - 0.023) *
+      Math.min(
+        1,
+        Math.max(0, (x - 255.663) / 1.85),
+        (266.62 - x) / 1.609,
+        (3.481 - z) / 13.348,
+      )
+    );
+  }
 }

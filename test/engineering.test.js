@@ -86,3 +86,30 @@ test("The bridge follows both curbs of the bend without grabbing the paths below
   for (const { x, z, y } of skyDoors)
     assert.equal(walls.resolve({ x, z, y }, 0.312), false);
 });
+
+import {
+  workshopDoors,
+  landing,
+  stairs3,
+  workshopLabel,
+} from "../src/workshop-floor.js";
+test("E3 red stair splits at Davis and returns to two distinct doorways", () => {
+  for (const { x, z, y, name } of workshopDoors) {
+    assert.equal(walls.resolve({ x, z, y }, 0.312), false, name);
+  }
+  for (const [i, stair] of stairs3.entries()) {
+    const [x, z] = stair.at(1.24, 0),
+      y = stair.surface(1.24);
+    assert.ok(Math.abs(groundY(x, z, y) - y) < 1e-9);
+    assert.equal(
+      groundY(landing.east - 0.27, 16.53, towerY[1 - i]),
+      towerY[1 - i],
+    );
+  }
+  const x = landing.upper + 0.68,
+    z = landing.divider;
+  assert.equal(walls.resolve({ x, z, y: towerY[1] }, 0.312), false);
+  assert.equal(groundY(x, z, towerY[1]), towerY[1]);
+  assert.match(workshopLabel(260.34, 15.9, towerY[0]), /Workshops/);
+  assert.match(workshopLabel(260.34, 15.9, towerY[1]), /Machine shop/);
+});

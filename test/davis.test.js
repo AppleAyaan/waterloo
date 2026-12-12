@@ -39,3 +39,11 @@ test("the lane meets the curb and both banks on the drawn profile", () => {
   ])
     assert.equal(serviceGrade(x, z), undefined);
 });
+test("the service drive meets the taxi court and both E3 entrance doors", () => {
+  for (const x of [
+    252.186, 255.663, 257.513, 259.325, 261.781, 265.011, 266.62,
+  ])
+    assert.ok(Math.abs(groundY(x, -10.231) - groundY(x, -10.229)) < 0.001);
+  for (const x of [259.325, 261.781])
+    assert.ok(Math.abs(groundY(x, -9.88) - groundY(x, -9.85)) < 0.026);
+});

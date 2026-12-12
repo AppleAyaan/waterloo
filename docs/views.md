@@ -248,3 +248,17 @@ The approach from the relocated sign leads to the paired door banks. Continue th
 ![Platform from the wetland](views/dPond.jpg)
 
 ![Looking south from the island platform](views/dIon.jpg)
+
+## Davis to Engineering 3
+
+![The door at the end of 2836B](views/e3link.jpg)
+
+![Both flights from the Davis landing](views/e3half.jpg)
+
+![The upper passage to the machine shop turn](views/e3past2.jpg)
+
+![The narrow entrance to Stair 3 on the route to E5](views/e3st3.jpg)
+
+![North entrance on the service lane](views/e3front.jpg)
+
+![Looking up the ramp to the lower workshops](views/e3hill.jpg)

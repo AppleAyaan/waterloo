@@ -6,6 +6,10 @@ import { openings } from "./openings";
 // separates the two banks of doors at the tie stair.
 export function installDoors(world) {
   const frames = [];
+  const smoked = t.atrium.clone();
+  smoked.opacity = 0.655;
+  smoked.color.set(0x405064);
+  smoked.envMapIntensity = 0.825;
   for (const d of openings) {
     const hardware =
       d.name === "Library gallery"
@@ -54,7 +58,9 @@ export function installDoors(world) {
         const leaf = new Build(),
           w = d.single ? width - 0.14 : width * 0.5 - 0.06;
         const x = -side * w * 0.5;
-        if (d.kind === "link") {
+        if (d.kind === "split") {
+          engineeringStairDoor(leaf, d, w);
+        } else if (d.kind === "link") {
           // Charcoal fire doors in the E3 tower. Narrow vertical light
           // with a high transom and a low stainless kickplate.
           const colour = 0x393a3b;
@@ -262,7 +268,11 @@ export function installDoors(world) {
             0,
             0,
             0,
-            d.internal ? t.insideGlass : t.atrium,
+            d.internal
+              ? t.insideGlass
+              : d.name?.startsWith("Taxi stand")
+                ? smoked
+                : t.atrium,
           );
         }
         const group = leaf.finish();
@@ -372,4 +382,93 @@ export function installDoors(world) {
     }
     batches.flush(player);
   };
+}
+
+// One latch-side vision light and a full-width crash bar. Orient the
+// light on the left as seen from DC and on the right outside Stair 3.
+function engineeringStairDoor(leaf, d, w) {
+  const third = d.name === "Stair 3",
+    dc = d.name === "Davis 2",
+    finish = third ? 0x534e4d : 0x8b8982;
+  const slot = w - 0.241;
+  leaf.box(w * 0.5, 0.463, 0, w, 0.908, 0.076, finish);
+  leaf.box(w * 0.5, 2.252, 0, w, 0.36, 0.076, finish);
+  leaf.box((slot - 0.061) / 2, 1.494, 0, slot - 0.061, 1.16, 0.076, finish);
+  leaf.box(
+    (slot + 0.061 + w) * 0.5,
+    1.494,
+    0,
+    w - slot - 0.061,
+    1.16,
+    0.076,
+    finish,
+  );
+  leaf.box(
+    slot,
+    1.494,
+    0,
+    0.121,
+    1.166,
+    0.024,
+    0xc1cfd0,
+    0,
+    0,
+    0,
+    t.insideGlass,
+  );
+  for (const k of [-1, 1]) {
+    leaf.box(w * 0.5, 0.114, k * 0.043, w - 0.036, 0.189, 0.012, 0xaaa7a1);
+    leaf.box(w * 0.5, 1.055, k * 0.081, w - 0.153, 0.074, 0.079, 0x797774);
+    leaf.box(w * 0.5, 1.068, k * 0.129, w - 0.204, 0.059, 0.048, 0xc9c4b4);
+    leaf.box(w - 0.108, 1.09, k * 0.083, 0.122, 0.179, 0.079, 0x524f47);
+    leaf.box(w - 0.108, 1.094, k * 0.139, 0.098, 0.079, 0.044, 0xb3b2ab);
+  }
+  const outside = dc ? -1 : 1;
+  const label = third ? "3" : dc ? "2" : d.name === "Upper passage" ? "3" : "2";
+  leaf.sign(
+    w * 0.417,
+    1.689,
+    0.046 * outside,
+    third ? 0.233 : 0.122,
+    third ? 0.29 : 0.117,
+    outside > 0 ? 0 : Math.PI,
+    label,
+    third ? "#514c4b" : "#e2decc",
+    third ? "#e8dfca" : "#191a17",
+  );
+  if (third) {
+    leaf.sign(
+      w * 0.417,
+      1.476,
+      0.046,
+      0.392,
+      0.105,
+      0,
+      "STAIR 3",
+      "#514c4b",
+      "#ede4d1",
+    );
+    leaf.pole(
+      slot - 0.182,
+      1.497,
+      0.048,
+      0.179,
+      0.013,
+      0xf0b620,
+      0,
+      Math.PI / 2,
+    );
+    leaf.sign(
+      slot - 0.182,
+      1.496,
+      0.061,
+      0.173,
+      0.047,
+      0,
+      "CAUTION",
+      "#211e16",
+      "#fff",
+    );
+    leaf.box(slot - 0.182, 1.369, 0.045, 0.154, 0.077, 0.013, 0x27609b);
+  }
 }

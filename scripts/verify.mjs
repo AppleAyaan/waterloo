@@ -8,11 +8,25 @@ try {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (msg) => {
+    if (
+      msg.type() === "error" &&
+      /THREE.WebGLProgram|WebGL:|GL_INVALID/.test(msg.text())
+    )
+      errors.push(msg.text().slice(0, 1600));
+  });
   await page.goto(process.env.URL || "http://127.0.0.1:5173/");
   await page.waitForFunction(() => window.debugGame);
   const results = await page.evaluate(async () => {
     const g = window.debugGame,
       { p, pose } = g;
+    // Force compilation of local materials. Stepping the player in a
+    // single task can otherwise skip every intermediate render.
+    g.travel(g.byId.E3);
+    p.place(267.74, 27.96, 0, 6.045);
+    await new Promise((r) =>
+      requestAnimationFrame(() => requestAnimationFrame(r)),
+    );
     const { outlets } = await import("/src/directory.js");
     const failures = [];
     let visited = 0,
@@ -1125,7 +1139,10 @@ try {
       const [a, b, startHeight = 0] = route[0];
       p.place(a, b, Math.atan2(route[1][0] - a, route[1][1] - b), startHeight);
       const models = new Set(
-        name.startsWith("PSE") || name.startsWith("E5 ")
+        name.startsWith("PSE") ||
+          name.startsWith("E5 ") ||
+          name.startsWith("E3 ") ||
+          name.startsWith("DC 2836B")
           ? ["PSE", "E5", "E6", "E3"]
           : name.startsWith("C2")
             ? ["C2", "C2 passages", "DC", "MC", "MC 02", "ESC"]
@@ -1148,6 +1165,7 @@ try {
       if (name.startsWith("LIB")) chunks.push(...libraryMeshes);
       const studentCheck =
         name.startsWith("PSE") ||
+        name.startsWith("E3 ") ||
         name.startsWith("E5 ") ||
         name.startsWith("C2") ||
         name.startsWith("DC") ||

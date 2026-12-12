@@ -1,3 +1,4 @@
+import { workshops } from "./workshops";
 import {
   eastGrade,
   shopDatum,
@@ -240,7 +241,14 @@ export function architecture(b, data) {
       const i = p.findIndex(([x, z]) => x === 308.51 && z === 35.16);
       const j = p.findIndex(([x, z]) => x === 302.9 && z === 40.98);
       const layer = b.walls.between(-1.96, 2.163);
-      layer.poly([...p.slice(0, i + 1), [302.6, 35.142]]);
+      workshops(b);
+      const taxi = p.findIndex(([x, z]) => x === 260.62 && z === -10.1);
+      layer.poly([...p.slice(0, taxi), [257.914, -9.867]]);
+      layer.poly([
+        [263.392, -9.867],
+        ...p.slice(taxi + 1, i + 1),
+        [302.6, 35.142],
+      ]);
       layer.poly(p.slice(j));
       continue;
     }

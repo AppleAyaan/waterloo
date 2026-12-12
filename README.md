@@ -48,6 +48,12 @@ From the first floor of MC follow the hall to the pair of brown doors near 1076.
 
 From the east gallery overlooking the main hall, follow the blue wall past the round tables in 2820. Continue straight through the glass doors into the enclosed bridge. On the far side, turn left past the stairs to follow corridor 2837 around the offices. The other end brings you back to the south windows. The 2812 stair beside the window counter leads down to the south exit. Stair 2811 opens directly onto the recessed service lane. [Views along the route](docs/views.md#davis-south-wing).
 
+## Walking from Davis to E7
+
+Follow the second-floor bridge to the South Wing. Stay in the corridor beside the stairs, turn left at the far end and take the grey door marked 2. On the [red stair](docs/views.md#davis-to-engineering-3), climb the short flight on the left. Take the door on your right, jog left around the corner and head straight across to the notice boards. Turn right, then left in front of the dark door at the end of the hall. Go through the door marked 3 and climb one storey in the tower to reach the bridge to E5. Walk north through the lounge and take the central passage on your right to E7.
+
+For the taxi stand take the longer flight down from the Davis landing. Turn left through the lower doorway and follow the ramp to the service lane. Turning right instead takes you along the lower workshop hall.
+
 ## Walking through Science
 
 Fast travel to Science Teaching Complex and continue past the Ring Road doors. Take the short flight down to the Timeline of Elements or turn right past the opening into the main commons. Enter STC 1012 from the front and walk up its aisles to the second floor. Follow the window wall back on the ground floor for Starbucks. The stairs in the atrium reach both upper galleries. Biology 2 has its own outdoor entrance and connects to STC on three levels.

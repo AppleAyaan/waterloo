@@ -1,5 +1,5 @@
 import { eastGrade } from "./east-grade.js";
-import { serviceGrade } from "./service-grade.js";
+import { serviceGrade, taxiGrade } from "./service-grade.js";
 import { westGrade } from "./porter-grade.js";
 import { quadY } from "./quad-floor.js";
 import { levelAtLibrary } from "./library-floor.js";
@@ -262,12 +262,12 @@ export function groundY(x, z, height = 0) {
     return mathHeight(x, z, height);
   const dc = davisSurface(x, z, height);
   if (dc !== undefined) return dc;
-  const lane = serviceGrade(x, z);
+  const lane = serviceGrade(x, z) ?? taxiGrade(x, z);
   if (lane !== undefined) return lane;
   if (x > 305 && x < 329 && z < -79 && z > -161) {
     const island = stationHeight(x, z);
     if (island !== undefined) return island;
   }
-  if (x > 289 && x < 441) return engineeringHeight(x, z, height);
+  if (x > 249.343 && x < 441) return engineeringHeight(x, z, height);
   return eastGrade(x, z) ?? 0;
 }
