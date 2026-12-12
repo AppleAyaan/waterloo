@@ -2,8 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DoubleSide, Raycaster, Vector3 } from "three";
 import { offlineWorld } from "../scripts/offline-world.mjs";
+import { walkBothWays } from "./walk.js";
 
-const sites = ["STC", "B2"];
+const sites = ["STC", "B2", "QNC"];
 const { world } = await offlineWorld({ withBuildings: sites });
 world.group.updateMatrixWorld(true);
 const meshes = new Map();
@@ -70,4 +71,103 @@ test("Biology 2 has windows above Ring Road and the Quantum Nano Centre bridge",
     view("B2", x, 9.56, 22.076, x, 18.43);
   for (const side of [34.1, 42.1])
     view("B2", 38.127, 5.717, 13.283, side, 13.283);
+});
+
+test("QNC has clear study windows at both eye levels and skylights between the trusses", () => {
+  for (const y of [1.23, 1.71, 5.22, 5.72]) {
+    for (const z of [-26.66, -18.93, -2.936, 6.18])
+      view("QNC", 38.72, y, z, 42.817, z);
+  }
+  view("QNC", -14.32, 1.76, -31.456, -14.32, -31.456, 12.81);
+  view("QNC", 12.79, 5.666, -32.423, 12.79, -32.423, 11.335);
+});
+
+test("QNC vestibules, upper gallery and bridge landings have single outward panes", () => {
+  view("QNC", 40.306, 1.61, 3.495, 40.306, 5.749);
+  view("QNC", 40.306, 1.61, 6.022, 40.306, 8.921);
+  view("QNC", 40.396, 5.61, 6.022, 40.396, 8.921);
+  for (const x of [36.827, 34.097]) view("QNC", x, 1.641, -40.336, x, -44.47);
+  view("QNC", 39.583, 1.63, -32.52, 39.583, -36.898);
+  for (const z of [-47.355, -50.554]) view("QNC", 36.51, 5.715, z, 39.821, z);
+  view("QNC", 38.665, 5.715, -37.868, 45.19, -37.868);
+  for (const x of [-25.487, -22.476])
+    view("QNC", x, 1.604, -52.016, x, -56.889);
+  view("QNC", -24.706, 1.621, -36.131, -29.229, -36.131);
+  view("QNC", -24.706, 6.007, -34.197, -29.229, -34.197);
+});
+
+test("QNC east hangers have three top spans alternating with the two below", () => {
+  for (const [y, row] of [
+    [31.09, 0],
+    [26.844, 1],
+  ]) {
+    for (const [i, z] of [-3.247, -8.827, -14.28, -19.817, -25.326].entries()) {
+      const ray = new Raycaster(
+        new Vector3(42.241, y, z),
+        new Vector3(-1, 0, 0),
+        0.01,
+        1.11,
+      );
+      ray.layers.enableAll();
+      const hits = ray.intersectObjects(meshes.get("QNC"), false);
+      assert.equal(
+        hits.some(({ object }) => object.userData.surface === "Steel enamel"),
+        i % 2 === row,
+      );
+    }
+  }
+});
+
+test("The MC approach sees the garden through the projecting glazed corner", () => {
+  const ray = new Raycaster(
+    new Vector3(36.61, 5.715, -37.868),
+    new Vector3(1, 0, 0),
+    0.01,
+    8.58,
+  );
+  ray.layers.enableAll();
+  const hits = ray.intersectObjects(meshes.get("QNC"), false);
+  assert.deepEqual(
+    hits.map(({ object }) => object.userData.surface),
+    ["Clear interior glazing", "Science vision"],
+  );
+  assert.ok(hits.every(({ object }) => object.material.transparent));
+});
+
+test("The Rock Garden main path, pergola and QNC study frontage remain walkable", () => {
+  walkBothWays(world.walls, [
+    [45.39, -40.69],
+    [57.79, -27.16],
+    [62.61, -21.83],
+    [68.14, -15.86],
+    [76.14, -7.14],
+    [82.87, 0.21],
+  ]);
+  walkBothWays(world.walls, [
+    [53.65, -12.7],
+    [62.61, -21.83],
+    [66.02, -25.31],
+  ]);
+  walkBothWays(world.walls, [
+    [44.15, -38.74],
+    [44.15, 5],
+    [44.78, 9.95],
+  ]);
+});
+
+test("Rock Garden specimens retain the colours assigned to their stone faces", () => {
+  const boulders = meshes
+    .get("QNC")
+    .find((part) => part.userData.surface === "Garden specimens");
+  assert.ok(boulders?.material.vertexColors);
+  const palette = boulders.geometry.attributes.color;
+  assert.ok(palette);
+  let warm = false;
+  let cool = false;
+  for (let i = 0; i < palette.count && !(warm && cool); i++) {
+    const delta = palette.getX(i) - palette.getZ(i);
+    if (delta > 0.12) warm = true;
+    if (delta < -0.12) cool = true;
+  }
+  assert.ok(warm && cool);
 });

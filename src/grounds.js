@@ -355,7 +355,11 @@ export function outdoors(data) {
       b.box(x - 0.185 + 0.051 * i, 0.045, -110.7, 0.024, 0.005, 0.41, 0x1e2828);
   }
   libraryGarden(data);
-  for (const [x, z] of data.benches) bench(b, x, z);
+  for (const [x, z] of data.benches) {
+    // The Rock Garden seats follow the diagonal paths and pergola.
+    if (x > 46 && x < 82 && z > -50 && z < 0) continue;
+    bench(b, x, z);
+  }
   for (const [x, z] of data.lights) {
     if (x === 334.15 && z === 47.06) continue; // Hooked arm at the E3 loading crossing
     if (

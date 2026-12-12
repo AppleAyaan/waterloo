@@ -1,5 +1,6 @@
 import { PI, textures as t } from "./build";
 import { northGrade, northX, northZ } from "./quantum-floor.js";
+import { rockGarden, pergolaVines } from "./quantum-garden.js";
 
 const steel = 0xabaeac,
   concrete = 0xc3bfb6,
@@ -308,6 +309,7 @@ const gardenBikes = [
 ];
 
 export function quantumCourt(b, data) {
+  rockGarden(b, data);
   mathCourt(b);
   west(b);
   northPaving(b);
@@ -463,6 +465,7 @@ export function courtPlants(world, [grass, berry, shrub], place) {
     );
     batch.userData.range = 96;
   }
+  pergolaVines(bed, berry, shrub);
   bed(
     grass,
     1.267,

@@ -258,6 +258,13 @@ export async function loadModels(
           };
         }
         if (name === "Pale fieldstone") o.material = textures.marble;
+        if (name === "Garden specimens") {
+          o.material = textures.marble.clone();
+          o.material.map = textures.streambed.map;
+          o.material.normalScale.setScalar(0.39);
+          o.material.vertexColors = true;
+          o.material.color.setRGB(2.28, 2.41, 2.73);
+        }
         if (name === "Brick") o.material = textures.brick;
         if (code === "MC" && name === "Brick") {
           o.material = textures.brick.clone();
