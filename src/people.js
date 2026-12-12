@@ -242,7 +242,7 @@ export function crowd(world, asset, data) {
       len: Math.hypot(a[0] - b[0], a[1] - b[1]),
       heading: Math.atan2(b[0] - a[0], b[1] - a[1]),
       rate:
-        (speed * walk.getClip().duration) / ((stroll ? 1.41 : 1.58) * scale),
+        (speed * walk.getClip().duration) / ((stroll ? 1.47 : 1.64) * scale),
       elapsed: t,
     });
   }

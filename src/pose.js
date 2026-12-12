@@ -101,7 +101,7 @@ export function contactSolver(bones) {
 }
 
 const cycles = ["stroll", "walk", "jog", "sprint"];
-const contactEnd = [0.6, 0.584, 0.307, 0.253];
+const contactEnd = [0.604, 0.565, 0.307, 0.253];
 
 // All targets are in the unrotated avatar frame. The baked clips already
 // transfer heel to toe at their measured stride lengths. Constrain the ball

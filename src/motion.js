@@ -109,8 +109,8 @@ export class Player {
   }
   static strideLength(speed) {
     const gait = Player.gait(speed);
-    if (gait < 1) return (1.41 + 0.17 * gait) * clamp(speed / 1.1, 0.2, 1);
-    if (gait < 2) return 1.58 + 0.58 * (gait - 1);
+    if (gait < 1) return (1.47 + 0.17 * gait) * clamp(speed / 1.1, 0.2, 1);
+    if (gait < 2) return 1.64 + 0.52 * (gait - 1);
     return 2.16 + 0.66 * (gait - 2);
   }
   x = 0;
