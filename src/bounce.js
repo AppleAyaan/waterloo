@@ -1,3 +1,4 @@
+import { asset } from "./asset.js";
 import * as T from "three";
 import { volumes } from "./light-zones";
 
@@ -5,7 +6,7 @@ import { volumes } from "./light-zones";
 // It is streamed on approach. At most two filtered texture lookups, independent of the
 // number of fixtures. Direct light and character shadows are still dynamic.
 async function field(name, { size }) {
-  const r = await fetch("/art/" + name + ".volume");
+  const r = await fetch(asset("/art/" + name + ".volume"));
   if (!r.ok) throw Error("missing volume " + name);
   const data = new Uint8Array(
     await new Response(

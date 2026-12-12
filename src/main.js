@@ -1,3 +1,4 @@
+import { asset } from "./asset.js";
 import { shopAt } from "./plaza-floor.js";
 import { engineeringLocation } from "./engineering";
 import { furnitureDetail } from "./detail";
@@ -873,13 +874,13 @@ async function init() {
   renderFrame = film(renderer, camera, touchUI.matches);
   let done = 0;
   const load = (name) =>
-    loader.loadAsync("/" + name + ".glb").then((o) => {
+    loader.loadAsync(asset("/" + name + ".glb")).then((o) => {
       $("progress").style.setProperty("--p", ++done * 15 + 12 + "%");
       return o;
     });
   const [geo, env, buildings, student, npc, ...trees] = await Promise.all([
-    fetch("/campus.json").then((r) => r.json()),
-    new T.TextureLoader().loadAsync("/sky.webp"),
+    fetch(asset("/campus.json")).then((r) => r.json()),
+    new T.TextureLoader().loadAsync(asset("/sky.webp")),
     loadModels(loader),
     ...[
       "student",
@@ -929,7 +930,7 @@ async function init() {
   forest(world, data, trees);
   const furniture = Promise.all(
     ["city-bicycle", "family-sedan-v1", "suv-v1", "hazel-shrub"].map((id) =>
-      loader.loadAsync("/art/" + id + ".glb"),
+      loader.loadAsync(asset("/art/" + id + ".glb")),
     ),
   );
   furniture.then((models) => dress(world, models)).catch(console.error);
@@ -941,7 +942,7 @@ async function init() {
       "wildflower-patch",
       "bilberry-bush",
       "limestone-rock-small",
-    ].map((id) => loader.loadAsync("/art/" + id + ".glb")),
+    ].map((id) => loader.loadAsync(asset("/art/" + id + ".glb"))),
   ])
     .then(([models, ...herbs]) => plantBanks(world, [...herbs, models[3]]))
     .catch(console.error);

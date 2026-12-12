@@ -1,3 +1,4 @@
+import { asset } from "./asset.js";
 import { glazing } from "./glazing";
 import * as T from "three";
 import { Walls } from "./motion";
@@ -31,7 +32,7 @@ const quad = new T.PlaneGeometry(),
   white = 0xffffff;
 const temp = new T.Object3D();
 export const texture = (name) => {
-  const t = new T.TextureLoader().load("/" + name + ".webp");
+  const t = new T.TextureLoader().load(asset("/" + name + ".webp"));
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 4;

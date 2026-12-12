@@ -1,3 +1,4 @@
+import { asset } from "./asset.js";
 import { diningLevel } from "./pho-floor.js";
 import { finishPlaza } from "./plaza-finishes";
 import { graphiteFloor } from "./woodbridge-finish";
@@ -48,7 +49,7 @@ export const models = {
 export async function loadModels(loader) {
   return Promise.all(
     Object.entries(models).map(async ([code, [x, z]]) => {
-      const { scene } = await loader.loadAsync("/art/" + code + ".glb");
+      const { scene } = await loader.loadAsync(asset("/art/" + code + ".glb"));
       const base =
         code === "PH"
           ? diningLevel
