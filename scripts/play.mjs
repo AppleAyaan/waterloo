@@ -247,6 +247,19 @@ try {
       console.log("Walked EXP from Ring Road to the foyer");
       continue;
     }
+    if (place.id === "E3") {
+      await page.keyboard.down("w");
+      try {
+        await page
+          .locator("#location")
+          .filter({ hasText: "E3 · Ring Road lobby" })
+          .waitFor({ timeout: 18000 });
+      } finally {
+        await page.keyboard.up("w");
+      }
+      console.log("Walked into the E3 tower vestibule from Ring Road");
+      continue;
+    }
     if (place.id === "E5") {
       await page.keyboard.down("Shift");
       await page.keyboard.down("w");

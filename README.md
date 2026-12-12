@@ -16,7 +16,9 @@ Start at the Davis Centre. Walk straight toward the red entrance structure to fi
 
 On phones, rotate to landscape. Move or steer with the left stick and look around with the right one. Tap Run to toggle sprinting. The Wave button turns gold when an action is available. On a scooter, push the left stick forward to accelerate, hold Brake to stop and tap Park. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
 
-## Engineering 5 and 7
+## Engineering 3, 5 and 7
+
+At Engineering 3, enter the narrow tower below the bridge. Go through the dark door past the elevator and take the right-hand flight. Turn back on the half landing, repeat once at the next level and take the black door onto the glass bridge. At the far end, pass the red teaching wall and the benches to reach level 3 of E5. Both sides of the bend stay open, as do the paths below the bridge.
 
 From Engineering 5 on the map, follow the middle lane up both outdoor flights and through the west doors. This is level 2. Turn left at the touch table to look down into the student design bays. The four black stairs go up to 6. Walk around the lift side of the opening to start the next flight. At the top of each flight you can cross into E7, or take the parallel links off the north and south corridors. At lobby level, use the doors beyond the stair to reach the event hall.
 
@@ -100,9 +102,9 @@ The game draws the Blender surfaces close up. A Web Worker groups distant surfac
 
 ## Lighting interiors
 
-Science, QNC, Mathematics, the Student Life Centre, Dana Porter and the Davis Centre each use a local volume of baked indirect light. Two volumes can overlap on the connecting bridges. The browser requests the compressed grid on approach. The two channels store intensity and warmth. Sun shadows stay dynamic. Player and visitor heights travel with the pose so two players in the same stairwell can be on different floors.
+Science, QNC, Mathematics, the Student Life Centre, Dana Porter, the Davis Centre and the E3, E5 and E7 complex each use a local volume of baked indirect light. Two volumes can overlap on the connecting bridges. The browser requests the compressed grid on approach. The two channels store intensity and warmth. Sun shadows stay dynamic. Player and visitor heights travel with the pose so two players in the same stairwell can be on different floors.
 
-After changing the geometry, start the dev server and run `node scripts/lighting/capture.mjs science` from a second terminal with Chrome and uv available. It gathers the loaded triangles, uses Embree to check visibility of the light sources in `scripts/lighting/science.py`, then writes `public/art/science.volume`. Use `node scripts/lighting/capture.mjs quantum` for QNC, `node scripts/lighting/capture.mjs mathematics` for MC, `node scripts/lighting/capture.mjs student` for SLC, `node scripts/lighting/capture.mjs library` for Dana Porter and `node scripts/lighting/capture.mjs davis` for DC. The checked-in volumes are sufficient to run the game.
+After changing the geometry, start the dev server and run `node scripts/lighting/capture.mjs science` from a second terminal with Chrome and uv available. It gathers the loaded triangles, uses Embree to check visibility of the light sources in `scripts/lighting/science.py`, then writes `public/art/science.volume`. Use `node scripts/lighting/capture.mjs quantum` for QNC, `node scripts/lighting/capture.mjs mathematics` for MC, `node scripts/lighting/capture.mjs student` for SLC, `node scripts/lighting/capture.mjs library` for Dana Porter, `node scripts/lighting/capture.mjs davis` for DC, `node scripts/lighting/capture.mjs engineering` for E5 and E7, and `node scripts/lighting/capture.mjs workshops` for E3. The checked-in volumes are sufficient to run the game.
 
 ## Rebuilding the geographic data
 

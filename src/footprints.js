@@ -31,7 +31,13 @@ export function groundPlan(code, outline) {
   }
   if (!code && p[0]?.[0] === 363.35 && p[0][1] === 207.17) return [];
   if (code === "E3")
-    return p.filter(([x, z]) => !(x > 309 && z >= 8 && z < 35));
+    return p
+      .filter(([x, z]) => !(x > 309 && z >= 8 && z < 35))
+      .map(([x, z]) =>
+        x >= 316.52 && x <= 316.57 && z >= 44.93 && z <= 62.55
+          ? [312.368, z]
+          : [x, z],
+      );
   if (code === "PSE")
     return p.filter(([x, z]) => !(x > 441 && z < -28 && z > -34));
   // The PAC-to-SLC link is elevated over the paved court.

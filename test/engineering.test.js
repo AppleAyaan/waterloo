@@ -68,3 +68,21 @@ test("E5 column separates the last west door pair from its neighbour", () => {
     assert.ok(groundY(x, -28.36) > 0.52);
   }
 });
+
+import { span, skyDoors, skyY, towerY } from "../src/skywalk-floor.js";
+test("The bridge follows both curbs of the bend without grabbing the paths below", () => {
+  const deck = towerY[2];
+  for (let j = 1; j < span.length - 1; j++) {
+    for (const t of [0.12, 0.5, 0.88]) {
+      const [[x, z], [u, v]] = span[j],
+        X = x + t * (u - x),
+        Z = z + t * (v - z);
+      assert.equal(skyY(X, Z, deck), deck);
+      assert.equal(groundY(X, Z, deck), deck);
+      assert.equal(skyY(X, Z, 0), undefined);
+      assert.equal(skyY(X, Z, levels[3]), undefined);
+    }
+  }
+  for (const { x, z, y } of skyDoors)
+    assert.equal(walls.resolve({ x, z, y }, 0.312), false);
+});

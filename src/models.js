@@ -89,6 +89,7 @@ export async function loadModels(loader) {
         }
         if (
           name === "Polished grey terrazzo" ||
+          name === "Bridge tile" ||
           name === "Polished cream mosaic"
         ) {
           o.material = textures.terrazzo.clone();
@@ -98,6 +99,10 @@ export async function loadModels(loader) {
               : [1.293, 1.759, 2.365]),
           );
           o.material.roughness = 0.323;
+          if (name === "Bridge tile") {
+            o.material.color.setRGB(1.712, 1.915, 2.153);
+            o.material.roughness = 0.434;
+          }
         }
         if (name === "Walnut veneer") {
           o.material = textures.wood.clone();
@@ -124,6 +129,21 @@ export async function loadModels(loader) {
                float shade=max(mortar.x*.26,mortar.y*.44);
                diffuseColor.rgb*=1.-shade;
                diffuseColor.rgb+=.014*mortar.y*step(.5,fract(unit.y));`,
+            );
+          };
+        }
+        if (name === "E3 cream block") {
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <color_fragment>",
+              `#include <color_fragment>
+              vec3 p=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
+              vec2 cell=vec2((p.x+p.z)/.4064,(p.y-.054)/.2032);
+              vec2 grad=max(fwidth(cell),vec2(.00001));
+              vec2 joint=1.-smoothstep(vec2(.003,.006)-grad*.5,vec2(.011,.022)+grad*.5,abs(fract(cell+.5)-.5));
+              joint*=min(vec2(1.),vec2(.018,.036)/grad);
+              diffuseColor.rgb*=1.-.288*max(joint.x,joint.y);
+              diffuseColor.rgb+=.037*joint.y*step(.5,fract(cell.y));`,
             );
           };
         }
@@ -310,6 +330,13 @@ export async function loadModels(loader) {
           };
         }
         if (name.startsWith("Ceramic • ")) printedGlass(o.material);
+        if (name === "E3 bridge glass") {
+          o.material = textures.insideGlass.clone();
+          o.material.opacity = 0.169;
+          o.material.color.set(0x7392a2);
+          o.material.roughness = 0.099;
+          o.material.envMapIntensity = 0.817;
+        }
         if (name === "E7 insulated base") {
           o.material = textures.windows.clone();
           o.material.color.set(0x74929a);
@@ -436,6 +463,7 @@ export async function loadModels(loader) {
         if (name === "Gallery light") o.material.emissive.set(0xffedbf);
         o.castShadow = ![
           "Amber film",
+          "E3 bridge glass",
           "Clear interior glazing",
           "Blue stair laminate",
           "Atrium laminate",

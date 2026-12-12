@@ -1,7 +1,74 @@
+import { towerY } from "../src/skywalk-floor.js";
 import { levels, station } from "../src/engineering-floor.js";
 const [l1, l2, l3, l4, l5, l6, l7] = levels;
 const walk = (...coords) => coords.map(([u, v, y]) => [...station(u, v), y]);
+const [court, shops] = towerY;
+const towerRoute = [
+  [300.211, 36.135, court],
+  [294.204, 36.135, (court + shops) / 2],
+  [294.204, 37.851],
+  [300.208, 37.851, shops],
+  [300.208, 36.135, shops],
+  [294.204, 36.135, (shops + l3) / 2],
+  [294.204, 37.851],
+  [300.228, 37.851, l3],
+  [300.228, 33.103, l3],
+];
 export const engineeringRoutes = [
+  [
+    "E5 Ring Road via E3 tower",
+    [
+      [315.324, 39.368, 0],
+      [302.883, 39.368, court],
+      [300.211, 39.86, court],
+      ...towerRoute,
+    ],
+  ],
+  [
+    "E5 crossing to E7 via south lounge",
+    [
+      [300.228, 37.851, l3],
+      [300.228, 33.103, l3],
+      [358.7, 20.681],
+      [364.313, 19.126],
+      [367.914, 16.147],
+      [370.106, 9.948],
+      ...walk(
+        [76, 1124, l3],
+        [76, 1077, l3],
+        [75, 717],
+        [120, 698],
+        [120, 666],
+        [349, 666],
+        [534, 656, l3],
+      ),
+    ],
+  ],
+  [
+    "E5 second bridge opening",
+    [
+      [364.313, 19.126, l3],
+      [367.914, 16.147],
+      [370.106, 9.948],
+      ...walk([101, 1120, l3], [101, 1080, l3], [79, 1044, l3]),
+    ],
+  ],
+  [
+    "E5 service lane under the bridge",
+    [
+      [317.92, 40.94, 0],
+      [317.12, 31.2, 0],
+      [313.9, 22.83, 0],
+    ],
+  ],
+  [
+    "E5 Laurel Trail underpass",
+    [
+      [337.66, 14.24, 0],
+      [342.01, 30.971, 0],
+    ],
+  ],
+
   ...[562, 591, 618, 652].map((v) => [
     "E5 west steps " + v,
     walk([-274, v, 0], [57, v, l2], [127, v, l2]),

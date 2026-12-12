@@ -1,103 +1,224 @@
-import * as T from "three";
+import { columns } from "./skywalk-floor.js";
 import { PI, textures as t } from "./build";
 import { bank, foot, rise, flights, north, south, stairs } from "./engineering";
-const silver = 0xbabdb7,
-  soffit = 0x999b95,
-  graphite = 0x303a40,
+const graphite = 0x303a40,
   ivory = 0xe2dfd3;
 
-// Glass link from the brick E3 stair tower to the E5 atrium. Sweep each
-// panel around the actual bend, including the reveal under the sill.
+// Surface details below the E3 to E5 overpass. The bridge, tower and
+// piers belong to the E3 model and share a route in skywalk-floor.js.
 export function skywalk(b) {
-  const glass = t.atrium.clone();
-  glass.opacity = 0.65;
-  glass.color.set(0x5281a3);
-  glass.envMapIntensity = 1.34;
-  const deck = 7.22;
-  const points = [];
-  for (let i = 0; i <= 38; i++)
-    points.push([307 + (54.1 * i) / 38, 31.61 - (11.52 * i) / 38]);
-  const start = points.at(-1),
-    control = [370.09, 18.28],
-    end = [370.13, 8.12];
-  for (let j = 1; j <= 12; j++) {
-    const r = j / 12;
-    points.push(
-      start.map(
-        (v, k) =>
-          v * (1 - r) ** 2 + 2 * r * (1 - r) * control[k] + r * r * end[k],
-      ),
+  for (const [x, z] of columns) b.contact(x, z, 4.25, 4.25);
+  // The long crossing runs over the E3 loading drive. The shorter
+  // crossing meets its north curb return just clear of the first pier.
+  const paint = 0xe1ded1,
+    curb = 0xbab4a6;
+  const drive = [
+    [304.5, 35.125],
+    [308.46, 35.125],
+    [309.21, 35.271],
+    [312.03, 34.628],
+    [313.981, 33.529],
+    [314.88, 32.128],
+    [315.211, 30.241],
+    [317.295, 29.741],
+    [318.287, 34.429],
+    [323.981, 49.689],
+    [322.201, 50.592],
+    [320.643, 49.897],
+    [319.518, 49.857],
+    [316.443, 50.312],
+    [316.443, 44.938],
+    [306.26, 44.938],
+    [306.26, 43.688],
+    [304.5, 43.688],
+  ];
+  const slab = t.road.clone();
+  slab.color.setRGB(2.948, 2.753, 2.529);
+  slab.normalScale.setScalar(0.163);
+  b.floor(drive, 0.034, slab);
+  b.floor(
+    [
+      [312.21, 44.924],
+      [316.567, 44.924],
+      [316.567, 49.912],
+      [323.948, 49.713],
+      [328.778, 62.812],
+      [321.381, 63.759],
+      [321.381, 62.406],
+      [312.21, 62.406],
+    ],
+    0.037,
+    t.path,
+  );
+  b.floor(
+    [
+      [308.411, 35.166],
+      [308.411, 20.162],
+      [311.52, 20.33],
+      ...drive.slice(2, 7).reverse(),
+    ],
+    0.037,
+    t.path,
+  );
+  b.floor(
+    [
+      [320.85, 19.376],
+      [323.262, 18.818],
+      [327.571, 30.275],
+      [333.481, 47.246],
+      [339.52, 63.87],
+      [336.76, 64.371],
+      [325.178, 33.011],
+    ],
+    0.033,
+    t.path,
+  );
+  for (const i of [1, 2, 3, 4, 5, 11, 12])
+    b.line(drive[i], drive[i + 1], 0.071, 0.166, 0.107, curb);
+  for (let i = 0; i < 19; i++) {
+    const u = i / 18;
+    b.line(
+      [314.863 + u * 5.532, 33.605 + u * 16.128],
+      [317.124 + u * 5.591, 32.819 + u * 16.046],
+      0.048,
+      0.535,
+      0.009,
+      paint,
     );
   }
-  points.push([370.115, 6.63], [370.082, 5.14], [370.049, 3.633]);
-  const pt = (i, d) => {
-    const a = points[Math.max(0, i - 1)],
-      q = points[Math.min(i + 1, points.length - 1)];
-    const dx = q[0] - a[0],
-      dz = q[1] - a[1],
-      w = Math.hypot(dx, dz);
-    return [points[i][0] - (dz * d) / w, points[i][1] + (dx * d) / w];
-  };
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1],
-      c = points[i];
-    const across = (d, y, w, h, col, m) =>
-      b.line(pt(i - 1, d), pt(i, d), y, w, h, col, m);
-    b.floor(
-      [pt(i - 1, -2.03), pt(i - 1, 2.03), pt(i, 2.03), pt(i, -2.03)],
-      deck,
-      t.stone,
-    );
-    across(0, deck + 0.19, 4, 0.33, soffit);
-    across(0, deck + 4.19, 4.09, 0.16, ivory);
-    b.line(pt(i, -2), pt(i, 2), deck - 0.012, 0.027, 0.022, graphite);
-    across(0, deck - 0.013, 0.026, 0.019, graphite);
-    if (i % 2 === 0) across(0, deck + 4.055, 0.21, 0.07, ivory, t.lit);
-    const angle = -Math.atan2(c[1] - a[1], c[0] - a[0]);
-    for (const s of [-1, 1]) {
-      const r = s * 2.02;
-      b.wall(pt(i - 1, r), pt(i, r), deck + 0.96, 2.73, glass);
-      across(r, deck + 0.53, 0.106, 1.06, 0x274660, t.painted);
-      across(r, deck + 3.96, 0.115, 0.55, 0x254760, t.painted);
-      for (let h of [0, 4.26])
-        across(r, deck + h, 0.174, 0.082, silver, t.zinc);
-      across(s * 1.72, deck + 1.43, 0.062, 0.073, graphite);
-      across(s * 1.92, deck + 1.08, 0.097, 0.07, 0x778d9a);
-      const [x, z] = pt(i, r);
-      b.box(x, deck + 2.12, z, 0.059, 4.24, 0.19, silver, angle, 0, 0, t.zinc);
-    }
-  }
-  for (const [x, z] of [
-    [328.17, 27.1],
-    [359.6, 20.38],
-    [368.68, 14.08],
-  ]) {
-    b.pole(x, deck / 2, z, 1.32, deck, 0xbcb6ab);
-    b.pole(x, deck - 0.14, z, 1.51, 0.25, graphite);
-    b.pole(x, 0.12, z, 1.53, 0.24, 0x88877e);
-    for (let y = 1.22; y < deck; y += 1.22)
-      b.pole(x, y, z, 1.326, 0.018, 0x858278);
-    b.contact(x, z, 4.25, 4.25);
-    b.walls.add([x, z], [x, z], 0.68);
-  }
-  // Crosswalk just south of the span and pedestrian cut-through to Laurel Trail.
   for (let i = -5; i <= 5; i++)
     b.box(
-      321.05 + i * 0.567,
-      0.046,
-      32.07 - i * 0.181,
-      0.296,
+      321.05 + i * 0.648,
+      0.047,
+      31.527 - i * 0.154,
+      0.392,
       0.012,
-      3.04,
-      0xddd9c9,
-      0.311,
+      2.61,
+      paint,
+      0.236,
     );
+  // Dropped curbs and the paired yellow detectable plates.
+  for (const [x, z, a] of [
+    [315.83, 32.848, 0.331],
+    [321.951, 50.21, 0.334],
+    [316.923, 32.042, 1.899],
+    [325.006, 30.411, 1.914],
+  ]) {
+    b.box(x, 0.051, z, 1.844, 0.019, 0.579, 0xcfa154, a);
+    for (const d of [-0.294, 0.294])
+      b.box(
+        x + d * Math.cos(a),
+        0.063,
+        z - d * Math.sin(a),
+        0.012,
+        0.005,
+        0.578,
+        0x947648,
+        a,
+      );
+  }
+  b.box(312.013, 0.05, 34.693, 0.492, 0.017, 0.511, 0x534b41, 0.329);
+  for (let i = -3; i <= 3; i++)
+    b.box(
+      312.013 + 0.055 * i,
+      0.06,
+      34.693 - 0.019 * i,
+      0.036,
+      0.009,
+      0.44,
+      0x282827,
+      0.329,
+    );
+  for (const [x, z] of [
+    [316.089, 45.718],
+    [316.089, 53.671],
+    [316.089, 61.827],
+  ]) {
+    b.pole(x, 0.561, z, 0.529, 1.066, curb);
+    for (const y of [0.683, 0.766, 0.968])
+      b.pole(x, y, z, 0.536, 0.067, 0xe4b143);
+    b.contact(x, z, 1.593, 1.593, 0.054);
+    b.walls.between(-1.2, 1.491).add([x, z], [x, z], 0.266, false);
+  }
+  // Painted service zone and the return outside the aluminium doors.
+  for (let i = 0; i < 5; i++)
+    b.line(
+      [305.519 + i * 1.014, 35.822],
+      [306.496 + i * 1.014, 37.851],
+      0.042,
+      0.077,
+      0.008,
+      0xcaa660,
+    );
+  b.line([306.458, 37.844], [310.629, 37.844], 0.042, 0.067, 0.008, 0xcaa660);
+  b.contact(305.114, 36.874, 1.513, 3.677, 0.049);
+  b.contact(307.221, 35.759, 2.595, 1.381, 0.049);
+  // Diagonal infill on both sides of the Ring Road crossing.
+  function fence(a, c, n) {
+    for (const y of [0.174, 1.076])
+      b.tube([a[0], y, a[1]], [c[0], y, c[1]], 0.053, 0x797e79);
+    let start;
+    for (let i = 0; i <= n; i++) {
+      const x = a[0] + ((c[0] - a[0]) * i) / n,
+        z = a[1] + ((c[1] - a[1]) * i) / n;
+      b.pole(x, 0.552, z, 0.069, 1.09, 0x808581);
+      if (i)
+        b.tube([start[0], 1.066, start[1]], [x, 0.183, z], 0.035, 0x858985);
+      start = [x, z];
+    }
+    b.walls.between(-1.4, 1.5).add(a, c, 0.033, false);
+  }
+  fence([326.038, 32.443], [330.43, 44.319], 10);
+  fence([324.617, 28.137], [321.15, 18.092], 9);
+  fence([320.296, 51.439], [322.216, 56.81], 5);
+  fence([317.409, 60.502], [319.917, 60.49], 3);
+  for (const z of [56.22, 57.414, 58.634]) {
+    for (const x of [318.147, 318.922])
+      b.pole(x, 0.453, z, 0.062, 0.864, steel);
+    b.tube([318.147, 0.863, z], [318.922, 0.863, z], 0.062, steel);
+    b.walls.between(-1.36, 1.2).add([318.147, z], [318.922, z], 0.062, false);
+  }
+  // A single hooked lamp above the fence and the grate by the east ramp.
+  b.pole(331.69, 3.997, 46.061, 0.149, 7.987, steel);
+  b.tube([331.69, 7.95, 46.061], [331.461, 8.354, 46.121], 0.11, steel);
+  b.tube([331.461, 8.354, 46.121], [329.682, 8.622, 46.592], 0.096, steel);
+  b.box(329.32, 8.637, 46.675, 0.855, 0.139, 0.334, graphite, 0.243);
+  b.box(329.32, 8.561, 46.675, 0.763, 0.028, 0.266, ivory, 0.243);
   for (const sign of [-1, 1]) {
-    const x = 321.1 + sign * 4.23,
-      z = 32 - sign * 1.37;
+    const x = sign > 0 ? 325.893 : 316.727,
+      z = sign > 0 ? 32.411 : 30.68;
     b.pole(x, 1.47, z, 0.073, 2.94, 0x767c7c);
-    b.box(x, 2.61, z, 0.65, 0.65, 0.053, 0xcad846, 0.314, 0, PI / 4);
-    b.panel(x + 0.012, 2.61, z + 0.039, 0.55, 0.55, 0.314, (g, w, h) => {
+    const a = sign > 0 ? 0.344 : 0.344 + PI;
+    const offset = Math.sin(a) * 0.039,
+      depth = Math.cos(a) * 0.039;
+    b.box(x, 2.437, z, 0.642, 1.121, 0.053, 0x575852, a);
+    b.panel(
+      x + offset,
+      2.081,
+      z + depth,
+      0.608,
+      0.361,
+      a,
+      (g, w, h) => {
+        g.fillStyle = "#e5e4df";
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = "#232226";
+        g.textAlign = "center";
+        g.font = "bold 107px Arial";
+        g.fillText("STOP", w / 2, 119);
+        g.font = "bold 68px Arial";
+        g.fillText("FOR", w / 2, 191);
+        g.fillText("PEDESTRIANS", w / 2, 267, w * 0.936);
+      },
+      512,
+    );
+    b.panel(x + offset, 2.647, z + depth, 0.608, 0.663, a, (g, w, h) => {
+      g.fillStyle = "#e5e4df";
+      g.fillRect(0, 0, w, h);
+      g.lineWidth = 9;
+      g.strokeStyle = "#25262a";
+      g.strokeRect(9, 9, w - 18, h - 18);
+      g.translate(0, 24);
       g.fillStyle = "#212628";
       g.beginPath();
       g.arc(272, 99, 40, 0, PI * 2);

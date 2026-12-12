@@ -1,5 +1,6 @@
 // Bounds and voxel counts are in XYZ order. The sampling order is x first.
 export const volumes = {
+  workshops: { lo: [210, -1.16, -39], hi: [375, 16, 48], size: [314, 38, 171] },
   engineering: { lo: [359, -1, -87], hi: [444, 37, 23], size: [169, 79, 219] },
   chemistry: {
     lo: [81, -7.9, -100.1],

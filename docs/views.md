@@ -205,3 +205,18 @@ The approach from the relocated sign leads to the paired door banks. Continue th
 ![Mechanical and Mechatronics reception beside the west windows](views/e5mme.jpg)
 
 ![Blue vehicle lift and garage doors below the mezzanine](views/e5bay.jpg)
+
+
+## Ring Road and the E3 overpass
+
+![The overpass above Ring Road](views/e3under.jpg)
+
+![Stair tower from the service drive](views/e3apron.jpg)
+
+![First return and intermediate landing](views/e3tower.jpg)
+
+![Straight span above the tracks](views/e3west.jpg)
+
+![The bend at E5](views/e3curve.jpg)
+
+![South passage inside the twin entrance](views/e3lounge.jpg)

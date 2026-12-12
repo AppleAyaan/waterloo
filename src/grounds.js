@@ -45,6 +45,8 @@ function road(b, p, t) {
     // D-lot has its own crowned drive, two sidewalks and a recessed
     // parking entrance. A road strip at zero height would cover its steps.
     const [mx, mz] = [(p[i - 1][0] + p[i][0]) / 2, (p[i - 1][1] + p[i][1]) / 2];
+    // The E3 service drive has two zebra crossings with level cutouts.
+    if (t === "footway" && mx > 316 && mx < 327 && mz > 29 && mz < 33) continue;
     // These paths have individual landings around C2. Skip the map
     // centrelines here so the stairs and retaining walls stay uncovered.
     if (
@@ -144,7 +146,27 @@ function road(b, p, t) {
       continue;
     if (w >= 7) {
       b.line([x, z], [u, v], 0.022, 0.09, 0.014, 0xdba94e);
-      for (const s of [1, -1])
+      for (const s of [1, -1]) {
+        if (
+          t === "unclassified" &&
+          mx > 318 &&
+          mx < 328 &&
+          mz > 27 &&
+          mz < 49
+        ) {
+          if (s < 0 && mz > 35) {
+            b.line(
+              [323.931, 49.73],
+              [u - c, v + a],
+              0.038,
+              0.18,
+              0.085,
+              0xa8a7a1,
+            );
+            continue;
+          }
+          if (mz < 35) continue;
+        }
         b.line(
           [x + s * c, z - s * a],
           [u + s * c, v - s * a],
@@ -153,6 +175,7 @@ function road(b, p, t) {
           0.085,
           0xa8a7a1,
         );
+      }
     }
   }
 }
@@ -249,6 +272,7 @@ export function outdoors(data) {
   libraryGarden(data);
   for (const [x, z] of data.benches) bench(b, x, z);
   for (const [x, z] of data.lights) {
+    if (x === 334.15 && z === 47.06) continue; // Hooked arm at the E3 loading crossing
     b.pole(x, 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, 5.1, z, 0.53, 0.23, 0xfdf5d4);
     b.pole(x, 5.24, z, 0.71, 0.085, 0x273033);

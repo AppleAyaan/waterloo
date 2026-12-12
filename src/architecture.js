@@ -220,6 +220,16 @@ export function architecture(b, data) {
       continue;
     }
     if (code === "AHS") continue;
+    if (code === "E3") {
+      // The tower door is below the overpass. Follow the service face
+      // as far as the tower, leaving the lobby clear.
+      const i = p.findIndex(([x, z]) => x === 308.51 && z === 35.16);
+      const j = p.findIndex(([x, z]) => x === 302.9 && z === 40.98);
+      const layer = b.walls.between(-1.96, 2.163);
+      layer.poly([...p.slice(0, i + 1), [302.6, 35.142]]);
+      layer.poly(p.slice(j));
+      continue;
+    }
     if (code === "E5") {
       engineeringWest(b);
       engineeringWalls(b.walls);

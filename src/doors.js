@@ -20,6 +20,7 @@ export function installDoors(world) {
               "QNC",
               "PSE",
               "E5",
+              "E3",
               "E6",
             ].includes(d.building)
           ? 0xaab1aa
@@ -51,7 +52,76 @@ export function installDoors(world) {
         const leaf = new Build(),
           w = d.single ? width - 0.14 : width * 0.5 - 0.06;
         const x = -side * w * 0.5;
-        if (d.kind === "tunnel") {
+        if (d.kind === "link") {
+          // Charcoal fire doors in the E3 tower. Narrow vertical light
+          // with a high transom and a low stainless kickplate.
+          const colour = 0x393a3b;
+          leaf.box(x, 0.481, 0, w, 0.955, 0.082, colour);
+          leaf.box(x, 2.242, 0, w, 0.361, 0.082, colour);
+          leaf.box(-side * (w - 0.151), 1.514, 0, 0.302, 1.121, 0.082, colour);
+          leaf.box(
+            (-side * (w - 0.451)) / 2,
+            1.514,
+            0,
+            w - 0.451,
+            1.121,
+            0.082,
+            colour,
+          );
+          leaf.box(
+            -side * (w - 0.376),
+            1.514,
+            0,
+            0.147,
+            1.121,
+            0.029,
+            0xffffff,
+            0,
+            0,
+            0,
+            t.insideGlass,
+          );
+          for (const f of [-1, 1]) {
+            leaf.box(x, 0.118, 0.044 * f, w, 0.207, 0.015, 0x898686);
+            leaf.box(
+              -side * (w - 0.162),
+              1.106,
+              f * 0.068,
+              0.113,
+              0.296,
+              0.031,
+              0x8a8683,
+            );
+            leaf.box(
+              -side * (w - 0.21),
+              1.137,
+              0.124 * f,
+              0.222,
+              0.038,
+              0.087,
+              0xc0bcad,
+            );
+            leaf.pole(
+              -side * (w - 0.691),
+              1.476,
+              0.053 * f,
+              0.193,
+              0.01,
+              0xf6b800,
+              0,
+              Math.PI / 2,
+            );
+            leaf.box(
+              -side * (w - 0.691),
+              1.336,
+              0.054 * f,
+              0.172,
+              0.082,
+              0.014,
+              0x155794,
+            );
+          }
+        } else if (d.kind === "tunnel") {
           // Plain brown leaves with a small paper label. There is no
           // glass vision panel or full-width sign above this door.
           leaf.box(x, 1.233, 0, w - 0.016, 2.433, 0.072, 0x754329);

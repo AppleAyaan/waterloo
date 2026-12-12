@@ -1,7 +1,9 @@
+import { skyWalls, skyY } from "./skywalk-floor.js";
 import { e5Walls, e5Y } from "./design-floor.js";
 import { drawing, e7Walls, e7Y } from "./engineering-floor.js";
 export { sitePoint, planPoint } from "./engineering-floor.js";
 export function engineeringWalls(walls) {
+  skyWalls(walls);
   e5Walls(walls);
   e7Walls(walls);
 }
@@ -31,6 +33,8 @@ export const bank = [
 ];
 export const foot = (z) => 362.16 - 0.88 * unit((z - 17.1) / 18.16);
 export function engineeringHeight(x, z, height = 0) {
+  const link = skyY(x, z, height);
+  if (link !== undefined) return link;
   if (x > 363 && x < 441 && z > -83 && z < 17) {
     const [u, v] = drawing(x, z);
     const y = u >= 436 ? e7Y(u, v, x, z, height) : e5Y(u, v, x, z, height);
