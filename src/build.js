@@ -46,6 +46,7 @@ function linear(n) {
 function surface(id, n, scale) {
   const alt = [
     "buff",
+    "slateTile",
     "wood",
     "pavers",
     "shingle",
@@ -76,6 +77,7 @@ export function prepare() {
     ["pavers", "concrete_pavers_02", 2],
     ["shingle", "exterior_wall_cladding_02", 1.99],
     ["tile", "granite_tile_02", 1.88],
+    ["slateTile", "granite_tile_04", 2],
     ["grass", "grass_ground", 2.51],
     ["road", "asphalt_02", 3],
     ["path", "concrete_pavement", 1.8],
@@ -130,6 +132,9 @@ export function prepare() {
     normalScale: new T.Vector2(0.31, 0.31),
   });
   textures.broadloom.userData.scale = 1.12;
+  textures.slateTile.normalScale.setScalar(0.18);
+  textures.slateTile.roughness = 0.57;
+  textures.slateTile.color.setRGB(1.543, 1.76, 1.946);
   textures.tile.roughness = 0.43;
   textures.tile.color.setRGB(1.9, 2.05, 2.15);
   textures.daylight = new T.MeshStandardMaterial({
@@ -160,6 +165,15 @@ export function prepare() {
   textures.atrium.envMapIntensity = 1.74;
   textures.atrium.forceSinglePass = true;
   textures.atrium.depthWrite = false;
+  textures.insideGlass = textures.atrium.clone();
+  Object.assign(textures.insideGlass, {
+    envMap: null,
+    metalness: 0.19,
+    opacity: 0.22,
+    roughness: 0.22,
+    envMapIntensity: 0.24,
+  });
+  textures.insideGlass.color.set(0xb2c7ca);
   textures.water = new T.MeshStandardMaterial({
     color: 0x526f65,
     metalness: 0.45,
@@ -262,15 +276,20 @@ export class Build {
       );
     }
   }
-  floor(p, h, m) {
+  floor(p, h, m, holes = []) {
     if (p.length < 3) return;
-    const pts = p.map(([x, z]) => new T.Vector2(x, z));
+    const ring = (q) => q.map(([x, z]) => new T.Vector2(x, z));
+    const pts = ring(p),
+      cuts = holes.map(ring);
+    const triangles = T.ShapeUtils.triangulateShape(pts, cuts);
+    // ShapeUtils drops repeated end points before indexing holes.
+    const vertices = [...pts, ...cuts.flat()].map((v) => [v.x, v.y]);
     this.face(
-      p.map(([x, z]) => [x, h, z]),
+      vertices.map(([x, z]) => [x, h, z]),
       m,
-      p,
+      vertices,
       // Earcut winds counterclockwise in XY. Swapping Y for Z flips the normal.
-      T.ShapeUtils.triangulateShape(pts, []).flatMap(([a, b, c]) => [a, c, b]),
+      triangles.flatMap(([a, b, c]) => [a, c, b]),
     );
   }
   wall(a, b, base, h, m) {
@@ -331,7 +350,9 @@ export class Build {
       });
       mesh.computeBoundingBox();
       mesh.castShadow = mesh.receiveShadow =
-        m !== textures.contact && m !== textures.atrium;
+        m !== textures.contact &&
+        m !== textures.atrium &&
+        m !== textures.insideGlass;
       this.group.add(mesh);
     }
     for (const { m, pos, uv, idx } of this.faces.values()) {
@@ -348,6 +369,7 @@ export class Build {
         textures.pavers,
         textures.court,
         textures.atrium,
+        textures.insideGlass,
         textures.road,
         textures.water,
       ].includes(m);

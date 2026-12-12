@@ -65,6 +65,52 @@ try {
     await key("m");
     await page.locator("#list button").filter({ hasText: place.name }).click();
     await page.locator("#travel").click();
+    if (place.id === "B2") {
+      await page.keyboard.down("Shift");
+      await page.keyboard.down("w");
+      await page
+        .locator("#location")
+        .filter({ hasText: "Biology 2 · first floor" })
+        .waitFor({ timeout: 15000 });
+      await page.keyboard.up("w");
+      await page.keyboard.up("Shift");
+      console.log("Walked into the B2 lab corridor");
+      continue;
+    }
+    if (place.id === "STC") {
+      await page.keyboard.down("Shift");
+      await page.keyboard.down("w");
+      await page
+        .locator("#location")
+        .filter({ hasText: "STC · B2 Atrium" })
+        .waitFor({ timeout: 15000 });
+      await page.waitForTimeout(1480);
+      await page.keyboard.up("w");
+      await page.keyboard.up("Shift");
+      console.log("Entered STC from Ring Road");
+      await key("m");
+      await page
+        .locator("#list button")
+        .filter({ hasText: "Starbucks" })
+        .filter({ hasText: "STC" })
+        .click();
+      await page.locator("#travel").click();
+      await page
+        .locator("#action")
+        .filter({ hasText: "Order at Starbucks" })
+        .waitFor({ timeout: 3500 });
+      const wallet = async () =>
+        Number((await page.locator("#cash").innerText()).slice(1));
+      const before = await wallet();
+      await key("e");
+      await page
+        .locator("dialog button")
+        .filter({ hasText: "Caffè latte" })
+        .click();
+      assert.equal(await wallet(), before - 3.5);
+      console.log("Bought a latte beside the south door");
+      continue;
+    }
     if (place.id === "FED") {
       await page.keyboard.down("Shift");
       await page.keyboard.down("w");
@@ -150,13 +196,18 @@ try {
     );
     console.log("Entered", place.interior);
     if (place.id === "LZ") {
+      const expectedLazeez =
+        "$" +
+        (
+          Number((await page.locator("#cash").innerText()).slice(1)) - 12.5
+        ).toFixed(2);
       await walkTo("Order");
       await page
         .locator("dialog button")
         .filter({ hasText: "On the Rocks" })
         .click();
       await page.getByText("4 lines", { exact: true }).click();
-      assert.equal(await page.locator("#cash").innerText(), "$12.50");
+      assert.equal(await page.locator("#cash").innerText(), expectedLazeez);
       console.log("Order and wallet passed");
     } else {
       await page.keyboard.down("s");

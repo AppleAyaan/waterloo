@@ -6,7 +6,7 @@ import { openings } from "./openings";
 export function installDoors(world) {
   const frames = [];
   for (const d of openings) {
-    const hardware = ["AHS", "BMH"].includes(d.building)
+    const hardware = ["AHS", "BMH", "STC", "B2"].includes(d.building)
       ? 0xaab1aa
       : d.library
         ? 0x10264c
@@ -17,7 +17,7 @@ export function installDoors(world) {
     pivot.position.set(d.x, d.y, d.z);
     pivot.rotation.y = d.angle;
     const posts = new Build();
-    const count = d.name === "2095" ? 2 : 1;
+    const count = d.banks ?? (d.name === "2095" ? 2 : 1);
     const width = d.width / count;
     const leaves = [];
     for (let bank = 0; bank < count; bank++) {
@@ -35,29 +35,84 @@ export function installDoors(world) {
         const leaf = new Build(),
           w = width * 0.5 - 0.06;
         const x = -side * w * 0.5;
-        for (let at of [0, -side * w])
-          leaf.box(at, 1.234, 0, 0.081, 2.434, 0.09, hardware);
-        for (let [y, h] of [
-          [0.173, 0.294],
-          [1.08, 0.088],
-          [2.42, 0.101],
-        ])
-          leaf.box(x, y, 0, w, h, 0.094, hardware);
-        for (let f of [-1, 1])
-          leaf.box(x, 1.076, f * 0.104, w - 0.22, 0.057, 0.046, 0xbbbbb2);
-        leaf.box(
-          x,
-          1.327,
-          0,
-          w - 0.054,
-          2.143,
-          0.034,
-          0xb9d3de,
-          0,
-          0,
-          0,
-          t.atrium,
-        );
+        if (d.kind === "lecture") {
+          const wood = 0xae8a60;
+          // The vision light sits next to the meeting stile.
+          leaf.box(x, 0.38, 0, w - 0.009, 0.728, 0.071, wood);
+          leaf.box(x, 2.247, 0, w - 0.009, 0.43, 0.071, wood);
+          leaf.box(-side * 0.339, 1.388, 0, 0.665, 1.293, 0.071, wood);
+          leaf.box(-side * (w - 0.091), 1.388, 0, 0.172, 1.293, 0.071, wood);
+          const u = -side * (w * 0.5 + 0.246);
+          leaf.box(
+            u,
+            1.389,
+            0,
+            w - 0.837,
+            1.305,
+            0.027,
+            0xffffff,
+            0,
+            0,
+            0,
+            t.insideGlass,
+          );
+          for (const face of [-1, 1]) {
+            for (const s of [-1, 1]) {
+              leaf.box(
+                u + s * (w - 0.847) * 0.5,
+                1.39,
+                face * 0.037,
+                0.024,
+                1.322,
+                0.019,
+                0x303137,
+              );
+              leaf.box(
+                u,
+                1.39 + s * 0.645,
+                face * 0.037,
+                w - 0.839,
+                0.026,
+                0.02,
+                0x303137,
+              );
+            }
+            leaf.box(
+              -side * (w - 0.113),
+              1.058,
+              face * 0.071,
+              0.043,
+              0.427,
+              0.044,
+              hardware,
+            );
+            leaf.box(x, 0.143, face * 0.041, w - 0.061, 0.22, 0.019, hardware);
+          }
+        } else {
+          for (let at of [0, -side * w])
+            leaf.box(at, 1.234, 0, 0.081, 2.434, 0.09, hardware);
+          for (let [y, h] of [
+            [0.173, 0.294],
+            [1.08, 0.088],
+            [2.42, 0.101],
+          ])
+            leaf.box(x, y, 0, w, h, 0.094, hardware);
+          for (let f of [-1, 1])
+            leaf.box(x, 1.076, f * 0.104, w - 0.22, 0.057, 0.046, 0xbbbbb2);
+          leaf.box(
+            x,
+            1.327,
+            0,
+            w - 0.054,
+            2.143,
+            0.034,
+            0xb9d3de,
+            0,
+            0,
+            0,
+            d.internal ? t.insideGlass : t.atrium,
+          );
+        }
         const group = leaf.finish();
         group.position.set(centre + side * w, 0, 0);
         pivot.add(group);
@@ -133,6 +188,7 @@ export function installDoors(world) {
       if (!near) continue;
       let target = 0;
       const sense = (p) => {
+        if (Math.abs((p.y ?? 0) - d.y) > 2.0) return;
         const dx = p.x - d.x,
           dz = p.z - d.z;
         const depth = dx * d.nx + dz * d.nz;

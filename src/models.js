@@ -114,8 +114,44 @@ export async function loadModels(loader) {
           o.material.opacity = code === "DC" ? 0.514 : 0.27;
           o.material.depthWrite = false;
         }
+        if (
+          name === "Acoustic tile" ||
+          (code === "STC" && name === "Ceiling panels")
+        ) {
+          // Lay-in mineral panels on a 24 inch suspension grid. Use the
+          // underside only, with pixel coverage at the joint in the distance.
+          o.material.onBeforeCompile = (shader) => {
+            shader.vertexShader =
+              "varying vec3 ceilingPoint;\n" +
+              shader.vertexShader.replace(
+                "#include <worldpos_vertex>",
+                "#include <worldpos_vertex>\nceilingPoint=(modelMatrix*vec4(transformed,1.)).xyz;",
+              );
+            shader.fragmentShader =
+              "varying vec3 ceilingPoint;\n" +
+              shader.fragmentShader.replace(
+                "#include <normal_fragment_begin>",
+                `#include <normal_fragment_begin>
+                vec3 facing=(vec4(normal,0.)*viewMatrix).xyz;
+                vec2 coords=ceilingPoint.xz/0.6096;
+                vec2 fw=max(fwidth(coords),vec2(.0001));
+                vec2 sides=abs(fract(coords+.5)-.5);
+                vec2 seams=1.-smoothstep(vec2(.004)-fw*.5,vec2(.008)+fw*.5,sides);
+                seams*=min(vec2(1.),vec2(.012)/fw);
+                if(facing.y<-.97)diffuseColor.rgb*=1.-.379*max(seams.x,seams.y);`,
+              );
+          };
+        }
+        if (name === "Internal glass") {
+          o.material.color.set(0x56636e);
+          o.material.emissive.set(0x262521);
+          o.material.envMapIntensity = 0.202;
+        }
+        if (name === "Skylight frit") {
+          o.material = textures.daylight;
+        }
         if (name === "Gallery light") o.material.emissive.set(0xffedbf);
-        o.castShadow = name !== "Atrium laminate";
+        o.castShadow = name !== "Atrium laminate" && name !== "Skylight frit";
         o.receiveShadow = true;
       });
       scene.userData.range = 300;

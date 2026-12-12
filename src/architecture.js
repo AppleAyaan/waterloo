@@ -1,3 +1,4 @@
+import { science } from "./science";
 import { federation } from "./federation";
 import { pacWalls } from "./pac.js";
 import { mathPerimeter } from "./mc-floor";
@@ -103,7 +104,8 @@ function landmark(b, p) {
     s = Math.sin(a),
     c = Math.cos(a);
   if (
-    ["AHS", "LHI", "BMH", "FED"].includes(id) ||
+    p.walkIn ||
+    ["LHI", "BMH"].includes(id) ||
     id === "SLC" ||
     id === "DC" ||
     id === "PAC" ||
@@ -196,6 +198,11 @@ export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S") continue;
+    if (code === "B2") continue;
+    if (code === "STC") {
+      science(b, data);
+      continue;
+    }
     if (code === "FED") {
       federation(b, data);
       continue;
@@ -303,6 +310,7 @@ export function architecture(b, data) {
     ...data.bridges.filter(
       // The E2 model owns its two high-level links to PHY and DWE.
       (path) =>
+        path[0][0] !== -6.05 &&
         path[0][0] !== 155.91 &&
         path[0][0] !== -85.61 &&
         path[0][0] !== 191.34 &&
@@ -314,10 +322,6 @@ export function architecture(b, data) {
           path[0][1] < 9
         ),
     ),
-    [
-      [38.12, 8.13],
-      [38.12, 16.8],
-    ],
   ])
     for (let i = 1; i < path.length; i++) {
       const a = path[i - 1],

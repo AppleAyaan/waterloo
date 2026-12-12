@@ -1,3 +1,5 @@
+import { bounce } from "./bounce";
+import { scienceLocation } from "./science-floor";
 import { fedLocation } from "./federation-floor";
 import { healthLocation } from "./health-floor";
 import { inAtrium } from "./engineering";
@@ -36,6 +38,7 @@ let network,
   doors,
   renderer,
   renderFrame,
+  wash,
   scene,
   camera,
   world,
@@ -402,6 +405,7 @@ function proximity() {
     if (!action) {
       let closest = Infinity;
       for (const zone of world.actions) {
+        if (Math.abs((zone.y ?? 0) - p.y) > 1.9) continue;
         const dist = distance(zone, p);
         if (dist >= closest || dist >= (zone.store ? 2.19 : 3.2)) continue;
         closest = dist;
@@ -411,7 +415,11 @@ function proximity() {
       }
     }
     const near = scooters.find(
-      (s) => distance(p, s) < 2.5 && !action && p.speed <= 3,
+      (s) =>
+        Math.abs(groundY(s.x, s.z) - p.y) < 1.2 &&
+        distance(p, s) < 2.5 &&
+        !action &&
+        p.speed <= 3,
     );
     if (near)
       offer("Ride Lime", () => {
@@ -577,13 +585,14 @@ function view(dt, now) {
     inMath(p.x, p.z) ||
     inDavis(p.x, p.z) ||
     healthLocation(p.x, p.z) ||
+    scienceLocation(p.x, p.z, p.y) ||
     fedLocation(p.x, p.z)
       ? Math.min(2.85, zoom)
       : zoom + (p.board ? 1 : 0);
   for (let t = 0.22; t < d; t += 0.16)
     if (
       active.walls.resolve(
-        { x: p.x + sin * cp * t, z: p.z + cos * cp * t },
+        { x: p.x + sin * cp * t, y: p.y, z: p.z + cos * cp * t },
         0.18,
         true,
       )
@@ -593,16 +602,13 @@ function view(dt, now) {
     }
   cameraDistance = Math.min(d, damp(cameraDistance, d, 7, dt));
   const r = cameraDistance,
-    ty =
-      (interior ? 0 : groundY(p.x, p.z)) +
-      1.23 +
-      p.ride * 0.15 +
-      Math.max(-pitch, 0) * r;
+    ty = p.y + 1.23 + p.ride * 0.15 + Math.max(-pitch, 0) * r;
   pose.avatar.visible = r > 0.69;
   camera.position.set(
     p.x + sin * cp * r,
     Math.max(
-      (interior ? 0 : groundY(p.x + sin * cp * r, p.z + cos * cp * r)) + 0.35,
+      (interior ? 0 : groundY(p.x + sin * cp * r, p.z + cos * cp * r, p.y)) +
+        0.35,
       ty + Math.sin(pitch) * r,
     ),
     p.z + cos * cp * r,
@@ -617,7 +623,7 @@ function view(dt, now) {
   camera.updateProjectionMatrix();
   // Snap in the light's own XY plane so stationary edges keep the same shadow texels.
   const step = 86 / sun.shadow.mapSize.x;
-  const aim = sun.target.position.set(p.x, 0, p.z);
+  const aim = sun.target.position.set(p.x, p.y, p.z);
   const along = aim.dot(lightX),
     up = aim.dot(lightY);
   aim.addScaledVector(lightX, Math.round(along / step) * step - along);
@@ -632,6 +638,7 @@ function hud() {
   const text =
     interior?.interior ||
     (!interior && inMath(p.x, p.z) && "MC second floor") ||
+    scienceLocation(p.x, p.z, p.y) ||
     davisLocation(p.x, p.z) ||
     healthLocation(p.x, p.z) ||
     fedLocation(p.x, p.z) ||
@@ -684,6 +691,7 @@ function frame(now) {
     tone(90 + Math.random() * 18, 0.096, 0.052, "triangle");
   }
   proximity();
+  wash(p, interior, dt);
   network.tick(dt, now);
   pose(dt);
   view(dt, now);
@@ -726,6 +734,7 @@ function frame(now) {
         tris: renderer.info.render.triangles,
         state: p.state,
         x: p.x,
+        y: p.y,
         z: p.z,
       };
     frames = measure = 0;
@@ -841,6 +850,7 @@ async function init() {
   $("party").onclick = pause;
   pose = human(scene, student, p);
   walkers = crowd(world.group, npc, data);
+  wash = bounce(scene);
   map = maps(data, p, travel, close, notify, network.peers, world.actions);
   setScene(null);
   p.place(265, -109.05, yaw + PI);
@@ -857,6 +867,7 @@ async function init() {
   requestAnimationFrame(frame);
   if (import.meta.env.DEV)
     window.debugGame = {
+      Raycaster: T.Raycaster,
       p,
       travel,
       enter,

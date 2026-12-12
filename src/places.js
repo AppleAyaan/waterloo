@@ -9,6 +9,7 @@ export const places = [
   ["PAC", "Physical Activities Complex", -89.15, -158.69, 0.817],
   ["QNC", "Quantum Nano Centre", -28.91, -33.92, -Math.PI / 2],
   ["LIB", "Dana Porter Library", 62, 215.2, 0, "Dana Porter Library"],
+  ["B2", "Biology 2", -27.79, 28.362, -Math.PI / 2, "Biology 2"],
   ["STC", "Science Teaching Complex", -28.23, 46.93, -Math.PI / 2],
   ["EIT", "Earth Sciences Museum", 171, -14.5, Math.PI],
   ["BR", "Engineering 5 Bridge", 323.0, 28.6, 0.34],
@@ -47,6 +48,8 @@ export const places = [
 }));
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
+byId.B2.walkIn = [-24.317, 28.372];
+byId.STC.walkIn = [-19.031, 47.925];
 byId.DC.walkIn = [233.2, -108.95];
 byId.FED.walkIn = fed.point(25.864, -2.641);
 byId.AHS.walkIn = [-22.54, -354.09];
@@ -80,6 +83,7 @@ export function arrival(place, exit = false) {
     BMH: [20.2, -0.121],
     LHI: [16.22, -0.13, -0.05],
     B1: [16, -0.143, 1.017],
+    B2: [12.51, -0.164, -1.568],
     STC: [18, -0.211, -1.347],
     EIT: [24, -0.26, 3.22],
     MC: [22, -0.106, 0],
@@ -113,6 +117,4 @@ export const entries = [
   { ...byId.SLC, x: -93.24, z: -121.44, angle: -2.325 },
   { ...byId.SLC, x: -101.08, z: -103.26, angle: -2.325 },
   { ...byId.SLC, x: -80.28, z: -77.67, angle: -0.754 },
-  { ...byId.STC, x: 21.294, z: 87.03, angle: 0 },
-  { ...byId.STC, x: 44.6, z: 94.49, angle: 0 },
 ];

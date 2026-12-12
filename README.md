@@ -16,6 +16,10 @@ Start at the Davis Centre. Walk straight toward the red entrance structure to fi
 
 On phones, rotate to landscape. Move or steer with the left stick and look around with the right one. Tap Run to toggle sprinting. The Wave button turns gold when an action is available. On a scooter, push the left stick forward to accelerate, hold Brake to stop and tap Park. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
 
+## Walking through Science
+
+Fast travel to Science Teaching Complex and continue past the Ring Road doors. Take the short flight down to the Timeline of Elements or turn right past the opening into the main commons. Enter STC 1012 from the front and walk up its aisles to the second floor. Follow the window wall back on the ground floor for Starbucks. The stairs in the atrium reach both upper galleries. Biology 2 has its own outdoor entrance and connects to STC on three levels.
+
 ## Play with friends
 
 Open Pause → Play with friends → Copy invite link. Share the link with up to seven friends. The name beside your location is your temporary callsign. Blue-green diamonds on the radar show your group. Use the group button to copy the link or leave. Anyone with the invite can join, so treat it as private.
@@ -58,6 +62,12 @@ The Cloudflare Vite plugin builds the static assets under .cloudflare/output. Wi
 - src/build.js batches static shapes by material and spatial cell. src/architecture.js builds facades. src/grounds.js follows the mapped paths and ION alignment. The train stops on a simulated cycle.
 - src/inside.js contains separately loaded interior scenes. The scale and layouts are approximate. Only the public spaces represented in each scene are walkable. Some rooms and storefronts are scenery. The [model catalogue](models/README.md) distinguishes editable Blender scenes from the remaining mapped shells. Most secondary buildings use procedural architecture following mapped outlines. Terrain is mostly flat. This game is unsuitable for real-world navigation.
 - See [references and credits](public/credits.md) for source links. No university photos, restricted plans or private login data are distributed.
+
+## Lighting interiors
+
+Science uses a local volume of baked indirect light. The browser requests the compressed grid on approach. The two channels store intensity and warmth. Sun shadows stay dynamic. Player and visitor heights travel with the pose so two players in the same stairwell can be on different floors.
+
+After changing the geometry, start the dev server and run `node scripts/lighting/capture.mjs science` from a second terminal with Chrome and uv available. It gathers the loaded triangles, uses Embree to check visibility of the light sources in `scripts/lighting/science.py`, then writes `public/art/science.volume`. The checked-in bake is sufficient to run the game.
 
 ## Rebuilding the geographic data
 

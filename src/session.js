@@ -33,12 +33,13 @@ export function snapshot(p, zone) {
     round(p.ride),
     round(p.lean),
     p.waving > 0 ? 1 : 0,
+    round(p.y ?? 0),
   ];
 }
 export function validSnapshot(s) {
   return (
     Array.isArray(s) &&
-    s.length === 9 &&
+    (s.length === 9 || (s.length === 10 && s[9] >= -20 && s[9] <= 98)) &&
     typeof s[0] === "string" &&
     /^[A-Za-z0-9_-]{1,20}$/.test(s[0]) &&
     s.slice(1).every(Number.isFinite) &&

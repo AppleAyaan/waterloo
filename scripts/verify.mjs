@@ -75,7 +75,6 @@ try {
     }
     // Run the real steering and collision solver through each MC doorway,
     // around its turns to the 2084 junction and back out again.
-    const { groundY } = await import("/src/motion.js");
     const { mcLanding } = await import("/src/mc-floor.js");
     const { sitePoint } = await import("/src/engineering.js");
     const { courtPoint } = await import("/src/pac.js");
@@ -85,6 +84,123 @@ try {
     const { x, z } = mcLanding;
     g.travel(g.byId.MC);
     for (const [name, route] of [
+      [
+        "STC 1012 main aisle",
+        [
+          [0.445, 51.82],
+          [0.445, 56.436],
+          [10.42, 56.436],
+          [10.42, 73.36, 4.01],
+        ],
+      ],
+      [
+        "STC 1012 east aisle",
+        [
+          [19.683, 51.82],
+          [19.683, 56.436],
+          [16.92, 56.436],
+          [16.92, 69.403, 4.01],
+          [10.42, 69.403, 4.01],
+          [10.42, 73.36, 4.01],
+        ],
+      ],
+      [
+        "STC below the lecture seats",
+        [
+          [-10.19, 52.106],
+          [-10.19, 57.949],
+          [-4.623, 63.786],
+          [-4.524, 68.859],
+          [-2.812, 70.918],
+          [-1.322, 71.841],
+          [4.286, 73.162],
+          [11.911, 71.998],
+          [21.412, 72.179],
+          [25.852, 72.299],
+          [25.852, 79.064],
+        ],
+      ],
+      [
+        "STC west to east",
+        [
+          [-33, 47.95],
+          [-15, 47.95],
+          [-15, 51.56],
+          [42.128, 51.56],
+          [42.128, 83.31],
+          [44.571, 83.31],
+          [44.571, 98],
+        ],
+      ],
+      [
+        "STC south to B2",
+        [
+          [21.294, 91.47],
+          [21.294, 79],
+          [25.708, 79],
+          [25.708, 51.493],
+          [38.12, 51.493],
+          [38.12, 13.711],
+        ],
+      ],
+      [
+        "STC lower atrium",
+        [
+          [-31, 45.61],
+          [-14.35, 45.61],
+          [-14.35, 44.96],
+          [-1.46, 44.96, -3.645],
+          [19.012, 44.96, -3.645],
+          [19.012, 52.117, -3.645],
+        ],
+      ],
+      [
+        "STC second floor to QNC link",
+        [
+          [-1.12, 51.49],
+          [-1.12, 47.748],
+          [10.367, 47.748, 4.01],
+          [10.367, 51.57, 4.01],
+          [38.144, 51.57, 4.01],
+          [38.144, 9.32, 4.01],
+        ],
+      ],
+      [
+        "STC third floor to Needles Hall",
+        [
+          [-1.12, 47.748],
+          [10.39, 47.748, 4.01],
+          [21.575, 47.748, 7.965],
+          [21.575, 51.359, 7.965],
+          [33.809, 51.359, 7.965],
+          [33.809, 64.974, 7.965],
+          [-6.137, 64.974, 7.965],
+          [-6.831, 69.316, 7.965],
+          [-15.459, 81.372, 7.965],
+        ],
+      ],
+      [
+        "B2 Ring Road",
+        [
+          [-33, 28.32],
+          [38.101, 28.32],
+          [38.101, 47.785],
+        ],
+      ],
+      [
+        "B2 underpass",
+        [
+          [29.64, 12.567],
+          [42.181, 12.567],
+        ],
+      ],
+      [
+        "STC underpass",
+        [
+          [-18.01, 70.948],
+          [-4.816, 80.138],
+        ],
+      ],
       [
         "FED Ring Road to event floor",
         hall(
@@ -477,12 +593,19 @@ try {
     ]) {
       const [a, b] = route[0];
       p.place(a, b, Math.atan2(route[1][0] - a, route[1][1] - b));
-      for (const [u, v] of [
+      const models = new Set(
+        name.startsWith("STC") || name.startsWith("B2") ? ["STC", "B2"] : [],
+      );
+      const chunks = g.world.group.children.filter((q) => models.has(q.name));
+      const ray = new g.Raycaster();
+      let last;
+      for (const [u, v, level] of [
         ...route.slice(1),
         ...route.slice(0, -1).reverse(),
       ]) {
+        if (chunks.length) last = g.camera.position.clone().set(p.x, p.y, p.z);
         for (let i = 0; i < 2000 && Math.hypot(p.x - u, p.z - v) > 0.095; i++) {
-          const height = groundY(p.x, p.z);
+          const height = p.y;
           p.step(
             1 / 90,
             { x: 0, y: 1, run: true },
@@ -490,11 +613,43 @@ try {
             g.world.walls,
             false,
           );
-          if (Math.abs(groundY(p.x, p.z) - height) > 0.06) {
+          // Check the exported models too. A clear collision path can
+          // still go through an uncut panel in the GLB.
+          if (
+            chunks.length &&
+            (i % 31 === 30 || Math.hypot(p.x - u, p.z - v) <= 0.095)
+          ) {
+            const delta = g.camera.position
+              .clone()
+              .set(p.x, p.y, p.z)
+              .sub(last);
+            ray.far = delta.length();
+            if (ray.far > 0.0001) {
+              delta.normalize();
+              for (const dy of [0.24, 1.59]) {
+                ray.set(last.clone().setY(last.y + dy), delta);
+                const hit = ray.intersectObjects(chunks, true)[0];
+                if (hit) {
+                  failures.push([
+                    name,
+                    "mesh in passage",
+                    hit.object.material.name,
+                    hit.point.toArray(),
+                  ]);
+                  chunks.length = 0;
+                  break;
+                }
+              }
+            }
+            last.set(p.x, p.y, p.z);
+          }
+          if (Math.abs(p.y - height) > 0.06) {
             failures.push([name, "step", p.x, p.z]);
             break;
           }
         }
+        if (level !== undefined && Math.abs(level - p.y) > 0.064)
+          failures.push([name, "wrong floor", p.y, level]);
         if (Math.hypot(p.x - u, p.z - v) > 0.1) {
           failures.push([name, "passage", u, v, p.x, p.z]);
           break;

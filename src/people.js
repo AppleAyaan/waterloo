@@ -260,7 +260,7 @@ export function human(scene, gltf, p, parked = scooters) {
         if (p.state === "dismount") body.position.x = 0.58 * (1 - t);
       }
     }
-    root.position.set(p.x, p.indoor ? 0 : groundY(p.x, p.z), p.z);
+    root.position.set(p.x, p.indoor ? 0 : (p.y ?? groundY(p.x, p.z)), p.z);
     root.rotation.set(0, p.angle, p.lean, "YXZ");
     for (const s of parked) {
       s.object.visible = s !== p.board;

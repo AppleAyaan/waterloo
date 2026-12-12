@@ -192,7 +192,8 @@ export function multiplayer(scene, asset, player, zone, paused, notify) {
       const dist = Math.hypot(p.x - x, p.z - z);
       p.x = x;
       p.z = z;
-      const range = Math.hypot(player.x - x, player.z - z);
+      p.y = (a.data[9] ?? 0) * (1 - t) + (b.data[9] ?? 0) * t;
+      const range = Math.hypot(player.x - x, player.z - z, player.y - p.y);
       // Remote rigs are allocated on first sight and reused by room slot.
       if (p.zone !== zone() || range > 78 || range < 0.57) {
         if (p.pose) p.pose.root.visible = false;
@@ -216,6 +217,7 @@ export function multiplayer(scene, asset, player, zone, paused, notify) {
       other.indoor = p.zone !== "world";
       other.x = x;
       other.z = z;
+      other.y = p.y;
       other.angle = a.data[3] + delta(a.data[3], b.data[3]) * t;
       const packet = t > 0.5 ? b.data : a.data;
       other.change(states[packet[4]]);

@@ -1,3 +1,4 @@
+import { inScienceArea, scienceY } from "./science-floor.js";
 import { inFedBounds, fedHeight } from "./federation-floor.js";
 import { healthHeight } from "./health-floor.js";
 import { courtHeight } from "./pac.js";
@@ -11,6 +12,15 @@ export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const delta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 export class Walls {
   cells = new Map();
+  lowY = -Infinity;
+  highY = Infinity;
+  // A view for registering a floor of a multi-level building. All storeys
+  // share the horizontal spatial index used by the character and camera.
+  between(lowY, highY) {
+    const layer = new Walls();
+    Object.assign(layer, { cells: this.cells, lowY, highY });
+    return layer;
+  }
   add(a, b, r = 0, high = true) {
     const [x, z] = a,
       [u, v] = b;
@@ -26,7 +36,18 @@ export class Walls {
       ) {
         const key = i * 10000 + j;
         if (!this.cells.has(key)) this.cells.set(key, []);
-        this.cells.get(key).push({ x, z, dx: u - x, dz: v - z, r, high });
+        this.cells
+          .get(key)
+          .push({
+            x,
+            z,
+            dx: u - x,
+            dz: v - z,
+            r,
+            high,
+            lowY: this.lowY,
+            highY: this.highY,
+          });
       }
   }
   poly(p) {
@@ -49,6 +70,8 @@ export class Walls {
     let hit = false;
     for (const s of nearby) {
       if (camera && !s.high) continue;
+      const foot = p.y ?? 0;
+      if (foot < s.lowY || foot > s.highY) continue;
       const t = clamp(
         ((p.x - s.x) * s.dx + (p.z - s.z) * s.dz) /
           (s.dx * s.dx + s.dz * s.dz || 1),
@@ -70,6 +93,7 @@ export class Walls {
 }
 export class Player {
   x = 0;
+  y = 0;
   z = 0;
   angle = 0;
   speed = 0;
@@ -88,9 +112,10 @@ export class Player {
       this.time = 0;
     }
   }
-  place(x, z, angle) {
+  place(x, z, angle, height = 0) {
     Object.assign(this, {
       x,
+      y: this.indoor ? 0 : groundY(x, z, height),
       z,
       angle,
       vx: 0,
@@ -146,6 +171,7 @@ export class Player {
             this.change("idle");
           } else this.change("coast");
         }
+        this.y = inside ? 0 : groundY(this.x, this.z, this.y);
         return;
       }
       const slowing = brake || y < 0;
@@ -186,6 +212,7 @@ export class Player {
       this.x = (2 * east - south) / Math.sqrt(5);
       this.z = (east + 2 * south) / Math.sqrt(5);
     }
+    this.y = inside ? 0 : groundY(this.x, this.z, this.y);
     const speed = Math.hypot(this.x - a, this.z - b) / dt;
     if (this.board) {
       if (speed < this.speed * 0.35) this.speed = speed;
@@ -198,7 +225,8 @@ export class Player {
   }
 }
 
-export function groundY(x, z) {
+export function groundY(x, z, height = 0) {
+  if (inScienceArea(x, z)) return scienceY(x, z, height);
   if (inFedBounds(x, z)) return fedHeight(x, z);
   if (x >= -38.2 && x < 54 && z > -358.09 && z < -298.7)
     return healthHeight(x, z);

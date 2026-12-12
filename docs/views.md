@@ -89,3 +89,14 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 ![Federation Hall event floor and balcony](views/FED-hall.jpg)
 
 ![FED in the game](views/FED.jpg)
+
+## STC and Biology 2
+
+| From Ring Road | From the upper landing |
+| --- | --- |
+| ![STC atrium](views/STC-atrium.jpg) | ![Upper landing](views/STC-upper.jpg) |
+| ![Lecture hall 1012](views/STC-1012.jpg) | ![Timeline of Elements](views/STC-museum.jpg) |
+| ![Seating along the diagonal](views/STC-cafe.jpg) | ![Starbucks at the south entrance](views/STC-counter.jpg) |
+| ![Group tables](views/STC-study.jpg) | ![Paired tables in B2](views/B2-study.jpg) |
+
+![B2 in the game](views/B2.jpg)

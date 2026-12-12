@@ -1,3 +1,4 @@
+import { basementCut } from "./science-floor.js";
 import { train } from "./transit";
 import { plazaFloor } from "./set-dressing";
 import * as T from "three";
@@ -92,6 +93,7 @@ export function outdoors(data) {
     ],
     -0.018,
     tx.grass,
+    [basementCut],
   );
   for (const p of data.water) {
     b.floor(p, 0.002, tx.water);
