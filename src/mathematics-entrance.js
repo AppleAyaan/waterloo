@@ -12,6 +12,8 @@ const bronze = 0x3d3834,
   alloy = 0xb8b6ab,
   charcoal = 0x343334;
 const profiles = {
+  "3001 porch": { sill: 0.016, crown: 3.301, colour: 0x37332f },
+  "3002 porch": { sill: 0.016, crown: 3.301, colour: 0x37332f },
   2085: { sill: 0.066, crown: 4.224, colour: 0x55534e },
   "2085 inner": { sill: 0.036, crown: 3.326, fire: true },
   2075: { sill: 0.031, crown: 3.245 },
@@ -21,6 +23,7 @@ const profiles = {
   "1109 inner": { sill: 0.014, crown: 3.589, infill: 0x91502b },
   2068: { sill: 0.041, crown: 2.523, fire: true },
   "2068 B": { sill: 0.013, crown: 2.525, fire: true },
+  1104: { sill: 0.012, crown: 2.459, fire: true },
   1091: { sill: 0.013, crown: 2.524, fire: true },
   3080: { sill: 0.013, crown: 2.504, fire: true },
   "3080 B": { sill: 0.013, crown: 2.503, fire: true },
@@ -269,12 +272,16 @@ function screenLeaf(b, p, w, s) {
     inside ? t.insideGlass : t.atrium,
     0x9da6a5,
   );
+  // Flush bolts on the narrow inactive leaf leave the rail clear.
+  if (w < 0.51) return;
   pull(b, handle, middle, direction, alloy);
   exitBar(b, x, middle, w, s, -direction);
 }
 
 export function mathEntrance(pivot, d) {
-  const recipe = profiles[d.name];
+  const recipe = d.meeting
+    ? { sill: 0.012, crown: 3.307, colour: 0x312e2c, meeting: d.meeting }
+    : profiles[d.name];
   const profile = {
     colour: bronze,
     clear: d.clear ?? d.width - 0.128,

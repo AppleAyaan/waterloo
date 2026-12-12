@@ -5,7 +5,7 @@ import { offlineWorld } from "../scripts/offline-world.mjs";
 import { levels } from "../src/library-floor.js";
 import { axes } from "../src/plan.js";
 
-const { world, library } = await offlineWorld({ withBuildings: ["LIB"] });
+const { world, library } = await offlineWorld({ withBuildings: ["LIB", "MC"] });
 world.group.updateMatrixWorld(true);
 const ray = new Raycaster();
 ray.layers.enableAll();
@@ -94,4 +94,27 @@ test("The recessed paths in the Arts Quad remain below DP when ground-level furn
   const hits = ray.intersectObjects(surfaces(["LIB Quad surface"]), false);
   assert.ok(hits.length > 0);
   assert.ok(Math.abs(hits[0].point.y) < 0.21);
+});
+
+test("The MC south rooms look out across an open porch at seated and standing height", () => {
+  const set = surfaces(["MC", "MC 03"]);
+  for (const x of [50.42, 73.92]) {
+    for (const h of [7.633, 7.961])
+      through(set, [x, h, -61.21], [x, h, -56.19], ["MC south vision"]);
+  }
+});
+
+test("The lightwell next to Comfy is open all the way down to the floor of 2084", () => {
+  const set = surfaces(["MC", "MC 03", "MC 02"]);
+  for (const x of [43.86, 44.672, 45.798])
+    for (const z of [-68.22, -69.267]) {
+      ray.ray.origin.set(x, 8, z);
+      ray.ray.direction.set(0, -1, 0);
+      ray.far = 6;
+      const [hit] = ray.intersectObjects(set, false);
+      assert.ok(
+        hit && Math.abs(hit.point.y - 2.52) < 0.08,
+        "Obstruction above 2084 at " + hit?.point.toArray(),
+      );
+    }
 });

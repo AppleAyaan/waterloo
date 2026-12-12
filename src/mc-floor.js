@@ -55,6 +55,18 @@ const southEntrance = {
 };
 export const baseDoors = [
   {
+    name: "1104",
+    building: "MC",
+    x: 76.348,
+    z: -105.594,
+    y: first,
+    angle: Math.PI / 2,
+    swing: -1,
+    width: 2.556,
+    clear: 1.896,
+    internal: true,
+  },
+  {
     ...southEntrance,
     name: "2085 inner",
     building: "MC",

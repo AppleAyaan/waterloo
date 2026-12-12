@@ -945,7 +945,11 @@ async function init() {
   scene.environment = textures.glass.envMap;
   scene.environmentRotation.y = -0.29;
   world = outdoors(data);
-  mathHall = installMath(world);
+  mathHall = installMath(
+    world,
+    () => loader.loadAsync(asset("/art/comfy-chair.glb")),
+    (chairs) => wash?.register(chairs),
+  );
   libraryHall = installLibrary(world);
   davisLift = installDavisLift(world);
   studentHall = installStudent(world);

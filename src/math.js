@@ -1,3 +1,5 @@
+import { corridorTile } from "./mc-office-fronts";
+import { loungeChairs } from "./comfy";
 import { firstFloor } from "./math-first";
 import { thirdFloor } from "./math-third";
 import { bridgeAndStairs } from "./math-bridge";
@@ -71,7 +73,14 @@ function hall(b, walls) {
       y + 0.04,
       t.tile,
     );
-    b.box((l + r) / 2, head, (n + s) / 2, r - l, 0.135, s - n, 0xeee8d9);
+    const cap = (a, c, t, d) =>
+      b.box((a + c) / 2, head, (t + d) / 2, c - a, 0.135, d - t, 0xeee8d9);
+    if (l < 42.31 && r > 46.21 && n < -70.595 && s > -65.637) {
+      cap(l, 42.31, n, s);
+      cap(46.21, r, n, s);
+      cap(42.31, 46.21, n, -70.595);
+      cap(42.31, 46.21, -65.637, s);
+    } else cap(l, r, n, s);
   }
   function label(x, z, a, n, y = level) {
     const c = Math.cos(a),
@@ -176,7 +185,8 @@ function hall(b, walls) {
   b.box(42.717, 4.223, -73.11, 0.483, 3.36, 4.12, 0x313233);
   b.walls.rect(42.717, -73.111, 0.487, 4.123);
   b.box(42.85, 2.582, -68.081, 1.324, 0.047, 4.351, 0x2f3133);
-  for (let x of [37.697, 41.868, 44.672]) downlight(x, -69.267);
+  // End the fixtures at the edge of the open well over 2084.
+  for (let x of [37.697, 40.873]) downlight(x, -69.267);
   room(82.11, 85.39, -79.58, -74.15);
   room(83.37, 85.39, -74.15, -58.91);
 
@@ -306,9 +316,9 @@ function lounges(world) {
     [
       [-40.34, -24.61],
       [41.739, -24.61],
-      [41.739, 24.75],
-      [29.528, 24.75],
-      [29.528, 18.07],
+      [41.739, 14.17],
+      [30.985, 14.17],
+      [30.985, 18.07],
       [26.298, 18.07],
       [26.298, 21.077],
       [21.265, 21.077],
@@ -320,7 +330,7 @@ function lounges(world) {
       [-40.34, 12.24],
     ],
     0,
-    t.tile,
+    corridorTile(),
   );
   b.box(0.7, h + 0.067, 0, 82.11, 0.134, 49.52, 0xf1efe6);
   wall(0.685, -24.644, 82.172, 0.171);
@@ -353,9 +363,9 @@ function lounges(world) {
     "MC   3   /   3012A",
     "#282927",
   );
-  wall(41.67, 0, 0.181, 49.51);
+
   wall(-9.768, 24.687, 58.29, 0.138);
-  wall(35.586, 24.687, 12.102, 0.138);
+
   wall(19.449, 21.605, 0.171, 6.342);
   // Staggered fixtures in the two long galleries, 3084, the west stair
   // and the shop aisles. No lamps above the void at the balcony.
@@ -442,7 +452,7 @@ function lounges(world) {
   group.position.set(x, third, z);
   return group;
 }
-export function installMath(world) {
+export function installMath(world, loadChairs, register) {
   const b = new Build();
   b.walls = world.walls.between(1.122, 4.016);
   hall(b, world.walls);
@@ -464,13 +474,29 @@ export function installMath(world) {
         return { mesh, x, z };
       }),
   );
-  return (player) => {
+  let seats,
+    requested = false;
+  function furnish(asset) {
+    if (seats) return;
+    seats = loungeChairs(asset);
+    upper.add(seats);
+    register?.(seats);
+  }
+  const update = (player) => {
     const near = Math.hypot(player.x - 60, player.z + 103) < 85;
     lower.visible = near;
-    upper.visible = near && player.y > 1.88;
+    upper.visible = near && (player.y > 1.88 || player.z > -73.2);
+    const toLounge = (player.x - 50.1) ** 2 + (player.z + 67.55) ** 2;
+    if (!requested && loadChairs && toLounge < 59 ** 2) {
+      requested = true;
+      loadChairs().then(furnish).catch(console.error);
+    }
+    if (seats) seats.visible = toLounge < 31 ** 2 && player.y > 1.83;
     link.visible = Math.hypot(player.x - 35, player.z + 64) < 80;
     if (near || link.visible)
       for (const { mesh, x, z } of signs)
         mesh.visible = (player.x - x) ** 2 + (player.z - z) ** 2 < 26 ** 2;
   };
+  update.furnish = furnish;
+  return update;
 }

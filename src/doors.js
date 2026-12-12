@@ -1,3 +1,4 @@
+import { tunnelPair } from "./mc-tunnel-door";
 import { theatreDoors } from "./davis-lecture-doors";
 import { driveDoors } from "./door-motion.js";
 import { collectDoors } from "./door-batches";
@@ -48,6 +49,10 @@ export function installDoors(world) {
     pivot.rotation.y = d.angle;
     if (!d.building || d.building === "MC") {
       frames.push({ pivot, leaves: mathEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.kind === "tunnel") {
+      frames.push({ pivot, leaves: tunnelPair(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "DC" && d.kind === "theatre") {
@@ -155,52 +160,6 @@ export function installDoors(world) {
               0x155794,
             );
           }
-        } else if (d.kind === "tunnel") {
-          // Plain brown leaves with a small paper label. There is no
-          // glass vision panel or full-width sign above this door.
-          leaf.box(x, 1.233, 0, w - 0.016, 2.433, 0.072, 0x754329);
-          for (const f of [-1, 1]) {
-            leaf.box(x, 0.151, 0.042 * f, w - 0.051, 0.234, 0.014, 0x807365);
-            leaf.box(
-              -side * (w - 0.121),
-              1.071,
-              0.062 * f,
-              0.067,
-              0.264,
-              0.028,
-              hardware,
-            );
-            leaf.box(
-              -side * (w - 0.201),
-              1.09,
-              0.119 * f,
-              0.223,
-              0.037,
-              0.044,
-              0xbfb299,
-            );
-            leaf.box(
-              -side * 0.321,
-              2.351,
-              0.083 * f,
-              0.363,
-              0.106,
-              0.091,
-              hardware,
-            );
-          }
-          if (side === 1)
-            leaf.sign(
-              x,
-              1.602,
-              0.041,
-              0.282,
-              0.158,
-              0,
-              "C2  ↓",
-              "#ece7d8",
-              "#302c29",
-            );
         } else if (d.kind === "lecture") {
           const wood = 0xae8a60;
           // The vision light sits next to the meeting stile.

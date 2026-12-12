@@ -1,22 +1,60 @@
+import {
+  officeCeiling,
+  corridorTile,
+  officeFronts,
+  firstOffices,
+} from "./mc-office-fronts";
 import { textures as t, PI } from "./build";
 import { first as f, gardenStair, lobbyRamp, lobbyStair } from "./mc-floor";
 import { staircase } from "./staircase";
 
 // South floor on MC 01 and the overlapping 2085 stair on MC 02. The
 // exterior stair at 1109 and the interior ramp at 1107 meet along 1108.
-export function firstFloor(b, walls, label) {
+export function firstFloor(b, walls) {
   const g = walls.between(-1.94, 0.361),
     main = walls.between(1.362, 3.997);
   const hw = 0x3c3c3a,
     panel = 0xe5dfd6;
   const box = (l, r, n, s, y, h, c) =>
     b.box((l + r) / 2, (y + h) / 2, (n + s) / 2, r - l, h - y, s - n, c);
-  function block(l, r, n, s, top = 2.453, material = panel) {
+  // Leave a full return inside the jamb. Only the hidden core is
+  // reduced, so the public wall and collision line remain coincident.
+  function block(l, r, n, s, top = 2.453, material = panel, cut = "") {
+    g.rect((l + r) / 2, (n + s) / 2, r - l, s - n);
+    // The short returns at either end of each exposed face finish the
+    // corner. This also closes the two walls thinner than the setback.
+    const depth = Math.min(0.156, (r - l) * 0.56, (s - n) * 0.56);
+    if (cut) {
+      const ends = (lo, hi, from, to) => {
+        box(lo, hi, from, to, f, 2.322, material);
+        box(lo - 0.011, hi + 0.011, from - 0.011, to + 0.011, f, f + 0.108, hw);
+      };
+      for (const [a, c] of [
+        [l, l + 0.027],
+        [r - 0.027, r],
+      ]) {
+        if (cut.includes(a === l ? "w" : "e")) continue;
+        if (cut.includes("n")) ends(a, c, n + 0.004, n + depth);
+        if (cut.includes("s")) ends(a, c, s - depth, s - 0.004);
+      }
+      for (const [a, c] of [
+        [n, n + 0.027],
+        [s - 0.027, s],
+      ]) {
+        if (cut.includes(a === n ? "n" : "s")) continue;
+        if (cut.includes("w")) ends(l + 0.004, l + depth, a, c);
+        if (cut.includes("e")) ends(r - depth, r - 0.004, a, c);
+      }
+    }
+    if (cut.includes("w")) l += depth;
+    if (cut.includes("e")) r -= depth;
+    if (cut.includes("n")) n += depth;
+    if (cut.includes("s")) s -= depth;
+    if (l >= r || n >= s) return;
     box(l, r, n, s, f - 0.06, top, material);
     box(l - 0.015, r + 0.015, n - 0.015, s + 0.015, f, f + 0.115, hw);
-    g.rect((l + r) / 2, (n + s) / 2, r - l, s - n);
   }
-  const floor = (l, r, n, s, y = f, m = t.tile) =>
+  const floor = (l, r, n, s, y = f, m = corridorTile()) =>
     b.floor(
       [
         [l, n],
@@ -42,70 +80,59 @@ export function firstFloor(b, walls, label) {
   box(39.388, 83.714, -80.423, -74.139, 2.329, 2.515, 0xeae6de);
   box(39.385, 46.539, -74.15, -70.905, 2.324, 2.514, 0xeae6de);
   box(35.722, 39.388, -80.487, -80.337, 2.325, 2.516, 0xeae6de);
-  block(35.768, 38.91, -141.927, -82.621);
+  b.floor(
+    [
+      [35.687, -141.892],
+      [83.711, -141.892],
+      [83.711, -74.139],
+      [46.539, -74.139],
+      [46.539, -65.119],
+      [42.685, -65.119],
+      [42.685, -70.905],
+      [39.385, -70.905],
+      [39.385, -80.337],
+      [35.687, -80.337],
+    ],
+    2.305,
+    officeCeiling(),
+    [],
+    true,
+  );
+  // 1098 runs behind the central north island. End connections at
+  // 1117 and 1120 join it to 1097 without entering any offices.
+  block(35.743, 83.735, -142.047, -135.489, 2.453, panel, "s");
+  block(35.768, 38.91, -135.489, -82.621, 2.453, panel, "e");
   block(35.709, 35.886, -82.714, -80.338);
-  block(35.743, 83.735, -142.047, -141.78);
-  block(41.434, 79.545, -141.812, -128.549);
-  block(41.434, 59.115, -125.97, -106.872);
-  block(61.878, 79.545, -125.97, -106.872);
-  block(59.115, 61.878, -125.97, -116.123);
-  block(41.434, 59.215, -104.316, -79.621);
-  block(61.897, 79.538, -104.316, -79.621);
-  block(59.215, 61.897, -92.115, -79.621);
-  block(82.141, 84.257, -141.836, -85.719);
-  block(82.141, 84.257, -83.595, -74.152);
+  block(41.434, 79.545, -133.647, -128.549, 2.453, panel, "ns");
+  block(41.434, 79.545, -125.97, -106.872, 2.453, panel, "wns");
+  block(41.434, 79.538, -104.316, -79.621, 2.453, panel, "wens");
+  block(82.141, 84.257, -135.489, -85.719, 2.453, panel, "w");
+  block(82.141, 84.257, -83.595, -74.152, 2.453, panel, "w");
   box(82.125, 82.324, -85.719, -83.595, f + 2.558, 2.449, panel);
+  for (const z of [-85.711, -83.603]) {
+    b.box(82.202, 0.516, z, 0.144, 3.573, 0.052, 0xd1cbbe);
+  }
+
+  box(76.266, 76.43, -106.872, -104.316, f + 2.459, 2.446, panel);
   block(39.286, 39.523, -79.84, -71.13);
-  block(39.523, 42.766, -71.285, -71.096);
-  block(46.462, 61.445, -74.191, -65.219, 2.44);
+  block(39.523, 42.766, -71.285, -71.096, 2.453, panel, "n");
+  block(46.462, 61.445, -74.191, -65.219, 2.44, panel, "n");
   block(46.75, 61.445, -65.219, -58.851, 2.421);
   block(65.451, 82.14, -74.191, -58.851, 2.44);
-  // Dark rubber kickplates, bilingual-size room numbers on the facing walls.
-  for (const [x, z, a, n] of [
-    [40.56, -71.284, PI, "1115"],
-    [43.383, -79.621, 0, "1003"],
-    [54.17, -79.621, 0, "1060E"],
-    [70.803, -79.621, 0, "1060A"],
-    [76.439, -79.621, 0, "1078"],
-    [79.523, -74.191, PI, "1084"],
-    [71.052, -74.191, PI, "1084"],
-    [61.455, -68.367, PI / 2, "1088"],
-    [65.447, -68.716, -PI / 2, "1084"],
-    [46.462, -67.533, -PI / 2, "1088"],
-    [42.767, -69.156, PI / 2, "1001"],
-    [38.916, -84.801, PI / 2, "1004"],
-    [38.916, -92.032, PI / 2, "1008"],
-    [38.916, -103.753, PI / 2, "1018"],
-    [38.916, -117.008, PI / 2, "1022"],
-    [38.916, -121.068, PI / 2, "1024"],
-    [38.916, -136.428, PI / 2, "1027"],
-    [82.142, -87.472, -PI / 2, "1076"],
-    [82.142, -92.646, -PI / 2, "1075"],
-    [82.142, -100.21, -PI / 2, "1070"],
-    [82.142, -114.172, -PI / 2, "1066"],
-    [82.142, -122.018, -PI / 2, "1065"],
-    [82.142, -136.856, -PI / 2, "1048"],
-    [48.604, -125.969, PI, "1062"],
-    [70.903, -125.969, PI, "1063"],
-    [53.528, -104.317, PI, "1059"],
-    [64.126, -104.317, PI, "1061"],
-  ])
-    label(x, z, a, n, f);
+  officeFronts(b, firstOffices, f, 2.327);
   for (const z of [
-    -138.755, -133.107, -127.459, -121.811, -116.164, -110.515, -104.867,
-    -99.219, -93.571, -87.923, -82.275,
+    -134.568, -127.459, -121.811, -116.164, -110.515, -104.867, -99.219,
+    -93.571, -87.923, -82.275,
   ]) {
     light(40.175, z, PI / 2);
     light(80.847, z, PI / 2);
   }
   for (const x of [44.56, 49.91, 55.26, 60.61, 65.96, 71.31, 76.66]) {
+    light(x, -134.568);
     light(x, -127.199);
     light(x, -105.593);
     light(x, -76.913);
   }
-  light(60.58, -111.197, PI / 2);
-  light(60.58, -99.992, PI / 2);
-  light(60.58, -94.976, PI / 2);
   light(44.66, -73.241);
   light(37.679, -81.451);
   // Full width vestibule. The lower run occupies the west half and
@@ -187,10 +214,11 @@ export function firstFloor(b, walls, label) {
   // The room labelled 1109 has separate outer and inner door banks.
   floor(42.716, 46.524, -71.196, -65.12);
   floor(42.716, 46.524, -65.12, -59.282, f, t.court);
-  block(42.664, 42.808, -71.164, -65.119);
-  block(46.421, 46.535, -71.165, -65.119);
+  block(42.664, 42.808, -71.164, -65.119, 2.453, panel, "e");
+  block(46.421, 46.535, -71.165, -65.119, 2.453, panel, "w");
   box(42.685, 46.518, -71.254, -65.046, 2.347, 2.516, 0xdddcd6);
   light(44.623, -68.044, PI / 2);
+  b.box(44.625, 1.468, -71.061, 0.449, 0.212, 0.067, 0x414840);
   b.sign(44.625, 1.468, -71.103, 0.424, 0.191, PI, "EXIT", "#25513f");
   for (const x of [42.727, 46.514]) {
     const side = x < 44 ? -1 : 1;

@@ -64,6 +64,8 @@ The MC map point faces the right side of the recessed 2085 entrance. Press E to 
 
 ## From Mathematics to the Student Life Centre
 
+On MC 3, follow 3084 to Comfy Lounge (3001). Open a glass door with **E** or the on-screen button. Cross the lounge and use the south doors to go out onto the [balcony over the Rock Garden](docs/mc-balcony.md). The other end leads back into Math C&D (3002).
+
 From the MC third floor walk north from 3085 and take the dogleg into the green glass bridge. At the SLC end, take the six steps or parallel ramp toward the Black & Gold Room. The central stairs at the food court connect the lower atrium, Brubakers, the bridge level and Lounge on 3. The ground-floor route leads through the multipurpose room to the Great Hall and the ramp beside Flock Stop. There is also a separate lower approach beside the Bike Centre. All 21 SLC service points are searchable on the map. See the [references and limits](public/credits.md#student-life-centre) and [in-game views](docs/views.md#inside-the-student-life-centre).
 
 ## Walking from MC to DC indoors

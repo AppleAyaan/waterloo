@@ -191,7 +191,11 @@ export function hingedLeaves(pivot, d, profile, make) {
     const centre = (span + (profile.post ?? 0)) * (bank + 0.5 - count / 2);
     const half = span / 2 - 0.004;
     for (const side of single ? [d.hinge ?? -1] : [-1, 1]) {
-      const width = single ? 2 * half : half - 0.003;
+      // Asymmetric pairs meet off centre. Keep the jamb fixed and carry
+      // the actual width through to the moving edge and its swept collision.
+      const width = single
+        ? 2 * half
+        : half - 0.003 - side * (profile.meeting ?? 0);
       const x = centre + side * half;
       const group = make(side, width, bank);
       const depth = profile.depth ?? 0;

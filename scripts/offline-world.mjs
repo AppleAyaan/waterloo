@@ -45,7 +45,7 @@ export async function offlineWorld({ withBuildings = false } = {}) {
     const { installDoors } = await import("../src/doors.js");
     const file = new URL("../public/campus.json", import.meta.url);
     const world = outdoors(campusPlan(JSON.parse(readFileSync(file))));
-    installMath(world);
+    const mathHall = installMath(world);
     const library = installLibrary(world);
     const davisLift = installDavisLift(world);
     installStudent(world);
@@ -78,6 +78,8 @@ export async function offlineWorld({ withBuildings = false } = {}) {
       const subset = Array.isArray(withBuildings)
         ? Object.fromEntries(withBuildings.map((id) => [id, models[id]]))
         : models;
+      if (subset.MC)
+        mathHall.furnish(await loader.loadAsync("/art/comfy-chair.glb"));
       world.group.add(
         ...(await loadModels(loader, subset, { hasDistant: true })),
       );

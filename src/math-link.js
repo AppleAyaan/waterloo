@@ -35,7 +35,67 @@ export function linkLevel(z) {
   }
   return 4.01;
 }
+// The outward sets are in the recessed south wall. The parapet at
+// the edge of the slab is open all the way along the Rock Garden.
+export const porchDoors = [
+  {
+    building: "MC",
+    name: "3002 porch",
+    x: 71.367,
+    z: -59.911,
+    y: third,
+    angle: 0,
+    width: 1.952,
+    clear: 1.835,
+    swing: 1,
+    internal: true,
+  },
+  {
+    building: "MC",
+    name: "3001 porch",
+    x: 52.817,
+    z: -59.911,
+    y: third,
+    angle: 0,
+    width: 1.952,
+    clear: 1.835,
+    swing: 1,
+    internal: true,
+  },
+];
+function onPorch(x, z) {
+  return (
+    (z >= -59.912 && z <= -57 && x >= 42.242 && x <= 81.561) ||
+    (z >= -65.635 && z < -59.912 && x >= 42.24 && x <= 46.213)
+  );
+}
+// 3084 has four pairs, each with a narrow inactive leaf. The narrow
+// side is reversed at the second opening to each room. Distances below
+// follow the printed column grid, with the stair at 3096 as the datum.
+export const commonDoors = [
+  ["3002 east", -15.811, 1],
+  ["3002 west", -8.173, -1],
+  ["3001 east", 3.949, 1],
+  ["3001 west", 11.435, -1],
+].map(([name, v, side]) => {
+  const [x, z] = mcGrid.point(26.03, v);
+  return {
+    building: "MC",
+    name,
+    x,
+    z,
+    y: third,
+    angle: Math.PI,
+    width: 1.486,
+    clear: 1.369,
+    swing: 1,
+    meeting: -0.245 * side,
+    internal: true,
+  };
+});
 export const linkDoors = [
+  ...commonDoors,
+  ...porchDoors,
   {
     building: "MC",
     name: "3012A",
@@ -103,6 +163,7 @@ function inLink(x, z) {
 }
 export function mathUpperHeight(x, z, y) {
   if (z > -44.19 || x < 23 || x > 86 || z < -147.5) return;
+  if (y > 5.81 && onPorch(x, z)) return third;
   if (y > 3.48 && inLink(x, z)) return linkLevel(z);
   if (inWestStair(x, z)) {
     for (const step of westFlight) {
@@ -119,6 +180,7 @@ export function mathUpperHeight(x, z, y) {
 export function upperLabel(x, z, y) {
   if (inWestStair(x, z)) return "MC · West stair";
   if (y < 1.91) return "";
+  if (y > 5.81 && onPorch(x, z)) return "MC · Comfy Lounge balcony";
   if (y > 3.48 && inLink(x, z)) return "Math link · MC 3 / QNC 2";
 
   if (y > 5.81 && x >= 26.08 && x <= 86 && z >= -147.5 && z <= -58.56)

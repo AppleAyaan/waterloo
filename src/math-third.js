@@ -1,3 +1,8 @@
+import { labFronts } from "./mc-lab-fronts";
+import { pane } from "./door-joinery";
+import { commonDoors, mcGrid } from "./math-link";
+import { seats } from "./comfy";
+import { mcPorch } from "./mc-porch";
 import { PI, textures } from "./build";
 // MC 03, south to the right and the SLC side at the bottom as on the
 // Facilities sheet. The interior is in metres, centred at the lab block.
@@ -6,84 +11,7 @@ export function thirdFloor(b, { wall, table, zone }) {
   function mass(l, r, t, d) {
     wall((l + r) / 2, (t + d) / 2, r - l, d - t);
   }
-  function door(x, z, a, title) {
-    const s = Math.sin(a),
-      c = Math.cos(a);
-    function piece(dx, y, depth, w, h, d, color) {
-      b.box(
-        x + c * dx + s * depth,
-        y,
-        z - s * dx + c * depth,
-        w,
-        h,
-        d,
-        color,
-        a,
-      );
-    }
-    piece(0, 1.163, 0.041, 1.283, 2.326, 0.093, 0x423c35);
-    piece(0, 1.113, 0.089, 1.114, 2.226, 0.088, 0x985432);
-    piece(-0.245, 1.499, 0.14, 0.367, 0.815, 0.033, 0x272d35);
-    piece(0.411, 1.038, 0.183, 0.208, 0.048, 0.137, 0xc7bda1);
-    piece(0, 0.186, 0.154, 1.082, 0.287, 0.026, 0x97908a);
-    b.sign(
-      x + s * 0.051,
-      2.634,
-      z + c * 0.051,
-      Math.min(4.8, Math.max(1.39, title.length * 0.163)),
-      0.407,
-      a,
-      title,
-      "#392431",
-    );
-  }
-  // Bounded lecture/lab islands. 3086 and 3085 run uninterrupted either side.
-  mass(-28.72, -16.8, -5.28, 3.38);
-  mass(-16.8, -4.79, -5.28, 3.38);
-  mass(-16.8, -4.79, 3.38, 12.04);
-  mass(-4.21, 7.56, -5.28, 3.38);
-  mass(-4.21, 7.56, 3.38, 12.04);
-  mass(7.56, 19.55, -5.28, 12.04);
-  for (const [x, label] of [
-    [-26.26, "3018"],
-    [-14.4, "3022"],
-    [-1.93, "3027"],
-    [15.72, "3003"],
-  ])
-    door(x, -5.28, PI, label);
-  for (const [x, label] of [
-    [-14.3, "3007"],
-    [-2.92, "3005"],
-    [16.68, "3003"],
-  ])
-    door(x, 12.04, 0, label);
-  mass(-28.72, 19.55, 16.21, 24.64);
-  for (const [x, label] of [
-    [-26.56, "3011"],
-    [-20.16, "3010"],
-    [-13.47, "3008"],
-    [-1.62, "3006"],
-    [15.42, "3004"],
-  ])
-    door(x, 16.21, PI, label);
-  mass(-28.72, 19.55, -17.7, -9.08);
-  mass(-28.72, 19.55, -24.21, -19.57);
-  door(-26.37, -9.08, 0, "3017   /   Help Centre");
-  door(-12.66, -9.08, 0, "3026");
-  door(13.35, -9.08, 0, "3034");
-  door(16.21, -19.57, 0, "3038");
-  mass(-40.22, -32.4, -24.21, 12.24);
-  door(-32.4, -2.68, PI / 2, "3015");
-  // 3102 projects in front of the 3089 stair. Leave the passage on
-  // the north side clear from the double doors into gallery 3085.
-  mass(-38.913, -33.891, 19.19, 24.65);
-  mass(-38.913, -36.159, 16.787, 19.19);
-  mass(-33.891, -30.9, 20.661, 24.65);
-  mass(-31.642, -29.218, 16.348, 20.661);
-  mass(-31.642, -28.72, 20.661, 24.65);
-  door(-37.58, 16.787, PI, "3102");
-  door(-34.878, 19.19, PI, "3089   /   Stairs");
-  door(-30.466, 16.348, PI, "3071");
+  labFronts(b, mass);
   b.sign(
     -35.02,
     2.91,
@@ -113,92 +41,131 @@ export function thirdFloor(b, { wall, table, zone }) {
   b.sign(-26.505, 2.494, 11.811, 1.49, 0.33, PI, "EXIT", "#245947");
   // Stair 3096 divides the lounge and C&D. Side openings on 3084.
   mass(30.63, 35.68, -4.55, 2.82);
-  door(30.63, -1.84, -PI / 2, "3096");
-  mass(35.68, 41.71, -9.83, 6.43);
+
+  mass(35.68, 41.484, -9.83, 6.43);
   mass(30.66, 35.68, 2.82, 6.43);
-  for (const [n, s] of [
-    [-21.4, -16.3],
-    [-14.03, -9.33],
-    [-7, -4.44],
-    [0.1, 2.95],
-    [5.41, 10.28],
-    [12.47, 14.17],
-  ]) {
-    wall(26.03, (n + s) / 2, 0.18, s - n, 0x8e8e8a, 1.02);
-    b.box(
-      26.03,
-      2.27,
-      (n + s) / 2,
-      0.062,
-      2.47,
-      s - n,
-      0x9dc2cc,
-      0,
-      0,
-      0,
-      textures.atrium,
-    );
-    for (let z of [n, s]) b.box(26.03, 1.86, z, 0.185, 3.72, 0.108, 0x34393a);
+  // 3084 has a continuous dark extruded frame, full height along
+  // Comfy. Keep the horizontal gaps at the stair and 3084A.
+  function partition(n, s, across) {
+    const length = s - n;
+    const z = (s + n) / 2;
+    const count = Math.round(length / 1.428);
+    const colour = 0x373333;
+    const x = across ? z : 26.03;
+    const v = across ? -18.277 : z;
+    const a = across ? 0 : -PI / 2;
+    pane(b, x, 1.642, v, length, 3.143, textures.insideGlass, 0xc3c9c4, a);
+    for (const [y, h] of [
+      [0.057, 0.114],
+      [2.209, 0.062],
+      [3.266, 0.083],
+    ])
+      b.box(x, y, v, length, h, 0.115, colour, a);
+    for (let i = 1; i < count; i++) {
+      const u = n + (length * i) / count;
+      b.box(
+        across ? u : x,
+        1.671,
+        across ? v : u,
+        0.054,
+        3.139,
+        0.114,
+        colour,
+        a,
+      );
+    }
+    if (across) b.walls.add([n, v], [s, v], 0.054);
+    else b.walls.add([x, n], [x, s], 0.054);
   }
+  const jambs = commonDoors.map((d) => {
+    const [, v] = mcGrid.local(d.x, d.z);
+    return [v - d.width / 2, v + d.width / 2];
+  });
+  partition(26.03, 41.654, true);
+  partition(-18.277, jambs[0][0]);
+  partition(jambs[0][1], jambs[1][0]);
+  partition(jambs[1][1], -4.44);
+  partition(0.1, jambs[2][0]);
+  partition(jambs[2][1], jambs[3][0]);
+  partition(jambs[3][1], 14.17);
+  b.box(26.032, 1.651, -18.277, 0.116, 3.301, 0.118, 0x373333);
   // View onto the porch balcony. The corridor reaches the vestibule
   // between 3070 and the open side of 3001.
-  mass(29.53, 41.69, 14.17, 24.65);
-  mass(26.03, 29.53, 14.17, 14.315);
-  mass(29.411, 29.53, 14.17, 18.09);
-  mass(21.264, 26.291, 18.07, 21.078);
-  door(22.634, 18.07, PI, "3070");
+  mcPorch(b);
+  mass(29.529, 30.979, 17.96, 18.076);
 
   mass(26.03, 41.69, -24.66, -21.4);
   // The Faculty tour shows clusters of low upholstered chairs on grey
   // carpet, a dark window rail and the pink display case along the stair.
-  b.box(33.86, 0.014, 10.28, 15.57, 0.025, 7.621, 0x454343);
-  const blue = 0x31557c,
-    red = 0x982b42,
-    sand = 0xb49e75;
-  for (const [x, z, a, c] of [
-    [29.17, 7.94, 0.22, blue],
-    [30.41, 7.96, 0.1, red],
-    [31.42, 9.18, -1.38, sand],
-    [29.36, 10.34, 2.87, sand],
-    [30.43, 10.34, -2.96, blue],
-    [34.17, 8.12, 0.1, sand],
-    [35.33, 8.08, -0.22, red],
-    [33.09, 9.24, 1.42, blue],
-    [34.23, 10.54, 3.08, red],
-    [35.52, 10.44, 3.39, sand],
-    [39.54, 8.14, -0.55, blue],
-    [38.26, 8.24, 0.17, red],
-    [40.38, 9.4, -1.66, red],
-    [38.74, 10.56, 3.02, blue],
-    [37.22, 9.61, 1.88, sand],
-    [31.72, 12.94, 3.18, red],
-    [32.9, 12.88, 2.98, blue],
-    [36.45, 12.91, 3.24, red],
-  ]) {
-    const s = Math.sin(a),
-      k = Math.cos(a);
-    const piece = (u, y, r, w, h, d, color, tilt = 0) =>
-      b.box(x + k * u + s * r, y, z - s * u + k * r, w, h, d, color, a, tilt);
-    piece(0, 0.36, 0, 0.879, 0.249, 0.797, c);
-    piece(0, 0.478, 0.057, 0.706, 0.119, 0.653, c);
-    piece(0, 0.683, -0.318, 0.86, 0.588, 0.191, c, -0.149);
-    for (const side of [-1, 1]) {
-      piece(side * 0.397, 0.577, 0.017, 0.113, 0.369, 0.739, c);
-      for (const f of [-1, 1])
-        piece(
-          side * 0.336,
-          0.155,
-          f * 0.322,
-          0.041,
-          0.314,
-          0.046,
-          0xa9a498,
-          -f * 0.233,
-        );
-    }
-    b.walls.rect(x, z, 0.812, 0.772, false);
-    b.contact(x, z, 1.82, 1.58, 0.044);
+  b.floor(
+    [
+      [26.119, 6.46],
+      [41.61, 6.46],
+      [41.61, 14.075],
+      [26.119, 14.075],
+    ],
+    0.013,
+    textures.broadloom,
+  );
+  for (const [x, z, a] of seats) {
+    const co = Math.cos(a),
+      si = Math.sin(a);
+    b.walls.add(
+      [x - 0.137 * co, z + 0.137 * si],
+      [x + 0.137 * co, z - 0.137 * si],
+      0.3,
+      false,
+    );
+    b.contact(x, z, 1.64, 1.46, 0.034, a);
   }
+  // Column between seating groups with the return of the black cove base.
+  // MC 03 also shows two columns on the same axis inside 3002.
+  for (const [u, v] of [
+    [31.566, 12.36],
+    [31.566, -11.528],
+    [31.566, -17.521],
+  ]) {
+    b.box(u, 1.684, v, 0.692, 3.357, 0.703, 0xd3c8b1);
+    b.box(u, 0.081, v, 0.712, 0.157, 0.722, 0x423935);
+    b.walls.rect(u, v, 0.695, 0.706);
+  }
+  b.sign(
+    31.211,
+    1.48,
+    12.361,
+    0.436,
+    0.201,
+    -PI / 2,
+    "Quiet please",
+    "#4b3830",
+    "#ede2d3",
+  );
+  b.panel(
+    31.215,
+    1.826,
+    12.365,
+    0.316,
+    0.42,
+    -PI / 2,
+    (g, w, h) => {
+      g.fillStyle = "#ebe7db";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "#372c2a";
+      g.font = "bold 37px Arial";
+      g.fillText("Comfy Lounge", 34, 62);
+      g.fillRect(33, 79, w - 63, 4);
+      g.font = "27px Arial";
+      for (const [i, line] of [
+        "Please keep this space",
+        "clean and welcoming.",
+        "",
+        "Leave the chairs here",
+        "for other students.",
+      ].entries())
+        g.fillText(line, 35, 147 + i * 35);
+    },
+    384,
+  );
   for (const [x, z] of [
     [29.81, 9.166],
     [34.81, 9.335],
@@ -207,24 +174,6 @@ export function thirdFloor(b, { wall, table, zone }) {
     b.box(x, 0.433, z, 1.671, 0.082, 0.827, 0x80553a);
     b.box(x, 0.205, z, 1.308, 0.409, 0.647, 0x49392e);
     b.walls.rect(x, z, 1.65, 0.799, false);
-  }
-  for (const x of [28.41, 33.41, 38.41]) {
-    b.box(x, 1.988, 14.001, 4.948, 3.602, 0.114, 0x393b41);
-    for (const s of [-1, 1])
-      b.box(
-        x + s * 1.226,
-        2.125,
-        13.916,
-        2.375,
-        2.935,
-        0.097,
-        0x9fb9c3,
-        0,
-        0,
-        0,
-        textures.sidelight,
-      );
-    b.box(x, 0.855, 13.746, 5, 0.223, 0.313, 0x653d24);
   }
   for (const z of [7.85, 11.772])
     for (const x of [28.6, 32.3, 36.6, 40.11]) {
@@ -243,7 +192,8 @@ export function thirdFloor(b, { wall, table, zone }) {
     for (const [i, line] of ["PAST", "PRESENT", "FUTURE"].entries())
       for (let j = 0; j < 2; j++) g.fillText(line, w / 2, 85 + i * 61);
   });
-  b.panel(25.902, 1.805, -18.808, 4.879, 3.401, -PI / 2, (g, w, h) => {
+  b.box(26.151, 1.63, -17.46, 0.051, 3.082, 1.552, 0x2d2c30);
+  b.panel(26.119, 1.63, -17.46, 1.539, 3.079, -PI / 2, (g, w, h) => {
     g.fillStyle = "#231f29";
     g.fillRect(0, 0, w, h);
     g.fillStyle = "#cc4787";
@@ -284,12 +234,12 @@ export function thirdFloor(b, { wall, table, zone }) {
     768,
   );
   zone("Take a break in Comfy", 28.53, 10.57);
-  table(30.06, -17.59);
-  table(36.48, -17.59);
+  table(29.452, -16.005);
+  table(36.48, -16.695);
   table(30.06, -12.87);
-  b.box(26.005, 2.923, 7.823, 0.147, 0.568, 4.491, 0x6d2142);
+  b.box(25.89, 2.923, 7.823, 0.147, 0.568, 4.491, 0x6d2142);
   b.sign(
-    25.9,
+    25.797,
     2.923,
     7.823,
     4.43,
@@ -298,9 +248,9 @@ export function thirdFloor(b, { wall, table, zone }) {
     "3001    Comfy Lounge",
     "#892a56",
   );
-  b.box(26.005, 2.923, -11.812, 0.147, 0.568, 4.191, 0x6d2142);
+  b.box(25.89, 2.923, -11.812, 0.147, 0.568, 4.191, 0x6d2142);
   b.sign(
-    25.9,
+    25.797,
     2.923,
     -11.812,
     4.13,

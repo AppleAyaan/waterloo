@@ -555,9 +555,9 @@ function paintedWalk(b) {
     );
   }
 }
-function deckChair(b, x, z, a) {
+export function deckChair(b, x, z, a, colour = 0xd7bf89) {
   const { point } = axes(x, z, a);
-  const part = (u, y, v, w, h, d, rx = 0, c = 0xd7bf89) => {
+  const part = (u, y, v, w, h, d, rx = 0, c = colour) => {
     const [X, Z] = point(u, v);
     b.box(X, y, Z, w, h, d, c, a, rx);
   };

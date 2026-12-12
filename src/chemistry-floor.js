@@ -47,6 +47,8 @@ export const chemistryDoors = [
     z: -84.657,
     angle: -Math.PI / 2,
     width: 2.094,
+    clear: 1.924,
+    swing: -1,
     y: first,
     internal: true,
     kind: "tunnel",
