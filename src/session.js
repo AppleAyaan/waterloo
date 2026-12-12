@@ -77,3 +77,17 @@ export function validDoorRequest(event, state) {
     state[6] === 0
   );
 }
+
+// Only broadcast the sender's animation. A client cannot name another
+// participant or apply a reaction to one through this packet.
+export function validGesture(event, state) {
+  return (
+    Array.isArray(event) &&
+    event.length === 2 &&
+    event[0] === "gesture" &&
+    [-2, -1, 1, 2].includes(event[1]) &&
+    validSnapshot(state) &&
+    state[4] < 3 &&
+    state[6] === 0
+  );
+}

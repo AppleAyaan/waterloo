@@ -43,8 +43,14 @@ Sizes are rounded up. Each glTF has one opaque and one cutout material. The clos
 
 All eight exports share the same position quantization bounds, joint order and inverse bind matrices. A normalized unsigned byte `_CLOTH` mask marks outerwear on the opaque geometry. It leaves skin, eyes, pants, shoes and the field jacket's inner layer untouched. The button-down shirt and trousers share a continuous mesh, so their mask splits at the UV seam. The separate cutout primitive is never dyed.
 
+## Gestures and seats
+
+[Actor contacts](../src/actor-contacts.js) contains the key poses for two mirrored reaches and a recoil. I compared wrist paths and the posture at extension against `Punch_cross_right_2`, `Punch_jab_left_2` and `Hit_to_the_chest` in [KinemIQ’s free animation pack](https://github.com/Kinemiq/free-game-animations), based on the Quaternius Universal Animation Library under CC0. The original references start in guard or already reacting. The game starts each gesture in the active locomotion pose and blends back into it. The two feet retain the underlying animation's contacts during a shift in weight. The shared contact time is 270 ms. When an action is interrupted, the next pose blends from the last animated frame over 137 ms.
+
+The seated postures use `Idle_sitting`, `Action_sit_down` and `Action_stand_up_from_sitting` from the same pack for the hip drop, forward lean and hand placement. The seat origin is the cushion surface directly beneath the hips. The train cushion is 445 mm above its floor. The driver uses the live [vehicle layout](../src/car-layout.js), including pedal, wheel centre, grip radius and axis. Both palm frames turn with the rim. The reference steering torus has a 175 mm centre radius and a 17 mm section radius. A contact sheet in Blender checked the hand silhouettes at centre, left and right lock. The solver constrains the palm and wrist. Small intersections between individual fingertips and the rim are still possible.
+
 ## Verification
 
-Run `node --test test/appearance.test.js test/student-rig.test.js test/pose.test.js test/motion.test.js test/campus-routes.test.js`. The offline tests use the compressed assets to check pose preservation across detail changes, joint coverage, loop closure, sole placement after skinning, scooter contacts, braking, pivots and campus routes.
+Run `node --test test/actor-contacts.test.js test/appearance.test.js test/student-rig.test.js test/pose.test.js test/motion.test.js test/campus-routes.test.js`. The offline tests use the compressed assets to check pose preservation across detail changes, joint coverage, loop closure, sole placement after skinning, scooter contacts, braking, pivots and campus routes.
 
 Blender contact sheets were checked from the front, side and rear after decoding the packed game meshes. A separate check sampled twelve phases of the walk on all eight skins. The lowest vertex was between −4 and +14 mm from the floor before inverse kinematics. This sample covers the flat walk cycle. Small errors remain possible during blends or on steps. Ground adaptation samples the walking surface at each ball of the foot and ignores level changes over 19 cm.

@@ -12,6 +12,7 @@ Start at the Davis Centre. Walk straight toward the red entrance structure to fi
 | Space          |                              | Brake                         |
 | Drag / wheel   | Orbit / zoom                 | Orbit / zoom                  |
 | M / Esc        | Map / pause                  | Map / pause                   |
+| Q              | Punch                        |                               |
 | F / V          | Wave / toggle sound          | Toggle sound with V           |
 
 On phones, rotate to landscape. Move or steer with the left stick and look around with the right one. Tap Run to toggle sprinting. The Wave button turns gold when an action is available. On a scooter, push the left stick forward to accelerate, hold Brake to stop and tap Park. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
@@ -19,6 +20,8 @@ On phones, rotate to landscape. Move or steer with the left stick and look aroun
 ## People
 
 Each new game picks one of [four MakeHuman characters](docs/character-references.md) and one of six clothing colours. Reloading in the same tab picks another character. Your appearance stays the same when you travel, enter a building or join friends. People on campus use the same wardrobe. The far models keep the same underlying skeleton so a change in detail preserves the pose and stride.
+
+Face a nearby pedestrian or friend and press **Q** or tap **Punch**. Your hands alternate and return to your current movement. A person in reach reacts briefly. The gesture has no health or inventory effect.
 
 ## Entrances
 

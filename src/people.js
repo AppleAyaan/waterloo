@@ -122,9 +122,10 @@ function pedestrian([x, z, u, v, h = 0], look) {
     wait = 0;
   const p = new Player();
   p.appearance = look;
-  p.react = () => {
+  p.react = (side = 1) => {
     if (p.action) return false;
     p.action = "react";
+    p.actionSide = side;
     p.actionTime = 0;
     wait = gestureTiming.react.duration + 0.907;
     return true;

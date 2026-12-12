@@ -150,6 +150,8 @@ export class Player {
       lean: 0,
     });
     this.waving = 0;
+    this.action=null;
+    this.actionTime=0;
     this.change("idle");
   }
   mount(board) {

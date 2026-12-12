@@ -360,6 +360,7 @@ footer button {
   justify-content: center;
 }
 .pad,
+#strike,
 #use,
 #speed {
   display: none;
@@ -440,6 +441,7 @@ body {
   }
   #stick,
   #look,
+  #strike,
   #run,
   #use {
     position: absolute;
@@ -483,6 +485,7 @@ body {
     width: 52%;
     height: 52%;
   }
+  #strike,
   #run,
   #use {
     right: calc(var(--right) + var(--inset) + var(--diam) + 12px);
@@ -495,6 +498,11 @@ body {
   #use {
     bottom: calc(var(--bottom) + var(--key) + 10px);
   }
+  #strike {
+    right: calc(var(--right) + var(--inset) + (var(--diam) - var(--key)) / 2);
+    bottom: calc(var(--bottom) + var(--diam) + 10px);
+  }
+  #strike:active,
   #use.available,
   #run[aria-pressed="true"],
   #run.pressed {
@@ -615,6 +623,10 @@ body {
 }
 @media (orientation: portrait) and (any-pointer: coarse),
   (orientation: portrait) and (max-width: 730px) {
+  #strike {
+    right: calc(var(--right) + 2 * var(--key) + 24px);
+    bottom: calc(var(--bottom) + var(--diam) + 12px);
+  }
   #run {
     right: var(--right);
     bottom: calc(var(--bottom) + var(--diam) + 12px);

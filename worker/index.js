@@ -4,6 +4,7 @@ import {
   playerNames,
   validSnapshot,
   validDoorRequest,
+  validGesture,
 } from "../src/session.js";
 export default {
   fetch(request, env, ctx) {
@@ -75,6 +76,15 @@ export class CampusRoom extends DurableObject {
     try {
       state = JSON.parse(message);
     } catch {}
+    if (validGesture(state, peer.state)) {
+      const hand = state[1];
+      const key = Math.abs(hand) === 2 ? "reaction" : "swing";
+      if (now - (peer[key] ?? 0) > 520) {
+        peer[key] = now;
+        this.sendOthers(ws, "gesture", [peer.id, hand]);
+      }
+      return;
+    }
     if (validDoorRequest(state, peer.state)) {
       this.sendOthers(ws, "open", [state[1], peer.state]);
       return;

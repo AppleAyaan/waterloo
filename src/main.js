@@ -40,6 +40,7 @@ import { dress } from "./set-dressing";
 import "./style.css";
 import { film } from "./film";
 import { groundY } from "./motion";
+import { startGesture, tickGesture, touchNearest } from "./gestures.js";
 import { bindStick, cameraRate } from "./touch";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -263,8 +264,8 @@ function pause() {
   panel.insertAdjacentHTML(
     "beforeend",
     touchUI.matches
-      ? "<p>Steer with your left thumb and look around with your right. Tap Run to toggle sprinting. Tap the gold button to interact.</p><p>On a Lime, push forward to accelerate. Hold Brake to stop, then tap Park.</p>"
-      : "<p>WASD or arrows to move. Hold Shift to run. Drag to look around and scroll to zoom. Press E to interact and F to wave.</p><p>On a scooter, steer with A and D. Hold W to accelerate and S or Space to brake. Stop to park.</p>",
+      ? "<p>Steer with your left thumb and look around with your right. Tap Run to toggle sprinting. Tap the gold button to interact. Punch works at arm’s length.</p><p>On a Lime, push forward to accelerate. Hold Brake to stop, then tap Park.</p>"
+      : "<p>WASD or arrows to move. Hold Shift to run. Drag to look around and scroll to zoom. Press E to interact, F to wave or Q to punch.</p><p>On a scooter, steer with A and D. Hold W to accelerate and S or Space to brake. Stop to park.</p>",
   );
   button("Resume", close, true);
   button(touchUI.matches ? "Campus map" : "Campus map <b>M</b>", showMap);
@@ -494,11 +495,27 @@ function proximity() {
     $("hud").classList.toggle("braking", verb === "Brake");
   }
 }
+let nextHand = 1;
+function punch() {
+  if (
+    panel.open ||
+    davisLift.moving ||
+    libraryHall.lift.moving ||
+    !startGesture(p, "punch", nextHand)
+  )
+    return;
+  network?.gesture(nextHand);
+  nextHand *= -1;
+}
 function controls() {
   $("sound").onclick = sound;
   $("pause").onclick = pause;
   $("mini").onclick = showMap;
   $("action").onclick = interact;
+  $("strike").onpointerdown = (e) => {
+    e.preventDefault();
+    punch();
+  };
   panel.oncancel = (e) => {
     e.preventDefault();
     close();
@@ -523,6 +540,9 @@ function controls() {
         break;
       case "KeyV":
         sound();
+        break;
+      case "KeyQ":
+        punch();
         break;
       case "KeyF":
         p.waving = 3.5;
@@ -780,6 +800,12 @@ function hud() {
       " km/h</b>"
     : "<span><kbd>W A S D</kbd> Move</span><span><kbd>Shift</kbd> Run</span><span><kbd>Drag</kbd> Look</span><span><kbd>E</kbd> Interact</span>";
   if ($("keys").innerHTML !== hint) $("keys").innerHTML = hint;
+  $("strike").hidden = !!(
+    p.board ||
+    p.seated ||
+    libraryHall.lift.moving ||
+    davisLift.moving
+  );
   $("run").textContent = p.board ? "Brake" : "Run";
   $("run").hidden = !!interior;
   $("speed").hidden = !p.board;
@@ -831,6 +857,12 @@ function frame(now) {
     if (libraryHall.lift.moving) libraryHall.lift.advance(p, fixed);
     else if (davisLift.moving) davisLift.advance(p, fixed);
     else p.step(fixed, input, yaw, active.walls, !!interior);
+    if (
+      tickGesture(p, fixed) &&
+      !interior &&
+      touchNearest(p, world.group.pedestrians, world.walls)
+    )
+      tone(114, 0.097, 0.048, "triangle");
     acc -= fixed;
   }
   if (!p.board && p.speed > 0.2 && Math.floor(p.stride * 2) !== lastStep) {
@@ -1009,6 +1041,7 @@ async function init() {
     () => panel.open || document.hidden,
     notify,
     doors.use,
+    () => active.walls,
   );
   $("party").onclick = pause;
   pose = human(scene, cast.make(p.appearance, true), p);

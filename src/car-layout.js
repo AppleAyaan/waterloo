@@ -8,11 +8,11 @@ for (const [name, y, z, floor] of [
 ]) {
   layouts[name] = {
     offset: [0, y, z],
-    cushion: [0.37, 0.46 + y, -0.44 + z],
+    cushion: [0.37, 0.425 + y, -0.44 + z],
     wheel: [0.37, 0.92 + y, -0.015 + z],
     axis: [0, 0.3420201433, -0.9396926208],
     grip: 0.175,
-    pedal: [0.4, 0.387 + y, 0.356 + z],
+    pedal: [0.27, 0.387 + y, 0.356 + z],
     floor,
   };
 }

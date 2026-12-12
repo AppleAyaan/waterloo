@@ -1,0 +1,146 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { Box3, MeshStandardMaterial, Vector3 } from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { actors } from "../src/appearance.js";
+import { maxSteer, seatLayout, steeringRotation } from "../src/car-layout.js";
+import { gestureTiming } from "../src/gesture-timing.js";
+import { Player } from "../src/motion.js";
+import { studentPose } from "../src/pose.js";
+
+async function actor(name = "student") {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  loader.register((parser) => ({
+    name: "rigOnly",
+    beforeRoot() {
+      parser.loadMaterial = async () => new MeshStandardMaterial();
+    },
+  }));
+  const file = await readFile(
+    new URL("../public/" + name + ".glb", import.meta.url),
+  );
+  const rig = await loader.parseAsync(
+    file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength),
+    "",
+  );
+  const player = new Player();
+  const pose = studentPose(rig, player, () => 0);
+  pose(0.2);
+  const joints = rig.scene.getObjectByProperty("isSkinnedMesh", true).skeleton
+    .bones;
+  const bones = Object.fromEntries(joints.map((bone) => [bone.name, bone]));
+  return {
+    player,
+    pose,
+    scene: rig.scene,
+    point: (joint) => bones[joint].getWorldPosition(new Vector3()),
+  };
+}
+
+test("Both shoulders can lead, with the knuckles at the contact beat and both feet loaded", async () => {
+  for (const side of [1, -1]) {
+    const { player, pose, point } = await actor();
+    const hand = side > 0 ? "_R" : "_L";
+    player.action = "punch";
+    player.actionSide = side;
+    const start = [point("foot_L"), point("foot_R")];
+    for (let j = 0; j <= 27; j++) {
+      player.actionTime = (j * gestureTiming.punch.contact) / 27;
+      pose(0.01);
+    }
+    const knuckle = point("middle_01" + hand);
+    assert.ok(Math.abs(knuckle.x) < 0.075);
+    assert.ok(knuckle.z > 0.79 && knuckle.z < 0.91);
+    assert.ok(knuckle.y > 1.3 && knuckle.y < 1.47);
+    assert.ok(point("foot_L").distanceTo(start[0]) < 0.006);
+    assert.ok(point("foot_R").distanceTo(start[1]) < 0.006);
+    // A paused sample must not reapply the previous pelvis displacement.
+    const hip = point("hips");
+    for (let j = 0; j < 40; j++) pose(0);
+    assert.ok(point("hips").distanceTo(hip) < 1e-5);
+    assert.ok(point("middle_01" + hand).distanceTo(knuckle) < 1e-5);
+  }
+});
+
+test("An interrupted action keeps hand travel continuous through the recovery", async () => {
+  const { player, pose, point } = await actor("player-2");
+  const dt = 1 / 120;
+  let previous = point("hand_R");
+  let furthest = 0;
+  let recoil = 0;
+  for (let i = 0; i < 148; ++i) {
+    const t = i * dt,
+      time = t < 0.29 ? t : t - 0.29;
+    player.action =
+      t < 0.29 ? "punch" : time < gestureTiming.react.duration ? "react" : null;
+    player.actionTime = time;
+    pose(dt);
+    const hand = point("hand_R");
+    assert.ok(previous.distanceTo(hand) < 0.108, "wrist jump at " + t);
+    previous = hand;
+    furthest = Math.max(furthest, hand.z);
+    recoil = Math.min(recoil, point("hips").z);
+  }
+  assert.ok(furthest > 0.7 && recoil < -0.075 && previous.y < 0.94);
+});
+
+test("Both hands follow the steering rim while all four bodies clear the sedan roof", async () => {
+  for (const [name] of actors) {
+    const { player, pose, point, scene } = await actor(name);
+    for (const layout of ["sedan", "suv"]) {
+      player.seated = "driver";
+      player.carLayout = layout;
+      const seat = seatLayout(layout);
+      const base = new Vector3(...seat.cushion);
+      const centre = new Vector3(...seat.wheel).sub(base);
+      const axis = new Vector3(...seat.axis);
+      for (const steer of [-1, -0.5, 0, 0.5, 1]) {
+        player.steer = steer;
+        pose(1 / 60);
+        for (const side of [-1, 1]) {
+          const rim = new Vector3(side * seat.grip, 0, 0)
+            .applyAxisAngle(axis, steeringRotation(maxSteer * steer))
+            .add(centre);
+          const suffix = side > 0 ? "_L" : "_R";
+          const knuckles = point("middle_01" + suffix);
+          const palm = point("hand" + suffix).lerp(knuckles, 0.73);
+          assert.ok(
+            palm.distanceTo(rim) < 0.041,
+            name + " loses grip at " + steer,
+          );
+        }
+      }
+      scene.updateMatrixWorld(true);
+      const bounds = new Box3().setFromObject(scene, true);
+      if (layout === "sedan") assert.ok(bounds.max.y + base.y < 1.385, name);
+      assert.ok(Math.abs(bounds.min.y + base.y - seat.floor) < 0.022, name);
+    }
+  }
+});
+
+test("ION sit and rise stay planted while the pelvis lowers to the cushion", async () => {
+  const { player, pose, point, scene } = await actor("player-3");
+  player.seated = "ion";
+  const base = 0.445;
+  let previous = point("hips");
+  for (let i = 0; i <= 120; i++) {
+    player.seatBlend = Math.sin((i * Math.PI) / 120) ** 2;
+    pose(1 / 60);
+    const hip = point("hips");
+    assert.ok(previous.distanceTo(hip) < 0.03);
+    for (const foot of ["foot_L", "foot_R"]) {
+      const h = point(foot).y + player.seatBlend * base;
+      assert.ok(h > 0.067 && h < 0.099);
+    }
+    if (i === 60) {
+      assert.ok(hip.y > 0.08 && hip.y < 0.14);
+      scene.updateMatrixWorld(true);
+      const box = new Box3().setFromObject(scene, true);
+      assert.ok(Math.abs(box.min.y + base) < 0.015);
+      assert.ok(point("hand_L").distanceTo(point("calf_L")) < 0.25);
+    }
+    previous = hip;
+  }
+});

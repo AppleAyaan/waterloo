@@ -1,17 +1,21 @@
 import { AnimationMixer, Euler, Vector3, Quaternion } from "three";
+import { actorContacts } from "./actor-contacts.js";
 import { Player, clamp, damp, delta, groundY } from "./motion.js";
 
 // The mixer only writes tracks that changed since its previous sample. Restore
 // its last output before sampling, never the bind pose. Only the additive
 // layer (lean, planted feet, hands on the bar) needs to be taken off each frame.
 export function poseSampler(mixer, bones) {
+  const root = bones.hips?.position.clone();
   const saved = Object.values(bones).map((bone) => [
     bone,
     bone.quaternion.clone(),
   ]);
   return (dt) => {
     for (const [bone, rotation] of saved) bone.quaternion.copy(rotation);
+    if (root) bones.hips.position.copy(root);
     mixer.update(dt);
+    if (root) root.copy(bones.hips.position);
     for (const [bone, rotation] of saved) rotation.copy(bone.quaternion);
   };
 }
@@ -226,6 +230,7 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
     bone.quaternion.premultiply(local);
   }
 
+  const contacts = actorContacts(bones, limbSolver(), rotate);
   let previousSpeed = p.speed,
     previousAngle = p.angle,
     walk = 0,
@@ -240,14 +245,27 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
   return (dt) => {
     body.position.set(0, 0, 0);
     body.rotation.set(0, 0, 0);
-    const speed = p.board ? 0 : p.speed;
+    const sit = p.seated ? clamp(p.seatBlend ?? 1, 0, 1) : 0;
+    const speed = p.board || sit ? 0 : p.speed;
     const standing = p.state === "idle";
     walk = damp(walk, clamp(speed / 1.1, 0, 1), 17, dt);
     gait = damp(gait, Player.gait(speed), 14, dt);
-    wave = damp(wave, standing && p.waving > 0 ? 1 : 0, 10, dt);
+    wave = damp(
+      wave,
+      standing && !p.action && !sit && p.waving > 0 ? 1 : 0,
+      10,
+      dt,
+    );
     look = damp(
       look,
-      standing && p.time > 5 && p.time % 12 < 5 && wave < 0.001 ? 1 : 0,
+      standing &&
+        !p.action &&
+        !sit &&
+        p.time > 5 &&
+        p.time % 12 < 5 &&
+        wave < 0.001
+        ? 1
+        : 0,
       4,
       dt,
     );
@@ -270,16 +288,17 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
     actions.wave.weight = wave * (1 - walk);
     actions.look_around.weight = look * (1 - walk) * (1 - wave);
     actions.idle.weight = (1 - walk) * (1 - wave) * (1 - look);
+    contacts.beforeSample(p);
     sample(dt);
 
     const yaw = dt ? delta(previousAngle, p.angle) / dt : 0;
     const accel = dt ? (speed - previousSpeed) / dt : 0;
     previousAngle = p.angle;
     previousSpeed = speed;
-    turn = damp(turn, p.board ? 0 : clamp(yaw, -9, 9), 13, dt);
+    turn = damp(turn, p.board || sit ? 0 : clamp(yaw, -9, 9), 13, dt);
     pitch = damp(
       pitch,
-      p.board ? 0 : clamp(accel * 0.011, -0.135, 0.132),
+      p.board || sit ? 0 : clamp(accel * 0.011, -0.135, 0.132),
       11,
       dt,
     );
@@ -292,13 +311,19 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
     const bank = clamp(-0.006 * turn * speed, -0.176, 0.176);
     rotate(bones.spine, pitch, turn * 0.014, bank);
     rotate(bones.neck, -pitch * 0.58, turn * 0.024, -bank * 0.51);
-    if (p.board) {
+    if (sit) {
+      contacts.sit(p, sit);
+    } else if (p.board) {
       const t = p.ride;
       brake = damp(brake, p.state === "brake" ? 1 : 0, 10, dt);
       rotate(bones.spine, t * (0.121 - 0.163 * brake), 0, 0);
       body.position.y = (0.107 - 0.032 * brake) * t;
       body.position.z = (-0.087 - 0.023 * brake) * t;
       grip(t, brake);
-    } else plant(dt, phase, stance, walk, turn, pivot);
+    } else {
+      plant(dt, phase, stance, walk, turn, pivot);
+      if (p.action === "punch" || p.action === "react") contacts.gesture(p);
+      contacts.afterSample(dt);
+    }
   };
 }

@@ -1,0 +1,76 @@
+import { gestureTiming } from "./gesture-timing.js";
+
+// A transient gesture has a wind-up, one contact sample and a recovery.
+// Keep it separate from locomotion so the feet stay in their current stride.
+export function startGesture(p, kind, side, delay = 0) {
+  if (
+    p.seated ||
+    p.board ||
+    (kind === "punch" && p.action) ||
+    p.action === "react"
+  )
+    return false;
+  p.action = kind;
+  p.actionTime = -delay;
+  p.actionSide = side;
+  p.waving = 0;
+  return true;
+}
+export function tickGesture(p, dt) {
+  if (!p.action) return false;
+  const timing = gestureTiming[p.action];
+  const time = p.actionTime;
+  p.actionTime += dt;
+  const contact = time < timing.contact && p.actionTime >= timing.contact;
+  if (p.board || p.seated || p.actionTime >= timing.duration) p.action = null;
+  return !p.board && !p.seated && contact;
+}
+// Only a person on the same floor, directly in front and visible through
+// the current collision layout can react. A closed moving leaf counts.
+export function inReach(actor, target, walls) {
+  if (
+    !target ||
+    target.seated ||
+    target.board ||
+    Math.abs(target.y - actor.y) > 0.48
+  )
+    return false;
+  const dx = target.x - actor.x,
+    dz = target.z - actor.z;
+  const d2 = dx * dx + dz * dz;
+  if (d2 > 1.124 ** 2 || d2 < 0.09 ** 2) return false;
+  const si = Math.sin(actor.angle),
+    co = Math.cos(actor.angle);
+  const front = si * dx + co * dz;
+  if (
+    front <= 0 ||
+    front * front < d2 * 0.54 ||
+    Math.abs(dx * co - dz * si) > 0.445
+  )
+    return false;
+  const probe = { x: 0, y: actor.y, z: 0 };
+  for (let i = 1; i < 13; i++) {
+    probe.x = actor.x + (dx * i) / 13;
+    probe.z = actor.z + (dz * i) / 13;
+    if (walls.resolve(probe, 0.052, true)) return false;
+  }
+  return true;
+}
+export function touchNearest(actor, people, walls) {
+  let d = Infinity,
+    target;
+  for (const person of people) {
+    if (
+      !person.object?.visible ||
+      person.action ||
+      !inReach(actor, person, walls)
+    )
+      continue;
+    const dist = (actor.x - person.x) ** 2 + (actor.z - person.z) ** 2;
+    if (dist < d) {
+      d = dist;
+      target = person;
+    }
+  }
+  return !!target?.react(-actor.actionSide);
+}

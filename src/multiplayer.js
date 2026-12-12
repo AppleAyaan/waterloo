@@ -1,4 +1,5 @@
 import { Sprite, SpriteMaterial, SRGBColorSpace } from "three";
+import { startGesture, tickGesture, inReach } from "./gestures.js";
 import { dyes } from "./appearance.js";
 import { canvas } from "./build";
 import { human } from "./people";
@@ -40,6 +41,7 @@ export function multiplayer(
   paused,
   notify,
   useDoor,
+  walls,
 ) {
   const pool = new Map(),
     peers = new Map();
@@ -115,6 +117,13 @@ export function multiplayer(
     send(performance.now());
     socket.send(JSON.stringify(["open", key]));
   }
+  function gesture(hand) {
+    if (slot < 0 || socket?.readyState !== 1 || socket.bufferedAmount > 8192)
+      return;
+    next = 0;
+    send(performance.now());
+    socket.send(JSON.stringify(["gesture", hand]));
+  }
   function connect() {
     status = retries ? "Reconnecting…" : "Connecting…";
     refresh();
@@ -122,6 +131,23 @@ export function multiplayer(
     ws.onmessage = (event) => {
       if (socket !== ws) return;
       const [id, data, time] = JSON.parse(event.data);
+      if (id === "gesture") {
+        const [who, hand] = data,
+          peer = peers.get(who);
+        if (
+          peer &&
+          peer.zone === zone() &&
+          !paused() &&
+          startGesture(
+            peer,
+            Math.abs(hand) === 2 ? "react" : "punch",
+            Math.sign(hand),
+            0.11,
+          )
+        )
+          peer.started = performance.now();
+        return;
+      }
       if (id === "open") {
         const [key, s] = data;
         if (validSnapshot(s) && s[0] === "world" && s[4] < 3)
@@ -220,6 +246,15 @@ export function multiplayer(
       p.vx = Math.sin(p.angle) * p.speed;
       p.vz = Math.cos(p.angle) * p.speed;
       p.y = (a.data[9] ?? 0) * (1 - t) + (b.data[9] ?? 0) * t;
+      if (
+        tickGesture(p, dt) &&
+        p.zone === zone() &&
+        now - p.started < 950 &&
+        inReach(p, player, walls()) &&
+        startGesture(player, "react", -p.actionSide)
+      ) {
+        gesture(-2 * p.actionSide);
+      }
       const range = Math.hypot(player.x - x, player.z - z, player.y - p.y);
       // Remote rigs are allocated on first sight and reused by room slot.
       if (p.zone !== zone() || range > 78 || range < 0.57) {
@@ -250,6 +285,9 @@ export function multiplayer(
       other.ride = blend(6);
       other.lean = blend(7);
       other.board = packet[4] >= 3 ? { x, z, angle: other.angle } : null;
+      other.action = p.action;
+      other.actionSide = p.actionSide;
+      other.actionTime = p.actionTime;
       other.waving = packet[8] ? 0.5 : 0;
       if (!other.board) other.stride += dist / Player.strideLength(other.speed);
       pose(dt);
@@ -317,6 +355,7 @@ export function multiplayer(
     menu,
     send,
     openDoor,
+    gesture,
     clock: () => (slot < 0 ? null : (performance.now() + offset) / 1000),
   };
 }
