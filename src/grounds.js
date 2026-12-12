@@ -1,3 +1,4 @@
+import { universityLane } from "./plaza-approach";
 import { trailEntrance } from "./ring-trail";
 import { engineeringHeight } from "./engineering";
 import {
@@ -50,6 +51,7 @@ function eastBank(b) {
       { z: s, points: c } = eastern[j];
     for (let i = 1; i < a.length; i++) {
       if (i <= 2 && n >= laneCut[0][1] && s <= laneCut[3][1]) continue;
+      if (i === 11 && n >= 26.02 && s <= 39.64) continue;
       const p = [
         [a[i - 1], n],
         [a[i], n],
@@ -343,6 +345,7 @@ export function outdoors(data) {
     ],
   );
   eastBank(b);
+  universityLane(b, data);
   for (const p of data.water) {
     b.floor(p, p[0][0] === 324.64 ? -0.971 : 0.002, tx.water);
     b.walls.poly(p);

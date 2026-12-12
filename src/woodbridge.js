@@ -152,15 +152,6 @@ function forecourt(b, data) {
     for (let i = 1; i < p.length; i++)
       b.line(p[i - 1], p[i], 0.083, d, 0.133, curb);
   };
-  const stripe = (x, z, s, n, w) => {
-    for (let i = 0; i < n; i++)
-      b.box(x + 0.023 * i * s, 0.054, z + i * s, w, 0.008, 0.125, paint, 0.023);
-    for (const v of [-1, 1])
-      mark(
-        [x + (v * w) / 2, z],
-        [x + (v * w) / 2 + 0.023 * (n - 1) * s, z + (n - 1) * s],
-      );
-  };
   // Widening to a four-bay accessible parking apron west of the lab.
   slab(
     [
@@ -181,8 +172,8 @@ function forecourt(b, data) {
       [450.227, 17.703],
       [451.534, 18.156],
       [460.799, 18.044],
-      [460.856, 30.078],
-      [442.436, 30.065],
+      [460.856, 26.038],
+      [442.436, 26.038],
     ],
     t.road,
     0.024,
@@ -442,17 +433,28 @@ function forecourt(b, data) {
       [473.958, 22.898],
       [500.122, 22.657],
       [513.585, 21.983],
-      [514.368, 28.074],
-      [449.557, 30.312],
+      [514.368, 26.048],
+      [449.557, 26.048],
     ],
     t.road,
     0.028,
   );
-  stripe(461.13, 18.111, 1.116, 11, 2.238);
-  stripe(474.646, 23.147, 1.007, 6, 2.391);
+
   utilityCourt(b);
 }
 function utilityCourt(b) {
+  for (const [x, z] of [
+    [473.31, 23.4],
+    [472.858, 23.958],
+    [490.306, 24.102],
+    [491.411, 24.085],
+    [498.996, 23.237],
+  ]) {
+    b.pole(x, 0.589, z, 0.142, 1.187, 0x717777);
+    b.pole(x, 1.054, z, 0.149, 0.25, 0xd7a547);
+    b.pole(x, 0.917, z, 0.154, 0.046, 0xeee7cc);
+    b.walls.between(-0.15, 1.933).add([x, z], [x, z], 0.075, false);
+  }
   const gate = 0x43464a,
     steel = 0x92989b,
     trim = 0xa4a4a5;

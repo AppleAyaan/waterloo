@@ -1,3 +1,4 @@
+import { alleyCut } from "./plaza-grade.js";
 import { eastGrade, eastCut, transects as eastern } from "./east-grade.js";
 import { ShapeUtils, Vector2 } from "three";
 import {
@@ -46,7 +47,7 @@ export function outsideCut(points, [[west, north], , [east, south]]) {
   }
   return patches;
 }
-export function drape(b, points, h, m, cut) {
+export function drape(b, points, h, m, cut, clipped = false) {
   if (cut) {
     for (const patch of outsideCut(points, cut)) drape(b, patch, h, m);
     return;
@@ -70,6 +71,29 @@ export function drape(b, points, h, m, cut) {
     maxX = Math.max(...points.map((p) => p[0]));
   const minZ = Math.min(...points.map((p) => p[1])),
     maxZ = Math.max(...points.map((p) => p[1]));
+  if (
+    !clipped &&
+    across &&
+    maxX > alleyCut[0][0] &&
+    minX < alleyCut[2][0] &&
+    maxZ > alleyCut[0][1] &&
+    minZ < alleyCut[2][1]
+  ) {
+    // Clip triangles individually. The parking outline wraps around three
+    // retail blocks, so a single pass on the ring would join separate lots.
+    for (const tri of ShapeUtils.triangulateShape(
+      points.map((p) => new Vector2(...p)),
+      [],
+    )) {
+      for (const patch of outsideCut(
+        tri.map((i) => points[i]),
+        alleyCut,
+      )) {
+        drape(b, patch, h, m, undefined, true);
+      }
+    }
+    return;
+  }
   if (
     !across &&
     (minX >= east ||

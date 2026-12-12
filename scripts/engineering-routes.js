@@ -448,3 +448,41 @@ for (const reverse of [false, true]) {
       ],
     ]);
 }
+
+export const plazaApproach = [
+  [461.135, 18.715, engineeringDatum],
+  [461.368, 30.715],
+  [475.919, 30.085],
+  [476.017, 32.294, 2.398],
+  [479.962, 32.154, 3.554],
+  [480.126, 36.184, 3.554],
+  [480.114, 43.67],
+  [480.116, 56.346, 3.554],
+];
+engineeringRoutes.push([
+  "E6 from the south crossing to the Plaza",
+  plazaApproach,
+]);
+engineeringRoutes.push([
+  "E6 walkway below the Plaza rail",
+  [
+    [398.518, 33.242],
+    [419.6, 32.11],
+    [444.07, 31.372],
+    [464.663, 30.636],
+    [479.178, 30.019],
+    [503.81, 29.425],
+    [525.01, 28.892],
+    [542.56, 28.461],
+  ],
+]);
+engineeringRoutes.push([
+  "E6 step-free route around the end of the railing",
+  [
+    [416.34, 32.019],
+    [415.66, 34.527],
+    [416.199, 38.076],
+    [417.927, 46.419],
+    [418.454, 56.192],
+  ],
+]);

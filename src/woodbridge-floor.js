@@ -259,8 +259,8 @@ export function e6Walls(walls) {
       [286, 418],
       [32, 418],
       [32, 2868],
-      [423, 2868],
-      [423, 3269],
+      [reverse ? 367 : 423, 2868],
+      [reverse ? 367 : 423, 3269],
       [1076, 3269],
     ]);
     sideLine(entryWall, [

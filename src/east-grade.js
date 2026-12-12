@@ -1,12 +1,12 @@
+import { alleyGrade, engineeringDatum, plazaDatum } from "./plaza-grade.js";
+export { engineeringDatum, plazaDatum };
 import { laneCut } from "./service-grade.js";
 // Cross sections from NRCan's one metre model. Relative to the main hall
 // at Davis. At the platform the returns include canopy, rails, and fencing.
 // Keep the running lines on one track bed, then drop into the swale.
 // The last rows at the north and south tie into the unsurveyed ground.
-export const engineeringDatum = 2.195;
 export const shopDatum = 1.094;
 export const stationDatum = 1.872;
-export const plazaDatum = 3.554;
 export const ringSteps = {
   toe: 311.986,
   crest: 315.264,
@@ -81,9 +81,9 @@ export const transects = [
  row(-10.231,[[275,0],[293.001,0],[303,.314],[316,.565]],[327.24,341.34,1.768],[[344,1.165],[346,1.893],[349.14,E],[354,E],[438,E]],[622,E]),
  row(1.09,[[276,.29],[293,.498],[307,.621],[321,.956]],[329.09,343.87,1.748],[[345,1.015],[347,1.521],[350.57,E],[356,E],[438,E]],[622,E]),
  row(17.621,[[276,.386],[293,.806],[303,A],[327.1,A]],[334.66,348.6,1.736],[[350.52,1.121],[352.74,1.566],[355.71,E],[359,E],[438,E]],[622,E]),
- row(26.02,[[276,.411],[294,.853],[302,A],[332.77,A]],[336.6,351.03,1.717],[[353.66,1.285],[355.73,1.856],[357,E],[368,E],[438,E]],[622,E]),
- row(33.14,[[276,.432],[294,.89],[302,A],[335.9,A]],[339.11,354.54,1.727],[[356.5,1.943],[359,E],[373,E],[386.41,E],[438,E]],[622,E]),
- row(39.64,[[276,.438],[293,.932],[302,A],[336.18,A]],[339.15,355.29,1.727],[[357.01,1.97],[359,E],[366,2.317],[386.41,P],[438,P]],[643,P]),
+ row(26.02,[[276,.411],[294,.853],[302,A],[332.77,A]],[336.6,351.03,1.717],[[353.66,1.285],[355.73,1.856],[357,E],[386.41,E],[560,E]],[622,E]),
+ row(33.14,[[276,.432],[294,.89],[302,A],[335.9,A]],[339.11,354.54,1.727],[[356.5,1.943],[359,E],[373,E],[386.41,E],[560,E]],[622,E]),
+ row(39.64,[[276,.438],[293,.932],[302,A],[336.18,A]],[339.15,355.29,1.727],[[357.01,1.97],[359,E],[366,2.317],[386.41,P],[560,P]],[643,P]),
  row(52.36,[[278,.467],[294,.982],[301,A],[338.22,A]],[343.8,360.08,1.543],[[361.74,.897],[365.03,2.059],[373,2.644],[386.41,P],[438,P]],[643,P]),
  row(64.76,[[279,.388],[298,.799],[309,A],[340.44,A]],[348.91,364.84,1.372],[[366.8,.668],[370.51,1.99],[376.65,2.74],[386.41,P],[438,P]],[643,P]),
  row(77.86,[[278,.131],[294,.321],[314,.726],[337.3,1.065]],[355.08,370.31,1.202],[[372.3,.432],[376.4,1.727],[381.48,2.68],[388.41,P],[438,P]],[643,P]),
@@ -110,6 +110,8 @@ function band(z) {
 export function eastGrade(x, z) {
   if (x < west || x > east || z < north || z > south) return;
   if (z > laneCut[0][1] && z < laneCut[3][1] && x < laneCut[1][0]) return;
+  const plaza = alleyGrade(x, z);
+  if (plaza !== undefined) return plaza;
   const i = band(z);
   const { z: n, points: a } = transects[i],
     { z: s, points: b } = transects[i + 1];

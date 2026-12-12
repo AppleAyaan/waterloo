@@ -282,3 +282,13 @@ The approach from the relocated sign leads to the paired door banks. Continue th
 ![Across the level 3 bridge to E7](views/e6link.jpg)
 
 ![South elevation from University Plaza](views/e6road.jpg)
+
+## From Engineering 6 to University Plaza
+
+![Approaching the low landing from the track side](views/pzbelow.jpg)
+
+![Looking back down towards the service crossing](views/pztop.jpg)
+
+![The two-rail guard above the campus path](views/pzface.jpg)
+
+![The E6 return facing the shops](views/pzback.jpg)

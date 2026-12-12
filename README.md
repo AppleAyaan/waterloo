@@ -32,6 +32,8 @@ For Engineering C&D, stay at ground level. Pass the RoboHub and keep left of the
 
 At Engineering 6, follow the walk under the bridge through both sets of doors. Walk straight through the Woodbridge atrium to exit toward Phillip Street, or turn right after the second pair of doors to find the west stair. Both staircases wrap around a square opening. One complete circuit takes you up one floor. On 3, the [glazed bridge](docs/views.md#engineering-6) to E7 is at the west end of the class photo gallery. Look for the upright piano at the opposite end. The elevator doors are scenery.
 
+To walk to University Plaza from the E6 map point, turn right by the tree. Follow the path to the crossing beyond the bike racks and turn left. At the next crossing step into the notch in the wall, turn left up the [short stair](docs/views.md#from-engineering-6-to-university-plaza), then right into the lot. For a route without stairs, turn right at the first crossing and follow the railing to its end.
+
 ## Dana Porter Library
 
 Start at Dana Porter Library in the map. Walk up the stairs or follow the switchback ramp onto the patio. Both door lanes open onto floor 2. Find Browsers Café to the right and circulation to the left. Continue past the desk toward the blue chairs and turn left to find two elevators. Press E or tap **Use elevator** to ride to any public floor. The staircases on either side of the core reach floors 1–10. The front stair beside the café connects the three lower public floors.
