@@ -1,3 +1,4 @@
+import { fedLocation } from "./federation-floor";
 import { healthLocation } from "./health-floor";
 import { inAtrium } from "./engineering";
 import { multiplayer } from "./multiplayer";
@@ -575,7 +576,8 @@ function view(dt, now) {
     interior ||
     inMath(p.x, p.z) ||
     inDavis(p.x, p.z) ||
-    healthLocation(p.x, p.z)
+    healthLocation(p.x, p.z) ||
+    fedLocation(p.x, p.z)
       ? Math.min(2.85, zoom)
       : zoom + (p.board ? 1 : 0);
   for (let t = 0.22; t < d; t += 0.16)
@@ -632,6 +634,7 @@ function hud() {
     (!interior && inMath(p.x, p.z) && "MC second floor") ||
     davisLocation(p.x, p.z) ||
     healthLocation(p.x, p.z) ||
+    fedLocation(p.x, p.z) ||
     (inAtrium(p.x, p.z) && "Pearl Sullivan Engineering · Atrium") ||
     (mcDoors.some((d) => distance(d, p) < 8) && byId.MC.name) ||
     (distance(near, p) < 72 ? near.name : "University of Waterloo");

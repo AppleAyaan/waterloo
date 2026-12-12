@@ -4,6 +4,7 @@ import { textures } from "./build";
 // The GLBs are in metres around local project origins. Apply the same scanned
 // materials as the landscape without copying the images into every model.
 export const models = {
+  FED: [-222, -385],
   AHS: [-33, -328],
   LHI: [-20, -316],
   BMH: [24, -313],
@@ -65,6 +66,17 @@ export async function loadModels(loader) {
         if (name === "Waterstruck clay") o.material = textures.clay;
         if (name === "Ironspot clay brick") o.material = textures.ironspot;
         if (name === "Board formed concrete") o.material = textures.stone;
+        if (name === "Golden buff face brick") {
+          o.material = textures.buff.clone();
+          o.material.normalScale.setScalar(0.37);
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <map_fragment>",
+              `#include <map_fragment>
+            diffuseColor.rgb=mix(vec3(.498,.268,.123),diffuseColor.rgb,.312);`,
+            );
+          };
+        }
         if (name === "Brick") o.material = textures.brick;
         if (name === "Buff masonry") o.material = textures.buff;
         if (name === "Ribbon glazing") o.material = textures.windows;

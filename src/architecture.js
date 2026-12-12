@@ -1,3 +1,4 @@
+import { federation } from "./federation";
 import { pacWalls } from "./pac.js";
 import { mathPerimeter } from "./mc-floor";
 import { engineeringWalls } from "./engineering";
@@ -102,7 +103,7 @@ function landmark(b, p) {
     s = Math.sin(a),
     c = Math.cos(a);
   if (
-    ["AHS", "LHI", "BMH"].includes(id) ||
+    ["AHS", "LHI", "BMH", "FED"].includes(id) ||
     id === "SLC" ||
     id === "DC" ||
     id === "PAC" ||
@@ -195,6 +196,10 @@ export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S") continue;
+    if (code === "FED") {
+      federation(b, data);
+      continue;
+    }
     if (code === "BMH") {
       health(b, data);
       continue;

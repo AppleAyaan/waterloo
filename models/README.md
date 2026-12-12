@@ -35,7 +35,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | SCH | South Campus Hall | Pending |  |
 | OPT | School of Optometry & Vision Science | Pending |  |
 | CIF | Columbia Icefield | Pending |  |
-| FED | Federation Hall | Pending |  |
+| FED | Federation Hall | [Blender](FED.blend) | [NE](https://earth.google.com/web/@43.47322218,-80.54857934,340a,120d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47322218,-80.54857934,340a,120d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47322218,-80.54857934,340a,120d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47322218,-80.54857934,340a,120d,35y,31h,60t,0r) |
 | CSB | Central Services Building | Pending |  |
 | COM | Commisary | Pending |  |
 | BMH | B.C. Matthews Hall | [Blender](BMH.blend) | [NE](https://earth.google.com/web/@43.47364722,-80.54546965,340a,181d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47364722,-80.54546965,340a,181d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47364722,-80.54546965,340a,181d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47364722,-80.54546965,340a,181d,35y,31h,60t,0r) |

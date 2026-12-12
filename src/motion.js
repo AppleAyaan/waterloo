@@ -1,3 +1,4 @@
+import { inFedBounds, fedHeight } from "./federation-floor.js";
 import { healthHeight } from "./health-floor.js";
 import { courtHeight } from "./pac.js";
 import { stationHeight } from "./island.js";
@@ -198,6 +199,7 @@ export class Player {
 }
 
 export function groundY(x, z) {
+  if (inFedBounds(x, z)) return fedHeight(x, z);
   if (x >= -38.2 && x < 54 && z > -358.09 && z < -298.7)
     return healthHeight(x, z);
   if (x < -73 && x > -124 && z < -129 && z > -175) return courtHeight(x, z);

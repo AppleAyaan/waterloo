@@ -1,3 +1,4 @@
+import { fed, fedDoors } from "./federation-floor.js";
 import { outlets, storefronts } from "./directory.js";
 // Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
 export const places = [
@@ -21,6 +22,14 @@ export const places = [
   ["CIF", "Columbia Icefield", -95, -546.38, 0],
   ["ML", "Modern Languages", -9, 276.22, 0],
   ["EC5", "East Campus 5", 478, -298.43, 0],
+  [
+    "FED",
+    "Federation Hall",
+    fedDoors[0].x,
+    fedDoors[0].z,
+    fedDoors[0].angle,
+    "Federation Hall",
+  ],
   ["AHS", "Health Expansion", -22.54, -358.07, Math.PI],
   ["BMH", "B.C. Matthews Hall", 35.591, -302.994, 0.002],
   ["LHI", "Lyle S. Hallman Institute", -22.9, -271.01, -0.087],
@@ -39,6 +48,7 @@ export const places = [
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 byId.DC.walkIn = [233.2, -108.95];
+byId.FED.walkIn = fed.point(25.864, -2.641);
 byId.AHS.walkIn = [-22.54, -354.09];
 byId.SLCB = {
   ...byId.SLC,
@@ -65,6 +75,7 @@ export function arrival(place, exit = false) {
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] = {
     DC: [22, -0.09],
+    FED: [21.089, -0.129],
     AHS: [19.1, -0.192],
     BMH: [20.2, -0.121],
     LHI: [16.22, -0.13, -0.05],

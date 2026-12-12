@@ -10,3 +10,20 @@ export function onPlan(x, z, points) {
   }
   return inside;
 }
+
+// Convert between a floor drawing's orthogonal axes and the campus grid.
+// The same transform places the walls, movable doors and floor probes.
+export function axes(x0, z0, angle) {
+  const c = Math.cos(angle),
+    s = Math.sin(angle);
+  const point = (u, v) => [x0 + c * u + s * v, z0 - s * u + c * v];
+  const local = (x, z) => [
+    (x - x0) * c - (z - z0) * s,
+    (x - x0) * s + (z - z0) * c,
+  ];
+  const door = (building, u, v, a, width, y, internal = false) => {
+    const [x, z] = point(u, v);
+    return { building, x, z, width, angle: angle + a, y, internal };
+  };
+  return { angle, point, local, door };
+}

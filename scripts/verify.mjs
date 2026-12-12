@@ -80,9 +80,91 @@ try {
     const { sitePoint } = await import("/src/engineering.js");
     const { courtPoint } = await import("/src/pac.js");
     const { point } = await import("/src/island.js");
+    const { fed } = await import("/src/federation-floor.js");
+    const hall = (...points) => points.map((q) => fed.point(...q));
     const { x, z } = mcLanding;
     g.travel(g.byId.MC);
     for (const [name, route] of [
+      [
+        "FED Ring Road to event floor",
+        hall(
+          [49.56, -2.648],
+          [24.658, -2.641],
+          [24.66, 12.684],
+          [21.33, 12.693],
+          [10.327, 11.583],
+          [3.567, 11.445],
+        ),
+      ],
+      [
+        "FED residence side",
+        hall(
+          [26.38, -20],
+          [26.35, -1.331],
+          [24.627, -0.563],
+          [24.667, 12.772],
+          [24.826, 22.067],
+          [21.718, 21.926],
+          [17.951, 21.992],
+        ),
+      ],
+      [
+        "FED steps",
+        hall(
+          [19.892, -10.236],
+          [21.873, -10.276],
+          [21.883, -7.067],
+          [26.314, -6.831],
+          [26.367, -2.354],
+        ),
+      ],
+      [
+        "FED office to foyer",
+        hall(
+          [28.634, 33.24],
+          [20.316, 33.231],
+          [21.856, 28.691],
+          [21.879, 25.407],
+          [21.839, 22.07],
+          [23.891, 21.721],
+          [25.94, 22.815],
+        ),
+      ],
+      [
+        "FED west corridor",
+        hall(
+          [20.462, 33.858],
+          [13.631, 34.19],
+          [7.182, 32.966],
+          [1.177, 31.93],
+          [-5.568, 30.819],
+          [-5.514, 34.666],
+        ),
+      ],
+      [
+        "FED Columbia A",
+        hall([21.623, 21.944], [12.693, 22.13], [12.422, 29.82]),
+      ],
+      [
+        "FED Columbia B",
+        hall(
+          [8.712, 22.126],
+          [-2.462, 22.057],
+          [-3.44, 22.147],
+          [-3.459, 26.341],
+          [2.523, 27.114],
+        ),
+      ],
+      [
+        "FED courtyard exits",
+        hall(
+          [2.607, -9.497],
+          [2.603, 1.169],
+          [20.001, 1.085],
+          [20.029, -9.831],
+        ),
+      ],
+
       [
         "EXP north to south",
         [

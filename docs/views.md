@@ -85,3 +85,7 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 ![BMH in the game](views/BMH.jpg)
 
 ![LHI in the game](views/LHI.jpg)
+
+![Federation Hall event floor and balcony](views/FED-hall.jpg)
+
+![FED in the game](views/FED.jpg)

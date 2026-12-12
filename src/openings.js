@@ -1,7 +1,13 @@
+import { fedDoors } from "./federation-floor.js";
 import { healthDoors } from "./health-floor.js";
 import { dcDoors } from "./davis-floor.js";
 import { mcDoors } from "./mc-floor.js";
-export const openings = [...mcDoors, ...dcDoors, ...healthDoors].map((d) => ({
+export const openings = [
+  ...mcDoors,
+  ...dcDoors,
+  ...healthDoors,
+  ...fedDoors,
+].map((d) => ({
   ...d,
   nx: Math.sin(d.angle),
   nz: Math.cos(d.angle),
@@ -10,7 +16,7 @@ export const openings = [...mcDoors, ...dcDoors, ...healthDoors].map((d) => ({
 // Test the swept side of each doorway, even during a diagonal turn.
 export function keepOutside(rider) {
   for (const d of openings) {
-    if (d.library) continue;
+    if (d.library || d.internal) continue;
     const dx = rider.x - d.x,
       dz = rider.z - d.z;
     const depth = dx * d.nx + dz * d.nz;

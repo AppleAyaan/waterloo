@@ -84,3 +84,7 @@ Travel to Engineering 5 for the two west stair flights. The lower walk branches 
 ## Health on foot
 
 Travel to Health Expansion and walk in from Ring Road. The elevated section of the promenade has steps into the courtyard. Continue to the foyer for Starbucks and Rolltation. The public route bends into B.C. Matthews Hall and continues to its southeast and north entrances. The narrow path below the Hallman link leads to the south EXP door. See the [source notes](public/credits.md#health-complex) for the portions represented.
+
+## Federation Hall
+
+From the Ring Road approach, enter the glass vestibule and turn left. Follow the ramp down to the curved foyer and turn right for the event floor. Walk around the edge of the hall to reach the Columbia rooms. Follow the passage behind them to Westmount. See [floor plan and photos](public/credits.md#federation-hall).

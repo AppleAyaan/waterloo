@@ -65,6 +65,27 @@ try {
     await key("m");
     await page.locator("#list button").filter({ hasText: place.name }).click();
     await page.locator("#travel").click();
+    if (place.id === "FED") {
+      await page.keyboard.down("Shift");
+      await page.keyboard.down("w");
+      await page
+        .locator("#location")
+        .filter({ hasText: "Federation Hall · Entrance" })
+        .waitFor({ timeout: 16000 });
+      await page.waitForTimeout(607);
+      await page.keyboard.up("w");
+      // From the first glass vestibule turn left to the sloping lobby.
+      await page.waitForTimeout(260);
+      await page.keyboard.down("a");
+      await page
+        .locator("#location")
+        .filter({ hasText: "Federation Hall · Foyer" })
+        .waitFor({ timeout: 5600 });
+      await page.keyboard.up("a");
+      await page.keyboard.up("Shift");
+      console.log("Entered Fed Hall via the Ring Road ramp and vestibule");
+      continue;
+    }
     if (place.id === "AHS") {
       await page.keyboard.down("Shift");
       await page.keyboard.down("w");
