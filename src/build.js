@@ -256,13 +256,24 @@ export class Build {
   constructor(size = 120) {
     this.size = size;
   }
+  // Use a local vertical datum for a complete building or an apron.
+  // Preserve spatial batches, including signs and colliders on upper floors.
+  datum = 0;
+  raised(y) {
+    const view = Object.create(this);
+    view.datum = this.datum + y;
+    const walls = Object.create(this.walls);
+    walls.between = (lo, hi) => this.walls.between(lo + y, hi + y);
+    view.walls = walls;
+    return view;
+  }
   key(x, z) {
     return Math.floor(x / this.size) + "," + Math.floor(z / this.size);
   }
   shape(g, x, y, z, w, h, d, color, ry = 0, rx = 0, rz = 0, m = mat) {
     const key = this.key(x, z) + "/" + g.id + "/" + m.id;
     if (!this.instances.has(key)) this.instances.set(key, { g, m, list: [] });
-    temp.position.set(x, y, z);
+    temp.position.set(x, y + this.datum, z);
     temp.rotation.set(rx, ry, rz, "YXZ");
     temp.scale.set(w, h, d);
     temp.updateMatrix();
@@ -344,7 +355,7 @@ export class Build {
       n = f.pos.length / 3;
     f.idx.push(...index.map((i) => i + n));
     for (let i = 0; i < p.length; i++) {
-      f.pos.push(...p[i]);
+      f.pos.push(p[i][0], p[i][1] + this.datum, p[i][2]);
       f.uv.push(
         uv[i][0] / (m.userData.scale || 1),
         uv[i][1] / (m.userData.scale || 1),
@@ -401,7 +412,7 @@ export class Build {
       }),
     );
     mesh.rotation.y = rot;
-    mesh.position.set(x, y, z);
+    mesh.position.set(x, y + this.datum, z);
     mesh.userData.range = Math.min(160, 36 + w * 17);
     mesh.userData.center = mesh.position;
     this.group.add(mesh);

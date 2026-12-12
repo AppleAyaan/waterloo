@@ -1,3 +1,4 @@
+import { eastGrade } from "./east-grade.js";
 import { fitTrack } from "./island.js";
 import { CatmullRomCurve3, Vector3 } from "three";
 export const wheelbase = 6.04;
@@ -24,6 +25,7 @@ export function railLine(ways, offset) {
     pt.x += v.z * offset;
     pt.z -= v.x * offset;
     fitTrack(pt, offset < 0);
+    pt.y = eastGrade(pt.x, pt.z) ?? 0;
     distance.push(i ? distance[i - 1] + pt.distanceTo(table[i - 1]) : 0);
     table.push(pt);
   }

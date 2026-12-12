@@ -234,3 +234,17 @@ The approach from the relocated sign leads to the paired door banks. Continue th
 ![The metal side from the Chemistry service lane](views/dcwest.jpg)
 
 ![The glass side from Engineering 3](views/dceast.jpg)
+
+## Eastern approach
+
+![The glass shelter beside Davis](views/dStop.jpg)
+
+![Steps and planter from Ring Road](views/dTrail.jpg)
+
+![Landscaping and the E5 bank](views/dMicro.jpg)
+
+![Across Laurel Trail towards Davis](views/dFromE.jpg)
+
+![Platform from the wetland](views/dPond.jpg)
+
+![Looking south from the island platform](views/dIon.jpg)

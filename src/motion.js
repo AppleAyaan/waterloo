@@ -1,3 +1,4 @@
+import { eastGrade } from "./east-grade.js";
 import { serviceGrade } from "./service-grade.js";
 import { westGrade } from "./porter-grade.js";
 import { quadY } from "./quad-floor.js";
@@ -263,7 +264,10 @@ export function groundY(x, z, height = 0) {
   if (dc !== undefined) return dc;
   const lane = serviceGrade(x, z);
   if (lane !== undefined) return lane;
-  if (x > 305 && x < 329 && z < -79 && z > -161) return stationHeight(x, z);
+  if (x > 305 && x < 329 && z < -79 && z > -161) {
+    const island = stationHeight(x, z);
+    if (island !== undefined) return island;
+  }
   if (x > 289 && x < 441) return engineeringHeight(x, z, height);
-  return 0;
+  return eastGrade(x, z) ?? 0;
 }

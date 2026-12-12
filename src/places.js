@@ -1,3 +1,4 @@
+import { towerY } from "./skywalk-floor.js";
 import { station, rotation, levels } from "./engineering-floor.js";
 import { ground as libraryDeck } from "./library-floor.js";
 import { union, mainLevel, flex } from "./student-floor.js";
@@ -73,7 +74,7 @@ export const places = [
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 byId.E3.walkIn = [299.995, 39.841];
-byId.E3.walkHeight = 0.054;
+byId.E3.walkHeight = towerY[0];
 byId.E5.walkIn = station(144, 591);
 byId.E5.walkHeight = levels[1];
 byId.PSE.walkIn = station(552, 208);

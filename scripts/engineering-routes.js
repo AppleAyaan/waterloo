@@ -1,7 +1,12 @@
+import { shopDatum, eastGrade } from "../src/east-grade.js";
 import { towerY } from "../src/skywalk-floor.js";
 import { levels, station } from "../src/engineering-floor.js";
 const [l1, l2, l3, l4, l5, l6, l7] = levels;
-const walk = (...coords) => coords.map(([u, v, y]) => [...station(u, v), y]);
+const walk = (...coords) =>
+  coords.map(([u, v, y]) => [
+    ...station(u, v),
+    y === 0 ? eastGrade(...station(u, v)) : y,
+  ]);
 const [court, shops] = towerY;
 const towerRoute = [
   [300.211, 36.135, court],
@@ -16,9 +21,31 @@ const towerRoute = [
 ];
 export const engineeringRoutes = [
   [
+    "E5 Ring Road approach from Davis",
+    [
+      [294.7, -31.55, eastGrade(294.7, -31.55)],
+      [298.808, -31.46],
+      [306.862, -33.12],
+      [310.77, -33.662],
+      [318.53, -33.66, 1.803],
+      [322.21, -31.75],
+      [328.55, -31.79, 1.935],
+      [339.121, -31.85],
+      [344.84, -31.97],
+      [350.76, -32.13, eastGrade(350.76, -32.13)],
+    ],
+  ],
+  ...[-31.632, -29.448].map((z) => [
+    "E5 middle and south stair " + z,
+    [
+      [310.48, z, eastGrade(310.48, z)],
+      [316.868, z, 1.803],
+    ],
+  ]),
+  [
     "E5 Ring Road via E3 tower",
     [
-      [315.324, 39.368, 0],
+      [315.324, 39.368, shopDatum],
       [302.883, 39.368, court],
       [300.211, 39.86, court],
       ...towerRoute,
@@ -56,16 +83,16 @@ export const engineeringRoutes = [
   [
     "E5 service lane under the bridge",
     [
-      [317.92, 40.94, 0],
-      [317.12, 31.2, 0],
-      [313.9, 22.83, 0],
+      [317.92, 40.94, shopDatum],
+      [317.12, 31.2, shopDatum],
+      [313.9, 22.83, shopDatum],
     ],
   ],
   [
     "E5 Laurel Trail underpass",
     [
-      [337.66, 14.24, 0],
-      [342.01, 30.971, 0],
+      [337.66, 14.24, eastGrade(337.66, 14.24)],
+      [342.01, 30.971, eastGrade(342.01, 30.971)],
     ],
   ],
 

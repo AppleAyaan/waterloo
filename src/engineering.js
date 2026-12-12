@@ -1,3 +1,4 @@
+import { crossingRise, eastGrade, engineeringDatum } from "./east-grade.js";
 import { skyWalls, skyY } from "./skywalk-floor.js";
 import { e5Walls, e5Y } from "./design-floor.js";
 import { drawing, e7Walls, e7Y } from "./engineering-floor.js";
@@ -40,10 +41,14 @@ export function engineeringHeight(x, z, height = 0) {
     const y = u >= 436 ? e7Y(u, v, x, z, height) : e5Y(u, v, x, z, height);
     if (y !== undefined) return y;
   }
-  if (x < 345 || x > 367 || z < north || z > 35.26) return 0;
-  if (z <= south) return x < 365.4 ? stairs(x) : 0;
+  const base = (eastGrade(x, z) ?? 0) + crossingRise(x, z);
+  if (x < 345 || x > 367 || z < north || z > 35.26) return base;
+  return engineeringDatum + westWalk(x, z, base - engineeringDatum);
+}
+function westWalk(x, z, rest) {
+  if (z <= south) return x < 365.4 && x >= flights[0][0] ? stairs(x) : rest;
   if (z >= 17.1)
-    return Math.abs(x - foot(z)) <= 1.71 ? 2 * unit((35.26 - z) / 18.16) : 0;
+    return Math.abs(x - foot(z)) <= 1.71 ? 2 * unit((35.26 - z) / 18.16) : rest;
   for (let i = 1; i < bank.length; i++) {
     const a = bank[i - 1],
       b = bank[i];
@@ -52,7 +57,7 @@ export function engineeringHeight(x, z, height = 0) {
       at = (i) => a[i] + (b[i] - a[i]) * u;
     const l = at(1),
       r = at(3);
-    if (x < at(6) || x > at(5)) return 0;
+    if (x < at(6) || x > at(5)) return rest;
     if (x <= l) return at(2);
     if (x >= r) return at(4);
     // Piecewise planar interpolation along the diagonal of each turf panel.

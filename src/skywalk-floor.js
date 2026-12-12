@@ -1,3 +1,4 @@
+import { shopDatum } from "./east-grade.js";
 import { onPlan } from "./plan.js";
 import { flight, levelAt, stairEdges } from "./levels.js";
 import { levels, station, rotation } from "./engineering-floor.js";
@@ -5,7 +6,8 @@ import { decks } from "./davis-floor.js";
 
 // E3 service court, machine shop passage, E5 link. The lift labels the
 // overpass 3. These are the same physical heights used at both ends.
-export const towerY = [0.054, decks[1], levels[2]];
+// E3 floor 3 is eleven risers above the DC second-floor landing.
+export const towerY = [shopDatum + 0.054, decks[1] + 11 * 0.165, levels[2]];
 const [court, shop, deck] = towerY;
 const east = Math.PI / 2;
 export const skyDoors = [
@@ -64,8 +66,8 @@ export const towerSteps = [0, 1].map((n) => {
     low,
     high,
     mid,
-    up: flight([298.858, low, 36.135], [295.136, mid, 36.135], 1.53, 13),
-    back: flight([295.136, mid, 37.851], [298.858, high, 37.851], 1.53, 13),
+    up: flight([298.858, low, 36.135], [295.136, mid, 36.135], 1.53, 14),
+    back: flight([295.136, mid, 37.851], [298.858, high, 37.851], 1.53, 14),
   };
 });
 const climbs = towerSteps.flatMap((f) => [f.up, f.back]);
@@ -138,7 +140,7 @@ export const columns = [
 ];
 
 export function skyWalls(walls) {
-  const low = walls.between(-1.7, 1.591);
+  const low = walls.between(-1.7, 3.724);
   for (const [x, z] of columns) low.add([x, z], [x, z], 0.642);
   low.add([305.011, 35.977], [305.011, 37.685], 0.383, false);
   low.add([306.47, 35.46], [307.948, 35.46], 0.32, false);

@@ -64,8 +64,8 @@ test("E5 column separates the last west door pair from its neighbour", () => {
     assert.equal(walls.resolve({ x: a, z: b, y: levels[1] }, 0.31), false);
   }
   for (const x of [351.98, 353.08, 354.97]) {
-    assert.ok(groundY(x, -26.86) < 0.04);
-    assert.ok(groundY(x, -28.36) > 0.52);
+    assert.ok(groundY(x, -26.86) < levels[0] - 0.019);
+    assert.ok(groundY(x, -28.36) > levels[0] + 0.461);
   }
 });
 

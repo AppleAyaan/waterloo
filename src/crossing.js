@@ -1,3 +1,6 @@
+import { crossings } from "./east-grade.js";
+import { drape } from "./paving";
+import { eastGrade, engineeringDatum, shopDatum } from "./east-grade.js";
 import { columns } from "./skywalk-floor.js";
 import { PI, textures as t } from "./build";
 import { bank, foot, rise, flights, north, south, stairs } from "./engineering";
@@ -6,8 +9,10 @@ const graphite = 0x303a40,
 
 // Surface details below the E3 to E5 overpass. The bridge, tower and
 // piers belong to the E3 model and share a route in skywalk-floor.js.
-export function skywalk(b) {
-  for (const [x, z] of columns) b.contact(x, z, 4.25, 4.25);
+export function skywalk(world) {
+  const b = world.raised(shopDatum);
+  for (const [x, z] of columns)
+    world.contact(x, z, 4.25, 4.25, eastGrade(x, z) + 0.043);
   // The long crossing runs over the E3 loading drive. The shorter
   // crossing meets its north curb return just clear of the first pier.
   const paint = 0xe1ded1,
@@ -266,17 +271,55 @@ export function skywalk(b) {
     [356, 106],
     [310, -38],
   ]) {
-    b.contact(x, z, 3.46, 3.46);
+    world.contact(x, z, 3.46, 3.46, eastGrade(x, z) + 0.042);
   }
   // Two track crossings. The walk surface finishes flush with the rails.
-  for (const [x, z, a] of [
-    [347.42, 36.37, 0.185],
-    [330.38, -31.79, 0.016],
-  ]) {
-    b.box(x, 0.13, z, 15.2, 0.037, 3.55, 0xb8b0a2, a);
+  for (const [x, z, a, width] of crossings) {
+    const b = world.raised(eastGrade(x, z));
+    const slab = (u, v, y, length, depth, h, m, rx = 0, rz = 0) =>
+      b.box(
+        x + u * Math.cos(a) + v * Math.sin(a),
+        y,
+        z - u * Math.sin(a) + v * Math.cos(a),
+        length,
+        h,
+        depth,
+        m,
+        a,
+        rx,
+        rz,
+      );
+    slab(0, 0, 0.056, 14.42, width - 0.72, 0.17, 0xb3a699);
+    for (const k of [-1, 1]) {
+      slab(
+        7.402 * k,
+        0,
+        0.057,
+        0.415,
+        width - 0.72,
+        0.086,
+        0xb1a698,
+        0,
+        -k * 0.219,
+      );
+      slab(
+        0,
+        (width / 2 - 0.186) * k,
+        0.062,
+        14.393,
+        0.402,
+        0.081,
+        0xae9e8a,
+        k * 0.235,
+      );
+      slab(6.862 * k, 0, 0.144, 0.116, width - 0.764, 0.007, 0xcba751);
+      slab(6.567 * k, 0, 0.144, 0.028, width - 0.752, 0.007, 0x6f655b);
+    }
+    for (const v of [-1, 1])
+      slab(0, (v * (width - 0.72)) / 6, 0.143, 14.39, 0.018, 0.004, 0x73685d);
     for (let s of [-1, 1]) {
       const u = x + s * 7.42,
-        v = z - s * 7.42 * Math.sin(a) + s * 2.12;
+        v = z - s * 7.42 * Math.sin(a) + s * (width * 0.5 + 0.26);
       b.pole(u, 1.5, v, 0.125, 3, steel);
       b.box(u, 0.54, v, 0.61, 0.99, 0.48, 0x8c9191);
       for (let k of [-1, 1]) {
@@ -288,7 +331,8 @@ export function skywalk(b) {
   }
 }
 const steel = 0x737b7e;
-export function engineeringWest(b) {
+export function engineeringWest(world) {
+  const b = world.raised(engineeringDatum);
   const center = (north + south) / 2,
     width = south - north;
   const concrete = 0xc4bcb0;
@@ -395,14 +439,15 @@ export function engineeringWest(b) {
     b.tube([x, 0.84, -27.28], [x, 0.84, -26.52], 0.053, steel);
     b.walls.between(-0.64, 1.17).add([x, -27.28], [x, -26.52], 0.043, false);
   }
-  b.floor(
+  drape(
+    world,
     [
-      [333, -34.54],
+      [338.15, -35.3],
       [347.65, -36.74],
       [350.88, -36.74],
       [350.88, -27.94],
       [347.65, -27.94],
-      [333, -29.66],
+      [338.15, -29.057],
     ],
     0.038,
     t.path,

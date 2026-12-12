@@ -1,3 +1,4 @@
+import { engineeringDatum, stationDatum } from "./east-grade.js";
 import { printedGlass } from "./engineering-glass";
 import { snackDisplay } from "./snack-display";
 import { glazing } from "./glazing";
@@ -42,7 +43,13 @@ export async function loadModels(loader) {
   return Promise.all(
     Object.entries(models).map(async ([code, [x, z]]) => {
       const { scene } = await loader.loadAsync("/art/" + code + ".glb");
-      scene.position.set(x, 0, z);
+      const base =
+        code === "ION"
+          ? stationDatum
+          : ["E5", "PSE", "E6"].includes(code)
+            ? engineeringDatum
+            : 0;
+      scene.position.set(x, base, z);
       scene.name = code;
       scene.updateMatrixWorld(true);
       const names = new Map();

@@ -1,3 +1,4 @@
+import { stationDatum } from "../src/east-grade.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -59,12 +60,59 @@ test("both tracks maintain boarding clearance along one continuous island", () =
   const { x, z } = arrival(byId.ION);
   assert.equal(groundY(x, z), deck);
   for (const r of [-1, 1]) {
-    let prior = 0;
+    let prior = stationDatum;
     for (let s = -1; s < length + 1; s += 0.05) {
       const height = groundY(...point(s, r));
       assert.ok(Math.abs(height - heightAt(s)) < 0.0001);
       assert.ok(Math.abs(height - prior) < 0.005);
       prior = height;
+    }
+  }
+});
+
+import {
+  eastGrade,
+  transects,
+  ringSteps,
+  shopDatum,
+  engineeringDatum,
+  plazaDatum,
+} from "../src/east-grade.js";
+test("Davis, Ring Road, the pond, engineering and plaza keep their relative elevations", () => {
+  for (const [x, z, y] of [
+    [293.001, -32, 0],
+    [ringSteps.toe, -32, ringSteps.low],
+    [ringSteps.crest, -32, ringSteps.high],
+    [316, -140, stationDatum],
+    [302.17, 36, shopDatum],
+    [336, -126, -1.126],
+    [369, -34, engineeringDatum],
+    [454, 76, plazaDatum],
+  ]) {
+    assert.ok(
+      Math.abs(eastGrade(x, z) - y) < 0.05,
+      "elevation at " + x + "," + z,
+    );
+  }
+  for (const { z, points } of transects) {
+    for (let i = 1; i < points.length; i++) {
+      const [x, y] = points[i];
+      assert.ok(x > points[i - 1][0]);
+      const q = eastGrade(x, z);
+      if (q !== undefined)
+        assert.ok(Math.abs(y - q) < 1e-6, [x, z, y, q].join(" "));
+    }
+  }
+});
+test("both ION running lines stay on the sloping bed south of the platform", () => {
+  for (const offset of [-6.5, 0]) {
+    const line = railLine(data.rail, offset);
+    let last;
+    for (let d = line.station; d < line.station + 295; d += 0.25) {
+      const p = line.sample(d);
+      assert.ok(Math.abs(p.y - eastGrade(p.x, p.z)) < 0.003);
+      if (last) assert.ok(Math.abs(p.y - last.y) < 0.011, JSON.stringify(p));
+      last = p;
     }
   }
 });

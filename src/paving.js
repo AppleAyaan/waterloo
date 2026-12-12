@@ -1,3 +1,4 @@
+import { eastGrade, eastCut, transects as eastern } from "./east-grade.js";
 import { ShapeUtils, Vector2 } from "three";
 import {
   contours as porterRows,
@@ -53,9 +54,14 @@ export function drape(b, points, h, m, cut) {
   const chemistry = points.some(
     ([x, z]) => x >= 85 && x < 184 && z >= -142 && z <= -22,
   );
+  const across =
+    points.some(([x, z]) => x > eastCut[0][0]) &&
+    points.some(([x]) => x < eastCut[2][0]) &&
+    points.some(([, z]) => z > eastCut[0][1]) &&
+    points.some(([, z]) => z < eastCut[2][1]);
   const contours = chemistry ? chemistryRows : porterRows;
   const transects = chemistry ? chemistryX : porterX;
-  const grade = chemistry ? chemistryGrade : westGrade;
+  const grade = across ? eastGrade : chemistry ? chemistryGrade : westGrade;
   const east = transects.at(-1),
     west = transects[0],
     north = contours[0][0],
@@ -65,11 +71,12 @@ export function drape(b, points, h, m, cut) {
   const minZ = Math.min(...points.map((p) => p[1])),
     maxZ = Math.max(...points.map((p) => p[1]));
   if (
-    minX >= east ||
-    maxX <= west ||
-    minZ >= south ||
-    maxZ <= north ||
-    (minX >= 36.37 && minZ >= 163.803)
+    !across &&
+    (minX >= east ||
+      maxX <= west ||
+      minZ >= south ||
+      maxZ <= north ||
+      (minX >= 36.37 && minZ >= 163.803))
   ) {
     b.floor(points, h, m);
     return;
@@ -101,8 +108,9 @@ export function drape(b, points, h, m, cut) {
     [],
   )) {
     let tail = tri.map((i) => points[i]);
-    for (let j = 0; j < contours.length && tail.length >= 3; j++) {
-      const z = contours[j][0];
+    const count = across ? eastern.length : contours.length;
+    for (let j = 0; j < count && tail.length >= 3; j++) {
+      const z = across ? eastern[j].z : contours[j][0];
       if (z < minZ) continue;
       let row;
       [tail, row] = halves(tail, (p) => p[1] - z);
@@ -110,17 +118,33 @@ export function drape(b, points, h, m, cut) {
         patch(row);
         continue;
       }
-      for (let i = 0; i < transects.length && row.length >= 3; i++) {
-        const x = transects[i];
-        if (x < minX) continue;
+      const n = across ? eastern[j - 1].z : contours[j - 1][0],
+        dz = z - n;
+      const a = across ? eastern[j - 1].points : null,
+        c = across ? eastern[j].points : null;
+      const width = across ? c.length : transects.length;
+      for (let i = 0; i < width && row.length >= 3; i++) {
+        const x = across ? c[i][0] : transects[i];
+        const u = across ? a[i][0] : x;
+        if (Math.max(x, u) < minX) continue;
+        if (
+          i &&
+          Math.min(
+            across ? a[i - 1][0] : transects[i - 1],
+            across ? c[i - 1][0] : transects[i - 1],
+          ) > maxX
+        )
+          break;
         let slice;
-        [row, slice] = halves(row, (p) => p[0] - x);
+        [row, slice] = halves(
+          row,
+          (p) => (p[0] - x) * dz - (p[1] - z) * (x - u),
+        );
         if (!i || slice.length < 3) {
           patch(slice);
           continue;
         }
-        const dx = x - transects[i - 1],
-          dz = z - contours[j - 1][0];
+        const dx = x - (across ? a[i - 1][0] : transects[i - 1]);
         const both = halves(slice, (p) => (p[0] - x) * dz - (p[1] - z) * dx);
         patch(both[0]);
         patch(both[1]);

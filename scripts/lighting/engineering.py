@@ -5,7 +5,7 @@ levels = [.059, 4.24, 8.61, 12.98, 17.35, 21.72, 26.09]
 def emitter(u, height, v, power=8.54, tint=.325, spread=1.18):
     dx = (u-35.276)*.0755468
     dz = (v-6.12)*.07315 - 43.537
-    return (365.14+dx*.99974+dz*.0228, height, -32.37+dz*.99974-dx*.0228,
+    return (365.14+dx*.99974+dz*.0228, height+2.195, -32.37+dz*.99974-dx*.0228,
             power, tint, spread)
 
 def lights():

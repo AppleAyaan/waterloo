@@ -1,3 +1,4 @@
+import { engineeringDatum } from "./east-grade.js";
 import * as T from "three";
 import { station, rotation, levels } from "./engineering-floor";
 import { outlets } from "./directory";
@@ -75,7 +76,7 @@ function inlay(b) {
 }
 
 export function pearlSullivan(b, data) {
-  engineeringCourts(b, data);
+  engineeringCourts(b.raised(engineeringDatum), data);
   const [ground, second] = levels;
   const [x, z] = station(519, 924);
   const store = outlets.PSE[0];
@@ -108,7 +109,7 @@ export function pearlSullivan(b, data) {
   panel(
     604.61,
     248.2,
-    1.947,
+    engineeringDatum + 1.947,
     -Math.PI / 2,
     8.442,
     1.32,
@@ -134,7 +135,7 @@ export function pearlSullivan(b, data) {
   panel(
     604.18,
     475,
-    1.383,
+    engineeringDatum + 1.383,
     -Math.PI / 2,
     9.123,
     0.917,
@@ -154,7 +155,7 @@ export function pearlSullivan(b, data) {
     },
     960,
   );
-  panel(530, 965.39, 2.897, 0, 2.548, 0.334, (g, w, h) => {
+  panel(530, 965.39, engineeringDatum + 2.897, 0, 2.548, 0.334, (g, w, h) => {
     g.fillStyle = "#412354";
     g.fillRect(0, 0, w, h);
     g.font = "bold 36px Arial";

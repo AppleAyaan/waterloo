@@ -46,7 +46,8 @@ export const blackStairs = levels
   );
 
 export function e5Y(u, v, x, z, h) {
-  if (u < 35 || u >= 436 || v < -66 || v > 1097 || h < 2) return;
+  if (u < 35 || u >= 436 || v < -66 || v > 1097 || h < levels[0] + 1.941)
+    return;
   if (v > 609 && v < 635 && u >= 172 && u <= 300) {
     for (const f of blackStairs) {
       const y = f.sample(x, z, h);
@@ -79,7 +80,7 @@ export function e5Walls(walls) {
     line(second, [u, start, u, s]);
   };
   // Ground workshop, east entrance service court and the loading dock.
-  const base = walls.between(-0.815, 2.2);
+  const base = walls.between(levels[0] - 0.874, levels[0] + 2.141);
   line(
     base,
     [35, 1097, 35, -66, 199, -66, 199, -263, 436, -263, 436, 1097, 35, 1097],
@@ -186,10 +187,12 @@ export function e5Walls(walls) {
 }
 
 export function e5Location(x, z, y) {
-  if (x < 363 || x > 397 || z < -83 || z > 7 || y < 2.1) return "";
+  if (x < 363 || x > 397 || z < -83 || z > 7 || y < levels[0] + 2.041)
+    return "";
   const [u, v] = drawing(x, z);
   if (e5Y(u, v, x, z, y) === undefined) return "";
-  if (u < 68 && v >= 547 && v <= 668 && y < 5.12) return "E5 · West steps";
+  if (u < 68 && v >= 547 && v <= 668 && y < lobby + 0.88)
+    return "E5 · West steps";
   const n = Math.max(2, Math.min(6, Math.round((y - levels[0]) / 4.33) + 1));
   if (Math.abs(y - levels[n - 1]) > 0.092) return "E5 · Black stair";
   if (n === 2) {

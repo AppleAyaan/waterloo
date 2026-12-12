@@ -1,8 +1,9 @@
+import { eastGrade } from "./east-grade.js";
 import * as T from "three";
 import { canvas, PI, textures as t } from "./build";
 import { point, sin, cos } from "./island.js";
 const metal = 0x737d82;
-export function station(b) {
+export function station(b, world) {
   const angle = -Math.atan2(cos, sin);
   // The anchor wall is visible from both sides. Each wayfinding blade
   // identifies the direction of the adjacent running line.
@@ -144,7 +145,7 @@ export function station(b) {
     b.tube([x, 0.88, -81.17], [x, 0.88, -81.96], 0.054, metal);
     b.walls.add([x, -81.17], [x, -81.96], 0.036, false);
   }
-  approach(b);
+  approach(b, world);
   terminal(b);
 }
 function terminal(b) {
@@ -233,7 +234,7 @@ function terminal(b) {
   }
 }
 
-function approach(b) {
+function approach(b, world) {
   const grid = canvas(64, 64, (g) => {
     g.strokeStyle = "#2e3234";
     g.lineWidth = 2.6;
@@ -270,6 +271,77 @@ function approach(b) {
     }
     b.walls.add(a, c, 0.09, false);
   }
+  // The fences turn on different radii to clear Laurel Trail and the bank.
+  // Leave breaks for the Ring Road steps and the lower E5 approach.
+  const fence = (line) => {
+    for (let j = 1; j < line.length; j++) {
+      const a = line[j - 1],
+        c = line[j],
+        y = eastGrade(...a),
+        h = eastGrade(...c);
+      const length = Math.hypot(c[0] - a[0], c[1] - a[1]);
+      const at = (f, r) => [
+        a[0] + (c[0] - a[0]) * f,
+        y + (h - y) * f + r,
+        a[1] + (c[1] - a[1]) * f,
+      ];
+      world.face(
+        [at(0, 0.083), at(1, 0.083), at(1, 1.317), at(0, 1.317)],
+        mesh,
+        [
+          [0, 0],
+          [length, 0],
+          [length, 1.234],
+          [0, 1.234],
+        ],
+      );
+      for (const r of [0.076, 1.331])
+        world.tube(at(0, r), at(1, r), 0.042, 0x2b2d2e);
+      const n = Math.round(length / 2.83);
+      for (let k = j === 1 ? 0 : 1; k <= n; k++) {
+        const [x, y, z] = at(k / n, 0.587);
+        world.pole(x, y, z, 0.067, 1.626, 0x222527);
+        world.pole(x, y + 0.811, z, 0.076, 0.033, 0x494c49);
+      }
+      world.walls
+        .between(Math.min(y, h) - 0.486, Math.max(y, h) + 1.39)
+        .add(a, c, 0.062, false);
+    }
+  };
+  fence([
+    point(91, 6.53),
+    [332.727, -57.718],
+    [335.33, -42.63],
+    [336.62, -35.776],
+  ]);
+  fence([point(99, -6.72), [320.959, -49.6], [323.947, -35.541]]);
+  fence([
+    [337.819, -27.932],
+    [339.14, -20.538],
+    [342.996, -1.753],
+    [346.342, 10.627],
+    [350.794, 25.092],
+    [353.17, 32.295],
+  ]);
+  fence([
+    [325.102, -27.731],
+    [327.053, -16.829],
+    [330.351, -0.657],
+    [335.55, 17.832],
+    [340.984, 34.047],
+  ]);
+  fence([
+    [343.02, 40.587],
+    [347.115, 52.693],
+    [351.349, 63.628],
+    [356.743, 76.747],
+  ]);
+  fence([
+    [355.258, 38.627],
+    [359.735, 51.792],
+    [364.241, 63.399],
+    [368.787, 74.762],
+  ]);
   // Low, ribbed utility enclosure along Laurel Trail.
   const a = 0.154;
   b.box(304.03, 1.42, -119.3, 3.04, 2.83, 8, 0xbebfb4, a);

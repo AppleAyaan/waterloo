@@ -1,3 +1,4 @@
+import { eastGrade, plazaDatum } from "./east-grade.js";
 import { station, rotation, levels } from "./engineering-floor.js";
 import { engineeringHeight } from "./engineering.js";
 import { chemistryGrade } from "./chemistry-grade";
@@ -302,9 +303,10 @@ export function dress(world, models) {
         (rand() < 0.5 ? PI : 0) + rand() * 0.08 - 0.04,
         0.96 + rand() * 0.06,
         colors[Math.floor(rand() * 7)],
+        plazaDatum + 0.033,
       ]);
       world.walls.rect(x, z, 1.93, 4.55);
-      shadows.contact(x, z, 3.66, 6.44);
+      shadows.contact(x, z, 3.66, 6.44, plazaDatum + 0.041);
     }
   world.group.add(shadows.finish());
   parking.forEach((p, i) =>
@@ -476,6 +478,9 @@ export function dress(world, models) {
         z + i * Math.sin(angle),
         rand() * 6,
         0.58 + rand() * 0.45,
+        null,
+        (eastGrade(x + i * Math.cos(angle), z - i * Math.sin(angle)) ?? 0) +
+          0.033,
       ]);
     placeCopies(world, models[3], beds, 1.67);
   }

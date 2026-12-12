@@ -18,6 +18,8 @@ On phones, rotate to landscape. Move or steer with the left stick and look aroun
 
 ## Engineering 3, 5 and 7
 
+From the Davis stop, follow Ring Road south. Take the crossing beside the planter and climb onto Laurel Trail. Continue straight across the tracks to the long E5 stairs. [See the approach and platform](docs/views.md#eastern-approach).
+
 At Engineering 3, enter the narrow tower below the bridge. Go through the dark door past the elevator and take the right-hand flight. Turn back on the half landing, repeat once at the next level and take the black door onto the glass bridge. At the far end, pass the red teaching wall and the benches to reach level 3 of E5. Both sides of the bend stay open, as do the paths below the bridge.
 
 From Engineering 5 on the map, follow the middle lane up both outdoor flights and through the west doors. This is level 2. Turn left at the touch table to look down into the student design bays. The four black stairs go up to 6. Walk around the lift side of the opening to start the next flight. At the top of each flight you can cross into E7, or take the parallel links off the north and south corridors. At lobby level, use the doors beyond the stair to reach the event hall.

@@ -1,3 +1,9 @@
+import {
+  eastGrade,
+  shopDatum,
+  engineeringDatum,
+  plazaDatum,
+} from "./east-grade.js";
 import { perimeter as studentPerimeter } from "./student-floor.js";
 import { chemistry } from "./chemistry";
 import { quantum } from "./quantum";
@@ -202,6 +208,14 @@ export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S") continue;
+    // The DC bus shelter and the small service cabinet on Laurel Trail
+    // are both tagged as buildings. Their open sides matter on foot.
+    if (
+      !code &&
+      ((p[0][0] === 283.45 && p[0][1] === -66.94) ||
+        (p[0][0] === 320.69 && p[0][1] === -45.46))
+    )
+      continue;
     if (code === "B2" || code === "LIB") continue;
     if (code === "C2") {
       chemistry(b, data);
@@ -249,7 +263,7 @@ export function architecture(b, data) {
     if (name === "Univ of Waterloo Interlocking") continue;
     if (!code && plazaShell(name, p)) continue;
     if (!code && p.some(([x, z]) => x > 422 && x < 467 && z > 40 && z < 62)) {
-      shops(b);
+      shops(b.raised(plazaDatum));
       continue;
     }
     if (code === "SLC") slc(b);
@@ -264,6 +278,7 @@ export function architecture(b, data) {
         Math.min(+levels || { PAC: 3, SCH: 3, HH: 4 }[code] || 2, 19),
         code,
         material,
+        eastGrade(...p[0]) ?? 0,
       );
   }
   b.box(83.72, 9.3, 38.36, 23.3, 4.1, 17.52, 0x998578);
@@ -302,7 +317,7 @@ export function architecture(b, data) {
       [322.46, 44.84],
       [304.54, 44.84],
     ],
-    0.031,
+    0.031 + shopDatum,
     tx.path,
   );
   b.sign(
@@ -338,13 +353,14 @@ export function architecture(b, data) {
     for (let i = 1; i < path.length; i++) {
       const a = path[i - 1],
         c = path[i];
-      b.line(a, c, 7.6, 3.7, 4.2, 0xb4d1dc, tx.windows);
-      for (const h of [5.5, 9.7]) b.line(a, c, h, 4, 0.28, white);
+      const datum = a[0] > 400 ? engineeringDatum : 0;
+      b.line(a, c, datum + 7.6, 3.7, 4.2, 0xb4d1dc, tx.windows);
+      for (const h of [5.5, 9.7]) b.line(a, c, h + datum, 4, 0.28, white);
       const n = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 2);
       for (let j = 0; j < n; j++)
         b.box(
           a[0] + ((c[0] - a[0]) * j) / n,
-          7.6,
+          datum + 7.6,
           a[1] + ((c[1] - a[1]) * j) / n,
           0.1,
           4.2,
@@ -353,6 +369,6 @@ export function architecture(b, data) {
           -Math.atan2(c[1] - a[1], c[0] - a[0]),
         );
     }
-  arcades(b);
+  arcades(b.raised(plazaDatum));
   places.forEach((p) => landmark(b, p));
 }

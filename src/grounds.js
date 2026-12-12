@@ -1,3 +1,12 @@
+import { trailEntrance } from "./ring-trail";
+import { engineeringHeight } from "./engineering";
+import {
+  eastCut,
+  eastGrade,
+  plazaDatum,
+  transects as eastern,
+} from "./east-grade";
+import { serviceGrade } from "./service-grade";
 import { laneCut } from "./service-grade";
 import { distanceBatches } from "./detail";
 import { fixedBounds } from "./static-bounds";
@@ -32,6 +41,74 @@ export function width(type) {
       platform: 4,
     }[type] || 2.45
   );
+}
+// The track bed, trail and bus bays bend at different rates. The
+// northwest–southeast splits are shared with eastGrade and drape().
+function eastBank(b) {
+  for (let j = 1; j < eastern.length; j++) {
+    const { z: n, points: a } = eastern[j - 1],
+      { z: s, points: c } = eastern[j];
+    for (let i = 1; i < a.length; i++) {
+      if (i <= 2 && n >= laneCut[0][1] && s <= laneCut[3][1]) continue;
+      const p = [
+        [a[i - 1], n],
+        [a[i], n],
+        [c[i], s],
+        [c[i - 1], s],
+      ].map(([[x, y], z]) => [x, y - 0.018, z]);
+      const bank = i > 6 && i <= 11 && s >= -161.08 && s <= -42.18;
+      const finish = bank
+        ? i === 9 && s < -80
+          ? tx.streambed
+          : tx.humus
+        : tx.grass;
+      b.face(
+        p,
+        finish,
+        p.map(([x, , z]) => [x, z]),
+        [0, 2, 1, 0, 3, 2],
+      );
+    }
+  }
+}
+// Subdivide curbs and painted lines where the lane changes slope.
+// A single horizontal box would disappear into the uphill pavement.
+function roadLine(b, a, c, y, w, h, colour) {
+  if (
+    Math.max(a[0], c[0]) < eastCut[0][0] ||
+    Math.min(a[0], c[0]) > eastCut[2][0] ||
+    Math.min(a[1], c[1]) > eastCut[2][1] ||
+    Math.max(a[1], c[1]) < eastCut[0][1]
+  ) {
+    b.line(a, c, y, w, h, colour);
+    return;
+  }
+  const dx = c[0] - a[0],
+    dz = c[1] - a[1],
+    len = Math.hypot(dx, dz);
+  const mx = (a[0] + c[0]) / 2,
+    mz = (a[1] + c[1]) / 2;
+  const l = eastGrade(...a) ?? 0,
+    r = eastGrade(...c) ?? 0;
+  if (
+    len > 8 ||
+    (len > 0.15 && Math.abs((eastGrade(mx, mz) ?? 0) - (l + r) / 2) > 0.004)
+  ) {
+    roadLine(b, a, [mx, mz], y, w, h, colour);
+    roadLine(b, [mx, mz], c, y, w, h, colour);
+  } else
+    b.box(
+      mx,
+      y + (l + r) / 2,
+      mz,
+      Math.hypot(len, r - l) + 0.003,
+      h,
+      w,
+      colour,
+      -Math.atan2(dz, dx),
+      0,
+      Math.atan2(r - l, len),
+    );
 }
 function road(b, p, t) {
   const w = width(t),
@@ -116,6 +193,14 @@ function road(b, p, t) {
       dz = v - z,
       len = Math.hypot(dx, dz);
     if (len < 0.08) continue;
+    if (
+      Math.abs(mz + 31.66) < 1.3 &&
+      mx > 295 &&
+      mx < 348.97 &&
+      (t === "steps" || t === "footway")
+    )
+      continue;
+
     if (t === "footway" && mx > 5.8 && mx < 27 && mz > 143 && mz < 216) {
       if (
         (x === 22.27 && z === 187.84) ||
@@ -161,9 +246,13 @@ function road(b, p, t) {
     );
     if (t === "unclassified" && mz > 21 && mz < 102 && mx < -49 && mx > -71)
       continue;
+    // Centre stripe and curbs stop at the three zebra crossings.
+    if (t === "unclassified" && mx > 299 && mx < 309 && mz > -38.5 && mz < -16)
+      continue;
     if (w >= 7) {
-      b.line([x, z], [u, v], 0.022, 0.09, 0.014, 0xdba94e);
+      roadLine(b, [x, z], [u, v], 0.022, 0.09, 0.014, 0xdba94e);
       for (const s of [1, -1]) {
+        if (mx > 291 && mx < 296 && mz < -57 && mz > -65 && s * c < 0) continue; // DC bus bay
         if (
           t === "unclassified" &&
           mx > 318 &&
@@ -172,7 +261,8 @@ function road(b, p, t) {
           mz < 49
         ) {
           if (s < 0 && mz > 35) {
-            b.line(
+            roadLine(
+              b,
               [323.931, 49.73],
               [u - c, v + a],
               0.038,
@@ -184,7 +274,8 @@ function road(b, p, t) {
           }
           if (mz < 35) continue;
         }
-        b.line(
+        roadLine(
+          b,
           [x + s * c, z - s * a],
           [u + s * c, v - s * a],
           0.038,
@@ -197,7 +288,12 @@ function road(b, p, t) {
   }
 }
 function bench(b, x, z) {
-  const y = westGrade(x, z) ?? chemistryGrade(x, z) ?? 0;
+  const y =
+    westGrade(x, z) ??
+    chemistryGrade(x, z) ??
+    serviceGrade(x, z) ??
+    eastGrade(x, z) ??
+    0;
   b.contact(x, z, 3.2, 1.34, y + 0.041);
   for (let i = 0; i < 6; i++)
     b.box(x, y + 0.48, z - 0.24 + 0.094 * i, 1.9, 0.065, 0.078, 0x925333);
@@ -238,7 +334,7 @@ export function outdoors(data) {
       hillCut,
       lowerCut,
       chemistryCut,
-      laneCut,
+      eastCut,
       basementCut,
       apronCut,
       shore,
@@ -246,16 +342,18 @@ export function outdoors(data) {
       qAuditorium,
     ],
   );
+  eastBank(b);
   for (const p of data.water) {
-    b.floor(p, 0.002, tx.water);
+    b.floor(p, p[0][0] === 324.64 ? -0.971 : 0.002, tx.water);
     b.walls.poly(p);
   }
   laurel(b, data, shore);
   northwest(b);
   for (const p of data.lots) if (p[0][0] !== 22.32) drape(b, p, 0.006, tx.road);
   for (const [t, p] of data.paths) road(b, p, t);
-  plazaFloor(b);
-  b.floor(
+  plazaFloor(b.raised(plazaDatum));
+  drape(
+    b,
     [
       [237, -117.95],
       [241.03, -116.41],
@@ -271,7 +369,7 @@ export function outdoors(data) {
     tx.court,
   );
   for (let x = 246; x < 280; x += 8)
-    b.line([x, -111.9], [x, -105.5], 0.035, 0.094, 0.005, 0x94806c);
+    roadLine(b, [x, -111.9], [x, -105.5], 0.035, 0.094, 0.005, 0x94806c);
   for (let x of [244, 254, 266]) {
     b.box(x, 0.039, -110.7, 0.47, 0.01, 0.47, 0x505455);
     for (let i = 0; i < 8; i++)
@@ -284,16 +382,17 @@ export function outdoors(data) {
       [470, 66],
       [437, 66],
     ],
-    0.028,
+    plazaDatum + 0.028,
     tx.path,
   );
   libraryGarden(data);
   for (const [x, z] of data.benches) bench(b, x, z);
   for (const [x, z] of data.lights) {
     if (x === 334.15 && z === 47.06) continue; // Hooked arm at the E3 loading crossing
-    b.pole(x, 2.52, z, 0.12, 5, 0x303535);
-    b.pole(x, 5.1, z, 0.53, 0.23, 0xfdf5d4);
-    b.pole(x, 5.24, z, 0.71, 0.085, 0x273033);
+    const grade = eastGrade(x, z) ?? 0;
+    b.pole(x, grade + 2.52, z, 0.12, 5, 0x303535);
+    b.pole(x, grade + 5.1, z, 0.53, 0.23, 0xfdf5d4);
+    b.pole(x, grade + 5.24, z, 0.71, 0.085, 0x273033);
     b.walls.add([x, z], [x, z], 0.085);
   }
   for (let i = 0; i < 9; i++) {
@@ -327,8 +426,9 @@ export function outdoors(data) {
     [-129.07, -169.33],
   ]) {
     data.trees.push([x, z]);
-    b.contact(x, z, 5.8, 5.35);
+    b.contact(x, z, 5.8, 5.35, (eastGrade(x, z) ?? 0) + 0.041);
   }
+  trailEntrance(b, data);
   architecture(b, data);
   const track = train(b, data);
   const group = b.finish();
@@ -376,7 +476,17 @@ export function forest(world, data, models) {
     const m = new T.Matrix4()
       .makeRotationY(angle ?? rand() * PI * 2)
       .scale(new T.Vector3().setScalar(size ?? 0.59 + rand() * 0.42))
-      .setPosition(x, westGrade(x, z) ?? chemistryGrade(x, z) ?? 0, z);
+      .setPosition(
+        x,
+        x > 345 && x < 367 && z > -28 && z < 17
+          ? engineeringHeight(x, z)
+          : (westGrade(x, z) ??
+              chemistryGrade(x, z) ??
+              serviceGrade(x, z) ??
+              eastGrade(x, z) ??
+              0),
+        z,
+      );
     groups.get(k).push(m);
     const base = m.elements[13];
     world.walls

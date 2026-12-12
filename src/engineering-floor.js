@@ -1,3 +1,4 @@
+import { engineeringDatum } from "./east-grade.js";
 import { flight, stairEdges } from "./levels.js";
 
 // Perkins&Will plans. Stations are measured on the 2000 px drawings
@@ -25,7 +26,8 @@ export function drawing(x, z) {
   const [a, b] = planPoint(x, z);
   return [35.276 + (a - 365.14) / dx, 6.12 + (b + 75.907) / dz];
 }
-export const levels = [0.059, 4.24, 8.61, 12.98, 17.35, 21.72, 26.09];
+export const localLevels = [0.059, 4.24, 8.61, 12.98, 17.35, 21.72, 26.09];
+export const levels = localLevels.map((y) => engineeringDatum + y);
 const [ground, second] = levels;
 const north = Math.PI,
   east = Math.PI / 2,
@@ -194,7 +196,7 @@ export function e7Walls(walls) {
     for (let k = 2; k < p.length; k += 2)
       layer.add(station(p[k - 2], p[k - 1]), station(p[k], p[k + 1]), r, high);
   };
-  const full = walls.between(-0.815, 1.24);
+  const full = walls.between(ground - 0.874, ground + 1.181);
   line(full, [435, -255, 435, 102]);
   line(full, [435, -255, 415, -255]);
   for (const u of [507, 565]) full.add(station(u, 94), station(u, 94), 0.081);
@@ -314,8 +316,8 @@ export const eventTables = [716, 757, 798, 839, 880, 921, 962, 1003].flatMap(
 export function e7Y(u, v, x, z, h) {
   if (u < 436 || u > 1008 || v < 6 || v > 1254) return;
   if (u < 601 && (v < 44 || v > 1045)) return;
-  if (u < 601 && h < 1.84 && (v < 102 || v > 1007)) return;
-  if (u > 947 && v > 555 && v < 685 && h < 1.84) return;
+  if (u < 601 && h < ground + 1.781 && (v < 102 || v > 1007)) return;
+  if (u > 947 && v > 555 && v < 685 && h < ground + 1.781) return;
   if (u > 472 && u < 592 && v > 392 && v < 767) {
     for (const f of redFlights) {
       const value = f.sample(x, z, h);
