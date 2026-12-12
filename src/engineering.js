@@ -25,19 +25,36 @@ export const rise = 4.24,
   ];
 export const north = -36.74,
   south = -27.94;
+// The cycle apron is cut into the slope. Keep the front lip on the
+// crossing's surveyed edge, then carry that level back under each hoop.
+export const bikePad = [340.25, 341.225, 343.42, 343.828, 345.777, 347.02].map(
+  (x) => {
+    const z = -35.3 + ((x - 338.15) * (north + 35.3)) / 9.5;
+    return [x, eastGrade(x, z) - engineeringDatum, z];
+  },
+);
+export const bikeWall = -39.061;
 const unit = (t) => Math.max(0, Math.min(1, t));
 export const stairs = (x) =>
   flights.reduce(
     (sum, [a, b]) => sum + (rise / 2) * unit((x - a) / (b - a)),
     0,
   );
+// NRCan ground sections south of the west stair. The paths converge at
+// the head of the long return under the bridge.
 // [z, toe, lower walk grade, crest, upper walk grade, east retaining edge, path edge]
+export const returnRise = 1.414;
 export const bank = [
   [south, 355.96, 0.032, 361.36, rise, 365.25, 348.33],
   [-25.62, 355.916, 0.033, 361.35, 4.122, 365.31, 348.998],
-  [-3.18, 358.68, 1.05, 361.26, 2.99, 365.83, 356.13],
-  [8.48, 359.91, 1.66, 361.18, 2.4, 366.09, 357.36],
-  [17.1, 360.42, 2, 361.25, 2, 363.85, 357.87],
+  [-20, 355.661, 0.277, 361.34, 3.863, 365.43, 350.86],
+  [-15, 355.932, 0.491, 361.32, 3.562, 365.56, 352.41],
+  [-10, 356.82, 0.773, 361.29, 3.221, 365.67, 354.02],
+  [-3.18, 358.68, 1.112, 361.26, 2.743, 365.83, 356.13],
+  [4.98, 359.63, 1.467, 361.21, 2.124, 366.03, 356.99],
+  [8.48, 359.91, 1.544, 361.18, 1.962, 366.09, 357.36],
+  [12.79, 360.18, 1.51, 361.215, 1.705, 365.02, 357.615],
+  [17.1, 360.42, returnRise, 361.25, returnRise, 363.87, 357.87],
 ];
 export const foot = (z) => 362.16 - 0.88 * unit((z - 17.1) / 18.16);
 export function engineeringHeight(x, z, height = 0) {
@@ -52,13 +69,30 @@ export function engineeringHeight(x, z, height = 0) {
   const shop = phoSurface(x, z) ?? westSurface(x, z) ?? courtSurface(x, z);
   if (shop !== undefined) return shop;
   const base = (eastGrade(x, z) ?? 0) + crossingRise(x, z);
+  if (
+    z >= bikeWall &&
+    z <= bikePad[0][2] &&
+    x >= bikePad[0][0] &&
+    x <= bikePad.at(-1)[0]
+  ) {
+    for (let i = 1; i < bikePad.length; i++) {
+      const [a, h, n] = bikePad[i - 1],
+        [b, k, s] = bikePad[i];
+      if (x > b) continue;
+      const t = (x - a) / (b - a);
+      if (z <= n + t * (s - n)) return engineeringDatum + h + t * (k - h);
+      break;
+    }
+  }
   if (x < 345 || x > 367 || z < north || z > 35.26) return base;
   return engineeringDatum + westWalk(x, z, base - engineeringDatum);
 }
 function westWalk(x, z, rest) {
   if (z <= south) return x < 365.4 && x >= flights[0][0] ? stairs(x) : rest;
-  if (z >= 17.1)
-    return Math.abs(x - foot(z)) <= 1.71 ? 2 * unit((35.26 - z) / 18.16) : rest;
+  if (z > 17.1)
+    return Math.abs(x - foot(z)) <= 1.71
+      ? returnRise * unit((35.26 - z) / 18.16)
+      : rest;
   for (let i = 1; i < bank.length; i++) {
     const a = bank[i - 1],
       b = bank[i];

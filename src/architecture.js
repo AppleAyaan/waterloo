@@ -282,7 +282,7 @@ export function architecture(b, data) {
       continue;
     }
     if (code === "E5") {
-      engineeringWest(b);
+      engineeringWest(b, data);
       engineeringWalls(b.walls);
       continue;
     }

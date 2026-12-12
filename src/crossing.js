@@ -2,7 +2,19 @@ import { drape } from "./paving";
 import { eastGrade, engineeringDatum, shopDatum } from "./east-grade.js";
 import { columns } from "./skywalk-floor.js";
 import { PI, textures as t } from "./build";
-import { bank, foot, rise, flights, north, south, stairs } from "./engineering";
+import {
+  bank,
+  bikePad,
+  bikeWall,
+  engineeringHeight,
+  foot,
+  rise,
+  returnRise,
+  flights,
+  north,
+  south,
+  stairs,
+} from "./engineering";
 const graphite = 0x303a40,
   ivory = 0xe2dfd3;
 
@@ -274,7 +286,7 @@ export function skywalk(world) {
   }
 }
 const steel = 0x737b7e;
-export function engineeringWest(world) {
+export function engineeringWest(world, data) {
   const b = world.raised(engineeringDatum);
   const center = (north + south) / 2,
     width = south - north;
@@ -287,45 +299,74 @@ export function engineeringWest(world) {
       vertices.map(([x, y, z]) => [x, z + y * 0.34]),
     );
   }
-  function retaining(a, c, cap = 0.12) {
-    const [x, h, z] = a,
-      [u, k, v] = c,
-      length = Math.hypot(u - x, v - z);
-    b.face(
-      [
-        [x, -0.04, z],
-        [x, h + cap, z],
-        [u, k + cap, v],
-        [u, -0.04, v],
-      ],
-      t.stone,
-      [
-        [0, 0],
-        [0, h + cap],
-        [length, k + cap],
-        [length, 0],
-      ],
-    );
-    b.tube([x, h + cap, z], [u, k + cap, v], 0.118, concrete);
-    b.walls.between(-0.65, 4.72).add([x, z], [u, v], 0.086);
-  }
-  function rail(a, c) {
-    const [x, y, z] = a,
-      [u, k, v] = c;
-    b.tube([x, y + 0.97, z], [u, k + 0.97, v], 0.056, steel);
-    const count = Math.ceil(Math.hypot(u - x, v - z) / 1.66);
-    for (let j = 0; j <= count; j++) {
-      const r = j / count;
-      b.pole(
-        x + r * (u - x),
-        y + (k - y) * r + 0.461,
-        z + (v - z) * r,
-        0.049,
-        1.055,
-        steel,
+  // The first line is the edge of the walk. The second follows it across
+  // the thickness of the pour. Close the two ends and run the coping across
+  // the full section, including where the walk meets a flight.
+  function retaining(line, dx, dz, cap = 0) {
+    const [a, c] = line;
+    const reverse = (c[0] - a[0]) * dz > (c[2] - a[2]) * dx;
+    const front = line.map(([x, h, z]) => [x, h + cap, z]);
+    if (reverse) front.reverse();
+    const back = front.map(([x, h, z]) => [x + dx, h, z + dz]);
+    const thickness = Math.hypot(dx, dz);
+    function panel([x, h, z], [u, k, v]) {
+      const width = Math.hypot(u - x, v - z);
+      const bottom =
+        Math.min(
+          0,
+          eastGrade(x, z) - engineeringDatum,
+          eastGrade(u, v) - engineeringDatum,
+        ) - 0.083;
+      b.face(
+        [
+          [x, bottom, z],
+          [u, bottom, v],
+          [u, k, v],
+          [x, h, z],
+        ],
+        t.stone,
+        [
+          [0, bottom],
+          [width, bottom],
+          [width, k],
+          [0, h],
+        ],
       );
     }
-    b.walls.between(-0.65, 4.72).add([x, z], [u, v], 0.037, false);
+    for (let i = 1; i < line.length; i++) {
+      const p = front[i - 1],
+        q = front[i];
+      panel(p, q);
+      panel(back[i], back[i - 1]);
+      surface(p, q, back[i], back[i - 1], t.pebbled);
+      const mid = ([x, , z]) => [x + dx / 2, z + dz / 2];
+      const h = Math.max(p[1], q[1]);
+      b.walls
+        .between(-1.03, h + 0.22)
+        .add(mid(p), mid(q), thickness / 2, h > 0.7);
+    }
+    panel(back[0], front[0]);
+    panel(front.at(-1), back.at(-1));
+  }
+  function rail(line) {
+    for (let i = 1; i < line.length; i++) {
+      const [x, y, z] = line[i - 1],
+        [u, k, v] = line[i];
+      b.tube([x, y + 0.97, z], [u, k + 0.97, v], 0.056, steel);
+      const count = Math.ceil(Math.hypot(u - x, v - z) / 1.66);
+      for (let j = i === 1 ? 0 : 1; j <= count; j++) {
+        const r = j / count;
+        b.pole(
+          x + r * (u - x),
+          y + (k - y) * r + 0.461,
+          z + (v - z) * r,
+          0.049,
+          1.055,
+          steel,
+        );
+      }
+      b.walls.between(-0.65, 4.72).add([x, z], [u, v], 0.037, false);
+    }
   }
   const tread = (from, to, z, w, h) => {
     b.box((from + to) / 2, h / 2, z, to - from, h, w, concrete);
@@ -337,45 +378,103 @@ export function engineeringWest(world) {
       tread(x, x + 0.35, center, width, stairs(x + 0.35));
     }
   tread(355.08, 357.16, center, width, rise / 2);
-  tread(361.36, 365.19, center, width, rise);
-  const xs = [350.88, 355.08, 357.16, 361.36, 365.12];
-  for (let i = 1; i < xs.length; i++) {
-    const a = xs[i - 1],
-      c = xs[i];
-    // The retaining cheek ends at the glass. The diagonal footpath on its
-    // north side remains at grade, all the way back to the service entrance.
-    retaining([a, stairs(a), north - 0.08], [c, stairs(c), north - 0.08], 0.29);
-    if (i !== 4)
-      retaining(
-        [a, stairs(a), south + 0.052],
-        [c, stairs(c), south + 0.052],
-        0.163,
-      );
-    for (const z of [
-      north + 0.2,
-      center - width / 6,
-      center + width / 6,
-      south - 0.2,
-    ])
-      if (i !== 4) rail([a, stairs(a), z], [c, stairs(c), z]);
+  tread(361.36, 365.25, center, width, rise);
+  const xs = [350.88, 355.08, 357.16, 361.36];
+  // Two levels of cast concrete enclose the bed beside the first flight.
+  // The diagonal path passes the outside of the planter at ground level.
+  const bed = -38.61;
+  retaining(
+    [
+      [350.88, 0.884, north],
+      [352.07, 0.884, north],
+      [355.08, 2.439, north],
+      [357.16, 2.439, north],
+      [361.36, 4.981, north],
+      [365.16, 4.981, north],
+    ],
+    0,
+    -0.247,
+  );
+  retaining(
+    [
+      [350.88, 0.884, bed],
+      [352.07, 0.884, bed],
+      [355.08, 2.439, bed],
+    ],
+    0,
+    -0.247,
+  );
+  for (const [x, h, dx] of [
+    [350.88, 0.884, 0.225],
+    [355.08, 2.439, -0.225],
+  ]) {
+    retaining(
+      [
+        [x, h, bed - 0.012],
+        [x, h, north - 0.235],
+      ],
+      dx,
+      0,
+    );
   }
-  // Paved base at the bike hoops and the lower north path.
   b.floor(
     [
-      [348.35, -39.29],
-      [353.82, -42.23],
-      [357.98, -40.15],
-      [360.82, -37.01],
-      [350.88, -36.68],
+      [350.88, bed],
+      [355.08, bed],
+      [355.08, north],
+      [350.88, north],
     ],
-    0.043,
-    t.path,
+    0.789,
+    t.humus,
+  );
+  retaining(
+    xs.map((x) => [x, stairs(x), south]),
+    0,
+    0.206,
+    0.211,
+  );
+  for (const z of [north + 0.138, -33.664, -29.864, south + 0.015]) {
+    rail(xs.map((x) => [x, stairs(x), z]));
+  }
+  // Bike hoops run along the crossing, below the planter and west of
+  // the diagonal walk. The pad is level across each pair of wheels.
+  for (let i = 1; i < bikePad.length; i++) {
+    const [x, y, z] = bikePad[i - 1],
+      [u, k, v] = bikePad[i];
+    surface(
+      [x, y + 0.043, z],
+      [u, k + 0.043, v],
+      [u, k + 0.043, bikeWall],
+      [x, y + 0.043, bikeWall],
+    );
+  }
+  retaining(
+    bikePad.map(([x, y]) => [x, y, bikeWall]),
+    0,
+    -0.224,
+    0.933,
+  );
+  const [first, h, edge] = bikePad[0];
+  const [last, , endLip] = bikePad.at(-1);
+  b.wall([last, endLip], [last, bikeWall], -0.125, 0.168, t.pebbled);
+  retaining(
+    [
+      [first, h, bikeWall],
+      [first, h, edge],
+    ],
+    -0.167,
+    0,
+    0.074,
   );
   for (let i = 0; i < 6; i++) {
-    const x = 351.07 + i * 1.01;
-    for (const z of [-38.24, -37.49]) b.pole(x, 0.448, z, 0.051, 0.81, steel);
-    b.tube([x, 0.85, -38.24], [x, 0.85, -37.49], 0.053, steel);
-    b.walls.between(-0.65, 4.72).add([x, -38.24], [x, -37.49], 0.035, false);
+    const x = 340.97 + i * 1.01;
+    const y = engineeringHeight(x, -37.85) - engineeringDatum;
+    for (const z of [-38.24, -37.49])
+      b.pole(x, y + 0.448, z, 0.051, 0.81, steel);
+    b.tube([x, y + 0.85, -38.24], [x, y + 0.85, -37.49], 0.053, steel);
+    b.walls
+      .between(y - 0.16, y + 1.07)
+      .add([x, -38.24], [x, -37.49], 0.035, false);
   }
   for (const x of [351.08, 352.1, 353.12, 354.14, 355.16]) {
     for (const z of [-27.28, -26.52]) b.pole(x, 0.436, z, 0.051, 0.81, steel);
@@ -395,45 +494,98 @@ export function engineeringWest(world) {
     0.038,
     t.path,
   );
-  for (let i = 1; i < bank.length; i++) {
-    const section = ([z, l, h, r, y, e, west]) => [
-      [west, h, z],
-      [l, h, z],
-      [r, y, z],
-      [e, y, z],
-    ];
-    const a = section(bank[i - 1]),
-      c = section(bank[i]);
+  // The planted verge outside the concrete cheek. The two square-edged
+  // beds sit between the west curtain wall and the diagonal service walk.
+  data.trees.push(
+    [351.18, -40.33, 1, 0.463, 1.48],
+    [359.46, -47.48, 0, 0.357, -0.67],
+  );
+  for (const [x, z] of [
+    [356.619, -44.429],
+    [362.47, -50.36],
+  ]) {
+    const angle = 0.821;
+    b.box(x, 0.149, z, 1.98, 0.302, 1.385, concrete, angle);
+    b.box(x, 0.304, z, 1.629, 0.023, 1.026, 0x615844, angle);
+    b.walls
+      .between(-0.1, 0.506)
+      .add([x - 0.54, z + 0.582], [x + 0.54, z - 0.582], 0.659, false);
+  }
+  for (let i = 0; i < 9; i++) {
+    const x = 346.243 + 0.946 * i,
+      z = -40.267 - 0.9075 * i;
+    world.box(
+      x,
+      eastGrade(x, z) + 0.03,
+      z,
+      0.643,
+      0.304,
+      0.558,
+      0xa39d8c,
+      0.88 + 0.2 * Math.sin(i * 4),
+    );
+  }
+  const sections = bank.map(([z, l, h, r, y, e, west]) => [
+    [west, h, z],
+    [l, h, z],
+    [r, y, z],
+    [e, y, z],
+  ]);
+  for (let i = 1; i < sections.length; i++) {
+    const a = sections[i - 1],
+      c = sections[i];
     for (let j = 0; j < 3; j++)
       surface(a[j], c[j], c[j + 1], a[j + 1], j === 1 ? t.grass : t.path);
-    retaining(a[0], c[0], 0.043);
-    retaining(a[3], c[3], 0.08);
-    if (i === bank.length - 1) rail(a[2], [361.215, 2.2, 12.79]);
-    else rail(a[2], c[2]);
   }
-  for (let i = 0; i < 16; i++) {
-    const z = 17.1 + 1.135 * i,
-      x = foot(z + 0.5675),
-      h = 2 - i / 8;
-    b.box(x, h / 2, z + 0.5675, 3.42, h, 1.135, concrete);
-    b.box(x, h + 0.004, z + 1.086, 3.31, 0.009, 0.054, 0x81796e);
+  retaining(
+    sections.map((s) => s[0]),
+    -0.166,
+    0,
+    0.072,
+  );
+  retaining(
+    sections.map((s) => s[3]),
+    0.174,
+    0,
+    0.078,
+  );
+  rail(sections.slice(0, -1).map((s) => s[2]));
+
+  // Keep the landing closed across the full end of the bank. The only
+  // opening is the stair continuing south under the E3 link.
+  const end = sections.at(-1);
+  retaining([end[0], [foot(17.1) - 1.71, returnRise, 17.1]], 0, 0.194, 0.127);
+  const count = 12,
+    going = 18.16 / count;
+  for (let i = 0; i < count; i++) {
+    const z = 17.1 + going * i,
+      v = z + going,
+      a = foot(z),
+      c = foot(v),
+      y = returnRise * (1 - i / count);
+    surface(
+      [a - 1.71, y, z],
+      [c - 1.71, y, v],
+      [c + 1.71, y, v],
+      [a + 1.71, y, z],
+      t.pebbled,
+    );
+    b.line(
+      [c - 1.71, v],
+      [c + 1.71, v],
+      y - returnRise / (2 * count),
+      0.032,
+      returnRise / count,
+      concrete,
+    );
+    b.box(c, y + 0.004, v - 0.049, 3.31, 0.009, 0.054, 0x81796e);
   }
   for (const s of [-1, 1]) {
-    const a = [362.16 + 1.78 * s, 2, 17.1],
-      c = [361.28 + 1.78 * s, 0, 35.26];
-    retaining(a, c, 0.16);
-    rail(a, c);
+    const line = [
+      [foot(17.1) + 1.71 * s, returnRise, 17.1],
+      [foot(35.26) + 1.71 * s, 0, 35.26],
+    ];
+    retaining(line, 0.203 * s, 0, 0.16);
+    rail(line);
   }
-  // Fill the narrow triangular return at the shared landing.
-  b.floor(
-    [
-      [357.87, 17.1],
-      [363.85, 17.1],
-      [363.87, 17.16],
-      [360.45, 17.16],
-    ],
-    1.996,
-    t.path,
-  );
-  b.walls.between(-0.65, 4.72).add([357.87, 17.1], [360.45, 17.1], 0.05);
 }

@@ -300,7 +300,7 @@ export function trailEntrance(b, data) {
     [309.892, -52.3, 0.648, 1.859, 1],
     [357.633, -20.85, 0.486, 0.41, 1],
     [358.827, -10.46, 0.404, 1.28, 1],
-    [356.15, -8.921, 0.529, -1.39, 1],
+    [354.984, -3.112, 0.529, -1.39, 1],
   ]) {
     // The last three trees sit on the E5 bank. The planted bank has
     // its own elevations above the east-campus datum.
