@@ -71,7 +71,7 @@ python3 scripts/map.py
 
 ## Walk-through entrances
 
-Approach MC on foot from the Rock Garden, pink tie stair or northwest landing. Each doorway opens to its own second-floor approach. Use the stairs prompt at the south cross-corridor to reach level 3. Returning places you at the same junction. Other buildings still use interaction prompts. Stair heights and moving leaves are game adaptations. See [interior sources](public/credits.md#mc-interior-study).
+Approach MC on foot from the Rock Garden, pink tie stair or northwest landing. Each doorway opens to its own second-floor approach. Use the stairs prompt at the south cross-corridor to reach level 3. Returning places you at the same junction. Several buildings still use interaction prompts. Stair heights and moving leaves are game adaptations. See [interior sources](public/credits.md#mc-interior-study).
 
 ## Comparing views
 
@@ -80,3 +80,7 @@ Run `node scripts/street-view.mjs 'EXPANDED_GOOGLE_MAPS_URL'` with a Street View
 ### East campus walks
 
 Travel to Engineering 5 for the two west stair flights. The lower walk branches north at the foot of the stair. The upper walk bends south towards the bridge. At Pearl Sullivan Engineering, walk straight through either set of south doors to explore the atrium and take the cross corridor out to the east. The upper flights are scenery. The ION destination starts on the central platform. Use the north ramp for the bus platforms and the south ramp for Laurel Trail. See the [editable station](models/ION.blend) and [building catalogue](models/README.md).
+
+## Health on foot
+
+Travel to Health Expansion and walk in from Ring Road. The elevated section of the promenade has steps into the courtyard. Continue to the foyer for Starbucks and Rolltation. The public route bends into B.C. Matthews Hall and continues to its southeast and north entrances. The narrow path below the Hallman link leads to the south EXP door. See the [source notes](public/credits.md#health-complex) for the portions represented.

@@ -207,18 +207,18 @@ export function outdoors(data) {
 export function forest(world, data, models) {
   const groups = new Map();
   const trees = data.trees;
-  for (const [x, z] of trees) {
+  for (const [x, z, species, size] of trees) {
     if (x === 9.95 && z === -148.89) continue;
     const k =
       Math.floor(x / 70) +
       "," +
       Math.floor(z / 70) +
       "," +
-      Math.floor(rand() * 3);
+      (species ?? Math.floor(rand() * 3));
     if (!groups.has(k)) groups.set(k, []);
     const m = new T.Matrix4()
       .makeRotationY(rand() * PI * 2)
-      .scale(new T.Vector3().setScalar(0.59 + rand() * 0.42))
+      .scale(new T.Vector3().setScalar(size ?? 0.59 + rand() * 0.42))
       .setPosition(x, 0, z);
     groups.get(k).push(m);
     world.walls.add([x, z], [x, z], 0.18);

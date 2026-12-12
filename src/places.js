@@ -21,7 +21,9 @@ export const places = [
   ["CIF", "Columbia Icefield", -95, -546.38, 0],
   ["ML", "Modern Languages", -9, 276.22, 0],
   ["EC5", "East Campus 5", 478, -298.43, 0],
-  ["AHS", "Health Expansion", -49, -318.18, 0],
+  ["AHS", "Health Expansion", -22.54, -358.07, Math.PI],
+  ["BMH", "B.C. Matthews Hall", 35.591, -302.994, 0.002],
+  ["LHI", "Lyle S. Hallman Institute", -22.9, -271.01, -0.087],
   ["EV3", "Environment 3", -96, 355.42, 0],
   ["CMH", "Claudette Millar Hall", 533, 371, -Math.PI / 2],
   ["B1", "Biology 1", 66.41, 88.58, Math.PI / 2],
@@ -36,7 +38,8 @@ export const places = [
 }));
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
-byId.DC.walkIn = true;
+byId.DC.walkIn = [233.2, -108.95];
+byId.AHS.walkIn = [-22.54, -354.09];
 byId.SLCB = {
   ...byId.SLC,
   id: "SLCB",
@@ -62,6 +65,9 @@ export function arrival(place, exit = false) {
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] = {
     DC: [22, -0.09],
+    AHS: [19.1, -0.192],
+    BMH: [20.2, -0.121],
+    LHI: [16.22, -0.13, -0.05],
     B1: [16, -0.143, 1.017],
     STC: [18, -0.211, -1.347],
     EIT: [24, -0.26, 3.22],

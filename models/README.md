@@ -38,7 +38,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | FED | Federation Hall | Pending |  |
 | CSB | Central Services Building | Pending |  |
 | COM | Commisary | Pending |  |
-| BMH | B.C. Matthews Hall | Pending |  |
+| BMH | B.C. Matthews Hall | [Blender](BMH.blend) | [NE](https://earth.google.com/web/@43.47364722,-80.54546965,340a,181d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47364722,-80.54546965,340a,181d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47364722,-80.54546965,340a,181d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47364722,-80.54546965,340a,181d,35y,31h,60t,0r) |
 | ECH | East Campus Hall | Pending |  |
 | EC1 | East Campus 1 | Pending |  |
 | EC3 | East Campus 3 | Pending |  |
@@ -50,7 +50,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | EC5 | East Campus 5 | Pending |  |
 | TC | Tatham Centre for Co-operative Education and Career Action | Pending |  |
 | V1 | Student Village 1 Central Complex | Pending |  |
-| LHI | Lyle S. Hallman Institute for Health Promotion | Pending |  |
+| LHI | Lyle S. Hallman Institute for Health Promotion | [Blender](LHI.blend) | [NE](https://earth.google.com/web/@43.47306758,-80.54608137,340a,92d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47306758,-80.54608137,340a,92d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47306758,-80.54608137,340a,92d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47306758,-80.54608137,340a,92d,35y,31h,60t,0r) |
 | UWP | UW Place Grand Commons | Pending |  |
 | GH | Graduate House | Pending |  |
 | DWE | Douglas Wright Engineering Building | [Blender](DWE.blend) | [NE](https://earth.google.com/web/@43.46994525,-80.53954817,340a,236d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.46994525,-80.53954817,340a,236d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.46994525,-80.53954817,340a,236d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.46994525,-80.53954817,340a,236d,35y,31h,60t,0r) |
@@ -62,7 +62,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | EIT | Centre for Environmental and Information Technology | [Blender](EIT.blend) | [NE](https://earth.google.com/web/@43.47147357,-80.54211088,340a,141d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47147357,-80.54211088,340a,141d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47147357,-80.54211088,340a,141d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47147357,-80.54211088,340a,141d,35y,31h,60t,0r) |
 | GSC | General Services Complex | Pending |  |
 | STC | Science Teaching Complex | [Blender](STC.blend) | [NE](https://earth.google.com/web/@43.47048437,-80.54349239,340a,130d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47048437,-80.54349239,340a,130d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47048437,-80.54349239,340a,130d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47048437,-80.54349239,340a,130d,35y,31h,60t,0r) |
-| AHS | Applied Health Sciences Expansion Building | Pending |  |
+| AHS | Applied Health Sciences Expansion Building | [Blender](AHS.blend) | [NE](https://earth.google.com/web/@43.47351328,-80.54618117,340a,107d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47351328,-80.54618117,340a,107d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47351328,-80.54618117,340a,107d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47351328,-80.54618117,340a,107d,35y,31h,60t,0r) |
 | PSE | Pearl Sullivan Engineering Building | [Blender](PSE.blend) | [NE](https://earth.google.com/web/@43.47298107,-80.53940433,340a,164d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47298107,-80.53940433,340a,164d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47298107,-80.53940433,340a,164d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47298107,-80.53940433,340a,164d,35y,31h,60t,0r) |
 | REN | Renison University College | Pending |  |
 | M3 | Mathematics 3 | [Blender](M3.blend) | [NE](https://earth.google.com/web/@43.47319023,-80.54408112,340a,92d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47319023,-80.54408112,340a,92d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47319023,-80.54408112,340a,92d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47319023,-80.54408112,340a,92d,35y,31h,60t,0r) |

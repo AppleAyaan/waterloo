@@ -65,6 +65,22 @@ try {
     await key("m");
     await page.locator("#list button").filter({ hasText: place.name }).click();
     await page.locator("#travel").click();
+    if (place.id === "AHS") {
+      await page.keyboard.down("Shift");
+      await page.keyboard.down("w");
+      await page
+        .locator("#location")
+        .filter({ hasText: "Health Expansion · Promenade" })
+        .waitFor({ timeout: 16000 });
+      await page
+        .locator("#location")
+        .filter({ hasText: "Health Expansion · Foyer" })
+        .waitFor({ timeout: 24000 });
+      await page.keyboard.up("w");
+      await page.keyboard.up("Shift");
+      console.log("Walked EXP from Ring Road to the foyer");
+      continue;
+    }
     if (place.id === "DC") {
       await page.keyboard.down("Shift");
       await page.keyboard.down("w");

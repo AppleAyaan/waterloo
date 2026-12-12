@@ -1,3 +1,4 @@
+import { healthHeight } from "./health-floor.js";
 import { courtHeight } from "./pac.js";
 import { stationHeight } from "./island.js";
 import { engineeringHeight } from "./engineering.js";
@@ -197,6 +198,8 @@ export class Player {
 }
 
 export function groundY(x, z) {
+  if (x >= -38.2 && x < 54 && z > -358.09 && z < -298.7)
+    return healthHeight(x, z);
   if (x < -73 && x > -124 && z < -129 && z > -175) return courtHeight(x, z);
   if (x >= 28 && x < 87 && z < -58 && z > -147) return mathHeight(x, z);
   if (inDavis(x, z)) return 0.046;

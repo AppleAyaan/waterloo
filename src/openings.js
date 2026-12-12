@@ -1,6 +1,7 @@
+import { healthDoors } from "./health-floor.js";
 import { dcDoors } from "./davis-floor.js";
 import { mcDoors } from "./mc-floor.js";
-export const openings = [...mcDoors, ...dcDoors].map((d) => ({
+export const openings = [...mcDoors, ...dcDoors, ...healthDoors].map((d) => ({
   ...d,
   nx: Math.sin(d.angle),
   nz: Math.cos(d.angle),

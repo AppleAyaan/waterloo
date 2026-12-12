@@ -2,7 +2,8 @@
 // Trim their elevated lobes once, so render geometry, map and collision agree.
 export function groundPlan(code, outline) {
   const p = outline;
-  // The south patio projects over the brick entrance at street level.
+  // The narrow LHI link sits above the walk up to the south EXP entrance.
+  if (code === "BMH") return [p[0], ...p.slice(4)];
   if (code === "DC") {
     // The South Wing and the C2 crossing both include high links over paths.
     const main = p.filter(

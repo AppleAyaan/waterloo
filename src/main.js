@@ -1,3 +1,4 @@
+import { healthLocation } from "./health-floor";
 import { inAtrium } from "./engineering";
 import { multiplayer } from "./multiplayer";
 import { installDoors } from "./doors";
@@ -178,7 +179,7 @@ function travel(place, exit = false) {
 }
 function enter(place, counter) {
   setScene(place.walkIn ? null : place);
-  yaw = ["MC", "DC"].includes(place.id) ? PI / 2 : 0;
+  yaw = place.walkIn ? place.angle : place.id === "MC" ? PI / 2 : 0;
   pitch = ["DC", "PSE"].includes(place.id) ? -0.12 : 0.075;
   const zone = active.actions.filter(
     (a) => a.store && (!place.walkIn || a.building === place.id),
@@ -191,7 +192,7 @@ function enter(place, counter) {
       zone.z + Math.cos(yaw) * 1.32,
       yaw + PI,
     );
-  } else if (place.walkIn) p.place(233.2, -108.95, yaw + PI);
+  } else if (place.walkIn) p.place(...place.walkIn, yaw + PI);
   else p.place(...active.start, yaw + PI);
   proximity();
   hud();
@@ -571,7 +572,10 @@ function view(dt, now) {
     cos = Math.cos(yaw),
     cp = Math.cos(pitch);
   let d =
-    interior || inMath(p.x, p.z) || inDavis(p.x, p.z)
+    interior ||
+    inMath(p.x, p.z) ||
+    inDavis(p.x, p.z) ||
+    healthLocation(p.x, p.z)
       ? Math.min(2.85, zoom)
       : zoom + (p.board ? 1 : 0);
   for (let t = 0.22; t < d; t += 0.16)
@@ -627,6 +631,7 @@ function hud() {
     interior?.interior ||
     (!interior && inMath(p.x, p.z) && "MC second floor") ||
     davisLocation(p.x, p.z) ||
+    healthLocation(p.x, p.z) ||
     (inAtrium(p.x, p.z) && "Pearl Sullivan Engineering · Atrium") ||
     (mcDoors.some((d) => distance(d, p) < 8) && byId.MC.name) ||
     (distance(near, p) < 72 ? near.name : "University of Waterloo");

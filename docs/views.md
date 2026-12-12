@@ -79,3 +79,9 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 ![Ring Road approach](views/DC.jpg)
 
 ![Inside the main cross-corridor](views/DCin.jpg)
+
+![AHS in the game](views/AHS.jpg)
+
+![BMH in the game](views/BMH.jpg)
+
+![LHI in the game](views/LHI.jpg)

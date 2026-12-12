@@ -36,7 +36,9 @@ try {
         failures.push([place.id, "door", near]);
       g.enter(place);
       visited++;
-      const stores = g.active.actions.filter((a) => a.store);
+      const stores = g.active.actions.filter(
+        (a) => a.store && (!place.walkIn || a.building === place.id),
+      );
       if (stores.length !== (place.store ? 1 : outlets[place.id]?.length || 0))
         failures.push([place.id, "missing"]);
       if (place.store) {
@@ -81,6 +83,68 @@ try {
     const { x, z } = mcLanding;
     g.travel(g.byId.MC);
     for (const [name, route] of [
+      [
+        "EXP north to south",
+        [
+          [-22.54, -368.42],
+          [-22.54, -355.67],
+          [-21.77, -325.115],
+          [-21.84, -302.061],
+          [-21.85, -296.21],
+          [-20.935, -270.89],
+          [-20.49, -266.32],
+        ],
+      ],
+      [
+        "EXP second north bank",
+        [
+          [-19.92, -362.741],
+          [-19.92, -354.6],
+          [-21.857, -346.65],
+        ],
+      ],
+      [
+        "EXP Lot M to Starbucks",
+        [
+          [-46.33, -303.43],
+          [-36.51, -303.43],
+          [-36.421, -306.416],
+          [-31.915, -306.356],
+        ],
+      ],
+      [
+        "EXP court to Rolltation",
+        [
+          [-14.892, -326.549],
+          [-21.792, -326.55],
+          [-21.757, -306.45],
+          [-25.476, -306.402],
+        ],
+      ],
+      [
+        "Health to BMH",
+        [
+          [-21.289, -311.617],
+          [-13.926, -312.853],
+          [-8.918, -309.764],
+          [-2.2, -303],
+          [35.612, -304.086],
+          [35.59, -299.985],
+          [35.61, -284.176],
+        ],
+      ],
+      [
+        "BMH diagonal lobby",
+        [
+          [35.6, -300.5],
+          [36.67, -304.1],
+          [36.635, -306.57],
+          [51.11, -322.202],
+          [35.182, -336.721],
+          [32.664, -340.964],
+          [36.043, -344.47],
+        ],
+      ],
       [
         "DC east to campus",
         [

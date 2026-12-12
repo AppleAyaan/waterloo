@@ -6,11 +6,13 @@ import { openings } from "./openings";
 export function installDoors(world) {
   const frames = [];
   for (const d of openings) {
-    const hardware = d.library
-      ? 0x10264c
-      : d.building === "DC"
-        ? 0x273338
-        : 0x383935;
+    const hardware = ["AHS", "BMH"].includes(d.building)
+      ? 0xaab1aa
+      : d.library
+        ? 0x10264c
+        : d.building === "DC"
+          ? 0x273338
+          : 0x383935;
     const pivot = new T.Group();
     pivot.position.set(d.x, d.y, d.z);
     pivot.rotation.y = d.angle;
@@ -80,8 +82,8 @@ export function installDoors(world) {
         );
     }
     posts.box(0, 2.509, 0, d.width, 0.144, 0.185, hardware);
-    if (d.building === "DC") {
-      if (!d.library && d.angle !== 0)
+    if (d.building) {
+      if (!d.library && d.angle !== 0 && d.building === "DC")
         posts.box(0, 2.623, 0, d.width, 0.241, 0.19, hardware);
       if (d.library) {
         for (const [leaf, side] of leaves) {

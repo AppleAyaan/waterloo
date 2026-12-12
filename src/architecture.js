@@ -6,6 +6,7 @@ import { arcades, plazaShell } from "./retail";
 import { skywalk, engineeringWest } from "./crossing";
 import { shops, slc, porter } from "./landmarks";
 import { math } from "./math";
+import { health } from "./health";
 import { davis } from "./davis";
 import { PI, textures as tx, bounds } from "./build";
 import { places } from "./places";
@@ -101,6 +102,7 @@ function landmark(b, p) {
     s = Math.sin(a),
     c = Math.cos(a);
   if (
+    ["AHS", "LHI", "BMH"].includes(id) ||
     id === "SLC" ||
     id === "DC" ||
     id === "PAC" ||
@@ -193,6 +195,11 @@ export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S") continue;
+    if (code === "BMH") {
+      health(b, data);
+      continue;
+    }
+    if (code === "AHS") continue;
     if (code === "E5") {
       engineeringWest(b);
       engineeringWalls(b.walls);

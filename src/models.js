@@ -4,6 +4,9 @@ import { textures } from "./build";
 // The GLBs are in metres around local project origins. Apply the same scanned
 // materials as the landscape without copying the images into every model.
 export const models = {
+  AHS: [-33, -328],
+  LHI: [-20, -316],
+  BMH: [24, -313],
   DC: [216, -83],
   SLC: [-55, -142],
   PAC: [-97, -206],
@@ -57,6 +60,10 @@ export async function loadModels(loader) {
               );
           };
         }
+        if (name === "Roof laminate" || name === "Extruded graphite fins")
+          o.material.side = T.DoubleSide;
+        if (name === "Waterstruck clay") o.material = textures.clay;
+        if (name === "Ironspot clay brick") o.material = textures.ironspot;
         if (name === "Board formed concrete") o.material = textures.stone;
         if (name === "Brick") o.material = textures.brick;
         if (name === "Buff masonry") o.material = textures.buff;

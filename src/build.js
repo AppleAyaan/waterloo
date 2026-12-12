@@ -44,7 +44,15 @@ function linear(n) {
   return t;
 }
 function surface(id, n, scale) {
-  const alt = ["buff", "wood", "pavers", "shingle", "ballast"].includes(id);
+  const alt = [
+    "buff",
+    "wood",
+    "pavers",
+    "shingle",
+    "ballast",
+    "clay",
+    "ironspot",
+  ].includes(id);
   const map = texture(alt ? "art/" + n + "-Diffuse" : n);
   const mat = new T.MeshStandardMaterial({ map, side: T.DoubleSide });
   if (id !== "tile") {
@@ -58,18 +66,21 @@ function surface(id, n, scale) {
   return mat;
 }
 export function prepare() {
+  // Each texture repeat covers the capture width in metres from Poly Haven.
   for (const [id, n, scale] of [
-    ["buff", "yellow_brick", 2.36],
-    ["wood", "wood_floor", 3.3],
-    ["ballast", "gravel_stones", 1.65],
-    ["pavers", "concrete_pavers_02", 2.74],
-    ["shingle", "exterior_wall_cladding_02", 2.6],
-    ["tile", "granite_tile_02", 3.6],
-    ["grass", "grass_ground", 6],
-    ["road", "asphalt_02", 6],
-    ["path", "concrete_pavement", 4],
-    ["stone", "concrete_wall_004", 5],
-    ["brick", "red_brick_03", 3],
+    ["buff", "yellow_brick", 2],
+    ["ironspot", "brick_wall_11", 4],
+    ["clay", "red_brick", 1.4],
+    ["wood", "wood_floor", 1.7],
+    ["ballast", "gravel_stones", 2],
+    ["pavers", "concrete_pavers_02", 2],
+    ["shingle", "exterior_wall_cladding_02", 1.99],
+    ["tile", "granite_tile_02", 1.88],
+    ["grass", "grass_ground", 2.51],
+    ["road", "asphalt_02", 3],
+    ["path", "concrete_pavement", 1.8],
+    ["stone", "concrete_wall_004", 2],
+    ["brick", "red_brick_03", 1],
   ]) {
     textures[id] = surface(id, n, scale);
   }
@@ -92,7 +103,8 @@ export function prepare() {
   textures.ballast.color.set(0x858c95);
   textures.grass.color.set(0x8ac969);
   textures.court = textures.pavers.clone();
-  textures.court.userData.scale = 2.04;
+  textures.ironspot.color.setRGB(1.44, 1.19, 1.016);
+  textures.clay.color.setRGB(1.39, 1.22, 1.1);
   textures.court.color.setRGB(1.57, 1.85, 2.37);
   textures.court.normalScale.setScalar(0.52);
   textures.pavers.color.setRGB(1.33, 1.38, 1.46);
