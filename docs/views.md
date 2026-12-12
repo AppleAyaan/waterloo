@@ -193,3 +193,15 @@ The approach from the relocated sign leads to the paired door banks. Continue th
 ![Event Space in its banquet layout](views/psevent.jpg)
 
 ![Snacks and coolers in room 1416](views/psecoffee.jpg)
+
+## Engineering 5
+
+![Black stair with the Sedra Centre on the left and lifts on the right](views/e5lobby.jpg)
+
+![Underside of the folded stair at the second floor](views/e5wing.jpg)
+
+![Looking from the gallery into the stairwell](views/e5upper.jpg)
+
+![Mechanical and Mechatronics reception beside the west windows](views/e5mme.jpg)
+
+![Blue vehicle lift and garage doors below the mezzanine](views/e5bay.jpg)

@@ -29,6 +29,7 @@ export function skywalk(b) {
       ),
     );
   }
+  points.push([370.115, 6.63], [370.082, 5.14], [370.049, 3.633]);
   const pt = (i, d) => {
     const a = points[Math.max(0, i - 1)],
       q = points[Math.min(i + 1, points.length - 1)];
@@ -198,7 +199,7 @@ export function engineeringWest(b) {
       ],
     );
     b.tube([x, h + cap, z], [u, k + cap, v], 0.118, concrete);
-    b.walls.add([x, z], [u, v], 0.086);
+    b.walls.between(-0.65, 4.72).add([x, z], [u, v], 0.086);
   }
   function rail(a, c) {
     const [x, y, z] = a,
@@ -216,7 +217,7 @@ export function engineeringWest(b) {
         steel,
       );
     }
-    b.walls.add([x, z], [u, v], 0.037, false);
+    b.walls.between(-0.65, 4.72).add([x, z], [u, v], 0.037, false);
   }
   const tread = (from, to, z, w, h) => {
     b.box((from + to) / 2, h / 2, z, to - from, h, w, concrete);
@@ -236,7 +237,18 @@ export function engineeringWest(b) {
     // The retaining cheek ends at the glass. The diagonal footpath on its
     // north side remains at grade, all the way back to the service entrance.
     retaining([a, stairs(a), north - 0.08], [c, stairs(c), north - 0.08], 0.29);
-    for (const z of [north + 0.2, center, south - 0.2])
+    if (i !== 4)
+      retaining(
+        [a, stairs(a), south + 0.052],
+        [c, stairs(c), south + 0.052],
+        0.163,
+      );
+    for (const z of [
+      north + 0.2,
+      center - width / 6,
+      center + width / 6,
+      south - 0.2,
+    ])
       if (i !== 4) rail([a, stairs(a), z], [c, stairs(c), z]);
   }
   // Paved base at the bike hoops and the lower north path.
@@ -255,7 +267,12 @@ export function engineeringWest(b) {
     const x = 351.07 + i * 1.01;
     for (const z of [-38.24, -37.49]) b.pole(x, 0.448, z, 0.051, 0.81, steel);
     b.tube([x, 0.85, -38.24], [x, 0.85, -37.49], 0.053, steel);
-    b.walls.add([x, -38.24], [x, -37.49], 0.035, false);
+    b.walls.between(-0.65, 4.72).add([x, -38.24], [x, -37.49], 0.035, false);
+  }
+  for (const x of [351.08, 352.1, 353.12, 354.14, 355.16]) {
+    for (const z of [-27.28, -26.52]) b.pole(x, 0.436, z, 0.051, 0.81, steel);
+    b.tube([x, 0.84, -27.28], [x, 0.84, -26.52], 0.053, steel);
+    b.walls.between(-0.64, 1.17).add([x, -27.28], [x, -26.52], 0.043, false);
   }
   b.floor(
     [
@@ -270,8 +287,8 @@ export function engineeringWest(b) {
     t.path,
   );
   for (let i = 1; i < bank.length; i++) {
-    const section = ([z, l, h, r, y, e]) => [
-      [l - 2.55, h, z],
+    const section = ([z, l, h, r, y, e, west]) => [
+      [west, h, z],
       [l, h, z],
       [r, y, z],
       [e, y, z],
@@ -309,5 +326,5 @@ export function engineeringWest(b) {
     1.996,
     t.path,
   );
-  b.walls.add([357.87, 17.1], [360.45, 17.1], 0.05);
+  b.walls.between(-0.65, 4.72).add([357.87, 17.1], [360.45, 17.1], 0.05);
 }

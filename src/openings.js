@@ -1,3 +1,4 @@
+import { e5Doors } from "./design-floor.js";
 import { e7Doors } from "./engineering-floor.js";
 import { chemistryDoors } from "./chemistry-floor.js";
 import { gates } from "./library-floor.js";
@@ -11,6 +12,7 @@ import { mcDoors, baseDoors } from "./mc-floor.js";
 import { studentDoors } from "./student-floor.js";
 export const openings = [
   ...e7Doors,
+  ...e5Doors,
   ...chemistryDoors,
   ...gates,
   ...studentDoors,

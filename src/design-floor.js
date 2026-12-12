@@ -1,0 +1,194 @@
+import { drawing, station, levels, rotation } from "./engineering-floor.js";
+import { flight, stairEdges } from "./levels.js";
+
+// E5 uses the same drawing grid as E7. The front steps and the four
+// sets of west doors lead into level 2, above the teams' vehicle bays.
+const [, lobby] = levels;
+const pair = (name, u, v, internal, east = false) => {
+  const [x, z] = station(u, v);
+  return {
+    building: "E5",
+    name,
+    x,
+    z,
+    y: lobby,
+    angle: ((east ? 1 : -1) * Math.PI) / 2 + rotation,
+    width: 24 * 0.07315,
+    internal,
+  };
+};
+export const westGates = [562, 591, 618, 652],
+  jointGates = [565, 597, 629, 661];
+export const e5Doors = [
+  ...westGates.flatMap((v) => [
+    pair("West steps", 68, v, false),
+    pair("West lobby", 98, v, true),
+  ]),
+  ...jointGates.map((v) => pair("Pitch and Event", 389, v, true, true)),
+];
+
+// All four black stairs rise to the east. Walk around the well to
+// start the next flight. Its exposed mid-landing spans 35 drawing units.
+const point = (u, y) => {
+  const [x, z] = station(u, 622);
+  return [x, y, z];
+};
+export const blackStairs = levels
+  .slice(1, 5)
+  .map((y, i) =>
+    flight(
+      point(173, y),
+      point(299, levels[i + 2]),
+      26 * 0.07315,
+      26,
+      35 * 0.0755468,
+    ),
+  );
+
+export function e5Y(u, v, x, z, h) {
+  if (u < 35 || u >= 436 || v < -66 || v > 1097 || h < 2) return;
+  if (v > 609 && v < 635 && u >= 172 && u <= 300) {
+    for (const f of blackStairs) {
+      const y = f.sample(x, z, h);
+      if (y !== undefined) return y;
+    }
+  }
+  return levels[Math.max(1, Math.min(5, Math.round((h - levels[0]) / 4.33)))];
+}
+
+export function e5Walls(walls) {
+  const line = (layer, path, high = true, r = 0.057) => {
+    for (let i = 2; i < path.length; i += 2)
+      layer.add(
+        station(path[i - 2], path[i - 1]),
+        station(path[i], path[i + 1]),
+        r,
+        high,
+      );
+  };
+  const barrier = (layer, l, r, n, s, high = false) =>
+    line(layer, [l, n, r, n, r, s, l, s, l, n], high);
+  const post = (layer, u, v, r = 0.361) =>
+    layer.add(station(u, v), station(u, v), r);
+  const bank = (u, n, s, centres) => {
+    let start = n;
+    for (const v of centres) {
+      line(second, [u, start, u, v - 12]);
+      start = v + 12;
+    }
+    line(second, [u, start, u, s]);
+  };
+  // Ground workshop, east entrance service court and the loading dock.
+  const base = walls.between(-0.815, 2.2);
+  line(
+    base,
+    [35, 1097, 35, -66, 199, -66, 199, -263, 436, -263, 436, 1097, 35, 1097],
+  );
+  const second = walls.between(lobby - 0.88, lobby + 1.18);
+  line(second, [68, 547, 35, 547, 35, -66, 436, -66, 436, 549, 389, 549]);
+  line(second, [68, 668, 35, 668, 35, 1097, 436, 1097, 436, 687, 389, 687]);
+  post(second, 46, 635, 0.307);
+  bank(68, 547, 668, westGates);
+  bank(98, 547, 668, westGates);
+  bank(389, 549, 687, jointGates);
+  line(
+    second,
+    [98, 547, 235, 547, 235, 70, 268, 70, 268, 547, 389, 547, 389, 549],
+  );
+  line(second, [68, 668, 98, 668, 98, 687, 337, 687, 337, 1003, 35, 1003]);
+  line(second, [337, 1003, 337, 1045, 366, 1045, 366, 687, 389, 687]);
+  line(second, [35, 668, 35, 1003]);
+  // The southwest computer lab has separate doors off the lobby.
+  line(second, [98, 687, 35, 687]);
+  line(second, [173, 609, 254, 609, 254, 635, 173, 635], false);
+  for (const u of [138, 333]) post(second, u, 648);
+  for (const v of [73, 149, 230, 310, 390, 470, 546]) post(second, 235, v);
+  barrier(second, 190, 210, 547, 556);
+  for (let level = 3; level <= 6; level++) {
+    const y = levels[level - 1],
+      floor = walls.between(y - 0.823, y + 1.083);
+    const wall = (...points) => line(floor, points);
+    // The vertical wall on the east side is punctured by all three links.
+    wall(35, -66, 436, -66, 436, 153, 366, 153, 366, 42, 337, 42);
+    wall(366, 185, 436, 185, 436, 611, 366, 611, 366, 185);
+    wall(366, 686, 436, 686, 436, 969, 366, 969, 366, 686);
+    wall(366, 1003, 436, 1003, 436, 1097, 35, 1097, 35, -66);
+    if (level === 6) {
+      wall(337, 42, 232, 42, 232, 153, 337, 153, 337, 42);
+      wall(232, 185, 337, 185, 337, 519, 232, 519, 232, 185);
+      wall(35, 508, 198, 508, 198, -10, 232, -10, 232, 42);
+      wall(35, 688, 107, 688, 107, 1042, 166, 1042, 166, 1003, 366, 1003);
+      wall(135, 687, 337, 687, 337, 969, 135, 969, 135, 687);
+      post(floor, 46, 635);
+    } else {
+      wall(35, 153, 107, 153, 107, -20, 135, -20, 135, 153, 337, 153, 337, 42);
+      wall(35, 185, 107, 185, 107, 552, 35, 552);
+      wall(135, 185, 337, 185, 337, 549, 135, 549, 135, 185);
+      if (level === 3) {
+        // The third-floor lobby has a wide south passage to the bridge.
+        wall(
+          107,
+          1097,
+          107,
+          793,
+          135,
+          793,
+          135,
+          687,
+          337,
+          687,
+          337,
+          1003,
+          366,
+          1003,
+        );
+        wall(70, 691, 98, 691);
+        post(floor, 46, 635);
+        for (const v of [767, 887, 1087]) post(floor, 46, v);
+        for (const r of [
+          [46, 98, 554, 569],
+          [44, 58, 571, 613],
+          [91, 107, 575, 608],
+          [65, 85, 578, 601],
+        ])
+          barrier(floor, ...r);
+      } else {
+        wall(35, 552, 107, 552, 107, 1040, 366, 1040, 366, 1003);
+        wall(135, 687, 337, 687, 337, 1009, 135, 1009, 135, 687);
+      }
+    }
+    // Glass edges and portals between the black stair and the lift core.
+    line(floor, [136, 608, 136, 548, 336, 548, 336, 608], false);
+    line(floor, [136, 636, 136, 649, 336, 649, 336, 636], false);
+    for (const u of [138, 333]) {
+      post(floor, u, 548);
+      post(floor, u, 648);
+    }
+    for (const v of [609, 635]) {
+      line(floor, [299, v, 336, v], false);
+      if (level !== 6) line(floor, [136, v, 173, v], false);
+    }
+    if (level === 6) line(floor, [136, 609, 136, 635], false);
+  }
+  for (const f of blackStairs) stairEdges(walls, f);
+}
+
+export function e5Location(x, z, y) {
+  if (x < 363 || x > 397 || z < -83 || z > 7 || y < 2.1) return "";
+  const [u, v] = drawing(x, z);
+  if (e5Y(u, v, x, z, y) === undefined) return "";
+  if (u < 68 && v >= 547 && v <= 668 && y < 5.12) return "E5 · West steps";
+  const n = Math.max(2, Math.min(6, Math.round((y - levels[0]) / 4.33) + 1));
+  if (Math.abs(y - levels[n - 1]) > 0.092) return "E5 · Black stair";
+  if (n === 2) {
+    if (v < 547) return "E5 · Sedra Student Design Centre";
+    if (u < 98) return "E5 · West vestibule";
+    if (u > 389) return "E5 – E7 · Level 2";
+    return "E5 · Design Centre overlook";
+  }
+  if (n === 3 && u < 112)
+    return v > 691
+      ? "E5 · E3 bridge approach"
+      : "E5 · Mechanical & Mechatronics";
+  return "Engineering 5 · Level " + n;
+}

@@ -1,3 +1,4 @@
+import { e5Location } from "./design-floor";
 import { furnitureDetail } from "./detail";
 import { trackOcclusion } from "./occlusion";
 import { installLibrary } from "./library";
@@ -195,7 +196,7 @@ function enter(place, counter) {
   setScene(place.walkIn ? null : place);
   ui = -100;
   yaw = place.walkIn ? place.angle : 0;
-  pitch = ["DC", "PSE"].includes(place.id) ? -0.12 : 0.075;
+  pitch = ["DC", "PSE", "E5"].includes(place.id) ? -0.12 : 0.075;
   const zone = active.actions.filter(
     (a) => a.store && (!place.walkIn || a.building === place.id),
   )[counter];
@@ -596,6 +597,7 @@ function view(dt, now) {
     inMath(p.x, p.z) ||
     chemistryLabel(p.x, p.z, p.y) ||
     e7Location(p.x, p.z, p.y) ||
+    e5Location(p.x, p.z, p.y) ||
     inDavis(p.x, p.z, p.y) ||
     healthLocation(p.x, p.z) ||
     qLocation(p.x, p.z, p.y) ||
@@ -628,7 +630,7 @@ function view(dt, now) {
     ),
     p.z + cos * cp * r,
   );
-  if (!interior && e7Location(p.x, p.z, p.y)) {
+  if (!interior && (e7Location(p.x, p.z, p.y) || e5Location(p.x, p.z, p.y))) {
     camera.position.y = Math.min(camera.position.y, p.y + 2.414);
   }
   if (!interior && chemistryLabel(p.x, p.z, p.y)) {
@@ -708,6 +710,7 @@ function hud() {
     healthLocation(p.x, p.z) ||
     fedLocation(p.x, p.z) ||
     e7Location(p.x, p.z, p.y) ||
+    e5Location(p.x, p.z, p.y) ||
     (mcDoors.some((d) => distance(d, p) < 8) && byId.MC.name) ||
     (distance(near, p) < 72 ? near.name : "University of Waterloo");
   if ($("location").textContent !== text) $("location").textContent = text;

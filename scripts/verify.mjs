@@ -1125,7 +1125,7 @@ try {
       const [a, b, startHeight = 0] = route[0];
       p.place(a, b, Math.atan2(route[1][0] - a, route[1][1] - b), startHeight);
       const models = new Set(
-        name.startsWith("PSE")
+        name.startsWith("PSE") || name.startsWith("E5 ")
           ? ["PSE", "E5", "E6"]
           : name.startsWith("C2")
             ? ["C2", "C2 passages", "DC", "MC", "MC 02", "ESC"]
@@ -1148,6 +1148,7 @@ try {
       if (name.startsWith("LIB")) chunks.push(...libraryMeshes);
       const studentCheck =
         name.startsWith("PSE") ||
+        name.startsWith("E5 ") ||
         name.startsWith("C2") ||
         name.startsWith("DC") ||
         name.startsWith("SLC") ||

@@ -1,18 +1,8 @@
-import { sitePoint, drawing, e7Walls, e7Y } from "./engineering-floor.js";
+import { e5Walls, e5Y } from "./design-floor.js";
+import { drawing, e7Walls, e7Y } from "./engineering-floor.js";
 export { sitePoint, planPoint } from "./engineering-floor.js";
 export function engineeringWalls(walls) {
-  const edge = (...points) =>
-    walls.poly(points.map(([x, z]) => sitePoint(x, z)));
-  // E5 and its test bay. The shared atrium wall is the right edge.
-  edge(
-    [365.14, 8.5],
-    [365.14, -80.68],
-    [378.14, -80.68],
-    [378.14, -95.62],
-    [393.99, -95.62],
-    [393.99, 8.5],
-    [365.14, 8.5],
-  );
+  e5Walls(walls);
   e7Walls(walls);
 }
 
@@ -31,17 +21,21 @@ export const stairs = (x) =>
     (sum, [a, b]) => sum + (rise / 2) * unit((x - a) / (b - a)),
     0,
   );
-// [z, toe, lower walk grade, crest, upper walk grade, east retaining edge]
+// [z, toe, lower walk grade, crest, upper walk grade, east retaining edge, path edge]
 export const bank = [
-  [south, 350.88, 0, 361.36, rise, 365.25],
-  [-3.18, 358.68, 1.05, 361.26, 2.99, 365.83],
-  [8.48, 359.91, 1.66, 361.18, 2.4, 366.09],
-  [17.1, 360.42, 2, 361.25, 2, 363.85],
+  [south, 355.96, 0.032, 361.36, rise, 365.25, 348.33],
+  [-25.62, 355.916, 0.033, 361.35, 4.122, 365.31, 348.998],
+  [-3.18, 358.68, 1.05, 361.26, 2.99, 365.83, 356.13],
+  [8.48, 359.91, 1.66, 361.18, 2.4, 366.09, 357.36],
+  [17.1, 360.42, 2, 361.25, 2, 363.85, 357.87],
 ];
 export const foot = (z) => 362.16 - 0.88 * unit((z - 17.1) / 18.16);
 export function engineeringHeight(x, z, height = 0) {
-  if (x > 393 && z > -79 && z < 17)
-    return e7Y(...drawing(x, z), x, z, height) ?? 0;
+  if (x > 363 && x < 441 && z > -83 && z < 17) {
+    const [u, v] = drawing(x, z);
+    const y = u >= 436 ? e7Y(u, v, x, z, height) : e5Y(u, v, x, z, height);
+    if (y !== undefined) return y;
+  }
   if (x < 345 || x > 367 || z < north || z > 35.26) return 0;
   if (z <= south) return x < 365.4 ? stairs(x) : 0;
   if (z >= 17.1)
@@ -54,7 +48,7 @@ export function engineeringHeight(x, z, height = 0) {
       at = (i) => a[i] + (b[i] - a[i]) * u;
     const l = at(1),
       r = at(3);
-    if (x < l - 2.55 || x > at(5)) return 0;
+    if (x < at(6) || x > at(5)) return 0;
     if (x <= l) return at(2);
     if (x >= r) return at(4);
     // Piecewise planar interpolation along the diagonal of each turf panel.

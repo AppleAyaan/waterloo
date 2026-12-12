@@ -16,7 +16,11 @@ Start at the Davis Centre. Walk straight toward the red entrance structure to fi
 
 On phones, rotate to landscape. Move or steer with the left stick and look around with the right one. Tap Run to toggle sprinting. The Wave button turns gold when an action is available. On a scooter, push the left stick forward to accelerate, hold Brake to stop and tap Park. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
 
-## The red stair in Engineering 7
+## Engineering 5 and 7
+
+From Engineering 5 on the map, follow the middle lane up both outdoor flights and through the west doors. This is level 2. Turn left at the touch table to look down into the student design bays. The four black stairs go up to 6. Walk around the lift side of the opening to start the next flight. At the top of each flight you can cross into E7, or take the parallel links off the north and south corridors. At lobby level, use the doors beyond the stair to reach the event hall.
+
+The [engineering gallery](docs/views.md#engineering-5) shows the reception lounge, team bays and illuminated stair. See the [reference notes](public/credits.md#engineering-precinct) for the areas still closed.
 
 Choose Pearl Sullivan Engineering (E7) on the map. Pass through both banks of glass doors facing the north court. The stair is on your right past the donor panels. It connects all seven levels. At the first landing turn back to climb to 3. Follow the alternating red returns on the central bridges up to 6, then cross the landing to the last pair of flights. On 2 you can pass through the Conrad lobby or head to the banquet tables at the far end.
 
@@ -120,7 +124,7 @@ Run `node scripts/street-view.mjs 'EXPANDED_GOOGLE_MAPS_URL'` with a Street View
 
 ### East campus walks
 
-Travel to Engineering 5 for the two west stair flights. The lower walk branches north at the foot of the stair. The upper walk bends south towards the bridge. At Pearl Sullivan Engineering, walk straight through either set of south doors to explore the atrium and take the cross corridor out to the east. The upper flights are scenery. The ION destination starts on the central platform. Use the north ramp for the bus platforms and the south ramp for Laurel Trail. See the [editable station](models/ION.blend) and [building catalogue](models/README.md).
+Travel to Engineering 5 for the two west stair flights. The lower walk branches north at the foot of the stair. The upper walk bends south towards the bridge. At Pearl Sullivan Engineering, walk straight through either set of south doors to explore the atrium and take the cross corridor out to the east. The red stairs connect the atrium to the upper bridges. The ION destination starts on the central platform. Use the north ramp for the bus platforms and the south ramp for Laurel Trail. See the [editable station](models/ION.blend) and [building catalogue](models/README.md).
 
 ## Health on foot
 

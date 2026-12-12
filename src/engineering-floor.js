@@ -249,7 +249,8 @@ export function e7Walls(walls) {
       line(floor, guard, guard[0] === 460 && guard[2] === 460);
     if (n === 1) {
       line(floor, [436, 44, 605, 44, 605, 153]);
-      line(floor, [436, 44, 436, 1045, 605, 1045, 605, 1003]);
+      line(floor, [436, 44, 436, 549]);
+      line(floor, [436, 687, 436, 1045, 605, 1045, 605, 1003]);
       line(floor, [605, 185, 605, 553, 675, 553]);
       line(floor, [605, 685, 605, 969]);
       for (const [u, v] of eventTables)
@@ -266,9 +267,6 @@ export function e7Walls(walls) {
         obstacle(floor, ...a);
     } else {
       if (n !== 6) {
-        line(floor, [436, 153, 436, 185]);
-        line(floor, [436, 611, 436, 686]);
-        line(floor, [436, 969, 436, 1003]);
         line(floor, [605, 185, 638, 185, 638, 553, 605, 553, 605, 611]);
         line(floor, [605, 686, 605, 969]);
       } else {

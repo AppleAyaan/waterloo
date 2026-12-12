@@ -74,3 +74,39 @@ def lights():
         for u in [627, 697, 762, 825, 888, 946]:
             for v in [579, 655]:
                 yield emitter(u, y+2.747, v, 8.928, .26)
+    # E5. Long suspended strips above the open Sedra design bays.
+    for u in [64, 132, 197, 251]:
+        for v in [98, 169, 231, 299, 367, 432, 508]:
+            yield emitter(u, 7.02, v, 18.521, .163, 1.574)
+    for u in [51, 83, 131, 188, 248, 311, 361, 416]:
+        for v in [575, 654]:
+            yield emitter(u, 7.248, v, 9.447, .276, 1.239)
+    for v in [710, 768, 835, 909, 976, 1028]:
+        yield emitter(352, 7.229, v)
+    for v in [745, 799, 871, 948]:
+        for u in [78, 156, 222, 297]:
+            yield emitter(u, 7.231, v, 8.93, .242)
+    # LED markers under the folded stair and the illuminated treads.
+    for y in levels[1:5]:
+        for u, offset in [(157, .18), (195, 1.11), (237, 2.19),
+                          (276, 3.29), (316, 4.37)]:
+            yield emitter(u, y+offset-.595, 622, 4.843, .168, .791)
+            for v in [611, 633]:
+                yield emitter(u, y+offset+.681, v, 3.582, .133, .714)
+    for n, y in enumerate(levels[2:6], 3):
+        for v in [570, 649]:
+            for u in [119, 178, 240, 313, 365, 411]:
+                yield emitter(u, y+2.772, v, 9.216, .261, 1.293)
+        if n in [3, 6]:
+            for v in [573, 626]:
+                for u in [54, 91]:
+                    yield emitter(u, y+2.708, v, 8.438, .244)
+        for v in [168, 986]:
+            for u in [188, 261, 322, 389, 421]:
+                yield emitter(u, y+2.79, v, 7.263, .266)
+        for v in [43, 114, 179, 244, 319, 388, 451, 514]:
+            yield emitter(214 if n == 6 else 120, y+2.76, v)
+            yield emitter(351, y+2.753, v)
+        for v in [713, 774, 844, 913, 973, 1038]:
+            yield emitter(76 if n == 3 else 120, y+2.799, v)
+            yield emitter(352, y+2.779, v)

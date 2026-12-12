@@ -1,3 +1,5 @@
+import { station, rotation, levels } from "./engineering-floor.js";
+import { engineeringHeight } from "./engineering.js";
 import { chemistryGrade } from "./chemistry-grade";
 import { distanceBatches } from "./detail";
 import { courtTransport } from "./quantum-court";
@@ -233,6 +235,18 @@ export function dress(world, models) {
     [88.555, -47.416, 1.326, 0x5d2a23],
   ])
     bikes.push([x, z, a, 0.972, c, chemistryGrade(x, z) + 0.034]);
+  // E5. Cycles in the two banks visible from the rail crossing.
+  for (const [x, z, a, c] of [
+    [351.22, -37.846, -0.116, 0x20242b],
+    [352.29, -37.818, 3.281, 0x789199],
+    [354.21, -37.824, 0.053, 0x43545a],
+    [355.35, -37.886, 3.193, 0x23494a],
+    [356.31, -37.93, 3.048, 0x202326],
+    [351.98, -27.021, 3.012, 0x687277],
+    [353.08, -26.874, 0.069, 0x85321b],
+    [354.97, -26.91, 3.219, 0x343439],
+  ])
+    bikes.push([x, z, a, 0.937, c, engineeringHeight(x, z) + 0.056]);
   const racks = new Map();
   for (const pose of bikes) {
     const key = Math.round(pose[0] / 85) + "," + Math.round(pose[1] / 85);
@@ -241,8 +255,37 @@ export function dress(world, models) {
   }
   for (const rack of racks.values()) placeCopies(world, models[0], rack, 1.75);
 
+  // Cars in the Sedra bay are visible from the E5 touch table and west
+  // path. Keep them in their own cell so the plaza cars can disappear.
+  placeCopies(
+    world,
+    models[1],
+    [[...station(95, 404), rotation, 0.972, 0x272827, levels[0] + 0.008]],
+    4.59,
+  );
+  placeCopies(
+    world,
+    models[2],
+    [
+      [
+        ...station(179, 433),
+        rotation + 0.027,
+        0.946,
+        0xeeeeec,
+        levels[0] + 0.008,
+      ],
+    ],
+    4.59,
+  );
   const parking = [[], []],
     shadows = new Build();
+  for (const [u, v, a] of [
+    [95, 404, rotation],
+    [179, 433, rotation + 0.027],
+  ]) {
+    const [x, z] = station(u, v);
+    shadows.contact(x, z, 3.551, 6.038, levels[0] + 0.019, a);
+  }
   for (const z of [69.45, 82.6, 88.4])
     for (let j = 0; j < 11; j++) {
       const x = 424 + j * 3.64;
@@ -291,6 +334,48 @@ export function dress(world, models) {
     heightAt(u, v) - 0.061,
   ]);
   placeCopies(world, models[3], hedge, 1.832);
+  const westBank = [
+    [356.8, -23.1, 1.18],
+    [357.34, -21.7, 0.962],
+    [357.62, -20.3, 0.88],
+    [358.92, -19.47, 0.842],
+    [359.274, -20.53, 0.936],
+    [358.17, -22.149, 0.814],
+    [358.65, -17.45, 0.931],
+    [359.24, -16.29, 0.874],
+    [359.68, -14.98, 0.895],
+    [359.03, -14.23, 0.784],
+    [358.91, -13, 0.971],
+    [359.65, -11.945, 0.808],
+    [359.86, -10.521, 0.738],
+    [359.435, -10.012, 0.822],
+    [360.05, -8.709, 0.752],
+    [357.55, -15.254, 0.87],
+    [357.74, -14.15, 0.764],
+    [357.667, -12.958, 0.782],
+    [356.96, -20.47, 0.771],
+    [357.28, -19.18, 0.849],
+    [357.53, -18.07, 0.689],
+    [360.35, -5.28, 0.722],
+    [360.22, -3.996, 0.699],
+    [360.14, -2.74, 0.657],
+    [360.5, 0.186, 0.708],
+    [360.33, 1.229, 0.721],
+    [360.58, 2.519, 0.815],
+  ];
+  placeCopies(
+    world,
+    models[3],
+    westBank.map(([x, z, k], i) => [
+      x,
+      z,
+      i * 2.786,
+      k,
+      null,
+      engineeringHeight(x, z) - 0.145,
+    ]),
+    1.51,
+  );
   const canopy = [
     [-35.42, 40.275],
     [-34.55, 40.726],

@@ -1,3 +1,4 @@
+import { e5Doors, e5Location, blackStairs } from "../src/design-floor.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Walls, groundY } from "../src/motion.js";
@@ -27,7 +28,7 @@ test("E7 plan stations round trip at both ends of all three faces", () => {
     const [a, b] = drawing(...station(u, v));
     assert.ok(Math.hypot(u - a, v - b) < 1e-9);
   }
-  for (const { x, z, y } of e7Doors)
+  for (const { x, z, y } of [...e5Doors, ...e7Doors])
     assert.ok(!walls.resolve({ x, z, y }, 0.314));
 });
 test("E7 returns, bridge deck and ground undercroft remain distinct", () => {
@@ -41,4 +42,29 @@ test("E7 returns, bridge deck and ground undercroft remain distinct", () => {
   assert.equal(groundY(...station(485, 515)), levels[0]);
   assert.match(e7Location(...station(520, 812), levels[0]), /1416/);
   assert.match(e7Location(...station(520, 812), levels[1]), /Event/);
+});
+
+test("E5 atrium has four independent flights above the lobby", () => {
+  const [x, z] = station(236, 622);
+  for (const stair of blackStairs) {
+    const y = (stair.high + stair.low) / 2;
+    assert.equal(groundY(x, z, y), y);
+    assert.match(e5Location(x, z, y), /Black stair/);
+  }
+  assert.equal(groundY(x, z, levels[1]), levels[1]);
+  assert.match(e5Location(...station(123, 575), levels[1]), /Design Centre/);
+  assert.match(e5Location(...station(83, 634), levels[2]), /Mechanical/);
+});
+
+test("E5 column separates the last west door pair from its neighbour", () => {
+  const [x, z] = station(46, 635);
+  assert.ok(walls.resolve({ x, z, y: levels[1] }, 0.31));
+  for (const v of [618, 652]) {
+    const [a, b] = station(46, v);
+    assert.equal(walls.resolve({ x: a, z: b, y: levels[1] }, 0.31), false);
+  }
+  for (const x of [351.98, 353.08, 354.97]) {
+    assert.ok(groundY(x, -26.86) < 0.04);
+    assert.ok(groundY(x, -28.36) > 0.52);
+  }
 });

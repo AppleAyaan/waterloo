@@ -63,7 +63,13 @@ try {
       (!process.env.ONLY || process.env.ONLY.split(",").includes(p.id)),
   )) {
     await key("m");
-    await page.locator("#list button").filter({ hasText: place.name }).click();
+    await page
+      .locator("#list button")
+      .filter({
+        hasText: place.name,
+        has: page.getByText(place.store ? "Plaza" : place.id, { exact: true }),
+      })
+      .click();
     await page.locator("#travel").click();
     if (place.id === "LIB") {
       await page.keyboard.down("Shift");
@@ -239,6 +245,21 @@ try {
       await page.keyboard.up("w");
       await page.keyboard.up("Shift");
       console.log("Walked EXP from Ring Road to the foyer");
+      continue;
+    }
+    if (place.id === "E5") {
+      await page.keyboard.down("Shift");
+      await page.keyboard.down("w");
+      try {
+        await page
+          .locator("#location")
+          .filter({ hasText: "E5 · Design Centre overlook" })
+          .waitFor({ timeout: 16000 });
+      } finally {
+        await page.keyboard.up("w");
+        await page.keyboard.up("Shift");
+      }
+      console.log("Climbed the west steps and crossed both E5 door banks");
       continue;
     }
     if (place.id === "PSE") {

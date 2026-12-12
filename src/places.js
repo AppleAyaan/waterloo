@@ -24,7 +24,13 @@ export const places = [
   ["STC", "Science Teaching Complex", -28.23, 47.954, -Math.PI / 2],
   ["EIT", "Earth Sciences Museum", 171, -14.5, Math.PI],
   ["BR", "Engineering 5 Bridge", 323.0, 28.6, 0.34],
-  ["E5", "Engineering 5", 365.14, -32.37, -Math.PI / 2],
+  [
+    "E5",
+    "Engineering 5",
+    ...station(68, 591),
+    -Math.PI / 2 + rotation,
+    "E5 · Design Centre overlook",
+  ],
   [
     "PSE",
     "Pearl Sullivan Engineering (E7)",
@@ -65,6 +71,8 @@ export const places = [
 }));
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
+byId.E5.walkIn = station(144, 591);
+byId.E5.walkHeight = levels[1];
 byId.PSE.walkIn = station(552, 208);
 byId.PSE.walkHeight = levels[0];
 byId.LIB.walkIn = [60.529, 201.178];
@@ -128,7 +136,7 @@ export function arrival(place, exit = false) {
     LZ: [17, 0.018],
     ION: [10.5, -0.064, -2.994],
     BR: [26, -0.035],
-    E5: [26, -0.294, -1.574],
+    E5: [26, -0.249],
     QNC: [24.741, -0.221, -1.477],
   }[place.id] || [place.store ? 4.7 : 7.7, 0];
   const d = exit ? (place.store ? 1.7 : 4.6) : approach,
