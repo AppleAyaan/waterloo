@@ -40,7 +40,53 @@ export function installDoors(world) {
         const leaf = new Build(),
           w = d.single ? width - 0.14 : width * 0.5 - 0.06;
         const x = -side * w * 0.5;
-        if (d.kind === "lecture") {
+        if (d.kind === "tunnel") {
+          // Plain brown leaves with a small paper label. There is no
+          // glass vision panel or full-width sign above this door.
+          leaf.box(x, 1.233, 0, w - 0.016, 2.433, 0.072, 0x754329);
+          for (const f of [-1, 1]) {
+            leaf.box(x, 0.151, 0.042 * f, w - 0.051, 0.234, 0.014, 0x807365);
+            leaf.box(
+              -side * (w - 0.121),
+              1.071,
+              0.062 * f,
+              0.067,
+              0.264,
+              0.028,
+              hardware,
+            );
+            leaf.box(
+              -side * (w - 0.201),
+              1.09,
+              0.119 * f,
+              0.223,
+              0.037,
+              0.044,
+              0xbfb299,
+            );
+            leaf.box(
+              -side * 0.321,
+              2.351,
+              0.083 * f,
+              0.363,
+              0.106,
+              0.091,
+              hardware,
+            );
+          }
+          if (side === 1)
+            leaf.sign(
+              x,
+              1.602,
+              0.041,
+              0.282,
+              0.158,
+              0,
+              "C2  ↓",
+              "#ece7d8",
+              "#302c29",
+            );
+        } else if (d.kind === "lecture") {
           const wood = 0xae8a60;
           // The vision light sits next to the meeting stile.
           leaf.box(x, 0.38, 0, w - 0.009, 0.728, 0.071, wood);
@@ -129,7 +175,7 @@ export function installDoors(world) {
             w - 0.054,
             2.143,
             0.034,
-            0xb9d3de,
+            d.building === "C2" ? 0x514e44 : 0xb9d3de,
             0,
             0,
             0,

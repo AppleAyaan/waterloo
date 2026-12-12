@@ -1,3 +1,4 @@
+import { chemistryGrade } from "./chemistry-grade";
 import { distanceBatches } from "./detail";
 import { courtTransport } from "./quantum-court";
 import { rampFrame, heightAt } from "./science-court-floor.js";
@@ -216,6 +217,22 @@ export function dress(world, models) {
       0.051,
     ]);
   }
+  // Individual cycles on the C2 drive and behind the grass bank.
+  for (const [x, z, a, c] of [
+    [164.254, -54.187, 1.857, 0x222525],
+    [164.049, -53.533, 1.665, 0x483740],
+    [111.986, -47.439, -0.468, 0x142f33],
+    [112.934, -47.466, -0.154, 0x742c22],
+    [114.891, -47.452, -0.313, 0x4b647b],
+    [112.987, -39.198, 3.027, 0x15181d],
+    [114.685, -39.266, 2.857, 0x546478],
+    [115.365, -39.183, 3.083, 0x474844],
+    [101.362, -47.277, 0.26, 0x34475e],
+    [102.738, -47.43, -0.252, 0x591c23],
+    [88.419, -48.823, 1.023, 0x242121],
+    [88.555, -47.416, 1.326, 0x5d2a23],
+  ])
+    bikes.push([x, z, a, 0.972, c, chemistryGrade(x, z) + 0.034]);
   const racks = new Map();
   for (const pose of bikes) {
     const key = Math.round(pose[0] / 85) + "," + Math.round(pose[1] / 85);

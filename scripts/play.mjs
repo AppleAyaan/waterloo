@@ -241,6 +241,19 @@ try {
       console.log("Walked EXP from Ring Road to the foyer");
       continue;
     }
+    if (place.id === "C2") {
+      await page.keyboard.down("w");
+      try {
+        await page
+          .locator("#location")
+          .filter({ hasText: "Chemistry 2 · First floor" })
+          .waitFor({ timeout: 15000 });
+      } finally {
+        await page.keyboard.up("w");
+      }
+      console.log("Walked through the recessed north entrance of Chemistry 2");
+      continue;
+    }
     if (place.id === "DC") {
       await page.keyboard.down("Shift");
       await page.keyboard.down("w");

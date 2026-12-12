@@ -1,3 +1,5 @@
+import { drape } from "./paving";
+import { chemistryGrade } from "./chemistry-grade";
 import { textures as t } from "./build";
 // The Davis service lane, two bicycle courts and pre-construction west walk.
 export function davisCourt(b, data) {
@@ -5,7 +7,8 @@ export function davisCourt(b, data) {
     lane = 0xd4ad5a,
     aluminium = 0x9a9b92;
   const path = (l, r, n, s, h = 0.031, m = t.court) =>
-    b.floor(
+    drape(
+      b,
       [
         [l, n],
         [r, n],
@@ -16,7 +19,8 @@ export function davisCourt(b, data) {
       m,
     );
   path(169.64, 172.39, -137.55, -115.06, 0.033);
-  b.floor(
+  drape(
+    b,
     [
       [140.11, -137.22],
       [146.43, -137.22],
@@ -28,7 +32,7 @@ export function davisCourt(b, data) {
     t.path,
   );
   path(169.12, 175.695, -109.742, -99.184, 0.031);
-  path(170.49, 173.915, -99.224, -73.88, 0.032);
+
   for (const [x, z] of [
     [164.34, -77.513],
     [176.14, -90.519],
@@ -42,8 +46,14 @@ export function davisCourt(b, data) {
     [129.63, -113.387],
     [245.82, -163.89],
   ]) {
-    data.trees.push([x, z]);
-    b.contact(x, z, 5.3, 5.35);
+    data.trees.push(
+      x === 164.34
+        ? [164.613, -78.451, 2, 0.613, 0.317]
+        : x === 176.14
+          ? [x, z, 2, 0.732, 0.865]
+          : [x, z],
+    );
+    b.contact(x, z, 5.3, 5.35, (chemistryGrade(x, z) ?? 0) + 0.036);
   }
   for (const [x, z] of [
     [167.41, -110.67],
@@ -88,14 +98,6 @@ export function davisCourt(b, data) {
   };
   road(172.015, -20.899, 260.62, -22.49, 3.827);
   road(260.62, -22.49, 292.731, -22.024, 3.827);
-  path(169.619, 183.03, -75.76, -36.495, 0.017, t.road);
-  path(178.893, 183.23, -63.018, -36.827, 0.022);
-  for (let z of [-75.37, -72.182, -69.181, -66.097, -62.893]) {
-    b.line([174.43, z], [180.481, z], 0.029, 0.085, 0.007, lane);
-  }
-  b.line([174.43, -75.37], [174.43, -62.893], 0.029, 0.079, 0.008, lane);
-  for (let z of [-75.372, -72.18, -69.18, -66.09])
-    b.line([174.44, z], [177.52, z + 3.023], 0.029, 0.08, 0.006, lane);
   // Tutte Way parking bays end on either side of an accessible landing.
   path(154.139, 261.539, -179.86, -176.661, 0.014, t.road);
   path(173.14, 230.614, -176.726, -171.23, 0.017, t.road);

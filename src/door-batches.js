@@ -50,8 +50,15 @@ export function collectDoors(world, frames) {
         batch.list.push([item.clone(), color.clone()]);
       }
     });
-    // Artwork remains in its original world orientation.
-    for (const label of labels) root.attach(label);
+    // Lettering on a moving leaf follows its hinge. The frame
+    // lettering stays fixed even when both leaves are open.
+    frame.labels = [];
+    for (const label of labels) {
+      const swing = frame.leaves.find(([leaf]) => leaf === label.parent)?.[0];
+      if (swing)
+        frame.labels.push({ label, swing, local: label.matrix.clone() });
+      root.attach(label);
+    }
   }
   for (const { root, items } of groups.values()) {
     for (const batch of items.values()) {
@@ -79,6 +86,11 @@ export function collectDoors(world, frames) {
   const touched = new Set();
   function update(frame) {
     for (const [leaf] of frame.leaves) leaf.updateMatrixWorld(true);
+    for (const { label, swing, local } of frame.labels) {
+      label.matrix.multiplyMatrices(swing.matrixWorld, local);
+      label.matrix.decompose(label.position, label.quaternion, label.scale);
+      label.matrixWorldNeedsUpdate = true;
+    }
     for (const { swing, batch, at, local } of frame.transforms) {
       const { mesh } = batch;
       mesh.setMatrixAt(at, item.multiplyMatrices(swing.matrixWorld, local));

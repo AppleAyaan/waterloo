@@ -1,7 +1,9 @@
 import { distanceBatches } from "./detail";
 import { fixedBounds } from "./static-bounds";
 import { hillCut, westGrade } from "./porter-grade";
-import { drape, northwest } from "./porter-landscape";
+import { northwest } from "./porter-landscape";
+import { drape } from "./paving";
+import { chemistryGrade, chemistryCut } from "./chemistry-grade";
 import { libraryGarden } from "./arts-quad";
 import { cuts as studentCuts, union } from "./student-floor";
 import { lowerCut } from "./mc-floor";
@@ -43,6 +45,18 @@ function road(b, p, t) {
     // D-lot has its own crowned drive, two sidewalks and a recessed
     // parking entrance. A road strip at zero height would cover its steps.
     const [mx, mz] = [(p[i - 1][0] + p[i][0]) / 2, (p[i - 1][1] + p[i][1]) / 2];
+    // These paths have individual landings around C2. Skip the map
+    // centrelines here so the stairs and retaining walls stay uncovered.
+    if (
+      mx > 90.777 &&
+      mx < 181 &&
+      mz > -100 &&
+      mz < -40 &&
+      (mz < -47 || t === "service")
+    )
+      continue;
+    if (t === "service" && mx > 169.2 && mx < 174 && mz > -41 && mz < -28)
+      continue;
     if (t === "service" && mx > 16 && mx < 28 && mz > 119.45 && mz < 217)
       continue;
     if (mx > 12 && mx < 57.89 && mz > 216 && mz < 271) continue;
@@ -143,7 +157,7 @@ function road(b, p, t) {
   }
 }
 function bench(b, x, z) {
-  const y = westGrade(x, z) ?? 0;
+  const y = westGrade(x, z) ?? chemistryGrade(x, z) ?? 0;
   b.contact(x, z, 3.2, 1.34, y + 0.041);
   for (let i = 0; i < 6; i++)
     b.box(x, y + 0.48, z - 0.24 + 0.094 * i, 1.9, 0.065, 0.078, 0x925333);
@@ -183,6 +197,7 @@ export function outdoors(data) {
       ...studentCuts,
       hillCut,
       lowerCut,
+      chemistryCut,
       basementCut,
       apronCut,
       shore,
@@ -319,9 +334,12 @@ export function forest(world, data, models) {
     const m = new T.Matrix4()
       .makeRotationY(angle ?? rand() * PI * 2)
       .scale(new T.Vector3().setScalar(size ?? 0.59 + rand() * 0.42))
-      .setPosition(x, westGrade(x, z) ?? 0, z);
+      .setPosition(x, westGrade(x, z) ?? chemistryGrade(x, z) ?? 0, z);
     groups.get(k).push(m);
-    world.walls.add([x, z], [x, z], species === 3 ? 0.562 : 0.18);
+    const base = m.elements[13];
+    world.walls
+      .between(base - 0.42, base + 4.092)
+      .add([x, z], [x, z], species === 3 ? 0.562 : 0.18);
   }
   for (const [k, list] of groups) {
     const model = models[+k.split(",")[2]].scene;

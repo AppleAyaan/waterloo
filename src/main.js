@@ -19,6 +19,7 @@ import { healthLocation } from "./health-floor";
 import { inAtrium } from "./engineering";
 import { multiplayer } from "./multiplayer";
 import { installDoors } from "./doors";
+import { chemistryLabel, inTunnel, wellAt } from "./chemistry-floor";
 import { inDavis, davisLocation } from "./davis-floor";
 import { installMath } from "./math";
 import { upperLabel } from "./math-link";
@@ -595,6 +596,7 @@ function view(dt, now) {
     studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||
     inMath(p.x, p.z) ||
+    chemistryLabel(p.x, p.z, p.y) ||
     inDavis(p.x, p.z, p.y) ||
     healthLocation(p.x, p.z) ||
     qLocation(p.x, p.z, p.y) ||
@@ -627,6 +629,20 @@ function view(dt, now) {
     ),
     p.z + cos * cp * r,
   );
+  if (!interior && chemistryLabel(p.x, p.z, p.y)) {
+    const cam = camera.position;
+    if (inTunnel(p.x, p.z, p.y)) {
+      // A following camera on the lower end of this flight can be
+      // underneath the tunnel roof before the player steps down.
+      const deck = groundY(cam.x, cam.z, Math.min(-4.5, p.y));
+      const rise = deck - p.y;
+      // Follow the slope. A horizontal view from the top landing
+      // loses the player behind the upper risers as they descend.
+      const follow =
+        ty + Math.sin(pitch) * r + rise * (rise > 0 ? 0.876 : 0.385);
+      cam.y = clamp(follow, deck + 0.657, deck + 2.039);
+    } else cam.y = Math.min(cam.y, p.y + (wellAt(p.x, p.z) ? 2.122 : 2.441));
+  }
   if (!interior && inDavis(p.x, p.z, p.y)) {
     const cam = camera.position;
     // Stay underneath low suspended fittings, including the low edge of
@@ -682,6 +698,7 @@ function hud() {
     libraryLocation(p.x, p.z, p.y) ||
     studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||
+    chemistryLabel(p.x, p.z, p.y) ||
     mathLabel(p.x, p.z, p.y) ||
     qLocation(p.x, p.z, p.y) ||
     scienceLocation(p.x, p.z, p.y) ||

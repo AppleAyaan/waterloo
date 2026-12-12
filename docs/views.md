@@ -169,3 +169,13 @@ The approach from the relocated sign leads to the paired door banks. Continue th
 
 ![West doors and terrace from the drive](views/DPwest.jpg)
 ![Heading up the service drive to the Arts Quad](views/DPdrive.jpg)
+
+## Chemistry 2
+
+![C2 near the Food Services walk](views/C2.jpg)
+
+![Inside the painted tunnel on the way to MC](views/C2-tunnel.jpg)
+
+![Checkerboard at the north stair](views/C2-hall.jpg)
+
+![Bridge from C2 level three to Davis level two](views/C2-bridge.jpg)

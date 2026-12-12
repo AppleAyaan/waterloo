@@ -168,7 +168,7 @@ export function davisWalls(walls) {
   const bridge = walls.between(2.635, 6.878);
   bridge.add([183.221, -84.444], [156, -84.444]);
   bridge.add([183.221, -82.067], [156, -82.067]);
-  bridge.add([156.294, -82.067], [156.294, -84.444]);
+
   const supports = walls.between(-1.954, 3.376);
   for (const x of [160.036, 169.995, 179.981])
     for (const z of [-85.014, -81.492]) supports.add([x, z], [x, z], 0.443);

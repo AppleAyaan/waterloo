@@ -1,9 +1,11 @@
+import { chemistryGrade } from "./chemistry-grade";
 import { courtPlants } from "./quantum-court";
 import { placeCopies } from "./set-dressing";
 
 // Island of sedge and late-summer flowers at the end of each timber rail.
 // The last column is the root elevation on the sloping bank, in metres.
 export function plantBanks(world, [reed, sedge, blooms, berries, rock, brush]) {
+  chemistryBeds(world, brush, berries);
   courtPlants(world, [sedge, berries, brush], placeCopies);
   const set = (model, width, points, range, tint) => {
     const batch = placeCopies(
@@ -316,4 +318,60 @@ export function plantBanks(world, [reed, sedge, blooms, berries, rock, brush]) {
     97,
     [1.28, 1.414, 1.514],
   );
+}
+
+// The low cover stays beneath the sill. At each return there is a
+// taller strip of old ivy and a clipped shrub at the edge of the drive.
+function chemistryBeds(world, brush, berries) {
+  const bed = (model, size, scale, points) => {
+    const g = placeCopies(
+      world,
+      model,
+      points.map(([x, z, a, w]) => [
+        x,
+        z,
+        a,
+        w,
+        null,
+        chemistryGrade(x, z) - 0.069,
+      ]),
+      size,
+      "x",
+      scale,
+    );
+    g.userData.range = 89;
+  };
+  bed(brush, 2.89, 0.72, [
+    [156.958, -49.397, 0.036, 1.145],
+    [156.11, -49.267, 1.17, 0.853],
+    [154.688, -50.367, 0.171, 0.916],
+    [118.424, -47.942, 0.926, 1.034],
+    [119.506, -48.046, -1.351, 0.842],
+    [93.767, -78.038, 0.18, 1.222],
+    [93.21, -79.347, 0.736, 1.19],
+    [93.534, -81.197, -0.217, 0.989],
+    [93.195, -83.138, 1.876, 1.142],
+    [93.039, -84.8, 0.231, 0.922],
+  ]);
+  bed(berries, 2.441, 0.624, [
+    [120.114, -89.324, -0.305, 0.815],
+    [121.898, -89.338, 0.215, 0.948],
+    [123.468, -89.504, 0.452, 1.213],
+    [124.586, -89.147, 0.585, 1.11],
+    [126.764, -89.384, 0.941, 1.177],
+    [128.717, -89.195, -0.124, 1.02],
+    [130.363, -89.433, -0.718, 0.948],
+    [131.988, -89.641, 1.191, 1.101],
+    [133.317, -89.553, -0.754, 0.891],
+    [135.102, -89.159, 0.583, 1.111],
+    [136.402, -89.309, 0.316, 0.951],
+    [137.491, -89.673, -0.686, 1.086],
+    [138.343, -89.343, 1.451, 0.938],
+    [139.714, -89.129, 0.109, 0.892],
+    [134.169, -90.324, 2.431, 0.778],
+    [131.448, -90.231, 0.86, 0.847],
+    [125.996, -90.152, -0.281, 0.799],
+    [122.719, -90.303, -0.731, 0.898],
+    [136.566, -90.254, -1.514, 0.921],
+  ]);
 }

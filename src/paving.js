@@ -1,0 +1,110 @@
+import { ShapeUtils, Vector2 } from "three";
+import {
+  contours as porterRows,
+  transects as porterX,
+  westGrade,
+} from "./porter-grade";
+import { chemistryRows, chemistryX, chemistryGrade } from "./chemistry-grade";
+// Clip each paving triangle on a surveyed grade break. Keeping the same
+// breaklines in both surfaces prevents the paths vanishing into the hill.
+function halves(ring, offset) {
+  const a = [],
+    b = [];
+  let p = ring.at(-1),
+    s = offset(p);
+  for (const q of ring) {
+    const h = offset(q);
+    if (s * h < 0) {
+      const f = s / (s - h),
+        r = [p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1])];
+      a.push(r);
+      b.push(r);
+    }
+    if (h >= 0) a.push(q);
+    if (h <= 0) b.push(q);
+    p = q;
+    s = h;
+  }
+  return [a, b];
+}
+export function drape(b, points, h, m) {
+  const chemistry = points.some(
+    ([x, z]) => x >= 85 && x < 184 && z >= -142 && z <= -22,
+  );
+  const contours = chemistry ? chemistryRows : porterRows;
+  const transects = chemistry ? chemistryX : porterX;
+  const grade = chemistry ? chemistryGrade : westGrade;
+  const east = transects.at(-1),
+    west = transects[0],
+    north = contours[0][0],
+    south = contours.at(-1)[0];
+  const minX = Math.min(...points.map((p) => p[0])),
+    maxX = Math.max(...points.map((p) => p[0]));
+  const minZ = Math.min(...points.map((p) => p[1])),
+    maxZ = Math.max(...points.map((p) => p[1]));
+  if (
+    minX >= east ||
+    maxX <= west ||
+    minZ >= south ||
+    maxZ <= north ||
+    (minX >= 36.37 && minZ >= 163.803)
+  ) {
+    b.floor(points, h, m);
+    return;
+  }
+  function patch(poly) {
+    if (poly.length < 3) return;
+    let tris = [];
+    for (let j = 2; j < poly.length; j++) {
+      const a = poly[0],
+        c = poly[j - 1],
+        d = poly[j];
+      if (
+        Math.abs(
+          (c[0] - a[0]) * (d[1] - a[1]) - (d[0] - a[0]) * (c[1] - a[1]),
+        ) > 1e-8
+      )
+        tris.push(0, j, j - 1);
+    }
+    if (tris.length)
+      b.face(
+        poly.map(([x, z]) => [x, (grade(x, z) ?? 0) + h, z]),
+        m,
+        poly,
+        tris,
+      );
+  }
+  for (const tri of ShapeUtils.triangulateShape(
+    points.map(([x, z]) => new Vector2(x, z)),
+    [],
+  )) {
+    let tail = tri.map((i) => points[i]);
+    for (let j = 0; j < contours.length && tail.length >= 3; j++) {
+      const z = contours[j][0];
+      if (z < minZ) continue;
+      let row;
+      [tail, row] = halves(tail, (p) => p[1] - z);
+      if (j === 0) {
+        patch(row);
+        continue;
+      }
+      for (let i = 0; i < transects.length && row.length >= 3; i++) {
+        const x = transects[i];
+        if (x < minX) continue;
+        let slice;
+        [row, slice] = halves(row, (p) => p[0] - x);
+        if (!i || slice.length < 3) {
+          patch(slice);
+          continue;
+        }
+        const dx = x - transects[i - 1],
+          dz = z - contours[j - 1][0];
+        const both = halves(slice, (p) => (p[0] - x) * dz - (p[1] - z) * dx);
+        patch(both[0]);
+        patch(both[1]);
+      }
+      patch(row);
+    }
+    patch(tail);
+  }
+}

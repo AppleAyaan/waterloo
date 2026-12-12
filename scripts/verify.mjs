@@ -100,9 +100,11 @@ try {
     const libraryMeshes = g.world.group.children.filter(
       (o) => o.name.startsWith("LIB") && o.name !== "LIB Lift",
     );
+    const { chemistryRoutes } = await import("/scripts/chemistry-routes.js");
     const { galleryRoutes } = await import("/scripts/davis-routes.js");
     for (const [name, route] of [
       ...galleryRoutes,
+      ...chemistryRoutes,
       ...libraryRoutes,
       ...[
         [
@@ -793,7 +795,7 @@ try {
       [
         "Under C2–DC",
         [
-          [170.92, -91.71],
+          [170.92, -91.71, -0.87],
           [170.92, -78.31],
         ],
       ],
@@ -1138,13 +1140,15 @@ try {
       const [a, b, startHeight = 0] = route[0];
       p.place(a, b, Math.atan2(route[1][0] - a, route[1][1] - b), startHeight);
       const models = new Set(
-        name.startsWith("MC")
-          ? ["MC", "QNC", "MC bridge", "MC 02", "MC 03", "SLC"]
-          : name.startsWith("QNC")
-            ? ["QNC", "B2"]
-            : name.startsWith("STC") || name.startsWith("B2")
-              ? ["STC", "B2"]
-              : [],
+        name.startsWith("C2")
+          ? ["C2", "C2 passages", "DC", "MC", "MC 02", "ESC"]
+          : name.startsWith("MC")
+            ? ["MC", "QNC", "MC bridge", "MC 02", "MC 03", "SLC"]
+            : name.startsWith("QNC")
+              ? ["QNC", "B2"]
+              : name.startsWith("STC") || name.startsWith("B2")
+                ? ["STC", "B2"]
+                : [],
       );
       const chunks = g.world.group.children.filter((q) => models.has(q.name));
       if (name.startsWith("DC"))
@@ -1156,6 +1160,7 @@ try {
       if (name.startsWith("SLC")) chunks.push(...studentMeshes);
       if (name.startsWith("LIB")) chunks.push(...libraryMeshes);
       const studentCheck =
+        name.startsWith("C2") ||
         name.startsWith("DC") ||
         name.startsWith("SLC") ||
         name.startsWith("LIB");

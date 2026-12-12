@@ -6,6 +6,7 @@ import { outlets, storefronts } from "./directory.js";
 export const places = [
   ["DC", "Davis Centre", 237.4, -108.95, Math.PI / 2, "Davis Centre Library"],
   ["MC", "Mathematics & Computer", 63.45, -58.46, 0, "MC third floor"],
+  ["C2", "Chemistry 2", 144.617, -86.731, Math.PI, "Chemistry 2"],
   ["M3", "Mathematics 3", 94, -196.6, 0, "M3 second floor"],
   ["SLC", "Student Life Centre", -23.67, -106.5, 0, "Student Life Centre"],
   ["PAC", "Physical Activities Complex", -89.15, -158.69, 0.817],
@@ -59,6 +60,8 @@ places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 byId.LIB.walkIn = [60.529, 201.178];
 byId.LIB.walkHeight = libraryDeck;
+byId.C2.walkIn = [144.617, -83.501];
+byId.C2.walkHeight = -2.546;
 byId.MC.walkIn = [63.45, -76.52];
 byId.QNC.walkIn = [-19.718, -33.112];
 byId.B2.walkIn = [-24.317, 28.372];
@@ -98,6 +101,7 @@ export function arrival(place, exit = false) {
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] = {
     DC: [22, -0.09],
+    C2: [5.647, 0.14, Math.PI],
     FED: [21.089, -0.129],
     AHS: [19.1, -0.192],
     BMH: [20.2, -0.121],

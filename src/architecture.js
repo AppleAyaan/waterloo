@@ -1,4 +1,5 @@
 import { perimeter as studentPerimeter } from "./student-floor.js";
+import { chemistry } from "./chemistry";
 import { quantum } from "./quantum";
 import { science } from "./science";
 import { federation } from "./federation";
@@ -201,6 +202,10 @@ export function architecture(b, data) {
     const p = footprint;
     if (!p.length || code === "DC-S") continue;
     if (code === "B2" || code === "LIB") continue;
+    if (code === "C2") {
+      chemistry(b, data);
+      continue;
+    }
     if (code === "STC") {
       science(b, data);
       continue;
@@ -304,6 +309,7 @@ export function architecture(b, data) {
         path[0][0] !== 33.16 &&
         path[0][0] !== -6.05 &&
         path[0][0] !== 155.91 &&
+        path[0][0] !== 109.65 &&
         path[0][0] !== -85.61 &&
         path[0][0] !== 191.34 &&
         path[0][0] !== 266.81 &&

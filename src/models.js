@@ -84,6 +84,46 @@ export async function loadModels(loader) {
             );
           };
         }
+        if (
+          name === "Polished grey terrazzo" ||
+          name === "Polished cream mosaic"
+        ) {
+          o.material = textures.terrazzo.clone();
+          o.material.color.setRGB(
+            ...(name === "Polished cream mosaic"
+              ? [1.853, 2.154, 2.4]
+              : [1.293, 1.759, 2.365]),
+          );
+          o.material.roughness = 0.323;
+        }
+        if (name === "Walnut veneer") {
+          o.material = textures.wood.clone();
+          o.material.color.setRGB(0.793, 0.715, 0.583);
+          o.material.normalScale.setScalar(0.104);
+        }
+        if (
+          name === "Tunnel blue" ||
+          name === "Enamel spots" ||
+          name === "Wayfinding yellow"
+        ) {
+          // A single running bond continues across the painted circles
+          // and light strips, including the angled leg of the tunnel.
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <color_fragment>",
+              `#include <color_fragment>
+               vec3 linkPoint=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
+               vec2 unit=vec2(linkPoint.x/.4064,(linkPoint.y+6.492)/.2032);
+               unit.x+=.5*mod(floor(unit.y),2.);
+               vec2 grad=max(fwidth(unit),vec2(.00001));
+               vec2 mortar=1.-smoothstep(vec2(.003,.009)-grad*.5,vec2(.011,.024)+grad*.5,abs(fract(unit+.5)-.5));
+               mortar*=min(vec2(1.),vec2(.022,.043)/grad);
+               float shade=max(mortar.x*.26,mortar.y*.44);
+               diffuseColor.rgb*=1.-shade;
+               diffuseColor.rgb+=.014*mortar.y*step(.5,fract(unit.y));`,
+            );
+          };
+        }
         if (name === "Davis broadloom") o.material = textures.broadloom;
         if (name === "Batten diffuser" || name === "Overpass lens") {
           o.material.emissive.set(0xfff4dc);
@@ -100,12 +140,24 @@ export async function loadModels(loader) {
               : [2.281, 2.511, 2.838]),
           );
         }
-        if (name === "Honed column") {
+        if (name === "Honed column" && code !== "C2") {
           o.material.onBeforeCompile = (shader) => {
             shader.fragmentShader = shader.fragmentShader.replace(
               "#include <map_fragment>",
               `#include <map_fragment>
             diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.426,.405,.369),.481);`,
+            );
+          };
+        }
+        if (
+          code === "C2" &&
+          (name === "Honed column" || name === "Pebble infill")
+        ) {
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <map_fragment>",
+              `#include <map_fragment>
+              diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.713,.687,.629),.672);`,
             );
           };
         }
@@ -204,6 +256,18 @@ export async function loadModels(loader) {
           o.material.color.setRGB(1.584, 1.719, 1.91);
         }
         if (name === "Buff masonry") o.material = textures.buff;
+        if (code === "C2" && name === "Buff masonry") {
+          o.material = textures.buff.clone();
+          o.material.normalScale.setScalar(0.322);
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <map_fragment>",
+              `#include <map_fragment>
+              float sandstone=dot(diffuseColor.rgb,vec3(.443,.413,.144));
+              diffuseColor.rgb=.392*mix(diffuseColor.rgb,vec3(sandstone),.49)+vec3(.236,.144,.075);`,
+            );
+          };
+        }
         if (name === "Ribbon glazing") o.material = textures.windows;
         if (name === "Orientation tie") o.material.side = T.DoubleSide;
         if (name === "Sedum") o.material = textures.grass;
@@ -296,6 +360,12 @@ export async function loadModels(loader) {
             o.material.color.set(0x41606b);
             o.material.roughness = 0.155;
             o.material.opacity = 0.42;
+          }
+          if (code === "C2") {
+            o.material.color.set(0x514e47);
+            o.material.opacity = 0.576;
+            o.material.envMapIntensity = 0.881;
+            o.material.metalness = 0.372;
           }
           o.material.depthWrite = false;
         }

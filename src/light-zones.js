@@ -1,5 +1,10 @@
 // Bounds and voxel counts are in XYZ order. The sampling order is x first.
 export const volumes = {
+  chemistry: {
+    lo: [81, -7.9, -100.1],
+    hi: [165, 12, -36.4],
+    size: [204, 48, 156],
+  },
   davis: {
     lo: [140, -1.33, -159.51],
     hi: [259, 18.86, -31.42],

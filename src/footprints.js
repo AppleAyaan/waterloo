@@ -3,6 +3,7 @@
 export function groundPlan(code, outline) {
   const p = outline;
   // The narrow LHI link sits above the walk up to the south EXP entrance.
+  if (code === "ESC") return p.filter(([x, z]) => z >= -38.23);
   if (code === "BMH") return [p[0], ...p.slice(4)];
   if (code === "DC") {
     // The South Wing and the C2 crossing both include high links over paths.

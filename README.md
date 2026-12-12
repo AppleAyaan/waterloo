@@ -26,6 +26,10 @@ Try the microform reader on 1, the Sims Reading Room on 3, the reflection space 
 
 From the MC third floor walk north from 3085 and take the dogleg into the green glass bridge. At the SLC end, take the six steps or parallel ramp toward the Black & Gold Room. The central stairs at the food court connect the lower atrium, Brubakers, the bridge level and Lounge on 3. The ground-floor route leads through the multipurpose room to the Great Hall and the ramp beside Flock Stop. There is also a separate lower approach beside the Bike Centre. All 21 SLC service points are searchable on the map. See the [references and limits](public/credits.md#student-life-centre) and [in-game views](docs/views.md#inside-the-student-life-centre).
 
+## Walking from MC to DC indoors
+
+From the first floor of MC follow the hall to the pair of brown doors near 1076. Descend both flights and follow the green circles to Chemistry 2. At the bend turn right, then left, and take the stair on your left all the way up to the third floor. Turn left at the top and follow the windows onto the enclosed ramp. The ramp leads into the second floor of Davis. The north, south and service lane entrances to Chemistry 2 are on its first floor. [Route images](docs/views.md#chemistry-2) and [reference notes](public/credits.md#chemistry-2-and-the-indoor-route-between-mc-and-dc) show what is open.
+
 ## Walking through Science
 
 Fast travel to Science Teaching Complex and continue past the Ring Road doors. Take the short flight down to the Timeline of Elements or turn right past the opening into the main commons. Enter STC 1012 from the front and walk up its aisles to the second floor. Follow the window wall back on the ground floor for Starbucks. The stairs in the atrium reach both upper galleries. Biology 2 has its own outdoor entrance and connects to STC on three levels.
