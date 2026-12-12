@@ -100,7 +100,9 @@ try {
     const libraryMeshes = g.world.group.children.filter(
       (o) => o.name.startsWith("LIB") && o.name !== "LIB Lift",
     );
+    const { galleryRoutes } = await import("/scripts/davis-routes.js");
     for (const [name, route] of [
+      ...galleryRoutes,
       ...libraryRoutes,
       ...[
         [
@@ -1145,9 +1147,18 @@ try {
               : [],
       );
       const chunks = g.world.group.children.filter((q) => models.has(q.name));
+      if (name.startsWith("DC"))
+        chunks.push(
+          ...g.world.group.children.filter(
+            (o) => o.name === "DC" || o.name === "DC 01",
+          ),
+        );
       if (name.startsWith("SLC")) chunks.push(...studentMeshes);
       if (name.startsWith("LIB")) chunks.push(...libraryMeshes);
-      const studentCheck = name.startsWith("SLC") || name.startsWith("LIB");
+      const studentCheck =
+        name.startsWith("DC") ||
+        name.startsWith("SLC") ||
+        name.startsWith("LIB");
       const ray = new g.Raycaster();
       let last;
       for (const [u, v, level] of [

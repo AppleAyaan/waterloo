@@ -595,7 +595,7 @@ function view(dt, now) {
     studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||
     inMath(p.x, p.z) ||
-    inDavis(p.x, p.z) ||
+    inDavis(p.x, p.z, p.y) ||
     healthLocation(p.x, p.z) ||
     qLocation(p.x, p.z, p.y) ||
     scienceLocation(p.x, p.z, p.y) ||
@@ -627,6 +627,15 @@ function view(dt, now) {
     ),
     p.z + cos * cp * r,
   );
+  if (!interior && inDavis(p.x, p.z, p.y)) {
+    const cam = camera.position;
+    // Stay underneath low suspended fittings, including the low edge of
+    // the ramp where the camera may be a step behind the player.
+    cam.y = Math.min(
+      cam.y,
+      p.x < 183.116 && p.z > -84.453 && p.z < -82.056 ? 7.212 : p.y + 2.856,
+    );
+  }
   if (!interior && libraryLocation(p.x, p.z, p.y)) {
     const n = closestFloor(p.y);
     const limit =
@@ -676,7 +685,7 @@ function hud() {
     mathLabel(p.x, p.z, p.y) ||
     qLocation(p.x, p.z, p.y) ||
     scienceLocation(p.x, p.z, p.y) ||
-    davisLocation(p.x, p.z) ||
+    davisLocation(p.x, p.z, p.y) ||
     healthLocation(p.x, p.z) ||
     fedLocation(p.x, p.z) ||
     (inAtrium(p.x, p.z) && "Pearl Sullivan Engineering · Atrium") ||

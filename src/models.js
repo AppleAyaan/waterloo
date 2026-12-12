@@ -84,6 +84,52 @@ export async function loadModels(loader) {
             );
           };
         }
+        if (name === "Davis broadloom") o.material = textures.broadloom;
+        if (name === "Batten diffuser" || name === "Overpass lens") {
+          o.material.emissive.set(0xfff4dc);
+          o.material.emissiveIntensity = 1.97;
+        }
+        if (name === "Honed column" || name === "Pebble infill") {
+          o.material = textures.pebbled.clone();
+          o.material.normalScale.setScalar(
+            name === "Honed column" ? 0.074 : 0.453,
+          );
+          o.material.color.setRGB(
+            ...(name === "Honed column"
+              ? [3.42, 3.84, 4.382]
+              : [2.281, 2.511, 2.838]),
+          );
+        }
+        if (name === "Honed column") {
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <map_fragment>",
+              `#include <map_fragment>
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.426,.405,.369),.481);`,
+            );
+          };
+        }
+        if (name === "Exposed hollow core") {
+          // Circular voids at the ends of precast planks, visible in
+          // Straube's tour. The dark bore is recessed behind a narrow lip.
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <color_fragment>",
+              `#include <color_fragment>
+               vec3 dcPoint=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
+               vec3 dcNormal=(vec4(normalize(vNormal),0.)*viewMatrix).xyz;
+               float horizontal=abs(dcNormal.z)>.5?dcPoint.x:dcPoint.z;
+               float y=dcPoint.y-(dcPoint.y<6.?4.048:dcPoint.y<10.?8.208:12.368);
+               vec2 local=vec2(fract(horizontal/.349)-.5,y/.349);
+               float r=length(local);
+               float aa=min(.19,max(fwidth(r),.004));
+               float inside=(1.-smoothstep(.341-aa,.341+aa,r))*(1.-abs(dcNormal.y));
+               float lining=.124+smoothstep(.128,.35,r)*(.306+.319*local.y);
+               diffuseColor.rgb*=mix(1.,lining,inside);
+              `,
+            );
+          };
+        }
         if (name === "Davis corrugated trim") {
           o.material.onBeforeCompile = (shader) => {
             shader.vertexShader =

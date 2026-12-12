@@ -2,7 +2,7 @@
 
 [Play at waterloo.hanzpo.com](https://waterloo.hanzpo.com). A solo or multiplayer WebGL 2 walk through the University of Waterloo and University Plaza. The map uses metres and is rotated to match the main academic buildings.
 
-Start at the Davis Centre. Walk straight toward the red entrance structure to find a Lime. Continue on foot through the red canopy to enter the main hall. Tim Hortons and the two library entrances are on your left. Both Tutte Way entrances and the café wing connect to the hall. Use the map to set a waypoint or travel directly to a landmark. For lunch, enter Lazeez in University Plaza and walk up to the counter. Prices, wallet credits and sprint bonuses are game mechanics. State lasts until reload.
+Start at the Davis Centre. Walk straight toward the red entrance structure to find a Lime. Continue on foot through the red canopy to enter the main hall. Tim Hortons and the two library entrances are on your left. Both Tutte Way entrances and the café wing connect to the hall. The open stairs along both glass walls lead to the upper galleries. At the first landing, turn off the stairs onto the second floor. Follow the west gallery past the library and take corridor 2831 to the Chemistry 2 bridge. Use the map to set a waypoint or travel directly to a landmark. For lunch, enter Lazeez in University Plaza and walk up to the counter. Prices, wallet credits and sprint bonuses are game mechanics. State lasts until reload.
 
 | Control        | On foot                      | Scooter                       |
 | -------------- | ---------------------------- | ----------------------------- |
@@ -86,9 +86,9 @@ The game draws the Blender surfaces close up. A Web Worker groups distant surfac
 
 ## Lighting interiors
 
-Science, QNC, Mathematics and the Student Life Centre each use a local volume of baked indirect light. Two volumes can overlap on the connecting bridges. The browser requests the compressed grid on approach. The two channels store intensity and warmth. Sun shadows stay dynamic. Player and visitor heights travel with the pose so two players in the same stairwell can be on different floors.
+Science, QNC, Mathematics, the Student Life Centre, Dana Porter and the Davis Centre each use a local volume of baked indirect light. Two volumes can overlap on the connecting bridges. The browser requests the compressed grid on approach. The two channels store intensity and warmth. Sun shadows stay dynamic. Player and visitor heights travel with the pose so two players in the same stairwell can be on different floors.
 
-After changing the geometry, start the dev server and run `node scripts/lighting/capture.mjs science` from a second terminal with Chrome and uv available. It gathers the loaded triangles, uses Embree to check visibility of the light sources in `scripts/lighting/science.py`, then writes `public/art/science.volume`. Use `node scripts/lighting/capture.mjs quantum` for QNC, `node scripts/lighting/capture.mjs mathematics` for MC and `node scripts/lighting/capture.mjs student` for SLC. The checked-in volumes are sufficient to run the game.
+After changing the geometry, start the dev server and run `node scripts/lighting/capture.mjs science` from a second terminal with Chrome and uv available. It gathers the loaded triangles, uses Embree to check visibility of the light sources in `scripts/lighting/science.py`, then writes `public/art/science.volume`. Use `node scripts/lighting/capture.mjs quantum` for QNC, `node scripts/lighting/capture.mjs mathematics` for MC, `node scripts/lighting/capture.mjs student` for SLC, `node scripts/lighting/capture.mjs library` for Dana Porter and `node scripts/lighting/capture.mjs davis` for DC. The checked-in volumes are sufficient to run the game.
 
 ## Rebuilding the geographic data
 

@@ -1,3 +1,4 @@
+import { davisWalls } from "./davis-floor";
 import { davisCourt } from "./davis-court";
 import { textures as t, Build, PI } from "./build";
 import { fitOut } from "./retail";
@@ -10,7 +11,8 @@ const enamel = 0xe4ded2,
   blue = 0x184978,
   wood = 0xb66c38;
 export function davis(b, data) {
-  const w = b.walls;
+  davisWalls(b.walls);
+  const w = b.walls.between(-0.83, 2.211);
   // Bridges over the service lane, the C2 approach and the EIT passage
   // leave the ground free except where their support piers actually sit.
   for (const i of [0, 2, 5, 6, 7]) w.poly(data.dc[i][2]);
@@ -23,8 +25,6 @@ export function davis(b, data) {
   ]);
   for (const x of [229.97, 232.81])
     for (const z of [-31.634, -15.26]) w.rect(x, z, 0.52, 0.47);
-  for (const x of [162.04, 180.98])
-    for (const z of [-85.09, -81.63]) w.add([x, z], [x, z], 0.157);
   for (const z of [-155.94, -128.46, -97.31, -76.38, -55.52, -36.64]) {
     for (const x of [194.428, 238.051]) w.add([x, z], [x, z], 0.616);
   }
@@ -119,7 +119,7 @@ export function davis(b, data) {
     ])
       w.rect(x, z, 0.44, 0.47);
   for (const x of [200.97, 231.49])
-    for (const z of [-150.697, -140.57, -120.875, -115.275, -104.64])
+    for (const z of [-151.302, -140.57, -120.875, -115.275, -104.64])
       w.rect(x, z, 0.44, 0.51);
   for (const x of [203.27, 214.156, 229.38]) w.rect(x, -105.974, 0.604, 0.672);
   for (const x of [203.849, 228.707])
@@ -185,7 +185,12 @@ export function davis(b, data) {
   lectureCorridors(hall, data);
   fitOut(hall, byId.DC, b.actions, b.layout);
   readingRoom(hall, b.actions);
-  b.group.add(...hall.finish().children.slice());
+  directions(hall);
+  const group = hall.finish();
+  group.name = "DC 01";
+  group.userData.range = 138;
+  group.userData.center = group.position.clone().set(203, 1, -99);
+  b.group.add(group);
 }
 
 function lectureCorridors(b, data) {
@@ -307,5 +312,82 @@ function lectureCorridors(b, data) {
     b.box(x, 0.798, -145.843, 1.506, 0.084, 1.09, 0xc39b70);
     b.pole(x, 0.418, -145.843, 0.126, 0.763, steel);
     w.rect(x, -145.843, 1.51, 1.09, false);
+  }
+}
+
+// Floor 02 room numbers follow 2852 westward. The opposite sides skip
+// different numbers, particularly at the stair landing by 2103.
+function directions(b) {
+  for (const [x, even, odd] of [
+    [150.192, "2136", null],
+    [153.646, "2134", "2133"],
+    [156.425, "2132", "2131"],
+    [158.871, "2130", "2129"],
+    [161.343, "2128", "2127"],
+    [163.716, "2126", "2125"],
+    [166.086, "2124", "2123"],
+    [168.56, "2122", "2121"],
+    [171.281, "2120", "2119"],
+    [173.773, "2118", "2117"],
+    [176.232, "2116", "2115"],
+    [178.812, "2114", null],
+    [181.176, "2112", "2113"],
+    [183.757, "2110", "2111"],
+    [186.147, "2108", "2109"],
+    [188.712, "2106", "2107"],
+    [190.978, null, "2105"],
+    [192.94, "2102", "2103"],
+  ]) {
+    for (const [id, z, a] of [
+      [even, -149.858, PI],
+      [odd, -151.603, 0],
+    ]) {
+      if (id) b.sign(x - 0.809, 5.735, z, 0.362, 0.183, a, id, "#153552");
+    }
+  }
+  for (const [x, z, w, a, label] of [
+    [195.473, -83.254, 2.366, PI / 2, "CHEMISTRY 2   •   C2"],
+    [195.473, -150.727, 2.219, PI / 2, "2102 – 2136"],
+    [183.019, -83.253, 2.082, -PI / 2, "DAVIS CENTRE"],
+    [156.201, -83.253, 1.895, PI / 2, "CHEMISTRY 2"],
+    [202.273, -128.544, 1.913, -PI / 2, "2301 – 2306"],
+    [230.459, -128.544, 1.913, PI / 2, "2301 – 2306"],
+    [202.273, -150.638, 1.871, -PI / 2, "2310 – 2326"],
+    [230.459, -150.638, 1.871, PI / 2, "2310 – 2326"],
+  ]) {
+    const y = x < 157 ? 7.978 : 6.967;
+    b.box(x, y, z, w, 0.323, 0.092, steel, a);
+    b.sign(
+      x + 0.05 * Math.sin(a),
+      y,
+      z + 0.05 * Math.cos(a),
+      w - 0.066,
+      0.257,
+      a,
+      label,
+      "#20262d",
+    );
+    if (x < 157) continue;
+    if (x === 183.019)
+      b.sign(
+        x + 0.05,
+        y,
+        z,
+        w - 0.066,
+        0.257,
+        PI / 2,
+        "CHEMISTRY 2",
+        "#20262d",
+      );
+    for (const end of [-1, 1])
+      b.box(
+        x,
+        y + 0.484,
+        z + end * (w * 0.5 - 0.097),
+        0.024,
+        0.657,
+        0.024,
+        steel,
+      );
   }
 }

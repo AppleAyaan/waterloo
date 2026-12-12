@@ -11,7 +11,7 @@ import { healthHeight } from "./health-floor.js";
 import { courtHeight } from "./pac.js";
 import { stationHeight } from "./island.js";
 import { engineeringHeight } from "./engineering.js";
-import { inDavis } from "./davis-floor.js";
+import { davisSurface } from "./davis-floor.js";
 import { keepOutside } from "./openings.js";
 import { mathUpperHeight } from "./math-link.js";
 import { mathHeight } from "./mc-floor.js";
@@ -255,7 +255,8 @@ export function groundY(x, z, height = 0) {
   if (x < -73 && x > -124 && z < -129 && z > -175) return courtHeight(x, z);
   if (x >= 28 && x < 87 && z < -56.78 && z > -147)
     return mathHeight(x, z, height);
-  if (inDavis(x, z)) return 0.046;
+  const dc = davisSurface(x, z, height);
+  if (dc !== undefined) return dc;
   if (x > 305 && x < 329 && z < -79 && z > -161) return stationHeight(x, z);
   if (x > 344 && x < 440) return engineeringHeight(x, z);
   return 0;

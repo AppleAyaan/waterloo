@@ -94,6 +94,14 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 
 ![Inside the main cross-corridor](views/DCin.jpg)
 
+![Clock and Tim Hortons from the main hall](views/DC-clock.jpg)
+
+![Exposed floor edges and the stairs leading to the gallery](views/DC-stair.jpg)
+
+![Heading towards the second-floor bridge to Chemistry 2](views/DC-gallery.jpg)
+
+![Inside the ramp at DC 2832](views/DC-bridge.jpg)
+
 ![AHS in the game](views/AHS.jpg)
 
 ![BMH in the game](views/BMH.jpg)
