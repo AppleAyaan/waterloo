@@ -88,9 +88,11 @@ async function check({
   // Exclude occlusion queries from these extra draws.
   const probes = [],
     clipped = [],
+    layouts = [],
     materials = new Set();
   world.group.traverseVisible((o) => {
     if (o.name === "Sightline") probes.push(o);
+    if (o.userData.fixedLayout && o.layers.mask === 0) layouts.push(o);
     if (
       o.isMesh &&
       o.frustumCulled &&
@@ -105,15 +107,23 @@ async function check({
     )
       materials.add(o.material);
   });
+  function reference(full) {
+    for (const o of clipped) o.frustumCulled = !full;
+    for (const o of layouts) {
+      if (full) o.layers.set(0);
+      else o.layers.disableAll();
+      for (const c of o.children) c.visible = !full;
+    }
+  }
   for (const o of probes) o.visible = false;
   try {
     draw(previous);
     const a = draw(previous);
     // A turn which changes the selected runs must produce the same pixels
     // as submitting every face, including during the light pass.
-    for (const o of clipped) o.frustumCulled = false;
+    reference(true);
     const full = draw(previous);
-    for (const o of clipped) o.frustumCulled = true;
+    reference(false);
     const b = draw(previous + 6.17);
     for (const m of materials) m.depthFunc = LessDepth;
     const c = draw(previous);
@@ -136,7 +146,7 @@ async function check({
       throw Error("Invalid frame at " + id);
     return { id, unstable, peak, pixels: width * height };
   } finally {
-    for (const o of clipped) o.frustumCulled = true;
+    reference(false);
     for (const o of probes) o.visible = true;
     for (const m of materials) m.depthFunc = LessEqualDepth;
     camera.far = previous;

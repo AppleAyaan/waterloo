@@ -459,6 +459,7 @@ export class Build {
   finish() {
     for (const { g, m, list } of this.instances.values()) {
       const mesh = new T.InstancedMesh(g, m, list.length);
+      mesh.userData.fixedLayout = true;
       list.forEach(([matrix, color], i) => {
         mesh.setMatrixAt(i, matrix);
         mesh.setColorAt(i, new T.Color(color ?? white));

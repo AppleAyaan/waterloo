@@ -1,3 +1,4 @@
+import { cullInstances } from "./instance-culling.js";
 import * as T from "three";
 const meshes = new WeakMap();
 const jobs = new Map();
@@ -339,10 +340,13 @@ export function distanceBatches(world, batch, kind) {
 export function furnitureDetail(world) {
   const tube = new T.CylinderGeometry(0.5, 0.5, 1, 6);
   const box = new T.BoxGeometry();
-  const ranges = [];
+  const ranges = [],
+    candidates = [];
   world.group.updateMatrixWorld(true);
   world.group.traverse((mesh) => {
     if (!mesh.isInstancedMesh || mesh.count < 48 || !mesh.boundingBox) return;
+    if (mesh.userData.fixedLayout && mesh.layers.mask === 1)
+      candidates.push(mesh);
     const original = mesh.geometry,
       p = original.parameters;
     const round =
@@ -360,6 +364,7 @@ export function furnitureDetail(world) {
     const bounds = mesh.boundingBox.clone().applyMatrix4(mesh.matrixWorld);
     ranges.push({ mesh, bounds, original, lod: round ? box : tube });
   });
+  for (const item of candidates) cullInstances(item);
   (world.details ??= []).push((p, mobile) => {
     for (const { mesh, bounds, original, lod } of ranges) {
       mesh.geometry =
