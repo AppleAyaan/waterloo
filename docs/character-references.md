@@ -1,15 +1,15 @@
-# Student animation and art references
+# Player animation and art references
 
 ## Motion capture
 
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
-The [CMU Graphics Lab Motion Capture Database](https://mocap.cs.cmu.edu/) permits inclusion in commercial products and prohibits direct resale of the motion data, including conversions. The source was Bruce Hahne’s [2010 MotionBuilder BVH conversion](https://github.com/una-dinosauria/cmu-mocap/blob/master/READMEFIRST.txt) of [subject 16](https://github.com/una-dinosauria/cmu-mocap/tree/master/data/016). Only the retargeted performance is embedded in the student and pedestrian models.
+The [CMU Graphics Lab Motion Capture Database](https://mocap.cs.cmu.edu/) permits inclusion in commercial products and prohibits direct resale of the motion data, including conversions. The source was Bruce Hahne’s [2010 MotionBuilder BVH conversion](https://github.com/una-dinosauria/cmu-mocap/blob/master/READMEFIRST.txt) of subjects [7](https://github.com/una-dinosauria/cmu-mocap/tree/master/data/007), [8](https://github.com/una-dinosauria/cmu-mocap/tree/master/data/008) and [16](https://github.com/una-dinosauria/cmu-mocap/tree/master/data/016). Only the retargeted performance is embedded in the student and pedestrian models.
 
 | Performance | Trial | Frame interval at 120 Hz | First foot in take | In-game stride |
 | --- | --- | --- | --- | --- |
-| Easy walk | [16_58](https://github.com/una-dinosauria/cmu-mocap/blob/master/data/016/16_58.bvh) | 96–231 | Left | 1.41 m |
-| Brisk walk | [16_21](https://github.com/una-dinosauria/cmu-mocap/blob/master/data/016/16_21.bvh) | 152–266 | Left | 1.58 m |
+| Easy walk | [07_01](https://github.com/una-dinosauria/cmu-mocap/blob/master/data/007/07_01.bvh) | 55–185 | Left | 1.47 m |
+| Brisk walk | [08_06](https://github.com/una-dinosauria/cmu-mocap/blob/master/data/008/08_06.bvh) | 71–179 | Left | 1.64 m |
 | Jog | [16_35](https://github.com/una-dinosauria/cmu-mocap/blob/master/data/016/16_35.bvh) | 50–146 | Right | 2.16 m |
 | Run | [16_46](https://github.com/una-dinosauria/cmu-mocap/blob/master/data/016/16_46.bvh) | 19–101 | Right | 2.82 m |
 
@@ -19,8 +19,32 @@ I checked steering and deceleration against [16_51](https://github.com/una-dinos
 
 ## Rig and mesh
 
-The original [Tevy Casual Walker](https://tevy.dev/models/casual-walker) v1 LOD0 and LOD2 models are CC0. They supply the student’s 55-joint rig, pedestrian mesh and source idle, glance and wave performances. The stance, shoulders, hands and leg skin weights were adjusted. The original inner thigh had vertices reaching across the opposite leg. The corrected meshes separate the two legs below the crotch and smooth the damaged area. The crowd uses one 1,799-triangle skin with shared texture maps and coat-specific vertex colours.
+Four original clothed adults were shaped and fitted in Blender 5 with [MPFB 2.0.18](https://extensions.blender.org/add-ons/mpfb/). The [MakeHuman core assets are CC0](https://static.makehumancommunity.org/about/license.html). The [MakeHuman System Assets pack](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) supplied the following source pieces. All four use the `low-poly` eyes.
+
+| Editable source | Base skin | Hair, brows and eyes | Garment base and footwear |
+| --- | --- | --- | --- |
+| [Student.blend](../models/Student.blend) | `young_caucasian_male` | `short01`, `eyebrow002`, `brown` | `male_casualsuit05`, `shoes05` |
+| [Player-2.blend](../models/Player-2.blend) | `young_asian_female` | `ponytail01`, `eyebrow004`, `brownlight` | `female_casualsuit01`, `shoes06` |
+| [Player-3.blend](../models/Player-3.blend) | `young_african_male` | `afro01`, `eyebrow008`, `brown` | `male_casualsuit01`, `shoes01` |
+| [Player-4.blend](../models/Player-4.blend) | `young_asian_male` | `short02`, `eyebrow003`, `brown` | `male_casualsuit06`, `shoes04` |
+
+Each Blender scene contains four packed texture maps, separate pieces for editing and seven actions. Select the armature to switch actions. The [Tevy Casual Walker](https://tevy.dev/models/casual-walker) v1 CC0 asset supplies the shared 55-joint rig and the source idle, glance and wave performances. Players, peers and pedestrians all wear the fitted MakeHuman meshes.
+
+The field coat, ringer tee, button-down shirt and sage tee were tailored to the common shoulder and elbow pivots. The hands were refitted to the wrist and finger pivots, the pants and cuffs adjusted for stance, and the ponytail weighted to follow the head with some restraint at the shoulder. The jackets and jeans use a woven detail layer from [Poly Haven Denim Fabric 06](https://polyhaven.com/a/denim_fabric_06). The inner shirt and tees use [Poly Haven Knitted Fleece](https://polyhaven.com/a/knitted_fleece). Both material sets are [CC0](https://polyhaven.com/license).
+
+| Close asset | Triangles | Size, KiB | Distant asset | Triangles | Size, KiB |
+| --- | ---: | ---: | --- | ---: | ---: |
+| `student.glb` | 18,516 | 1,147 | `walker.glb` | 3,040 | 145 |
+| `player-2.glb` | 17,498 | 1,040 | `walker-2.glb` | 3,040 | 140 |
+| `player-3.glb` | 18,816 | 1,151 | `walker-3.glb` | 3,040 | 141 |
+| `player-4.glb` | 19,532 | 1,087 | `walker-4.glb` | 3,037 | 133 |
+
+Sizes are rounded up. Each glTF has one opaque and one cutout material. The close mesh uses a 2,048² albedo atlas, 512 × 768 hair and brows, a 1,024² normal map and a 512² packed occlusion, roughness and metalness map. The distant skin retains a 512² colour atlas and 128 × 192 hair and brows. Colour textures use sRGB KTX2. The surface maps use linear KTX2. The meshes use meshopt compression.
+
+All eight exports share the same position quantization bounds, joint order and inverse bind matrices. A normalized unsigned byte `_CLOTH` mask marks outerwear on the opaque geometry. It leaves skin, eyes, pants, shoes and the field jacket's inner layer untouched. The button-down shirt and trousers share a continuous mesh, so their mask splits at the UV seam. The separate cutout primitive is never dyed.
 
 ## Verification
 
-Run `node --test test/student-rig.test.js test/pose.test.js test/motion.test.js test/campus-routes.test.js`. These offline checks load the actual meshopt-compressed skins, verify joint coverage and loop closure, sample the soles after skinning, check hand and deck contacts, exercise braking and pivots, and follow routes in both directions. The Blender contact sheets were reviewed from the front, side and rear. Small errors remain possible during blends and on steps. Ground adaptation samples the walking surface at each ball of the foot and ignores level changes over 19 cm.
+Run `node --test test/appearance.test.js test/student-rig.test.js test/pose.test.js test/motion.test.js test/campus-routes.test.js`. The offline tests use the compressed assets to check pose preservation across detail changes, joint coverage, loop closure, sole placement after skinning, scooter contacts, braking, pivots and campus routes.
+
+Blender contact sheets were checked from the front, side and rear after decoding the packed game meshes. A separate check sampled twelve phases of the walk on all eight skins. The lowest vertex was between −4 and +14 mm from the floor before inverse kinematics. This sample covers the flat walk cycle. Small errors remain possible during blends or on steps. Ground adaptation samples the walking surface at each ball of the foot and ignores level changes over 19 cm.

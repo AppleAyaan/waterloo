@@ -1,3 +1,5 @@
+import { actorLibrary } from "./actor-library.js";
+import { actors, actorId, choosePlayer } from "./appearance.js";
 import { mobileGraphics } from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
@@ -918,18 +920,18 @@ async function init() {
   let done = 0;
   const load = (name) =>
     loader.loadAsync(asset("/" + name + ".glb")).then((o) => {
-      $("progress").style.setProperty("--p", ++done * 15 + 12 + "%");
+      $("progress").style.setProperty("--p", ++done * 17 + 12 + "%");
       return o;
     });
   const spawn = { x: 265, z: -109.05 };
-  const [geo, campus, student, npc, ...trees] = await Promise.all([
+  p.appearance = choosePlayer();
+  const [geo, campus, student, ...trees] = await Promise.all([
     fetch(asset("/campus.json")).then((r) => r.json()),
     window.DecompressionStream
       ? loadCampus(loader, spawn, mobileGraphics)
       : loadModels(loader).then((buildings) => ({ buildings })),
     ...[
-      "student",
-      "walker",
+      actors[actorId(p.appearance)][0],
       "sugar-maple",
       "silver-birch",
       "norway-spruce",
@@ -975,11 +977,15 @@ async function init() {
     .then(([models, ...herbs]) => plantBanks(world, [...herbs, models[3]]))
     .catch(console.error);
   flock = geese(world, tone);
-  // Other players use the lightweight crowd skin and the student's full
-  // performance, including idle, running, the scooter and waves.
+  const cast = actorLibrary(
+    student,
+    p.appearance,
+    (id) => loader.loadAsync(asset("/" + id + ".glb")),
+    mobileGraphics,
+  );
   network = multiplayer(
     scene,
-    { scene: npc.scene, animations: student.animations },
+    cast,
     p,
     () => interior?.id || "world",
     () => panel.open || document.hidden,
@@ -987,9 +993,11 @@ async function init() {
     doors.use,
   );
   $("party").onclick = pause;
-  pose = human(scene, student, p);
-  walkers = crowd(world.group, npc, data);
+  pose = human(scene, cast.make(p.appearance, true), p);
+  walkers = crowd(world.group, cast, p, mobileGraphics);
   wash = bounce(scene);
+  cast.bind(wash.register);
+  cast.preload();
   campus.bind?.(wash.register);
   map = maps(
     data,

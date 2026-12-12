@@ -1,0 +1,59 @@
+// The room protocol carries an integer, never a client-supplied asset URL.
+// Add matching full and distant filenames together. The low bits select
+// one of the authored garment colours without changing the skin or hair.
+export const actors = [
+  ["student", "walker"],
+  ["player-2", "walker-2"],
+  ["player-3", "walker-3"],
+  ["player-4", "walker-4"],
+];
+export const dyes = 6;
+export const lookCount = actors.length * dyes;
+export const validLook = (n) => Number.isInteger(n) && n >= 0 && n < lookCount;
+export const actorId = (look) => Math.floor(look / dyes);
+export function randomLook(previous = -1, random = Math.random) {
+  const avoid = validLook(previous) && actors.length > 1;
+  let id = Math.floor(random() * (actors.length - Number(avoid)));
+  if (avoid && id >= actorId(previous)) id++;
+  return id * dyes + Math.floor(random() * dyes);
+}
+
+export function choosePlayer() {
+  let previous = -1;
+  try {
+    const value = sessionStorage.getItem("lastCharacter");
+    if (value !== null) previous = Number(value);
+  } catch {}
+  const choice = randomLook(previous);
+  try {
+    sessionStorage.setItem("lastCharacter", String(choice));
+  } catch {}
+  return choice;
+}
+
+// Never make two neighbours in a group wear the same look. Keep each
+// group varied even if this is the only corner visible on a small screen.
+export function crowdLooks(count, player, random = Math.random) {
+  const result = [];
+  let previous = player;
+  while (result.length < count) {
+    const cast = Array.from(actors.keys());
+    while (cast.length && result.length < count) {
+      const avoid = actorId(previous);
+      let index = Math.floor(random() * cast.length);
+      if (cast[index] === avoid && cast.length > 1)
+        index = (index + 1) % cast.length;
+      const id = cast.splice(index, 1)[0];
+      let colour = Math.floor(random() * dyes);
+      for (let j = 0; j < dyes - 1; j++) {
+        const look = id * dyes + colour;
+        if (look !== player && !result.slice(-2 * actors.length).includes(look))
+          break;
+        colour = (colour + 1) % dyes;
+      }
+      previous = id * dyes + colour;
+      result.push(previous);
+    }
+  }
+  return result;
+}

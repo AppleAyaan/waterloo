@@ -1,5 +1,5 @@
 import { Sprite, SpriteMaterial, SRGBColorSpace } from "three";
-import { clone } from "three/addons/utils/SkeletonUtils.js";
+import { dyes } from "./appearance.js";
 import { canvas } from "./build";
 import { human } from "./people";
 import { Player, clamp, delta } from "./motion";
@@ -34,7 +34,7 @@ function nameTag(name) {
 
 export function multiplayer(
   scene,
-  asset,
+  cast,
   player,
   zone,
   paused,
@@ -228,17 +228,14 @@ export function multiplayer(
       }
       if (!pool.has(id)) {
         const other = new Player();
-        const pose = human(
-          scene,
-          { scene: clone(asset.scene), animations: asset.animations },
-          other,
-          [],
-        );
+        const actor = cast.make(a.data[10] ?? id % dyes, range < 14);
+        const pose = human(scene, actor, other, []);
         const tag = nameTag(playerNames[id]);
         pose.root.add(tag);
-        pool.set(id, { pose, other, tag });
+        pool.set(id, { pose, other, tag, actor });
       }
-      const { pose, other, tag } = pool.get(id);
+      const { pose, other, tag, actor } = pool.get(id);
+      actor.detail(range, a.data[10] ?? id % dyes);
       p.pose = pose;
       pose.root.visible = true;
       other.indoor = p.zone !== "world";

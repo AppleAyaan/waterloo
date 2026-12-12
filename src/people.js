@@ -1,7 +1,9 @@
-import { delta, groundY } from "./motion";
+import { Player, delta, groundY } from "./motion.js";
+import { crowdLooks } from "./appearance.js";
+import { pedestrianPaths } from "./pedestrian-paths.js";
+import { gestureTiming } from "./gesture-timing.js";
 import { studentPose } from "./pose";
 import * as T from "three";
-import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { Build, PI, canvas, rand } from "./build";
 import { scooters } from "./places";
 function scooter() {
@@ -33,7 +35,9 @@ function scooter() {
   b.sign(0.102, 0.134, 0, 0.32, 0.074, PI / 2, "Lime", "#88d930", "#172719");
   return b.finish();
 }
+let shadowTemplate;
 function shadow() {
+  if (shadowTemplate) return shadowTemplate.clone();
   const map = canvas(128, 128, (g) => {
     const r = g.createRadialGradient(64, 64, 9, 64, 64, 64);
     r.addColorStop(0, "#19140790");
@@ -47,6 +51,7 @@ function shadow() {
   );
   mesh.rotation.x = -PI / 2;
   mesh.position.y = 0.043;
+  shadowTemplate = mesh;
   return mesh;
 }
 export function human(scene, gltf, p, parked = scooters) {
@@ -100,174 +105,124 @@ export function human(scene, gltf, p, parked = scooters) {
   update.avatar = body;
   return update;
 }
-// Reuse the same skin, skeleton layout and texture atlas for each coat.
-// Only a small RGB stream varies. Hands, face and shoes keep their colours.
-function crowdCoats(asset) {
-  const mesh = asset.scene.getObjectByProperty("isSkinnedMesh", true);
-  const count = mesh.geometry.attributes.position.count;
-  const point = new T.Vector3();
-  const coat = [];
-  asset.scene.updateMatrixWorld();
-  for (let i = 0; i < count; i++) {
-    mesh.getVertexPosition(i, point);
-    if (point.y > 0.844 && point.y < 1.485 && Math.abs(point.x) < 0.554)
-      coat.push(i);
-  }
-  const material = mesh.material.clone();
-  material.vertexColors = true;
-  return [0x995746, 0xf4eee2, 0x5a839e, 0x404652, 0xd3a66d, 0x638976].map(
-    (tint) => {
-      const colour = new T.Color(tint);
-      const colours = new T.BufferAttribute(
-        new Uint8Array(count * 3).fill(255),
-        3,
-        true,
-      );
-      for (const i of coat) colours.setXYZ(i, colour.r, colour.g, colour.b);
-      const geometry = new T.BufferGeometry();
-      geometry.setIndex(mesh.geometry.index);
-      for (const [name, attr] of Object.entries(mesh.geometry.attributes))
-        geometry.setAttribute(name, attr);
-      geometry.setAttribute("color", colours);
-      return { geometry, material };
-    },
-  );
+
+// Each walking leg accelerates from rest, travels at a steady pace and
+// decelerates to an exact stop. A pause at the end gives feet time to
+// settle before the turn. Use the same distance phase as the player.
+function pedestrian([x, z, u, v, h = 0], look) {
+  const length = Math.hypot(u - x, v - z);
+  const heading = Math.atan2(u - x, v - z);
+  const height = 0.939 + rand() * 0.111;
+  const pace = (1.217 + rand() * 0.492) * height;
+  const ease = 0.506;
+  const duration = length / pace + ease;
+  const pause = 1.23 + rand() * 3.43;
+  const period = duration + pause;
+  let clock = rand() * period * 2,
+    wait = 0;
+  const p = new Player();
+  p.appearance = look;
+  p.react = () => {
+    if (p.action) return false;
+    p.action = "react";
+    p.actionTime = 0;
+    wait = gestureTiming.react.duration + 0.907;
+    return true;
+  };
+  p.move = (dt) => {
+    if (p.action) {
+      p.actionTime += dt;
+      if (p.actionTime >= gestureTiming[p.action].duration) p.action = null;
+    }
+    wait = Math.max(0, wait - dt);
+    if (wait === 0) clock = (clock + dt) % (2 * period);
+    const back = clock >= period,
+      time = clock % period;
+    const a = Math.min(time, duration - time),
+      tail = Math.max(0, a);
+    const d =
+      tail < ease
+        ? (0.5 * pace * tail * tail) / ease
+        : pace * (tail - ease * 0.5);
+    const distance = time < duration * 0.5 !== back ? d : length - d;
+    const reverse = T.MathUtils.smoothstep(
+      time,
+      duration + pause * 0.38,
+      duration + pause * 0.95,
+    );
+    p.angle = heading + (Number(back) + reverse) * PI;
+    p.x = x + (u - x) * (distance / length);
+    p.z = z + (v - z) * (distance / length);
+    p.y = groundY(p.x, p.z, h);
+    p.speed = wait > 0 ? 0 : pace * Math.min(1, tail / ease);
+    p.change(p.speed < 0.05 ? "idle" : "walk");
+    p.time += dt;
+    p.stride += (dt * p.speed) / height / Player.strideLength(p.speed / height);
+  };
+  p.move(0);
+  let outfit,
+    animate,
+    elapsed = 0;
+  p.render = (world, library, dt, range, close) => {
+    const visible = range < 83;
+    elapsed += dt;
+    if (!visible) {
+      if (p.object) p.object.visible = false;
+      return;
+    }
+    if (!outfit) {
+      if (!library.available(look)) return;
+      outfit = library.make(look, close);
+      animate = studentPose(outfit, p);
+      p.object = new T.Group();
+      p.object.add(outfit.scene, shadow());
+      world.add(p.object);
+      elapsed = 0.26;
+    }
+    const o = p.object;
+    const first = !o.visible;
+    o.visible = true;
+    outfit.detail(close ? range : 100);
+    if (
+      first ||
+      p.action ||
+      close ||
+      elapsed > (range > 39 ? 1 / 10 : 1 / 24)
+    ) {
+      o.position.set(0, 0, 0);
+      o.rotation.set(0, 0, 0);
+      o.scale.setScalar(1);
+      animate(Math.min(0.31, elapsed));
+      elapsed = 0;
+      o.scale.setScalar(height);
+    }
+    o.position.set(p.x, p.y, p.z);
+    o.rotation.y = p.angle;
+  };
+  return p;
 }
 
-export function crowd(world, asset, data) {
-  const paths = data.paths
-    .filter(([t, p]) => t === "footway" && p.length > 1)
-    .flatMap(([, p]) => p.slice(1).map((v, i) => [p[i], v]))
-    .filter(([a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) > 21)
-    .filter(([a, b]) =>
-      [a, b].every(([x, z]) => x < 18 || x > 131 || z < 161 || z > 263),
-    );
-  const people = [];
-  const coats = crowdCoats(asset);
-  for (const [a, b] of [
-    [
-      [244, -109],
-      [275, -109],
-    ],
-    [
-      [259, -115],
-      [259, -76],
-    ],
-    [
-      [254, -110],
-      [239, -107],
-    ],
-    [
-      [247, -110.6],
-      [266, -113.5],
-    ],
-    [
-      [245, -103.7],
-      [269, -102.4],
-    ],
-    [
-      [425, 63.18],
-      [463, 62.43],
-    ],
-    [
-      [437, 74.1],
-      [462, 74.1],
-    ],
-    [
-      [48, -52],
-      [75, -52],
-    ],
-    [
-      [41.741, 226.371],
-      [90.637, 226.463],
-    ],
-    [
-      [390, 19],
-      [428, 19],
-    ],
-    [
-      [-9, -109],
-      [-9, -141],
-    ],
-    [
-      [114.38, 207.231],
-      [123.482, 255.13],
-    ],
-    [
-      [103.718, 200.068],
-      [87.445, 251.473],
-    ],
-    [
-      [43.283, 214.237],
-      [80.921, 214.275],
-    ],
-    [
-      [60.517, 232.916],
-      [60.517, 212.384],
-    ],
-    [
-      [69.977, 260.321],
-      [62.564, 251.576],
-    ],
-    ...paths.filter(() => rand() < 0.36).slice(0, 85),
-  ]) {
-    const o = clone(asset.scene),
-      coat = coats[Math.floor(rand() * coats.length)],
-      scale = 0.92 + rand() * 0.12,
-      t = rand() * 2,
-      speed = 1.1 + rand() * 0.52,
-      stroll = speed < 1.41,
-      mixer = new T.AnimationMixer(o),
-      walk = mixer
-        .clipAction(
-          asset.animations.find((a) => a.name === (stroll ? "stroll" : "walk")),
-        )
-        .play();
-    o.traverse((c) => {
-      if (c.isSkinnedMesh) {
-        c.castShadow = true;
-        c.material = coat.material;
-        c.geometry = coat.geometry;
-      }
-    });
-    o.scale.multiplyScalar(scale);
-    world.add(o);
-    people.push({
-      o,
-      a,
-      b,
-      mixer,
-      t,
-      speed,
-      len: Math.hypot(a[0] - b[0], a[1] - b[1]),
-      heading: Math.atan2(b[0] - a[0], b[1] - a[1]),
-      rate:
-        (speed * walk.getClip().duration) / ((stroll ? 1.47 : 1.64) * scale),
-      elapsed: t,
-    });
-  }
+export function crowd(world, library, player, phone) {
+  const looks = crowdLooks(pedestrianPaths.length, player.appearance);
+  const people = pedestrianPaths.map((path, i) => pedestrian(path, looks[i]));
+  const nearby = [];
+  world.pedestrians = people;
   return (dt, p) => {
+    nearby.length = 0;
     for (const n of people) {
-      const { a, b, o } = n;
-      n.t = (n.t + (dt * n.speed) / n.len) % 2;
-      const k = 1 - Math.abs(1 - n.t);
-      o.position.set(a[0] + (b[0] - a[0]) * k, 0, a[1] + (b[1] - a[1]) * k);
-      const distance = Math.hypot(o.position.x - p.x, o.position.z - p.z);
-      const justVisible = !o.visible;
-      o.visible = distance < 93;
-      n.elapsed += dt;
-      if (!o.visible) continue;
-      o.position.y = groundY(o.position.x, o.position.z);
-      const end = Math.round(n.t);
-      const u = T.MathUtils.smoothstep(
-        ((n.t - end) * n.len) / n.speed,
-        -0.23,
-        0.23,
-      );
-      o.rotation.y = n.heading + (end - 1 + u) * PI;
-      if (distance > 36 && n.elapsed < 1 / 12 && !justVisible) continue;
-      n.mixer.update(n.elapsed * n.rate);
-      n.elapsed = 0;
+      n.move(dt);
+      const d = Math.hypot(n.x - p.x, n.z - p.z, n.y - p.y);
+      n.range = d;
+      if (d < (phone ? 10 : 17)) nearby.push(n);
     }
+    // Bound the cost of close-up figures even if a group converges in one
+    // lane. The smaller mesh uses the same actor, clothing and live rig.
+    const limit = phone ? 4 : 8;
+    if (nearby.length > limit) {
+      nearby.sort((a, b) => a.range - b.range);
+      nearby.length = limit;
+    }
+    for (const n of people)
+      n.render(world, library, dt, n.range, nearby.includes(n));
   };
 }
