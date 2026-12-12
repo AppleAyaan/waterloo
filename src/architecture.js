@@ -1,3 +1,5 @@
+import { phoOutline } from "./pho-floor.js";
+import { phoShops } from "./pho-shops.js";
 import { northShops } from "./north-shops";
 import { rowOutline } from "./plaza-floor";
 import { woodbridgeHall } from "./woodbridge";
@@ -212,6 +214,10 @@ export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S") continue;
+    if (p === phoOutline) {
+      phoShops(b);
+      continue;
+    }
     if (p === rowOutline) {
       northShops(b);
       continue;

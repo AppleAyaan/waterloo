@@ -1,4 +1,4 @@
-"""Downlights, food cases and pendants in University Shops Plaza units 19–25."""
+"""Downlights, food cases and pendants in University Shops Plaza the north row and standalone restaurants."""
 from math import sin, cos
 
 
@@ -42,3 +42,32 @@ def lights():
         yield lamp(31.997,v,1.549,.681,.466,.586)
     for x in [35.163,36.715]:
         yield lamp(x,-10.653,.848,.442,.132,.58)
+
+    # The two tenants under the shared canopy on the diagonal.
+    def pavilion(x,z,y,power,tint=.34,r=.813):
+        return (398.74+x*cos(.795)+z*sin(.795),3.302+y,71.28-x*sin(.795)+z*cos(.795),power,tint,r)
+    for x in [11.882,17.637]:
+        yield pavilion(x,1.333,3.041,1.193,.411,.85)
+    for x,z in [(10.784,-2.985),(10.761,-5.278),(-3.381,-6.725),(4.549,-3.227),
+                (1.126,-8.968),(5.017,-8.961),(8.361,-8.964),(11.284,-7.669),
+                (14.541,-7.601),(15.433,-3.666),(14.52,-1.665)]:
+        yield pavilion(x,z,3.081,3.049,.274,1.062)
+    for z,stations in [
+        (-4.972,[1.219,3.444,5.669,7.894]),
+        (-6.745,[1.219,3.444,5.669,7.894]),
+        (-2.011,[.146,2.501,4.876,7.252,9.597]),
+        (-8.061,[-4.989,-2.805]),
+        (-5.551,[-2.684]),
+        (-10.307,[.784,3.102,5.417,7.73])]:
+        for x in stations:
+            yield pavilion(x,z,2.069,2.419,.646,.911)
+    for x in [10.164,12.529,14.945]:
+        yield pavilion(x,-6.73,2.606,2.19,.428)
+    for x in [12.926,14.737]:
+        yield pavilion(x,-6.862,2.257,1.637,.583)
+    for z in [-1.904,-5.471]:
+        for x in [17.709,18.864,19.859,20.967,22.188,23.51]:
+            yield pavilion(x,z,2.701,2.998,.206,1.011)
+    for z in [-4.467,-3.735,-2.963]:
+        yield pavilion(17.027,z,2.298,.837,.148)
+        yield pavilion(17.332,z,1.147,.445,.159,.57)

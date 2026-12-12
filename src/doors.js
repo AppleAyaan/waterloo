@@ -6,6 +6,12 @@ import { openings } from "./openings";
 // separates the two banks of doors at the tie stair.
 export function installDoors(world) {
   const frames = [];
+  const shopGlass = t.atrium.clone();
+  shopGlass.opacity = 0.435;
+  shopGlass.depthWrite = false;
+  shopGlass.envMapIntensity = 0.89;
+  shopGlass.color.set(0x474240);
+  shopGlass.roughness = 0.123;
   const smoked = t.atrium.clone();
   smoked.opacity = 0.655;
   smoked.color.set(0x405064);
@@ -59,7 +65,7 @@ export function installDoors(world) {
           w = d.single ? width - 0.14 : width * 0.5 - 0.06;
         const x = -side * w * 0.5;
         if (d.kind === "shop") {
-          shopLeaf(leaf, d, w, side);
+          shopLeaf(leaf, d, w, side, shopGlass);
         } else if (d.kind === "split") {
           engineeringStairDoor(leaf, d, w);
         } else if (d.kind === "link") {
@@ -503,14 +509,14 @@ function engineeringStairDoor(leaf, d, w) {
 
 // Low bronze stiles and a separate fixed transom. Keep the bar on the
 // inside face and the loop pull outside, oriented with the hinge.
-function shopLeaf(leaf, d, w, side) {
+function shopLeaf(leaf, d, w, side, shopGlass) {
   const casing = d.building === "WF" ? 0x504943 : 0x242323;
   const x = -side * w * 0.5;
   for (const at of [0, -side * w])
     leaf.box(at, 1.234, 0, 0.058, 2.389, 0.077, casing);
   leaf.box(x, 0.163, 0, w, 0.248, 0.078, casing);
   leaf.box(x, 2.405, 0, w, 0.111, 0.078, casing);
-  leaf.box(x, 1.315, 0, w - 0.055, 2.079, 0.027, 0xb4c4c1, 0, 0, 0, t.atrium);
+  leaf.box(x, 1.315, 0, w - 0.055, 2.079, 0.027, 0xffffff, 0, 0, 0, shopGlass);
   leaf.box(x, 1.072, -0.096, w - 0.139, 0.052, 0.071, 0x8c867e);
   for (const y of [0.896, 1.307])
     leaf.box(-side * (w - 0.092), y, 0.076, 0.034, 0.036, 0.138, 0xcbc2b2);

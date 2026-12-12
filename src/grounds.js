@@ -354,6 +354,19 @@ export function outdoors(data) {
   northwest(b);
   for (const p of data.lots) if (p[0][0] !== 22.32) drape(b, p, 0.006, tx.road);
   for (const [t, p] of data.paths) road(b, p, t);
+  drape(
+    b,
+    [
+      [383.67, 39.64],
+      [419.78, 39.64],
+      [419.78, 75.93],
+      [426.142, 98.327],
+      [405.11, 79.99],
+      [383.85, 81.23],
+    ],
+    0.028,
+    tx.road,
+  );
   plazaFloor(b.raised(plazaDatum));
   drape(
     b,
@@ -410,8 +423,6 @@ export function outdoors(data) {
     [48.382, -45.931, 0, 0.706, 0.73],
     [78, -49],
     [80, -42],
-    [423, 90],
-    [418, 72],
     [-97.6, -92.45],
     [-87.71, -79.81],
     [-27.17, -93.64],

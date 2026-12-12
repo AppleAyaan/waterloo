@@ -724,6 +724,9 @@ function hud() {
     fedLocation(p.x, p.z) ||
     engineeringLocation(p.x, p.z, p.y) ||
     (mcDoors.some((d) => distance(d, p) < 8) && byId.MC.name) ||
+    ((near.store || near.id === "LZ") &&
+      distance(p, near) > 3.52 &&
+      "University Shops Plaza") ||
     (distance(near, p) < 72 ? near.name : "University of Waterloo");
   if ($("location").textContent !== text) $("location").textContent = text;
   const hint = p.board

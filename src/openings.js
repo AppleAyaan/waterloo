@@ -1,3 +1,4 @@
+import { phoDoors } from "./pho-floor.js";
 import { shopDoors } from "./plaza-floor.js";
 import { e6Doors } from "./woodbridge-floor.js";
 import { workshopDoors } from "./workshop-floor.js";
@@ -16,6 +17,7 @@ import { mcDoors, baseDoors } from "./mc-floor.js";
 import { studentDoors } from "./student-floor.js";
 export const openings = [
   ...shopDoors,
+  ...phoDoors,
   ...e7Doors,
   ...e6Doors,
   ...e5Doors,

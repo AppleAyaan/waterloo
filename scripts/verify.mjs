@@ -1150,7 +1150,7 @@ try {
       p.place(a, b, Math.atan2(route[1][0] - a, route[1][1] - b), startHeight);
       const models = new Set(
         name.startsWith("Plaza ")
-          ? ["Plaza"]
+          ? ["Plaza", "PH"]
           : name.startsWith("PSE") ||
               name.startsWith("E5 ") ||
               name.startsWith("E6 ") ||

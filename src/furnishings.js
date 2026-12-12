@@ -44,8 +44,6 @@ const plans = {
   TZ: [-0.49, -3.59, 7.28, "four", "pair", "wood", 0x783e2d],
   UV: [0.84, -3.62, 6.61, "waiting", "shelf", "wood", 0x284457],
   PPS: [0, -3.29, 8.51, "shelf", "shelf", "stone", 0x393533],
-  PH: [-0.08, -3.94, 8.35, "four", "grill", "wood", 0x435746],
-  BM: [0.39, -3.32, 7.66, "pair", "rail", "tile", 0xb72b1d],
 };
 export function shopFloor(id) {
   return t[plans[id][5]];

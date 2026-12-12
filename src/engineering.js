@@ -1,3 +1,4 @@
+import { phoSurface } from "./pho-floor.js";
 import { e6Walls, e6Y, e6Location } from "./woodbridge-floor.js";
 import { workshopY, workshopWalls, workshopLabel } from "./workshop-floor.js";
 import { crossingRise, eastGrade, engineeringDatum } from "./east-grade.js";
@@ -46,6 +47,8 @@ export function engineeringHeight(x, z, height = 0) {
     const y = u >= 436 ? e7Y(u, v, x, z, height) : e5Y(u, v, x, z, height);
     if (y !== undefined) return y;
   }
+  const shop = phoSurface(x, z);
+  if (shop !== undefined) return shop;
   const base = (eastGrade(x, z) ?? 0) + crossingRise(x, z);
   if (x < 345 || x > 367 || z < north || z > 35.26) return base;
   return engineeringDatum + westWalk(x, z, base - engineeringDatum);

@@ -314,3 +314,19 @@ The approach from the relocated sign leads to the paired door banks. Continue th
 ![East windows across the booth aisle](views/northwfSide.jpg)
 
 ![Through the east doors to the terrace](views/northwfPatio.jpg)
+
+## Plaza pavilion
+
+![From the lot toward the shared ramp](views/ph1.jpg)
+
+![Bánh Mì Saigon display and entrance return](views/ph3.jpg)
+
+![Looking across the tree toward the windows](views/ph4.jpg)
+
+![Booths and woven lamp shades](views/ph7.jpg)
+
+![The sandwich counter](views/ph6.jpg)
+
+![Refrigerated case by the register](views/ph12.jpg)
+
+![PH in the game](views/PH.jpg)

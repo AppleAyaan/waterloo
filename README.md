@@ -36,6 +36,8 @@ To walk to University Plaza from the E6 map point, turn right by the tree. Follo
 
 At the [north row](docs/views.md#university-shops-plaza-north-row), walk in from the lot at Rani Chettinad, Seoul Soul, iPotato, Lazeez or Williams. Walk to the counter and press E or tap Order. At iPotato follow the left aisle to the register. At Williams turn right before the drinks case to reach the patio through the second pair of doors. All five interiors stay in the outdoor multiplayer world.
 
+Facing the restaurants, follow the row left past Rani to the [shared patio](docs/views.md#plaza-pavilion). Go between the two rails. Use the left pair of doors for Phở Anh Vũ or the single right door for Bánh Mì Saigon. The red display windows face the patio.
+
 ## Dana Porter Library
 
 Start at Dana Porter Library in the map. Walk up the stairs or follow the switchback ramp onto the patio. Both door lanes open onto floor 2. Find Browsers Café to the right and circulation to the left. Continue past the desk toward the blue chairs and turn left to find two elevators. Press E or tap **Use elevator** to ride to any public floor. The staircases on either side of the core reach floors 1–10. The front stair beside the café connects the three lower public floors.
@@ -122,7 +124,7 @@ The game draws the Blender surfaces close up. A Web Worker groups distant surfac
 
 Science, QNC, Mathematics, the Student Life Centre, Dana Porter, the Davis Centre and the E3, E5, E6 and E7 complex each use a local volume of baked indirect light. Two volumes can overlap on the connecting bridges. The browser requests the compressed grid on approach. The two channels store intensity and warmth. Sun shadows stay dynamic. Player and visitor heights travel with the pose so two players in the same stairwell can be on different floors.
 
-After changing the geometry, start the dev server and run `node scripts/lighting/capture.mjs science` from a second terminal with Chrome and uv available. It gathers the loaded triangles, uses Embree to check visibility of the light sources in `scripts/lighting/science.py`, then writes `public/art/science.volume`. Use `node scripts/lighting/capture.mjs quantum` for QNC, `node scripts/lighting/capture.mjs mathematics` for MC, `node scripts/lighting/capture.mjs student` for SLC, `node scripts/lighting/capture.mjs library` for Dana Porter, `node scripts/lighting/capture.mjs davis` for DC, `node scripts/lighting/capture.mjs engineering` for E5, E6 and E7, `node scripts/lighting/capture.mjs workshops` for E3 and `node scripts/lighting/capture.mjs plaza` for the north row. The checked-in volumes are sufficient to run the game.
+After changing the geometry, start the dev server and run `node scripts/lighting/capture.mjs science` from a second terminal with Chrome and uv available. It gathers the loaded triangles, uses Embree to check visibility of the light sources in `scripts/lighting/science.py`, then writes `public/art/science.volume`. Use `node scripts/lighting/capture.mjs quantum` for QNC, `node scripts/lighting/capture.mjs mathematics` for MC, `node scripts/lighting/capture.mjs student` for SLC, `node scripts/lighting/capture.mjs library` for Dana Porter, `node scripts/lighting/capture.mjs davis` for DC, `node scripts/lighting/capture.mjs engineering` for E5, E6 and E7, `node scripts/lighting/capture.mjs workshops` for E3 and `node scripts/lighting/capture.mjs plaza` for the north row and Phở Anh Vũ. The checked-in volumes are sufficient to run the game.
 
 ## Rebuilding the geographic data
 

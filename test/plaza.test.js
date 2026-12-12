@@ -90,9 +90,10 @@ import {
 import { byId, entries } from "../src/places.js";
 const northWall = new Walls();
 northWalls(northWall);
+phoWalls(northWall);
 for (const [name, path] of shopRoutes) {
   test(name + " is walkable in both directions", () =>
-    walkBothWays(northWall, path, plazaDatum),
+    walkBothWays(northWall, path, path[0][2] ?? plazaDatum),
   );
 }
 test("Every north counter and target remains in its own tenancy, with no separate scene", () => {
@@ -112,4 +113,46 @@ test("Store entrances are open but adjacent display windows block the player", (
       dz = -Math.sin(angle) * (width * 0.5 + 0.12);
     assert.equal(northWall.resolve({ x: x + dx, y, z: z + dz }, 0.31), true);
   }
+});
+import {
+  pho,
+  phoAt,
+  phoDoors,
+  phoWalls,
+  phoRegisters,
+  phoSurface,
+  diningLevel,
+  ramp,
+  rampY,
+} from "../src/pho-floor.js";
+test("The pavilion ramp meets the sloping lane along its full width", () => {
+  for (let u = ramp.left; u < ramp.right; u += 0.01) {
+    assert.equal(rampY(u, ramp.landing), diningLevel);
+    assert.ok(
+      Math.abs(eastGrade(...pho.point(u, ramp.toe)) - rampY(u, ramp.toe)) <
+        0.025,
+    );
+    let h = diningLevel;
+    for (let v = ramp.landing; v < ramp.toe; v += 0.02) {
+      if (u === ramp.left) continue;
+      const y = groundY(...pho.point(u, v));
+      assert.ok(y <= h + 1e-6 && h - y < 0.005);
+      h = y;
+    }
+  }
+});
+test("Tap targets share a canopy but the sandwich case, the booths and the windows remain separate", () => {
+  for (const { building, x, z, y } of phoDoors) {
+    assert.equal(northWall.resolve({ x, z, y }, 0.31), false);
+    const point = pho.point(...phoRegisters[building]);
+    assert.equal(shopAt(...point), building);
+    assert.equal(phoAt(...byId[building].walkIn), building);
+    assert.equal(phoSurface(...point), diningLevel);
+    assert.ok(!entries.includes(byId[building]));
+  }
+  for (const u of [9.65, 15.49, 18.93, 20.681, 22.313]) {
+    const [x, z] = pho.point(u, -0.584);
+    assert.ok(northWall.resolve({ x, y: diningLevel, z }, 0.31));
+  }
+  assert.equal(shopAt(...pho.point(14, 1.259)), undefined);
 });

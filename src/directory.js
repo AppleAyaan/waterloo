@@ -738,14 +738,10 @@ bay(
     "Supplements",
   ),
 );
-bay(
+shopUnit(
   "PH",
-  404.7,
-  67.11,
-  0.87,
-  10.2,
   noodle(
-    "Pho Ahn Vu Waterloo",
+    "Phở Anh Vũ",
     "224439",
     "ffdda5",
     "Beef pho",
@@ -753,14 +749,10 @@ bay(
     "Vietnamese cuisine",
   ),
 );
-bay(
+shopUnit(
   "BM",
-  414.83,
-  56.94,
-  half - 0.12,
-  8.4,
   dine(
-    "Banh Mi Saigon",
+    "Bánh Mì Saigon",
     "bd3224",
     "ffde6a",
     "Grilled pork banh mi",

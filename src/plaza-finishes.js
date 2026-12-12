@@ -1,15 +1,16 @@
+import { finishPho } from "./pho-finishes";
 // Surface details specific to the Plaza. The repeating printed patterns use
 // the actual shop axes. Derivative filtering keeps grout and laminates from
 // crawling across the screen on a phone.
-export function localFinish(mat, body) {
-  mat.customProgramCacheKey = () => body;
+export function localFinish(mat, body, axes = row) {
+  mat.customProgramCacheKey = () => axes + body;
   mat.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <map_fragment>",
       `
    #include <map_fragment>
-   vec3 plazaPos=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz-vec3(421.,3.554,61.37);
-   plazaPos.xz=mat2(.99955,.0299955,-.0299955,.99955)*plazaPos.xz;
+   vec3 plazaPos=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
+   ${axes}
    ${body}
   `,
     );
@@ -64,7 +65,15 @@ const shingle = `
   float tile=1.+(.426*shade-.199-.54*edge)*(1.-smoothstep(.38,1.1,w));
   diffuseColor.rgb=vec3(.166,.101,.066)*tile;
 `;
-export function finishPlaza(o, name, textures) {
+const row = `plazaPos-=vec3(421.,3.554,61.37);
+   plazaPos.xz=mat2(.99955,.0299955,-.0299955,.99955)*plazaPos.xz;`;
+const restaurant = `plazaPos-=vec3(398.74,3.302,71.28);
+   plazaPos.xz=mat2(.700284,.713864,-.713864,.700284)*plazaPos.xz;`;
+export function finishPlaza(o, name, textures, code) {
+  const finish = (m, detail) =>
+    localFinish(m, detail, code === "PH" ? restaurant : row);
+  if (code === "PH") finishPho(o, name, finish, textures);
+
   if (name === "Plaza storefront") {
     o.material = textures.atrium.clone();
     o.material.color.set(0x453e33);
@@ -74,12 +83,12 @@ export function finishPlaza(o, name, textures) {
     o.material.depthWrite = false;
   }
   if (name === "Amber sconces") o.material.emissive.set(0xffdb8e);
-  if (name === "Heather brown shingles") localFinish(o.material, shingle);
-  if (name === "Blue café mosaic") localFinish(o.material, diamond);
-  if (name === "Sand mosaic") localFinish(o.material, mosaic);
-  if (name === "Striped laminate") localFinish(o.material, stripes);
+  if (name === "Heather brown shingles") finish(o.material, shingle);
+  if (name === "Blue café mosaic") finish(o.material, diamond);
+  if (name === "Sand mosaic") finish(o.material, mosaic);
+  if (name === "Striped laminate") finish(o.material, stripes);
   if (name === "Honey stone cladding") {
-    localFinish(
+    finish(
       o.material,
       `
    vec2 p=plazaPos.zy/vec2(.234,.057);
@@ -95,7 +104,7 @@ export function finishPlaza(o, name, textures) {
   if (name === "Pale fieldstone") {
     o.material = textures.marble.clone();
     o.material.normalScale.setScalar(0.118);
-    localFinish(
+    finish(
       o.material,
       `diffuseColor.rgb=diffuseColor.rgb*.174+vec3(.638,.491,.349);`,
     );
@@ -107,7 +116,7 @@ export function finishPlaza(o, name, textures) {
   if (
     ["Snow grey tile", "Charcoal ceramic", "Ristorante grey"].includes(name)
   ) {
-    localFinish(
+    finish(
       o.material,
       `
     vec2 p=plazaPos.xz/.419;

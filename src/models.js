@@ -1,3 +1,4 @@
+import { diningLevel } from "./pho-floor.js";
 import { finishPlaza } from "./plaza-finishes";
 import { graphiteFloor } from "./woodbridge-finish";
 import { workshopVinyl } from "./workshop-vinyl";
@@ -15,6 +16,7 @@ import { textures } from "./build";
 // materials as the landscape without copying the images into every model.
 export const models = {
   Plaza: [443, 52],
+  PH: [402, 55],
   FED: [-222, -385],
   AHS: [-33, -328],
   LHI: [-20, -316],
@@ -48,13 +50,15 @@ export async function loadModels(loader) {
     Object.entries(models).map(async ([code, [x, z]]) => {
       const { scene } = await loader.loadAsync("/art/" + code + ".glb");
       const base =
-        code === "Plaza"
-          ? plazaDatum
-          : code === "ION"
-            ? stationDatum
-            : ["E5", "PSE", "E6"].includes(code)
-              ? engineeringDatum
-              : 0;
+        code === "PH"
+          ? diningLevel
+          : code === "Plaza"
+            ? plazaDatum
+            : code === "ION"
+              ? stationDatum
+              : ["E5", "PSE", "E6"].includes(code)
+                ? engineeringDatum
+                : 0;
       scene.position.set(x, base, z);
       scene.name = code;
       scene.updateMatrixWorld(true);
@@ -546,7 +550,8 @@ export async function loadModels(loader) {
           o.material = textures.daylight;
         }
         if (name === "Gallery light") o.material.emissive.set(0xffedbf);
-        if (code === "Plaza") finishPlaza(o, name, textures);
+        if (code === "Plaza" || code === "PH")
+          finishPlaza(o, name, textures, code);
         o.castShadow = ![
           "Plaza storefront",
           "Amber film",

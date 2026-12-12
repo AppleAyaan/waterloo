@@ -117,8 +117,16 @@ function lettering(g, w, h, s) {
 }
 // Four distinct arcades. Face each window and lease line towards the pedestrian aisle.
 export function arcades(b) {
-  for (const { store: s, id, x, z, width: w, angle: a } of storefronts) {
-    if (["RC", "SS", "IP", "WF"].includes(id)) continue;
+  for (const {
+    store: s,
+    id,
+    x,
+    z,
+    width: w,
+    angle: a,
+    walkIn,
+  } of storefronts) {
+    if (walkIn) continue;
     const c = Math.cos(a),
       r = Math.sin(a);
     const at = (u, d) => [x + c * u + r * d, z - r * u + c * d];
