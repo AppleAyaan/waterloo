@@ -49,6 +49,12 @@ export const linkDoors = [
   {
     building: "MC",
     name: "2068",
+    parallel: true,
+    banks: 2,
+    hinge: 1,
+    swing: 1,
+    clear: 1.912,
+    post: 0.06,
     x: 37.69,
     z: -75.289,
     angle: 0,

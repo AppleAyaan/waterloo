@@ -84,7 +84,11 @@ for first in range(0,nz,10):
 # A short separable reconstruction filter softens light sample boundaries.
 for axis in range(3):
     field = data.astype(np.float32)
-    data = np.rint(field*.64 + .18*np.roll(field,1,axis) + .18*np.roll(field,-1,axis)).astype(np.uint8)
+    # Do not bleed a bright opposite wall into the bottom of an underground floor.
+    adjacent = np.arange(field.shape[axis])
+    prev = np.take(field, adjacent-1, axis=axis, mode="clip")
+    following = np.take(field, adjacent+1, axis=axis, mode="clip")
+    data = np.rint(field*.64 + .18*prev + .18*following).astype(np.uint8)
 target = Path("public/art") / (name + ".volume")
 target.write_bytes(gzip.compress(data.tobytes(),compresslevel=7,mtime=0))
 print(len(lamps), "lights,", nx*ny*nz, "probes,", target.stat().st_size, "bytes")

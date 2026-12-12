@@ -162,7 +162,7 @@ export function arrival(place, exit = false) {
       B2: [12.51, -0.164, -1.568],
       STC: [20.056, -0.153, -1.934],
       EIT: [24, -0.26, 3.22],
-      MC: [22, -0.106, 0],
+      MC: [22, -0.106],
       LIB: [20.884, -0.127, 0],
       PSE: [18.2, -0.231],
       SLC: [18, -0.172, 0.317],
@@ -192,7 +192,8 @@ export function arrival(place, exit = false) {
   return {
     yaw: exit ? a + Math.PI : a,
     pitch: exit ? 0.095 : elevation,
-    x: place.x + Math.sin(a) * d + (place.id === "MC" ? 0.942 : 0),
+    // Align the view with the right leaf of 2085 and the stair beyond.
+    x: place.x + Math.sin(a) * d + (place.id === "MC" ? 0.46 : 0),
     z: place.z + Math.cos(a) * d,
   };
 }

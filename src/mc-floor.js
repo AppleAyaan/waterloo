@@ -42,7 +42,26 @@ export const lowerCut = [
   [39.529, -75.289],
   [30.364, -75.289],
 ];
+// In the Plant Operations sheets, increasing page X points south (+Z)
+// and increasing page Y points west (-X). Clear spans exclude sidelights.
+// The two pairs in 1109 are below the 2093 approach, on a different floor.
+const southEntrance = {
+  x: 63.45,
+  angle: 0,
+  width: 3.83,
+  clear: 1.824,
+  banks: 1,
+  swing: 1,
+};
 export const baseDoors = [
+  {
+    ...southEntrance,
+    name: "2085 inner",
+    building: "MC",
+    internal: true,
+    z: -74.15,
+    y: 2.52,
+  },
   {
     name: "2093",
     x: 44.513,
@@ -50,6 +69,9 @@ export const baseDoors = [
     y: 2.52,
     angle: 0,
     width: 3.747,
+    clear: 3.608,
+    post: 0.074,
+    swing: 1,
     banks: 2,
     building: "MC",
     internal: true,
@@ -61,7 +83,11 @@ export const baseDoors = [
     z: -65.126,
     y: first,
     angle: 0,
-    width: 2.681,
+    width: 3.6,
+    clear: 3.472,
+    post: 0.074,
+    banks: 2,
+    swing: 1,
   },
   {
     name: "1109 inner",
@@ -70,7 +96,11 @@ export const baseDoors = [
     z: -70.97,
     y: first,
     angle: 0,
-    width: 2.696,
+    width: 3.6,
+    clear: 3.472,
+    post: 0.074,
+    banks: 2,
+    swing: 1,
     internal: true,
   },
   {
@@ -97,6 +127,8 @@ export const baseDoors = [
   },
   {
     name: "2068 B",
+    hinge: -1,
+    swing: -1,
     building: "MC",
     x: 38.032,
     z: -80.328,
@@ -108,22 +140,28 @@ export const baseDoors = [
   },
 ];
 export const mcDoors = [
-  { name: "2085", x: 63.45, z: -58.54, angle: 0, width: 3.83, banks: 2, y: 0 },
+  { ...southEntrance, name: "2085", z: -59.92, y: 0, assist: true },
   {
     name: "2095",
     x: 42.204,
     z: -68.13,
     angle: -Math.PI / 2,
     width: 4.92,
+    banks: 2,
+    clear: 3.786,
+    post: 0.092,
+    swing: 1,
     y: 2.52,
   },
   {
     name: "2075",
-    x: 32.71,
+    x: 38.91,
     z: -144.24,
     angle: -Math.PI / 2,
-    width: 3.58,
-    y: 0,
+    width: 2.3,
+    clear: 2.168,
+    swing: 1,
+    y: 2.52,
   },
 ];
 export const mcLanding = { x: 63.45, z: -76.52 };
@@ -140,7 +178,10 @@ export function mathHeight(x, z, y = 0) {
     return gardenStair.surface(-56.832 - z);
   if (x > 35.648 && x < 46.5 && z > -68.44 && y < 1.2) return 0;
   if (!inMath(x, z)) return 0;
-  if (z < -141.91) return 2.52 * Math.min(1, Math.max(0, (x - 33.42) / 4.8));
+  if (z < -141.91) {
+    if (x < 38.91 && (z < -145.51 || z > -142.97)) return 0;
+    return 2.52 * Math.min(1, Math.max(0, (x - 32.71) / 4.2));
+  }
   if (z > -74.153 && x > 61.425 && x < 65.476) {
     if (y > 1.555 && z < -68.375) return 2.52;
     if (y < -0.958 && z < -71.007) return first;
@@ -171,9 +212,24 @@ export function mathLabel(x, z, y) {
   if (inMath(x, z)) return "MC second floor";
   return "";
 }
-// Cut just the three door spans out of the original irregular perimeter.
+// The 2075 stair is open at grade. Its doors are on the upper landing.
+const northStairFoot = {
+  x: 32.71,
+  z: -144.24,
+  angle: -Math.PI / 2,
+  width: 3.58,
+};
+const perimeterGaps = [mcDoors[0], mcDoors[1], northStairFoot];
 // Keep the rest, including the columns, stair cheeks and service court.
 export function mathPerimeter(walls, points) {
+  // Fixed ends of the wall across the top landing, beyond the jambs.
+  const entry = mcDoors[2];
+  const landing = walls.between(1.65, 3.927);
+  for (const z of [-145.51, -142.97])
+    walls.add([32.71, z], [38.91, z], 0.072, false);
+  for (const x of [61.629, 65.271]) walls.add([x, -58.54], [x, -59.92], 0.06);
+  landing.add([entry.x, -146.16], [entry.x, entry.z - entry.width / 2]);
+  landing.add([entry.x, entry.z + entry.width / 2], [entry.x, -142.19]);
   for (let i = 1; i < points.length; i++) {
     const [x, z] = points[i - 1],
       [u, v] = points[i];
@@ -198,7 +254,7 @@ export function mathPerimeter(walls, points) {
       }
       continue;
     }
-    const door = mcDoors.find((d) =>
+    const door = perimeterGaps.find((d) =>
       d.angle === 0
         ? Math.abs(z - d.z) < 0.05 && Math.abs(v - d.z) < 0.05
         : Math.abs(x - d.x) < 0.06 && Math.abs(u - d.x) < 0.06,

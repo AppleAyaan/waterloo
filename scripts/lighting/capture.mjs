@@ -1,7 +1,13 @@
-// Run against the local dev server. Use the final, packed world, including
-// stair landings and furnishings that are not part of the Blender export.
-import { chromium } from "playwright";
-import { writeFileSync, mkdtempSync, rmSync } from "node:fs";
+// Bake from the complete, unculled scene including the original GLBs.
+// No graphics context, view-dependent LODs, local server or browser needed.
+import { offlineWorld } from "../offline-world.mjs";
+import {
+  openSync,
+  closeSync,
+  writeFileSync,
+  mkdtempSync,
+  rmSync,
+} from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
@@ -10,18 +16,16 @@ const name = process.argv[2],
   volume = volumes[name];
 if (!volume) throw Error("Specify a light volume from src/light-zones.js");
 const tmp = mkdtempSync(join(tmpdir(), "campus-"));
-const browser = await chromium.launch({
-  channel: process.env.CHROME_CHANNEL || "chrome",
-  args: ["--enable-webgl", "--ignore-gpu-blocklist"],
-});
 try {
-  const page = await browser.newPage();
-  await page.goto("http://127.0.0.1:5173/");
-  await page.waitForFunction(() => window.debugGame);
-  const encoded = await page.evaluate(({ lo, hi }) => {
-    const group = debugGame.world.group;
+  const { world } = await offlineWorld({ withBuildings: true });
+  const { lo, hi } = volume;
+  const { group } = world;
+  const mesh = join(tmp, "mesh");
+  const file = openSync(mesh, "wx");
+  try {
     group.updateMatrixWorld(true);
-    const verts = [];
+    const vertices = new Float32Array(9 * 32768);
+    let used = 0;
     const v = group.position.clone(),
       mat = group.matrix.clone();
     // Multiple instances in a draw call can be many metres apart.
@@ -52,7 +56,12 @@ try {
           Math.min(tri[2], tri[5], tri[8]) > hi[2] + 3
         )
           continue;
-        verts.push(...tri);
+        vertices.set(tri, used);
+        used += 9;
+        if (used === vertices.length) {
+          writeFileSync(file, vertices);
+          used = 0;
+        }
       }
     }
     group.traverse((o) => {
@@ -76,21 +85,15 @@ try {
         }
       } else include(o.geometry, o.matrixWorld);
     });
-    const bytes = new Uint8Array(new Float32Array(verts).buffer);
-    let data = "";
-    for (let i = 0; i < bytes.length; i += 16384)
-      data += String.fromCharCode(...bytes.subarray(i, i + 16384));
-    return btoa(data);
-  }, volume);
-  await browser.close();
-  const mesh = join(tmp, "mesh");
-  writeFileSync(mesh, Buffer.from(encoded, "base64"));
+    if (used) writeFileSync(file, vertices.subarray(0, used));
+  } finally {
+    closeSync(file);
+  }
   execFileSync(
     "uv",
     ["run", "scripts/lighting/bake.py", mesh, name, JSON.stringify(volume)],
     { stdio: "inherit" },
   );
 } finally {
-  await browser.close();
   rmSync(tmp, { recursive: true, force: true });
 }

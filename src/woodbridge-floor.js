@@ -36,6 +36,7 @@ const entrance = (name, u, dir, internal = false) => ({
     internal,
   ),
   name,
+  assist: true,
 });
 export const cores = [
   { name: "1804", reverse: false },

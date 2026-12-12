@@ -54,6 +54,10 @@ Start at Dana Porter Library in the map. Walk up the stairs or follow the switch
 
 Try the microform reader on 1, the Sims Reading Room on 3, the reflection space on 7 and the group tables on 10. The library's [eight public floor maps and photos](public/credits.md#dana-porter-and-the-arts-quad) informed the layout. Staff floors, service areas and restricted collections stay closed. Room dimensions, step counts and interior fittings are approximate.
 
+## Entering Mathematics and Computer
+
+The MC map point faces the right side of the recessed 2085 entrance. Press E to open it, take the stairs on the right and open the dark pair at the top for MC 02. The ramp on the left descends to MC 01. The lower bicycle court has its own entrance through two sets of four doors at 1109. For the [other entrances](docs/entrance-references.md#mathematics-and-computer), use the steps up to 2075 or follow the path to 2095.
+
 ## From Mathematics to the Student Life Centre
 
 From the MC third floor walk north from 3085 and take the dogleg into the green glass bridge. At the SLC end, take the six steps or parallel ramp toward the Black & Gold Room. The central stairs at the food court connect the lower atrium, Brubakers, the bridge level and Lounge on 3. The ground-floor route leads through the multipurpose room to the Great Hall and the ramp beside Flock Stop. There is also a separate lower approach beside the Bike Centre. All 21 SLC service points are searchable on the map. See the [references and limits](public/credits.md#student-life-centre) and [in-game views](docs/views.md#inside-the-student-life-centre).
@@ -127,7 +131,7 @@ The Cloudflare Vite plugin builds the static assets under .cloudflare/output. Wi
 ## Map and motion
 
 - src/motion.js runs a fixed 90 Hz controller with turn rate limits, acceleration and braking, swept movement in small steps, and a grid of nearby collision segments.
-- src/people.js uses a skinned human and blends idle, walk, glance and wave. Walk phase follows actual distance. Run adds stride, knee, elbow and torso offsets. Mount and dismount blend limb targets toward the scooter.
+- src/people.js uses a skinned human and blends idle, stroll, walk, jog, sprint, glance and wave. Foot phase follows actual distance and continues across changes of pace. Mount and dismount blend limb targets toward the scooter.
 - src/build.js batches static shapes by material and spatial cell. src/architecture.js builds facades. src/grounds.js follows the mapped paths and ION alignment. The train stops on a simulated cycle.
 - src/inside.js contains separately loaded interior scenes. The scale and layouts are approximate. Only the public spaces represented in each scene are walkable. Some rooms and storefronts are scenery. The [model catalogue](models/README.md) distinguishes editable Blender scenes from the remaining mapped shells. Most secondary buildings use procedural architecture following mapped outlines. Terrain is mostly flat. This game is unsuitable for real-world navigation.
 - See [references and credits](public/credits.md) for source links. No university photos, restricted plans or private login data are distributed.
@@ -144,7 +148,7 @@ The game draws the Blender surfaces close up. The build step bakes a distant cop
 
 Science, QNC, Mathematics, the Student Life Centre, Dana Porter, the Davis Centre and the E3, E5, E6 and E7 complex each use a local volume of baked indirect light. Two volumes can overlap on the connecting bridges. The browser requests the compressed grid on approach. The two channels store intensity and warmth. Sun shadows stay dynamic. Player and visitor heights travel with the pose so two players in the same stairwell can be on different floors.
 
-After changing the geometry, start the dev server and run `node scripts/lighting/capture.mjs science` from a second terminal with Chrome and uv available. It gathers the loaded triangles, uses Embree to check visibility of the light sources in `scripts/lighting/science.py`, then writes `public/art/science.volume`. Use `node scripts/lighting/capture.mjs quantum` for QNC, `node scripts/lighting/capture.mjs mathematics` for MC, `node scripts/lighting/capture.mjs student` for SLC, `node scripts/lighting/capture.mjs library` for Dana Porter, `node scripts/lighting/capture.mjs davis` for DC, `node scripts/lighting/capture.mjs engineering` for E5, E6 and E7, `node scripts/lighting/capture.mjs workshops` for E3 and `node scripts/lighting/capture.mjs plaza` for the north row and Phở Anh Vũ, `node scripts/lighting/capture.mjs westshops` for the west row and `node scripts/lighting/capture.mjs courtshops` for 160 University. The checked-in volumes are sufficient to run the game.
+After changing the geometry, run `node scripts/lighting/capture.mjs science` with Node and uv available. This offline tool reads full-resolution geometry from disk without a renderer, uses Embree to check visibility of the light sources in `scripts/lighting/science.py`, then writes `public/art/science.volume`. Use `node scripts/lighting/capture.mjs quantum` for QNC, `node scripts/lighting/capture.mjs mathematics` for MC, `node scripts/lighting/capture.mjs student` for SLC, `node scripts/lighting/capture.mjs library` for Dana Porter, `node scripts/lighting/capture.mjs davis` for DC, `node scripts/lighting/capture.mjs engineering` for E5, E6 and E7, `node scripts/lighting/capture.mjs workshops` for E3 and `node scripts/lighting/capture.mjs plaza` for the north row and Phở Anh Vũ, `node scripts/lighting/capture.mjs westshops` for the west row and `node scripts/lighting/capture.mjs courtshops` for 160 University. The checked-in volumes are sufficient to run the game.
 
 ## Rebuilding the geographic data
 

@@ -33,7 +33,9 @@ test("MC split south hall keeps 1107 under the landing above the west ramp", () 
     [44.612, -62.411, first],
     [44.612, -76.281, first],
   ]);
-  assert.equal(mcDoors[0].banks, 2);
+  assert.equal(mcDoors[0].banks, 1);
+  assert.ok(mcDoors[0].assist);
+  assert.equal(openings.find((x) => x.name === "1109").banks, 2);
   assert.equal(openings.find((x) => x.name === "1109").y, first);
 });
 test("MC 1091 and 2068 share a shaft with separate landings", () => {

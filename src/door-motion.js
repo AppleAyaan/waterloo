@@ -13,6 +13,16 @@ function prepare(walls, frame) {
   const sliding = d.kind === "slide";
   const banks = new Map();
   const layer = walls.between(d.y - 0.88, d.y + 1.58);
+  if (d.clear) {
+    for (const sign of [-1, 1])
+      layer.add(
+        point(d, (sign * d.clear) / 2, 0),
+        point(d, (sign * d.width) / 2, 0),
+        0.026,
+      );
+    if (d.post)
+      layer.add(point(d, -d.post / 2, 0), point(d, d.post / 2, 0), 0.026);
+  }
   for (const [
     leaf,
     side,

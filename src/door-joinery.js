@@ -75,3 +75,130 @@ export function vinyl(w, h, draw) {
     roughness: 0.49,
   });
 }
+
+// The same bent tube serves as a short D pull or an extended ladder pull.
+// Its return legs touch the plate, and its corner radii are independent
+// of the width of the glazed leaf.
+function bentPull() {
+  const stations = [
+    [-0.5, 0, -Math.PI / 2],
+    [-0.5, 0.69, -Math.PI / 2],
+    [-0.479, 0.901, -Math.PI / 4],
+    [-0.426, 1, 0],
+    [0.426, 1, 0],
+    [0.479, 0.901, Math.PI / 4],
+    [0.5, 0.69, Math.PI / 2],
+    [0.5, 0, Math.PI / 2],
+  ];
+  const points = [],
+    normals = [],
+    indices = [];
+  for (const [i, [y, z, turn]] of stations.entries()) {
+    for (let j = 0; j < 6; j++) {
+      const angle = (j * Math.PI) / 3;
+      const nx = Math.cos(angle),
+        ny = Math.sin(angle) * Math.sin(turn),
+        nz = Math.sin(angle) * Math.cos(turn);
+      points.push(0.012 * nx, y + 0.034 * ny, z + 0.151 * nz);
+      normals.push(nx, ny, nz);
+      if (i) {
+        const a = (i - 1) * 6 + j,
+          b = (i - 1) * 6 + ((j + 1) % 6);
+        indices.push(a, a + 6, b, b, a + 6, b + 6);
+      }
+    }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(points, 3));
+  g.setAttribute("normal", new T.Float32BufferAttribute(normals, 3));
+  g.setIndex(indices);
+  return g;
+}
+const hoop = bentPull();
+const barrel = new T.CylinderGeometry(0.5, 0.5, 1, 6, 1, true);
+export function pull(b, x, y, face = 1, colour = 0xc3bfb7, length = 0.345) {
+  b.shape(
+    hoop,
+    x,
+    y,
+    0.019 * face,
+    1,
+    length,
+    0.081,
+    colour,
+    face === 1 ? 0 : Math.PI,
+    0,
+    0,
+    t.zinc,
+  );
+}
+export function hinges(b, side, face, lo, hi, colour) {
+  for (const h of [lo + 0.211, (lo + hi) * 0.5, hi - 0.184]) {
+    b.shape(
+      barrel,
+      side * 0.002,
+      h,
+      face * 0.025,
+      0.019,
+      0.109,
+      0.019,
+      colour,
+      0,
+      0,
+      0,
+      t.zinc,
+    );
+  }
+}
+export function exitBar(b, x, y, w, side, face = -1) {
+  b.box(x, y, face * 0.046, w - 0.088, 0.079, 0.058, 0x5b5851, 0, 0, 0, t.zinc);
+  b.box(
+    x + side * 0.016,
+    y,
+    face * 0.082,
+    w - 0.216,
+    0.052,
+    0.024,
+    0xc3bfb7,
+    0,
+    0,
+    0,
+    t.zinc,
+  );
+  b.box(
+    x - side * (w / 2 - 0.095),
+    y,
+    face * 0.054,
+    0.099,
+    0.124,
+    0.072,
+    0x6b6963,
+    0,
+    0,
+    0,
+    t.zinc,
+  );
+}
+
+// The post belongs to the fixed frame. Its centre stays put when either
+// pair moves. Parallel doors have one hinge of the same hand per bay.
+export function hingedLeaves(pivot, d, profile, make) {
+  const single = d.single || d.parallel;
+  const count = d.banks ?? 1;
+  const span = (profile.clear - (count - 1) * profile.post) / count;
+  const leaves = [];
+  for (let bank = 0; bank < count; bank++) {
+    const centre = (span + profile.post) * (bank + 0.5 - count / 2);
+    const half = span / 2 - 0.004;
+    for (const side of single ? [d.hinge ?? -1] : [-1, 1]) {
+      const width = single ? 2 * half : half - 0.003;
+      const x = centre + side * half;
+      const group = make(side, width, bank);
+      const depth = profile.depth ?? 0;
+      group.position.set(x, 0, depth);
+      pivot.add(group);
+      leaves.push([group, side, { width, bank, depth }]);
+    }
+  }
+  return leaves;
+}

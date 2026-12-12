@@ -4,8 +4,8 @@ import * as T from "three";
 import { Build, textures as t } from "./build";
 import { openings } from "./openings";
 import { davisSliders } from "./davis-entrance";
-// Pair of opening leaves in a fixed aluminium frame. The middle handrail
-// separates the two banks of doors at the tie stair.
+import { mathEntrance } from "./mathematics-entrance";
+
 export function installDoors(world) {
   const frames = [];
   const shopGlass = t.atrium.clone();
@@ -46,12 +46,16 @@ export function installDoors(world) {
     const pivot = new T.Group();
     pivot.position.set(d.x, d.y, d.z);
     pivot.rotation.y = d.angle;
+    if (!d.building || d.building === "MC") {
+      frames.push({ pivot, leaves: mathEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
     if (d.kind === "slide" && d.building === "DC") {
       frames.push({ pivot, leaves: davisSliders(pivot, d), d, opening: 0 });
       continue;
     }
     const posts = new Build(Infinity);
-    const count = d.banks ?? (d.name === "2095" ? 2 : 1);
+    const count = d.banks ?? 1;
     const width = d.width / count;
     const leaves = [];
     for (let bank = 0; bank < count; bank++) {
@@ -295,63 +299,26 @@ export function installDoors(world) {
         leaves.push([group, side, { bank, width: w, depth: 0 }]);
       }
     }
-    if (d.name === "2075") {
-      posts.box(0, 4.248, 0, 3.84, 3.347, 0.162, hardware);
-      for (let x of [-0.887, 0.887])
-        posts.box(
-          x,
-          4.205,
-          -0.032,
-          1.681,
-          3.058,
-          0.341,
-          0x8d96a4,
-          0,
-          0,
-          0,
-          t.glass,
-        );
-    }
     posts.box(0, 2.509, 0, d.width, 0.144, 0.185, hardware);
-    if (d.building) {
-      if (!d.library && d.angle !== 0 && d.building === "DC")
-        posts.box(0, 2.623, 0, d.width, 0.241, 0.19, hardware);
-      if (d.library) {
-        for (const [leaf, side] of leaves) {
-          const sticker = new Build(Infinity);
-          sticker.pole(
-            -side * 0.248,
-            1.378,
-            0.034,
-            0.137,
-            0.017,
-            0xfdd637,
-            0,
-            Math.PI / 2,
-          );
-          sticker.box(
-            -side * 0.248,
-            1.265,
-            0.048,
-            0.144,
-            0.074,
-            0.007,
-            0x134381,
-          );
-          leaf.add(sticker.finish());
-        }
+    if (!d.library && d.angle !== 0 && d.building === "DC")
+      posts.box(0, 2.623, 0, d.width, 0.241, 0.19, hardware);
+    if (d.library) {
+      for (const [leaf, side] of leaves) {
+        const sticker = new Build(Infinity);
+        sticker.pole(
+          -side * 0.248,
+          1.378,
+          0.034,
+          0.137,
+          0.017,
+          0xfdd637,
+          0,
+          Math.PI / 2,
+        );
+        sticker.box(-side * 0.248, 1.265, 0.048, 0.144, 0.074, 0.007, 0x134381);
+        leaf.add(sticker.finish());
       }
-    } else
-      posts.sign(
-        0,
-        2.508,
-        0.103,
-        1.32,
-        0.128,
-        0,
-        "MATHEMATICS & COMPUTER",
-        "#252625",
-      );
+    }
     pivot.add(posts.finish());
 
     frames.push({ pivot, leaves, d, opening: 0 });

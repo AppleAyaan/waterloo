@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { Texture, TextureLoader } from "three";
 import { campusPlan } from "../src/footprints.js";
 
-export async function offlineWorld() {
+export async function offlineWorld({ withBuildings = false } = {}) {
   const source = new URL("../src/", import.meta.url).href;
   const hook = registerHooks({
     resolve(specifier, context, resolve) {
@@ -47,7 +47,29 @@ export async function offlineWorld() {
     installMath(world);
     installLibrary(world);
     installStudent(world);
-    return { world, doors: installDoors(world), textures };
+    const doors = installDoors(world);
+    if (withBuildings) {
+      const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
+      const { MeshoptDecoder } =
+        await import("three/addons/libs/meshopt_decoder.module.js");
+      const { loadModels, models } = await import("../src/models.js");
+      const parser = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+      const loader = {
+        loadAsync(path) {
+          const buf = readFileSync(
+            new URL("../public" + path, import.meta.url),
+          );
+          return parser.parseAsync(
+            buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length),
+            "",
+          );
+        },
+      };
+      world.group.add(
+        ...(await loadModels(loader, models, { hasDistant: true })),
+      );
+    }
+    return { world, doors, textures };
   } finally {
     hook.deregister();
     delete globalThis.document;
