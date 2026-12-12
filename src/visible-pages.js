@@ -4,7 +4,12 @@ import { Box3, DynamicDrawUsage, Vector3 } from "three";
 // equal-depth draws), but discard entire runs outside the camera frustum.
 // For each mesh only one index buffer is allocated on the GPU.
 const page = 32 * 3;
-function bounds(positions, indices, matrix) {
+const prepared = new WeakMap();
+export function rememberPages(g, boxes) {
+  prepared.set(g, boxes);
+}
+export function pageBounds(positions, indices, matrix) {
+  if (indices.length < page * 8) return null;
   const p = new Vector3();
   const result = new Float32Array(6 * Math.ceil(indices.length / page));
   const box = new Box3();
@@ -24,7 +29,7 @@ function bounds(positions, indices, matrix) {
 
 // For static, independently indexed meshes on the separate building
 // layer. A shadow camera uses a different frustum and a different mesh.
-export function visiblePages(o) {
+export function visiblePages(o, eager = false) {
   const shadow = o.layers.mask === 2;
   const g = o.geometry,
     index = g.index;
@@ -44,7 +49,9 @@ export function visiblePages(o) {
   const outer = o.intersectsFrustum;
   const box = new Box3();
   const mask = new Uint8Array(Math.ceil(whole.length / page)).fill(1);
-  let boxes,
+  let boxes =
+      prepared.get(g) ??
+      (eager ? pageBounds(g.attributes.position, whole, o.matrixWorld) : null),
     compact,
     count = whole.length;
   let previous = whole,
@@ -52,7 +59,7 @@ export function visiblePages(o) {
   index.setUsage(DynamicDrawUsage);
   o.intersectsFrustum = function (frustum) {
     if (!outer.call(this, frustum)) return false;
-    boxes ??= bounds(g.attributes.position, whole, this.matrixWorld);
+    boxes ??= pageBounds(g.attributes.position, whole, this.matrixWorld);
     let kept = 0,
       changed = false;
     for (let i = 0; i < mask.length; i++) {

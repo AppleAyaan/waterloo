@@ -31,6 +31,7 @@ export function planDistance(positions, scale, x0, z0) {
 // before the change in detail, with room for a short reversal after leaving.
 export const detailRadii = { show: 36, hide: 41, load: 48, unload: 61 };
 
+export const desktopRadii = { show: 80, hide: 86, load: 98, unload: 120 };
 export function buildingCache(
   entries,
   {
@@ -40,6 +41,7 @@ export function buildingCache(
     clock = () => performance.now(),
     warn = console.warn,
     parallel = 2,
+    radii = detailRadii,
   },
 ) {
   let limit = 0,
@@ -52,7 +54,7 @@ export function buildingCache(
     ready: !!entry.model,
     loading: false,
   }));
-  const wanted = (t) => t.d <= detailRadii.load || preview === t;
+  const wanted = (t) => t.d <= radii.load || preview === t;
   function pump() {
     const now = clock();
     while (limit < parallel) {
@@ -99,7 +101,7 @@ export function buildingCache(
     preview = null;
     for (const t of tasks) {
       t.d = t.entry.distance(p);
-      if (t.ready && t.d > detailRadii.unload) {
+      if (t.ready && t.d > radii.unload) {
         release(t.entry.model);
         t.ready = false;
         t.entry.model = null;
@@ -118,7 +120,7 @@ export function buildingCache(
       }
     }
     for (const t of tasks) {
-      if (t.ready && t.d > detailRadii.unload && t !== preview) {
+      if (t.ready && t.d > radii.unload && t !== preview) {
         release(t.entry.model);
         t.entry.model = null;
         t.ready = false;

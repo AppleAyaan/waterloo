@@ -70,8 +70,22 @@ void main(){
  gl_FragColor.rgb=clamp(gl_FragColor.rgb*1.055-.026+(rand(gl_FragCoord.xy.yx)-.5)*.009,0.,1.);
 }`;
 export function film(renderer, camera, mobile) {
+  function withPrecompile(render, target) {
+    if (renderer.extensions.has("KHR_parallel_shader_compile")) {
+      render.prepare = (group, scene) => {
+        const previous = renderer.getRenderTarget();
+        if (target) renderer.setRenderTarget(target);
+        try {
+          return renderer.compileAsync(group, camera, scene);
+        } finally {
+          if (target) renderer.setRenderTarget(previous);
+        }
+      };
+    }
+    return render;
+  }
   if (mobile || !renderer.extensions.has("EXT_color_buffer_float"))
-    return (scene) => renderer.render(scene, camera);
+    return withPrecompile((scene) => renderer.render(scene, camera));
   const hdr = new T.WebGLRenderTarget(1, 1, {
     type: T.HalfFloatType,
     samples: 2,
@@ -121,7 +135,7 @@ export function film(renderer, camera, mobile) {
     }),
   );
   renderer.info.autoReset = false;
-  return (scene) => {
+  return withPrecompile((scene) => {
     renderer.info.reset();
     renderer.getDrawingBufferSize(size);
     if (size.x !== hdr.width || size.y !== hdr.height) {
@@ -144,5 +158,5 @@ export function film(renderer, camera, mobile) {
     filter.render(renderer);
     renderer.setRenderTarget(null);
     composite.render(renderer);
-  };
+  }, hdr);
 }

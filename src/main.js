@@ -66,6 +66,8 @@ let network,
   studentHall,
   doors,
   renderer,
+  uploads,
+  precompile,
   renderFrame,
   wash,
   scene,
@@ -851,9 +853,13 @@ function frame(now) {
     hud();
     if (!interior) refreshVisibility();
   }
-  if (!interior) world.sight(mobileGraphics);
+  if (!interior) {
+    uploads?.begin(p, precompile);
+    world.sight(mobileGraphics);
+  }
   signs.begin(camera.position);
   renderFrame(scene);
+  uploads?.finish();
   signs.finish(renderer.initTexture);
   if (!import.meta.env.DEV) return;
   measure += dt;
@@ -917,6 +923,8 @@ async function init() {
     .setMeshoptDecoder(MeshoptDecoder);
   prepare();
   renderFrame = film(renderer, camera, mobileGraphics);
+  if (renderFrame.prepare)
+    precompile = (group) => renderFrame.prepare(group, scene);
   let done = 0;
   const load = (name) =>
     loader.loadAsync(asset("/" + name + ".glb")).then((o) => {
@@ -928,7 +936,7 @@ async function init() {
   const [geo, campus, student, ...trees] = await Promise.all([
     fetch(asset("/campus.json")).then((r) => r.json()),
     window.DecompressionStream
-      ? loadCampus(loader, spawn, mobileGraphics)
+      ? loadCampus(loader, spawn, mobileGraphics, p)
       : loadModels(loader).then((buildings) => ({ buildings })),
     ...[
       actors[actorId(p.appearance)][0],
@@ -955,8 +963,10 @@ async function init() {
   studentHall = installStudent(world);
   doors = installDoors(world);
   const { buildings } = campus;
+  uploads = campus.uploads;
+  if (uploads) scene.add(uploads.group);
   world.group.add(...buildings);
-  if (campus.cache) (world.details ??= []).push(campus.cache.step);
+  if (campus.cache) (world.details ??= []).push(() => campus.cache.step(p));
   world.sight = trackOcclusion(renderer, camera, buildings);
   active = world;
   scene.add(world.group);
@@ -1028,6 +1038,7 @@ async function init() {
   world.track(0, p, tone);
   signs.begin(camera.position);
   renderFrame(scene);
+  uploads?.finish();
   signs.finish(renderer.initTexture);
   $("loading").style.opacity = 0;
   setTimeout(() => $("loading").remove(), 400);

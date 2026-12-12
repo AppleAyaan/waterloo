@@ -1,7 +1,14 @@
+import { campusDecoder } from "./campus-decoder.js";
+import { campusUploads } from "./campus-uploads.js";
 import * as T from "three";
 import { asset } from "./asset.js";
 import { unpackDistance } from "./distant-mesh.js";
-import { buildingCache, planDistance, detailRadii } from "./building-cache.js";
+import {
+  buildingCache,
+  planDistance,
+  detailRadii,
+  desktopRadii,
+} from "./building-cache.js";
 import { fixedBounds } from "./static-bounds";
 import { visiblePages } from "./visible-pages.js";
 import { baseOf, models } from "./model-list.js";
@@ -73,7 +80,7 @@ async function distant(code) {
     part.updateMatrixWorld(true);
     for (const o of part.children) {
       fixedBounds(o);
-      visiblePages(o);
+      visiblePages(o, true);
     }
   }
   return {
@@ -88,8 +95,7 @@ async function distant(code) {
     ),
   };
 }
-const desktopRadii = { show: 80, hide: 86 };
-function host(entry) {
+function host(entry, player) {
   const { code, group: shell, distance } = entry;
   const root = (entry.root = new T.Group());
   root.add(shell, entry.caster);
@@ -98,10 +104,13 @@ function host(entry) {
   root.userData.range = 300;
   root.userData.center = new T.Vector3(x, baseOf(code), z);
   let near = false;
-  root.userData.detail = (p, mobile, hidden = false) => {
+  root.userData.detail = (_camera, mobile, hidden = false) => {
     const model = entry.model;
     const limit = mobile ? detailRadii : desktopRadii;
-    near = !!model && distance(p) < (near ? limit.hide : limit.show);
+    near =
+      !!model &&
+      entry.upload?.ready &&
+      distance(player) < (near ? limit.hide : limit.show);
     // Keep the selected level independent of an occlusion query. A map
     // jump can bring it back into sight before a full mesh is available.
     shell.visible = !near;
@@ -111,18 +120,21 @@ function host(entry) {
   return root;
 }
 
-export async function loadCampus(loader, spawn, mobile) {
-  const load = async ({ code, group }) =>
-    (
-      await loadModels(
-        loader,
-        { [code]: models[code] },
-        { hasDistant: !!group },
-      )
-    )[0];
+export async function loadCampus(loader, spawn, mobile, player = spawn) {
+  const decode = campusDecoder(loader);
+  const uploads = campusUploads({ mobile });
+  async function load({ code, group }) {
+    const [x, z] = models[code];
+    const [mesh] = await loadModels(
+      group ? decode([x, baseOf(code), z]) : loader,
+      { [code]: models[code] },
+      { hasDistant: !!group },
+    );
+    return mesh;
+  }
   const entries = [];
-  // Start each desktop GLB as its matching distance mesh arrives. Keep the
-  // scene order deterministic even if the network completes out of order.
+  // Resolve only the compact campus before play. Fetch close meshes by
+  // distance on both device classes, independent of the camera heading.
   const buildings = await Promise.all(
     Object.keys(models).map(async (code) => {
       let entry;
@@ -132,28 +144,25 @@ export async function loadCampus(loader, spawn, mobile) {
         console.warn("Using original mesh for " + code, e);
         return load({ code });
       }
-      const root = host(entry);
-      if (mobile) entries.push(entry);
-      else {
-        entry.model = await load(entry);
-        root.add(entry.model);
-        entry.model.updateMatrixWorld(true);
-        root.userData.detail(spawn, false);
-      }
+      const root = host(entry, player);
+      entries.push(entry);
       return root;
     }),
   );
-  if (!mobile) return { buildings };
+  uploads.seed(entries);
   const shared = new Set(Object.values(textures));
   const sharedImages = new Set([...shared].map((m) => m.map?.source));
   let register;
   const cache = buildingCache(entries, {
     load,
+    parallel: mobile ? 1 : 2,
+    radii: mobile ? detailRadii : desktopRadii,
     attach(entry, model) {
       model.visible = false;
       entry.root.add(model);
       model.updateMatrixWorld(true);
       register?.(model);
+      entry.upload = uploads.stage(model, entry.distance);
     },
     release(model) {
       model.userData.retired = true;
@@ -181,10 +190,10 @@ export async function loadCampus(loader, spawn, mobile) {
     },
   });
   cache.step(spawn);
-  await cache.settle();
   return {
     buildings,
     cache,
+    uploads,
     bind: (fn) => {
       register = fn;
     },
