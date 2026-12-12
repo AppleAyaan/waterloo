@@ -42,6 +42,10 @@ From the MC third floor walk north from 3085 and take the dogleg into the green 
 
 From the first floor of MC follow the hall to the pair of brown doors near 1076. Descend both flights and follow the green circles to Chemistry 2. At the bend turn right, then left, and take the stair on your left all the way up to the third floor. Turn left at the top and follow the windows onto the enclosed ramp. The ramp leads into the second floor of Davis. The north, south and service lane entrances to Chemistry 2 are on its first floor. [Route images](docs/views.md#chemistry-2) and [reference notes](public/credits.md#chemistry-2-and-the-indoor-route-between-mc-and-dc) show what is open.
 
+## Davis Centre South Wing
+
+From the east gallery overlooking the main hall, follow the blue wall past the round tables in 2820. Continue straight through the glass doors into the enclosed bridge. On the far side, turn left past the stairs to follow corridor 2837 around the offices. The other end brings you back to the south windows. The 2812 stair beside the window counter leads down to the south exit. Stair 2811 opens directly onto the recessed service lane. [Views along the route](docs/views.md#davis-south-wing).
+
 ## Walking through Science
 
 Fast travel to Science Teaching Complex and continue past the Ring Road doors. Take the short flight down to the Timeline of Elements or turn right past the opening into the main commons. Enter STC 1012 from the front and walk up its aisles to the second floor. Follow the window wall back on the ground floor for Starbucks. The stairs in the atrium reach both upper galleries. Biology 2 has its own outdoor entrance and connects to STC on three levels.

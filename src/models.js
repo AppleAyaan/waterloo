@@ -330,9 +330,9 @@ export async function loadModels(loader) {
           };
         }
         if (name.startsWith("Ceramic • ")) printedGlass(o.material);
-        if (name === "E3 bridge glass") {
+        if (name === "E3 bridge glass" || name === "Davis bridge laminate") {
           o.material = textures.insideGlass.clone();
-          o.material.opacity = 0.169;
+          o.material.opacity = code === "DC" ? 0.352 : 0.169;
           o.material.color.set(0x7392a2);
           o.material.roughness = 0.099;
           o.material.envMapIntensity = 0.817;
@@ -464,6 +464,7 @@ export async function loadModels(loader) {
         o.castShadow = ![
           "Amber film",
           "E3 bridge glass",
+          "Davis bridge laminate",
           "Clear interior glazing",
           "Blue stair laminate",
           "Atrium laminate",

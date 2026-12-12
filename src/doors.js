@@ -8,27 +8,29 @@ export function installDoors(world) {
   const frames = [];
   for (const d of openings) {
     const hardware =
-      d.building === "SLC" && d.y > -0.3 && d.internal
-        ? 0x414548
-        : [
-              "LIB",
-              "SLC",
-              "AHS",
-              "BMH",
-              "STC",
-              "B2",
-              "QNC",
-              "PSE",
-              "E5",
-              "E3",
-              "E6",
-            ].includes(d.building)
-          ? 0xaab1aa
-          : d.library
-            ? 0x10264c
-            : d.building === "DC"
-              ? 0x273338
-              : 0x383935;
+      d.name === "Library gallery"
+        ? 0xe4e0d8
+        : d.building === "SLC" && d.y > -0.3 && d.internal
+          ? 0x414548
+          : [
+                "LIB",
+                "SLC",
+                "AHS",
+                "BMH",
+                "STC",
+                "B2",
+                "QNC",
+                "PSE",
+                "E5",
+                "E3",
+                "E6",
+              ].includes(d.building)
+            ? 0xaab1aa
+            : d.library
+              ? 0x10264c
+              : d.building === "DC"
+                ? 0x273338
+                : 0x383935;
     const pivot = new T.Group();
     pivot.position.set(d.x, d.y, d.z);
     pivot.rotation.y = d.angle;

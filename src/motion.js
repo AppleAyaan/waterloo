@@ -1,3 +1,4 @@
+import { serviceGrade } from "./service-grade.js";
 import { westGrade } from "./porter-grade.js";
 import { quadY } from "./quad-floor.js";
 import { levelAtLibrary } from "./library-floor.js";
@@ -260,6 +261,8 @@ export function groundY(x, z, height = 0) {
     return mathHeight(x, z, height);
   const dc = davisSurface(x, z, height);
   if (dc !== undefined) return dc;
+  const lane = serviceGrade(x, z);
+  if (lane !== undefined) return lane;
   if (x > 305 && x < 329 && z < -79 && z > -161) return stationHeight(x, z);
   if (x > 289 && x < 441) return engineeringHeight(x, z, height);
   return 0;

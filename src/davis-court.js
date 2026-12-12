@@ -1,3 +1,4 @@
+import { serviceLane } from "./davis-lane";
 import { drape } from "./paving";
 import { chemistryGrade } from "./chemistry-grade";
 import { textures as t } from "./build";
@@ -79,25 +80,7 @@ export function davisCourt(b, data) {
     b.walls.add([x, z], [x, z], 0.49, false);
     b.contact(x, z, 1.76, 1.913);
   }
-  // South bridge follows the lane's small bearing change.
-  const road = (x, z, u, v, w) => {
-    const h = Math.hypot(u - x, v - z),
-      dx = (x - u) / h,
-      dz = (z - v) / h;
-    const start = [x, z],
-      end = [u, v];
-    const at = (a, t) => [a[0] - dz * t, a[1] + dx * t];
-    b.floor(
-      [at(start, -w), at(start, w), at(end, w), at(end, -w)],
-      0.016,
-      t.road,
-    );
-    b.line(start, end, 0.026, 0.074, 0.009, lane);
-    for (let k of [-1, 1])
-      b.line(at(start, w * k), at(end, w * k), 0.052, 0.19, 0.106, concrete);
-  };
-  road(172.015, -20.899, 260.62, -22.49, 3.827);
-  road(260.62, -22.49, 292.731, -22.024, 3.827);
+  serviceLane(b);
   // Tutte Way parking bays end on either side of an accessible landing.
   path(154.139, 261.539, -179.86, -176.661, 0.014, t.road);
   path(173.14, 230.614, -176.726, -171.23, 0.017, t.road);
@@ -128,8 +111,6 @@ export function davisCourt(b, data) {
     [227.226, -170.196, 0],
     [213.923, -170.026, 0],
     [241.057, -168.717, 0.54],
-    [233.565, -26.28, 3.1416],
-    [219.32, -16.521, 0],
   ]) {
     b.pole(x, 3.506, z, 0.137, 7.02, aluminium);
     b.pole(x, 0.456, z, 0.329, 0.912, concrete);

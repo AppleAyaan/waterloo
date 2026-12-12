@@ -1,8 +1,12 @@
+import { southWing, southDoors } from "./davis-south.js";
 import { flight, levelAt, stairEdges } from "./levels.js";
 // +Z in the local campus grid is toward the library stacks. The east and
 // west entrances don't directly oppose one another. Keep their own centres.
 const { PI } = Math;
+export const decks = [0.046, 4.23, 8.39];
+const annex = southWing(decks);
 export const dcDoors = [
+  ...southDoors(decks),
   { x: 237.416, z: -108.95, angle: PI / 2, width: 3.26 },
   { x: 195.065, z: -108.64, angle: -PI / 2, width: 3.26 },
   { x: 198.68, z: -156.524, angle: PI, width: 2.8 },
@@ -30,6 +34,7 @@ function onOverpass(x, z, y) {
 }
 export function inDavis(x, z, y = 0) {
   if (onOverpass(x, z, y)) return true;
+  if (z >= -35.78 && annex.surface(x, z, y) !== undefined) return true;
   if (z < -156.53 || z > -35.78) return false;
   if (z >= -101.973) return x > 183.1 && x < 249.867;
   if (z < -143.74 && x >= 144.92 && x < 195.075) return true;
@@ -37,6 +42,7 @@ export function inDavis(x, z, y = 0) {
 }
 export function davisLocation(x, z, y = 0) {
   if (onOverpass(x, z, y)) return "DC 2832 · Chemistry 2 bridge";
+  if (z >= -35.78) return annex.location(x, z, y);
   if (!inDavis(x, z)) return "";
   if (y > 0.424) {
     if (openFlights.some((f) => f.sample(x, z, y) !== undefined))
@@ -60,7 +66,6 @@ export function davisLocation(x, z, y = 0) {
 }
 // The plan marks 2840A/B along the Ring Road glazing and 2841A/B
 // towards Chemistry. At 02 the next flight starts beyond the landing.
-export const decks = [0.046, 4.23, 8.39];
 export const gallery = [
   { x: 196.974, edge: 199.085, col: 201.135 },
   { x: 235.446, edge: 233.375, col: 231.29 },
@@ -75,10 +80,12 @@ export const openFlights = gallery.flatMap(({ x }) =>
 export function davisSurface(x, z, y = 0) {
   if (onOverpass(x, z, y))
     return 5.53 - 1.3 * Math.min(1, Math.max(0, (x - 161.191) / 17.639));
+  if (z >= -35.78) return annex.surface(x, z, y);
   if (!inDavis(x, z)) return;
   return levelAt(x, z, y, decks, openFlights);
 }
 export function davisWalls(walls) {
+  annex.walls(walls);
   const upper = walls.between(2.327, 10.051);
   const mezz = walls.between(2.631, 5.995);
   const third = walls.between(7.139, 10.112);
@@ -155,7 +162,7 @@ export function davisWalls(walls) {
   upper.add([195.115, -149.596], [195.115, -146.962]);
   upper.add([237.303, -151.861], [237.303, -146.963]);
   upper.add([237.303, -104.027], [237.303, -35.913]);
-  upper.add([195.142, -35.913], [237.311, -35.913]);
+  upper.add([195.142, -35.913], [230.375, -35.913]);
   upper.add([195.142, -41.671], [195.142, -35.913]);
   upper.add([195.142, -41.671], [199.085, -41.671]);
   upper.add([199.085, -41.671], [199.085, -73.078], 0.058, false);

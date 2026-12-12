@@ -1,3 +1,4 @@
+import { laneCut } from "./service-grade";
 import { distanceBatches } from "./detail";
 import { fixedBounds } from "./static-bounds";
 import { hillCut, westGrade } from "./porter-grade";
@@ -45,6 +46,15 @@ function road(b, p, t) {
     // D-lot has its own crowned drive, two sidewalks and a recessed
     // parking entrance. A road strip at zero height would cover its steps.
     const [mx, mz] = [(p[i - 1][0] + p[i][0]) / 2, (p[i - 1][1] + p[i][1]) / 2];
+    const drive = t === "service" || t === "footway";
+    if (
+      t === "service" &&
+      mx > 171.64 &&
+      mx < 297.09 &&
+      mz > -22.6 &&
+      mz < -20.87
+    )
+      continue;
     // The E3 service drive has two zebra crossings with level cutouts.
     if (t === "footway" && mx > 316 && mx < 327 && mz > 29 && mz < 33) continue;
     // These paths have individual landings around C2. Skip the map
@@ -141,6 +151,13 @@ function road(b, p, t) {
       ],
       h,
       m,
+      drive &&
+        Math.min(x, u) < 297 &&
+        Math.max(x, u) > 179 &&
+        Math.min(z, v) < -6 &&
+        Math.max(z, v) > -40
+        ? laneCut
+        : undefined,
     );
     if (t === "unclassified" && mz > 21 && mz < 102 && mx < -49 && mx > -71)
       continue;
@@ -221,6 +238,7 @@ export function outdoors(data) {
       hillCut,
       lowerCut,
       chemistryCut,
+      laneCut,
       basementCut,
       apronCut,
       shore,

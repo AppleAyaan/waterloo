@@ -1,3 +1,4 @@
+import { rooms2836, rooms2837, southPoint } from "./davis-south";
 import { davisWalls } from "./davis-floor";
 import { davisCourt } from "./davis-court";
 import { textures as t, Build, PI } from "./build";
@@ -16,15 +17,6 @@ export function davis(b, data) {
   // Bridges over the service lane, the C2 approach and the EIT passage
   // leave the ground free except where their support piers actually sit.
   for (const i of [0, 2, 5, 6, 7]) w.poly(data.dc[i][2]);
-  w.poly([
-    [215.79, -10.22],
-    [249.31, -10.2],
-    [249.39, 21.29],
-    [215.87, 21.27],
-    [215.79, -10.22],
-  ]);
-  for (const x of [229.97, 232.81])
-    for (const z of [-31.634, -15.26]) w.rect(x, z, 0.52, 0.47);
   for (const z of [-155.94, -128.46, -97.31, -76.38, -55.52, -36.64]) {
     for (const x of [194.428, 238.051]) w.add([x, z], [x, z], 0.616);
   }
@@ -318,6 +310,58 @@ function lectureCorridors(b, data) {
 // Floor 02 room numbers follow 2852 westward. The opposite sides skip
 // different numbers, particularly at the stair landing by 2103.
 function directions(b) {
+  for (const [rooms, l, r] of [
+    [rooms2837, 620, 658],
+    [rooms2836, 160, 196],
+  ]) {
+    for (const [id, v] of rooms) {
+      const sign = id % 2 ? 1 : -1;
+      const [x, z] = southPoint(sign > 0 ? l : r, v);
+      b.sign(
+        x + 0.107 * sign,
+        5.809,
+        z + 0.697 * sign,
+        0.23,
+        0.165,
+        (sign * PI) / 2,
+        String(id),
+        "#144368",
+      );
+    }
+  }
+  for (const [z, north, south] of [
+    [-99.232, "SOUTH WING   ↑", "LIBRARY   •   DC 1301"],
+    [-82.673, "SOUTH WING    ↑", "MAIN HALL    ↑"],
+    [-65.705, "E3    •    EIT    ↑", "LIBRARY    ↑"],
+    [-52.174, "2835    •    2836    ↑", "2820    •    MAIN HALL"],
+    [-36.59, "2835    •    E3    ↑", "2820   •   2808"],
+  ]) {
+    for (const [side, text] of [
+      [-1, north],
+      [1, south],
+    ])
+      b.sign(
+        233.117,
+        6.818,
+        z + 0.048 * side,
+        2.053,
+        0.343,
+        side === 1 ? 0 : PI,
+        text,
+        "#20252b",
+      );
+  }
+  b.sign(
+    248.921,
+    6.897,
+    16.741,
+    1.435,
+    0.318,
+    -PI / 2,
+    "ENGINEERING 3",
+    "#262c36",
+  );
+
   for (const [x, even, odd] of [
     [150.192, "2136", null],
     [153.646, "2134", "2133"],

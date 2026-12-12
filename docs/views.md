@@ -220,3 +220,17 @@ The approach from the relocated sign leads to the paired door banks. Continue th
 ![The bend at E5](views/e3curve.jpg)
 
 ![South passage inside the twin entrance](views/e3lounge.jpg)
+
+## Davis South Wing
+
+![Circular work tables at 2820](views/dc2825.jpg)
+
+![Crossing the service road at 2835](views/dclink.jpg)
+
+![CIM offices and exposed services at 2836](views/dc2836.jpg)
+
+![East passage around the offices](views/dc2837.jpg)
+
+![The metal side from the Chemistry service lane](views/dcwest.jpg)
+
+![The glass side from Engineering 3](views/dceast.jpg)

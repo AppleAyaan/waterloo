@@ -27,7 +27,29 @@ function halves(ring, offset) {
   }
   return [a, b];
 }
-export function drape(b, points, h, m) {
+// Trim the apron at the four sides of a sunken drive *after* expanding the
+// centreline to its full width. A curved approach can leave two pieces.
+export function outsideCut(points, [[west, north], , [east, south]]) {
+  const patches = [];
+  let inside = points;
+  for (const distance of [
+    ([x]) => x - west,
+    ([x]) => east - x,
+    ([, z]) => z - north,
+    ([, z]) => south - z,
+  ]) {
+    const [next, outer] = halves(inside, distance);
+    if (outer.length >= 3) patches.push(outer);
+    if (next.length < 3) break;
+    inside = next;
+  }
+  return patches;
+}
+export function drape(b, points, h, m, cut) {
+  if (cut) {
+    for (const patch of outsideCut(points, cut)) drape(b, patch, h, m);
+    return;
+  }
   const chemistry = points.some(
     ([x, z]) => x >= 85 && x < 184 && z >= -142 && z <= -22,
   );

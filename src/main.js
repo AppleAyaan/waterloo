@@ -660,7 +660,9 @@ function view(dt, now) {
     // the ramp where the camera may be a step behind the player.
     cam.y = Math.min(
       cam.y,
-      p.x < 183.116 && p.z > -84.453 && p.z < -82.056 ? 7.212 : p.y + 2.856,
+      p.x < 183.116 && p.z > -84.453 && p.z < -82.056
+        ? 7.212
+        : p.y + (p.z > -36 ? 2.35 : 2.856),
     );
   }
   if (!interior && libraryLocation(p.x, p.z, p.y)) {
