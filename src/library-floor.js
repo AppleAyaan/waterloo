@@ -41,19 +41,17 @@ export const studyRooms = [
   ["3F", 41.592, 191.43, 194.11, 193.525],
 ];
 export const gates = [
-  ...[60.62, 63.7].flatMap((x) =>
+  ...[60.34, 63.98].flatMap((x) =>
     [208.117, 205.371].map((z) => ({
       building: "LIB",
-      kind: "vestibule",
+      kind: "slide",
       x,
       z,
       y: ground,
-      width: 2.002,
-      clear: 1.868,
+      width: 1.8,
+      vestibule: 0,
       angle: 0,
       internal: z < 208,
-      assist: true,
-      swing: 1,
     })),
   ),
   ...studyRooms.map(([name, x, , , z]) => ({

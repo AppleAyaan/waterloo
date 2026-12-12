@@ -41,31 +41,18 @@ function vestibule(b, h) {
     cx = 62.16,
     mid = 205.371,
     outer = 208.117;
-  // Two recessed leaves per side. One narrow centre light and a wider
-  // side light on either side continue down to separate kick rails.
+  // The filmed sliding banks park over their matching fixed panes.
+  // Each screen is independent of the other across the recessed mat.
   for (const z of [outer, mid]) {
-    for (const [lo, hi] of [
-      [57.976, 59.619],
-      [61.621, 62.699],
-      [64.701, 66.344],
-    ]) {
-      const x = (lo + hi) / 2,
-        w = hi - lo;
-      b.walls.add([lo, z], [hi, z], 0.05);
-      pane(b, x, 1.166, z, w, 2.14, t.insideGlass);
-      for (const [y, height] of [
-        [0.088, 0.176],
-        [1.02, 0.087],
-      ])
-        b.box(x, y, z, w, height, 0.105, metal);
-      b.box(x, 2.1935, z, w, 0.085, 0.136, metal);
-    }
-    // The operator heads sit against the continuous overlight rail.
-    b.box(cx, 2.311, z, 8.368, 0.15, 0.158, metal);
-    b.box(cx, 2.253, z + 0.085, 8.345, 0.016, 0.017, 0x747576);
-    pane(b, cx, (h + 2.386) / 2, z, 8.368, h - 2.386, t.insideGlass);
-    for (const x of [59.653, 60.62, 61.587, 62.733, 63.7, 64.667])
-      b.box(x, (h + 2.386) / 2, z, 0.063, h - 2.386, 0.138, metal);
+    b.walls.add([57.976, z], [59.44, z], 0.073);
+    b.walls.add([61.24, z], [63.08, z], 0.073);
+    b.walls.add([64.88, z], [66.344, z], 0.073);
+    for (const x of [58.258, 66.062])
+      b.box(x, h / 2, z, 0.564, h, 0.235, 0xd5d2c6);
+    b.box(cx, 1.144, z, 0.04, 2.288, 0.148, metal);
+    pane(b, cx, (h + 2.286) / 2, z, 7.24, h - 2.286, t.insideGlass, 0xabbdac);
+    for (const x of [58.569, 59.44, 61.24, 62.16, 63.08, 64.88, 65.751])
+      b.box(x, (h + 2.286) / 2, z, 0.063, h - 2.286, 0.138, metal);
     if (z === mid) {
       b.box(cx, 2.68, z - 0.112, 0.578, 0.301, 0.084, 0x284a40);
       b.sign(cx, 2.68, z - 0.161, 0.532, 0.267, PI, "EXIT", "#197346");

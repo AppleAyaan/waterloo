@@ -37,14 +37,14 @@ function through(eye, direction, length, expected) {
 }
 
 test("The four DP door pairs sit behind the arch and face the Arts Quad", () => {
-  const sets = gates.filter((d) => d.kind === "vestibule");
+  const sets = gates.filter((d) => d.kind === "slide");
   assert.equal(sets.length, 4);
   for (const d of sets) {
-    assert.ok(d.assist && d.swing === 1);
+    assert.ok(d.vestibule === 0);
     assert.equal(d.internal, d.z < 208);
   }
   assert.equal(libraryLocation(61, 209, levels[2]), undefined);
-  for (const x of [60.071, 61.084, 62.088, 63.229, 64.249])
+  for (const x of [60.071, 60.7, 62.49, 63.55, 64.249])
     through([x, 2.882, 201.832], [0, 0, 1], 10.9, ["pane", "pane"]);
 });
 test("Each group study room has its own corridor light and unblocked west window", () => {
@@ -80,3 +80,26 @@ for (const [id, x, , , z] of studyRooms) {
     },
   );
 }
+
+test("DP sensors open one sliding bank at a time as shown in the Arts tour", () => {
+  const p = new Vector3(60.34, levels[2], 209.145);
+  const wait = (z, count = 180) => {
+    p.z = z;
+    for (let i = 0; i < count; i++) doors.step(p, 1 / 90);
+    doors.flush(p);
+    world.group.updateMatrixWorld(true);
+  };
+  const check = (x, z, expected) =>
+    through([x, 2.882, z - 0.386], [0, 0, 1], 0.7, expected);
+  wait(209.145);
+  assert.equal(doors.use(p), undefined);
+  check(60.07, 208.117, []);
+  check(60.07, 205.371, ["pane"]);
+  check(63.55, 208.117, ["pane"]);
+  wait(206.544);
+  check(60.07, 208.117, []);
+  check(60.07, 205.371, []);
+  wait(202, 430);
+  check(60.07, 208.117, ["pane"]);
+  check(60.07, 205.371, ["pane"]);
+});
