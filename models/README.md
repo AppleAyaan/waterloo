@@ -69,6 +69,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | DC | Davis Centre | [Blender](DC.blend) | [NE](https://earth.google.com/web/@43.4723384,-80.54223386,340a,307d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.4723384,-80.54223386,340a,307d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.4723384,-80.54223386,340a,307d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.4723384,-80.54223386,340a,307d,35y,31h,60t,0r) |
 | Plaza | University Shops Plaza north row | [Blender](Plaza.blend) | [Storefront and interior study](../public/credits.md#university-shops-plaza-north-row) |
 | PH | Phở Anh Vũ and Bánh Mì Saigon | [Blender](PH.blend) | [Patio and dining rooms](../public/credits.md#plaza-pavilion) |
+| West | University Shops Plaza west row and bank | [Blender](West.blend) | [Street views and dining rooms](../public/credits.md#plaza-west-row) |
 
 ## Uncoded footprint inventory
 

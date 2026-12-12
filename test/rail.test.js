@@ -87,7 +87,15 @@ test("Davis, Ring Road, the pond, engineering and plaza keep their relative elev
     [302.17, 36, shopDatum],
     [336, -126, -1.126],
     [369, -34, engineeringDatum],
-    [454, 76, plazaDatum],
+    [454, 67, plazaDatum],
+    [454, 76, 3.29],
+    [427.27, 82.34, 2.63],
+    [430.949, 89.79, 2.48],
+    [450, 84, 3.065],
+    [417, 92, 2.47],
+    [449.858, 147.624, 1.89],
+    [439, 122, 2.17],
+    [427, 114, 1.97],
   ]) {
     assert.ok(
       Math.abs(eastGrade(x, z) - y) < 0.05,

@@ -164,13 +164,8 @@ shopUnit(
     "Coffee & bakery",
   ),
 );
-const west = half - 0.42;
-bay(
+shopUnit(
   "SD",
-  406.53,
-  79.8,
-  west,
-  8.38,
   tea(
     "Sweet Dreams Teashop",
     "e1dacf",
@@ -180,22 +175,14 @@ bay(
     "Tea shop • since 1999",
   ),
 );
-bay(
+shopUnit(
   "WC",
-  410.22,
-  87.95,
-  west,
-  9.35,
   desk("Waterloo Walk-in Clinic", "235878", "f7f9fb", "Reception"),
 );
-bay(
+shopUnit(
   "PS",
-  414.04,
-  96.54,
-  west,
-  9.32,
   retail(
-    "Pharmasave",
+    "Campus Pharmasave",
     "b6222b",
     "fffbec",
     "Sunscreen",
@@ -203,12 +190,8 @@ bay(
     "Live well with",
   ),
 );
-bay(
+shopUnit(
   "SO",
-  417.9,
-  105.15,
-  west,
-  9.35,
   noodle(
     "Sowon",
     "ece9e0",
@@ -218,12 +201,8 @@ bay(
     "Korean kitchen",
   ),
 );
-bay(
+shopUnit(
   "HV",
-  421.74,
-  113.74,
-  west,
-  9.37,
   dine(
     "Harvey's",
     "1c3851",
@@ -233,12 +212,8 @@ bay(
     "Grilled your way",
   ),
 );
-bay(
+shopUnit(
   "KH",
-  425.56,
-  122.31,
-  west,
-  9.36,
   dine(
     "Kabob Hut",
     "9a2524",
@@ -248,12 +223,19 @@ bay(
     "Persian grill",
   ),
 );
-bay(
+shopUnit(
+  "WB",
+  dine(
+    "Waterloo BBQ House",
+    "fff8e9",
+    "b01416",
+    "Barbecue pork on rice",
+    "Roast duck on rice",
+    "華記燒臘",
+  ),
+);
+shopUnit(
   "TA",
-  429.4,
-  130.94,
-  west,
-  9.38,
   tea(
     "The Alley",
     "1f2526",
@@ -263,14 +245,21 @@ bay(
     "Handcrafted tea",
   ),
 );
-bay(
+shopUnit(
+  "IZ",
+  dine(
+    "Izna Poké Plus",
+    "fff3e2",
+    "af191a",
+    "Salmon poké",
+    "Bibimbap",
+    "Poké bowls and Korean rice bowls",
+  ),
+);
+shopUnit(
   "FF",
-  433.25,
-  139.51,
-  west,
-  9.37,
   retail(
-    "Farah's Food Mart",
+    "Farah Foods",
     "28463e",
     "ffd241",
     "Chips",
@@ -278,12 +267,8 @@ bay(
     "Groceries • snacks",
   ),
 );
-bay(
+shopUnit(
   "IS",
-  436.9,
-  147.1,
-  west,
-  7.08,
   dine(
     "Indian Sweet Master",
     "7e2921",
@@ -293,12 +278,8 @@ bay(
     "Sweets & snacks",
   ),
 );
-bay(
+shopUnit(
   "HN",
-  440.32,
-  154.76,
-  west,
-  8.95,
   noodle(
     "Hakka Nation",
     "301b1c",

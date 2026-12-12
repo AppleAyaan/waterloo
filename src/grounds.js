@@ -1,19 +1,14 @@
 import { universityLane } from "./plaza-approach";
 import { trailEntrance } from "./ring-trail";
 import { engineeringHeight } from "./engineering";
-import {
-  eastCut,
-  eastGrade,
-  plazaDatum,
-  transects as eastern,
-} from "./east-grade";
+import { eastCut, eastGrade, transects as eastern } from "./east-grade";
 import { serviceGrade } from "./service-grade";
 import { laneCut } from "./service-grade";
 import { distanceBatches } from "./detail";
 import { fixedBounds } from "./static-bounds";
 import { hillCut, westGrade } from "./porter-grade";
 import { northwest } from "./porter-landscape";
-import { drape } from "./paving";
+import { drape, roadLine } from "./paving";
 import { chemistryGrade, chemistryCut } from "./chemistry-grade";
 import { libraryGarden } from "./arts-quad";
 import { cuts as studentCuts, union } from "./student-floor";
@@ -72,45 +67,6 @@ function eastBank(b) {
       );
     }
   }
-}
-// Subdivide curbs and painted lines where the lane changes slope.
-// A single horizontal box would disappear into the uphill pavement.
-function roadLine(b, a, c, y, w, h, colour) {
-  if (
-    Math.max(a[0], c[0]) < eastCut[0][0] ||
-    Math.min(a[0], c[0]) > eastCut[2][0] ||
-    Math.min(a[1], c[1]) > eastCut[2][1] ||
-    Math.max(a[1], c[1]) < eastCut[0][1]
-  ) {
-    b.line(a, c, y, w, h, colour);
-    return;
-  }
-  const dx = c[0] - a[0],
-    dz = c[1] - a[1],
-    len = Math.hypot(dx, dz);
-  const mx = (a[0] + c[0]) / 2,
-    mz = (a[1] + c[1]) / 2;
-  const l = eastGrade(...a) ?? 0,
-    r = eastGrade(...c) ?? 0;
-  if (
-    len > 8 ||
-    (len > 0.15 && Math.abs((eastGrade(mx, mz) ?? 0) - (l + r) / 2) > 0.004)
-  ) {
-    roadLine(b, a, [mx, mz], y, w, h, colour);
-    roadLine(b, [mx, mz], c, y, w, h, colour);
-  } else
-    b.box(
-      mx,
-      y + (l + r) / 2,
-      mz,
-      Math.hypot(len, r - l) + 0.003,
-      h,
-      w,
-      colour,
-      -Math.atan2(dz, dx),
-      0,
-      Math.atan2(r - l, len),
-    );
 }
 function road(b, p, t) {
   const w = width(t),
@@ -358,16 +314,18 @@ export function outdoors(data) {
     b,
     [
       [383.67, 39.64],
-      [419.78, 39.64],
-      [419.78, 75.93],
-      [426.142, 98.327],
-      [405.11, 79.99],
+      [480.041, 39.64],
+      [480.603, 97.248],
+      [491.984, 143.723],
+      [460.847, 157.237],
+      [443.342, 156.967],
+      [397.53, 80.89],
       [383.85, 81.23],
     ],
     0.028,
     tx.road,
   );
-  plazaFloor(b.raised(plazaDatum));
+  plazaFloor(b);
   drape(
     b,
     [
@@ -395,6 +353,12 @@ export function outdoors(data) {
   for (const [x, z] of data.benches) bench(b, x, z);
   for (const [x, z] of data.lights) {
     if (x === 334.15 && z === 47.06) continue; // Hooked arm at the E3 loading crossing
+    if (
+      (x === 430.5 && z === 80.45) ||
+      (x === 457.45 && z === 95.45) ||
+      (x === 454.53 && z === 138.13)
+    )
+      continue;
     const grade = eastGrade(x, z) ?? 0;
     b.pole(x, grade + 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, grade + 5.1, z, 0.53, 0.23, 0xfdf5d4);

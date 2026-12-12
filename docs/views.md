@@ -330,3 +330,29 @@ The approach from the relocated sign leads to the paired door banks. Continue th
 ![Refrigerated case by the register](views/ph12.jpg)
 
 ![PH in the game](views/PH.jpg)
+
+## Plaza west row
+
+![Accessible spaces outside the clinic and teashop](views/wa15.jpg)
+
+![Sweet Dreams photo wall and flag line](views/inSD.jpg)
+
+![Reception at the walk-in clinic](views/inWC.jpg)
+
+![Pharmacy aisle](views/inPS.jpg)
+
+![Sowon skyline and pendant lights](views/inSO.jpg)
+
+![Kabob Hut, BBQ House and Harvey’s](views/wa16.jpg)
+
+![Harvey’s window ledge looking towards the grill](views/inHV.jpg)
+
+![Room below the timber lanterns](views/inKH.jpg)
+
+![Looking past the tree at The Alley](views/revTA.jpg)
+
+![Booths and sweets counter at Indian Sweet Master](views/inIS.jpg)
+
+![Lower walkway and gable](views/wa13.jpg)
+
+![Hakka Nation backlit bar](views/inHN.jpg)

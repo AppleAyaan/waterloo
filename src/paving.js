@@ -178,3 +178,43 @@ export function drape(b, points, h, m, cut, clipped = false) {
     patch(tail);
   }
 }
+
+// Subdivide curbs and painted lines where the lane changes slope.
+// A single horizontal box would disappear into the uphill pavement.
+export function roadLine(b, a, c, y, w, h, colour) {
+  if (
+    Math.max(a[0], c[0]) < eastCut[0][0] ||
+    Math.min(a[0], c[0]) > eastCut[2][0] ||
+    Math.min(a[1], c[1]) > eastCut[2][1] ||
+    Math.max(a[1], c[1]) < eastCut[0][1]
+  ) {
+    b.line(a, c, y, w, h, colour);
+    return;
+  }
+  const dx = c[0] - a[0],
+    dz = c[1] - a[1],
+    len = Math.hypot(dx, dz);
+  const mx = (a[0] + c[0]) / 2,
+    mz = (a[1] + c[1]) / 2;
+  const l = eastGrade(...a) ?? 0,
+    r = eastGrade(...c) ?? 0;
+  if (
+    len > 8 ||
+    (len > 0.15 && Math.abs((eastGrade(mx, mz) ?? 0) - (l + r) / 2) > 0.004)
+  ) {
+    roadLine(b, a, [mx, mz], y, w, h, colour);
+    roadLine(b, [mx, mz], c, y, w, h, colour);
+  } else
+    b.box(
+      mx,
+      y + (l + r) / 2,
+      mz,
+      Math.hypot(len, r - l) + 0.003,
+      h,
+      w,
+      colour,
+      -Math.atan2(dz, dx),
+      0,
+      Math.atan2(r - l, len),
+    );
+}

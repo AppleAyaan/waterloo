@@ -17,6 +17,7 @@ import { textures } from "./build";
 // materials as the landscape without copying the images into every model.
 export const models = {
   Plaza: [443, 52],
+  West: [416, 118],
   PH: [402, 55],
   FED: [-222, -385],
   AHS: [-33, -328],
@@ -551,7 +552,7 @@ export async function loadModels(loader) {
           o.material = textures.daylight;
         }
         if (name === "Gallery light") o.material.emissive.set(0xffedbf);
-        if (code === "Plaza" || code === "PH")
+        if (code === "Plaza" || code === "PH" || code === "West")
           finishPlaza(o, name, textures, code);
         o.castShadow = ![
           "Plaza storefront",

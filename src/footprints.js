@@ -1,9 +1,13 @@
+import { westOutline } from "./west-plaza-floor.js";
 import { phoOutline } from "./pho-floor.js";
 import { rowOutline } from "./plaza-floor.js";
 // Surveyed polygons include the roofs of several links between buildings.
 // Trim their elevated lobes once, so render geometry, map and collision agree.
 export function groundPlan(code, outline) {
   const p = outline;
+  if (!code && p[0]?.[0] === 389.31 && p[0][1] === 82.66) return westOutline;
+  if (!code && p[0]?.[0] === 453.98 && p[0][1] === 158.43) return [];
+
   if (!code && p[0]?.[0] === 386.82 && p[0]?.[1] === 55.51) return phoOutline;
   if (!code && p[0]?.[0] === 423.12 && p[0]?.[1] === 42.51) return rowOutline;
   // The narrow LHI link sits above the walk up to the south EXP entrance.

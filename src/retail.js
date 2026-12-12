@@ -21,11 +21,7 @@ export function plazaShell(name, p) {
   const [x, z] = p[0];
   return (
     (x > 375 && names.has(name)) ||
-    [
-      [480.83, 101.52],
-      [389.31, 82.66],
-      [386.82, 55.51],
-    ].some(([u, v]) => u === x && v === z)
+    [[480.83, 101.52]].some(([u, v]) => u === x && v === z)
   );
 }
 function lettering(g, w, h, s) {
@@ -134,19 +130,18 @@ export function arcades(b) {
       const [X, Z] = at(u, d);
       b.box(X, y, Z, W, H, D, col, a, 0, 0, m);
     };
-    const west = x < 444,
-      north = z < 55,
+    const north = z < 55,
       slats = x > 539 && z > 118 && x < 550;
     const half = w / 2,
       extent = Math.min(9, w + 2);
-    const dark = slats ? 0x373739 : west ? 0x817165 : 0x775741;
-    const door = west ? w * 0.21 : north ? -w * 0.196 : w * 0.16;
+    const dark = slats ? 0x373739 : 0x775741;
+    const door = north ? -w * 0.196 : w * 0.16;
     const [X, Z] = at(0, 1.065);
     box(0, 3.59, 0.24, w + 0.012, 1.41, 1.37, dark);
     box(0, 4.36, 0.16, w + 0.034, 0.155, 1.65, slats ? metal : 0x43362e);
     box(0, 2.91, 0.33, w + 0.013, 0.105, 1.44, metal);
     box(0, 4.16, -extent / 2, w, 0.32, extent, 0x67584c);
-    if (slats || west)
+    if (slats)
       for (let i = 0; i < 9; i++)
         box(
           0,
@@ -182,15 +177,7 @@ export function arcades(b) {
     box(0, 2.94, -2, w, 0.19, 4.11, 0xafa294);
     for (const k of [-1, 1]) {
       box(k * (half - 0.068), 1.51, -2.03, 0.13, 3.01, 4.45, dark);
-      box(
-        k * (half - 0.16),
-        1.5,
-        0.13,
-        0.24,
-        3,
-        0.66,
-        west ? 0xb6a083 : 0xa88a67,
-      );
+      box(k * (half - 0.16), 1.5, 0.13, 0.24, 3, 0.66, 0xa88a67);
       for (let y = 0.4; y < 2.88; y += 0.33)
         box(k * (half - 0.16), y, 0.463, 0.24, 0.015, 0.016, 0x74614b);
     }
@@ -230,7 +217,7 @@ export function arcades(b) {
     box(door, 1.38, 0.115, 1.37, 2.51, 0.055, 0x958776, t.glass);
     box(door + 0.54, 1.17, 0.208, 0.048, 0.64, 0.067, chrome, t.zinc);
     box(door, 0.175, 0.167, 1.37, 0.2, 0.063, chrome, t.zinc);
-    const width = Math.min(w - 0.65, west ? 7.2 : 8.03);
+    const width = Math.min(w - 0.65, 8.03);
     box(0, 3.62, 0.99, width + 0.08, 1.11, 0.128, metal);
     b.panel(
       X,
@@ -280,13 +267,6 @@ export function arcades(b) {
       [541.69, 102.1],
       [541.88, 108.6],
       [576.82, 108.34],
-    ],
-    [
-      [404.54, 75.91],
-      [393.4, 77.23],
-      [389.31, 82.66],
-      [423.47, 159.07],
-      [441.77, 159.18],
     ],
     [
       [490, 51],

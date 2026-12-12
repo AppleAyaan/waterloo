@@ -1,3 +1,4 @@
+import { finishWest } from "./west-finishes";
 import { finishPho } from "./pho-finishes";
 // Surface details specific to the Plaza. The repeating printed patterns use
 // the actual shop axes. Derivative filtering keeps grout and laminates from
@@ -63,21 +64,32 @@ const shingle = `
   float w=length(fwidth(p));
   float edge=max(1.-smoothstep(.029,.068+w*.6,a.y),.74*(1.-smoothstep(.01,.031+w*.37,a.x)));
   float tile=1.+(.426*shade-.199-.54*edge)*(1.-smoothstep(.38,1.1,w));
-  diffuseColor.rgb=vec3(.166,.101,.066)*tile;
+  float speck=fract(sin(dot(floor(p*vec2(23.,12.)),vec2(9.4831,3.114)))*5375.057);
+  diffuseColor.rgb=vec3(.104,.068,.049)*tile*(.96+.067*sin(2.47*p.x+2.15*p.y)+.531*(speck-.5)*(1.-smoothstep(.074,.33,w)));
 `;
+const west = `plazaPos-=vec3(441.77,0.,159.18);
+    plazaPos.xz=mat2(-.40832985,.912834,-.912834,-.40832985)*plazaPos.xz;`;
 const row = `plazaPos-=vec3(421.,3.554,61.37);
    plazaPos.xz=mat2(.99955,.0299955,-.0299955,.99955)*plazaPos.xz;`;
 const restaurant = `plazaPos-=vec3(398.74,3.302,71.28);
    plazaPos.xz=mat2(.700284,.713864,-.713864,.700284)*plazaPos.xz;`;
 export function finishPlaza(o, name, textures, code) {
   const finish = (m, detail) =>
-    localFinish(m, detail, code === "PH" ? restaurant : row);
+    localFinish(
+      m,
+      detail,
+      code === "PH" ? restaurant : code === "West" ? west : row,
+    );
   if (code === "PH") finishPho(o, name, finish, textures);
+  if (code === "West") finishWest(o, name, finish);
 
   if (name === "Plaza storefront") {
     o.material = textures.atrium.clone();
     o.material.color.set(0x453e33);
-    o.material.opacity = 0.49;
+    o.material.opacity = code === "West" ? 0.308 : 0.49;
+    // West has solid, closed glass panes. Render just the near face
+    // from either direction so tint is applied once per crossing.
+    if (code === "West") o.material.side = 0;
     o.material.roughness = 0.116;
     o.material.envMapIntensity = 0.931;
     o.material.depthWrite = false;

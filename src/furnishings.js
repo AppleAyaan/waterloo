@@ -3,16 +3,6 @@ import { PI, textures as t } from "./build";
 // Counter centre, width, left and right fixtures, floor finish and upholstery.
 // The lease lines aren't the same as the usable width behind the counter.
 const plans = {
-  SD: [0.48, -3.88, 7.45, "rail", "four", "stone", 0xedeada],
-  WC: [0.64, -3.54, 6.99, "waiting", "waiting", "tile", 0x507688],
-  PS: [-0.57, -3.38, 7.31, "shelf", "shelf", "tile", 0x992924],
-  SO: [0.34, -3.75, 7.7, "pair", "grill", "wood", 0x8f6b59],
-  HV: [0, -3.05, 8.47, "booth", "pair", "tile", 0xb95327],
-  KH: [-0.76, -3.64, 6.89, "four", "booth", "wood", 0x87372b],
-  TA: [-0.58, -3.92, 7.2, "pair", "rail", "stone", 0x373330],
-  FF: [0.37, -3.05, 7.68, "shelf", "cooler", "stone", 0xc39339],
-  IS: [0.6, -3.51, 7.23, "cooler", "pair", "tile", 0x7b383c],
-  HN: [-0.39, -3.78, 7.51, "grill", "booth", "wood", 0x9f2d1b],
   CC: [-0.82, -3.05, 6.92, "pair", "rail", "stone", 0xe3b73a],
   CP: [0.18, -3.62, 8.14, "cooler", "rail", "tile", 0xae291e],
   SW: [0.14, -4.03, 8.26, "booth", "grill", "wood", 0x773532],
@@ -54,8 +44,7 @@ const black = 0x302b29,
   steel = 0xa5a19a;
 export function furnish(b, { id, store }, install, layout) {
   const [cx, cz, w, left, right, finish, seat] = plans[id];
-  const timber =
-    id === "SD" ? 0xc88d4d : finish === "wood" ? 0x845132 : 0xb58055;
+  const timber = finish === "wood" ? 0x845132 : 0xb58055;
   install(store, cx, cz, w);
   const reserve = (x, z, W, D, high = false) => {
     b.walls.rect(x, z, W, D, high);
@@ -130,7 +119,7 @@ export function furnish(b, { id, store }, install, layout) {
       mode === "sub" ? white : seat,
     );
     b.box(x - side * 0.129, 1.026, 0.97, 0.12, 0.046, 11.41, timber);
-    if (mode === "sub" || id === "SD" || mode === "grill") {
+    if (mode === "sub" || mode === "grill") {
       for (let j = 0; j < 18; j++)
         b.box(
           side * 4.144,
@@ -213,24 +202,6 @@ export function furnish(b, { id, store }, install, layout) {
       for (let z of [-0.52, 0.81, 2.18, 3.6, 4.9])
         stool(side * 3.08, z, 0.736, seat, steel);
       reserve(side * 3.48, 2.1, 1.31, 7.1);
-      if (id === "SD") {
-        b.box(-4.04, 2.061, 2.1, 0.073, 1.82, 7.14, black);
-        b.box(
-          -3.988,
-          2.061,
-          2.1,
-          0.041,
-          1.67,
-          6.98,
-          0x617c83,
-          0,
-          0,
-          0,
-          t.glass,
-        );
-        for (let z of [0.39, 2.1, 3.81])
-          b.box(-3.94, 2.061, z, 0.112, 1.75, 0.064, black);
-      }
       for (let z of [-0.42, 2.12, 4.66]) lamp(side * 3.59, z, false);
       continue;
     }
@@ -317,7 +288,7 @@ export function furnish(b, { id, store }, install, layout) {
               z + k * (large ? 0.853 : 0.642),
               0.456,
               seat,
-              id === "SD" ? steel : black,
+              black,
               k,
             );
       reserve(
@@ -357,24 +328,6 @@ export function furnish(b, { id, store }, install, layout) {
         store.subtitle,
         store.paint,
         store.ink,
-      );
-    } else if (id === "SD") {
-      b.panel(
-        side * 4.059,
-        2.16,
-        2.23,
-        3.83,
-        1.14,
-        (-side * PI) / 2,
-        (g, w, h) => {
-          g.fillStyle = "#1c3338";
-          g.fillRect(0, 0, w, h);
-          g.fillStyle = "#f4e4be";
-          g.font = "italic 34px Georgia";
-          g.fillText("Sweet Dreams", 29, 54);
-          g.font = "20px Georgia";
-          g.fillText("oolong    /    jasmine    /    black milk tea", 30, 105);
-        },
       );
     } else
       b.sign(

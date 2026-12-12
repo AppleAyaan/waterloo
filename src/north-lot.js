@@ -1,7 +1,25 @@
+import { roadLine } from "./paving";
+import { parkOnSlope } from "./parking-grade.js";
+import { eastGrade } from "./east-grade.js";
 import { north } from "./plaza-floor.js";
 import { plazaDatum as p } from "./plaza-grade.js";
 import { textures as t, PI } from "./build";
-const angle = 1.101;
+// Two lines of stalls face each other across the centre seam. The
+// service lights stand on the two yellow hatched ends of the long row.
+const angle = 1.176;
+const c = Math.cos(angle),
+  s = Math.sin(angle),
+  stall = 2.72;
+const spine = (r, u, v = 0) => [
+  (r ? 457.45 : 430.5) + c * u + s * v,
+  (r ? 95.45 : 80.45) + s * u - c * v,
+];
+const wheel = (r, i, d, offset = 0) =>
+  spine(
+    r,
+    r === 0 ? 2.381 + stall * (i + 0.5) : -1.752 - stall * (i + 0.5),
+    2.723 * d + offset,
+  );
 
 // A straight row along the restaurants, paired diagonal rows in the middle
 // and a short row facing the patio. Keep the five walking lines open.
@@ -19,51 +37,61 @@ const stalls = [
   [0, 41.112, 4.596, 3.17, 0x525055],
 ];
 const rows = [
-  [0, 427.27, 82.34, angle, 0x2b3038],
-  [1, 428.574, 84.896, angle + PI, 0x242424],
-  [1, 429.73, 87.36, angle + 0.029, 0x4b5564],
-  [0, 430.949, 89.79, angle + 0.011, 0xf7f6ee],
-  [0, 433.312, 80.884, angle + PI, 0xcccbc8],
-  [0, 437.071, 88.034, angle + PI - 0.033, 0x232321],
-  [1, 438.399, 90.538, angle + 0.006, 0x213c60],
-  [0, 452.289, 76.794, angle, 0xc2c2b9],
-  [0, 453.441, 79.372, angle + PI, 0x747988],
-  [1, 454.923, 81.629, angle, 0x19202b],
-  [0, 457.218, 86.422, angle + 0.029, 0xb0b5bd],
-  [1, 458.433, 88.999, angle + PI, 0x272934],
-  [0, 459.71, 91.387, angle, 0x313340],
-  [1, 449.739, 84.613, angle + PI - 0.024, 0x3f434a],
+  [0, ...wheel(0, 0, -1), -angle, 0x2b3038],
+  [1, ...wheel(0, 1, -1, -0.148), PI - angle, 0x242424],
+  [1, ...wheel(0, 2, -1), 0.029 - angle, 0x4b5564],
+  [0, ...wheel(0, 3, -1), 0.011 - angle, 0xf7f6ee],
+  [0, ...wheel(0, 5, -1, 0.114), PI - angle, 0xe9e9e8],
+  [0, ...wheel(0, 6, -1), PI - angle, 0x2c3034],
+  [1, ...wheel(0, 9, -1), 0.025 - angle, 0xa2aa99],
+  [0, ...wheel(0, 10, -1), PI - angle, 0x681f1e],
+  [0, ...wheel(0, 12, -1), -angle, 0x1e2633],
+  [0, ...wheel(0, 14, -1), PI - angle, 0xc2c6c6],
+  [1, ...wheel(0, 15, -1, -0.101), PI - angle + 0.017, 0x1c1c21],
+  [1, ...wheel(0, 16, -1), -angle, 0x868589],
+  [0, ...wheel(0, 18, -1), 0.007 - angle, 0x314b83],
+  [1, ...wheel(0, 20, -1, 0.091), PI - angle, 0x383332],
+  [0, ...wheel(0, 0, 1), PI - angle, 0xcccbc8],
+  [0, ...wheel(0, 2, 1), PI - angle - 0.033, 0x232321],
+  [1, ...wheel(0, 3, 1), 0.006 - angle, 0x213c60],
+  [0, ...wheel(0, 4, 1), -angle, 0x313340],
+  [0, ...wheel(0, 5, 1), PI - angle, 0xe6e5e2],
+  [0, ...wheel(0, 7, 1), PI - angle, 0x772324],
+  [1, ...wheel(0, 8, 1), -angle, 0x313134],
+  [0, ...wheel(0, 11, 1), PI - angle, 0x464348],
+  [1, ...wheel(0, 12, 1), PI - angle, 0xadaead],
+  [0, ...wheel(0, 13, 1, 0.09), -angle, 0x161820],
+  [1, ...wheel(0, 14, 1), -angle + 0.018, 0x898e8a],
+  [0, ...wheel(0, 17, 1), PI - angle, 0xece5e3],
+  [1, ...wheel(0, 18, 1), 0.018 - angle, 0x182630],
+  [0, ...wheel(0, 19, 1), PI - angle, 0x423d38],
+  [0, ...wheel(0, 20, 1), -angle, 0x2b3a5a],
+  [0, ...wheel(1, 6, 1), -angle, 0xc2c2b9],
+  [0, ...wheel(1, 5, 1), PI - angle, 0x747988],
+  [1, ...wheel(1, 4, 1), -angle, 0x19202b],
+  [0, ...wheel(1, 2, 1), 0.029 - angle, 0xb0b5bd],
+  [1, ...wheel(1, 1, 1), PI - angle, 0x272934],
+  [0, ...wheel(1, 0, 1), -angle, 0x313340],
+  [1, ...wheel(1, 3, -1), PI - angle - 0.024, 0x3f434a],
+  [0, ...wheel(1, 0, -1), -angle, 0xada59a],
+  [0, ...wheel(1, 1, -1), 0.027 - angle, 0x16141b],
+  [1, ...wheel(1, 5, -1), PI - angle, 0x702e2c],
   [0, 474.767, 42.622, 1.589, 0x37383d],
   [0, 474.904, 45.488, 1.62, 0x151f32],
   [0, 475.13, 48.246, -1.56, 0x1f354f],
   [1, 475.118, 51.091, 1.581, 0x9e9d9a],
 ];
 export function parkNorth(world, parking, shadows) {
-  const layer = world.walls.between(p - 0.1, p + 1.748);
   for (const [m, x, z, a, paint] of [
     ...stalls.map(([m, u, v, a, c]) => [m, ...north.point(u, v), a, c]),
     ...rows,
   ]) {
-    parking[m].push([x, z, a, 0.966, paint, p + 0.038]);
-    shadows.contact(x, z, 3.416, 6.12, p + 0.05, a);
-    const sx = 1.321 * Math.sin(a),
-      sz = 1.321 * Math.cos(a);
-    layer.add([x - sx, z - sz], [x + sx, z + sz], 0.916);
+    parkOnSlope(world, parking, shadows, m, x, z, a, paint);
   }
 }
-export function northLot(b) {
+export function northLot(world) {
+  const b = world.raised(p);
   const path = (pts) => pts.map((pt) => north.point(...pt));
-  b.floor(
-    [
-      [419.78, 39.64],
-      [480.041, 39.64],
-      [480.603, 97.248],
-      [426.142, 98.327],
-      [419.78, 75.93],
-    ],
-    0.028,
-    t.road,
-  );
   b.floor(
     path([
       [-1.246, -8.409],
@@ -84,7 +112,7 @@ export function northLot(b) {
   );
   // Return and terrace. A separate curb wraps the planted triangle.
   const stripe = (a, c, paint = 0xbe984c, w = 0.084) =>
-    b.line(a, c, 0.04, w, 0.007, paint);
+    roadLine(world, a, c, 0.041, w, 0.007, paint);
   const curb = (pts) => {
     for (let i = 1; i < pts.length; i++)
       b.line(pts[i - 1], pts[i], 0.089, 0.148, 0.122, 0xaaa090);
@@ -113,24 +141,75 @@ export function northLot(b) {
     const u = 1.531 + 2.735 * i;
     stripe(north.point(u, 2.018), north.point(u, 7.412));
   }
-  for (const [x, z, n] of [
-    [426.664, 81.114, 9],
-    [431.523, 78.624, 9],
-    [446.89, 78.166, 8],
-    [451.649, 75.617, 8],
+  for (const [row, l, n] of [
+    [0, 2.381, 21],
+    [1, -1.752 - 7 * stall, 7],
   ]) {
-    const c = Math.cos(angle),
-      s = Math.sin(angle);
     for (let i = 0; i <= n; i++) {
-      const u = x + 2.72 * i * c,
-        v = z + 2.72 * i * s;
-      stripe([u - s * 2.7, v + c * 2.7], [u + s * 2.7, v - c * 2.7], 0xd2b47e);
+      const u = l + i * stall;
+      stripe(spine(row, u, -5.426), spine(row, u, 5.426), 0xc9a05a);
     }
-    stripe(
-      [x - 2.691 * s, z + 2.691 * c],
-      [x - 2.691 * s + 2.72 * n * c, z + 2.691 * c + 2.72 * n * s],
-      0xd2b47e,
+    const end = l + n * stall;
+    stripe(spine(row, l), spine(row, end), 0xbf9553);
+    for (const [u, d] of row === 0
+      ? [
+          [l, -1],
+          [end, 1],
+        ]
+      : [[end, 1]]) {
+      const edge = u + d * 2.593;
+      stripe(spine(row, edge, -4.914), spine(row, edge, 4.914));
+      for (const side of [-1, 1]) {
+        stripe(spine(row, u, 5.422 * side), spine(row, edge, 4.914 * side));
+      }
+      for (let k = -2; k <= 2; k++)
+        stripe(
+          spine(row, u, k * 1.947 + 0.914),
+          spine(row, edge, k * 1.947 - 0.894),
+        );
+    }
+  }
+  for (const [x, z, dir] of [
+    [430.5, 80.45, 1],
+    [457.45, 95.45, -1],
+    [454.53, 138.13, -1],
+  ]) {
+    const y = eastGrade(x, z),
+      steel = 0x3b3534;
+    world.pole(x, y + 0.443, z, 0.553, 0.886, 0x877d6b);
+    world.pole(x, y + 0.917, z, 0.374, 0.096, steel);
+    world.box(x, y + 6.972, z, 0.192, 12.034, 0.193, steel, -angle);
+    world.box(
+      x + 0.229 * dir * c,
+      y + 12.875,
+      z + 0.229 * dir * s,
+      0.427,
+      0.089,
+      0.097,
+      steel,
+      -angle,
     );
+    world.box(
+      x + 0.551 * dir * c,
+      y + 12.863,
+      z + 0.551 * dir * s,
+      0.596,
+      0.193,
+      0.48,
+      steel,
+      -angle,
+    );
+    world.box(
+      x + 0.586 * dir * c,
+      y + 12.753,
+      z + 0.586 * dir * s,
+      0.476,
+      0.036,
+      0.378,
+      0xd6d2be,
+      -angle,
+    );
+    world.walls.add([x, z], [x, z], 0.272);
   }
   for (let i = 0; i <= 7; i++)
     stripe(

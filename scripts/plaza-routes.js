@@ -1,7 +1,9 @@
 import { north, shopDoors, registers } from "../src/plaza-floor.js";
-import { plazaDatum } from "../src/plaza-grade.js";
 const row = (...pts) =>
-  pts.map((local) => [...north.point(...local), plazaDatum]);
+  pts.map((local) => {
+    const p = north.point(...local);
+    return [...p, eastGrade(...p)];
+  });
 export const shopRoutes = shopDoors.slice(0, 5).map(({ building, u, v }) => {
   const [x, z, dir] = registers[building];
   return [
@@ -42,7 +44,7 @@ shopRoutes.push([
 shopRoutes.push([
   "Plaza south walk from the E6 alley",
   [
-    [480.116, 56.346, plazaDatum],
+    [480.116, 56.346, eastGrade(480.116, 56.346)],
     [477.02, 60.689],
     [472.462, 61.001],
     ...row(
@@ -104,3 +106,75 @@ patioRoutes.push(
   ],
 );
 shopRoutes.push(...patioRoutes);
+
+import {
+  strip,
+  westDoors,
+  westRegisters,
+  westSurface,
+  cash,
+} from "../src/west-plaza-floor.js";
+const stripRoute = (...points) =>
+  points.map((p) => {
+    const pt = strip.point(...p);
+    return [...pt, westSurface(...pt) ?? eastGrade(...pt)];
+  });
+for (const { u, building } of westDoors) {
+  const [a, v, dir] = westRegisters[building];
+  const target = [a + 1.32 * Math.sin(dir), v + 1.32 * Math.cos(dir)];
+  shopRoutes.push([
+    "Plaza west " + building + " from parking aisle",
+    stripRoute(
+      [u, 11.763],
+      [u, 3.749],
+      [u, 2.426],
+      [u, 0],
+      [u, -1.477],
+      target,
+    ),
+  ]);
+}
+shopRoutes.push(
+  [
+    "Plaza west full public walk",
+    stripRoute(
+      [3.474, 2.424],
+      [12.993, 2.425],
+      [47.11, 2.413],
+      [49.891, 2.484],
+      [57.173, 2.496],
+      [87.421, 2.435],
+      [87.421, -2.611],
+    ),
+  ],
+  [
+    "Plaza west covered bank shortcut",
+    stripRoute([-2.991, 1.272], [1.647, 2.36], [4.36, 2.362], [4.351, -3.472]),
+  ],
+  [
+    "Plaza west ATM",
+    stripRoute(cash.point(-2.279, 0.885), cash.point(-2.279, -1.39)),
+  ],
+  [
+    "Plaza west along Farah shelving",
+    stripRoute(
+      [31.728, 0.881],
+      [31.728, -4.461],
+      [31.727, -6.44],
+      [32.323, -6.87],
+      [32.323, -12.651],
+      [28.06, -12.65],
+      [27.92, -3.124],
+    ),
+  ],
+  [
+    "Plaza west behind the teashop",
+    stripRoute(
+      [87.421, -0.941],
+      [87.432, -8.812],
+      [89.662, -9.347],
+      [88.014, -8.261],
+      [87.859, -2.681],
+    ),
+  ],
+);

@@ -176,10 +176,13 @@ function partBatch(source, castOnly = false) {
       },
     };
   });
-  function match(p, range, first, shadow) {
+  function match(p, range, first, shadow, view) {
     if (reduced) far.geometry = reduced;
     for (let i = 0; i < n; i++) {
       const sphere = spheres[i];
+      // Once transport has its own shadow mesh, its paint, wheels and
+      // glass can leave the camera independently of the depth pass.
+      if (view && !full && !view.intersectsSphere(sphere)) continue;
       const d = Math.max(0, p.distanceTo(sphere.center) - sphere.radius);
       if (d < range) {
         // Hysteresis keeps a stopped or orbiting camera from toggling detail.
@@ -214,21 +217,44 @@ function transportShadow(originals, parts, batch) {
   let promise = silhouettes.get(base.geometry);
   if (!promise) {
     promise = Promise.all(originals.map((o) => reduce(o.geometry, false))).then(
-      (all) => {
+      async (all) => {
         const vertices = [],
           indices = [];
         for (const g of all) {
           const a = g.attributes.position;
-          const offset = vertices.length / 3;
-          for (let i = 0; i < a.count; i++)
-            vertices.push(a.getX(i), a.getY(i), a.getZ(i));
+          const compact = new Map();
           const n = g.index?.count ?? a.count;
-          for (let i = 0; i < n; i++)
-            indices.push(offset + (g.index?.getX(i) ?? i));
+          for (let i = 0; i < n; i++) {
+            const key = g.index?.getX(i) ?? i;
+            if (!compact.has(key)) {
+              compact.set(key, vertices.length / 3);
+              vertices.push(a.getX(key), a.getY(key), a.getZ(key));
+            }
+            indices.push(compact.get(key));
+          }
         }
+        // A shadow has no UV, paint or normal seams. Weld coincident
+        // vertices across materials and constrain the geometric error.
+        const positions = new Float32Array(vertices);
+        const coarse =
+          indices.length > 9000 &&
+          (await prepareDetail({
+            positions,
+            indices: new Uint32Array(indices),
+            depth: true,
+            target: 0.175,
+            limit: 0.008,
+          }));
         const out = new T.BufferGeometry();
-        out.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
-        out.setIndex(indices);
+        out.setAttribute("position", new T.BufferAttribute(positions, 3));
+        if (coarse)
+          out.setIndex(
+            new T.BufferAttribute(
+              positions.length < 196608 ? new Uint16Array(coarse) : coarse,
+              1,
+            ),
+          );
+        else out.setIndex(indices);
         return out;
       },
     );
@@ -242,6 +268,7 @@ function transportShadow(originals, parts, batch) {
     );
     proxy.instanceMatrix = placements;
     proxy.layers.set(1);
+    proxy.visible = false;
     proxy.castShadow = true;
     proxy.userData.drawOnly = true;
     proxy.raycast = () => {};
@@ -263,7 +290,10 @@ export function distanceBatches(world, batch, kind) {
   const shadow = tree ? 56 : car ? 39 : bike ? 33 : 28;
   const lo = new T.Box3().setFromObject(batch).expandByScalar(0.1);
   const groups = (world.details ??= []);
-  groups.push((pos, mobile) => {
+  // Newly downloaded groups can arrive between two range checks. Never
+  // submit the unfiltered instance count on their first frame.
+  batch.visible = false;
+  function select(pos, mobile, view) {
     const range = tree ? (mobile ? 105 : 153) : batch.userData.range;
     const near = lo.distanceToPoint(pos) < range;
     batch.visible = near;
@@ -272,8 +302,15 @@ export function distanceBatches(world, batch, kind) {
     // only on the closest row. Keep the same body silhouette and paint.
     const budget = mobile ? 0.79 : 1;
     const fine = mobile && car ? 5.9 : first * budget;
-    for (const item of parts) item.match(pos, range, fine, shadow * budget);
-  });
+    for (const item of parts)
+      item.match(pos, range, fine, shadow * budget, view);
+  }
+  const byView = (car || bike) && world.sight?.watch;
+  if (byView) {
+    groups.push((pos) => {
+      batch.visible = lo.distanceToPoint(pos) < batch.userData.range;
+    });
+  } else groups.push(select);
   batch.userData.perInstance = true;
   const total = batch.children.reduce(
     (v, o) =>
@@ -283,10 +320,11 @@ export function distanceBatches(world, batch, kind) {
         3,
     0,
   );
-  if (total > 6000 && world.sight?.watch) {
+  if ((byView || total > 6000) && world.sight?.watch) {
     const models = batch.children.slice();
     let blocked = false;
-    batch.userData.detail = (_p, _mobile, hidden = false) => {
+    batch.userData.detail = (p, mobile, hidden = false, view) => {
+      if (byView) select(p, mobile, view);
       if (blocked === hidden) return;
       blocked = hidden;
       for (const mesh of models) mesh.layers.set(hidden ? 1 : 0);

@@ -111,16 +111,21 @@ export function meal(g, x, y, r, course = 0) {
 }
 export function shopPanels(b, f, registers, y0) {
   for (const id of Object.keys(registers)) {
-    const [u, v, dir] = registers[id];
+    const [u, v, dir, y = y0] = registers[id];
     const [x, z] = f.point(u, v);
     const { store, name } = byId[id];
     b.actions.push({
       building: id,
       x,
       z,
-      y: y0,
+      y,
       shop: true,
-      name: id === "LZ" ? "Order at Lazeez" : "Order at " + name,
+      name:
+        id === "LZ"
+          ? "Order at Lazeez"
+          : store.kind === "desk"
+            ? store.subtitle + " · " + name
+            : (store.kind === "retail" ? "Shop at " : "Order at ") + name,
       store,
       face: f.angle + dir,
     });

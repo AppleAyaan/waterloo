@@ -1,6 +1,11 @@
 import { engineeringDatum } from "./east-grade.js";
 // Bounds and voxel counts are in XYZ order. The sampling order is x first.
 export const volumes = {
+  westshops: {
+    lo: [384, 0.91, 72],
+    hi: [457, 11.778, 166],
+    size: [233, 36, 300],
+  },
   plaza: { lo: [381, 1.6, 37], hi: [473, 12.41, 77], size: [336, 41, 149] },
   workshops: {
     lo: [210, -1.16, -39],

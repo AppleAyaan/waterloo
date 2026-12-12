@@ -1,3 +1,4 @@
+import { mobileGraphics } from "./render-budget.js";
 import * as T from "three";
 import { fixedBounds } from "./static-bounds";
 import { prepareDetail } from "./detail";
@@ -85,14 +86,18 @@ export function prepareSkyline(scene, names) {
     bounds.expandByObject(o);
   });
   if (!sources.length) return;
-  prepareDetail({ sources }).then((data) => {
+  prepareDetail({ sources, phone: mobileGraphics }).then((data) => {
     if (!data?.lit.length || !data.shade.length) return;
-    const { points, lit, rgb, shade } = data;
+    const { points, lit, rgb, shade, chunks } = data;
     const pos = new T.BufferAttribute(points, 3);
-    function attach(indices, material) {
+    function attach(indices, material, box) {
       const g = new T.BufferGeometry();
       g.setAttribute("position", pos);
       g.setIndex(new T.BufferAttribute(indices, 1));
+      if (box) {
+        g.boundingBox = box;
+        g.boundingSphere = box.getBoundingSphere(new T.Sphere());
+      }
       const o = new T.Mesh(g, material);
       o.userData.drawOnly = true;
       o.raycast = () => {};
@@ -101,9 +106,21 @@ export function prepareSkyline(scene, names) {
       fixedBounds(o);
       return o;
     }
-    const caster = attach(shade, sunMaterial);
-    caster.castShadow = true;
-    caster.layers.set(1);
+    function depth(indices, box) {
+      const caster = attach(indices, sunMaterial, box);
+      caster.castShadow = true;
+      caster.layers.set(1);
+    }
+    if (!chunks.length) depth(shade);
+    let start = 0;
+    for (let i = 0; i < chunks.length; i += 7) {
+      const end = chunks[i];
+      const box = new T.Box3();
+      box.min.fromArray(chunks, i + 1);
+      box.max.fromArray(chunks, i + 4);
+      depth(shade.subarray(start, end), box);
+      start = end;
+    }
     for (const o of solids) o.layers.set(2);
     const far = attach(lit, farMaterial);
     far.geometry.setAttribute("color", new T.BufferAttribute(rgb, 3, true));

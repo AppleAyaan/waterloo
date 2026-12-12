@@ -1,3 +1,4 @@
+import { westAt, westFront } from "./west-plaza-floor.js";
 import { phoAt, phoFront } from "./pho-floor.js";
 // University Shops Plaza • north row, units 19–25. Stations follow
 // the shopfront from the clipped Rani corner to the Williams patio.
@@ -43,6 +44,8 @@ export const shopDoors = [
   door("WF", 43.386, -10.339, 2.018, east),
 ];
 export function shopFront(id) {
+  const unit = westFront(id);
+  if (unit) return unit;
   if (id === "PH" || id === "BM") return phoFront(id);
   const { x, z, angle, u } = shopDoors.find((d) => d.building === id);
   const i = rowIDs.indexOf(id);
@@ -56,6 +59,7 @@ export function shopFront(id) {
   };
 }
 export function shopAt(x, z) {
+  if (z > 72) return westAt(x, z);
   if (x < 420) return phoAt(x, z);
   if (x > 465 || z < 40 || z > 61) return;
   const [u, v] = north.local(x, z);

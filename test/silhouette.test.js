@@ -39,3 +39,34 @@ test("adjoining primitives retain their own transforms, triangles and casting fl
   assert.deepEqual([...points.slice(lit[6] * 3, lit[6] * 3 + 3)], [25, 26, 27]);
   assert.equal(shade.length, 9);
 });
+
+test("phone shadows keep the same wall and leave sub-texel bevels out of the depth pass", () => {
+  const { lit, shade, points } = silhouette([wall], true);
+  assert.deepEqual([...lit], [0, 1, 2, 0, 2, 3]);
+  assert.deepEqual([...shade], [...lit]);
+  assert.equal(points.length, 12);
+});
+test("shadow partitions retain every index and enclose complete slab triangles at the cell boundaries", () => {
+  const offset = (x) => ({
+    ...wall,
+    transform: new Matrix4().makeScale(0.04, 0.04, 0.04).setPosition(x, 0, -0.8)
+      .elements,
+  });
+  const { chunks, shade, points } = silhouette(
+    Array.from({ length: 2701 }, (_, i) => offset(-40 + (i % 3) * 52)),
+  );
+  assert.equal(chunks.length, 7 * 5);
+  assert.equal(shade.length, 2701 * 12);
+  let cursor = 0;
+  for (let i = 0; i < chunks.length; i += 7) {
+    const end = chunks[i];
+    assert.equal(end % 3, 0);
+    assert.ok(end > cursor);
+    for (; cursor < end; cursor++)
+      for (let j = 0; j < 3; j++) {
+        const n = points[shade[cursor] * 3 + j];
+        assert.ok(n >= chunks[i + 1 + j] && n <= chunks[i + 4 + j]);
+      }
+  }
+  assert.equal(cursor, shade.length);
+});

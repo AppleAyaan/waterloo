@@ -1,7 +1,11 @@
 // Combine static building surfaces for the sun and the far side of campus.
 // Work exclusively from the final packed triangles. No inferred floor plates,
 // filled windows or alternative building footprints.
-export function silhouette(parts) {
+export function silhouette(parts, phone = false) {
+  // Phone shadows have a 62.5 mm texel. Fine bevels which cannot
+  // fill even a third of one are still present in the camera pass.
+  const areaLimit = (phone ? 0.007 : 0.003) ** 2;
+  const heightLimit = (phone ? 0.018 : 0.009) ** 2;
   const positions = [],
     colours = [],
     lit = [],
@@ -57,7 +61,7 @@ export function silhouette(parts) {
         );
       // Keep the joints smaller than a texel in the near shadow map. In
       // the distant view retain long slender mullions and horizontal fins.
-      const sun = cast && area2 > 0.003 ** 2 && area2 > 0.009 ** 2 * longest;
+      const sun = cast && area2 > areaLimit && area2 > heightLimit * longest;
       const view = area2 > 0.048 ** 2 && area2 > 0.031 ** 2 * longest;
       if (!view && !sun) continue;
       const x0 = resolve(indices[i]),
@@ -68,10 +72,52 @@ export function silhouette(parts) {
     }
   }
   const Index = positions.length / 3 < 65535 ? Uint16Array : Uint32Array;
+  const chunks = splitShadows(shade, positions);
   return {
+    chunks,
     points: new Float32Array(positions),
     rgb: new Uint8Array(colours),
     lit: new Index(lit),
     shade: new Index(shade),
   };
+}
+
+// A building often grazes just the edge of the shadow map. Partition
+// the indices, preserving the vertices exactly. Use the union of all
+// three corners, even where a long slab spans more than one cell.
+function splitShadows(shade, xyz) {
+  if (shade.length < 30000) return new Float32Array(0);
+  const cells = new Map();
+  for (let i = 0; i < shade.length; i += 3) {
+    const a = shade[i] * 3,
+      b = shade[i + 1] * 3,
+      c = shade[i + 2] * 3;
+    const x = Math.floor((xyz[a] + xyz[b] + xyz[c]) / 84);
+    const z = Math.floor((xyz[a + 2] + xyz[b + 2] + xyz[c + 2]) / 84);
+    const key = x * 65536 + z;
+    let cell = cells.get(key);
+    if (!cell) {
+      cell = {
+        indices: [],
+        box: [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity],
+      };
+      cells.set(key, cell);
+    }
+    const { indices, box } = cell;
+    indices.push(shade[i], shade[i + 1], shade[i + 2]);
+    for (let j = 0; j < 3; j++) {
+      box[j] = Math.min(box[j], xyz[a + j], xyz[b + j], xyz[c + j]);
+      box[j + 3] = Math.max(box[j + 3], xyz[a + j], xyz[b + j], xyz[c + j]);
+    }
+  }
+  const chunks = new Float32Array(cells.size * 7);
+  let cursor = 0,
+    j = 0;
+  for (const { indices, box } of cells.values()) {
+    for (const id of indices) shade[cursor++] = id;
+    chunks[j++] = cursor;
+    chunks.set(box, j);
+    j += 6;
+  }
+  return chunks;
 }

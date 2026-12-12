@@ -1,3 +1,4 @@
+import { strip } from "./west-plaza-floor.js";
 import { shopFront } from "./plaza-floor.js";
 import { e6Doors, e6Point, e6Levels } from "./woodbridge-floor.js";
 import { towerY } from "./skywalk-floor.js";
@@ -141,37 +142,41 @@ export const scooters = [
 
 export function arrival(place, exit = false) {
   // Frame approaches down the actual open space, especially along the two narrow lanes.
-  const [approach, elevation, angle = place.angle] = {
-    DC: [22, -0.09],
-    C2: [5.647, 0.14, Math.PI],
-    FED: [21.089, -0.129],
-    AHS: [19.1, -0.192],
-    BMH: [20.2, -0.121],
-    LHI: [16.22, -0.13, -0.05],
-    B1: [16, -0.143, 1.017],
-    B2: [12.51, -0.164, -1.568],
-    STC: [20.056, -0.153, -1.934],
-    EIT: [24, -0.26, 3.22],
-    MC: [22, -0.106, 0],
-    LIB: [20.884, -0.127, 0],
-    PSE: [18.2, -0.231],
-    SLC: [18, -0.172, 0.317],
-    PAC: [17, -0.236, 0.288],
-    M3: [38, -0.204, -0.882],
-    LZ: [13.316, -0.085],
-    PH: [13.188, -0.132, 0.795 + 0.212],
-    BM: [12.617, -0.135, 0.795 - 0.297],
-    RC: [11.648, -0.079],
-    SS: [11.738, -0.076],
-    IP: [12.014, -0.085],
-    WF: [12.746, -0.109],
-    ION: [10.5, -0.064, -2.994],
-    E3: [11.27, -0.205],
-    BR: [26, -0.035],
-    E5: [26, -0.249],
-    E6: [17.106, -0.14],
-    QNC: [24.741, -0.221, -1.477],
-  }[place.id] || [place.store ? 4.7 : 7.7, 0];
+  const [approach, elevation, angle = place.angle] =
+    {
+      DC: [22, -0.09],
+      C2: [5.647, 0.14, Math.PI],
+      FED: [21.089, -0.129],
+      AHS: [19.1, -0.192],
+      BMH: [20.2, -0.121],
+      LHI: [16.22, -0.13, -0.05],
+      B1: [16, -0.143, 1.017],
+      B2: [12.51, -0.164, -1.568],
+      STC: [20.056, -0.153, -1.934],
+      EIT: [24, -0.26, 3.22],
+      MC: [22, -0.106, 0],
+      LIB: [20.884, -0.127, 0],
+      PSE: [18.2, -0.231],
+      SLC: [18, -0.172, 0.317],
+      PAC: [17, -0.236, 0.288],
+      M3: [38, -0.204, -0.882],
+      LZ: [13.316, -0.085],
+      PH: [13.188, -0.132, 0.795 + 0.212],
+      BM: [12.617, -0.135, 0.795 - 0.297],
+      RC: [11.648, -0.079],
+      SS: [11.738, -0.076],
+      IP: [12.014, -0.085],
+      WF: [12.746, -0.109],
+      ION: [10.5, -0.064, -2.994],
+      E3: [11.27, -0.205],
+      BR: [26, -0.035],
+      E5: [26, -0.249],
+      E6: [17.106, -0.14],
+      QNC: [24.741, -0.221, -1.477],
+    }[place.id] ||
+    (place.angle === strip.angle
+      ? [11.763, -0.108]
+      : [place.store ? 4.7 : 7.7, 0]);
   const d = exit ? (place.store ? 1.7 : 4.6) : approach,
     a = exit ? place.angle : angle;
   return {

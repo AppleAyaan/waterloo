@@ -31,10 +31,16 @@ try {
     if (label === "Enter") await page.keyboard.down("Shift");
     await page.keyboard.down("w");
     try {
-      await page
-        .locator("#action")
-        .filter({ hasText: label })
-        .waitFor({ timeout: 11000 });
+      // Side counters can pass through reach between two locator polls
+      // at sprint speed. Watch the actual prompt on every rendered frame.
+      await page.waitForFunction(
+        (label) => {
+          const prompt = document.getElementById("action");
+          return prompt.checkVisibility() && prompt.innerText.includes(label);
+        },
+        label,
+        { timeout: 11000, polling: "raf" },
+      );
     } finally {
       await page.keyboard.up("w");
       if (label === "Enter") await page.keyboard.up("Shift");
@@ -393,7 +399,13 @@ try {
     if (place.walkIn && place.store) {
       await page.keyboard.down("Shift");
       try {
-        await walkTo("Order");
+        await walkTo(
+          place.store.kind === "desk"
+            ? "Reception"
+            : place.store.kind === "retail"
+              ? "Shop at"
+              : "Order",
+        );
       } finally {
         await page.keyboard.up("Shift");
       }
@@ -405,7 +417,7 @@ try {
         place.name.toLowerCase(),
       );
       await page.getByText("Leave", { exact: true }).click();
-      console.log("Walk-in order at", place.name);
+      console.log("Walk-in service at", place.name);
       continue;
     }
     if (place.id === "LZ") {

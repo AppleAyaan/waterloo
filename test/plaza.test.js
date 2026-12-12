@@ -91,6 +91,7 @@ import { byId, entries } from "../src/places.js";
 const northWall = new Walls();
 northWalls(northWall);
 phoWalls(northWall);
+westWalls(northWall);
 for (const [name, path] of shopRoutes) {
   test(name + " is walkable in both directions", () =>
     walkBothWays(northWall, path, path[0][2] ?? plazaDatum),
@@ -155,4 +156,64 @@ test("Tap targets share a canopy but the sandwich case, the booths and the windo
     assert.ok(northWall.resolve({ x, y: diningLevel, z }, 0.31));
   }
   assert.equal(shopAt(...pho.point(14, 1.259)), undefined);
+});
+
+import {
+  westWalls,
+  westSurface,
+  strip,
+  westDoors,
+  westRegisters,
+  westAt,
+  atmDoor,
+  lowRow,
+  teaRow,
+  shopWalk,
+} from "../src/west-plaza-floor.js";
+import { axlePlane } from "../src/parking-grade.js";
+import { Vector3 } from "three";
+test("West row shopfronts sit on the measured line, with a rise under the twin gables", () => {
+  assert.equal(shopWalk(42.8), lowRow);
+  assert.equal(shopWalk(67.5), teaRow);
+  for (let u = 3.56; u <= 90; u += 0.23) {
+    assert.ok(Math.abs(groundY(...strip.point(u, 1.2)) - shopWalk(u)) < 1e-6);
+    const curb = shopWalk(u) - eastGrade(...strip.point(u, 3.05));
+    assert.ok(curb > 0.018 && curb < 0.36, "curb " + u + " " + curb);
+  }
+  for (const { building, x, z, y, u } of westDoors) {
+    assert.equal(shopAt(...byId[building].walkIn), building);
+    const pt = strip.point(...westRegisters[building]);
+    assert.equal(westAt(...pt), building);
+    assert.equal(westSurface(...pt), y);
+    assert.ok(Math.abs(y - groundY(x, z)) < 0.003);
+    assert.ok(!northWall.resolve({ x, y, z }, 0.31));
+    const [a, b] = strip.point(u + 0.97, 0);
+    assert.ok(northWall.resolve({ x: a, y, z: b }, 0.31));
+    assert.equal(entries.includes(byId[building]), false);
+  }
+  assert.ok(!northWall.resolve({ ...atmDoor }, 0.31));
+});
+test("Cars rest on a rigid plane across the crossfall by the west shops", () => {
+  for (const [x, z] of [
+    [427.27, 82.34],
+    [430.949, 89.79],
+    [450, 84],
+    [417, 92],
+    [449.858, 147.624],
+    [439, 122],
+  ]) {
+    const a = -1.176;
+    const { slope, height } = axlePlane(x, z, a);
+    const normal = new Vector3(0, 1, 0).applyMatrix4(slope);
+    assert.ok(normal.y > 0.99);
+    for (const side of [-0.786, 0.786])
+      for (const station of [1.35, -1.35]) {
+        const w = new Vector3(side, 0, station)
+          .applyAxisAngle(new Vector3(0, 1, 0), a)
+          .applyMatrix4(slope);
+        assert.ok(
+          Math.abs(eastGrade(x + w.x, z + w.z) - (height + w.y)) < 0.022,
+        );
+      }
+  }
 });

@@ -1,4 +1,5 @@
 import { mobileGraphics } from "./render-budget.js";
+import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
 import { shopAt } from "./plaza-floor.js";
 import { engineeringLocation } from "./engineering";
@@ -318,6 +319,16 @@ function buy() {
   }
 }
 function order(store) {
+  if (store.kind === "desk") {
+    open(store.name);
+    button("Check in", () => {
+      close();
+      notify("Checked in at reception");
+      tone(612, 0.25);
+    });
+    button("Leave", close);
+    return;
+  }
   open(store.name);
   panel.insertAdjacentHTML(
     "beforeend",
@@ -413,14 +424,17 @@ function proximity() {
           dist >= (zone.store || zone.building === "LZ" ? 2.19 : 3.2)
         )
           continue;
+        if (zone.balance && (dist > 1.85 || !inVestibule(p.x, p.z))) continue;
         if (zone.shop && shopAt(p.x, p.z) !== zone.building) continue;
         closest = dist;
         offer(zone.name, () =>
-          zone.building === "LZ"
-            ? buy()
-            : zone.store
-              ? order(zone.store)
-              : study(zone.building, zone.name),
+          zone.balance
+            ? notify("Balance · $" + money.toFixed(2))
+            : zone.building === "LZ"
+              ? buy()
+              : zone.store
+                ? order(zone.store)
+                : study(zone.building, zone.name),
         );
       }
     }

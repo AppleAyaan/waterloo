@@ -1,3 +1,4 @@
+import { parkWest } from "./west-parking";
 import { north } from "./plaza-floor";
 import { parkNorth, northLot } from "./north-lot";
 import { eastGrade, plazaDatum, engineeringDatum } from "./east-grade.js";
@@ -15,6 +16,7 @@ import { Build, PI, rand, textures as tx } from "./build";
 // Vehicle sources have separate primitives for details such as individual
 // wheel rims. Bake those transforms once and submit one draw per material.
 const sources = new WeakMap();
+const horizontal = new T.Matrix4();
 function mergeParts(root) {
   if (sources.has(root)) return sources.get(root);
   const groups = new Map();
@@ -57,9 +59,10 @@ export function placeCopies(
   const fit = length / Math.max(size.z, size.x);
   const align = (axis === "z") === size.z > size.x ? 0 : PI / 2;
   const batch = new T.Group();
-  const matrices = poses.map(([x, z, angle, scale = 1, , y = 0.033]) =>
+  const matrices = poses.map(([x, z, angle, scale = 1, , y = 0.033, slope]) =>
     new T.Matrix4()
       .makeRotationY(align + angle)
+      .premultiply(slope ?? horizontal)
       .scale(
         new T.Vector3().set(
           fit * scale,
@@ -299,6 +302,7 @@ export function dress(world, models) {
     shadows.contact(x, z, 3.551, 6.038, levels[0] + 0.019, a);
   }
   parkNorth(world, parking, shadows);
+  parkWest(world, parking, shadows);
   placeCopies(
     world,
     models[3],

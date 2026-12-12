@@ -283,16 +283,18 @@ export class Build {
   key(x, z) {
     return Math.floor(x / this.size) + "," + Math.floor(z / this.size);
   }
-  shape(g, x, y, z, w, h, d, color, ry = 0, rx = 0, rz = 0, m = mat) {
+  shape(g, x, y, z, w, h, d, color, ry = 0, rx = 0, rz = 0, m = mat, slope) {
     const key = this.key(x, z) + "/" + g.id + "/" + m.id;
     if (!this.instances.has(key)) this.instances.set(key, { g, m, list: [] });
     temp.position.set(x, y + this.datum, z);
     temp.rotation.set(rx, ry, rz, "YXZ");
+    if (slope)
+      temp.quaternion.premultiply(surfaceRotation.setFromRotationMatrix(slope));
     temp.scale.set(w, h, d);
     temp.updateMatrix();
     this.instances.get(key).list.push([temp.matrix.clone(), color]);
   }
-  contact(x, z, w, d, y = 0.041, angle = 0) {
+  contact(x, z, w, d, y = 0.041, angle = 0, slope) {
     this.shape(
       quad,
       x,
@@ -306,6 +308,7 @@ export class Build {
       -PI / 2,
       0,
       textures.contact,
+      slope,
     );
   }
   box(x, y, z, w, h, d, c, ry = 0, rx = 0, rz = 0, m) {
@@ -493,3 +496,5 @@ export class Build {
     return this.group;
   }
 }
+
+const surfaceRotation = new T.Quaternion();

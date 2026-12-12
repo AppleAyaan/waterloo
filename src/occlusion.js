@@ -75,7 +75,7 @@ export function trackOcclusion(renderer, camera, buildings) {
         hidden = false;
       if (eligible && !pending && (frame + i) % (hidden ? 3 : 9) === 0)
         probe.visible = true;
-      root.userData.detail?.(camera.position, mobile, hidden);
+      root.userData.detail?.(camera.position, mobile, hidden, view);
     };
     update.reset = () => {
       pending = hidden = false;
