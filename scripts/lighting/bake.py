@@ -20,7 +20,7 @@ nx, ny, nz = size.astype(int)
 cell = (hi - lo) / size
 scene = EmbreeScene()
 geometry = TriangleMesh(scene, np.fromfile(mesh, np.float32).reshape(-1, 3, 3))
-lamps = list(importlib.import_module(name).lights())
+lamps = list(importlib.import_module(name).lights()) + box.get("emitters", [])
 
 def distance(origin, direction):
     direction = np.ascontiguousarray(direction, np.float32).reshape(-1, 3)

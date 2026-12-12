@@ -3,6 +3,7 @@ import { collectDoors } from "./door-batches";
 import * as T from "three";
 import { Build, textures as t } from "./build";
 import { openings } from "./openings";
+import { libraryDoors } from "./davis-library-doors";
 import { davisSliders } from "./davis-entrance";
 import { mathEntrance } from "./mathematics-entrance";
 
@@ -38,16 +39,18 @@ export function installDoors(world) {
                 "E6",
               ].includes(d.building)
             ? 0xaab1aa
-            : d.library
-              ? 0x10264c
-              : d.building === "DC"
-                ? 0x273338
-                : 0x383935;
+            : d.building === "DC"
+              ? 0x273338
+              : 0x383935;
     const pivot = new T.Group();
     pivot.position.set(d.x, d.y, d.z);
     pivot.rotation.y = d.angle;
     if (!d.building || d.building === "MC") {
       frames.push({ pivot, leaves: mathEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "DC" && (d.kind === "study" || d.library)) {
+      frames.push({ pivot, leaves: libraryDoors(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.kind === "slide" && d.building === "DC") {
@@ -300,25 +303,8 @@ export function installDoors(world) {
       }
     }
     posts.box(0, 2.509, 0, d.width, 0.144, 0.185, hardware);
-    if (!d.library && d.angle !== 0 && d.building === "DC")
+    if (d.angle !== 0 && d.building === "DC")
       posts.box(0, 2.623, 0, d.width, 0.241, 0.19, hardware);
-    if (d.library) {
-      for (const [leaf, side] of leaves) {
-        const sticker = new Build(Infinity);
-        sticker.pole(
-          -side * 0.248,
-          1.378,
-          0.034,
-          0.137,
-          0.017,
-          0xfdd637,
-          0,
-          Math.PI / 2,
-        );
-        sticker.box(-side * 0.248, 1.265, 0.048, 0.144, 0.074, 0.007, 0x134381);
-        leaf.add(sticker.finish());
-      }
-    }
     pivot.add(posts.finish());
 
     frames.push({ pivot, leaves, d, opening: 0 });

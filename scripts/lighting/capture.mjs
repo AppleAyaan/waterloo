@@ -89,9 +89,24 @@ try {
   } finally {
     closeSync(file);
   }
+  // Share the fixture locations with the actual ceiling geometry.
+  const emitters = [];
+  if (name === "davis") {
+    const { basementLamps } = await import("../../src/davis-basement-floor.js");
+    for (const [x, y, z] of basementLamps)
+      emitters.push([x, y - 0.074, z, 7.034, 0.161, 1.147]);
+    for (const y of [-1.31, 2.14])
+      emitters.push([225.66, y, -90.177, 4.71, 0.211, 1.04]);
+  }
   execFileSync(
     "uv",
-    ["run", "scripts/lighting/bake.py", mesh, name, JSON.stringify(volume)],
+    [
+      "run",
+      "scripts/lighting/bake.py",
+      mesh,
+      name,
+      JSON.stringify({ ...volume, emitters }),
+    ],
     { stdio: "inherit" },
   );
 } finally {

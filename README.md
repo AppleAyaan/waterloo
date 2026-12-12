@@ -66,6 +66,10 @@ From the MC third floor walk north from 3085 and take the dogleg into the green 
 
 From the first floor of MC follow the hall to the pair of brown doors near 1076. Descend both flights and follow the green circles to Chemistry 2. At the bend turn right, then left, and take the stair on your left all the way up to the third floor. Turn left at the top and follow the windows onto the enclosed ramp. The ramp leads into the second floor of Davis. The north, south and service lane entrances to Chemistry 2 are on its first floor. [Route images](docs/views.md#chemistry-2) and [reference notes](public/credits.md#chemistry-2-and-the-indoor-route-between-mc-and-dc) show what is open.
 
+## Davis Centre Library
+
+From the main hall, open either pair of navy doors under the Library sign. Take the stairs at either end of the reading room or use the elevator across from circulation. Press **E** or tap **Lift** at the elevator to ride between the two floors. Downstairs, walk between the periodicals and the study tables, find the W Print station or follow the signs to O, the quiet study room in DC 0505. The printer is scenery. The [drawings and reference notes](docs/entrance-references.md#davis-centre-library) explain the two stairways and which rooms are open.
+
 ## Davis Centre South Wing
 
 From the east gallery overlooking the main hall, follow the blue wall past the round tables in 2820. Continue straight through the glass doors into the enclosed bridge. On the far side, turn left past the stairs to follow corridor 2837 around the offices. The other end brings you back to the south windows. The 2812 stair beside the window counter leads down to the south exit. Stair 2811 opens directly onto the recessed service lane. [Views along the route](docs/views.md#davis-south-wing).
@@ -136,7 +140,11 @@ The Cloudflare Vite plugin builds the static assets under .cloudflare/output. Wi
 - src/inside.js contains separately loaded interior scenes. The scale and layouts are approximate. Only the public spaces represented in each scene are walkable. Some rooms and storefronts are scenery. The [model catalogue](models/README.md) distinguishes editable Blender scenes from the remaining mapped shells. Most secondary buildings use procedural architecture following mapped outlines. Terrain is mostly flat. This game is unsuitable for real-world navigation.
 - See [references and credits](public/credits.md) for source links. No university photos, restricted plans or private login data are distributed.
 
-## Rendering checks
+## Asset inventory
+
+Run `npm run inventory` to read the shipped models, distance meshes, light fields and texture headers in Node. Use `npm run --silent inventory -- --json` for counts by material, alternate GLB scene, mip texel counts and duplicate image hashes. The RGBA8 numbers show what the WebP maps would require if they were all resident, including mip levels. Actual memory use depends on which materials are loaded and which compressed KTX2 formats the device supports.
+
+## Optional rendering checks
 
 Run `node scripts/render-work.mjs` with the dev server running to sample draw calls and triangles at fourteen locations. It runs Chrome twice, once at desktop size and once in a touch-enabled landscape viewport. The report includes shadows and the desktop composite. Actual frame time depends on the device.
 

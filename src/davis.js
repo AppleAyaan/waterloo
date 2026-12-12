@@ -1,3 +1,5 @@
+import { davisBasement } from "./davis-basement";
+import { davisCuts } from "./davis-basement-floor";
 import { rooms2836, rooms2837, southPoint } from "./davis-south";
 import { davisWalls } from "./davis-floor";
 import { davisCourt } from "./davis-court";
@@ -157,7 +159,9 @@ export function davis(b, data) {
     ],
     0.046,
     t.broadloom,
+    davisCuts,
   );
+  davisBasement(b);
   davisCourt(b, data);
   const hall = new Build(300);
   hall.walls = w;

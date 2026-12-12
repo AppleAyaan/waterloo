@@ -39,13 +39,15 @@ export async function offlineWorld({ withBuildings = false } = {}) {
     prepare();
     const { outdoors } = await import("../src/grounds.js");
     const { installMath } = await import("../src/math.js");
+    const { installDavisLift } = await import("../src/davis-lift.js");
     const { installLibrary } = await import("../src/library.js");
     const { installStudent } = await import("../src/student-centre.js");
     const { installDoors } = await import("../src/doors.js");
     const file = new URL("../public/campus.json", import.meta.url);
     const world = outdoors(campusPlan(JSON.parse(readFileSync(file))));
     installMath(world);
-    installLibrary(world);
+    const library = installLibrary(world);
+    const davisLift = installDavisLift(world);
     installStudent(world);
     const doors = installDoors(world);
     if (withBuildings) {
@@ -59,17 +61,25 @@ export async function offlineWorld({ withBuildings = false } = {}) {
           const buf = readFileSync(
             new URL("../public" + path, import.meta.url),
           );
-          return parser.parseAsync(
-            buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length),
-            "",
-          );
+          return parser
+            .parseAsync(
+              buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length),
+              "",
+            )
+            .then((model) => {
+              // Retain the Blender slot names for offline sightline checks.
+              model.scene.traverse((o) => {
+                if (o.isMesh) o.userData.surface = o.material.name;
+              });
+              return model;
+            });
         },
       };
       world.group.add(
         ...(await loadModels(loader, models, { hasDistant: true })),
       );
     }
-    return { world, doors, textures };
+    return { world, doors, textures, davisLift, library };
   } finally {
     hook.deregister();
     delete globalThis.document;

@@ -185,10 +185,10 @@ export function exitBar(b, x, y, w, side, face = -1) {
 export function hingedLeaves(pivot, d, profile, make) {
   const single = d.single || d.parallel;
   const count = d.banks ?? 1;
-  const span = (profile.clear - (count - 1) * profile.post) / count;
+  const span = (profile.clear - (count - 1) * (profile.post ?? 0)) / count;
   const leaves = [];
   for (let bank = 0; bank < count; bank++) {
-    const centre = (span + profile.post) * (bank + 0.5 - count / 2);
+    const centre = (span + (profile.post ?? 0)) * (bank + 0.5 - count / 2);
     const half = span / 2 - 0.004;
     for (const side of single ? [d.hinge ?? -1] : [-1, 1]) {
       const width = single ? 2 * half : half - 0.003;

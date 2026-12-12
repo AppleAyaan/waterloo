@@ -6,7 +6,9 @@ export function trip(u, v, from, to) {
   const shut = align + 1.441;
   const start = shut + 0.731;
   const stop = start + 1.008 + Math.abs(from - to) / 4.82;
-  const leave = stop + 0.713;
+  // Level at the landing for several fixed steps before opening.
+  const unseal = stop + 0.078;
+  const leave = unseal + 0.713;
   const end = leave + 1.592;
   const duration = end + 0.676;
   return {
@@ -23,11 +25,11 @@ export function trip(u, v, from, to) {
         y: from + (to - from) * smooth((time - start) / (stop - start)),
         origin: smooth(time / 0.676) - smooth((time - shut) / 0.676),
         destination:
-          smooth((time - stop) / 0.676) - smooth((time - end) / 0.676),
+          smooth((time - unseal) / 0.676) - smooth((time - end) / 0.676),
         door:
           smooth(time / 0.676) -
           smooth((time - shut) / 0.676) +
-          smooth((time - stop) / 0.676) -
+          smooth((time - unseal) / 0.676) -
           smooth((time - end) / 0.676),
         heading:
           -Math.PI * 0.5 +

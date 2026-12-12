@@ -24,6 +24,8 @@ import { healthLocation } from "./health-floor";
 import { multiplayer } from "./multiplayer";
 import { installDoors } from "./doors";
 import { chemistryLabel, inTunnel, wellAt } from "./chemistry-floor";
+import { libraryCamera } from "./davis-view.js";
+import { installDavisLift } from "./davis-lift.js";
 import { inDavis, davisLocation } from "./davis-floor";
 import { installMath } from "./math";
 import { upperLabel } from "./math-link";
@@ -58,6 +60,7 @@ const p = new Player(),
 let network,
   mathHall,
   libraryHall,
+  davisLift,
   studentHall,
   doors,
   renderer,
@@ -127,6 +130,7 @@ function sound() {
 }
 function setScene(inside) {
   libraryHall?.lift.cancel();
+  davisLift?.cancel();
   clearPads();
   if (active !== world) active.group.visible = false;
   interior = inside;
@@ -382,8 +386,10 @@ function study(id, name) {
 }
 function proximity() {
   action = null;
-  if (libraryHall?.lift.moving) {
+  if (libraryHall?.lift.moving || davisLift?.moving) {
     // The lift owns the transition until the passenger clears the threshold.
+  } else if (!interior && davisLift?.at(p)) {
+    offer("Elevator to " + davisLift.at(p), () => davisLift.call(p, tone));
   } else if (!interior && libraryHall?.lift.at(p)) {
     offer("Use elevator", () =>
       libraryHall.lift.call(p, open, button, close, tone),
@@ -470,6 +476,7 @@ function proximity() {
       ? {
           Go: "Exit",
           Take: "Rest",
+          Elevator: "Lift",
           Meet: "Meet",
           Work: "Study",
           Order: "Order",
@@ -607,7 +614,7 @@ const lightY = sunOffset.clone().cross(lightX).normalize();
 function view(dt, now) {
   if (p.board && now - lastDrag > 1250 && orbit === null)
     yaw += delta(yaw, p.angle + PI) * (1 - Math.exp(-4 * dt));
-  const trip = libraryHall.lift.camera;
+  const trip = libraryHall.lift.camera ?? davisLift.camera;
   if (trip) {
     yaw += delta(yaw, trip.heading + PI) * (1 - Math.exp(-12 * dt));
     pitch = damp(pitch, 0.012, 12, dt);
@@ -689,6 +696,12 @@ function view(dt, now) {
         : p.y + (p.z > -36 ? 2.35 : 2.856),
     );
   }
+  if (!interior && !trip && inDavis(p.x, p.z, p.y)) {
+    const cam = camera.position;
+    libraryCamera(p, cam, ty + Math.sin(pitch) * r);
+    if ((cam.x - p.x) ** 2 + (cam.z - p.z) ** 2 < 0.47)
+      pose.avatar.visible = false;
+  }
   if (!interior && libraryLocation(p.x, p.z, p.y)) {
     const n = closestFloor(p.y);
     const limit =
@@ -701,6 +714,7 @@ function view(dt, now) {
       ? p.y + 1.42 + 0.132 * trip.inside
       : Math.min(camera.position.y, limit);
   }
+  if (davisLift.camera) camera.position.y = p.y + 1.42 + 0.132 * trip.inside;
   if (trip && trip.inside > 0.01) {
     const g = trip.inside;
     camera.lookAt(p.x - g * sin, ty + 0.623 * g, p.z - g * cos);
@@ -731,6 +745,7 @@ function hud() {
   const text =
     interior?.interior ||
     byId[shopAt(p.x, p.z)]?.name ||
+    (davisLift.moving && "DC · Elevator to " + davisLift.destination) ||
     (libraryHall.lift.moving &&
       "DP · Elevator to " + libraryHall.lift.destination) ||
     libraryLocation(p.x, p.z, p.y) ||
@@ -801,6 +816,7 @@ function frame(now) {
   while (acc >= fixed) {
     if (!interior) doors.step(p, fixed, network.peers);
     if (libraryHall.lift.moving) libraryHall.lift.advance(p, fixed);
+    else if (davisLift.moving) davisLift.advance(p, fixed);
     else p.step(fixed, input, yaw, active.walls, !!interior);
     acc -= fixed;
   }
@@ -929,6 +945,7 @@ async function init() {
   world = outdoors(data);
   mathHall = installMath(world);
   libraryHall = installLibrary(world);
+  davisLift = installDavisLift(world);
   studentHall = installStudent(world);
   doors = installDoors(world);
   const { buildings } = campus;

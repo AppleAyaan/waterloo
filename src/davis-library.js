@@ -1,136 +1,230 @@
+import { shelves } from "./davis-periodicals";
+import { pane, vinyl } from "./door-joinery";
 import * as T from "three";
-import { textures as t, canvas, PI } from "./build";
+import { textures as t, PI } from "./build";
 
 const oak = 0xbd6832,
   ash = 0xd2a574,
   paper = 0xece4d2,
   ink = 0x192336,
-  navy = 0x0d2351,
   graphite = 0x353637;
+// University graphic vinyl is applied behind the blue pressure bars.
+// One cutout sheet keeps the full elevation on a single material.
+function libraryGraphics() {
+  return vinyl(1200, 280, (g, W, H) => {
+    g.scale(W / 14.98, H / 3.496);
+    // Positions within the 2025 photograph, measured from the left pair.
+    g.translate(4.899, 0.178);
+    const blue = "#0973c9",
+      cyan = "#10a7cf",
+      green = "#a1b539",
+      violet = "#a357b7",
+      yellow = "#f3c713";
+    const shape = (x, y, w, c, points) => {
+      g.save();
+      g.translate(x, y);
+      g.scale(w, w);
+      g.fillStyle = c;
+      g.beginPath();
+      for (const [u, v] of points) g.lineTo(u, v);
+      g.closePath();
+      g.fill();
+      g.restore();
+    };
+    const corner = [
+      [0, 1],
+      [0, 0.61],
+      [0.61, 0.61],
+      [0.61, 0],
+      [1, 0],
+      [1, 1],
+    ];
+    const arrow = [
+      [0, 0.453],
+      [0.5, 0],
+      [1, 0.453],
+      [0.89, 0.607],
+      [0.628, 0.372],
+      [0.628, 1],
+      [0.372, 1],
+      [0.372, 0.372],
+      [0.111, 0.607],
+    ];
+    const ring = (x, y, r, c) => {
+      g.strokeStyle = c;
+      g.lineWidth = 0.011;
+      for (const s of [1, 0.68, 0.34]) {
+        g.beginPath();
+        g.arc(x, y, r * s, 0, 2 * PI);
+        g.stroke();
+      }
+    };
+    shape(-1.517, 0.02, 0.594, cyan, corner);
+    shape(-0.654, 0.28, 0.532, yellow, corner);
+    shape(0.036, 0.151, 0.546, cyan, corner);
+    shape(0.434, 0.217, 0.465, violet, corner);
+    shape(0.912, 0.038, 0.813, blue, arrow);
+    shape(1.966, 0.069, 0.791, green, corner);
+    ring(1.631, 0.984, 0.351, yellow);
+    shape(2.01, 0.832, 0.58, violet, [
+      [0, 0],
+      [0.52, 0],
+      [0.52, 0.46],
+      [1, 0.46],
+      [1, 0.747],
+      [0.28, 0.747],
+      [0.28, 0.338],
+      [0, 0.338],
+    ]);
+    ring(2.61, 1.641, 0.326, violet);
+    ring(4.451, 1.515, 0.442, cyan);
+    ring(4.815, 0.599, 0.485, green);
+    shape(
+      5.006,
+      0.391,
+      0.725,
+      yellow,
+      arrow.map(([x, y]) => [x, 1 - y]),
+    );
+    shape(
+      5.759,
+      0.087,
+      0.607,
+      cyan,
+      corner.map(([x, y]) => [x, 1 - y]),
+    );
+    shape(
+      6.277,
+      0.087,
+      0.644,
+      violet,
+      corner.map(([x, y]) => [x, 1 - y]),
+    );
+    shape(6.095, 0.474, 0.31, blue, [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+    ]);
+    ring(6.804, 0.679, 0.406, yellow);
+    shape(7.168, 0.223, 0.663, blue, corner);
+    ring(7.993, 0.514, 0.43, violet);
+    ring(8.121, 1.912, 0.416, green);
+    for (const [x, y, c] of [
+      [2.228, 2.875, "#e37b24"],
+      [4.949, 2.824, blue],
+      [7.59, 2.685, cyan],
+    ]) {
+      g.strokeStyle = c;
+      g.lineWidth = 0.187;
+      g.beginPath();
+      g.arc(x, y, 0.333, 0, 2 * PI);
+      g.stroke();
+    }
+    g.clearRect(-0.003, 1.089, 2.049, 2.27);
+    g.clearRect(5, 1.089, 2.05, 2.27);
+  });
+}
+
 function entry(b) {
   const w = b.walls;
-  // Coloured vinyl is broken up by the real glazing bars. Keep the doors
-  // clear all the way to the lintel, including while a leaf is swinging.
-  for (const [l, r] of [
-    [214.38, 219.33],
-    [221.55, 224.81],
-    [227.03, 229.36],
+  const frame = 0x152d50,
+    l = 214.38,
+    r = 229.36;
+  const glass = t.insideGlass;
+  for (const [a, c] of [
+    [l, 217.413],
+    [219.459, 222.415],
+    [224.461, r],
   ]) {
-    b.box(
-      (l + r) / 2,
-      1.89,
-      -106.045,
-      r - l,
-      3.69,
-      0.068,
-      0xcae4e1,
-      0,
-      0,
-      0,
-      t.atrium,
-    );
-    for (let y of [0.169, 1.082, 1.956, 2.609, 3.617])
-      b.box((l + r) / 2, y, -106.05, r - l, 0.063, 0.125, navy);
-    for (let x = l; x < r; x += 1.06)
-      b.box(x, 1.932, -106.055, 0.067, 3.748, 0.125, navy);
-    w.add([l - 0.052, -106.05], [r + 0.052, -106.05]);
+    const x = (a + c) / 2;
+    pane(b, x, 1.796, -106.046, c - a, 3.496, glass, 0xc5d5db, PI);
+    for (const h of [0.083, 0.972, 1.727, 2.437, 3.522])
+      b.box(x, h, -106.05, c - a, 0.059, 0.121, frame);
+    w.add([a, -106.05], [c, -106.05], 0.055);
   }
-  for (const x of [220.44, 225.92]) {
-    b.box(x, 3.165, -106.045, 2.22, 1.163, 0.059, 0xb2cdd8, 0, 0, 0, t.atrium);
-    b.box(x, 3.625, -106.055, 2.26, 0.072, 0.126, navy);
-    b.box(x, 3.023, -106.055, 2.26, 0.058, 0.126, navy);
+  for (const x of [
+    214.47, 215.393, 216.411, 220.344, 221.503, 222.36, 225.479, 226.501,
+    227.518, 228.52, 229.331,
+  ])
+    b.box(x, 1.796, -106.05, 0.065, 3.496, 0.118, frame);
+  for (const x of [218.436, 223.438]) {
+    pane(b, x, 2.908, -106.046, 2.046, 1.269, glass, 0xb9c9d3, PI);
+    for (const h of [2.437, 3.522])
+      b.box(x, h, -106.05, 2.046, 0.059, 0.121, frame);
+    b.box(x, 2.913, -106.05, 0.065, 1.282, 0.118, frame);
+    for (const side of [-1, 1])
+      b.box(x + side * 0.986, 2.916, -106.05, 0.074, 1.287, 0.123, frame);
   }
-  b.box(220.44, 2.792, -106.161, 2.214, 0.44, 0.136, 0xb7b4a8);
+  b.box((r + l) / 2, 3.706, -106.051, r - l, 0.331, 0.176, 0xc1b8a1);
+  pane(
+    b,
+    (r + l) / 2,
+    1.796,
+    -106.062,
+    r - l,
+    3.496,
+    libraryGraphics(),
+    0xffffff,
+    PI,
+  );
+  b.box(
+    218.436,
+    2.457,
+    -106.164,
+    2.021,
+    0.392,
+    0.128,
+    0xb7b4a8,
+    0,
+    0,
+    0,
+    t.zinc,
+  );
   b.sign(
-    220.44,
-    2.79,
-    -106.237,
-    2.163,
-    0.419,
+    218.436,
+    2.457,
+    -106.235,
+    2.007,
+    0.379,
     PI,
     "Library",
     "#b8b3a6",
     "#18284a",
   );
+  // One full-height operator panel and three narrower oak fins.
   for (const [x, d] of [
-    [215.55, 1.306],
-    [222.481, 0.161],
-    [222.889, 0.164],
-    [223.272, 0.164],
-    [224.357, 0.589],
-    [228.921, 0.491],
+    [221.241, 0.509],
+    [220.413, 0.156],
+    [220.026, 0.153],
+    [219.648, 0.152],
   ]) {
-    b.box(x, 1.956, -106.103, d, 3.523, 0.154, oak);
-    for (let i = 0; i < d - 0.071; i += 0.137)
-      b.box(
-        x + i - 0.5 * d + 0.038,
-        1.964,
-        -106.188,
-        0.019,
-        3.455,
-        0.012,
-        0x985224,
-      );
+    b.box(x, 1.795, -106.138, d, 3.407, 0.123, oak);
+    b.box(x - d / 2 + 0.009, 1.795, -106.201, 0.011, 3.393, 0.006, 0xa6592a);
   }
-  for (const [x, y, colour, type] of [
-    [218.91, 3.322, "#673690", 1],
-    [219.706, 3.337, "#39b8db", 2],
-    [221.6, 3.31, "#efc217", 0],
-    [221.94, 0.623, "#156dda", 1],
-    [225.36, 3.35, "#aec72b", 2],
-    [226.29, 3.351, "#227fe0", 0],
-    [224.937, 0.462, "#ea6d27", 1],
-    [227.809, 1.604, "#9443b2", 2],
-    [228.513, 3.298, "#dccc1a", 0],
-  ]) {
-    b.panel(
-      x,
-      y,
-      -106.089,
-      0.649,
-      0.631,
-      PI,
-      (g, W, H) => {
-        g.fillStyle = g.strokeStyle = colour;
-        if (type === 1) {
-          g.lineWidth = W * 0.211;
-          g.beginPath();
-          g.arc(0.84 * W, H, W * 0.732, PI, 2 * PI);
-          g.stroke();
-        } else {
-          const path =
-            type === 2
-              ? [
-                  [0.03, 0.03],
-                  [0.4, 0.03],
-                  [0.4, 0.6],
-                  [0.997, 0.6],
-                  [0.997, 0.988],
-                  [0.03, 0.988],
-                ]
-              : [
-                  [0, 0.57],
-                  [0.38, 0.57],
-                  [0.38, 0.036],
-                  [0.663, 0.036],
-                  [0.663, 0.57],
-                  [1, 0.57],
-                  [0.532, 0.996],
-                ];
-          g.beginPath();
-          for (const [x, y] of path) g.lineTo(x * W, y * H);
-          g.closePath();
-          g.fill();
-        }
-      },
-      96,
-    );
-  }
+  b.box(
+    221.258,
+    0.679,
+    -106.244,
+    0.161,
+    1.043,
+    0.091,
+    0xaaaa9e,
+    0,
+    0,
+    0,
+    t.zinc,
+  );
+  b.box(221.258, 0.679, -106.294, 0.121, 1.006, 0.021, 0xe3dbce);
+  b.box(220.703, 1.354, -106.094, 0.298, 0.413, 0.025, 0xe6e0cf);
+  b.sign(220.703, 1.49, -106.116, 0.283, 0.107, PI, "Library Hours", "#173658");
+  for (const h of [1.388, 1.343, 1.298, 1.253])
+    b.box(220.703, h, -106.114, 0.244, 0.012, 0.01, 0x546576);
   // Return, service core and rear of the coffee outlet.
   for (const [l, r, n, s, m] of [
     [202.411, 214.031, -103.14, -98.461, paper],
-    [193.97, 202.46, -101.96, -98.51, 0xb6b2ab],
-    [229.411, 239.42, -101.96, -98.29, 0xb5afa5],
+    [193.97, 202.46, -100.271, -98.51, 0xb6b2ab],
+    [229.411, 239.42, -100.271, -98.491, 0xb5afa5],
     [229.6, 230.93, -106.05, -101.92, 0x20476b],
     [202.07, 204.22, -106.07, -101.92, paper],
     [212.56, 214.12, -106.065, -105.11, oak],
@@ -151,43 +245,6 @@ function entry(b) {
 }
 
 function libraryStacks(b) {
-  // A drawn atlas gives each shelf a different mix of spine widths, tape
-  // and binding colours without a mesh or a draw call for each book.
-  const map = canvas(1024, 512, (g, W, H) => {
-    const bindings = [
-      "#374347",
-      "#9d3324",
-      "#cca768",
-      "#9e8d6c",
-      "#222c35",
-      "#33585c",
-      "#1d2723",
-      "#412c39",
-      "#eedbae",
-      "#342930",
-      "#6c4127",
-      "#23536d",
-    ];
-    g.fillStyle = "#251d17";
-    g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 6; i++) {
-      let y = ((i + 1) * H) / 6;
-      for (let x = 0, j = 1; x < W; j++) {
-        const height = 52 + ((j * 47 + i * 37) % 25),
-          width = 5 + ((j * 17 + i * 11) % 8);
-        g.fillStyle = bindings[(j * 43 + i * 31 + (j % 5)) % bindings.length];
-        g.fillRect(x, y - height, width, height);
-        g.fillStyle = "#efe8d3a0";
-        g.fillRect(x + 1, y - 18, width - 2, 9);
-        g.fillStyle = "#b6925680";
-        g.fillRect(x + 1, y - height + 7, width - 2, 2);
-        x += width + 0.6;
-      }
-      g.fillStyle = "#bfb9a6";
-      g.fillRect(0, y - 4, W, 4);
-    }
-  });
-  const stacks = new T.MeshStandardMaterial({ map, roughness: 0.87 });
   for (const [centre, width, end] of [
     [207.71, 8.15, 22],
     [217.14, 7.31, 18],
@@ -196,26 +253,7 @@ function libraryStacks(b) {
     const start = centre > 240 ? -47.69 : -41.254;
     for (let j = 0; j < end; j++) {
       const z = start - j * 1.667;
-      b.box(centre, 1.04, z, width, 1.997, 0.583, 0xd3c5ab);
-      for (const s of [-1, 1]) {
-        b.box(centre + width * 0.5 * s, 1.08, z, 0.084, 2.064, 0.69, 0xaf7b43);
-        b.box(
-          centre,
-          1.053,
-          z + s * 0.31,
-          width,
-          1.879,
-          0.022,
-          0xffffff,
-          s < 0 ? PI : 0,
-          0,
-          0,
-          stacks,
-        );
-      }
-      b.box(centre, 2.084, z, width + 0.23, 0.101, 0.751, 0xdbd2ba);
-      b.walls.rect(centre, z, width + 0.08, 0.693);
-      b.contact(centre, z, width * 1.13, 1.474, 0.054);
+      shelves(b, centre, z, width, 0, 0.046);
     }
   }
 }
@@ -347,7 +385,7 @@ function readers(b) {
   ]) {
     for (let j = 0; j < n; j++) desk(x + j * 0.993, z - j * 1.051, 0.03, 1);
   }
-  for (let z of [-78.079, -83.13, -88.19])
+  for (let z of [-78.079, -83.13, -87.391])
     for (const [x, n] of [
       [226.85, 3],
       [233.419, 4],
@@ -384,7 +422,6 @@ export function readingRoom(b, actions) {
     [239.38, 245.36, -90.29, -82.04],
     [245.36, 249.81, -92.206, -82.04],
     [238.96, 242.74, -72.78, -67.99],
-    [225.139, 227.98, -90.939, -88.377],
   ]) {
     b.box((l + r) / 2, 1.968, (n + s) / 2, r - l, 3.86, s - n, paper);
     b.box(

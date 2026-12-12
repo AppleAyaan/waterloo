@@ -28,9 +28,11 @@ export const volumes = {
     size: [204, 48, 156],
   },
   davis: {
-    lo: [140, -1.33, -159.51],
+    // Eight more vertical cells below the atrium maintain the upper probe
+    // positions, with room on the same texture for basement and stair light.
+    lo: [140, -1.33 - ((18.86 + 1.33) / 45) * 8, -159.51],
     hi: [259, 18.86, -31.42],
-    size: [246, 45, 276],
+    size: [246, 53, 276],
   },
   library: { lo: [27, -4.73, 156], hi: [96, 40.43, 224], size: [151, 99, 149] },
   student: {

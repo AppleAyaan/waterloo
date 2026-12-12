@@ -13,6 +13,7 @@ import { chemistryGrade, chemistryCut } from "./chemistry-grade";
 import { libraryGarden } from "./arts-quad";
 import { cuts as studentCuts, union } from "./student-floor";
 import { lowerCut } from "./mc-floor";
+import { davisCuts } from "./davis-basement-floor.js";
 import { qBasement, qAuditorium } from "./quantum-floor.js";
 import { laurel } from "./creek";
 import { isPond, isLake, shoreline, isCreekSpan } from "./creek-floor.js";
@@ -45,11 +46,7 @@ function eastBank(b) {
     const { z: n, points: a } = eastern[j - 1],
       { z: s, points: c } = eastern[j];
     for (let i = 1; i < a.length; i++) {
-      if (
-        a[i][0] <= laneCut[1][0] &&
-        n >= laneCut[0][1] &&
-        s <= laneCut[3][1]
-      )
+      if (a[i][0] <= laneCut[1][0] && n >= laneCut[0][1] && s <= laneCut[3][1])
         continue;
       if (i === 11 && n >= 26.02 && s <= 39.64) continue;
       const p = [
@@ -296,6 +293,7 @@ export function outdoors(data) {
       ...studentCuts,
       hillCut,
       lowerCut,
+      ...davisCuts,
       chemistryCut,
       eastCut,
       basementCut,
