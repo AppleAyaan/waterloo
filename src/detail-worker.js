@@ -1,3 +1,4 @@
+import { uniqueTriangles } from "./lod-triangles.js";
 import { silhouette, compactShadow } from "./silhouette.js";
 import { MeshoptSimplifier as reducer } from "three/addons/libs/meshopt_simplifier.module.js";
 
@@ -38,7 +39,7 @@ self.onmessage = async ({
     // The UV seams of leaf cards mark real cutouts in the canopy.
     const flags = foliage ? ["Prune"] : ["Permissive", "Prune"];
     const length = Math.max(6, Math.round((indices.length * target) / 3) * 3);
-    const [coarse, error] = reducer.simplify(
+    const [simplified, error] = reducer.simplify(
       indices,
       positions,
       3,
@@ -46,6 +47,13 @@ self.onmessage = async ({
       limit,
       flags,
     );
+    const coarse =
+      foliage || depth
+        ? simplified
+        : uniqueTriangles(
+            simplified,
+            reducer.generatePositionRemap(positions, 3),
+          );
     if (coarse.length >= indices.length * 0.93 || coarse.length < 3)
       postMessage({ id });
     else postMessage({ id, coarse, error }, [coarse.buffer]);

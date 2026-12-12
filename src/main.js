@@ -851,6 +851,9 @@ async function init() {
   renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
+    // Keep the depth interval usable across the parking aisles. Three
+    // falls back to the conventional projection without EXT_clip_control.
+    reversedDepthBuffer: !mobileGraphics,
     powerPreference: "high-performance",
   });
   scene = new T.Scene();
@@ -1020,6 +1023,7 @@ async function init() {
       scene,
       camera,
       renderer,
+      renderFrame,
       student,
       pose,
       get active() {

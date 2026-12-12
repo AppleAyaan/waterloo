@@ -85,9 +85,14 @@ export function placeCopies(
       mat.transmission = 0;
       mat.transparent = false;
       mat.opacity = 1;
-      mat.color.set(0x23303d);
-      mat.metalness = 0.61;
-      mat.roughness = 0.16;
+      // The car windows and light covers have different optical finishes.
+      // Preserve the red of the rear lamps when replacing transmission.
+      const lens = mat.name === "lens" || mat.name === "lens_red";
+      mat.color.set(
+        mat.name === "lens_red" ? 0xa61518 : lens ? 0x9ca8b2 : 0x293847,
+      );
+      mat.metalness = lens ? 0.27 : 0.58;
+      mat.roughness = lens ? 0.23 : 0.19;
     }
     if (painted) {
       mat.color.set(0xffffff);
@@ -96,8 +101,9 @@ export function placeCopies(
     }
     if (/gap|trim|mirror|lamp|light/.test(mat.name)) {
       mat.polygonOffset = true;
-      mat.polygonOffsetFactor = -1;
-      mat.polygonOffsetUnits = -2;
+      // Slope bias pulled a seam through glass at grazing angles.
+      // Offset decals by one depth unit, independent of the surface slope.
+      mat.polygonOffsetUnits = -1;
     }
     const mesh = new T.InstancedMesh(o.geometry, mat, poses.length);
     matrices.forEach((m, i) => {

@@ -111,6 +111,7 @@ npx playwright install webkit
 node scripts/webkit.mjs
 npm run friends
 node scripts/render-work.mjs
+node scripts/stability.mjs
 npm run build
 npx cf deploy --dry-run
 ```
@@ -128,6 +129,8 @@ The Cloudflare Vite plugin builds the static assets under .cloudflare/output. Wi
 ## Rendering checks
 
 Run `node scripts/render-work.mjs` with the dev server running to sample draw calls and triangles at fourteen locations. It runs Chrome twice, once at desktop size and once in a touch-enabled landscape viewport. The report includes shadows and the desktop composite. Actual frame time depends on the device.
+
+Run `node scripts/stability.mjs` to test 28 camera positions with desktop and phone graphics. At each stop it renders the same instant with slightly different depth precision and a different depth tie breaker. It counts pixels with an RGB channel change greater than 20 out of 255. Large patches of changed pixels can expose overlapping geometry. It complements visual checks in motion, especially for transparencies, small surfaces and specular highlights.
 
 The game draws the Blender surfaces close up. A Web Worker groups distant surfaces and shadow casters from the same triangles. The renderer asks the GPU whether the whole building is hidden. Moving the camera invalidates old results. Nearby doors use shared buffers with independent hinges. These optimizations do not change collision geometry.
 

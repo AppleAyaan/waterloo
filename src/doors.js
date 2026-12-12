@@ -536,10 +536,10 @@ function shopLeaf(leaf, d, w, side, shopGlass) {
     leaf.box(x, 0.794, 0.039, w - 0.186, 0.772, 0.022, 0xe7e4cc);
     leaf.sign(
       x,
-      0.942,
+      0.965,
       0.054,
       w - 0.206,
-      0.261,
+      0.241,
       0,
       "Lazeez",
       "#e7e4cc",
@@ -547,10 +547,10 @@ function shopLeaf(leaf, d, w, side, shopGlass) {
     );
     leaf.sign(
       x,
-      0.749,
+      0.747,
       0.054,
       w - 0.206,
-      0.161,
+      0.156,
       0,
       "SHAWARMA",
       "#d7dec7",

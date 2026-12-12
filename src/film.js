@@ -29,7 +29,11 @@ uniform vec2 pixel;
 uniform mat4 invProj;
 vec3 viewPoint(vec2 uv) {
  float z=texture2D(depth,uv).r;
- vec4 p=invProj*vec4(uv*2.-1.,z*2.-1.,1.);
+ // Clip control maps reversed depth directly into zero to one.
+ #ifndef USE_REVERSED_DEPTH_BUFFER
+  z=z*2.-1.;
+ #endif
+ vec4 p=invProj*vec4(uv*2.-1.,z,1.);
  return p.xyz/p.w;
 }
 float rand(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -71,7 +75,13 @@ export function film(renderer, camera, mobile) {
   const hdr = new T.WebGLRenderTarget(1, 1, {
     type: T.HalfFloatType,
     samples: 2,
-    depthTexture: new T.DepthTexture(1, 1, T.UnsignedIntType),
+    depthTexture: new T.DepthTexture(
+      1,
+      1,
+      renderer.capabilities.reversedDepthBuffer
+        ? T.FloatType
+        : T.UnsignedIntType,
+    ),
   });
   const blur = new T.WebGLRenderTarget(1, 1, {
       type: T.HalfFloatType,

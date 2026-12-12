@@ -132,7 +132,7 @@ export function arcades(b) {
       extent = Math.min(9, w + 2);
     const dark = slats ? 0x373739 : 0x775741;
     const door = north ? -w * 0.196 : w * 0.16;
-    const [X, Z] = at(0, 1.065);
+    const [X, Z] = at(0, 1.091);
     box(0, 3.59, 0.24, w + 0.012, 1.41, 1.37, dark);
     box(0, 4.36, 0.16, w + 0.034, 0.155, 1.65, slats ? metal : 0x43362e);
     box(0, 2.91, 0.33, w + 0.013, 0.105, 1.44, metal);

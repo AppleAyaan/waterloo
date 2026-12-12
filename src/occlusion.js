@@ -96,6 +96,8 @@ export function trackOcclusion(renderer, camera, buildings) {
         camera.projectionMatrix,
         camera.matrixWorldInverse,
       ),
+      camera.coordinateSystem,
+      camera.reversedDepth,
     );
     for (const update of records) update(frame, mobile);
   }
