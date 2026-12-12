@@ -91,10 +91,9 @@ function reduce(g, foliage) {
   return ready;
 }
 
-// The drawing code keeps a fixed list for each group of bikes, cars,
-// shrubs or trees. Compact only the two instance lists when an individual
-// crosses a distance boundary. Each draw gets its own frustum check.
-function partBatch(source, castOnly = false) {
+// Select distance once for each instance. The camera and the directional
+// light can then select different subsets at that exact level of detail.
+function partBatch(source, castOnly = false, vegetation = false) {
   const geometry = source.geometry;
   const n = source.count;
   const matrices = source.instanceMatrix.array.slice();
@@ -133,57 +132,91 @@ function partBatch(source, castOnly = false) {
     reduce(geometry, leaves).then((g) => {
       reduced = g;
     });
+  const split = vegetation && full && n > 1;
+  if (!source.boundingBox) source.computeBoundingBox();
+  if (!source.boundingSphere) source.computeBoundingSphere();
   const parts = [near, far].filter(Boolean).map((mesh) => {
-    const slots =
-      mesh === near
-        ? Int32Array.from({ length: n }, (_, i) => i)
-        : new Int32Array(n).fill(-1);
-    let count = 0,
-      changed = false,
-      shadow = false;
-    mesh.intersectsFrustum = function (frustum) {
-      for (let i = 0; i < this.count; i++)
-        if (frustum.intersectsSphere(spheres[slots[i]])) return true;
-      return false;
-    };
+    mesh.boundingBox = source.boundingBox;
+    mesh.boundingSphere = source.boundingSphere;
+    const chosen = new Int32Array(n);
+    let active = 0,
+      pending = 0,
+      casts = false;
+    let light;
+    if (split) {
+      // Leaves use the original alpha cutouts in the shadow map.
+      light = new T.InstancedMesh(geometry, material, n);
+      light.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      light.layers.set(1);
+      light.castShadow = true;
+      light.userData.drawOnly = true;
+      light.userData.tree = mesh.userData.tree;
+      light.raycast = () => {};
+      light.boundingBox = mesh.boundingBox;
+      light.boundingSphere = mesh.boundingSphere;
+      mesh.add(light);
+    }
+    function install(target) {
+      const slots = new Int32Array(n).fill(-1);
+      target.intersectsFrustum = function (frustum) {
+        // While a transport silhouette loads, both passes share a buffer.
+        // Its contents must remain the same until the frame is finished.
+        const shared = target === mesh && !castOnly && target.castShadow;
+        let count = 0,
+          changed = false,
+          visible = false;
+        for (let j = 0; j < active; j++) {
+          const i = chosen[j];
+          const inside = frustum.intersectsSphere(spheres[i]);
+          if (!inside && !shared) continue;
+          visible ||= inside;
+          if (slots[count] !== i) {
+            slots[count] = i;
+            changed = true;
+            this.instanceMatrix.array.set(
+              matrices.subarray(i * 16, i * 16 + 16),
+              count * 16,
+            );
+            if (this.instanceColor)
+              this.instanceColor.array.set(
+                colours.subarray(i * 3, i * 3 + 3),
+                count * 3,
+              );
+          }
+          count++;
+        }
+        this.count = count;
+        if (changed) {
+          this.instanceMatrix.needsUpdate = true;
+          if (this.instanceColor) this.instanceColor.needsUpdate = true;
+        }
+        return visible;
+      };
+    }
+    install(mesh);
+    if (light) install(light);
     return {
       add(i, cast) {
-        shadow ||= cast;
-        if (slots[count] !== i) {
-          changed = true;
-          slots[count] = i;
-          mesh.instanceMatrix.array.set(
-            matrices.subarray(i * 16, i * 16 + 16),
-            count * 16,
-          );
-          if (colours)
-            mesh.instanceColor.array.set(
-              colours.subarray(i * 3, i * 3 + 3),
-              count * 3,
-            );
-        }
-        count++;
+        casts ||= cast;
+        chosen[pending++] = i;
       },
       finish() {
-        mesh.visible = count > 0;
-        mesh.count = count;
-        mesh.castShadow = full && shadow;
-        if (changed) {
-          mesh.instanceMatrix.needsUpdate = true;
-          if (colours) mesh.instanceColor.needsUpdate = true;
+        active = pending;
+        mesh.visible = active > 0;
+        mesh.castShadow = full && casts && !light;
+        if (light) {
+          light.visible = casts;
+          light.geometry = mesh.geometry;
         }
-        changed = shadow = false;
-        count = 0;
+        casts = false;
+        pending = 0;
       },
     };
   });
-  function match(p, range, first, shadow, view) {
+  function match(p, range, first, shadow) {
     if (reduced) far.geometry = reduced;
     for (let i = 0; i < n; i++) {
       const sphere = spheres[i];
-      // Once transport has its own shadow mesh, its paint, wheels and
-      // glass can leave the camera independently of the depth pass.
-      if (view && !full && !view.intersectsSphere(sphere)) continue;
       const d = Math.max(0, p.distanceTo(sphere.center) - sphere.radius);
       if (d < range) {
         // Hysteresis keeps a stopped or orbiting camera from toggling detail.
@@ -281,7 +314,9 @@ function transportShadow(originals, parts, batch) {
 }
 export function distanceBatches(world, batch, kind) {
   const originals = batch.children.filter((m) => m.isInstancedMesh);
-  const parts = originals.map((m) => partBatch(m));
+  const parts = originals.map((m) =>
+    partBatch(m, false, kind === "tree" || kind === "shrub"),
+  );
   for (const { far } of parts) batch.add(far);
   const tree = kind === "tree",
     car = kind === "car",
@@ -294,7 +329,7 @@ export function distanceBatches(world, batch, kind) {
   // Newly downloaded groups can arrive between two range checks. Never
   // submit the unfiltered instance count on their first frame.
   batch.visible = false;
-  function select(pos, mobile, view) {
+  function select(pos, mobile) {
     const range = tree ? (mobile ? 105 : 153) : batch.userData.range;
     const near = lo.distanceToPoint(pos) < range;
     batch.visible = near;
@@ -303,8 +338,7 @@ export function distanceBatches(world, batch, kind) {
     // only on the closest row. Keep the same body silhouette and paint.
     const budget = mobile ? 0.79 : 1;
     const fine = mobile && car ? 5.9 : first * budget;
-    for (const item of parts)
-      item.match(pos, range, fine, shadow * budget, view);
+    for (const item of parts) item.match(pos, range, fine, shadow * budget);
   }
   const byView = (car || bike) && world.sight?.watch;
   if (byView) {
@@ -324,8 +358,8 @@ export function distanceBatches(world, batch, kind) {
   if ((byView || total > 6000) && world.sight?.watch) {
     const models = batch.children.slice();
     let blocked = false;
-    batch.userData.detail = (p, mobile, hidden = false, view) => {
-      if (byView) select(p, mobile, view);
+    batch.userData.detail = (p, mobile, hidden = false) => {
+      if (byView) select(p, mobile);
       if (blocked === hidden) return;
       blocked = hidden;
       for (const mesh of models) mesh.layers.set(hidden ? 1 : 0);
