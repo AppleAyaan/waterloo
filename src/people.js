@@ -3,7 +3,6 @@ import { studentPose } from "./pose";
 import * as T from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { Build, PI, canvas, rand } from "./build";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { scooters } from "./places";
 function scooter() {
   const b = new Build(),
@@ -33,103 +32,6 @@ function scooter() {
   b.box(0, 1.24, 0.437, 0.08, 0.042, 0.019, 0xfaf6c1);
   b.sign(0.102, 0.134, 0, 0.32, 0.074, PI / 2, "Lime", "#88d930", "#172719");
   return b.finish();
-}
-function backpack(chest) {
-  const bag = new T.Group();
-  const weave = canvas(256, 256, (g) => {
-    g.fillStyle = "#e1e1e1";
-    g.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 128; i++)
-      for (let j = 0; j < 128; j++) {
-        const level = (i + j) % 2 ? 168 : 242;
-        g.fillStyle = "rgb(" + [level, level, level].join(",") + ")";
-        g.fillRect(i * 2, j * 2, 1.5, 1.8);
-      }
-    g.strokeStyle = "#aaaaaa";
-    g.lineWidth = 1;
-    g.setLineDash([3, 3]);
-    g.strokeRect(21, 22, 214, 212);
-  });
-  weave.anisotropy = 4;
-  function fabric(x, y, z, w, h, d, r, c) {
-    const o = new T.Mesh(
-      new RoundedBoxGeometry(w, h, d, w > 0.2 ? 3 : 1, r),
-      new T.MeshStandardMaterial({
-        color: c,
-        map: w > 0.2 ? weave : null,
-        roughness: 0.83,
-      }),
-    );
-    o.position.set(x, y, z);
-    o.castShadow = true;
-    bag.add(o);
-    return o;
-  }
-  fabric(0, 0, 0, 0.36, 0.474, 0.19, 0.076, 0x222833);
-  fabric(0, -0.083, -0.079, 0.302, 0.216, 0.105, 0.043, 0x363b42);
-  fabric(0, -0.053, -0.135, 0.236, 0.013, 0.008, 0.003, 0x111417);
-  fabric(0.093, -0.073, -0.142, 0.012, 0.042, 0.01, 0.004, 0xbba568);
-  fabric(0, 0.09, -0.093, 0.126, 0.048, 0.01, 0.004, 0x14191b);
-  for (let i = 0; i < 4; i++)
-    fabric(
-      (i - 1.5) * 0.022,
-      0.09,
-      -0.1,
-      0.022,
-      0.022,
-      0.007,
-      0.002,
-      [0xffed84, 0xffda4b, 0xffc706, 0xeb9e00][i],
-    );
-  for (const s of [-1, 1]) {
-    fabric(
-      s * 0.147,
-      0.162,
-      0.152,
-      0.061,
-      0.105,
-      0.29,
-      0.034,
-      0x20252b,
-    ).rotation.x = 0.03;
-    fabric(
-      s * 0.15,
-      -0.022,
-      0.275,
-      0.045,
-      0.39,
-      0.044,
-      0.018,
-      0x22272b,
-    ).rotation.x = 0.29;
-    fabric(s * 0.178, -0.117, 0, 0.04, 0.152, 0.109, 0.017, 0x313941);
-  }
-  fabric(0, 0.233, 0, 0.136, 0.021, 0.028, 0.009, 0x11151f);
-  fabric(0.176, -0.135, 0, 0.074, 0.16, 0.151, 0.033, 0x202432);
-  const flask = new T.Mesh(
-    new T.CylinderGeometry(0.031, 0.032, 0.156, 16),
-    new T.MeshStandardMaterial({
-      color: 0x789891,
-      metalness: 0.52,
-      roughness: 0.32,
-    }),
-  );
-  flask.position.set(0.181, -0.036, 0.004);
-  bag.add(flask);
-  fabric(0.181, 0.047, 0.004, 0.064, 0.032, 0.061, 0.014, 0x181b22);
-  fabric(
-    -0.133,
-    0.014,
-    -0.111,
-    0.015,
-    0.051,
-    0.011,
-    0.003,
-    0x9c8861,
-  ).rotation.z = -0.18;
-  bag.position.set(0, 1.26, -0.195);
-  chest.updateWorldMatrix(true, false);
-  chest.attach(bag);
 }
 function shadow() {
   const map = canvas(128, 128, (g) => {
@@ -162,8 +64,6 @@ export function human(scene, gltf, p, parked = scooters) {
   body.traverse((o) => {
     if (o.isMesh) o.castShadow = o.receiveShadow = true;
   });
-  const chest = body.getObjectByName("chest");
-  if (chest) backpack(chest);
   const animate = studentPose(gltf, p);
   const update = (dt) => {
     root.position.set(0, 0, 0);

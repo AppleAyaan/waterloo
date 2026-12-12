@@ -64,13 +64,13 @@ test("a reversal brakes and pivots before accelerating, without residual glide",
   function step(y) {
     p.step(dt, { x: 0, y, run: true }, Math.PI, walls, false);
   }
-  for (let i = 0; i < 90; i++) step(1);
+  for (let i = 0; i < 120; i++) step(1);
   assert.ok(p.speed > 5);
   const before = p.z;
   step(-1);
   assert.ok(p.z > before && p.speed > 4);
   let slowest = p.speed;
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 135; i++) {
     const angle = p.angle;
     step(-1);
     assert.ok(Math.abs(p.angle - angle) <= 11 * dt);
@@ -187,4 +187,22 @@ test("players in an invite room can use all student actions on the crowd skin", 
     assert.ok(rest.angleTo(arm.quaternion) > 0.05);
     assert.ok(original.quaternion.equals(rest));
   }
+});
+
+test("short sprint taps do not skip the jog and releasing run eases back to walk", () => {
+  const p = new Player(),
+    walls = new Walls();
+  const step = (ticks, run) => {
+    for (let i = 0; i < ticks; i++)
+      p.step(1 / 90, { x: 0, y: 1, run }, Math.PI, walls, false);
+    return p.speed;
+  };
+  assert.ok(Math.abs(step(24, false) - 1.88) < 0.001);
+  assert.ok(step(12, true) < 2.4);
+  assert.ok(Math.abs(step(12, false) - 1.88) < 0.001);
+  assert.ok(step(27, true) > 2.7 && p.speed < 3);
+  assert.ok(step(27, true) > 3.7 && p.speed < 4.3);
+  assert.ok(Math.abs(step(27, true) - 5.1) < 0.001);
+  assert.ok(step(18, false) > 3.1 && p.speed < 3.7);
+  assert.ok(Math.abs(step(18, false) - 1.88) < 0.001);
 });

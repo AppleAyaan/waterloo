@@ -229,17 +229,23 @@ export class Player {
       } else this.angle += yaw;
 
       const pace = inside ? 2.4 : run ? 5.1 + (this.boost ? 1.1 : 0) : 1.88;
-      const speed = moving
+      const desired = moving
         ? pace * Math.min(mag, 1) * Math.max(0, Math.cos(diff))
         : 0;
+      // Build longitudinal speed through the jog, independently of steering.
+      // A direction change or release of the stick is a deliberate plant.
+      const current = Math.hypot(this.vx, this.vz);
+      const drive =
+        run && !inside && current >= 1.84
+          ? 3.1 + clamp((current - 2.6) / 1.1, 0, 1) * 1.15
+          : 9.2;
+      const speed = Math.min(desired, current + drive * dt);
       const dx = Math.sin(target) * speed - this.vx;
       const dz = Math.cos(target) * speed - this.vz;
-      const braking = dx * this.vx + dz * this.vz < 0;
-      const rate = braking
-        ? 14 + 2.4 * this.speed + 15 * Math.min(1, Math.abs(diff))
-        : run
-          ? 11.6
-          : 9.2;
+      const coast = !run && moving && speed < current && Math.abs(diff) < 0.36;
+      const rate = coast
+        ? 8.45
+        : 14 + 2.4 * this.speed + 15 * Math.min(1, Math.abs(diff));
       const fraction = Math.min(1, (dt * rate) / (Math.hypot(dx, dz) || 1));
       this.vx += dx * fraction;
       this.vz += dz * fraction;
@@ -255,7 +261,13 @@ export class Player {
       this.x = (2 * east - south) / Math.sqrt(5);
       this.z = (east + 2 * south) / Math.sqrt(5);
     }
-    this.y = inside ? 0 : groundY(this.x, this.z, this.y);
+    // Roll over small changes of grade and curbs without a vertical snap.
+    const floor = inside ? 0 : groundY(this.x, this.z, this.y);
+    const rise = floor - this.y;
+    this.y =
+      !inside && Math.abs(rise) < 0.2
+        ? this.y + clamp(rise, -4.8 * dt, 4.8 * dt)
+        : floor;
     const speed = Math.hypot(this.x - a, this.z - b) / dt;
     if (this.board) {
       if (speed < this.speed * 0.35) this.speed = speed;
