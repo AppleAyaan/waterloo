@@ -1,3 +1,4 @@
+import { shopFront } from "./plaza-floor.js";
 import { e6Doors, e6Point, e6Levels } from "./woodbridge-floor.js";
 import { towerY } from "./skywalk-floor.js";
 import { station, rotation, levels } from "./engineering-floor.js";
@@ -6,6 +7,7 @@ import { union, mainLevel, flex } from "./student-floor.js";
 import { fed, fedDoors } from "./federation-floor.js";
 import { outlets, storefronts } from "./directory.js";
 // Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
+const lazeez = shopFront("LZ");
 export const places = [
   ["DC", "Davis Centre", 237.4, -108.95, Math.PI / 2, "Davis Centre Library"],
   ["MC", "Mathematics & Computer", 63.45, -58.46, 0, "MC third floor"],
@@ -50,7 +52,14 @@ export const places = [
     "E6 · Woodbridge Group Atrium",
   ],
   ["ION", "University of Waterloo Station", 312.94, -137.96, -2.994],
-  ["LZ", "Lazeez Shawarma", 452.8, 60.8, 0.0, "Lazeez Shawarma"],
+  [
+    "LZ",
+    "Lazeez Shawarma",
+    lazeez.x,
+    lazeez.z,
+    lazeez.angle,
+    "Lazeez Shawarma",
+  ],
   ["SCH", "South Campus Hall", 188, 338, 0],
   ["V1", "Village 1", -391, -241.21, 0],
   ["HH", "Hagey Hall", 30, 432, 0],
@@ -82,6 +91,7 @@ export const places = [
 }));
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
+Object.assign(byId.LZ, lazeez);
 byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
 byId.E6.walkIn = e6Point(386, 244);
@@ -120,7 +130,7 @@ export const scooters = [
   [-16, -108],
   [56, 221],
   [408, 5],
-  [445, 67],
+  [445.676, 62.319],
   [300, -137],
   [-412, -224],
   [31, 437],
@@ -148,7 +158,11 @@ export function arrival(place, exit = false) {
     SLC: [18, -0.172, 0.317],
     PAC: [17, -0.236, 0.288],
     M3: [38, -0.204, -0.882],
-    LZ: [17, 0.018],
+    LZ: [13.316, -0.085],
+    RC: [11.648, -0.079],
+    SS: [11.738, -0.076],
+    IP: [12.014, -0.085],
+    WF: [12.746, -0.109],
     ION: [10.5, -0.064, -2.994],
     E3: [11.27, -0.205],
     BR: [26, -0.035],

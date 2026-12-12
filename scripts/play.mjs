@@ -390,13 +390,24 @@ try {
       );
       continue;
     }
-    await walkTo("Enter");
-    await page.waitForFunction(
-      (label) => document.querySelector("#location").textContent === label,
-      place.interior,
-      { timeout: 4000 },
-    );
-    console.log("Entered", place.interior);
+    if (place.walkIn && place.store) {
+      await page.keyboard.down("Shift");
+      try {
+        await walkTo("Order");
+      } finally {
+        await page.keyboard.up("Shift");
+      }
+      assert.equal(
+        await page
+          .locator("#location")
+          .innerText()
+          .then((t) => t.toLowerCase()),
+        place.name.toLowerCase(),
+      );
+      await page.getByText("Leave", { exact: true }).click();
+      console.log("Walk-in order at", place.name);
+      continue;
+    }
     if (place.id === "LZ") {
       const expectedLazeez =
         "$" +
@@ -411,7 +422,16 @@ try {
       await page.getByText("4 lines", { exact: true }).click();
       assert.equal(await page.locator("#cash").innerText(), expectedLazeez);
       console.log("Order and wallet passed");
-    } else {
+      continue;
+    }
+    await walkTo("Enter");
+    await page.waitForFunction(
+      (label) => document.querySelector("#location").textContent === label,
+      place.interior,
+      { timeout: 4000 },
+    );
+    console.log("Entered", place.interior);
+    {
       await page.keyboard.down("s");
       await page
         .locator("#action")

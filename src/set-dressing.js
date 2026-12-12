@@ -1,3 +1,5 @@
+import { north } from "./plaza-floor";
+import { parkNorth, northLot } from "./north-lot";
 import { eastGrade, plazaDatum, engineeringDatum } from "./east-grade.js";
 import { station, rotation, levels } from "./engineering-floor.js";
 import { engineeringHeight } from "./engineering.js";
@@ -296,27 +298,32 @@ export function dress(world, models) {
     const [x, z] = station(u, v);
     shadows.contact(x, z, 3.551, 6.038, levels[0] + 0.019, a);
   }
-  for (const z of [69.45, 82.6, 88.4])
-    for (let j = 0; j < 11; j++) {
-      const x = 424 + j * 3.64;
-      if (
-        (x > 449 && x < 456) ||
-        (z === 82.6 && Math.abs(x - 442) < 1.65) ||
-        rand() < 0.25
-      )
-        continue;
-      const type = rand() > 0.48 ? 1 : 0;
-      parking[type].push([
-        x,
-        z,
-        (rand() < 0.5 ? PI : 0) + rand() * 0.08 - 0.04,
-        0.96 + rand() * 0.06,
-        colors[Math.floor(rand() * 7)],
-        plazaDatum + 0.033,
-      ]);
-      world.walls.rect(x, z, 1.93, 4.55);
-      shadows.contact(x, z, 3.66, 6.44, plazaDatum + 0.041);
-    }
+  parkNorth(world, parking, shadows);
+  placeCopies(
+    world,
+    models[3],
+    [
+      [46.448, 4.759, 0.34, 1.174],
+      [45.119, 3.115, 1.83, 0.893],
+      [48.114, 3.227, 2.507, 1.171],
+      [45.488, 5.348, 0.1, 1.018],
+      [49.513, -1.891, 1.435, 0.908],
+      [49.201, -2.863, 0.811, 1.069],
+      [49.381, -4.489, 1.614, 0.886],
+      [49.112, -5.787, 0.48, 1.254],
+      [49.401, -6.955, 2.39, 1.072],
+      [49.214, -8.154, 1.61, 0.996],
+      [49.33, -9.213, 2.48, 1.112],
+      [49.115, -10.443, 1.74, 1.095],
+    ].map(([x, z, a, k]) => [
+      ...north.point(x, z),
+      a,
+      k,
+      null,
+      plazaDatum + 0.065,
+    ]),
+    1.753,
+  );
   // Lot B. The west row faces E6 and the south row backs onto the fence.
   const lot = [[], []];
   const layer = world.walls.between(
@@ -559,29 +566,4 @@ export function dress(world, models) {
     placeCopies(world, models[3], beds, 1.67);
   }
 }
-export function plazaFloor(b) {
-  b.floor(
-    [
-      [417, 61],
-      [471, 59.8],
-      [479, 97],
-      [420, 97],
-    ],
-    0.017,
-    tx.road,
-  );
-  for (let i = 0; i <= 11; i++) {
-    const x = 422.18 + i * 3.64;
-    for (const z of [69.45, 82.6, 88.4])
-      b.box(x, 0.034, z, 0.087, 0.009, 5.63, 0xc9ad6b);
-    if (i !== 8) b.box(x + 1.79, 0.115, 66.82, 1.98, 0.18, 0.23, 0x958e80);
-  }
-  for (let z of [67, 68, 69, 70, 71])
-    b.box(452.8, 0.035, z, 2.73, 0.01, 0.39, 0xcbb576);
-  for (let x of [419, 467, 464]) {
-    b.pole(x, 3.71, 80, 0.15, 7.42, 0x353b3d);
-    b.pole(x, 0.42, 80, 0.56, 0.84, 0xada499);
-    b.box(x, 7.49, 80, 1.44, 0.15, 0.42, 0x29313a);
-    b.walls.add([x, 80], [x, 80], 0.28);
-  }
-}
+export { northLot as plazaFloor };

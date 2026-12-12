@@ -58,7 +58,9 @@ export function installDoors(world) {
         const leaf = new Build(),
           w = d.single ? width - 0.14 : width * 0.5 - 0.06;
         const x = -side * w * 0.5;
-        if (d.kind === "split") {
+        if (d.kind === "shop") {
+          shopLeaf(leaf, d, w, side);
+        } else if (d.kind === "split") {
           engineeringStairDoor(leaf, d, w);
         } else if (d.kind === "link") {
           // Charcoal fire doors in the E3 tower. Narrow vertical light
@@ -496,5 +498,67 @@ function engineeringStairDoor(leaf, d, w) {
       "#fff",
     );
     leaf.box(slot - 0.182, 1.369, 0.045, 0.154, 0.077, 0.013, 0x27609b);
+  }
+}
+
+// Low bronze stiles and a separate fixed transom. Keep the bar on the
+// inside face and the loop pull outside, oriented with the hinge.
+function shopLeaf(leaf, d, w, side) {
+  const casing = d.building === "WF" ? 0x504943 : 0x242323;
+  const x = -side * w * 0.5;
+  for (const at of [0, -side * w])
+    leaf.box(at, 1.234, 0, 0.058, 2.389, 0.077, casing);
+  leaf.box(x, 0.163, 0, w, 0.248, 0.078, casing);
+  leaf.box(x, 2.405, 0, w, 0.111, 0.078, casing);
+  leaf.box(x, 1.315, 0, w - 0.055, 2.079, 0.027, 0xb4c4c1, 0, 0, 0, t.atrium);
+  leaf.box(x, 1.072, -0.096, w - 0.139, 0.052, 0.071, 0x8c867e);
+  for (const y of [0.896, 1.307])
+    leaf.box(-side * (w - 0.092), y, 0.076, 0.034, 0.036, 0.138, 0xcbc2b2);
+  leaf.box(-side * (w - 0.092), 1.099, 0.144, 0.032, 0.431, 0.036, 0xc3bcb0);
+  leaf.box(x, 1.616, 0.022, 0.217, 0.26, 0.016, 0xede8d1);
+  for (let i = 0; i < 5; i++)
+    leaf.box(
+      x,
+      1.678 - i * 0.033,
+      0.031,
+      i ? 0.151 : 0.184,
+      0.014,
+      0.006,
+      i ? casing : 0xcc3421,
+    );
+  if (d.building === "LZ") {
+    leaf.box(x, 0.794, 0.039, w - 0.186, 0.772, 0.022, 0xe7e4cc);
+    leaf.sign(
+      x,
+      0.942,
+      0.054,
+      w - 0.206,
+      0.261,
+      0,
+      "Lazeez",
+      "#e7e4cc",
+      "#bc2920",
+    );
+    leaf.sign(
+      x,
+      0.749,
+      0.054,
+      w - 0.206,
+      0.161,
+      0,
+      "SHAWARMA",
+      "#d7dec7",
+      "#302f27",
+    );
+    for (const y of [0.547, 0.628])
+      leaf.box(
+        x,
+        y,
+        0.06,
+        w - 0.278,
+        0.057,
+        0.014,
+        y > 0.6 ? 0xa6211c : 0x668540,
+      );
   }
 }

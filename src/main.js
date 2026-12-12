@@ -1,3 +1,4 @@
+import { shopAt } from "./plaza-floor.js";
 import { engineeringLocation } from "./engineering";
 import { furnitureDetail } from "./detail";
 import { trackOcclusion } from "./occlusion";
@@ -392,10 +393,6 @@ function proximity() {
           order(zone.store);
           return;
         }
-        if (interior.id === "LZ") {
-          buy();
-          return;
-        }
         study(interior.id, zone.name);
       });
   } else {
@@ -410,10 +407,19 @@ function proximity() {
       for (const zone of world.actions) {
         if (Math.abs((zone.y ?? 0) - p.y) > 1.9) continue;
         const dist = distance(zone, p);
-        if (dist >= closest || dist >= (zone.store ? 2.19 : 3.2)) continue;
+        if (
+          dist >= closest ||
+          dist >= (zone.store || zone.building === "LZ" ? 2.19 : 3.2)
+        )
+          continue;
+        if (zone.shop && shopAt(p.x, p.z) !== zone.building) continue;
         closest = dist;
         offer(zone.name, () =>
-          zone.store ? order(zone.store) : study(zone.building, zone.name),
+          zone.building === "LZ"
+            ? buy()
+            : zone.store
+              ? order(zone.store)
+              : study(zone.building, zone.name),
         );
       }
     }
@@ -590,6 +596,7 @@ function view(dt, now) {
     cp = Math.cos(pitch);
   let d =
     interior ||
+    shopAt(p.x, p.z) ||
     libraryLocation(p.x, p.z, p.y) ||
     studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||
@@ -628,6 +635,11 @@ function view(dt, now) {
     ),
     p.z + cos * cp * r,
   );
+  if (
+    !interior &&
+    (shopAt(p.x, p.z) || shopAt(camera.position.x, camera.position.z))
+  )
+    camera.position.y = Math.min(camera.position.y, p.y + 2.161);
   if (!interior && engineeringLocation(p.x, p.z, p.y)) {
     camera.position.y = Math.min(camera.position.y, p.y + 2.414);
   }
@@ -697,6 +709,7 @@ function hud() {
   );
   const text =
     interior?.interior ||
+    byId[shopAt(p.x, p.z)]?.name ||
     (libraryHall.lift.moving &&
       "DP · Elevator to " + libraryHall.lift.destination) ||
     libraryLocation(p.x, p.z, p.y) ||

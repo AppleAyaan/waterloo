@@ -378,16 +378,6 @@ export function outdoors(data) {
     for (let i = 0; i < 8; i++)
       b.box(x - 0.185 + 0.051 * i, 0.045, -110.7, 0.024, 0.005, 0.41, 0x1e2828);
   }
-  b.floor(
-    [
-      [437, 60],
-      [470, 60],
-      [470, 66],
-      [437, 66],
-    ],
-    plazaDatum + 0.028,
-    tx.path,
-  );
   libraryGarden(data);
   for (const [x, z] of data.benches) bench(b, x, z);
   for (const [x, z] of data.lights) {

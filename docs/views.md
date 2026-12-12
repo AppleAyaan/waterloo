@@ -292,3 +292,25 @@ The approach from the relocated sign leads to the paired door banks. Continue th
 ![The two-rail guard above the campus path](views/pzface.jpg)
 
 ![The E6 return facing the shops](views/pzback.jpg)
+
+## University Shops Plaza north row
+
+![Across the parking aisle toward E6](views/northlane.jpg)
+
+![Kitchen and pickup at Lazeez](views/northlz.jpg)
+
+![Dining side at Lazeez](views/northlzDining.jpg)
+
+![Looking down the iPotato counter](views/northip.jpg)
+
+![Tables at Seoul Soul](views/northss.jpg)
+
+![The clipped corner at Rani Chettinad](views/northrcLeft.jpg)
+
+![Williams gable from the lot](views/northwr.jpg)
+
+![Williams pastry case and coffee counter](views/northwf.jpg)
+
+![East windows across the booth aisle](views/northwfSide.jpg)
+
+![Through the east doors to the terrace](views/northwfPatio.jpg)

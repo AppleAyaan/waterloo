@@ -1,7 +1,6 @@
 import { shopFloor } from "./furnishings";
 import { fitOut } from "./retail";
 import { outlets } from "./directory";
-import { shawarma } from "./atria";
 import { Build, PI, textures as tx } from "./build";
 const plaster = 0xd9d5c8,
   blue = 0x25616d,
@@ -14,9 +13,7 @@ export function room(place, data) {
   const [w, d, h] =
     {
       M3: [43, 40, 3.85],
-      LZ: [8.1, 17.5, 3.4],
     }[id] || (place.store ? [8.8, 13.8, 3.66] : [25, 23, 4.4]);
-  const food = id === "LZ";
   const layout = [];
   const wall = (x, z, W, D, c = plaster, H = h) => {
     layout.push([x, z, W, D]);
@@ -27,7 +24,7 @@ export function room(place, data) {
   for (let side of [-1, 1]) {
     const x = side * (w / 2 - 0.16);
     for (let z = -d / 2 + 1.6; z < d / 2; z += 3.2) {
-      if (food || place.store) continue;
+      if (place.store) continue;
       b.box(x, 2.06, z, 0.062, 1.99, 3.1, 0x80a0a9, 0, 0, 0, tx.glass);
       b.box(x, 1, z, 0.29, 0.097, 3.17, 0x817971);
       b.box(x, 2.06, z - 1.52, 0.082, 2.07, 0.074, metal);
@@ -83,13 +80,7 @@ export function room(place, data) {
     if (label)
       b.sign(x, 2.67, z + D / 2 + 0.055, Math.min(W, 3), 0.41, 0, label);
   }
-  if (food) {
-    wall(0, -2, 6.6, 1.1, 0x992728, 1.07);
-    b.box(0, 1.09, -2, 6.78, 0.12, 1.27, 0xdedacf);
-    shawarma(b);
-    for (const z of [2, 5]) table(-2.4, z);
-    zone("Order at Lazeez", 0, -0.95);
-  } else if (id === "M3") {
+  if (id === "M3") {
     for (const [x, z, W, D, n] of [
       [-12, -8, 8, 15, 2134],
       [-4, -8, 7.8, 15, 2101],

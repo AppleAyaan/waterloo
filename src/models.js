@@ -1,6 +1,7 @@
+import { finishPlaza } from "./plaza-finishes";
 import { graphiteFloor } from "./woodbridge-finish";
 import { workshopVinyl } from "./workshop-vinyl";
-import { engineeringDatum, stationDatum } from "./east-grade.js";
+import { engineeringDatum, stationDatum, plazaDatum } from "./east-grade.js";
 import { printedGlass } from "./engineering-glass";
 import { snackDisplay } from "./snack-display";
 import { glazing } from "./glazing";
@@ -13,6 +14,7 @@ import { textures } from "./build";
 // The GLBs are in metres around local project origins. Apply the same scanned
 // materials as the landscape without copying the images into every model.
 export const models = {
+  Plaza: [443, 52],
   FED: [-222, -385],
   AHS: [-33, -328],
   LHI: [-20, -316],
@@ -46,11 +48,13 @@ export async function loadModels(loader) {
     Object.entries(models).map(async ([code, [x, z]]) => {
       const { scene } = await loader.loadAsync("/art/" + code + ".glb");
       const base =
-        code === "ION"
-          ? stationDatum
-          : ["E5", "PSE", "E6"].includes(code)
-            ? engineeringDatum
-            : 0;
+        code === "Plaza"
+          ? plazaDatum
+          : code === "ION"
+            ? stationDatum
+            : ["E5", "PSE", "E6"].includes(code)
+              ? engineeringDatum
+              : 0;
       scene.position.set(x, base, z);
       scene.name = code;
       scene.updateMatrixWorld(true);
@@ -542,7 +546,9 @@ export async function loadModels(loader) {
           o.material = textures.daylight;
         }
         if (name === "Gallery light") o.material.emissive.set(0xffedbf);
+        if (code === "Plaza") finishPlaza(o, name, textures);
         o.castShadow = ![
+          "Plaza storefront",
           "Amber film",
           "E3 bridge glass",
           "E6 bridge glass",

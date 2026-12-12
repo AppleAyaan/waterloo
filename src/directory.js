@@ -1,3 +1,4 @@
+import { shopFront } from "./plaza-floor.js";
 // Placements in metres, measured at the frontage. Angles point out of the
 // doorway. Names follow the plaza survey snapshot. Prices are game values.
 const half = Math.PI / 2;
@@ -111,27 +112,28 @@ function bay(id, x, z, angle, width, store) {
     store,
   });
 }
-bay(
+function shopUnit(id, store) {
+  plaza.push({
+    id,
+    ...shopFront(id),
+    name: store.name,
+    interior: store.name,
+    store,
+  });
+}
+shopUnit(
   "RC",
-  428,
-  61.85,
-  0.037,
-  8.24,
   dine(
-    "Reni Chettinand",
+    "Rani Chettinad",
     "242022",
     "ffbc67",
     "Masala dosa",
     "Idli",
-    "South Indian kitchen",
+    "The Indian Kitchen",
   ),
 );
-bay(
+shopUnit(
   "SS",
-  436.3,
-  61.52,
-  0.037,
-  8.24,
   dine(
     "Seoul Soul",
     "181719",
@@ -141,27 +143,19 @@ bay(
     "Korean cuisine",
   ),
 );
-bay(
+shopUnit(
   "IP",
-  444.55,
-  61.23,
-  0.037,
-  8.24,
   dine(
     "iPotato",
     "935920",
     "ffdb55",
-    "Chicken plate",
-    "Greek fries",
-    "Fresh cut fries",
+    "Chicken wrap",
+    "Poutine",
+    "Sandwiches and wraps",
   ),
 );
-bay(
+shopUnit(
   "WF",
-  461.04,
-  60.63,
-  0.037,
-  8.24,
   cafe(
     "Williams Fresh Cafe",
     "382e27",

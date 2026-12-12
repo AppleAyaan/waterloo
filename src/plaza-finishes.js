@@ -1,0 +1,124 @@
+// Surface details specific to the Plaza. The repeating printed patterns use
+// the actual shop axes. Derivative filtering keeps grout and laminates from
+// crawling across the screen on a phone.
+export function localFinish(mat, body) {
+  mat.customProgramCacheKey = () => body;
+  mat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <map_fragment>",
+      `
+   #include <map_fragment>
+   vec3 plazaPos=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz-vec3(421.,3.554,61.37);
+   plazaPos.xz=mat2(.99955,.0299955,-.0299955,.99955)*plazaPos.xz;
+   ${body}
+  `,
+    );
+  };
+}
+const diamond = `
+  vec2 p=plazaPos.xz/.616;
+  vec2 f=fract(p)-.5;
+  float dist=abs(f.x)+abs(f.y);
+  float w=max(.0005,length(fwidth(p)));
+  float ornament=1.-smoothstep(.228-w,.228+w,dist);
+  float chrome=1.-smoothstep(.07-w,.07+w,dist);
+  vec2 grout=abs(fract(p*12.+.5)-.5);
+  float joint=1.-smoothstep(.018,.057+w*6.,min(grout.x,grout.y));
+  vec3 blue=mix(vec3(.048,.146,.252),vec3(.77,.52,.224),chrome);
+  diffuseColor.rgb=mix(vec3(.679,.43,.183),blue,ornament*(1.-smoothstep(.18,.57,w)));
+  diffuseColor.rgb*=1.-joint*.29*(1.-smoothstep(.009,.042,w));
+`;
+const mosaic = `
+  // Rhombus tiles on the hot counter form three faces of a cube.
+  vec2 p=(plazaPos.xy-vec2(18.77,.067))/.096;
+  vec2 grid=vec2(1.73205,3.);
+  vec2 a=mod(p,grid)-.5*grid;
+  vec2 b=mod(p-.5*grid,grid)-.5*grid;
+  vec2 f=dot(a,a)<dot(b,b)?a:b;
+  float f1=dot(abs(f),vec2(.5,.866025));
+  float d=.866025-max(f1,abs(f.x));
+  float gap=abs(f.y-.57735*abs(f.x));
+  float seam=min(d,min(gap,f.y<0.?abs(f.x):.99));
+  float ink=f.y>.57735*abs(f.x)?1.447:(f.x<0.?.68:1.055);
+  float aa=max(.018,length(fwidth(p)));
+  float dots=fract(sin(dot(floor(p*37.),vec2(.37,.728)))*673.112);
+  vec3 cubes=vec3(.493,.404,.333)*ink*(.78+.38*dots);
+  diffuseColor.rgb=mix(vec3(.491,.392,.316),mix(vec3(.098,.077,.052),cubes,smoothstep(.008,.037+aa*.44,seam)),1.-smoothstep(.32,1.2,aa));
+`;
+const stripes = `
+ vec2 p=plazaPos.xz*21.2;
+ float k=fract(p.x)*2.-1.;
+ float grain=sin(5.*p.x+sin(p.y*.161)*.106)*.053;
+ float family=.82+.31*sin(floor(p.x)*1.158)+grain+.31*step(.377,k);
+ float gap=smoothstep(.951,1.,abs(k));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.272,.154)*(family-.43*gap),1.-smoothstep(.36,1.,fwidth(p.x)));
+`;
+const shingle = `
+  vec3 n=abs(normalize(cross(dFdx(plazaPos),dFdy(plazaPos))));
+  vec2 p=vec2(n.z>n.x?plazaPos.x:plazaPos.z,plazaPos.y*3.15)/vec2(.354,.166);
+  p.x+=.5*mod(floor(p.y),2.);
+  vec2 a=fract(p);
+  float shade=fract(sin(dot(floor(p),vec2(37.27,28.44)))*178.4);
+  float w=length(fwidth(p));
+  float edge=max(1.-smoothstep(.029,.068+w*.6,a.y),.74*(1.-smoothstep(.01,.031+w*.37,a.x)));
+  float tile=1.+(.426*shade-.199-.54*edge)*(1.-smoothstep(.38,1.1,w));
+  diffuseColor.rgb=vec3(.166,.101,.066)*tile;
+`;
+export function finishPlaza(o, name, textures) {
+  if (name === "Plaza storefront") {
+    o.material = textures.atrium.clone();
+    o.material.color.set(0x453e33);
+    o.material.opacity = 0.49;
+    o.material.roughness = 0.116;
+    o.material.envMapIntensity = 0.931;
+    o.material.depthWrite = false;
+  }
+  if (name === "Amber sconces") o.material.emissive.set(0xffdb8e);
+  if (name === "Heather brown shingles") localFinish(o.material, shingle);
+  if (name === "Blue café mosaic") localFinish(o.material, diamond);
+  if (name === "Sand mosaic") localFinish(o.material, mosaic);
+  if (name === "Striped laminate") localFinish(o.material, stripes);
+  if (name === "Honey stone cladding") {
+    localFinish(
+      o.material,
+      `
+   vec2 p=plazaPos.zy/vec2(.234,.057);
+   p.x+=mod(floor(p.y),4.)*.367;
+   vec2 gap=abs(fract(p+.5)-.5);
+   float shade=fract(sin(dot(floor(p),vec2(21.07,42.67)))*1854.82);
+   float grain=fract(sin(dot(floor(p*vec2(44.,12.)),vec2(.719,.63)))*117.31);
+   float seam=max(1.-smoothstep(.012,.028+fwidth(p.x),gap.x),1.-smoothstep(.026,.079+fwidth(p.y),gap.y));
+   diffuseColor.rgb*=1.+(.73*shade-.33-.22*seam+.295*(grain-.5))*(1.-smoothstep(.23,1.35,fwidth(p.y)));
+  `,
+    );
+  }
+  if (name === "Pale fieldstone") {
+    o.material = textures.marble.clone();
+    o.material.normalScale.setScalar(0.118);
+    localFinish(
+      o.material,
+      `diffuseColor.rgb=diffuseColor.rgb*.174+vec3(.638,.491,.349);`,
+    );
+  }
+  if (name === "Shelburne cedar") o.material.color.set(0x4f453d);
+  if (name === "Champagne siding") o.material.color.set(0xa08d7c);
+  if (name === "Maple stain") o.material.color.set(0x554a42);
+  if (name === "Café millwork") o.material.color.set(0x75634c);
+  if (
+    ["Snow grey tile", "Charcoal ceramic", "Ristorante grey"].includes(name)
+  ) {
+    localFinish(
+      o.material,
+      `
+    vec2 p=plazaPos.xz/.419;
+    vec2 e=abs(fract(p+.5)-.5);
+    vec2 w=fwidth(p);
+    vec2 s=(1.-smoothstep(vec2(.001),w+.007,e))*(1.-smoothstep(vec2(.023),vec2(.13),w));
+    float k=sin(dot(floor(p),vec2(13.7,17.22)));
+    float alt=mod(floor(p.x)+floor(p.y),4.);
+    diffuseColor.rgb*=1.+.053*k-.254*max(s.x,s.y);
+    ${name === "Ristorante grey" ? "diffuseColor.rgb*=mix(vec3(.846,1.031,1.),vec3(1.07,.711,.587),step(2.9,alt));" : ""}
+  `,
+    );
+  }
+}

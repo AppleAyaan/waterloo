@@ -1,7 +1,9 @@
+import { rowOutline } from "./plaza-floor.js";
 // Surveyed polygons include the roofs of several links between buildings.
 // Trim their elevated lobes once, so render geometry, map and collision agree.
 export function groundPlan(code, outline) {
   const p = outline;
+  if (!code && p[0]?.[0] === 423.12 && p[0]?.[1] === 42.51) return rowOutline;
   // The narrow LHI link sits above the walk up to the south EXP entrance.
   if (code === "ESC") return p.filter(([x, z]) => z >= -38.23);
   if (code === "BMH") return [p[0], ...p.slice(4)];

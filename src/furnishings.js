@@ -3,10 +3,6 @@ import { PI, textures as t } from "./build";
 // Counter centre, width, left and right fixtures, floor finish and upholstery.
 // The lease lines aren't the same as the usable width behind the counter.
 const plans = {
-  RC: [-0.3, -3.6, 7.8, "booth", "four", "wood", 0x9b4723],
-  SS: [0.67, -3.9, 6.7, "grill", "grill", "stone", 0x43322a],
-  IP: [-0.6, -3.1, 7.3, "rail", "pair", "stone", 0xda9531],
-  WF: [0.17, -3.98, 8.2, "four", "booth", "wood", 0x683c2a],
   SD: [0.48, -3.88, 7.45, "rail", "four", "stone", 0xedeada],
   WC: [0.64, -3.54, 6.99, "waiting", "waiting", "tile", 0x507688],
   PS: [-0.57, -3.38, 7.31, "shelf", "shelf", "tile", 0x992924],

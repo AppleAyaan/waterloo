@@ -1,3 +1,5 @@
+import { northShops } from "./north-shops";
+import { rowOutline } from "./plaza-floor";
 import { woodbridgeHall } from "./woodbridge";
 import { workshops } from "./workshops";
 import {
@@ -18,7 +20,7 @@ import { engineeringWalls } from "./engineering";
 import { models } from "./models";
 import { arcades, plazaShell } from "./retail";
 import { skywalk, engineeringWest } from "./crossing";
-import { shops, slc } from "./landmarks";
+import { slc } from "./landmarks";
 import { math } from "./math";
 import { health } from "./health";
 import { davis } from "./davis";
@@ -210,6 +212,10 @@ export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S") continue;
+    if (p === rowOutline) {
+      northShops(b);
+      continue;
+    }
     // The DC bus shelter and the small service cabinet on Laurel Trail
     // are both tagged as buildings. Their open sides matter on foot.
     if (
@@ -275,10 +281,6 @@ export function architecture(b, data) {
     else if (code !== "DC") b.walls.poly(p);
     if (name === "Univ of Waterloo Interlocking") continue;
     if (!code && plazaShell(name, p)) continue;
-    if (!code && p.some(([x, z]) => x > 422 && x < 467 && z > 40 && z < 62)) {
-      shops(b.raised(plazaDatum));
-      continue;
-    }
     if (code === "SLC") slc(b);
     if (code === "PAC") pacWalls(b.walls);
     if (code === "MC") math(b);

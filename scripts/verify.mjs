@@ -31,6 +31,11 @@ try {
     await new Promise((r) =>
       requestAnimationFrame(() => requestAnimationFrame(r)),
     );
+    g.travel(g.byId.LZ);
+    await new Promise((r) =>
+      requestAnimationFrame(() => requestAnimationFrame(r)),
+    );
+    const { shopRoutes } = await import("/scripts/plaza-routes.js");
     const { outlets } = await import("/src/directory.js");
     const failures = [];
     let visited = 0,
@@ -71,7 +76,7 @@ try {
             { x: 0, y: 1, run: true },
             Math.atan2(p.x - goal.x, p.z - goal.z),
             g.active.walls,
-            true,
+            !place.walkIn,
           );
         if (Math.hypot(p.x - goal.x, p.z - goal.z) > 2.19)
           failures.push([place.id, "aisle"]);
@@ -1109,6 +1114,7 @@ try {
         ],
       ],
       ...engineeringRoutes,
+      ...shopRoutes,
       [
         "2085",
         [
@@ -1143,21 +1149,23 @@ try {
       const [a, b, startHeight = 0] = route[0];
       p.place(a, b, Math.atan2(route[1][0] - a, route[1][1] - b), startHeight);
       const models = new Set(
-        name.startsWith("PSE") ||
-          name.startsWith("E5 ") ||
-          name.startsWith("E6 ") ||
-          name.startsWith("E3 ") ||
-          name.startsWith("DC 2836B")
-          ? ["PSE", "E5", "E6", "E3"]
-          : name.startsWith("C2")
-            ? ["C2", "C2 passages", "DC", "MC", "MC 02", "ESC"]
-            : name.startsWith("MC")
-              ? ["MC", "QNC", "MC bridge", "MC 02", "MC 03", "SLC"]
-              : name.startsWith("QNC")
-                ? ["QNC", "B2"]
-                : name.startsWith("STC") || name.startsWith("B2")
-                  ? ["STC", "B2"]
-                  : [],
+        name.startsWith("Plaza ")
+          ? ["Plaza"]
+          : name.startsWith("PSE") ||
+              name.startsWith("E5 ") ||
+              name.startsWith("E6 ") ||
+              name.startsWith("E3 ") ||
+              name.startsWith("DC 2836B")
+            ? ["PSE", "E5", "E6", "E3"]
+            : name.startsWith("C2")
+              ? ["C2", "C2 passages", "DC", "MC", "MC 02", "ESC"]
+              : name.startsWith("MC")
+                ? ["MC", "QNC", "MC bridge", "MC 02", "MC 03", "SLC"]
+                : name.startsWith("QNC")
+                  ? ["QNC", "B2"]
+                  : name.startsWith("STC") || name.startsWith("B2")
+                    ? ["STC", "B2"]
+                    : [],
       );
       const chunks = g.world.group.children.filter((q) => models.has(q.name));
       if (name.startsWith("DC"))

@@ -78,3 +78,38 @@ test("The graded lane ties into the mesh around its edges", () => {
     }
   }
 });
+
+import { shopRoutes } from "../scripts/plaza-routes.js";
+import {
+  north,
+  shopDoors,
+  northWalls,
+  shopAt,
+  registers,
+} from "../src/plaza-floor.js";
+import { byId, entries } from "../src/places.js";
+const northWall = new Walls();
+northWalls(northWall);
+for (const [name, path] of shopRoutes) {
+  test(name + " is walkable in both directions", () =>
+    walkBothWays(northWall, path, plazaDatum),
+  );
+}
+test("Every north counter and target remains in its own tenancy, with no separate scene", () => {
+  for (const id of Object.keys(registers)) {
+    const place = byId[id];
+    assert.equal(shopAt(...place.walkIn), id);
+    assert.equal(place.walkHeight, plazaDatum);
+    assert.equal(entries.includes(place), false);
+    assert.equal(shopAt(...north.point(...registers[id])), id);
+  }
+});
+test("Store entrances are open but adjacent display windows block the player", () => {
+  for (const d of shopDoors) {
+    const { x, z, y, width, angle } = d;
+    assert.equal(northWall.resolve({ x, y, z }, 0.31), false);
+    const dx = Math.cos(angle) * (width * 0.5 + 0.12),
+      dz = -Math.sin(angle) * (width * 0.5 + 0.12);
+    assert.equal(northWall.resolve({ x: x + dx, y, z: z + dz }, 0.31), true);
+  }
+});
