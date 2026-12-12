@@ -3,7 +3,7 @@ import { mobileGraphics } from "./render-budget.js";
 import { outlets } from "./directory";
 import { byId, places, scooters, distance } from "./places";
 import { width } from "./grounds";
-export function maps(data, player, go, close, notify, peers, actions) {
+export function maps(data, player, go, close, notify, peers, actions, preview) {
   const directory = [
     ...places,
     ...[...places, byId.SLCB].flatMap((host) =>
@@ -180,8 +180,9 @@ export function maps(data, player, go, close, notify, peers, actions) {
     const c = panel.querySelector("canvas"),
       list = panel.querySelector("#list"),
       pin = panel.querySelector("#pin");
-    function select(p) {
+    function select(p, request = true) {
       selected = p;
+      if (request) preview?.(p);
       draw(c.getContext("2d"), 40, -55, 1, 0, false, interior);
       Array.from(list.children).forEach((el, i) =>
         el.classList.toggle("selected", directory[i] === p),
@@ -215,7 +216,7 @@ export function maps(data, player, go, close, notify, peers, actions) {
       pin.disabled = panel.querySelector("#travel").disabled = !first;
       if (first) select(first);
     };
-    select(target || places[0]);
+    select(target || places[0], false);
     c.onclick = (e) => {
       const r = c.getBoundingClientRect(),
         pos = {

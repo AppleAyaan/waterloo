@@ -13,13 +13,16 @@ test("A replaced building or light field gets a fresh URL even when the size and
   const write = (name, body) => writeFileSync(join(root, name), body);
   const model = "/art/PH.glb",
     field = "/art/plaza.volume",
+    shell = "/art/PH.distant",
     texture = "/art/buff.webp";
-  for (const name of [model, field, texture, "/campus.json"]) write(name, "a");
+  for (const name of [model, field, shell, texture, "/campus.json"])
+    write(name, "a");
   const old = revisions(root);
   write(model, "b");
   write(field, "c");
+  write(shell, "d");
   const current = revisions(root);
-  for (const name of [model, field]) {
+  for (const name of [model, field, shell]) {
     assert.notEqual(asset(name, old), asset(name, current));
     assert.match(asset(name, current), /\?v=[0-9a-f]{16}$/);
   }

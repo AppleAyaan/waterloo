@@ -84,6 +84,8 @@ See the [before and after gallery](docs/views.md) and [visual reference study](p
 
 Desktop browsers with floating-point render targets use screen-space ambient occlusion, highlight bloom and a colour grade. Touch devices use direct rendering with shadows, environmental reflections and adaptive resolution. Signs are rasterized on first view and evicted as you travel. On touch devices the game uses smaller source images from `public/mobile`. To refresh those after a material change, run `node scripts/mobile-materials.mjs` with libwebp installed. The sky uses a solid blue background. The game loads parked cars, bicycles and shrubs after the main assets.
 
+On phones the full building models load as you approach. The game measures distance to the outer walls in eight directions. It starts fetching within 69 m and releases full meshes beyond 90 m. Physical floors, actions, doorways and collisions stay available throughout. Compact views derived from the same GLBs retain glazing, painted cladding and openings while a download completes. The program `node scripts/mobile-campus.mjs` refreshes these files before `npm run dev` and `npm run build`. Run it once after exporting a model if the dev server is already open.
+
 ## Local development
 
 Use a current Node.js release and npm. Run the following commands from the repository root.
@@ -100,6 +102,7 @@ npm test
 npm run play
 npm run verify
 npm run mobile
+npm run stream
 npx playwright install webkit
 node scripts/webkit.mjs
 npm run friends

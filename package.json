@@ -3,12 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node scripts/mobile-campus.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/mobile-campus.mjs",
     "build": "vite build",
     "test": "node --test",
     "deploy": "cf deploy",
     "play": "node scripts/play.mjs",
     "mobile": "node scripts/mobile.mjs",
+    "stream": "node scripts/stream.mjs",
     "verify": "node scripts/verify.mjs",
     "friends": "node scripts/friends.mjs"
   },

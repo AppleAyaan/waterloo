@@ -29,6 +29,7 @@ import { installMath } from "./math";
 import { upperLabel } from "./math-link";
 import { inMath, mcDoors, mathLabel } from "./mc-floor";
 import { loadModels } from "./models";
+import { mobileCampus } from "./mobile-campus";
 import { groundPlan } from "./footprints";
 import { dress } from "./set-dressing";
 import "./style.css";
@@ -895,9 +896,12 @@ async function init() {
       $("progress").style.setProperty("--p", ++done * 15 + 12 + "%");
       return o;
     });
-  const [geo, buildings, student, npc, ...trees] = await Promise.all([
+  const spawn = { x: 265, z: -109.05 };
+  const [geo, campus, student, npc, ...trees] = await Promise.all([
     fetch(asset("/campus.json")).then((r) => r.json()),
-    loadModels(loader),
+    mobileGraphics && window.DecompressionStream
+      ? mobileCampus(loader, spawn)
+      : loadModels(loader).then((buildings) => ({ buildings })),
     ...[
       "student",
       "walker",
@@ -935,7 +939,9 @@ async function init() {
   libraryHall = installLibrary(world);
   studentHall = installStudent(world);
   doors = installDoors(world);
+  const { buildings } = campus;
   world.group.add(...buildings);
+  if (campus.cache) (world.details ??= []).push(campus.cache.step);
   world.sight = trackOcclusion(renderer, camera, buildings);
   active = world;
   scene.add(world.group);
@@ -972,9 +978,19 @@ async function init() {
   pose = human(scene, student, p);
   walkers = crowd(world.group, npc, data);
   wash = bounce(scene);
-  map = maps(data, p, travel, close, notify, network.peers, world.actions);
+  campus.bind?.(wash.register);
+  map = maps(
+    data,
+    p,
+    travel,
+    close,
+    notify,
+    network.peers,
+    world.actions,
+    campus.cache?.previewPlace,
+  );
   setScene(null);
-  p.place(265, -109.05, yaw + PI);
+  p.place(spawn.x, spawn.z, yaw + PI);
   controls();
   hud();
   pose(0);

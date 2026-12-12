@@ -66,26 +66,28 @@ export function bounce(scene) {
     uniforms["weight" + id] = weight;
     return { grid, lo, size, weight, zone: null, fade: 0 };
   });
-  const registered = new Set();
-  scene.traverse((o) => {
-    const m = o.material;
-    if (!m?.isMeshStandardMaterial || registered.has(m) || o.userData.tree)
-      return;
-    registered.add(m);
-    const previous = m.onBeforeCompile;
-    const key = m.customProgramCacheKey();
-    m.customProgramCacheKey = () => key + "-bounce";
-    m.onBeforeCompile = function (shader, renderer) {
-      previous.call(this, shader, renderer);
-      Object.assign(shader.uniforms, uniforms);
-      shader.fragmentShader =
-        declarations +
-        shader.fragmentShader.replace(
-          "#include <lights_fragment_end>",
-          shading,
-        );
-    };
-  });
+  const registered = new WeakSet();
+  const register = (root) =>
+    root.traverse((o) => {
+      const m = o.material;
+      if (!m?.isMeshStandardMaterial || registered.has(m) || o.userData.tree)
+        return;
+      registered.add(m);
+      const previous = m.onBeforeCompile;
+      const key = m.customProgramCacheKey();
+      m.customProgramCacheKey = () => key + "-bounce";
+      m.onBeforeCompile = function (shader, renderer) {
+        previous.call(this, shader, renderer);
+        Object.assign(shader.uniforms, uniforms);
+        shader.fragmentShader =
+          declarations +
+          shader.fragmentShader.replace(
+            "#include <lights_fragment_end>",
+            shading,
+          );
+      };
+    });
+  register(scene);
   const zones = Object.entries(volumes).map(([name, bounds]) => ({
     name,
     bounds,
@@ -110,7 +112,7 @@ export function bounce(scene) {
         console.warn("Using ambient light in " + zone.name, e);
       });
   }
-  return (p, inside, dt) => {
+  const update = (p, inside, dt) => {
     if (!window.DecompressionStream) return;
     let closest = null,
       second = null;
@@ -146,4 +148,6 @@ export function bounce(scene) {
       if (empty) load(empty, zone);
     }
   };
+  update.register = register;
+  return update;
 }

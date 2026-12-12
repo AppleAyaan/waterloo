@@ -8,7 +8,8 @@ try {
     viewport: { width: 402, height: 874 },
   });
   const errors = [],
-    textures = new Set();
+    textures = new Set(),
+    models = new Set();
   let navigations = 0;
   page.on("crash", () => errors.push("WebKit crashed"));
   page.on("pageerror", (e) => errors.push(e.message));
@@ -17,6 +18,10 @@ try {
   });
   page.on("response", (r) => {
     const path = new URL(r.url()).pathname;
+    if (path.endsWith(".distant") || path.endsWith(".glb")) {
+      if (!r.ok()) errors.push(path + " unavailable");
+      else models.add(path);
+    }
     if (path.endsWith(".webp")) {
       textures.add(path);
       if (!r.ok()) errors.push(path + " unavailable");
@@ -25,7 +30,9 @@ try {
   page.on("console", (m) => {
     if (
       m.type() === "error" ||
-      /no image data|shader error|context lost|out of memory/i.test(m.text())
+      /no image data|shader error|context lost|out of memory|using original mesh|pending retry/i.test(
+        m.text(),
+      )
     )
       errors.push(m.text().slice(0, 210));
   });
@@ -84,6 +91,9 @@ try {
         scale: "css",
       });
   }
+  assert(models.has("/mobile/art/West.distant"));
+  assert(models.has("/art/DC.glb"));
+  assert(!models.has("/art/West.glb"), "Distant shops loaded in full at spawn");
   await turn("DC towards Plaza", -449);
   await turn("DC return", 449);
   async function travel(label) {
@@ -99,6 +109,7 @@ try {
     await travel("Davis Centre");
     await turn("East " + i, -449);
   }
+  assert(models.has("/art/West.glb") && models.has("/art/Plaza.glb"));
   assert.equal(navigations, 1, "Unexpected Safari reload");
   assert(textures.size > 1);
   assert(

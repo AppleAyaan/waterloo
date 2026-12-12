@@ -5,7 +5,7 @@ import { join, sep } from "node:path";
 import { createHash } from "node:crypto";
 export function revisions(root) {
   const files = readdirSync(root, { recursive: true })
-    .filter((file) => /\.(?:glb|webp|volume|json)$/.test(file))
+    .filter((file) => /\.(?:glb|webp|volume|distant|json)$/.test(file))
     .sort();
   return Object.fromEntries(
     files.map((file) => [
