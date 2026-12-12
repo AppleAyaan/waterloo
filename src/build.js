@@ -45,6 +45,9 @@ function linear(n) {
 }
 function surface(id, n, scale) {
   const alt = [
+    "humus",
+    "streambed",
+    "bark",
     "buff",
     "slateTile",
     "herring",
@@ -82,6 +85,9 @@ export function prepare() {
     ["herring", "herringbone_pavement", 2],
     ["marble", "marble_rock_01", 2.002],
     ["slateTile", "granite_tile_04", 2],
+    ["bark", "bark_willow_02", 2.15],
+    ["humus", "brown_mud_leaves_01", 1.3],
+    ["streambed", "river_small_rocks", 2.9],
     ["grass", "grass_ground", 2.51],
     ["road", "asphalt_02", 3],
     ["path", "concrete_pavement", 1.8],
@@ -186,13 +192,50 @@ export function prepare() {
     envMapIntensity: 0.24,
   });
   textures.insideGlass.color.set(0xb2c7ca);
+  textures.bridgePaving = textures.pavers.clone();
+  textures.bridgePaving.userData.scale = 1.47;
+  textures.bridgePaving.color.setRGB(1.381, 1.563, 1.851);
+  textures.railtop = textures.wood.clone();
+  textures.railtop.color.setRGB(0.889, 1.201, 1.734);
+  textures.railtop.normalScale.setScalar(0.36);
   textures.water = new T.MeshStandardMaterial({
-    color: 0x526f65,
-    metalness: 0.45,
-    roughness: 0.26,
+    color: 0x423e24,
+    metalness: 0.062,
+    normalMap: linear("ripples"),
+    envMap: env,
+    envMapIntensity: 0.894,
+    roughness: 0.146,
     side: T.DoubleSide,
   });
+  textures.bark.color.setRGB(0.725, 0.796, 0.81);
+  textures.bark.normalScale.setScalar(0.756);
+  textures.catkins = new T.MeshStandardMaterial({
+    name: "Salix leaves",
+    map: texture("art/willow"),
+    side: T.DoubleSide,
+    alphaTest: 0.36,
+    roughness: 0.78,
+    color: 0xacc880,
+  });
+  textures.water.userData.scale = 6;
+  // Mix the shorter wind chop with a slower counter-directional swell.
+  // Only the water shader samples it. No extra scene render for reflections.
+  textures.water.onBeforeCompile = (shader) => {
+    shader.uniforms.creekTime = creekTime;
+    shader.fragmentShader =
+      "uniform float creekTime;\n" +
+      shader.fragmentShader.replace(
+        "#include <normal_fragment_maps>",
+        `
+      vec2 wind=vec2(-.011,.024)*creekTime;
+      vec2 chop=texture2D(normalMap,vNormalMapUv + wind).xy-.5;
+      vec2 swell=texture2D(normalMap,vNormalMapUv.yx*.526 - wind*.79).yx-.5;
+      normal=normalize(tbn * vec3(.386*chop+.321*swell,1.0));
+    `,
+      );
+  };
 }
+export const creekTime = { value: 0 };
 export class Build {
   group = new T.Group();
   walls = new Walls();

@@ -33,7 +33,14 @@ function mergeParts(root) {
   sources.set(root, parts);
   return parts;
 }
-function placeCopies(world, model, poses, length, axis = "z") {
+export function placeCopies(
+  world,
+  model,
+  poses,
+  length,
+  axis = "z",
+  heightScale = 1,
+) {
   const root = model.scene;
   root.updateMatrixWorld(true);
   const bounds = new T.Box3().setFromObject(root, true);
@@ -45,7 +52,13 @@ function placeCopies(world, model, poses, length, axis = "z") {
   const matrices = poses.map(([x, z, angle, scale = 1, , y = 0.033]) =>
     new T.Matrix4()
       .makeRotationY(align + angle)
-      .scale(new T.Vector3().setScalar(fit * scale))
+      .scale(
+        new T.Vector3().set(
+          fit * scale,
+          fit * scale * heightScale,
+          fit * scale,
+        ),
+      )
       .setPosition(x, y, z)
       .multiply(
         new T.Matrix4().makeTranslation(-center.x, -bounds.min.y, -center.z),
@@ -87,6 +100,7 @@ function placeCopies(world, model, poses, length, axis = "z") {
     .getCenter(new T.Vector3());
   batch.userData.range = length > 3 ? 135 : 82;
   world.group.add(batch);
+  return batch;
 }
 export function dress(world, models) {
   const colors = [

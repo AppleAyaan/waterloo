@@ -90,7 +90,7 @@ export const heightAt = (u, v) => {
         : 1;
   const towardsRoad = Math.max(
     0,
-    Math.min(1, (v - eastWalk + 0.14) / 0.28, (westWalk + 0.14 - v) / 0.28),
+    Math.min(1, (v - eastWalk + 0.14) / 0.28, (westWalk + 0.185 - v) / 0.37),
   );
   return porch * (1 - rise) + (sidewalk - 0.107 * towardsRoad) * slope * rise;
 };

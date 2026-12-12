@@ -102,3 +102,11 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 ![B2 in the game](views/B2.jpg)
 
 ![STC west stairs and parking entrance from across D Lot](views/STC-lot.jpg)
+
+## Laurel Creek
+
+![Looking west toward the fork on the STC footbridge](views/creek.jpg)
+
+![Bridge along the east shore of Strauss Lake](views/strauss.jpg)
+
+![Willow and picnic table from the west path](views/willow.jpg)

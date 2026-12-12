@@ -79,12 +79,42 @@ try {
     const { sitePoint } = await import("/src/engineering.js");
     const { courtPoint } = await import("/src/pac.js");
     const { point } = await import("/src/island.js");
+    const { crossings } = await import("/src/creek-floor.js");
     const { rampFrame } = await import("/src/science-court-floor.js");
     const { fed } = await import("/src/federation-floor.js");
     const hall = (...points) => points.map((q) => fed.point(...q));
     const { x, z } = mcLanding;
     g.travel(g.byId.MC);
     for (const [name, route] of [
+      ...crossings.map((bridge) => [
+        bridge.name + " footbridge",
+        [
+          [...bridge.point(-3, 0.31), 0],
+          [
+            ...bridge.point(bridge.length * 0.5, 0.31),
+            bridge.y(bridge.length * 0.5),
+          ],
+          [...bridge.point(bridge.length + 2.632, 0.31), 0],
+        ],
+      ]),
+      [
+        "Laurel Creek to Ring Road crossing",
+        [
+          [-107.39, 41.721],
+          [-99.1, 46.3],
+          [-93.21, 49.97],
+          [-82.5, 52.91],
+          [-68.91, 55.94],
+          [-67.19, 44.38],
+          [-55.501, 46.351],
+          [-49, 45.963],
+          [-46.54, 41.454],
+          [-38.477, 43.193],
+          [-32.428, 44.298],
+          [-30.285, 46.455],
+          [-22.344, 46.455],
+        ],
+      ],
       [
         "STC west steps",
         [

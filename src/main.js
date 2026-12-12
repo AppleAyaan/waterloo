@@ -1,3 +1,5 @@
+import { plantBanks } from "./creek-planting";
+import { creekTime } from "./build";
 import { bounce } from "./bounce";
 import { scienceLocation } from "./science-floor";
 import { fedLocation } from "./federation-floor";
@@ -696,6 +698,7 @@ function frame(now) {
   pose(dt);
   view(dt, now);
   if (!interior) {
+    creekTime.value = now * 0.001;
     mathHall(p);
     doors(p, dt, network.peers);
     world.track(dt, p, tone, network.clock());
@@ -796,6 +799,7 @@ async function init() {
       "sugar-maple",
       "silver-birch",
       "norway-spruce",
+      "art/Willow",
     ].map(load),
     document.fonts.ready,
   ]);
@@ -831,12 +835,23 @@ async function init() {
   active = world;
   scene.add(world.group);
   forest(world, data, trees);
-  Promise.all(
+  const furniture = Promise.all(
     ["city-bicycle", "family-sedan-v1", "suv-v1", "hazel-shrub"].map((id) =>
       loader.loadAsync("/art/" + id + ".glb"),
     ),
-  )
-    .then((models) => dress(world, models))
+  );
+  furniture.then((models) => dress(world, models)).catch(console.error);
+  Promise.all([
+    furniture,
+    ...[
+      "common-reed",
+      "sedge-tuft",
+      "wildflower-patch",
+      "bilberry-bush",
+      "limestone-rock-small",
+    ].map((id) => loader.loadAsync("/art/" + id + ".glb")),
+  ])
+    .then(([models, ...herbs]) => plantBanks(world, [...herbs, models[3]]))
     .catch(console.error);
   flock = geese(world, tone);
   network = multiplayer(

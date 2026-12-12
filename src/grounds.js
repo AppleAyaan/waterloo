@@ -1,3 +1,5 @@
+import { laurel } from "./creek";
+import { isPond, isLake, shoreline, isCreekSpan } from "./creek-floor.js";
 import { apronCut } from "./science-court-floor.js";
 import { basementCut } from "./science-floor.js";
 import { train } from "./transit";
@@ -24,6 +26,12 @@ function road(b, p, t) {
   const w = width(t),
     m = w >= 5 && t !== "pedestrian" ? tx.road : tx.path;
   for (let i = 1; i < p.length; i++) {
+    if (
+      (t === "cycleway" || t === "footway") &&
+      p[i][0] < -75 &&
+      isCreekSpan(p[i - 1], p[i])
+    )
+      continue;
     // D-lot has its own crowned drive, two sidewalks and a recessed
     // parking entrance. A road strip at zero height would cover its steps.
     const [mx, mz] = [(p[i - 1][0] + p[i][0]) / 2, (p[i - 1][1] + p[i][1]) / 2];
@@ -100,6 +108,8 @@ function bench(b, x, z) {
 }
 export function outdoors(data) {
   const b = new Build(75);
+  const shore = shoreline(data.water.find(isLake), data.water.find(isPond));
+  data.water = data.water.filter((p) => !isPond(p) && !isLake(p));
   b.actions = [];
   b.layout = [];
   b.floor(
@@ -111,12 +121,13 @@ export function outdoors(data) {
     ],
     -0.018,
     tx.grass,
-    [basementCut, apronCut],
+    [basementCut, apronCut, shore],
   );
   for (const p of data.water) {
     b.floor(p, 0.002, tx.water);
     b.walls.poly(p);
   }
+  laurel(b, data, shore);
   for (const p of data.lots) b.floor(p, 0.006, tx.road);
   for (const [t, p] of data.paths) road(b, p, t);
   plazaFloor(b);
@@ -227,7 +238,7 @@ export function outdoors(data) {
 export function forest(world, data, models) {
   const groups = new Map();
   const trees = data.trees;
-  for (const [x, z, species, size] of trees) {
+  for (const [x, z, species, size, angle] of trees) {
     if (x === 9.95 && z === -148.89) continue;
     const k =
       Math.floor(x / 70) +
@@ -237,17 +248,19 @@ export function forest(world, data, models) {
       (species ?? Math.floor(rand() * 3));
     if (!groups.has(k)) groups.set(k, []);
     const m = new T.Matrix4()
-      .makeRotationY(rand() * PI * 2)
+      .makeRotationY(angle ?? rand() * PI * 2)
       .scale(new T.Vector3().setScalar(size ?? 0.59 + rand() * 0.42))
       .setPosition(x, 0, z);
     groups.get(k).push(m);
-    world.walls.add([x, z], [x, z], 0.18);
+    world.walls.add([x, z], [x, z], species === 3 ? 0.562 : 0.18);
   }
   for (const [k, list] of groups) {
     const model = models[+k.split(",")[2]].scene;
     model.updateMatrixWorld(true);
     model.traverse((o) => {
       if (!o.isMesh || o.material.name.includes("autumn")) return;
+      if (o.material.name === "Salix bark") o.material = tx.bark;
+      if (o.material.name === "Salix leaves") o.material = tx.catkins;
       // Thin only foliage obstructing the camera. Keep distant trees and their shadows intact.
       if (
         o.material.isMeshStandardMaterial &&

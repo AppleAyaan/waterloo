@@ -1,3 +1,4 @@
+import { deckHeight } from "./creek-floor.js";
 import { courtSurface } from "./science-court-floor.js";
 import { inScienceArea, scienceY } from "./science-floor.js";
 import { inFedBounds, fedHeight } from "./federation-floor.js";
@@ -225,6 +226,8 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  const deck = deckHeight(x, z);
+  if (deck !== undefined) return deck;
   const court = courtSurface(x, z);
   if (court !== undefined && height < 1.95) return court;
   if (inScienceArea(x, z)) return scienceY(x, z, height);
