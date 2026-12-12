@@ -1,0 +1,271 @@
+import { states } from "./session.js";
+import * as T from "three";
+import { createCar } from "./car-model.js";
+import { maxSteer, seatLayout } from "./car-layout.js";
+import { accessDistance, alight, drive, parkCollider } from "./driving.js";
+import { groundY } from "./motion.js";
+import { axlePlane } from "./parking-grade.js";
+
+// Keep parked cars in their original instanced sets even if someone
+// leaves a car on the other side of campus. Only drivers need a separate
+// scene with articulated wheels, transparent panes and furnishings.
+export function garage(world, material, mobile = false) {
+  const cars = [];
+  const { walls, group } = world;
+  const stamp = new T.Matrix4(),
+    tilt = new T.Matrix4().makeRotationX(-Math.PI / 2);
+  const shadowSize = new T.Vector3(3.44, 6.1, 1);
+  const placement = new T.Matrix4();
+  const moved = new Set(),
+    waiting = new Map();
+  const active = new Set();
+  let contacts;
+  function register(model, poses, length, batch) {
+    const part = batch.children[0];
+    // Keep the exact glTF floor offset and scale for a round trip to
+    // the parked batch, independent of the driver's suspension.
+    for (let i = 0; i < poses.length; i++) {
+      const [x, z, angle, scale = 1, paint, y = 0.033, slope] = poses[i];
+      const origin = { x, y, z, angle, slope };
+      const base = new T.Matrix4().makeRotationY(angle);
+      if (slope) base.premultiply(slope);
+      base.setPosition(x, y, z).invert();
+      part.getMatrixAt(i, placement);
+      const car = {
+        id: cars.length,
+        index: i,
+        model,
+        batch,
+        paint,
+        length: length * scale,
+        origin,
+        base: base.multiply(placement),
+        clearance: Math.max(0.018, Math.min(0.046, y - groundY(x, z, y))),
+        label: model.scenes?.[2]?.userData.layout === "suv" ? "SUV" : "sedan",
+        ...origin,
+      };
+      car.edge = parkCollider(walls, car);
+      cars.push(car);
+    }
+  }
+  function contact(car) {
+    stamp.makeRotationY(car.angle);
+    if (car.slope) stamp.premultiply(car.slope);
+    stamp
+      .multiply(tilt)
+      .scale(shadowSize)
+      .setPosition(car.x, car.y + 0.018, car.z);
+    contacts.setMatrixAt(car.id, stamp);
+    contacts.instanceMatrix.needsUpdate = true;
+  }
+  function finish() {
+    contacts = new T.InstancedMesh(
+      new T.PlaneGeometry(),
+      material,
+      cars.length,
+    );
+    contacts.name = "Vehicle contacts";
+    contacts.frustumCulled = false;
+    contacts.userData.drawOnly = true;
+    contacts.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    for (const car of cars) contact(car);
+    group.add(contacts);
+    for (const event of waiting.values()) parkAt(event);
+    waiting.clear();
+  }
+  function nearest(p) {
+    if (p.board || p.seated || p.speed > 3 || p.action || !contacts) return;
+    let selected,
+      distance = Infinity;
+    for (const car of cars) {
+      if (car.driver) continue;
+      const d = accessDistance(p, car, walls);
+      if (d < distance) {
+        selected = car;
+        distance = d;
+      }
+    }
+    return selected;
+  }
+  function take(car, driver) {
+    walls.remove(car.edge);
+    car.edge = null;
+    car.batch.userData.setParked(car.index, false);
+    const mesh = createCar(car.model, car);
+    group.add(mesh.root);
+    Object.assign(car, {
+      mesh,
+      driver,
+      wheelbase: mesh.wheelbase,
+      travel: 0,
+      velocity: 0,
+      steer: 0,
+      shift: 0,
+      brake: true,
+      reverse: false,
+      seat: new T.Matrix4().makeTranslation(...seatLayout(mesh.layout).cushion),
+    });
+    Object.assign(driver, {
+      seated: "driver",
+      seatBlend: 1,
+      seatFrame: new T.Matrix4(),
+      carLayout: mesh.layout,
+      car,
+      steer: 0,
+      action: null,
+      board: null,
+      waving: 0,
+      ride: 0,
+      lean: 0,
+      turn: 0,
+    });
+    active.add(car);
+  }
+  function sync(car, range = 0) {
+    const { mesh, driver: p } = car;
+    mesh.update(car);
+    mesh.detail(range, mobile);
+    mesh.root.visible = range < (mobile ? 90 : 140);
+    mesh.cabin.updateWorldMatrix(true, false);
+    p.seatFrame.multiplyMatrices(mesh.cabin.matrixWorld, car.seat);
+    p.steer = car.steer / maxSteer;
+    contact(car);
+  }
+  function park(car, resting) {
+    const p = car.driver;
+    if (p) {
+      active.delete(car);
+      car.mesh.dispose();
+      car.mesh = null;
+      p.seatFrame = null;
+      p.seated = null;
+      p.seatBlend = 0;
+      p.car = null;
+      p.steer = 0;
+      car.driver = null;
+    }
+    if (car.edge) walls.remove(car.edge);
+    if (resting) Object.assign(car, resting);
+    if (resting === car.origin) moved.delete(car);
+    else moved.add(car);
+    placement.makeRotationY(car.angle);
+    if (car.slope) placement.premultiply(car.slope);
+    placement.setPosition(car.x, car.y, car.z).multiply(car.base);
+    car.batch.userData.setParked(car.index, true, placement);
+    car.edge = parkCollider(walls, car);
+    contact(car);
+  }
+  function follow(p, car) {
+    p.x = car.x;
+    p.z = car.z;
+    p.y = car.y;
+    p.angle = car.angle;
+    p.speed = Math.abs(car.velocity);
+    p.vx = Math.sin(p.angle) * car.velocity;
+    p.vz = Math.cos(p.angle) * car.velocity;
+  }
+  function enter(p, car) {
+    if (
+      !car ||
+      car.driver ||
+      p.seated ||
+      p.board ||
+      p.action ||
+      p.speed > 3 ||
+      !Number.isFinite(accessDistance(p, car, walls))
+    )
+      return false;
+    take(car, p);
+    follow(p, car);
+    // The sitting pose has its own continuous blend. Older rooms only
+    // know the base on-foot and scooter cycles and reject unknown codes.
+    p.change(states.includes("drive") ? "drive" : "idle");
+    sync(car);
+    return true;
+  }
+  function leave(p, travel = false) {
+    if (!p.car) return false;
+    if (!travel && p.speed > 0.45) return false;
+    const spot = alight(p.car, walls);
+    if (!spot && !travel) return false;
+    park(p.car);
+    if (spot) p.place(spot.x, spot.z, spot.angle, spot.y);
+    else p.place(p.x, p.z, p.angle, p.y);
+    return true;
+  }
+  function step(p, input, dt) {
+    p.time += dt;
+    drive(p.car, input, walls, dt);
+    follow(p, p.car);
+  }
+  function remote(p, id, steer, flags, range) {
+    const car = cars[id];
+    if (p.car && p.car !== car) park(p.car);
+    if (!car || (car.driver && car.driver !== p)) return false;
+    if (!car.driver) take(car, p);
+    const changed =
+      car.x !== p.x || car.z !== p.z || car.angle !== p.angle || !car.edge;
+    car.travel +=
+      (p.x - car.x) * Math.sin(p.angle) + (p.z - car.z) * Math.cos(p.angle);
+    car.x = p.x;
+    car.y = p.y;
+    car.z = p.z;
+    car.angle = p.angle;
+    car.steer = steer * maxSteer;
+    car.brake = !!(flags & 1);
+    car.reverse = !!(flags & 2);
+    if (changed) {
+      car.slope = axlePlane(
+        p.x,
+        p.z,
+        p.angle,
+        groundY,
+        car.wheelbase * 0.5,
+        p.y,
+      ).slope;
+      if (car.edge) walls.remove(car.edge);
+      car.edge = parkCollider(walls, car);
+    }
+    sync(car, range);
+    return car.mesh.cabin.visible;
+  }
+  function parkAt(packet) {
+    const [id, x, z, angle, y] = packet;
+    if (!contacts) {
+      waiting.set(id, packet);
+      return;
+    }
+    const car = cars[id];
+    if (!car) return;
+    park(car, {
+      x,
+      z,
+      angle,
+      y,
+      slope: axlePlane(x, z, angle, groundY, 1.35, y).slope,
+    });
+  }
+  function reset(p) {
+    if (p.car) leave(p, true);
+    waiting.clear();
+    for (const car of active) park(car, car.origin);
+    for (const car of moved) park(car, car.origin);
+    if (!p.indoor) walls.resolve(p, 0.31);
+  }
+  return {
+    cars,
+    register,
+    finish,
+    nearest,
+    enter,
+    leave,
+    step,
+    sync,
+    remote,
+    parkAt,
+    reset,
+    release(p) {
+      if (p.car) park(p.car);
+    },
+  };
+}

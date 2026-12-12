@@ -57,6 +57,24 @@ export class Walls {
       }
     return edge;
   }
+  // Fixed edges keep their compact representation. Unindex a parked car
+  // from every original cell before handing its pose to a moving driver.
+  remove(edge) {
+    const { x, z, dx, dz, r } = edge;
+    const u = x + dx, v = z + dz, margin = 1 + r;
+    for (let i = Math.floor((Math.min(x, u) - margin) / 10);
+      i <= Math.floor((Math.max(x, u) + margin) / 10); i++) {
+      for (let j = Math.floor((Math.min(z, v) - margin) / 10);
+        j <= Math.floor((Math.max(z, v) + margin) / 10); j++) {
+        const key = i * 10000 + j;
+        const cell = this.cells.get(key);
+        const at = cell?.indexOf(edge) ?? -1;
+        if (at < 0) continue;
+        cell.splice(at, 1);
+        if (!cell.length) this.cells.delete(key);
+      }
+    }
+  }
   poly(p) {
     for (let i = 1; i < p.length; i++) this.add(p[i - 1], p[i]);
   }
@@ -69,14 +87,19 @@ export class Walls {
     ];
     p.forEach((a, i) => this.add(a, p[(i + 1) % 4], 0, high));
   }
-  resolve(p, r, camera = false) {
+  // Probe the complete collision map without moving the caller or
+  // requesting any door contacts. A query may ignore its own parked car.
+  blocked(p, r, skip) {
+    return this.resolve(p, r, false, true, skip);
+  }
+  resolve(p, r, camera = false, query = false, skip) {
     const nearby = this.cells.get(
       Math.floor(p.x / 10) * 10000 + Math.floor(p.z / 10),
     );
     if (!nearby) return false;
     let hit = false;
     for (const s of nearby) {
-      if (camera && !s.high) continue;
+      if (s === skip || (camera && (!s.high || (p.overCars && s.vehicle)))) continue;
       const foot = p.y ?? 0;
       if (foot < s.lowY || foot > s.highY) continue;
       const t = clamp(
@@ -89,7 +112,7 @@ export class Walls {
         dz = p.z - s.z - s.dz * t,
         d = Math.sqrt(dx * dx + dz * dz);
       if (d < r + s.r) {
-        if (camera) return true;
+        if (camera || query) return true;
         hit = true;
         if (s.contact?.(p, r + s.r)) continue;
         p.x += dx * ((s.r + r) / Math.max(d, 0.00001) - 1);
@@ -147,6 +170,11 @@ export class Player {
       turn: 0,
       ride: 0,
       board: null,
+      car: null,
+      seated: null,
+      seatFrame: null,
+      seatBlend: 0,
+      steer: 0,
       lean: 0,
     });
     this.waving = 0;

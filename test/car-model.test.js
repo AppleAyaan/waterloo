@@ -5,7 +5,7 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { createCar } from "../src/car-model.js";
-import { maxSteer, steeringRotation } from "../src/car-layout.js";
+import { maxSteer, seatLayout, steeringRotation } from "../src/car-layout.js";
 
 // Decode every packed vertex and index. Texture transcodes are device-specific,
 // but the layout and material bindings are independent of the graphics context.
@@ -93,6 +93,69 @@ for (const [name, length, nearLimit, farLimit] of [
       assert.deepEqual(full.materials, distance.materials);
       assert.ok(full.materials.size <= 10);
       assert.ok(full.faces <= nearLimit && distance.faces <= farLimit);
+    },
+  );
+  test(
+    name + " · driver, cushion, steering rim and cabin glass stay aligned",
+    () => {
+      const parked = model.scene;
+      const car = createCar(model, { length, paint: 0x39485e });
+      const { layout, cabin } = car;
+      assert.equal(layout, name === "suv" ? "suv" : "sedan");
+      assert.equal(cabin.name, "cabin");
+      const inside = inspect(model.scenes[2]);
+      assert.ok(inside.faces < 4800);
+      assert.deepEqual(
+        inside.materials,
+        new Set(["handgrip", "upholstery", "instruments"]),
+      );
+      const [near, far] = car.root.children;
+      assert.deepEqual(cabin.position, near.position);
+      function glass(scene) {
+        let pane;
+        scene.traverse((o) => {
+          if (o.material?.name === "glass") pane = o;
+        });
+        return pane;
+      }
+      const pane = glass(near);
+      assert.ok(pane.material.transparent && !pane.castShadow);
+      assert.equal(pane.material.depthWrite, false);
+      assert.equal(pane.material.transmission ?? 0, 0);
+      assert.equal(glass(far).material.transparent, false);
+      assert.equal(glass(parked).material.transparent, false);
+      const fit = seatLayout(layout);
+      const wheel = cabin.getObjectByName("handwheel");
+      assert.deepEqual(wheel.position.toArray(), fit.wheel);
+      const axis = new T.Vector3(...fit.axis);
+      const ray = new T.Raycaster();
+      const point = new T.Vector3();
+      function touch(surface, contact, outward = new T.Vector3(0, 1, 0)) {
+        point.copy(contact).addScaledVector(outward, 0.065);
+        ray.set(cabin.localToWorld(point), outward.clone().negate());
+        return cabin.worldToLocal(ray.intersectObject(surface)[0].point);
+      }
+      car.root.updateMatrixWorld(true);
+      const seat = new T.Vector3(...fit.cushion);
+      assert.ok(touch(cabin, seat).distanceTo(seat) < 0.003);
+      for (const steer of [-maxSteer, 0, maxSteer]) {
+        car.update({ x: 0, y: 0, z: 0, angle: 0, steer });
+        car.root.updateMatrixWorld(true);
+        const expected = new T.Quaternion().setFromAxisAngle(
+          axis,
+          steeringRotation(steer),
+        );
+        assert.ok(wheel.quaternion.angleTo(expected) < 1e-5);
+        const radial = new T.Vector3(1, 0, 0).applyQuaternion(expected);
+        const grip = wheel.position.clone().addScaledVector(radial, fit.grip);
+        const thickness = touch(wheel, grip, radial).distanceTo(grip);
+        assert.ok(Math.abs(thickness - 0.017) < 0.002);
+      }
+      car.detail(45);
+      assert.equal(cabin.visible, false);
+      car.detail(3);
+      assert.equal(cabin.visible, true);
+      car.dispose();
     },
   );
   test(name + " · turn, roll, incline, lamp state and LOD use one pose", () => {

@@ -1,10 +1,10 @@
 import * as T from "three";
-import { maxSteer, steeringRotation } from "./car-layout.js";
+import { maxSteer, seatLayout, steeringRotation } from "./car-layout.js";
 
 export const bodyPaint = (name) => /^paint(_body)?$|body2/.test(name);
 
-// Both the parked batches and moving vehicles use this finish. The glass
-// is tinted and opaque so it never needs a second scene render on a phone.
+// Parked batches and distant cars keep opaque glass. Close moving cars
+// have a cabin behind the panes and use single-pass alpha blending.
 export function carFinish(source, paint = 0xffffff) {
   const mat = source.clone();
   if (bodyPaint(mat.name)) {
@@ -55,6 +55,17 @@ export function createCar(model, { length, paint }) {
   const { center, size } = dimensions(model.scene);
   const scale = length / size.z;
   root.scale.setScalar(scale);
+  const interior = model.scenes?.[2];
+  const cabin = interior?.clone() ?? new T.Group();
+  const layout =
+    cabin.userData.layout ??
+    (model.scene.getObjectByName("suv") ? "suv" : "sedan");
+  const handwheel = cabin.getObjectByName("handwheel");
+  const axis = handwheel && new T.Vector3(...seatLayout(layout).axis);
+  cabin.position.sub(center);
+  cabin.traverse((o) => {
+    if (o.isMesh) o.receiveShadow = true;
+  });
   const materials = new Map(),
     stops = [],
     reverseLights = [];
@@ -78,13 +89,23 @@ export function createCar(model, { length, paint }) {
       if (!o.isMesh) return;
       o.castShadow = o.receiveShadow = true;
       const original = o.material;
-      if (!materials.has(original)) {
+      const isPane =
+        interior && source === model.scene && original.name === "glass";
+      const key = isPane ? "cabin glass" : original;
+      if (!materials.has(key)) {
         const mat = carFinish(original, paint);
-        materials.set(original, mat);
+        if (isPane) {
+          mat.transparent = true;
+          mat.opacity = 0.38;
+          mat.depthWrite = false;
+          mat.forceSinglePass = true;
+        }
+        materials.set(key, mat);
         if (/^light_rear/.test(mat.name)) stops.push(mat);
         if (mat.name === "reverse") reverseLights.push(mat);
       }
-      o.material = materials.get(original);
+      o.material = materials.get(key);
+      if (isPane) o.castShadow = false;
     });
     for (const wheel of wheels) {
       const { object } = wheel;
@@ -101,6 +122,7 @@ export function createCar(model, { length, paint }) {
   }
   const near = assembly(model.scene);
   const far = model.scenes?.[1] && assembly(model.scenes[1]);
+  root.add(cabin);
   if (far) far.hull.visible = false;
   const front = near.wheels.find((wheel) => wheel.code === "FL");
   const rear = near.wheels.find((wheel) => wheel.code === "RL");
@@ -127,6 +149,7 @@ export function createCar(model, { length, paint }) {
     root.quaternion.setFromRotationMatrix(orientation);
     steer = T.MathUtils.clamp(steer, -maxSteer, maxSteer);
     steering = steeringRotation(steer);
+    if (handwheel) handwheel.quaternion.setFromAxisAngle(axis, steering);
     const curve = Math.tan(steer) / wheelbase;
     const roll = (travel - last) / radius;
     last = travel;
@@ -155,7 +178,7 @@ export function createCar(model, { length, paint }) {
     if (!far) return;
     far.hull.visible =
       distance > (mobile ? 11 : 23) + (far.hull.visible ? -1.25 : 1.25);
-    near.hull.visible = !far.hull.visible;
+    near.hull.visible = cabin.visible = !far.hull.visible;
   }
   function dispose() {
     root.removeFromParent();
@@ -164,6 +187,8 @@ export function createCar(model, { length, paint }) {
   }
   return {
     root,
+    cabin,
+    layout,
     get steering() {
       return steering;
     },

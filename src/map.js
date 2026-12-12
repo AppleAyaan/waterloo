@@ -1,3 +1,4 @@
+import { lotB } from "./lot-b.js";
 import { point, length as islandLength } from "./island.js";
 import { mobileGraphics } from "./render-budget.js";
 import { outlets } from "./directory";
@@ -42,6 +43,7 @@ export function maps(data, player, go, close, notify, peers, actions, preview) {
   data.paths.forEach(([t, p]) =>
     line(p, width(t) > 4 ? "#65716d" : "#3f4d49", width(t) * 0.81),
   );
+  line(lotB, "#53605d");
   data.rail.forEach((p) => line(p, "#75c6df", 2));
   line([point(-14, -3.81), point(islandLength + 12, -3.81)], "#75c6df", 2);
   line([point(0), point(islandLength)], "#f8d671", 4.45);

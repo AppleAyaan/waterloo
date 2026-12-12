@@ -38,8 +38,8 @@ const aisle = [
   [1, 557.232, 72.482, 3.096, 0x252229],
   [0, 562.486, 72.395, 0.057, 0x4c555e],
 ];
-export function parkCourt(world, parking, shadows) {
-  for (const args of aisle) parkOnSlope(world, parking, shadows, ...args);
+export function parkCourt(parking) {
+  for (const args of aisle) parkOnSlope(parking, ...args);
 }
 function access(g, c) {
   circle(g, 50, 18, 11, c);

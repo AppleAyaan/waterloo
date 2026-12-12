@@ -57,8 +57,9 @@ function shadow() {
 export function human(scene, gltf, p, parked = scooters) {
   const body = gltf.scene,
     root = new T.Group(),
-    bike = scooter();
-  root.add(body, shadow(), bike);
+    bike = scooter(),
+    contact = shadow();
+  root.add(body, contact, bike);
   scene.add(root);
   for (const s of parked) {
     s.object = bike.clone();
@@ -73,7 +74,9 @@ export function human(scene, gltf, p, parked = scooters) {
   const update = (dt) => {
     root.position.set(0, 0, 0);
     root.rotation.set(0, 0, 0);
+    root.scale.setScalar(1);
     animate(dt);
+    contact.visible = !p.seated;
     bike.visible = !!p.board;
     if (p.board) {
       const t = p.ride;
@@ -92,8 +95,12 @@ export function human(scene, gltf, p, parked = scooters) {
         if (p.state === "dismount") body.position.x = 0.58 * (1 - t);
       }
     }
-    root.position.set(p.x, p.indoor ? 0 : (p.y ?? groundY(p.x, p.z)), p.z);
-    root.rotation.set(0, p.angle, p.lean, "YXZ");
+    if (p.seatFrame) {
+      p.seatFrame.decompose(root.position, root.quaternion, root.scale);
+    } else {
+      root.position.set(p.x, p.indoor ? 0 : (p.y ?? groundY(p.x, p.z)), p.z);
+      root.rotation.set(0, p.angle, p.lean, "YXZ");
+    }
     for (const s of parked) {
       s.object.visible = s !== p.board;
       s.object.position.set(s.x, groundY(s.x, s.z), s.z);

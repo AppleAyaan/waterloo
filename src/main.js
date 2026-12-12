@@ -1,3 +1,5 @@
+import { lotBLocation } from "./lot-b.js";
+import { garage } from "./garage.js";
 import { actorLibrary } from "./actor-library.js";
 import { actors, actorId, choosePlayer } from "./appearance.js";
 import { mobileGraphics, surfaceScale } from "./render-budget.js";
@@ -134,6 +136,10 @@ function sound() {
   tone(588, 0.24);
 }
 function setScene(inside) {
+  if (p.car) {
+    network.flush?.();
+    world.fleet.leave(p, true);
+  }
   libraryHall?.lift.cancel();
   davisLift?.cancel();
   clearPads();
@@ -264,8 +270,8 @@ function pause() {
   panel.insertAdjacentHTML(
     "beforeend",
     touchUI.matches
-      ? "<p>Steer with your left thumb and look around with your right. Tap Run to toggle sprinting. Tap the gold button to interact. Punch works at arm’s length.</p><p>On a Lime, push forward to accelerate. Hold Brake to stop, then tap Park.</p>"
-      : "<p>WASD or arrows to move. Hold Shift to run. Drag to look around and scroll to zoom. Press E to interact, F to wave or Q to punch.</p><p>On a scooter, steer with A and D. Hold W to accelerate and S or Space to brake. Stop to park.</p>",
+      ? "<p>Steer with your left thumb and look around with your right. Tap Run to toggle sprinting. Tap the gold button to interact. Punch works at arm’s length.</p><p>On a Lime, push forward to accelerate. Hold Brake to stop, then tap Park.</p><p>Stand beside a car and tap Drive. Pull back to reverse. Hold Brake to stop, then tap Exit.</p>"
+      : "<p>WASD or arrows to move. Hold Shift to run. Drag to look around and scroll to zoom. Press E to interact, F to wave or Q to punch.</p><p>On a scooter, steer with A and D. Hold W to accelerate and S or Space to brake. Stop to park.</p><p>Press E beside a car to drive. Hold W to accelerate or S to reverse, steer with A and D. Brake with Space and press E to get out.</p>",
   );
   button("Resume", close, true);
   button(touchUI.matches ? "Campus map" : "Campus map <b>M</b>", showMap);
@@ -389,9 +395,24 @@ function study(id, name) {
   tone(627, 0.3);
   notify(name + " · +$5");
 }
+function exitDriver() {
+  network.flush?.();
+  return world.fleet.leave(p);
+}
 function proximity() {
   action = null;
-  if (libraryHall?.lift.moving || davisLift?.moving) {
+  if (p.car) {
+    offer(p.speed < 0.45 ? "Exit car" : "Brake", () => {
+      if (p.speed >= 0.45) keys.add("autoBrake");
+      else if (!exitDriver()) notify("Doors blocked · park in an open space");
+      else {
+        network.flush?.();
+        pitch = 0.1;
+        clearPads();
+        tone(117, 0.12, 0.049, "triangle");
+      }
+    });
+  } else if (libraryHall?.lift.moving || davisLift?.moving) {
     // The lift owns the transition until the passenger clears the threshold.
   } else if (!interior && davisLift?.at(p)) {
     offer("Elevator to " + davisLift.at(p), () => davisLift.call(p, tone));
@@ -456,6 +477,18 @@ function proximity() {
         );
       }
     }
+    const car = !action && world.fleet.nearest(p);
+    if (car)
+      offer("Drive " + car.label, () => {
+        if (network.ready?.() === false)
+          return notify("Waiting for the group connection");
+        network.flush?.();
+        if (!world.fleet.enter(p, car)) return;
+        clearPads();
+        lastDrag = -Infinity;
+        network.flush?.();
+        tone(154, 0.2, 0.032, "triangle");
+      });
     const near = scooters.find(
       (s) =>
         Math.abs(groundY(s.x, s.z) - p.y) < 1.2 &&
@@ -485,7 +518,7 @@ function proximity() {
           Meet: "Meet",
           Work: "Study",
           Order: "Order",
-          Brake: "Ride",
+          Brake: p.car ? "Stop" : "Ride",
         }[verb] || verb
       : p.board
         ? "Ride"
@@ -493,6 +526,7 @@ function proximity() {
     use.classList.toggle("available", !!label && verb !== "Brake");
     use.setAttribute("aria-label", label || use.textContent);
     $("hud").classList.toggle("braking", verb === "Brake");
+    $("hud").classList.toggle("driving", !!p.car);
   }
 }
 let nextHand = 1;
@@ -545,7 +579,7 @@ function controls() {
         punch();
         break;
       case "KeyF":
-        p.waving = 3.5;
+        if (!p.seated) p.waving = 3.5;
         break;
     }
   });
@@ -596,7 +630,7 @@ function controls() {
     orbit = null;
   };
   run.onpointerdown = (e) => {
-    if (p.board) {
+    if (p.board || p.car) {
       if (brakeId !== null) return;
       brakeId = e.pointerId;
       run.setPointerCapture(e.pointerId);
@@ -614,7 +648,7 @@ function controls() {
       touchRun = false;
       run.setAttribute("aria-pressed", "false");
       interact();
-    } else if (!p.board) p.waving = 3.5;
+    } else if (!p.board && !p.seated) p.waving = 3.5;
   };
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
@@ -641,8 +675,10 @@ const sunOffset = new T.Vector3(...sunDirection);
 const lightX = new T.Vector3(sunOffset.z, 0, -sunOffset.x).normalize();
 const lightY = sunOffset.clone().cross(lightX).normalize();
 function view(dt, now) {
-  if (p.board && now - lastDrag > 1250 && orbit === null)
-    yaw += delta(yaw, p.angle + PI) * (1 - Math.exp(-4 * dt));
+  if ((p.board || p.car) && now - lastDrag > 1250 && orbit === null) {
+    yaw += delta(yaw, p.angle + PI) * (1 - Math.exp(-(p.car ? 5.8 : 4) * dt));
+    if (p.car) pitch = damp(pitch, 0.302, 4.5, dt);
+  }
   const trip = libraryHall.lift.camera ?? davisLift.camera;
   if (trip) {
     yaw += delta(yaw, trip.heading + PI) * (1 - Math.exp(-12 * dt));
@@ -651,26 +687,34 @@ function view(dt, now) {
   const sin = Math.sin(yaw),
     cos = Math.cos(yaw),
     cp = Math.cos(pitch);
-  let d =
-    interior ||
-    shopAt(p.x, p.z) ||
-    libraryLocation(p.x, p.z, p.y) ||
-    studentLocation(p.x, p.z, p.y) ||
-    upperLabel(p.x, p.z, p.y) ||
-    inMath(p.x, p.z) ||
-    chemistryLabel(p.x, p.z, p.y) ||
-    engineeringLocation(p.x, p.z, p.y) ||
-    inDavis(p.x, p.z, p.y) ||
-    healthLocation(p.x, p.z) ||
-    qLocation(p.x, p.z, p.y) ||
-    scienceLocation(p.x, p.z, p.y) ||
-    fedLocation(p.x, p.z)
+  let d = p.car
+    ? Math.max(6.9, zoom + 2.2)
+    : interior ||
+        shopAt(p.x, p.z) ||
+        libraryLocation(p.x, p.z, p.y) ||
+        studentLocation(p.x, p.z, p.y) ||
+        upperLabel(p.x, p.z, p.y) ||
+        inMath(p.x, p.z) ||
+        chemistryLabel(p.x, p.z, p.y) ||
+        engineeringLocation(p.x, p.z, p.y) ||
+        inDavis(p.x, p.z, p.y) ||
+        healthLocation(p.x, p.z) ||
+        qLocation(p.x, p.z, p.y) ||
+        scienceLocation(p.x, p.z, p.y) ||
+        fedLocation(p.x, p.z)
       ? Math.min(2.85, zoom)
       : zoom + (p.board ? 1 : 0);
   for (let t = 0.22; t < d; t += 0.16)
     if (
       active.walls.resolve(
-        { x: p.x + sin * cp * t, y: p.y, z: p.z + cos * cp * t },
+        {
+          x: p.x + sin * cp * t,
+          // Wall height intervals use the occupant's floor. A raised
+          // follow camera must stay on the same side of the facade.
+          y: p.y,
+          overCars: !!p.car,
+          z: p.z + cos * cp * t,
+        },
         0.18,
         true,
       )
@@ -681,14 +725,18 @@ function view(dt, now) {
   cameraDistance = Math.min(d, damp(cameraDistance, d, 7, dt));
   let r = cameraDistance;
   if (trip) r *= 1 - trip.inside;
-  const ty = p.y + 1.23 + p.ride * 0.15 + Math.max(-pitch, 0) * r;
+  const ty =
+    p.y + (p.car ? 1.23 : 1.23 + p.ride * 0.15 + Math.max(-pitch, 0) * r);
   pose.avatar.visible = r > 0.69;
   camera.position.set(
     p.x + sin * cp * r,
     Math.max(
       (interior ? 0 : groundY(p.x + sin * cp * r, p.z + cos * cp * r, p.y)) +
         0.35,
-      ty + Math.sin(pitch) * r,
+      ty +
+        (p.car
+          ? Math.max(1.29 + Math.max(0, 5.94 - r) * 1.045, Math.sin(pitch) * r)
+          : Math.sin(pitch) * r),
     ),
     p.z + cos * cp * r,
   );
@@ -788,17 +836,24 @@ function hud() {
     healthLocation(p.x, p.z) ||
     fedLocation(p.x, p.z) ||
     engineeringLocation(p.x, p.z, p.y) ||
+    lotBLocation(p.x, p.z) ||
     (mcDoors.some((d) => distance(d, p) < 8) && byId.MC.name) ||
     ((near.store || near.id === "LZ") &&
       distance(p, near) > 3.52 &&
       "University Shops Plaza") ||
     (distance(near, p) < 72 ? near.name : "University of Waterloo");
   if ($("location").textContent !== text) $("location").textContent = text;
-  const hint = p.board
-    ? "<span><kbd>W</kbd> Accelerate</span><span><kbd>A D</kbd> Steer</span><span><kbd>Space</kbd> Brake</span><b>" +
-      Math.round(p.speed * 3.6) +
-      " km/h</b>"
-    : "<span><kbd>W A S D</kbd> Move</span><span><kbd>Shift</kbd> Run</span><span><kbd>Drag</kbd> Look</span><span><kbd>E</kbd> Interact</span>";
+  const speed =
+    (p.car?.reverse ? "R · " : "") + Math.round(p.speed * 3.6) + " km/h";
+  const hint = p.car
+    ? "<span><kbd>W S</kbd> Drive / reverse</span><span><kbd>A D</kbd> Steer</span><span><kbd>Space</kbd> Brake</span><b>" +
+      speed +
+      "</b>"
+    : p.board
+      ? "<span><kbd>W</kbd> Accelerate</span><span><kbd>A D</kbd> Steer</span><span><kbd>Space</kbd> Brake</span><b>" +
+        Math.round(p.speed * 3.6) +
+        " km/h</b>"
+      : "<span><kbd>W A S D</kbd> Move</span><span><kbd>Shift</kbd> Run</span><span><kbd>Drag</kbd> Look</span><span><kbd>E</kbd> Interact</span>";
   if ($("keys").innerHTML !== hint) $("keys").innerHTML = hint;
   $("strike").hidden = !!(
     p.board ||
@@ -806,10 +861,10 @@ function hud() {
     libraryHall.lift.moving ||
     davisLift.moving
   );
-  $("run").textContent = p.board ? "Brake" : "Run";
+  $("run").textContent = p.board || p.car ? "Brake" : "Run";
   $("run").hidden = !!interior;
-  $("speed").hidden = !p.board;
-  if (p.board) $("speed").textContent = Math.round(p.speed * 3.6) + " km/h";
+  $("speed").hidden = !(p.board || p.car);
+  if (p.board || p.car) $("speed").textContent = speed;
 }
 let last = 0,
   acc = 0,
@@ -856,6 +911,7 @@ function frame(now) {
     if (!interior) doors.step(p, fixed, network.peers);
     if (libraryHall.lift.moving) libraryHall.lift.advance(p, fixed);
     else if (davisLift.moving) davisLift.advance(p, fixed);
+    else if (p.car) world.fleet.step(p, input, fixed);
     else p.step(fixed, input, yaw, active.walls, !!interior);
     if (
       tickGesture(p, fixed) &&
@@ -865,7 +921,13 @@ function frame(now) {
       tone(114, 0.097, 0.048, "triangle");
     acc -= fixed;
   }
-  if (!p.board && p.speed > 0.2 && Math.floor(p.stride * 2) !== lastStep) {
+  if (p.car) world.fleet.sync(p.car);
+  if (
+    !p.board &&
+    !p.seated &&
+    p.speed > 0.2 &&
+    Math.floor(p.stride * 2) !== lastStep
+  ) {
     lastStep = Math.floor(p.stride * 2);
     tone(90 + Math.random() * 18, 0.096, 0.052, "triangle");
   }
@@ -989,6 +1051,7 @@ async function init() {
   scene.environment = textures.glass.envMap;
   scene.environmentRotation.y = -0.29;
   world = outdoors(data);
+  world.fleet = garage(world, textures.contact, mobileGraphics);
   mathHall = installMath(
     world,
     () => loader.loadAsync(asset("/art/comfy-chair.glb")),
@@ -1042,6 +1105,7 @@ async function init() {
     notify,
     doors.use,
     () => active.walls,
+    world.fleet,
   );
   $("party").onclick = pause;
   pose = human(scene, cast.make(p.appearance, true), p);

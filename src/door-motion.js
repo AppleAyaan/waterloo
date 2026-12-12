@@ -123,7 +123,13 @@ function pose(bank) {
 
 function occupied(bank, p) {
   const d = bank.frame.d;
-  if (!p || p.board || p.indoor || Math.abs((p.y ?? 0) - d.y) > 0.88)
+  if (
+    !p ||
+    p.board ||
+    p.seated ||
+    p.indoor ||
+    Math.abs((p.y ?? 0) - d.y) > 0.88
+  )
     return false;
   const dx = p.x - d.x,
     dz = p.z - d.z;
@@ -190,7 +196,7 @@ export function driveDoors(walls, frames, batches) {
     }
 
   function nearby(p, key) {
-    if (p.indoor || p.board) return;
+    if (p.indoor || p.board || p.seated) return;
     let best,
       score = Infinity;
     // A keyed request is from another player. Use their precise door and

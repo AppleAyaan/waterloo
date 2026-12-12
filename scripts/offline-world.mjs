@@ -6,7 +6,10 @@ import { readFileSync } from "node:fs";
 import { Texture, TextureLoader } from "three";
 import { campusPlan } from "../src/footprints.js";
 
-export async function offlineWorld({ withBuildings = false } = {}) {
+export async function offlineWorld({
+  withBuildings = false,
+  withCars = false,
+} = {}) {
   const source = new URL("../src/", import.meta.url).href;
   const hook = registerHooks({
     resolve(specifier, context, resolve) {
@@ -22,6 +25,7 @@ export async function offlineWorld({ withBuildings = false } = {}) {
     { measureText: (s) => ({ width: s.length * 10 }) },
     { get: (target, prop) => target[prop] ?? (() => context) },
   );
+  const originalSelf = globalThis.self;
   const original = TextureLoader.prototype.load;
   globalThis.document = {
     createElement: () => ({ getContext: () => context }),
@@ -50,12 +54,14 @@ export async function offlineWorld({ withBuildings = false } = {}) {
     const davisLift = installDavisLift(world);
     installStudent(world);
     const doors = installDoors(world);
-    if (withBuildings) {
+    if (withBuildings || withCars) {
       const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
       const { MeshoptDecoder } =
         await import("three/addons/libs/meshopt_decoder.module.js");
       const { loadModels, models } = await import("../src/models.js");
       const parser = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+      globalThis.self = globalThis;
+      parser.setKTX2Loader({ load: (_, done) => done(new Texture()) });
       const loader = {
         loadAsync(path) {
           const buf = readFileSync(
@@ -75,18 +81,36 @@ export async function offlineWorld({ withBuildings = false } = {}) {
             });
         },
       };
-      const subset = Array.isArray(withBuildings)
-        ? Object.fromEntries(withBuildings.map((id) => [id, models[id]]))
-        : models;
+      if (withCars) {
+        const { garage } = await import("../src/garage.js");
+        const { dress } = await import("../src/set-dressing.js");
+        world.fleet = garage(world, textures.contact);
+        dress(
+          world,
+          await Promise.all(
+            ["city-bicycle", "family-sedan-v1", "suv-v1", "hazel-shrub"].map(
+              (name) => loader.loadAsync("/art/" + name + ".glb"),
+            ),
+          ),
+        );
+      }
+      const subset = !withBuildings
+        ? {}
+        : Array.isArray(withBuildings)
+          ? Object.fromEntries(withBuildings.map((id) => [id, models[id]]))
+          : models;
       if (subset.MC)
         mathHall.furnish(await loader.loadAsync("/art/comfy-chair.glb"));
-      world.group.add(
-        ...(await loadModels(loader, subset, { hasDistant: true })),
-      );
+      if (withBuildings)
+        world.group.add(
+          ...(await loadModels(loader, subset, { hasDistant: true })),
+        );
     }
     return { world, doors, textures, davisLift, library };
   } finally {
     hook.deregister();
+    if (originalSelf === undefined) delete globalThis.self;
+    else globalThis.self = originalSelf;
     delete globalThis.document;
     delete globalThis.Path2D;
     TextureLoader.prototype.load = original;
