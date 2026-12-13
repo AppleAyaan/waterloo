@@ -19,3 +19,15 @@ The terrain in `src/park-land.json` shares 11,007 surveyed vertices across 21,56
 `parkGrade` samples the actual triangle beneath a point. `parkLevel` adds bridge decks, crossing panels and the stair nosings. Shoreline collision stops at the crossings. Preserve the tie to `southParkStations` along z = 635, the zero-height station walks and the street margins. City blocks beyond the park are still approximate, and grades ease to meet the existing city. The ION rails and wire continue south past the lake. The operating timetable still turns trains back beyond the station.
 
 Use `node --test test/waterloo-park.test.js` to check arrival positions, both crossings of the ION tracks, all six bridges and both boardwalks.
+
+## Perimeter Institute
+
+The location of the original perimeter walls, reflecting pond, atrium roof and the addition came from the aligned 2024 roof view and the 2018 roof returns. The southwest corner is (833, 1133.54) in game metres. The side parallel to the offices runs at 25.91 degrees clockwise from +x. The lower apron is at −8.151 m. The building sits outside the public park. The undercroft and pond path are accessible, the inside is represented through glazing.
+
+* For the [Saucier + Perrotte building](https://www.archdaily.com/12293/perimeter-institute-for-theoretical-physics-saucier-perrotte-architectes) I studied the library slit, offset office bays above the water, black cladding and folded silver shades.
+* The [Teeple Architects photographs](https://teeplearch.com/portfolio/stephen-hawking-centre-perimeter-institute-for-theoretical-physics/) and [site plan, four floor plans and elevations](https://www.archdaily.com/559956/stephen-hawking-centre-at-the-perimeter-institute-for-theoretical-physics-teeple-architects) resolve the gold screens, east entrance cuts, courts and inclined supports. [Adrian Stiles’ exterior photographs](https://www.adrianstiles.com/projects/perimeter-institute-saucier-perrotte-teeple-architects) show the interplay of the two elevations across the lake.
+* These [ground-level views around the building](https://www.youtube.com/watch?v=AMdMzO586O0) and [architectural tour](https://www.youtube.com/watch?v=TOijJXlAdxk) guided the panel depth, canopy and undercroft. The green roof folds, window pattern, paving and mechanical equipment are simplified.
+
+## West Field and ball diamonds
+
+The [field inventory](https://services.arcgis.com/ZpeBVw5o1kjit7LT/ArcGIS/rest/services/SportsFieldsDiamonds/FeatureServer/0) identifies maximum base and pitching distances, dugouts, stands and lighting. Diamond 4 has the longer base paths. I used the positions of backstops, bleachers, corner poles, grass edges and the west pair's light towers from the spring aerial. The two east diamonds have red roofs over their dugouts. The western framed practice goals sit behind the first pitch. Lines describe one possible summer layout within the City's three overlapping West Field bookings. The field paint and clay follow the individual triangles of the terrain. The adjacent hexagonal West Gazebo has a 3.6 m roof rise above the lawn.

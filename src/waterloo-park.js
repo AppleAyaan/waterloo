@@ -28,7 +28,7 @@ const surfaces = {
   path: ["path", 1.37, 1.31, 1.19],
   walk: ["path", 1, 1, 1],
   gravel: ["ballast", 2.33, 2.02, 1.66],
-  diamond: ["ballast", 3.56, 1.93, 1.27],
+  diamond: ["ballast", 3.24, 2.17, 1.68],
   clay: ["ballast", 2.59, 1.93, 1.42],
   sand: ["ballast", 4.45, 3.71, 2.86],
   cobble: ["streambed", 1.62, 1.61, 1.47],

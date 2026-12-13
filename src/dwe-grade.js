@@ -1,0 +1,124 @@
+import { courtBase } from "./coutts-grade.js";
+import { e2Grade } from "./e2-grade.js";
+import { eastGrade } from "./east-grade.js";
+import { southGrade } from "./south-grade.js";
+import { xStations } from "./south-stations.js";
+import { surveySurface } from "./survey-surface.js";
+
+// The Engineering court continues beneath the two E2 decks. Stitch
+// elevations from both neighbouring courts and the south drive at z242.
+const stations = [
+  157, 165, 176, 180, 190, 195.54, 198.05, 201.81, 204.13, 205.19, 210.1, 219,
+  234.2, 246, 251, 258, 259.83, 265.5, 267.31, 269.13, 274, 280, 286, 292, 302,
+  316, 325, 330, 335, 342, 348, 353, 359, 364, 369, 376, 383, 390, 396,
+];
+const xs = [
+  ...new Set([...stations, ...xStations.filter((x) => x >= 157 && x <= 396)]),
+].sort((a, b) => a - b);
+const north = (x) => e2Grade(x, 227.54) ?? eastGrade(x, 227.54) ?? 0;
+const south = (x) => southGrade(x, 242);
+const through = (x) =>
+  x <= 258
+    ? courtBase(x, 234.5)
+    : x >= 345
+      ? south(x)
+      : x >= 316
+        ? -2.25
+        : x >= 291
+          ? -2.21
+          : x >= 269
+            ? -2.15
+            : -2.135;
+const court = surveySurface(xs, [
+  [227.54, ...xs.map(north)],
+  [
+    229.83,
+    ...xs.map((x) =>
+      x > 290 && x < 303 ? -2.28 : (north(x) * 2 + through(x)) / 3,
+    ),
+  ],
+  [234.5, ...xs.map(through)],
+  [
+    238,
+    ...xs.map((x) =>
+      x >= 265.5 && x <= 269.13 ? -2.135 : (through(x) + south(x)) / 2,
+    ),
+  ],
+  [242, ...xs.map(south)],
+]);
+
+export function dweGrade(x, z) {
+  if (x < 157 || x > 396 || z > 242 || z < (x < 258 ? 234.5 : 227.54)) return;
+  return court.height(x, z);
+}
+
+// One cut through all three adjacent surfaces keeps the flat default
+// turf from being visible through any part of the sunken passage.
+export function joinWright(ring, southCut) {
+  return ring.flatMap(([x, z]) => {
+    if (x === 258 && z === 227.54)
+      return [[396, z], ...southCut.slice(1), southCut[0], [157, 242]];
+    if (x === 258 && z === 234.5) return [];
+    return [[x, z]];
+  });
+}
+
+export function dweGround(b, t) {
+  const grass = [
+    [157, 234.5],
+    [184.184, 234.5],
+    [184.35, 236.271],
+    [186.744, 237.17],
+    [188.08, 239.153],
+    [188.464, 242],
+    [157, 242],
+  ];
+  court.draw(b, grass, t.grass);
+  court.draw(
+    b,
+    [
+      ...grass.slice(1, -1),
+      [192.295, 242],
+      [192.295, 235.243],
+      [265.887, 235.243],
+      [265.887, 239.946],
+      [268.159, 239.946],
+      [268.159, 237.944],
+      [271.269, 237.944],
+      [271.269, 239.632],
+      [279.159, 239.632],
+      [279.159, 242],
+      [290.016, 242],
+      [290.016, 234.78],
+      [294.104, 234.78],
+      [294.104, 230.89],
+      [295.641, 230.89],
+      [295.641, 227.54],
+      [258, 227.54],
+      [258, 234.5],
+    ],
+    t.path,
+  );
+  court.draw(
+    b,
+    [
+      [298.943, 227.54],
+      [298.943, 234.22],
+      [344.208, 234.22],
+      [344.208, 242],
+      [351.944, 242],
+      [351.944, 227.54],
+    ],
+    t.path,
+  );
+  court.draw(
+    b,
+    [
+      [351.944, 227.54],
+      [396, 227.54],
+      [396, 242],
+      [351.944, 242],
+    ],
+    t.grass,
+  );
+}

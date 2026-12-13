@@ -1,4 +1,5 @@
 import { Build, textures } from "./build.js";
+import { dweLevels } from "./dwe-floor.js";
 import { tcLevels } from "./tatham-floor.js";
 import { schLevels } from "./sch-floor.js";
 import { trip, walkPassenger } from "./lift-trip.js";
@@ -80,6 +81,19 @@ export function installSouthLift(world) {
   });
 }
 
+export function installWrightLift(world) {
+  return installLift(world, {
+    title: "Douglas Wright Engineering",
+    label: "DWE lift · West corridor",
+    x: 237.467,
+    z: 246.865,
+    levels: dweLevels,
+    north: true,
+    names: ["1 · Coutts passage", "2 · Main entrance", "3 · E2 bridge"],
+    indicators: ["1", "2", "3"],
+  });
+}
+
 export function installTathamLift(world) {
   return installLift(world, {
     title: "William M. Tatham Centre",
@@ -100,7 +114,7 @@ export function installTathamLift(world) {
 // SCH opens east with a deep jamb to the south. The TC doors open
 // north and telescope to the west. Reflect the cabin and landing
 // leaves together and keep the floor indicator legible on both.
-function installLift(world, { title, label, x, z, levels, names, north }) {
+function installLift(world, { title, label, x, z, levels, names, north, indicators = codes }) {
   const b = new Build(Infinity);
   const slides = levels.map((y, i) => {
     b.panel(
@@ -121,7 +135,7 @@ function installLift(world, { title, label, x, z, levels, names, north }) {
           g.translate(W, 0);
           g.scale(-1, 1);
         }
-        g.fillText(codes[i], W * 0.5, H * 0.565);
+        g.fillText(indicators[i], W * 0.5, H * 0.565);
       },
       96,
     );

@@ -55,10 +55,24 @@ export function parkName(x, z) {
   if (x > 600 && z > 945 && z < 1188) return "Waterloo Park · Silver Lake";
   if (x > 936 && x < 993 && z > 895 && z < 949)
     return "Waterloo Park · Victorian Gardens";
-  if (x > 462 && x < 523 && z > 890 && z < 965)
+  if (x > 467 && x < 516 && z > 892 && z < 922)
     return "Waterloo Park · Splash pad";
-  if (x > 511 && x < 575 && z > 877 && z < 914)
+  if (x > 476 && x < 516 && z >= 922 && z < 967)
     return "Waterloo Park · Skatepark";
+  if (x > 521 && x < 565 && z > 882 && z < 905)
+    return "Waterloo Park · Basketball";
+  if (x > 47 && x < 138 && z > 680 && z < 800)
+    return "Waterloo Park · West Field";
+  if (x > 155 && x < 172 && z > 868 && z < 886)
+    return "Waterloo Park · West Gazebo";
+  if (x > 416 && x < 496 && z > 807 && z < 885 && z > 0.51 * x + 576)
+    return "Waterloo Park · Diamond 1";
+  if (x > 459 && x < 543 && z > 746 && z < 825)
+    return "Waterloo Park · Diamond 2";
+  if (x > 669 && x < 765 && z > 617 && z < 699 && z > 0.61 * x + 181)
+    return "Waterloo Park · Diamond 3";
+  if (x > 732 && x < 816 && z > 573 && z < 654)
+    return "Waterloo Park · Diamond 4";
   if (x > 466 && x < 760 && z < 960 && x > 0.24 * z + 421 && x < 0.24 * z + 505)
     return "Waterloo Park · Laurel Trail";
   return x > 0.24 * z + 471 ? "Waterloo Park East" : "Waterloo Park West";

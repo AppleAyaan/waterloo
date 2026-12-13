@@ -1,3 +1,4 @@
+import { lakeBeds } from "./park-beds.js";
 import { eastGrade } from "./east-grade.js";
 import { chemistryGrade } from "./chemistry-grade";
 import { southFlowers } from "./south-trees.js";
@@ -36,6 +37,7 @@ export function plantBanks(world, [reed, sedge, blooms, berries, rock, brush]) {
   railwayPond(set, brush, reed, sedge, blooms);
   gatheringPlanting(set, sedge, blooms);
   southFlowers(set,sedge,blooms);
+  lakeBeds(set, reed, sedge, blooms, brush);
   set(
     brush,
     3.366,

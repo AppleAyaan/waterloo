@@ -25,7 +25,16 @@ import {
   scienceGrade,
 } from "./earth-grade.js";
 
-const surveyedCourts = [...engineeringCuts, physicsCut, ...gatewayCuts, ...gardenCuts, ...environmentPavingCuts];
+const surveyedCourts = [
+  ...engineeringCuts,
+  physicsCut,
+  // New DWE foot court, between Engineering and the top of the drive.
+  [[157, 234.5], null, [258, 242]],
+  [[258, 227.54], null, [351.944, 242]],
+  ...gatewayCuts,
+  ...gardenCuts,
+  ...environmentPavingCuts,
+];
 export const gatewayCurbCuts = [
   ...cutPlanes(gatewayCuts).map((inside, i) => ({
     inside,

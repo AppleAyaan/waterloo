@@ -6,6 +6,7 @@ import { coutts } from "./coutts.js";
 import { engineeringTwo } from "./e2.js";
 import { southGrade } from "./south-grade.js";
 import { southRing } from "./south-ring.js";
+import { douglasWright } from "./dwe.js";
 import { tatham } from "./tatham.js";
 import { southCampusHall } from "./sch.js";
 import { physics } from "./physics.js";
@@ -271,6 +272,10 @@ export function architecture(b, data) {
       engineeringTwo(b);
       continue;
     }
+    if (code === "DWE") {
+      douglasWright(b);
+      continue;
+    }
     if (code === "RCH") {
       coutts(b);
       continue;
@@ -399,16 +404,6 @@ export function architecture(b, data) {
     ],
     0.031 + shopDatum,
     tx.path,
-  );
-  b.sign(
-    191.99,
-    3.42,
-    249.45,
-    2.06,
-    0.52,
-    -PI / 2,
-    "DOUGLAS WRIGHT ENGINEERING",
-    "#282a2c",
   );
   skywalk(b);
   for (const path of [

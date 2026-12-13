@@ -1,10 +1,14 @@
 import * as T from "three";
+import { glazing } from "./glazing.js";
 import { canvas } from "./build.js";
 import { waterSurface, creekTime } from "./water-surface.js";
 
 // Existing scanned materials use metre repeats. The GLBs contain no
 // duplicate texture images, only metres divided by the capture width.
 const palette = {
+  "ball dirt": ["ballast", 3.24, 2.17, 1.68, 0.14],
+  "green clay": ["road", 0.79, 1.19, 0.97, 0.19],
+  membrane: ["stone", 0.71, 0.7, 0.67, 0.32],
   "fine cast": ["stone", 1.69, 1.62, 1.47, 0.43],
   aggregate: ["pebbled", 2.69, 2.59, 2.34, 0.26],
   "cut stone": ["stone", 1.1, 1.05, 1.01, 0.64],
@@ -27,7 +31,7 @@ function screen(label) {
   const pickets = label === "balusters";
   const map = canvas(128, 128, (g, n) => {
     g.strokeStyle = "#fff";
-    g.lineWidth = pickets ? 4.7 : 2.78;
+    g.lineWidth = pickets ? 4.7 : 1.46;
     g.beginPath();
     if (pickets)
       for (let k = 0; k < 8; k++) {
@@ -67,19 +71,29 @@ export function finishPark(o, name, t) {
       m.roughness = 0.63;
     }
     if (kind === "shake") m.side = T.DoubleSide;
-  } else if (["balusters", "screen", "nets", "backstop mesh"].includes(kind)) {
+  } else if (
+    ["balusters", "screen", "nets", "backstop mesh", "diamond mesh"].includes(
+      kind,
+    )
+  ) {
     const m = o.material;
     m.map = screen(kind);
     m.side = T.DoubleSide;
-    m.alphaTest = 0.42;
+    m.alphaTest = 0.39;
   } else if (["rills", "spillway"].includes(kind)) {
     const m = (o.material = waterSurface(t.water));
     m.name = name;
     m.color.set(kind === "rills" ? 0x34515e : 0xabc7cb);
     m.envMapIntensity = kind === "rills" ? 1.185 : 0.63;
-  } else if (kind === "twilight glass" || kind === "amber glass") {
+  } else if (
+    ["twilight glass", "amber glass", "gold frit", "champagne frit"].includes(
+      kind,
+    ) ||
+    kind.startsWith("thermal ")
+  ) {
     o.material.envMap = t.windows.envMap;
     o.material.envMapIntensity = 1.57;
+    if (kind.startsWith("thermal ")) glazing(o.material);
   } else if (["foliage", "wine", "reed", "shrubs"].includes(kind)) {
     o.material.side = T.DoubleSide;
   }
