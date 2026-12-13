@@ -51,7 +51,11 @@ The seated postures use `Idle_sitting`, `Action_sit_down` and `Action_stand_up_f
 
 ## Outfit fitting
 
+![The character creator showing the third character wearing the first character’s field jacket](views/character-creator.jpg)
+
 The creator uses the same rig for preview and play. The first 24 appearance IDs preserve each original character and its six fabric choices. Three more blocks of 24 select the other outfits in cyclic order. The room transmits one bounded integer for each of the 96 looks.
+
+Only full models carry all seven animation clips. If the selected character’s full model fails to load, the game borrows another full rig and can display the selected character’s distant mesh while it retries. It saves the selection only when the player presses Play.
 
 For a mixed outfit, the head, eyes, hair and skin texture come from the chosen character. The outfit supplies the sleeve length, exposed arms, jeans and shoes. The opaque atlas reserves the upper left for skin. The neck is closed on both sides of the join at normalized mesh heights 0.589 and 0.613. The fitter interpolates joint weights there and stitches the two rings in angular order. Keep those planes, atlas regions and the shared skeleton aligned when re-exporting the close and distant models. The library reuses each fitted mesh across colours and players.
 
