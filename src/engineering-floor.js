@@ -25,6 +25,13 @@ import {
   theatreLabel,
 } from "./engineering-theatres-floor.js";
 
+import {
+  upperDoors,
+  upperWalls,
+  upperSurface,
+  upperLabel,
+} from "./engineering-upper-floor.js";
+
 const [ground, second] = levels;
 const north = Math.PI,
   east = Math.PI / 2,
@@ -57,6 +64,7 @@ export const e7Doors = [
   door("South lobby", 468, 963, south, true),
   door("1416", 531, 963, south, true, 30),
   ...theatreDoors,
+  ...upperDoors,
 ];
 
 // The first flight crosses the donor wall. Level 2 has two parallel flights
@@ -318,8 +326,10 @@ export function e7Walls(walls) {
       1003,
     ]);
     if (n === 2) theatreWalls(floor);
+    else if (n === 3 || n === 4) upperWalls(floor, n + 1);
     else line(floor, [703, 103, 908, 103, 908, 553, 703, 553, 703, 103]);
-    line(floor, [703, 685, 908, 685, 908, 1175, 703, 1175, 703, 685]);
+    const southCore = n === 3 ? 830 : 1175;
+    line(floor, [703, 685, 908, 685, 908, southCore, 703, southCore, 703, 685]);
     if (n === 1) {
       line(floor, [605, 185, 672, 185, 672, 553]);
       line(floor, [605, 685, 672, 685, 672, 969, 605, 969]);
@@ -366,6 +376,7 @@ export function e7Y(u, v, x, z, h) {
   }
   const n = Math.max(0, Math.min(6, Math.round((h - ground) / 4.33)));
   if (n === 2) return theatreSurface(u, v) ?? levels[n];
+  if (n === 3 || n === 4) return upperSurface(u, v, n + 1) ?? levels[n];
   return levels[n];
 }
 export function e7Location(x, z, h) {
@@ -376,6 +387,10 @@ export function e7Location(x, z, h) {
   if (n === 3) {
     const room = theatreLabel(u, v);
     if (room) return room;
+  }
+  if (n === 4 || n === 5) {
+    const hall = upperLabel(u, v, n);
+    if (hall) return hall;
   }
   if (Math.abs(h - levels[n - 1]) > 0.088) return "E7 · Red stair";
   if (n === 1) {

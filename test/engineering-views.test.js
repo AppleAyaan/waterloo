@@ -132,7 +132,18 @@ test("Walk through to the E5 and E7 outer galleries on the floors without end of
     walk(n, [334, 167], [120, 167], [120, -38], [289, -38], [289, -58]);
     view(station(157, -31), station(157, -70), y);
     walk(n, [689, 667], [689, 1232], [862, 1232], [862, 1246]);
-    view(station(742, 1201), station(742, 1261), y);
+    // On four, 4437 runs to station 1226. The clear window faces
+    // the passage at 1232. The old eye point is now in the classroom.
+    view(station(742, n === 4 ? 1232 : 1201), station(742, 1261), y);
+    if (n === 4) {
+      for (const height of [1.255, 1.648]) {
+        const hits = trace(station(742, 1201), station(742, 1261), y + height);
+        assert.deepEqual(
+          hits.map((h) => h.object.userData.surface),
+          ["Snow white emulsion", "Snow white emulsion", vision],
+        );
+      }
+    }
     if (n === 3) continue;
     walk(n, [688, 566], [688, 31], [758, 31], [758, 14]);
     view(station(738, 69), station(738, -1), y);

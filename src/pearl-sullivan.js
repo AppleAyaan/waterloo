@@ -1,3 +1,4 @@
+import { engineeringUpper } from "./engineering-upper";
 import { engineeringTheatres } from "./engineering-theatres";
 import { engineeringDatum } from "./east-grade.js";
 import * as T from "three";
@@ -101,6 +102,7 @@ export function pearlSullivan(b, data) {
   }
   inlay(b);
   engineeringTheatres(b);
+  engineeringUpper(b);
   function panel(u, v, y, ang, w, h, draw, res = 512) {
     const [x, z] = station(u, v);
     const mesh = b.panel(x, y, z, w, h, rotation + ang, draw, res);

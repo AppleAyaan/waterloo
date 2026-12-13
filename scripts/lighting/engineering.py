@@ -69,7 +69,7 @@ def lights():
             for v in [116, 182, 259, 335, 413, 485, 563, 642, 723, 794, 864, 967, 1026, 1103, 1166]:
                 yield emitter(687 if u==658 and v>536 else u, y+2.671, v, 8.828)
         for u in [739, 802, 865]:
-            for v in [86, 1190]:
+            for v in [66 if n in [4, 5] else 86, 1239 if n == 4 else 1190]:
                 yield emitter(u, y+2.677, v)
         for u in [627, 697, 762, 825, 888, 946]:
             for v in [579, 655]:
@@ -90,6 +90,21 @@ def lights():
                 yield theatre(32.9175-x if mirror else x, z, 3.333, 8.976)
     for x in [14.878, 17.93]:
         yield theatre(x, 12.961, 3.29, 7.689)
+    # Five lecture halls with paired rear entries. Emit from the
+    # length of each strip, with lower output beneath the rear soffits.
+    for floor, start, centre in [(4, 82.33, 8.61), (4, 317.67, 8.604),
+                                 (4, 830, 8.239),
+                                 (5, 82.33, 8.61), (5, 317.67, 8.604)]:
+        y = levels[floor-1]
+        for z in [1.837, 4.876, 7.923, 10.966, 14.016]:
+            for dx in [-6.715, -3.357, 0, 3.357, 6.715]:
+                yield emitter(908-z/.0755468, y+3.316, start+(centre+dx)/.07315,
+                              8.988 if z < 14 else 8.474, .214, 1.31)
+    for offset in [0, 7.7435]:
+        for z in [1.872, 5.872]:
+            for x in [1.79, 4.835, 7.881, 10.926]:
+                yield emitter(908-(offset+z)/.0755468, levels[3]+3.036,
+                              1055.4+x/.07315, 9.393, .218, 1.399)
     # E5. Long suspended strips above the open Sedra design bays.
     for u in [64, 132, 197, 251]:
         for v in [98, 169, 231, 299, 367, 432, 508]:
