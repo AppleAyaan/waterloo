@@ -1,6 +1,7 @@
 import { Color, SkinnedMesh } from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
-import { actorId, actors, dyes, fabrics } from "./appearance.js";
+import { actorId, actors, dyes, fabrics, outfitId } from "./appearance.js";
+import { fitCollar, fitOutfit } from "./wardrobe.js";
 
 // Preserve the lightness of seams, contact shadows and fold highlights
 // from each clothing scan. Never tint eyes, skin, hair, denim or footwear.
@@ -65,6 +66,7 @@ export function actorLibrary(local, choice, load, phone = false) {
         joints.some((b, i) => bones[i].name !== b.name)
       )
         throw Error("Incompatible actor skeleton " + id);
+      fitCollar(mesh.geometry, id >> 1);
     }
     ready.set(id, skins);
   }
@@ -103,6 +105,26 @@ export function actorLibrary(local, choice, load, phone = false) {
     else queue.unshift(key);
     pump();
   }
+  // Reuse a fitted pair across all colours, room slots and preview changes.
+  const fitted = new Map();
+  function surfaces(look, high) {
+    const face = actorId(look) * 2 + Number(!high);
+    const outfit = outfitId(look) * 2 + Number(!high);
+    request(face);
+    if (face === outfit)
+      return ready.get(face) ?? ready.get(face ^ 1) ?? originals;
+    request(outfit);
+    // Prefer a matching pair. If one download failed the two resolutions
+    // can still share a skeleton and join along the same neck planes.
+    const fallback = !ready.has(face) || !ready.has(outfit);
+    const a = fallback && ready.has(face ^ 1) ? face ^ 1 : face;
+    const b = fallback && ready.has(outfit ^ 1) ? outfit ^ 1 : outfit;
+    if (!ready.has(a) || !ready.has(b)) return ready.get(a) ?? originals;
+    const key = a * actors.length * 2 + b;
+    if (!fitted.has(key))
+      fitted.set(key, fitOutfit(ready.get(a), ready.get(b), outfitId(look)));
+    return fitted.get(key);
+  }
   function make(look, near = false) {
     const scene = clone(local.scene);
     const cloned = parts(scene);
@@ -114,12 +136,9 @@ export function actorLibrary(local, choice, load, phone = false) {
       high = near,
       views = [];
     function detail(range, style = look) {
-      const id = actorId(style),
-        value = style % dyes;
+      const value = style % dyes;
       high = range < (phone ? 8 : 14) + (high ? 3 : 0);
-      const key = id * 2 + Number(!high);
-      request(key);
-      const target = ready.get(key) ?? ready.get(key ^ 1) ?? originals;
+      const target = surfaces(style, high);
       if (target === current && colour === value) return;
       colour = value;
       current = target;
@@ -151,15 +170,16 @@ export function actorLibrary(local, choice, load, phone = false) {
     detail(near ? 0 : 100);
     return { scene, animations: local.animations, detail };
   }
-  function available(look) {
-    const key = actorId(look) * 2;
-    if (ready.has(key) || ready.has(key + 1)) return true;
-    request(key + 1);
+  function loaded(id) {
+    if (ready.has(2 * id) || ready.has(2 * id + 1)) return true;
+    request(2 * id + 1);
     return false;
   }
   return {
     make,
-    available,
+    available(look) {
+      return loaded(actorId(look)) && loaded(outfitId(look));
+    },
     bind(fn) {
       register = fn;
     },

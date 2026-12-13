@@ -2,6 +2,8 @@ import {
   actors,
   dyes,
   actorId,
+  appearance,
+  outfitId,
   randomLook,
   fabrics,
   outerwear,
@@ -10,7 +12,6 @@ import { cleanName } from "./session.js";
 import { studio } from "./studio.js";
 import "./start.css";
 
-const originalColours = ["#445d61", "#b84336", "#d4b98b", "#bcbea4"];
 const icon = (d) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
@@ -24,18 +25,24 @@ export function startScreen({ name, look }, game, done) {
         <h2>Create your character</h2>
         <label for="player-name">Display name</label>
         <input id="player-name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Your name" aria-describedby="name-hint" required>
-        <small id="name-hint">Visible to other players</small>
+        <small id="name-hint" aria-live="polite">Visible to other players</small>
         <fieldset>
           <legend>Character <output></output></legend>
           <div class="portraits">${actors
             .map(
               (_, i) => `
-            <button type="button" aria-label="${outerwear[i]}" title="${outerwear[i]}">
+            <button type="button" aria-label="Character ${i + 1}">
               ${i + 1}<canvas width="160" height="160" hidden></canvas>
             </button>`,
             )
             .join("")}</div>
         </fieldset>
+        <div class="outfits">
+          <label for="outfit">Outfit</label>
+          <button type="button" aria-label="Previous outfit">${icon("M15 5l-7 7 7 7")}</button>
+          <select id="outfit">${outerwear.map((item) => `<option>${item.name}</option>`).join("")}</select>
+          <button type="button" aria-label="Next outfit">${icon("M9 5l7 7-7 7")}</button>
+        </div>
         <fieldset>
           <legend>Colour <output></output></legend>
           <div class="swatches">${fabrics
@@ -67,6 +74,8 @@ export function startScreen({ name, look }, game, done) {
     hint = form.querySelector("small"),
     [who, tone] = form.querySelectorAll("output"),
     characters = form.querySelectorAll(".portraits button"),
+    outfit = form.querySelector("select"),
+    [prev, next] = form.querySelectorAll(".outfits button"),
     colours = form.querySelectorAll(".swatches button"),
     [shuffle, play] = form.querySelectorAll(".actions button"),
     [left, zoom, right] = form.querySelectorAll(".turntable button"),
@@ -83,24 +92,44 @@ export function startScreen({ name, look }, game, done) {
         : "Visible to other players";
     play.disabled = invalid || !loading.hidden;
   }
+  let waiting;
   function select(next) {
     look = next;
     const id = actorId(look),
       dye = look % dyes;
-    who.textContent = outerwear[id];
+    who.textContent = id + 1 + " / " + actors.length;
+    outfit.selectedIndex = outfitId(look);
     tone.textContent = fabrics[dye][0];
-    colours[0].style.setProperty("--fabric", originalColours[id]);
+    colours[0].style.setProperty(
+      "--fabric",
+      outerwear[outfit.selectedIndex].colour,
+    );
     characters.forEach((el, i) => el.setAttribute("aria-pressed", i === id));
     colours.forEach((el, i) => el.setAttribute("aria-pressed", i === dye));
     loading.hidden = game.cast.available(look);
+    waiting = 0;
+    loading.textContent = "Loading character…";
     validate();
   }
   characters.forEach(
-    (el, i) => (el.onclick = () => select(i * dyes + (look % dyes))),
+    (el, i) =>
+      (el.onclick = () => select(appearance(i, outfitId(look), look % dyes))),
   );
   colours.forEach(
-    (el, i) => (el.onclick = () => select(actorId(look) * dyes + i)),
+    (el, i) =>
+      (el.onclick = () => select(appearance(actorId(look), outfitId(look), i))),
   );
+  const dress = (i) =>
+    select(
+      appearance(
+        actorId(look),
+        (i + outerwear.length) % outerwear.length,
+        look % dyes,
+      ),
+    );
+  prev.onclick = () => dress(outfit.selectedIndex - 1);
+  next.onclick = () => dress(outfit.selectedIndex + 1);
+  outfit.onchange = () => dress(outfit.selectedIndex);
   shuffle.onclick = () => select(randomLook(look));
   left.onclick = () => preview.turn(-Math.PI / 4);
   right.onclick = () => preview.turn(Math.PI / 4);
@@ -135,10 +164,18 @@ export function startScreen({ name, look }, game, done) {
     done(chosen, look);
   };
   select(look);
+  if (matchMedia("(pointer: fine)").matches) input.focus();
   return (dt) => {
-    if (!loading.hidden && game.cast.available(look)) {
-      loading.hidden = true;
-      validate();
+    if (!loading.hidden) {
+      if (game.cast.available(look)) {
+        loading.hidden = true;
+        validate();
+      } else {
+        waiting += dt;
+        if (waiting > 8 && waiting - dt <= 8)
+          loading.textContent =
+            "Still loading. Try another character or outfit.";
+      }
     }
     preview.draw(dt, look);
   };

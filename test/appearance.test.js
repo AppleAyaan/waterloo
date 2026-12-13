@@ -7,8 +7,11 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import {
   actorId,
+  appearance,
+  outfitId,
   actors,
   dyes,
+  outerwear,
   randomLook,
   crowdLooks,
   validLook,
@@ -20,7 +23,24 @@ import { groundY, Player } from "../src/motion.js";
 import { studentPose } from "../src/pose.js";
 import { pedestrianPaths } from "../src/pedestrian-paths.js";
 import { offlineWorld } from "../scripts/offline-world.mjs";
-test("A new session draws a different actor, an appearance survives travel, and the room cannot pick an external asset", () => {
+test("Every outfit and dye round trips and the original profile IDs keep their clothes", () => {
+  const ids = new Set();
+  for (const i of actors.keys()) {
+    for (const j of outerwear.keys()) {
+      for (let dye = 0; dye < dyes; dye++) {
+        const look = appearance(i, j, dye);
+        assert.ok(validLook(look));
+        assert.equal(actorId(look), i);
+        assert.equal(outfitId(look), j);
+        assert.equal(look % dyes, dye);
+        if (i === j) assert.equal(look, i * 6 + dye);
+        ids.add(look);
+      }
+    }
+  }
+  assert.equal(ids.size, 96);
+});
+test("Shuffle changes actor, travel keeps the look, and the room cannot pick an external asset", () => {
   const p = new Player();
   for (let i = 0; i < lookCount; i++) {
     for (const r of [0, 0.267, 0.79, 0.9999]) {
@@ -159,4 +179,98 @@ test("Packed close and distant characters can switch mesh without changing the l
     }
   }
   assert.equal(requests.length, new Set(requests).size);
+});
+
+// Every edge that crosses or follows the new neck seam has a matching
+// edge in the opposite direction, even after animation and across UV seams.
+function closedNeck(mesh) {
+  const {
+    index,
+    attributes: { position },
+  } = mesh.geometry;
+  const edges = new Map(),
+    ids = new Map(),
+    v = new Vector3();
+  function point(i) {
+    if (!ids.has(i)) {
+      mesh.getVertexPosition(i, v);
+      ids.set(
+        i,
+        v
+          .toArray()
+          .map((n) => Math.round(n * 1e5))
+          .join(","),
+      );
+    }
+    return ids.get(i);
+  }
+  for (let n = 0; n < index.count; n += 3) {
+    for (let j = 0; j < 3; j++) {
+      const a = index.array[n + j],
+        b = index.array[n + ((j + 1) % 3)];
+      if (
+        Math.abs(position.getY(a) - 0.601) > 0.01201 &&
+        Math.abs(position.getY(b) - 0.601) > 0.01201
+      )
+        continue;
+      const x = point(a),
+        y = point(b);
+      if (x === y) continue;
+      if (!edges.delete(y + "/" + x)) edges.set(x + "/" + y, true);
+    }
+  }
+  assert.ok(ids.size > 32);
+  assert.equal(edges.size, 0, "Open edge " + edges.keys().next().value);
+}
+
+test("Every mixed outfit keeps the wearer's skin, hair and eyes with a closed neck while moving at both detail levels", async () => {
+  const files = new Map();
+  for (const name of actors.flat()) files.set(name, await rig(name));
+  const cast = actorLibrary(files.get("student"), 0, (name) => files.get(name));
+  const body = cast.make(0, true);
+  const meshes = (root) => {
+    const out = [];
+    root.traverse((o) => {
+      if (o.isSkinnedMesh) out.push(o);
+    });
+    return out;
+  };
+  const player = new Player();
+  player.place(0, 0, 0);
+  const update = studentPose(body, player);
+  for (const i of actors.keys())
+    for (const j of outerwear.keys()) {
+      if (i === j) continue;
+      for (const lod of [0, 1]) {
+        const style = appearance(i, j, 0);
+        const range = lod ? 45 : 0;
+        body.detail(range, style);
+        await setImmediate();
+        body.detail(range, style);
+        const [skin, clothes, hair] = meshes(body.scene);
+        const [face, trim] = meshes(files.get(actors[i][lod]).scene);
+        const [outfit] = meshes(files.get(actors[j][lod]).scene);
+        assert.equal(skin.material, face.material);
+        assert.equal(clothes.material, outfit.material);
+        assert.equal(hair.geometry, trim.geometry);
+        assert.equal(skin.skeleton, hair.skeleton);
+        assert.equal(skin.skeleton, clothes.skeleton);
+        assert.ok(!skin.geometry.hasAttribute("_cloth"));
+        assert.ok(clothes.geometry.hasAttribute("_cloth"));
+        for (const state of ["walk", "run"]) {
+          player.change(state);
+          player.speed = state === "walk" ? 1.8 : 4.8;
+          player.stride += 0.32;
+          update(0.15);
+          body.scene.updateMatrixWorld(true);
+          closedNeck(skin);
+        }
+        body.detail(range, style + 1);
+        const [reused, dyed] = meshes(body.scene);
+        assert.equal(reused, skin);
+        assert.equal(reused.material, face.material);
+        assert.equal(dyed.geometry, clothes.geometry);
+        assert.notEqual(dyed.material, outfit.material);
+      }
+    }
 });

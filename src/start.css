@@ -6,7 +6,7 @@ body.choosing #hud {
   inset: 0;
   display: grid;
   grid-template-columns: clamp(400px, 40vw, 600px) 1fr;
-  --gap: clamp(20px, 4vh, 40px);
+  --gap: clamp(16px, 3vh, 35px);
 }
 #start .settings {
   background: #12181c;
@@ -19,9 +19,6 @@ body.choosing #hud {
 #start .sheet {
   margin: auto;
   width: min(100%, 390px);
-}
-#start .word {
-  color: #fff;
 }
 #start h2 {
   font-size: clamp(34px, 3.6vw, 46px);
@@ -128,12 +125,10 @@ body.choosing #hud {
 #start .swatches svg {
   visibility: hidden;
   stroke-width: 3;
+  filter: drop-shadow(0 1px 2px #0007);
 }
 #start .swatches button[aria-pressed="true"] svg {
   visibility: visible;
-}
-#start .swatches svg {
-  filter: drop-shadow(0 1px 2px #0007);
 }
 #start .actions {
   margin-top: calc(var(--gap) + 8px);
@@ -191,6 +186,31 @@ body.choosing #hud {
   place-items: center;
   color: #12181c;
 }
+#start .outfits {
+  display: grid;
+  grid-template-columns: 1fr 42px minmax(110px, 40%) 42px;
+  align-items: center;
+  margin-top: var(--gap);
+}
+#start .outfits button {
+  height: 42px;
+}
+#start select {
+  appearance: none;
+  font: inherit;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+  background: none;
+  color: var(--gold);
+  border: 0;
+  padding: 8px 0;
+}
+#start option {
+  background: #12181c;
+  color: white;
+}
+
 @media (max-width: 740px) and (orientation: portrait) {
   #start {
     grid-template-columns: 1fr;
@@ -201,11 +221,8 @@ body.choosing #hud {
     grid-row: 1;
   }
   #start .settings {
-    padding: 18px 7% max(18px, env(safe-area-inset-bottom));
-    max-height: 60dvh;
-  }
-  #start .word {
-    display: none;
+    max-height: 66dvh;
+    padding-inline: 7%;
   }
   #start h2 {
     font-size: 29px;
@@ -218,7 +235,7 @@ body.choosing #hud {
     max-width: 40px;
   }
 }
-@media (max-height: 680px) and (orientation: landscape) {
+@media (max-height: 700px) and (orientation: landscape) {
   #start {
     grid-template-columns: min(50vw, 400px) 1fr;
     --gap: 12px;
@@ -226,12 +243,12 @@ body.choosing #hud {
   #start .settings {
     padding: 12px 7% 12px max(7%, env(safe-area-inset-left));
   }
+}
+@media (max-height: 700px) and (orientation: landscape),
+  (max-height: 745px) and (max-width: 740px) and (orientation: portrait) {
   #start h2 {
-    margin: 0 0 8px;
     font-size: 27px;
-  }
-  #start .word {
-    display: none;
+    margin: 0 0 8px;
   }
   #start .portraits button {
     max-width: 60px;
@@ -246,7 +263,7 @@ body.choosing #hud {
     padding: 8px;
     margin: 0;
   }
-  #start label {
+  #start label[for="player-name"] {
     position: absolute;
     clip-path: inset(50%);
   }
@@ -254,7 +271,10 @@ body.choosing #hud {
     padding-bottom: 6px;
   }
 }
-@media (max-height: 540px), (max-width: 740px) and (orientation: portrait) {
+@media (max-height: 700px), (max-width: 740px) and (orientation: portrait) {
+  #start .word {
+    display: none;
+  }
   #start .turntable {
     left: auto;
     right: max(4%, env(safe-area-inset-right));
@@ -263,13 +283,31 @@ body.choosing #hud {
     bottom: 6%;
   }
 }
-@media (max-height: 745px) and (max-width: 740px) and (orientation: portrait),
-  (max-height: 365px) and (orientation: landscape) {
-  #start {
-    --gap: 9px;
+@media (orientation: landscape) and (max-height: 450px),
+  (max-width: 740px) and (orientation: portrait) {
+  #start .outfits {
+    margin-top: calc(var(--gap) * 0.7);
+  }
+  #start .outfits button {
+    height: 35px;
+  }
+  #start .outfits + fieldset {
+    margin-top: calc(var(--gap) * 0.6);
+  }
+  #start .actions {
+    margin-top: 16px;
   }
   #start .settings {
     padding-block: 8px max(8px, env(safe-area-inset-bottom));
+  }
+}
+@media (orientation: landscape) and (max-height: 384px),
+  (max-width: 740px) and (max-height: 630px) and (orientation: portrait) {
+  #start {
+    --gap: 9px;
+  }
+  #start .swatches button {
+    max-width: 34px;
   }
   #start .portraits button {
     max-width: 50px;
@@ -277,25 +315,17 @@ body.choosing #hud {
   #start .actions button {
     height: 40px;
   }
-  #start .actions {
-    margin-top: 14px;
-  }
-  #start .swatches button {
-    max-width: 34px;
-  }
-  #start legend {
-    padding-bottom: 6px;
-  }
-  #start label {
+  #start h2 {
     position: absolute;
     clip-path: inset(50%);
   }
-  #start input {
-    padding: 7px;
-    margin: 0;
+  #start .settings {
+    font-size: 13px;
   }
-  #start h2 {
-    font-size: 24px;
-    margin: 0 0 6px;
+  #start .actions {
+    margin-top: 12px;
+  }
+  #start .outfits {
+    grid-template-columns: 1fr 36px minmax(98px, 40%) 36px;
   }
 }

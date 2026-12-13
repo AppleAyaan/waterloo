@@ -1,6 +1,6 @@
 // The room protocol carries an integer, never a client-supplied asset URL.
-// Add matching full and distant filenames together. The low bits select
-// one of the authored garment colours without changing the skin or hair.
+// Add matching full and distant filenames together. Each model supplies
+// one face and one fitted outfit in the same order.
 export const actors = [
   ["student", "walker"],
   ["player-2", "walker-2"],
@@ -9,10 +9,10 @@ export const actors = [
 ];
 // Order is part of the saved profile and multiplayer snapshot format.
 export const outerwear = [
-  "Field jacket",
-  "Ringer tee",
-  "Button-down",
-  "Sage tee",
+  { name: "Field jacket", colour: "#445d61", collar: 0 },
+  { name: "Ringer tee", colour: "#b84336", collar: 0.018, fitted: true },
+  { name: "Button-down", colour: "#d4b98b", collar: 0.012 },
+  { name: "Crew tee", colour: "#bcbea4", collar: 0.014, lift: 0.011 },
 ];
 export const fabrics = [
   ["Original", null],
@@ -23,14 +23,30 @@ export const fabrics = [
   ["Olive", "#656240"],
 ];
 export const dyes = fabrics.length;
-export const lookCount = actors.length * dyes;
+// The first 24 IDs keep the original fitted outfits. Additional blocks
+// select a different outfit relative to the same actor, without migrating saves.
+const block = actors.length * dyes;
+export const lookCount = block * outerwear.length;
 export const validLook = (n) => Number.isInteger(n) && n >= 0 && n < lookCount;
-export const actorId = (look) => Math.floor(look / dyes);
+export const actorId = (look) => Math.floor((look % block) / dyes);
+export const outfitId = (look) =>
+  (actorId(look) + Math.floor(look / block)) % outerwear.length;
+export function appearance(actor, outfit, dye) {
+  return (
+    ((outfit - actor + outerwear.length) % outerwear.length) * block +
+    actor * dyes +
+    dye
+  );
+}
 export function randomLook(previous = -1, random = Math.random) {
   const avoid = validLook(previous) && actors.length > 1;
   let id = Math.floor(random() * (actors.length - Number(avoid)));
   if (avoid && id >= actorId(previous)) id++;
-  return id * dyes + Math.floor(random() * dyes);
+  return appearance(
+    id,
+    Math.floor(random() * outerwear.length),
+    Math.floor(random() * dyes),
+  );
 }
 
 export function savedProfile() {

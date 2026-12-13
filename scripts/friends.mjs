@@ -1,4 +1,5 @@
 import { startGame, openDoors } from "./start-game.mjs";
+import { appearance } from "../src/appearance.js";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -24,6 +25,11 @@ try {
     });
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(url);
+    if (!touch) {
+      await page.getByLabel("Character 2", { exact: true }).click();
+      await page.locator("#outfit").selectOption({ label: "Button-down" });
+      await page.getByLabel("Olive", { exact: true }).click();
+    }
     await startGame(page, touch ? "Sam" : "Alex");
     return page;
   }
@@ -64,11 +70,22 @@ try {
   const debug = await b.evaluate(() => !!window.debugGame);
   if (debug) {
     await b.waitForFunction(
-      () => {
+      (look) => {
         const peer = Array.from(debugGame.network.peers.values())[0];
-        return peer?.pose?.root.visible && peer.z < -58.5;
+        if (
+          peer?.name !== "Alex" ||
+          peer.samples.at(-1)?.data[10] !== look ||
+          !peer.pose?.root.visible ||
+          peer.z >= -58.5
+        )
+          return false;
+        let parts = 0;
+        peer.pose.avatar.traverse((o) => {
+          if (o.isSkinnedMesh) parts++;
+        });
+        return parts === 3;
       },
-      null,
+      appearance(1, 2, 5),
       { timeout: 7000 },
     );
   }

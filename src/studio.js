@@ -43,18 +43,30 @@ export function studio({ renderer, avatar, pose, cast }, stage, portraits) {
     for (const [i, portrait] of portraits.entries()) {
       if (portrait.hidden && cast.available(i * dyes)) {
         avatar.detail(100, i * dyes);
-        const size = portrait.width / renderer.getPixelRatio();
-        renderer.setViewport(0, 0, size, size);
+        const size = portrait.width,
+          logical = size / renderer.getPixelRatio();
+        renderer.setViewport(0, 0, logical, logical);
         frame(0.87, 1.56, 1);
         portrait
           .getContext("2d")
-          .drawImage(canvas, 0, canvas.height - 160, 160, 160, 0, 0, 160, 160);
+          .drawImage(
+            canvas,
+            0,
+            canvas.height - size,
+            size,
+            size,
+            0,
+            0,
+            size,
+            size,
+          );
         portrait.hidden = false;
       }
     }
     avatar.detail(0, look);
     root.rotation.y = angle;
     const rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
     renderer.setViewport(
       rect.left,
       innerHeight - rect.bottom,

@@ -14,7 +14,8 @@
     "mobile": "node scripts/mobile.mjs",
     "stream": "node scripts/stream.mjs",
     "verify": "node scripts/verify.mjs",
-    "friends": "node scripts/friends.mjs"
+    "friends": "node scripts/friends.mjs",
+    "creator": "node scripts/creator.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",

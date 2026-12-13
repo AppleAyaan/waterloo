@@ -1,8 +1,8 @@
 # Waterloo
 
-[Play at waterloo.hanzpo.com](https://waterloo.hanzpo.com). A solo or multiplayer WebGL 2 walk through the University of Waterloo and University Plaza. The map uses metres and is rotated to match the main academic buildings.
+[Play at waterloo.hanzpo.com](https://waterloo.hanzpo.com). A multiplayer WebGL 2 walk through the University of Waterloo and University Plaza. The map uses metres and is rotated to match the main academic buildings.
 
-Start at the Davis Centre. Walk straight toward the red entrance structure to find a Lime. Continue on foot through the red canopy to enter the main hall. Tim Hortons and the two library entrances are on your left. Both Tutte Way entrances and the café wing connect to the hall. The open stairs along both glass walls lead to the upper galleries. At the first landing, turn off the stairs onto the second floor. Follow the west gallery past the library and take corridor 2831 to the Chemistry 2 bridge. Use the map to set a waypoint or travel directly to a landmark. For lunch, enter Lazeez in University Plaza and walk up to the counter. Prices, wallet credits and sprint bonuses are game mechanics. State lasts until reload.
+Choose a display name, character, outfit and colour, then press **Play** to join the campus. Start at the Davis Centre. Walk straight toward the red entrance structure to find a Lime. Continue on foot through the red canopy to enter the main hall. Tim Hortons and the two library entrances are on your left. Both Tutte Way entrances and the café wing connect to the hall. The open stairs along both glass walls lead to the upper galleries. At the first landing, turn off the stairs onto the second floor. Follow the west gallery past the library and take corridor 2831 to the Chemistry 2 bridge. Use the map to set a waypoint or travel directly to a landmark. For lunch, enter Lazeez in University Plaza and walk up to the counter. Prices, wallet credits and sprint bonuses are game mechanics. State lasts until reload.
 
 | Control        | On foot                      | Scooter                       |
 | -------------- | ---------------------------- | ----------------------------- |
@@ -25,7 +25,9 @@ Use **W** to accelerate, **A/D** to steer and **Space** to brake. Hold **S** to 
 
 ## People
 
-Each new game picks one of [four MakeHuman characters](docs/character-references.md) and one of six clothing colours. Reloading in the same tab picks another character. Your appearance stays the same when you travel, enter a building or join friends. People on campus use the same wardrobe. The far models keep the same underlying skeleton so a change in detail preserves the pose and stride.
+Pick any of the [four MakeHuman characters](docs/character-references.md) and dress them in a field jacket, ringer tee, button-down or crew tee. Each outfit has its original fabric and five dyes. Drag the preview or use the arrows to turn, use the magnifier for a close-up, or shuffle to try a new combination. Play saves your name and appearance in this browser. You can change them the next time you visit.
+
+Other players see your display name and outfit. Names can be up to 16 characters and may include letters, numbers, spaces, periods, underscores, apostrophes and hyphens. The game waits for you to press Play before it connects, including when you open a private invite.
 
 Face a nearby pedestrian or friend and press **Q** or tap **Punch**. Your hands alternate and return to your current movement. A person in reach reacts briefly. The gesture has no health or inventory effect.
 
@@ -109,9 +111,9 @@ Walk through the first set of doors from Ring Road. Turn left inside the vestibu
 
 ## Play with friends
 
-Open Pause → Play with friends → Copy invite link. Share the link with up to seven friends. The name beside your location is your temporary callsign. Blue-green diamonds on the radar show your group. Use the group button to copy the link or leave. Anyone with the invite can join, so treat it as private.
+Play joins the public campus by default. To play privately, open Pause → Create private room, then open Pause again and choose Copy invite link. Share it with up to seven friends. Anyone with the invite can join. Leave private room returns you to the public campus.
 
-By default the browser runs solo. Each invite connects to a separate Cloudflare Durable Object over WebSockets. The room relays position, floor, movement, waves and scooter poses, and provides a common clock for the ION. Avatars are visible to each other in the same space. Shopping, cash, parked scooters and ambient characters remain local. Each client controls its own movement. The server checks packet bounds and rate, without simulating physics or competitive play. No external account or voice chat is required.
+Each invite connects to a separate Cloudflare Durable Object over WebSockets. The room relays position, floor, movement, waves and scooter poses, and provides a common clock for the ION. Avatars are visible to each other in the same space. Shopping, cash, parked scooters and ambient characters remain local. Each client controls its own movement. The server checks packet bounds and rate, without simulating physics or competitive play. No external account or voice chat is required.
 
 ## Campus art
 
@@ -132,10 +134,11 @@ npm run dev
 
 Run `npm test` for the offline checks, including walks through the campus in both directions with moving doors and the full collision map. These run in Node without a renderer.
 
-Use a second terminal for the optional browser checks. The browser check expects Chrome and a running dev server. Set URL to test a deployed build. ONLY=LZ,MC limits the building visits.
+Use a second terminal for the optional browser checks. The browser check expects Chrome and a running dev server. Set `URL` to use a different server. The creator, mobile, friends and play checks can also run against a deployed build. The scene inspection checks require the dev server. `ONLY=LZ,MC` limits the building visits in the play check.
 
 ```sh
 npm test
+npm run creator
 npm run play
 npm run verify
 npm run mobile

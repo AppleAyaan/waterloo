@@ -1242,7 +1242,6 @@ async function init() {
   $("party").onclick = pause;
   avatar = cast.make(p.appearance, true);
   pose = human(scene, avatar, p);
-  walkers = crowd(world.group, cast, p, mobileGraphics);
   wash = bounce(scene);
   cast.bind(wash.register);
   cast.preload();
@@ -1291,6 +1290,7 @@ async function init() {
     (name, look) => {
       saveProfile(name, look);
       p.appearance = look;
+      walkers = crowd(world.group, cast, p, mobileGraphics);
       choosing = null;
       network.join(name);
     },
