@@ -22,7 +22,7 @@ test("The west entrance of the library reaches 0815 on the same walking surface"
     [202.91, -97.48],
     [195.9, -97.48, basement],
   ]));
-test("The east opening leads through 0816 to the lower W Print station", () =>
+test("The east aisle beside 0816 stays clear at the column and in the former printer footprint", () =>
   walk([
     [223.438, -111.25, upper],
     [223.438, -97.48],
@@ -33,6 +33,10 @@ test("The east opening leads through 0816 to the lower W Print station", () =>
     [234.23, -106.917],
     [232.61, -106.91],
     [232.61, -107.871],
+    [231.103, -107.859, basement],
+    [231.153, -107.048, basement],
+    [231.66, -107.048, basement],
+    [231.66, -106.683, basement],
   ]));
 test("The two public flights connect via the south aisle", () =>
   walk([

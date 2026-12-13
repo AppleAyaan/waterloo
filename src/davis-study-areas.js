@@ -1,5 +1,5 @@
 import * as T from "three";
-import { PI, textures as t } from "./build";
+import { PI } from "./build";
 import { basement } from "./davis-basement-floor.js";
 import { pane, vinyl } from "./door-joinery";
 
@@ -170,69 +170,6 @@ function groupTables(b, actions) {
   b.box(198.526, 0.834, -115.938, 3.313, 0.026, 0.113, 0xb3b1ac);
 }
 
-function printer(b) {
-  // Shelf-style output tray, angled control and a separate reader to
-  // the right. The campus W Print training clip shows all three.
-  const x = 231.103,
-    z = -107.859;
-  const panel = (u, y, v, w, h, d, c, tilt = 0, m) =>
-    b.box(x + v, y, z - u, w, h, d, c, PI / 2, tilt, 0, m);
-  panel(0, 0.092, 0, 0.705, 0.163, 0.652, charcoal);
-  panel(0, 0.394, 0, 0.751, 0.54, 0.702, 0xe1e1da);
-  panel(0, 0.451, 0.344, 0.711, 0.498, 0.044, 0x343736);
-  for (const h of [0.298, 0.449, 0.594]) {
-    panel(0, h, 0.372, 0.668, 0.138, 0.027, 0x494e4d);
-    panel(0, h + 0.033, 0.389, 0.381, 0.023, 0.012, 0x202526);
-  }
-  panel(0, 0.714, 0.142, 0.807, 0.083, 0.565, 0x373837);
-  panel(0, 0.723, 0.42, 0.716, 0.048, 0.214, 0x282928);
-  panel(0, 0.768, 0.394, 0.338, 0.009, 0.26, 0xd6d2c7);
-  for (const s of [-1, 1]) {
-    panel(s * 0.329, 0.853, -0.09, 0.085, 0.312, 0.526, 0xa7a9a5);
-    panel(s * 0.329, 0.902, 0.203, 0.085, 0.154, 0.16, 0x343638);
-  }
-  panel(0, 0.912, -0.163, 0.696, 0.136, 0.277, 0x252729);
-  panel(0, 1.012, -0.019, 0.791, 0.148, 0.711, 0xe6e3da);
-  panel(0, 1.113, -0.037, 0.767, 0.074, 0.659, 0x373938);
-  panel(-0.072, 1.157, -0.174, 0.497, 0.044, 0.364, 0x90928d, -0.138);
-  panel(-0.241, 1.203, -0.148, 0.12, 0.107, 0.343, 0xd9d9d3);
-  for (const side of [-1, 1])
-    panel(0.012 + side * 0.101, 1.175, -0.16, 0.028, 0.057, 0.254, charcoal);
-  panel(0.061, 0.962, 0.365, 0.324, 0.169, 0.063, 0x28292b, -0.62);
-  panel(0.061, 0.984, 0.39, 0.273, 0.124, 0.023, 0x95b6ca, -0.62, t.sidelight);
-  panel(0.277, 0.973, 0.369, 0.079, 0.133, 0.048, 0x222326, -0.62);
-  panel(0.166, 1.069, 0.383, 0.018, 0.01, 0.016, 0x4860e9);
-  b.walls.rect(x + 0.08, z, 0.943, 0.793, false);
-  b.contact(x, z, 1.591, 1.463, 0.008);
-  // Return work surface and wall sign, viewed on the way out to the
-  // journal ranges. The room behind this enclosure stays closed.
-  b.box(230.925, 0.828, -106.693, 0.754, 0.054, 1.228, ash);
-  b.box(230.627, 0.491, -106.693, 0.162, 0.667, 1.147, steel);
-  b.walls.rect(230.933, -106.693, 0.751, 1.223, false);
-  b.box(230.533, 0.892, -107.157, 0.083, 1.783, 2.399, 0xd2d0ca);
-  b.box(230.595, 1.468, -107.851, 0.051, 0.425, 0.733, 0x181b1c);
-  b.panel(
-    230.627,
-    1.468,
-    -107.851,
-    0.731,
-    0.418,
-    PI / 2,
-    (g, w, h) => {
-      g.fillStyle = "#1f2528";
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = "#ffc812";
-      g.fillRect(w * 0.08, h * 0.783, w * 0.841, h * 0.063);
-      g.fillStyle = "#edf0ee";
-      g.font = "bold 49px Arial";
-      g.fillText("W PRINT", w * 0.076, h * 0.397);
-      g.font = "bold 21px Arial";
-      g.fillText("SELF-SERVE", w * 0.083, h * 0.642);
-    },
-    256,
-  );
-}
-
 function studySigns(b) {
   const plates = [];
   for (const [x, z, a, group] of [
@@ -400,7 +337,6 @@ function lounge(b, actions) {
 }
 export function studyAreas(b, actions) {
   groupTables(b, actions);
-  printer(b);
   studySigns(b);
   lounge(b, actions);
 }

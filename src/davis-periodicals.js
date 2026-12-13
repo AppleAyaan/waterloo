@@ -222,7 +222,7 @@ export function periodicals(b) {
     run(x, -100.786, -96.775);
     run(x, -105.788, -101.736);
   }
-  // North ranges. The short ones flank the east printer station.
+  // North ranges. Leave the east cross-aisle open beside the column.
   for (const x of [206.209, 207.659, 213.457, 214.826, 220.624, 222.073])
     run(x, -116.623, -107.569);
   for (const x of [208.9, 216.235, 223.57]) {
