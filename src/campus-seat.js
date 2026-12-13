@@ -1,10 +1,11 @@
+import { pavilionSeatNear } from "./gathering.js";
 import { arenaSeatNear } from "./pac-court-floor.js";
 import { delta } from "./motion.js";
 
 function blend(f) {
   return f <= 0 ? 0 : f >= 1 ? 1 : f * f * (3 - 2 * f);
 }
-export function courtSeat(p) {
+export function seatNear(p) {
   if (
     p.indoor ||
     p.board ||
@@ -14,19 +15,20 @@ export function courtSeat(p) {
     p.air ||
     p.seated ||
     p.action ||
+    p.vault ||
     p.speed > 2.8
   )
     return;
-  return arenaSeatNear(p.x, p.z, p.y);
+  return pavilionSeatNear(p.x, p.z, p.y) ?? arenaSeatNear(p.x, p.z, p.y);
 }
 
 // Rotate in the aisle first, then lower the hips onto the cushion. Reverse
 // from the current phase on a second press, even partway through sitting.
-export function sitCourt(p) {
-  const target = courtSeat(p);
+export function takeSeat(p) {
+  const target = seatNear(p);
   if (!target) return;
   p.seated = {
-    kind: "bleachers",
+    kind: "campus",
     target,
     origin: [p.x, p.z, p.y],
     angle: p.angle,
@@ -38,9 +40,9 @@ export function sitCourt(p) {
   return true;
 }
 
-export function standCourt(p) {
+export function leaveSeat(p) {
   const seat = p.seated;
-  if (seat?.kind !== "bleachers" || seat.leaving) return;
+  if (seat?.kind !== "campus" || seat.leaving) return;
   seat.leaving = true;
   if (seat.t >= 1) {
     seat.origin = seat.target.approach;
@@ -50,7 +52,7 @@ export function standCourt(p) {
 
 export function advanceSeat(p, dt, input) {
   const seat = p.seated;
-  if (seat.t === 1 && Math.hypot(input.x, input.y) > 0.34) standCourt(p);
+  if (seat.t === 1 && Math.hypot(input.x, input.y) > 0.34) leaveSeat(p);
   const { target, origin, leaving } = seat;
   const phase = (seat.t = Math.min(
     1,
@@ -64,4 +66,9 @@ export function advanceSeat(p, dt, input) {
   p.seatBlend = blend((phase - 0.37) / 0.63);
   p.y = origin[2] + (target.y - origin[2]) * p.seatBlend;
   if (phase === 0 && leaving) p.seated = null;
+}
+
+export function gatheringName(x, z) {
+  if ((x - 8) ** 2 + (z + 206) ** 2 <= 8.601 ** 2)
+    return "Skén:nen Tsi Nón:we Tewaya’taróroks";
 }

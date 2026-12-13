@@ -23,7 +23,8 @@ import { installStudent } from "./student-centre";
 import { studentLocation } from "./student-floor.js";
 import { recreation } from "./pac-service";
 import { arenaHeight } from "./pac-court-floor.js";
-import { courtSeat, sitCourt, standCourt, advanceSeat } from "./pac-seat.js";
+import { gatheringName } from "./campus-seat.js";
+import { seatNear, takeSeat, leaveSeat, advanceSeat } from "./campus-seat.js";
 import { installPAC } from "./pac-hall";
 import { pacLocation, pacCeiling } from "./pac-entry.js";
 import { plantBanks } from "./creek-planting";
@@ -443,10 +444,10 @@ function proximity() {
   const counter = !interior && coffee?.label();
   if (p.tap) {
     // Complete the reach before offering a second interaction.
-  } else if (p.seated?.kind === "bleachers") {
-    if (!p.seated.leaving) offer("Stand up", () => standCourt(p));
-  } else if (courtSeat(p)) {
-    offer("Sit down", () => sitCourt(p));
+  } else if (p.seated?.kind === "campus") {
+    if (!p.seated.leaving) offer("Stand up", () => leaveSeat(p));
+  } else if (seatNear(p)) {
+    offer("Sit down", () => takeSeat(p));
   } else if (counter) {
     offer(counter, coffee.interact);
   } else if (validator) {
@@ -854,7 +855,7 @@ function view(dt, now) {
     if (p.car) pitch = damp(pitch, 0.302, 4.5, dt);
   }
   if (
-    p.seated?.kind === "bleachers" &&
+    p.seated?.kind === "campus" &&
     !p.seated.leaving &&
     p.seated.t < 1 &&
     orbit === null
@@ -912,7 +913,7 @@ function view(dt, now) {
   if (trip) r *= 1 - trip.inside;
   const ty =
     p.y -
-    (p.seated?.kind === "bleachers" ? p.seatBlend * 0.441 : 0) +
+    (p.seated?.kind === "campus" ? p.seatBlend * 0.441 : 0) +
     (p.car ? 1.23 : 1.23 + p.ride * 0.15 + Math.max(-pitch, 0) * r);
   pose.avatar.visible = r > 0.69;
   camera.position.set(
@@ -1126,6 +1127,7 @@ function hud() {
     fedLocation(p.x, p.z) ||
     engineeringLocation(p.x, p.z, p.y) ||
     lotBLocation(p.x, p.z) ||
+    gatheringName(p.x, p.z) ||
     (mcDoors.some((d) => distance(d, p) < 8) && byId.MC.name) ||
     ((near.store || near.id === "LZ") &&
       distance(p, near) > 3.52 &&
@@ -1200,7 +1202,7 @@ function frame(now) {
     if (libraryHall.lift.moving) libraryHall.lift.advance(p, fixed);
     else if (davisLift.moving) davisLift.advance(p, fixed);
     else if (p.tap) advanceTap(p, fixed, groundY, acceptPass);
-    else if (p.seated?.kind === "bleachers") advanceSeat(p, fixed, input);
+    else if (p.seated?.kind === "campus") advanceSeat(p, fixed, input);
     else if (p.car) world.fleet.step(p, input, fixed);
     else p.step(fixed, input, yaw, active.walls, !!interior);
     const kind = p.action;

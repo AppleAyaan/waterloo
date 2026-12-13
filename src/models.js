@@ -2,6 +2,7 @@ import { visionNames, visionGlass } from "./vision-glass.js";
 import { asset } from "./asset.js";
 import { finishPlaza } from "./plaza-finishes";
 import { graphiteFloor } from "./woodbridge-finish";
+import { gatheringFinish } from "./gathering-finish";
 import { workshopVinyl } from "./workshop-vinyl";
 import { printedGlass } from "./engineering-glass";
 import { snackDisplay } from "./snack-display";
@@ -575,6 +576,7 @@ export async function loadModels(
           o.material.envMapIntensity = 0.807;
         }
         if (name === "Gallery light") o.material.emissive.set(0xffedbf);
+        if (code === "Gathering") gatheringFinish(o, name, textures);
         if (
           code === "Plaza" ||
           code === "PH" ||

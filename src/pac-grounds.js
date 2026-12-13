@@ -256,12 +256,11 @@ quad(
   turf,
 );
 patch(-16.912, 17.98, -77.695, -75.18, paving, 3.443, 3.228, 3.186, 3.386);
-patch(-16.912, 17.98, -82.94, -77.695, turf, 0, 0, 3.228, 3.443);
+patch(-16.912, 11.811, -82.94, -77.695, turf, 0, 0, 3.265, 3.443);
 
 // Outdoor box office. The extension changed the last leg of the
 // approach. The old path continued south into the original red bank.
 patch(17.98, 22.23, -77.695, -75.18, paving, 3.228, 3.122, 3.108, 3.186);
-patch(17.98, 22.23, -82.94, -77.695, turf, 0, 0, 3.122, 3.228);
 patch(17.98, 22.23, -75.18, -56.26, paving, 3.186, 3.108, 3.192, 3.218);
 // The climbing wall runs out by almost a metre along the west facade.
 // Meet its two actual control points before turning onto the entrance strip.
@@ -280,7 +279,6 @@ quad(
   turf,
 );
 patch(22.23, 29.92, -77.695, -75.18, paving, 3.122, 3.167, 3.163, 3.108);
-patch(22.23, 29.92, -82.94, -77.695, turf, 0, 0, 3.167, 3.122);
 quad(
   [17.98, -56.26, 3.218],
   [22.23, -56.26, 3.192],
@@ -304,16 +302,54 @@ quad(
   [27.714, -35.418, lobby],
   paving,
 );
-// Descending approach from the green, clear of the SLC climbing wall.
-patch(29.92, 43.491, -82.94, -77.695, turf, 0, 0, 0.044, 3.167);
-patch(29.92, 43.491, -77.695, -75.18, paving, 3.167, 0.044, 0.044, 3.163);
+// Facing the climbing windows, the broad pool crossing fans out into
+// three walks. The higher branch runs north to BMH. The concrete strip
+// heading east meets the asphalt loop just before the first bollard.
+const corner = [17.98, -82.94, 2.176],
+  green = [17.98, -86.75, 1.544],
+  split = [25.838, -86.75, 1.981],
+  shoulder = [16.838, -91.294, 0.037],
+  landing = [18.995, -92.627, 0.037];
 quad(
-  [29.92, -75.18, 3.163],
-  [43.491, -75.18, 0.044],
-  [33.539, -73.145, 0.057],
-  [29.92, -69.869, 3.162],
+  [11.811, -82.94, 0],
+  corner,
+  [17.98, -77.695, 3.228],
+  [11.811, -77.695, 3.265],
   turf,
 );
+triangle([11.811, -82.94, 0], corner, green, turf);
+triangle([11.811, -82.94, 0], green, shoulder, turf);
+quad(shoulder, landing, split, green, paving);
+quad(landing, [25.72, -93.4, 0], [29.7, -91.95, 0], split, turf);
+quad(
+  [29.7, -91.95, 0],
+  [48.791, -91.95, 0],
+  [48.791, -86.75, 0.039],
+  split,
+  turf,
+);
+const bridge = [22.23, -82.94, 2.236],
+  inside = [27.211, -82.94, 2.301],
+  outside = [30.89, -82.94, 2.271],
+  bottom = [48.791, -82.94, 0.039];
+quad(green, split, bridge, corner, paving);
+triangle(split, inside, bridge, paving);
+triangle(split, outside, inside, paving);
+quad(split, [48.791, -86.75, 0.039], bottom, outside, paving);
+quad(corner, bridge, [22.23, -77.695, 3.122], [17.98, -77.695, 3.228], paving);
+triangle(bridge, inside, [22.23, -77.695, 3.122], paving);
+triangle(inside, [29.92, -77.695, 3.167], [22.23, -77.695, 3.122], paving);
+const nib = [35.683, -73.143, 0.059],
+  lawn = [37.81, -74.819, 0.059],
+  fold = [33.539, -73.145, 0.057];
+quad(inside, outside, lawn, nib, paving);
+quad(nib, lawn, [45.83, -65.677, 0.017], [44.124, -63.91, 0.017], paving);
+quad(outside, bottom, [48.791, -75.369, 0.014], lawn, turf);
+triangle(lawn, [48.791, -75.369, 0.014], [45.83, -65.677, 0.017], turf);
+triangle(inside, nib, [29.92, -77.695, 3.167], turf);
+triangle([29.92, -77.695, 3.167], nib, [29.92, -75.18, 3.163], turf);
+triangle([29.92, -75.18, 3.163], nib, fold, turf);
+triangle([29.92, -75.18, 3.163], fold, [29.92, -69.869, 3.162], turf);
 
 function p3(u, v, y) {
   const [x, z] = point(u, v);

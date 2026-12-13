@@ -6,7 +6,7 @@ import { laneU, lanes, pacLocation, playing } from "../src/pac-entry.js";
 import { arenaGates } from "../src/pac-court-floor.js";
 import { advanceTap, contactTime } from "../src/ion-fare.js";
 import { groundY, Player } from "../src/motion.js";
-import { advanceSeat, sitCourt, standCourt } from "../src/pac-seat.js";
+import { advanceSeat, takeSeat, leaveSeat } from "../src/campus-seat.js";
 import { arrival, byId } from "../src/places.js";
 import { walkBothWays } from "./walk.js";
 
@@ -156,19 +156,19 @@ test("The held entrance pairs lead to the playing floor and the raised small-gym
 test("A seated player can reverse into the aisle, stand using movement, or leave by map", () => {
   for (const steps of [18, 56, 121]) {
     const p = here(-9.507, -0.069, 2.411);
-    assert.ok(sitCourt(p));
+    assert.ok(takeSeat(p));
     for (let i = 0; i < steps; i++) advanceSeat(p, dt, { x: 0, y: 0 });
     assert.ok(p.seatBlend >= 0 && p.seatBlend <= 1);
     const x = p.x,
       z = p.z;
-    if (steps < 121) standCourt(p);
+    if (steps < 121) leaveSeat(p);
     advanceSeat(p, dt, { x: 1, y: 0 });
     assert.ok(Math.hypot(x - p.x, z - p.z) < 0.051);
     for (let i = 0; i < 95 && p.seated; i++) advanceSeat(p, dt, { x: 0, y: 0 });
     assert.equal(p.seated, null);
     assert.ok(!walls.blocked(p, 0.31));
     assert.ok(Math.abs(groundY(p.x, p.z, p.y) - p.y) < 0.024);
-    assert.ok(sitCourt(p));
+    assert.ok(takeSeat(p));
     p.place(...byId.PAC.walkIn, angle);
     assert.equal(p.seated, null);
     assert.equal(p.seatBlend, 0);

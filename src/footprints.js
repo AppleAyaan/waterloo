@@ -19,6 +19,9 @@ export function groundPlan(code, outline) {
   // The narrow LHI link sits above the walk up to the south EXP entrance.
   if (code === "ESC") return p.filter(([x, z]) => z >= -38.23);
   if (code === "BMH") return [p[0], ...p.slice(4)];
+  // This footprint traces the open roof on BMH Green. The pavilion has
+  // freestanding cedar columns and no enclosing wall.
+  if (!code && p[0]?.[0] === 12.8 && p[0][1] === -211.59) return [];
   if (code === "DC") {
     // The South Wing and the C2 crossing both include high links over paths.
     const main = p.filter(

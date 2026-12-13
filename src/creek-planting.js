@@ -1,5 +1,6 @@
 import { eastGrade } from "./east-grade.js";
 import { chemistryGrade } from "./chemistry-grade";
+import { gatheringPlanting } from "./gathering.js";
 import { courtPlants } from "./quantum-court";
 import { placeCopies } from "./set-dressing";
 
@@ -32,6 +33,7 @@ export function plantBanks(world, [reed, sedge, blooms, berries, rock, brush]) {
     }
   };
   railwayPond(set, brush, reed, sedge, blooms);
+  gatheringPlanting(set, sedge, blooms);
   set(
     brush,
     3.366,
