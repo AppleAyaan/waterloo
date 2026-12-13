@@ -5,7 +5,7 @@
 export const universityEdge = [975, 355];
 const north = 68.837;
 const west = 445;
-const tie = [698.37, 227.54];
+const tie = [832, 227.54];
 
 // The shoulder beyond the last surveyed streets blends back to the city
 // tiles. The zero edge on the west keeps the Laurel Trail on its old grade.

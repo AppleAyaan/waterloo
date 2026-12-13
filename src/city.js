@@ -12,7 +12,7 @@ import { parkArea, parkGrade } from "./park-grade.js";
 
 function tileHeight(x, z) {
   if (z >= 550) return parkGrade(x, z) ?? 0;
-  return x > 642 && z > 65 ? eastGrade(x, z) ?? 0 : 0;
+  return x > 642 ? eastGrade(x, z) ?? 0 : 0;
 }
 
 // Low-detail OpenStreetMap blocks, streets and land cover for the city

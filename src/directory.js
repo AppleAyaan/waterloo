@@ -689,6 +689,35 @@ shopUnit(
     "Vietnamese subs",
   ),
 );
+shopUnit(
+  "society-starbucks",
+  cafe("Starbucks", "00543b", "ffffff", "Caffè latte", "Society 145"),
+);
+// ICON 330, north to south along Phillip.
+shopUnit(
+  "icon-ohime",
+  cafe("O.Hime Cake", "f4e5cf", "653422", "Strawberry shortcake", "Pâtisserie"),
+);
+shopUnit(
+  "icon-citystyle",
+  desk("City Style Salon & Barber Shop", "202324", "f1ecde", "Salon & barber shop"),
+);
+shopUnit(
+  "icon-hotpot",
+  dine("Kuroki Shabu Shabu", "1e1b19", "f4e6ce", "Beef shabu shabu", "Vegetable hot pot", "Japanese hot pot"),
+);
+shopUnit(
+  "icon-popularpizza",
+  dine("Popular Pizza", "b5221b", "ffd742", "Butter chicken pizza", "Cheese pizza", "Pizza & wings"),
+);
+shopUnit(
+  "icon-tsujiri",
+  tea("Tsujiri", "283c2a", "eee6cd", "Matcha latte", "Hojicha latte", "Japanese tea"),
+);
+shopUnit(
+  "icon-optical",
+  desk("Premier Optical", "161619", "f4f4f4", "Eyewear & eye exams"),
+);
 export const storefronts = plaza;
 const tim = shop(
   "Tim Hortons",

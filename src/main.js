@@ -1,3 +1,4 @@
+import { wcriLocation } from "./wcri-floor.js";
 import { ev1Name, ev1Ceiling } from "./ev1-floor.js";
 import { ev2Name, ev2Ceiling } from "./ev2-floor.js";
 import { ev3Location } from "./environment-three-floor.js";
@@ -1339,6 +1340,7 @@ function hud() {
     interior?.interior ||
     world.track.label(p) ||
     byId[shopAt(p.x, p.z)]?.name ||
+    wcriLocation(p.x, p.z) ||
     (movingLift() && "Elevator to " + movingLift().destination) ||
     libraryLocation(p.x, p.z, p.y) ||
     pacLocation(p.x, p.z, p.y) ||
