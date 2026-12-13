@@ -274,6 +274,7 @@ export function trafficPlan({
   }
   berth(1123, busStop, [-40, -20, 9, 24]);
   berth(2515, [158.175, 373.9], [-28, -4, 4, 20.7]);
+  berth(2518, [-200.586, -322.057], [-20, -4, 0, 16]);
   berth(2519, [4.07, -368.455], [-20, -2.94, 11, 42]);
   const stopU = stops[0]?.u;
   const bay = (u) => {

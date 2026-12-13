@@ -62,3 +62,19 @@ The [Region's timing sheet for intersection 23, pp. 161–162](https://hdp-ca-pr
 - Compare the [south-side shelter](https://www.google.com/maps/@?api=1&map_action=pano&pano=DyS7u1JwUIS1DIRKotC-8w&heading=140&pitch=-8&fov=56) and its [open end, platform and stop flag](https://www.google.com/maps/@?api=1&map_action=pano&pano=YpYiyDg3nKQyLjA5veiorw&heading=241&pitch=-4&fov=32) with [the longer shelter opposite](https://www.google.com/maps/@?api=1&map_action=pano&pano=phqcdWhk78OLRDNfdcLpog&heading=253&pitch=-2&fov=16). Both use a shallow arched canopy, two-part entrance, perforated seating and yellow glass markings. The bus obscures part of the north shelter in the street panoramas. Its exact seating and the weathered advertising are interpretations.
 - The [GRT feed](https://webapps.regionofwaterloo.ca/api/grt-routes/api/staticfeeds/1) gives stops 3899 and 2531 for routes 13, 31 and 201. The [31 schedule and map](https://www.grt.ca/media/3xfpqn5b/ptt_rt_031_20260427-web.pdf#page=1) corroborate the corridor. The westbound feed point sits about 25 m west of the visible pole. The flag uses the actual concrete pad and the route list from the feed. The southern pad occupies the shelf before the bank starts climbing to Lot R. Lidar samples across the shelter show the grade break near z = −438.2 m. The pad is levelled locally to match the existing Columbia datum.
 - The route checks walk both shelter openings, both sides of Columbia and the two links to the crossing. Surface rays under every bench check the level shelf. The signal test checks the fronts, the cycle boundaries and every tenth of a second for conflicting movements.
+
+## University Club and Ring Road
+
+The [south approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=6pvF7cO2Shs3C6mpudGoIA&heading=37.10&pitch=-8&fov=53), [shelter and temporary sign](https://www.google.com/maps/@?api=1&map_action=pano&pano=6pvF7cO2Shs3C6mpudGoIA&heading=46.5&pitch=-4&fov=22) and [reverse view from Federation Hall](https://www.google.com/maps/@?api=1&map_action=pano&pano=eTFp5ewfs4LHxi41KhEwTg&heading=174.45&pitch=-1&fov=12) place [Route 30](https://www.grt.ca/media/rnyoapv3/ptt_rt_030_20260427-web.pdf#page=2) stop 2518 on the inside of the bend. The widened shoulder follows the 2024 orthophoto. The older lidar shows a roughly 13 cm rise. The game keeps the Federation Hall road datum here and raises the shelter pad 9.7 cm above the asphalt. The two entrances flank a central windscreen. The poster graphic is an interpretation.
+
+Coordinates in metres for the next section of west Ring Road follow. At the shelter, the local origin is (−201.8, −329.89), the direction of travel is (0.5298542782, −0.8480887005), and positive crossfall coordinates run toward the sidewalk. The target bus centre is 5.2 m across. At station −1.25 m the front door meets the curb at approximately (−196.79, −325.29). The stop flag sits back from this path.
+
+| West connection | First corner (x, z) | Second corner (x, z) | Surface y |
+| --- | --- | --- | --- |
+| Ring Road 839, node 31 | −225.123617, −295.184896 | −218.636383, −292.555104 | 0.014 |
+| Inner sidewalk 1674, node 1 | −216.965833, −295.107323 | −214.692953, −294.192711 | 0.034 |
+| Outer path 346, node 8 | −227.887210, −293.633283 | −229.059496, −295.784619 | 0.034 |
+| Lot S approach 1660, node 2 | −228.027563, −315.890909 | −224.062354, −318.936745 | 0.014 |
+| Lot S walk 1665, node 5 | −225.818544, −312.587398 | −227.806389, −311.155276 | 0.034 |
+
+Tests follow the wheel tracks in both directions, walk through the shelter openings and check headroom and pavement under the boarding area.

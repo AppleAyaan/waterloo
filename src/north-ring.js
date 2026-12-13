@@ -1,3 +1,4 @@
+import { clubStop } from "./north-club.js";
 import { textures as t } from "./build.js";
 import { northGrade } from "./north-grade.js";
 import { ringPaving } from "./ring-paving.js";
@@ -36,19 +37,26 @@ const walks = new Set([
 ]);
 export function northPath(type, p, i) {
   const [x, z] = p[0];
+  if (type === "unclassified" && x === -54.69 && z === 10.51) return i >= 32;
+  if (type === "platform" && x === -195.67 && z === -327.36) return true;
+  if (type === "service" && x === -214.97 && z === -308.81)
+    return p[1][0] === -208.84 || i <= 2;
+  if (type === "footway" && x === -287.99 && z === -377.86) return i === 6;
   if (z < -338 && gatewayPath(type, p, i)) return true;
   if (z > -272 || x < -237 || x > 0) return false;
   if (type === "unclassified") return x === -178.77 && z === -353.71;
   if (type === "service") {
-    if (x === -214.97 && z === -308.81) return i >= 2;
     return drives.has(x + "," + z);
   }
   if (type === "steps") return x === -189.42 && z === -382.92;
   if (type !== "footway") return false;
   if (x === -220.77 && z === -279.17) return i >= 2 && i <= 6;
   if (x === -206.41 && z === -275.77) return true;
-  if (x === -212.79 && z === -298.98) return i >= 3;
-  if (x === -218.61 && z === -287.74) return i >= 12;
+  if (x === -212.79 && z === -298.98) return true;
+  if ((x === -201.4 && z === -315.33) || (x === -194.28 && z === -326.35))
+    return true;
+  if (x === -181.78 && z === -358.73) return i <= 8;
+  if (x === -218.61 && z === -287.74) return i >= 2;
   return walks.has(x + "," + z);
 }
 export function courtAtHealth(p) {
@@ -366,6 +374,7 @@ function towardHealth(p, j) {
 export function northArc(b, data) {
   const p = northernTrim(b, ringPaving(b, northGrade));
   fedApproach(b, p);
+  clubStop(b, p);
   const j = lotJunction(p);
   gateway(b, data, p, towardHealth(p, j));
   visitorLots(b, northernTrim(b, p, true), j);
