@@ -1,3 +1,4 @@
+import { sitePath } from "./m4-site.js";
 import { universityLane } from "./plaza-approach";
 import { terminalLot, terminalLight } from "./terminal-parking.js";
 import { onRingRoad } from "./ring-road.js";
@@ -100,6 +101,7 @@ function road(b, p, t) {
       mz < -20.87
     )
       continue;
+    if (sitePath(t, p, i)) continue;
     // The E3 service drive has two zebra crossings with level cutouts.
     if (t === "footway" && mx > 316 && mx < 327 && mz > 29 && mz < 33) continue;
     // These paths have individual landings around C2. Skip the map
@@ -367,15 +369,16 @@ export function outdoors(data) {
   for (let x = 244; x < 249; x += 1.5) b.contact(x, -102.86, 2.2, 2.7);
   for (let x = 254; x < 257; x++) b.contact(x, -99, 2.8, 2.44);
   for (let [x, z] of [
-    [143.24, -133.18],
-    [151.94, -133.02],
-    [160.75, -133.31],
-    [167.72, -133.06],
+    // Keep the trees along the west and south edges of the work yard.
+    [97.31, -123.94],
+    [100.92, -117.99],
+    [105.41, -111.68],
+    [95.62, -109.72],
     [226.24, -166.72],
     [218.39, -166.75],
     [209.15, -166.63],
     [201.26, -166.67],
-    [191.24, -166.31],
+    [111.78, -115.49],
     [48.382, -45.931, 0, 0.706, 0.73],
     [78, -49],
     [80, -42],
@@ -387,7 +390,13 @@ export function outdoors(data) {
     [-129.07, -169.33],
   ]) {
     data.trees.push([x, z]);
-    b.contact(x, z, 5.8, 5.35, (eastGrade(x, z) ?? 0) + 0.041);
+    b.contact(
+      x,
+      z,
+      5.8,
+      5.35,
+      (scienceGrade(x, z) ?? eastGrade(x, z) ?? 0) + 0.041,
+    );
   }
   trailEntrance(b, data);
   architecture(b, data);
