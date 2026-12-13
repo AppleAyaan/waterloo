@@ -165,9 +165,10 @@ function pedestrian([x, z, u, v, h = 0], look) {
   const p = new Player();
   p.appearance = look;
   p.brave = brave;
-  p.react = (side = 1, damage = 0) => {
+  p.react = (side = 1, damage = 0, from) => {
     if (p.action === "react" || p.down) return false;
     if (damage) p.provoked = true;
+    if (from) p.knock(from.x, from.z, damage ? 1.7 : 1);
     if (damage && p.hurt(damage)) {
       mode = "flee";
       modeTime = 7;
@@ -203,9 +204,18 @@ function pedestrian([x, z, u, v, h = 0], look) {
     return true;
   };
   p.free = () => !loose;
-  p.bump = (side) => {
-    if (bumped > 0 || !p.react(side)) return false;
-    bumped = 1.5;
+  // A shove or a shoulder sends a pedestrian back a step. A deliberate
+  // shove can start a fight; a runner brushing past only gets a look.
+  p.stumble = (side, from, strength, deliberate) => {
+    if (bumped > 0 || p.down || p.action === "react") return false;
+    bumped = 1.2;
+    p.action = "stagger";
+    p.actionSide = side;
+    p.actionTime = 0;
+    p.knock(from.x, from.z, strength);
+    if (deliberate) p.provoke();
+    else loose = true;
+    greet = 0;
     return true;
   };
   p.move = (dt, player, walls, hit) => {
@@ -250,7 +260,7 @@ function pedestrian([x, z, u, v, h = 0], look) {
       const ahead = rx * fx + rz * fz,
         lateral = rx * fz - rz * fx;
       const close = Math.hypot(rx, rz) < 1.2 && player.speed < 0.5;
-      if (close) aside = dodge;
+      if (close || wait > 0 || player.speed > 3) aside = dodge;
       else if (ahead > -0.4 && ahead < 2.4 && Math.abs(lateral - dodge) < 0.8) {
         aside = lateral > 0 ? -0.8 : 0.8;
       }
@@ -301,7 +311,8 @@ function pedestrian([x, z, u, v, h = 0], look) {
     } else if (mode === "fight") {
       heading = Math.atan2(rx, rz);
       goal = range > 0.82 ? (range > 3 ? 4.2 : 2) * height : 0;
-      if (contact && walls && inReach(p, player, walls)) hit?.(-p.actionSide);
+      if (contact && walls && inReach(p, player, walls))
+        hit?.(-p.actionSide, p);
       if (
         range < 1.05 &&
         cooldown === 0 &&
@@ -328,10 +339,13 @@ function pedestrian([x, z, u, v, h = 0], look) {
       }
     }
     p.angle += delta(p.angle, heading) * Math.min(1, dt * 9);
-    if (p.action === "react") goal = 0;
+    if (p.action === "react" || p.action === "stagger") goal = 0;
+    p.fighting = mode === "fight";
     p.speed = damp(p.speed, goal, 6, dt);
-    p.x += Math.sin(p.angle) * p.speed * dt;
-    p.z += Math.cos(p.angle) * p.speed * dt;
+    p.x += (Math.sin(p.angle) * p.speed + p.pushX) * dt;
+    p.z += (Math.cos(p.angle) * p.speed + p.pushZ) * dt;
+    p.pushX = damp(p.pushX, 0, 7, dt);
+    p.pushZ = damp(p.pushZ, 0, 7, dt);
     walls?.resolve(p, 0.3);
     p.y = groundY(p.x, p.z, h);
     p.change(p.speed < 0.05 ? "idle" : p.speed > 3 ? "run" : "walk");

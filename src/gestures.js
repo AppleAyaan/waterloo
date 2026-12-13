@@ -75,5 +75,19 @@ export function touchNearest(actor, people, walls) {
       target = person;
     }
   }
-  return !!target?.react(-actor.actionSide, 25);
+  return !!target?.react(-actor.actionSide, 25, actor);
+}
+// The person a shove or shoulder meets: the nearest one directly ahead.
+export function shoveNearest(actor, people, walls, strength, deliberate) {
+  let d = Infinity,
+    target;
+  for (const person of people) {
+    if (!person.object?.visible || !inReach(actor, person, walls)) continue;
+    const dist = (actor.x - person.x) ** 2 + (actor.z - person.z) ** 2;
+    if (dist < d) {
+      d = dist;
+      target = person;
+    }
+  }
+  return !!target?.stumble?.(-actor.actionSide, actor, strength, deliberate);
 }

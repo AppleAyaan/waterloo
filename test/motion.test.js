@@ -150,6 +150,8 @@ test("a jump rises about three quarters of a metre and lands on the ground", () 
   const floor = p.y;
   assert.ok(p.jump());
   assert.equal(p.jump(), false);
+  advance(1 / 90, {});
+  assert.equal(p.air, true);
   let top = floor;
   for (let i = 0; i < 90 && p.air; i++) {
     advance(1 / 90, {});
@@ -178,6 +180,54 @@ test("a running jump clears a fence but not a wall or a car", () => {
   walls.add([-5, -2], [5, -2], 0.05, false);
   advance(3, { y: 1, run: true });
   assert.ok(p.z > -2);
+});
+test("a jump at a fence vaults it, and a tall fence is a slower climb", () => {
+  for (const [top, climb] of [
+    [1.1, false],
+    [1.6, true],
+  ]) {
+    const { p, walls, advance } = session();
+    walls.add([-5, -2], [5, -2], 0.05, false).top = top;
+    advance(1, { y: 1 });
+    assert.ok(p.z > -2);
+    p.jump();
+    advance(1 / 90, { y: 1 });
+    assert.equal(p.state, "vault");
+    assert.equal(p.hop.climb, climb);
+    let high = p.y,
+      time = 0;
+    while (p.hop && time < 3) {
+      advance(1 / 90, { y: 1 });
+      high = Math.max(high, p.y);
+      time += 1 / 90;
+    }
+    assert.ok(p.z < -2.3, String(p.z));
+    assert.ok(high > top - 0.7 && high < top, String(high));
+    assert.ok(climb ? time > 0.9 : time < 0.75, String(time));
+    assert.ok(Math.abs(p.y) < 0.1);
+  }
+});
+test("a jump far from a fence or at a fence too tall to climb stays a jump", () => {
+  const { p, walls, advance } = session();
+  walls.add([-5, -2], [5, -2], 0.05, false).top = 2.2;
+  advance(1, { y: 1 });
+  p.jump();
+  advance(1.5, { y: 1 });
+  assert.ok(p.z > -2);
+  const far = session();
+  far.walls.add([-5, -6], [5, -6], 0.05, false);
+  far.p.jump();
+  far.advance(1 / 90, {});
+  assert.equal(far.p.state, "jump");
+});
+test("a knock pushes a player away and fades", () => {
+  const { p, advance } = session();
+  p.knock(0, 1, 2.5);
+  advance(1, {});
+  assert.ok(p.z < -0.25 && p.z > -0.5, String(p.z));
+  const z = p.z;
+  advance(1, {});
+  assert.ok(Math.abs(p.z - z) < 0.01);
 });
 test("four hits knock a player down until they stand at full health", () => {
   const { p, advance } = session();

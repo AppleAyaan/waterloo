@@ -151,7 +151,7 @@ export function multiplayer(
           !paused() &&
           startGesture(
             peer,
-            ["punch", "react", "toss"][Math.abs(hand) - 1],
+            ["punch", "react", "toss", "shove", "barge"][Math.abs(hand) - 1],
             Math.sign(hand),
             0.11,
           )
@@ -292,6 +292,7 @@ export function multiplayer(
         startGesture(player, "react", -p.actionSide)
       ) {
         gesture(-2 * p.actionSide);
+        player.knock(p.x, p.z, 1.7);
         struck?.(player.hurt(25));
       }
       const range = Math.hypot(player.x - x, player.z - z, player.y - p.y);

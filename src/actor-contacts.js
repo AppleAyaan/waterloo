@@ -42,6 +42,34 @@ const toss = [
   [.66, -.004,  .005,.015, .02,  0,    -.2, 1.0, .2, .22,.87, .06,0,0],
   [gestureTiming.toss.duration,0,0,0,0,0,-.23,.86,.06,.22,.87,.05,0,0],
 ];
+// prettier-ignore
+const shove = [
+  [0,     0,     0,    0,    0,    0,   -.23,.86, .06,.22,.87, .05,0,0],
+  [.1,  -.02, -.02,  .02,   0,    0,   -.2, 1.13,.2, .2, 1.13,.2, 0,.2],
+  [gestureTiming.shove.contact, -.035,.07,.15,0,0, -.17,1.22,.52,.17,1.22,.52,0,0],
+  [.32, -.025, .05,  .1,    0,    0,   -.18,1.2, .43,.18,1.2, .43,0,0],
+  [.45, -.01,  .01,  .03,   0,    0,   -.22,1.0, .18,.21,1.0, .17,0,0],
+  [gestureTiming.shove.duration,0,0,0,0,0,-.23,.86,.06,.22,.87,.05,0,0],
+];
+// prettier-ignore
+const barge = [
+  [0,     0,     0,    0,    0,    0,   -.23,.86, .06,.22,.87, .05,0,0],
+  [.08, -.02,  .01,  .1,  -.35,  .1,   -.12,1.2, .16,.17,1.06,.13,0,.8],
+  [gestureTiming.barge.contact, -.035,.04,.16,-.55,.16, -.1,1.22,.2,.15,1.08,.15,0,.9],
+  [.3,  -.02,  .02,  .08, -.3,   .08,  -.15,1.12,.14,.19,1.0, .1, 0,.6],
+  [gestureTiming.barge.duration,0,0,0,0,0,-.23,.86,.06,.22,.87,.05,0,0],
+];
+// prettier-ignore
+const stagger = [
+  [0,     0,     0,    0,    0,    0,   -.23,.86, .06,.22,.87, .05,0,0],
+  [.1,  -.04, -.08, -.25,  .1,  .05,   -.42,1.15,.1, .42,1.2, .15,0,.3],
+  [.28, -.06, -.1,  -.3,  -.05, -.06,  -.45,1.3, .25,.38,1.05,.05,0,.3],
+  [.5,  -.03, -.04, -.12,   0,   0,    -.35,1.05,.2, .33,1.0, .1, 0,.2],
+  [.7,  -.01, -.01, -.03,   0,   0,    -.25,.9,  .08,.24,.9, .07,0,0],
+  [gestureTiming.stagger.duration,0,0,0,0,0,-.23,.86,.06,.22,.87,.05,0,0],
+];
+const motions = { punch: strike, react: recoil, toss, shove, barge, stagger };
+export const gestures = Object.keys(motions);
 
 function curve(keys, time, out) {
   let i = 0;
@@ -247,8 +275,9 @@ export function actorContacts(bones, { aim, reach }, rotate) {
   }
 
   function gesture(p) {
-    const hit = p.action === "react";
-    const motion = hit ? recoil : p.action === "toss" ? toss : strike;
+    const hit = p.action === "react" || p.action === "stagger";
+    const motion = motions[p.action];
+    if (!motion) return;
     const time = p.actionTime;
     const duration = motion[motion.length - 1][0];
     if (!(time > 0 && time < duration)) return;
@@ -385,10 +414,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
   // otherwise drop both hands to the idle pose for a frame. The ordinary
   // start/end keys already ease into locomotion and need no extra blend.
   function beforeSample(p) {
-    const action =
-      p.action === "punch" || p.action === "react" || p.action === "toss"
-        ? p.action
-        : null;
+    const action = motions[p.action] ? p.action : null;
     if (p.board || p.seated) {
       lastAction = null;
       interrupted = null;
@@ -430,5 +456,17 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     }
   }
 
-  return { gesture, sit, tap, serve, beforeSample, afterSample };
+  // Place one hand at a point in the unrotated avatar frame, for a guard,
+  // a hand planted on a fence or a reach for balance.
+  function hold(side, tx, ty, tz, w, closure = 0) {
+    if (w < 0.001) return;
+    const arm = limbs[side > 0 ? 1 : 0];
+    target.set(tx, ty, tz);
+    pole.set(arm.side * 0.5, -1, -0.35);
+    reach(arm.arm, arm.elbow, arm.wrist, target, pole, w);
+    orientHand(arm, w);
+    closeHand(arm, closure * w);
+  }
+
+  return { gesture, sit, tap, serve, hold, beforeSample, afterSample };
 }

@@ -188,7 +188,7 @@ export function skywalk(world) {
         b.tube([start[0], 1.066, start[1]], [x, 0.183, z], 0.035, 0x858985);
       start = [x, z];
     }
-    b.walls.between(-1.4, 1.5).add(a, c, 0.033, false);
+    b.walls.between(-1.4, 1.5).add(a, c, 0.033, false).top = 1.09;
   }
   fence([326.038, 32.443], [330.43, 44.319], 10);
   fence([324.617, 28.137], [321.15, 18.092], 9);

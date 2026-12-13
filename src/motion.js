@@ -103,6 +103,34 @@ export class Walls {
     ];
     p.forEach((a, i) => this.add(a, p[(i + 1) % 4], 0, high));
   }
+  // The first low barrier crossed by a short path at foot height, such as
+  // a fence, railing or bench in front of a player about to jump.
+  crossing(x, z, u, v, y) {
+    const dx = u - x,
+      dz = v - z;
+    let best = null;
+    const seen = new Set();
+    for (const [cx, cz] of [
+      [x, z],
+      [u, v],
+    ])
+      for (const s of this.cells.get(
+        Math.floor(cx / 10) * 10000 + Math.floor(cz / 10),
+      ) ?? []) {
+        if (seen.has(s) || s.high || s.vehicle || y < s.lowY || y > s.highY)
+          continue;
+        seen.add(s);
+        const den = dx * s.dz - dz * s.dx;
+        if (Math.abs(den) < 1e-9) continue;
+        const ox = s.x - x,
+          oz = s.z - z;
+        const t = (ox * s.dz - oz * s.dx) / den,
+          w = (ox * dz - oz * dx) / den;
+        if (t >= 0 && t <= 1 && w >= 0 && w <= 1 && (!best || t < best.t))
+          best = { edge: s, t };
+      }
+    return best;
+  }
   // Probe the complete collision map without moving the caller or
   // requesting any door contacts. A query may ignore its own parked car.
   blocked(p, r, skip) {
@@ -118,7 +146,7 @@ export class Walls {
       if (
         s === skip ||
         (camera && (!s.high || (p.overCars && s.vehicle))) ||
-        (p.vault && !s.high && !s.vehicle)
+        (p.vault && !s.high && !s.vehicle && p.lift + 0.55 > (s.top ?? 1))
       )
         continue;
       const foot = p.y ?? 0;
@@ -179,6 +207,10 @@ export class Player {
   health = 100;
   down = 0;
   calm = 0;
+  leap = false;
+  hop = null;
+  pushX = 0;
+  pushZ = 0;
   change(state) {
     if (this.state !== state) {
       this.state = state;
@@ -211,6 +243,9 @@ export class Player {
     this.actionTime = 0;
     this.vy = 0;
     this.air = false;
+    this.leap = false;
+    this.hop = null;
+    this.pushX = this.pushZ = 0;
     this.down = 0;
     this.change("idle");
   }
@@ -221,14 +256,97 @@ export class Player {
       this.car ||
       this.seated ||
       this.down ||
-      this.action
+      this.action ||
+      this.leap ||
+      this.hop
     )
       return false;
-    this.air = true;
-    this.vy = 5.2;
-    this.base = this.y;
-    this.change("jump");
+    this.leap = true;
     return true;
+  }
+  // Push away from a point, as from a punch or a shoulder.
+  knock(x, z, strength) {
+    const dx = this.x - x,
+      dz = this.z - z,
+      d = Math.hypot(dx, dz) || 1;
+    this.pushX = (dx / d) * strength;
+    this.pushZ = (dz / d) * strength;
+  }
+  // A jump within reach of a fence becomes a vault. A tall fence is a
+  // slower climb, and a drop or a wall on the far side keeps a plain jump.
+  vaultOver(walls, inside) {
+    const fx = Math.sin(this.angle),
+      fz = Math.cos(this.angle);
+    const hit = walls.crossing(
+      this.x,
+      this.z,
+      this.x + fx * 1.4,
+      this.z + fz * 1.4,
+      this.y,
+    );
+    if (!hit) return false;
+    const top = hit.edge.top ?? 1,
+      fence = hit.t * 1.4;
+    if (top > 1.75) return false;
+    const length = fence + hit.edge.r + 0.72,
+      ex = this.x + fx * length,
+      ez = this.z + fz * length;
+    const floor = inside ? 0 : groundY(ex, ez, this.y + 0.3);
+    if (Math.abs(floor - this.y) > 1) return false;
+    const probe = { x: 0, y: this.y, z: 0, vault: true, lift: 9 };
+    for (let i = 1; i <= 4; i++) {
+      probe.x = this.x + (fx * length * i) / 4;
+      probe.z = this.z + (fz * length * i) / 4;
+      if (walls.blocked(probe, i === 4 ? 0.31 : 0.2)) return false;
+    }
+    if (walls.blocked({ x: ex, y: floor, z: ez }, 0.31)) return false;
+    const climb = top > 1.3;
+    this.hop = {
+      time: 0,
+      duration: climb ? 1.05 : 0.66 - Math.min(0.14, this.speed * 0.028),
+      x0: this.x,
+      z0: this.z,
+      y0: this.y,
+      x1: ex,
+      z1: ez,
+      y1: floor,
+      top,
+      fence,
+      length,
+      climb,
+      speed: this.speed,
+    };
+    this.vx = this.vz = 0;
+    this.change("vault");
+    return true;
+  }
+  climbing(dt) {
+    const h = this.hop;
+    h.time += dt;
+    const u = Math.min(1, h.time / h.duration);
+    const s = h.climb
+      ? u * u * (3 - 2 * u)
+      : u * (0.85 + 0.15 * u * (3 - 2 * u));
+    const a = this.x,
+      b = this.z;
+    this.x = h.x0 + (h.x1 - h.x0) * s;
+    this.z = h.z0 + (h.z1 - h.z0) * s;
+    const at = h.fence / h.length,
+      lift = Math.max(0.25, h.top - (h.climb ? 0.42 : 0.62));
+    const arc =
+      s < at
+        ? Math.sin(((s / at) * Math.PI) / 2)
+        : Math.cos((((s - at) / (1 - at)) * Math.PI) / 2);
+    this.y = h.y0 + (h.y1 - h.y0) * s + lift * arc;
+    this.speed = Math.hypot(this.x - a, this.z - b) / dt;
+    if (u < 1) return;
+    this.hop = null;
+    this.y = h.y1;
+    const keep = Math.max(h.climb ? 0 : 1.88, h.speed);
+    this.vx = Math.sin(this.angle) * keep;
+    this.vz = Math.cos(this.angle) * keep;
+    this.speed = keep;
+    this.change(keep > 3 ? "run" : "walk");
   }
   hurt(amount) {
     if (this.down) return false;
@@ -274,8 +392,27 @@ export class Player {
     this.recover(dt);
     if (this.down) {
       this.vx = this.vz = this.speed = 0;
-      if (!this.air) return;
+      if (!this.air) {
+        this.x += this.pushX * dt;
+        this.z += this.pushZ * dt;
+        this.pushX = damp(this.pushX, 0, 7, dt);
+        this.pushZ = damp(this.pushZ, 0, 7, dt);
+        walls.resolve(this, 0.31);
+        return;
+      }
     }
+    if (this.leap) {
+      this.leap = false;
+      if (this.board || this.down || this.air) {
+        // The request was overtaken by a board, a knockdown or a fall.
+      } else if (!this.vaultOver(walls, inside)) {
+        this.air = true;
+        this.vy = 5.2;
+        this.base = this.y;
+        this.change("jump");
+      }
+    }
+    if (this.hop) return this.climbing(dt);
     const { x, y, run, brake } = this.down ? { x: 0, y: 0 } : input;
     const a = this.x,
       b = this.z;
@@ -358,12 +495,15 @@ export class Player {
       this.vz += dz * fraction;
       this.lean = damp(this.lean, 0, 10, dt);
     }
-    this.x += this.vx * dt;
-    this.z += this.vz * dt;
+    this.x += (this.vx + this.pushX) * dt;
+    this.z += (this.vz + this.pushZ) * dt;
+    this.pushX = damp(this.pushX, 0, 7, dt);
+    this.pushZ = damp(this.pushZ, 0, 7, dt);
     const height = this.y;
     const radius = this.board ? 0.44 : 0.31;
     if (this.air) this.y = this.base;
     this.vault = this.air && height - this.base > 0.3;
+    this.lift = height - this.base;
     if (this.vault) {
       const x = this.x,
         z = this.z;

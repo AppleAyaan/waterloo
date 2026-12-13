@@ -275,7 +275,7 @@ function approach(b, world) {
       const [x, z] = point(u, lateral);
       b.pole(x, 0.83, z, 0.061, 1.66, 0x242628);
     }
-    b.walls.add(a, c, 0.09, false);
+    b.walls.add(a, c, 0.09, false).top = 1.66;
   }
   // The fences turn on different radii to clear Laurel Trail and the bank.
   // Leave breaks for the Ring Road steps and the lower E5 approach.
@@ -311,7 +311,7 @@ function approach(b, world) {
       }
       world.walls
         .between(Math.min(y, h) - 0.486, Math.max(y, h) + 1.39)
-        .add(a, c, 0.062, false);
+        .add(a, c, 0.062, false).top = 1.33;
     }
   };
   fence([

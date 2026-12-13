@@ -47,7 +47,12 @@ import { dress } from "./set-dressing";
 import "./style.css";
 import { film } from "./film";
 import { groundY } from "./motion";
-import { startGesture, tickGesture, touchNearest } from "./gestures.js";
+import {
+  shoveNearest,
+  startGesture,
+  tickGesture,
+  touchNearest,
+} from "./gestures.js";
 import { bindStick, cameraRate } from "./touch";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -588,7 +593,11 @@ function jump() {
   if (p.tap || davisLift.moving || libraryHall.lift.moving) return;
   if (p.jump()) tone(200, 0.08, 0.03, "triangle");
 }
-function separate() {
+let pressing = 0,
+  shoveWait = 0;
+function separate(dt) {
+  shoveWait = Math.max(0, shoveWait - dt);
+  let leaning = false;
   const push = (o, r) => {
     if (Math.abs(o.y - p.y) > 0.9) return 0;
     const dx = p.x - o.x,
@@ -604,10 +613,37 @@ function separate() {
     for (const n of world.group.pedestrians) {
       if (n.range > 2 || n.down || !n.object?.visible) continue;
       const side = push(n, 0.52);
-      if (side && p.speed > 3 && n.bump(side))
-        tone(150, 0.09, 0.04, "triangle");
+      if (side) {
+        const ahead =
+          Math.cos(delta(p.angle, Math.atan2(n.x - p.x, n.z - p.z))) > 0.55;
+        if (
+          ahead &&
+          p.speed > 3 &&
+          !shoveWait &&
+          !p.action &&
+          !p.air &&
+          startGesture(p, "barge", side)
+        ) {
+          shoveWait = 1;
+          n.stumble(side, p, 2.6, false);
+          network?.gesture(5 * side);
+          tone(150, 0.09, 0.04, "triangle");
+        } else if (ahead && p.speed > 0.15) leaning = true;
+      }
       touched ||= !!side;
     }
+  pressing = leaning ? pressing + dt : 0;
+  if (
+    pressing > 0.08 &&
+    !shoveWait &&
+    !p.action &&
+    !p.air &&
+    startGesture(p, "shove", 1)
+  ) {
+    pressing = 0;
+    shoveWait = 1.4;
+    network?.gesture(4);
+  }
   const zone = interior?.id || "world";
   for (const peer of network.peers.values())
     if (peer.zone === zone && peer.pose?.root.visible && peer.state !== "down")
@@ -619,9 +655,10 @@ function struck(knocked) {
   if (knocked) notify("Knocked down");
   if (!interior) walkers?.alarm(p.x, p.z, 10);
 }
-function hitByPedestrian(side) {
+function hitByPedestrian(side, from) {
   if (interior || p.seated || p.board || p.car || p.tap || p.down) return;
   if (startGesture(p, "react", side)) network?.gesture(2 * side);
+  p.knock(from.x, from.z, 1.7);
   struck(p.hurt(15));
 }
 let shownHealth = -1;
@@ -1123,17 +1160,22 @@ function frame(now) {
     else if (p.tap) advanceTap(p, fixed, groundY, acceptPass);
     else if (p.car) world.fleet.step(p, input, fixed);
     else p.step(fixed, input, yaw, active.walls, !!interior);
-    const swing = p.action === "punch";
-    if (
-      tickGesture(p, fixed) &&
-      swing &&
-      !interior &&
-      touchNearest(p, world.group.pedestrians, world.walls)
-    )
-      tone(114, 0.097, 0.048, "triangle");
+    const kind = p.action;
+    if (tickGesture(p, fixed) && !interior) {
+      if (
+        kind === "punch" &&
+        touchNearest(p, world.group.pedestrians, world.walls)
+      )
+        tone(114, 0.097, 0.048, "triangle");
+      else if (
+        kind === "shove" &&
+        shoveNearest(p, world.group.pedestrians, world.walls, 2.2, true)
+      )
+        tone(130, 0.1, 0.045, "triangle");
+    }
     acc -= fixed;
   }
-  if (!p.car && !p.board && !p.seated) separate();
+  if (!p.car && !p.board && !p.seated) separate(dt);
   health();
   if (p.car) world.fleet.sync(p.car);
   if (
@@ -1426,6 +1468,7 @@ async function init() {
     window.debugGame = {
       Raycaster: T.Raycaster,
       flock,
+      setYaw: (value) => (yaw = value),
       p,
       travel,
       enter,

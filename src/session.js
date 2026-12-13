@@ -49,6 +49,7 @@ export const states = [
   "dismount",
   "jump",
   "down",
+  "vault",
 ];
 const round = (x) => Math.round(x * 1000) / 1000;
 export function snapshot(p, zone) {
@@ -113,7 +114,7 @@ export function validGesture(event, state) {
     Array.isArray(event) &&
     event.length === 2 &&
     event[0] === "gesture" &&
-    [-3, -2, -1, 1, 2, 3].includes(event[1]) &&
+    [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].includes(event[1]) &&
     validSnapshot(state) &&
     state[4] < 3 &&
     state[6] === 0

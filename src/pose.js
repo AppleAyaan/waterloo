@@ -242,7 +242,129 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
     pitch = 0,
     pivot = 0,
     settle = 0,
-    leap = 0;
+    leap = 0,
+    prevY = p.y,
+    fall = 0,
+    airSpeed = 0,
+    wasAir = false,
+    wasHop = false,
+    landTime = 9,
+    landDepth = 0,
+    guardTime = 0,
+    guard = 0,
+    shin = 0;
+  const knee = new Vector3();
+  function leg(side, thigh, calf, spread = 0) {
+    const s = side > 0 ? "_L" : "_R";
+    rotate(bones["thigh" + s], -thigh, 0, spread * side);
+    rotate(bones["calf" + s], calf, 0, 0);
+    rotate(bones["foot" + s], -Math.max(0, calf - thigh) * 0.4, 0, 0);
+  }
+  function arm(side, swing, raise) {
+    rotate(
+      bones["upperarm" + (side > 0 ? "_L" : "_R")],
+      -swing,
+      0,
+      raise * side,
+    );
+  }
+  // Bend both knees by the same angle the thighs lift, so the feet stay
+  // under the hips and the pelvis drops by the shortened leg.
+  function crouch(a) {
+    if (a < 0.001) return;
+    if (!shin) {
+      bones.thigh_L.getWorldPosition(knee);
+      shin = knee.distanceTo(bones.calf_L.getWorldPosition(new Vector3()));
+    }
+    for (const side of [-1, 1]) {
+      const s = side > 0 ? "_L" : "_R";
+      rotate(bones["thigh" + s], -a, 0, 0);
+      rotate(bones["calf" + s], 2 * a, 0, 0);
+      rotate(bones["foot" + s], -a, 0, 0);
+    }
+    rotate(bones.spine, a * 0.45, 0, 0);
+    rotate(bones.neck, -a * 0.3, 0, 0);
+    body.position.y -= 2 * shin * (1 - Math.cos(a));
+  }
+  function airborne(t, w) {
+    const run = clamp(airSpeed / 4.2, 0, 1),
+      drop = clamp(-fall / 4, 0, 1),
+      push = (t < 0.12 ? 1 - t / 0.12 : 0) * w,
+      tuck = w - push;
+    const lead = [0.95 - 0.4 * drop, 0.45 - 0.15 * drop],
+      trail = [-0.45 + 0.35 * drop, 1.25 - 0.55 * drop],
+      both = [0.8 - 0.45 * drop, 1.25 - 0.75 * drop];
+    for (const side of [-1, 1]) {
+      const stride = side > 0 ? lead : trail;
+      leg(
+        side,
+        tuck * (stride[0] * run + both[0] * (1 - run)) + push * 0.1,
+        tuck * (stride[1] * run + both[1] * (1 - run)) + push * 0.12,
+      );
+      arm(
+        side,
+        tuck * (run * (side > 0 ? -0.55 : 0.75) + (1 - run) * 0.5) +
+          push * 0.9,
+        (0.08 + 0.3 * drop) * w,
+      );
+    }
+    rotate(
+      bones.spine,
+      0.12 * tuck * (1 - run) - 0.08 * push + 0.1 * run,
+      0,
+      0,
+    );
+  }
+  // Plant the near hand on the rail, tuck both legs and swing them past the
+  // other side. A climb uses both hands and lifts one knee first.
+  function vault(u, hop) {
+    const climb = hop?.climb;
+    const along = hop
+      ? hop.fence - hop.length * (hop.time / hop.duration)
+      : 0.3;
+    const top = hop ? hop.y0 + hop.top - p.y : 0.95;
+    const reachIn = clamp(u / 0.22, 0, 1),
+      release = clamp((0.74 - u) / 0.14, 0, 1),
+      plant = reachIn * release;
+    const over = Math.sin(Math.PI * clamp((u - 0.18) / 0.62, 0, 1));
+    const land = clamp((u - 0.7) / 0.3, 0, 1);
+    if (climb) {
+      for (const side of [-1, 1]) {
+        leg(
+          side,
+          (side > 0 ? 1.35 : 0.9) * over + 0.3 * land,
+          1.5 * over + 0.2 * land,
+          0,
+        );
+        contacts.hold(
+          side,
+          side * 0.2,
+          top,
+          clamp(along, 0.12, 0.5),
+          plant,
+          0.85,
+        );
+      }
+      rotate(bones.spine, 0.45 * over, 0, 0);
+      return;
+    }
+    for (const side of [-1, 1])
+      leg(
+        side,
+        1.15 * over + 0.25 * land,
+        1.35 * over + 0.2 * land,
+        -0.55 * over,
+      );
+    body.rotation.z = 0.32 * over;
+    rotate(
+      bones.spine,
+      0.32 * over + 0.12 * reachIn * (1 - over),
+      0,
+      -0.1 * over,
+    );
+    contacts.hold(1, 0.16, top, clamp(along, 0.1, 0.55), plant, 0.7);
+    arm(-1, 0.3 * over, 1.1 * over);
+  }
   function limbs(thigh, calf, arm, spine) {
     for (const side of ["_L", "_R"]) {
       const s = side === "_L" ? 1 : -1;
@@ -263,8 +385,29 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
     body.position.set(0, 0, 0);
     body.rotation.set(0, 0, 0);
     const sit = p.seated ? clamp(p.seatBlend ?? 1, 0, 1) : 0;
-    const knocked = p.state === "down";
-    const speed = p.board || sit || knocked ? 0 : p.speed;
+    const knocked = p.state === "down",
+      air = p.state === "jump",
+      hopping = p.state === "vault";
+    const rise = dt ? (p.y - prevY) / dt : 0;
+    prevY = p.y;
+    if (air) {
+      fall = damp(fall, rise, 18, dt);
+      airSpeed = damp(airSpeed, p.speed, 6, dt);
+    } else if (!hopping) airSpeed = p.speed;
+    if ((wasAir && !air) || (wasHop && !hopping)) {
+      if (!knocked) {
+        landTime = 0;
+        landDepth = wasAir ? clamp(-fall / 7, 0.5, 1) : 0.5;
+      }
+      fall = 0;
+    }
+    wasAir = air;
+    wasHop = hopping;
+    landTime += dt;
+    if (p.action === "punch") guardTime = 2.2;
+    if (p.action === "react" || p.action === "stagger") guardTime = 0;
+    guardTime = Math.max(p.fighting ? 0.3 : 0, guardTime - dt);
+    const speed = p.board || sit || knocked || air || hopping ? 0 : p.speed;
     const standing = p.state === "idle";
     walk = damp(walk, clamp(speed / 1.1, 0, 1), 17, dt);
     gait = damp(gait, Player.gait(speed), 14, dt);
@@ -345,12 +488,35 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
       body.rotation.x = -lie * Math.PI * 0.5;
       body.position.y = 0.13 * lie;
       body.position.z = -0.25 * lie;
+    } else if (hopping) {
+      vault(
+        p.hop ? p.hop.time / p.hop.duration : clamp(p.time / 0.62, 0, 1),
+        p.hop,
+      );
+      contacts.afterSample(dt);
     } else {
-      leap = damp(leap, p.state === "jump" ? 1 : 0, 16, dt);
+      leap = damp(leap, air ? 1 : 0, 22, dt);
       if (leap < 0.5) plant(dt, phase, stance, walk, turn, pivot);
-      if (leap > 0.001) limbs(0.8 * leap, 1.25 * leap, 0.5 * leap, 0.12 * leap);
-      if (p.action === "punch" || p.action === "react" || p.action === "toss")
-        contacts.gesture(p);
+      if (leap > 0.001) airborne(p.time, leap);
+      const lt = landTime / (0.2 + 0.32 * landDepth);
+      if (lt < 1 && !air)
+        crouch(
+          0.85 *
+            landDepth *
+            (lt < 0.25 ? lt / 0.25 : 1 - ((lt - 0.25) / 0.75) ** 2) *
+            (1 - 0.45 * walk),
+        );
+      guard = damp(guard, guardTime > 0 && !air && speed < 3.6 ? 1 : 0, 9, dt);
+      if (guard > 0.001) {
+        contacts.hold(-1, -0.14, 1.36, 0.27, guard, 1);
+        contacts.hold(1, 0.17, 1.3, 0.2, guard, 1);
+      }
+      if (p.action === "stagger" && p.actionTime < 0.55) {
+        const k = Math.sin((Math.PI * Math.max(0, p.actionTime)) / 0.55);
+        leg(p.actionSide === -1 ? 1 : -1, -0.4 * k, 0.55 * k);
+        leg(p.actionSide === -1 ? -1 : 1, 0.12 * k, 0.25 * k);
+      }
+      if (p.action) contacts.gesture(p);
       if (p.tap) contacts.tap(p);
       if (p.serve) contacts.serve(p.serve);
       contacts.afterSample(dt);
