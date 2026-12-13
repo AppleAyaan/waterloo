@@ -7,6 +7,7 @@ import { courtDoors } from "./court-floor.js";
 import { couttsDoors } from "./coutts-floor.js";
 import { e2Doors } from "./e2-floor.js";
 import { e3Doors } from "./e3-floor.js";
+import { needlesDoors } from "./needles-floor.js";
 import { dweDoors } from "./dwe-floor.js";
 import { tcDoors } from "./tatham-floor.js";
 import { schDoors } from "./sch-floor.js";
@@ -70,6 +71,7 @@ export const openings = [
   ...linkDoors,
   ...baseDoors,
   ...dcDoors,
+  ...needlesDoors,
   ...ev1Doors,
   ...ev2Doors,
   ...ev3Doors,

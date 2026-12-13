@@ -11,6 +11,7 @@ import { courtOutline } from "./court-floor.js";
 import { coutts } from "./coutts.js";
 import { engineeringTwo } from "./e2.js";
 import { southGrade } from "./south-grade.js";
+import { needlesHall } from "./needles.js";
 import { southRing } from "./south-ring.js";
 import { douglasWright } from "./dwe.js";
 import { tatham } from "./tatham.js";
@@ -312,6 +313,10 @@ export function architecture(b, data) {
     }
     if (code === "FED") {
       federation(b, data);
+      continue;
+    }
+    if (code === "NH") {
+      needlesHall(b);
       continue;
     }
     if (code === "EV1") {

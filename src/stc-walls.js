@@ -899,6 +899,5 @@ wall([-4.359, 64.853], nhBridge[1], t, fourth, [], "outside");
 for (const [i, j] of [
   [0, 3],
   [1, 2],
-  [2, 3],
 ])
   wall(nhBridge[i], nhBridge[j], t, t + 3.719, [], "outside");

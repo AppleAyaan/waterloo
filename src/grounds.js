@@ -10,6 +10,8 @@ import { rockCourt } from "./rock-court.js";
 import { sitePath } from "./m4-site.js";
 import { parkArea, parkGrade, joinSouthPark } from "./park-grade.js";
 import { waterlooPark } from "./waterloo-park.js";
+import { needlesGround } from "./needles-ground.js";
+import { needlesGrade, needlesCut } from "./needles-grade.js";
 import { southTrees } from "./south-trees.js";
 import { atGateway, southCut, southGrade, southGround } from "./south-grade.js";
 import { dweGrade, dweGround, joinWright } from "./dwe-grade.js";
@@ -484,6 +486,7 @@ export function outdoors(data) {
       ...studentCuts,
       pacCut,
       hillCut,
+      needlesCut,
       environmentCut,
       lowerCut,
       ...davisCuts,
@@ -502,6 +505,7 @@ export function outdoors(data) {
   southGround(b, tx);
   dweGround(b, tx);
   waterlooPark(b, tx, data);
+  needlesGround(b, data);
   environmentGround(b, data);
   e2Ground(b, tx, data);
   physicsGround(b, tx);
@@ -678,6 +682,7 @@ export function forest(world, data, models) {
           : (soil ?? parkGrade(x, z) ??
               environmentGrade(x, z) ??
               southGrade(x,z) ??
+              needlesGrade(x, z) ??
               physicsGrade(x, z) ??
               dweGrade(x, z) ?? e2Grade(x, z) ??
               couttsGrade(x, z) ??

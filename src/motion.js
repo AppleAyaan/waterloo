@@ -8,6 +8,8 @@ import { eastGrade } from "./east-grade.js";
 import { couttsLevel } from "./coutts-floor.js";
 import { e2Level } from "./e2-floor.js";
 import { e3Level } from "./e3-floor.js";
+import { needlesLevel } from "./needles-floor.js";
+import { needlesGrade } from "./needles-grade.js";
 import { dweLevel } from "./dwe-floor.js";
 import { dweGrade } from "./dwe-grade.js";
 import { tcLevel } from "./tatham-floor.js";
@@ -727,6 +729,12 @@ export function groundY(x, z, height = 0) {
   if (arts !== undefined) return arts;
   const lib = levelAtLibrary(x, z, height);
   if (lib !== undefined) return lib;
+  const nh = needlesLevel(x, z, height);
+  if (nh !== undefined) return nh;
+  if (height < 4) {
+    const yard = needlesGrade(x, z);
+    if (yard !== undefined) return yard;
+  }
   const grade = westGrade(x, z);
   if (grade !== undefined) return grade;
   const deck = deckHeight(x, z);

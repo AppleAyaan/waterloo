@@ -60,7 +60,7 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: ev1Vestibule(pivot, d), d, opening: 0 });
       continue;
     }
-    if (["EV1", "EV2", "STC", "B2", "B1", "QNC", "AHS", "LHI", "BMH"].includes(d.building)) {
+    if (["NH", "EV1", "EV2", "STC", "B2", "B1", "QNC", "AHS", "LHI", "BMH"].includes(d.building)) {
       frames.push({ pivot, leaves: scienceEntrance(pivot, d), d, opening: 0 });
       continue;
     }
