@@ -52,7 +52,7 @@ import { installAtmosphere, skyMaps } from "./sky.js";
 import { campusPlan } from "./footprints";
 import { dress } from "./set-dressing";
 import "./style.css";
-import { film } from "./film";
+import { film, installGrade } from "./film";
 import { groundY } from "./motion";
 import {
   shoveNearest,
@@ -1353,14 +1353,15 @@ async function init() {
   });
   scene = new T.Scene();
   installAtmosphere();
+  installGrade();
   scene.fog = new T.FogExp2(0xffffff, 0.0021);
   camera = new T.PerspectiveCamera(54, 1, 0.16, 420);
   resize();
   addEventListener("resize", resize);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
-  renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMapping = T.CustomToneMapping;
+  renderer.toneMappingExposure = 1.6;
   hemi = new T.HemisphereLight(0xb6d2ff, 0x8a7a66, 0.2);
   sun = new T.DirectionalLight(0xffd49d, 4.4);
   camera.layers.enable(2);

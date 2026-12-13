@@ -1,29 +1,13 @@
 import * as T from "three";
 import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 
-// Keep linear highlights until the final composite. The smaller target uses a
-// quarter-resolution separable blur so very thin bright surfaces stay stable.
 const vertexShader = `
 varying vec2 st;
 void main(){st=uv; gl_Position=vec4(position.xy,0.,1.);}
 `;
-const glow = `
-uniform sampler2D image;
-uniform vec2 stepUV;
-uniform bool thresholdPass;
-varying vec2 st;
-void main(){
- vec3 c=texture2D(image,st).rgb*.227027;
- for(int i=0;i<2;i++){
-  vec2 d=stepUV*(i==0?1.384615:3.230769);
-  c+=(texture2D(image,st+d).rgb+texture2D(image,st-d).rgb)*(i==0?.316216:.070270);
- }
- if(thresholdPass)c*=smoothstep(.65,2.7,max(max(c.r,c.g),c.b));
- gl_FragColor=vec4(c,1.);
-}`;
 const finish = `
 varying vec2 st;
-uniform sampler2D image,depth,halation;
+uniform sampler2D image,depth;
 uniform vec2 pixel;
 
 uniform mat4 invProj;
@@ -58,19 +42,28 @@ void main(){
  n*=inversesqrt(max(dot(n,n),1.e-20));
  vec3 rgb=texture2D(image,st).rgb;
  if(p.z > -130.)rgb*=visibility(p,n);
- rgb+=min(texture2D(halation,st).rgb,vec3(3.8))*.108;
- float l=dot(rgb,vec3(.2126,.7152,.0722));
- rgb=mix(vec3(l),rgb,1.08);
- rgb*=mix(vec3(.88,.97,1.08),vec3(1.07,1.,.92),smoothstep(.02,.9,l));
  vec2 q=st-.5;
- rgb*=1.-.32*dot(q,q);
+ rgb*=1.-.24*dot(q,q);
  gl_FragColor=vec4(rgb,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
- vec3 g=clamp(gl_FragColor.rgb,0.,1.);
- g=mix(g,g*g*(3.-2.*g),.38);
- gl_FragColor.rgb=clamp(g+(rand(gl_FragCoord.xy.yx)-.5)*.009,0.,1.);
+ gl_FragColor.rgb=clamp(gl_FragColor.rgb+(rand(gl_FragCoord.xy.yx)-.5)*.009,0.,1.);
 }`;
+export function installGrade() {
+  const C = T.ShaderChunk;
+  C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace(
+    "vec3 CustomToneMapping( vec3 color ) { return color; }",
+    `vec3 CustomToneMapping( vec3 color ) {
+ vec3 c=AgXToneMapping(color);
+ float l=dot(c,vec3(.2126,.7152,.0722));
+ c=max(mix(vec3(l),c,1.14),0.);
+ c*=mix(vec3(.97,.99,1.03),vec3(1.04,1.,.95),smoothstep(0.,.6,l));
+ vec3 e=sqrt(c);
+ e=mix(e,e*e*(3.-2.*e),.42);
+ return e*e;
+}`,
+  );
+}
 export function film(renderer, camera, mobile) {
   function withPrecompile(render, target) {
     if (renderer.extensions.has("KHR_parallel_shader_compile")) {
@@ -99,26 +92,6 @@ export function film(renderer, camera, mobile) {
         : T.UnsignedIntType,
     ),
   });
-  const blur = new T.WebGLRenderTarget(1, 1, {
-      type: T.HalfFloatType,
-      depthBuffer: false,
-    }),
-    vertical = blur.clone();
-  const u = {
-    image: { value: null },
-    stepUV: { value: new T.Vector2() },
-    thresholdPass: { value: true },
-  };
-  const filter = new FullScreenQuad(
-    new T.ShaderMaterial({
-      uniforms: u,
-      vertexShader,
-      fragmentShader: glow,
-      depthWrite: false,
-      depthTest: false,
-      toneMapped: false,
-    }),
-  );
   const pixel = new T.Vector2(),
     size = new T.Vector2();
   const composite = new FullScreenQuad(
@@ -131,7 +104,6 @@ export function film(renderer, camera, mobile) {
         pixel: { value: pixel },
         image: { value: hdr.texture },
         depth: { value: hdr.depthTexture },
-        halation: { value: vertical.texture },
         invProj: { value: camera.projectionMatrixInverse },
       },
     }),
@@ -142,22 +114,10 @@ export function film(renderer, camera, mobile) {
     renderer.getDrawingBufferSize(size);
     if (size.x !== hdr.width || size.y !== hdr.height) {
       hdr.setSize(size.x, size.y);
-      for (const rt of [blur, vertical])
-        rt.setSize(Math.ceil(size.x / 4), Math.ceil(size.y / 4));
       pixel.set(1 / size.x, 1 / size.y);
     }
     renderer.setRenderTarget(hdr);
     renderer.render(scene, camera);
-    u.image.value = hdr.texture;
-    u.stepUV.value.set(1.5 / blur.width, 0);
-    u.thresholdPass.value = true;
-    renderer.setRenderTarget(blur);
-    filter.render(renderer);
-    u.image.value = blur.texture;
-    u.stepUV.value.set(0, 1.5 / blur.height);
-    u.thresholdPass.value = false;
-    renderer.setRenderTarget(vertical);
-    filter.render(renderer);
     renderer.setRenderTarget(null);
     composite.render(renderer);
   }, hdr);

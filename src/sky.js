@@ -17,7 +17,7 @@ vec3 atmosphere(vec3 d){
 `;
 const skyShader = `
 varying vec3 dir;
-uniform float disc;
+uniform float disc,muted;
 ${atmosphere}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){
@@ -50,7 +50,7 @@ void main(){
   c=mix(c,vec3(.24,.25,.22),smoothstep(0.,-.2,d.y));
  }
  c+=disc*vec3(1.,.86,.66)*(smoothstep(.99955,.9998,mu)*42.+pow(max(mu,0.),900.)*3.);
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(mix(c,vec3(dot(c,vec3(.2126,.7152,.0722))),muted),1.);
 }`;
 
 export function installAtmosphere() {
@@ -105,7 +105,7 @@ export function installAtmosphere() {
 export function skyMaps(renderer, mobile) {
   const hdr = renderer.extensions.has("EXT_color_buffer_float");
   const material = new T.ShaderMaterial({
-    uniforms: { disc: { value: 1 } },
+    uniforms: { disc: { value: 1 }, muted: { value: 0 } },
     vertexShader: `varying vec3 dir;
 void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: skyShader,
@@ -122,6 +122,7 @@ void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(posit
   });
   new T.CubeCamera(0.1, 100, target).update(renderer, scene);
   material.uniforms.disc.value = 0;
+  material.uniforms.muted.value = 0.45;
   const pmrem = new T.PMREMGenerator(renderer);
   const environment = pmrem.fromScene(scene, 0, 0.1, 100, { size: 128 });
   pmrem.dispose();
