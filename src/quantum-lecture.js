@@ -1,213 +1,225 @@
 import * as T from "three";
 import { Build, textures as t, PI } from "./build";
 import { swivelChair } from "./lecture";
-import {
-  qLevels,
-  qRooms,
-  teachingArc,
-  rakeZ,
-  retractable,
-} from "./quantum-floor.js";
+import { qLevels, retractable } from "./quantum-floor.js";
+import { arcBanks, hallSeats, qHalls, rakeZ } from "./quantum-classrooms.js";
+import { chairShell } from "./student-chair.js";
 
-const [, g, up] = qLevels;
+const [, g] = qLevels;
 const aluminium = 0xb1b2ac,
   shell = 0x6d3730,
   black = 0x161c22,
-  maple = 0xd5aa74,
   white = 0xe2e2da;
-function nearby(b, source, x, y, z, distance) {
+
+function nearby(b, source, x, y, z, distance, hall) {
   const room = source.finish();
-  room.userData.center = new T.Vector3(x, y, z);
+  room.position.y = b.datum;
+  room.userData.center = new T.Vector3(x, y + b.datum, z);
   room.userData.range = distance;
+  if (hall) {
+    room.name = "QNC " + hall.name;
+    room.userData.eyeMin = y + b.datum - 1.59;
+    room.userData.eyeMax = y + b.datum + 2.61;
+    room.userData.views = [
+      [hall.left - 1.8, -31.1, hall.right + 1.8, hall.rear + 1.6],
+      [-8, -46, 42, -26],
+    ];
+  }
   for (const part of room.children) part.castShadow = false;
   b.group.add(room);
 }
-export function courses(b) {
-  const chairs = new Build(100),
-    seat = swivelChair();
-  for (const floor of [g, up]) {
-    const { banks, left, right, mid, pitch, step, rear } = qRooms;
-    // Each terrace is bounded by the same arc as the front of the table.
-    // A straight edge at the back prevents a gap along the partition.
-    const edge = (x, i) =>
-      i === 0 ? -28.889 : i === 6 ? rear : rakeZ(x) + (i - 1) * pitch;
-    for (let [j, pair] of banks.entries()) {
-      const y = floor + j * step;
-      const vertices = [];
-      for (let k = 0; k <= 30; k++) {
-        const x = left + ((right - left) * k) / 30;
-        vertices.push([x, edge(x, j)]);
-        if (k < 30 && j) {
-          const u = x + (right - left) / 30,
-            a = [x, edge(x, j)],
-            c = [u, edge(u, j)];
-          b.wall(c, a, y - step - 0.004, step + 0.01, t.wood);
-          b.line(a, c, y + 0.012, 0.042, 0.015, 0xb6aa90);
-        }
-      }
-      const patch = [
-        ...vertices,
-        ...vertices.map(([x]) => [x, edge(x, j + 1)]).reverse(),
-      ];
-      b.floor(patch, y + 0.007, t.broadloom);
-      for (let [side, count] of pair.entries()) {
-        // One more chair at the far left of the first table.
-        const sign = side ? 1 : -1;
-        const inner = mid + sign * (0.572 + (j === 0 ? 0.643 : 0));
-        for (let k = 0; k < count; k++) {
-          const x = inner + sign * (k + 0.5) * 0.675,
-            z = rakeZ(x) + (j - 1) * pitch + 0.223;
-          const rot = Math.atan(0.01278 * (x - mid));
-          const place = (d, h, w, a, l, col) =>
-            chairs.box(
-              x + d * Math.sin(rot),
-              y + h,
-              z + d * Math.cos(rot),
-              w,
-              a,
-              l,
-              col,
-              rot,
-            );
-          place(0.049, 0.752, 0.689, 0.034, 0.416, maple);
-          place(0.035, 0.722, 0.677, 0.03, 0.381, 0x8c6943);
-          place(-0.101, 0.536, 0.676, 0.318, 0.031, 0xc7965c);
-          place(0.028, 0.326, 0.669, 0.072, 0.057, black);
-          place(0.058, 0.364, 0.063, 0.731, 0.116, aluminium);
-          place(0.219, 0.312, 0.054, 0.061, 0.53, black);
-          place(0.469, 0.375, 0.079, 0.129, 0.073, black);
-          chairs.shape(
-            seat,
-            x + 0.457 * Math.sin(rot),
-            y + 0.441,
-            z + 0.457 * Math.cos(rot),
-            1,
-            1.042,
-            1,
-            shell,
-            rot,
-          );
-        }
-      }
-    }
-    for (const [x, n] of [
-      [20.017, 0],
-      [30.916, 1],
-    ]) {
-      b.sign(
-        x,
-        floor + 1.622,
-        -29.182,
-        0.633,
-        0.319,
-        PI,
-        floor === up ? "2502" : "1502",
-      );
-      b.box(x, floor + 1.414, -29.184, 0.606, 0.044, 0.022, 0xfecc22);
-      b.sign(
-        n ? 32.597 : 18.392,
-        floor + 2.686,
-        -28.881,
-        0.451,
-        0.211,
-        0,
-        "EXIT",
-        "#277443",
-      );
-    }
-    for (const x of [19.862, 31.071]) {
-      b.pole(x, floor + 2.693, -28.728, 0.394, 0.072, black, 0, PI / 2);
-      b.pole(x, floor + 2.693, -28.685, 0.364, 0.032, white, 0, PI / 2);
-      b.box(
-        x - 0.049,
-        floor + 2.729,
-        -28.659,
-        0.144,
-        0.015,
-        0.016,
-        black,
-        0,
-        0,
-        -0.531,
-      );
-      b.box(
-        x + 0.041,
-        floor + 2.763,
-        -28.65,
-        0.013,
-        0.193,
-        0.017,
-        black,
-        0,
-        0,
-        -0.46,
-      );
-    }
-    b.box(25.458, floor + 1.89, -28.802, 10.186, 2.559, 0.149, 0x656760);
-    for (const x of [21.729, 24.216, 26.703, 29.19]) {
-      for (const h of [1.32, 2.537]) {
-        b.box(x, floor + h, -28.716, 2.443, 1.179, 0.057, 0x293b3b);
-        b.box(x, floor + h - 0.582, -28.654, 2.442, 0.024, 0.118, aluminium);
-      }
-      b.box(x - 1.229, floor + 1.899, -28.673, 0.032, 2.457, 0.064, aluminium);
-      b.box(x + 0.077, floor + 0.772, -28.56, 0.137, 0.052, 0.088, 0xe7d2a4);
-    }
-    b.box(25.489, floor + 3.42, -28.612, 8.783, 0.177, 0.241, white);
-    b.box(25.489, floor + 3.331, -28.531, 8.716, 0.079, 0.041, black);
-    b.box(25.489, floor + 3.064, -28.452, 8.637, 0.515, 0.022, white);
-    b.box(25.489, floor + 2.802, -28.453, 8.694, 0.04, 0.053, black);
-    // Recessed fixtures and a suspended projector in front of the rear line.
-    for (const x of [17.204, 20.276, 23.487, 26.757, 29.983, 33.358]) {
-      b.box(x, floor + 3.631, -23.651, 0.112, 0.047, 6.993, aluminium);
-      b.box(
-        x,
-        floor + 3.602,
-        -23.651,
-        0.073,
-        0.021,
-        6.958,
-        white,
-        0,
-        0,
-        0,
-        t.lit,
-      );
-    }
-    b.pole(25.5, floor + 3.497, -23.369, 0.11, 0.43, aluminium);
-    b.box(25.5, floor + 3.261, -23.369, 0.57, 0.166, 0.43, white);
-    b.pole(25.323, floor + 3.263, -23.6, 0.106, 0.103, black, 0, PI / 2);
-    b.box(25.438, floor + 2.102, -19.718, 18.019, 2.317, 0.042, 0xb5ada0);
-    for (const x of [
-      16.417, 18.442, 20.467, 22.492, 24.517, 26.542, 28.567, 30.592, 32.617,
-      34.642,
-    ]) {
-      b.box(x, floor + 2.104, -19.754, 0.027, 2.326, 0.042, 0x6a665a);
-    }
-    b.box(21.002, floor + 0.511, -28.343, 0.819, 0.994, 0.503, 0x8b643d);
-    b.box(21.002, floor + 1.036, -28.343, 1.041, 0.064, 0.683, black);
-    b.box(
-      20.978,
-      floor + 1.197,
-      -28.207,
-      0.484,
-      0.341,
-      0.044,
-      black,
-      0,
-      -0.499,
-    );
-    b.tube(
-      [21.386, floor + 1.039, -28.303],
-      [21.386, floor + 1.392, -28.512],
-      0.023,
-      black,
-    );
-    b.walls
-      .between(floor - 0.18, floor + 1.5)
-      .rect(21.005, -28.344, 1.051, 0.69, false);
+
+// Continuous rolled front, return and top. At each join the edges
+// meet exactly, even on the very ends of the longer back tables.
+function writingSurface(b, bank) {
+  const { inner, outer, at, top, count } = bank;
+  const l = Math.min(inner, outer),
+    r = Math.max(inner, outer);
+  const front = [],
+    back = [];
+  for (let j = 0; j <= count; j++) {
+    const x = l + ((r - l) * j) / count,
+      z = at(x);
+    front.push([x, z - 0.206]);
+    back.push([x, z + 0.219]);
   }
-  nearby(b, chairs, 25.46, 2.91, -23.617, 23);
+  const contour = [...front, ...back.reverse()];
+  b.floor(contour, top + 0.776, t.railtop);
+  b.floor(contour, top + 0.742, t.railtop, [], true);
+  for (const [i, p] of contour.entries())
+    b.wall(contour[(i + 1) % contour.length], p, top + 0.742, 0.034, t.wood);
+  for (let j = 0; j < count; j++) {
+    const p = front[j],
+      q = front[j + 1];
+    const span = [p[0], p[1] + 0.043],
+      end = [q[0], q[1] + 0.043];
+    b.wall(end, span, top + 0.421, 0.315, t.wood);
+    b.wall(
+      [span[0], span[1] + 0.02],
+      [end[0], end[1] + 0.02],
+      top + 0.421,
+      0.315,
+      t.wood,
+    );
+  }
 }
+
+// Straight ends on each side of the auditorium. Keep the change of
+// curvature on the same stations for the nosing, riser and carpet.
+function terraces(b, r) {
+  const xs = [r.left, r.mid - 7.57];
+  for (let i = -9; i <= 9; i++) xs.push(r.mid + i * 0.757);
+  xs.push(r.mid + 7.57, r.right);
+  const edge = (x, i) =>
+    i === 0 ? -28.319 : i === 6 ? r.rear : rakeZ(x, r) + (i - 1) * r.pitch;
+  for (const j of r.banks.keys()) {
+    const y = r.y + j * r.step;
+    const line = xs.map((x) => [x, edge(x, j)]);
+    if (j)
+      for (let i = 1; i < line.length; i++) {
+        const a = line[i - 1],
+          c = line[i];
+        b.wall(c, a, y - r.step + 0.006, r.step, t.wood);
+        b.line(a, c, y + 0.009, 0.035, 0.006, 0xaf9879);
+      }
+    b.floor(
+      [...line, ...xs.map((x) => [x, edge(x, j + 1)]).reverse()],
+      y + 0.006,
+      t.broadloom,
+    );
+  }
+}
+
+function frontWall(b, r) {
+  const { mid, entries, y } = r;
+  for (const [side, [a, c]] of entries.entries()) {
+    const x = side ? a - 0.454 : c + 0.454;
+    const z = y === g ? -28.533 : -29.209;
+    b.sign(x, y + 1.554, z, 0.668, 0.282, PI, r.name);
+    b.box(x, y + 1.39, z + 0.002, 0.667, 0.032, 0.015, 0xf6c92c);
+    b.sign((a + c) / 2, y + 2.379, -28.296, 0.462, 0.216, 0, "EXIT", "#287042");
+  }
+  const clock = mid + (y === g ? 5.713 : 6.91);
+  b.pole(clock, y + 2.692, -28.257, 0.394, 0.072, black, 0, PI / 2);
+  b.pole(clock, y + 2.692, -28.214, 0.364, 0.029, white, 0, PI / 2);
+  b.box(
+    clock - 0.046,
+    y + 2.732,
+    -28.192,
+    0.134,
+    0.015,
+    0.012,
+    black,
+    0,
+    0,
+    -0.652,
+  );
+  b.box(
+    clock + 0.032,
+    y + 2.757,
+    -28.183,
+    0.013,
+    0.161,
+    0.012,
+    black,
+    0,
+    0,
+    -0.47,
+  );
+  // Independent sliding boards on four tracks, roll-down projection
+  // housing, chalk tray, and a soffit-mounted projector at the centre.
+  b.box(mid, y + 1.89, -28.236, 10.185, 2.559, 0.145, 0x656760);
+  for (const dx of [-3.741, -1.249, 1.242, 3.736]) {
+    const x = mid + dx;
+    for (const h of [1.31, 2.526]) {
+      b.box(x, y + h, -28.128, 2.434, 1.17, 0.058, 0x293b3b);
+      b.box(x, y + h - 0.586, -28.066, 2.443, 0.023, 0.116, aluminium);
+    }
+    b.box(x - 1.236, y + 1.899, -28.128, 0.029, 2.462, 0.072, aluminium);
+    b.box(x + 0.082, y + 0.761, -28.049, 0.138, 0.044, 0.079, 0xe7d2a4);
+  }
+  b.box(mid, y + 3.402, -28.031, 8.782, 0.181, 0.233, white);
+  b.box(mid, y + 3.298, -27.949, 8.716, 0.063, 0.046, black);
+  b.box(mid, y + 3.058, -27.938, 8.637, 0.423, 0.024, white);
+  b.box(mid, y + 2.838, -27.939, 8.694, 0.039, 0.051, black);
+  for (const dx of [-8.198, -5.176, -2.017, 1.238, 4.471, 7.875]) {
+    const x = mid + dx;
+    b.box(x, y + 3.658, -22.896, 0.122, 0.057, 9.242, aluminium);
+    b.box(x, y + 3.619, -22.896, 0.084, 0.023, 9.181, white, 0, 0, 0, t.lit);
+  }
+  b.pole(mid, y + 3.491, -22.856, 0.086, 0.432, aluminium);
+  b.box(mid, y + 3.261, -22.856, 0.578, 0.166, 0.423, white);
+  b.pole(mid - 0.172, y + 3.26, -23.086, 0.105, 0.098, black, 0, PI / 2);
+  b.box(mid, y + 2.187, r.rear - 0.035, 18.186, 2.445, 0.049, 0xb5ada0);
+  for (const dx of [
+    -9.054, -7.045, -5.032, -3.02, -1.008, 1.008, 3.02, 5.032, 7.045, 9.054,
+  ])
+    b.box(mid + dx, y + 2.184, r.rear - 0.076, 0.027, 2.451, 0.035, 0x6a665a);
+  const podium = mid - 4.252;
+  b.box(podium, y + 0.513, -27.391, 0.86, 1.01, 0.533, 0x936c47);
+  b.box(podium, y + 1.042, -27.391, 1.054, 0.066, 0.711, black);
+  b.box(
+    podium + 0.067,
+    y + 1.224,
+    -27.341,
+    0.476,
+    0.344,
+    0.056,
+    black,
+    0,
+    -0.437,
+  );
+  b.box(
+    podium + 0.067,
+    y + 1.224,
+    -27.31,
+    0.439,
+    0.304,
+    0.014,
+    0x56677c,
+    0,
+    -0.437,
+  );
+  b.tube(
+    [podium + 0.385, y + 1.055, -27.351],
+    [podium + 0.419, y + 1.419, -27.59],
+    0.022,
+    black,
+  );
+}
+
+export function courses(b) {
+  const chair = swivelChair();
+  chair.userData.furnitureLod = chairShell.userData.furnitureLod
+    .clone()
+    .translate(0, -0.443, 0);
+  for (const r of qHalls) {
+    const detail = new Build(90);
+    terraces(b, r);
+    frontWall(b, r);
+    for (const bank of arcBanks(r)) writingSurface(detail, bank);
+    for (const seat of hallSeats(r)) {
+      const [x, y, z, angle] = seat.mount;
+      const fit = (d, h, w, r, l, c) =>
+        detail.box(
+          x + d * Math.sin(angle),
+          y + h,
+          z + d * Math.cos(angle),
+          w,
+          r,
+          l,
+          c,
+          angle,
+        );
+      fit(0.027, 0.369, 0.061, 0.732, 0.118, aluminium);
+      fit(0.24, 0.322, 0.062, 0.068, 0.509, 0x292d2e);
+      fit(0.472, 0.381, 0.078, 0.126, 0.077, black);
+      detail.shape(chair, seat.x, seat.y, seat.z, 1, 1.042, 1, shell, angle);
+    }
+    nearby(b, detail, r.mid, r.y + 1.324, -22.78, 23, r);
+  }
+}
+
 // QNC 0101. The removable bank folds towards the landing of 1103.
 // The cloth pad curves forward at the shoulders, over a separate hard shell.
 function cushion() {

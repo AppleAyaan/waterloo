@@ -1,6 +1,8 @@
-import { PI, textures as t } from "./build";
+import { PI } from "./build";
 import { furnitureCluster } from "./study-furniture";
+import { study1013 } from "./stc-rooms.js";
 import { scienceFloors } from "./science-floor.js";
+import { biologyFloors, mezzanine } from "./science-levels.js";
 
 const [, g, m, h] = scienceFloors;
 const ink = 0x272932,
@@ -75,67 +77,77 @@ function posting(b, x, y, z, r, heading) {
   );
 }
 export function commons(b) {
-  // The café faces along the glazed diagonal, with a wide gap at the
-  // narrowest part of the window wall below the lecture theatre.
-  const angle = -Math.atan2(25.25, 37.13);
-  const c = furnitureCluster(b, -18.17, 0, 61.76, angle);
-  for (const u of [
-    4.331, 10.836, 15.143, 25.781, 28.97, 32.071, 35.102, 38.491,
+  const [, second, third] = biologyFloors;
+  const angle = -Math.atan2(18.842, 28.317);
+  const west = furnitureCluster(b, -18.015, g, 60.615, angle);
+  for (const [u, v, n] of [
+    [2.978, -1.674, 4],
+    [5.844, -1.651, 2],
+    [8.948, -1.732, 4],
+    [4.871, -4.961, 2],
+    [8.267, -4.859, 4],
+    [28.547, -1.016, 2],
+    [31.038, -1.175, 2],
   ]) {
-    c.pendant(u, -1.682);
-    if (u > 29.5) c.pendant(u, -4.351);
+    west.cafeSet(u, v, n, 0.083 * Math.cos(u));
+    west.pendant(u, v);
+    const [px, pz] = west.point(u, v);
+    b.pole(px, g + 4.301, pz, 0.022, 1.424, ink);
   }
-  // All coordinates above are offsets on the glazed line. Use the ground
-  // plane for the second group, which is centred at the seating.
-  c.finish(55);
-  const west = furnitureCluster(b, -18.17, g, 61.76, angle);
-  west.cafeSet(3.414, -1.63, 4, 0.025);
-  west.cafeSet(6.524, -1.586, 2, -0.075);
-  west.cafeSet(9.928, -1.571, 4, 0.006);
-  west.cafeSet(13.236, -1.675, 2, 0.061);
-  west.cafeSet(5.395, -4.861, 2, 0.083);
-  west.cafeSet(9.022, -4.937, 4, 0.195);
-  west.finish(44);
-  const east = furnitureCluster(b, -18.17, g, 61.76, angle);
-  east.cafeSet(25.89, -1.726, 2, 0.046);
-  east.cafeSet(29.277, -1.625, 4, -0.078);
-  east.cafeSet(32.417, -1.691, 2, 0.114);
-  east.cafeSet(35.162, -1.629, 2, 0.015);
-  east.cafeSet(38.313, -1.679, 2, -0.095);
-  east.cafeSet(30.936, -4.536, 2, -0.054);
-  east.cafeSet(34.198, -4.441, 4, 0.083);
-  east.cafeSet(37.746, -4.539, 2, 0.045);
-  east.finish(57);
-  const inside = furnitureCluster(b, 16.55, g, 76.56, 0);
-  inside.cafeSet(0.513, -1.859, 4, -0.034);
-  inside.cafeSet(3.363, -1.72, 4, 0.067);
-  inside.cafeSet(6.378, -1.761, 2, 0.192);
-  inside.cafeSet(0.516, 1.178, 4, 0.121);
-  inside.cafeSet(3.688, 1.118, 4, -0.041);
-  for (const u of [0.406, 3.54, 6.575]) {
-    inside.pendant(u, -1.63);
-    if (u < 6) inside.pendant(u, 1.21);
+  // Continuous writing counter with twelve stools facing the diagonal.
+  west.box(17.941, g + 0.99, -0.483, 10.183, 0.074, 0.597, 0xbd8e64);
+  west.box(17.941, g + 0.886, -0.291, 10.164, 0.144, 0.137, rail);
+  for (let j = 0; j < 12; j++) {
+    const u = 13.402 + j * 0.823;
+    west.chair(u, -1.107, PI + 0.025 * Math.sin(j), 0x5e6764, true);
   }
-  inside.finish();
-  const lounge = furnitureCluster(b, 35.118, m, 69.779, -PI / 2);
-  lounge.groupTable(-3.33, -2.118, 4);
-  lounge.groupTable(3.081, -2.118, 4);
-  lounge.groupTable(-3.369, 1.829, 4);
-  lounge.groupTable(2.906, 1.829, 4);
+  west.restrict(17.941, -0.841, 10.159, 1.217);
+  west.finish(48);
+  // Study space in the glazed corner under 1012. Furniture is
+  // movable, leaving the centre open from the north entrance.
+  const study = furnitureCluster(b, 27.522, g, study1013.z, 0);
+  for (const x of study1013.x) study.groupTable(x - 27.522, 0, 2);
+  study.pair(2.43, 4.261);
+  study.finish(15);
+  b.box(23.608, g + 1.563, 53.998, 0.056, 1.36, 1.877, rail);
+  b.box(23.649, g + 1.562, 53.998, 0.029, 1.262, 1.792, 0xf1f2ee);
+  b.box(23.688, g + 0.908, 53.998, 0.119, 0.049, 1.808, rail);
+  b.box(31.188, g + 0.519, 53.893, 0.586, 0.987, 2.089, beige);
+  b.box(31.163, g + 1.034, 53.893, 0.644, 0.068, 2.122, 0xa58362);
+  for (let i = 0; i < 12; i++) {
+    const w = 0.216 + 0.062 * Math.sin(i * 4.195);
+    b.box(
+      31.133,
+      g + 1.069 + w / 2,
+      53.157 + i * 0.064,
+      0.219,
+      w,
+      0.056,
+      [0x46717b, 0x5e5851, 0xd5ba86, 0x577597][i % 4],
+    );
+  }
+  b.walls.between(g - 0.234, g + 1.35).rect(31.174, 53.893, 0.66, 2.131, false);
+  const north = furnitureCluster(b, 16, mezzanine, 41.351, 0);
+  for (const u of [-6.463, -2.518, 1.279, 5.287, 9.11, 13.12, 16.775])
+    north.pair(u, -0.274);
+  north.finish(38);
+  const east = furnitureCluster(b, 45.769, g, 60, -PI / 2);
+  for (const z of [48.416, 52.571, 58.861, 62.161, 78.943, 82.089])
+    east.groupTable(z - 60, 0.036, 2);
+  for (const u of [-4.337, 5.263, 8.373, 11.431, 14.537]) east.pair(u, -0.491);
+  east.finish(39);
+  const lounge = furnitureCluster(b, 35.21, m, 69.357, -PI / 2);
+  for (const [u, v] of [
+    [-3.143, -2.48],
+    [2.431, -2.48],
+    [-3.146, 1.294],
+    [2.406, 1.292],
+  ])
+    lounge.groupTable(u, v, 4);
   lounge.finish();
-  lockers(b, 30.397, m, 69.355, PI / 2, 31);
-  const overlook = furnitureCluster(b, 17.047, m, 78.786, 0);
-  overlook.groupTable(0.123, -3.019, 3);
-  overlook.groupTable(5.221, -2.993, 2);
-  overlook.groupTable(0.164, 0.739, 3);
-  overlook.groupTable(5.119, 1.29, 2);
-  overlook.finish();
-  for (const [x, z] of [
-    [25.34, 83.166],
-    [29.981, 83.166],
-    [34.647, 83.166],
-    [39.244, 83.166],
-  ]) {
+  lockers(b, 29.958, m, 69.169, PI / 2, 27);
+  for (const x of [32.856, 36.417]) {
+    const z = 82.087;
     b.box(x, m + 0.382, z, 2.913, 0.425, 0.814, 0x444858);
     b.box(x, m + 0.699, z + 0.382, 2.911, 0.76, 0.204, 0x2b2f3b);
     for (const s of [-1.405, 1.405]) {
@@ -147,86 +159,69 @@ export function commons(b) {
     b.pole(x, m + 0.293, z - 0.911, 0.068, 0.578, rail);
     b.pole(x, m + 0.035, z - 0.911, 0.364, 0.069, rail);
     b.contact(x, z - 0.217, 3.995, 2.69, m + 0.013);
-    b.walls.between(3.68, 5.62).rect(x, z - 0.473, 2.989, 1.842, false);
+    b.walls
+      .between(m - 0.51, m + 1.397)
+      .rect(x, z - 0.473, 2.989, 1.842, false);
   }
   b.actions.push(
     {
       x: 38.005,
       z: 32.53,
-      y: m,
+      y: second,
       building: "B2",
       name: "Study in the Biology corridor",
     },
     {
-      x: 34.978,
+      x: 35.815,
       y: m,
       z: 70.471,
       building: "STC",
       name: "Study in the student commons",
     },
   );
-  // Notice cases near the lecture room and study tables.
   posting(b, -1.492, g + 1.549, 26.158, 0, "Biology");
-  posting(b, 16.268, m + 1.549, 26.158, 0, "Science");
-  posting(b, 1.012, h + 1.549, 26.158, 0, "Department of Biology");
-  posting(b, 39.699, m + 1.688, 31.674, -PI / 2, "Department of Biology");
-  // Noticeboard across from the club doors, paired water stations,
-  // the projecting print kiosk and sorted bins under the blue wall.
-  for (const [z, name] of [
-    [56.452, "SCIENCE SOCIETY"],
-    [61.309, "CHEM CLUB"],
-    [67.323, "PHYSICS CLUB"],
-  ]) {
-    b.sign(23.402, 1.863, z, 2.061, 0.216, PI / 2, name, "#25374e");
-    for (const d of [-0.61, 0, 0.61]) {
-      b.box(
-        23.416,
-        1.341,
-        z + d,
-        0.092,
-        0.567,
-        0.451,
-        d === 0 ? 0xe3f2f1 : 0xf1e5cc,
-      );
-      for (const h of [1.303, 1.398, 1.494])
-        b.box(23.467, h, z + d, 0.011, 0.024, 0.318, 0x858da0);
-    }
-  }
-  const wall = b.walls.between(-0.4, 1.88);
+  posting(b, 16.268, second + 1.549, 26.158, 0, "Science");
+  posting(b, 1.012, third + 1.549, 26.158, 0, "Department of Biology");
+  posting(b, 39.699, second + 1.688, 31.674, -PI / 2, "Department of Biology");
+  posting(b, 35.231, g + 1.549, 73.315, PI, "Science clubs");
+  posting(b, 30.811, g + 1.549, 71.694, 0, "Science Society");
+  posting(b, -5.862, m + 1.549, 48.624, PI, "Science advising");
+  posting(b, -2.048, h + 1.54, 60.711, PI, "Science");
+  const wall = b.walls.between(g - 0.4, g + 1.88);
   for (const [x, c] of [
     [16.437, 0x305487],
     [17.122, 0x336343],
     [17.808, 0x43464b],
   ]) {
-    b.box(x, g + 0.482, 53.869, 0.656, 0.964, 0.589, 0xa5acaa);
-    b.box(x, g + 0.941, 53.869, 0.638, 0.06, 0.566, c);
-    b.box(x, g + 0.979, 53.871, 0.476, 0.044, 0.219, ink);
-    b.box(x, g + 0.676, 53.559, 0.494, 0.239, 0.044, c);
+    b.box(x, g + 0.482, 48.826, 0.656, 0.964, 0.589, 0xa5acaa);
+    b.box(x, g + 0.941, 48.826, 0.638, 0.06, 0.566, c);
+    b.box(x, g + 0.979, 48.828, 0.476, 0.044, 0.219, ink);
+    b.box(x, g + 0.676, 48.516, 0.494, 0.239, 0.044, c);
   }
-  wall.rect(17.127, 53.866, 2.041, 0.628, false);
-  b.box(-4.039, g + 0.713, 54.139, 1.647, 1.406, 0.893, 0xcdcbc5);
-  b.box(-4.048, g + 1.473, 54.079, 1.397, 0.171, 0.789, rail);
-  b.box(-4.497, g + 1.612, 53.875, 0.466, 0.23, 0.292, ink);
-  b.box(-4.041, g + 1.121, 53.689, 1.526, 0.192, 0.174, ink);
-  b.box(-4.109, g + 1.061, 53.57, 1.061, 0.042, 0.469, 0xf0ece4);
+  wall.rect(17.127, 48.823, 2.041, 0.628, false);
+  b.box(-13.29, g + 0.713, 51.52, 1.647, 1.406, 0.893, 0xcdcbc5);
+  b.box(-13.299, g + 1.473, 51.58, 1.397, 0.171, 0.789, rail);
+  b.box(-13.748, g + 1.612, 51.784, 0.466, 0.23, 0.292, ink);
+  b.box(-13.292, g + 1.121, 51.97, 1.526, 0.192, 0.174, ink);
+  b.box(-13.36, g + 1.061, 52.089, 1.061, 0.042, 0.469, 0xf0ece4);
   b.sign(
-    -4.303,
+    -13.554,
     g + 0.699,
-    53.666,
+    51.993,
     0.811,
     0.239,
-    PI,
+    0,
     "W PRINT",
     "#272b31",
     "#ffe080",
   );
-  wall.rect(-4.035, 54.115, 1.673, 1.019, false);
-  for (const x of [-8.249, -7.284]) {
-    b.box(x, g + 0.711, 54.16, 0.773, 1.402, 0.806, ink);
-    b.box(x, g + 0.648, 53.755, 0.718, 1.185, 0.069, rail);
-    b.box(x, g + 0.786, 53.696, 0.629, 0.212, 0.107, ink);
-    b.box(x, g + 0.987, 53.554, 0.661, 0.083, 0.457, rail);
-    b.pole(x + 0.231, g + 1.073, 53.533, 0.058, 0.171, rail);
+  wall.rect(-13.286, 51.544, 1.673, 1.019, false);
+  for (const x of [-16.75, -15.785]) {
+    b.box(x, g + 0.711, 51.518, 0.773, 1.402, 0.806, ink);
+    b.box(x, g + 0.648, 51.923, 0.718, 1.185, 0.069, rail);
+    b.box(x, g + 0.786, 51.982, 0.629, 0.212, 0.107, ink);
+    b.box(x, g + 0.987, 52.124, 0.661, 0.083, 0.457, rail);
+    b.pole(x + 0.231, g + 1.073, 52.145, 0.058, 0.171, rail);
   }
-  wall.rect(-7.813, 54.127, 1.756, 0.917, false);
+  wall.rect(-16.314, 51.551, 1.756, 0.917, false);
 }

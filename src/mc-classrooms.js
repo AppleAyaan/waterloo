@@ -1,3 +1,4 @@
+import { labSeats, secondLabs } from "./mc-lab-floor.js";
 import { theatreAt, theatreSeats } from "./mc-raked-floor.js";
 import { axes } from "./plan.js";
 
@@ -192,11 +193,16 @@ export const secondTeachingDoors = [
 ];
 export const classrooms = [...firstClasses, ...secondClasses];
 
+export const secondLabDoors = secondLabs.flatMap((lab) =>
+  lab.portals.map((args) => classDoor(lab, ...args)),
+);
+const teachingSpaces = [...classrooms, ...secondLabs];
+
 export function classAt(x, z, y) {
   if (x < 19 || x > 99 || z < -151 || z > -54) return;
   const theatre = theatreAt(x, z, y);
   if (theatre) return theatre;
-  for (const room of classrooms) {
+  for (const room of teachingSpaces) {
     if (Math.abs(y - room.y) > 0.58) continue;
     const [u, v] = room.frame.local(x, z);
     if (Math.abs(u) < room.width / 2 && v >= 0 && v <= room.depth) return room;
@@ -205,6 +211,7 @@ export function classAt(x, z, y) {
 
 export function roomSeats(room) {
   if (room.tiered) return theatreSeats(room);
+  if (room.desks) return labSeats(room);
   const seats = [];
   for (const [r, v] of room.rows.entries()) {
     for (const [i, [a, b, n]] of room.banks.entries()) {

@@ -7,71 +7,34 @@ import {
   scienceFloors,
   scienceStairs,
 } from "../src/science-floor.js";
+import { stairCores } from "../src/stc-floors.js";
+import { scienceRoutes } from "../scripts/science-routes.js";
 import { snapshot, validSnapshot } from "../src/session.js";
 
-const [lo, g, m, t] = scienceFloors;
+const [lo, g] = scienceFloors;
 const walls = new Walls();
 scienceWalls(walls);
 const roundTrip = (route, initial = g) => walkBothWays(walls, route, initial);
-test("STC Ring Road to both south exits and the museum staircase", () => {
-  roundTrip([
-    [-34, 47.95],
-    [-15, 47.95],
-    [-15, 51.56],
-    [42.128, 51.56],
-    [42.128, 83.31],
-    [44.571, 83.31],
-    [44.571, 98, 0],
-  ]);
-  roundTrip([
-    [21.294, 92],
-    [21.294, 78.95],
-    [25.708, 78.95],
-    [25.708, 51.493],
-    [37.98, 51.493],
-  ]);
-  roundTrip([
-    [-31, 45.609],
-    [-14.351, 45.609],
-    [-14.351, 44.961],
-    [-1.459, 44.961, lo],
-    [19.011, 44.961, lo],
-    [19.011, 52.117, lo],
-  ]);
-});
-test("STC stairs, mezzanine lobbies and both bridges form a continuous three-floor route", () => {
-  roundTrip([
-    [-4.164, 51.604],
-    [-1.121, 51.604],
-    [-1.121, 47.748],
-    [10.39, 47.748, m],
-    [10.39, 51.694, m],
-    [38.139, 51.694, m],
-    [38.139, 9.35, m],
-  ]);
-  roundTrip([
-    [-1.125, 47.74],
-    [10.39, 47.74, m],
-    [21.605, 47.74, t],
-    [21.605, 51.406, t],
-    [33.809, 51.406, t],
-    [33.809, 64.974, t],
-    [-6.137, 64.974, t],
-    [-6.831, 69.316, t],
-    [-15.459, 81.372, t],
-  ]);
-});
-test("B2 ground passage, beneath QNC and NH, remains independent of the bridges", () => {
+for (const [name, path] of scienceRoutes) {
+  test(name + " in both directions with the leaves held open", () =>
+    roundTrip(path, path[0][2]),
+  );
+}
+test("The B2 ground passage is independent of the QNC and NH bridges", () => {
   roundTrip([
     [-33, 27.372],
     [38.101, 27.372],
-    [38.101, 47.785],
+    [38.101, 43.262],
+    [39.639, 43.262],
+    [39.639, 47.697],
   ]);
   roundTrip([
     [41.657, 15],
     [41.657, 19.093],
     [38.151, 19.093],
-    [38.151, 46.991],
+    [38.151, 43.262],
+    [39.639, 43.262],
+    [39.639, 47.697],
   ]);
   roundTrip([
     [29.64, 12.567, 0],
@@ -83,29 +46,16 @@ test("B2 ground passage, beneath QNC and NH, remains independent of the bridges"
   ]);
   roundTrip(
     [
-      [6.265, 44.478, lo],
-      [6.265, 53.472, lo],
+      [5.011, 44.478, lo],
+      [5.011, 47.538, lo],
     ],
     lo,
   );
 });
-test("STC 1012 aisles reach the rear doors, then return to the atrium", () => {
-  for (const x of [3.92, 10.42, 16.92]) {
-    const entry = x > 10.42 ? 19.683 : 0.445;
-    roundTrip([
-      [entry, 51.82],
-      [entry, 56.436],
-      [x, 56.436],
-      [x, 69.403, m],
-      [10.42, 69.403, m],
-      [10.42, 73.36, m],
-    ]);
-  }
-});
-test("two avatars at the same coordinates can be on separate storeys", () => {
-  for (const y of [lo, g, m, t]) {
+test("Six avatars can occupy different levels of one STC cross section", () => {
+  for (const y of scienceFloors) {
     const p = new Player();
-    p.place(25.71, 51.831, 0, y);
+    p.place(30.125, 59.754, 0, y);
     const s = snapshot(p, "world");
     assert.ok(validSnapshot(s));
     assert.equal(s[9], y);
@@ -114,15 +64,28 @@ test("two avatars at the same coordinates can be on separate storeys", () => {
     assert.ok(!validSnapshot(s));
   }
 });
-test("the player cannot walk off a stair through a railing", () => {
+for (const c of stairCores) {
+  test("STC " + c.name + " stair returns to every drawing landing", () => {
+    const path = [];
+    for (const f of c.legs)
+      path.push(
+        [...f.at(-0.723, 0), f.low],
+        [...f.at(f.run + 0.723, 0), f.high],
+      );
+    roundTrip(path, c.legs[0].low);
+  });
+}
+test("A player running sideways cannot cross a stair railing", () => {
   for (const f of scienceStairs) {
     const [x, z] = f.at(f.run / 2, 0),
       y = f.surface(f.run / 2);
-    const p = new Player();
-    Object.assign(p, { x, z, y });
-    for (let i = 0; i < 140; i++)
-      p.step(1 / 90, { x: 0, y: 1, run: true }, -Math.PI, walls, false);
-    assert.ok(Math.abs(p.z - z) < f.width / 2 - 0.3);
-    assert.ok(Math.abs(p.y - y) < 0.001);
+    for (const yaw of [f.angle, f.angle + Math.PI]) {
+      const p = new Player();
+      p.place(x, z, yaw, y);
+      for (let i = 0; i < 140; i++)
+        p.step(1 / 90, { x: 0, y: 1, run: true }, yaw, walls, false);
+      assert.ok(Math.hypot(p.x - x, p.z - z) < f.width / 2 - 0.3);
+      assert.ok(Math.abs(p.y - f.tread(p.x, p.z)) < 0.001);
+    }
   }
 });

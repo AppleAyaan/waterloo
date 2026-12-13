@@ -25,35 +25,15 @@ const stairLight = panelSection(0.627, 0.81, 0.45, 0.873);
 
 function lecture(pivot, d) {
   const quantum = d.building === "QNC";
-  const teachingWall = !quantum && d.y < 2;
   const frame = new Build(Infinity);
   const high = quantum ? 2.136 : 2.162;
   insetFrame(frame, d, {
     high,
-    crown: quantum ? 2.511 : teachingWall ? 2.552 : 2.521,
+    crown: quantum ? 2.511 : 2.521,
     colour: graphite,
     backing: quantum ? 0xcccac3 : 0xc9c4b9,
     returnDepth: quantum ? 0.192 : 0.223,
   });
-  if (teachingWall) {
-    // Two recessed openings bookend the long chalkboard. The side
-    // returns are slightly flared towards the first row of seats.
-    for (const sign of [-1, 1]) {
-      const x = sign * 1.132;
-      frame.box(x, 1.36, -0.454, 0.147, 2.72, 0.783, 0xdbd7c9, -sign * 0.101);
-      frame.box(
-        x - sign * 0.013,
-        0.063,
-        -0.457,
-        0.156,
-        0.126,
-        0.79,
-        0x66635b,
-        -sign * 0.101,
-      );
-    }
-    frame.box(0, 2.615, -0.489, 2.426, 0.211, 0.719, 0xd8d5c8);
-  }
   pivot.add(frame.finish());
   return hingedLeaves(pivot, d, d, (side, w) => {
     const b = new Build(Infinity);
@@ -303,7 +283,6 @@ function seminar(pivot, d) {
 export function scienceEntrance(pivot, d) {
   if (d.kind === "seminar") return seminar(pivot, d);
   if (d.kind === "lecture") return lecture(pivot, d);
-  if (d.kind === "passage" || (d.building === "STC" && d.y > 2))
-    return passage(pivot, d);
+  if (d.kind === "passage") return passage(pivot, d);
   return glazed(pivot, d);
 }

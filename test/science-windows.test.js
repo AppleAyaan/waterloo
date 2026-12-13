@@ -47,27 +47,31 @@ function view(code, x, y, z, endX, endZ, endY = y, finish = "Science vision") {
   assert.ok(normal.dot(ray.ray.direction) > 0.9, where);
 }
 
-test("STC public corridors look through the west cassettes, lab return and south stair", () => {
-  view("STC", -15.9, 5.68, 56.695, -19, 56.695);
-  view("STC", -15.9, 9.76, 56.198, -19, 56.198);
-  view("STC", -15.8, 9.77, 57.924, -19, 57.924);
-  view("STC", 1.47, 9.62, 64.47, 1.47, 68);
-  view("STC", 33.591, 9.61, 84.09, 33.591, 87.7);
-  view("STC", 44.502, 5.62, 82, 44.502, 95.2);
+test("STC cassettes, stair landings, teaching labs and the Porter entrance", () => {
+  view("STC", -15.9, 6.899, 56.459, -19, 56.459);
+  view("STC", -15.9, 11.285, 56.149, -19, 56.149);
+  view("STC", -15.9, 15.744, 57.483, -19, 57.483);
+  for (const y of [11.217, 15.645]) {
+    view("STC", 4.195, y, 70.125, 4.195, 72);
+    view("STC", 15.46, y, 76.183, 15.46, 78.814);
+    view("STC", 24.814, y, 82.157, 24.814, 85.695);
+    view("STC", 30.862, y, 84.279, 30.862, 87.564);
+  }
+  view("STC", 22.984, 20.115, 82.157, 22.984, 85.695);
+  view("STC", 44.502, 6.946, 85.94, 44.502, 95.2);
+  view("STC", -18.629, 6.986, 49.282, -25, 49.282);
 });
-
 test("STC commons, clerestories and both sides of the Needles Hall link", () => {
   for (const y of [1.24, 1.72]) view("STC", -4.42, y, 68, -6, 71);
-  for (const y of [5.265, 5.689]) {
+  for (const y of [6.521, 6.938]) {
     view("STC", -3.614, y, 68, -5.194, 71);
     view("STC", 20.43, y, 83.94, 20.43, 89);
   }
-  view("STC", -11.57, 9.61, 75.88, -6.79, 78.78);
-  view("STC", -11.57, 9.61, 75.88, -15.79, 72.88);
-  view("STC", -18.657, 5.747, 47.72, -26, 47.72);
-  view("STC", 4.915, 5.739, 51.48, 4.915, 48.47);
-  view("STC", 18.501, 9.95, 46.92, 18.501, 46.92, 13.19);
-  view("STC", 44.483, 5.62, 73.903, 44.483, 73.903, 13.19);
+  view("STC", -11.57, 11.227, 75.88, -6.79, 78.78);
+  view("STC", -11.57, 11.227, 75.88, -15.79, 72.88);
+  view("STC", 5.028, 6.986, 47.69, 5.028, 44.47);
+  view("STC", 18.501, 9.95, 43.14, 18.501, 43.14, 14.193);
+  view("STC", 44.483, 6.762, 73.903, 44.483, 73.903, 14.193);
 });
 
 test("Biology 2 has windows above Ring Road and the Quantum Nano Centre bridge", () => {

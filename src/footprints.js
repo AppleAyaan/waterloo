@@ -3,6 +3,8 @@ import { courtOutline } from "./court-floor.js";
 import { westOutline } from "./west-plaza-floor.js";
 import { phoOutline } from "./pho-floor.js";
 import { rowOutline } from "./plaza-floor.js";
+import { stcOutline } from "./stc-floors.js";
+import { b2Outline } from "./biology-two-floor.js";
 // Surveyed polygons include the roofs of several links between buildings.
 // Trim their elevated lobes once, so render geometry, map and collision agree.
 export function groundPlan(code, outline) {
@@ -61,8 +63,10 @@ export function groundPlan(code, outline) {
   if (!code && p[0]?.[0] === -85.99 && p[0][1] === -162.07) return [];
   if (code === "SLC")
     return p.filter(([x, z]) => x < 0 || z < -150 || z > -144);
-  if (code === "STC")
-    return p.filter(([x, z]) => x >= -5.7 || z <= 68.46 || z > 84);
+  // The Ring Road overhang and the upper links to NH and QNC project
+  // over public pavement. Use the plan at the level of the entrance.
+  if (code === "STC") return [...stcOutline, stcOutline[0]];
+  if (code === "B2") return [...b2Outline, b2Outline[0]];
   if (code === "ESC") {
     const shell = p.filter(
       ([x, z]) => x >= 95 && !(z < -40 && x > 105 && x < 111),
