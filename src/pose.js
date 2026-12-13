@@ -252,13 +252,14 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
     gait = damp(gait, Player.gait(speed), 14, dt);
     wave = damp(
       wave,
-      standing && !p.action && !sit && p.waving > 0 ? 1 : 0,
+      standing && !p.action && !p.tap && !sit && p.waving > 0 ? 1 : 0,
       10,
       dt,
     );
     look = damp(
       look,
       standing &&
+        !p.tap &&
         !p.action &&
         !sit &&
         p.time > 5 &&
@@ -323,6 +324,7 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
     } else {
       plant(dt, phase, stance, walk, turn, pivot);
       if (p.action === "punch" || p.action === "react") contacts.gesture(p);
+      if (p.tap) contacts.tap(p);
       contacts.afterSample(dt);
     }
   };

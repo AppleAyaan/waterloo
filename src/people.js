@@ -1,3 +1,4 @@
+import { tapPhase, tapWeight } from "./ion-fare.js";
 import { Player, delta, groundY } from "./motion.js";
 import { crowdLooks } from "./appearance.js";
 import { pedestrianPaths } from "./pedestrian-paths.js";
@@ -70,12 +71,34 @@ export function human(scene, gltf, p, parked = scooters) {
   body.traverse((o) => {
     if (o.isMesh) o.castShadow = o.receiveShadow = true;
   });
+  let card;
   const animate = studentPose(gltf, p);
   const update = (dt) => {
     root.position.set(0, 0, 0);
     root.rotation.set(0, 0, 0);
     root.scale.setScalar(1);
     animate(dt);
+    if (p.tap && !card) {
+      card = new T.Mesh(
+        new T.BoxGeometry(0.0017, 0.0856, 0.054),
+        new T.MeshStandardMaterial({ color: 0xf5f2e7, roughness: 0.316 }),
+      );
+      card.name = "WatCard";
+      card.position.set(-0.038, 0.146, 0);
+      const band = new T.Mesh(
+        new T.BoxGeometry(0.0026, 0.014, 0.054),
+        new T.MeshStandardMaterial({ color: 0xeec32c }),
+      );
+      band.position.y = 0.022;
+      const strip = new T.Mesh(
+        new T.BoxGeometry(0.0026, 0.009, 0.054),
+        new T.MeshStandardMaterial({ color: 0x1b1d20 }),
+      );
+      strip.position.y = 0.0335;
+      card.add(band, strip);
+      body.getObjectByName("hand_R")?.add(card);
+    }
+    if (card) card.visible = !!p.tap && tapWeight(tapPhase(p.tap)) > 0.066;
     contact.visible = !p.seated;
     bike.visible = !!p.board;
     if (p.board) {

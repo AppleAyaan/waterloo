@@ -1049,7 +1049,19 @@ export const walks = [
       [355.5, 220.72],
     ],
   ],
-  ...[-1, 1].map((r) => ["ION platform " + r, [point(-10, r), point(81, r)]]),
+  ...[-1, 1].map((r) => [
+    "ION platform " + r,
+    // Walk around the glass returns on the wind screen, staying on
+    // concrete between them and the warning strip.
+    [
+      point(-10, r),
+      point(16.6, r),
+      point(19.45, r * 1.49),
+      point(24.95, r * 1.49),
+      point(27.4, r),
+      point(81, r),
+    ],
+  ]),
   [
     "E5 north walk",
     [

@@ -175,7 +175,7 @@ export function arrival(place, exit = false) {
       SS: [11.738, -0.076],
       IP: [12.014, -0.085],
       WF: [12.746, -0.109],
-      ION: [10.5, -0.064, -2.994],
+      ION: [15.025, 0.059, -2.994],
       E3: [11.27, -0.205],
       BR: [26, -0.035],
       E5: [26, -0.249],
@@ -189,7 +189,13 @@ export function arrival(place, exit = false) {
         : [place.store ? 4.7 : 7.7, 0]);
   // The Porter doors sit under the arcade. Exit on the outer landing
   // between the line of the overhang and the first stair nosing.
-  const d = exit ? (place.id === "LIB" ? 7.05 : place.store ? 1.7 : 4.6) : approach,
+  const d = exit
+      ? place.id === "LIB"
+        ? 7.05
+        : place.store
+          ? 1.7
+          : 4.6
+      : approach,
     a = exit ? place.angle : angle;
   return {
     yaw: exit ? a + Math.PI : a,
