@@ -26,3 +26,18 @@ The exact room dimensions, fossil anatomy, case contents, café details, stair c
 ## Verification
 
 `node --test test/earth.test.js test/chemistry.test.js test/davis.test.js test/davis-windows.test.js test/science-windows.test.js test/campus-routes.test.js` exercises both directions of the walks and checks the packed meshes. The tests distinguish the walkway below Davis from the bridge overhead, verify continuous grades and actual tread surfaces, trace views through each glazing type and check that the connecting doors have clear openings in the building shells.
+
+### Exporting the museum
+
+The south wall beside the mineral gallery, the metal surrounds and the cabinet fronts meet on shared edges. Keep the narrow shelf nosings and steel profiles when changing the larger panels behind them. The ceiling fittings have a recessed lens, an annular trim and a short reveal.
+
+For a new EIT export from Blender, join the pieces into one static mesh with materials, normals and the first UV set, in local metres. Use a separate export copy to preserve the editable collections in [EIT.blend](../models/EIT.blend). Run the following commands on the uncompressed, untextured GLB.
+
+```sh
+uv run scripts/clean-faces.py EIT-export.glb EIT-trimmed.glb
+npx gltfpack -i EIT-trimmed.glb -o public/art/EIT.glb -cc -km -kv -vp 16 -vt 16 -vtf -vn 12
+node scripts/lighting/capture.mjs earth
+node scripts/mobile-campus.mjs
+```
+
+The offline pass uses the same 16-bit position grid as the runtime model. It clips overlapping opaque triangles on a common plane, interpolates the original UVs and vertex normals at cut edges, and drops triangles that collapse on that grid. Opposite windings and transparent panes stay separate. Inspect the packed view at the cabinets, stair, exhibit rail, front and rear doors, and the low sun side of the building after exporting.

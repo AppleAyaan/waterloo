@@ -32,6 +32,32 @@ for (const group of world.group.children) {
   });
 }
 
+test("The packed EIT exhibits and shell retain nonzero triangle area", () => {
+  const a = new Vector3(),
+    b = new Vector3(),
+    c = new Vector3();
+  const shell = world.group.children.find((group) => group.name === "EIT");
+  let checked = 0;
+  shell.traverse((part) => {
+    if (!part.isMesh) return;
+    const {
+      index,
+      attributes: { position },
+    } = part.geometry;
+    const read = (v, i) =>
+      v.fromBufferAttribute(position, index ? index.getX(i) : i);
+    for (let i = 0; i < (index?.count ?? position.count); i += 3) {
+      read(a, i);
+      read(b, i + 1).sub(a);
+      read(c, i + 2).sub(a);
+      if (!(b.cross(c).lengthSq() > 0))
+        assert.fail(`Collapsed triangle ${i / 3} in ${part.name}`);
+      checked++;
+    }
+  });
+  assert.ok(checked > 0);
+});
+
 for (const [name, route] of earthRoutes)
   test(name, () => {
     for (let i = 0; i < 9 * 90; i++) doors.step(null, 1 / 90);
