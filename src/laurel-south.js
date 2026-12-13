@@ -1,3 +1,4 @@
+import { avenueReplaces } from "./university-east.js";
 import { textures as t } from "./build.js";
 import { railPoint as at, railPosition, railYaw } from "./university-rail.js";
 import { interpolate } from "./ring-paving.js";
@@ -48,6 +49,7 @@ export function trailPlanting(data) {
     data.trees.push([...at(r, s), k, size, a]);
 }
 export function southTrailReplaces(type, path, i) {
+  if (avenueReplaces(type, path, i)) return true;
   const [x, z] = path[0];
   if (type === "secondary") {
     return (

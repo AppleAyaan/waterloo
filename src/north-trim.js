@@ -1,8 +1,13 @@
 import { textures as t } from "./build.js";
-import { northRows, northX, northGrade, northSector } from "./north-grade.js";
+import {
+  northRows,
+  northX,
+  northStreetGrade,
+  northSector,
+} from "./north-grade.js";
 import { interpolate, offsetLine } from "./ring-paving.js";
 
-const y = ([x, z]) => northGrade(x, z) ?? 0;
+const y = ([x, z]) => northStreetGrade(x, z) ?? 0;
 const column = northRows.map(([z]) => z);
 
 // Stalls are often only 70 mm wide. Clipping both triangles of each

@@ -246,11 +246,12 @@ export function architecture(b, data) {
       northShops(b);
       continue;
     }
-    // The DC bus shelter and the small service cabinet on Laurel Trail
-    // are both tagged as buildings. Their open sides matter on foot.
+    // Old bus stops and the small service cabinet on Laurel Trail are
+    // tagged as buildings. Their open sides matter on foot.
     if (
       !code &&
       ((p[0][0] === 283.45 && p[0][1] === -66.94) ||
+        (p[0][0] === -201.4 && p[0][1] === -310.88) ||
         (p[0][0] === 320.69 && p[0][1] === -45.46) ||
         (p[0][0] === 153.63 && p[0][1] === 371.29))
     )
