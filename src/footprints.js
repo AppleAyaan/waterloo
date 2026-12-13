@@ -83,6 +83,9 @@ export function groundPlan(code, outline) {
     p.some(([x, z]) => x > 399 && z > 280)
   )
     return p.filter(([, z]) => z > 280);
+  // The green-roof servery is part of the hilltop model.
+  if (!code && p.some(([x, z]) => x > 291 && x < 314 && z > 826 && z < 850))
+    return [];
   if (!code && p.some(([x, z]) => x === 36.52 && z === 8.18)) return [];
   return p;
 }

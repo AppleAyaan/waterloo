@@ -147,6 +147,8 @@ function landmark(b, p) {
     id === "BR" ||
     id === "QNC" ||
     p.store ||
+    id === "WP" ||
+    id === "SL" ||
     id === "ION" ||
     id === "LZ"
   )

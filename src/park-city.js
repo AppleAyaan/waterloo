@@ -1,0 +1,87 @@
+import { parkArea, parkBoundary, inWaterlooPark } from "./park-grade.js";
+import { tileSize } from "./city-plan.js";
+
+// The apron has a second row of blocks beyond the park. Keep the
+// buildings on that row while replacing the coarse terrain under them.
+// City lines are in local decimetres and may extend beyond their tile.
+export function parkTile(key, data) {
+  const [i, j] = key.split("_").map(Number);
+  if (i < -1 || i > 2 || j < 1 || j > 3) return data;
+  const X = i * tileSize,
+    Z = j * tileSize;
+  function unpack(row) {
+    const p = [];
+    for (let n = 1; n < row.length; n += 2)
+      p.push([X + row[n] / 10, Z + row[n + 1] / 10]);
+    return p;
+  }
+  function keepBlock(row) {
+    const p = unpack(row);
+    const x = p.reduce((s, v) => s + v[0], 0) / p.length;
+    const z = p.reduce((s, v) => s + v[1], 0) / p.length;
+    // Preserve the city buildings beyond the playing fields and mill.
+    return (
+      !inWaterlooPark(x, z) ||
+      z > 1200 ||
+      (x > 1048 && z > 1000) ||
+      (x > 850 && z < 654)
+    );
+  }
+  const r = [];
+  for (const row of data.r) {
+    const p = unpack(row);
+    // Two complete ribbons replace the old map lines between the
+    // Seagram crossing and the approach to Caroline.
+    if (
+      row[0] === 9 &&
+      p.at(-1)[1] < 1302 &&
+      p[0][1] < 1302 &&
+      p.some(([x, z]) => x > 540 && z > 488)
+    )
+      continue;
+    let piece = [row[0]];
+    function end() {
+      if (piece.length >= 5) r.push(piece);
+      piece = [row[0]];
+    }
+    for (let k = 1; k < p.length; k++) {
+      const [x, z] = p[k - 1],
+        [u, v] = p[k];
+      const dx = u - x,
+        dz = v - z;
+      const marks = [0, 1];
+      // Intersect at the actual edge, including long roads crossing the
+      // whole width of an inlet with neither endpoint inside.
+      for (let l = 0; l < parkBoundary.length; l++) {
+        const [a, b] = parkBoundary[l],
+          [e, f] = parkBoundary[(l + 1) % parkBoundary.length];
+        const det = dx * (f - b) - dz * (e - a);
+        if (Math.abs(det) < 1e-8) continue;
+        const t = ((a - x) * (f - b) - (b - z) * (e - a)) / det;
+        const h = ((a - x) * dz - (b - z) * dx) / det;
+        if (t > 0 && t < 1 && h >= 0 && h <= 1) marks.push(t);
+      }
+      marks.sort((a, b) => a - b);
+      for (let l = 1; l < marks.length; l++) {
+        const lo = marks[l - 1],
+          hi = marks[l],
+          mid = (lo + hi) / 2;
+        if (hi - lo < 1e-7) continue;
+        if (parkArea(x + dx * mid, z + dz * mid)) {
+          end();
+          continue;
+        }
+        if (piece.length === 1)
+          piece.push((x + dx * lo - X) * 10, (z + dz * lo - Z) * 10);
+        piece.push((x + dx * hi - X) * 10, (z + dz * hi - Z) * 10);
+      }
+    }
+    end();
+  }
+  return {
+    ...data,
+    a: data.a.filter((row) => !unpack(row).some(([x, z]) => parkArea(x, z))),
+    b: data.b.filter(keepBlock),
+    r,
+  };
+}
