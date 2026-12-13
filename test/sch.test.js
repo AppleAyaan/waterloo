@@ -23,6 +23,23 @@ const route = (path, inside) => {
   check(path, inside);
 };
 
+test("The A3 passage rises from Tatham to the SCH 124 stairs below the walk", () => {
+  const path = [
+    [106.52, 322.655, -2.198],
+    [125.88, 322.36, -1.777],
+    [145.448, 322.057, -1.357],
+    [148.506, 322.057, -1.357],
+    [151.728, 322.057, A],
+    [154.131, 321.982, A],
+  ];
+  route(path);
+  for (const [x, z, y] of path.slice(0, 3)) {
+    assert.equal(schLocation(x, z, y), "SCH · Arts tunnel");
+    assert.ok(groundY(x, z, 1.5) > 1.18);
+    assert.equal(schLocation(x, z, 1.5), undefined);
+  }
+});
+
 function callLift(p, index) {
   const stop = ["B1", "1", "2"][index];
   const buttons = [];

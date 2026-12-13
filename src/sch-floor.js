@@ -68,6 +68,15 @@ function mainStair(x, z) {
   return landing - 0.617 * clamp((edge + 0.15) / 1.2);
 }
 
+// The passage drifts north as it rises from the Tatham junction.
+// Only travellers below grade should pick it up under the college walk.
+function passage(x, z, h) {
+  if (h >= 0 || x < 106.409 || x >= 145.346 || z < 320.68 || z > 323.95) return;
+  const t = (x - 106.409) / (145.346 - 106.409);
+  if (z >= 321.36 - 0.671 * t && z <= 323.95 - 0.525 * t)
+    return -2.198 + 0.841 * t;
+}
+
 function floorAt(x, z, h) {
   if (x < 148.506 && z >= 320.682 && z < 323.435)
     return h < 0 ? -1.357 : undefined;
@@ -92,11 +101,16 @@ function floorAt(x, z, h) {
 }
 
 export function schLevel(x, z, h = 0) {
+  if (x < 145.346) return passage(x, z, h);
   if (!inRange(x, z)) return;
   return floorAt(x, z, h) ?? mainStair(x, z);
 }
 
 export function schLocation(x, z, h) {
+  if (x < 145.346) {
+    if (passage(x, z, h) !== undefined) return "SCH · Arts tunnel";
+    return;
+  }
   if (x >= 181.61 && x <= 186.454 && z < 296.89 && h > -0.8 && h < 3) return;
   if (
     x < 158.429 &&
