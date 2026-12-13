@@ -1,3 +1,5 @@
+import { bench2817, benchPoint } from "./earth-underpass.js";
+import { earthGrade } from "./earth-grade.js";
 import { clubSeats } from "./stc-clubs.js";
 import {
   gatherings,
@@ -112,6 +114,19 @@ for (const s of [-1, 1])
   }
 
 scienceSeats.push(...clubSeats);
+
+for (const u of [-0.612, 0, 0.612]) {
+  const [x, z] = benchPoint(u, 0.026);
+  const [ax, az] = benchPoint(u, 0.932);
+  scienceSeats.push({
+    id: "EIT/Physics Walk/" + u,
+    x,
+    z,
+    angle: bench2817.angle,
+    y: bench2817.base + 0.466,
+    approach: [ax, az, earthGrade(ax, az)],
+  });
+}
 
 // Index the approach points so that rows several rooms away need
 // no checks while the player is moving. Include both sides of tile edges.

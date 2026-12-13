@@ -1,3 +1,5 @@
+import { arcadePlanting } from "./earth-flowers.js";
+import { passagePaving } from "./earth-underpass.js";
 import { textures as t } from "./build";
 import { drape } from "./paving";
 import { exhibitArt } from "./earth-exhibits";
@@ -54,6 +56,40 @@ export function scienceCourt(b) {
       raise,
       material,
     );
+  const interlock = t.herring.clone();
+  interlock.name = "Physics Walk interlock";
+  interlock.normalScale.setScalar(0.34);
+  interlock.color.setRGB(2.64, 3.13, 3.469);
+  interlock.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <map_fragment>",
+      `#include <map_fragment>
+      float value = dot(diffuseColor.rgb, vec3(.399,.432,.169));
+      diffuseColor.rgb = vec3(.138,.139,.133) + .719*mix(vec3(value),diffuseColor.rgb,.209);`,
+    );
+  };
+  arcadePlanting(b);
+  passagePaving(b, interlock);
+  // Tie the broad triangular forecourt to both surveyed edges of the
+  // path up from the library. Leave room for the west bench alcove.
+  drape(
+    b,
+    [
+      [136.211, 56.818],
+      [151.852, 56.818],
+      [149.115, 59.87],
+      [145.397, 64.325],
+      [141.098, 68.63],
+      [135.33, 71.117],
+      [130.75, 71.117],
+      [134.867, 64.417],
+      [133.495, 63.731],
+      [134.013, 61.35],
+      [135.696, 61.669],
+    ],
+    0.017,
+    interlock,
+  );
   // Match the low museum approach to the west end of the service lane.
   drape(
     b,
@@ -84,7 +120,7 @@ export function scienceCourt(b) {
       t.court,
     );
   }
-  apron(167.663, 175.313, -18.278, -14.173);
+  apron(167.663, 175.313, -18.278, -14.22);
   apron(166.44, 183.098, -14.22, -11.725, t.herring);
   apron(175.313, 183.098, -17.115, -14.22, t.herring);
   apron(84.593, 96.783, -15.315, -9.517);
@@ -185,9 +221,9 @@ function museumSigns(b) {
   );
   signPair(
     b,
-    142.771,
+    146.682,
     4.054,
-    44.541,
+    45.192,
     north,
     2.096,
     "EXIT   •   PHYSICS",
@@ -365,7 +401,7 @@ function museumSigns(b) {
     );
   for (const [x, y, z, a, w] of [
     [171.22, 0.897, -11.602, 0, 0.546],
-    [142.702, 4.115, 54.25, north, 0.486],
+    [146.512, 4.109, 48.1, north, 0.486],
     [148.307, -0.29, 38.047, north, 0.538],
     [123.326, -0.578, 40.714, side, 0.304],
     [146.466, -0.578, 40.714, -side, 0.304],

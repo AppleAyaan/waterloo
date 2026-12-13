@@ -17,7 +17,10 @@ import {
   scienceGrade,
 } from "../src/earth-grade.js";
 import { sections, serviceGrade } from "../src/service-grade.js";
-import { groundY } from "../src/motion.js";
+import { groundY, Player } from "../src/motion.js";
+import { takeSeat, advanceSeat } from "../src/campus-seat.js";
+import { scienceSeats } from "../src/science-seats.js";
+import { ramp2817, stepFront } from "../src/earth-underpass.js";
 import { walkBothWays } from "./walk.js";
 import { outlets } from "../src/directory.js";
 
@@ -127,9 +130,12 @@ test("EIT north doors, café, south walk, courtyard and lantern have single oute
   view(170.784, -0.396, -12.571, 168.124, -12.571);
   view(155.376, 3.033, 10.992, 155.376, 14.917);
   view(159.671, 3.095, 11.142, 159.671, 14.971);
-  view(140.963, 3.025, 54.226, 140.963, 58.998);
-  view(144.297, 3.135, 54.955, 144.297, 58.976);
-  view(138.952, 3.12, 40.619, 138.952, 36.993);
+  // 2817 sits behind the front wall of 3003. Both sidelights and the
+  // west window look outside. The adjoining court has no glass across it.
+  view(145.084, 3.025, 49.444, 145.084, 55.217);
+  view(147.72, 3.135, 49.844, 147.72, 55.317);
+  view(145.882, 3.12, 44.123, 141.739, 44.123);
+  assert.equal(castRay(138.952, 3.12, 40.619, 138.952, 36.993).length, 0);
   view(125.391, 7.032, 40.252, 125.391, 36.677);
   view(132.187, 7.011, 40.336, 132.187, 36.721);
   view(140.797, 7.087, 40.455, 140.797, 36.663);
@@ -167,7 +173,13 @@ test("Both C2 landing returns and the floors at DC 2836D remain physically open"
 });
 
 test("Each museum stair and west step has a tread below the walking surface", () => {
-  for (const f of [fossilSteps, frontStair, ...mineralStairs, yardStairs]) {
+  for (const f of [
+    fossilSteps,
+    frontStair,
+    ...mineralStairs,
+    yardStairs,
+    ramp2817,
+  ]) {
     for (const t of [0.056, 0.356, 0.572, 0.89]) {
       const d = f.run * t;
       const [x, z] = f.at(d, 0),
@@ -177,6 +189,39 @@ test("Each museum stair and west step has a tread below the walking surface", ()
         [x, y, z].join(", "),
       );
       assert.ok(Math.abs(groundY(x, z, y) - y) < 0.01, [x, y, z].join(", "));
+    }
+  }
+});
+
+test("The underpass is clear on both sides of the arcade below EIT 3007", () => {
+  for (const x of [137.111, 139.381, 140.752]) {
+    for (const y of [2.017, 2.936, 3.355]) {
+      assert.equal(castRay(x, y, 38.412, x, 59.217).length, 0);
+      assert.equal(castRay(x, y, 59.217, x, 38.412).length, 0);
+    }
+    assert.ok(castRay(x, 3.486, 51.823, x, 51.823, 5.413).length > 0);
+  }
+});
+
+test("Both legs of the 2817 stair meet the lobby without a lip or a gap", () => {
+  const paving = world.group.children.filter(
+    (o) => o.isMesh && o.material.name === "Physics Walk interlock",
+  );
+  assert.ok(paving.length);
+  const down = new Vector3(0, -1, 0);
+  const ray = new Raycaster(new Vector3(), down, 0, 0.361);
+  ray.layers.enableAll();
+  for (const x of [143.809, 146.512, 148.354, 148.385, 150.746]) {
+    const z = stepFront(x);
+    for (let i = 0; i <= 28; i++) {
+      const at = z - 0.09 + i * 0.039;
+      const h = groundY(x, at, 1.514);
+      ray.ray.origin.set(x, h + 0.181, at);
+      const supports = ray.intersectObjects([...models, ...paving], false);
+      assert.ok(supports.length, [x, h, at].join(", "));
+      if (i === 28) assert.ok(paving.includes(supports[0].object));
+      if (i === 0)
+        assert.equal(supports[0].object.userData.surface, "Stair landing");
     }
   }
 });
@@ -202,5 +247,29 @@ test("Davis service lane and the low museum court share both survey edges", () =
       if (y !== undefined)
         assert.ok(Math.abs(y - row[i + 1]) < 0.001, [x, row[0], y].join(", "));
     }
+  }
+});
+
+test("The Physics Walk seat pads line up with the timber and return clear of the stone ends", () => {
+  const positions = scienceSeats.filter((seat) =>
+    seat.id.startsWith("EIT/Physics Walk/"),
+  );
+  assert.equal(positions.length, 3);
+  const p = new Player();
+  for (const seat of positions) {
+    const [x, z, y] = seat.approach;
+    p.place(x, z, seat.angle + Math.PI, y);
+    assert.equal(world.walls.blocked(p, 0.31), false, seat.id);
+    assert.ok(Math.abs(groundY(x, z, y) - y) < 0.003);
+    assert.ok(takeSeat(p));
+    assert.equal(p.seated.target.id, seat.id);
+    for (let i = 0; i < 60; i++) advanceSeat(p, 1 / 60, { x: 0, y: 0 });
+    const hit = castRay(p.x, p.y + 0.07, p.z, p.x, p.z, p.y - 0.09)[0];
+    assert.equal(hit?.object.userData.surface, "Stained ash battens");
+    assert.ok(Math.abs(hit.point.y + 0.015 - seat.y) < 0.006);
+    for (let i = 0; i < 60 && p.seated; i++)
+      advanceSeat(p, 1 / 60, { x: 0, y: 1 });
+    assert.equal(p.seated, null);
+    assert.deepEqual([p.x, p.z, p.y], seat.approach);
   }
 });

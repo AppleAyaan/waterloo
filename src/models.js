@@ -359,6 +359,60 @@ export async function loadModels(
           o.material.color.setRGB(1.584, 1.719, 1.91);
         }
         if (name === "Buff masonry") o.material = textures.buff;
+        if (name === "EIT ivory face brick") {
+          o.material = textures.buff.clone();
+          o.material.normalScale.setScalar(0.19);
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <map_fragment>",
+              `#include <map_fragment>
+              vec3 brick = diffuseColor.rgb;
+              float shade = dot(brick,vec3(.506,.338,.156));
+              diffuseColor.rgb = vec3(.338,.312,.304)+.761*mix(vec3(shade),brick,.139);`,
+            );
+          };
+        } else if (name === "EIT pale precast") {
+          o.material = textures.pebbled.clone();
+          o.material.normalScale.setScalar(0.053);
+          o.material.aoMapIntensity = .195;
+          o.material.color.setRGB(.76, .76, .77);
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <map_fragment>",
+              `#include <map_fragment>
+              diffuseColor.rgb = vec3(.525,.511,.483) + .347*diffuseColor.rgb;`,
+            );
+          };
+        }
+        if (name === "EIT exposed aggregate") {
+          o.material = textures.pebbled.clone();
+          o.material.color.setRGB(1.392,1.368,1.29);
+          o.material.normalScale.setScalar(.367);
+        }
+        if (name === "Stained ash battens") {
+          o.material = textures.wood.clone();
+          o.material.color.setRGB(.707,.465,.348);
+          o.material.normalScale.setScalar(.145);
+        }
+        if (name === "EIT vertical louvers") {
+          // Vertical blinds in the south-facing offices. Keep the
+          // transoms clear. Fade to their mean as the ribs get small.
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <color_fragment>",
+              `#include <color_fragment>
+              vec3 point=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
+              float blindX = point.x - .082*normalize(cameraPosition-point).x;
+              float ribs = blindX / .099;
+              float coverage=1.-smoothstep(.17,.67,fwidth(ribs));
+              float panel = point.y < 10. ? step(point.y,8.043) : step(point.y,12.298);
+              float cut = (blindX<139.711 || blindX>141.216) ? .885 : .38;
+              float edge = smoothstep(cut-.07,cut,fract(ribs));
+              float fold = mix(.435*cut, (1.-edge)*(.24+.469*fract(ribs)),coverage);
+              diffuseColor.rgb = mix(vec3(.056,.101,.147),vec3(.627,.686,.721),panel*fold);`,
+            );
+          };
+        }
         if (code === "PHY") {
           if (name === "Buff masonry") {
             o.material = textures.buff.clone();

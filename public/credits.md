@@ -252,4 +252,4 @@ All 13 shop interiors are visual reconstructions. No dimensioned tenant plans we
 
 ### Physics
 
-The ivy on the Physics courtyard wall uses [Leaf Set 029](https://ambientcg.com/view?id=LeafSet029) by ambientCG, CC0. Reference views include the [Physics and Astronomy photo retrospective](https://uwaterloo.ca/physics-astronomy/news/blast-past), [Teaching Spaces' PHY 235 spotlight](https://uwaterloo.ca/teaching-learning-spaces/spotlight-phy235) and the [Gustav Bakos Observatory](https://uwaterloo.ca/physics-astronomy/community-outreach/gustav-bakos-observatory).
+The ivy on the Physics courtyard wall and the two planted bowls on Physics Walk use [Leaf Set 029](https://ambientcg.com/view?id=LeafSet029) by ambientCG, CC0. Reference views include the [Physics and Astronomy photo retrospective](https://uwaterloo.ca/physics-astronomy/news/blast-past), [Teaching Spaces' PHY 235 spotlight](https://uwaterloo.ca/teaching-learning-spaces/spotlight-phy235) and the [Gustav Bakos Observatory](https://uwaterloo.ca/physics-astronomy/community-outreach/gustav-bakos-observatory).

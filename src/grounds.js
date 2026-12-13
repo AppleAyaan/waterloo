@@ -111,6 +111,10 @@ function road(b, p, t) {
     )
       continue;
     if (sitePath(t, p, i)) continue;
+    // The court from Physics Walk continues through the EIT underpass.
+    // The old links run through the ramp parapet and double the paving.
+    if ((t === "footway" || t === "steps") && mx > 131 && mx < 147 &&
+        mz > 55 && mz < 74) continue;
     // The E3 service drive has two zebra crossings with level cutouts.
     if (t === "footway" && mx > 316 && mx < 327 && mz > 29 && mz < 33) continue;
     // These paths have individual landings around C2. Skip the map
@@ -431,6 +435,7 @@ export function outdoors(data) {
   for (const [x, z] of data.benches) {
     // The Rock Garden seats follow the diagonal paths and pergola.
     if (x > 46 && x < 82 && z > -50 && z < 0) continue;
+    if (x === 134.76 && z === 63.89) continue; // Physics Walk alcove at EIT
     bench(b, x, z);
   }
   for (const [x, z] of data.lights) {
