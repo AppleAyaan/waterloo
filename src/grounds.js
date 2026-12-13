@@ -25,7 +25,7 @@ import { parkReplaces } from "./ion-park.js";
 import { pacGrade, pacGrounds,pacCut,pacPath,pacLot } from "./pac-grounds.js";
 import { gatheringGrounds, gatheringPath } from "./gathering.js";
 import { northwest } from "./porter-landscape";
-import { drape, gradeFace } from "./paving";
+import { drape, gatewayCurbCuts, gradeFace } from "./paving";
 import { ringPaving } from "./ring-paving.js";
 import { joinStreets, strip } from "./street-joins.js";
 import { scienceGrade, scienceCut } from "./earth-grade";
@@ -398,6 +398,7 @@ function streets(b, paths) {
       0,
   );
   joinStreets(streetPlan(paths), {
+    curbCuts: gatewayCurbCuts,
     surface(p, asphalt, cut) {
       drape(b, p, asphalt ? 0.012 : 0.023, asphalt ? tx.road : tx.path, cut);
     },
