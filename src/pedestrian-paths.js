@@ -39,7 +39,8 @@ export const pedestrianPaths = [
   // SLC, Health, Federation Hall and the west approach
   [-15.04, -146.86, 26.46, -146.86],
   [-57.08, -157.86, -42.32, -168.76],
-  [-74.92, -119.4, -61.2, -133.96, -3.47],
+  // B1 lower atrium, between the column line and the three-leaf entry.
+  [-72.661, -121.806, -65.268, -129.678, -3.468],
   [-14.63, -146.93, 22.37, -146.93, 4.63],
   [-18.16, -104, -18.19, -124.75],
   [-15.42, -144.34, -15.97, -174.33],

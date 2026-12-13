@@ -1,4 +1,10 @@
 import { axes, onPlan, floorWalls } from "./plan.js";
+import {
+  atriumStair,
+  atriumVoid,
+  lowerEnvelope,
+  lowerExcavation,
+} from "./student-atrium.js";
 import { flight, stairEdges } from "./levels.js";
 import { third } from "./math-link.js";
 import { eastOpening } from "./pac-entry.js";
@@ -91,16 +97,69 @@ export const studentDoors = [
   {
     ...old(-19.959, 21.616, -side, 2.114, flex),
     name: "Bike lane",
+    swing: 1,
     assist: true,
   },
   {
     ...old(-19.959, 23.66, -side, 1.225, flex),
     single: true,
     name: "Bike Centre",
+    hinge: 1,
+    swing: 1,
   },
   {
     ...old(-14.938, 21.616, -side, 2.114, flex, true),
     name: "Lower vestibule",
+    swing: 1,
+  },
+  // The third 0502 leaf has its own hinge, alongside the two-leaf set.
+  // All three fold towards the atrium.
+  {
+    ...old(-13.77, -22.856, Math.PI, 0.973, flex, true),
+    name: "0502 west",
+    single: true,
+    hinge: 1,
+    swing: 1,
+  },
+  {
+    ...old(-12.327, -22.856, Math.PI, 1.889, flex, true),
+    name: "0502",
+    swing: 1,
+  },
+  {
+    ...old(-8.856, -44.213, 0.887, 2.041, flex, true),
+    name: "0131",
+    swing: 1,
+  },
+  {
+    ...old(-2.251, -53.009, 0.829, 1.995, flex, true),
+    name: "0132 south",
+    swing: 1,
+  },
+  {
+    ...old(3.307, -53.91, -0.931, 2.541, flex, true),
+    name: "0132 north",
+    clear: 1.942,
+    swing: 1,
+  },
+  {
+    ...old(3.92, -45.202, -side + 0.082, 1.997, flex, true),
+    name: "0133",
+    swing: 1,
+  },
+  {
+    ...old(8.833, -36.23, -0.638, 1.124, flex, true),
+    name: "0134",
+    single: true,
+    hinge: -1,
+    swing: 1,
+  },
+  {
+    ...old(2.982, -13.282, -side, 1.106, flex, true),
+    name: "0108",
+    single: true,
+    hinge: -1,
+    swing: 1,
   },
   { ...old(33.95, -14.825, side, 3.196), banks: 2, name: "Bomber patio" },
   { ...old(34.85, 20.3315, side, 1.209), single: true, name: "1124" },
@@ -237,43 +296,41 @@ export const groundPlate = [
   [-10.737, 28.171],
   [-20, 30.961],
 ];
-export const westApproach = [
-  [-13.388, -32.841],
-  [-13.388, -37.968],
-  [-8.338, -47.964],
-  [-2.979, -54.929],
-  [5.382, -54.929],
-  [11.346, -49.311],
-  [11.346, -28.48],
-  [9.17, -28.48],
-  [9.17, 20.062],
-  [5.52, 20.062],
-  [5.52, 23.294],
-  [-11.347, 23.294],
-  [-11.347, 24.716],
-  [-19.949, 24.716],
-  [-19.949, 19.31],
-  [-16.187, 19.31],
-  [-16.187, -9.223],
-  [-13.388, -9.223],
+export const westApproach = lowerEnvelope;
+export const eye = atriumVoid;
+export const marketStairs = [
+  atriumStair({
+    base: flex,
+    top: mainLevel,
+    edge: -0.275,
+    near: -34.895,
+    back: -32.276,
+    turn: -1.085,
+    inner: -34.203,
+    start: -3.273,
+    finish: -4.089,
+    long: -5.925,
+    end: -10.278,
+    shortSteps: 3,
+    longSteps: 16,
+  }),
+  atriumStair({
+    base: mainLevel,
+    top: balcony,
+    edge: -1.157,
+    near: -34.31,
+    back: -32.482,
+    turn: -1.157,
+    inner: -34.31,
+    start: -2.919,
+    finish: -4.28,
+    long: -5.604,
+    end: -10.278,
+    shortSteps: 5,
+    longSteps: 17,
+  }),
 ];
-// 1520 rises along the back of the Marketplace. A person at the same X/Z
-// can be walking the three flights, on the floor below, or above the stairs.
 export const risers = [
-  flight(
-    [-2.128, flex, -33.043],
-    [-10.258, mainLevel, -33.043],
-    2.223,
-    22,
-    1.468,
-  ),
-  flight(
-    [-2.128, mainLevel, -33.043],
-    [-10.258, balcony, -33.043],
-    2.223,
-    26,
-    0.94,
-  ),
   flight(
     [-2.128, balcony, -33.043],
     [-10.258, lounge, -33.043],
@@ -281,21 +338,6 @@ export const risers = [
     24,
     1.158,
   ),
-];
-export const eye = [
-  [-10.262, -31.926],
-  [-10.262, -34.152],
-  [-6.893, -36.387],
-  [-4.335, -39.464],
-  [-2.034, -44.295],
-  [0.055, -45.854],
-  [2.644, -44.781],
-  [6.613, -41.799],
-  [8.737, -38.197],
-  [9.79, -34.893],
-  [9.79, -34.157],
-  [-2.128, -34.157],
-  [-2.128, -31.926],
 ];
 export const foyerStair = flight(
   [13.988, mainLevel, 18.182],
@@ -343,16 +385,9 @@ export const dock = [
 export const cuts = [
   [
     ...dock.slice(0, 6),
-    [-16.187, 19.294],
-    [-16.187, -9.223],
-    [-13.388, -9.223],
-    [-13.388, -37.968],
-    [-8.338, -47.964],
-    [-2.979, -54.929],
-    [5.382, -54.929],
-    [11.346, -49.311],
-    [11.346, -28.48],
-    [9.17, -28.48],
+    ...lowerExcavation.slice(1),
+    [14.937, -15.786],
+    [9.17, -15.786],
     [9.17, 11.771],
     [15.433, 11.771],
     [15.433, 30.196],
@@ -383,12 +418,18 @@ export function studentLevel(x, z, y) {
     if (u < 12.568) return foyerRamp.surface(v - 12.026);
     return foyerStair.surface(v - 18.182);
   }
-  if (!onPlan(u, v, groundPlate)) return;
-  if (u >= -10.268 && u <= -2.121 && v >= -34.17 && v <= -31.92)
+  if (u >= -10.28 && u <= -0.27 && v >= -34.9 && v <= -31.92) {
+    for (const r of marketStairs) {
+      const value = r.sample(u, v, y);
+      if (value !== undefined) return value;
+    }
     for (const r of risers) {
       const value = r.sample(u, v, y);
       if (value !== undefined) return value;
     }
+  }
+  if (y < -1.73 && onPlan(u, v, westApproach)) return flex;
+  if (!onPlan(u, v, groundPlate)) return;
   if (y < -1.73) return flex;
   if (y < 2.274) return mainLevel;
   if (y > 6.96) return lounge;
@@ -405,7 +446,7 @@ export function studentLocation(x, z, y) {
   const [u, v] = union.local(x, z);
   if (onPacLink(u, v, y)) return "SLC 2 · PAC Red South link";
   if (!onPlan(u, v, groundPlate)) return "";
-  if (u >= -10.27 && u <= -2.119 && v >= -34.17 && v <= -31.92)
+  if (u >= -10.28 && u <= -0.27 && v >= -34.9 && v <= -31.92)
     return "SLC · Marketplace stairs";
   if (y < -1.33) return v < -25 ? "SLC · Lower Atrium" : "SLC · Lower level";
   if (y > 7.26) return "SLC · Lounge on 3";
@@ -466,6 +507,7 @@ export function perimeter(w) {
     westApproach.map((p) => union.point(...p)),
     studentDoors.filter((d) => !d.internal && d.y < -1),
   );
+  for (const f of marketStairs) f.sides(w, union);
   for (const f of [...risers, foyerRamp, foyerStair, fromCourt]) {
     const mapped = { ...f, at: (u, v) => union.point(...f.at(u, v)) };
     stairEdges(w, mapped);

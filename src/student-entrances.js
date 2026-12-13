@@ -1,13 +1,61 @@
 import { Build, textures as t } from "./build";
 import { exitBar, hingedLeaves, hinges, pull, rail } from "./door-joinery";
-import { fullLight, insetFrame } from "./door-panels";
+import { fullLight, insetFrame, panicPair } from "./door-panels";
 import { visionGlass } from "./vision-glass";
 
 const aluminium = 0xc8c7bf;
 const charcoal = 0x44494d;
 let exterior;
 
+// The Flex doors have dark narrow stiles, a clear fanlight and removable
+// centre mullion. The lounge and dentist use pale enamel. Separate the
+// full-height glazing in these bays from the divided 0502 corridor lights.
+function lowerEntrance(pivot, d) {
+  const flex = d.name === "0131";
+  const health = d.name.startsWith("0132");
+  const clinic = d.name === "0108";
+  const colour = flex || health ? 0x242425 : 0xe3e2dd;
+  const glass = t.insideGlass;
+  const high = 2.134;
+  const frame = new Build(Infinity);
+  insetFrame(frame, d, {
+    high,
+    colour,
+    glass,
+    crown: 2.593,
+    backing: clinic ? colour : undefined,
+    sidelights: d.name === "0132 north",
+  });
+  pivot.add(frame.finish());
+  return hingedLeaves(pivot, d, d, (side, w) => {
+    const b = fullLight(side, w, high, {
+      colour,
+      glass,
+      stile: flex ? 0.082 : health ? 0.059 : 0.101,
+      foot: flex ? 0.127 : 0.191,
+      top: 0.09,
+    });
+    panicPair(b, w, side);
+    if (flex || health) {
+      const z = 0.063;
+      rail(b, -side * 0.226, high - 0.069, z, 0.295, 0.064, 0.056, 0x555552);
+      b.box(
+        -side * 0.365,
+        high - 0.018,
+        z + 0.026,
+        0.146,
+        0.018,
+        0.018,
+        0x383835,
+      );
+    }
+    return b.finish();
+  });
+}
+
 export function studentEntrance(pivot, d) {
+  if (d.y < -1 && d.internal && /^01/.test(d.name))
+    return lowerEntrance(pivot, d);
   const mpr = d.internal && !d.name;
   const bike = d.y < -1;
   const old =
@@ -17,7 +65,7 @@ export function studentEntrance(pivot, d) {
     d.name === "Red South" ||
     d.name === "Bomber patio" ||
     d.name === "1124";
-  const colour = old ? aluminium : charcoal;
+  const colour = bike ? 0xe0e1db : old ? aluminium : charcoal;
   const glass = d.internal
     ? t.insideGlass
     : (exterior ??= visionGlass(t.atrium, "Science vision"));
@@ -27,7 +75,7 @@ export function studentEntrance(pivot, d) {
     high,
     colour,
     glass,
-    crown: bike && !d.internal ? 2.223 : d.y < 0 && !bike ? 2.641 : 2.596,
+    crown: bike ? 2.224 : d.y < 0 ? 2.641 : 2.596,
     backing: mpr || bike ? colour : undefined,
     sidelights: d.name === "1510",
   });

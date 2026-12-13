@@ -24,30 +24,43 @@ function walls() {
   return w;
 }
 const at = (u, v, y = mainLevel) => [...union.point(u, v), y];
-test("SLC 1520 takes the same path at three heights without changing flight halfway", () => {
+test("SLC 0505 has a three-riser return and can be climbed from both sides", () => {
   const w = walls();
-  for (const [a, d] of [
-    [flex, mainLevel],
-    [mainLevel, balcony],
-    [balcony, lounge],
-  ]) {
+  for (const start of [at(0.96, -33.44, flex), at(-1.66, -36.512, flex)]) {
     walkBothWays(
       w,
       [
-        at(-0.97, -33.043, a),
-        at(
-          -2.613,
-          -33.043,
-          a +
-            ((d - a) * 0.485) /
-              (8.13 - (a === flex ? 1.468 : a === mainLevel ? 0.94 : 1.158)),
-        ),
-        at(-6.231, -33.043, (d + a) * 0.5),
-        at(-11.724, -33.043, d),
+        start,
+        at(-1.66, -33.44, flex + 0.48),
+        at(-4.763, -33.44, flex + 0.96),
+        at(-11.724, -33.44),
       ],
-      a,
+      flex,
     );
   }
+});
+test("SLC 1520 starts at a level platform over the short B1 return", () => {
+  walkBothWays(
+    walls(),
+    [
+      at(-2.02, -31.102),
+      at(-2.02, -33.419),
+      at(-4.752, -33.419, mainLevel + ((balcony - mainLevel) * 5) / 22),
+      at(-11.724, -33.419, balcony),
+    ],
+    mainLevel,
+  );
+});
+test("SLC 03 is independently walkable above the two lower flights", () => {
+  walkBothWays(
+    walls(),
+    [
+      at(-0.97, -33.043, balcony),
+      at(-6.231, -33.043, (lounge + balcony) * 0.5),
+      at(-11.724, -33.043, lounge),
+    ],
+    balcony,
+  );
 });
 test("SLC 1501 has an exterior grade, two banks of moving doors, a ramp and steps", () => {
   const w = walls();
@@ -72,6 +85,10 @@ test("SLC service drive reaches the Bike Centre and the high landing at 1510", (
     at(-22.167, 21.696, flex),
     at(-17.111, 21.696, flex),
     at(-12.474, 21.696, flex),
+    at(-12.474, 9.205, flex),
+    at(-9.497, 9.205, flex),
+    at(-9.497, -11.985, flex),
+    at(-12.474, -12.01, flex),
     at(-12.474, -18.998, flex),
   ]);
   walkBothWays(
