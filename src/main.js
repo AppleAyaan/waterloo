@@ -1648,6 +1648,12 @@ async function init() {
         mobileGraphics,
         world.walls,
         hitByPedestrian,
+        {
+          paths: data.paths,
+          buildings: data.buildings,
+          trips: world.track.trips,
+          clock: () => network.clock() ?? Date.now() / 1000,
+        },
       );
       choosing = null;
       network.join(name);
@@ -1674,6 +1680,9 @@ async function init() {
       pose,
       get active() {
         return active;
+      },
+      get walkers() {
+        return walkers;
       },
     };
 }

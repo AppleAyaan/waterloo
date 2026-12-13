@@ -41,6 +41,7 @@ export function train(b, data) {
   };
   return Object.assign(update, passengerActions(service.trips), {
     lines,
+    trips: service.trips,
     validate: pads.blink,
     load: service.load,
   });

@@ -321,8 +321,8 @@ function readers(b) {
   ]) {
     const count = Math.max(2, Math.round((r - l) / 1.22));
     const stride = (r - l) / count;
-    b.box(198.736, 0.818, (l + r) * 0.5, 1.832, 0.08, r - l, 0xdf993c);
-    b.box(198.736, 0.601, (l + r) * 0.5, 0.072, 1.105, r - l, oak);
+    b.box(198.736, 0.818, (l + r) * 0.5, 1.832, 0.08, r - l - 0.006, 0xdf993c);
+    b.box(198.736, 0.601, (l + r) * 0.5, 0.072, 1.105, r - l - 0.012, oak);
     b.walls.rect(198.736, (l + r) * 0.5, 2.631, r - l, false);
     for (let i = 0; i <= count; i++) {
       const z = l + i * stride;
