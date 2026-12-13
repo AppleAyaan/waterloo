@@ -13,7 +13,6 @@ export const rect = (l, r, n, s) => [
   [r, s],
   [l, s],
 ];
-export const m3Cut = rect(100.842, 126.37, -237.011, -203.342);
 export const m3Plan = m3Levels.map((y, i) =>
   [
     [81.107, -243.277],
@@ -71,6 +70,9 @@ export const m3Plan = m3Levels.map((y, i) =>
   ].filter((p, j, q) => !j || p[0] !== q[j - 1][0] || p[1] !== q[j - 1][1]),
 );
 export const hall = rect(101.462, 126.64, -237.102, -203.072);
+// Stop the lawn at the wall centre lines. An inset cut crosses the
+// theatre carpet on both inclined wings below the lobby.
+export const m3Cut = hall;
 export const hallZ = -219.934;
 export const wing = (z) => Math.max(0, Math.abs(z - hallZ) - 7.71) * 0.365;
 export const hallHeight = (x, z = hallZ) =>
