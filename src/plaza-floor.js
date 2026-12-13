@@ -1,3 +1,4 @@
+import { marketAt, marketFront } from "./market-floor.js";
 import { societyAt, societyFront } from "./society-floor.js";
 import { iconFront, iconAt } from "./icon-floor.js";
 import { courtAt, courtFront } from "./court-floor.js";
@@ -47,7 +48,7 @@ export const shopDoors = [
   door("WF", 43.386, -10.339, 2.018, east),
 ];
 export function shopFront(id) {
-  const unit = westFront(id) ?? courtFront(id) ?? iconFront(id) ?? societyFront(id);
+  const unit = marketFront(id) ?? westFront(id) ?? courtFront(id) ?? iconFront(id) ?? societyFront(id);
   if (unit) return unit;
   if (id === "PH" || id === "BM") return phoFront(id);
   const { x, z, angle, u } = shopDoors.find((d) => d.building === id);
@@ -64,6 +65,7 @@ export function shopFront(id) {
 export function shopAt(x, z) {
   if (x > 600) return iconAt(x, z) ?? societyAt(x, z);
   if (z > 72) return x > 479 ? courtAt(x, z) : westAt(x, z);
+  if (x > 480) return marketAt(x, z);
   if (x < 420) return phoAt(x, z);
   if (x > 465 || z < 40 || z > 61) return;
   const [u, v] = north.local(x, z);

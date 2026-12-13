@@ -109,7 +109,7 @@ function lettering(g, w, h, s) {
       );
   }
 }
-// Four distinct arcades. Face each window and lease line towards the pedestrian aisle.
+// Corner arcades. Face each window and lease line towards the pedestrian aisle.
 export function arcades(b) {
   for (const {
     store: s,
@@ -257,14 +257,8 @@ export function arcades(b) {
     );
     b.walls.add(at(-half, 0.2), at(half, 0.2));
   }
-  // Back and party walls of the three continuous retail blocks.
+  // Back and party walls of the two corner blocks.
   for (const p of [
-    [
-      [490, 51],
-      [490, 38],
-      [570, 34.4],
-      [570.59, 47.68],
-    ],
     [
       [540.55, 155.5],
       [563.18, 155.44],
@@ -278,12 +272,6 @@ export function arcades(b) {
       [572.72, 153.06],
       [593.48, 153.24],
       [593.53, 143.53],
-    ],
-    [
-      [576.3, 50.45],
-      [576, 36.2],
-      [588.37, 35.97],
-      [588.68, 50.23],
     ],
   ]) {
     for (let j = 1; j < p.length; j++) b.wall(p[j - 1], p[j], 0, 4.28, t.brick);

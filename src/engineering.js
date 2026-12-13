@@ -1,3 +1,4 @@
+import { marketSurface } from "./market-floor.js";
 import { courtSurface } from "./court-floor.js";
 import { couttsLocation } from "./coutts-floor.js";
 import { cphLocation } from "./cph-floor.js";
@@ -86,7 +87,7 @@ export function engineeringHeight(x, z, height = 0) {
     const y = u >= 436 ? e7Y(u, v, x, z, height) : e5Y(u, v, x, z, height);
     if (y !== undefined) return y;
   }
-  const shop = phoSurface(x, z) ?? westSurface(x, z) ?? courtSurface(x, z);
+  const shop = marketSurface(x, z) ?? phoSurface(x, z) ?? westSurface(x, z) ?? courtSurface(x, z);
   if (shop !== undefined) return shop;
   const base = (eastGrade(x, z) ?? 0) + crossingRise(x, z);
   if (

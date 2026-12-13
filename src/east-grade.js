@@ -1,3 +1,4 @@
+import { marketSurvey } from "./market-grade.js";
 import { phillipSection } from "./phillip-grade.js";
 import { housingGrade } from "./phillip-courts.js";
 import { alleyGrade, engineeringDatum, plazaDatum } from "./plaza-grade.js";
@@ -112,7 +113,7 @@ function row(z, approach, bed, bank, edge, lot, market) {
     [edge[0], edge[1]],
     [east, 0],
   ];
-  return z < 130.11 ? phillipSection(points, z) : { z, points };
+  return z < 130.11 ? marketSurvey(phillipSection(points, z)) : { z, points };
 }
 // prettier-ignore
 export const transects = extendUniversity([

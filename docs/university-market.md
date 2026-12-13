@@ -1,0 +1,19 @@
+# University Shops Plaza toward Phillip
+
+## The north arcade at 170 University Avenue West
+
+The stepped roof, clipped eaves, three cross gables and the west patio follow the [spring 2024 Waterloo aerial](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44), the [August 2025 Google Earth roof view](https://earth.google.com/web/@43.4727829,-80.5377778,332a,86d,35y,-26.56h,0t,0r) and the 2018 [NRCan elevation returns](https://open.canada.ca/data/en/dataset/7069387e-9986-4297-9f55-0288e9676947). The shop walls run along the lease lines on the campus map. The roof-mounted equipment sits on separate low and high decks. The apron connects the parking aisle to both floor elevations between the Slap Burger and Dine Stination entrances. The crossfall and the ends of the ramp are estimates.
+
+[The west return](https://www.google.com/maps/@?api=1&map_action=pano&pano=KwooYJZhi8bDezwgLjXgSw&heading=308.29&pitch=-2&fov=75), [the convenience sign](https://www.google.com/maps/@?api=1&map_action=pano&pano=tFDVZ6HdxboFbx97T9_UXQ&heading=333.82&pitch=-4&fov=75), [the gables](https://www.google.com/maps/@?api=1&map_action=pano&pano=Usko__5S9cwOWTZ_e8K8Wg&heading=340.17&pitch=-3&fov=75), [the east signs](https://www.google.com/maps/@?api=1&map_action=pano&pano=whZSwkfUzhh8zXNdSrzIxA&heading=339.36&pitch=-3&fov=75) and [the hydrant](https://www.google.com/maps/@?api=1&map_action=pano&pano=7Tf8H2bFh5SeQBks9IJvoA&heading=314.85&pitch=-4&fov=75) show the fascias, alternating planters, curb returns and painted stalls. The enclosed west seating and red piers survive a tenant change. The game uses the campus directory for the leases, including [Mom’s Pan Fried Bun](https://localopenings.ca/openings/moms-pan-fried-bun-university-plaza-waterloo/), Phoenix and [Dine Stination](https://verdine.app/restaurants/waterloo/dine-stination-af728992-5822-4f0f-9161-896ce278941a/). The sign at The Friendly Vapour uses the photographed American spelling. The two specialty retailers retain the original information desks.
+
+[RE. Design Studio](https://www.redesignstudio.biz/projects/mom%27s-pan-frie-bun-%E8%80%81%E5%A8%98%E6%B0%B4%E7%85%8E%E5%8C%85-%28waterloo%29) supplied the visual reference for the light woods, banquette and open ceiling. [JY Construction](https://jyconstruction.ca/en/projects/restaurant/yunshang-rice-noodle-restaurant-chinese-restaurant-renovation-and-design-in-waterloo) shows Yunshang's red wall grid, counter, mirror, chairs and suspended mountain light.
+
+## Molly Bloom’s
+
+The [pub](https://www.mollyblooms.online/contact) stands on the other side of the service drive. The double gable, green glazing bars, burgundy panels, timber patio and blue parasols follow [the parking aisle view](https://www.google.com/maps/@?api=1&map_action=pano&pano=Hcn03ZD3CC49rJP5iOM7Bg&heading=292.63&pitch=-4&fov=75). The [photographs](https://fr.restaurantguru.com/Molly-Blooms-Irish-Pub-Waterloo) and [older performance clip](https://youtu.be/0zTb2XY_Ja0) inform the furniture, woodwork and performance area. Enter through the open west side of the patio.
+
+The dining room arrangements, kitchen partitions and furniture spacing are interpretations. The illustrated signs and menus are original game artwork. Prices and availability follow the game economy. The source imagery stays outside the game.
+
+## Connections
+
+MarketRow and MollyBlooms have separate Blender origins to keep their phone meshes local. The runtime door positions, customer approaches and floor heights share those models’ axes in `src/market-floor.js`. `src/market-grade.js` carries the eastern pavement seams at x = 590.25 beside the pub and x = 595 beside the corner shops. The public path from Engineering 6 stays below the rear retaining wall and joins the east drive where that wall ends.

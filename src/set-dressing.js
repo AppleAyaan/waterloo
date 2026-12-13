@@ -1,3 +1,5 @@
+import { marketFoliage } from "./market-floor.js";
+import { marketBays } from "./market-parking.js";
 import { lesterBays } from "./lester-parking.js";
 import { phillipBays } from "./phillip-bays.js";
 import { environmentBikes, environmentShrubs } from "./environment-planting.js";
@@ -455,8 +457,12 @@ export function dress(world, models) {
   receivingBays().forEach((p, i) =>
     vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
   );
+  marketBays().forEach((p, i) =>
+    vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
+  );
   world.fleet.finish();
   southPlanting(world, models[3], placeCopies);
+  placeCopies(world, models[3], marketFoliage(), 1.487);
 
   // Low clipped hedge against the stones. Its roots follow the slope
   // under the bike terrace, so the two ends sit at different heights.

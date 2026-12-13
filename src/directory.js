@@ -418,12 +418,8 @@ shopUnit(
     "Hot pot",
   ),
 );
-bay(
+shopUnit(
   "MB",
-  495.8,
-  51.18,
-  0.02,
-  11.11,
   dine(
     "Mom’s Pan Fried Bun",
     "9c3527",
@@ -433,20 +429,12 @@ bay(
     "Pan fried buns",
   ),
 );
-bay(
+shopUnit(
   "PX",
-  505.39,
-  51.09,
-  0.023,
-  7.65,
   desk("Phoenix Cannabis", "293834", "bfba89", "Storefront"),
 );
-bay(
+shopUnit(
   "BG",
-  513.38,
-  50.87,
-  0.04,
-  7.95,
   dine(
     "Baba Chicken Grill",
     "a63325",
@@ -456,12 +444,8 @@ bay(
     "Charcoal grill",
   ),
 );
-bay(
+shopUnit(
   "UCV",
-  519.63,
-  50.58,
-  0.04,
-  4.34,
   retail(
     "University Convenience",
     "2a4b89",
@@ -471,12 +455,8 @@ bay(
     "Snacks",
   ),
 );
-bay(
+shopUnit(
   "FB",
-  525.16,
-  50.3,
-  0.045,
-  6.45,
   dine(
     "Fresh Burrito",
     "44823d",
@@ -486,12 +466,8 @@ bay(
     "Mexican grill",
   ),
 );
-bay(
+shopUnit(
   "SB",
-  531.9,
-  49.89,
-  0.049,
-  6.91,
   dine(
     "Slap Burger",
     "f3b232",
@@ -501,12 +477,8 @@ bay(
     "Burgers & fries",
   ),
 );
-bay(
+shopUnit(
   "DSN",
-  541.26,
-  49.38,
-  0.05,
-  11.6,
   dine(
     "Dine Stination",
     "1f2431",
@@ -516,12 +488,8 @@ bay(
     "Indian street food",
   ),
 );
-bay(
+shopUnit(
   "YR",
-  550.57,
-  48.97,
-  0.049,
-  6.74,
   noodle(
     "Yunshang Rice Noodle",
     "f6eada",
@@ -531,12 +499,8 @@ bay(
     "Rice noodle house",
   ),
 );
-bay(
+shopUnit(
   "YB",
-  556.12,
-  48.63,
-  0.045,
-  4.18,
   dine(
     "Yang’s Braised Chicken Rice",
     "ffc64a",
@@ -546,20 +510,12 @@ bay(
     "Braised chicken rice",
   ),
 );
-bay(
+shopUnit(
   "FV",
-  560.86,
-  48.39,
-  0.05,
-  5.07,
   desk("The Friendly Vapour", "2b3035", "6dd7d3", "Storefront"),
 );
-bay(
+shopUnit(
   "FW",
-  566.96,
-  48.03,
-  0.051,
-  7.06,
   noodle(
     "Fantastic Wok!",
     "b52a1b",
@@ -569,12 +525,8 @@ bay(
     "Wok kitchen",
   ),
 );
-bay(
+shopUnit(
   "MI",
-  582.5,
-  50.5,
-  0.017,
-  12.2,
   pub(
     "Molly Bloom's Irish Pub",
     "1f3529",

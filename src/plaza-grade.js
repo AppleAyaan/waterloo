@@ -49,26 +49,41 @@ const profile = [
   [toe, base(toe), low, P, 2.807, P],
   [crest, base(crest), low, P, 2.807, P],
   [end, base(end), low, P, 2.807, P],
-  [488.22, 31.177, 2.369, P, 2.804, P],
-  [497.15, 30.895, 2.338, P, 2.796, P],
+  [488.22, 31.177, 2.369, 3.734, 2.804, 3.727],
+  [497.15, 30.895, 2.338, 3.77, 2.796, 3.736],
   [504.66, 30.633, 2.401, P, 2.784, P],
-  [511.91, 30.362, 2.477, P, 2.601, P],
-  [519.407, 30.098, 2.604, P, 2.176, P],
-  [528.331, 29.775, 2.805, P, 2.083, P],
-  [538.532, 29.407, 3.072, P, 1.787, P],
-  [545.155, 29.178, 3.197, 3.197, 1.61, 3.424],
-  [552.5, 29.09, 2.781, 2.781, 1.723, 3.054],
-  [east, 33.14, E, E, 2.55, brink],
+  [511.91, 30.362, 2.477, 3.286, 2.601, 3.31],
+  [519.407, 30.098, 2.669, 3.394, 2.176, 3.389],
+  [528.331, 29.775, 3.074, P, 2.083, 3.573],
+  [538.532, 29.407, 3.286, 3.716, 1.787, 3.699],
+  [545.155, 29.178, 3.594, 3.594, 1.61, 3.732],
+  [552.5, 29.09, 3.718, 3.718, 1.723, 3.852],
+  [east, 28.25, 4.108, 4.108, 1.93, 4.177],
 ];
 const at = (x, z, y) => [x, y, z];
-export const sections = profile.map(([x, z, lo, hi, width, apron]) => [
-  at(x, north, E),
-  at(x, z - width, lo),
-  at(x, z, lo),
-  at(x, z, hi),
-  at(x, z + depth, apron),
-  at(x, south, P),
+// The asphalt behind units 26–38 rises from the Engineering 6 walk.
+// Keep the lower E6 landing and the two ends of its stair at their datums.
+// prettier-ignore
+const rearLane = new Map([
+  [488.22, [E,3.783]],[497.15,[E,3.805]],[504.66,[E,3.7877]],
+  [511.91,[2.31,3.771]],[519.407,[2.689,3.745]],[528.331,[3.05,3.863]],
+  [538.532,[3.22,4.019]],[545.155,[3.47,4.135]],[552.5,[3.672,4.237]],
+  [east,[4.108,4.438]]
 ]);
+export const sections = profile.map(([x, z, lo, hi, width, apron]) => {
+  // Once the wall ends, continue the crossfall at x=560 without a lip
+  // where the narrow sidewalk joins the drive behind the pub.
+  const [n,s] = rearLane.get(x) ?? [E,P];
+  const point = (v,y) => at(x, v, x === east ? lo+(s-lo)*(v-z)/(south-z) : y);
+  return [
+    point(north, n),
+    point(z - width, lo),
+    point(z, lo),
+    point(z, hi),
+    point(z + depth, apron),
+    point(south, s),
+  ];
+});
 function strip(x) {
   let i = 1;
   while (i < sections.length - 1 && x > sections[i][0][0]) i++;

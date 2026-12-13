@@ -786,6 +786,8 @@ export async function loadModels(
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
         if (
           code === "Plaza" ||
+          code === "MarketRow" ||
+          code === "MollyBlooms" ||
           code === "PH" ||
           code === "West" ||
           code === "Court"

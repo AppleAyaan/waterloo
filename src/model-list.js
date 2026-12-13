@@ -47,6 +47,8 @@ export const models = {
   UniversityResidences: [727, 236],
   LesterTowers: [849, 231],
   LindenVillage: [800, 203],
+  MarketRow: [531, 47],
+  MollyBlooms: [583, 46],
   CPH: [335, 176],
   HH: [24, 378],
   DWE: [272, 260],

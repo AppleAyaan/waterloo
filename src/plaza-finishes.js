@@ -104,6 +104,18 @@ export function finishPlaza(o, name, textures, code) {
     o.material.depthWrite = false;
   }
   if (name === "Amber sconces") o.material.emissive.set(0xffdb8e);
+  // Horizontal laps are visible from the car park and fade into the
+  // colour of the fascia at a grazing angle. The exposed edges and
+  // corner flashings keep their own profiles in the mesh.
+  if (name === "Arcade siding")
+    finish(o.material, `
+      float band=plazaPos.y/.137;
+      float fw=max(fwidth(band),.001);
+      float bead=abs(fract(band+.5)-.5);
+      float lip=1.-smoothstep(.015-fw*.5,.052+fw*.5,bead);
+      float relief=.127*(fract(band)-.5)-.321*lip;
+      diffuseColor.rgb*=1.+relief*(1.-smoothstep(.18,.94,fw));
+    `);
   if (name === "Heather brown shingles") finish(o.material, shingle);
   if (name === "Blue café mosaic") finish(o.material, diamond);
   if (name === "Sand mosaic") finish(o.material, mosaic);
