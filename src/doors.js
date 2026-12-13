@@ -95,7 +95,7 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: porterDoors(pivot, d), d, opening: 0 });
       continue;
     }
-    const hardware = ["AHS", "BMH", "PSE", "E5", "E3", "E6", "RCH"].includes(
+    const hardware = ["AHS", "BMH", "PSE", "E5", "E3", "E6", "RCH", "E2"].includes(
       d.building,
     )
       ? 0xaab1aa
@@ -192,7 +192,7 @@ export function installDoors(world) {
             );
           }
         } else if (d.kind === "lecture") {
-          const wood = 0xae8a60;
+          const wood = d.finish ?? 0xae8a60;
           // The vision light sits next to the meeting stile.
           leaf.box(x, 0.38, 0, w - 0.009, 0.728, 0.071, wood);
           leaf.box(x, 2.247, 0, w - 0.009, 0.43, 0.071, wood);

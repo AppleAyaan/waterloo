@@ -1,5 +1,6 @@
 import { courtOutline } from "./court-floor.js";
 import { coutts } from "./coutts.js";
+import { engineeringTwo } from "./e2.js";
 import { courtShops } from "./court-shops";
 import { westOutline } from "./west-plaza-floor.js";
 import { westShops } from "./west-shops";
@@ -246,6 +247,10 @@ export function architecture(b, data) {
     )
       continue;
     if (code === "B2" || code === "LIB") continue;
+    if (code === "E2") {
+      engineeringTwo(b);
+      continue;
+    }
     if (code === "RCH") {
       coutts(b);
       continue;
@@ -282,7 +287,9 @@ export function architecture(b, data) {
       const layer = b.walls.between(-1.96, 2.163);
       workshops(b);
       const taxi = p.findIndex(([x, z]) => x === 260.62 && z === -10.1);
-      layer.poly([...p.slice(0, taxi), [257.914, -9.867]]);
+      const south = p.findIndex(([x, z]) => x === 272.88 && z === 92.46);
+      layer.poly([...p.slice(0, south + 1), [262.53, 92.452]]);
+      layer.poly([[259.466, 92.448], ...p.slice(south + 1, taxi), [257.914, -9.867]]);
       layer.poly([
         [263.392, -9.867],
         ...p.slice(taxi + 1, i + 1),

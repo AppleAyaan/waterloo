@@ -169,7 +169,10 @@ export function workshopWalls(walls) {
   high.poly(upperRun.slice(15));
   high.add([landing.upper, divider], [landing.upper, south], 0.05, false);
   low.poly(lowerRun.slice(0, 6));
-  low.poly(lowerRun.slice(6));
+  // The south end opens into the Engineering 2 ramp at 91.992.
+  const junction = lowerRun.findIndex(([, z]) => z === 91.992);
+  low.poly(lowerRun.slice(6, junction + 1));
+  low.poly(lowerRun.slice(junction + 1));
   for (const [a, b] of [
     [257.914, 258.254],
     [260.396, 261.202],

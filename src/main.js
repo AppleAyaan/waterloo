@@ -10,7 +10,7 @@ import { mobileGraphics, surfaceScale } from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
 import { shopAt } from "./plaza-floor.js";
-import { engineeringLocation } from "./engineering";
+import { engineeringCeiling, engineeringLocation } from "./engineering";
 import { furnitureDetail } from "./detail";
 import { trackOcclusion } from "./occlusion";
 import { installLibrary } from "./library";
@@ -1004,7 +1004,12 @@ function view(dt, now) {
   )
     camera.position.y = Math.min(camera.position.y, p.y + 2.161);
   if (!interior && engineeringLocation(p.x, p.z, p.y)) {
-    camera.position.y = Math.min(camera.position.y, p.y + 2.414);
+    const cam = camera.position;
+    cam.y = Math.min(
+      cam.y,
+      p.y + 2.414,
+      engineeringCeiling(cam.x, cam.z, p.y) ?? Infinity,
+    );
   }
   if (!interior) {
     const cam = camera.position;

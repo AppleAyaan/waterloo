@@ -1,5 +1,6 @@
 import { pavilionSeatNear } from "./gathering.js";
 import { couttsSeatNear } from "./coutts-floor.js";
+import { e2SeatNear } from "./e2-floor.js";
 import { arenaSeatNear } from "./pac-court-floor.js";
 import { poolSeatNear } from "./pac-pool-floor.js";
 import { delta } from "./motion.js";
@@ -25,7 +26,8 @@ export function seatNear(p) {
     pavilionSeatNear(p.x, p.z, p.y) ??
     arenaSeatNear(p.x, p.z, p.y) ??
     poolSeatNear(p.x, p.z, p.y) ??
-    couttsSeatNear(p.x, p.z, p.y)
+    couttsSeatNear(p.x, p.z, p.y) ??
+    e2SeatNear(p.x, p.z, p.y)
   );
 }
 
