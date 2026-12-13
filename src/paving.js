@@ -6,6 +6,7 @@ import { gardenCuts } from "./rock-court-grade.js";
 import { alleyCut } from "./plaza-grade.js";
 import { pollockBanks, pollockLimit } from "./cph-grade.js";
 import { wrightCourt } from "./dwe-grade.js";
+import { pasPaving } from "./pas-grade.js";
 import { engineeringCuts, e2Limit } from "./e2-grade.js";
 import { physicsCut } from "./physics-grade.js";
 import { modernPaving } from "./modern-grade.js";
@@ -45,10 +46,12 @@ const surveyedCourts = [
   [[258, 227.54], null, [351.944, 242]],
   ...gatewayCuts,
   ...gardenCuts,
+  ...pasPaving,
   ...modernPaving,
   needlesCut,
   ...environmentPavingCuts,
   ...artsCuts,
+  [[128.4, 208.8], null, [176, 264.11]],
 ];
 export const gatewayCurbCuts = [
   ...cutPlanes(gatewayCuts).map((inside, i) => ({
@@ -324,7 +327,9 @@ export function drape(b, points, h, m, cut, clipped = false) {
     // only subdivide the paving that actually crosses them.
     if (across && maxX > 604 && minZ < housingEnd) {
       const [south, north] = halves(ring, p => p[1] - housingEnd);
-      const [court, street] = halves(north, p => p[0] - phillipX(p[1]));
+      const [parcel, street] = halves(north, p => p[0] - phillipX(p[1]));
+      const [beyond, court] = halves(parcel, p => p[0] - 832);
+      if(beyond.length>=3) sections(beyond,eastern);
       if(south.length>=3) sections(south,eastern);
       if(street.length>=3) sections(street,eastern);
       if(court.length>=3){

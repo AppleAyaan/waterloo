@@ -1,3 +1,4 @@
+import { teaLine } from "./tea-line.js";
 const rand = Math.random;
 import { byId } from "./places.js";
 import { damp, delta } from "./motion.js";
@@ -482,6 +483,7 @@ export function commuters({
     }
   }
 
+  const tea = teaLine({ phone, free, start, release, openDoor });
   function update(dt, player) {
     elapsed += dt;
     if (elapsed - sampled >= 1) {
@@ -489,7 +491,7 @@ export function commuters({
       level = crowdLevel(update.time ?? clock());
     }
     for (const slot of slots) {
-      if (!slot.on) continue;
+      if (!slot.on || slot.kind === "tea") continue;
       const n = slot.n,
         range = Math.hypot(n.x - player.x, n.z - player.z);
       if (slot.state === "coming" && slot.lane.done && n.free() && !n.down) {
@@ -512,6 +514,7 @@ export function commuters({
       if (slot.lane.done || range > 92) release(slot);
     }
     riders(dt, player);
+    tea(dt, player);
     const target = Math.round(level.level * walkersMax);
     spawnWait -= dt;
     if (spawnWait <= 0 && count("walker") < target) {

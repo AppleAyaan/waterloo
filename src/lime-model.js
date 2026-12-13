@@ -4,6 +4,8 @@ import { limeLayout, limeSteer } from "./lime-layout.js";
 const axle = new Vector3(...limeLayout.axis);
 const clamp = (v) => Math.max(0, Math.min(1, v));
 
+export const parkedRange = (mobile) => (mobile ? 50 : 80);
+
 // Pass the decoded /art/lime-v1.glb once per actor or parked scooter.
 // Each instance shares the vertex, index and texture buffers.
 export function createLime(gltf, { parked = false } = {}) {
@@ -46,7 +48,7 @@ export function createLime(gltf, { parked = false } = {}) {
     if (!far) return;
     const split = mobile ? 10 : 16;
     rig.visible = distance < split + (rig.visible ? 1 : -1);
-    far.visible = !rig.visible && distance < (mobile ? 50 : 80);
+    far.visible = !rig.visible && distance < parkedRange(mobile);
   }
   function dispose() {
     root.removeFromParent();

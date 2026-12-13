@@ -1,5 +1,7 @@
+import { eloraDoors } from "./elora-floor.js";
 import { societyDoors } from "./society-floor.js";
 import { iconDoors } from "./icon-floor.js";
+import { residenceDoors } from "./residence-floor.js";
 import { ev1Doors } from "./ev1-floor.js";
 import { ev2Doors } from "./ev2-floor.js";
 import { ev3Doors } from "./environment-three-floor.js";
@@ -7,9 +9,11 @@ import { cornerDoors as cornerShopDoors } from "./corner-floor.js";
 import { marketDoors } from "./market-floor.js";
 import { courtDoors } from "./court-floor.js";
 import { couttsDoors } from "./coutts-floor.js";
+import { pasDoors } from "./pas-floor.js";
 import { modernDoors } from "./modern-floor.js";
 import { e2Doors } from "./e2-floor.js";
 import { e3Doors } from "./e3-floor.js";
+import { gradDoors } from "./grad-floor.js";
 import { lectureDoors } from "./lecture-floor.js";
 import { hageyDoors } from "./hagey-floor.js";
 import { cphDoors } from "./cph-floor.js";
@@ -46,6 +50,8 @@ import { studentDoors } from "./student-floor.js";
 export const openings = [
   ...societyDoors,
   ...iconDoors,
+  ...eloraDoors,
+  ...residenceDoors,
   ...shopDoors,
   ...courtDoors,
   ...marketDoors,
@@ -55,6 +61,7 @@ export const openings = [
   ...e3Doors,
   ...schDoors,
   ...tcDoors,
+  ...gradDoors,
   ...lectureDoors,
   ...hageyDoors,
   ...dweDoors,
@@ -82,6 +89,7 @@ export const openings = [
   ...linkDoors,
   ...baseDoors,
   ...dcDoors,
+  ...pasDoors,
   ...modernDoors,
   ...needlesDoors,
   ...ev1Doors,

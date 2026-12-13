@@ -3,8 +3,12 @@ import { phillipX } from "./phillip-grade.js";
 import { cooperative, towerGround, housingEnd } from "./phillip-courts.js";
 import { wcriWalks, wcriLots } from "./wcri-floor.js";
 import { iconWalks, iconLots } from "./icon-floor.js";
+import { residenceWalks, residenceLots } from "./residence-floor.js";
 import { pineCrown } from "./rock-planting.js";
+import { graduateGround, gradGrade } from "./grad-grade.js";
 import { artsGround, artsGrade, joinArts } from "./arts-grade.js";
+import { pasGround } from "./pas-ground.js";
+import { pasGrade } from "./pas-grade.js";
 import { environmentCurbs, environmentGrade, environmentCut } from "./environment-grade.js";
 import { modernGround } from "./modern-ground.js";
 import { modernGrade, modernCut } from "./modern-grade.js";
@@ -95,7 +99,7 @@ function bankStrip(b,eastern,residential=false) {
     const { z: n, points: a } = eastern[j - 1],
       { z: s, points: c } = eastern[j];
     for (let i = 1; i < a.length; i++) {
-      if (!residential && s <= housingEnd && a[i-1][0] >= phillipX(n) - .00001) break;
+      if (!residential && s <= housingEnd && a[i-1][0] >= phillipX(n) - .00001 && a[i][0] <= 832) continue;
       if (universityOutside((a[i][0]+a[i-1][0])/2, (n+s)/2)) continue;
       if (a[i][0] <= laneCut[1][0] && n >= laneCut[0][1] && s <= laneCut[3][1])
         continue;
@@ -140,6 +144,8 @@ function road(ribbons, p, t) {
     if (t === "footway" && gatheringPath(p, i)) continue;
     if (healthPath(t, p, i) || northPath(t, p, i)) continue;
     if (wcriWalks(t, p) || iconWalks(t, p) || societyWalks(t, p)) continue;
+    if (residenceWalks(t, p)) continue;
+    if (t === "footway" && p[0][0] === 623.4 && p[0][1] === 162.64 && i === 9) continue;
     if (
       (t === "cycleway" || t === "footway") &&
       p[i][0] < -75 &&
@@ -516,6 +522,7 @@ export function outdoors(data) {
   artsGround(b, tx, data);
   dweGround(b, tx);
   waterlooPark(b, tx, data);
+  pasGround(b, data);
   modernGround(b, data);
   needlesGround(b, data);
   environmentGround(b, data);
@@ -523,6 +530,7 @@ export function outdoors(data) {
   physicsGround(b, tx);
   physicsYard(b, data);
   couttsGround(b, tx, data);
+  graduateGround(b, tx, data);
   universityLane(b, data);
   rockCourt(b, data);
   for (const p of data.water) {
@@ -537,7 +545,7 @@ export function outdoors(data) {
   northTerrain(b, tx);
   northArc(b, data);
   for (const p of data.lots) {
-    if (wcriLots(p) || iconLots(p)) continue;
+    if (wcriLots(p) || iconLots(p) || residenceLots(p)) continue;
     if (!uwpLot(p) && p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(b, p, 0.006, tx.road);
   }
   streets(b, data.paths);
@@ -575,6 +583,7 @@ export function outdoors(data) {
     bench(b, x, z);
   }
   for (const [x, z] of data.lights) {
+    if (x === 614.34 && z === 43.98) continue;
     if (atGateway(x, z) || terminalLight(x, z) || northLighting(x, z)) continue;
     // Ring Road's crook lamps sit behind the galvanized panels.
     if (
@@ -594,7 +603,7 @@ export function outdoors(data) {
       (x === 454.53 && z === 138.13)
     )
       continue;
-    const grade = artsGrade(x,z) ?? southGrade(x,z) ?? physicsGrade(x, z) ?? dweGrade(x, z) ?? e2Grade(x, z) ?? pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
+    const grade = gradGrade(x,z) ?? artsGrade(x,z) ?? southGrade(x,z) ?? physicsGrade(x, z) ?? dweGrade(x, z) ?? e2Grade(x, z) ?? pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
     b.pole(x, grade + 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, grade + 5.1, z, 0.53, 0.23, 0xfdf5d4);
     b.pole(x, grade + 5.24, z, 0.71, 0.085, 0x273033);
@@ -692,9 +701,11 @@ export function forest(world, data, models) {
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
           : (soil ?? parkGrade(x, z) ??
+              gradGrade(x, z) ??
               artsGrade(x, z) ??
               environmentGrade(x, z) ??
               southGrade(x,z) ??
+              pasGrade(x, z) ??
               modernGrade(x, z) ??
               needlesGrade(x, z) ??
               physicsGrade(x, z) ??

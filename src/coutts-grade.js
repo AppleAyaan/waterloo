@@ -106,12 +106,14 @@ const shell = [
 // Two narrow links across the lawn lead to the fluted wall.
 const lawns = [
   [
-    [157.09, 175.27],
+    [157, 175.27],
     [164.44, 188.64],
     [173.59, 202.69],
     [179.63, 214.12],
-    [180.27, 234.43],
-    [157.09, 234.43],
+    [180.27, 234.5],
+    [176, 234.5],
+    [176, 208.8],
+    [157, 208.8],
   ],
   [
     [185.06, 220.79],
@@ -194,9 +196,14 @@ function strip(x, z, u, v) {
   ];
 }
 export function couttsGround(b, tx, data) {
-  apron.draw(b, couttsCut, tx.path, [
+  // Follow the edge of the western lawn around the Graduate House hill.
+  const plaza = [
+    ...couttsCut.slice(0, 3),
+    ...lawns[0].slice(0, 5).reverse(),
+  ];
+  apron.draw(b, plaza, tx.path, [
     shell,
-    ...lawns,
+    ...lawns.slice(1),
     strip(...south),
     strip(...north),
   ]);
