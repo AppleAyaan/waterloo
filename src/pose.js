@@ -247,7 +247,6 @@ const gestureMoves = {
   react: () => ["hit_head", [0, 0, t.react.duration, 0.43]],
   stagger: () => ["hit_chest", [0, 0, t.stagger.duration, 0.33]],
   toss: () => ["throw", [0, 0.05, t.toss.contact, 0.37, t.toss.duration, 0.95]],
-  shove: () => ["push", [0, 0, t.shove.duration, 0]],
   barge: () => [
     "dash",
     [0, 0.02, t.barge.contact, 0.12, t.barge.duration, 0.8],
@@ -294,13 +293,31 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
   // Moving characters play gestures and the guard on the upper body only,
   // so their legs keep the stride instead of sliding in a planted stance.
   const layers = Object.keys(moveLength).filter((name) => actions[name]);
+  const rest = bones.hips?.quaternion.clone(),
+    restHips = rest?.clone().invert();
+  function upright(tracks, share) {
+    const hips = tracks.find((track) => track.name === "hips.quaternion"),
+      spine = tracks.find((track) => track.name === "spine.quaternion");
+    if (!restHips || !hips || spine?.times.length !== hips.times.length)
+      return tracks;
+    const lean = spine.clone(),
+      h = new Quaternion(),
+      q = new Quaternion();
+    for (let i = 0; i < lean.times.length; i++)
+      q.fromArray(lean.values, i * 4)
+        .premultiply(h.fromArray(hips.values, i * 4).slerp(rest, 1 - share))
+        .premultiply(restHips)
+        .toArray(lean.values, i * 4);
+    return tracks.map((track) => (track === spine ? lean : track));
+  }
   for (const name of upperBody) {
     if (!actions[name]) continue;
     const clip = actions[name].getClip();
+    const tracks = name === "push" ? upright(clip.tracks, 0.4) : clip.tracks;
     const upper = new AnimationClip(
       name + "_upper",
       clip.duration,
-      clip.tracks.filter((track) => !legs.test(track.name)),
+      tracks.filter((track) => !legs.test(track.name)),
     );
     const action = mixer.clipAction(upper).play();
     action.paused = true;
@@ -385,12 +402,20 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
       );
     const make = gestureMoves[p.action];
     let amount = 0;
-    if (make) {
+    if (p.action === "shove") {
+      const time = p.actionTime,
+        reach = t.shove.contact;
+      const release = 1 - smooth((time - reach - 0.1) / 0.24);
+      const thrust = smooth((time - reach * 0.4) / (reach * 0.6)) * release;
+      const wind = smooth(time / (reach * 0.4)) * (1 - thrust) * release;
+      cue("guard_upper", 0.87, wind);
+      cue("push_upper", 0.25, thrust * 0.85);
+      amount = Math.max(wind, thrust);
+    } else if (make) {
       const [name, keys] = make(p.actionSide);
       const duration = keys[keys.length - 2],
         time = p.actionTime;
-      const hold = p.action === "shove" ? t.shove.contact : 0.08;
-      amount = smooth(Math.min(time / hold, (duration - time) / 0.18));
+      amount = smooth(Math.min(time / 0.08, (duration - time) / 0.18));
       gesture(name, remap(keys, time), amount);
     }
     gesture("guard", 0.87, guard * (1 - amount));
@@ -516,6 +541,10 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
     const bank = clamp(-0.006 * turn * speed, -0.176, 0.176);
     rotate(bones.spine, pitch, turn * 0.014, bank);
     rotate(bones.neck, -pitch * 0.58, turn * 0.024, -bank * 0.51);
+    const thrust = level.get("push_upper") ?? 0;
+    if (thrust)
+      for (const side of ["_L", "_R"])
+        rotate(bones["upperarm" + side], 0.5 * thrust, 0, 0);
     if (sit) {
       contacts.sit(p, sit);
     } else if (p.board) {
