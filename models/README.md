@@ -52,7 +52,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | V1 | Student Village 1 Central Complex | Pending |  |
 | LHI | Lyle S. Hallman Institute for Health Promotion | [Blender](LHI.blend) | [NE](https://earth.google.com/web/@43.47306758,-80.54608137,340a,92d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47306758,-80.54608137,340a,92d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47306758,-80.54608137,340a,92d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47306758,-80.54608137,340a,92d,35y,31h,60t,0r) |
 | UWP | UW Place Grand Commons | Pending |  |
-| GH | Graduate House | Pending |  |
+| GH | Graduate House | [Blender](GH.blend) | [GSA](https://www.gsauw.ca/gradhouse) · [Patio](https://uwaterloo.ca/graduate-studies-endowment-fund/graduate-house-patio) |
 | DWE | Douglas Wright Engineering Building | [Blender](DWE.blend) | [NE](https://earth.google.com/web/@43.46994525,-80.53954817,340a,236d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.46994525,-80.53954817,340a,236d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.46994525,-80.53954817,340a,236d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.46994525,-80.53954817,340a,236d,35y,31h,60t,0r) |
 | MKV | Mackenzie King Village | Pending |  |
 | ERC | Energy Research Centre | Pending |  |

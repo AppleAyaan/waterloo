@@ -1,3 +1,4 @@
+import { bendPath, bendRoad } from "./south-bend.js";
 import { quadRoad, quadPath } from "./quad-ring.js";
 import { westRoad, westPath } from "./west-ring.js";
 import {
@@ -45,6 +46,7 @@ const walks = new Set([
 ]);
 export function northPath(type, p, i) {
   const [x, z] = p[0];
+  if ((z > 345 || x === -98.42) && bendPath(type, p, i)) return true;
   if (x < 15 && quadPath(type, p, i)) return true;
   if (x < 0 && westPath(type, p, i)) return true;
   if (type === "unclassified" && x === -54.69 && z === 10.51) return i >= 32;
@@ -395,4 +397,5 @@ export function northArc(b, data) {
   permitApproach(b, p, data);
   westRoad(b);
   quadRoad(b);
+  bendRoad(b);
 }

@@ -1,6 +1,6 @@
 import { marketSurvey } from "./market-grade.js";
 import { phillipSection } from "./phillip-grade.js";
-import { housingGrade } from "./phillip-courts.js";
+import { housingGrade, housingEnd } from "./phillip-courts.js";
 import { alleyGrade, engineeringDatum, plazaDatum } from "./plaza-grade.js";
 export { engineeringDatum, plazaDatum };
 import { laneCut } from "./service-grade.js";
@@ -205,7 +205,7 @@ export function eastGrade(x, z) {
   if (universityOutside(x,z)) return;
   if (x < west && (z < -211.84 || z > -153.76)) return;
   if (z > laneCut[0][1] && z < laneCut[3][1] && x < laneCut[1][0]) return;
-  if (x >= 604 && z <= -35.766) {
+  if (x >= 604 && z <= housingEnd) {
     const ground = housingGrade(x, z);
     if (ground !== undefined) return ground;
   }

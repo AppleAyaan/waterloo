@@ -57,21 +57,21 @@ export function dweGrade(x, z) {
 export function joinWright(ring, southCut) {
   return ring.flatMap(([x, z]) => {
     if (x === 258 && z === 227.54)
-      return [[396, z], ...southCut.slice(1), southCut[0], [157, 242]];
-    if (x === 258 && z === 234.5) return [];
+      return [[396, z], ...southCut.slice(1), southCut[0], [128.4, 242], [128.4, 208.8], [157, 208.8]];
+    if ((x === 157 || x === 258) && z === 234.5) return [];
     return [[x, z]];
   });
 }
 
 export function dweGround(b, t) {
   const grass = [
-    [157, 234.5],
+    [176, 234.5],
     [184.184, 234.5],
     [184.35, 236.271],
     [186.744, 237.17],
     [188.08, 239.153],
     [188.464, 242],
-    [157, 242],
+    [176, 242],
   ];
   wrightCourt.draw(b, grass, t.grass);
   wrightCourt.draw(

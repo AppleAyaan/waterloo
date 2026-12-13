@@ -1,6 +1,6 @@
 import { Matrix4 } from "three";
 import { limeLayout, limeSteer } from "./lime-layout.js";
-import { createLime } from "./lime-model.js";
+import { createLime, parkedRange } from "./lime-model.js";
 import { clamp, damp, delta, groundY } from "./motion.js";
 
 const wheelbase = limeLayout.frontAxle[2] - limeLayout.rearAxle[2];
@@ -55,30 +55,39 @@ function align(root, x, z, yaw, h, lean) {
 export function limeRigs(scene, root, { lime, phone }, parked, camera) {
   if (!lime) return () => {};
   let ridden, inverse;
-  const fleet = parked.map((s) => {
-    const model = createLime(lime, { parked: true });
-    scene.add(model.root);
-    return { s, model, placed: false };
-  });
+  const active = new Map();
+  const spare = [];
+  const range2 = parkedRange(phone) ** 2;
   return (p, drive) => {
-    for (const item of fleet) {
-      const { s, model } = item;
-      const object = model.root;
-      object.visible = !p.indoor && s !== p.board;
-      if (!object.visible) continue;
-      const { x, z, angle } = s;
+    const eye = camera?.position ?? p;
+    // The same few parked rigs can serve the whole map. Release before
+    // assigning so fast travel can reuse every rig from the previous area.
+    for (const [s, model] of active) {
       if (
-        object.position.x !== x ||
-        object.position.z !== z ||
-        object.rotation.y !== angle ||
-        !item.placed
-      ) {
-        align(object, x, z, angle, groundY(x, z), 0);
-        item.placed = true;
+        !p.indoor && s !== p.board &&
+        (s.x - eye.x) ** 2 + (s.z - eye.z) ** 2 < range2
+      ) continue;
+      model.root.visible = false;
+      model.detail(Infinity, phone);
+      model.root.removeFromParent();
+      active.delete(s);
+      spare.push(model);
+    }
+    if (!p.indoor) for (const s of parked) {
+      const { x, z, angle } = s;
+      const d2 = (x - eye.x) ** 2 + (z - eye.z) ** 2;
+      if (s === p.board || d2 >= range2) continue;
+      let model = active.get(s);
+      if (!model) {
+        model = spare.pop() ?? createLime(lime, { parked: true });
+        active.set(s, model);
+        scene.add(model.root);
+        model.root.visible = true;
+        align(model.root, x, z, angle, groundY(x, z), 0);
       }
       const d = camera
-        ? camera.position.distanceTo(object.position)
-        : Math.hypot(x - p.x, z - p.z);
+        ? camera.position.distanceTo(model.root.position)
+        : Math.sqrt(d2);
       model.detail(d, phone);
     }
     if (!drive) {

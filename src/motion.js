@@ -1,16 +1,21 @@
 import { societyLevel } from "./society-floor.js";
 import { iconLevel } from "./icon-floor.js";
 import { wcriLevel } from "./wcri-floor.js";
+import { residenceLevel } from "./residence-floor.js";
 import { ev1Level } from "./ev1-floor.js";
 import { ev2Level } from "./ev2-floor.js";
 import { ev3Level } from "./environment-three-floor.js";
 import { eastGrade } from "./east-grade.js";
+import { pasLevel } from "./pas-floor.js";
+import { pasGrade } from "./pas-grade.js";
 import { modernLevel } from "./modern-floor.js";
 import { modernGrade } from "./modern-grade.js";
 import { couttsLevel } from "./coutts-floor.js";
 import { e2Level } from "./e2-floor.js";
 import { e3Level } from "./e3-floor.js";
 import { artsGrade } from "./arts-grade.js";
+import { gradLevel } from "./grad-floor.js";
+import { gradGrade } from "./grad-grade.js";
 import { lectureLevel } from "./lecture-floor.js";
 import { hageyLevel } from "./hagey-floor.js";
 import { cphLevel } from "./cph-floor.js";
@@ -698,6 +703,8 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  const pas = pasLevel(x, z, height) ?? pasGrade(x, z, height);
+  if (pas !== undefined) return pas;
   const pollock = cphLevel(x, z, height);
   if (pollock !== undefined) return pollock;
   const wright = dweLevel(x, z, height);
@@ -713,6 +720,8 @@ export function groundY(x, z, height = 0) {
   if (tatham !== undefined) return tatham;
   const south = schLevel(x, z, height);
   if (south !== undefined) return south;
+  const grad = gradLevel(x, z, height) ?? gradGrade(x, z);
+  if (grad !== undefined) return grad;
   const slope = artsGrade(x, z) ?? southGrade(x, z);
   if (slope !== undefined) return slope;
   const workshops = e3Level(x, z, height);
@@ -803,7 +812,7 @@ export function groundY(x, z, height = 0) {
     if (shop !== undefined) return shop;
   }
   if (x >= 600) {
-    const floor = societyLevel(x, z) ?? iconLevel(x, z) ?? wcriLevel(x, z);
+    const floor = residenceLevel(x, z) ?? societyLevel(x, z) ?? iconLevel(x, z) ?? wcriLevel(x, z);
     if (floor !== undefined) return floor;
   }
   if (x > 249.343) return engineeringHeight(x, z, height);

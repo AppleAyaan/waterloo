@@ -1,3 +1,5 @@
+import { stairHoles } from "./grad-paths.js";
+import { bendBanks } from "./south-bend-grade.js";
 import { outline as theatreFloors } from "./hagey-plan.js";
 import { mlBank } from "./quad-ring-grade.js";
 import { villageBank } from "./west-ring-grade.js";
@@ -27,18 +29,15 @@ export const southParkStations = xStations.map((x, i) => [x, parkRow[i + 1]]);
 export const westRingStations = sections
   .filter(([z]) => z >= 446.34)
   .map(([z, h]) => [z, h]);
-// Blend the west bend back to the original grade pending the next
-// Ring section. Both end rows of this transition are at ground zero.
-const bend = surveySurface(
-  [-59.37, -39.5, -21.5, westRingX],
-  westRingStations.map(([z, h]) => [z, 0, h * 0.51, h * 0.91, h]),
-);
-export const southBanks = [southBank, lotH, bend, villageBank, mlBank];
+const [pasWest, pasSouth, pasDrive] = bendBanks(westRingX, westRingStations);
+export const southBanks = [southBank, lotH, pasWest, pasSouth, pasDrive, villageBank, mlBank];
+// Continue round the outside of PAS to the Environment edge in joinArts.
 export const southCut = [
   ...southBank.cut.slice(0, 3),
-  bend.cut[3],
-  bend.cut[0],
-  bend.cut[1],
+  pasSouth.cut[3],
+  pasSouth.cut[0],
+  pasWest.cut[3],
+  pasWest.cut[0],
   lotH.cut[0],
   lotH.cut[1],
 ];
@@ -88,7 +87,9 @@ export function southGrade(x, z) {
     (z >= 349 && z <= 580 && x >= 0 && x <= 225 ? hGrade(x, z) : undefined) ??
     southBank.height(x, z) ??
     lotH.height(x, z) ??
-    bend.height(x, z)
+    pasWest.height(x, z) ??
+    pasSouth.height(x, z) ??
+    pasDrive.height(x, z)
   );
 }
 
@@ -198,10 +199,14 @@ export function southGround(b, t) {
   ];
   for (const bank of southBanks) {
     const outline =
-      bank === bend || bank === villageBank || bank === mlBank
+      bank !== southBank && bank !== lotH
         ? bank.cut
         : besideH(bank.cut, bank === lotH);
-    if (bank === southBank) wrightCut(bank, outline, b, t);
+    if (bank === southBank) {
+      wrightCut(bank, outline, b, t);
+      // Northern edge joins the Graduate House terrain at the old farm walk.
+      outline.splice(1, 0, [128.4, 242], [128.4, 264.11], [176, 264.11], [176, 242]);
+    }
     if (bank === lotH) {
       const floor = theatreFloors[0][1];
       const west = floor.findIndex(([x, z]) => x === -21.34 && z === 419.305);
@@ -216,7 +221,7 @@ export function southGround(b, t) {
     }
     const holes =
       bank === southBank
-        ? [hall, apron, stopCut, tatham, ...eastStairs.cuts]
+        ? [hall, apron, stopCut, tatham, ...stairHoles.map(([ring])=>ring), ...eastStairs.cuts]
         : bank === lotH
           ? westStairs.cuts
           : [];

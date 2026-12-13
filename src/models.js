@@ -2,6 +2,7 @@ import { iconMaterial } from "./icon-material.js";
 import { wcriMaterial } from "./wcri-material.js";
 import { visionNames, visionGlass } from "./vision-glass.js";
 import { asset } from "./asset.js";
+import { phillipFinish } from "./phillip-finishes.js";
 import { finishPlaza } from "./plaza-finishes";
 import { graphiteFloor } from "./woodbridge-finish";
 import { gatheringFinish } from "./gathering-finish";
@@ -105,6 +106,8 @@ export async function loadModels(
         const name = o.material.name;
         if (code === "Society145" || code.startsWith("ICON-"))
           o.material = iconMaterial(name, o.material, textures);
+        if (code === "Elora" || code === "Blair" || code === "Fergus" || code === "Hespeler")
+          phillipFinish(o, name);
         if (code.startsWith("WCRI-"))
           o.material = wcriMaterial(name, o.material, textures);
         if (hasDistant) o.layers.set(2);
@@ -163,6 +166,19 @@ export async function loadModels(
             o.material.color.setRGB(1.712, 1.915, 2.153);
             o.material.roughness = 0.434;
           }
+        }
+        if (code === "GH" && (name === "Graduate • cedar" || name === "Graduate • exposed timber" || name === "Graduate • amber wood" || name === "Graduate • stained oak" || name === "Graduate • bar top")) {
+          const wood = textures.wood.clone();
+          wood.color.copy(o.material.color).multiplyScalar(3.86);
+          wood.normalScale.setScalar(0.129);
+          o.material = wood;
+        }
+        if (code === "GH" && (name === "Graduate • sawn stone" || name === "Graduate • white limewash" || name === "Graduate • red shingle")) {
+          const lime = name === "Graduate • white limewash";
+          const stone = (lime ? textures.pebbled : textures.stone).clone();
+          stone.color.copy(o.material.color).multiplyScalar(lime ? 4.62 : 2.1);
+          stone.normalScale.setScalar(lime ? 0.092 : 0.142);
+          o.material = stone;
         }
         if (name === "Walnut veneer") {
           o.material = textures.wood.clone();
