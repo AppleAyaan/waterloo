@@ -363,6 +363,7 @@ export class Player {
     if (this.health > 0) return false;
     this.down = Player.downTime;
     this.action = null;
+    this.leap = false;
     this.waving = 0;
     this.vx = this.vz = this.speed = 0;
     this.change("down");
