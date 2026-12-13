@@ -1,0 +1,116 @@
+import { Matrix4 } from "three";
+import { limeLayout, limeSteer } from "./lime-layout.js";
+import { createLime } from "./lime-model.js";
+import { clamp, damp, delta, groundY } from "./motion.js";
+
+const wheelbase = limeLayout.frontAxle[2] - limeLayout.rearAxle[2];
+
+// Pose the hands and the front assembly from the same sample. Remote riders
+// have positions and headings but no local velocity or controller inputs.
+export function limeMotion(last, p, dt) {
+  const s = last ?? { steer: 0, brake: 0, travel: 0 };
+  const rolling = p.state !== "mount" && p.state !== "dismount";
+  if (dt > 0) {
+    let turn = p.turn || 0;
+    if (last && s.rolling && rolling) {
+      const angle = delta(s.angle, p.angle);
+      const mid = s.angle + angle * 0.5;
+      const advance = (p.x - s.x) * Math.sin(mid) + (p.z - s.z) * Math.cos(mid);
+      // A remote rig can be reused after a teleport. Do not spin the wheels
+      // through the whole map or count lateral tyre slip as forward travel.
+      if (Math.hypot(p.x - s.x, p.z - s.z) <= 0.15 + dt * 12) {
+        s.travel += advance;
+        turn ||= angle / dt;
+      }
+    }
+    const steer = rolling
+      ? limeSteer(Math.atan2(wheelbase * turn, Math.max(p.speed, 1.2)))
+      : 0;
+    s.steer = damp(s.steer, steer, 18, dt);
+    s.brake = damp(s.brake, p.state === "brake" ? 1 : 0, 13, dt);
+  }
+  s.angle = p.angle;
+  s.x = p.x;
+  s.z = p.z;
+  s.rolling = rolling;
+  // Swing the centre stand back before the rider's full weight arrives.
+  s.ride = clamp((p.ride - 0.09) / 0.53, 0, 1);
+  return s;
+}
+
+function align(root, x, z, yaw, h, lean) {
+  const a = wheelbase * 0.5,
+    dx = Math.sin(yaw) * a,
+    dz = Math.cos(yaw) * a;
+  const front = groundY(x + dx, z + dz, h),
+    rear = groundY(x - dx, z - dz, h);
+  const centred = Math.abs(front - h) < 0.17 && Math.abs(rear - h) < 0.17;
+  const pitch = centred ? Math.atan((rear - front) / wheelbase) : 0;
+  root.position.set(x, centred ? (front + rear) * 0.5 : h, z);
+  root.rotation.set(pitch, yaw, lean, "YXZ");
+}
+
+// The local player owns the parked set. Peer slots request just one moving
+// rig, lazily, when the first scooter actually enters that slot.
+export function limeRigs(scene, root, { lime, phone }, parked, camera) {
+  if (!lime) return () => {};
+  let ridden, inverse;
+  const fleet = parked.map((s) => {
+    const model = createLime(lime, { parked: true });
+    scene.add(model.root);
+    return { s, model, placed: false };
+  });
+  return (p, drive) => {
+    for (const item of fleet) {
+      const { s, model } = item;
+      const object = model.root;
+      object.visible = !p.indoor && s !== p.board;
+      if (!object.visible) continue;
+      const { x, z, angle } = s;
+      if (
+        object.position.x !== x ||
+        object.position.z !== z ||
+        object.rotation.y !== angle ||
+        !item.placed
+      ) {
+        align(object, x, z, angle, groundY(x, z), 0);
+        item.placed = true;
+      }
+      const d = camera
+        ? camera.position.distanceTo(object.position)
+        : Math.hypot(x - p.x, z - p.z);
+      model.detail(d, phone);
+    }
+    if (!drive) {
+      if (ridden) ridden.root.visible = false;
+      return;
+    }
+    if (!ridden) {
+      ridden = createLime(lime);
+      root.add(ridden.root);
+    }
+    const bike = ridden.root;
+    bike.visible = true;
+    ridden.update(drive);
+    if (p.state === "mount") {
+      // Until the rider reaches it, leave the scooter on its original patch
+      // of pavement. Only the avatar turns and advances during the approach.
+      const { x, z, angle } = p.board;
+      align(bike, x, z, angle, groundY(x, z), 0);
+      // On a grade the rider and handlebars need a common frame before
+      // the first shoe lands. Keep the wheels fixed during that weight shift.
+      if (p.ride > 0) {
+        const amount = Math.min(1, p.ride * 2);
+        root.quaternion.slerp(bike.quaternion, amount);
+        root.position.y += (bike.position.y - root.position.y) * amount;
+      }
+      root.updateMatrix();
+      inverse ??= new Matrix4();
+      bike.applyMatrix4(inverse.copy(root.matrix).invert());
+    } else {
+      bike.position.set(0, 0, 0);
+      bike.rotation.set(0, 0, 0);
+      align(root, p.x, p.z, p.angle, p.y, p.lean);
+    }
+  };
+}

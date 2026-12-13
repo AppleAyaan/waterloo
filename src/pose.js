@@ -6,6 +6,7 @@ import {
   Quaternion,
 } from "three";
 import { actorContacts } from "./actor-contacts.js";
+import { limeMotion } from "./lime-rider.js";
 import { gestureTiming } from "./gesture-timing.js";
 import { Player, clamp, damp, delta, groundY } from "./motion.js";
 
@@ -65,50 +66,6 @@ function limbSolver() {
     aim(b, c, axis.multiplyScalar(length).sub(joint), t);
   }
   return { aim, reach };
-}
-
-export function contactSolver(bones) {
-  const { aim, reach } = limbSolver();
-  const target = new Vector3(),
-    pole = new Vector3();
-  return (t, brake) => {
-    for (const side of [-1, 1]) {
-      const get = (name) => bones[name + (side > 0 ? "_L" : "_R")];
-      reach(
-        get("upperarm"),
-        get("forearm"),
-        get("hand"),
-        target.set(0.204 * side, 1.259, 0.289),
-        pole.set(side * 0.32, -1, -0.2),
-        t,
-      );
-      aim(get("hand"), get("middle_01"), target.set(0, 0.015, 1), t);
-      for (const finger of ["index", "middle", "ring", "pinky"]) {
-        aim(
-          get(finger + "_01"),
-          get(finger + "_02"),
-          target.set(0, -1, 0.16),
-          t,
-        );
-        aim(
-          get(finger + "_02"),
-          get(finger + "_03"),
-          target.set(0, -0.32, -1),
-          t,
-        );
-      }
-      const z = side > 0 ? 0.052 : -0.288;
-      reach(
-        get("thigh"),
-        get("calf"),
-        get("foot"),
-        target.set(0.047 * side, 0.273, z),
-        pole.set(side * 0.12 + brake * 0.04, 0, 1),
-        t,
-      );
-      aim(get("foot"), get("toe"), target.set(-side * 0.045, -0.45, 1), t);
-    }
-  };
 }
 
 const cycles = ["stroll", "walk", "jog", "sprint"];
@@ -276,7 +233,6 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
     actions[clip.name] = action;
   }
   const sample = poseSampler(mixer, bones),
-    grip = contactSolver(bones),
     plant = footPlacement(bones, p, floor);
   const rotation = new Quaternion(),
     parent = new Quaternion(),
@@ -333,7 +289,7 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
     gait = 0,
     wave = 0,
     look = 0,
-    brake = 0,
+    riding = null,
     turn = 0,
     pitch = 0,
     pivot = 0,
@@ -353,12 +309,6 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
     const u = clamp(x, 0, 1);
     return u * u * (3 - 2 * u);
   };
-  function stepLeg(side, k) {
-    if (k < 0.001) return;
-    rotate(bones["thigh" + side], -0.95 * k, 0, 0);
-    rotate(bones["calf" + side], 1.35 * k, 0, 0);
-    rotate(bones["foot" + side], -0.3 * k, 0, 0);
-  }
   function cue(name, time, weight) {
     if (weight > 0.001) want.set(name, { time, weight });
   }
@@ -545,22 +495,11 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
     if (thrust)
       for (const side of ["_L", "_R"])
         rotate(bones["upperarm" + side], 0.5 * thrust, 0, 0);
+    riding = p.board ? limeMotion(riding, p, dt) : null;
     if (sit) {
       contacts.sit(p, sit);
-    } else if (p.board) {
-      const t = p.ride;
-      brake = damp(brake, p.state === "brake" ? 1 : 0, 10, dt);
-      rotate(bones.spine, t * (0.121 - 0.163 * brake), 0, 0);
-      body.position.y = (0.107 - 0.032 * brake) * t;
-      body.position.z = (-0.087 - 0.023 * brake) * t;
-      grip(t, brake);
-      if (p.state === "mount" || p.state === "dismount") {
-        const early = Math.sin(Math.PI * clamp(t / 0.6, 0, 1)),
-          late = Math.sin(Math.PI * clamp((t - 0.4) / 0.6, 0, 1));
-        const mount = p.state === "mount";
-        stepLeg("_L", mount ? early : late);
-        stepLeg("_R", mount ? late : early);
-      }
+    } else if (riding) {
+      contacts.ride(body, p, riding);
     } else if (!knocked && !hopping) {
       leap = damp(leap, air ? 1 : 0, 22, dt);
       if (leap < 0.5 && rest > 0.5 && !p.seated)
@@ -569,5 +508,6 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
       if (p.serve) contacts.serve(p.serve);
     }
     if (p.reach) contacts.hold(p.reach.side, p.reach.point, p.reach.w, 0.7);
+    return riding;
   };
 }

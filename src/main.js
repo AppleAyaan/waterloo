@@ -1452,7 +1452,7 @@ async function init() {
   const spawn = firstArrival();
   const profile = savedProfile();
   p.appearance = profile.look;
-  const [geo, campus, rig, moves, portrait, ...trees] = await Promise.all([
+  const [geo, campus, rig, moves, portrait, lime, ...trees] = await Promise.all([
     fetch(asset("/campus.json")).then((r) => r.json()),
     window.DecompressionStream
       ? loadCampus(loader, spawn, mobileGraphics, p)
@@ -1463,6 +1463,7 @@ async function init() {
       console.warn("Using basic characters until portraits load", error);
       return null;
     }),
+    load("art/lime-v1"),
     ...["sugar-maple", "silver-birch", "norway-spruce", "art/Willow"].map(load),
     document.fonts.ready,
   ]);
@@ -1519,6 +1520,7 @@ async function init() {
     (id) => loader.loadAsync(asset("/" + id + ".glb")),
     mobileGraphics,
     portrait?.scene,
+    lime,
   );
   network = multiplayer(
     scene,
@@ -1534,7 +1536,7 @@ async function init() {
   );
   $("party").onclick = pause;
   avatar = cast.make(p.appearance, true);
-  pose = human(scene, avatar, p);
+  pose = human(scene, avatar, p, scooters, camera);
   wash = bounce(scene);
   cast.bind(wash.register);
   recreationStaff = recreation(world, loader, cast, wash.register);

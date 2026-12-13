@@ -541,6 +541,8 @@ export class Player {
     if (this.board) {
       if (this.state === "mount" || this.state === "dismount") {
         const mount = this.state === "mount";
+        this.lean = damp(this.lean, 0, 11, dt);
+        this.turn = damp(this.turn, 0, 11, dt);
         const walk = mount ? this.mountWalk : 0;
         const t = Math.min(1, this.time / (walk + (mount ? 0.5 : 0.7)));
         const step = mount ? (this.time - walk) / 0.5 : t;
