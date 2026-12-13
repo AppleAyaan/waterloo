@@ -14,5 +14,6 @@ test("a punch locks on to the nearest person ahead and steps in", () => {
   closeIn(me, ahead);
   assert.ok(Math.abs(me.angle - Math.atan2(0.6, 1.8)) < 1e-9);
   const gap = Math.hypot(0.6, 1.8) - 0.78;
-  assert.ok(Math.abs(Math.hypot(me.pushX, me.pushZ) / 7 - gap) < 1e-9);
+  const covered = Math.hypot(me.pushX, me.pushZ) * (1 - Math.exp(-7 * 0.27)) / 7;
+  assert.ok(Math.abs(covered - gap) < 1e-9);
 });

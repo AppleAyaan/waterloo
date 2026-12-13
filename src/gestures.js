@@ -120,14 +120,16 @@ export function lockOn(actor, people, range = 2.4) {
   return best;
 }
 // Turn to face the target and step in to striking distance.
-export function closeIn(actor, target) {
-  const dx = target.x - actor.x,
-    dz = target.z - actor.z,
+export function closeIn(actor, target, lead = gestureTiming.punch.contact) {
+  const dx = target.x + (target.vx ?? 0) * lead - actor.x,
+    dz = target.z + (target.vz ?? 0) * lead - actor.z,
     d = Math.hypot(dx, dz);
+  if (d < 1e-6) return;
   actor.angle = Math.atan2(dx, dz);
-  const gap = Math.min(1.4, Math.max(0, d - 0.78));
-  actor.pushX = (dx / d) * gap * 7;
-  actor.pushZ = (dz / d) * gap * 7;
+  const gap = Math.min(1.6, Math.max(0, d - 0.78));
+  const rate = 7 / (1 - Math.exp(-7 * lead));
+  actor.pushX = (dx / d) * gap * rate;
+  actor.pushZ = (dz / d) * gap * rate;
 }
 // The person a shove or shoulder meets.
 export function shoveNearest(actor, people, walls, strength, deliberate) {
