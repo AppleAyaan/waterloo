@@ -1,0 +1,373 @@
+import { MeshStandardMaterial, Vector2, Vector3 } from "three";
+import { Build, PI, canvas, textures as t } from "./build";
+import { swivelChair } from "./lecture";
+import { chairShell } from "./student-chair";
+import { floorWalls } from "./plan";
+import { officeCeiling } from "./mc-office-fronts";
+import { classrooms, roomSeats } from "./mc-classrooms";
+
+// In this frame the instructor stands at v = 0 and looks down the aisles.
+const ink = 0x242526,
+  grey = 0x888788,
+  offwhite = 0xe1e0da,
+  steel = 0x434240;
+const moulded = swivelChair();
+moulded.userData.furnitureLod = chairShell.userData.furnitureLod
+  .clone()
+  .rotateY(PI)
+  .translate(0, -0.432, 0);
+const shellFinish = new MeshStandardMaterial({ roughness: 0.325 });
+
+function looseTable(b, x, z, w) {
+  b.box(x, 0.729, z, w - 0.016, 0.039, 0.593, 0x585658);
+  b.box(x, 0.664, z, w - 0.094, 0.09, 0.447, steel);
+  for (const side of [-1, 1]) {
+    const u = x + side * (w / 2 - 0.081);
+    for (const v of [-0.226, 0.226])
+      b.box(u, 0.36, z + v, 0.037, 0.719, 0.038, ink);
+  }
+}
+
+function fixedTable(b, a, d, z, n) {
+  const w = d - a,
+    x = (a + d) / 2;
+  b.box(x, 0.745, z, w, 0.027, 0.438, 0x99958f);
+  b.box(x, 0.712, z, w - 0.009, 0.039, 0.432, ink);
+  b.box(x, 0.531, z - 0.133, w - 0.055, 0.313, 0.037, 0x494644);
+  b.box(x, 0.268, z + 0.013, w - 0.064, 0.083, 0.091, steel);
+  for (let i = 0; i <= n; i += 2) {
+    const u = a + 0.057 + (i * (w - 0.114)) / n;
+    b.box(u, 0.348, z + 0.028, 0.072, 0.697, 0.157, ink);
+    b.box(u, 0.026, z + 0.066, 0.116, 0.048, 0.414, steel);
+  }
+}
+
+function seating(b, r) {
+  const pitch = r.rows[1] - r.rows[0];
+  for (const [a, d, n] of r.banks) {
+    const center = (a + d) / 2,
+      w = d - a;
+    for (const z of r.rows) {
+      if (r.loose) {
+        for (let i = 0; i < n; i += 2)
+          looseTable(b, a + ((i + 1) * w) / n, z, (2 * w) / n);
+      } else fixedTable(b, a, d, z, n);
+    }
+    // These continuous banks are too narrow to walk between. The cross
+    // aisles, spaces beside the two columns and teaching strip remain free.
+    const start = r.rows[0] - (r.loose ? 0.297 : 0.219),
+      end = r.rows.at(-1) + r.chair + 0.227;
+    b.walls.rect(center, (end + start) / 2, w, end - start, false);
+    b.contact(
+      center,
+      (end + start) / 2,
+      w * 1.567,
+      end - start + pitch * 3.9,
+      0.017,
+    );
+  }
+  for (const { u, v } of roomSeats(r)) {
+    b.shape(
+      moulded,
+      u,
+      0.432,
+      v,
+      1,
+      1,
+      1,
+      r.loose ? 0x323234 : 0x1d1c1e,
+      0,
+      0,
+      0,
+      shellFinish,
+    );
+    if (r.loose) {
+      // Slightly splayed square tube legs on the free-standing chairs.
+      for (const dx of [-0.179, 0.179])
+        for (const s of [-1, 1])
+          b.box(
+            u + dx,
+            0.218,
+            v + s * 0.147,
+            0.026,
+            0.43,
+            0.029,
+            ink,
+            0,
+            -s * 0.12,
+          );
+    } else {
+      b.box(u, 0.294, v - 0.169, 0.068, 0.062, 0.427, ink);
+      b.box(u, 0.37, v - 0.013, 0.083, 0.12, 0.093, steel);
+    }
+  }
+}
+
+const chalk = new Map();
+function slate(lesson) {
+  if (!chalk.has(lesson)) {
+    const map = canvas(768, 180, (g, w, h) => {
+      g.fillStyle = "#303436";
+      g.fillRect(0, 0, w, h);
+      g.lineCap = "round";
+      // Partly erased chalk above and beneath the working area.
+      g.strokeStyle = "#d5d6ce0c";
+      for (const [x, y, X, Y] of [
+        [42, 78, 219, 66],
+        [203, 37, 451, 44],
+        [577, 135, 704, 113],
+        [37, 146, 243, 102],
+        [277, 95, 661, 101],
+      ]) {
+        g.beginPath();
+        g.lineWidth = 26;
+        g.moveTo(x, y);
+        g.quadraticCurveTo((x + X) / 2, y - 21, X, Y);
+        g.stroke();
+      }
+      g.font = "italic 20px Georgia";
+      g.fillStyle = "#e1e1d6bc";
+      if (lesson === "heap") {
+        // The room is used for data structures. This worked example
+        // and the calculus sketch in 1056 are original board dressing.
+        g.fillText("A = [ 3, 5, 9, 8, 12, 11, 14 ]", 47, 51);
+        g.fillText("A[ i ]  ≤  A[ 2i + 1 ]", 51, 102);
+        g.fillText("A[ i ]  ≤  A[ 2i + 2 ]", 50, 139);
+        const nodes = [
+          [548, 23, 3],
+          [457, 79, 5],
+          [639, 79, 9],
+          [412, 144, 8],
+          [503, 144, 12],
+          [594, 144, 11],
+          [685, 144, 14],
+        ];
+        g.textAlign = "center";
+        g.lineWidth = 1.5;
+        for (const [i, [x, y, v]] of nodes.entries()) {
+          g.fillText(String(v), x, y + 7);
+          g.strokeStyle = "#efe4cebe";
+          g.beginPath();
+          g.arc(x, y, 17, 0, 2 * PI);
+          g.stroke();
+          if (i) {
+            const [a, b] = nodes[(i - 1) >> 1],
+              s = Math.atan2(b - y, a - x);
+            g.beginPath();
+            g.moveTo(x + 18 * Math.cos(s), y + 18 * Math.sin(s));
+            g.lineTo(a - 18 * Math.cos(s), b - 18 * Math.sin(s));
+            g.stroke();
+          }
+        }
+        return;
+      }
+      g.fillText("f (x) = sin x", 78, 61);
+      g.fillText("f′ (x) = cos x", 82, 111);
+      g.fillStyle = "#f7d274ca";
+      g.fillText("π", 529, 110);
+      g.fillStyle = "#e2dfccc9";
+      g.fillText("2π", 675, 108);
+      g.strokeStyle = "#dbdddcb8";
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.moveTo(307, 82);
+      g.lineTo(727, 82);
+      g.moveTo(387, 13);
+      g.lineTo(387, 156);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(320, 131);
+      g.bezierCurveTo(392, 131, 390, 33, 461, 33);
+      g.bezierCurveTo(523, 33, 546, 131, 607, 131);
+      g.bezierCurveTo(660, 131, 688, 48, 722, 39);
+      g.strokeStyle = "#efe7d8cf";
+      g.lineWidth = 2.2;
+      g.stroke();
+    });
+    chalk.set(
+      lesson,
+      new MeshStandardMaterial({
+        map,
+        roughness: 0.891,
+        normalMap: t.stone.normalMap,
+        normalScale: new Vector2(0.046, 0.046),
+      }),
+    );
+  }
+  return chalk.get(lesson);
+}
+function board(b, x, length, live = false) {
+  b.box(x, 1.502, 0.051, length, 1.493, 0.089, 0xaba99f);
+  if (live) {
+    const l = x - length / 2 + 0.029,
+      r = x + length / 2 - 0.029;
+    b.face(
+      [
+        [l, 0.783, 0.103],
+        [r, 0.783, 0.103],
+        [r, 2.218, 0.103],
+        [l, 2.218, 0.103],
+      ],
+      slate(live),
+      [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 1],
+      ],
+    );
+  } else b.box(x, 1.501, 0.094, length - 0.057, 1.436, 0.022, 0x323638);
+  b.box(x, 0.764, 0.113, length, 0.041, 0.14, 0x96948f);
+  b.box(x - 0.29, 0.809, 0.14, 0.179, 0.047, 0.067, ink);
+  b.box(x - 0.29, 0.836, 0.14, 0.178, 0.012, 0.067, 0xb1926e);
+  b.box(x + 0.435, 0.79, 0.159, 0.078, 0.013, 0.014, 0xebe4dc);
+}
+
+function screen(b, x, w, drop) {
+  b.box(x, 2.697, 0.163, w + 0.177, 0.141, 0.137, 0xdcd9ce);
+  if (drop) {
+    b.box(x, 2.632 - drop / 2, 0.171, w, drop, 0.022, ink);
+    b.box(x, 2.629 - drop / 2, 0.185, w - 0.092, drop - 0.055, 0.009, 0xe2dfd3);
+  }
+  b.box(x, 2.621 - drop, 0.168, w + 0.026, 0.043, 0.038, ink);
+  b.box(x, 2.582 - drop, 0.17, 0.071, 0.047, 0.016, 0x3a3a36);
+  b.box(x - 0.035, 2.931, 4.41, 0.055, 0.198, 0.054, steel);
+  b.box(x - 0.035, 2.808, 4.41, 0.416, 0.132, 0.331, offwhite);
+  b.box(x - 0.013, 2.792, 4.235, 0.342, 0.087, 0.024, 0x565751);
+  b.pole(x + 0.085, 2.794, 4.214, 0.073, 0.039, 0x172435, 0, PI / 2);
+}
+
+// The metal console has a recessed equipment cabinet, a preview monitor
+// tilted toward the instructor and a separate folding document camera.
+function consoleDesk(b, x, z) {
+  b.walls.rect(x, z, 1.717, 0.643, false);
+  b.box(x, 0.056, z, 1.483, 0.112, 0.528, steel);
+  b.box(x, 0.538, z, 1.574, 0.891, 0.583, 0x777771);
+  b.box(x, 0.995, z, 1.722, 0.06, 0.655, 0xb4aea6);
+  b.box(x, 0.554, z + 0.295, 1.458, 0.735, 0.021, 0x6b6a67);
+  b.box(x - 0.291, 0.534, z - 0.298, 0.772, 0.706, 0.021, ink);
+  b.box(x + 0.39, 0.537, z - 0.301, 0.465, 0.731, 0.027, 0x4c4c4e);
+  b.box(x - 0.375, 1.065, z - 0.119, 0.43, 0.059, 0.183, ink);
+  b.box(x - 0.375, 1.202, z - 0.067, 0.066, 0.342, 0.039, steel);
+  b.box(x - 0.375, 1.329, z - 0.075, 0.582, 0.353, 0.052, ink, 0, 0.186);
+  b.box(x - 0.375, 1.335, z - 0.103, 0.545, 0.302, 0.009, 0x2c3941, 0, 0.186);
+  b.box(x + 0.412, 1.059, z - 0.016, 0.46, 0.075, 0.329, offwhite);
+  b.box(x + 0.612, 1.255, z + 0.104, 0.056, 0.39, 0.058, offwhite);
+  b.box(
+    x + 0.51,
+    1.441,
+    z + 0.043,
+    0.259,
+    0.051,
+    0.071,
+    offwhite,
+    0,
+    0.082,
+    0.087,
+  );
+  b.box(x + 0.401, 1.417, z + 0.034, 0.048, 0.048, 0.051, ink);
+  b.contact(x, z, 2.388, 1.234, 0.021);
+}
+
+function teachingEnd(b, r) {
+  if (r.number === "1056") {
+    board(b, -2.151, 6.073, "calculus");
+    board(b, 2.996, 4.211);
+    screen(b, 3.126, 3.178, 1.856);
+    consoleDesk(b, -2.812, 1.079);
+  } else {
+    board(b, -4.871, 4.857);
+    board(b, 0, 4.86, "heap");
+    board(b, 4.871, 4.857);
+    screen(b, -3.437, 3.55, 0);
+    screen(b, 3.437, 3.55, 0);
+    consoleDesk(b, 2.345, 1.436);
+    b.box(-1.719, 0.753, 1.327, 1.528, 0.048, 0.704, 0x86624c);
+    b.box(-1.719, 0.372, 1.478, 1.451, 0.744, 0.055, 0x624b3e);
+    for (const x of [-2.407, -1.031])
+      b.box(x, 0.364, 1.314, 0.067, 0.728, 0.579, steel);
+    b.walls.rect(-1.719, 1.327, 1.528, 0.704, false);
+  }
+}
+
+function ceiling(b, r) {
+  const edge = r.width / 2;
+  b.floor(
+    [
+      [-edge, 0],
+      [edge, 0],
+      [edge, r.depth],
+      [-edge, r.depth],
+    ],
+    3.018,
+    officeCeiling(),
+    [],
+    true,
+  );
+  for (const x of r.lights[0]) {
+    for (const z of r.lights[1]) {
+      b.box(x, 3.005, z, 0.609, 0.043, 1.218, grey);
+      b.box(x, 2.982, z, 0.545, 0.021, 1.144, 0xffffff, 0, 0, 0, t.lit);
+    }
+  }
+  for (const x of [-2.85, 2.85]) {
+    for (const z of [2.731, 7.496]) {
+      b.box(x, 3.009, z, 0.595, 0.034, 0.595, 0x666660);
+      b.box(x, 2.978, z, 0.438, 0.033, 0.438, 0xc6c3bd);
+      b.box(x, 2.955, z, 0.298, 0.028, 0.298, 0xdbd7ce);
+    }
+  }
+  // Felt absorbers, interrupted by the columns and high wall speakers.
+  for (const side of [-1, 1]) {
+    const x = (edge - 0.044) * side;
+    const panels = r.loose
+      ? [2.26, 4.631, 7, 9.215]
+      : [1.815, 4.212, 6.61, 9.007];
+    for (const z of panels) {
+      b.box(x, 2.019, z, 0.076, 1.139, 1.782, 0xa8a499);
+    }
+    b.box(
+      x - 0.104 * side,
+      2.577,
+      0.934,
+      0.282,
+      0.342,
+      0.218,
+      ink,
+      0,
+      0,
+      side * 0.089,
+    );
+  }
+}
+
+export function installClassrooms(world) {
+  const rooms = classrooms.map((r) => {
+    const b = new Build(Infinity);
+    b.walls = floorWalls(world.walls.between(r.y - 0.23, r.y + 1.589), r.frame);
+    seating(b, r);
+    teachingEnd(b, r);
+    ceiling(b, r);
+    const g = b.finish();
+    g.name = "MC " + r.number;
+    g.rotation.y = r.frame.angle;
+    const [x, z] = r.frame.point(0, 0);
+    g.position.set(x, r.y, z);
+    world.group.add(g);
+    const [u, v] = r.frame.point(0, r.depth / 2);
+    return {
+      group: g,
+      center: new Vector3(u, r.y, v),
+      y: r.y,
+      radius: Math.hypot(r.width, r.depth) / 2 + 10,
+    };
+  });
+  return (player) => {
+    for (const { group, center, y, radius } of rooms) {
+      group.visible =
+        Math.abs(player.y - y) < 2.85 &&
+        (player.x - center.x) ** 2 + (player.z - center.z) ** 2 <
+          radius * radius;
+    }
+  };
+}

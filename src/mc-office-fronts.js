@@ -244,7 +244,7 @@ export const firstOffices = [
       [-85.338, "1004", 1],
     ],
   ],
-  [41.434, null, -PI / 2, -125.97, -106.872, []],
+  [41.434, null, -PI / 2, -115.55, -106.872, []],
   [
     41.434,
     null,
@@ -307,18 +307,7 @@ export const firstOffices = [
     ],
   ],
   // North edge of the large central rooms
-  [
-    null,
-    -125.97,
-    PI,
-    41.434,
-    79.545,
-    [
-      [46.654, "1056", -1],
-      [51.981, "1056", 1],
-      [63.552, "1052", 1, "pair"],
-    ],
-  ],
+  [null, -125.97, PI, 54.361, 79.545, [[63.552, "1052", 1, "pair"]]],
   [
     null,
     -106.872,
@@ -343,18 +332,8 @@ export const firstOffices = [
   ],
   // 1108C/B/A and both sides of 1109. The two returns at the
   // lower ramp are deliberately at different heights from 2085.
-  [
-    null,
-    -79.621,
-    0,
-    41.434,
-    79.538,
-    [
-      [50.786, "1060", -1],
-      [59.136, "1085", 1, "pair"],
-      [67.948, "1085", -1, "pair"],
-    ],
-  ],
+  [null, -79.621, 0, 41.434, 54.478, [[50.786, "1060", -1]]],
+  [null, -79.621, 0, 72.667, 79.538, []],
   [
     null,
     -74.191,

@@ -1,5 +1,13 @@
 """Southern circulation and third-floor fittings registered to MC 01–03."""
 def lights():
+    # Recessed 2 by 4 troffers in the two older teaching bays. Centres
+    # follow firstClasses in src/mc-classrooms.js, at the lower ceiling.
+    for x in [-4.25,-1.42,1.42,4.25]:
+        for v in [1.549,3.935,6.324,8.715]:
+            yield (47.8615-x,1.529,-115.66-v,5.922,.279,.831)
+    for x in [-7.019,-4.204,-1.402,1.402,4.204,7.019]:
+        for v in [1.406,3.784,6.162,8.54,10.918]:
+            yield (63.5725+x,1.529,-92.788+v,5.948,.298,.817)
     # 1103, 1095 and 1108
     for z in [-134.568,-127.459,-121.811,-116.164,-110.515,-104.867,-99.219,-93.571,-87.923,-82.275]:
         for x in [40.175,80.847]:
