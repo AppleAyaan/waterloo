@@ -157,54 +157,39 @@ function southCarrels(b) {
     carrel(b, 48.402 + k * 1.736, 204.625, PI, 0xc0a480);
 }
 export function tower(b, world, n, h) {
-  // The deep recesses are lined independently of the rough exterior casts.
-  for (const a of [0, PI / 2, PI, -PI / 2]) {
-    const { point } = axes(62.16, 189.62, a);
-    const piece = (u, y, v, w, h, d, c) => {
-      const [x, z] = point(u, v);
-      b.box(x, y, z, w, h, d, c, a);
-    };
-    piece(0, 0.337, 15.416, 30.844, 0.674, 0.289, 0xe9e5db);
-    piece(0, 0.684, 15.513, 30.832, 0.057, 0.521, 0xe3dfd1);
-    piece(0, 2.862, 15.487, 30.743, 0.47, 0.347, 0xe9e6db);
-    piece(0, 2.612, 15.523, 30.878, 0.067, 0.434, 0xb7afa1);
-    for (let k = -11; k <= 11; k++) {
-      const u = k * 1.37;
-      if (k < 11)
-        piece(u + 0.685, 1.657, 15.597, 0.986, 1.978, 0.291, 0xe9e6d8);
-      for (const sign of [-1, 1]) {
-        piece(u + sign * 0.192, 1.657, 15.693, 0.035, 1.94, 0.156, 0xc8c8c5);
-      }
-    }
-  }
+  // The limestone returns, paint and recessed sash belong to the LIB shell.
+  // Below the lights the convector cabinet projects to the study desks.
   commons(b, n, h);
   const tenth = n === 10;
-  // Roller fabric is parked high so the study desks have a view through
-  // the inset lights. Heights are dressing, not a fixed blind schedule.
-  const drops = [
-    [0.18, 0.18, 0.42, 0.34, 0.26, 0.14, 0.17, 0.16, 0.36, 0.43, 0.31],
-    [0.23, 0.25, 0.21, 0.15, 0.26, 0.28, 0.31, 0.13, 0.16, 0.18, 0.21],
-    [0.36, 0.28, 0.14, 0.21, 0.29, 0.37, 0.26, 0.26, 0.41, 0.13, 0.14],
-    [0.12, 0.17, 0.18, 0.29, 0.33, 0.37, 0.35, 0.14, 0.19, 0.22, 0.31],
+  const blinds = [
+    [0.18, 0.18, 0.42, 0.34, 0.26, 0.14, 0.17, 0.16, 0.36, 0.43, 0.31, 0.29],
+    [0.23, 0.25, 0.21, 0.15, 0.26, 0.28, 0.31, 0.13, 0.16, 0.18, 0.21, 0.12],
+    [0.36, 0.28, 0.14, 0.21, 0.29, 0.37, 0.26, 0.26, 0.41, 0.13, 0.14, 0.19],
+    [0.12, 0.17, 0.18, 0.29, 0.33, 0.37, 0.35, 0.14, 0.19, 0.22, 0.31, 0.24],
   ];
-  let elevation = 0;
-  for (const a of [0, PI, -PI / 2, PI / 2]) {
+  for (const [face, a] of [0, PI, -PI / 2, PI / 2].entries()) {
     const { point } = axes(62.16, 189.62, a);
     const piece = (u, y, v, w, H, d, c) => {
       const [x, z] = point(u, v);
       b.box(x, y, z, w, H, d, c, a);
     };
-    piece(0, 0.303, 15.201, 30.366, 0.602, 0.181, 0xe5e5d7);
-    piece(0, 0.622, 15.17, 30.333, 0.105, 0.142, 0xc2bdad);
-    const run = drops[elevation++];
-    for (const [j, drop] of run.entries()) {
-      const u = (j - 5) * 2.74;
-      piece(u, 0.641, 15.108, 2.684, 0.044, 0.082, 0x8e897e);
+    piece(0, 0.053, 15.865, 31.55, 0.106, 0.157, 0x827c70);
+    piece(0, 0.369, 15.844, 31.55, 0.532, 0.219, 0xe5e5d7);
+    piece(0, 0.653, 15.828, 31.47, 0.047, 0.262, 0xd0cbbd);
+    piece(0, 0.668, 15.825, 31.4, 0.023, 0.092, 0x6d6762);
+    piece(0, 2.498, 15.942, 31.849, 0.123, 0.132, 0xded9cb);
+    for (const [j, drop] of blinds[face].entries()) {
+      const u = (j - 5.5) * 2.7432;
+      piece(u, 0.677, 15.829, 0.024, 0.013, 0.212, 0x9f968b);
+      // The group floor has part-lowered blinds in the window reveals.
       if (tenth) {
-        piece(u, 2.608 - drop / 2, 15.412, 0.806, drop, 0.012, 0xd8cebd);
-        piece(u, 2.598 - drop, 15.41, 0.813, 0.026, 0.026, 0x847b6f);
+        for (const x of [u - 0.6858, u + 0.6858]) {
+          piece(x, 2.439 - drop / 2, 16.012, 0.427, drop, 0.012, 0xd8cebd);
+          piece(x, 2.437 - drop, 16.01, 0.431, 0.021, 0.021, 0x847b6f);
+        }
       }
     }
+    b.walls.add(point(-15.749, 15.789), point(15.749, 15.789), 0.059, false);
   }
   for (const [x, z, w, q] of [
     [52.629, 177.83, 3.641, 2],
@@ -296,6 +281,8 @@ export function tower(b, world, n, h) {
         : "Quiet study",
     "#30416c",
   );
+  for (const z of [189.2, 192.236, 195.165, 199.06, 203.131])
+    taskLight(b, 57.398, h - 0.097, z, 1.693, PI / 2);
   const shelfTag = n === 6 ? 0.687 : 1.55;
   b.box(58.687, shelfTag, 188.074, 0.019, 0.125, 0.526, 0x463e34);
   b.sign(

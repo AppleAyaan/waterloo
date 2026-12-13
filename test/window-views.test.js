@@ -51,9 +51,10 @@ test("Dana Porter keeps all four slot elevations clear above the desks, with one
     const set = surfaces(["LIB", "LIB Stacks " + n, "LIB Plate " + n]);
     for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
       const { point } = axes(62.16, 189.62, a);
-      for (let k = -11; k <= 11; k++) {
-        const [x, z] = point(k * 1.37, 15.116);
-        const [u, v] = point(k * 1.37, 16.75);
+      for (let k = -12; k <= 11; k++) {
+        const bay = (k + 0.5) * 1.3716;
+        const [x, z] = point(bay, 15.116);
+        const [u, v] = point(bay, 16.75);
         for (const height of [1.239, 1.654])
           through(
             set,
@@ -66,10 +67,24 @@ test("Dana Porter keeps all four slot elevations clear above the desks, with one
   }
 });
 
+test("All 36 podium slots per face align with the tower module", () => {
+  const set = surfaces(["LIB"]);
+  const y = levels[3] + 1.572;
+  for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+    const { point } = axes(62.16, 189.62, a);
+    for (let i = -18; i < 18; i++) {
+      const bay = (i + 0.5) * 1.3716;
+      const [x, z] = point(bay, 24.125);
+      const [u, v] = point(bay, 24.81);
+      through(set, [x, y, z], [u, y, v], ["Porter clear lights"]);
+    }
+  }
+});
+
 test("The DP courtyard glazing and the third-floor reading light have no opaque backing", () => {
   for (const [n, x, z, v] of [
     [2, 76.445, 208.756, 211.07],
-    [3, 67.105, 212.67, 214.732],
+    [3, 66.9606, 212.67, 214.732],
   ]) {
     const y = levels[n];
     library.update({ x, z, y });

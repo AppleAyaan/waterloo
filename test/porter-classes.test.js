@@ -33,12 +33,12 @@ function surfaces(x, z, dx, dz, distance) {
 }
 
 test("The east reading rooms and north teaching room look through the Porter shell", () => {
-  for (const x of [68.756, 70.405, 72.054, 73.703])
+  for (const x of [68.3322, 69.7038, 71.0754, 72.447, 73.8186])
     assert.deepEqual(surfaces(x, 166.49, 0, -1, 1.944), [
       "Porter clear lights",
     ]);
   for (const z of [
-    171.481, 179.726, 184.673, 186.322, 191.269, 196.216, 197.865, 199.514,
+    171.1034, 179.333, 184.8194, 186.191, 191.6774, 195.7922, 197.1638, 199.907,
   ])
     assert.deepEqual(surfaces(85.969, z, 1, 0, 1.38), ["Porter clear lights"]);
   for (const z of [195.356, 199.572])

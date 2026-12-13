@@ -128,7 +128,7 @@ function reel(b, x, z, drop) {
 }
 
 function clock(b) {
-  const x = 71.331;
+  const x = 71.7612;
   b.pole(x, 2.097, 165.542, 0.343, 0.057, 0x2b2928, 0, PI / 2);
   let face = new MeshStandardMaterial({
     map: canvas(128, 128, (g, w, h) => {
@@ -193,9 +193,9 @@ export function learningLab(b) {
   windowWall(b, 0, 67.416, 74.816, 0x9c2c54);
   clock(b);
   for (const x of [70.104, 73.152]) troffer(b, x, 179.527, 2.855);
-  for (const x of [68.756, 70.405, 72.054, 73.703]) {
+  for (const x of [68.3322, 69.7038, 71.0754, 72.447, 73.8186]) {
     b.box(x, 2.697, 165.472, 0.478, 0.065, 0.075, white);
-    b.box(x, 2.555, 165.465, 0.437, 0.243, 0.015, 0xe6e2da);
+    b.box(x, 2.555, 165.465, 0.428, 0.243, 0.015, 0xe6e2da);
   }
   for (const z of [167.335, 170.383, 173.431, 176.479])
     for (const x of [68.885, 71.322, 73.761])

@@ -51,7 +51,7 @@ test("The four DP door pairs sit behind the arch and face the Arts Quad", () => 
 });
 test("Each group study room has its own corridor light and unblocked west window", () => {
   assert.equal(studyRooms.length, 6);
-  const slots = [166.534, 183.024, 184.673, 187.971, 189.62, 192.918];
+  const slots = [166.9886, 182.0762, 184.8194, 187.5626, 190.3058, 193.049];
   for (const [i, [id, x, n, s, at]] of studyRooms.entries()) {
     assert.ok(slots[i] > n && slots[i] < s, id);
     through([39.679, 7.271, slots[i]], [-1, 0, 0], 2.633, [
@@ -157,7 +157,7 @@ test("The James & Elise Devitt Study Room opens onto the west aisle", () => {
     libraryLocation(58.025, 185.018, levels[6]),
     "DP · James & Elise Devitt Study Room",
   );
-  through([59.51, 19.15, 185.35], [0, 0, 1], 2.12, ["pane"]);
+  through([59.51, levels[6] + 1.636, 185.35], [0, 0, 1], 2.12, ["pane"]);
 });
 for (const d of towerStudyDoors) {
   test("DP " + d.name + " is accessible from its own aisle", () => {
@@ -170,3 +170,24 @@ for (const d of towerStudyDoors) {
     assert.equal(libraryLocation(...at(-0.787)), "DP · Study room " + d.name);
   });
 }
+
+test("The two intervening office levels keep their stair landings passable and doors shut", () => {
+  for (const n of [4, 5]) {
+    assert.ok(!stairEntries.some((d) => d.storey === n));
+    const y = levels[n],
+      z = 187.343;
+    for (const x of [49.646, n === 4 ? 56.164 : 53.802, 70.518, 74.674])
+      assert.ok(world.walls.blocked({ x, y, z }, 0.14), n + " / " + x);
+    for (const x of [50.709, 52.739, 71.581, 73.611])
+      assert.equal(world.walls.blocked({ x, y, z }, 0.31), false);
+  }
+  walkBothWays(
+    world.walls,
+    [
+      [52.739, 187.48],
+      [55.529, 187.48],
+    ],
+    levels[4],
+    doors,
+  );
+});

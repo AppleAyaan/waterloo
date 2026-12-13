@@ -273,7 +273,7 @@ export function frontages(b, h) {
 }
 
 // The blank acoustic panels continue to the window returns, without
-// covering any of the 1.649 m light slots in the existing Porter shell.
+// covering the half-bay lights between the 03 limestone piers.
 let grille;
 export function windowWall(b, a, lo, hi, colour, top = 2.855) {
   const north = a === 0,
@@ -291,10 +291,10 @@ export function windowWall(b, a, lo, hi, colour, top = 2.855) {
       a,
     );
   }
-  const step = 1.649;
-  for (let u = north ? 67.9315 : 165.7095; u < hi + step / 2; u += step) {
-    const x = Math.max(lo, u - 0.593),
-      z = Math.min(hi, u + 0.593);
+  for (let k = -17; k <= 17; k++) {
+    const u = (north ? 62.16 : 189.62) + k * 1.3716;
+    const x = Math.max(lo, u - 0.4572),
+      z = Math.min(hi, u + 0.4572);
     if (z - x > 0.023)
       box(x, z, (top + 0.631) / 2, top - 0.631, 0.054, 0.108, colour);
   }

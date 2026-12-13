@@ -340,5 +340,6 @@ export function upperStudies(b, n, h) {
     wall(61.721, 184.466, 61.721, a.z);
     desk(b, 60.234, 183.725, 1.866, 0, 2, 0xcdb394);
   }
+  taskLight(b, 60.271, h - 0.081, 183.747, 1.699);
   board(b, 60.154, 182.624, 2.187);
 }

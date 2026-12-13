@@ -7,13 +7,15 @@ export const levels = [
   -2.615,
   ground,
   5.675,
-  10.694,
-  14.104,
-  17.514,
-  20.924,
-  24.334,
-  27.744,
-  31.154,
+  // The 04 office ribbon is halfway up the two transition levels.
+  // The six masonry tiers above it follow the 3.556 m sill spacing.
+  9.333,
+  12.99,
+  16.546,
+  20.102,
+  23.658,
+  27.214,
+  30.77,
 ];
 export const publicFloors = [1, 2, 3, 6, 7, 8, 9, 10];
 export const directory = [
