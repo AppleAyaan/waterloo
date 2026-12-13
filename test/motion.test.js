@@ -79,7 +79,7 @@ test("diagonal movement is normalized and slides along walls", () => {
 });
 test("scooter requires braking before parking and leaves the deck behind", () => {
   const { p, advance } = session();
-  const deck = { x: 0.5, z: -0.5, angle: 1 };
+  const deck = { x: 0.5, z: -0.5, angle: Math.PI };
   p.mount(deck);
   advance(p.mountWalk);
   assert.ok(p.ride < 0.05 && Math.hypot(p.x - deck.x, p.z - deck.z) < 0.05);
@@ -105,7 +105,7 @@ test("scooter requires braking before parking and leaves the deck behind", () =>
 test("fast riding cannot tunnel through a thin barrier", () => {
   const { p, advance, walls } = session();
   walls.add([-1, -12], [1, -12]);
-  p.mount({ x: 0, z: 0, angle: 0 });
+  p.mount({ x: 0, z: 0, angle: Math.PI });
   advance(5, { y: 1 });
   assert.ok(p.z >= -11.561 && p.z < -11.5);
 });
@@ -253,4 +253,13 @@ test("health returns after five quiet seconds", () => {
   assert.equal(p.health, 50);
   advance(3, {});
   assert.ok(p.health > 60);
+});
+test("a rider turns to the deck's heading while walking up to a Lime", () => {
+  const { p, advance } = session();
+  const deck = { x: 1.2, z: 0, angle: Math.PI / 2 };
+  p.mount(deck);
+  advance(p.mountWalk + 0.55);
+  assert.equal(p.state, "coast");
+  assert.ok(Math.abs(Math.sin(p.angle - deck.angle)) < 0.01);
+  assert.ok(Math.hypot(p.x - deck.x, p.z - deck.z) < 0.01);
 });
