@@ -5,6 +5,7 @@ import { eastGrade } from "./east-grade.js";
 import { couttsLevel } from "./coutts-floor.js";
 import { e2Level } from "./e2-floor.js";
 import { e3Level } from "./e3-floor.js";
+import { cphLevel } from "./cph-floor.js";
 import { dweLevel } from "./dwe-floor.js";
 import { dweGrade } from "./dwe-grade.js";
 import { tcLevel } from "./tatham-floor.js";
@@ -686,6 +687,8 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  const pollock = cphLevel(x, z, height);
+  if (pollock !== undefined) return pollock;
   const wright = dweLevel(x, z, height);
   if (wright !== undefined) return wright;
   const tatham = tcLevel(x, z, height);

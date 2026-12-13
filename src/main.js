@@ -20,6 +20,7 @@ import { parkName } from "./park-grade.js";
 import { onCampus } from "./city-plan.js";
 import { shopAt } from "./plaza-floor.js";
 import { engineeringCeiling, engineeringLocation, engineeringOutside } from "./engineering";
+import { cphLocation } from "./cph-floor.js";
 import { dweLocation } from "./dwe-floor.js";
 import { tcLocation } from "./tatham-floor.js";
 import { schLocation } from "./sch-floor.js";
@@ -61,7 +62,7 @@ import { libraryCamera } from "./davis-view.js";
 import { southLocation } from "./h-grade.js";
 import { installSeagram } from "./seagram.js";
 import { installHGates } from "./h-gates.js";
-import { installSouthLift, installTathamLift, installWrightLift } from "./sch-lift.js";
+import { installSouthLift, installTathamLift, installWrightLift, installPollockLift } from "./sch-lift.js";
 import { installDavisLift } from "./davis-lift.js";
 import { inDavis, davisLocation } from "./davis-floor";
 import { installMath } from "./math";
@@ -118,6 +119,7 @@ let network,
   southLift,
   tathamLift,
   wrightLift,
+  pollockLift,
   coffee,
   studentHall,
   athletics,
@@ -216,6 +218,7 @@ function sound() {
   tone(588, 0.24);
 }
 function movingLift() {
+  if (pollockLift?.moving) return pollockLift;
   if (wrightLift?.moving) return wrightLift;
   if (tathamLift?.moving) return tathamLift;
   if (southLift?.moving) return southLift;
@@ -612,8 +615,8 @@ function proximity() {
     // The lift owns the transition until the passenger clears the threshold.
   } else if (!interior && davisLift?.at(p)) {
     offer("Elevator to " + davisLift.at(p), () => davisLift.call(p, tone));
-  } else if (!interior && (southLift?.at(p) || tathamLift?.at(p) || wrightLift?.at(p) || libraryHall?.lift.at(p))) {
-    const lift = southLift.at(p) ? southLift : tathamLift.at(p) ? tathamLift : wrightLift.at(p) ? wrightLift : libraryHall.lift;
+  } else if (!interior && (southLift?.at(p) || tathamLift?.at(p) || wrightLift?.at(p) || pollockLift?.at(p) || libraryHall?.lift.at(p))) {
+    const lift = southLift.at(p) ? southLift : tathamLift.at(p) ? tathamLift : wrightLift.at(p) ? wrightLift : pollockLift.at(p) ? pollockLift : libraryHall.lift;
     offer("Use elevator", () => lift.call(p, open, button, close, tone));
   } else if (p.board) {
     if (p.state !== "mount" && p.state !== "dismount")
@@ -660,6 +663,7 @@ function proximity() {
           continue;
         if (zone.balance && (dist > 1.85 || !inVestibule(p.x, p.z))) continue;
         if (zone.shop && shopAt(p.x, p.z) !== zone.building) continue;
+        if (zone.building === "CPH" && zone.room && cphLocation(p.x, p.z, p.y) !== zone.room) continue;
         if (zone.building === "DWE" && zone.room && dweLocation(p.x, p.z, p.y) !== zone.room) continue;
         if (zone.building === "TC") {
           if (zone.room && tcLocation(p.x, p.z, p.y) !== zone.room) continue;
@@ -1677,6 +1681,7 @@ async function init() {
   southLift = installSouthLift(world);
   tathamLift = installTathamLift(world);
   wrightLift = installWrightLift(world);
+  pollockLift = installPollockLift(world);
   world.hGates = installHGates(world);
   world.seagram = installSeagram(world);
   studentHall = installStudent(world);

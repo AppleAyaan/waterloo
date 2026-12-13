@@ -739,6 +739,23 @@ export async function loadModels(
           o.material.emissive.set(0x345371);
         }
         if (code === "Gathering") gatheringFinish(o, name, textures);
+        if (code === "CPH") {
+          if (name === "Engineering • waxed tile") finishE2(o, name, textures);
+          if (name === "CPH • face brick") {
+            o.material = textures.buff.clone();
+            o.material.normalScale.setScalar(0.36);
+            o.material.color.setRGB(1.35, 1.19, 1.028);
+          } else if (name === "CPH • precast") {
+            o.material = textures.pebbled.clone();
+            o.material.color.setRGB(1.235, 1.132, 0.97);
+          } else if (name === "CPH • lobby quarry tile" || name === "CPH • CnD tile") {
+            o.material = textures.terrazzo.clone();
+            o.material.color.setRGB(...(name.endsWith("CnD tile")
+              ? [2.586, 1.829, 1.054]
+              : [1.24, 0.971, 0.774]));
+            o.material.roughness = 0.457;
+          }
+        }
         if (code === "DWE" && name === "Wright vision") {
           o.material = textures.atrium.clone();
           o.material.opacity = 0.447;

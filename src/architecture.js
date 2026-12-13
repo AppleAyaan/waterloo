@@ -6,6 +6,7 @@ import { coutts } from "./coutts.js";
 import { engineeringTwo } from "./e2.js";
 import { southGrade } from "./south-grade.js";
 import { southRing } from "./south-ring.js";
+import { pollock } from "./cph.js";
 import { douglasWright } from "./dwe.js";
 import { tatham } from "./tatham.js";
 import { southCampusHall } from "./sch.js";
@@ -272,6 +273,10 @@ export function architecture(b, data) {
       engineeringTwo(b);
       continue;
     }
+    if (code === "CPH") {
+      pollock(b);
+      continue;
+    }
     if (code === "DWE") {
       douglasWright(b);
       continue;
@@ -369,30 +374,6 @@ export function architecture(b, data) {
         eastGrade(...p[0]) ?? 0,
       );
   }
-  b.walls.poly([
-    [344, 230.48],
-    [351.55, 230.48],
-    [354.8, 231.05],
-    [356.26, 231.78],
-    [357.74, 233.1],
-    [358.38, 235.99],
-    [345.14, 236.08],
-    [344, 230.48],
-  ]);
-  for (const x of [328.79, 343.44])
-    for (const z of [211.6, 232.1]) b.walls.rect(x, z, 0.56, 0.73);
-  b.floor(
-    [
-      [313, 218],
-      [326, 209],
-      [339, 210],
-      [357, 219],
-      [352, 233.84],
-      [324, 233.84],
-    ],
-    0.029,
-    tx.pavers,
-  );
   b.floor(
     [
       [304.54, 35.13],

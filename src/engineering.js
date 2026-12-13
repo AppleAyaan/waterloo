@@ -1,5 +1,6 @@
 import { courtSurface } from "./court-floor.js";
 import { couttsLocation } from "./coutts-floor.js";
+import { cphLocation } from "./cph-floor.js";
 import { e2Location } from "./e2-floor.js";
 import { e3Location } from "./e3-floor.js";
 import { westSurface } from "./west-plaza-floor.js";
@@ -136,6 +137,7 @@ function westWalk(x, z, rest) {
 export function engineeringLocation(x, z, h) {
   return (
     e3Location(x, z, h) ||
+    cphLocation(x, z, h) ||
     e2Location(x, z, h) ||
     couttsLocation(x, z, h) ||
     e6Location(x, z, h) ||

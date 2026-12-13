@@ -4,11 +4,6 @@ import { roomPlates } from "./room-plates.js";
 
 export function douglasWright(b) {
   dweWalls(b.walls);
-  // Temporary closures at the CPH drawing boundary until the adjoining floors arrive.
-  for (const y of dweLevels) {
-    b.box(342.764, y + 1.27, 234.133, 2.136, 2.54, 0.105, 0x55483f);
-    b.walls.between(y - 0.62, y + 2.6).add([341.692, 234.22], [343.836, 234.22], 0.071);
-  }
   const plates = [
     ...dweDoors.filter((d) => d.room),
     ...offices.map(([room, x, z, y, angle]) => ({ room, x, z, y, angle })),

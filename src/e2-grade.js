@@ -1,3 +1,4 @@
+import { pollockGrade, pollockGround } from "./cph-grade.js";
 import { eastCut, eastGrade } from "./east-grade.js";
 import { couttsCut, courtBase } from "./coutts-grade.js";
 import { surveySurface } from "./survey-surface.js";
@@ -85,6 +86,7 @@ const linkRows = [
   [162.6,...mainX.slice(0,13).map(grade),-1.73,-1.81,-1.91,-1.94,-1.865,-1.74,-1.86,-1.73,0],
 ];
 for (const row of linkRows) {
+  row[row.length - 1] = pollockGrade(325, row[0]);
   const i = physicsLine.findIndex(([z]) => z >= row[0]);
   if (i > 0) {
     const [a, u] = physicsLine[i - 1], [b, v] = physicsLine[i];
@@ -97,17 +99,18 @@ export const westStations = linkRows.map(([z]) => z);
 const sideX = [
   258, 259.83, 265.5, 267.31, 269.13, 274, 280, 286, 292, 302, 316, 325,
 ];
-const row = (z, ...data) => [z, courtBase(258, z), ...data, 0];
+const row = (z, ...data) => [z, courtBase(258, z), ...data, pollockGrade(325,z)];
 // prettier-ignore
 const pollock = surveySurface(sideX, [
   [162.6,...sideX.map(x=>link.height(x,162.6))],
   row(164.26,-1.68,-1.725,-1.729,-1.68,-1.89,-1.92,-1.83,-1.73,-1.62,-1.9),
   row(166.1,-1.79,-1.753,-1.726,-1.74,-1.83,-1.84,-1.77,-1.74,-1.61,-1.84),
   row(170,-1.78,-1.748,-1.74,-1.743,-1.85,-1.79,-1.68,-1.57,-1.57,-1.77),
-  row(177,-1.77,-1.75,-1.75,-1.74,-1.7,-1.73,-1.59,-1.46,-1.54,-1.76),
+  row(177,-1.77,-1.75,-1.75,-1.74,-1.7,-1.73,-1.59,-1.46,-1.73,-1.76),
   row(185,-1.87,-1.75,-1.75,-1.74,-1.68,-1.79,-1.55,-1.52,-1.71,-1.79),
   row(197,-1.84,-1.75,-1.75,-1.74,-1.72,-1.91,-1.67,-1.76,-1.76,-1.08),
   row(207,-1.85,-1.75,-1.75,-1.74,-1.77,-2.01,-1.92,-1.82,-2.13,-1.06),
+  row(212.526,-1.84,-1.75,-1.75,-1.74,-1.804,-2.117,-2.227,-2.153,-2.201,-2.316),
   row(219,-1.85,-1.75,-1.75,-1.74,-1.82,-2.17,-2.33,-2.27,-2.25,-2.33),
   row(224,-2.25,-1.75,-1.75,-1.76,-1.97,-2.2,-2.21,-2.24,-2.41,-2.34),
   row(225.27,-2.22,-1.684,-1.68,-1.69,-2.07,-2.21,-2.21,-2.26,-2.4,-2.34),
@@ -115,7 +118,7 @@ const pollock = surveySurface(sideX, [
 ]);
 export const engineeringCuts = [loading.cut, link.cut, pollock.cut, couttsCut];
 export function e2Grade(x, z) {
-  return link.height(x, z) ?? pollock.height(x, z) ?? loading.height(x, z);
+  return link.height(x, z) ?? pollock.height(x, z) ?? loading.height(x, z) ?? pollockGrade(x, z);
 }
 
 // This is one continuous outline with the east bank and the Coutts court.
@@ -140,6 +143,7 @@ export function joinEngineering(cut) {
 
 export function e2Ground(b, tx, data) {
   reflectingPools(b, tx, data);
+  pollockGround(b, tx);
   // The strip north of the teaching rooms has a curved mouth opposite
   // the loading court. Its narrow east end runs past the substation.
   const north = [
@@ -209,9 +213,9 @@ export function e2Ground(b, tx, data) {
   const eastLawn = [
     [277.279, 162.627],
     [316.343, 162.627],
-    [316.343, 165.972],
-    [306.658, 165.972],
-    [306.659, 170.322],
+    [316.343, 165.088],
+    [306.158, 165.088],
+    [306.159, 170.322],
     [303.162, 170.322],
     [302.286, 179.444],
     [302.456, 186.915],
@@ -290,7 +294,17 @@ export function e2Ground(b, tx, data) {
     [
       [316.431, 110.31],
       [325, 110.31],
-      [325, 162.6],
+      [325, 111.822],
+      [322, 111.822],
+      [322, 137.213],
+      [317.97, 137.213],
+      [317.97, 142.92],
+      [316.444, 142.92],
+      [316.444, 152.189],
+      [319.48, 152.189],
+      [319.48, 160.114],
+      [318.81, 160.114],
+      [318.81, 162.6],
       [267.997, 162.6],
       [267.997, 162.417],
       [269.114, 162.417],
@@ -313,7 +327,27 @@ export function e2Ground(b, tx, data) {
       [269.116, 166.115],
       [267.998, 166.115],
       [267.998, 162.6],
-      [325, 162.6],
+      [318.81, 162.6],
+      [318.81, 165.203],
+      [306.348, 165.203],
+      [306.348, 170.627],
+      [304.211, 170.627],
+      [304.211, 180.016],
+      [306.348, 180.016],
+      [306.348, 186.331],
+      [325, 186.331],
+      [325, 193.744],
+      [322.819, 193.744],
+      [322.819, 197.045],
+      [325, 197.045],
+      [325, 198.979],
+      [318.936, 198.979],
+      [318.936, 200.238],
+      [316.018, 200.238],
+      [316.018, 205.356],
+      [323.844, 205.356],
+      [323.844, 210.17],
+      [325, 210.17],
       [325, 227.54],
       [258, 227.54],
     ],
