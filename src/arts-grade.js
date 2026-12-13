@@ -287,7 +287,7 @@ export function artsGround(b, t, data) {
 // The quad has a low west court, a stepped centre and a high promenade.
 // Use the same outer edge for both the apron mesh and the walking surface.
 const eastRows = sections.map(([z]) => z).filter((z) => z >= 242 && z < 310.17);
-const rise = surveySurface(
+export const rise = surveySurface(
   [57.89, 63.02, 68.477, 73.462, 77.64],
   [...eastRows.filter((z) => z < 270.63), 264.618, 270.63]
     .sort((a, b) => a - b)
