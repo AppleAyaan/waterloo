@@ -272,3 +272,64 @@ test("Columbia walks through the Health forecourt to 1801 and the 1816 landing a
   ])
     check(x, z, want);
 });
+test("B. C. Matthews Hall boarding has a clear curb, planting wells and a continuous way to the plaza", () => {
+  const soil = world.group.children.filter(
+    (m) => m.isMesh && !m.isInstancedMesh && m.material === textures.humus,
+  );
+  const bins = world.group.children.filter(
+    (m) => m.isMesh && !m.isInstancedMesh && m.material === textures.pebbled,
+  );
+  for (const [x, z] of [
+    [-4.421, -366.384],
+    [5.119, -366.309],
+    [14.064, -366.215],
+  ]) {
+    // Black soil is inset in the actual concrete rim. An untextured
+    // instance accidentally tinted with a material turns solid white.
+    ray.ray.origin.set(x + 0.018, 0.746, z + 0.093);
+    assert.ok(
+      Math.abs(ray.intersectObjects(soil, false)[0]?.point.y - 0.609) < 0.002,
+    );
+    ray.ray.origin.set(x - 0.072, 0.746, z - 0.396);
+    const hit = ray.intersectObjects(bins, false)[0];
+    assert.ok(
+      Math.abs(hit?.point.y - 0.647) < 0.002 && hit.face.normal.y > 0.99,
+    );
+  }
+  // A 12.2 m bus occupies the hatched shoulder. Preserve room for the
+  // street-side wheels as well as a front and a rear boarding area.
+  for (let x = -1.319; x <= 10.765; x += 0.373) {
+    const z = -368.43 + 0.0063 * (x - 4.5);
+    for (const offset of [-1.178, 1.178]) check(x, z + offset);
+    assert.ok(!world.walls.blocked({ x, z, y: 0 }, 1.282));
+  }
+  for (const x of [1.543, 8.825]) {
+    check(x, -366.524, "court");
+    walkBothWays(world.walls, [
+      [x, -366.358],
+      [x, -364.423],
+      [11.749, -364.124],
+      [11.627, -360.591],
+      [11.415, -358.231],
+    ]);
+  }
+});
+test("The median pylon, paired lamps and stop pole have matching colliders and leave the two walks open", () => {
+  for (const [x, z] of [
+    [13.413, -435.957],
+    [14.537, -405.315],
+    [13.236, -430.332],
+    [12.949, -365.955],
+  ]) {
+    assert.ok(
+      world.walls.blocked({ x, z, y: groundY(x, z) }, 0.312),
+      "missing fixture at " + x + ", " + z,
+    );
+  }
+  for (const z of [
+    -436.884, -427.211, -420.779, -407.647, -397.662, -390.328,
+  ]) {
+    check(-8.416, z, "court");
+    check(38.454, z, "court");
+  }
+});

@@ -4,6 +4,7 @@ import { tutteJunction } from "./tutte-junction.js";
 import { terminalParking, inTerminalLot } from "./terminal-parking.js";
 import { terminalRoad } from "./terminal-road.js";
 import { laurelTrail } from "./laurel-trail.js";
+import { southTrail, southTrailReplaces } from "./laurel-south.js";
 import { avenueHardware } from "./ring-hardware.js";
 
 // Replace just the measured paths. An end point is safer than a bounding
@@ -71,6 +72,7 @@ const busApproach = new Set([
   "433.77,-212.43",
 ]);
 export function onRingRoad(type, p, i) {
+  if (southTrailReplaces(type,p,i)) return true;
   const [x, z] = p[i - 1];
   if (x > 316 && z < -36 && inTerminalLot(type, p, i)) return true;
   if (type === "unclassified")
@@ -212,6 +214,7 @@ export function ringRoad(b) {
   const { slab, band, curb, stripe, line, yellow } = p;
   tutteJunction(b, p, west[0], east[0], walk[0]);
   laurelTrail(p);
+  southTrail(b,p);
   terminalRoad(p);
   terminalParking(b, p);
   band(west, middle);

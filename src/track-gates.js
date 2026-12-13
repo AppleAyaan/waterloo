@@ -21,6 +21,9 @@ import { crossingFrame } from "./track-crossings.js";
 import { displacement, halfLength, parkDwell } from "./rail.js";
 import { parkCrossings, parkHeight } from "./ion-park.js";
 import { smoothstep } from "./ease.js";
+import { plazaSouth, university } from "./university-rail.js";
+import { gateTime } from "./ion.js";
+import { universitySignals } from "./university-signals.js";
 
 const halfTurn = Math.PI;
 const beamFinish = new MeshStandardMaterial({
@@ -124,7 +127,7 @@ export function crossingTimes(site, line) {
     dwell = park ? parkDwell : undefined;
   function edge(v) {
     let a = stop - 90,
-      c = stop + 200;
+      c = park ? stop + 200 : line.park;
     for (let i = 0; i < 20; i++) {
       const d = (a + c) / 2,
         p = line.sample(d);
@@ -144,11 +147,39 @@ export function armTravel(t, [first, last]) {
   return smoothstep(Math.min((t - first + 7.5) / 4, (last + 5.2 - t) / 4));
 }
 
+function nearPass(time, [first, last]) {
+  if (!Number.isFinite(time)) return time;
+  const center = (first + last) / 2;
+  return center + gateTime(time - center);
+}
+
 // Side and orientation vary by crossing. Seen from Ring Road, the west
 // mechanism is left of the E5 stairs and right of the walk to the Plaza.
 // William Tutte Way has two separate traffic lanes. There is no road
 // barrier at the short walk off the south end of the island.
 const sites = [
+  [
+    plazaSouth,
+    [
+      [-6.633, -2.044, 3.844],
+      [6.736, -2.021, 3.844],
+    ],
+  ],
+  // University is divided. The two curbside booms cover the approaching
+  // lanes. The four shorter ones are set back on the sidewalk returns.
+  [
+    university,
+    [
+      [-8.274, 9.344, 9.061],
+      [8.272, -9.537, 9.061],
+      [-6.997, -14.537, 4.108],
+      [6.797, -10.299, 4.108, -1],
+      [-7.335, 10.305, 4.108, 1],
+      [7.778, 14.58, 4.108],
+      [-9.548, 0.319, 0],
+      [9.879, -0.354, 0],
+    ],
+  ],
   [
     e5Crossing,
     [
@@ -197,6 +228,7 @@ export function trackGates(world, line, east) {
   for (const [site, spec] of sites) {
     const [x, z, a] = site;
     const times = crossingTimes(site, line);
+    const signal = site === university ? universitySignals(world) : null;
     const park = site[5] === "park";
     const baseOf = park ? parkHeight : eastGrade;
     // The short ramp walk touches the west running line only. On the
@@ -210,17 +242,17 @@ export function trackGates(world, line, east) {
     const { at, local } = crossingFrame(site);
     const lights = [0, 1].map(() => new MeshBasicMaterial({ color: 0x51101a }));
     const arms = [];
-    const arm = spec[0][2] && beam(spec[0][2]);
+    const beams = new Map();
     const assembly = new Group();
     assembly.name = "ION crossing";
     assembly.userData.center = assembly.position;
     assembly.userData.range = 178;
     assembly.position.set(x, baseOf(x, z) ?? 0, z);
     assembly.rotation.y = a;
-    if (arm) world.group.add(assembly);
-    for (const [u, v, length] of spec) {
+    if (spec[0][2]) world.group.add(assembly);
+    for (const [u, v, length, direction] of spec) {
       const side = Math.sign(u),
-        dir = -Math.sign(v);
+        dir = direction ?? -Math.sign(v);
       const [X, Z] = at(u, v);
       const base = baseOf(X, Z) ?? 0;
       const b = world.raised(base);
@@ -289,15 +321,17 @@ export function trackGates(world, line, east) {
           128,
         );
       }
-      if (!arm) continue;
+      if (!length) continue;
       box(0, 0.81, 0, 0.449, 0.757, 0.53, post);
       box(0, 1.173, 0, 0.483, 0.096, 0.568, 0x8f9691);
       box(0.226 * side, 0.836, 0, 0.018, 0.574, 0.456, steel);
       const heel = -0.34 * side;
       round(heel, 1.103, 0, 0.273, 0.187, steel);
-      const mesh = new Mesh(arm, beamFinish);
+      if (!beams.has(length)) beams.set(length, beam(length));
+      const mesh = new Mesh(beams.get(length), beamFinish);
       mesh.castShadow = mesh.receiveShadow = true;
-      mesh.position.set(u + heel, base + 1.103 - assembly.position.y, v);
+      const along = v + (site[6] ?? 0) * (u + heel);
+      mesh.position.set(u + heel, base + 1.103 - assembly.position.y, along);
       const markers = new InstancedMesh(lens, lights[side === 1 ? 0 : 1], 6);
       let i = 0;
       for (const q of [0.267 * length, 0.643 * length, length - 0.087]) {
@@ -330,8 +364,12 @@ export function trackGates(world, line, east) {
       blink = -1,
       exiting = false;
     updates.push((uwSouth, player, uwNorth, parkSouth, parkNorth) => {
-      const elapsed = park ? parkSouth : uwSouth;
-      const north = park ? parkNorth : uwNorth;
+      // University is very close to the wrap in the UW clock. Choose the
+      // nearest service around this crossing, including the entire tail
+      // of the previous train after the phase has jumped back a headway.
+      const elapsed = park ? parkSouth : nearPass(uwSouth, times);
+      const north = park || !reverse ? parkNorth : nearPass(uwNorth, reverse);
+      signal?.(elapsed, times, north, reverse);
       const active =
         (elapsed >= times[0] - 9.3 && elapsed < times[1] + 5.4) ||
         (reverse && north >= reverse[0] - 9.3 && north < reverse[1] + 5.4);
