@@ -29,6 +29,7 @@ export function studyGroup(frame, inventory, name) {
     sides,
     approach = 0,
     finish = "walnut",
+    omit,
   ) {
     const chairs = [];
     const id = name + "/" + tables.length;
@@ -38,10 +39,13 @@ export function studyGroup(frame, inventory, name) {
         turned ? [x + r, z + offset] : [x + offset, z + r];
       const yaw = turned ? (-Math.PI / 2) * side : side === 1 ? Math.PI : 0;
       for (let i = 0; i < places; i++) {
+        if (omit?.includes((i + 1) * side)) continue;
         const offset = w * ((i + 0.5) / places - 0.5);
         const end = i === 0 ? -1 : i === places - 1 ? 1 : 0;
-        const stand =
-          approach === end && end ? at(offset + end * 0.748) : undefined;
+        const aisle = Array.isArray(approach)
+          ? approach.includes(end)
+          : approach === end;
+        const stand = aisle && end ? at(offset + end * 0.748) : undefined;
         chairs.push(
           place(
             frame,
@@ -71,7 +75,14 @@ export function furnitureWalls(wall, groups) {
       const rows = new Set(chairs.map(seat));
       for (const r of rows) {
         const row = chairs.filter((c) => seat(c) === r);
-        wall([row[0].x, row[0].z], [row.at(-1).x, row.at(-1).z], 0.242, false);
+        let k = 0;
+        for (let j = 1; j <= row.length; j++) {
+          const a = row[j - 1],
+            b = row[j];
+          if (b && Math.hypot(a.x - b.x, a.z - b.z) < 1.04) continue;
+          wall([row[k].x, row[k].z], [a.x, a.z], 0.242, false);
+          k = j;
+        }
       }
     }
   }

@@ -1,3 +1,4 @@
+import { engineeringIdeas } from "./engineering-ideas";
 import { engineeringConrad } from "./engineering-conrad";
 import { engineeringUpper } from "./engineering-upper";
 import { engineeringTheatres } from "./engineering-theatres";
@@ -102,6 +103,7 @@ export function pearlSullivan(b, data) {
     b.actions.push({ x, z, y, building: "PSE", name });
   }
   inlay(b);
+  engineeringIdeas(b);
   engineeringConrad(b);
   engineeringTheatres(b);
   engineeringUpper(b);

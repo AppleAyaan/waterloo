@@ -87,6 +87,16 @@ def lights():
     for x in [1.576, 4.521, 7.526, 10.702, 14.058]:
         for dz in [-1.105, 1.105]:
             yield conrad(x, 20.375+dz, 2.687, 7.73)
+    # 2409 and the six breakouts across 2849. Keep the glass line
+    # clear for spill from the existing event room and hallway.
+    for z in [1.527, 3.962, 6.4, 8.838, 11.278, 13.716]:
+        for x in [1.474, 4.69, 7.933, 11.176]:
+            yield emitter(908-z/.0755468, levels[1]+3.197, 830+x/.07315,
+                          9.206, .23, 1.366)
+    for x in [-8.864, -5.911, -2.266, 2.114, 5.539, 9.014]:
+        for z in [19.106, 21.314]:
+            yield emitter(908-z/.0755468, levels[1]+2.759, 830+x/.07315,
+                          8.314, .248, 1.256)
     for n,y in enumerate(levels[1:], 2):
         for u in [658 if 2 < n < 7 else 687, 925]:
             for v in [116, 182, 259, 335, 413, 485, 563, 642, 723, 794, 864, 967, 1026, 1103, 1166]:

@@ -38,6 +38,13 @@ import {
   conradLabel,
 } from "./engineering-conrad-floor.js";
 
+import {
+  ideasDoors,
+  ideasWalls,
+  ideasLabel,
+  eventTables,
+} from "./engineering-ideas-floor.js";
+export { eventTables };
 const [ground, second] = levels;
 const north = Math.PI,
   east = Math.PI / 2,
@@ -70,6 +77,7 @@ export const e7Doors = [
   door("South lobby", 468, 963, south, true),
   door("1416", 531, 963, south, true, 30),
   ...conradDoors,
+  ...ideasDoors,
   ...theatreDoors,
   ...upperDoors,
 ];
@@ -267,7 +275,7 @@ export function e7Walls(walls) {
       line(floor, [436, 44, 436, 549]);
       line(floor, [436, 687, 436, 1045, 605, 1045, 605, 1003]);
       line(floor, [605, 185, 605, 553, 675, 553]);
-      line(floor, [605, 685, 605, 969]);
+
       for (const [u, v] of eventTables)
         floor.add(station(u, v), station(u, v), 1.224, false);
       for (const a of [
@@ -326,18 +334,17 @@ export function e7Walls(walls) {
       672,
       southEnd,
       672,
-      1003,
-      605,
-      1003,
+      n === 1 ? 1004.91 : 1003,
+      ...(n === 1 ? [] : [605, 1003]),
     ]);
     if (n === 1) conradWalls(floor);
     else if (n === 2) theatreWalls(floor);
     else if (n === 3 || n === 4) upperWalls(floor, n + 1);
     else line(floor, [703, 103, 908, 103, 908, 553, 703, 553, 703, 103]);
-    const southCore = n === 3 ? 830 : 1175;
+    const southCore = n === 1 || n === 3 ? 830 : 1175;
     line(floor, [703, 685, 908, 685, 908, southCore, 703, southCore, 703, 685]);
     if (n === 1) {
-      line(floor, [605, 685, 672, 685, 672, 969, 605, 969]);
+      ideasWalls(floor);
     } else if (n !== 6) {
       line(floor, [605, 185, 638, 185]);
       line(floor, [605, 686, 672, 686, 672, 969, 605, 969]);
@@ -352,14 +359,6 @@ export function e7Walls(walls) {
       0.054,
     );
 }
-// E7 2472 banquet layout. Eight rows of three 60-inch rounds.
-export const eventTables = [716, 757, 798, 839, 880, 921, 962, 1003].flatMap(
-  (v) => [
-    [468, v],
-    [518, v],
-    [568, v],
-  ],
-);
 export function e7Y(u, v, x, z, h) {
   if (u < 436 || u > 1008 || v < 6 || v > 1254) return;
   if (u < 601 && (v < 44 || v > 1045)) return;
@@ -408,7 +407,7 @@ export function e7Location(x, z, h) {
     return "Pearl Sullivan Engineering · Atrium";
   }
   if (n === 2) {
-    const room = conradLabel(u, v);
+    const room = conradLabel(u, v) ?? ideasLabel(u, v);
     if (room) return room;
     if (u < 605 && v < 153) return "E7 · Pitch Space";
     if (u < 605 && v > 686) return "E7 · Event Space";

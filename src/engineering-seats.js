@@ -3,9 +3,12 @@ import { theatreSeats, third } from "./engineering-theatres-floor.js";
 import { upperSeats } from "./engineering-upper-floor.js";
 
 import { conradSeats } from "./engineering-conrad-floor.js";
-const seats = [conradSeats, theatreSeats, ...upperSeats].map((a) =>
-  a.filter((c) => c.approach),
-);
+import { ideasSeats } from "./engineering-ideas-floor.js";
+const seats = [
+  [...conradSeats, ...ideasSeats],
+  theatreSeats,
+  ...upperSeats,
+].map((a) => a.filter((c) => c.approach));
 
 export function engineeringSeatNear(x, z, y) {
   if (x < 393 || x > 434 || z < -78 || z > 14) return;

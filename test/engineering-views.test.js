@@ -110,6 +110,29 @@ test("E7 red stair treads and return landings line up with every walkable flight
   }
 });
 
+test("Each folded red stair has a single underside across the plate and both bends", () => {
+  const stair = buildings.find((building) => building.name === "PSE");
+  const probe = new Raycaster(new Vector3(), new Vector3(0, 1, 0), 0, 0.058);
+  probe.layers.enableAll();
+  for (const { l, r, turn, end, mid, level } of redStairs) {
+    const rear = end + Math.sign(turn - end) * 0.319;
+    const side = turn * 0.584 + end * 0.416;
+    for (const [u, v] of [
+      [l + 0.357, side],
+      [r - 0.381, side],
+      [(l + r) / 2, rear],
+      [l + 0.318, rear],
+      [r - 0.348, rear],
+    ]) {
+      const [x, z] = station(u, v);
+      probe.ray.origin.set(x, mid - 0.387, z);
+      const hits = probe.intersectObject(stair, true);
+      assert.equal(hits.length, 1, "Fold at level " + level + " on " + [u, v]);
+      assert.ok(Math.abs(hits[0].point.y - mid + 0.338) < 0.004);
+    }
+  }
+});
+
 test("The E5 west overlook, double-height recess and fritted corridors have a single outward pane", () => {
   for (const [u, v, n, end] of [
     [63, 118, 2, 29],

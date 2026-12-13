@@ -55,7 +55,7 @@ function net() {
 const web = net(),
   black = 0x252628,
   chrome = 0x858482;
-function swivel(b, x, y, z, a) {
+export function swivel(b, x, y, z, a) {
   const sin = Math.sin(a),
     cos = Math.cos(a);
   function unit(dx, dz, h, w, d, height, c, tilt = 0) {
@@ -118,6 +118,7 @@ export function studyTables(b, groups, base = 0.009) {
       };
       const conference = finish === "walnut";
       const metal = finish === "silver";
+      const studio = finish === "studio";
       fill(
         0,
         0,
@@ -125,7 +126,7 @@ export function studyTables(b, groups, base = 0.009) {
         w,
         d,
         0.042,
-        conference ? 0x725747 : metal ? 0xada9a3 : 0xb79066,
+        conference ? 0x725747 : studio ? 0xd8d7cf : metal ? 0xada9a3 : 0xb79066,
       );
       fill(
         0,
@@ -165,7 +166,13 @@ export function studyTables(b, groups, base = 0.009) {
           fill(u, 0.012, 0.755, 0.164, 0.072, 0.005, 0x494448);
         }
       } else {
-        const segments = w > 3 ? 3 : w > 2.2 ? 2 : 1;
+        const segments = studio
+          ? Math.round(w / 1.524)
+          : w > 3
+            ? 3
+            : w > 2.2
+              ? 2
+              : 1;
         for (let i = 0; i < segments; i++) {
           const off = w * ((i + 0.5) / segments - 0.5);
           if (i)
