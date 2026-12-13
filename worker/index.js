@@ -10,6 +10,8 @@ import {
   validDoorRequest,
   validGesture,
   carOf,
+  nearest,
+  relayTick,
 } from "../src/session.js";
 export default {
   fetch(request, env, ctx) {
@@ -31,23 +33,19 @@ export class CampusRoom extends DurableObject {
   key = "";
   listed = 0;
   waiting = false;
+  timer = null;
   constructor(ctx, env) {
     super(ctx, env);
     for (const ws of ctx.getWebSockets()) {
       const { id, state, key, name } = ws.deserializeAttachment();
       this.key = key;
-      this.clients.set(ws, {
-        id,
-        state,
-        name,
-        known: new Set(),
-        credit: 20,
-        time: Date.now(),
-      });
+      this.clients.set(ws, client(id, state, name));
     }
+    // After a wake, assume each client still shows everyone in sight. The
+    // next relay sends them fresh states and drops the extras.
     for (const a of this.clients.values())
       for (const b of this.clients.values())
-        if (a !== b && b.state && this.near(a, b)) a.known.add(b.id);
+        if (a !== b && b.state && this.near(a, b)) a.known.set(b.id, -1);
   }
   near(a, b) {
     return !publicKey.test(this.key) || inSight(a.state, b.state);
@@ -118,14 +116,7 @@ export class CampusRoom extends DurableObject {
     const name = cleanName(url.searchParams.get("name")) || playerName(id);
     this.ctx.acceptWebSocket(ws);
     ws.serializeAttachment({ id, state: null, key: this.key, name });
-    this.clients.set(ws, {
-      id,
-      state: null,
-      name,
-      known: new Set(),
-      credit: 20,
-      time: Date.now(),
-    });
+    this.clients.set(ws, client(id, null, name));
     ws.send(JSON.stringify(["hello", id, Date.now(), name]));
     const parked = await this.ctx.storage.list({ prefix: "car:" });
     if (parked.size) this.post(ws, ["parked", [...parked.values()]]);
@@ -137,22 +128,52 @@ export class CampusRoom extends DurableObject {
       ([target, other]) => target !== source && other.known.has(peer.id),
     );
   }
-  update(source, peer) {
-    const message = JSON.stringify([peer.id, peer.state]);
-    const introduction = JSON.stringify([peer.id, peer.state, peer.name]);
-    for (const [target, other] of this.clients) {
-      if (target === source || !other.state) continue;
-      if (this.near(peer, other)) {
-        this.post(target, other.known.has(peer.id) ? message : introduction);
-        other.known.add(peer.id);
-        if (!peer.known.has(other.id)) {
-          this.post(source, [other.id, other.state, other.name]);
-          peer.known.add(other.id);
-        }
-      } else {
-        if (other.known.delete(peer.id)) this.post(target, ["gone", peer.id]);
-        if (peer.known.delete(other.id)) this.post(source, ["gone", other.id]);
+  schedule() {
+    this.timer ??= setTimeout(() => this.relay(), relayTick);
+  }
+  // Moves are merged and sent once a tick, one frame per client, so a full
+  // shard costs one send per player per tick instead of one per pair.
+  relay() {
+    this.timer = null;
+    const live = [];
+    for (const [ws, peer] of this.clients) {
+      if (!peer.state) continue;
+      live.push(peer);
+      if (!peer.dirty) continue;
+      peer.dirty = false;
+      ws.serializeAttachment({
+        id: peer.id,
+        state: peer.state,
+        key: this.key,
+        name: peer.name,
+      });
+    }
+    const crowd = publicKey.test(this.key);
+    for (const [target, me] of this.clients) {
+      if (!me.state) continue;
+      const shown = crowd
+        ? nearest(me, live)
+        : live.filter((other) => other !== me);
+      const parts = [],
+        keep = new Set();
+      for (const other of shown) {
+        keep.add(other.id);
+        const sent = me.known.get(other.id);
+        if (sent === other.version) continue;
+        other.packed ||= JSON.stringify(other.state);
+        parts.push(
+          sent === undefined
+            ? `[${other.id},${other.packed},${JSON.stringify(other.name)}]`
+            : `[${other.id},${other.packed}]`,
+        );
+        me.known.set(other.id, other.version);
       }
+      for (const id of me.known.keys())
+        if (!keep.has(id)) {
+          me.known.delete(id);
+          parts.push(`["gone",${id}]`);
+        }
+      if (parts.length) this.post(target, "[" + parts.join(",") + "]");
     }
   }
   webSocketMessage(ws, message) {
@@ -161,12 +182,14 @@ export class CampusRoom extends DurableObject {
     const now = Date.now();
     peer.credit = Math.min(20, peer.credit + (now - peer.time) * 0.018) - 1;
     peer.time = now;
-    if (
-      peer.credit < 0 ||
-      typeof message !== "string" ||
-      message.length > 180
-    ) {
+    if (typeof message !== "string" || message.length > 180) {
       ws.close(1008, "Invalid packet");
+      return;
+    }
+    // A stalled connection can deliver a burst. Drop the excess and close
+    // only a client that keeps flooding.
+    if (peer.credit < 0) {
+      if (peer.credit < -120) ws.close(1008, "Too many packets");
       return;
     }
     let state;
@@ -195,13 +218,10 @@ export class CampusRoom extends DurableObject {
     const car = carOf(peer.state);
     if (car >= 0 && carOf(state) !== car) this.park(peer.state);
     peer.state = state;
-    ws.serializeAttachment({
-      id: peer.id,
-      state,
-      key: this.key,
-      name: peer.name,
-    });
-    this.update(ws, peer);
+    peer.version++;
+    peer.packed = "";
+    peer.dirty = true;
+    this.schedule();
     this.roster(now);
   }
   webSocketClose(ws) {
@@ -215,9 +235,23 @@ export class CampusRoom extends DurableObject {
     this.clients.delete(ws);
     if (carOf(peer.state) >= 0) this.park(peer.state);
     if (!this.clients.size) this.ctx.storage.deleteAll();
+    else this.schedule();
     this.census();
   }
   webSocketError(ws) {
     this.webSocketClose(ws);
   }
+}
+function client(id, state, name) {
+  return {
+    id,
+    state,
+    name,
+    known: new Map(),
+    version: 0,
+    packed: "",
+    dirty: false,
+    credit: 20,
+    time: Date.now(),
+  };
 }

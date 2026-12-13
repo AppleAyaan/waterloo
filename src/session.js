@@ -7,6 +7,8 @@ export const publicKey = /^public-([0-9]|[1-5][0-9]|6[0-3])$/;
 export const publicRoom = (shard) => "public-" + shard;
 export const roomCapacity = (key) => (publicKey.test(key) ? 100 : 8);
 export const sightRange = 90;
+export const crowdLimit = 24;
+export const relayTick = 50;
 export const playerNames = [
   "Maple",
   "Spruce",
@@ -37,6 +39,21 @@ export function inSight(a, b) {
     a[0] === b[0] &&
     Math.hypot(a[1] - b[1], a[2] - b[2]) <= sightRange
   );
+}
+// The players a public-room member is sent: the closest ones in sight, with
+// a bias toward those already shown so the set does not churn at its edge.
+export function nearest(self, others, limit = crowdLimit) {
+  const seen = [];
+  for (const other of others) {
+    if (other === self || !inSight(self.state, other.state)) continue;
+    const d = Math.hypot(
+      self.state[1] - other.state[1],
+      self.state[2] - other.state[2],
+    );
+    seen.push([self.known.has(other.id) ? d * 0.8 : d, other]);
+  }
+  if (seen.length > limit) seen.sort((a, b) => a[0] - b[0]).length = limit;
+  return seen.map((entry) => entry[1]);
 }
 export const states = [
   "idle",
