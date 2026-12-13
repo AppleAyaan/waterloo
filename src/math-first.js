@@ -1,3 +1,4 @@
+import { firstClassFinishes, firstClasses } from "./mc-first-classes";
 import {
   officeCeiling,
   corridorTile,
@@ -54,7 +55,7 @@ export function firstFloor(b, walls) {
     box(l, r, n, s, f - 0.06, top, material);
     box(l - 0.015, r + 0.015, n - 0.015, s + 0.015, f, f + 0.115, hw);
   }
-  const floor = (l, r, n, s, y = f, m = corridorTile()) =>
+  const floor = (l, r, n, s, y = f, m = corridorTile(), holes) =>
     b.floor(
       [
         [l, n],
@@ -64,6 +65,7 @@ export function firstFloor(b, walls) {
       ],
       y,
       m,
+      holes,
     );
   function light(x, z, a = 0) {
     b.box(x, 2.258, z, 1.811, 0.112, 0.337, 0x78746b, a);
@@ -72,7 +74,15 @@ export function firstFloor(b, walls) {
   // Corridor at the front of the building, 1103 and 1095 return
   // to opposite ends of 1108. Keep a short lobby outside 1091.
   // 1103 narrows to a pair of brown doors before the drop to C2.
-  floor(35.793, 82.589, -141.814, -74.129);
+  floor(
+    35.793,
+    82.589,
+    -141.814,
+    -74.129,
+    f,
+    corridorTile(),
+    firstClassFinishes,
+  );
   floor(82.589, 83.68, -141.814, -85.719);
   floor(82.589, 83.68, -83.595, -74.129);
   floor(39.478, 46.52, -74.131, -71.168);
@@ -104,8 +114,14 @@ export function firstFloor(b, walls) {
   block(35.768, 38.91, -135.489, -82.621, 2.453, panel, "e");
   block(35.709, 35.886, -82.714, -80.338);
   block(41.434, 79.545, -133.647, -128.549, 2.453, panel, "ns");
-  block(41.434, 79.545, -125.97, -106.872, 2.453, panel, "wns");
-  block(41.434, 79.538, -104.316, -79.621, 2.453, panel, "wens");
+  // Stop the cores on the blind side of 1056 and 1085. Their open
+  // corridor ends have full-depth jamb returns in firstClasses().
+  block(54.361, 79.545, -125.97, -106.872, 2.453, panel, "ns");
+  block(41.434, 54.361, -115.555, -106.872, 2.453, panel, "ws");
+  block(41.434, 79.538, -104.316, -92.936, 2.453, panel, "wen");
+  block(41.434, 54.478, -92.936, -79.621, 2.453, panel, "ws");
+  block(72.667, 79.538, -92.936, -79.621, 2.453, panel, "es");
+  firstClasses(b, g);
   block(82.141, 84.257, -135.489, -85.719, 2.453, panel, "w");
   block(82.141, 84.257, -83.595, -74.152, 2.453, panel, "w");
   box(82.125, 82.324, -85.719, -83.595, f + 2.558, 2.449, panel);

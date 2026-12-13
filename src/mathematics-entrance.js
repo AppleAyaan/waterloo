@@ -155,7 +155,7 @@ function stairLeaf(b, p, w, s) {
     left = 0.246 - slot / 2,
     right = w - slot - left;
   const steel = (u, y, width, h) =>
-    b.box(u, y, 0, width, h, 0.048, charcoal, 0, 0, 0, t.painted);
+    b.box(u, y, 0, width, h, 0.048, p.paint ?? charcoal, 0, 0, 0, t.painted);
   steel(x, (low + 1.331) / 2, w, 1.331 - low);
   steel(x, (top + 1.704) / 2, w, top - 1.704);
   steel(-s * (w - left / 2), 1.5175, left, 0.373);
@@ -279,9 +279,17 @@ function screenLeaf(b, p, w, s) {
 }
 
 export function mathEntrance(pivot, d) {
-  const recipe = d.meeting
-    ? { sill: 0.012, crown: 3.307, colour: 0x312e2c, meeting: d.meeting }
-    : profiles[d.name];
+  const recipe = d.classroom
+    ? {
+        sill: 0.01,
+        crown: 2.266,
+        fire: true,
+        colour: 0xaca89f,
+        paint: d.classroom === "1085" ? 0x77302a : 0x383a40,
+      }
+    : d.meeting
+      ? { sill: 0.012, crown: 3.307, colour: 0x312e2c, meeting: d.meeting }
+      : profiles[d.name];
   const profile = {
     colour: bronze,
     clear: d.clear ?? d.width - 0.128,

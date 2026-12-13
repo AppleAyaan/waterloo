@@ -1,3 +1,5 @@
+import { rotunda } from "./davis-rotunda";
+import { rotundaCuts } from "./davis-rotunda-floor";
 import { lectureHalls } from "./davis-lectures";
 import { davisBasement } from "./davis-basement";
 import { davisCuts } from "./davis-basement-floor";
@@ -11,8 +13,7 @@ import { readingRoom } from "./davis-library";
 
 const enamel = 0xe4ded2,
   steel = 0x282e33,
-  teal = 0x007773,
-  blue = 0x184978;
+  teal = 0x007773;
 export function davis(b, data) {
   davisWalls(b.walls);
   const w = b.walls.between(-0.83, 2.211);
@@ -155,10 +156,11 @@ export function davis(b, data) {
     ],
     0.046,
     t.broadloom,
-    davisCuts,
+    [...davisCuts, ...rotundaCuts],
   );
   davisBasement(b);
   lectureHalls(b);
+  rotunda(b);
   davisCourt(b, data);
   const rooms = new Build(Infinity);
   annexFrontages(rooms);
@@ -182,33 +184,6 @@ export function davis(b, data) {
 
 function lectureCorridors(b, data) {
   const w = b.walls;
-  // DC 1301, 1302 and 1304 follow three different arcs. Keep the recesses
-  // and green fins around the glass, including the cut-in at 1301C.
-  for (const [name, p] of data.rooms) {
-    if (!["Fishbowl", "Colloquium", "Theatre", "1303", "1305"].includes(name))
-      continue;
-    w.poly(p);
-    const glazed = name === "Fishbowl";
-    for (let j = 1; j < p.length; j++) {
-      const a = p[j - 1],
-        q = p[j];
-      const inside = glazed && (j > 30 || (j >= 7 && j <= 17));
-      if (inside) continue;
-      b.line(
-        a,
-        q,
-        2.02,
-        0.094,
-        4.04,
-        glazed ? 0xb8dada : 0x285176,
-        glazed ? t.atrium : undefined,
-      );
-      b.line(a, q, 0.228, 0.151, 0.39, steel);
-      b.line(a, q, 3.566, 0.173, 0.938, glazed ? teal : blue);
-      if (glazed) b.line(a, q, 1.438, 0.099, 0.189, 0x91abaa);
-      b.box(a[0], 2.009, a[1], 0.133, 3.985, 0.13, glazed ? teal : steel);
-    }
-  }
   // North cross-corridor. Do not join the rooms to the rotunda.
   for (const [l, r, n, s] of [
     [202.37, 231.11, -156.299, -151.107],

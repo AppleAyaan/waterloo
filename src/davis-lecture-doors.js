@@ -1,3 +1,4 @@
+import { rotundaDoor } from "./davis-rotunda-doors";
 import { Build, PI, textures as t } from "./build";
 import {
   hingedLeaves,
@@ -28,6 +29,7 @@ function notice() {
 // Looking from the board, a short red-lined passage turns away from
 // the projector window. The two dark steel pairs open toward the gallery.
 export function theatreDoors(pivot, d) {
+  if (d.rotunda) return rotundaDoor(pivot, d);
   const tint = d.entry ? dark : returnRed;
   const metal = new Build(Infinity);
   const jamb = (d.width - d.clear) / 2;

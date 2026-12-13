@@ -1,3 +1,4 @@
+import { installClassrooms } from "./mc-teaching";
 import { corridorTile } from "./mc-office-fronts";
 import { loungeChairs } from "./comfy";
 import { firstFloor } from "./math-first";
@@ -457,6 +458,7 @@ export function installMath(world, loadChairs, register) {
   b.walls = world.walls.between(1.122, 4.016);
   hall(b, world.walls);
   const lower = b.finish();
+  const teaching = installClassrooms(world);
   const span = new Build();
   bridgeAndStairs(span, world.walls);
   const link = span.finish();
@@ -484,6 +486,7 @@ export function installMath(world, loadChairs, register) {
   }
   const update = (player) => {
     const near = Math.hypot(player.x - 60, player.z + 103) < 85;
+    teaching(player);
     lower.visible = near;
     upper.visible = near && (player.y > 1.88 || player.z > -73.2);
     const toLounge = (player.x - 50.1) ** 2 + (player.z + 67.55) ** 2;

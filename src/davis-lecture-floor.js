@@ -1,3 +1,5 @@
+import { rotundaCuts, rotundaLamps } from "./davis-rotunda-floor.js";
+
 // 01 places 1842E/F and 1841E/F between the barrel-vaulted galleries
 // and the lecture blocks. u runs from the projection booth to the board.
 // v is positive toward the library on both sides of the building.
@@ -36,7 +38,7 @@ export const lectureCuts = theatres.map((h) =>
     [h.depth, 1],
     [0, 1],
   ].map(([u, side]) => ft(h, u, side * (wing(u) - 0.048))),
-);
+).concat(rotundaCuts);
 
 // Counted at 9:22 of the faculty tour. The film establishes the total,
 // 250. The exact allocation among the more distant rows is estimated.
@@ -81,7 +83,7 @@ export const lectureLamps = theatres.flatMap((h) => [
     2.754,
     axis + v,
   ]),
-]);
+]).concat(rotundaLamps);
 
 export function lectureWalls(walls) {
   const w = walls.between(stage - 0.7, 2.35);
