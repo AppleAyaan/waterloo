@@ -20,7 +20,7 @@ import { southBays } from "../src/south-parking.js";
 
 const { world, doors } = await offlineWorld({
   withCars: true,
-  withBuildings: ["SouthRing", "SCH"],
+  withBuildings: ["SouthRing", "LotH", "SCH"],
 });
 // The offline world omits forest rendering. Include its new trunk
 // colliders in the same walking and driving sweeps as the GLBs.
@@ -30,7 +30,7 @@ for (const [x, z] of data.trees) {
   const base = southGrade(x, z);
   world.walls.between(base - 0.42, base + 4.092).add([x, z], [x, z], 0.18);
 }
-const check = modelClearance(world, ["SouthRing", "SCH"]);
+const check = modelClearance(world, ["SouthRing", "LotH", "SCH"]);
 const ground = (x, z) => [x, z, groundY(x, z)];
 function walk(route) {
   const path = route.map(([u, v]) => ground(...hPoint(u, v)));

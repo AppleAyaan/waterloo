@@ -19,7 +19,10 @@ export const models = {
   E2: [258, 160],
   E3: [264, 48],
   SCH: [183, 310],
+  // Two pages of the same SouthRing.blend, sharing a local origin to
+  // keep the mobile mesh quantization below four millimetres.
   SouthRing: [128, 421],
+  LotH: [128, 421],
   CPH: [335, 176],
   DWE: [272, 260],
   ION: [316.6, -120.01],
