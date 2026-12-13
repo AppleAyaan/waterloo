@@ -170,3 +170,10 @@ def fittings():
             for z in zs:
                 yield (x,y,z,4.846 if y==7.104 else 5.758,.141,.929)
     yield (55.583,11.059,27.375,5.047,.162,1.01)
+    # Low club ceilings beneath the 1012 return and the east commons.
+    for x in [24.916,27.701,30.543,33.259,36.101,39.128]:
+        for z in [65.672,67.923,70.249]:
+            yield (x,2.892,z,4.834,.177,.866)
+    for x in [28.4285,31.827,35.2805,38.7885]:
+        for z in [74.818,76.795]:
+            yield (x,3.033,z,5.147,.171,.958)

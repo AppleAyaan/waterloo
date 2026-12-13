@@ -1,3 +1,4 @@
+import { clubSeats } from "./stc-clubs.js";
 import {
   gatherings,
   gatheringSeats,
@@ -109,6 +110,8 @@ for (const s of [-1, 1])
       approach: [x, conference.z + s * 1.536, conference.y],
     });
   }
+
+scienceSeats.push(...clubSeats);
 
 // Index the approach points so that rows several rooms away need
 // no checks while the player is moving. Include both sides of tile edges.

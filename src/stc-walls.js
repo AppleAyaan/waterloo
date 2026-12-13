@@ -1,3 +1,4 @@
+import { clubGaps, northClubs, southClubs } from "./stc-clubs.js";
 import { scienceFloors, biologyFloors } from "./science-levels.js";
 import { nhBridge } from "./stc-floors.js";
 import { lowerHalls } from "./teaching-plan.js";
@@ -294,7 +295,7 @@ vertical(31.583, 49.328, 55.374, g, m);
 vertical(34.228, 49.622, 55.374, g, m);
 horizontal(53.783, 31.583, 34.228, g, m);
 horizontal(55.374, 31.583, 40.547, g, m);
-horizontal(71.567, 23.493, 40.547, g, g + 2.967);
+horizontal(71.567, 23.493, 40.547, g, g + 2.967, clubGaps(northClubs, 1));
 for (const x of [29.12, 34.678]) vertical(x, 64.384, 71.567, g, m);
 vertical(
   40.547,
@@ -302,30 +303,21 @@ vertical(
   84.856,
   g,
   m,
-  [["1819 east", 72.49, 1.309, "glass", -1]],
+  [["1819 reveal", 72.494, 1.798, "gap"]],
   "slate",
 );
 vertical(23.493, 73.424, 81.984, g, m);
 horizontal(73.424, 19.659, 23.493, g, m, [], "walnut");
 vertical(25.972, 71.567, 73.424, g, m, [
-  ["1819 west", 72.496, 1.127, "glass", 1],
+  ["1819 west", 72.312, 1.061, "glass", 1, { swing: 1 }],
 ]);
 for (const x of [30.123, 33.531, 37.03]) vertical(x, 73.424, 77.976, g, m);
-for (const [label, x] of [
-  ["1024", 24.532],
-  ["1028", 27.467],
-  ["1032", 32.898],
-  ["1036", 36.206],
-  ["1042", 38.034],
-])
-  closedRooms.push([label, x, 73.322, g, PI]);
-for (const [label, x] of [
-  ["1023", 28.132],
-  ["1029", 33.788],
-  ["1037", 35.107],
-])
-  closedRooms.push([label, x, 71.673, g, 0]);
-horizontal(73.424, 23.493, 40.547, g, m);
+vertical(39.112, 71.567, 73.424, g, m, [
+  ["1819 east", 72.735, 1.061, "glass", -1, { swing: 1 }],
+]);
+closedRooms.push(["1024", 25.031, 73.322, g, PI]);
+horizontal(73.424, 23.493, 40.547, g, m, clubGaps(southClubs, -1));
+vertical(26.734, 73.424, 77.976, g, m);
 horizontal(77.976, 26.734, 40.547, g, m);
 vertical(26.734, 77.976, 81.984, g, m);
 horizontal(81.984, 23.493, 26.734, g, m);

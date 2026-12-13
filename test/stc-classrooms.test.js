@@ -1,3 +1,4 @@
+import { clubSeats } from "../src/stc-clubs.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Raycaster, Vector3 } from "three";
@@ -241,7 +242,7 @@ test("The fifth floor corridor turns past the service core to the upper stair", 
 });
 const seats = scienceSeats.filter((s) => s.id.startsWith("STC/"));
 test("Lecture hall and seminar seats return to clear aisles at their own level", () => {
-  assert.equal(seats.length, 149);
+  assert.equal(seats.length, 149 + clubSeats.length);
   for (const { id, approach } of seats) {
     const p = new Player();
     const [x, z, y] = approach;

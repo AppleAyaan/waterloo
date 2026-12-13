@@ -1,3 +1,4 @@
+import { clubAt, clubWalls } from "./stc-clubs.js";
 import {
   biologyOneY,
   biologyOneName,
@@ -69,7 +70,7 @@ export function scienceLocation(x, z, y) {
   if (z < 40.05 || x < -20.091 || x > 53.32) return "";
   const hall = hallAt(x, z, y);
   if (hall) return "STC · Lecture hall " + hall.name;
-  const room = roomAt(x, z, y);
+  const room = clubAt(x, z, y) || roomAt(x, z, y);
   if (room) return "STC · " + room;
   if (y < g - 1.19 && onPlan(x, z, basementCut))
     return y > mezzanine - 1.21 ? "STC · Mezzanine" : "STC · Lower atrium";
@@ -95,6 +96,7 @@ export function scienceLocation(x, z, y) {
 }
 
 function teachingWalls(walls) {
+  clubWalls(walls);
   for (const { a, q, y, top, openings } of partitions) {
     const band = walls.between(y - 0.242, top - 0.253);
     let p = a;

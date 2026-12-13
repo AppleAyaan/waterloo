@@ -183,7 +183,6 @@ export function commons(b) {
   posting(b, 16.268, second + 1.549, 26.158, 0, "Science");
   posting(b, 1.012, third + 1.549, 26.158, 0, "Department of Biology");
   posting(b, 39.699, second + 1.688, 31.674, -PI / 2, "Department of Biology");
-  posting(b, 35.231, g + 1.549, 73.315, PI, "Science clubs");
   posting(b, 30.811, g + 1.549, 71.694, 0, "Science Society");
   posting(b, -5.862, m + 1.549, 48.624, PI, "Science advising");
   posting(b, -2.048, h + 1.54, 60.711, PI, "Science");

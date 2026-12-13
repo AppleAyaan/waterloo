@@ -1,3 +1,5 @@
+import { clubs } from "./stc-clubs.js";
+import { clubPanels } from "./club-posters.js";
 import { biologyClassrooms } from "./biology-classrooms.js";
 import { biologyOneSigns } from "./biology-one";
 import { biologySigns } from "./biology-two";
@@ -82,7 +84,16 @@ export function science(b, data) {
     const x = d.x + 0.168 * Math.sin(d.angle),
       z = d.z + 0.168 * Math.cos(d.angle);
     const name = d.name.slice(0, 4);
-    label(b, x, d.y + 2.743, z, d.angle, 1.037, "STC   " + name);
+    const club = clubs.find((c) => c.number === d.name);
+    label(
+      b,
+      x,
+      d.y + 2.743,
+      z,
+      d.angle,
+      club ? 1.449 : 1.037,
+      club ? name + "  ·  " + club.name : "STC   " + name,
+    );
     if (name === "1012" || name[0] === "0") {
       b.sign(
         d.x - 0.164 * Math.sin(d.angle),
@@ -108,6 +119,7 @@ export function science(b, data) {
   lecture(b);
   teachingRooms(b);
   commons(b);
+  clubPanels(b, g);
   scienceCoffee(b.raised(scienceDatum), b.walls.between(g - 0.31, g + 2.11));
   exhibits(b, basement);
 }
