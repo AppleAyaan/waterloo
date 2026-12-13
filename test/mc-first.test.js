@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { Raycaster, Vector3 } from "three";
 import { offlineWorld } from "../scripts/offline-world.mjs";
 import { first } from "../src/mc-floor.js";
 import { openings } from "../src/openings.js";
@@ -7,6 +8,22 @@ import { walkBothWays } from "./walk.js";
 
 const { world, doors } = await offlineWorld();
 const walk = (path) => walkBothWays(world.walls, path, first, doors);
+
+test("The west stair landing has a single finish across the corridor corner", () => {
+  world.group.updateMatrixWorld(true);
+  const floors = [];
+  world.group.traverse((o) => {
+    if (o.isMesh && !o.isInstancedMesh) floors.push(o);
+  });
+  const ray = new Raycaster(new Vector3(), new Vector3(0, -1, 0), 0, 0.042);
+  ray.layers.enableAll();
+  for (const x of [36.13, 38.83]) {
+    for (const z of [-79.92, -76.29]) {
+      ray.ray.origin.set(x, first + 0.04, z);
+      assert.equal(ray.intersectObjects(floors, false).length, 1, [x, z].join());
+    }
+  }
+});
 
 test("The north office island has a walkable hallway along both faces", () => {
   walk([

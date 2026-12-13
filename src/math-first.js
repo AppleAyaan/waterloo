@@ -74,11 +74,19 @@ export function firstFloor(b, walls) {
   // Corridor at the front of the building, 1103 and 1095 return
   // to opposite ends of 1108. Keep a short lobby outside 1091.
   // 1103 narrows to a pair of brown doors before the drop to C2.
-  floor(
-    35.793,
-    82.589,
-    -141.814,
-    -74.129,
+  // The west stair has its own tile. Turn the corridor around the
+  // landing instead of drawing both finishes across the first flight.
+  b.floor(
+    [
+      [35.793, -141.814],
+      [82.589, -141.814],
+      [82.589, -74.129],
+      [35.793, -74.129],
+      [35.793, -75.282],
+      [39.304, -75.282],
+      [39.304, -80.312],
+      [35.793, -80.312],
+    ],
     f,
     corridorTile(),
     firstClassFinishes,
