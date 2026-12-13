@@ -1248,7 +1248,7 @@ function view(dt, now) {
   sun.position.copy(aim).add(sunOffset);
   if (!farSun) return;
   const far = farSun.target.position;
-  if (Math.hypot(far.x - p.x, far.z - p.z) > 36 || now > farSun.due) {
+  if (Math.hypot(far.x - p.x, far.z - p.z) > 36) {
     const pitch = (2 * farSun.shadow.camera.right) / farSun.shadow.mapSize.x;
     far.set(p.x, p.y, p.z);
     const along = far.dot(lightX),
@@ -1257,7 +1257,6 @@ function view(dt, now) {
     far.addScaledVector(lightY, Math.round(up / pitch) * pitch - up);
     farSun.position.copy(far).addScaledVector(sunOffset, 5);
     farSun.shadow.needsUpdate = true;
-    farSun.due = now + 4000;
   }
 }
 let place = "",
@@ -1415,6 +1414,31 @@ const fixed = 1 / 90;
 // sixteen metres without a single step. Cull against the real camera
 // separately, and keep the same model and caster through that turn.
 const focus = new T.Vector3();
+function compileAll() {
+  if (!precompile) return;
+  const shown = [],
+    dark = [];
+  const hidden = (o) => {
+    for (let a = o; a; a = a.parent) if (!a.visible) return true;
+    return false;
+  };
+  scene.traverse((o) => {
+    if (o.isLight && hidden(o)) dark.push([o, o.visible]);
+  });
+  scene.traverse((o) => {
+    if (!o.visible) {
+      o.visible = true;
+      shown.push(o);
+    }
+  });
+  for (const [o] of dark) o.visible = false;
+  try {
+    precompile(scene)?.catch?.(() => {});
+  } finally {
+    for (const o of shown) o.visible = false;
+    for (const [o, visible] of dark) o.visible = visible;
+  }
+}
 function refreshVisibility() {
   focus.set(p.x, p.y + 1.36, p.z);
   world.visibility(focus, mobileGraphics);
@@ -1609,7 +1633,6 @@ async function init() {
     farSun.shadow.bias = -0.0004;
     farSun.shadow.normalBias = 0.09;
     farSun.shadow.radius = 1.6;
-    farSun.due = 0;
     farSun.target.position.set(1e5, 0, 0);
     scene.add(farSun, farSun.target);
   }
@@ -1813,6 +1836,7 @@ async function init() {
   setTimeout(() => $("loading").remove(), 400);
   last = performance.now();
   requestAnimationFrame(frame);
+  setTimeout(compileAll, 300);
   choosing = startScreen(
     profile,
     { renderer, cast, avatar, pose },
