@@ -23,6 +23,7 @@ import { e2Ground, e2Grade, joinEngineering } from "./e2-grade.js";
 import { physicsYard } from "./physics-court.js";
 import { physicsGround, physicsGrade, joinPhysics } from "./physics-grade.js";
 import { universityLane } from "./plaza-approach";
+import { joinLanguages } from "./quad-ring-grade.js";
 import { villageBank } from "./west-ring-grade.js";
 import { northCut, northGrade, northTerrain } from "./north-grade.js";
 import { courtAtHealth, northPath, northLighting, northArc } from "./north-ring.js";
@@ -47,6 +48,7 @@ import { pacGrade, pacGrounds,pacCut,pacPath,pacLot } from "./pac-grounds.js";
 import { gatheringGrounds, gatheringPath } from "./gathering.js";
 import { northwest } from "./porter-landscape";
 import { drape, gatewayCurbCuts, gradeFace } from "./paving";
+import { ringGrade } from "./ring-grade.js";
 import { ringPaving } from "./ring-paving.js";
 import { joinStreets, strip } from "./street-joins.js";
 import { scienceGrade, scienceCut } from "./earth-grade";
@@ -421,10 +423,7 @@ function streets(b, paths) {
   const finish = ringPaving(
     b,
     (x, z) =>
-      southGrade(x, z) ??
-      dweGrade(x, z) ??
-      e2Grade(x, z) ??
-      eastGrade(x, z) ??
+      ringGrade(x, z) ??
       northGrade(x, z) ??
       scienceGrade(x, z) ??
       westGrade(x, z) ??
@@ -491,12 +490,11 @@ export function outdoors(data) {
     [
       ...studentCuts,
       pacCut,
-      modernCut,
       needlesCut,
       lowerCut,
       ...davisCuts,
       ...lectureCuts,
-      joinArts(joinWright(joinUniversity(joinPhysics(joinEngineering(scienceCut(eastCut)))), joinSouthPark(southCut)), environmentCut, hillCut),
+      joinArts(joinWright(joinUniversity(joinPhysics(joinEngineering(scienceCut(eastCut)))), joinSouthPark(southCut)), joinLanguages(environmentCut, modernCut), hillCut),
       basementCut,
       hallmanCut,
       villageBank.cut,

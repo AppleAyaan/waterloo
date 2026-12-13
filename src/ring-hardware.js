@@ -1,5 +1,5 @@
 import { PI, textures as t } from "./build.js";
-import { eastGrade } from "./east-grade.js";
+import { ringGrade } from "./ring-grade.js";
 import { atZ } from "./ring-paving.js";
 
 const steel = 0x929b9d,
@@ -51,7 +51,7 @@ export function grille(b, metal, a, c, count) {
   const point = (k, rise) => {
     const x = a[0] + (dx * k) / count,
       z = a[1] + (dz * k) / count;
-    return [x, (eastGrade(x, z) ?? 0) + rise, z];
+    return [x, (ringGrade(x, z) ?? 0) + rise, z];
   };
   for (let j = 0; j <= count; j++) {
     const [x, h, z] = point(j, 0);
@@ -74,14 +74,14 @@ export function grille(b, metal, a, c, count) {
 }
 
 export function trough(b, [x, z], yaw) {
-  const h = eastGrade(x, z) ?? 0;
+  const h = ringGrade(x, z) ?? 0;
   b.box(x, h + 0.553, z, 0.81, 0.932, 0.651, graphite, yaw);
   b.box(x, h + 1.022, z, 0.714, 0.021, 0.576, 0x523f30, yaw);
   b.walls.add([x, z], [x, z], 0.328);
 }
 
 export function lamp(b, m, x, z, a) {
-  const y = eastGrade(x, z) ?? 0,
+  const y = ringGrade(x, z) ?? 0,
     c = Math.cos(a),
     s = Math.sin(a);
   const p = (u, h, v) => [x + c * u + s * v, y + h, z - s * u + c * v];
@@ -130,7 +130,7 @@ export function lamp(b, m, x, z, a) {
 }
 
 function grate(b, x, z, yaw) {
-  const h = eastGrade(x, z),
+  const h = ringGrade(x, z),
     c = Math.cos(yaw),
     s = Math.sin(yaw);
   b.box(x, h + 0.025, z, 0.479, 0.019, 0.629, 0x534d48, yaw);
@@ -204,7 +204,7 @@ export function avenueHardware(b, p, east, corner, outer) {
   // parking stencil is also visible before the driver reaches the stop.
   const x = 278.323,
     z = -114.203,
-    h = eastGrade(x, z);
+    h = ringGrade(x, z);
   b.box(x, h + 1.231, z, 0.044, 2.456, 0.046, 0xb5b8b1, 0.157);
   b.box(x, h + 2.19, z, 0.048, 0.64, 0.436, 0xd3d6cc, 0.157);
   const sign = (u, v) => [
@@ -231,7 +231,7 @@ export function avenueHardware(b, p, east, corner, outer) {
     262.81, 263.881, 264.947, 266.024, 267.073, 268.143, 269.214,
   ]) {
     const Z = -106.866,
-      H = eastGrade(X, Z) ?? 0;
+      H = ringGrade(X, Z) ?? 0;
     for (const side of [-1, 1])
       b.box(X, H + 0.45, Z + 0.409 * side, 0.041, 0.837, 0.04, steel);
     b.box(X, H + 0.868, Z, 0.044, 0.045, 0.861, steel);
@@ -243,7 +243,7 @@ export function avenueHardware(b, p, east, corner, outer) {
     [273.237, -122.269],
     [275.44, -106.481],
   ]) {
-    const y = eastGrade(x, z);
+    const y = ringGrade(x, z);
     b.box(x, y + 0.431, z, 0.918, 0.812, 0.893, 0xa79477, 0.143);
     b.box(x, y + 0.844, z, 0.785, 0.036, 0.764, 0x473d32, 0.143);
     b.walls.add([x, z], [x, z], 0.46);

@@ -4,7 +4,7 @@ import { Raycaster, Vector3 } from "three";
 import { northBays } from "../src/north-bays.js";
 import { groundY } from "../src/motion.js";
 import { clearRoad } from "../src/driving.js";
-import { laneOffset, ringRoad } from "../src/traffic.js";
+import { laneOffset, ringRoad, trafficPlan } from "../src/traffic.js";
 import { fed } from "../src/federation-floor.js";
 import { offlineWorld } from "../scripts/offline-world.mjs";
 import { walkBothWays } from "./walk.js";
@@ -670,4 +670,64 @@ test("The Village berm, PAC crossing, SLC landing and Strauss Lake bridge connec
   check(-189.38, -158.74);
   check(-98.44, -51.31, "path");
   check(-86.04, -71.29, "court");
+});
+
+test("Both lanes stay on asphalt past Quantum, Needles Hall and Modern Languages", () => {
+  const road = ringRoad(),
+    start = road.locate(-104.608, 241).s,
+    end = road.locate(-74.34, -43.7).s;
+  assert.ok(end - start > 294 && end - start < 300);
+  for (let s = start + 0.48; s < end - 0.03; s += 1.89) {
+    const { x, z, tx, tz } = road.point(s);
+    for (const side of [-1, 1]) {
+      const d = laneOffset * side,
+        e = (laneOffset + 1.175) * side;
+      drive(x + tz * d, z - tx * d, Math.atan2(tx, tz));
+      check(x + tz * e, z - tx * e);
+    }
+  }
+});
+
+test("Route 30 at Quantum keeps the front and rear corners clear, with level boarding for both doors", () => {
+  const plan = trafficPlan({ cars: 0, buses: 1 }),
+    bus = plan.vehicles[0],
+    stop = plan.stops.find((s) => s.id === 2530);
+  for (let q = -23; q <= 25; q += 0.62) {
+    bus.u = stop.u + q;
+    const { x, z, angle } = plan.pose(bus),
+      s = Math.sin(angle),
+      c = Math.cos(angle);
+    for (const n of [-6.05, -2.715, 3.4826, 6.05])
+      check(x + s * n - c * 1.294, z + c * n + s * 1.294);
+  }
+  bus.u = stop.u;
+  const { x, z, angle } = plan.pose(bus),
+    s = Math.sin(angle),
+    c = Math.cos(angle);
+  for (const n of [4.904, -1.873]) {
+    const X = x + s * n - c * 2.17,
+      Z = z + c * n + s * 2.17;
+    assert.ok(Math.abs(groundY(X, Z) - 0.047) < 0.004, groundY(X, Z));
+    assert.ok(!world.walls.blocked({ x: X, z: Z, y: 0 }, 0.31));
+  }
+});
+
+test("Footways cross the Needles junction and meet the lower Modern Languages approach", () => {
+  for (const route of [
+    [
+      [-81, 53.2],
+      [-69.1, 55.2],
+      [-67, 45.3],
+      [-57, 45.97],
+      [-50.1, 45.1],
+    ],
+    [
+      [-69.6, 59.2],
+      [-69.8, 65.82],
+      [-60.8, 66.45],
+      [-55, 67.2],
+    ],
+  ])
+    walkBothWays(world.walls, route, groundY(...route[0]));
+  assert.ok(Math.abs(groundY(-67.51, 210) + 2.4) < 0.033, groundY(-67.51, 210));
 });
