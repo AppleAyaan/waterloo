@@ -975,7 +975,7 @@ function view(dt, now) {
         chemistryLabel(p.x, p.z, p.y) ||
         engineeringLocation(p.x, p.z, p.y) ||
         inDavis(p.x, p.z, p.y) ||
-        healthLocation(p.x, p.z) ||
+        healthLocation(p.x, p.z, p.y) ||
         qLocation(p.x, p.z, p.y) ||
         scienceLocation(p.x, p.z, p.y) ||
         fedLocation(p.x, p.z)
@@ -1231,7 +1231,7 @@ function hud() {
     qLocation(p.x, p.z, p.y) ||
     scienceLocation(p.x, p.z, p.y) ||
     davisLocation(p.x, p.z, p.y) ||
-    healthLocation(p.x, p.z) ||
+    healthLocation(p.x, p.z, p.y) ||
     fedLocation(p.x, p.z) ||
     engineeringLocation(p.x, p.z, p.y) ||
     lotBLocation(p.x, p.z) ||

@@ -11,6 +11,7 @@ import { courtPoint, pacFrame } from "./pac.js";
 import { fed, fedDoors } from "./federation-floor.js";
 import { parkPoint, parkSin, parkCos } from "./ion-park.js";
 import { outlets, storefronts } from "./directory.js";
+import { columbia } from "./health-levels.js";
 import { biologyDoors } from "./biology-two-floor.js";
 // Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
 const lazeez = shopFront("LZ");
@@ -105,7 +106,7 @@ export const places = [
     fedDoors[0].angle,
     "Federation Hall",
   ],
-  ["AHS", "Health Expansion", -22.54, -358.07, Math.PI],
+  ["AHS", "Health Expansion", -23.435, -359.255, Math.PI],
   ["BMH", "B.C. Matthews Hall", 35.591, -302.994, 0.002],
   ["LHI", "Lyle S. Hallman Institute", -22.9, -271.01, -0.087],
   ["EV3", "Environment 3", -96, 355.42, 0],
@@ -150,7 +151,8 @@ byId.B2.walkIn = [-20.772, 27.372];
 byId.STC.walkIn = [-10.719, 44.606];
 byId.DC.walkIn = [233.2, -108.95];
 byId.FED.walkIn = fed.point(25.864, -2.641);
-byId.AHS.walkIn = [-22.54, -354.09];
+byId.AHS.walkIn = [-23.435, -354.09];
+byId.AHS.walkHeight = columbia;
 byId.SLC.walkIn = [-23.67, -111];
 byId.PAC.walkIn = courtPoint(54.791, -30.3385);
 byId.PAC.walkHeight = mainLevel;

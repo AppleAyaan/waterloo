@@ -702,8 +702,8 @@ export function groundY(x, z, height = 0) {
   if (court !== undefined && height < 1.95) return court;
   if (inScienceArea(x, z)) return scienceY(x, z, height);
   if (inFedBounds(x, z)) return fedHeight(x, z);
-  if (x >= -38.2 && x < 54 && z > -358.09 && z < -298.7)
-    return healthHeight(x, z);
+  if (x >= -60.4 && x < 54 && z >= -370.01 && z <= -246.33)
+    return healthHeight(x, z, height);
   if (x >= 28 && x < 87 && z < -56.78 && z > -147)
     return mathHeight(x, z, height);
   const dc = davisSurface(x, z, height);

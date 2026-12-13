@@ -3,6 +3,7 @@ import { couttsSeatNear } from "./coutts-floor.js";
 import { e2SeatNear } from "./e2-floor.js";
 import { arenaSeatNear } from "./pac-court-floor.js";
 import { poolSeatNear } from "./pac-pool-floor.js";
+import { healthSeatNear } from "./health-seats.js";
 import { scienceSeatNear } from "./science-seats.js";
 import { mcSeatNear } from "./mc-classrooms.js";
 import { davisSeatNear } from "./davis-seats.js";
@@ -30,6 +31,7 @@ export function seatNear(p) {
     arenaSeatNear(p.x, p.z, p.y) ??
     poolSeatNear(p.x, p.z, p.y) ??
     scienceSeatNear(p.x, p.z, p.y) ??
+    healthSeatNear(p.x, p.z, p.y) ??
     mcSeatNear(p.x, p.z, p.y) ??
     davisSeatNear(p.x, p.z, p.y) ??
     quantumSeatNear(p.x, p.z, p.y) ??

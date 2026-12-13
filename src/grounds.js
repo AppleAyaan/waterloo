@@ -27,6 +27,7 @@ import { qBasement, qAuditorium } from "./quantum-floor.js";
 import { laurel } from "./creek";
 import { isPond, isLake, shoreline, isCreekSpan } from "./creek-floor.js";
 import { apronCut } from "./science-court-floor.js";
+import { healthGrade, healthGrounds, hallmanCut, healthPath } from "./health-grade";
 import { basementCut } from "./science-floor.js";
 import { train } from "./transit";
 import { plazaFloor } from "./set-dressing";
@@ -88,6 +89,7 @@ function road(b, p, t) {
   for (let i = 1; i < p.length; i++) {
     if (onRingRoad(t, p, i) || pacPath(t,p,i) || parkReplaces(t,p,i)) continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
+    if (healthPath(t, p, i)) continue;
     if (
       (t === "cycleway" || t === "footway") &&
       p[i][0] < -75 &&
@@ -326,6 +328,7 @@ function bench(b, x, z) {
     e2Grade(x, z) ??
     couttsGrade(x, z) ??
     pacGrade(x, z) ??
+    healthGrade(x, z) ??
     westGrade(x, z) ??
     scienceGrade(x, z) ??
     serviceGrade(x, z) ??
@@ -375,6 +378,7 @@ export function outdoors(data) {
       ...lectureCuts,
       joinEngineering(scienceCut(eastCut)),
       basementCut,
+      hallmanCut,
       apronCut,
       shore,
       qBasement,
@@ -393,6 +397,7 @@ export function outdoors(data) {
   northwest(b);
   pacGrounds(b, tx, data);
   gatheringGrounds(b, data);
+  healthGrounds(b, tx);
   for (const p of data.lots)
     if (p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p)) drape(b, p, 0.006, tx.road);
   for (const [t, p] of data.paths) road(b, p, t);
@@ -443,7 +448,7 @@ export function outdoors(data) {
       (x === 454.53 && z === 138.13)
     )
       continue;
-    const grade = pacGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
+    const grade = pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
     b.pole(x, grade + 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, grade + 5.1, z, 0.53, 0.23, 0xfdf5d4);
     b.pole(x, grade + 5.24, z, 0.71, 0.085, 0x273033);
@@ -543,6 +548,7 @@ export function forest(world, data, models) {
           : (e2Grade(x, z) ??
               couttsGrade(x, z) ??
               pacGrade(x, z) ??
+              healthGrade(x, z) ??
               westGrade(x, z) ??
               scienceGrade(x, z) ??
               serviceGrade(x, z) ??

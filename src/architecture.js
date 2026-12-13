@@ -278,7 +278,7 @@ export function architecture(b, data) {
       health(b, data);
       continue;
     }
-    if (code === "AHS") continue;
+    if (code === "AHS" || code === "LHI") continue;
     if (code === "E3") {
       // The tower door is below the overpass. Follow the service face
       // as far as the tower, leaving the lobby clear.

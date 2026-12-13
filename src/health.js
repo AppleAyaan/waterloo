@@ -1,12 +1,9 @@
+import { expansion } from "./exp-interior";
+import { columbia } from "./health-levels";
 import { textures as t, PI } from "./build";
 import { fitOut } from "./retail";
 import { byId } from "./places";
-import {
-  healthHeight,
-  healthSides,
-  healthFoyer,
-  healthHall,
-} from "./health-floor";
+import { healthSides, healthHall } from "./health-floor";
 const white = 0xe4e0d7,
   oak = 0xc0975e,
   metal = 0x383938,
@@ -17,125 +14,42 @@ const white = 0xe4e0d7,
 export function health(b, data) {
   const w = b.walls;
   const edge = (...p) => w.poly(p);
-  const near = (a, c, r, high = true) => w.add(a, c, r, high);
-  const tile = (q) => b.floor(q, floor, t.tile);
-  // The three visible grades of the promenade meet a short terrace stair.
-  for (const [n, s] of [
-    [-358.068, -348.14],
-    [-348.14, -337.956],
-    [-337.956, -324.929],
-    [-324.929, -318.566],
-  ]) {
-    const east = (z) => Math.max(-19.392, -18.39 - 0.0278 * (z + 358.056));
-    const q = [
-      [-24.465, n],
-      [east(n), n],
-      [east(s), s],
-      [-24.465, s],
-    ];
-    b.face(
-      q.map(([x, z]) => [x, healthHeight(-21, z), z]),
-      t.tile,
-      q,
-      [0, 2, 1, 0, 3, 2],
-    );
-  }
-  // Five risers and a landing matching the atrium threshold.
-  for (let i = 0; i < 5; i++) {
-    const h = 0.045 + 0.123 * (i + 1),
-      x = -17.9215 - 0.267 * i;
-    b.box(x, h / 2, -326.533, 0.271, h, 3.188, 0xbbb8ab);
-    b.box(x + 0.103, h + 0.004, -326.533, 0.053, 0.011, 3.197, 0xbab19a);
-  }
-  b.box(-19.223, 0.33, -326.545, 0.254, 0.658, 3.208, steel);
-  for (const z of [-324.938, -328.117]) {
-    b.tube([-19.32, 1.597, z], [-17.52, 0.824, z], 0.043, metal);
-    b.pole(-17.713, 0.468, z, 0.047, 0.886, metal);
-    b.pole(-19.099, 1.071, z, 0.049, 0.874, metal);
-    near([-19.28, z], [-17.587, z], 0.067, false);
-  }
-  // Ground-level outline of the four-storey block.
+  expansion(b);
+  // Keep the fitted counter collisions on the lower floor of the café.
+  const kiosk = Object.create(b);
+  kiosk.walls = b.walls.between(-0.036, 3.475);
+  fitOut(kiosk, byId.AHS, b.actions, b.layout);
+  // Perimeter edges continue below the first-floor link. The bridge
+  // occupies only the upper storey of this slot.
+  edge([-57.527, -358.007], [-25.285, -358.007]);
   edge(
-    [-23.77, -358.069],
-    [-58.6, -358.196],
-    [-58.425, -318.481],
-    [-38.04, -318.546],
-    [-37.66, -304.616],
+    [-57.539, -358.008],
+    [-57.539, -319.57],
+    [-36.943, -319.57],
+    [-36.943, -314.04],
   );
-  edge([-37.6, -302.269], [-22.97, -302.234], [-22.966, -299.435]);
+  b.walls.between(9.18, 20.032).add([-25.359, -358.001], [-25.359, -319.454]);
+  b.walls.between(9.18, 20.032).add([-37.19, -319.537], [-25.359, -319.537]);
   edge(
-    [-20.779, -299.463],
-    [-17.272, -299.46],
-    [-17.262, -303.921],
-    [-14.869, -304.118],
+    [-25.16, -299.705],
+    [-24.326, -261.063],
+    [-28.112, -262.268],
+    [-28.297, -264.074],
+    [-31.246, -263.931],
+    [-31.326, -269.713],
+    [-40.583, -269.421],
+    [-41.024, -285.836],
+    [-72.797, -284.719],
+    [-73.365, -300.363],
+    [-60.17, -301.414],
+    [-37.037, -302.194],
   );
   edge(
-    [-7.391, -309.821],
-    [-9.74, -311.991],
-    [-19.381, -322.251],
-    [-19.308, -325.094],
-  );
-  edge([-19.209, -327.994], [-18.396, -358.044], [-18.766, -358.043]);
-  edge([-21.284, -358.056], [-21.068, -358.056]);
-  edge([-24.478, -358.069], [-24.478, -318.561], [-38.06, -318.561]);
-  // The classroom corridor is open to the dining void.
-  tile(healthFoyer);
-  b.line([-35.724, -302.157], [-22.681, -302.137], 2.033, 0.126, 4.018, white);
-  for (const [x, z] of [
-    [-32.32, -307.362],
-    [-27.69, -307.362],
-    [-24.26, -307.362],
-    [-24.261, -314.229],
-  ])
-    w.rect(x, z, 0.393, 0.395);
-  w.rect(-31.876, -316.542, 11.213, 2.424, false);
-  b.sign(-24.025, 2.241, -347.174, 0.71, 0.33, PI / 2, "EXP 1689");
-  b.sign(
-    -22.83,
-    4.791,
-    -318.81,
-    2.465,
-    0.329,
-    PI,
-    "BMH   ↑     Dining   →",
-    "#f6f6f2",
-    "#22272a",
-  );
-  // Lobby into the old southeast block. Keep the route on the hall side
-  // of the exterior walls even where the roof polygons intersect.
-  b.line([-17.247, -303.881], [-14.808, -304.064], 2.237, 0.162, 4.393, white);
-
-  b.box(-19.172, 7.085, -307.206, 4.258, 4.516, 12.778, white);
-  fitOut(b, byId.AHS, b.actions, b.layout);
-  for (const [x, z] of [
-    [-36.32, -308.461],
-    [-36.29, -311.748],
-    [-32.008, -312.98],
-    [-28.815, -312.955],
-  ]) {
-    b.box(x, 0.777, z, 1.328, 0.088, 0.835, oak);
-    b.pole(x, 0.414, z, 0.104, 0.721, steel);
-    b.pole(x, 0.093, z, 0.612, 0.061, steel);
-    for (const s of [-1, 1]) {
-      b.box(x, 0.516, z + s * 0.699, 0.457, 0.071, 0.429, metal);
-      b.box(x, 0.721, z + s * 0.908, 0.456, 0.384, 0.054, metal);
-      b.pole(x, 0.272, z + s * 0.697, 0.078, 0.468, steel);
-    }
-    b.contact(x, z, 1.87, 2.431, 0.056);
-    w.rect(x, z, 1.386, 1.789, false);
-  }
-  b.actions.push({
-    name: "Study in Health",
-    x: -30.88,
-    z: -311.12,
-    building: "AHS",
-  });
-  // West end and south frontage across the green.
-  edge(
-    [-19.913, -299.489],
-    [-19.065, -271.027],
-    [1.262, -271.841],
-    [1.188, -280.938],
+    [-19.028, -299.704],
+    [-21.737, -299.692],
+    [-20.918, -271.956],
+    [0.13, -272.649],
+    [0.073, -281.04],
     [10.988, -281.371],
     [10.685, -287.791],
     [30.696, -288.463],
@@ -177,10 +91,10 @@ export function health(b, data) {
     [-10.223, -357.458],
     [-14.477, -357.309],
     [-16.124, -347.445],
-    [-18.703, -347.26],
+    [-18.307, -349.28],
   );
   edge(
-    [-18.721, -343.855],
+    [-18.317, -346.782],
     [-16.21, -343.852],
     [-16.966, -340.419],
     [-11.78, -340.038],
@@ -192,7 +106,7 @@ export function health(b, data) {
     [31.122, -336.096],
     [17.067, -320.062],
     [8.311, -328.948],
-    [-9.735, -312.001],
+    [-10.668, -312.838],
   );
   hallway(b);
   court(b, data);
@@ -336,32 +250,10 @@ function court(b, data) {
   );
   b.floor(
     [
-      [-24.001, -299.44],
-      [-19.82, -299.445],
-      [-18.991, -271.005],
-      [-15.447, -267.131],
-      [-21.74, -257.079],
-      [-22.607, -260.015],
-    ],
-    0.028,
-    t.court,
-  );
-  b.floor(
-    [
-      [-25.08, -358.055],
-      [-15.134, -358.1],
-      [-14.55, -369.988],
-      [-30.34, -370.043],
-    ],
-    0.034,
-    t.court,
-  );
-  b.floor(
-    [
-      [-37.596, -302.197],
+      [-36.932, -302.197],
       [-47.576, -301.77],
       [-47.576, -309.119],
-      [-37.821, -310.048],
+      [-36.972, -310.048],
     ],
     0.033,
     t.court,
@@ -391,8 +283,8 @@ function court(b, data) {
   );
   for (let x of [-30.98, -30.213, -29.446, -28.679, -27.912, -27.145]) {
     for (let d of [-0.361, 0.361])
-      b.pole(x, 0.478, -361.517 + d, 0.052, 0.931, steel);
-    b.box(x, 0.924, -361.517, 0.053, 0.051, 0.729, steel);
+      b.pole(x, columbia + 0.478, -361.517 + d, 0.052, 0.931, steel);
+    b.box(x, columbia + 0.924, -361.517, 0.053, 0.051, 0.729, steel);
   }
   b.walls.rect(-29.121, -361.51, 4.487, 0.803, false);
   // The seats along the shade face the gallery from the other side of the court.
@@ -513,26 +405,60 @@ function court(b, data) {
   for (const [x, z] of [
     [12.052, -332.107],
     [32.359, -302.228],
-    [-24.704, -358.849],
+    [-25.027, -359.965],
   ]) {
-    b.pole(x, 0.54, z, 0.557, 1.04, 0x353735);
-    b.pole(x, 1.072, z, 0.601, 0.092, steel);
-    b.pole(x, 1.126, z, 0.279, 0.019, 0x151515);
+    b.pole(x, 0.54 + (z < -356 ? columbia : 0), z, 0.557, 1.04, 0x353735);
+    b.pole(x, 1.072 + (z < -356 ? columbia : 0), z, 0.601, 0.092, steel);
+    b.pole(x, 1.126 + (z < -356 ? columbia : 0), z, 0.279, 0.019, 0x151515);
     b.walls.rect(x, z, 0.58, 0.58, false);
   }
   for (const [x, z] of [
-    [-25.529, -358.883],
-    [-26.289, -358.884],
+    [-26.418, -359.028],
+    [-27.234, -359.028],
     [74.76, -327.19],
     [74.765, -326.43],
     [74.78, -325.67],
     [74.795, -324.91],
   ]) {
-    b.box(x, 0.58, z, 0.688, 1.082, 0.719, 0x114782);
-    b.box(x, 1.142, z, 0.732, 0.108, 0.732, 0x1e60a9);
-    b.box(x, 0.826, z - 0.371, 0.191, 0.142, 0.019, white);
+    b.box(
+      x,
+      0.58 + (z < -356 ? columbia : 0),
+      z,
+      0.688,
+      1.082,
+      0.719,
+      0x114782,
+    );
+    b.box(
+      x,
+      1.142 + (z < -356 ? columbia : 0),
+      z,
+      0.732,
+      0.108,
+      0.732,
+      0x1e60a9,
+    );
+    b.box(
+      x,
+      0.826 + (z < -356 ? columbia : 0),
+      z - 0.371,
+      0.191,
+      0.142,
+      0.019,
+      white,
+    );
     for (const u of [-0.276, 0.276])
-      b.pole(x + u, 0.138, z + 0.326, 0.217, 0.076, 0x292928, 0, 0, PI / 2);
+      b.pole(
+        x + u,
+        0.138 + (z < -356 ? columbia : 0),
+        z + 0.326,
+        0.217,
+        0.076,
+        0x292928,
+        0,
+        0,
+        PI / 2,
+      );
     b.walls.rect(x, z, 0.697, 0.735, false);
   }
   b.box(33.499, 0.56, -302.023, 1.567, 0.135, 0.476, 0x994638);
@@ -569,7 +495,8 @@ function court(b, data) {
   });
 
   b.walls.rect(32.25, -290.57, 1.32, 0.292);
-  b.panel(-9.99, 4.997, -271.23, 6.195, 1.008, 0.036, (g, W, H) => {
+  b.box(-9.99, 4.997, -272.231, 6.239, 1.064, 0.192, 0x352e29, 0.033);
+  b.panel(-9.99, 4.997, -272.126, 6.195, 1.008, 0.033, (g, W, H) => {
     g.fillStyle = "#352e29";
     g.textAlign = "center";
     g.textBaseline = "middle";

@@ -515,8 +515,8 @@ export function fitOut(b, place, actions, layout, table, couch) {
     layout.push([208.38, -104.714, 8.37, 3.16]);
     install(list[1], 178.21, -151.194, 6.21);
   } else if (id === "AHS") {
-    install(list[0], -31.566, -304.91, 6.223, PI);
-    install(list[1], -25.448, -304.91, 5.86, PI);
+    install(list[0], -33.396, -313.781, 6.416);
+    install(list[1], -27.963, -316.892, 4.435);
   } else if (id === "MC") {
     install(list[0], 33.18, -6.969, 5.14, Math.PI);
     install(list[1], -23.955, 5.998, 7.638);
