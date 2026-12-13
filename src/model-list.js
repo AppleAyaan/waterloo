@@ -23,6 +23,8 @@ export const models = {
   // keep the mobile mesh quantization below four millimetres.
   SouthRing: [128, 421],
   LotH: [128, 421],
+  PhillipJunction: [554, 186],
+  LesterJunction: [785, 182],
   CPH: [335, 176],
   DWE: [272, 260],
   ION: [316.6, -120.01],

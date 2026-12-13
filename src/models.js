@@ -737,7 +737,8 @@ export async function loadModels(
         if (code === "Gathering") gatheringFinish(o, name, textures);
         if (code === "E2") finishE2(o, name, textures);
         if (code === "SCH") finishSouthHall(o, name, textures);
-        const southRoad = code === "SouthRing" || code === "LotH";
+        const southRoad = code === "SouthRing" || code === "LotH" ||
+          code === "PhillipJunction" || code === "LesterJunction";
         if (southRoad) finishSouthRing(o, name, textures);
         if (
           code === "Plaza" ||

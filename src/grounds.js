@@ -11,9 +11,12 @@ import { courtAtHealth, northPath, northLighting, northArc } from "./north-ring.
 import { terminalLot, terminalLight } from "./terminal-parking.js";
 import { onRingRoad } from "./ring-road.js";
 import { trailPlanting } from "./laurel-south.js";
+import { avenueSigns } from "./avenue-signs.js";
+import { avenueFittings } from "./avenue-fittings.js";
 import { trailEntrance } from "./ring-trail";
 import { engineeringHeight } from "./engineering";
 import { eastCut, eastGrade, transects as eastern } from "./east-grade";
+import { joinUniversity, universityOutside } from "./university-grade.js";
 import { serviceGrade } from "./service-grade";
 import { laneCut } from "./service-grade";
 import { distanceBatches } from "./detail";
@@ -65,6 +68,7 @@ function eastBank(b) {
     const { z: n, points: a } = eastern[j - 1],
       { z: s, points: c } = eastern[j];
     for (let i = 1; i < a.length; i++) {
+      if (universityOutside((a[i][0]+a[i-1][0])/2, (n+s)/2)) continue;
       if (a[i][0] <= laneCut[1][0] && n >= laneCut[0][1] && s <= laneCut[3][1])
         continue;
       if (i === 11 && n >= 26.02 && s <= 39.64) continue;
@@ -460,7 +464,7 @@ export function outdoors(data) {
       lowerCut,
       ...davisCuts,
       ...lectureCuts,
-      joinPhysics(joinEngineering(scienceCut(eastCut))),
+      joinUniversity(joinPhysics(joinEngineering(scienceCut(eastCut)))),
       basementCut,
       hallmanCut,
       northCut,
@@ -514,6 +518,7 @@ export function outdoors(data) {
   }
   libraryGarden(data);
   trailPlanting(data);
+  avenueSigns(b);
   for (const [x, z] of data.benches) {
     if (atGateway(x,z)) continue;
     // The Rock Garden seats follow the diagonal paths and pergola.
@@ -615,6 +620,7 @@ export function outdoors(data) {
     group,
     walls: b.walls,
     track,
+    avenueSignals: avenueFittings,
     visibility,
     actions: b.actions,
     layout: b.layout,

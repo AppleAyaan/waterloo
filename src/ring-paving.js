@@ -146,7 +146,7 @@ export function ringPaving(b, ground = eastGrade) {
   function line(a, c, w, m = white, h = 0.025) {
     stripe([a, c], w, m, h);
   }
-  function decal(x, z, angle, w, l, tile, h = 0.04) {
+  function decal(x, z, angle, w, l, tile, h = 0.04, atlas = stencil) {
     const s = Math.sin(angle),
       c = Math.cos(angle);
     const corners = [
@@ -176,7 +176,7 @@ export function ringPaving(b, ground = eastGrade) {
       },
       corners,
       h,
-      stencil,
+      atlas,
     );
   }
 
