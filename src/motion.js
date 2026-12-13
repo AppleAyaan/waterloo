@@ -213,6 +213,16 @@ export class Player {
     bank: 0.6,
     bounce: 0.35,
   };
+  static bike = {
+    ...Player.lime,
+    top: 8.2,
+    launch: 2.2,
+    power: 8,
+    roll: 0.3,
+    foot: 0.4,
+    radius: 1.4,
+    bank: 0.85,
+  };
   // Cycles are retimed to start at left heel strike. The distances below
   // are one complete stride in metres, including both footfalls.
   static gait(speed) {
@@ -445,7 +455,7 @@ export class Player {
     return Math.abs(rise) > 0.25 ? 0 : rise;
   }
   scoot(dt, steer, throttle, brake, inside) {
-    const lime = Player.lime;
+    const lime = this.board?.kind === "bike" ? Player.bike : Player.lime;
     const gas = clamp(throttle, 0, 1),
       stop = brake ? 1 : clamp(-throttle, 0, 1);
     const moving = Math.hypot(this.vx, this.vz),
@@ -556,7 +566,12 @@ export class Player {
   stepOff(walls) {
     this.ride = 1 - smoothstep(this.time / 0.7);
     if (this.time < 0.7) return;
-    Object.assign(this.board, { x: this.x, z: this.z, angle: this.angle });
+    Object.assign(this.board, {
+      x: this.x,
+      z: this.z,
+      angle: this.angle,
+      y: this.y,
+    });
     this.board = null;
     this.x += 0.58 * Math.cos(this.angle);
     this.z -= 0.58 * Math.sin(this.angle);
@@ -776,7 +791,8 @@ export function groundY(x, z, height = 0) {
   if (mc !== undefined) return mc;
   // EV3 spans the EV2 roof. Resolve upper floors and the EV1 transfer
   // stair before sampling the public paths beneath them.
-  const env = ev3Level(x, z, height) ??
+  const env =
+    ev3Level(x, z, height) ??
     ev1Level(x, z, height) ??
     ev2Level(x, z, height) ??
     environmentGrade(x, z, height);
@@ -812,7 +828,11 @@ export function groundY(x, z, height = 0) {
     if (shop !== undefined) return shop;
   }
   if (x >= 600) {
-    const floor = residenceLevel(x, z) ?? societyLevel(x, z) ?? iconLevel(x, z) ?? wcriLevel(x, z);
+    const floor =
+      residenceLevel(x, z) ??
+      societyLevel(x, z) ??
+      iconLevel(x, z) ??
+      wcriLevel(x, z);
     if (floor !== undefined) return floor;
   }
   if (x > 249.343) return engineeringHeight(x, z, height);

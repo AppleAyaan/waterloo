@@ -18,6 +18,7 @@ import { northBays } from "./north-bays.js";
 import { terminalBays } from "./terminal-parking.js";
 import { lotBCars } from "./lot-b.js";
 import { bodyPaint, carFinish } from "./car-model.js";
+import { setBikeModel } from "./bike-model.js";
 import { axlePlane, parkOnSlope } from "./parking-grade.js";
 import { parkCourt } from "./court-parking";
 import { parkWest } from "./west-parking";
@@ -323,7 +324,14 @@ export function dress(world, models) {
     if (!racks.has(key)) racks.set(key, []);
     racks.get(key).push(pose);
   }
-  for (const rack of racks.values()) placeCopies(world, models[0], rack, 1.75);
+  setBikeModel(models[0], 1.75);
+  world.bikes = [];
+  for (const rack of racks.values()) {
+    const batch = placeCopies(world, models[0], rack, 1.75);
+    rack.forEach(([x, z, angle, , paint, y = 0.033], index) =>
+      world.bikes.push({ x, z, angle, y, paint, kind: "bike", batch, index }),
+    );
+  }
 
   // Cars in the Sedra bay are visible from the E5 touch table and west
   // path. Keep them in their own cell so the plaza cars can disappear.

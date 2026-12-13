@@ -399,8 +399,13 @@ export function multiplayer(
       other.speed = p.speed;
       other.ride = blend(6);
       other.lean = blend(7);
-      other.board =
-        packet[4] >= 3 && packet[4] <= 7 ? { x, z, angle: other.angle } : null;
+      const cycle = packet.length === 12 && packet[11] === 1;
+      if (!(packet[4] >= 3 && packet[4] <= 7)) other.board = null;
+      else if (other.board?.kind !== (cycle ? "bike" : undefined))
+        other.board = cycle
+          ? { x, z, angle: other.angle, kind: "bike", paint: 0x294150 }
+          : { x, z, angle: other.angle };
+      else Object.assign(other.board, { x, z, angle: other.angle });
       other.action = p.action;
       other.actionSide = p.actionSide;
       other.actionTime = p.actionTime;

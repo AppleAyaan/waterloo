@@ -98,6 +98,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { prepare, PI, signs, textures } from "./build";
 import { outdoors, forest } from "./grounds";
 import { human, crowd } from "./people";
+import { parkedBikes } from "./bike-model.js";
 import { Player, delta, clamp, damp } from "./motion";
 import {
   places,
@@ -298,6 +299,7 @@ function travel(place, exit = false) {
     p.board.x = p.x;
     p.board.z = p.z;
     p.board.angle = p.angle;
+    p.board.y = p.y;
   }
   setScene(null);
   if (place.counter !== undefined) {
@@ -551,7 +553,8 @@ function study(id, name) {
   notify("You studied and earned $5");
 }
 // Like GTA, asking to get out while moving brakes first and then gets out.
-let stopping = null;
+let stopping = null,
+  bikeStands;
 function getOutOfCar() {
   stopping = null;
   if (p.speed >= 0.45) {
@@ -705,17 +708,23 @@ function proximity() {
     let near;
     if (!action && p.speed <= 3) {
       let best = 2.5 ** 2;
-      for (const s of scooters) {
+      for (const s of [...scooters, ...(world.bikes ?? [])]) {
         const gap = (p.x - s.x) ** 2 + (p.z - s.z) ** 2;
-        if (gap >= best || Math.abs(groundY(s.x, s.z) - p.y) >= 1.2) continue;
+        if (gap >= best || Math.abs((s.y ?? groundY(s.x, s.z)) - p.y) >= 1.2)
+          continue;
         near = s;
         best = gap;
       }
     }
     if (near)
-      offer("Ride Lime", () => {
+      offer(near.kind === "bike" ? "Ride bike" : "Ride Lime", () => {
         p.mount(near);
-        if (p.board) tone(760, 0.22);
+        if (p.board !== near) return;
+        tone(760, 0.22);
+        if (near.kind === "bike" && !near.moved) {
+          near.moved = true;
+          near.batch.userData.setParked?.(near.index, false);
+        }
       });
   }
   const label = action?.name?.replaceAll(" · ", " ") || "";
@@ -1540,6 +1549,8 @@ function frame(now) {
   wash(p, interior, dt);
   network.tick(dt, now);
   pose(dt);
+  if (world.bikes)
+    (bikeStands ??= parkedBikes(scene, world.bikes))(p, camera.position);
   coffee.update(dt);
   view(dt, now);
   if (!interior) {

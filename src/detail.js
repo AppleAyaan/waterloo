@@ -388,7 +388,10 @@ function parkedCars(batch, originals) {
 
 export function distanceBatches(world, batch, kind) {
   const originals = batch.children.filter((m) => m.isInstancedMesh);
-  const cars = kind === "car" ? parkedCars(batch, originals) : undefined;
+  const cars =
+    kind === "car" || kind === "bike"
+      ? parkedCars(batch, originals)
+      : undefined;
   const parts = originals.map((m) =>
     partBatch(m, false, kind === "tree" || kind === "shrub", cars),
   );
