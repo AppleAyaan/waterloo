@@ -4,6 +4,7 @@ import { Vector3, Raycaster } from "three";
 import { offlineWorld } from "../scripts/offline-world.mjs";
 import { clearRoad } from "../src/driving.js";
 import { groundY } from "../src/motion.js";
+import { axlePlane } from "../src/parking-grade.js";
 import { eastGrade, stationDatum } from "../src/east-grade.js";
 
 const { world, textures: t } = await offlineWorld({ withCars: true });
@@ -51,7 +52,7 @@ function checkSurface(region) {
     const pos = g.attributes.position;
     for (let i = 0; i < g.index.count; i += 3) {
       const ia = g.index.getX(i);
-      if (pos.getX(ia) < 214 || pos.getZ(ia) > 108 || pos.getY(ia) > 3.6)
+      if (pos.getX(ia) < 214 || pos.getZ(ia) > 108 || pos.getY(ia) > 4.6)
         continue;
       const v = [ia, g.index.getX(i + 1), g.index.getX(i + 2)].map((k) =>
         new Vector3().fromBufferAttribute(pos, k),
@@ -231,4 +232,158 @@ test("The ramp past the stormwater pond reaches platform 4 without dropping belo
   for (const x of [319.9, 324.7, 334.3, 341.9])
     assert.ok(Math.abs(eastGrade(x, -171.282) - stationDatum) < 0.003);
   assert.ok(eastGrade(331.681, -152.125) < -1);
+});
+test("The terminal lots have a single paved surface, including the EC2 and EC4 loading aprons", () => {
+  const count = checkSurface(
+    (x, z) =>
+      (x > 324 && x < 570 && z > -269 && z < -99) ||
+      (x > 324 && x < 411 && z > -310 && z <= -269),
+  );
+  assert.ok(count > 2000);
+});
+
+test("All four parking areas connect with the two directions of the through drive", () => {
+  through(
+    [
+      [413.041, -317.944],
+      [415.087, -311.881],
+      [419.244, -302.591],
+      [423.212, -296.239],
+      [430.657, -288.561],
+      [437.361, -283.544],
+      [448.681, -277.682],
+      [457.519, -274.761],
+      [468.081, -273.273],
+      [490.111, -272.867],
+      [523.598, -272.617],
+      [554.11, -271.861],
+      [566.073, -270.573],
+      [584.369, -268.983],
+    ],
+    true,
+  );
+  through(
+    [
+      [446.168, -275.54],
+      [442.018, -268.615],
+      [438.992, -262.873],
+      [435.823, -253.81],
+      [434.361, -246.971],
+      [433.758, -234.713],
+      [433.891, -213.478],
+      [434.109, -195.091],
+      [434.403, -179.652],
+      [434.788, -169.851],
+      [439.407, -159.377],
+      [440.721, -143.345],
+      [441.772, -122.39],
+      [442.031, -106.741],
+      [442.277, -87.004],
+    ],
+    true,
+  );
+  through(
+    [
+      [421.531, -295.673],
+      [417.294, -292.281],
+      [412.22, -286.974],
+      [404.394, -279.193],
+      [399.718, -277.531],
+      [397.642, -273.887],
+      [397.517, -267.293],
+      [397.272, -233.673],
+      [396.967, -219.319],
+      [397.099, -203.259],
+    ],
+    true,
+  );
+  through(
+    [
+      [449.558, -204.197],
+      [464.509, -203.883],
+      [499.091, -202.609],
+      [552.117, -203.754],
+    ],
+    true,
+  );
+  through(
+    [
+      [418.763, -121.487],
+      [428.644, -121.761],
+      [441.991, -122.072],
+      [483.12, -122.347],
+      [515.781, -123.506],
+      [559.294, -126.191],
+      [577.946, -128.126],
+    ],
+    true,
+  );
+  through(
+    [
+      [508.063, -123.419],
+      [508.053, -139.721],
+      [508.154, -146.142],
+    ],
+    true,
+  );
+});
+
+test("Walk from the E7 forecourt through the parking exit to the platform and EC2", () => {
+  through([
+    [400.917, -70.856],
+    [400.592, -84.282],
+    [399.855, -93.483],
+    [399.641, -104.181],
+    [428.242, -105.807],
+    [428.148, -114.463],
+    [427.832, -125.763],
+    [427.743, -130.192],
+    [439.303, -130.828],
+    [446.537, -131.119],
+    [446.463, -153.343],
+    [446.192, -157.795],
+    [445.768, -168.961],
+    [445.531, -194.519],
+  ]);
+  through([
+    [424.865, -195.592],
+    [425.163, -211.736],
+    [425.267, -242.012],
+    [425.655, -262.949],
+    [425.568, -267.125],
+    [411.741, -268.349],
+  ]);
+});
+
+test("Terminal cars rest on asphalt clear of stall dividers", () => {
+  const cars = world.fleet.cars.filter(
+    ({ x, z }) => x > 324 && x < 570 && z > -269 && z < -105,
+  );
+  assert.equal(cars.length, 20);
+  const asphalt = surfaces.filter((o) => o.material === t.road);
+  const paint = world.group.children.filter(
+    (o) =>
+      o.isMesh && !o.isInstancedMesh && o.material.color?.getHex() === 0xe5e3da,
+  );
+  assert.ok(paint.length);
+  const ray = new Raycaster(new Vector3(), new Vector3(0, -1, 0), 0, 0.38);
+  for (const { id, x, z, angle: a } of cars) {
+    const { grade, warp } = axlePlane(x, z, a);
+    assert.ok(grade < 0.055 && warp < 0.01, "wheel contacts at " + id);
+    for (const u of [-1, 0, 1])
+      for (const v of [-2.131, 0, 2.131]) {
+        const px = x + u * Math.cos(a) + v * Math.sin(a);
+        const pz = z - u * Math.sin(a) + v * Math.cos(a);
+        ray.ray.origin.set(px, groundY(px, pz) + 0.194, pz);
+        assert.ok(
+          ray.intersectObjects(asphalt, false).length,
+          "asphalt under " + id,
+        );
+        assert.equal(
+          ray.intersectObjects(paint, false).length,
+          0,
+          "divider under " + id,
+        );
+      }
+  }
 });

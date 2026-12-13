@@ -1,6 +1,7 @@
 import { textures as t } from "./build.js";
 import { atZ, ringPaving } from "./ring-paving.js";
 import { tutteJunction } from "./tutte-junction.js";
+import { terminalParking, inTerminalLot } from "./terminal-parking.js";
 import { terminalRoad } from "./terminal-road.js";
 import { laurelTrail } from "./laurel-trail.js";
 import { avenueHardware } from "./ring-hardware.js";
@@ -71,6 +72,7 @@ const busApproach = new Set([
 ]);
 export function onRingRoad(type, p, i) {
   const [x, z] = p[i - 1];
+  if (x > 316 && z < -36 && inTerminalLot(type, p, i)) return true;
   if (type === "unclassified")
     return x >= 276.83 && x <= 321.92 && z >= -248.82 && z <= 34.29;
   if (type === "service")
@@ -211,6 +213,7 @@ export function ringRoad(b) {
   tutteJunction(b, p, west[0], east[0], walk[0]);
   laurelTrail(p);
   terminalRoad(p);
+  terminalParking(b, p);
   band(west, middle);
   band(middle, east);
   band(walk, west, t.court, 0.036);

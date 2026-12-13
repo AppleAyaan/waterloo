@@ -1,4 +1,5 @@
 import { universityLane } from "./plaza-approach";
+import { terminalLot, terminalLight } from "./terminal-parking.js";
 import { onRingRoad } from "./ring-road.js";
 import { trailEntrance } from "./ring-trail";
 import { engineeringHeight } from "./engineering";
@@ -290,7 +291,8 @@ export function outdoors(data) {
   }
   laurel(b, data, shore);
   northwest(b);
-  for (const p of data.lots) if (p[0][0] !== 22.32) drape(b, p, 0.006, tx.road);
+  for (const p of data.lots)
+    if (p[0][0] !== 22.32 && !terminalLot(p)) drape(b, p, 0.006, tx.road);
   for (const [t, p] of data.paths) road(b, p, t);
   drape(
     b,
@@ -320,6 +322,7 @@ export function outdoors(data) {
     bench(b, x, z);
   }
   for (const [x, z] of data.lights) {
+    if (terminalLight(x, z)) continue;
     // Ring Road's crook lamps sit behind the galvanized panels.
     if (
       (x === 295.01 && z === -104.05) ||

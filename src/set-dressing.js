@@ -1,3 +1,4 @@
+import { terminalBays } from "./terminal-parking.js";
 import { lotBCars } from "./lot-b.js";
 import { bodyPaint, carFinish } from "./car-model.js";
 import { parkOnSlope } from "./parking-grade.js";
@@ -376,6 +377,11 @@ export function dress(world, models) {
   );
   world.group.add(shadows.finish());
   parking.forEach((p, i) => vehicles(world, models[1 + i], p, 4.62 + i * 0.14));
+  // Register new lots after both established vehicle batches. Existing
+  // multiplayer bay IDs are positions in the registration sequence.
+  terminalBays().forEach((p, i) =>
+    vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
+  );
   world.fleet.finish();
 
   // Low clipped hedge against the stones. Its roots follow the slope
