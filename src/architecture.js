@@ -3,6 +3,7 @@ import { coutts } from "./coutts.js";
 import { engineeringTwo } from "./e2.js";
 import { southGrade } from "./south-grade.js";
 import { southRing } from "./south-ring.js";
+import { tatham } from "./tatham.js";
 import { southCampusHall } from "./sch.js";
 import { physics } from "./physics.js";
 import { courtShops } from "./court-shops";
@@ -291,6 +292,10 @@ export function architecture(b, data) {
       continue;
     }
     if (code === "AHS" || code === "LHI") continue;
+    if (code === "TC") {
+      tatham(b);
+      continue;
+    }
     if (code === "SCH") {
       southCampusHall(b);
       southRing(b);

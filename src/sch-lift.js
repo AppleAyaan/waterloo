@@ -1,15 +1,11 @@
 import { Build, textures } from "./build.js";
+import { tcLevels } from "./tatham-floor.js";
 import { schLevels } from "./sch-floor.js";
 import { trip, walkPassenger } from "./lift-trip.js";
 
-// The openings of 7A / 122 / 249 are offset towards the north side of
-// the shaft. Both leaves telescope into the deep jamb on the south.
-const x = 160.649,
-  z = 307.507;
 const steel = 0xb1b0a7,
   black = 0x282525;
-const names = ["B1 · Arts tunnel", "1 · W Store", "2 · South Side Marketplace"];
-const codes = ["B1", "1", "2"];
+const codes = ["B1", "1", "2", "3"];
 function doors(group, offset, y) {
   const panels = [-1, 1].map((s) => {
     const b = new Build(Infinity);
@@ -27,7 +23,7 @@ function doors(group, offset, y) {
   };
 }
 
-function cabin() {
+function cabin(levels) {
   const b = new Build(Infinity);
   b.box(-1.011, -0.056, 0.226, 1.697, 0.11, 1.734, 0x7c7469);
   b.box(-1.011, 2.364, 0.226, 1.691, 0.074, 1.72, 0xe3e3db);
@@ -59,7 +55,8 @@ function cabin() {
   b.box(-0.26, 1.186, -0.552, 0.084, 2.377, 0.133, steel);
   b.box(-0.26, 1.186, 0.784, 0.084, 2.377, 0.584, steel);
   b.box(-0.321, 1.214, 0.822, 0.044, 0.895, 0.304, 0x52514c);
-  for (const y of [0.994, 1.181, 1.368]) {
+  for (let i = 0; i < levels.length; i++) {
+    const y = 0.994 + i * 0.187;
     b.pole(-0.35, y, 0.82, 0.063, 0.053, steel, 0, 0, Math.PI / 2);
   }
   b.box(-0.263, 2.291, 0, 0.088, 0.196, 1.054, steel);
@@ -73,8 +70,39 @@ function cabin() {
 }
 
 export function installSouthLift(world) {
+  return installLift(world, {
+    title: "South Campus Hall",
+    label: "SCH lift · 7A, 122, 249",
+    x: 160.649,
+    z: 307.507,
+    levels: schLevels,
+    names: ["B1 · Arts tunnel", "1 · W Store", "2 · South Side Marketplace"],
+  });
+}
+
+export function installTathamLift(world) {
+  return installLift(world, {
+    title: "William M. Tatham Centre",
+    label: "TC lift · 0802, 1809, 2802, 3802",
+    x: 99.598,
+    z: 317.797,
+    levels: tcLevels,
+    north: true,
+    names: [
+      "B1 · Arts tunnel",
+      "1 · Visitors Centre",
+      "2 · Workshops",
+      "3 · Interviews",
+    ],
+  });
+}
+
+// SCH opens east with a deep jamb to the south. The TC doors open
+// north and telescope to the west. Reflect the cabin and landing
+// leaves together and keep the floor indicator legible on both.
+function installLift(world, { title, label, x, z, levels, names, north }) {
   const b = new Build(Infinity);
-  const slides = schLevels.map((y, i) => {
+  const slides = levels.map((y, i) => {
     b.panel(
       0.149,
       y + 2.516,
@@ -89,6 +117,10 @@ export function installSouthLift(world) {
         g.textAlign = "center";
         g.textBaseline = "middle";
         g.fillStyle = "#ffbe62";
+        if (north) {
+          g.translate(W, 0);
+          g.scale(-1, 1);
+        }
         g.fillText(codes[i], W * 0.5, H * 0.565);
       },
       96,
@@ -98,8 +130,12 @@ export function installSouthLift(world) {
     return slide;
   });
   const assembly = b.finish(),
-    car = cabin();
-  assembly.name = "SCH lift · 7A, 122, 249";
+    car = cabin(levels);
+  assembly.name = label;
+  if (north) {
+    assembly.rotation.y = Math.PI / 2;
+    assembly.scale.z = -1;
+  }
   assembly.add(car.mesh);
   assembly.position.set(x, 0, z);
   assembly.userData.range = 44;
@@ -107,8 +143,10 @@ export function installSouthLift(world) {
   world.group.add(assembly);
   let ride;
   function floor(p) {
-    return schLevels.findIndex((h) => Math.abs(p.y - h) < 0.095);
+    return levels.findIndex((h) => Math.abs(p.y - h) < 0.095);
   }
+  const along = (p) => (north ? z - p.z : p.x - x);
+  const across = (p) => (north ? x - p.x : p.z - z);
   function at(p) {
     return (
       !ride &&
@@ -116,30 +154,24 @@ export function installSouthLift(world) {
       !p.car &&
       !p.seated &&
       !p.air &&
-      p.x > x &&
-      p.x < x + 1.57 &&
-      p.z > z - 0.68 &&
-      p.z < z + 0.93 &&
+      along(p) > 0 &&
+      along(p) < 1.57 &&
+      across(p) > -0.68 &&
+      across(p) < 0.93 &&
       floor(p) >= 0
     );
   }
   function call(p, open, button, close, tone) {
     if (!at(p)) return;
     const from = floor(p);
-    open("South Campus Hall · Elevator");
-    for (const to of [2, 1, 0]) {
+    open(title + " · Elevator");
+    for (let to = levels.length - 1; to >= 0; to--) {
       if (to === from) continue;
       button(names[to], () => {
         close();
         if (!at(p) || floor(p) !== from) return;
         // The upper corridor is only 1.52 m wide.
-        const path = trip(
-          p.x - x,
-          p.z - z,
-          schLevels[from],
-          schLevels[to],
-          0.866,
-        );
+        const path = trip(along(p), across(p), levels[from], levels[to], 0.866);
         ride = { from, to, path, time: 0, tone };
         p.speed = p.vx = p.vz = p.lean = p.waving = 0;
         p.change("idle");
@@ -166,7 +198,10 @@ export function installSouthLift(world) {
     car.mesh.visible = true;
     car.mesh.position.y = a.y;
     car.slide(a.door);
-    walkPassenger(p, dt, x + a.u, z + a.v, a);
+    if (north) {
+      a.heading = -Math.PI / 2 - a.heading;
+      walkPassenger(p, dt, x - a.v, z - a.u, a);
+    } else walkPassenger(p, dt, x + a.u, z + a.v, a);
     s.camera = a;
     if (time >= s.path.duration) cancel();
   }

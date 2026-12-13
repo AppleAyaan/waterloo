@@ -1,3 +1,4 @@
+import { outline as tathamFloors } from "./tatham-plan.js";
 import { surveySurface } from "./survey-surface.js";
 import { hageyBank } from "./hagey-bank.js";
 import { besideH, hGrade, hGround } from "./h-grade.js";
@@ -119,6 +120,9 @@ export function atGateway(x, z) {
 }
 
 export function southGround(b, t) {
+  // Leave turf above the TC basement's buried rooms. The stair openings
+  // are all within the outline of the ground floor.
+  const tatham = tathamFloors[1][1].slice(0, -1);
   // Do not lay the hillside through the lower storey or through the
   // raised flats behind the milky north lights. The Arts tunnel has
   // its own ceiling under the turf on the west.
@@ -170,7 +174,7 @@ export function southGround(b, t) {
     const outline = bank === bend ? bank.cut : besideH(bank.cut, bank === lotH);
     const holes =
       bank === southBank
-        ? [hall, apron, ...eastStairs.cuts]
+        ? [hall, apron, tatham, ...eastStairs.cuts]
         : bank === lotH
           ? westStairs.cuts
           : [];
