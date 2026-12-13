@@ -28,7 +28,8 @@ export const places = [
   ["LIB", "Dana Porter Library", 60.071, 208.117, 0, "Dana Porter Library"],
   ["B2", "Biology 2", -27.79, 28.362, -Math.PI / 2, "Biology 2"],
   ["STC", "Science Teaching Complex", -28.23, 47.954, -Math.PI / 2],
-  ["EIT", "Earth Sciences Museum", 171, -14.5, Math.PI],
+  ["ESC", "Earth Sciences & Chemistry", 96.58, -11.235, -Math.PI / 2, "Earth Sciences & Chemistry"],
+  ["EIT", "Earth Sciences Museum", 171.22, -14.207, Math.PI, "Earth Sciences Museum"],
   ["E3", "Engineering 3", 304.524, 39.368, Math.PI / 2, "E3 · Ring Road lobby"],
   ["BR", "Engineering 5 Bridge", 323.0, 28.6, 0.34],
   [
@@ -106,6 +107,10 @@ byId.LIB.walkIn = [60.071, 201.178];
 byId.LIB.walkHeight = libraryDeck;
 byId.C2.walkIn = [144.617, -83.501];
 byId.C2.walkHeight = -2.546;
+byId.ESC.walkIn = [100.62, -11.32];
+byId.ESC.walkHeight = -2.546;
+byId.EIT.walkIn = [171.22, -8.137];
+byId.EIT.walkHeight = -1.865;
 byId.MC.walkIn = [63.45, -76.52];
 byId.QNC.walkIn = [-19.718, -33.112];
 byId.B2.walkIn = [-24.317, 28.372];
@@ -161,7 +166,8 @@ export function arrival(place, exit = false) {
       B1: [16, -0.143, 1.017],
       B2: [12.51, -0.164, -1.568],
       STC: [20.056, -0.153, -1.934],
-      EIT: [24, -0.26, 3.22],
+      ESC: [15.12, -0.15, -1.556],
+      EIT: [21.382, -0.247, 3.194],
       MC: [22, -0.106],
       LIB: [20.884, -0.127, 0],
       PSE: [18.2, -0.231],

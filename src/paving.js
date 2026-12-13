@@ -13,10 +13,10 @@ import {
   westGrade,
 } from "./porter-grade.js";
 import {
-  chemistryRows,
-  chemistryX,
-  chemistryGrade,
-} from "./chemistry-grade.js";
+  scienceRows,
+  earthX,
+  scienceGrade,
+} from "./earth-grade.js";
 // Clip each paving triangle on a surveyed grade break. Keeping the same
 // breaklines in both surfaces prevents the paths vanishing into the hill.
 function halves(ring, offset) {
@@ -122,7 +122,7 @@ export function drape(b, points, h, m, cut, clipped = false) {
     return;
   }
   const chemistry = points.some(
-    ([x, z]) => x >= 85 && x < 184 && z >= -142 && z <= -22,
+    ([x, z]) => x >= 73 && x < 217 && z >= -142 && z <= 73,
   );
   const across =
     points.some(
@@ -132,9 +132,9 @@ export function drape(b, points, h, m, cut, clipped = false) {
     points.some(([x]) => x < eastCut[2][0]) &&
     points.some(([, z]) => z > eastCut[0][1]) &&
     points.some(([, z]) => z < eastCut[2][1]);
-  const contours = chemistry ? chemistryRows : porterRows;
-  const transects = chemistry ? chemistryX : porterX;
-  const grade = across ? eastGrade : chemistry ? chemistryGrade : westGrade;
+  const contours = chemistry ? scienceRows : porterRows;
+  const transects = chemistry ? earthX : porterX;
+  const grade = across ? eastGrade : chemistry ? scienceGrade : westGrade;
   const east = transects.at(-1),
     west = transects[0],
     north = contours[0][0],

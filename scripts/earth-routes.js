@@ -1,0 +1,103 @@
+import { earthGrade } from "../src/earth-grade.js";
+
+const lab = -2.546,
+  second = 1.514,
+  third = 5.53;
+const outside = (x, z) => [x, z, earthGrade(x, z)];
+const n = (y) => [108.626, -41.504, y];
+const s = (y) => [108.616, 40.307, y];
+
+// prettier-ignore
+export const earthRoutes = [
+  ["ESC from C2 court through to the Rock Garden",
+    [[108.493,-40.33,-2.592],[108.493,-36.218,lab],[108.517,-11.273,lab],
+     [99.413,-11.235,lab],[94.284,-11.235],outside(89.917,-11.235)]],
+  ["ESC west recess to east loading doors",
+    [outside(91.486,-11.242),[99.928,-11.235,lab],[108.221,-12.481,lab],
+    [120.442,-12.581,lab],[126.04,-12.581],outside(129.003,-12.581)]],
+  ["ESC arcade to B1 under the classrooms",
+    [outside(83.396,26.92),[83.396,40.181],[91.672,40.181],
+     [98.639,40.181,lab],[108.609,40.181,lab]]],
+  ["ESC north stair to the upper C2 link",
+    [[99.585,-11.651,lab],[97.263,-12.928,lab],
+    [97.263,-18.038,-.516],[98.835,-18.038,-.516],[98.835,-12.87,second],
+    [97.263,-12.43,second],[97.263,-18.038,3.522],[98.835,-18.038,3.522],
+    [98.835,-12.865,third],[108.626,-12.838,third],n(third)]],
+  ["ESC south stair from C2 level two to the mine",
+    [n(second),s(second),[118.387,40.493,second],[118.387,45.995,-.516],
+    [116.815,45.995,-.516],[116.815,40.181,lab],[112.212,40.181,lab]]],
+  ["ESC classroom bridge above the Biology court",
+    [[74.237,39.778,third],[93.918,39.778,third],s(third),[120.719,40.307,third]]],
+];
+const museum = [171.22, -8.031, -1.865],
+  lifts = [171.23, 1.669, lab];
+const entry = outside(171.22, -17.238);
+const water = [166.81, 16.262, lab],
+  base = [165.707, 21.947, lab];
+const stair12 = [
+  [163.714, 23.114, lab],
+  [160.872, 32.762, second],
+];
+const stair23 = [
+  [165.988, 23.343, second],
+  [163.239, 32.738, third],
+];
+const display = [167.09, 26.444, lab],
+  samples = [168.21, 33.86, lab];
+const s2 = [155.881, 40.307, second],
+  s3 = [155.881, 40.307, third];
+const mineRoute = [
+  [118.628, 40.031, lab],
+  [124.781, 40.321, lab],
+  [131.952, 40.321, lab],
+  [148.36, 40.031, lab],
+  [148.37, 36.991, lab],
+  [160.981, 36.991, lab],
+  [160.991, 34.055, lab],
+  samples,
+  display,
+  base,
+];
+const toDavis = [
+  [171.228, 34.619, third],
+  [171.217, 20.407, third],
+  [191.593, 20.407, third],
+  [195.619, 20.413, third],
+  [195.631, 13.903, third],
+  [211.201, 13.903],
+  [217.696, 13.903, 4.23],
+  [222.151, 13.903, 4.23],
+];
+// prettier-ignore
+earthRoutes.push(
+ ["EIT north vestibule to the fossil pit",
+ [entry,museum,lifts,[170.832,6.282,lab],[164.113,6.284,lab],
+ [160.931,6.286,-3.069],[160.372,9.442,-3.069]]],
+ ["EIT lecture foyer past the Dino Room window",
+ [lifts,[169.13,4.089,lab],[167.002,10.719,lab],[166.701,17.474,lab],
+ [162.781,17.499,lab],[159.593,16.942,lab],[155.54,15.881,lab],[147.58,15.627,lab]]],
+ ["EIT accessible lobby ramp to Water Room",
+ [entry,museum,[171.209,-10.231,-1.865],[165.679,-10.25,-1.865],
+ [165.679,.414,lab],[167.202,2.512,lab],water]],
+ ["EIT mineral stair to ESC level 2",
+ [entry,museum,lifts,[167.128,5.726,lab],water,base,...stair12,
+ [159.746,36.896,second],s2,s(second),n(second)]],
+ ["EIT underground mine through to ESC and the Biology court",
+ [s(lab),...mineRoute,water,[167.812,6.332,lab],lifts,museum,entry]],
+ ["EIT from ESC to DC 2836D over both upper links",
+ [n(third),s(third),s3,[164.519,40.307,third],...toDavis]],
+ ["EIT level 2 north stair to the café",
+ [entry,museum,[171.209,-10.231,-1.865],[167.27,-10.258,-1.865],
+ [167.27,-1.211,second],[171.122,.014,second],[171.128,6.372,second],
+ [157.037,6.372,second],[156.802,10.168,second]]],
+ ["EIT upper stairs from Earth Sciences Museum to 2836D",
+ [base,...stair12,[166.317,34.134,second],[171.052,33.288,second],
+ [171.052,22.597,second],...stair23,...toDavis]],
+ ["EIT west stair to the Physics entrance",
+ [outside(141.2,6.6),[141.2,17.849,second],[141.224,40.305,second],
+ [142.718,42.703,second],[142.718,58.211,second],[144.437,58.211,second],
+ [144.437,60.992],[144.437,63.044]]],
+ ["EIT south ramp to the second-floor lobby",
+ [outside(131.319,61.056),[140.487,61.056,second],[140.487,58.211,second],
+ [142.718,58.211,second],[142.718,51.891,second],[142.718,40.307,second],s2]],
+);

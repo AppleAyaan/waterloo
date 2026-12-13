@@ -22,6 +22,11 @@ export const volumes = {
     hi: [508, 37 + engineeringDatum, 26],
     size: [296, 79, 225],
   },
+  earth: {
+    lo: [71, -4.2, -38.4],
+    hi: [214, 11.4, 59],
+    size: [272, 33, 187],
+  },
   chemistry: {
     lo: [81, -7.9, -100.1],
     hi: [165, 12, -36.4],

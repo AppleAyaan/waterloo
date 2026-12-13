@@ -1,7 +1,6 @@
 import { textures as t } from "./build";
 import { sections, serviceGrade as grade } from "./service-grade.js";
 const at = (row, i, h = 0) => [row.x, row.row[i][1] + h, row.row[i][0]];
-const left = sections[0];
 export function serviceLane(b) {
   const curb = 0xb2afa5,
     paint = 0xb98635;
@@ -114,21 +113,7 @@ export function serviceLane(b) {
       }
     }
   }
-  // The west apron extends to the Chemistry service lane. The eastern
-  // end meets the sloping Ring Road junction exactly at the survey cut.
-  {
-    const a = left,
-      x = 171.65,
-      z = -20.88;
-    const ends = [
-      [x, z - 3.75],
-      [x, z + 3.75],
-      [a.x, a.row[7][0]],
-      [a.x, a.row[5][0]],
-    ];
-    b.floor(ends, 0.019, t.road);
-    b.line([x, z], [a.x, a.row[6][0]], 0.027, 0.089, 0.011, paint);
-  }
+  // Both ends now meet the sloping aprons of the adjacent roads.
   // Exterior seam at each bridge pier, plus two grated catch basins.
   for (const [x, z] of [
     [230.117, -31.403],

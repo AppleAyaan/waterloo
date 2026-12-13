@@ -30,6 +30,7 @@ import { fedLocation } from "./federation-floor";
 import { healthLocation } from "./health-floor";
 import { multiplayer } from "./multiplayer";
 import { installDoors } from "./doors";
+import { earthHeadroom, earthLocation } from "./earth-floor";
 import { chemistryLabel, inTunnel, wellAt } from "./chemistry-floor";
 import { libraryCamera } from "./davis-view.js";
 import { installDavisLift } from "./davis-lift.js";
@@ -799,6 +800,7 @@ function view(dt, now) {
         studentLocation(p.x, p.z, p.y) ||
         upperLabel(p.x, p.z, p.y) ||
         inMath(p.x, p.z) ||
+        earthLocation(p.x, p.z, p.y) ||
         chemistryLabel(p.x, p.z, p.y) ||
         engineeringLocation(p.x, p.z, p.y) ||
         inDavis(p.x, p.z, p.y) ||
@@ -851,6 +853,11 @@ function view(dt, now) {
     camera.position.y = Math.min(camera.position.y, p.y + 2.161);
   if (!interior && engineeringLocation(p.x, p.z, p.y)) {
     camera.position.y = Math.min(camera.position.y, p.y + 2.414);
+  }
+  if (!interior) {
+    const clearance = earthHeadroom(p.x, p.z, p.y);
+    if (clearance !== undefined)
+      camera.position.y = Math.min(camera.position.y, p.y + clearance);
   }
   if (!interior && chemistryLabel(p.x, p.z, p.y)) {
     const cam = camera.position;
@@ -945,6 +952,7 @@ function hud() {
     libraryLocation(p.x, p.z, p.y) ||
     studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||
+    earthLocation(p.x, p.z, p.y) ||
     chemistryLabel(p.x, p.z, p.y) ||
     mathLabel(p.x, p.z, p.y) ||
     qLocation(p.x, p.z, p.y) ||
