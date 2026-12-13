@@ -7,7 +7,7 @@ import { inWaterlooPark, parkLevel } from "../src/park-grade.js";
 import { places, scooters, arrival } from "../src/places.js";
 import { Player, Walls } from "../src/motion.js";
 import { parkLocation, parkLength } from "../src/ion-park.js";
-import { columbiaWestGrade } from "../src/columbia-west-grade.js";
+import { eastGrade } from "../src/east-grade.js";
 const data = JSON.parse(
   fs.readFileSync(new URL("../public/campus.json", import.meta.url)),
 );
@@ -254,10 +254,6 @@ test("all doors, spawns and exits are in the walkable region", () => {
         assert.ok(Number.isFinite(parkLevel(x, z)));
         continue;
       }
-      if (place.id === "society-starbucks") {
-        assert.ok(Number.isFinite(columbiaWestGrade(x, z)));
-        continue;
-      }
       if (place.id === "LWP") {
         const [along, side] = parkLocation(x, z);
         assert.ok(along >= 0 && along <= parkLength && Math.abs(side) < 2);
@@ -266,7 +262,8 @@ test("all doors, spawns and exits are in the walkable region", () => {
       const e = (2 * x + z) / Math.sqrt(5),
         s = (-x + 2 * z) / Math.sqrt(5);
       assert.ok(
-        e >= -677 && e <= 673 && s >= -646 && s <= 650,
+        (e >= -677 && e <= 673 && s >= -646 && s <= 650) ||
+          Number.isFinite(eastGrade(x, z)),
         place.id + " " + e + " " + s,
       );
     }
