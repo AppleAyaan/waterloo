@@ -1,4 +1,4 @@
-import { startGame, openDoors } from "./start-game.mjs";
+import { startGame, openDoors, scooterSpeed } from "./start-game.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -52,21 +52,25 @@ try {
     .waitFor({ timeout: 8500 });
   await touch("touchEnd");
   await page.locator("#use").tap();
-  await wait(700);
   await touch("touchStart", move);
-  await wait(850);
-  assert.notEqual(await page.locator("#speed").innerText(), "0 km/h");
+  await scooterSpeed(page, true);
   await shot("mobile-scooter");
   await touch("touchEnd");
   await touch("touchStart", await pad("#run", 0, 0, 1));
-  await wait(660);
+  await scooterSpeed(page, false);
   await touch("touchEnd");
-  assert.equal(await page.locator("#speed").innerText(), "0 km/h");
-  await page.locator("#use").filter({ hasText: "Park" }).tap();
-  await wait(650);
+  await page.locator("#use").filter({ hasText: "Off" }).tap();
+  await page.locator("#speed").waitFor({ state: "hidden", timeout: 5000 });
   assert.equal(await page.locator("#run").innerText(), "Run");
   console.log("Scooter ride, braking and parking passed");
-  const before = await page.evaluate(() => window.debugGame?.p.x);
+  const pose = () =>
+    page.evaluate(() => {
+      if (!window.debugGame) return;
+      const { p, camera } = debugGame;
+      const m = camera.matrixWorld.elements;
+      return { x: p.x, z: p.z, yaw: Math.atan2(m[8], m[10]) };
+    });
+  const before = await pose();
   await touch("touchStart", move, look);
   await wait(430);
   assert.equal(await page.locator(".pad.active").count(), 2);
@@ -74,13 +78,12 @@ try {
   await touch("touchEnd");
   await wait(180);
   assert.equal(await page.locator(".pad.active").count(), 0);
-  if (before !== undefined) {
-    const { x, yaw } = await page.evaluate(() => ({
-      x: debugGame.p.x,
-      yaw: debugGame.camera.rotation.y,
-    }));
-    assert.ok(x < before - 0.2);
-    console.log("Moved and rotated camera", x, yaw);
+  if (before) {
+    // After the camera follows the scooter, forward depends on its heading.
+    const { x, z, yaw } = await pose();
+    assert.ok(Math.hypot(x - before.x, z - before.z) > 0.2);
+    assert.ok(Math.cos(yaw - before.yaw) < 0.99);
+    console.log("Moved and rotated camera", x, z, yaw);
   }
   await page.locator("#run").tap();
   assert.equal(await page.locator("#run").getAttribute("aria-pressed"), "true");

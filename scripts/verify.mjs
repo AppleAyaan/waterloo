@@ -111,7 +111,12 @@ try {
       stores.forEach((a, i) => {
         counters++;
         g.enter(place, i);
-        if (!document.querySelector("#action").textContent.includes(a.name))
+        if (
+          !document
+            .querySelector("#use")
+            .getAttribute("aria-label")
+            .includes(a.name)
+        )
           failures.push([place.id, a.name, "prompt"]);
         if (
           g.active.walls.resolve(p, 0.31) ||

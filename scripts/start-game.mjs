@@ -10,10 +10,21 @@ export async function openDoors(page) {
   // Walking through an entrance now requires an intentional press with
   // the door in reach. Leave the automatic sensors to the simulation.
   await page.evaluate(() => {
-    const prompt = document.querySelector("#action");
+    const prompt = document.querySelector("#use");
     new MutationObserver(() => {
-      if (!prompt.hidden && prompt.dataset.text === "Open door")
-        window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyE" }));
-    }).observe(prompt, { attributes: true, attributeFilter: ["data-text"] });
+      if (prompt.getAttribute("aria-label") === "Open door") {
+        window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyF" }));
+        window.dispatchEvent(new KeyboardEvent("keyup", { code: "KeyF" }));
+      }
+    }).observe(prompt, { attributes: true, attributeFilter: ["aria-label"] });
   });
+}
+
+// Mounting includes a walk to the scooter, so the time to reach riding
+// speed varies with the distance at which the player pressed Ride.
+export function scooterSpeed(page, moving) {
+  return page
+    .locator("#speed")
+    .filter({ hasText: moving ? /^(?:[6-9]|[1-9]\d+) km\/h$/ : /^0 km\/h$/ })
+    .waitFor({ timeout: 5000 });
 }

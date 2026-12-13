@@ -1,4 +1,4 @@
-import { startGame, openDoors } from "./start-game.mjs";
+import { startGame, openDoors, scooterSpeed } from "./start-game.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { places } from "../src/places.js";
@@ -35,41 +35,39 @@ try {
       { timeout: 16000 },
     );
   await openDoors(page);
+  // The touch action has the full name even when the on-screen button
+  // only shows the verb. Check each frame to catch counters at a sprint.
+  const actionInReach = (label, timeout) =>
+    page.waitForFunction(
+      (label) =>
+        document
+          .querySelector("#use.available")
+          ?.getAttribute("aria-label")
+          .includes(label),
+      label,
+      { timeout, polling: "raf" },
+    );
   const walkTo = async (label) => {
     if (label === "Enter") await page.keyboard.down("Shift");
     await page.keyboard.down("w");
     try {
-      // Side counters can pass through reach between two locator polls
-      // at sprint speed. Watch the actual prompt on every rendered frame.
-      await page.waitForFunction(
-        (label) => {
-          const prompt = document.getElementById("action");
-          return prompt.checkVisibility() && prompt.innerText.includes(label);
-        },
-        label,
-        { timeout: 11000, polling: "raf" },
-      );
+      await actionInReach(label, 11000);
     } finally {
       await page.keyboard.up("w");
       if (label === "Enter") await page.keyboard.up("Shift");
     }
     await page.waitForTimeout(125);
-    await key("e");
+    await key("f");
   };
   await walkTo("Ride Lime");
-  await page.waitForTimeout(650);
   await page.keyboard.down("w");
-  await page
-    .locator("#action")
-    .filter({ hasText: "Brake" })
-    .waitFor({ timeout: 5000 });
+  await scooterSpeed(page, true);
   await page.keyboard.up("w");
   await page.keyboard.down("Space");
-  await page.waitForTimeout(720);
+  await scooterSpeed(page, false);
   await page.keyboard.up("Space");
-  await key("e");
-  await page.waitForTimeout(720);
-  assert.ok(await page.locator("#speed").evaluate((speed) => speed.hidden));
+  await key("f");
+  await page.locator("#speed").waitFor({ state: "hidden", timeout: 5000 });
   assert.equal(await page.locator("#run").textContent(), "Run");
   console.log("Ride, brake and park passed");
   for (const place of places.filter(
@@ -106,14 +104,11 @@ try {
       await key("m");
       await page.locator("#searchMap").fill("Browsers Café");
       await page.locator("#travel").click();
-      await page
-        .locator("#action")
-        .filter({ hasText: "Order at Browsers Café" })
-        .waitFor({ timeout: 3700 });
+      await actionInReach("Order at Browsers Café", 3700);
       const balance = async () =>
         Number((await page.locator("#cash").innerText()).slice(1));
       const before = await balance();
-      await key("e");
+      await key("f");
       await page
         .locator("dialog button")
         .filter({ hasText: "Cappuccino" })
@@ -149,10 +144,7 @@ try {
           .locator("#location")
           .filter({ hasText: floor })
           .waitFor({ timeout: 3000 });
-        await page
-          .locator("#action")
-          .filter({ hasText: action })
-          .waitFor({ timeout: 3000 });
+        await actionInReach(action, 3000);
       }
       console.log(
         "Walked into Brubakers, checked the lower level and Great Hall",
@@ -172,10 +164,7 @@ try {
       await key("m");
       await page.locator("#searchMap").fill("Jugo Juice");
       await page.locator("#travel").click();
-      await page
-        .locator("#action")
-        .filter({ hasText: "Order at Jugo Juice" })
-        .waitFor({ timeout: 4000 });
+      await actionInReach("Order at Jugo Juice", 4000);
       console.log("Walked into the PAC expansion and reached Jugo Juice");
       continue;
     }
@@ -229,14 +218,11 @@ try {
         .filter({ hasText: "STC" })
         .click();
       await page.locator("#travel").click();
-      await page
-        .locator("#action")
-        .filter({ hasText: "Order at Starbucks" })
-        .waitFor({ timeout: 3500 });
+      await actionInReach("Order at Starbucks", 3500);
       const wallet = async () =>
         Number((await page.locator("#cash").innerText()).slice(1));
       const before = await wallet();
-      await key("e");
+      await key("f");
       await page
         .locator("dialog button")
         .filter({ hasText: "Caffè latte" })
@@ -349,10 +335,7 @@ try {
         .filter({ hasText: "PSE" })
         .click();
       await page.locator("#travel").click();
-      await page
-        .locator("#action")
-        .filter({ hasText: "Order at Engineering C&D" })
-        .waitFor({ timeout: 4000 });
+      await actionInReach("Order at Engineering C&D", 4000);
       await page
         .locator("#location")
         .filter({ hasText: "1416" })
@@ -360,7 +343,7 @@ try {
       const wallet = async () =>
         Number((await page.locator("#cash").innerText()).slice(1));
       const before = await wallet();
-      await key("e");
+      await key("f");
       await page.locator("dialog button").filter({ hasText: "Coffee" }).click();
       assert.equal(await wallet(), before - 2);
       console.log(
@@ -377,11 +360,8 @@ try {
         .locator("#location")
         .filter({ hasText: "EIT · CEIT Café" })
         .waitFor({ timeout: 5000 });
-      await page
-        .locator("#action")
-        .filter({ hasText: "Order at CEIT Café" })
-        .waitFor({ timeout: 5000 });
-      await key("e");
+      await actionInReach("Order at CEIT Café", 5000);
+      await key("f");
       await page
         .locator("dialog button")
         .filter({ hasText: "Mocha" })
@@ -438,7 +418,7 @@ try {
       await page.keyboard.up("Shift");
       await reach("#location", "MC second floor");
       assert.doesNotMatch(
-        await page.locator("#action").textContent(),
+        await page.locator("#use").getAttribute("aria-label"),
         /Up to MC/,
       );
       await page.keyboard.down("s");
@@ -450,7 +430,7 @@ try {
       await page.locator("#searchMap").fill("Math C&D");
       await page.locator("#travel").click();
       await reach("#location", "MC third floor");
-      await reach("#action", "Order at Math C&D");
+      await actionInReach("Order at Math C&D", 16000);
       console.log(
         "MC Rock Garden entrance, second-floor return and third-floor C&D passed",
       );
@@ -506,12 +486,9 @@ try {
     console.log("Entered", place.interior);
     {
       await page.keyboard.down("s");
-      await page
-        .locator("#action")
-        .filter({ hasText: "Go outside" })
-        .waitFor({ timeout: 5000 });
+      await actionInReach("Go outside", 5000);
       await page.keyboard.up("s");
-      await key("e");
+      await key("f");
       await at(place.name);
     }
   }

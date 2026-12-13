@@ -8,20 +8,20 @@ Create a character, enter a display name and press **Play** to join the campus. 
 | -------------- | ---------------------------- | ----------------------------- |
 | WASD or arrows | Move relative to camera      | Accelerate, steer, brake      |
 | Shift          | Run outdoors                 |                               |
-| E              | Open, order, study or mount  | Brake, then park at low speed |
-| Space          |                              | Brake                         |
+| F              | Open, order, study or mount  | Stop and get off              |
+| Space          | Jump                         | Brake                         |
 | Drag / wheel   | Orbit / zoom                 | Orbit / zoom                  |
 | M / Esc        | Map / pause                  | Map / pause                   |
-| Q              | Punch                        |                               |
-| F / V          | Wave / toggle sound          | Toggle sound with V           |
+| R or click     | Punch                        |                               |
+| G / V          | Wave / toggle sound          | Toggle sound with V           |
 
-On phones, rotate to landscape. Move or steer with the left stick and look around with the right one. Tap Run to toggle sprinting. The Wave button turns gold when an action is available. On a scooter, push the left stick forward to accelerate, hold Brake to stop and tap Park. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
+On phones, rotate to landscape. Move or steer with the left stick and look around with the right one. Tap Run to toggle sprinting. The Wave button turns gold when an action is available. On a scooter, push the left stick forward to accelerate, hold Brake to stop and tap Off. Tap the minimap for travel. Indoor maps use gold dots for activities and green for exits.
 
 ## Driving
 
-Find a parked sedan or SUV in the plaza, at Lot B beside Engineering 6 or along the west side of the Quantum Nano Centre. Face a front door and press **E** or tap **Drive**. The two display cars inside Engineering 5 stay in the workshop.
+Find a parked sedan or SUV in the plaza, at Lot B beside Engineering 6 or along the west side of the Quantum Nano Centre. Face a front door and press **F** or tap **Drive**. The two display cars inside Engineering 5 stay in the workshop.
 
-Use **W** to accelerate, **A/D** to steer and **Space** to brake. Hold **S** to slow to a stop and reverse. On a phone, push the left stick forward or back and press **Brake** to stop. Press **E** or tap **Exit** when stopped. If the doors are blocked, pull forward until one side is clear. Your car stays where you leave it during the session.
+Use **W** to accelerate, **A/D** to steer and **Space** to brake. Hold **S** to slow to a stop and reverse. On a phone, push the left stick forward or back and press **Brake** to stop. Press **E** for the horn. Press **F** or tap **Exit** to stop and get out. If the doors are blocked, pull forward until one side is clear. Your car stays where you leave it during the session.
 
 ## People
 
@@ -31,11 +31,11 @@ Use the arrows to cycle through options or select the current value to open a li
 
 Other players see your display name and customized character. Names can be up to 16 characters and may include letters, numbers, spaces, periods, underscores, apostrophes and hyphens. The game waits for you to press Play before it connects, including when you open a private invite.
 
-Face a nearby pedestrian or friend and press **Q** or tap **Punch**. Your hands alternate and return to your current movement. A person in reach reacts briefly. The gesture has no health or inventory effect.
+Face a nearby pedestrian or friend and press **R**, click or tap **Punch**. Your hands alternate and return to your current movement. A person in reach reacts briefly. The gesture has no health or inventory effect.
 
 ## Entrances
 
-Both sets of sliding doors open together when you approach either [Davis atrium entrance](docs/entrance-references.md) on foot. At a hinged door, approach the handle and press **E** or tap **Open**. One press operates the nearest pair or single leaf. Step clear and the closer brings it back to the latch. Friends in your room can hold the passage open by standing in it. Park the scooter outside.
+Both sets of sliding doors open together when you approach either [Davis atrium entrance](docs/entrance-references.md) on foot. At a hinged door, approach the handle and press **F** or tap **Open**. One press operates the nearest pair or single leaf. Step clear and the closer brings it back to the latch. Friends in your room can hold the passage open by standing in it. Park the scooter outside.
 
 ## Engineering 3, 5, 6 and 7
 
@@ -77,7 +77,7 @@ The MC map point faces the right side of the recessed 2085 entrance. Press E to 
 
 ## From Mathematics to the Student Life Centre
 
-On MC 3, follow 3084 to Comfy Lounge (3001). Open a glass door with **E** or the on-screen button. Cross the lounge and use the south doors to go out onto the [balcony over the Rock Garden](docs/mc-balcony.md). The other end leads back into Math C&D (3002).
+On MC 3, follow 3084 to Comfy Lounge (3001). Open a glass door with **F** or the on-screen button. Cross the lounge and use the south doors to go out onto the [balcony over the Rock Garden](docs/mc-balcony.md). The other end leads back into Math C&D (3002).
 
 From the MC third floor walk north from 3085 and take the dogleg into the green glass bridge. At the SLC end, take the six steps or parallel ramp toward the Black & Gold Room. The central stairs at the food court connect the lower atrium, Brubakers, the bridge level and Lounge on 3. The ground-floor route leads through the multipurpose room to the Great Hall and the ramp beside Flock Stop. There is also a separate lower approach beside the Bike Centre. All 21 SLC service points are searchable on the map. See the [references and limits](public/credits.md#student-life-centre) and [in-game views](docs/views.md#inside-the-student-life-centre).
 
@@ -87,15 +87,15 @@ From the first floor of MC follow the hall to the pair of brown doors near 1076.
 
 ## Tim Hortons at Davis
 
-Face the counter beside the library and press **E** or tap **Order**. Choose a drink or snack. Your character walks to the register on the right and pays by WatCard. Wait for the chime, then press **E** or tap **Pick up** to collect it at the left. The 60-second sprint boost starts at pickup. Cancel the menu before choosing to keep your balance. [Counter references and order timing](docs/davis-coffee.md)
+Face the counter beside the library and press **F** or tap **Order**. Choose a drink or snack. Your character walks to the register on the right and pays by WatCard. Wait for the chime, then press **F** or tap **Pick up** to collect it at the left. The 60-second sprint boost starts at pickup. Cancel the menu before choosing to keep your balance. [Counter references and order timing](docs/davis-coffee.md)
 
 ## Davis Centre Library
 
-From the main hall, open either pair of navy doors under the Library sign. Take the stairs at either end of the reading room or use the elevator across from circulation. Press **E** or tap **Lift** at the elevator to ride between the two floors. Downstairs, walk between the periodicals and the study tables or follow the signs to O, the quiet study room in DC 0505. The [drawings and reference notes](docs/entrance-references.md#davis-centre-library) explain the two stairways and which rooms are open.
+From the main hall, open either pair of navy doors under the Library sign. Take the stairs at either end of the reading room or use the elevator across from circulation. Press **F** or tap **Lift** at the elevator to ride between the two floors. Downstairs, walk between the periodicals and the study tables or follow the signs to O, the quiet study room in DC 0505. The [drawings and reference notes](docs/entrance-references.md#davis-centre-library) explain the two stairways and which rooms are open.
 
 ## Davis lecture theatres
 
-Find DC 1350 and DC 1351 along opposite sides of the atrium. Turn into the blue recess beside the projection booth. Use **E** or tap **Open** at each of the two sets of doors, then walk down the centre aisle to the lectern. Each hall has two rear vestibules. The front service doors are closed.
+Find DC 1350 and DC 1351 along opposite sides of the atrium. Turn into the blue recess beside the projection booth. Use **F** or tap **Open** at each of the two sets of doors, then walk down the centre aisle to the lectern. Each hall has two rear vestibules. The front service doors are closed.
 
 ## Davis Centre South Wing
 
