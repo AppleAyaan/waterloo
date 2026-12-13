@@ -193,13 +193,15 @@ function paving(b) {
     b.box(726.013, 9.012, end, 0.164, 0.683, s - n, 0xc7bda8, 0, 0, 0, t.stone);
     for (const z of [n, s])
       b.box(726.726, 9.012, z, 1.416, 0.694, 0.148, 0xc7bda8, 0, 0, 0, t.stone);
+    // Bed the turf beneath the three inside lips. The exposed east
+    // edge remains at the window line.
     b.box(
-      726.777,
+      726.765,
       9.167,
       end,
-      1.363,
+      1.387,
       0.267,
-      s - n - 0.146,
+      s - n - 0.122,
       0x8f8348,
       0,
       0,

@@ -145,7 +145,7 @@ export function campusCourtPaving(b) {
     [742.78, 150.11],
     [740.05, 150.11],
   ]);
-  for (const { frame, half, run, top, toe } of curbReturns) {
+  for (const { frame, half, run, top, toe, farToe } of curbReturns) {
     const corners = [
       [-half, 0],
       [-half, run],
@@ -154,12 +154,13 @@ export function campusCourtPaving(b) {
     ].map((p) => frame.point(...p));
     const points = corners.map(([x, z], i) => [
       x,
-      i === 1 || i === 2 ? toe : top,
+      i === 1 ? toe : i === 2 ? farToe : top,
       z,
     ]);
     b.face(points, textures.path, corners);
     for (const [a, c] of [
       [1, 0],
+      [2, 1],
       [3, 2],
     ]) {
       const [x, h, z] = points[a],

@@ -240,24 +240,31 @@ export const curbReturns = [
   [631.97, 158.14, S, 0.94, 1.99, pizzaLevel, 6.527],
   [674.68, 158.14, S, 1.07, 1.93, pizzaLevel, 6.786],
   [688.97, 153.68, E, 0.88, 1.71, pizzaLevel, 6.744],
-  [640.85, 128.5, W, 0.88, 1.88, pizzaLevel, 6.596],
+  // The west parking aisle falls 106 mm across the accessible return.
+  // Leave the same small lip at both ends of its kerb.
+  [640.85, 128.5, W, 0.88, 1.88, pizzaLevel, 6.519, 6.625],
   [666.03, 114.2, E, 0.88, 2.07, pizzaLevel, 6.573],
   [729.55, 140.47, W, 1.09, 2.01, marketLevel, 6.056],
-].map(([x, z, a, half, run, top, toe]) => ({
+].map(([x, z, a, half, run, top, toe, farToe = toe]) => ({
   frame: axes(x, z, a),
   half,
   run,
   top,
   toe,
+  farToe,
 }));
 export function courtSlab(x, z) {
   if (x < 628 || x > 763 || z < 98 || z > 160.14) return;
   if (onPlan(x, z, pizzaApron)) return pizzaLevel;
   if (onPlan(x, z, marketApron)) return marketLevel;
-  for (const { frame, half, run, top, toe } of curbReturns) {
+  for (const { frame, half, run, top, toe, farToe } of curbReturns) {
     const [u, v] = frame.local(x, z);
-    if (Math.abs(u) <= half && v >= 0 && v <= run)
-      return top + ((toe - top) * v) / run;
+    if (Math.abs(u) <= half && v >= 0 && v <= run) {
+      // Same diagonal as the two concrete faces, from the left upper
+      // corner to the right toe. The storefront edge stays level.
+      const along = v / run, across = (u + half) / (2 * half);
+      return top + (toe - top) * along + (farToe - toe) * Math.min(along, across);
+    }
   }
 }
 export const tableRuns = [
