@@ -232,8 +232,11 @@ export function arrival(place, exit = false) {
           : 4.6
       : approach,
     a = exit ? place.angle : angle;
+  // PAC has two pairs of outer doors. Aim at an openable pair instead
+  // of sending a player who walks straight ahead into the centre post.
+  const heading = place.id === "PAC" ? a - Math.atan2(pac.width / 4, d) : a;
   return {
-    yaw: exit ? a + Math.PI : a,
+    yaw: exit ? a + Math.PI : heading,
     pitch: exit ? 0.095 : elevation,
     // Align the view with the right leaf of 2085 and the stair beyond.
     x: place.x + Math.sin(a) * d + (place.id === "MC" ? 0.46 : 0),

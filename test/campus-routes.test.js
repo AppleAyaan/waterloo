@@ -7,6 +7,7 @@ import { walks } from "../scripts/walk-routes.js";
 import { openings } from "../src/openings.js";
 import { Player } from "../src/motion.js";
 import { arrival, byId, firstArrival, scooters } from "../src/places.js";
+import { studentLocation } from "../src/student-floor.js";
 import { walkBothWays } from "./walk.js";
 
 const { world, doors } = await offlineWorld({ withBuildings: ["MC", "SLC"] });
@@ -102,6 +103,24 @@ for (const [name, route] of walks)
     for (let i = 0; i < 9 * 90; i++) doors.step(null, 1 / 90);
     walkBothWays(world.walls, route, route[0][2], doors);
   });
+
+test("Walking straight from PAC fast travel crosses a single pair of SLC doors", () => {
+  const { x, z, yaw } = arrival(byId.PAC);
+  const p = new Player();
+  p.place(x, z, yaw + Math.PI);
+  for (let i = 0; i < 9 * 90; i++) doors.step(null, 1 / 90);
+  let opened = false;
+  for (let i = 0; i < 8 * 90; i++) {
+    if (!opened && doors.nearby(p)) {
+      assert.ok(doors.use(p));
+      opened = true;
+    }
+    doors.step(p, 1 / 90);
+    p.step(1 / 90, { x: 0, y: 1, run: false }, yaw, world.walls, false);
+  }
+  assert.ok(opened);
+  assert.equal(studentLocation(p.x, p.z, p.y), "SLC · PAC expansion");
+});
 
 for (const run of [false, true])
   test(

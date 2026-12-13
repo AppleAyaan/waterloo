@@ -1041,6 +1041,9 @@ function announce(text) {
   const now = performance.now();
   if (text !== place) {
     place = text;
+    // Location and announcement have different lifetimes. A return
+    // trip can reach the same room before the toast cooldown expires.
+    $("location").dataset.current = text;
     if (now - (placeSeen.get(text) ?? -Infinity) > 30000) {
       $("location").textContent = text;
       $("location").classList.add("show");
