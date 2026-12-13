@@ -94,6 +94,7 @@ function silhouette(g, t) {
   const output = new Float32Array(position.count * 3);
   const fit = [0, -0.13, 0.08, 0.16][t.build];
   const female = t.sex;
+  const underCollar = t.outfit === 2 && !g.hasAttribute("_cloth");
   for (let i = 0; i < position.count; i++) {
     let x = position.getX(i),
       y = position.getY(i),
@@ -136,6 +137,19 @@ function silhouette(g, t) {
       hip * (0.04 * female + 0.19 * fit) * center;
     const front = Math.max(0, delta) * (0.022 * chest - 0.009 * waist);
     z += torso * (fit * z + smoothstep(z, 0.015, 0.078) * front);
+    // The button-down has two close-set lapels. Keep the clavicles
+    // behind them while the shoulder lifts, clear of the exposed neck.
+    if (underCollar && y > 0.44 && y < 0.58) {
+      const edge =
+        smoothstep(Math.abs(x), 0.014, 0.048) *
+        (1 - smoothstep(Math.abs(x), 0.097, 0.145));
+      z -=
+        0.009 *
+        edge *
+        smoothstep(z, 0.006, 0.035) *
+        smoothstep(y, 0.44, 0.506) *
+        (1 - smoothstep(y, 0.542, 0.58));
+    }
     output.set([x, y, z], i * 3);
   }
   g.setAttribute("position", new T.BufferAttribute(output, 3));

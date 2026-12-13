@@ -2,7 +2,7 @@
 
 [Play at waterloo.hanzpo.com](https://waterloo.hanzpo.com). A multiplayer WebGL 2 walk through the University of Waterloo and University Plaza. The map uses metres and is rotated to match the main academic buildings.
 
-Choose a display name and character, customize your outfit and hair colour, then press **Play** to join the campus. Start at the Davis Centre. Walk straight toward the red entrance structure to find a Lime. Continue on foot through the red canopy to enter the main hall. Tim Hortons and the two library entrances are on your left. Both Tutte Way entrances and the café wing connect to the hall. The open stairs along both glass walls lead to the upper galleries. At the first landing, turn off the stairs onto the second floor. Follow the west gallery past the library and take corridor 2831 to the Chemistry 2 bridge. Use the map to set a waypoint or travel directly to a landmark. For lunch, enter Lazeez in University Plaza and walk up to the counter. Prices, wallet credits and sprint bonuses are game mechanics. State lasts until reload.
+Create a character, enter a display name and press **Play** to join the campus. Start at the Davis Centre. Walk straight toward the red entrance structure to find a Lime. Continue on foot through the red canopy to enter the main hall. Tim Hortons and the two library entrances are on your left. Both Tutte Way entrances and the café wing connect to the hall. The open stairs along both glass walls lead to the upper galleries. At the first landing, turn off the stairs onto the second floor. Follow the west gallery past the library and take corridor 2831 to the Chemistry 2 bridge. Use the map to set a waypoint or travel directly to a landmark. For lunch, enter Lazeez in University Plaza and walk up to the counter. Prices, wallet credits and sprint bonuses are game mechanics. State lasts until reload.
 
 | Control        | On foot                      | Scooter                       |
 | -------------- | ---------------------------- | ----------------------------- |
@@ -25,9 +25,11 @@ Use **W** to accelerate, **A/D** to steer and **Space** to brake. Hold **S** to 
 
 ## People
 
-Pick any of the [four MakeHuman characters](docs/character-references.md) and dress them in a field jacket, ringer tee, button-down or crew tee. Each outfit has its original fabric and five dyes. Select **Hair colour** to move closer and try one of six shades. **Outfit colour** brings the whole character back into view. Drag the preview or use the arrows to turn, use the magnifier for a close-up, or shuffle to try a new combination. Play saves your name and appearance in this browser. You can change them the next time you visit.
+Open **Body** in the [character creator](docs/character-references.md#character-creator) to choose **Male** or **Female**, a build, a face preset, a face shape, a skin tone and a complexion. **Face** brings the camera closer for eyes, nose, jaw and lips. In **Hair**, choose a cut, colour, brows, facial hair and eyewear. **Outfit** shows the full character with any of the four MakeHuman outfits and separate colours for the top, trousers and shoes. Every style is available with either sex.
 
-Other players see your display name, outfit and hair colour. Names can be up to 16 characters and may include letters, numbers, spaces, periods, underscores, apostrophes and hyphens. The game waits for you to press Play before it connects, including when you open a private invite.
+Use the arrows to cycle through options or select the current value to open a list. Drag the character to rotate, or use the turn and zoom controls. Randomize keeps your selected sex. Reset restores the appearance you started with. **Play** saves the profile in this browser so you can edit it next time.
+
+Other players see your display name and customized character. Names can be up to 16 characters and may include letters, numbers, spaces, periods, underscores, apostrophes and hyphens. The game waits for you to press Play before it connects, including when you open a private invite.
 
 Face a nearby pedestrian or friend and press **Q** or tap **Punch**. Your hands alternate and return to your current movement. A person in reach reacts briefly. The gesture has no health or inventory effect.
 

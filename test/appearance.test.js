@@ -42,6 +42,13 @@ test("Every outfit, dye and hair colour round trips without changing existing pr
           assert.equal(outfitId(look), j);
           assert.equal(look % dyes, dye);
           assert.equal(hairId(look), hair);
+          const upgraded = traitsOf(look);
+          assert.equal(upgraded.sex, Number(i === 1));
+          assert.equal(upgraded.outfit, j);
+          assert.equal(upgraded.fabric, dye);
+          if (hair)
+            assert.equal(choices.shade[upgraded.shade], hairColours[hair][0]);
+          assert.deepEqual(traitsOf(customLook(upgraded)), upgraded);
           if (!hair) {
             assert.equal(look, appearance(i, j, dye));
             assert.equal(look, ((j - i + 4) % 4) * 24 + i * 6 + dye);

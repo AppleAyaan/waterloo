@@ -7,7 +7,7 @@ import {
   KHRTextureBasisu,
 } from "@gltf-transform/extensions";
 import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { heads, faceMesh, accessory, features } from "./makehuman.mjs";
 import { parts, atlas } from "./atlas.mjs";
 
@@ -17,9 +17,7 @@ const scene = doc.createScene("MakeHuman portrait parts");
 const buffer = doc.createBuffer();
 const texture = doc
   .createTexture("Hair, irises and eyebrows")
-  .setImage(
-    process.env.TRIM_MAP ? readFileSync(process.env.TRIM_MAP) : await atlas(),
-  )
+  .setImage(await atlas())
   .setMimeType("image/ktx2");
 const material = doc
   .createMaterial("Head details")

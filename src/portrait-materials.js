@@ -39,7 +39,10 @@ const makeup = `
       float sides=smoothstep(7.,10.,x)*(1.-smoothstep(9.,12.,x))*smoothstep(-9.,-3.,f.y)*(1.-smoothstep(8.,15.,f.y));
       float mask=max(upper,alongJaw);
       if(facialHair==2.)mask=upper;
-      if(facialHair==3.)mask=max(upper,max(sides,alongJaw*(1.-smoothstep(9.,12.,x))));
+      if(facialHair==3.) {
+        float chin=length(vec2(x/11.,(f.y-14.)/14.));
+        mask=max(upper,max(sides,alongJaw*(1.-smoothstep(.7,1.1,chin))));
+      }
       mask*= (1.-edge)*(1.-smoothstep(25.,34.,f.y))*(1.-smoothstep(31.,39.,x));
       float fuzz=grain(floor(f*5.));
       float density=facialHair==1.?.45:.94;
@@ -80,12 +83,14 @@ const colour = `
     vec2 uv=vMapUv*4.-2.;
     vec2 p=(uv-(uv.x>uv.y?vec2(.705,.298):vec2(.294,.700)))/.116;
     float radius=length(p);
-    vec3 iris=irisTint*clamp(level*5.5,.32,1.65);
-    iris=mix(vec3(.004,.003,.005),iris,smoothstep(.33,.42,radius));
+    vec3 iris=irisTint*clamp(level*3.5,.24,1.2);
+    iris=mix(vec3(.004,.003,.005),iris,smoothstep(.36,.45,radius));
     iris*=1.-.78*smoothstep(.77,.97,radius);
-    vec3 white=diffuseColor.rgb*(.83+.24*smoothstep(-.38,.8,p.y));
+    vec3 white=diffuseColor.rgb;
     diffuseColor.rgb=mix(iris,white,smoothstep(.99,1.09,radius));
-    diffuseColor.rgb+=.8*(1.-smoothstep(.05,.185,length(p-vec2(-.31,-.37))));
+    // Shade the upper iris under the eyelid and add a small catchlight.
+    diffuseColor.rgb*=.51+.48*smoothstep(-.66,.6,p.y);
+    diffuseColor.rgb+=1.12*(1.-smoothstep(.075,.19,length(p-vec2(-.31,-.37))));
   } else if(region<2.5) {
     vec3 brow=mix(vec3(.038,.02,.016),hairTint*.55,.63)*clamp(level*3.,.45,1.45);
     diffuseColor.rgb=mix(skinTone*.64,brow,.56+.44*diffuseColor.a);

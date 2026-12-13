@@ -2,7 +2,7 @@
 // Watch the real session requests so this check works against built assets.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { customLook } from "../src/appearance.js";
+import { appearance, customLook } from "../src/appearance.js";
 import { choices, initial, swatches } from "../src/traits.js";
 
 const browser = await chromium.launch({
@@ -104,6 +104,9 @@ try {
   await button("Rotate left").tap();
   await button("Rotate right").tap();
   await button("Zoom out").tap();
+  // Use a real swipe, since locator actions can otherwise scroll an
+  // unreachable field into view even when the browser blocks touch.
+  const client = await page.context().newCDPSession(page);
   for (const [width, height] of [
     [320, 568],
     [667, 320],
@@ -113,6 +116,24 @@ try {
     await page.setViewportSize({ width, height });
     const r = await play.boundingBox();
     assert.ok(r.y + r.height <= height + 1, "Play is clipped at " + width);
+    if (width === 320) {
+      await tab("Face").tap();
+      const pane = page.locator("#start .fields");
+      const { x, y, height: h } = await pane.boundingBox();
+      const swipe = (type, dy) =>
+        client.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints:
+            dy === undefined ? [] : [{ x: x + 40, y: y + h - 25 - dy }],
+        });
+      await swipe("touchStart", 0);
+      for (let i = 1; i <= 7; i++) await swipe("touchMove", i * 20);
+      await swipe("touchEnd");
+      await page.waitForFunction(
+        () => document.querySelector("#start .fields").scrollTop > 60,
+      );
+      await tab("Body").tap();
+    }
   }
   const expected = {
     ...initial,
@@ -228,6 +249,37 @@ try {
   assert.ok(await tab("Hair").isVisible());
   assert.deepEqual(await readProfile(), expected);
   assert.equal(sessions.length, 1);
+  // A returning player can edit an original actor, mixed outfit and dye.
+  // Merely opening the creator must leave the old save in place.
+  const legacy = appearance(2, 3, 5, 2);
+  await page.evaluate(
+    (id) => localStorage.setItem("playerLook", String(id)),
+    legacy,
+  );
+  await page.reload();
+  await name.waitFor({ timeout: 55000 });
+  const migrated = {
+    ...initial,
+    face: 2,
+    hair: 4,
+    skin: 8,
+    brow: 7,
+    shade: 3,
+    outfit: 3,
+    fabric: 5,
+  };
+  assert.deepEqual(await readProfile(), migrated);
+  assert.equal(
+    await page.evaluate(() => Number(localStorage.getItem("playerLook"))),
+    legacy,
+  );
+  assert.equal(sessions.length, 1);
+  await play.tap();
+  await page.locator("#start").waitFor({ state: "detached" });
+  assert.equal(
+    await page.evaluate(() => Number(localStorage.getItem("playerLook"))),
+    customLook(migrated),
+  );
   assert.deepEqual(errors, []);
   console.log(
     "21 appearance controls, rotation, zoom, name validation, private join, save, model fallback and retry passed",
