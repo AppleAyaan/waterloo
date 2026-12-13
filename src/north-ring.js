@@ -1,3 +1,9 @@
+import {
+  permitsPath,
+  permitsLot,
+  permitsLight,
+  permitApproach,
+} from "./north-erc.js";
 import { clubStop } from "./north-club.js";
 import { textures as t } from "./build.js";
 import { northGrade } from "./north-grade.js";
@@ -42,6 +48,7 @@ export function northPath(type, p, i) {
   if (type === "service" && x === -214.97 && z === -308.81)
     return p[1][0] === -208.84 || i <= 2;
   if (type === "footway" && x === -287.99 && z === -377.86) return i === 6;
+  if (x > 0 && z < -240 && permitsPath(type, p, i)) return true;
   if (z < -338 && gatewayPath(type, p, i)) return true;
   if (z > -272 || x < -237 || x > 0) return false;
   if (type === "unclassified") return x === -178.77 && z === -353.71;
@@ -62,6 +69,7 @@ export function northPath(type, p, i) {
 export function courtAtHealth(p) {
   const [x, z] = p[0];
   return (
+    permitsLot(x, z) ||
     (x === -20.79 && z === -417.51) ||
     (x === -136.84 && z === -296.49) ||
     (x === -156.33 && z === -348.74) ||
@@ -70,6 +78,7 @@ export function courtAtHealth(p) {
 }
 export const northLighting = (x, z) =>
   gatewayLight(x, z) ||
+  permitsLight(x, z) ||
   (x === -30.89 && z === -383.93) ||
   (x === -53.67 && z === -383.7);
 
@@ -379,4 +388,5 @@ export function northArc(b, data) {
   gateway(b, data, p, towardHealth(p, j));
   visitorLots(b, northernTrim(b, p, true), j);
   healthFrontage(b, data, p);
+  permitApproach(b, p, data);
 }

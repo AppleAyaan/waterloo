@@ -1,13 +1,38 @@
+import { ridgeX, ridge } from "./north-ridge.js";
 import { clubLandingY } from "./north-boarding.js";
 // Relative to the local landing at Federation Hall. Along the road the
 // LiDAR datum tapers to the one used by the Health Expansion at Lot M.
 // See docs/north-ring.md for the measured stations and offsets.
 export const northX = [
-  -169.52, -157.4, -147.8, -136.84, -125.7, -103.55, -90.02, -85.7, -81.11,
-  -73.47, -60.4, -40.526, -21.0,
+  -169.52,
+  -157.4,
+  -147.8,
+  -136.84,
+  -125.7,
+  -103.55,
+  -90.02,
+  -85.7,
+  -81.11,
+  -73.47,
+  -60.4,
+  -40.526,
+  -21.0,
   // West path, west bed, curb edges and the two median widths at Hagey.
-  -13.161, -9.087, -3.672, 1.304, 8.653, 11.635, 14.288, 17.98, 23.356, 28.72,
-  33.453, 38.481, 45.782, 50.373,
+  -13.161,
+  -9.087,
+  -3.672,
+  1.304,
+  8.653,
+  11.635,
+  14.288,
+  17.98,
+  23.356,
+  28.72,
+  33.453,
+  38.481,
+  45.782,
+  50.373,
+  ...ridgeX,
 ];
 // Rows follow the crest north of R, the parking island, each gutter,
 // the two knolls framing the M drive, then the cross aisles. Keep a
@@ -63,9 +88,15 @@ const hagey = [
   [.004,.009,.006,.007,.006,.007,.006,.005,.005,.004,.004,.004,.003,0],
   [0,0,0,0,0,0,0,0,0,0,0,0,0,0],
 ];
-export const northRows = lotRows.map((r, i) =>
-  i < hagey.length ? [...r, ...hagey[i]] : r,
-);
+const eastEdge = 76.52,
+  eastFoot = -302.07;
+export const northRows = lotRows.map((r, i) => {
+  if (i < hagey.length) return [...r, ...hagey[i], ...ridge[i]];
+  if (i >= ridge.length) return r;
+  const west = r.slice();
+  while (west.length <= northX.length - ridgeX.length) west.push(0);
+  return [...west, ...ridge[i]];
+});
 const west = northX[0],
   east = northX.at(-1),
   top = northRows[0][0],
@@ -73,7 +104,9 @@ const west = northX[0],
 export const northCut = [
   [west, top],
   [east, top],
-  [east, -370.01],
+  [east, eastFoot],
+  [eastEdge, eastFoot],
+  [eastEdge, -370.01],
   [-60.4, -370.01],
   [-60.4, foot],
   [west, foot],
@@ -84,7 +117,7 @@ export function northSector(x, z) {
     x <= east &&
     z >= top &&
     z <= foot &&
-    (z <= -370.01 || x <= -60.4)
+    (z <= -370.01 || x <= -60.4 || (x >= eastEdge && z <= eastFoot))
   );
 }
 export function northGrade(x, z) {
@@ -128,6 +161,8 @@ export function northTerrain(b, t) {
     const a = northRows[j - 1],
       r = northRows[j];
     for (let i = 1; i < r.length - 1; i++) {
+      if (r[0] > -370.01 && northX[i] > -60.4 && northX[i] <= eastEdge)
+        continue;
       const pts = [
         [northX[i - 1], a[0]],
         [northX[i - 1], r[0]],
