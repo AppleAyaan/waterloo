@@ -57,6 +57,10 @@ export function parkName(x, z) {
   if (!inWaterlooPark(x, z)) return;
   if (x > 926 && x < 1064 && z > 725 && z < 864)
     return "Waterloo Park · Cricket";
+  if (x > 723 && x < 768 && z > 833 && z < 887)
+    return "Waterloo Park · Eby Farm Playground";
+  if (x > 742 && x < 773 && z > 888 && z < 918)
+    return "Waterloo Park · Picnic Orchard";
   if (x > 982 && z > 1130 && z < 1192) return "Waterloo Park · Grist Mill";
   if (x > 810 && z > 1091 && z < 1195) return "Perimeter Institute";
   if (x > 949 && x < 961 && z > 972 && z < 985)
@@ -202,8 +206,35 @@ function stair(v, y, first, spacing, drop, n) {
   }
   return y + 0.009;
 }
+const eastPlayWalk = [
+  [952.35, 965.699, 946.88, 964.331, -7.295, -7.096],
+  [946.88, 964.331, 944.197, 961.31, -7.096, -6.501],
+  [944.197, 961.31, 944.17, 960.743, -6.501, -6.445],
+  [944.17, 960.743, 939.62, 959.575, -6.445, -6.488],
+];
 export function parkLevel(x, z) {
   if (z < 550 || x < -127 || x > 1181 || z > 1350) return;
+  // The east playground ramp has a landing and a shallow return.
+  if (x > 938 && x < 953 && z > 958 && z < 967) {
+    for (const [a, b, c, d, left, right] of eastPlayWalk) {
+      if (onDeck(x, z, [a, b], [c, d], 0.6)) {
+        const dx = c - a,
+          dz = d - b;
+        const t = ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz);
+        return left + Math.max(0, Math.min(1, t)) * (right - left);
+      }
+    }
+  }
+  if (x > 750 && x < 757 && z > 846 && z < 855) {
+    // The six short steps lead to the lower play deck.
+    const c = Math.cos(-0.492),
+      s = Math.sin(-0.492);
+    const u = (x - 752.691) * c - (z - 852.031) * s;
+    const v = (x - 752.691) * s + (z - 852.031) * c;
+    if (Math.abs(u) <= 1.22 && v >= -1.26 && v < 1.25) return -4.717;
+    if (Math.abs(u) <= 0.744 && v < -1.26 && v >= -4.57)
+      return -4.84 - 0.199 * Math.floor((-v - 1.26) / 0.553);
+  }
   if (x > 890 && x < 897 && z > 833 && z < 847) {
     // The front verandah faces the cricket pitch. Leave one opening
     // between the returning handrails for the four oak steps.

@@ -50,6 +50,8 @@ export const models = {
   DWE: [272, 260],
   ION: [316.6, -120.01],
   "ION-Park": [588.44119, 560.86139],
+  Victorian: [929, 944],
+  EbyFarm: [735, 865],
   CricketField: [993, 776],
   TennisClub: [901, 622],
   Bauer: [508, 928],
