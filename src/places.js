@@ -386,6 +386,10 @@ export function arrival(place, exit = false) {
       CPH: [11.734, -0.164],
       DWE: [11.36, -0.078],
       E2: [12.36, -0.085],
+      // Stop in the covered walks rather than parking stalls.
+      mels: [1.24, 0], onnuri: [1.33, 0], momoya: [1.27, 0], central: [1.26, 0],
+      asakusa: [1.17, 0], gols: [1.25, 0], mizu: [1.19, 0], kabob: [1.17, 0],
+      ipho: [1.19, 0], live150: [1.21, 0],
       HOO: [2.14, 0], HEY: [2.13, 0], HYG: [2.21, 0], TAH: [2.09, 0],
       // Stop inside the two long planters along the Blair arcade.
       "blair-myungga": [2.03, 0],
