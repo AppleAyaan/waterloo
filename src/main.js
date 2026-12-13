@@ -1,8 +1,8 @@
 import { readerAt, tapCard, advanceTap } from "./ion-fare.js";
 import { lotBLocation } from "./lot-b.js";
 import { garage } from "./garage.js";
-import { actorLibrary } from "./actor-library.js";
-import { actors, actorId, savedProfile, saveProfile } from "./appearance.js";
+import { actorLibrary, loadRig } from "./actor-library.js";
+import { savedProfile, saveProfile } from "./appearance.js";
 import { startScreen } from "./start.js";
 import { mobileGraphics, surfaceScale } from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
@@ -1162,18 +1162,13 @@ async function init() {
   const spawn = { x: 265, z: -109.05 };
   const profile = savedProfile();
   p.appearance = profile.look;
-  const [geo, campus, student, ...trees] = await Promise.all([
+  const [geo, campus, rig, ...trees] = await Promise.all([
     fetch(asset("/campus.json")).then((r) => r.json()),
     window.DecompressionStream
       ? loadCampus(loader, spawn, mobileGraphics, p)
       : loadModels(loader).then((buildings) => ({ buildings })),
-    ...[
-      actors[actorId(p.appearance)][0],
-      "sugar-maple",
-      "silver-birch",
-      "norway-spruce",
-      "art/Willow",
-    ].map(load),
+    loadRig(p.appearance, load),
+    ...["sugar-maple", "silver-birch", "norway-spruce", "art/Willow"].map(load),
     document.fonts.ready,
   ]);
   data = campusPlan(geo);
@@ -1219,8 +1214,8 @@ async function init() {
     .catch(console.error);
   flock = geese(world, tone);
   const cast = actorLibrary(
-    student,
-    p.appearance,
+    rig.model,
+    rig.id,
     (id) => loader.loadAsync(asset("/" + id + ".glb")),
     mobileGraphics,
   );
@@ -1309,7 +1304,7 @@ async function init() {
       camera,
       renderer,
       renderFrame,
-      student,
+      student: rig.model,
       pose,
       get active() {
         return active;

@@ -44,16 +44,31 @@ function parts(scene) {
   return meshes;
 }
 
+// Only the full models carry the complete animation set. If a saved face
+// is temporarily unavailable, borrow another rig and stream the requested
+// surfaces normally. Prefer an outfit we were going to download anyway.
+export async function loadRig(look, load) {
+  const order = new Set([actorId(look), outfitId(look), ...actors.keys()]);
+  let firstError;
+  for (const id of order) {
+    try {
+      return { model: await load(actors[id][0]), id };
+    } catch (error) {
+      firstError ??= error;
+    }
+  }
+  throw firstError;
+}
+
 // All distance levels share one live skeleton. Replacing only its bound
 // surfaces preserves the current action, foot phase and hand contacts.
-export function actorLibrary(local, choice, load, phone = false) {
+export function actorLibrary(local, original, load, phone = false) {
   const ready = new Map(),
     pending = new Map(),
     delayed = new Map();
   const queue = [];
   let inFlight = 0,
     register;
-  const original = actorId(choice);
   const originals = parts(local.scene);
   const meshCache = new WeakMap();
   function accept(id, root) {

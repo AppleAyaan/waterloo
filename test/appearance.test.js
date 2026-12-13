@@ -17,7 +17,7 @@ import {
   validLook,
   lookCount,
 } from "../src/appearance.js";
-import { actorLibrary } from "../src/actor-library.js";
+import { actorLibrary, loadRig } from "../src/actor-library.js";
 import { snapshot, validSnapshot } from "../src/session.js";
 import { groundY, Player } from "../src/motion.js";
 import { studentPose } from "../src/pose.js";
@@ -109,6 +109,28 @@ async function rig(name) {
     "",
   );
 }
+test("A missing full model borrows the outfit rig without changing the selected head", async () => {
+  const look = appearance(0, 2, 3);
+  const requests = [];
+  const load = async (name) => {
+    requests.push(name);
+    if (name === "student") throw Error("Offline");
+    return rig(name);
+  };
+  const { model, id } = await loadRig(look, load);
+  assert.equal(id, 2);
+  assert.deepEqual(requests, ["student", "player-3"]);
+  const low = await rig("walker");
+  const cast = actorLibrary(model, id, () => low);
+  assert.equal(cast.available(look), false);
+  await setImmediate();
+  assert.equal(cast.available(look), true);
+  const body = cast.make(look);
+  const mesh = (root) => root.getObjectByProperty("isSkinnedMesh", true);
+  assert.equal(mesh(body.scene).material, mesh(low.scene).material);
+  assert.equal(body.animations, model.animations);
+});
+
 test("Packed close and distant characters can switch mesh without changing the live pose", async () => {
   const loaded = new Map();
   for (const name of actors.flat()) loaded.set(name, await rig(name));

@@ -99,8 +99,17 @@ try {
         debugGame.pose.avatar.visible,
     );
   }
+  // The saved head can still use its distant mesh and another full
+  // character's animation clips when its full download is unavailable.
+  let blocked = 0;
+  await page.route("**/player-3.glb*", (route) => {
+    blocked++;
+    return route.abort("failed");
+  });
   await page.reload();
   await name.waitFor({ timeout: 55000 });
+  assert.ok(blocked > 0, "Missing model fallback was not exercised");
+  await page.locator("#start button[type=submit]:enabled").waitFor();
   assert.equal(await name.inputValue(), "Zoë Park");
   assert.equal(await current(), "Character 3");
   assert.equal(await outfit.inputValue(), "Field jacket");
@@ -108,7 +117,7 @@ try {
   assert.equal(sessions.length, 1);
   assert.deepEqual(errors, []);
   console.log(
-    "Character, outfit, colours, rotation, name validation, private join and restored profile passed",
+    "Character, outfit, colours, rotation, name validation, private join and restored profile with interrupted model download passed",
   );
 } finally {
   await browser.close();

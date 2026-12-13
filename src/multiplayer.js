@@ -250,11 +250,13 @@ export function multiplayer(
     room = key || publicRoom(shard);
     retries = 0;
     count = 0;
-    history.replaceState(
-      null,
-      "",
-      location.pathname + location.search + (key ? "#room=" + key : ""),
-    );
+    const hash = key ? "#room=" + key : "";
+    if (location.hash !== hash)
+      history.replaceState(
+        null,
+        "",
+        location.pathname + location.search + hash,
+      );
     connect();
   }
   function tick(dt, now) {
