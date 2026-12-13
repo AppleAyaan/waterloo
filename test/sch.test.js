@@ -10,7 +10,7 @@ import { outlets } from "../src/directory.js";
 import { Player, groundY } from "../src/motion.js";
 
 const { world, doors, southLift } = await offlineWorld({
-  withBuildings: ["SCH"],
+  withBuildings: ["SCH", "HH", "TC", "SouthRing"],
 });
 const check = modelClearance(world, ["SCH"]);
 const [B, A, C] = schLevels;
@@ -32,7 +32,13 @@ test("The A3 passage rises from Tatham to the SCH 124 stairs below the walk", ()
     [151.728, 322.057, A],
     [154.131, 321.982, A],
   ];
-  route(path);
+  const through = [
+    [103.834, 319.142, -2.198],
+    [103.834, 322.655, -2.198],
+    ...path,
+  ];
+  walkBothWays(world.walls, through, through[0][2], doors);
+  modelClearance(world, ["SCH", "HH", "TC", "SouthRing"])(through);
   for (const [x, z, y] of path.slice(0, 3)) {
     assert.equal(schLocation(x, z, y), "SCH · Arts tunnel");
     assert.ok(groundY(x, z, 1.5) > 1.18);
