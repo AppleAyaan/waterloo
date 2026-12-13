@@ -255,7 +255,16 @@ for (let i = 1; i < west.length; i++) {
   const band = (l, r, h, k, n, p, m) =>
     quad([x + l, t, h], [x + r, t, k], [y + r, b, n], [y + l, b, p], m);
   // Hinge the lawn back into the adjoining flat campus, beyond the path.
-  band(-22.57, -5.388, outside, a, d, outside, turf);
+  // The two northern tips used to extend through the southern stalls
+  // of Lot M. Terminate both on its new turf seam at world z -292.798.
+  const edge = (u, v) => v === -73.08 ? -48.9743 : v === -67.67 ? -54.7352 : u - 22.57;
+  quad(
+    [edge(x, t), t, outside],
+    [x - 5.388, t, a],
+    [y - 5.388, b, d],
+    [edge(y, b), b, outside],
+    turf,
+  );
   band(-5.388, -5.25, a, a, d, d, concrete);
   band(-5.25, 0, a, a, d, d, road);
   band(0, 0.117, a, c, f, d, concrete);

@@ -16,6 +16,7 @@ import { courtSurface } from "./science-court-floor.js";
 import { inScienceArea, scienceY } from "./science-floor.js";
 import { inFedBounds, fedHeight } from "./federation-floor.js";
 import { healthHeight } from "./health-floor.js";
+import { northGrade } from "./north-grade.js";
 import { pacGrade } from "./pac-grounds.js";
 import { pacLevel } from "./pac-entry.js";
 import { stationHeight } from "./island.js";
@@ -706,6 +707,8 @@ export function groundY(x, z, height = 0) {
   const court = courtSurface(x, z);
   if (court !== undefined && height < 1.95) return court;
   if (inScienceArea(x, z)) return scienceY(x, z, height);
+  const northern = northGrade(x, z);
+  if (northern !== undefined) return northern;
   if (inFedBounds(x, z)) return fedHeight(x, z);
   if (x >= -76.4 && x < 75 && z >= -370.01 && z <= -246.33)
     return healthHeight(x, z, height);

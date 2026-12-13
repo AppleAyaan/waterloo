@@ -8,6 +8,7 @@ import {
   tutteWest,
   transects as eastern,
 } from "./east-grade.js";
+import { northRows, northX, northGrade, northSector } from "./north-grade.js";
 import { ShapeUtils, Vector2 } from "three";
 import {
   contours as porterRows,
@@ -162,9 +163,10 @@ export function drape(b, points, h, m, cut, clipped = false) {
     points.some(([x]) => x < eastCut[2][0]) &&
     points.some(([, z]) => z > eastCut[0][1]) &&
     points.some(([, z]) => z < eastCut[2][1]);
-  const contours = chemistry ? scienceRows : porterRows;
-  const transects = chemistry ? earthX : porterX;
-  const grade = across ? eastGrade : chemistry ? scienceGrade : westGrade;
+  const ring = points.some(([x,z]) => northSector(x,z));
+  const contours = ring ? northRows : chemistry ? scienceRows : porterRows;
+  const transects = ring ? northX : chemistry ? earthX : porterX;
+  const grade = across ? eastGrade : ring ? northGrade : chemistry ? scienceGrade : westGrade;
   const east = transects.at(-1),
     west = transects[0],
     north = contours[0][0],

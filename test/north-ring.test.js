@@ -1,0 +1,142 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { Raycaster, Vector3 } from "three";
+import { groundY } from "../src/motion.js";
+import { clearRoad } from "../src/driving.js";
+import { laneOffset, ringRoad } from "../src/traffic.js";
+import { fed } from "../src/federation-floor.js";
+import { offlineWorld } from "../scripts/offline-world.mjs";
+import { walkBothWays } from "./walk.js";
+
+const { world, textures } = await offlineWorld({ withCars: true });
+world.group.updateMatrixWorld(true);
+const surfaces = [textures.road, textures.path, textures.court];
+const paved = world.group.children.filter(
+  (m) => m.isMesh && !m.isInstancedMesh && surfaces.includes(m.material),
+);
+const ray = new Raycaster(new Vector3(), new Vector3(0, -1, 0), 0, 0.34);
+function check(x, z, want = "road") {
+  const where = [x, z].map((v) => v.toFixed(3)).join(", ");
+  const y = groundY(x, z);
+  ray.ray.origin.set(x, y + 0.183, z);
+  const hits = ray
+    .intersectObjects(paved, false)
+    .filter((hit) => Math.abs(hit.point.y - y) < 0.078);
+  assert.equal(hits.length, 1, where);
+  assert.equal(hits[0].object.material.id, textures[want].id, where);
+  assert.ok(hits[0].face.normal.y > 0.921, where);
+  return hits[0].point.y;
+}
+function drive(x, z, angle) {
+  const car = { x, z, y: groundY(x, z), angle, length: 4.76 };
+  assert.ok(clearRoad(car, world.walls), "obstruction at " + x + ", " + z);
+  check(x, z);
+}
+test("Ring Road traffic and the outside wheels of both bus lanes stay on asphalt from Fed to Health", () => {
+  const road = ringRoad();
+  const start = road.locate(-175.8, -355.4).s,
+    end = road.locate(-16, -374.54).s;
+  assert.ok(end - start > 160 && end - start < 172);
+  for (let u = start + 0.27; u < end; u += 1.67) {
+    const { x, z, tx, tz } = road.point(u);
+    for (const side of [-1, 1]) {
+      const d = laneOffset * side;
+      drive(x + d * tz, z - d * tx, Math.atan2(tx, tz));
+      const e = (laneOffset + 1.182) * side;
+      check(x + e * tz, z - e * tx);
+    }
+  }
+});
+test("Both sides of the permit reader and both visitor entrances admit a car", () => {
+  for (const x of [-87.885, -83.829]) {
+    for (let z = -413.24; z < -342.97; z += 1.019)
+      drive(x, z, x < -85 ? 0 : Math.PI);
+  }
+  for (const [x, z, a] of [
+    [-153.412, -298.646, 1.566],
+    [-168.356, -298.742, 1.57],
+    [-186.37, -298.036, 1.568],
+    [-197.341, -292.192, 0.321],
+    [-196.416, -288.242, 0.107],
+    [-193.82, -282.216, 0.948],
+    [-187.646, -280.151, 1.579],
+    [-178.06, -283.915, 1.989],
+    [-168.44, -284.101, 1.674],
+    [-155.167, -287.233, 2.274],
+    [-152.358, -291.175, 2.931],
+  ])
+    drive(x, z, a);
+});
+test("M, R, the western steps and the University Club meet the correct surfaces", () => {
+  for (const [x, z, want] of [
+    [-92.29, -298.455],
+    [-77.42, -299.681],
+    [-99.618, -316.79],
+    [-125.433, -335.112],
+    [-104.211, -408.246],
+    [-48.66, -397.901],
+    [-110.302, -392.124],
+    [-170.41, -280.655],
+    [-126.407, -324.728],
+    [-139.528, -307.431],
+    [-51.355, -308.952],
+    [-152.551, -311.673],
+    [-83.382, -391.507],
+    [-60.362, -343.517, "path"],
+    [-59.479, -355.645, "path"],
+    [-60.126, -366.104, "path"],
+    [-42.875, -368.779, "court"],
+    [-25.45, -369.106, "court"],
+    [-20.3, -367.51, "court"],
+    [-182.343, -274.818, "court"],
+    [-141.361, -278.95, "path"],
+    [-151.415, -361.282, "court"],
+    [-145.107, -375.429, "path"],
+  ])
+    check(x, z, want);
+});
+test("Fed ramp, Ring sidewalk, the Health forecourt and the west walk connect in both directions", () => {
+  const route = [
+    fed.point(43.436, -2.722),
+    fed.point(46.13, -2.722),
+    [-180.536, -357.348],
+    [-174.097, -349.287],
+    [-161.641, -356.329],
+    [-151.256, -361.419],
+    [-140.693, -365.105],
+    [-130.885, -367.726],
+    [-119.038, -369.456],
+    [-104.942, -369.908],
+    [-93.545, -369.866],
+    [-84.914, -369.864],
+    [-74.252, -369.814],
+    [-60.876, -369.731],
+    [-44.401, -369.597],
+    [-22.101, -369.229],
+    [-22.101, -362.681, 1.297],
+  ];
+  walkBothWays(world.walls, route, groundY(...route[0]));
+  walkBothWays(world.walls, [
+    [-59.297, -369.877],
+    [-59.221, -363.682],
+    [-59.221, -353.871],
+    [-59.154, -344.812],
+    [-59.22, -320.19],
+  ]);
+});
+test("Physical separators match the parking island, fieldstones and sign posts", () => {
+  for (const [x, z] of [
+    [-85.853, -400.071],
+    [-77.984, -392.132],
+    [-94.389, -389.672],
+    [-96.073, -365.531],
+    [-56.541, -366.416],
+    [-80.811, -366.362],
+    [-53.672, -383.701],
+  ]) {
+    assert.ok(
+      world.walls.blocked({ x, z, y: groundY(x, z) }, 0.315),
+      [x, z].join(", "),
+    );
+  }
+});

@@ -4,6 +4,8 @@ import { e2Ground, e2Grade, joinEngineering } from "./e2-grade.js";
 import { physicsYard } from "./physics-court.js";
 import { physicsGround, physicsGrade, joinPhysics } from "./physics-grade.js";
 import { universityLane } from "./plaza-approach";
+import { northCut, northGrade, northTerrain } from "./north-grade.js";
+import { courtAtHealth, northPath, northLighting, northArc } from "./north-ring.js";
 import { terminalLot, terminalLight } from "./terminal-parking.js";
 import { onRingRoad } from "./ring-road.js";
 import { trailEntrance } from "./ring-trail";
@@ -91,7 +93,7 @@ function road(b, p, t) {
   for (let i = 1; i < p.length; i++) {
     if (onRingRoad(t, p, i) || pacPath(t,p,i) || parkReplaces(t,p,i)) continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
-    if (healthPath(t, p, i)) continue;
+    if (healthPath(t, p, i) || northPath(t, p, i)) continue;
     if (
       (t === "cycleway" || t === "footway") &&
       p[i][0] < -75 &&
@@ -409,6 +411,7 @@ export function outdoors(data) {
       joinPhysics(joinEngineering(scienceCut(eastCut))),
       basementCut,
       hallmanCut,
+      northCut,
       apronCut,
       shore,
       qBasement,
@@ -430,8 +433,10 @@ export function outdoors(data) {
   pacGrounds(b, tx, data);
   gatheringGrounds(b, data);
   healthGrounds(b, tx);
+  northTerrain(b, tx);
+  northArc(b, data);
   for (const p of data.lots)
-    if (p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p)) drape(b, p, 0.006, tx.road);
+    if (p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(b, p, 0.006, tx.road);
   for (const [t, p] of data.paths) road(b, p, t);
   drape(
     b,
@@ -462,7 +467,7 @@ export function outdoors(data) {
     bench(b, x, z);
   }
   for (const [x, z] of data.lights) {
-    if (terminalLight(x, z)) continue;
+    if (terminalLight(x, z) || northLighting(x, z)) continue;
     // Ring Road's crook lamps sit behind the galvanized panels.
     if (
       (x === 295.01 && z === -104.05) ||
@@ -582,6 +587,7 @@ export function forest(world, data, models) {
               e2Grade(x, z) ??
               couttsGrade(x, z) ??
               pacGrade(x, z) ??
+              northGrade(x, z) ??
               healthGrade(x, z) ??
               westGrade(x, z) ??
               scienceGrade(x, z) ??

@@ -1,0 +1,30 @@
+# North Ring Road
+
+## Federation Hall to Health
+
+The west approach starts at the end of the Federation Hall ramp, rounds the hill to a four-way meeting of Ring Road and the M and R drives, and meets the existing Health Expansion entrance. The street, sidewalk, campus drive and lot interiors use separate boundaries. The same graded surfaces carry the moving player, parked vehicle tyres, drain grates and paint.
+
+### Plan and ground checks
+
+- The existing sections in the [UW Campus Plan, pages 67–72](https://uwaterloo.ca/campus-plan/sites/default/files/uploads/documents/2026-03-06-uw-campus-plan-final-aoda_compressed_revised.pdf#page=67) distinguish the two sides of the street. Near the lots, the 2024 curb traces give a carriageway around 8.6 m wide and a roughly 2.9 m south walk. The wider road diets in the proposed sections were excluded.
+- [City of Waterloo spring 2024 imagery, layer 44](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44) was registered in NAD83 UTM zone 17N and checked against the [oblique M view](https://earth.google.com/web/@43.47347915,-80.54733214,340a,195d,35y,333.43h,18t,0r) and [Columbia Street approach](https://earth.google.com/web/@43.47405467,-80.54594513,340a,205d,35y,333.43h,0t,0r). This fixes the unequal driveway corners, east and west rows of side-facing stalls, western double row in M, exposed service apron, loop and planting islands. Rows obscured by cars use the pitch of adjacent visible lines. Stall counts are visual estimates.
+- The [university map](https://uwaterloo.ca/about/sites/default/files/uploads/documents/fp3574-2025-campusmap-padded-tearoff_lr-final-ua.pdf#page=1), [Health visitor directions](https://uwaterloo.ca/health/visit-faculty-health) and [transportation lot list](https://uwaterloo.ca/sustainable-transportation/lots-and-rates) corroborate the visitor and permit entrances and separate University Club parking.
+- Street-level checks covered the [two Fed walks](https://www.google.com/maps/@?api=1&map_action=pano&pano=eTFp5ewfs4LHxi41KhEwTg&heading=45&pitch=-8&fov=75), [hydrant and block pavers](https://www.google.com/maps/@?api=1&map_action=pano&pano=DvcXomwzzHj58asnnH5O9g&heading=196.71&pitch=-10&fov=75), [M pylon and swing gates](https://www.google.com/maps/@?api=1&map_action=pano&pano=a0NwiRLze-nZM4DLwFH_LQ&heading=149.36&pitch=-8&fov=75), [R reader and rough stone blocks](https://www.google.com/maps/@?api=1&map_action=pano&pano=a0NwiRLze-nZM4DLwFH_LQ&heading=340.19&pitch=-6&fov=75), [Ring Road direction board](https://www.google.com/maps/@?api=1&map_action=pano&pano=a0NwiRLze-nZM4DLwFH_LQ&heading=78.76&pitch=1&fov=11) and [lamp brackets](https://www.google.com/maps/@?api=1&map_action=pano&pano=av_kyAl9gAh0_yjK8ffo1Q&heading=73.87&pitch=-9&fov=75). These were local visual references. Geometry, lettering and markings are authored separately. The photographed R gate shows a full lot. In game the arms stay raised and there is no permit or payment simulation.
+
+### Vertical registration
+
+[NRCan 2018 Lake Erie lidar](https://open.canada.ca/data/en/dataset/7069387e-9986-4297-9f55-0288e9676947) was sampled around the pavement, verges and car parks. The first two rows below are readings and approximate offsets in metres above the game's Davis datum of 333.68 m. The last row is the resulting game height at the pavement, before the 14 mm asphalt finish. Local offsets preserve the existing building thresholds.
+
+| Station in campus metres  | Fed ramp | West of M | R bend | M drive | Health walk | Eastern tie |
+| ------------------------- | -------: | --------: | -----: | ------: | ----------: | ----------: |
+| Survey near centre line   |     8.05 |      7.58 |   6.81 |    6.06 |        5.69 |        5.17 |
+| Local offset subtracted   |     8.05 |      7.50 |   6.67 |    5.97 |        5.67 |        5.17 |
+| Approximate centre height |     0.00 |      0.08 |   0.14 |    0.09 |        0.02 |        0.00 |
+
+Use the individual cross sections in `src/north-grade.js` when extending the terrain. For a later campus-wide datum conversion, taper out the offset over M and R together with the Fed and Health thresholds. The current terrain preserves the surveyed hollows and bank directions with reduced relief at the transitions. The Columbia berm returns to the existing flat street. The PAC lawn previously protruded above the southern row of M. Its outer two stations now end at z −292.798.
+
+### Offline checks
+
+`test/north-ring.test.js` probes both traffic lanes and the outside bus wheel tracks, drives through the reader and around the club island, checks the southern stalls and walks the Fed–Health connection in both directions. Supplementary local geometry comparisons used the packed Fed, Health and Hallman shells. The flat-shaded inspection views omit legible sign textures, foliage and the gameplay lighting.
+
+The first sector's isolated geometry check counted 10,239 triangles, excluding existing tree assets and the five sign planes. It found no collapsed faces and no same-facing coplanar overlap above 0.00003 square metres at four-decimal plane precision. Using the grade breaks along each stripe instead of independently splitting both paint triangles, and omitting the road gutter from parking edges, saved 3,256 triangles on the pre-fixture geometry. Lighting, grates and signs reuse the campus materials and one 96 × 96 drain tile. No browser timing data was taken.
