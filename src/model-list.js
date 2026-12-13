@@ -30,6 +30,8 @@ export const models = {
   DWE: [272, 260],
   ION: [316.6, -120.01],
   "ION-Park": [588.44119, 560.86139],
+  EastPicnic: [876, 868],
+  Hilltop: [323, 845],
   WestFields: [112, 790],
   EastDiamonds: [738, 633],
   WestDiamonds: [479, 816],
