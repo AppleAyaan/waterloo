@@ -1,3 +1,4 @@
+import { fifthDoors } from "./mc-seminars.js";
 // MC 02, aligned to the door centres in the exterior mesh. +Z points to the
 // Rock Garden. A continuous walking surface follows the stair nosings.
 import { fourthDoors } from "./mc-four-floor.js";
@@ -71,6 +72,7 @@ export const baseDoors = [
   ...secondLabDoors,
   ...thirdLabDoors,
   ...fourthDoors,
+  ...fifthDoors,
   ...rakedDoors,
   {
     name: "1104",

@@ -79,7 +79,7 @@ function seating(b, r) {
   for (const { u, v } of roomSeats(r)) deskChair(b, u, v, r.loose);
 }
 
-export function deskChair(b, u, v, loose) {
+export function deskChair(b, u, v, loose, yaw = 0) {
   b.shape(
     moulded,
     u,
@@ -89,24 +89,26 @@ export function deskChair(b, u, v, loose) {
     1,
     1,
     loose ? 0x323234 : 0x1d1c1e,
-    0,
+    yaw,
     0,
     0,
     shellFinish,
   );
   if (loose) {
     // Slightly splayed square tube legs on the free-standing chairs.
+    const c = Math.cos(yaw),
+      sn = Math.sin(yaw);
     for (const dx of [-0.179, 0.179])
       for (const s of [-1, 1])
         b.box(
-          u + dx,
+          u + dx * c + s * 0.147 * sn,
           0.218,
-          v + s * 0.147,
+          v - dx * sn + s * 0.147 * c,
           0.026,
           0.43,
           0.029,
           ink,
-          0,
+          yaw,
           -s * 0.12,
         );
   } else {
@@ -479,7 +481,7 @@ export function registerClass(world, r, g) {
   g.rotation.y = r.frame.angle;
   g.position.set(x, r.y, z);
   g.userData.center = new Vector3(u, floor + 1.36, v);
-  g.userData.range = Math.hypot(r.width, r.depth) / 2 + 10;
+  g.userData.range = r.range ?? Math.hypot(r.width, r.depth) / 2 + 10;
   // A solid perimeter separates the upper rooms across the closed
   // office banks. Keep the opposite hallway, plus a full door swing on
   // the far side. The doors to 4059 and 4061 share a landing.

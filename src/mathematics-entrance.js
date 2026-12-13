@@ -1,3 +1,4 @@
+import { SphereGeometry } from "three";
 import { Build, textures as t } from "./build";
 import {
   pane,
@@ -25,6 +26,7 @@ const profiles = {
   "2068 B": { sill: 0.013, crown: 2.525, fire: true },
   1104: { sill: 0.012, crown: 2.459, fire: true },
   1091: { sill: 0.013, crown: 2.524, fire: true },
+  5801: { sill: 0.013, crown: 2.504, fire: true },
   4101: { sill: 0.013, crown: 2.504, fire: true },
   3080: { sill: 0.013, crown: 2.504, fire: true },
   "3080 B": { sill: 0.013, crown: 2.503, fire: true },
@@ -279,18 +281,84 @@ function screenLeaf(b, p, w, s) {
   exitBar(b, x, middle, w, s, -direction);
 }
 
+// The Tutte Room has two pairs of solid, almost black leaves with
+// polished round knobs and a green return just behind the dark jamb.
+const knob = new SphereGeometry(0.5, 8, 5);
+function tutteDoor(b, p, w, s) {
+  const x = (-s * w) / 2,
+    mid = (p.high + p.sill) / 2;
+  b.box(
+    x,
+    mid,
+    0,
+    w,
+    p.high - p.sill - 0.014,
+    0.047,
+    0x212022,
+    0,
+    0,
+    0,
+    t.painted,
+  );
+  if (s < 0) return;
+  const at = -s * (w - 0.083);
+  for (const edge of [-1, 1]) {
+    b.pole(
+      at,
+      1.019,
+      0.028 * edge,
+      0.092,
+      0.015,
+      0xb7b8b5,
+      0,
+      Math.PI / 2,
+      0,
+      t.zinc,
+    );
+    b.pole(
+      at,
+      1.019,
+      0.051 * edge,
+      0.035,
+      0.054,
+      0x8e918f,
+      0,
+      Math.PI / 2,
+      0,
+      t.zinc,
+    );
+    b.shape(
+      knob,
+      at,
+      1.019,
+      0.087 * edge,
+      0.068,
+      0.068,
+      0.061,
+      0xb0b0ab,
+      0,
+      0,
+      0,
+      t.zinc,
+    );
+  }
+}
+
 export function mathEntrance(pivot, d) {
-  const recipe = d.classroom
-    ? {
-        sill: 0.01,
-        crown: 2.266,
-        fire: true,
-        colour: 0xaca89f,
-        paint: d.classroom === "1085" ? 0x77302a : 0x383a40,
-      }
-    : d.meeting
-      ? { sill: 0.012, crown: 3.307, colour: 0x312e2c, meeting: d.meeting }
-      : profiles[d.name];
+  const tutte = d.classroom === "5501";
+  const recipe = tutte
+    ? { sill: 0.009, crown: 2.266, fire: true, colour: 0x2c2827 }
+    : d.classroom
+      ? {
+          sill: 0.01,
+          crown: 2.266,
+          fire: true,
+          colour: 0xaca89f,
+          paint: d.classroom === "1085" ? 0x77302a : 0x383a40,
+        }
+      : d.meeting
+        ? { sill: 0.012, crown: 3.307, colour: 0x312e2c, meeting: d.meeting }
+        : profiles[d.name];
   const profile = {
     colour: bronze,
     clear: d.clear ?? d.width - 0.128,
@@ -302,10 +370,25 @@ export function mathEntrance(pivot, d) {
   };
   const frame = new Build(Infinity);
   fixedFrame(frame, d, profile);
+  if (tutte) {
+    for (const side of [-1, 1]) {
+      frame.box(
+        side * (profile.clear / 2 + 0.021),
+        1.081,
+        0.071,
+        0.041,
+        2.142,
+        0.014,
+        0x827e34,
+      );
+    }
+    frame.box(0, 2.171, 0.078, profile.clear + 0.091, 0.075, 0.027, 0x827e34);
+  }
   pivot.add(frame.finish());
   return hingedLeaves(pivot, d, profile, (s, w) => {
     const b = new Build(Infinity);
-    if (profile.fire) stairLeaf(b, profile, w, s);
+    if (tutte) tutteDoor(b, profile, w, s);
+    else if (profile.fire) stairLeaf(b, profile, w, s);
     else screenLeaf(b, profile, w, s);
     hinges(b, s, profile.direction, profile.sill, profile.high, 0x77726a);
     return b.finish();

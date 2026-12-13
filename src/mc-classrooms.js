@@ -1,3 +1,4 @@
+import { fifthClasses, seminarSeats } from "./mc-seminars.js";
 import { fourthClasses, consulting, treadHeight } from "./mc-four-floor.js";
 import { mcGrid } from "./mc-grid.js";
 import { labSeats, secondLabs, thirdLabs, labs } from "./mc-lab-floor.js";
@@ -205,7 +206,13 @@ export const thirdLabDoors = thirdLabHeads.map((d) => {
   const [x, z] = mcGrid.point(d.x, d.z);
   return { ...d, x, z, angle: d.angle + mcGrid.angle };
 });
-const teachingSpaces = [...classrooms, ...labs, ...fourthClasses, consulting];
+const teachingSpaces = [
+  ...classrooms,
+  ...labs,
+  ...fourthClasses,
+  consulting,
+  ...fifthClasses,
+];
 
 export function classAt(x, z, y) {
   if (x < 19 || x > 99 || z < -151 || z > -54) return;
@@ -215,11 +222,16 @@ export function classAt(x, z, y) {
     if (Math.abs(y - room.y) > 0.58) continue;
     const [u, v] = room.frame.local(x, z);
     if (Math.abs(u) < room.width / 2 && v >= 0 && v <= room.depth) return room;
+    if (room.annex) {
+      const [l, r, n, s] = room.annex;
+      if (u >= l && u <= r && v >= n && v <= s) return room;
+    }
   }
 }
 
 export function roomSeats(room) {
   if (room.runs) return upperClassSeats(room);
+  if (room.table || room.benches) return seminarSeats(room);
   if (room.tiered) return theatreSeats(room);
   if (room.desks) return labSeats(room);
   const seats = [];

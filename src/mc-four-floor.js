@@ -1,6 +1,6 @@
 // MC 04. Dimensions in the orientation of the Facilities drawing. In
 // each teaching room z runs from the chalkboard towards the rear wall.
-import { fourth, mcGrid, mcRoom } from "./mc-grid.js";
+import { fourth, mcGrid, mcRoom, westLandings } from "./mc-grid.js";
 const { PI } = Math;
 const left = -PI / 2,
   right = PI / 2;
@@ -371,19 +371,7 @@ export function fourthGrade(x, z) {
   }
   return fourth;
 }
-fourthDoors.push({
-  name: "4101",
-  building: "MC",
-  internal: true,
-  x: 37.498,
-  z: -80.318,
-  y: fourth,
-  angle: PI,
-  width: 1.96,
-  clear: 1.857,
-  swing: -1,
-  storey: "4",
-});
+fourthDoors.push(westLandings[0]);
 
 // The CS Consulting Centre is a drop-in teaching space, separate from
 // the staff room behind the neighbouring door on 4134.

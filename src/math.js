@@ -1,3 +1,4 @@
+import { installFifth } from "./mc-fifth";
 import { installFourth } from "./mc-four";
 import { secondClasses, secondClassFinishes } from "./mc-second-classes";
 import { installClassrooms } from "./mc-teaching";
@@ -465,6 +466,7 @@ export function installMath(world, loadChairs, register) {
   const theatres = installTheatres(world);
   installLabs(world);
   installFourth(world);
+  installFifth(world);
   const span = new Build();
   bridgeAndStairs(span, world.walls);
   const link = span.finish();

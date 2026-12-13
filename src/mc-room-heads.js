@@ -70,6 +70,34 @@ export function classroomLintels(b, heads, base, top, paint) {
     b.box(...at(2.266 + cap / 2, 0), w, cap, 0.138, paint, a);
     b.box(...at(2.406, -0.105), 0.422, 0.215, 0.091, 0x4a4845, a);
     plaque(0, ...at(2.406, -0.158), 0.401, 0.184, a + PI);
+    if (d.classroom === "5501") {
+      // Faculty film, 309.3 s. The steel tag is left of the pair,
+      // at eye level on the room side of the deep reveals.
+      const offset = w / 2 + 0.31;
+      b.box(
+        x + 0.079,
+        1.333,
+        z + offset,
+        0.033,
+        0.123,
+        0.309,
+        0xaeadab,
+        a + PI / 2,
+        0,
+        0,
+        t.zinc,
+      );
+      plaque(
+        names.indexOf("MC  " + d.classroom),
+        x + 0.097,
+        1.338,
+        z + offset,
+        0.274,
+        0.103,
+        a,
+      );
+      continue;
+    }
     b.box(...at(2.415, 0.086), 0.546, 0.214, 0.044, 0xb4aea4, a, 0, 0, t.zinc);
     plaque(
       names.indexOf("MC  " + d.classroom),
