@@ -76,7 +76,11 @@ export function westTreads(b, f) {
       slope,
     );
   };
-  slant(0, -0.102, 0.205, width - 0.009, 0xc8c1b5);
+  // The slab thickness is normal to the incline. Allow for its vertical
+  // projection at the back of each tread, below the cast finish.
+  const slab = 0.205;
+  const depth = (slab / 2 + 0.008) / Math.cos(slope);
+  slant(0, -depth, slab, width - 0.009, 0xc8c1b5);
   // Negative offset is always the wall side in this switchback.
   slant(-half + 0.029, 0.927, 0.146, 0.084, oak);
   slant(-half - 0.063, 0.072, 0.217, 0.174, iron);

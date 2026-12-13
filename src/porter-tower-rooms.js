@@ -224,7 +224,7 @@ function devitt(b, h) {
     b.walls.add(p, q, 0.039, false);
     top(b, p, q, u, v, 0.832, cap);
     quad(b, p, q, 0.001, 0.11, ledge);
-    quad(b, p, q, 0.092, 0.813, casework);
+    quad(b, p, q, 0.11, 0.795, casework);
     for (const [y, m] of [
       [0.106, 0.25],
       [0.455, 0.501],
@@ -248,7 +248,10 @@ function devitt(b, h) {
     offset = end;
   }
   quad(b, shelves[0], front[1], 0.007, 0.831, casework);
-  quad(b, front.at(-1), shelves.at(-1), 0.007, 0.831, casework);
+  // Terminate the end panel against the wall and its wider base.
+  const [x, z] = front.at(-1);
+  quad(b, [x + 0.0865, z], shelves.at(-1), 0.007, 0.142, casework);
+  quad(b, [x + 0.073, z], shelves.at(-1), 0.142, 0.831, casework);
   b.pole(56.911, 0.356, 186.571, 0.376, 0.691, 0x403733);
   b.pole(56.911, 0.743, 186.571, 0.389, 0.101, 0x504641);
   b.pole(56.911, 0.791, 186.571, 0.288, 0.014, 0x292322);

@@ -585,7 +585,7 @@ function stair(b, tx, [left, right, north, south, y0, y1, count]) {
       Math.abs(rise),
       tx.stone,
     );
-    const [x, z] = point((left + right) / 2, end + (rise > 0 ? 0.023 : -0.023));
+    const [x, z] = point((left + right) / 2, end + (rise > 0 ? 0.016 : -0.016));
     b.box(x, h + 0.004, z, right - left - 0.022, 0.012, 0.047, 0xc0b5a2, angle);
   }
   for (const u of [left + 0.091, right - 0.091])

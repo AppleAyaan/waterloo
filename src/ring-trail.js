@@ -146,8 +146,8 @@ export function trailEntrance(b, data) {
         sign === 1 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2],
       );
     }
-    b.box(a, (bottom + start) / 2, z, 0.033, start - bottom, w, concrete);
-    b.box(c, (bottom + end) / 2, z, 0.033, end - bottom, w, concrete);
+    b.box(a, (bottom + start) / 2, z, 0.033, start - bottom, w + 0.018, concrete);
+    b.box(c, (bottom + end) / 2, z, 0.033, end - bottom, w + 0.018, concrete);
     b.box(
       (a + c) / 2,
       (start + end) / 2,

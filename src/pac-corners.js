@@ -144,7 +144,7 @@ function upperPassage(b,walls,site,m) {
 function linkGuard(b,walls,[left,right],dx,dz) {
  const [u,v]=left.at(left.run,0), [x,z]=right.at(right.run,0);
  const p=[u,v+dz*(left.width*.5-.026)],q=[x+dx*(right.width*.5-.026),z];
- b.line(p,q,high+.321,.186,1.243,ash);
+ b.line(p,q,high+.303,.186,1.206,ash);
  b.line(p,q,high+.954,.207,.096,wood,maple());
  floorWalls(walls.between(high-.271,high+1.163),pacFrame).add(p,q,.075);
 }
@@ -217,7 +217,7 @@ function drinkMachine(b,layer,x,v,a,paint,snacks=false){
 function northWalls(b,walls){
  const l=storey(b,walls,low,.397,concrete),h=storey(b,walls,main,3.492,ash);
  // Return around the recess at 1919 up to the start of the pool hall.
- l.run([-15.86,-22.219],[-15.86,-24.638],[-17.108,-24.638],[-17.108,-29.788],[-18.837,-29.788],[-18.837,-24.227],[-19.144,-24.241]);
+ l.run([-15.86,-22.207],[-15.86,-24.638],[-17.108,-24.638],[-17.108,-29.788],[-18.837,-29.788],[-18.837,-24.227],[-19.144,-24.241]);
  l.run([-22.233,-20.825],[-21.623,-20.177],[-21.623,-19.706],[-27.74,-19.706],[-27.74,-20.967],[-29.785,-20.967],[-29.785,-17.616],[-21.112,-17.616]);
  // Vending alcove and changing-room return in the 2020 North film.
  drinkMachine(b,l.layer,-17.963,-29.263,0,0x3d444c);

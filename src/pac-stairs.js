@@ -5,6 +5,8 @@ const steel=0xaba8a0;
 
 export function stairs(b,f,colour=0x58585a,edge=0xbebdb8) {
   const {steps,width,angle,landing,start,run}=f;
+  // Seat the risers between the stringers, leaving a small nosing overhang.
+  const tread=width-.018;
   const dx=(run-landing)/steps;
   const halfway=steps/2;
   for(let i=0;i<steps;i++){
@@ -13,13 +15,13 @@ export function stairs(b,f,colour=0x58585a,edge=0xbebdb8) {
     const lower=f.surface(u);
     const [x,z]=f.at(u+dx*.5,0);
     const [a,c]=f.at(u+.022,0);
-    b.box(x,(lower+y)/2-.058,z,dx,y-lower+.116,width,colour,angle);
+    b.box(x,(lower+y)/2-.058,z,dx,y-lower+.116,tread,colour,angle);
     b.box(a,y+.002,c,.044,.006,width-.009,edge,angle,0,0,t.zinc);
     b.box(a-.0237*Math.cos(angle),y-.017,c+.0237*Math.sin(angle),.006,.029,width-.01,edge,angle,0,0,t.zinc);
   }
   if (landing>0) {
     const [x,z]=f.at(run*.5,0);
-    b.box(x,f.surface(start)-.135,z,landing,.27,width,colour,angle);
+    b.box(x,f.surface(start)-.135,z,landing,.27,tread,colour,angle);
   }
   for(const [u,end] of landing>0 ? [[0,start],[start+landing,run]]:[[0,run]]) {
     const [x,z]=f.at((u+end)/2,0);
