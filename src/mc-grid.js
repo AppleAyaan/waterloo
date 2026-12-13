@@ -7,6 +7,7 @@ export const mcRoom = (u, v, angle = 0) =>
   axes(...mcGrid.point(u, v), mcGrid.angle + angle);
 export const fourth = 10.16;
 export const fifth = 13.98;
+export const sixth = 17.8;
 
 // Each landing has a different jamb. The uppermost level closes the
 // outgoing flight with a low parapet.
@@ -21,6 +22,7 @@ export const westLandings = [
     hinge: -1,
     single: true,
   },
+  { name: "6801", y: sixth, x: 36.776, width: 1.96, clear: 1.857 },
 ].map((d) => ({
   ...d,
   building: "MC",

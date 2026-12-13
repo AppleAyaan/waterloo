@@ -1,6 +1,6 @@
 // Teaching rooms round the MC courtyard. Centre lines and jambs from
 // the December 2023 plan. The east stairs are at the top of the drawing.
-import { mcGrid, mcRoom, fifth, westLandings } from "./mc-grid.js";
+import { mcGrid, mcRoom, fifth, sixth, westLandings } from "./mc-grid.js";
 const PI = Math.PI;
 const left = -PI / 2,
   right = PI / 2;
@@ -212,3 +212,77 @@ export const fifthHeads = seminarHeads(fifth, [
 ]);
 export const fifthDoors = fifthHeads.map(worldHead);
 fifthDoors.push(westLandings[1]);
+
+// MC 06, May 2023. The 6029 desks sit between two side aisles at
+// the rear doors, while 6460 has a group of three either side of
+// a central passage. 6483 faces across the short dimension.
+export const sixthClasses = [
+  {
+    number: "6029",
+    frame: mcRoom(-34.545, -2.142),
+    width: 5.849,
+    depth: 9.682,
+    luminaires: [1.221, 3.628, 6.052, 8.442],
+    runs: [2.273, 3.297, 4.321, 5.345, 6.369, 7.393].map((v) => [
+      v,
+      -1.917,
+      1.917,
+      5,
+    ]),
+    loose: true,
+    split: 2,
+  },
+  {
+    number: "6201",
+    frame: mcRoom(24.229, 12.133),
+    width: 4.858,
+    depth: 6.314,
+    luminaires: [1.538, 4.778],
+    table: [0, 3.199, 1.416, 3.129, 1, 4, 1, 4],
+  },
+  {
+    number: "6460",
+    frame: mcRoom(3.368, -21.667),
+    width: 7.848,
+    depth: 7.54,
+    luminaires: [1.289, 3.774, 6.265],
+    runs: [1.797, 2.832, 3.867, 4.902, 5.937].flatMap((v) => [
+      [v, -2.886, -0.636, 3],
+      [v, 0.636, 2.886, 3],
+    ]),
+    loose: true,
+  },
+  {
+    number: "6483",
+    frame: mcRoom(-19.5, -8.537, left),
+    width: 6.134,
+    depth: 5.768,
+    luminaires: [1.47, 4.287],
+    runs: [1.638, 2.692, 3.746].map((v) => [v, -1.919, 1.919, 5]),
+    loose: true,
+    split: 3,
+  },
+  {
+    number: "6487",
+    frame: mcRoom(-26.916, -11.164),
+    width: 3.103,
+    depth: 5.627,
+    luminaires: [1.445, 4.194],
+    // The department's own tutorial-room schedule lists five places
+    // and two tables, with no AV. Keep more space on the entrance side.
+    table: [0.366, 2.858, 0.768, 2.42, 0, 2, 1, 2],
+    pieces: 2,
+  },
+];
+for (const r of sixthClasses) r.y = sixth;
+export const sixthHeads = seminarHeads(sixth, [
+  ["6029", "6835", -37.518, 7.005, left, 1.071, 1, -1],
+  ["6029", "6831", -31.555, 7.005, right, 1.071, -1, -1],
+  ["6201", "6818", 26.049, 18.494, 0, 1.024, 1, -1],
+  ["6460", "6824 north", 0.054, -14.079, 0, 1.023, -1, -1],
+  ["6460", "6824 south", 6.69, -14.079, 0, 1.007, 1, -1],
+  ["6483", "6824", -23.935, -11.726, PI, 1.007, 1, -1],
+  ["6487", "6831", -28.525, -10.316, left, 1.696, 0, -1],
+]);
+export const sixthDoors = sixthHeads.map(worldHead);
+sixthDoors.push(westLandings[2]);

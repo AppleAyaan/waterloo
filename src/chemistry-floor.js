@@ -1,5 +1,6 @@
 import { flight, stairEdges } from "./levels.js";
 import { first } from "./mc-floor.js";
+import { onAcademicFloor } from "./math-link.js";
 import { chemistryGrade, lectureCorner } from "./chemistry-grade.js";
 
 export const chemistryLevels = [-6.492, -2.546, 1.514, 5.53];
@@ -283,6 +284,9 @@ export function chemistryY(x, z, y = 0) {
   // Tie the high landing at the road to the low entrance court.
   if (x >= 163.93 && x <= 167.83 && z >= -58.729 && z <= -55.884)
     return laneSteps.surface(x - 163.93);
+  // The upper MC office ring projects over the paved lane to C2.
+  // Only the surface below that floor should inherit this grade.
+  if (onAcademicFloor(x, z, y)) return;
   return chemistryGrade(x, z);
 }
 export function chemistryLabel(x, z, y) {

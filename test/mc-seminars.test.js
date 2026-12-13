@@ -4,10 +4,18 @@ import { Raycaster, Vector3 } from "three";
 import { offlineWorld } from "../scripts/offline-world.mjs";
 import { indexRoutes } from "../scripts/route-geometry.js";
 import { upperLabel, mathUpperHeight } from "../src/math-link.js";
-import { fourth, fifth, mcGrid } from "../src/mc-grid.js";
-import { fifthClasses, fifthDoors, tutte } from "../src/mc-seminars.js";
+import { fourth, fifth, sixth, mcGrid } from "../src/mc-grid.js";
+import {
+  fifthClasses,
+  fifthDoors,
+  sixthClasses,
+  sixthDoors,
+  tutte,
+} from "../src/mc-seminars.js";
 import { mcSeatNear, roomSeats } from "../src/mc-classrooms.js";
 import { walkBothWays } from "./walk.js";
+import { groundY } from "../src/motion.js";
+import { chemistryGrade } from "../src/chemistry-grade.js";
 
 const { world, doors } = await offlineWorld({ withBuildings: ["MC"] });
 const { walls } = world;
@@ -16,8 +24,9 @@ const groups = [
   "MC 04",
   "MC bridge",
   "MC 05",
+  "MC 06",
   "MC Fifth court",
-  ...fifthClasses.map((r) => "MC " + r.number),
+  ...[...fifthClasses, ...sixthClasses].map((r) => "MC " + r.number),
 ].map((name) => world.group.getObjectByName(name));
 const index = indexRoutes(world.group);
 function unobstructed(a, b, label, opaque = groups) {
@@ -145,7 +154,133 @@ test("MC 05 5814 and 5816 cross the short 5817 wing, then 5201A reaches the back
   );
 });
 
-for (const d of fifthDoors) {
+test("MC 05 west switchback arrives at the double leaves of 6801", () => {
+  const middle = (fifth + sixth) / 2;
+  walkBothWays(
+    walls,
+    [
+      [37.131, -81.404, fifth],
+      [37.131, -79.382],
+      [37.624, -76.627],
+      [35.71, -76.627],
+      [32.95, -76.627],
+      [31.638, -76.627, middle],
+      [31.638, -79.081, middle],
+      [35.84, -79.081, sixth],
+      [36.776, -79.081],
+      [36.776, -81.213, sixth],
+    ],
+    fifth,
+    doors,
+  );
+  for (const h of [0.297, 1.334, 1.961]) {
+    for (const z of [-76.627, -79.081]) {
+      const y = z === -76.627 ? fifth : sixth;
+      unobstructed(
+        new Vector3(35.71, y + h, z),
+        new Vector3(32.99, middle + h, z),
+        "6801 flight",
+      );
+    }
+  }
+});
+test("MC 06 office ring from 6802 via the narrow 6827 and back to 6818", () => {
+  walkBothWays(
+    walls,
+    plan(
+      [18.575, 31.266],
+      [18.575, 30.281],
+      [20.334, 30.281],
+      [20.334, 13.731],
+      [-11.362, 13.731],
+      [-11.362, 5.784],
+      [-5.98, 5.784],
+      [-5.98, -4.843],
+      [-11.362, -4.843],
+      [-11.362, -12.837],
+      [20.756, -12.837],
+      [20.756, 19.382],
+      [26.028, 19.382],
+      [26.028, 17.651],
+    ),
+    sixth,
+    doors,
+  );
+});
+test("MC 6822 passes above the C2 service grade without a drop to ground", () => {
+  const [x, z] = mcGrid.point(11.687, -25.248);
+  const lane = chemistryGrade(x, z);
+  assert.ok(Number.isFinite(lane));
+  assert.equal(groundY(x, z, lane), lane);
+  for (const floor of [fourth, fifth, sixth])
+    assert.equal(groundY(x, z, floor), floor);
+});
+
+test("MC 06 top lift lobby via 6822, the 6337 return and 6460", () => {
+  walkBothWays(
+    walls,
+    plan(
+      [-33.147, -31.097],
+      [-30.011, -31.097],
+      [-30.011, -25.116],
+      [11.687, -25.116],
+      [11.687, -18.521],
+      [9.872, -18.521],
+      [9.872, -12.887],
+      [6.691, -12.887],
+      [6.691, -15.519],
+    ),
+    sixth,
+    doors,
+  );
+});
+test("MC 06 cross between 6831 and 6835 through the two rear doors of 6029", () => {
+  walkBothWays(
+    walls,
+    plan(
+      [-30.083, -22.199],
+      [-30.083, 7.017],
+      [-38.332, 7.017],
+      [-38.332, 11.654],
+      [-29.942, 11.654],
+      [-29.942, 13.786],
+      [-27.137, 13.786],
+      [-27.137, 25.598],
+      [20.321, 25.598],
+    ),
+    sixth,
+    doors,
+  );
+});
+test("MC 06 round both office ends, clear of all four stair towers", () => {
+  const wings = plan(
+    [-37.587, 21.481],
+    [-38.267, 18.889],
+    [-38.268, -20.877],
+    [-37.96, -17.862],
+    [-30.18, -17.862],
+    [-30.18, -12.945],
+    [20.748, -12.945],
+    [20.748, -18.531],
+    [39.143, -18.531],
+    [39.143, 19.359],
+    [20.334, 19.359],
+    [20.334, 25.577],
+  );
+  walkBothWays(walls, wings, sixth, doors);
+  for (let k = 1; k < wings.length; k++) {
+    const [x, z] = wings[k - 1],
+      [x1, z1] = wings[k];
+    for (const h of [0.184, 1.391, 2.012])
+      unobstructed(
+        new Vector3(x, sixth + h, z),
+        new Vector3(x1, sixth + h, z1),
+        "06 wings " + k,
+      );
+  }
+});
+
+for (const d of [...fifthDoors, ...sixthDoors]) {
   const at = (n) => [d.x + Math.sin(d.angle) * n, d.z + Math.cos(d.angle) * n];
   const p = [at(0.938), at(0), at(-0.801)];
   test("MC " + d.name + " passage and headroom", () => {
@@ -166,8 +301,13 @@ const counts = {
   5501: 66,
   5437: 8,
   5459: 8,
+  6029: 30,
+  6201: 10,
+  6460: 30,
+  6483: 15,
+  6487: 5,
 };
-for (const r of fifthClasses) {
+for (const r of [...fifthClasses, ...sixthClasses]) {
   test("MC " + r.number + " inventory including usable aisle positions", () => {
     const seats = roomSeats(r);
     assert.equal(seats.length, counts[r.number]);

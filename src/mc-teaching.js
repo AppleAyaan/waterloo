@@ -289,7 +289,8 @@ function slate(lesson) {
 }
 export function board(b, x, length, live = false) {
   b.box(x, 1.502, 0.051, length, 1.493, 0.089, 0xaba99f);
-  if (live) {
+  if (typeof live === "function") live(b, x, length);
+  else if (live) {
     const l = x - length / 2 + 0.029,
       r = x + length / 2 - 0.029;
     b.face(
@@ -314,7 +315,7 @@ export function board(b, x, length, live = false) {
   b.box(x + 0.435, 0.79, 0.159, 0.078, 0.013, 0.014, 0xebe4dc);
 }
 
-export function screen(b, x, w, drop) {
+export function screen(b, x, w, drop, ceiling = 3.03) {
   b.box(x, 2.697, 0.163, w + 0.177, 0.141, 0.137, 0xdcd9ce);
   if (drop) {
     b.box(x, 2.632 - drop / 2, 0.171, w, drop, 0.022, ink);
@@ -322,7 +323,15 @@ export function screen(b, x, w, drop) {
   }
   b.box(x, 2.621 - drop, 0.168, w + 0.026, 0.043, 0.038, ink);
   b.box(x, 2.582 - drop, 0.17, 0.071, 0.047, 0.016, 0x3a3a36);
-  b.box(x - 0.035, 2.931, 4.41, 0.055, 0.198, 0.054, steel);
+  b.box(
+    x - 0.035,
+    (2.832 + ceiling) / 2,
+    4.41,
+    0.055,
+    ceiling - 2.832,
+    0.054,
+    steel,
+  );
   b.box(x - 0.035, 2.808, 4.41, 0.416, 0.132, 0.331, offwhite);
   b.box(x - 0.013, 2.792, 4.235, 0.342, 0.087, 0.024, 0x565751);
   b.pole(x + 0.085, 2.794, 4.214, 0.073, 0.039, 0x172435, 0, PI / 2);
