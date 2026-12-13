@@ -1,30 +1,42 @@
+import { gearDoors, gearWalls, gearLabel } from "./design-gear-floor.js";
+import { mmeDoors, mmeWalls, mmeLabel } from "./design-teach-floor.js";
 import { drawing, station, levels, rotation } from "./engineering-floor.js";
 import { flight, stairEdges } from "./levels.js";
 
-// E5 uses the same drawing grid as E7. The front steps and the four
-// sets of west doors lead into level 2, above the teams' vehicle bays.
+// The Facilities doors at 2809 occupy three unequal bays. The
+// E7 connection has four, with a deep pier between each two pairs.
 const [, lobby] = levels;
-const pair = (name, u, v, internal, east = false) => {
-  const [x, z] = station(u, v);
-  return {
-    building: "E5",
-    name,
-    x,
-    z,
-    y: lobby,
-    angle: ((east ? 1 : -1) * Math.PI) / 2 + rotation,
-    width: 24 * 0.07315,
-    internal,
-  };
-};
-export const westGates = [562, 591, 618, 652],
-  jointGates = [565, 597, 629, 661];
+export const westGates = [581.43, 619.76, 667.13],
+  insideGates = [581.281, 619.865, 667.403],
+  jointGates = [568.85, 600.88, 632.91, 664.96];
+const porch = [
+  ["West steps", 67.38, westGates, 1.882],
+  ["West lobby", 98.67, insideGates, 1.908],
+  ["Pitch and Event", 402.471, jointGates, 1.789],
+];
 export const e5Doors = [
-  ...westGates.flatMap((v) => [
-    pair("West steps", 68, v, false),
-    pair("West lobby", 98, v, true),
-  ]),
-  ...jointGates.map((v) => pair("Pitch and Event", 389, v, true, true)),
+  ...porch.flatMap(([name, u, centres, width]) =>
+    centres.map((v) => {
+      const [x, z] = station(u, v);
+      return {
+        building: "E5",
+        kind: "engineering-room",
+        concourse: true,
+        name,
+        x,
+        z,
+        y: lobby,
+        storey: 2,
+        angle: -Math.PI / 2 + rotation,
+        width,
+        clear: width - 0.134,
+        internal: u > 70,
+        swing: 1,
+      };
+    }),
+  ),
+  ...gearDoors,
+  ...mmeDoors,
 ];
 
 // All four black stairs rise to the east. Walk around the well to
@@ -48,6 +60,8 @@ export const blackStairs = levels
 export function e5Y(u, v, x, z, h) {
   if (u < 35 || u >= 436 || v < -66 || v > 1097 || h < levels[0] + 1.941)
     return;
+  // Over workbays 1102 and 1103 there is no floor at level 2.
+  if (v > 1009.296 && u < 231.414 && h < lobby + 1.94) return;
   if (v > 609 && v < 635 && u >= 172 && u <= 300) {
     for (const f of blackStairs) {
       const y = f.sample(x, z, h);
@@ -71,11 +85,12 @@ export function e5Walls(walls) {
     line(layer, [l, n, r, n, r, s, l, s, l, n], high);
   const post = (layer, u, v, r = 0.361) =>
     layer.add(station(u, v), station(u, v), r);
-  const bank = (u, n, s, centres) => {
+  const bank = (u, n, s, centres, width) => {
+    const half = width / 0.1463;
     let start = n;
     for (const v of centres) {
-      line(second, [u, start, u, v - 12]);
-      start = v + 12;
+      line(second, [u, start, u, v - half]);
+      start = v + half;
     }
     line(second, [u, start, u, s]);
   };
@@ -86,21 +101,33 @@ export function e5Walls(walls) {
     [35, 1097, 35, -66, 199, -66, 199, -263, 436, -263, 436, 1097, 35, 1097],
   );
   const second = walls.between(lobby - 0.88, lobby + 1.18);
-  line(second, [68, 547, 35, 547, 35, -66, 436, -66, 436, 549, 389, 549]);
-  line(second, [68, 668, 35, 668, 35, 1097, 436, 1097, 436, 687, 389, 687]);
-  post(second, 46, 635, 0.307);
-  bank(68, 547, 668, westGates);
-  bank(98, 547, 668, westGates);
-  bank(389, 549, 687, jointGates);
+  line(second, [67.38, 555, 35, 555, 35, -66, 436, -66, 436, 549, 389, 549]);
   line(
     second,
-    [98, 547, 235, 547, 235, 70, 268, 70, 268, 547, 389, 547, 389, 549],
+    [67.38, 686.012, 35, 686.012, 35, 1097, 436, 1097, 436, 687, 389, 687],
   );
-  line(second, [68, 668, 98, 668, 98, 687, 337, 687, 337, 1003, 35, 1003]);
-  line(second, [337, 1003, 337, 1045, 366, 1045, 366, 687, 389, 687]);
-  line(second, [35, 668, 35, 1003]);
-  // The southwest computer lab has separate doors off the lobby.
-  line(second, [98, 687, 35, 687]);
+  post(second, 45.714, 646.125, 0.305);
+  post(second, 425.465, 646.125, 0.339);
+  for (const [, u, centres, w] of porch) {
+    bank(
+      u,
+      u > 400 ? 549 : u < 70 ? 554.15 : 547.94,
+      u > 400 ? 686.51 : u < 70 ? 685.754 : 688.27,
+      centres,
+      w,
+    );
+  }
+  for (const v of [552.096, 584.869, 616.894, 648.933, 680.689])
+    line(second, [389.28, v, 400.142, v], true, 0.204);
+  line(
+    second,
+    [
+      67.38, 555, 67.38, 548, 98.67, 548, 98.67, 547, 235, 547, 235, 70, 268,
+      70, 268, 547, 389, 547, 389, 549,
+    ],
+  );
+  line(second, [67.38, 685.751, 67.38, 689.04, 98.67, 689.04]);
+  gearWalls(second);
   line(second, [173, 609, 254, 609, 254, 635, 173, 635], false);
   for (const u of [138, 333]) post(second, u, 648);
   for (const v of [73, 149, 230, 310, 390, 470, 546]) post(second, 235, v);
@@ -115,8 +142,8 @@ export function e5Walls(walls) {
     wall(366, 185, 436, 185, 436, 611);
     wall(366, 185, 366, 548, 436, 548);
     wall(366, 686, 436, 686, 436, 969, 366, 969, 366, 686);
-    wall(366, 1003, 436, 1003, 436, 1097, level === 3 ? 116 : 35, 1097);
-    if (level === 3) wall(62, 1097, 35, 1097);
+    wall(366, 1003, 436, 1003, 436, 1097, level === 3 ? 89.34 : 35, 1097);
+    if (level === 3) wall(35.51, 1097, 35, 1097);
     wall(35, 1097, 35, -66);
     if (level === 6) {
       wall(337, 42, 232, 42, 232, 153, 337, 153, 337, 42);
@@ -124,45 +151,20 @@ export function e5Walls(walls) {
       wall(35, 508, 198, 508, 198, -10, 232, -10, 232, 42);
       wall(35, 688, 107, 688, 107, 1042, 166, 1042, 166, 1003, 366, 1003);
       wall(135, 687, 337, 687, 337, 969, 135, 969, 135, 687);
-      post(floor, 46, 635);
+      post(floor, 45.714, 646.125, 0.305);
     } else {
       // The north window gallery serves the rooms above the loading dock.
       wall(35, 153, 107, 153, 107, -66);
       wall(366, -66, 366, -20, 135, -20, 135, 153, 337, 153, 337, 42);
       for (const u of [139, 235, 333]) post(floor, u, -57);
       wall(35, 185, 107, 185, 107, 552, 35, 552);
-      wall(135, 185, 337, 185, 337, 549, 135, 549, 135, 185);
       if (level === 3) {
-        // The third-floor lobby has a wide south passage to the bridge.
-        wall(
-          107,
-          1097,
-          107,
-          793,
-          135,
-          793,
-          135,
-          687,
-          337,
-          687,
-          337,
-          1003,
-          366,
-          1003,
-        );
-        for (const [a, b] of [
-          [705, 742],
-          [794, 829],
-          [844, 875],
-          [906, 949],
-          [962, 998],
-          [1015, 1058],
-        ]) {
-          barrier(floor, 39, 52, a, b);
-        }
-        wall(70, 691, 98, 691);
-        post(floor, 46, 635);
-        for (const v of [767, 887, 1087]) post(floor, 46, v);
+        // Mechanical and Mechatronics. The north classroom pair opens into
+        // its own recess in 3809. The narrower part of 3812 runs past E3.
+        wall(337, 437, 337, 185, 135, 185, 135, 549, 236, 549);
+        wall(135, 793, 135, 687, 337, 687, 337, 793);
+        mmeWalls(floor);
+        post(floor, 45.714, 646.125, 0.305);
         for (const r of [
           [46, 98, 554, 569],
           [44, 58, 571, 613],
@@ -171,15 +173,22 @@ export function e5Walls(walls) {
         ])
           barrier(floor, ...r);
       } else {
+        wall(135, 185, 337, 185, 337, 549, 135, 549, 135, 185);
         wall(35, 552, 107, 552, 107, 1040, 366, 1040, 366, 1003);
         wall(135, 687, 337, 687, 337, 1009, 135, 1009, 135, 687);
       }
     }
     // Glass edges and portals between the black stair and the lift core.
-    line(floor, [136, 608, 136, 548, 336, 548, 336, 608], false);
+    if (level === 3)
+      line(
+        floor,
+        [136, 608, 136, 548, 236, 548, 236, 554.73, 336, 554.73, 336, 608],
+        false,
+      );
+    else line(floor, [136, 608, 136, 548, 336, 548, 336, 608], false);
     line(floor, [136, 636, 136, 649, 336, 649, 336, 636], false);
     for (const u of [138, 333]) {
-      post(floor, u, 548);
+      post(floor, u, level === 3 && u === 333 ? 554.73 : 548);
       post(floor, u, 648);
     }
     for (const v of [609, 635]) {
@@ -196,15 +205,20 @@ export function e5Location(x, z, y) {
     return "";
   const [u, v] = drawing(x, z);
   if (e5Y(u, v, x, z, y) === undefined) return "";
-  if (u < 68 && v >= 547 && v <= 668 && y < lobby + 0.88)
+  if (u < 67.38 && v >= 547 && v <= 687 && y < lobby + 0.88)
     return "E5 · West steps";
   const n = Math.max(2, Math.min(6, Math.round((y - levels[0]) / 4.33) + 1));
   if (Math.abs(y - levels[n - 1]) > 0.092) return "E5 · Black stair";
   if (n === 2) {
     if (v < 547) return "E5 · Sedra Student Design Centre";
-    if (u < 98) return "E5 · West vestibule";
-    if (u > 389) return "E5 – E7 · Level 2";
+    if (v >= 687) return gearLabel(u, v);
+    if (u < 98.67) return "E5 · West vestibule";
+    if (u > 402.471) return "E5 – E7 · Level 2";
     return "E5 · Design Centre overlook";
+  }
+  if (n === 3) {
+    const room = mmeLabel(u, v);
+    if (room) return room;
   }
   if (n === 3 && u < 112)
     return v > 691

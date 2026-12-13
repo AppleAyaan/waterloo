@@ -705,7 +705,7 @@ const tim = shop(
 );
 const davisTim = {
   ...tim,
-  subtitle: "Davis Centre · Coffee & baked goods",
+  subtitle: "Coffee & baked goods",
   menu: [
     ...tim.menu.map((item, i) => ({
       ...item,
@@ -936,7 +936,7 @@ export const outlets = {
       "452555",
       "ead1ff",
       "Chocolate doughnut",
-      "EngSoc · E7 1416",
+      "EngSoc",
     ),
   ],
   CPH: [

@@ -1,0 +1,335 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { Raycaster, Vector3 } from "three";
+import { northBays } from "../src/north-bays.js";
+import { groundY } from "../src/motion.js";
+import { clearRoad } from "../src/driving.js";
+import { laneOffset, ringRoad } from "../src/traffic.js";
+import { fed } from "../src/federation-floor.js";
+import { offlineWorld } from "../scripts/offline-world.mjs";
+import { walkBothWays } from "./walk.js";
+
+const { world, textures, doors } = await offlineWorld({
+  withCars: true,
+  withBuildings: ["LHI", "AHS", "BMH"],
+});
+world.group.updateMatrixWorld(true);
+const surfaces = [textures.road, textures.path, textures.court];
+const paved = world.group.children.filter(
+  (m) => m.isMesh && !m.isInstancedMesh && surfaces.includes(m.material),
+);
+const ray = new Raycaster(new Vector3(), new Vector3(0, -1, 0), 0, 0.34);
+function check(x, z, want = "road") {
+  const where = [x, z].map((v) => v.toFixed(3)).join(", ");
+  const y = groundY(x, z);
+  ray.ray.origin.set(x, y + 0.183, z);
+  const hits = ray
+    .intersectObjects(paved, false)
+    .filter((hit) => Math.abs(hit.point.y - y) < 0.078);
+  assert.equal(hits.length, 1, where);
+  assert.equal(hits[0].object.material.id, textures[want].id, where);
+  assert.ok(hits[0].face.normal.y > 0.921, where);
+  return hits[0].point.y;
+}
+function drive(x, z, angle) {
+  const car = { x, z, y: groundY(x, z), angle, length: 4.76 };
+  assert.ok(clearRoad(car, world.walls), "obstruction at " + x + ", " + z);
+  check(x, z);
+}
+test("Ring Road traffic and the outside wheels of both bus lanes stay on asphalt from Fed to Health", () => {
+  const road = ringRoad();
+  const start = road.locate(-175.8, -355.4).s,
+    end = road.locate(-16, -374.54).s;
+  assert.ok(end - start > 160 && end - start < 172);
+  for (let u = start + 0.27; u < end; u += 1.67) {
+    const { x, z, tx, tz } = road.point(u);
+    for (const side of [-1, 1]) {
+      const d = laneOffset * side;
+      drive(x + d * tz, z - d * tx, Math.atan2(tx, tz));
+      const e = (laneOffset + 1.182) * side;
+      check(x + e * tz, z - e * tx);
+    }
+  }
+});
+test("Both sides of the permit reader and both visitor entrances admit a car", () => {
+  for (const x of [-87.885, -83.829]) {
+    for (let z = -413.24; z < -342.97; z += 1.019)
+      drive(x, z, x < -85 ? 0 : Math.PI);
+  }
+  for (const [x, z, a] of [
+    [-153.412, -298.646, 1.566],
+    [-168.356, -298.742, 1.57],
+    [-186.37, -298.036, 1.568],
+    [-197.341, -292.192, 0.321],
+    [-196.416, -288.242, 0.107],
+    [-193.82, -282.216, 0.948],
+    [-187.646, -280.151, 1.579],
+    [-178.06, -283.915, 1.989],
+    [-168.44, -284.101, 1.674],
+    [-155.167, -287.233, 2.274],
+    [-152.358, -291.175, 2.931],
+  ])
+    drive(x, z, a);
+});
+test("M, R, the western steps and the University Club meet the correct surfaces", () => {
+  for (const [x, z, want] of [
+    [-92.29, -298.455],
+    [-77.42, -299.681],
+    [-99.618, -316.79],
+    [-125.433, -335.112],
+    [-104.211, -408.246],
+    [-48.66, -397.901],
+    [-110.302, -392.124],
+    [-170.41, -280.655],
+    [-126.407, -324.728],
+    [-139.528, -307.431],
+    [-51.355, -308.952],
+    [-152.551, -311.673],
+    [-83.382, -391.507],
+    [-60.362, -343.517, "path"],
+    [-59.479, -355.645, "path"],
+    [-60.126, -366.104, "path"],
+    [-42.875, -368.779, "court"],
+    [-25.45, -369.106, "court"],
+    [-20.3, -367.51, "court"],
+    [-182.343, -274.818, "court"],
+    [-141.361, -278.95, "path"],
+    [-151.415, -361.282, "court"],
+    [-145.107, -375.429, "path"],
+  ])
+    check(x, z, want);
+});
+test("Fed ramp, Ring sidewalk, the Health forecourt and the west walk connect in both directions", () => {
+  const route = [
+    fed.point(43.436, -2.722),
+    fed.point(46.13, -2.722),
+    [-180.536, -357.348],
+    [-174.097, -349.287],
+    [-161.641, -356.329],
+    [-151.256, -361.419],
+    [-140.693, -365.105],
+    [-130.885, -367.726],
+    [-119.038, -369.456],
+    [-104.942, -369.908],
+    [-93.545, -369.866],
+    [-84.914, -369.864],
+    [-74.252, -369.814],
+    [-60.876, -369.731],
+    [-44.401, -369.597],
+    [-22.101, -369.229],
+    [-22.101, -362.681, 1.297],
+  ];
+  walkBothWays(world.walls, route, groundY(...route[0]));
+  walkBothWays(world.walls, [
+    [-59.297, -369.877],
+    [-59.221, -363.682],
+    [-59.221, -353.871],
+    [-59.154, -344.812],
+    [-59.22, -320.19],
+  ]);
+});
+test("Physical separators match the parking island, fieldstones and sign posts", () => {
+  for (const [x, z] of [
+    [-85.853, -400.071],
+    [-77.984, -392.132],
+    [-94.389, -389.672],
+    [-96.073, -365.531],
+    [-56.541, -366.416],
+    [-80.811, -366.362],
+    [-53.672, -383.701],
+  ]) {
+    assert.ok(
+      world.walls.blocked({ x, z, y: groundY(x, z) }, 0.315),
+      [x, z].join(", "),
+    );
+  }
+});
+test("M, R and Club cars clear the paint and share the crossfall under all four wheels", () => {
+  const bays = northBays().flat();
+  const paint = world.group.children.filter(
+    (m) =>
+      m.isMesh && !m.isInstancedMesh && m.material.color?.getHex() === 0xe5e3da,
+  );
+  assert.ok(paint.length > 0);
+  for (const [x, z, a, , , y, slope] of bays) {
+    const car = world.fleet.cars.find((c) => c.x === x && c.z === z);
+    assert.ok(car, "missing parked bay at " + x + ", " + z);
+    const normal = new Vector3(0, 1, 0).transformDirection(slope);
+    const s = Math.sin(a),
+      c = Math.cos(a);
+    for (const i of [-1, 1]) {
+      for (const j of [-1, 1]) {
+        const dx = 0.786 * c * i + 1.35 * s * j,
+          dz = -0.786 * s * i + 1.35 * c * j;
+        const tread = y - (normal.x * dx + normal.z * dz) / normal.y - 0.018;
+        assert.ok(
+          Math.abs(check(x + dx, z + dz) - tread) < 0.006,
+          "wheel contact at " + car.id,
+        );
+        // Probe each corner of the body envelope just above the asphalt.
+        check(x + c * i + s * 2.25 * j, z - s * i + c * 2.25 * j);
+        assert.equal(
+          ray.intersectObjects(paint, false).length,
+          0,
+          "divider under " + car.id,
+        );
+      }
+    }
+  }
+});
+test("Both Health tee mouths have uninterrupted wheel tracks and no surviving curb or yellow line across a turn", () => {
+  const curb = world.group.children.filter(
+    (m) =>
+      m.isMesh &&
+      !m.isInstancedMesh &&
+      (m.material === textures.stone ||
+        m.material.color?.getHex() === 0xd5a546),
+  );
+  assert.ok(curb.length > 0);
+  const road = ringRoad();
+  const start = road.locate(-20.74, -374.89).s,
+    end = road.locate(61.688, -374.173).s;
+  assert.ok(end - start > 80 && end - start < 84);
+  for (let u = start + 0.133; u < end; u += 0.854) {
+    const { x, z, tx, tz } = road.point(u);
+    for (const side of [-1, 1]) {
+      const d = laneOffset * side;
+      drive(x + d * tz, z - d * tx, Math.atan2(tx, tz));
+      const e = (laneOffset + 1.182) * side;
+      check(x + e * tz, z - e * tx);
+    }
+  }
+  for (const x of [2.115, 3.079, 5.08, 6.52, 19.37, 22.43, 24.11, 26.778]) {
+    for (let z = -372.016; z > -389.765; z -= 0.203) {
+      check(x, z);
+      assert.equal(
+        ray.intersectObjects(curb, false).length,
+        0,
+        "curb or centre stripe at " + x + ", " + z,
+      );
+    }
+  }
+});
+test("All five Hagey lanes and both directions of Columbia connect across the divided junction", () => {
+  for (let z = -387.733; z > -443; z -= 1.085) {
+    for (const x of [3.021, 6.337, 20.275, 23.417, 26.734])
+      drive(x, z, x < 10 ? 0 : Math.PI);
+  }
+  for (let x = -45.3; x < 59.03; x += 1.213) {
+    drive(x, -449.118, Math.PI / 2);
+    drive(x, -463.497, -Math.PI / 2);
+  }
+  for (const [x, z, a] of [
+    [3.212, -384.967, -0.135],
+    [2.775, -382.542, -0.346],
+    [0.59, -379.725, -0.912],
+    [-2.449, -377.773, -1.304],
+    [-6.569, -377.34, -1.541],
+    [6.722, -384.786, 0.115],
+    [7.262, -380.386, 0.437],
+    [10.759, -375.861, 0.945],
+    [14.607, -373.581, 1.358],
+    [19.364, -372.326, 1.559],
+    [26.827, -384.349, Math.PI],
+    [28.849, -379.635, 2.32],
+    [33.277, -377.069, 1.828],
+  ])
+    drive(x, z, a);
+});
+test("Columbia walks through the Health forecourt to 1801 and the 1816 landing are smooth in both directions", () => {
+  for (const route of [
+    [
+      [-8.568, -438.671],
+      [-8.442, -422.872],
+      [-8.798, -403.579],
+      [-9.196, -380.235],
+      [-11.064, -369.246],
+      [-16.219, -368.717],
+      [-17.294, -362.918],
+      [-17.395, -352.221, 1.071],
+      [-17.288, -348.27, 1.031],
+    ],
+    [
+      [38.725, -438.782],
+      [38.372, -390.259],
+      [38.638, -380.711],
+      [38.368, -365.453],
+      [35.107, -358.348],
+      [34.689, -345.749],
+      [34.609, -343.146, 0],
+      [32.626, -341.009, 0],
+    ],
+  ])
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  for (const [x, z, want] of [
+    [-8.405, -392.357, "court"],
+    [38.718, -395.242, "court"],
+    [-17.42, -368.714, "court"],
+    [38.223, -365.611, "court"],
+    [34.788, -357.607, "court"],
+    [-12.814, -442.19, "path"],
+    [41.024, -441.561, "path"],
+  ])
+    check(x, z, want);
+});
+test("B. C. Matthews Hall boarding has a clear curb, planting wells and a continuous way to the plaza", () => {
+  const soil = world.group.children.filter(
+    (m) => m.isMesh && !m.isInstancedMesh && m.material === textures.humus,
+  );
+  const bins = world.group.children.filter(
+    (m) => m.isMesh && !m.isInstancedMesh && m.material === textures.pebbled,
+  );
+  for (const [x, z] of [
+    [-4.421, -366.384],
+    [5.119, -366.309],
+    [14.064, -366.215],
+  ]) {
+    // Black soil is inset in the actual concrete rim. An untextured
+    // instance accidentally tinted with a material turns solid white.
+    ray.ray.origin.set(x + 0.018, 0.746, z + 0.093);
+    assert.ok(
+      Math.abs(ray.intersectObjects(soil, false)[0]?.point.y - 0.609) < 0.002,
+    );
+    ray.ray.origin.set(x - 0.072, 0.746, z - 0.396);
+    const hit = ray.intersectObjects(bins, false)[0];
+    assert.ok(
+      Math.abs(hit?.point.y - 0.647) < 0.002 && hit.face.normal.y > 0.99,
+    );
+  }
+  // A 12.2 m bus occupies the hatched shoulder. Preserve room for the
+  // street-side wheels as well as a front and a rear boarding area.
+  for (let x = -1.319; x <= 10.765; x += 0.373) {
+    const z = -368.43 + 0.0063 * (x - 4.5);
+    for (const offset of [-1.178, 1.178]) check(x, z + offset);
+    assert.ok(!world.walls.blocked({ x, z, y: 0 }, 1.282));
+  }
+  for (const x of [1.543, 8.825]) {
+    check(x, -366.524, "court");
+    walkBothWays(world.walls, [
+      [x, -366.358],
+      [x, -364.423],
+      [11.749, -364.124],
+      [11.627, -360.591],
+      [11.415, -358.231],
+    ]);
+  }
+});
+test("The median pylon, paired lamps and stop pole have matching colliders and leave the two walks open", () => {
+  for (const [x, z] of [
+    [13.413, -435.957],
+    [14.537, -405.315],
+    [13.236, -430.332],
+    [12.949, -365.955],
+  ]) {
+    assert.ok(
+      world.walls.blocked({ x, z, y: groundY(x, z) }, 0.312),
+      "missing fixture at " + x + ", " + z,
+    );
+  }
+  for (const z of [
+    -436.884, -427.211, -420.779, -407.647, -397.662, -390.328,
+  ]) {
+    check(-8.416, z, "court");
+    check(38.454, z, "court");
+  }
+});

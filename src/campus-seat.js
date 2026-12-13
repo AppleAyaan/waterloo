@@ -9,6 +9,7 @@ import { arenaSeatNear } from "./pac-court-floor.js";
 import { poolSeatNear } from "./pac-pool-floor.js";
 import { healthSeatNear } from "./health-seats.js";
 import { scienceSeatNear } from "./science-seats.js";
+import { porterSeatNear } from "./porter-classes.js";
 import { mcSeatNear } from "./mc-classrooms.js";
 import { davisSeatNear } from "./davis-seats.js";
 import { quantumSeatNear } from "./quantum-classrooms.js";
@@ -36,6 +37,7 @@ export function seatNear(p) {
     poolSeatNear(p.x, p.z, p.y) ??
     scienceSeatNear(p.x, p.z, p.y) ??
     healthSeatNear(p.x, p.z, p.y) ??
+    porterSeatNear(p.x, p.z, p.y) ??
     mcSeatNear(p.x, p.z, p.y) ??
     davisSeatNear(p.x, p.z, p.y) ??
     quantumSeatNear(p.x, p.z, p.y) ??

@@ -5,6 +5,7 @@ import { point, sin, cos } from "./island.js";
 import { busPlatforms } from "./bus-platforms.js";
 import { allReaders } from "./ion-fare.js";
 import { parkScenery } from "./ion-park-station.js";
+import { railFences } from "./university-rail.js";
 const metal = 0x737d82;
 function routeDiagram(side, index) {
   return (g, w, h) => {
@@ -285,12 +286,12 @@ function approach(b, world) {
   }
   // The fences turn on different radii to clear Laurel Trail and the bank.
   // Leave breaks for the Ring Road steps and the lower E5 approach.
-  const fence = (line) => {
+  const fence = (line,brace=false) => {
     for (let j = 1; j < line.length; j++) {
       const a = line[j - 1],
         c = line[j],
-        y = eastGrade(...a),
-        h = eastGrade(...c);
+        y = eastGrade(...a) ?? 0,
+        h = eastGrade(...c) ?? 0;
       const length = Math.hypot(c[0] - a[0], c[1] - a[1]);
       const at = (f, r) => [
         a[0] + (c[0] - a[0]) * f,
@@ -309,7 +310,11 @@ function approach(b, world) {
       );
       for (const r of [0.076, 1.331])
         world.tube(at(0, r), at(1, r), 0.042, 0x2b2d2e);
-      const n = Math.round(length / 2.83);
+      const n = Math.max(1,Math.round(length / 2.83));
+      if (brace && (j===1 || j===line.length-1) && length>1.25) {
+        const end = j===1 ? 0:1;
+        world.tube(at(end,.105),at(end+(end?-1:1)/n,1.307),.034,0x2b2d2e);
+      }
       for (let k = j === 1 ? 0 : 1; k <= n; k++) {
         const [x, y, z] = at(k / n, 0.587);
         world.pole(x, y, z, 0.067, 1.626, 0x222527);
@@ -354,6 +359,7 @@ function approach(b, world) {
     [364.241, 63.399],
     [368.787, 74.762],
   ]);
+  for (const row of railFences) fence(row,true);
   // Low, ribbed utility enclosure along Laurel Trail.
   const a = 0.154;
   b.box(304.03, 1.42, -119.3, 3.04, 2.83, 8, 0xbebfb4, a);

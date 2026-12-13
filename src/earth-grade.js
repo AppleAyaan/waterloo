@@ -1,3 +1,4 @@
+import { driveWest, driveStart, museumLaneGrade } from "./museum-lane-grade.js";
 // The science court falls below the Rock Garden, first to C2, then to
 // the loading doors behind ESC. The service lane has its own survey.
 import { laneCut, laneRim, laneWest } from "./service-grade.js";
@@ -80,11 +81,11 @@ export const earthRows = [
     -.515, -.553, -.137, 0],
   [56.818,
     0, -1.756, -1.829, -1.805, -1.75, -1.587, -1.828, -1.425, -1.227, -1.012,
-    .559, .776, .525, -.092, -.397, -.47, -.47, -.47, -.47, -.47, -.47, -.47, -.38, -.185,
+    .402, .669, .789, .812, -.397, -.47, -.47, -.47, -.47, -.47, -.47, -.47, -.38, -.185,
     -.494, -.521, -.083, 0],
   [61.056,
     0, -1.021, -1.095, -1.021, -.943, -.895, -.881, -.663, -.522, -.332,
-    .453, .682, .317, -.033, -.38, -.49, -.49, -.49, -.49, -.49, -.49, -.49, -.38, -.119,
+    .26, .434, .529, .412, -.38, -.49, -.49, -.49, -.49, -.49, -.49, -.49, -.38, -.119,
     -.369, -.397, -.061, 0],
   [71.117, ...earthX.slice(0,13).map(() => 0), -.31,-.39,-.5,-.5,-.5,-.5,-.5,-.5,-.49,-.31,0,0,0,0,0],
 ];
@@ -98,6 +99,14 @@ for (const row of earthRows) {
   row.splice(joint + 1, 0, row === earthRows.at(-1) ? 0 : y);
 }
 earthX.splice(joint, 0, end);
+// Keep the legacy survey knots consistent at both edges. The interior
+// of this strip now follows the curved curb lines and loading aprons.
+for (const row of earthRows) {
+  if (row[0]<driveStart) continue;
+  if(row[0]===61.056) row[joint+1]=-.382;
+  for(let i=earthX.indexOf(driveWest);i<earthX.length;i++)
+    row[i+1]=museumLaneGrade(earthX[i],row[0]);
+}
 const west = earthX[0],
   east = earthX.at(-1),
   south = earthRows.at(-1)[0];
@@ -122,6 +131,7 @@ export const scienceRows = [...chemistryRows.slice(0, -1), ...earthRows];
 export function earthGrade(x, z) {
   if (x < west || x > east || z < north || z > south || (x > seam && z < rim))
     return;
+  if (x>=driveWest) return museumLaneGrade(x,z);
   let i = 0,
     j = 0;
   while (earthX[i + 1] < x) i++;

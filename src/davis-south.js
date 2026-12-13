@@ -3,7 +3,9 @@ import { flight, stairEdges, levelAt } from "./levels.js";
 // W.G. Davis Computer Research Centre, UW 037. The two published
 // drawings have different origins. Keep the placement of 1812 and
 // 2812 registered to the outside of the barrel vault, at the south end.
-export const southBounds = [215.865, 249.344, -10.202, 21.292];
+// North and south parapets and the centre of the EIT crossing are
+// registered to the same 2018 LiDAR strip. Keep 2836D on this datum.
+export const southBounds = [215.865, 249.344, -12.262, 19.232];
 const [west, east, north, south] = southBounds;
 export const southPoint = (u, v) => [
   west + ((east - west) * (u - 43)) / 732,
@@ -66,7 +68,7 @@ const [lobbyRight] = groundPoint(577, 681);
 // north along the turn at 1812, then south at 2812 or vice versa.
 export function annexStairs(decks) {
   return [false, true].map((n) => {
-    const z = n ? -9.386 : 20.449,
+    const z = n ? -11.446 : 18.389,
       sign = n ? 1 : -1;
     const [low, high] = decks,
       mid = (low + high) / 2;
@@ -164,12 +166,14 @@ export function southDoors([base, second, third]) {
       swing: 1,
       hinge: -1,
     }),
-    frame(237.919, 18.408, 0, 1.14, base, "1812", 0.956, {
+    frame(237.919, 16.348, 0, 1.14, base, "1812", 0.956, {
       ...stair,
       swing: 1,
       hinge: -1,
     }),
-    frame(237.275, -8.021, -Math.PI / 2, 1.324, second, "2811", 0.954, {
+    // The north stair and 2836A have a shared return. Keep both clear
+    // openings but terminate the casing at the adjacent frame.
+    frame(237.275, -10.081, -Math.PI / 2, 1.167, second, "2811", 0.954, {
       ...stair,
       swing: -1,
       hinge: 1,
@@ -177,13 +181,13 @@ export function southDoors([base, second, third]) {
     // The leaf off 2811 leads to a short lobby with a second,
     // opposing door, separate from the adjacent stair enclosure.
     ...[237.275, southPoint(597, 124)[0]].map((x, i) =>
-      frame(x, -6.556, -Math.PI / 2, 1.763, second, "2836A", 0.954, {
+      frame(x, -8.616, -Math.PI / 2, 1.763, second, "2836A", 0.954, {
         ...stair,
         swing: i ? 1 : -1,
         hinge: 1,
       }),
     ),
-    frame(237.275, 19.118, -Math.PI / 2, 1.324, second, "2812", 0.954, {
+    frame(237.275, 17.058, -Math.PI / 2, 1.324, second, "2812", 0.954, {
       ...stair,
       swing: -1,
       hinge: -1,
@@ -215,10 +219,10 @@ export function southWing(decks) {
     if (y > 6.31) return "Davis Centre · South gallery 3";
     if (Math.abs(y - base) > 0.09 && Math.abs(y - second) > 0.09)
       return "DC · South stair";
-    if (y < 1) return z > 15 ? "DC · 1701" : "DC · 1830";
+    if (y < 1) return z > 12.94 ? "DC · 1701" : "DC · 1830";
     if (x < 223.211) return "DC · 2836D";
-    if (x < 231.644 && z > 11.2) return "DC · EIT passage";
-    if (x > 237.193) return z > 15 ? "DC · 2836B" : "DC · 2837";
+    if (x < 231.644 && z > 9.14) return "DC · EIT passage";
+    if (x > 237.193) return z > 12.94 ? "DC · 2836B" : "DC · 2837";
     return "Davis Centre · 2836";
   }
   function walls(walls) {
@@ -243,8 +247,8 @@ export function southWing(decks) {
       for (const x of [west, east]) {
         add(wall, x, north, x === west ? l : r, north);
         if (x === east && y === second) {
-          add(wall, x, north, x, 16.147);
-          add(wall, x, 17.381, x, south);
+          add(wall, x, north, x, 14.087);
+          add(wall, x, 15.321, x, south);
         } else if (x === west && y === second) {
           add(wall, x, north, ...southPoint(43, 541));
           add(wall, ...southPoint(43, 589), x, south);

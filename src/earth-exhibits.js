@@ -344,17 +344,6 @@ export function exhibitArt(b) {
       ),
     );
   }
-  for (const x of [148.697, 139.174])
-    b.panel(
-      x,
-      3.084,
-      41.903,
-      2.166,
-      1.044,
-      north,
-      (g, w, h) => landscape(g, w, h, x > 140 ? 3 : 2),
-      384,
-    );
   b.panel(169.319, -0.07, 13.549, 5.666, 0.915, west, greatLakes, 1024);
   for (let i = 0; i < 5; i++)
     b.panel(

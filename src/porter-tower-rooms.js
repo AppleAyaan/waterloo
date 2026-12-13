@@ -1,7 +1,9 @@
 import * as T from "three";
 import { PI, canvas, textures as t } from "./build";
 import { pane } from "./door-joinery";
-import { desk, partition, taskLight, studyChair } from "./student-room";
+import { roomTables } from "./porter-studies";
+import { seating } from "./porter-seating";
+import { partition, taskLight, studyChair } from "./student-room";
 import { catalogue } from "./bookcase";
 import { towerStudyDoors } from "./library-floor";
 
@@ -46,67 +48,67 @@ function top(b, p, q, l, r, y, m) {
 // The aluminium screen, the book return, the deeper counter ledge and
 // the soffit turn at different points around the west entrance.
 const front = [
-  [57.034, 185.76],
-  [57.205, 185.993],
-  [57.518, 186.221],
-  [57.91, 186.408],
-  [58.355, 186.533],
-  [58.841, 186.562],
-  [59.343, 186.522],
-  [59.846, 186.415],
-  [60.318, 186.235],
-  [60.766, 185.97],
-  [61.148, 185.665],
-  [61.437, 185.303],
-  [61.634, 184.89],
-  [61.721, 184.466],
+  [56.92, 185.13],
+  [56.989, 185.462],
+  [57.171, 185.749],
+  [57.44, 185.919],
+  [57.837, 186.041],
+  [58.309, 186.184],
+  [58.828, 186.349],
+  [59.266, 186.485],
+  [59.719, 186.545],
+  [60.134, 186.482],
+  [60.528, 186.335],
+  [60.833, 186.01],
+  [61.021, 185.603],
+  [61.068, 185.176],
 ];
 const shelves = [
-  [57.223, 186.298],
-  [57.341, 186.549],
-  [57.681, 186.702],
-  [58.203, 186.852],
-  [58.781, 186.917],
-  [59.372, 186.865],
-  [59.947, 186.722],
-  [60.483, 186.504],
-  [60.982, 186.202],
-  [61.398, 185.854],
-  [61.746, 185.416],
-  [61.987, 184.937],
-  [62.096, 184.466],
+  [56.731, 185.635],
+  [56.965, 185.992],
+  [57.312, 186.214],
+  [57.743, 186.368],
+  [58.204, 186.511],
+  [58.732, 186.685],
+  [59.209, 186.827],
+  [59.727, 186.898],
+  [60.242, 186.816],
+  [60.733, 186.613],
+  [61.105, 186.228],
+  [61.356, 185.7],
+  [61.421, 185.176],
 ];
 const ledgeEdge = [
-  [56.954, 185.793],
-  [57.137, 186.084],
-  [57.453, 186.31],
-  [57.851, 186.498],
-  [58.337, 186.628],
-  [58.853, 186.668],
-  [59.36, 186.618],
-  [59.878, 186.512],
-  [60.357, 186.326],
-  [60.82, 186.058],
-  [61.219, 185.744],
-  [61.532, 185.355],
-  [61.732, 184.937],
-  [61.826, 184.466],
+  [56.819, 185.13],
+  [56.898, 185.509],
+  [57.107, 185.827],
+  [57.396, 186.009],
+  [57.808, 186.138],
+  [58.279, 186.28],
+  [58.799, 186.446],
+  [59.246, 186.584],
+  [59.719, 186.646],
+  [60.162, 186.581],
+  [60.588, 186.424],
+  [60.913, 186.075],
+  [61.119, 185.624],
+  [61.17, 185.176],
 ];
 const hoodEdge = [
-  [56.573, 185.723],
-  [56.795, 186.211],
-  [57.155, 186.598],
-  [57.681, 186.866],
-  [58.271, 187.016],
-  [58.876, 187.058],
-  [59.449, 187.006],
-  [59.981, 186.875],
-  [60.546, 186.642],
-  [61.089, 186.329],
-  [61.535, 185.952],
-  [61.864, 185.536],
-  [62.103, 185.044],
-  [62.243, 184.466],
+  [56.433, 185.13],
+  [56.549, 185.703],
+  [56.852, 186.157],
+  [57.25, 186.373],
+  [57.682, 186.523],
+  [58.147, 186.67],
+  [58.679, 186.842],
+  [59.152, 186.978],
+  [59.727, 187.054],
+  [60.283, 186.987],
+  [60.83, 186.768],
+  [61.233, 186.325],
+  [61.494, 185.743],
+  [61.604, 185.176],
 ];
 function devittSign() {
   const map = canvas(768, 86, (g, w, h) => {
@@ -123,12 +125,13 @@ function devittSign() {
 function devitt(b, h) {
   const sign = devittSign();
   // The step in the left return is open on the level-six public guide.
-  partition(b, [57.034, 182.624], [57.034, 184.431], h);
-  b.box(57.034, (h + 2.637) / 2, 185.101, 0.122, h - 2.637, 1.34, 0x952722);
-  const inner = [[57.035, 182.705], [61.638, 182.705], ...front.toReversed()];
+  partition(b, [56.92, 182.223], [56.92, 184.075], h);
+  partition(b, [61.068, 182.223], [61.068, 185.176], h);
+  b.box(56.92, (h + 2.637) / 2, 184.6025, 0.122, h - 2.637, 1.055, 0x952722);
+  const inner = [[56.922, 182.291], [60.995, 182.291], ...front.toReversed()];
   b.floor(inner, 0.013, sweep);
   b.floor(inner, 2.626, paint(0xece9d9), [], true);
-  taskLight(b, 60.019, 2.577, 184.13, 1.797);
+  taskLight(b, 59.532, 2.577, 183.819, 1.797);
   b.floor(hoodEdge, 2.664, hood);
   // One flat sheet per frame. Profile joins share an edge, without
   // overlapping caps at the bends.
@@ -158,8 +161,8 @@ function devitt(b, h) {
       r = hoodEdge[i + 1];
     top(b, p, q, l, r, 2.637, hood);
     quad(b, l, r, 2.637, h, hood);
-    if (i >= 3 && i < 7) {
-      const a = (i - 3) / 4,
+    if (i >= 5 && i < 9) {
+      const a = (i - 5) / 4,
         c = a + 0.25;
       quad(b, [l[0], l[1] + 0.009], [r[0], r[1] + 0.009], 2.648, 2.862, sign, [
         [a, 0],
@@ -170,9 +173,9 @@ function devitt(b, h) {
     }
   }
   // The wall behind the desk carries a whiteboard and a roll-up screen.
-  board(b, 59.951, 182.624, 2.887);
-  b.box(59.943, 2.449, 182.791, 3.02, 0.114, 0.135, black);
-  b.box(59.943, 2.389, 182.83, 2.941, 0.031, 0.059, 0xecdfc8);
+  board(b, 59.395, 182.223, 2.887);
+  b.box(59.39, 2.449, 182.39, 3.02, 0.114, 0.135, black);
+  b.box(59.39, 2.389, 182.429, 2.941, 0.031, 0.059, 0xecdfc8);
   const clock = canvas(112, 112, (g) => {
     g.fillStyle = "#ecebdc";
     g.fillRect(0, 0, 112, 112);
@@ -187,11 +190,11 @@ function devitt(b, h) {
     g.rotate(-1.76);
     g.fillRect(-2, -28, 4, 30);
   });
-  b.pole(59.867, 2.174, 182.74, 0.306, 0.088, ink, 0, PI / 2);
+  b.pole(59.364, 2.174, 182.339, 0.306, 0.088, ink, 0, PI / 2);
   b.pole(
-    59.867,
+    59.364,
     2.174,
-    182.79,
+    182.389,
     0.267,
     0.027,
     0xffffff,
@@ -201,16 +204,16 @@ function devitt(b, h) {
     new T.MeshBasicMaterial({ map: clock }),
   );
   for (const [x, z] of [
-    [57.326, 186.446],
-    [58.512, 186.773],
-    [59.799, 186.661],
-    [60.936, 186.116],
-    [61.713, 185.173],
+    [56.823, 185.941],
+    [57.941, 186.369],
+    [59.367, 186.767],
+    [60.699, 186.525],
+    [61.347, 185.326],
   ]) {
     b.pole(x, 2.627, z, 0.165, 0.032, black);
     b.pole(x, 2.609, z, 0.128, 0.01, 0xfffaeb, 0, 0, 0, t.lit);
   }
-  desk(b, 60.038, 183.96, 2.374, 0, 3, 0xd2b285);
+
   let offset = 0;
   for (let i = 1; i < shelves.length; i++) {
     const p = shelves[i - 1],
@@ -311,7 +314,64 @@ function bay(b, d, h) {
   return [d.x - post, d.x + post];
 }
 
+// The straight glazed partition to 1016 changes module at the turn.
+// Fixed posts and the door use the same opening on the west return.
+function screen(b, axis, fixed, posts, h) {
+  const at = (u) => (axis ? [fixed, u] : [u, fixed]);
+  const a = axis ? -PI / 2 : 0;
+  const l = posts[0],
+    r = posts.at(-1);
+  const [x, z] = at((l + r) / 2);
+  const ledge = 0.828,
+    head = 2.317;
+  const depth = 0.111;
+  b.walls.add(at(l), at(r), depth / 2);
+  b.box(x, ledge / 2, z, r - l, ledge, depth, 0xd9d9cc, a);
+  b.box(x, (h + head) / 2, z, r - l, h - head, depth, 0xebe9df, a);
+  b.box(x, 0.067, z, r - l, 0.134, 0.13, 0x62534b, a);
+  for (const y of [ledge, head])
+    b.box(x, y, z, r - l, 0.054, 0.128, 0x554c46, a);
+  pane(
+    b,
+    x,
+    (ledge + head) / 2,
+    z,
+    r - l,
+    head - ledge,
+    t.insideGlass,
+    0xffffff,
+    a,
+  );
+  for (const u of posts) {
+    const [X, Z] = at(u);
+    b.box(X, (ledge + head) / 2, Z, 0.042, head - ledge, 0.086, 0x554c46, a);
+  }
+}
+
+function groupDesk(b, n) {
+  for (const { n: storey, x, z, width, chairs } of roomTables) {
+    if (storey !== n) continue;
+    b.box(x, 0.746, z, width, 0.041, 0.714, 0xecd6ae);
+    b.box(x, 0.71, z, width - 0.009, 0.031, 0.708, 0x514338);
+    for (const s of [-1, 1]) {
+      const leg = x + s * (width / 2 - 0.162);
+      b.box(leg, 0.036, z, 0.059, 0.052, 0.606, 0x4a4140);
+      b.box(leg, 0.362, z, 0.079, 0.658, 0.091, 0x76695c);
+      b.box(leg, 0.684, z, 0.125, 0.039, 0.514, 0x4a4140);
+    }
+    b.contact(x, z, width + 0.841, 1.831, 0.017);
+    b.walls.add(
+      [x - width / 2 + 0.201, z],
+      [x + width / 2 - 0.201, z],
+      0.351,
+      false,
+    );
+    seating(b, chairs);
+  }
+}
+
 export function upperStudies(b, n, h) {
+  groupDesk(b, n);
   if (n === 6) {
     devitt(b, h);
     return;
@@ -319,26 +379,37 @@ export function upperStudies(b, n, h) {
   const wall = (x, z, u, v) => partition(b, [x, z], [u, v], h);
   const [a, c] = towerStudyDoors.filter((d) => d.storey === n);
   const [left, right] = bay(b, a, h);
-  wall(57.034, 182.624, 57.034, a.z);
-  wall(57.034, a.z, left, a.z);
+  wall(56.902, 182.15, 56.902, 184.106);
+  wall(61.107, 182.15, 61.107, 184.106);
   if (n === 10) {
-    wall(right, a.z, 58.451, a.z);
-    wall(58.451, a.z, 58.451, 185.703);
-    wall(58.451, 185.703, 61.721, 185.703);
-    wall(61.721, 184.466, 61.721, 185.703);
-    wall(65.676, 184.466, 65.676, 186.776);
+    const half = (a.width * Math.SQRT1_2) / 2;
+    wall(56.902, 184.106, a.x - half, a.z - half);
+    wall(a.x + half, a.z + half, 57.891, 185.211);
+    b.box(58.07, h / 2, 185.504, 0.708, h, 0.707, 0xada79d);
+    b.walls.rect(58.07, 185.504, 0.708, 0.707);
+    screen(b, false, 185.211, [58.407, 59.082, 60.135], h);
+    wall(60.135, 185.211, 61.107, 185.211);
+    wall(61.107, 184.106, 61.107, 185.211);
+    wall(61.107, 184.106, 65.217, 184.106);
+    wall(65.217, 184.106, 65.217, 185.864);
+    wall(65.217, 185.211, 66.555, 185.211);
+    screen(b, true, 65.217, [185.864, 187.035], h);
     bay(b, c, h);
-    wall(c.x, 185.703, c.x, c.z - c.width / 2);
-    wall(c.x, c.z + c.width / 2, c.x, 186.776);
-    wall(c.x, 186.776, 65.676, 186.776);
-    desk(b, 60.324, 183.937, 1.912, 0, 2, 0xcdb394);
-    desk(b, 64.183, 185.664, 2.423, 0, 3, 0xcdb394);
-    board(b, 64.037, 184.466, 2.354);
-    taskLight(b, 64.148, h - 0.081, 185.643, 1.699);
+    screen(b, true, c.x, [185.211, c.z - c.width / 2], h);
+    wall(c.x, c.z + c.width / 2, c.x, 187.035);
+    screen(
+      b,
+      false,
+      187.035,
+      [60.135, 61.012, 61.992, 62.688, 64.01, 65.217],
+      h,
+    );
+    board(b, 63.219, 184.106, 2.354);
+    taskLight(b, 63.481, h - 0.081, 185.625, 1.699);
+    taskLight(b, 59.586, h - 0.081, 183.644, 1.699);
   } else {
-    wall(right, a.z, 61.721, a.z);
-    wall(61.721, 184.466, 61.721, a.z);
-    desk(b, 60.234, 183.725, 1.866, 0, 2, 0xcdb394);
+    wall(right, a.z, 66.555, a.z);
+    taskLight(b, 59.623, h - 0.081, 183.129, 1.699);
   }
-  board(b, 60.154, 182.624, 2.187);
+  board(b, 59.59, 182.15, 2.187);
 }

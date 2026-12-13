@@ -5,7 +5,8 @@ import { mobileGraphics } from "./render-budget.js";
 import { outlets } from "./directory";
 import { byId, places, scooters, distance } from "./places";
 import { width } from "./grounds";
-export function maps(data, player, go, close, notify, peers, actions, preview, tracks) {
+import { tileSize } from "./city-plan.js";
+export function maps(data, player, go, close, notify, peers, actions, preview, tracks, city) {
   const directory = [
     ...places,
     ...[...places, byId.SLCB].flatMap((host) =>
@@ -71,6 +72,9 @@ export function maps(data, player, go, close, notify, peers, actions, preview, t
     g.rotate(angle);
     g.scale(scale, scale);
     g.translate(-x, -z);
+    for (const tile of city?.tiles.values() ?? [])
+      if (tile.chart)
+        g.drawImage(tile.chart, ...tile.origin, tileSize, tileSize);
     g.drawImage(cache, -900, -900, 1800, 1800);
     function marker(p, label, color, size) {
       g.save();

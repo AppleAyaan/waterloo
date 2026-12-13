@@ -80,7 +80,12 @@ test("The link to C2, both service drive crossings and the South Wing are clear"
   for (const z of [-81.495, -84.995])
     through([174.014, 6.171, -83.402], [174.014, 6.171, z]);
   for (const y of [1.317, 5.844, 9.837])
-    through([233.228, y, 19.64], [233.228, y, 21.863]);
+    through([233.228, y, 17.58], [233.228, y, 19.803]);
+});
+test("1709C, 1709E and the upper labs look onto different stretches of the loading drive", () => {
+  through([217.721, 1.51, 1.35], [214.451, 1.51, 1.35]);
+  through([221.546, 1.51, -10.622], [221.546, 1.51, -13.982]);
+  through([217.291, 5.928, 0.514], [214.112, 5.928, 0.514]);
 });
 test("All five quiet study rooms have glazed manual doors and clear two-way approaches", () => {
   assert.equal(quietRooms.length, 5);

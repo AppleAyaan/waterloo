@@ -315,3 +315,32 @@ test("Every outdoor parking bay can be approached, driven out of and returned to
   fleet.reset(p);
   assert.ok(walls.blocked(car.origin, 0.25));
 });
+test("A car climbs a smooth grass bank more slowly than it drives on the flat, and holds on the brake", () => {
+  const walls = new Walls();
+  const bank = (_, z) => Math.max(0, Math.min(3.5, 0.35 * (z - 140)));
+  const climb = blank(),
+    level = blank();
+  advance(climb, walls, 420, { y: 1 }, bank);
+  advance(level, walls, 420, { y: 1 });
+  assert.ok(climb.y > 3.5, "reaches the top of the bank");
+  assert.ok(climb.z < level.z - 1, "loses speed on the way up");
+  const hold = { ...blank(), z: 145, y: bank(0, 145) + 0.026 };
+  advance(hold, walls, 1, { y: 0 }, bank);
+  advance(hold, walls, 120, { y: 0, brake: true }, bank);
+  assert.ok(Math.abs(hold.z - 145) < 0.01);
+  advance(hold, walls, 120, { y: 0 }, bank);
+  assert.ok(hold.z < 144, "rolls back down without the brake");
+});
+test("A smooth bank at 60 and 30 frames a second is driven the same, and a ledge still stops the car", () => {
+  const walls = new Walls();
+  const bank = (_, z) => Math.max(0, Math.min(3.5, 0.4 * (z - 160)));
+  for (const step of [1 / 60, 1 / 30]) {
+    const car = blank();
+    for (let t = 0; t < 4; t += step)
+      drive(car, { x: 0, y: 1 }, walls, step, bank);
+    assert.ok(car.y > 3.5);
+  }
+  const car = blank();
+  advance(car, walls, 300, { y: 1 }, (_, z) => (z > 150 ? 0.45 : 0));
+  assert.ok(car.z < 150);
+});

@@ -30,11 +30,20 @@ for (const d of qLectureDoors) {
       const front = d.z < -20;
       const route = [[d.x, d.z + (front ? -1.666 : 1.284)]];
       if (room.frame) {
-        if (room.name === "2501")
+        if (room.name === "1501")
+          route.push([d.x, -27.837], room.frame.point(0, 7.858));
+        else if (room.name === "2501")
           route.push([d.x, -27.683], room.frame.point(0, 10.459));
         else route.push([d.x, -10.38], room.frame.point(0, 1.736));
         route.push(
-          room.frame.point(0, room.name === "2501" ? 1.8 : room.depth - 0.574),
+          room.frame.point(
+            0,
+            room.name === "1501"
+              ? 1.657
+              : room.name === "2501"
+                ? 1.8
+                : room.depth - 0.574,
+          ),
         );
       } else
         route.push(
@@ -64,9 +73,9 @@ for (const [i, r] of [...qHalls, ...qSeminars].entries()) {
   test(
     "QNC " + r.name + " allows the player to sit and stand at each aisle end",
     () => {
-      assert.equal(slots.length, [123, 123, 48, 48, 42][i]);
+      assert.equal(slots.length, [123, 123, 48, 48, 42, 40][i]);
       const usable = slots.filter((s) => s.approach);
-      assert.equal(usable.length, [24, 24, 32, 32, 28][i]);
+      assert.equal(usable.length, [24, 24, 32, 32, 28, 20][i]);
       const p = new Player(),
         input = { x: 0, y: 0 };
       for (const { id, approach } of usable) {
@@ -121,6 +130,26 @@ for (const [i, r] of rooms.entries()) {
         ray.far = 1.04;
         const pan = ray.intersectObject(group, true)[0];
         assert.ok(pan && Math.abs(pan.point.y - seat.y) < 0.054, seat.id);
+        // The shell has its own forward axis independent of the
+        // player's seated yaw. The lumbar support belongs behind them.
+        const front = new Vector3(
+          Math.sin(seat.angle),
+          0,
+          Math.cos(seat.angle),
+        );
+        const middle = new Vector3(seat.x, seat.y + 0.241, seat.z);
+        ray.far = 0.302;
+        ray.set(middle, front);
+        assert.equal(
+          ray.intersectObject(group, true).length,
+          0,
+          seat.id + " faces backwards",
+        );
+        ray.set(middle, front.negate());
+        assert.ok(
+          ray.intersectObject(group, true).length,
+          seat.id + " has no back",
+        );
         const direction = target.clone().sub(eye);
         ray.far = direction.length() - 0.02;
         ray.set(eye, direction.normalize());
@@ -150,7 +179,7 @@ for (const [i, r] of rooms.entries()) {
           );
         }
       }
-      // All five room centres are close enough to see at least three
+      // The room centres are close enough to see at least three
       // groups by distance alone, even with a wall or slab in the way.
       const near = groups.filter((g) => inDetailRange(g.userData, data.center));
       assert.deepEqual(
@@ -160,3 +189,32 @@ for (const [i, r] of rooms.entries()) {
     },
   );
 }
+
+test("QNC chair backs stay behind the seated student at distance", () => {
+  const ray = new Raycaster();
+  ray.far = 0.317;
+  for (const [i, room] of rooms.entries()) {
+    const group = groups[i],
+      originals = new Map();
+    const positions = room.frame ? seminarSeats(room) : hallSeats(room);
+    group.traverse((child) => {
+      const far = child.geometry?.userData.furnitureLod;
+      if (!far) return;
+      originals.set(child, child.geometry);
+      child.geometry = far;
+    });
+    try {
+      assert.ok(originals.size, room.name);
+      for (const seat of positions) {
+        const position = new Vector3(seat.x, seat.y + 0.237, seat.z);
+        const look = new Vector3(Math.sin(seat.angle), 0, Math.cos(seat.angle));
+        ray.set(position, look);
+        assert.equal(ray.intersectObject(group, true).length, 0, seat.id);
+        ray.set(position, look.negate());
+        assert.ok(ray.intersectObject(group, true).length, seat.id);
+      }
+    } finally {
+      originals.forEach((geometry, mesh) => (mesh.geometry = geometry));
+    }
+  }
+});

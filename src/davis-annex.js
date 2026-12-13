@@ -110,10 +110,10 @@ function corridor(b, at, drawing, level, top, finish) {
     for (const edge of [z + 0.03, end - 0.03])
       b.box(
         x - face * 0.102,
-        (level + top) / 2,
+        (level + top + 0.007) / 2,
         edge,
         0.203,
-        top - level,
+        top - level - 0.007,
         0.057,
         0xdedacf,
       );

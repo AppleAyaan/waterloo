@@ -1,7 +1,12 @@
 import { textures as t } from "./build";
+import { serviceAsphalt } from "./museum-lane.js";
 import { sections, serviceGrade as grade } from "./service-grade.js";
 const at = (row, i, h = 0) => [row.x, row.row[i][1] + h, row.row[i][0]];
 export function serviceLane(b) {
+  const drive = serviceAsphalt();
+  const scree = t.ballast.clone();
+  scree.color.setRGB(2.48, 2.38, 2.24);
+  scree.normalScale.setScalar(0.31);
   const curb = 0xb2afa5,
     paint = 0xb98635;
   // Crown and pavement break at every cross section. The south bank
@@ -22,31 +27,40 @@ export function serviceLane(b) {
       c = sections[i],
       x = (a.x + c.x) * 0.5;
     const van = x >= 257.513 && x < 293.001;
-    const turn = x >= 198.6 && x < 204.71;
+    const turn = x >= 198.603 && x < 210.683;
+    const mouth = x >= 195.24 && x < 212.992;
     const level =
       (x > 212.99 && x < 215.245) ||
       (x > 195.24 && x < 197.27) ||
       (x > 259.392 && x < 261.819);
     for (let j = 0; j < a.row.length - 1; j++) {
       const m =
-        j === 4 || j === 7
-          ? t.stone
-          : j === 5 || j === 6
-            ? t.road
-            : j === 3 || j === 8 || j === 9
-              ? t.herring
-              : j > 9 && turn
-                ? t.road
-                : j > 9 && x > 195.24 && x < 198.603
-                  ? t.herring
-                  : j > 9 && van
-                    ? t.court
-                    : j <= 2 &&
-                        ((x > 259.392 && x < 261.819) ||
-                          (x > 195.24 && x < 197.27))
-                      ? t.herring
-                      : t.grass;
-      const h = m === t.grass ? -0.011 : 0.013;
+        mouth && j >= 7
+          ? j === 7 || turn
+            ? drive
+            : j === 8
+              ? t.stone
+              : x < 198.603
+                ? t.herring
+                : scree
+          : x < 195.24 && j >= 9
+            ? t.herring
+            : x > 212.991 && x < 215.245 && j >= 9
+              ? scree
+              : j === 4 || j === 7
+                ? t.stone
+                : j === 5 || j === 6
+                  ? t.road
+                  : j === 3 || j === 8 || j === 9
+                    ? t.herring
+                    : j > 9 && van
+                      ? t.court
+                      : j <= 2 &&
+                          ((x > 259.392 && x < 261.819) ||
+                            (x > 195.24 && x < 197.27))
+                        ? t.herring
+                        : t.grass;
+      const h = m === t.grass && !(x < 215.245 && j >= 7) ? -0.011 : 0.013;
       strip([at(a, j, h), at(c, j, h), at(c, j + 1, h), at(a, j + 1, h)], m);
     }
     // The taxi stand sits below the courtyard datum. Close the return
@@ -73,18 +87,19 @@ export function serviceLane(b) {
       const [u, y, v] = flag(a, j);
       return [u, y + 0.006, v + offset];
     };
-    strip(
-      [
-        tick(a, 6, -0.041),
-        tick(c, 6, -0.041),
-        tick(c, 6, 0.041),
-        tick(a, 6, 0.041),
-      ],
-      line,
-    );
+    if (x >= 215.245)
+      strip(
+        [
+          tick(a, 6, -0.041),
+          tick(c, 6, -0.041),
+          tick(c, 6, 0.041),
+          tick(a, 6, 0.041),
+        ],
+        line,
+      );
     if (!level) {
       b.tube(at(a, 4, 0.05), at(c, 4, 0.05), 0.136, curb);
-      if (!turn) b.tube(at(a, 8, 0.05), at(c, 8, 0.05), 0.136, curb);
+      if (!mouth) b.tube(at(a, 8, 0.05), at(c, 8, 0.05), 0.136, curb);
     }
     if (x >= 215.245 && x < 249.389) {
       const p = at(a, 10, -0.063),

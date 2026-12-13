@@ -159,9 +159,179 @@ function glazedPair(pivot, d) {
   });
 }
 
+// The MME halls in E5 have solid charcoal leaves, silver exit bars,
+// surface closers and a small paper notice inside the room.
+function mmeDoor(pivot, d) {
+  const frame = new Build(Infinity),
+    jamb = (d.width - d.clear) / 2;
+  const s = d.swing;
+  for (const side of [-1, 1]) {
+    rail(
+      frame,
+      (side * (d.width - jamb)) / 2,
+      1.061,
+      0,
+      jamb,
+      2.122,
+      0.164,
+      enamel,
+    );
+    frame.box(
+      (side * (d.clear - 0.011)) / 2,
+      1.054,
+      -s * 0.031,
+      0.011,
+      2.108,
+      0.023,
+      black,
+    );
+  }
+  rail(frame, 0, 2.154, 0, d.width, 0.064, 0.164, enamel);
+  frame.box(0, 0.005, 0, d.clear - 0.018, 0.009, 0.161, zinc, 0, 0, 0, t.zinc);
+  frame.box(0, 2.357, s * 0.086, 0.499, 0.184, 0.044, black);
+  frame.sign(0, 2.357, s * 0.109, 0.473, 0.151, s === 1 ? 0 : Math.PI, d.name);
+  frame.box(0, 2.343, -s * 0.133, 0.347, 0.168, 0.122, 0x4b4141);
+  frame.sign(
+    0,
+    2.343,
+    -s * 0.196,
+    0.326,
+    0.151,
+    s === 1 ? Math.PI : 0,
+    "EXIT",
+    "#ae3030",
+  );
+  pivot.add(frame.finish());
+  return hingedLeaves(pivot, d, d, (side, width) => {
+    const b = new Build(Infinity),
+      mid = -side * width * 0.5;
+    b.box(mid, 1.062, 0, width, 2.099, 0.046, 0x444345, 0, 0, 0, t.painted);
+    b.box(mid, 1.443, -s * 0.026, 0.217, 0.281, 0.004, 0xe7e2d7);
+    b.box(mid, 1.531, -s * 0.029, 0.153, 0.016, 0.004, 0x665d55);
+    for (const face of [-1, 1])
+      b.box(
+        mid,
+        0.121,
+        face * 0.026,
+        width - 0.019,
+        0.191,
+        0.005,
+        zinc,
+        0,
+        0,
+        0,
+        t.zinc,
+      );
+    b.box(-side * 0.177, 2.031, -s * 0.052, 0.267, 0.079, 0.061, 0x747371);
+    b.box(
+      -side * 0.251,
+      2.094,
+      -s * 0.082,
+      0.244,
+      0.025,
+      0.028,
+      zinc,
+      side * 0.084,
+      0,
+      0,
+      t.zinc,
+    );
+    exitBar(b, mid, 1.013, width, side, -s);
+    pull(b, -side * (width - 0.083), 1.057, s, zinc, 0.384);
+    hinges(b, side, s, 0.017, 2.106, zinc);
+    return b.finish();
+  });
+}
+
 // Dark metal frames, a long narrow glazed light at the latch and a
 // separate rectangular light below the exit hardware.
+// Magna Commons has patch fittings on clear glass instead of stiles.
+// The silver manifestation aligns with the fixed side lights in E5.
+function commonsPair(pivot, d) {
+  return hingedLeaves(pivot, d, d, (s, w) => {
+    const b = new Build(Infinity),
+      mid = -s * w * 0.5;
+    pane(b, mid, 1.079, 0, w - 0.004, 2.067, t.insideGlass);
+    rail(b, mid, 0.066, 0, w, 0.104, 0.048, zinc);
+    for (const x of [-s * 0.071, -s * (w - 0.061)])
+      rail(b, x, 2.067, 0, 0.119, 0.086, 0.044, zinc);
+    b.box(mid, 1.295, 0, w - 0.006, 0.052, 0.016, 0xc7c6c2);
+    const x = -s * (w - 0.089);
+    for (const side of [-1, 1]) pull(b, x, 1.039, side, zinc, 0.414);
+    for (const h of [0.84, 1.238]) b.box(x, h, 0, 0.044, 0.042, 0.056, zinc);
+    rail(b, -s * (w - 0.045), 1.012, 0, 0.067, 0.107, 0.037, zinc);
+    return b.finish();
+  });
+}
+// Upper entrance and the internal connection to the event hall.
+// The fixed head and tall glass above it belong to the building. Keep
+// the stiles on their own leaves, leaving a real gap at the meeting.
+function concoursePair(pivot, d) {
+  const body = new Build(Infinity);
+  const frame = (d.width - d.clear) / 2;
+  const silver = 0xbdbeba;
+  for (const side of [-1, 1]) {
+    rail(
+      body,
+      side * (d.width - frame) * 0.5,
+      1.195,
+      0,
+      frame,
+      2.39,
+      0.162,
+      silver,
+    );
+    body.box(
+      side * (d.clear - 0.011) * 0.5,
+      1.171,
+      -0.037,
+      0.011,
+      2.303,
+      0.021,
+      enamel,
+    );
+  }
+  body.box(0, 0.019, 0, d.clear - 0.008, 0.009, 0.165, zinc, 0, 0, 0, t.zinc);
+  pivot.add(body.finish());
+  return hingedLeaves(pivot, d, d, (side, w) => {
+    const b = new Build(Infinity);
+    const mid = -side * w * 0.5;
+    const silver = 0xbfc0bb;
+    for (const s of [-1, 1])
+      rail(
+        b,
+        mid + s * (w - 0.074) * 0.5,
+        1.19,
+        0,
+        0.074,
+        2.316,
+        0.061,
+        silver,
+      );
+    for (const [height, h] of [
+      [0.143, 0.221],
+      [1.039, 0.073],
+      [2.285, 0.124],
+    ]) {
+      rail(b, mid, height, 0, w - 0.148, h, 0.061, silver);
+    }
+    for (const [y, h] of [
+      [0.629, 0.747],
+      [1.65, 1.147],
+    ]) {
+      pane(b, mid, y, 0, w - 0.151, h, d.internal ? t.insideGlass : t.atrium);
+    }
+    pull(b, -side * (w - 0.118), 1.111, 1, zinc, 0.45);
+    exitBar(b, mid, 1.033, w, side, -1);
+    hinges(b, side, 1, 0.031, 2.342, silver);
+    b.box(-side * 0.191, 2.288, -0.069, 0.297, 0.077, 0.081, 0x787979);
+    return b.finish();
+  });
+}
 export function engineeringRoomDoor(pivot, d) {
+  if (d.concourse) return concoursePair(pivot, d);
+  if (d.commons) return commonsPair(pivot, d);
+  if (d.mme) return mmeDoor(pivot, d);
   if (d.shopfront) return glazedPair(pivot, d);
   if (d.veneer) return studyDoor(pivot, d);
   const frame = new Build(Infinity),

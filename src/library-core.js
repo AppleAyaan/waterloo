@@ -1,3 +1,4 @@
+import { journalGround } from "./porter-interior";
 import { serviceFront } from "./porter-fixed";
 import * as T from "three";
 import { PI, textures as t } from "./build";
@@ -19,7 +20,16 @@ const chalk = 0xebe7d9,
 export const liftHole = rect(54.064, 187.962, 56.283, 193.687);
 const tile = new T.MeshStandardMaterial({ color: 0xdcd9cf, roughness: 0.814 });
 tile.onBeforeCompile = acousticTile;
-let vinyl, timber;
+let vinyl, timber, polished;
+function readingFloor() {
+  if (!polished) {
+    polished = speckled().clone();
+    polished.color.setRGB(4.41, 4.279, 4.01);
+    polished.normalScale.setScalar(0.037);
+    polished.roughness = 0.314;
+  }
+  return polished;
+}
 function greyOak() {
   if (!timber) {
     timber = t.wood.clone();
@@ -48,7 +58,9 @@ export function plate(b, n, height) {
         ? portico
         : n === 3
           ? [37.947, 165.409, 86.373, 213.831]
-          : [46.569, 174.029, 77.751, 205.211];
+          : n === 4
+            ? [49.368, 176.828, 74.952, 202.412]
+            : [46.206, 173.666, 78.114, 205.574];
   const p = rect(...f);
   const groundHoles = [liftHole],
     ceilingHoles = [liftHole];
@@ -57,7 +69,14 @@ export function plate(b, n, height) {
     if (n <= w.top) groundHoles.push(gap);
     if (n < w.top) ceilingHoles.push(gap);
   }
-  const flooring = n === 2 ? greyOak() : n === 1 ? t.broadloom : speckled();
+  const flooring =
+    n === 2
+      ? greyOak()
+      : n === 1
+        ? t.broadloom
+        : n >= 6
+          ? readingFloor()
+          : speckled();
   if (n === 2) {
     const plan = rect(40.868, 168.329, 83.451, 210.911);
     // The terrace extends under the centre arch to the first doors.
@@ -71,7 +90,8 @@ export function plate(b, n, height) {
     );
     b.floor(p, 0, t.path, [plan]);
     b.floor(plan, 0, flooring, groundHoles);
-  } else b.floor(p, 0, flooring, groundHoles);
+  } else if (n === 3) journalGround(b, p, flooring, groundHoles, tile);
+  else b.floor(p, 0, flooring, groundHoles);
   const lid = n === 2 ? rect(40.926, 168.391, 83.396, 210.849) : p;
   b.floor(lid, height, tile, ceilingHoles, true);
   // An opaque return on the hidden side shades the underside of the stair
@@ -223,15 +243,45 @@ function shaftWalls(b, n, H, w, index) {
       d.angle,
     );
   }
-  for (const s of [-1, 1]) close(s, front + 0.073, w.end - 0.081);
+  const staff = n === 4 || n === 5;
+  for (const s of [-1, 1]) {
+    if (!staff) {
+      close(s, front + 0.073, w.end - 0.081);
+      continue;
+    }
+    // The two private levels each have a pair of *side* leaves. On 04
+    // the west stair also takes in the short throat beside the lifts.
+    const u = x + s * 2.078;
+    const extra = n === 4 && index === 0 && s === 1 ? 2.362 : 0;
+    if (extra) {
+      for (const v of [front, w.start - 0.073]) {
+        const a = [u + 0.068, v],
+          c = [u + extra, v];
+        b.line(a, c, lintel / 2, 0.146, lintel, chalk);
+        b.walls.add(a, c, 0.073);
+      }
+    }
+    serviceFront(
+      b,
+      lintel,
+      (-s * PI) / 2,
+      u + extra,
+      front + 0.073,
+      w.start - 0.146,
+      [[187.343, 1.017, s]],
+    );
+    segment(s, w.start - 0.146, w.end - 0.081);
+  }
   b.box(x, floorH / 2, w.end, 4.292, floorH, 0.162, chalk);
   if (n !== 2 || index !== 2) {
-    if (n === 4 || n === 5) {
-      serviceFront(b, lintel, 0, front, x - 2.146, x + 2.146, [
-        [x - 0.481, 0.962, -1],
-        [x + 0.481, 0.962, 1],
-      ]);
-      b.sign(x, 1.698, front + 0.23, 1.06, 0.258, 0, "STAFF ONLY", "#514387");
+    if (staff) {
+      if (n === 4 && index === 1) {
+        // The additional north door from landing 403.
+        serviceFront(b, lintel, 0, front, x - 2.146, x + 2.146, [
+          [73.869, 0.984, -1],
+        ]);
+      } else close(0, x - 2.146, x + 2.146);
+      b.sign(x, 1.698, front + 0.079, 1.06, 0.258, 0, "STAFF ONLY", "#514387");
     } else {
       close(0, x - 2.146, x + 2.146);
       const signY = index === 2 && n === 3 ? 2.414 : 1.695;

@@ -13,8 +13,11 @@ import {
   validDoorRequest,
   carOf,
   states,
+  nearest,
+  crowdLimit,
 } from "../src/session.js";
 import { Player } from "../src/motion.js";
+import { cityExtent } from "../src/city-extent.js";
 test("anonymous invites use exactly 128 bits of hexadecimal", () => {
   assert.ok(roomKey.test(crypto.randomUUID().replaceAll("-", "")));
   for (const s of ["", "lobby", "x".repeat(32), "1".repeat(33)])
@@ -72,7 +75,7 @@ test("public packets carry only game state, stay bounded and wrap repeated turns
     [0, {}],
     [0, "<tag>"],
     [1, Infinity],
-    [2, 1999],
+    [2, 99999],
     [3, NaN],
     [4, 16],
     [4, -1],
@@ -134,4 +137,31 @@ test("a driver's snapshot carries the car, steering and lamps", () => {
     assert.equal(validSnapshot(bad), false);
   p.car = null;
   assert.equal(carOf(snapshot(p, "world")), -1);
+});
+
+test("a crowded public room shows each player only the nearest others in sight", () => {
+  const at = (id, x, zone = "world") => ({
+    id,
+    known: new Map(),
+    state: [zone, x, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  });
+  const me = at(0, 0);
+  const others = Array.from({ length: 60 }, (_, i) => at(i + 1, i + 1));
+  others.push(at(61, 0.5, "MC"), at(62, 95));
+  const shown = nearest(me, [me, ...others]);
+  assert.equal(shown.length, crowdLimit);
+  assert.deepEqual(
+    shown.map((o) => o.id).sort((a, b) => a - b),
+    Array.from({ length: crowdLimit }, (_, i) => i + 1),
+  );
+  me.known.set(28, 1);
+  assert.ok(nearest(me, others).some((o) => o.id === 28));
+  assert.ok(!nearest(me, others).some((o) => o.id === 31));
+});
+
+test("a player anywhere in the city is a valid position and one past its edge is not", () => {
+  const at = (x, z) => ["world", x, z, 0, 0, 0, 0, 0, 0, 0, 0];
+  assert.ok(validSnapshot(at(1368, 1515)));
+  assert.ok(validSnapshot(at(cityExtent[0], cityExtent[3])));
+  assert.ok(!validSnapshot(at(cityExtent[2] + 100, 0)));
 });

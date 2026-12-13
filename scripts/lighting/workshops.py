@@ -2,11 +2,14 @@
 
 def lights():
     from e3rooms import lights as labs
+    from engineering import overpass
     from engtwo import engineering_two
 
     yield from labs()
     yield from (p for p in engineering_two() if p[2] < 122)
 
+    # The hooded lamp over the raised steel door in the west service lane.
+    yield (205.963, 3.291, 34.317, 3.012, .258, .894)
     # Suspended lights above the three landings.
     for y in [1.148, 6.045, 10.805]:
         for x in [294.808, 298.69, 300.51]:
@@ -16,42 +19,35 @@ def lights():
             yield (303.181, y+2.96, 39.402, 6.027, .342, 1.101)
     for y in [3.5965, 8.425]:
         yield (294.192, y+2.085, 37.023, 6.618, .254, 1.291)
-    # Overpass. Alternate pairs of recessed fixtures are separated by
-    # a grille. Shorter intervals along the inside of the bend.
-    for x in [302.99, 306.09, 312.14, 315.24, 321.22, 324.26, 330.33,
-              333.36, 339.41, 342.48, 348.53, 351.55, 357.61, 360.55]:
-        yield (x, 13.679, 32.295-(x-303.827)*.2118, 6.826, .169, 1.246)
-    for x,z in [(299.67,33.23), (365.09,18.698), (367.421,16.815),
-                (369.71,12.49), (370.14,9.05), (370.09,5.83)]:
-        yield (x, 13.679, z, 7.1, .168, 1.263)
+    yield from overpass()
     # 2835 and the two levels of the DC South Wing
     for floor in [4.23, 8.39]:
-        for z in [-33.701,-29.48,-25.24,-21.166,-16.941,-12.763]:
+        for z in [-33.701,-29.48,-25.24,-21.166,-16.941,-13.567]:
             yield (231.856, floor+2.881, z, 7.643, .243, 1.178)
     for y in [.046,4.23,8.39]:
         for z in [-9.196,-5.54,-1.846,1.846,5.558,9.289,12.934,16.596,20.267]:
-            yield (235.85 if y<1 else 234.836, y+2.893, z, 8.865, .289, 1.281)
+            yield (235.85 if y<1 else 234.836, y+2.893, z-2.06, 8.865, .289, 1.281)
             if y>4.2:
-                yield (231.503,y+2.698,z,5.2,.242,.931)
+                yield (231.503,y+2.698,z-2.06,5.2,.242,.931)
     for z in [11.8, 16.411]:
         for x in [218.843,222.348,226.32,229.982]:
-            yield (x,7.111,z,6.442,.252,1.174)
+            yield (x,7.111,z-2.06,6.442,.252,1.174)
     for z in [-7.638,-4.864,-1.042,2.614,6.479,10.175,14.142,17.31,19.87]:
-        yield (243.106,6.828,z,6.68,.314,1.141)
+        yield (243.106,6.828,z-2.06,6.68,.314,1.141)
     for z in [-2.176,1.939,5.564,9.211,12.113,16.534]:
-        yield (222.042,6.802,z,6.714,.285,1.142)
+        yield (222.042,6.802,z-2.06,6.714,.285,1.142)
     for z in [-8.717,19.782]:
-        yield (242.076,4.404,z,6.916,.258,.944)
-        yield (239.551,6.835,z,6.39,.291,1.088)
+        yield (242.076,4.404,z-2.06,6.916,.258,.944)
+        yield (239.551,6.835,z-2.06,6.39,.291,1.088)
     for x in [230.917,238.09]:
-        yield (x,2.916,17.036,7.1,.312,1.15)
+        yield (x,2.916,14.976,7.1,.312,1.15)
     # DC 2836B and the tall glazed space around the red split stair.
     for x in [245.518,247.94]:
-        yield (x,6.817,16.685,5.916,.341,1.027)
+        yield (x,6.817,14.625,5.916,.341,1.027)
     for x in [251.073,254.08,256.302]:
-        yield (x,9.185,15.462,9.622,.29,1.531)
+        yield (x,9.185,13.402,9.622,.29,1.531)
     for x,y in [(250.366,6.812),(253.338,4.921),(256.641,5.352)]:
-        yield (x,y,16.228,6.835,.19,1.11)
+        yield (x,y,14.168,6.835,.19,1.11)
     # Recessed battens above the first turn, north stairs and machine shop.
     for x,z in [(258.956,15.569),(261.42,14.879),(264.613,14.879),(267.666,14.879),(263.492,-4.924)]:
         yield (x,8.733,z,6.433,.273,.967)

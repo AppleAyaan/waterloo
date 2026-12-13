@@ -168,7 +168,11 @@ export function multiplayer(
     ));
     ws.onmessage = (event) => {
       if (socket !== ws) return;
-      const [id, data, time, label] = JSON.parse(event.data);
+      const packet = JSON.parse(event.data);
+      if (Array.isArray(packet[0])) packet.forEach(receive);
+      else receive(packet);
+    };
+    function receive([id, data, time, label]) {
       if (id === "gesture") {
         const [who, hand] = data,
           peer = peers.get(who);
@@ -278,7 +282,7 @@ export function multiplayer(
       peer.board = data[4] >= 3 && data[4] <= 7;
       peer.samples.push({ at: now, data });
       if (peer.samples.length > 6) peer.samples.shift();
-    };
+    }
     ws.onclose = (e) => {
       if (socket !== ws) return;
       disconnect();
@@ -294,7 +298,10 @@ export function multiplayer(
       }
       status = "Reconnecting…";
       refresh();
-      timer = setTimeout(connect, Math.min(30000, 800 * 2 ** retries++));
+      timer = setTimeout(
+        connect,
+        Math.min(30000, 800 * 2 ** retries++) * (0.5 + Math.random()),
+      );
     };
   }
   function select(key) {
@@ -455,6 +462,13 @@ export function multiplayer(
     const key = new URLSearchParams(location.hash.slice(1)).get("room");
     return roomKey.test(key) ? key : "";
   };
+  function rename(name) {
+    self = cleanName(name) || self;
+    if (socket) {
+      disconnect();
+      connect();
+    }
+  }
   function join(name) {
     self = cleanName(name) || self;
     if (!room) select(invite());
@@ -469,6 +483,7 @@ export function multiplayer(
   });
   return {
     join,
+    rename,
     tick,
     peers,
     everyone: {

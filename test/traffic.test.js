@@ -179,3 +179,26 @@ test("Someone in the other lane does not stop traffic, but a stopped car does", 
   const free = car.lane.param(road.locate(block.x, block.z).s) - car.u;
   assert.ok(free > car.length / 2 + 0.95 + 1.5);
 });
+
+test("A new client separates coincident timetable samples on either side of lap zero", () => {
+  for (const seats of [
+    [0, 0, 0],
+    [L - 3, L - 0.2, 1],
+    [582, 582, 582],
+  ]) {
+    const plan = trafficPlan({ road, cars: 2, buses: 1 });
+    const queue = plan.vehicles.filter((v) => v.lane === plan.lanes[0]);
+    queue.forEach((v, i) => {
+      v.phase = v.table.when(seats[i]);
+    });
+    for (let frame = 0; frame < 120; frame++) {
+      plan.step(dt, dt * frame);
+      for (const a of queue)
+        for (const b of queue) {
+          if (a === b) continue;
+          const space = gap(a, b) - (a.length + b.length) / 2;
+          assert.ok(space > 2, "initial following gap " + space);
+        }
+    }
+  }
+});

@@ -49,6 +49,11 @@ import {
   outreachDoors,
   outreachLabel,
 } from "./engineering-outreach-floor.js";
+import {
+  facultyDoors,
+  facultyWalls,
+  facultyLabel,
+} from "./engineering-faculty-floor.js";
 import { labWalls, labLabel, labDoors } from "./engineering-ground-floor.js";
 export { eventTables };
 const [ground, second] = levels;
@@ -97,6 +102,7 @@ export const e7Doors = [
   ...ideasDoors,
   ...theatreDoors,
   ...upperDoors,
+  ...facultyDoors,
 ];
 
 // The first flight crosses the donor wall. Level 2 has two parallel flights
@@ -275,6 +281,10 @@ export function e7Walls(walls) {
       floor = walls.between(y - 0.89, y + 1.12);
     for (const guard of guards[n])
       line(floor, guard, guard[0] === 460 && guard[2] === 460);
+    if (n === 6) {
+      facultyWalls(floor);
+      continue;
+    }
     if (n === 1) {
       line(floor, [436, 44, 605, 44, 605, 153]);
       line(floor, [436, 44, 436, 549]);
@@ -291,15 +301,8 @@ export function e7Walls(walls) {
       ])
         obstacle(floor, ...a);
     } else {
-      if (n !== 6) {
-        line(floor, [605, 185, 638, 185, 638, 553, 605, 553, 605, 611]);
-        line(floor, [605, 686, 605, 969]);
-      } else {
-        line(floor, [605, 611, 605, 553, 672, 553, 672, 185]);
-        line(floor, [605, 686, 672, 686, 672, 969]);
-        line(floor, [605, 153, 605, 185, 672, 185]);
-        line(floor, [672, 969, 605, 969, 605, 1003]);
-      }
+      line(floor, [605, 185, 638, 185, 638, 553, 605, 553, 605, 611]);
+      line(floor, [605, 686, 605, 969]);
     }
     // The office row gives way to a glazed end gallery on the teaching
     // floors. The north bay opens on 4 and 5, the south bay on 3 through 5.
@@ -350,7 +353,7 @@ export function e7Walls(walls) {
     line(floor, [703, 685, 908, 685, 908, southCore, 703, southCore, 703, 685]);
     if (n === 1) {
       ideasWalls(floor);
-    } else if (n !== 6) {
+    } else {
       line(floor, [605, 185, 638, 185]);
       line(floor, [605, 686, 672, 686, 672, 969, 605, 969]);
     }
@@ -422,6 +425,10 @@ export function e7Location(x, z, h) {
     if (u < 605 && v < 153) return "E7 · Pitch Space";
     if (u < 605 && v > 686) return "E7 · Event Space";
     if (u > 605 && v < 686) return "E7 · Conrad School";
+  }
+  if (n === 7) {
+    const room = facultyLabel(u, v);
+    if (room) return room;
   }
   if (n >= 3 && u < 606)
     return n === 7 ? "E7 · Upper landing" : "E5 – E7 · Level " + n + " bridge";

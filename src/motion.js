@@ -5,7 +5,8 @@ import { e3Level } from "./e3-floor.js";
 import { schLevel } from "./sch-floor.js";
 import { southGrade } from "./south-grade.js";
 import { physicsLevel } from "./physics-floor.js";
-import { parkBoundary, parkHeight } from "./ion-park.js";
+import { parkHeight } from "./ion-park.js";
+import { cityExtent } from "./city-extent.js";
 import { serviceGrade, taxiGrade } from "./service-grade.js";
 import { westGrade } from "./porter-grade.js";
 import { quadY } from "./quad-floor.js";
@@ -17,6 +18,7 @@ import { courtSurface } from "./science-court-floor.js";
 import { inScienceArea, scienceY } from "./science-floor.js";
 import { inFedBounds, fedHeight } from "./federation-floor.js";
 import { healthHeight } from "./health-floor.js";
+import { northGrade } from "./north-grade.js";
 import { pacGrade } from "./pac-grounds.js";
 import { pacLevel } from "./pac-entry.js";
 import { stationHeight } from "./island.js";
@@ -405,11 +407,9 @@ export class Player {
     }
   }
   bounds(radius = 0.31) {
-    if (this.x > 484 && this.z > 333 && parkBoundary(this, radius)) return;
-    const east = clamp((2 * this.x + this.z) / Math.sqrt(5), -677, 673);
-    const south = clamp((-this.x + 2 * this.z) / Math.sqrt(5), -646, 650);
-    this.x = (2 * east - south) / Math.sqrt(5);
-    this.z = (east + 2 * south) / Math.sqrt(5);
+    const [x0, z0, x1, z1] = cityExtent;
+    this.x = clamp(this.x, x0 + radius, x1 - radius);
+    this.z = clamp(this.z, z0 + radius, z1 - radius);
   }
   grade(fx, fz) {
     const ahead = groundY(this.x + fx * 0.6, this.z + fz * 0.6, this.y),
@@ -713,8 +713,10 @@ export function groundY(x, z, height = 0) {
   const court = courtSurface(x, z);
   if (court !== undefined && height < 1.95) return court;
   if (inScienceArea(x, z)) return scienceY(x, z, height);
+  const northern = northGrade(x, z);
+  if (northern !== undefined) return northern;
   if (inFedBounds(x, z)) return fedHeight(x, z);
-  if (x >= -60.4 && x < 54 && z >= -370.01 && z <= -246.33)
+  if (x >= -76.4 && x < 75 && z >= -370.01 && z <= -246.33)
     return healthHeight(x, z, height);
   if (x >= 28 && x < 87 && z < -56.78 && z > -147)
     return mathHeight(x, z, height);

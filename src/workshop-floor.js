@@ -8,20 +8,22 @@ import { taxiLevel } from "./service-grade.js";
 // Up goes to the machine shop passage, down goes to the north entrance.
 const [lower, upper] = towerY;
 const middle = decks[1];
+// Register the roof of the split stair and both flights with the
+// adjacent Davis parapet. The east doors meet separate E3 corridors.
 export const landing = {
   west: 249.344,
   east: 257.709,
   edge: 251.174,
-  north: 13.463,
-  divider: 15.616,
-  south: 17.743,
+  north: 11.403,
+  divider: 13.556,
+  south: 15.683,
   upper: 253.897,
   lower: 255.529,
 };
 const { west, east, edge, north, divider, south } = landing;
 export const stairs3 = [
-  flight([edge, middle, 14.673], [landing.upper, upper, 14.673], 1.766, 11),
-  flight([edge, middle, 16.661], [landing.lower, lower, 16.661], 1.887, 17),
+  flight([edge, middle, 12.613], [landing.upper, upper, 12.613], 1.766, 11),
+  flight([edge, middle, 14.601], [landing.lower, lower, 14.601], 1.887, 17),
 ];
 export const slope3 = [-5.921, 12.867];
 export const ramp3 = (z) =>
@@ -40,9 +42,9 @@ const staircase = (x, z, y, name, angle = Math.PI / 2) => ({
   kind: "split",
 });
 export const workshopDoors = [
-  staircase(west, 16.764, middle, "Davis 2", Math.PI / 2),
-  staircase(east, 16.414, upper, "Upper passage"),
-  staircase(east, 16.584, lower, "Lower passage"),
+  staircase(west, 14.704, middle, "Davis 2", Math.PI / 2),
+  staircase(east, 14.954, upper, "Upper passage"),
+  staircase(east, 14.524, lower, "Lower passage"),
   {
     ...staircase(293.313, 39.778, upper, "Stair 3", -Math.PI / 2),
     width: 1.396,
@@ -69,7 +71,7 @@ export const workshopDoors = [
 // Trace the two sides independently. The upper run jogs to the east
 // around the lab, while the ramp continues south into the low workshops.
 export const upperRun = [
-  [east, 15.797],
+  [east, 14.337],
   [east, 13.673],
   [259.059, 13.673],
   [259.059, -6.196],
@@ -96,12 +98,12 @@ export const upperRun = [
   [261.686, 16.039],
   [261.686, 17.511],
   [east, 17.511],
-  [east, 17.031],
+  [east, 15.571],
 ];
 export const lowerRun = [
-  [east, 15.967],
-  [east, 14.441],
-  [259.014, 14.441],
+  [east, 13.907],
+  [east, 13.088],
+  [259.014, 13.088],
   [259.014, -5.921],
   [257.914, -5.921],
   [257.914, -9.867],
@@ -122,9 +124,9 @@ export const lowerRun = [
   [259.283, 59.116],
   [259.283, 26.77],
   [259.014, 26.77],
-  [259.014, 18.02],
-  [east, 18.02],
-  [east, 17.201],
+  [259.014, 16.45],
+  [east, 16.45],
+  [east, 15.141],
 ];
 export function workshopY(x, z, h) {
   if (x < west || x > 289.71 || z < -9.869 || z > 92) return;
@@ -151,13 +153,13 @@ export function workshopLabel(x, z, h) {
 export function workshopWalls(walls) {
   const guard = walls.between(-1.73, upper + 1.685);
   guard.poly([
-    [west, 16.147],
+    [west, 14.087],
     [west, north],
     [east, north],
     [east, 13.667],
   ]);
   guard.poly([
-    [west, 17.381],
+    [west, 15.321],
     [west, south],
     [east, south],
   ]);

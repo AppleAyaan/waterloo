@@ -2,16 +2,20 @@ import { Group, InstancedMesh, Matrix4 } from "three";
 import { pacFrame } from "./pac.js";
 import { strength, aerobic } from "./fitness-kit.js";
 
-const [x,z]=pacFrame.point(36.5,1);
-function fittings(file, kit) {
+import { hFrame } from "./hallman-floor.js";
+import { conditioning, strengthTraining } from "./manulife.js";
+
+function fittings(file, kit,frame=pacFrame,center=[36.5,1],radius=45) {
+  const [x,z]=frame.point(...center);
+  const [originX,originZ]=frame.point(0,0);
   return {
-    file, x,z, radius: 45, minY: -3.57,
+    file, x,z, radius, minY: -3.57,
     install(scene) {
       scene.updateMatrixWorld(true);
       const room = new Group();
       room.name = file;
-      room.position.set(-97,0,-206);
-      room.rotation.y = pacFrame.angle;
+      room.position.set(originX,0,originZ);
+      room.rotation.y = frame.angle;
       const transform = new Matrix4();
       for (const part of new Set(kit.map(item=>item.part))) {
         const mesh=scene.getObjectByName(part);
@@ -33,4 +37,7 @@ function fittings(file, kit) {
     },
   };
 }
-export const exerciseKits=[fittings("PAC-Cardio",aerobic),fittings("PAC-Strength",strength)];
+export const exerciseKits=[fittings("PAC-Cardio",aerobic),fittings("PAC-Strength",strength),
+ fittings("PAC-Cardio",conditioning,hFrame,[-56.215,4.335],32),
+ fittings("PAC-Strength",strengthTraining,hFrame,[-56.215,4.335],32)
+];

@@ -26,6 +26,7 @@ const profiles = {
   "2068 B": { sill: 0.013, crown: 2.525, fire: true },
   1104: { sill: 0.012, crown: 2.459, fire: true },
   1091: { sill: 0.013, crown: 2.524, fire: true },
+  6801: { sill: 0.013, crown: 2.504, fire: true },
   5801: { sill: 0.013, crown: 2.504, fire: true },
   4101: { sill: 0.013, crown: 2.504, fire: true },
   3080: { sill: 0.013, crown: 2.504, fire: true },

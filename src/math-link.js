@@ -182,7 +182,7 @@ export function inWestStair(x, z) {
 function inLink(x, z) {
   return x >= 33.113 && x <= 35.731 && z >= -75.28 && z <= -44.193;
 }
-function onAcademicFloor(x, z, y) {
+export function onAcademicFloor(x, z, y) {
   if (y < fourth - 0.543 || x < 26.1 || x > 94.32 || z < -145.44 || z > -58.89)
     return false;
   return !inWestStair(x, z) && (x > 35.567 || z < -75.28);

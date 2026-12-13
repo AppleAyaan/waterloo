@@ -49,10 +49,7 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: earthEntrance(pivot, d), d, opening: 0 });
       continue;
     }
-    if (
-      ["STC", "B2", "B1", "QNC", "AHS", "LHI"].includes(d.building) ||
-      (d.building === "BMH" && d.kind === "glass")
-    ) {
+    if (["STC", "B2", "B1", "QNC", "AHS", "LHI", "BMH"].includes(d.building)) {
       frames.push({ pivot, leaves: scienceEntrance(pivot, d), d, opening: 0 });
       continue;
     }
@@ -313,13 +310,16 @@ function engineeringStairDoor(leaf, d, w) {
   const slot = w - 0.241;
   leaf.box(w * 0.5, 0.463, 0, w, 0.908, 0.076, finish);
   leaf.box(w * 0.5, 2.252, 0, w, 0.36, 0.076, finish);
-  leaf.box((slot - 0.061) / 2, 1.494, 0, slot - 0.061, 1.16, 0.076, finish);
+  // The stiles butt against the rails at the bottom and top of the light.
+  const sill = 0.463 + 0.908 / 2, head = 2.252 - 0.36 / 2;
+  const centre = (head + sill) / 2, rise = head - sill;
+  leaf.box((slot - 0.061) / 2, centre, 0, slot - 0.061, rise, 0.076, finish);
   leaf.box(
     (slot + 0.061 + w) * 0.5,
-    1.494,
+    centre,
     0,
     w - slot - 0.061,
-    1.16,
+    rise,
     0.076,
     finish,
   );

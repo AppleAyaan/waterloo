@@ -8,6 +8,24 @@ def emitter(u, height, v, power=8.54, tint=.325, spread=1.18):
     return (365.14+dx*.99974+dz*.0228, height+2.195, -32.37+dz*.99974-dx*.0228,
             power, tint, spread)
 
+# 3818 crosses the overlap of the E3 and E5 volumes. Use the same lens
+# centres in both bakes all the way to the two linear runs in 3812.
+def overpass():
+    for x, z in [
+        (303.173, 32.46), (306.037, 31.75), (311.93, 30.297),
+        (314.876, 29.57), (320.769, 28.117), (323.716, 27.39),
+        (329.609, 25.937), (332.555, 25.21), (338.448, 23.756),
+        (341.395, 23.03), (347.288, 21.576), (350.234, 20.85),
+        (356.127, 19.396), (359.074, 18.67), (363.648, 16.911),
+        (365.447, 15.389), (367.739, 11.384), (368.101, 9.113),
+        (368.059, 5.688),
+    ]:
+        yield x, 13.679, z, 6.826, .169, 1.246
+    for v in [713, 762, 811, 860, 909, 958, 1007, 1056, 1085]:
+        for u in [54, 100]:
+            yield emitter(u, 11.512, v, 4.379, .309, 1.094)
+
+
 def lights():
     # North lobby, donor wall and atrium. The graduated light panels on
     # the underside of the folded stair follow each offset half landing.
@@ -125,7 +143,35 @@ def lights():
         for z in [19.106, 21.314]:
             yield emitter(908-z/.0755468, levels[1]+2.759, 830+x/.07315,
                           8.314, .248, 1.256)
-    for n,y in enumerate(levels[1:], 2):
+    # Floor seven has its own ceiling plan, separate from the studios.
+    # Keep the line of fittings either side of the partition in Faculty
+    # Hall and two short rows in the smaller room on passage 7851.
+    def faculty(x, z, h=2.757, power=8.63):
+        return emitter(908-z/.0755468, levels[6]+h, 185+x/.07315,
+                       power, .217, 1.339)
+    for z in [2.293, 5.325, 7.311, 9.286, 11.305, 14.183]:
+        for x in [16.614, 19.216, 21.842, 24.466, 27.067]:
+            yield faculty(x, z, 2.913, 8.574)
+    for z in [1.68, 3.986, 6.292, 8.598]:
+        for x in [52.293, 55.484]:
+            yield faculty(x, z, 2.767, 8.935)
+    for z in [5.739, 7.536, 9.335]:
+        for x in [-4.158, -1.318]:
+            yield faculty(x, z)
+    for z in [6.407, 8.861]:
+        yield faculty(69.989, z, 2.69, 9.726)
+    for x in [-7.031, 7.839, 58.888, 72.718]:
+        for z in [1.756, 5.722, 9.689, 13.811]:
+            yield faculty(x, z, 2.891, 9.071)
+    for z in [-1.133, 16.618]:
+        for x in [-5.107, -.766, 3.575, 7.914, 12.254, 16.596, 20.938,
+                  25.01, 30.441, 34.348, 40.135, 44.703, 49.046, 53.385,
+                  57.731, 62.068, 66.412, 70.748]:
+            yield faculty(x, z, 2.891, 8.934)
+    for x in [30.794, 34.445]:
+        for z in [-4.799, 1.977, 5.896, 9.811, 13.597, 20.261]:
+            yield faculty(x, z, 2.891, 9.461)
+    for n,y in enumerate(levels[1:6], 2):
         for u in [658 if 2 < n < 7 else 687, 925]:
             for v in [116, 182, 259, 335, 413, 485, 563, 642, 723, 794, 864, 967, 1026, 1103, 1166]:
                 if n == 2 and (v < 165 or (u==687 and 413 <= v <= 554)):
@@ -174,14 +220,51 @@ def lights():
     for u in [64, 132, 197, 251]:
         for v in [98, 169, 231, 299, 367, 432, 508]:
             yield emitter(u, 7.02, v, 18.521, .163, 1.574)
-    for u in [51, 83, 131, 188, 248, 311, 361, 416]:
+    for u in [131, 188, 248, 311, 361]:
         for v in [575, 654]:
             yield emitter(u, 7.248, v, 9.447, .276, 1.239)
-    for v in [710, 768, 835, 909, 976, 1028]:
-        yield emitter(352, 7.229, v)
-    for v in [745, 799, 871, 948]:
-        for u in [78, 156, 222, 297]:
-            yield emitter(u, 7.231, v, 8.93, .242)
+    for u in [43.1, 82.86]:
+        for v in [562.4, 596.2, 630.4, 665.2]:
+            yield emitter(u, 7.239, v, 4.796, .257, 1.053)
+    for v in [571, 618, 665]:
+        yield emitter(414, 7.283, v, 8.15, .261, 1.12)
+    # South corridor and Commons. Their suspended pendants run along
+    # the X direction on sheet 02, where the old bays used cross strips.
+    def commons(x, z, power=8.41, h=2.822):
+        return emitter(436-z/.0755468, levels[1]+h, 687+x/.07315,
+                       power, .268, 1.255)
+    for z in [13.471, 16.844, 20.09, 23.61, 26.137, 28.483]:
+        for x in [9.46, 13.05, 16.63, 20.215]:
+            yield commons(x, z)
+    for z in [8.682, 11.522]:
+        for x in [16.394, 20.454]:
+            yield commons(x, z)
+    for z in [1.724, 3.922]:
+        for x in [2.657, 7.024, 10.515, 21.824, 24.66, 27.98]:
+            yield commons(x, z, 7.5 if x == 2.657 else 5.31)
+    for x in [2.67, 6.604, 10.511, 14.449, 18.372, 22.289, 26.201]:
+        yield commons(x, 6.384, 8.46)
+    for z in [24.078, 27.841]:
+        yield commons(5.99, z, 8.24)
+        yield commons(2.12, z, 7.39)
+    yield commons(9.994, 9.997)
+    for z in [16.82, 19.8, 22.478, 25.711, 28.458]:
+        for x in [24.845, 28.11]:
+            yield commons(x, z, 8.81, 3.13)
+    # E5 level 3. Fixtures split around the two deep transverse beams.
+    # Bring the diffuse centre below each projector case and the tile.
+    def mme(x, z, power=8.31):
+        return emitter(337-z/.0755468, levels[2]+2.827, 793+x/.07315,
+                       power, .236, 1.246)
+    for x in [1.404, 3.327, 5.224, 8.071, 9.983,
+              12.904, 14.82, 16.742, 18.652, 20.062]:
+        for z in [2.39, 5.521, 8.705, 11.904, 15.102]:
+            yield mme(x, z, 7.786 if x in [1.404, 20.062] else 8.112)
+    for x in [-24.418, -21.878, -19.337]:
+        for z in [2.118, 5.422]:
+            yield mme(x, z, 9.186)
+    for x in [-7.284, -3.912]:
+        yield mme(x, 20.364, 6.388)
     # LED markers under the folded stair and the illuminated treads.
     for y in levels[1:5]:
         for u, offset in [(157, .18), (195, 1.11), (237, 2.19),
@@ -198,14 +281,17 @@ def lights():
                 for u in [54, 91]:
                     yield emitter(u, y+2.708, v, 8.438, .244)
         for v in [168, 986]:
-            for u in [188, 261, 322, 389, 421]:
+            for u in ([389, 421] if v == 986 and n == 3 else [188, 261, 322, 389, 421]):
                 yield emitter(u, y+2.79, v, 7.263, .266)
         for v in [43, 114, 179, 244, 319, 388, 451, 514]:
             yield emitter(214 if n == 6 else 120, y+2.76, v)
             yield emitter(351, y+2.753, v)
         for v in [713, 774, 844, 913, 973, 1038]:
-            yield emitter(76 if n == 3 else 120, y+2.799, v)
-            yield emitter(352, y+2.779, v)
+            if n != 3:
+                yield emitter(120, y+2.799, v)
+            if n != 3 or v < 1003:
+                yield emitter(352, y+2.779, v)
+    yield from (p for p in overpass() if p[0] > 353)
     # E7 – E6 link. The three sections of ceiling follow the skew in plan.
     for x,z in [(437.18,-31.533),(439.22,-31.594),(441.45,-31.631),
                 (443.4,-31.695),(445.73,-31.74),(448.91,-31.583),

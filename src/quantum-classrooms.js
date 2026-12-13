@@ -1,8 +1,11 @@
 import { axes, floorWalls } from "./plan.js";
 
+import { qLevels } from "./quantum-levels.js";
+import { labSeatNear } from "./quantum-lab-floor.js";
+export { qLevels };
+
 // 050QNC 01 and 02. The risers bend between the straight side aisles.
 // The second floor gives up the eastern strip to corridor 2856 and 2601–07.
-export const qLevels = [-3.864, 0.055, 4.01];
 const [, g, up] = qLevels;
 const banks = [
   [8, 7],
@@ -54,7 +57,7 @@ export function hallRise(room, x, z) {
   return room.step * Math.max(0, Math.min(5, climb));
 }
 
-// The two rooms on 01 face the narrow shared 1506A service room. The
+// The two rooms on 1853 face the narrow shared 1506A service room. The
 // movable desks are laid out in pairs of banks. The 02 room is shorter,
 // with a front corner return and its main leaf at the back of the right bank.
 // v runs towards the back of the room, u along the front wall.
@@ -101,6 +104,23 @@ export const qSeminars = [
     lectern: [-1.942, 1.067],
     entry: [10.794, 12.104],
   },
+  {
+    // Seminar and exhibition room opposite the bottom of the stair.
+    // Four pairs of desks per row leave the central aisle open.
+    name: "1501",
+    y: g,
+    frame: axes(10.444, -19.901, Math.PI),
+    half: 5.592,
+    depth: 8.41,
+    rows: [2.075, 3.272, 4.469, 5.666, 6.863],
+    banks: [
+      [-3.883, -0.589],
+      [0.589, 3.883],
+    ],
+    chairsPerBank: 4,
+    lectern: [2.593, 0.974],
+    entry: [4.852, 6.175],
+  },
 ];
 const north = -28.415,
   south = -8.929;
@@ -119,7 +139,7 @@ export const qLectureDoors = [
     r.entries.map((s, i) => leaf(r, s, true, i ? -1 : 1)),
   ),
   ...qSeminars.map((r) =>
-    leaf(r, r.entry, r.y === up, r.name === "1507" ? -1 : 1),
+    leaf(r, r.entry, r.frame.angle === Math.PI, r.name === "1507" ? -1 : 1),
   ),
 ];
 
@@ -129,7 +149,9 @@ export const qLectureDoors = [
 export const qTeachingBlocks = [
   // [storey, west, east, north, south]
   [1, 1.919, 4.852, -29.139, -8.865],
-  [1, 4.852, 16.29, -28.511, -16.46],
+  [1, 6.175, 16.036, -28.511, -28.311],
+  [1, 16.036, 16.29, -28.511, -16.46],
+  [1, 4.852, 16.036, -19.901, -16.46],
   [1, 16.29, 34.637, -17.199, -16.46],
   [1, 34.637, 34.795, -29.139, -8.865],
   [1, 17.804, 21.227, -16.46, -8.858],
@@ -151,7 +173,7 @@ export const qTeachingBlocks = [
   [2, 28.58, 31.29, -28.511, -28.319],
   [2, 12.677, 12.944, -28.319, -17.174],
   [2, 31.29, 31.469, -29.382, -17.174],
-  [2, 4.788, 31.469, -17.174, -8.84],
+  [2, 27.461, 31.469, -17.174, -8.84],
   [2, 33.072, 36.749, -29.382, -8.84],
 ];
 export function teachingName(x, z, y) {
@@ -234,11 +256,12 @@ export function hallSeats(room) {
 }
 
 export function seminarSeats(room) {
-  const out = [];
+  const out = [],
+    count = room.chairsPerBank ?? 3;
   for (const [i, v] of room.rows.entries())
     for (const [bank, [a, b]] of room.banks.entries()) {
-      const span = (b - a) / 3;
-      for (let k = 0; k < 3; k++) {
+      const span = (b - a) / count;
+      for (let k = 0; k < count; k++) {
         const u = a + span * (k + 0.5);
         const [x, z] = room.frame.point(u, v + 0.48);
         const seat = {
@@ -248,7 +271,7 @@ export function seminarSeats(room) {
           y: room.y + 0.451,
           angle: room.frame.angle + Math.PI,
         };
-        if (k !== 1) {
+        if (k === 0 || k === count - 1) {
           // The south aisle pinches between the column faces and
           // the end legs. Its centre switches banks across 1506A.
           const aisle =
@@ -265,6 +288,8 @@ export function seminarSeats(room) {
 
 const ends = new Map();
 export function quantumSeatNear(x, z, y) {
+  if (z > -17.152 && z < 8.12 && x > 0 && x < 35 && Math.abs(y - up) < 0.232)
+    return labSeatNear(x, z, y);
   if (
     x < 4.7 ||
     x > 34.7 ||

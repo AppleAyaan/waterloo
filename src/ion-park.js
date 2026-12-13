@@ -53,19 +53,6 @@ export function parkHeight(x, z) {
     return parkCrossHeight(r);
 }
 
-// Extend only the Laurel Trail corridor past the east edge. At an outside
-// corner, project onto the nearer edge of the union of the two footprints.
-export function parkBoundary(p, radius) {
-  const east = (2 * p.x + p.z) / Math.sqrt(5);
-  if (east <= 673) return false;
-  const [s, r] = parkLocation(p.x, p.z);
-  const end = Math.min(s, 126 - radius),
-    side = Math.min(39 - radius, Math.max(-38 + radius, r));
-  if (Math.hypot(end - s, side - r) > east - 673) return false;
-  [p.x, p.z] = parkPoint(end, side);
-  return true;
-}
-
 export function fitParkTrack(p, west) {
   if (p.z < 443 || p.z > 670) return;
   const [s, r] = parkLocation(p.x, p.z);

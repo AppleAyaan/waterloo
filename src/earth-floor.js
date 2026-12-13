@@ -1,3 +1,5 @@
+import { loadingGrade } from "./museum-lane-grade.js";
+import { coveredLevel } from "./earth-underpass.js";
 import { flight } from "./levels.js";
 import { chemistryLevels } from "./chemistry-floor.js";
 import { earthGrade } from "./earth-grade.js";
@@ -47,12 +49,13 @@ export const earthDoors = [
   frame(eit,"Assay office passage",146.616,40.031,low,pi/2,2.068,"mine",true),
   frame(eit,"Davis forecourt",171.22,-14.207,vestibule,pi,2.121),
   frame(eit,"Museum lobby",171.22,-11.746,vestibule,pi,2.121,"glass",true),
-  frame(eit,"West terrace",141.224,39.009,middle,pi,2.06),
-  frame(eit,"Physics walk",142.718,56.836,middle,0,2.073),
-  frame(eit,"Upper concourse",142.718,53.875,middle,0,2.073,"glass",true),
+  frame(eit,"West terrace",145.094,40.307,middle,-pi/2,1.99),
+  frame(eit,"2818 lobby",147.958,40.307,middle,-pi/2,1.99,"glass",true),
+  frame(eit,"Physics walk",146.512,50.996,middle,0,1.954),
+  frame(eit,"Upper concourse",146.512,48.228,middle,0,1.954,"glass",true),
   frame(eit,"Courtyard overlook",130.329,40.307,high,pi/2,2.091,"link",true),
   frame(eit,"3033 crossing",193.812,20.39,high,pi/2,2.104,"link",true),
-  frame(eit,"Davis bridge",215.809,13.903,4.23,pi/2,2.04,"link",true),
+  frame(eit,"Davis bridge",215.809,11.843,4.23,pi/2,2.04,"link",true),
 ];
 
 const within = (x, z, l, r, n, s) => x >= l && x <= r && z >= n && z <= s;
@@ -113,22 +116,9 @@ export const yardStairs = flight(
   24,
   1.048,
 );
-const rampStart = earthGrade(132.257, 61.056);
-export const southRamp = flight(
-  [132.257, rampStart, 61.056],
-  [139.518, middle, 61.056],
-  1.687,
-  16,
-);
-export const southSteps = flight(
-  [144.437, 0.588, 60.581],
-  [144.437, middle, 58.802],
-  2.03,
-  5,
-);
 const bridge = flight(
-  [195.319, high, 13.903],
-  [214.578, 4.23, 13.903],
+  [195.319, high, 11.843],
+  [214.578, 4.23, 11.843],
   2.643,
   26,
 );
@@ -152,11 +142,15 @@ function chemistryLanding(x, z, y) {
   return storey(y);
 }
 function museumLanding(x, z, y) {
-  if (within(x, z, 193.812, 197.351, 15.245, 21.786) && y > 2.907) return high;
-  if (x >= 193.812 && x < 215.865 && z >= 12.481 && z <= 15.317 && y > 2.907)
+  if (within(x, z, 193.812, 197.351, 13.185, 21.786) && y > 2.907) return high;
+  if (x >= 193.812 && x < 215.865 && z >= 10.421 && z <= 13.257 && y > 2.907)
     return bridge.surface(x - 195.319);
   if (within(x, z, 123.155, 154.871, 37.593, 43.16)) return storey(y);
-  if (within(x, z, 129.351, 151.48, 43.16, 56.844)) return middle;
+  if (
+    within(x, z, 144.616, 151.852, 42.079, 49.95) ||
+    within(x, z, 144.616, 147.929, 49.95, 50.996)
+  )
+    return middle;
   if (within(x, z, 164.518, 172.891, -14.216, -0.739) && y < 2.767) {
     if (z <= -9.371) return vestibule;
     if (x < 166.674) return entryRamp.surface(z + 9.371);
@@ -172,7 +166,7 @@ function museumLanding(x, z, y) {
     return fossilSteps.surface(162.262 - x);
   if (
     within(x, z, 142.553, 193.812, -11.717, 45.255) ||
-    within(x, z, 193.812, 197.387, 22.59, 45.255)
+    within(x, z, 193.812, 194.119, 20.343, 34.764)
   ) {
     for (const stair of mineralStairs) {
       const h = stair.sample(x, z, y);
@@ -197,15 +191,16 @@ function terrace(x, z, y) {
     within(x, z, 123.151, 133.098, 21.17, 37.595)
   )
     return middle;
-  if (
-    within(x, z, 139.517, 145.532, 56.815, 58.804) ||
-    within(x, z, 139.517, 141.445, 58.804, 61.979)
-  )
+  if (within(x, z, 123.174, 145.094, 39.009, 42.079) && y >= -0.57 && y < 3.528)
     return middle;
-  if (within(x, z, 143.38, 145.532, 58.804, 60.582))
-    return southSteps.surface(60.581 - z);
-  if (within(x, z, 132.257, 140.487, 60.188, 61.925))
-    return southRamp.surface(x - 132.257);
+  if (z > 42.079) {
+    if (
+      x >= 144.616 &&
+      ((z <= 49.95 && x <= 151.852) || (z <= 50.996 && x <= 147.929))
+    )
+      return;
+    return coveredLevel(x, z, y);
+  }
 }
 
 function escFloor(x, z) {
@@ -218,7 +213,7 @@ export function earthLevel(x, z, y = 0) {
     return storey(y);
   if (x < 74.288 || x > 215.865 || z < -38.208 || z > 71.117) return;
   if (escFloor(x, z)) return chemistryLanding(x, z, y);
-  return terrace(x, z, y) ?? museumLanding(x, z, y) ?? earthGrade(x, z);
+  return loadingGrade(x,z) ?? terrace(x, z, y) ?? museumLanding(x, z, y) ?? earthGrade(x, z);
 }
 export function earthLocation(x, z, y = 0) {
   if (y > 0.561 && within(x, z, 72.308, 95.35, 38.072, 41.852))
@@ -247,6 +242,8 @@ export function earthLocation(x, z, y = 0) {
     if (z >= 10.74 && x >= 165.231) return "Earth Sciences Museum · Water room";
     return "Earth Sciences Museum";
   }
+  if (y < 2 && z > 42.079 && x <= 151.852)
+    return z > 48.228 ? "EIT · 2817" : "EIT · 2802";
   if (y < 2 && z >= 5.08 && z <= 12.834 && x < 161.168)
     return "EIT · CEIT Café";
   if (y > 4.9 && z > 38 && x < 159.3) return "ESC – EIT · Courtyard gallery";

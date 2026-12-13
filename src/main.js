@@ -6,10 +6,14 @@ import { roadTraffic } from "./traffic.js";
 import { actorLibrary, loadRig } from "./actor-library.js";
 import { loadMoves } from "./moves.js";
 import { savedProfile, saveProfile } from "./appearance.js";
+import { accountSaver, loadAccount, signInUrl } from "./account.js";
+import { moveLength } from "./pose.js";
 import { startScreen } from "./start.js";
 import { inDetailRange, mobileGraphics, surfaceScale } from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
+import { city } from "./city.js";
+import { onCampus } from "./city-plan.js";
 import { shopAt } from "./plaza-floor.js";
 import { engineeringCeiling, engineeringLocation, engineeringOutside } from "./engineering";
 import { schLocation } from "./sch-floor.js";
@@ -133,7 +137,25 @@ let yaw,
   px = 1,
   action = null,
   shownAction,
-  money = 25;
+  money = 25,
+  myName = "",
+  signedIn = null,
+  studioCast,
+  respawning = false;
+const accountLoad = loadAccount();
+const store = accountSaver((saved) => {
+  if (saved.money < money - 0.001) {
+    money = saved.money;
+    $("cash").textContent = "$" + money.toFixed(2);
+  }
+});
+function remember(now = false) {
+  if (signedIn) store({ name: myName, look: p.appearance, money }, now);
+}
+function cash() {
+  $("cash").textContent = "$" + money.toFixed(2);
+  remember();
+}
 const keys = new Set(),
   stick = { x: 0, y: 0 },
   look = { x: 0, y: 0 },
@@ -148,6 +170,7 @@ let touchRun = false,
   timer,
   lastStep = 0;
 function notify(msg) {
+  msg = msg.replaceAll(" · ", " ");
   clearTimeout(timer);
   $("toast").textContent = msg;
   $("toast").style.opacity = 1;
@@ -232,6 +255,7 @@ function setScene(inside) {
       if (o.isMesh && o.geometry?.type === "BoxGeometry") o.castShadow = false;
     });
   world.group.visible = !inside;
+  if (world.city) world.city.root.visible = !inside;
   active.group.visible = true;
   scene.background = inside ? new T.Color(0xc2cace) : sky.background;
   scene.fog.density = inside ? 0 : 0.0021;
@@ -295,6 +319,7 @@ function close() {
   keys.clear();
 }
 function open(title = "") {
+  title = title.replaceAll(" · ", " ");
   keys.clear();
   clearPads();
   orbit = null;
@@ -344,6 +369,21 @@ function pause() {
       close();
     });
   network.menu(button);
+  button("Edit character", editCharacter);
+  if (signedIn) {
+    const who = document.createElement("p");
+    who.className = "account";
+    who.textContent = "Signed in as " + signedIn;
+    panel.append(who);
+    button("Sign out", () => {
+      remember(true);
+      location.href = "/.auth/logout";
+    });
+  } else
+    button("Sign in with Google", () => {
+      sessionStorage.setItem("guestMoney", String(money));
+      location.href = signInUrl();
+    });
   button("Back to Davis Centre", () => {
     travel(byId.DC);
     close();
@@ -376,7 +416,7 @@ function buy() {
       for (const lines of [0, 2, 4, 8, 12])
         button(lines ? lines + " lines" : "No hot sauce", () => {
           money -= cost;
-          $("cash").textContent = "$" + money.toFixed(2);
+          cash();
           p.boost = 90;
           close();
           tone(830, 0.25);
@@ -403,9 +443,7 @@ function order(store) {
   open(store.name);
   panel.insertAdjacentHTML(
     "beforeend",
-    "<p>" +
-      store.subtitle +
-      " &nbsp; · &nbsp; $" +
+    "<p>$" +
       money.toFixed(2) +
       " in your wallet</p>",
   );
@@ -417,7 +455,7 @@ function order(store) {
         return;
       }
       money -= cost;
-      $("cash").textContent = "$" + money.toFixed(2);
+      cash();
       if (store.kind !== "retail") p.boost = 60;
       if (bread) p.bread = (p.bread || 0) + bread;
       notify(
@@ -430,6 +468,38 @@ function order(store) {
       tone(820, 0.24);
     });
   button("Leave", close);
+}
+function editCharacter() {
+  close();
+  choosing = startScreen(
+    { name: myName, look: p.appearance },
+    { renderer, cast: studioCast, avatar, pose },
+    (name, look) => {
+      choosing = null;
+      choose(name, look);
+      remember(true);
+    },
+    { editing: true },
+  );
+}
+function choose(name, look) {
+  saveProfile(name, look);
+  p.appearance = look;
+  if (name !== myName && myName) network.rename(name);
+  myName = name;
+}
+function respawn() {
+  const { down, state, time, health } = p;
+  setScene(null);
+  const spawn = firstArrival();
+  yaw = spawn.yaw;
+  pitch = 0.022;
+  p.place(spawn.x, spawn.z, yaw + PI);
+  world.walls.resolve(p, 0.33);
+  Object.assign(p, { down, state, time, health });
+  ui = -100;
+  proximity();
+  hud();
 }
 function interact() {
   if (!panel.open && action) {
@@ -448,7 +518,7 @@ function study(id, name) {
   }
   studied.set(id, performance.now());
   money += 5;
-  $("cash").textContent = "$" + money.toFixed(2);
+  cash();
   tone(627, 0.3);
   notify("You studied and earned $5");
 }
@@ -487,7 +557,7 @@ function acceptPass(reader) {
   if (reader.pac) {
     if (athletics.accept(reader)) {
       tone(962, 0.158, 0.043);
-      notify("WatCard accepted · PAC");
+      notify("WatCard accepted");
     }
     return;
   }
@@ -609,7 +679,7 @@ function proximity() {
         if (p.board) tone(760, 0.22);
       });
   }
-  const label = action?.name || "";
+  const label = action?.name?.replaceAll(" · ", " ") || "";
   const inTransit = ride || (validator && !validator.pac && !p.ion);
   const prompt = $("ride-action");
   prompt.hidden = !(inTransit && label);
@@ -1147,6 +1217,7 @@ let place = "",
   placeTimer;
 const placeSeen = new Map();
 function announce(text) {
+  text = text.replaceAll(" · ", " ");
   const now = performance.now();
   if (text !== place) {
     place = text;
@@ -1256,7 +1327,11 @@ function hud() {
     ((near.store || near.id === "LZ") &&
       distance(p, near) > 3.52 &&
       "University Shops Plaza") ||
-    (distance(near, p) < 72 ? near.name : "University of Waterloo");
+    (distance(near, p) < 72
+      ? near.name
+      : onCampus(p.x, p.z)
+        ? "University of Waterloo"
+        : "Waterloo");
   announce(text);
   if (p.car) help("car");
   else if (p.board) help("board");
@@ -1322,6 +1397,7 @@ function frame(now) {
   // Evaluate the train once before stepping the passenger in its local frame.
   if (!interior) world.track(dt, p, tone, network.clock());
   if (!interior) traffic(dt, p, network.clock(), network.peers);
+  if (!interior) world.city.update(p.x, p.z);
   while (acc >= fixed) {
     if (!interior) {
       doors.step(p, fixed, network.peers);
@@ -1352,6 +1428,12 @@ function frame(now) {
         tone(130, 0.1, 0.045, "triangle");
     }
     acc -= fixed;
+  }
+  if (p.ion) world.track.sync(p);
+  if (!p.down) respawning = false;
+  else if (!respawning && p.down <= moveLength.get_up) {
+    respawning = true;
+    respawn();
   }
   if (!p.ion && !p.car && !p.board && !p.seated) separate(dt);
   health();
@@ -1495,6 +1577,18 @@ async function init() {
     });
   const spawn = firstArrival();
   const profile = savedProfile();
+  const saved = await accountLoad;
+  if (saved.signedIn) {
+    signedIn = saved.email;
+    const guest = Number(sessionStorage.getItem("guestMoney"));
+    sessionStorage.removeItem("guestMoney");
+    if (saved.profile) {
+      if (saved.profile.name) profile.name = saved.profile.name;
+      if (saved.profile.look !== null) profile.look = saved.profile.look;
+      money = saved.profile.money;
+    } else if (Number.isFinite(guest) && guest > 0) money = guest;
+    $("cash").textContent = "$" + money.toFixed(2);
+  }
   p.appearance = profile.look;
   const [geo, campus, rig, moves, portrait, lime, ...trees] = await Promise.all([
     fetch(asset("/campus.json")).then((r) => r.json()),
@@ -1519,6 +1613,7 @@ async function init() {
     console.error("ION vehicle unavailable", error);
   });
   world.fleet = garage(world, textures.contact, mobileGraphics);
+  world.city = city(scene, world.walls, { mobile: mobileGraphics });
   world.traffic = traffic = roadTraffic(world, {
     mobile: mobileGraphics,
     tone,
@@ -1594,6 +1689,7 @@ async function init() {
   );
   $("party").onclick = pause;
   avatar = cast.make(p.appearance, true);
+  studioCast = cast;
   pose = human(scene, avatar, p, scooters, camera);
   wash = bounce(scene);
   cast.bind(wash.register);
@@ -1612,7 +1708,7 @@ async function init() {
     balance: () => money,
     pay: (cost) => {
       money -= cost;
-      $("cash").textContent = "$" + money.toFixed(2);
+      cash();
     },
     light: wash.register,
   });
@@ -1628,6 +1724,7 @@ async function init() {
     world.actions,
     campus.cache?.previewPlace,
     world.track.lines,
+    world.city,
   );
   setScene(null);
   yaw = spawn.yaw;
@@ -1658,8 +1755,8 @@ async function init() {
     profile,
     { renderer, cast, avatar, pose },
     (name, look) => {
-      saveProfile(name, look);
-      p.appearance = look;
+      choose(name, look);
+      remember(true);
       walkers = crowd(
         world.group,
         cast,
@@ -1679,6 +1776,7 @@ async function init() {
       network.join(name);
       help("walk");
     },
+    { signIn: signedIn ? null : signInUrl },
   );
   if (import.meta.env.DEV)
     window.debugGame = {

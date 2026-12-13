@@ -1,3 +1,5 @@
+import { matthewsSeats } from "./matthews-seats.js";
+import { southSeats } from "./hallman-south-seats.js";
 import { hallmanSeats } from "./hallman-seats.js";
 import { aisleSeats1689 } from "./exp-1689-plan.js";
 import { expFloors, gallery } from "./health-levels.js";
@@ -43,8 +45,10 @@ for (const end of [-1, 1]) {
 }
 
 export const healthSeats = [
+  ...matthewsSeats,
   ...aisleSeats1689,
   ...hallmanSeats,
+  ...southSeats,
   ...room1686.map((r) => r.chairs[0]),
   ...room2677,
 ];

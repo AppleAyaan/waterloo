@@ -1,3 +1,7 @@
+import { driveWest, driveStart } from "./museum-lane-grade.js";
+import { museumLane } from "./museum-lane.js";
+import { arcadePlanting } from "./earth-flowers.js";
+import { passagePaving } from "./earth-underpass.js";
 import { textures as t } from "./build";
 import { drape } from "./paving";
 import { exhibitArt } from "./earth-exhibits";
@@ -27,7 +31,8 @@ export function scienceCourt(b) {
     for (let i = 1; i < earthX.length; i++) {
       const l = earthX[i - 1],
         r = earthX[i];
-      if (grade(r, n) === undefined) continue;
+      if (grade(r, n) === undefined || (l >= driveWest && n >= driveStart))
+        continue;
       const quad = [
         [l, n],
         [r, n],
@@ -54,6 +59,41 @@ export function scienceCourt(b) {
       raise,
       material,
     );
+  const interlock = t.herring.clone();
+  interlock.name = "Physics Walk interlock";
+  interlock.normalScale.setScalar(0.34);
+  interlock.color.setRGB(2.64, 3.13, 3.469);
+  interlock.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <map_fragment>",
+      `#include <map_fragment>
+      float value = dot(diffuseColor.rgb, vec3(.399,.432,.169));
+      diffuseColor.rgb = vec3(.138,.139,.133) + .719*mix(vec3(value),diffuseColor.rgb,.209);`,
+    );
+  };
+  museumLane(b, interlock);
+  arcadePlanting(b);
+  passagePaving(b, interlock);
+  // Tie the broad triangular forecourt to both surveyed edges of the
+  // path up from the library. Leave room for the west bench alcove.
+  drape(
+    b,
+    [
+      [136.211, 56.818],
+      [151.852, 56.818],
+      [149.115, 59.87],
+      [145.397, 64.325],
+      [141.098, 68.63],
+      [135.33, 71.117],
+      [130.75, 71.117],
+      [134.867, 64.417],
+      [133.495, 63.731],
+      [134.013, 61.35],
+      [135.696, 61.669],
+    ],
+    0.017,
+    interlock,
+  );
   // Match the low museum approach to the west end of the service lane.
   drape(
     b,
@@ -84,13 +124,44 @@ export function scienceCourt(b) {
       t.court,
     );
   }
-  apron(167.663, 175.313, -18.278, -14.173);
+  apron(167.663, 175.313, -18.278, -14.22);
   apron(166.44, 183.098, -14.22, -11.725, t.herring);
   apron(175.313, 183.098, -17.115, -14.22, t.herring);
   apron(84.593, 96.783, -15.315, -9.517);
   apron(79.368, 95.417, 29.606, 47.134);
-  apron(123.094, 129.417, -15.161, -8.394);
-  apron(126.111, 133.517, -36.991, -19.68, t.road, 0.009);
+  // Between ESC and the Chemistry yard the drive flares into two
+  // parking pockets. Trace the grass island around the foot of the stair
+  // in the same polygon as the turn so the road has no overlapping strips.
+  // prettier-ignore
+  drape(b, [
+    [127.633,-36.906],[132.063,-37.089],[134.779,-35.072],
+    [134.967,-28.31],[135.487,-26.778],[136.686,-25.471],
+    [138.092,-24.936],[142.316,-24.841],[148.115,-24.652],
+    [171.65,-24.63],[171.65,-17.13],[148.037,-17.078],
+    [142.249,-17.004],[140.517,-16.921],[139.659,-16.806],[138.377,-16.633],
+    [136.724,-15.729],[135.461,-14.658],[135.309,-14.051],
+    [135.564,-13.295],[136.238,-12.901],[139.699,-12.854],
+    [139.931,8.788],[137.282,8.751],[134.008,8.737],
+    [133.188,11.093],[132.621,13.904],[132.582,18.417],
+    [125.213,18.438],[125.176,-8.394],[129.417,-8.394],
+    [129.417,-15.161],[125.313,-15.161],[125.155,-29.061],
+    [125.276,-34.839],
+  ], 0.019, t.road);
+  apron(123.094, 129.417, -15.161, -8.394, t.court, 0.019);
+  drape(
+    b,
+    [
+      [139.659, -16.806],
+      [140.517, -16.921],
+      [142.249, -17.004],
+      [142.163, -12.852],
+      [142.434, 8.788],
+      [139.931, 8.788],
+      [139.699, -12.854],
+    ],
+    0.019,
+    interlock,
+  );
 }
 
 function signPair(b, x, y, z, a, w, front, back) {
@@ -185,9 +256,9 @@ function museumSigns(b) {
   );
   signPair(
     b,
-    142.771,
+    146.682,
     4.054,
-    44.541,
+    45.192,
     north,
     2.096,
     "EXIT   •   PHYSICS",
@@ -237,7 +308,7 @@ function museumSigns(b) {
     b,
     214.786,
     6.743,
-    13.903,
+    11.843,
     -side,
     1.79,
     "DAVIS CENTRE   •   02",
@@ -365,7 +436,7 @@ function museumSigns(b) {
     );
   for (const [x, y, z, a, w] of [
     [171.22, 0.897, -11.602, 0, 0.546],
-    [142.702, 4.115, 54.25, north, 0.486],
+    [146.512, 4.109, 48.1, north, 0.486],
     [148.307, -0.29, 38.047, north, 0.538],
     [123.326, -0.578, 40.714, side, 0.304],
     [146.466, -0.578, 40.714, -side, 0.304],

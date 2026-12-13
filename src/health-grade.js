@@ -4,21 +4,33 @@ import { columbia, exitSouth, passage } from "./health-levels.js";
 // pavement edges. The retaining walls sit just inside those lines until
 // the brickwork ends at the glazed bridge. The final rows meet the flat
 // path junction above the PAC service drive.
+// The survey drops almost three metres from the Health Expansion to
+// 1653. The west bank tapers before the PAC pool approach. The central
+// pair trace the walk and the recessed porch in front of 0602. The low
+// points on either side are concealed beneath the basement slabs.
+const low = passage - 0.34;
 const under = [
-  [-307.24, -26.22, -25.533, -18.955, -18.881, -18.772, 0],
-  [-303.54, -26.22, -25.533, -18.955, -18.881, -18.772, -1.061],
-  [-300.07, -26.22, -25.533, -18.955, -18.881, -18.772, exitSouth],
-  [-299.73, -26.22, -25.533, -18.955, -18.881, -18.772, exitSouth],
-  [-297.17, -26.22, -25.348, -21.07, -20.29, -19.63, exitSouth],
-  [-294.65, -26.22, -25.23, -21.01, -20.29, -19.63, -1.118],
-  [-288.83, -26.22, -25.126, -20.86, -20.29, -19.63, -1.673],
-  [-281.04, -26.22, -24.913, -20.59, -20.09, -19.44, -2.274],
-  [-275.07, -26.22, -24.784, -20.41, -19.82, -19.18, -2.764],
-  [-272.17, -26.22, -24.731, -20.33, -15.17, -12.32, passage],
-  [-269.49, -26.22, -24.68, -20.2, -15.25, -12.32, passage],
-  [-267.23, -26.22, -24.32, -19.93, -15.21, -12.32, -2.302],
-  [-264.48, -26.22, -23.672, -19.342, -15.329, -12.32, -1.228],
-  [-261.19, -26.22, -23.09, -18.84, -15.361, -12.32, 0],
+  // z, west lawn edge, west bank, walk left, walk right, walk height,
+  // west floor, east floor, east bank
+  [-307.24, -47.54, 0, -25.533, -18.955, 0, 0, 0, 0],
+  [-303.54, -47.54, 0, -25.533, -18.955, -1.061, 0, 0, 0],
+  [-300.07, -47.54, 0, -25.533, -18.955, exitSouth, 0, 0, 0],
+  [-299.73, -47.54, 0, -25.533, -18.955, exitSouth, 0, 0, 0],
+  [-297.17, -47.54, 0, -25.313, -21.642, exitSouth, -0.24, -0.36, 0],
+  [-294.65, -47.54, -0.073, -25.218, -21.537, -1.118, -0.51, -0.52, 0],
+  [-290.01, -47.54, -0.172, -25.124, -21.465, -1.552, -0.88, low, -0.08],
+  [-288.83, -47.54, -0.21, -25.098, -21.392, -1.673, -0.92, low, -0.18],
+  [-281.04, -47.54, -0.657, -24.891, -21.181, -2.274, -1.58, low, -0.88],
+  [-277.54, -47.54, -1.527, -24.782, -21.079, -2.521, low, low, -1.496],
+  [-275.07, -47.54, -1.684, -24.724, -21.018, -2.764, low, low, -1.563],
+  [-273.632, -47.54, -1.872, -24.677, -20.973, passage, low, low, -1.822],
+  [-272.17, -45.799, -2.116, -24.635, -20.917, passage, low, low, -1.84],
+  [-269.49, -42.935, -2.46, -24.572, -20.841, passage, low, -2.962, -1.832],
+  [-267.741, -41.086, -1.874, -24.437, -20.541, passage, low, -2.904, -1.732],
+  [-267.23, -40.514, -1.712, -24.35, -20.411, -2.691, -2.991, -2.681, -1.474],
+  [-264.48, -37.664, -0.931, -23.672, -19.342, -1.469, -1.69, -1.478, -0.919],
+  [-262.729, -35.794, -0.462, -23.306, -19.149, -0.687, -0.748, -0.665, -0.463],
+  [-261.19, -34.148, 0, -23.09, -18.84, 0, 0, 0, 0],
 ];
 // The grass strip below rooms 1686 and 1682 slopes down toward the
 // sidewalk. Leave the asphalt of Columbia Street at its current height.
@@ -80,31 +92,47 @@ const stations = (q) =>
           [-16.122, z, lane],
           [c, z, tail],
           [-14.525, z, z <= -358.14 ? 0.62 * tail : 0],
-          [d, z, z <= -358.14 ? 0.36 * tail : 0],
+          // The roadway indents into the south walk for the old bus
+          // stop. The last bank falls before its tapered return, while
+          // Stair D stays up at the original 1816 landing height.
+          [-13.44, z, z <= -362.69 || z > -358.14 ? 0 : 0.499 * tail],
+          [d, z, z <= -362.69 || z > -358.14 ? 0 : 0.36 * tail],
           [r, z, 0],
         ];
       })
-    : q.map(([z, l, a, c, d, r, y]) => [
-        [l, z, 0],
-        [a, z, y],
-        [c, z, y],
-        [d, z, 0.46 * y],
-        [r, z, 0],
-      ]);
+    : q.map(([z, l, bank, a, c, y, west, east, grass]) => {
+        const porch = z >= -272.17 && z <= -267.741;
+        // PAC continues past its lawn cut. The left edge stays 40 cm clear
+        // of the last triangular bank all the way to the gathering path.
+        const leftBank = Math.max(-41.034, l + 0.296 * (-30.921 - l));
+        const foot = l + 0.73 * (-30.921 - l);
+        return [
+          [l, z, 0],
+          [leftBank, z, bank],
+          [foot, z, west],
+          [-30.921, z, west],
+          [-25.84, z, porch ? passage - 0.062 : west],
+          [a, z, y],
+          [c, z, y],
+          [
+            z <= -299.73 ? -18.807 : c + 0.465,
+            z,
+            z <= -299.73 ? 0.42 * y : east,
+          ],
+          [-10.47, z, east],
+          [0.411, z, east],
+          [3.143, z, grass],
+          [5.933, z, 0],
+        ];
+      });
 const upper = stations(north),
   lower = stations(under);
-
 export const hallmanCut = [
-  [-26.22, -307.24],
-  [-18.772, -307.24],
-  [-18.772, -299.73],
-  [-19.63, -297.17],
-  [-19.63, -288.83],
-  [-19.44, -281.04],
-  [-19.18, -275.07],
-  [-12.32, -272.17],
-  [-12.32, -261.19],
-  [-26.22, -261.19],
+  ...lower.map((r) => [r.at(-1)[0], r[0][1]]),
+  ...lower
+    .slice()
+    .reverse()
+    .map((r) => [r[0][0], r[0][1]]),
 ];
 export function healthPath(type, path, i) {
   if (type !== "footway") return false;
@@ -129,9 +157,9 @@ function onTriangle(p, q, r, x, z) {
 }
 
 export function healthGrade(x, z) {
-  if (x < -60.4 || x > -7.54 || z < -370.01 || z > -261.19) return;
+  if (x < -60.4 || x > 5.933 || z < -370.01 || z > -261.19) return;
   const rows = z < -348.7 ? upper : lower;
-  if (rows === lower && (x < -26.22 || x > -12.32 || z < -307.24)) return;
+  if (rows === lower && (x < -47.54 || x > 5.933 || z < -307.24)) return;
   for (let i = 1; i < rows.length; i++) {
     const n = rows[i - 1],
       s = rows[i];
@@ -152,10 +180,15 @@ export function healthGrounds(b, t) {
       const n = rows[i - 1],
         s = rows[i];
       for (let j = 1; j < n.length; j++) {
+        if (rows === upper && i <= 2 && j >= 10 && j <= 12) {
+          const ring = [n[j - 1], s[j - 1], s[j], n[j]];
+          b.face(ring.map((p) => up(p, 0.004)), t.court, ring);
+          continue;
+        }
         const paved =
           rows === upper
             ? (j >= 5 && j <= 9 && i <= 4) || (j === 9 && i < upper.length - 1)
-            : j === 2;
+            : j === 6;
         const apron =
           (rows === upper && i === 4 && j >= 6) || (rows === lower && i <= 3);
         const ring = [n[j - 1], s[j - 1], s[j], n[j]];

@@ -123,6 +123,12 @@ Play joins the public campus by default. To play privately, open Pause → Creat
 
 Each invite connects to a separate Cloudflare Durable Object over WebSockets. The room relays position, floor, movement, waves and scooter poses, and provides a common clock for the ION. Avatars are visible to each other in the same space. Shopping, cash, parked scooters and ambient characters remain local. Each client controls its own movement. The server checks packet bounds and rate, without simulating physics or competitive play. No external account or voice chat is required.
 
+## Accounts
+
+Signing in is optional. Pause → Sign in with Google, or the link under Play, goes through auth.hanzpo.com. A signed-in player's display name, character and cash are kept in a `Profile` Durable Object keyed by their Google account, so they return on any device. Pause → Edit character changes the name and look at any time. Saved cash can only grow at about the rate the game pays out.
+
+To act as a signed-in player on localhost, give the Worker a `DEV_EMAIL` value.
+
 ## Campus art
 
 See the [before and after gallery](docs/views.md) and [visual reference study](public/credits.md#visual-reference-study). The main landmarks use separate architectural models over the mapped campus. Building surfaces combine colour, ambient occlusion, roughness and tangent-space normals. A window shader adds interior depth to secondary façades.
@@ -196,6 +202,16 @@ The checked-in campus.json is sufficient to play. To refresh it, download the sa
 mkdir -p .refs
 curl -fL 'https://api.openstreetmap.org/api/0.6/map?bbox=-80.5535,43.464,-80.535,43.477' -o .refs/osm
 python3 scripts/map.py
+```
+
+The city around campus is cut into tiles in public/city from the Geofabrik Ontario extract. Features whose centre is on campus are left to the modelled campus.
+
+```sh
+curl -fL https://download.geofabrik.de/north-america/canada/ontario-latest.osm.pbf -o .refs/ontario.osm.pbf
+osmium extract -s complete_ways -b -80.625,43.415,-80.465,43.535 .refs/ontario.osm.pbf -o .refs/waterloo.osm.pbf
+osmium tags-filter .refs/waterloo.osm.pbf nwr/building nwr/highway nwr/natural nwr/landuse nwr/leisure nwr/amenity=parking nwr/waterway nwr/railway nwr/water -o .refs/filtered.osm.pbf
+osmium export .refs/filtered.osm.pbf -f geojsonseq -o .refs/city.geojsonseq
+node scripts/city.mjs .refs/city.geojsonseq
 ```
 
 ## Walk-through entrances

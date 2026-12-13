@@ -12,6 +12,7 @@ import { fed, fedDoors } from "./federation-floor.js";
 import { parkPoint, parkSin, parkCos } from "./ion-park.js";
 import { outlets, storefronts } from "./directory.js";
 import { hallmanCourt, hFrame } from "./hallman-floor.js";
+import { matthewsOpenings } from "./matthews-floor.js";
 import { columbia } from "./health-levels.js";
 import { biologyDoors } from "./biology-two-floor.js";
 // Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
@@ -52,17 +53,17 @@ export const places = [
     Math.PI,
     "Earth Sciences Museum",
   ],
-  ["E3", "Engineering 3", 304.524, 39.368, Math.PI / 2, "E3 · Ring Road lobby"],
-  ["E2", "Engineering 2", 260.955, 164.261, -Math.PI / 2, "E2 · South entrance"],
-  ["PHY", "Physics", 145.039, 133.565, 0, "Physics · Main lobby"],
-  ["RCH", "J.R. Coutts Engineering Lecture Hall", couttsDoors[0].x, couttsDoors[0].z, 0, "RCH · Level 3"],
+  ["E3", "Engineering 3", 304.524, 39.368, Math.PI / 2, "E3 Ring Road lobby"],
+  ["E2", "Engineering 2", 260.955, 164.261, -Math.PI / 2, "E2 south entrance"],
+  ["PHY", "Physics", 145.039, 133.565, 0, "Physics main lobby"],
+  ["RCH", "J.R. Coutts Engineering Lecture Hall", couttsDoors[0].x, couttsDoors[0].z, 0, "RCH level 3"],
   ["BR", "Engineering 5 Bridge", 323.0, 28.6, 0.34],
   [
     "E5",
     "Engineering 5",
-    ...station(68, 591),
+    ...station(67.38, 619.76),
     -Math.PI / 2 + rotation,
-    "E5 · Design Centre overlook",
+    "E5 Design Centre overlook",
   ],
   [
     "PSE",
@@ -77,7 +78,7 @@ export const places = [
     e6Doors[0].x,
     e6Doors[0].z,
     e6Doors[0].angle,
-    "E6 · Woodbridge Group Atrium",
+    "E6 Woodbridge Group Atrium",
   ],
   ["ION", "University of Waterloo Station", 312.94, -137.96, -2.994],
   [
@@ -109,7 +110,7 @@ export const places = [
     "Federation Hall",
   ],
   ["AHS", "Health Expansion", -23.435, -359.255, Math.PI],
-  ["BMH", "B.C. Matthews Hall", 35.591, -302.994, 0.002],
+  ["BMH", "B.C. Matthews Hall", matthewsOpenings[0].x, matthewsOpenings[0].z, matthewsOpenings[0].angle],
   ["LHI", "Lyle S. Hallman Institute", hallmanCourt.x, hallmanCourt.z, hallmanCourt.angle],
   ["EV3", "Environment 3", -96, 355.42, 0],
   ["CMH", "Claudette Millar Hall", 533, 371, -Math.PI / 2],
@@ -121,7 +122,7 @@ export const places = [
   x,
   z,
   angle,
-  interior: interior || (outlets[id] ? name + " · Shops" : undefined),
+  interior: interior || (outlets[id] ? name + " shops" : undefined),
 }));
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
@@ -138,7 +139,7 @@ byId.RCH.walkIn = couttsPoint(-3.63, 10.042);
 byId.RCH.walkHeight = couttsFloors[2];
 byId.E6.walkIn = e6Point(386, 244);
 byId.E6.walkHeight = e6Levels[0];
-byId.E5.walkIn = station(144, 591);
+byId.E5.walkIn = station(144, 619.76);
 byId.E5.walkHeight = levels[1];
 byId.PSE.walkIn = station(552, 208);
 byId.PSE.walkHeight = levels[0];
@@ -170,8 +171,8 @@ byId.SLCB = {
   id: "SLCB",
   walkIn: union.point(-12.88, 20.877),
   walkHeight: flex,
-  name: "Student Life Centre · Lower level",
-  interior: "SLC · Lower level",
+  name: "Student Life Centre lower level",
+  interior: "SLC lower level",
 };
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export const scooters = [

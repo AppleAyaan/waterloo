@@ -197,8 +197,20 @@ test("The E7 courts, linking bridges and east recess have no mirrored backing", 
     );
   for (const n of [2, 3, 4, 5, 6, 7]) {
     const y = levels[n - 1];
+    if (n === 7) {
+      // 7302 extends beyond the edge of the glazed recess. The study
+      // space in 7301 is clear further along the same band of glazing.
+      view(station(933, 615), station(1018, 615), y);
+      for (const h of [1.255, 1.648])
+        assert.deepEqual(
+          trace(station(933, 579), station(1018, 579), y + h).map(
+            (hit) => hit.object.userData.surface,
+          ),
+          ["Snow white emulsion", "Snow white emulsion", vision],
+        );
+      continue;
+    }
     view(station(933, 579), station(1018, 579), y);
-    if (n === 7) continue;
     view(station(515, n === 2 ? 68 : 169), station(515, 34), y);
     view(station(515, 986), station(515, 1051), y);
   }
@@ -232,9 +244,9 @@ test("Woodbridge atrium, upper gallery windows, piano return and E6 bridge", () 
 
 test("E5 retaining cuts close the stair cheek and the south end of the turf bank", () => {
   for (const [x, a, b, height] of [
-    [353, -39, -38.4, 2.51],
-    [355.5, -39, -36.5, 3.86],
-    [361.9, -39, -36.5, 5.76],
+    [353, -37.91, -37.12, 2.51],
+    [356.3, -37.021, -35.08, 3.86],
+    [361.9, -37.14, -35.083, 5.76],
     [358.1, 18.7, 16.8, 2.44],
     [359.8, 18.7, 16.8, 3.51],
   ]) {

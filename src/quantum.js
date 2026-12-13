@@ -1,3 +1,4 @@
+import { teachingLabs } from "./quantum-labs";
 import { quantumCourt } from "./quantum-court";
 import { study } from "./quantum-study";
 import { courses, seminar } from "./quantum-lecture";
@@ -35,6 +36,7 @@ export function quantum(b, data) {
   quantumCourt(b, data);
   courses(b);
   classrooms(b);
+  teachingLabs(b);
   seminar(b);
   institute(b);
   study(b);

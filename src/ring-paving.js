@@ -35,7 +35,9 @@ export function offsetLine(edge, d) {
 
 // One small atlas, painted once. The lettering is compressed across the
 // lane to give it the stretched proportions of a road stencil.
+let roadTiles;
 function markings() {
+  if (roadTiles) return roadTiles;
   const m = t.painted.clone();
   m.roughness = 0.9;
   m.metalness = 0;
@@ -114,9 +116,10 @@ function markings() {
     g.stroke();
   });
   m.map.anisotropy = 4;
+  roadTiles = m;
   return m;
 }
-export function ringPaving(b) {
+export function ringPaving(b, ground = eastGrade) {
   function paint(c) {
     const m = t.painted.clone();
     m.color.set(c);
@@ -157,6 +160,11 @@ export function ringPaving(b) {
     ]);
     drape(
       {
+        floor(p, h, m) {
+          this.face(
+            p.map(([x, z]) => [x, h, z]), m, p, [0, 2, 1, 0, 3, 2],
+          );
+        },
         face(p, m, uv, index) {
           const coords = uv.map(([X, Z]) => [
             ((tile % 2) + 0.5 - ((X - x) * c - (Z - z) * s) / w) * 0.5,
@@ -179,7 +187,7 @@ export function ringPaving(b) {
     const profile = [-0.272, -0.013, 0.021, 0.044, back, back + 0.003];
     const edges = profile.map((d) => offsetLine(edge, side * d));
     const station = (i) => edges.map((e) => e[i]);
-    const grade = ([x, z]) => eastGrade(x, z) ?? 0;
+    const grade = ([x, z]) => ground(x, z) ?? 0;
     function vertex(row, k, h) {
       const p = row[k],
         rise = [0.027, 0.029, h - 0.009, h, h, -0.012][k];

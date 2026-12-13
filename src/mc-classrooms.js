@@ -1,4 +1,4 @@
-import { fifthClasses, seminarSeats } from "./mc-seminars.js";
+import { fifthClasses, sixthClasses, seminarSeats } from "./mc-seminars.js";
 import { fourthClasses, consulting, treadHeight } from "./mc-four-floor.js";
 import { mcGrid } from "./mc-grid.js";
 import { labSeats, secondLabs, thirdLabs, labs } from "./mc-lab-floor.js";
@@ -212,6 +212,7 @@ const teachingSpaces = [
   ...fourthClasses,
   consulting,
   ...fifthClasses,
+  ...sixthClasses,
 ];
 
 export function classAt(x, z, y) {

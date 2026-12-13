@@ -57,15 +57,22 @@ test("E5 atrium has four independent flights above the lobby", () => {
 });
 
 test("E5 column separates the last west door pair from its neighbour", () => {
-  const [x, z] = station(46, 635);
+  const [x, z] = station(45.714, 646.125);
   assert.ok(walls.resolve({ x, z, y: levels[1] }, 0.31));
-  for (const v of [618, 652]) {
-    const [a, b] = station(46, v);
+  for (const v of [619.76, 667.13]) {
+    const [a, b] = station(45.714, v);
     assert.equal(walls.resolve({ x: a, z: b, y: levels[1] }, 0.31), false);
   }
-  for (const x of [351.98, 353.08, 354.97]) {
-    assert.ok(groundY(x, -26.86) < levels[0] - 0.019);
-    assert.ok(groundY(x, -28.36) > levels[0] + 0.461);
+  // The lower path turns at the toe. Further east along this section
+  // the grass rises almost parallel to the first run of the stair.
+  for (const x of [349.342, 349.854, 350.719])
+    assert.ok(Math.abs(groundY(x, -26.86, levels[0]) - levels[0]) < 0.011);
+  let last = levels[0];
+  for (const x of [352.11, 353.08, 354.97]) {
+    const bank = groundY(x, -26.86, levels[0]);
+    assert.ok(bank > last + 0.2);
+    assert.ok(groundY(x, -28.36, levels[0]) > levels[0] + 0.39);
+    last = bank;
   }
 });
 
@@ -101,10 +108,11 @@ test("E3 red stair splits at Davis and returns to two distinct doorways", () => 
     const [x, z] = stair.at(1.24, 0),
       y = stair.surface(1.24);
     assert.ok(Math.abs(groundY(x, z, y) - y) < 1e-9);
-    assert.equal(
-      groundY(landing.east - 0.27, 16.53, towerY[1 - i]),
-      towerY[1 - i],
-    );
+    const level = towerY[1 - i];
+    const door = workshopDoors.find((d) => d.x === landing.east && d.y === level);
+    assert.ok(door && door.z > landing.divider && door.z < landing.south);
+    for (const x of [landing.east - 0.27, landing.east + 0.27])
+      assert.equal(groundY(x, door.z, level), level);
   }
   const x = landing.upper + 0.68,
     z = landing.divider;
