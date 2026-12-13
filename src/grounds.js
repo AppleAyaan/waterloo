@@ -80,6 +80,7 @@ function eastBank(b) {
 function road(b, p, t) {
   const w = width(t),
     m = w >= 5 && t !== "pedestrian" ? tx.road : tx.path;
+  const segments = [];
   for (let i = 1; i < p.length; i++) {
     if (onRingRoad(t, p, i)) continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
@@ -193,48 +194,128 @@ function road(b, p, t) {
       dz = v - z;
       len = Math.hypot(dx, dz);
     }
-    const a = (dx / len) * w * 0.5,
-      c = (dz / len) * w * 0.5,
-      h = m === tx.road ? 0.012 : 0.023;
-    x -= a * 0.22;
-    u += a * 0.22;
-    z -= c * 0.22;
-    v += c * 0.22;
-    drape(
-      b,
-      [
-        [x - c, z + a],
-        [u - c, v + a],
-        [u + c, v - a],
-        [x + c, z - a],
-      ],
-      h,
-      m,
-      drive &&
+    const [x0, z0] = p[i - 1],
+      [x1, z1] = p[i];
+    segments[i] = {
+      from: [x, z],
+      to: [u, v],
+      dir: [dx / len, dz / len],
+      len,
+      exact: x === x0 && z === z0 && u === x1 && v === z1,
+      cut:
+        drive &&
         Math.min(x, u) < 297 &&
         Math.max(x, u) > 179 &&
         Math.min(z, v) < -6 &&
         Math.max(z, v) > -40
-        ? laneCut
-        : undefined,
-    );
-    if (t === "unclassified" && mz > 21 && mz < 102 && mx < -49 && mx > -71)
-      continue;
-    if (w >= 7) {
-      roadLine(b, [x, z], [u, v], 0.022, 0.09, 0.014, 0xdba94e);
-      for (const s of [1, -1]) {
-        roadLine(
-          b,
-          [x + s * c, z - s * a],
-          [u + s * c, v - s * a],
-          0.038,
-          0.18,
-          0.085,
-          0xa8a7a1,
-        );
-      }
-    }
+          ? laneCut
+          : undefined,
+      lines:
+        w >= 7 &&
+        !(t === "unclassified" && mz > 21 && mz < 102 && mx < -49 && mx > -71),
+    };
   }
+  const h = m === tx.road ? 0.012 : 0.023;
+  const corners = [];
+  const last = p.length - 1,
+    loop = last > 2 && p[0][0] === p[last][0] && p[0][1] === p[last][1];
+  for (let k = 1; k <= last; k++) {
+    const next = k < last ? k + 1 : loop ? 1 : 0;
+    if (segments[k]?.exact && segments[next]?.exact)
+      corners[k] = fillet(segments[k], segments[next], w);
+  }
+  if (loop) corners[0] = corners[last];
+  const side = ([dx, dz]) => [-dz * w * 0.5, dx * w * 0.5];
+  function piece(s, a, da, c, dc) {
+    const na = side(da),
+      nc = side(dc);
+    drape(
+      b,
+      [
+        [a[0] + na[0], a[1] + na[1]],
+        [c[0] + nc[0], c[1] + nc[1]],
+        [c[0] - nc[0], c[1] - nc[1]],
+        [a[0] - na[0], a[1] - na[1]],
+      ],
+      h,
+      m,
+      s.cut,
+    );
+    if (!s.lines) return;
+    roadLine(b, a, c, 0.022, 0.09, 0.014, 0xdba94e);
+    for (const k of [1, -1])
+      roadLine(
+        b,
+        [a[0] - k * na[0], a[1] - k * na[1]],
+        [c[0] - k * nc[0], c[1] - k * nc[1]],
+        0.038,
+        0.18,
+        0.085,
+        0xa8a7a1,
+      );
+  }
+  for (let i = 1; i < p.length; i++) {
+    const s = segments[i];
+    if (!s) continue;
+    const [dx, dz] = s.dir,
+      lead = corners[i - 1],
+      tail = corners[i];
+    const a = lead
+      ? lead.end
+      : [s.from[0] - dx * w * 0.11, s.from[1] - dz * w * 0.11];
+    const c = tail
+      ? tail.start
+      : [s.to[0] + dx * w * 0.11, s.to[1] + dz * w * 0.11];
+    piece(s, a, s.dir, c, s.dir);
+    if (tail)
+      for (let j = 1; j < tail.points.length; j++)
+        piece(
+          s,
+          tail.points[j - 1],
+          tail.dirs[j - 1],
+          tail.points[j],
+          tail.dirs[j],
+        );
+  }
+}
+function fillet(a, b, w) {
+  const [ax, az] = a.dir,
+    [bx, bz] = b.dir;
+  const turn = Math.atan2(ax * bz - az * bx, ax * bx + az * bz),
+    angle = Math.abs(turn);
+  if (angle < 0.01 || angle > 2.4) return null;
+  const half = Math.tan(angle / 2);
+  const d = Math.min(
+    Math.max(w >= 5 ? 14 : 4, w * 0.7) * half,
+    a.len * 0.45,
+    b.len * 0.45,
+  );
+  if (d / half < w * 0.55) return null;
+  const [px, pz] = a.to;
+  const n = Math.max(1, Math.ceil(angle / 0.1));
+  const points = [],
+    dirs = [];
+  const start = [px - ax * d, pz - az * d],
+    end = [px + bx * d, pz + bz * d];
+  const r = d / half,
+    k = Math.sign(turn);
+  const cx = start[0] - az * r * k,
+    cz = start[1] + ax * r * k;
+  for (let j = 0; j <= n; j++) {
+    const q = (turn * j) / n,
+      c = Math.cos(q),
+      s = Math.sin(q);
+    const dir = [ax * c - az * s, ax * s + az * c];
+    dirs.push(dir);
+    points.push(
+      j === 0
+        ? start
+        : j === n
+          ? end
+          : [cx + dir[1] * r * k, cz - dir[0] * r * k],
+    );
+  }
+  return { start, end, points, dirs };
 }
 function bench(b, x, z) {
   const y =
