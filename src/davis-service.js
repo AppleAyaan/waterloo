@@ -3,14 +3,12 @@ import { canvas } from "./build";
 import { outlets } from "./directory.js";
 import { appearance } from "./appearance.js";
 import { Player, delta } from "./motion.js";
+import { lerp, smoothstep } from "./ease.js";
 import { studentPose } from "./pose.js";
 import { coffeeTill, holdOrder, pickup, register } from "./coffee-order.js";
 import { tapPhase, contactTime } from "./ion-fare.js";
 import { barDetail } from "./davis-counter";
 import { furnishRoom } from "./room-detail.js";
-
-const mix = (a, b, t) => a + (b - a) * t;
-const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 function serving(pack) {
   const result = new T.Group();
@@ -135,12 +133,12 @@ function cashier(group, cast, wardrobe) {
     dt = Math.min(0.11, last);
     last = 0;
     const total = 3.667;
-    const travel = order ? ease(1 - (order.left - 0.605) / 2.876) : 0;
+    const travel = order ? smoothstep(1 - (order.left - 0.605) / 2.876) : 0;
     const x = register.x - 0.192 + total * travel;
     const offset = x - clerk.x;
     const dx = Math.sign(offset) * Math.min(Math.abs(offset), dt * 1.796);
     clerk.x += dx;
-    const handoff = ease((clerk.x - 210.543) / 0.1);
+    const handoff = smoothstep((clerk.x - 210.543) / 0.1);
     const to = -104.93 - 0.303 * handoff;
     clerk.z +=
       Math.sign(to - clerk.z) * Math.min(Math.abs(to - clerk.z), dt * 1.413);
@@ -152,7 +150,7 @@ function cashier(group, cast, wardrobe) {
       clerk.speed > 0.12 ? Math.sign(offset) * Math.PI * 0.5 : Math.PI;
     clerk.angle += delta(clerk.angle, angle) * (1 - Math.exp(-9.2 * dt));
     clerk.serve = order
-      ? ease((0.778 - order.left) / 0.385) * ease(order.left / 0.19)
+      ? smoothstep((0.778 - order.left) / 0.385) * smoothstep(order.left / 0.19)
       : 0;
     actor.detail(range);
     root.position.set(0, 0, 0);
@@ -267,7 +265,7 @@ export function counterService({
       const h = holdOrder(tapPhase(p.tap), p.tap.reader);
       const cs = Math.cos(p.angle),
         sn = Math.sin(p.angle);
-      const size = 1 - ease((h.stow - 0.42) / 0.57);
+      const size = 1 - smoothstep((h.stow - 0.42) / 0.57);
       pack.scale.setScalar(size);
       pack.visible = size > 0.01;
       const z = h.z - size * h.mid * Math.sin(h.pitch);
@@ -278,13 +276,13 @@ export function counterService({
       );
       pack.rotation.set(h.pitch, p.angle, 0, "YXZ");
     } else {
-      const ready = ease(1 - order.left / 0.42);
+      const ready = smoothstep(1 - order.left / 0.42);
       pack.scale.setScalar(1);
       pack.rotation.set(0, 0, 0);
       pack.position.set(
         pickup.x,
         pickup.y + 0.043 * (1 - ready),
-        mix(-105.854, pickup.z, ready),
+        lerp(-105.854, pickup.z, ready),
       );
     }
   }
