@@ -487,12 +487,11 @@ export function outdoors(data) {
     [
       ...studentCuts,
       pacCut,
-      hillCut,
       needlesCut,
       lowerCut,
       ...davisCuts,
       ...lectureCuts,
-      joinArts(joinWright(joinUniversity(joinPhysics(joinEngineering(scienceCut(eastCut)))), joinSouthPark(southCut)), environmentCut),
+      joinArts(joinWright(joinUniversity(joinPhysics(joinEngineering(scienceCut(eastCut)))), joinSouthPark(southCut)), environmentCut, hillCut),
       basementCut,
       hallmanCut,
       villageBank.cut,

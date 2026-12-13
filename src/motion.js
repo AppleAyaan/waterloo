@@ -9,6 +9,7 @@ import { couttsLevel } from "./coutts-floor.js";
 import { e2Level } from "./e2-floor.js";
 import { e3Level } from "./e3-floor.js";
 import { artsGrade } from "./arts-grade.js";
+import { lectureLevel } from "./lecture-floor.js";
 import { hageyLevel } from "./hagey-floor.js";
 import { cphLevel } from "./cph-floor.js";
 import { needlesLevel } from "./needles-floor.js";
@@ -699,6 +700,8 @@ export function groundY(x, z, height = 0) {
   if (pollock !== undefined) return pollock;
   const wright = dweLevel(x, z, height);
   if (wright !== undefined) return wright;
+  const lecture = lectureLevel(x, z, height);
+  if (lecture !== undefined) return lecture;
   const hagey = hageyLevel(x, z, height);
   if (hagey !== undefined) return hagey;
   const tatham = tcLevel(x, z, height);
