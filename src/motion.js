@@ -22,6 +22,7 @@ import { davisSurface } from "./davis-floor.js";
 import { keepOutside } from "./openings.js";
 import { mathUpperHeight } from "./math-link.js";
 import { mathHeight } from "./mc-floor.js";
+import { smoothstep } from "./ease.js";
 export const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const delta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -241,16 +242,17 @@ export class Player {
       seatBlend: 0,
       steer: 0,
       lean: 0,
+      waving: 0,
+      action: null,
+      actionTime: 0,
+      vy: 0,
+      air: false,
+      leap: false,
+      hop: null,
+      pushX: 0,
+      pushZ: 0,
+      down: 0,
     });
-    this.waving = 0;
-    this.action = null;
-    this.actionTime = 0;
-    this.vy = 0;
-    this.air = false;
-    this.leap = false;
-    this.hop = null;
-    this.pushX = this.pushZ = 0;
-    this.down = 0;
     this.change("idle");
   }
   jump() {
@@ -328,9 +330,7 @@ export class Player {
     const h = this.hop;
     h.time += dt;
     const u = Math.min(1, h.time / h.duration);
-    const s = h.climb
-      ? u * u * (3 - 2 * u)
-      : u * (0.85 + 0.15 * u * (3 - 2 * u));
+    const s = h.climb ? smoothstep(u) : u * (0.85 + 0.15 * u * (3 - 2 * u));
     const a = this.x,
       b = this.z;
     this.x = h.x0 + (h.x1 - h.x0) * s;
@@ -489,6 +489,45 @@ export class Player {
     const away = delta(this.angle, Math.atan2(nz * side, -nx * side));
     if (side && Math.abs(away) < 1.1) this.turn += away * clamp(2 + hit, 2, 7);
   }
+  // Walk up to the deck, take the bars, then step on one foot at a time.
+  // Getting off steps down to the side the same way.
+  boarding(dt, walls, inside) {
+    this.lean = damp(this.lean, 0, 11, dt);
+    this.turn = damp(this.turn, 0, 11, dt);
+    if (this.state === "mount") this.stepOn(dt, walls);
+    else this.stepOff(walls);
+    this.y = inside ? 0 : groundY(this.x, this.z, this.y);
+  }
+  stepOn(dt, walls) {
+    const { time, mountWalk: walk, mountStart: start, board } = this;
+    this.ride = smoothstep((time - walk) / 0.5);
+    const k = smoothstep(time / walk);
+    this.x = start.x * (1 - k) + board.x * k;
+    this.z = start.z * (1 - k) + board.z * k;
+    this.angle =
+      start.angle +
+      delta(start.angle, board.angle) * smoothstep(time / (walk + 0.15));
+    walls.resolve(this, 0.44);
+    const gait =
+      time < walk ? 1.45 * Math.sqrt(Math.sin((Math.PI * time) / walk)) : 0;
+    this.gaitSpeed = gait;
+    if (gait > 0.05)
+      this.stride = (this.stride + (dt * gait) / Player.strideLength(gait)) % 1;
+    if (time < walk + 0.5) return;
+    this.change("coast");
+    this.gaitSpeed = undefined;
+  }
+  stepOff(walls) {
+    this.ride = 1 - smoothstep(this.time / 0.7);
+    if (this.time < 0.7) return;
+    Object.assign(this.board, { x: this.x, z: this.z, angle: this.angle });
+    this.board = null;
+    this.x += 0.58 * Math.cos(this.angle);
+    this.z -= 0.58 * Math.sin(this.angle);
+    walls.resolve(this, 0.31);
+    this.change("idle");
+    this.gaitSpeed = undefined;
+  }
   step(dt, input, cam, walls, inside) {
     this.time += dt;
     this.boost = Math.max(0, this.boost - dt);
@@ -504,11 +543,10 @@ export class Player {
         return;
       }
     }
+    // A board or a fall can overtake a jump request before this step.
     if (this.leap) {
       this.leap = false;
-      if (this.board || this.down || this.air) {
-        // The request was overtaken by a board, a knockdown or a fall.
-      } else if (!this.vaultOver(walls, inside)) {
+      if (!this.board && !this.air && !this.vaultOver(walls, inside)) {
         this.air = true;
         this.vy = 5.2;
         this.base = this.y;
@@ -516,62 +554,13 @@ export class Player {
       }
     }
     if (this.hop) return this.climbing(dt);
+    if (this.board && (this.state === "mount" || this.state === "dismount"))
+      return this.boarding(dt, walls, inside);
     const { x, y, run, brake } = this.down ? { x: 0, y: 0 } : input;
     const a = this.x,
       b = this.z;
-    if (this.board) {
-      if (this.state === "mount" || this.state === "dismount") {
-        const mount = this.state === "mount";
-        this.lean = damp(this.lean, 0, 11, dt);
-        this.turn = damp(this.turn, 0, 11, dt);
-        const walk = mount ? this.mountWalk : 0;
-        const t = Math.min(1, this.time / (walk + (mount ? 0.5 : 0.7)));
-        const step = mount ? (this.time - walk) / 0.5 : t;
-        const ease = (u) => {
-          const x = clamp(u, 0, 1);
-          return x * x * (3 - 2 * x);
-        };
-        // Walk up to the deck, take the bars, then step on one foot at a
-        // time. Getting off steps down to the side the same way.
-        this.ride = mount ? ease(step) : 1 - ease(step);
-        if (mount) {
-          const k = ease(this.time / walk);
-          this.x = this.mountStart.x * (1 - k) + this.board.x * k;
-          this.z = this.mountStart.z * (1 - k) + this.board.z * k;
-          this.angle =
-            this.mountStart.angle +
-            delta(this.mountStart.angle, this.board.angle) *
-              ease(this.time / (walk + 0.15));
-          walls.resolve(this, 0.44);
-          const gait =
-            this.time < walk
-              ? 1.45 * Math.sqrt(Math.sin((Math.PI * this.time) / walk))
-              : 0;
-          this.gaitSpeed = gait;
-          if (gait > 0.05)
-            this.stride =
-              (this.stride + (dt * gait) / Player.strideLength(gait)) % 1;
-        }
-        if (t >= 1) {
-          if (!this.ride) {
-            Object.assign(this.board, {
-              x: this.x,
-              z: this.z,
-              angle: this.angle,
-            });
-            this.board = null;
-            this.x += 0.58 * Math.cos(this.angle);
-            this.z -= 0.58 * Math.sin(this.angle);
-            walls.resolve(this, 0.31);
-            this.change("idle");
-          } else this.change("coast");
-          this.gaitSpeed = undefined;
-        }
-        this.y = inside ? 0 : groundY(this.x, this.z, this.y);
-        return;
-      }
-      this.scoot(dt, x, y, brake, inside);
-    } else {
+    if (this.board) this.scoot(dt, x, y, brake, inside);
+    else {
       const mag = Math.hypot(x, y),
         moving = mag > 0.05;
       const target = moving ? cam + Math.atan2(-x, y) + Math.PI : this.angle;
