@@ -1,3 +1,4 @@
+import { lesterPath } from "./lester-road.js";
 import { societyWalks } from "./society-floor.js";
 import { phillipX } from "./phillip-grade.js";
 import { cooperative, towerGround, housingEnd } from "./phillip-courts.js";
@@ -99,7 +100,7 @@ function bankStrip(b,eastern,residential=false) {
     const { z: n, points: a } = eastern[j - 1],
       { z: s, points: c } = eastern[j];
     for (let i = 1; i < a.length; i++) {
-      if (!residential && s <= housingEnd && a[i-1][0] >= phillipX(n) - .00001 && a[i][0] <= 832) continue;
+      if (!residential && s <= housingEnd && a[i-1][0] >= phillipX(n) - .00001) break;
       if (universityOutside((a[i][0]+a[i-1][0])/2, (n+s)/2)) continue;
       if (a[i][0] <= laneCut[1][0] && n >= laneCut[0][1] && s <= laneCut[3][1])
         continue;
@@ -128,6 +129,8 @@ function bankStrip(b,eastern,residential=false) {
   }
 }
 function road(ribbons, p, t) {
+  if (p[0][0] > 755) p = lesterPath(t, p);
+  if (p.length < 2) return;
   const w = width(t),
     asphalt = w >= 5 && t !== "pedestrian";
   const segments = [];

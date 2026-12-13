@@ -4,6 +4,8 @@ import { trimTile } from "./city-overlap.js";
 // before generating the street trees or building collision edges.
 // prettier-ignore
 const roads = [
+  // The old east sidewalk crossed nine curb cuts on the wrong alignment.
+  [825.2,165.1],[815.9,125.2],[816.4,140.6],[814,62.7],[813.3,39.9],[764.6,135.1],
   // Plaza walk, Lester corner and both cycle lanes.
   [788.3,165.6],[782.3,165.6],[736.4,163.9],[623.2,183.8],[802.2,158.8],
   [809.2,165.2],[812.2,184.9,row=>row.length===5],[817.1,187.5],
@@ -22,12 +24,25 @@ const tie = new Map([
   ["704.4,175.5", [3, 703.26, 189.03]],
   ["809.7,177.5", [3]],
   ["831,187.7", [2, 827.43, 194.71]],
-  ["825.2,165.1", [2, 824.39, 140.46]],
   ["817.2,161.9", [4, 826.49, 219.8]],
   ["834.1,183.6", [1, 913.01, 184.24]],
 ]);
 
 export function universityTile(key, data) {
+  if (key === "2_-1") {
+    // Keep Hickory Street beyond the new stop line and corner radii.
+    // Local units are decimetres from x800,z−400.
+    const tile = trimTile(key, data, { roads: [[815.6, -90.9]] });
+    return {
+      ...tile,
+      r: tile.r.map((r) => {
+        if (r[1] === 51 && r[2] === 2116) return [r[0], ...r.slice(3)];
+        if (r[1] === 129 && r[2] === 2038)
+          return [r[0], 1164, 2042, ...r.slice(5)];
+        return r;
+      }),
+    };
+  }
   if (key !== "1_0" && key !== "2_0") return data;
   const west = key === "1_0" ? 4000 : 8000;
   const tile = trimTile(key, data, {

@@ -1,0 +1,376 @@
+import { lesterFittings } from "./lester-fittings.js";
+import { textures as t } from "./build.js";
+import { lesterAxis, lesterNorth } from "./lester-grade.js";
+import { eastGrade } from "./east-grade.js";
+
+// Waterloo 2024 orthophoto. Each street section goes from the property
+// side of the west sidewalk through both gutters to the far sidewalk.
+// The offsets are relative to a straight line through the camera track.
+// prettier-ignore
+const plan = [
+ [-397.53,-8.498,-6.908,-4.378,5.032,7.582,9.172],
+ [-376.42,-8.552,-6.951,-4.493,4.931,7.473,9.035],
+ [-354.37,-8.643,-7.054,-4.667,4.783,7.266,8.881],
+ [-328.06,-8.818,-7.232,-4.866,4.551,6.989,8.624],
+ [-302.93,-9.091,-7.461,-5.071,4.377,6.848,8.409],
+ [-274.21,-9.239,-7.65,-5.294,4.144,6.637,8.208],
+ [-246.77,-9.504,-7.895,-5.492,3.966,6.436,8.037],
+ [-221.35,-9.677,-8.085,-5.717,3.762,6.207,7.799],
+ [-196.32,-9.904,-8.274,-5.858,3.663,6.061,7.721],
+ [-178.04,-10.009,-8.399,-5.935,3.574,6.064,7.797],
+ [-155.15,-10.074,-8.428,-5.93,3.628,6.088,7.856],
+ [-129.6,-10.021,-8.392,-5.833,3.749,6.144,7.96],
+ [-104.35,-9.935,-8.31,-5.762,3.779,6.208,8.012],
+ [-84.27,-9.821,-8.178,-5.627,3.884,6.232,8.077],
+ [-65.17,-9.796,-8.184,-5.579,3.943,6.284,8.146],
+ [-41.93,-9.656,-7.98,-5.51,3.984,6.358,8.228],
+ [-21.75,-9.474,-7.891,-5.461,3.917,6.312,8.119],
+ [1.536,-9.651,-8.024,-5.412,3.933,6.336,8.104],
+ [21.501,-9.701,-8.064,-5.452,3.976,6.354,8.159],
+ [47.92,-9.638,-8.028,-5.356,4.029,6.334,8.066],
+ [67.948,-9.597,-7.989,-5.366,4.063,6.33,8.037],
+ [92.356,-9.614,-7.976,-5.411,4.035,6.441,8.078],
+ [116.682,-9.571,-7.928,-5.448,4.063,6.436,8.101],
+ [130.348,-9.585,-7.917,-5.506,4.011,6.521,8.297],
+ [136.13,-9.925,-7.785,-5.487,3.871,6.777,8.616],
+ [140.73,-9.91,-7.756,-5.485,3.548,6.965,9.062],
+];
+
+function point(k, z, offset = 0) {
+  let i = 1;
+  while (i < plan.length - 1 && z > plan[i][0]) i++;
+  const a = plan[i - 1],
+    c = plan[i];
+  return [
+    lesterAxis(z) +
+      a[k] +
+      ((c[k] - a[k]) * (z - a[0])) / (c[0] - a[0]) +
+      offset,
+    z,
+  ];
+}
+function run(k, a, c, end) {
+  const line = [point(k, a)];
+  for (const [z] of plan) if (z > a && z < c) line.push(point(k, z));
+  line.push(end ?? point(k, c));
+  return line;
+}
+
+// Start and end of the driveway at the lip, depth from the kerb,
+// and the narrowing at the back of each apron. The broad one on the
+// west of Hickory leads into the paved court between the red blocks.
+// prettier-ignore
+const westDrive=[
+ [-380.35,-375.39,12.31,.82],[-371.91,-364.84,14.07,.81],
+ [-331.35,-322.81,41.62,1.06],[-310.25,-303.14,14.49,.786],
+ [-201.79,-190.98,15.99,1.14],[-128.59,-122.34,14.481,.848],
+ [-106.92,-103.17,11.82,.43],[-91.69,-84.351,19.92,.864],
+ [-53.69,-45.764,12.723,1.458],[-37.21,-31.121,14.11,.743],
+ [-8.565,-1.412,21.128,.866],[13.01,17.426,38.995,.318],
+ [59.62,67.28,34.946,.972],[85.408,90.998,12.335,.473],
+ [124.962,132.984,45.469,1.173],
+];
+// prettier-ignore
+const eastDrive=[
+ [-322.368,-313.279,19.57,.944],[-300.445,-293.125,17.362,.915],
+ [-277.58,-269.613,32.842,.966],[-91.688,-82.026,36.684,1.424],
+ [-72.339,-64.363,27.413,1.129],[-37.533,-31.411,16.852,.735],
+ [-24.151,-18.513,16.103,.5],[-10.479,-5.818,16.445,.544],
+ [36.293,44.965,42.618,1.35],[74.996,90.492,39.123,1.205],
+ [123.535,131.114,39.41,.967],
+];
+function approaches(p, k, start, end, drives, first, last) {
+  const side = k === 3 ? -1 : 1;
+  const edge = [];
+  const at = (z, d = 0) => point(k, z, d * side);
+  function push(z, h) {
+    const q = at(z);
+    if (h) q.push(h);
+    edge.push(q);
+  }
+  function stretch(z1, z2) {
+    for (const [z] of plan) if (z > z1 && z < z2) push(z);
+  }
+  edge.push(first ?? at(start));
+  let prev = start;
+  for (const [a, c, d, n] of drives) {
+    const lip = Math.max(prev, a - 0.621);
+    stretch(prev, lip);
+    if (lip > prev + 0.01) push(lip);
+    push(a, 0.044);
+    push(c, 0.044);
+    prev = Math.min(c + 0.619, end);
+    if (prev > c + 0.01) push(prev);
+    const apron = d > 22 ? t.road : t.path;
+    const far = (z, depth) => [at(z, depth)[0], z - depth * side * 0.031];
+    p.slab(
+      [at(a, 0.175), far(a + n, 2.393), far(c - n, 2.393), at(c, 0.175)],
+      t.path,
+      0.046,
+    );
+    p.slab(
+      [far(a + n, 2.393), far(a + n, d), far(c - n, d), far(c - n, 2.393)],
+      apron,
+      apron === t.path ? 0.031 : 0.021,
+    );
+  }
+  stretch(prev, end);
+  if (prev < end - 0.003) edge.push(last ?? at(end));
+  p.curb(edge, side);
+}
+
+function hickory(b, p) {
+  const a = point(4, -197.221),
+    c = point(4, -177.274);
+  // The two corners have different radii. The westbound stop line sits
+  // behind the sidewalk. Hickory has no matching vehicle exit to the west.
+  // prettier-ignore
+  const n=[a,[808.927,-195.514],[809.704,-194.081,.05],[810.99,-192.956,.044],
+  [812.689,-192.267,.043],[814.561,-192.028],[824.136,-191.956],
+  [842.497,-191.787],[868.776,-191.436],[892.51,-191.057],[916.445,-190.6]];
+  // prettier-ignore
+  const s=[c,[809.455,-179.233],[810.463,-180.87,.052],[811.919,-182.297,.044],
+  [813.894,-183.113,.045],[816.041,-183.486],[824.136,-183.431],
+  [842.497,-183.291],[868.776,-183.124],[892.51,-183.271],[916.355,-183.6]];
+  p.band(n, s, t.road, 0.014);
+  p.curb(n, 1);
+  p.curb(s, -1);
+  // prettier-ignore
+  p.slab([point(5,-197.01),[810.971,-193.073],[812.646,-192.398],[812.835,-194.979],
+  [916.4,-194.876],[916.385,-196.764],[812.88,-196.644],point(6,-197.01)],t.path,.051);
+  // prettier-ignore
+  p.slab([point(5,-177.94),[811.316,-181.439],[812.011,-182.096],[813.759,-182.885],
+   [815.681,-182.584],[815.738,-180.933],[859.89,-181.23],[859.89,-179.03],
+   [814.823,-178.969],[813.452,-178.191],point(6,-177.94)],t.path,.051);
+  for (const x of [811.275, 812.956])
+    p.line([x, -192.129], [x + 0.33, -181.84], 0.118, p.white, 0.032);
+  p.line([814.119, -191.763], [814.233, -188.237], 0.43, p.white, 0.033);
+  p.stripe(
+    [
+      [814.04, -187.724],
+      [826.658, -187.605],
+      [835.411, -187.519],
+    ],
+    0.104,
+    p.yellow,
+    0.029,
+  );
+  b.pole(
+    814.293,
+    eastGrade(814.293, -193.478) + 1.553,
+    -193.478,
+    0.071,
+    3.217,
+    0x929a99,
+  );
+  const stop = b.panel(
+    814.35,
+    eastGrade(814.293, -193.478) + 2.527,
+    -193.478,
+    0.773,
+    0.773,
+    1.55,
+    (g, w, h) => {
+      g.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = ((i + 0.5) * Math.PI) / 4;
+        g.lineTo(
+          w * (0.5 + 0.516 * Math.cos(a)),
+          h * (0.5 + 0.516 * Math.sin(a)),
+        );
+      }
+      g.closePath();
+      g.fillStyle = "#b72726";
+      g.fill();
+      g.lineWidth = 6;
+      g.strokeStyle = g.fillStyle = "#f6f3e9";
+      g.stroke();
+      g.textAlign = "center";
+      g.font = "bold 57px sans-serif";
+      g.fillText("STOP", w / 2, h * 0.619, w * 0.773);
+    },
+    192,
+  );
+  stop.userData.range = 96;
+}
+
+function walks(p) {
+  // Sidewalk returns follow the actual apartment steps rather than making
+  // one continuous paved strip across the planted frontages.
+  const walk = (k, a, end, first, last) => {
+    const left = run(k, a, end, first),
+      right = run(k + 1, a, end, last);
+    p.band(left, right, t.path, 0.049);
+  };
+  walk(1, lesterNorth, 136.13, [806.33, 136.18], [808.47, 136.08]);
+  walk(5, lesterNorth, -197.01);
+  walk(5, -177.94, 140.46, [823.37, 140.5], [825.47, 140.42]);
+  function link(k, z, width, length, verge = false) {
+    const side = k === 1 ? -1 : 1;
+    const spot = (c, d) => point(k, c, d * side);
+    const a = z - width / 2,
+      c = z + width / 2;
+    p.slab(
+      [spot(a, 0), spot(a, length), spot(c, length), spot(c, 0)],
+      t.path,
+      0.042,
+    );
+    if (verge) {
+      const m = k === 1 ? 3 : 4,
+        j = k === 1 ? 2 : 5;
+      p.slab(
+        [
+          point(j, a),
+          point(m, a, side * 0.18),
+          point(m, c, side * 0.18),
+          point(j, c),
+        ],
+        t.path,
+        0.044,
+      );
+    }
+  }
+  // Apartment entries, mail and recycling pads, restaurants and the
+  // barrier-free entrance beside the ramp at 246.
+  // prettier-ignore
+  for(const [z,w,d,both] of [
+  [-393.94,2.37,8],[-380.45,2.1,12.19],[-355.98,2.63,10.96,true],
+  [-336.12,2.2,8.31],[-318.48,1.47,6.1],[-277.68,3.09,11.05],
+  [-221.05,2.84,10.992],[-168.69,2.88,10.876,true],[-126.31,1.428,8.13],
+  [-86.817,1.2,9.107],[-74.56,2.61,7.31,true],[-56.41,1.479,10.572],
+  [-35.13,1.48,7.322],[-17.215,3.739,9.16,true],[4.38,2.457,10.45],
+  [24.134,1.897,10.928],[46.299,2.24,5.825,true],[88.431,2.401,5.556],
+  [117.059,1.378,7.265],[135.74,1.734,17.536],
+ ])link(1,z,w,d,both);
+  // prettier-ignore
+  for (const [z,w,d,both] of [
+  [-383.29,1.57,15.4],[-351.12,1.62,13.17],[-336.37,1.281,13.29],
+  [-308.009,1.404,12.83],[-262.16,1.886,8.63],[-255.017,2.112,7.393],
+  [-247.909,1.864,7.61],[-234.257,3.014,8.793],[-207.291,2.02,6.854],
+  [-199.468,1.937,6.516],[-174.946,4.269,7.313],[-160.41,2.51,8.153],
+  [-148.907,5.172,7.188,true],[-138.163,2.121,7.667],[-125.115,2.27,8.07,true],
+  [-113.096,2.437,6.005],[-104.913,4.016,6.789],[-97.492,1.278,6.191],
+  [-53.011,2.391,7.343],[6.467,2.505,5.295],[13.379,5.661,5.818,true],
+  [20.108,1.494,6.167],[26.895,3.79,6.082,true],[31.097,2.082,6.155],
+  [51.89,1.978,8.734],[66.742,2.814,8.553],[99.314,1.941,7.533],
+  [115.128,1.331,6.212],
+ ])link(6,z,w,d,both);
+  for (const [a, c, d] of [
+    [-236.54, -199.74, 7.02],
+    [-172.97, -96.56, 5.592],
+    [5.39, 36.274, 4.775],
+  ]) {
+    const left = run(6, a, c).map(([x, z]) => [x + d - 2.08, z]);
+    p.band(
+      left,
+      left.map(([x, z]) => [x + 2.887, z]),
+      t.path,
+      0.047,
+    );
+  }
+}
+
+// Parallel parking is on the west side only. The short Ts and the crossed
+// boxes leave hydrants and driveways visible. No centre stripe on Lester.
+export const lesterBays = [
+  [-394.431, -381.122, 2],
+  [-364.309, -346.317, 3],
+  [-340.057, -333.613, 1],
+  [-321.751, -315.72, 1],
+  [-300.141, -255.529, 7],
+  [-248.172, -206.391, 7],
+  [-181.004, -131.595, 8],
+  [-116.028, -104.611, 2],
+  [-100.117, -94.014, 1],
+  [-80.514, -54.694, 4],
+  [-43.913, -37.639, 1],
+  [-28.094, -8.929, 3],
+  [-1.034, 9.691, 2],
+  [23.51, 49.967, 4],
+  [64.351, 123.764, 9],
+  [133.873, 146.933, 2],
+];
+export const lesterPark = (z, offset = 1.461) => point(3, z, offset);
+function parking(p) {
+  const line = (a, c) => p.line(a, c, 0.081, p.white, 0.034);
+  for (const [a, c, n] of lesterBays) {
+    for (let i = 0; i <= n; i++) {
+      const z = a + ((c - a) * i) / n;
+      line(
+        lesterPark(z, i === 0 || i === n ? 0.26 : 1.756),
+        lesterPark(z, 2.444),
+      );
+      line(
+        lesterPark(z - (i ? 0.37 : 0), 2.419),
+        lesterPark(z + (i === n ? 0 : 0.38), 2.419),
+      );
+    }
+  }
+  for (const [a, c] of [
+    [-346.128, -340.217],
+    [-255.26, -248.386],
+    [-103.01, -100.304],
+    [-83.676, -80.812],
+    [50.19, 56.58],
+  ]) {
+    const nw = lesterPark(a, 0.281),
+      ne = lesterPark(a, 2.43);
+    const sw = lesterPark(c, 0.281),
+      se = lesterPark(c, 2.43);
+    p.stripe([nw, ne, se, sw, nw], 0.081, p.white, 0.032);
+    line(nw, se);
+    line(ne, sw);
+  }
+}
+
+export function lesterRoad(b, p) {
+  const endW = [810.93, 140.73],
+    endE = [819.95, 140.51];
+  p.band(
+    run(3, lesterNorth, 140.73, endW),
+    run(4, lesterNorth, 140.73, endE),
+    t.road,
+    0.014,
+  );
+  approaches(p, 3, lesterNorth, 140.73, westDrive, undefined, endW);
+  approaches(p, 4, lesterNorth, -197.221, eastDrive.slice(0, 3));
+  approaches(p, 4, -177.274, 140.51, eastDrive.slice(3), undefined, [
+    ...endE,
+    0.045,
+  ]);
+  hickory(b, p);
+  walks(p);
+  parking(p);
+  p.slab(
+    [
+      [820.12, 138.947],
+      [825.16, 140.067],
+      [829.67, 140.15],
+      [829.77, 145.556],
+      [820.54, 145.901],
+    ],
+    t.path,
+    0.039,
+  );
+  lesterFittings(b, point);
+}
+
+// Keep the campus chart intact. Only the old visual road ribbons and
+// their curbs stop at the shared Columbia approach.
+export function lesterPath(type, path) {
+  const [x, z] = path[0];
+  if (type === "residential" && x === 798.29 && z === -446.03)
+    return [...path.slice(0, 3), [797.94, lesterNorth]];
+  if (type === "footway") {
+    if (x === 806.26) return [[790.035, lesterNorth], ...path.slice(-2)];
+    if (x === 813.03 && z === -192.31)
+      return [[806.115, lesterNorth], path.at(-1)];
+    if (x === 813.38) return [];
+    if (x === 885.71) return path.slice(0, -1);
+  }
+  if (type === "service") {
+    if (x === 808.81 || x === 755.36) return [];
+    if (x === 843.21) return path.slice(0, 2);
+  }
+  return path;
+}

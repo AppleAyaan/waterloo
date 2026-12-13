@@ -1,4 +1,8 @@
-import { residenceStations, residenceCourtStations } from "./residence-grade.js";
+import { lesterHousing, lesterLot } from "./lester-grade.js";
+import {
+  residenceStations,
+  residenceCourtStations,
+} from "./residence-grade.js";
 import { societyStations } from "./society-grade.js";
 import { phillipX, phillipGrade } from "./phillip-grade.js";
 import { wcriStations } from "./wcri-grade.js";
@@ -26,7 +30,7 @@ function tie(z, points) {
     iconStations.find((row) => row.z === z)?.points ?? approach(z, points[0]);
   return { z, points: west.slice(0, -1).concat(points) };
 }
-export const towerGround = [
+const original = [
   tie(
     -490,
     societyStations[0].points.map(([x], i) => [i ? x : iconEast(-490), 0]),
@@ -35,16 +39,17 @@ export const towerGround = [
 ];
 // The main street has a station between the two columns of the cafe.
 // Split its frontage there to keep the sidewalk seam closed.
-const south = towerGround.findIndex((row) => row.z > -430);
-const left = towerGround[south - 1],
-  right = towerGround[south];
+const south = original.findIndex((row) => row.z > -430);
+const left = original[south - 1],
+  right = original[south];
 const s = (-430 - left.z) / (right.z - left.z);
 const cross = left.points.map(([x, y], i) => {
   const [u, h] = right.points[i];
   return [x + s * (u - x), y + s * (h - y)];
 });
 cross[0] = [phillipX(-430), phillipGrade(-430)];
-towerGround.splice(south, 0, { z: -430, points: cross });
+original.splice(south, 0, { z: -430, points: cross });
+export const towerGround = original.map((row) => lesterHousing(row, true));
 
 // Elora faces Phillip at grade. The lobby on the other side opens onto
 // the raised courtyard, over the backs of the commercial suites. Hold
@@ -64,14 +69,18 @@ const podium = [
   [73.84,620.42,5.74,628.23,6.37,638.37,7.39,646.62,8.09,8.29],
   [76.25,620.48,5.89,628.52,6.42,638.62,7.43,646.72,8.02,8.24],
 ];
-// The existing University terrain continues east of x832. Its outer
-// height ramps up from the last zero station north of the plaza.
-const lester = z => 6.09 * Math.max(0, z - 68.837) / (119.37 - 68.837);
 const terrace = podium.map(([z, a, ya, b, yb, c, yc, d, yd, e]) => {
-  const east = residenceCourtStations.find(row => row.z === z) ?? residenceCourtStations[0];
+  const east =
+    residenceCourtStations.find((row) => row.z === z) ??
+    residenceCourtStations[0];
   const points = [
-    [phillipX(z), phillipGrade(z)], [a, ya], [b, yb], [c, yc], [d, yd], [650.02, e],
-    ...east.points.slice(0, -1), [832, lester(z)],
+    [phillipX(z), phillipGrade(z)],
+    [a, ya],
+    [b, yb],
+    [c, yc],
+    [d, yd],
+    [650.02, e],
+    ...east.points,
   ];
   return { z, points };
 });
@@ -80,18 +89,30 @@ const terrace = podium.map(([z, a, ya, b, yb, c, yc, d, yd, e]) => {
 const x = phillipX(housingEnd);
 const tieOff = x + 46;
 const lot = [
-  [x, phillipGrade(housingEnd)], [x + 3.95, 6.64], [x + 7.4, 6.64],
-  [x + 11, 6.64], [x + 36, 6.64], [tieOff, 6.64],
-  ...[664,665,666,667,669,672,676,682,686,690,697,704,711,718,725,732,736,740,744,748,752,762,787,832].map(u =>
-    [u, 6.64 + (lester(housingEnd) - 6.64) * (u - tieOff) / (832 - tieOff)]),
+  [x, phillipGrade(housingEnd)],
+  [x + 3.95, 6.64],
+  [x + 7.4, 6.64],
+  [x + 11, 6.64],
+  [x + 36, 6.64],
+  [tieOff, 6.64],
+  ...lesterLot(
+    housingEnd,
+    [tieOff, 6.64],
+    [
+      664, 665, 666, 667, 669, 672, 676, 682, 686, 690, 697, 704, 711, 718, 725,
+      732, 736, 740, 744, 748, 752, 762, 787, 832,
+    ],
+  ),
 ];
 export const cooperative = [
-  ...wcriStations.slice(0, -1), ...residenceStations, ...terrace,
+  ...wcriStations.slice(0, -1),
+  ...residenceStations,
+  ...terrace,
   { z: housingEnd, points: lot },
-];
+].map((row) => lesterHousing(row, false));
 
 export function housingGrade(x, z) {
-  if (z > housingEnd || z < -490 || x < phillipX(z) || x > 832) return;
+  if (z > housingEnd || z < -490 || x < phillipX(z) || x > 975) return;
   const rows = z < housingJoin ? towerGround : cooperative;
   let lo = 0,
     hi = rows.length - 1;

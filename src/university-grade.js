@@ -3,7 +3,6 @@
 // catch the high north retail aprons and the fall at the plaza driveway.
 // From the middle of the road the land falls south into Wilmot Court.
 export const universityEdge = [975, 355];
-const north = 68.837;
 const west = 445;
 const tie = [832, 227.54];
 
@@ -54,8 +53,8 @@ export const universityStations = sections.map(([z, ...h]) => ({
   points: x.map((u, i) => {
     // The loading side of 160 is about 1.5 m below the lot at 158.
     // Place the break in the planted bank between their two aprons.
-    if (z < 160.38 && u === 555) return [563.93, z===154.092?4.366:4.321];
-    if (z < 160.38 && u === 565) return [567.226, z===130.11?5.883:5.799];
+    if (z < 160.38 && u === 555) return [563.93, z === 154.092 ? 4.366 : 4.321];
+    if (z < 160.38 && u === 565) return [567.226, z === 130.11 ? 5.883 : 5.799];
     if (u >= 602 && u <= 618.047 && z < 160.38) {
       const curb = 615 + 0.019 * z;
       return [curb - [16.1, 10, 5, 2.9, 0][i - 12], h[i]];
@@ -68,20 +67,16 @@ export const universityStations = sections.map(([z, ...h]) => ({
 // meet the flat city tiles only past the last buildings on each side.
 export function joinUniversity(cut) {
   return cut.flatMap(([u, v]) =>
-    u === tie[0] && v === tie[1]
-      ? [
-          [u, north],
-          [universityEdge[0], north],
-          universityEdge,
-          [west, universityEdge[1]],
-          [west, v],
-        ]
-      : [[u, v]],
+    u === tie[0] && v === -490
+      ? [[universityEdge[0], v]]
+      : u === tie[0] && v === tie[1]
+        ? [universityEdge, [west, universityEdge[1]], [west, v]]
+        : [[u, v]],
   );
 }
 
 export function universityOutside(x, z) {
-  return (x > tie[0] && z < north) || (x < west && z > tie[1]);
+  return x < west && z > tie[1];
 }
 
 // Keep the two rails, ditch and east bank at their original stations.
@@ -137,19 +132,12 @@ export function extendUniversity(rows) {
       v + t * (b.points[i][1] - v),
     ]);
   };
-  // New columns lie beyond the old east edge, in the previously flat
-  // city block. Keep all measured plaza samples through x584.921 intact.
-  const last = northRows.at(-1).z;
-  for (const { z, points } of northRows) {
+  // Keep the same column count on both sides of the join. Lester's
+  // survey supplies heights for the new eastern columns.
+  for (const { points } of northRows) {
     const n = 11 + x.length - points.length;
-    const t = Math.max(0, (z - north) / (last - north));
-    const level = 6.09 * t;
-    points.at(-1)[1] = level;
-    for (let i = 1; i <= n; i++) {
-      const u = tie[0] + (i * (universityEdge[0] - tie[0])) / n;
-      const v = Math.min(level, 0.041 * (universityEdge[0] - u) * t);
-      points.push([u, v]);
-    }
+    for (let i = 1; i <= n; i++)
+      points.push([tie[0] + (i * (universityEdge[0] - tie[0])) / n, 0]);
   }
   return northRows.concat(
     universityStations.map(({ z, points }) => ({

@@ -327,9 +327,7 @@ export function drape(b, points, h, m, cut, clipped = false) {
     // only subdivide the paving that actually crosses them.
     if (across && maxX > 604 && minZ < housingEnd) {
       const [south, north] = halves(ring, p => p[1] - housingEnd);
-      const [parcel, street] = halves(north, p => p[0] - phillipX(p[1]));
-      const [beyond, court] = halves(parcel, p => p[0] - 832);
-      if(beyond.length>=3) sections(beyond,eastern);
+      const [court, street] = halves(north, p => p[0] - phillipX(p[1]));
       if(south.length>=3) sections(south,eastern);
       if(street.length>=3) sections(street,eastern);
       if(court.length>=3){

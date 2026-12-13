@@ -1,3 +1,4 @@
+import { lesterRoad } from "./lester-road.js";
 import { marketCourt } from "./market-court.js";
 import { lesterStreet } from "./lester-street.js";
 import { universityResidences } from "./university-residences.js";
@@ -50,6 +51,7 @@ export function universityRoad(b, p, q) {
   universityPlace(b,p);
   universityResidences(b,p);
   lesterStreet(b,p);
+  lesterRoad(b,p);
   marketCourt(b,p);
   avenueWalks(p);
   avenueMarkings(p);
