@@ -1,35 +1,95 @@
+import * as T from "three";
 import { PI, textures as t } from "./build";
-import { axes } from "./plan";
 import { westApproach } from "./student-floor";
-import {
-  partition,
-  spot,
-  taskLight,
-  closedBay,
-  card,
-  desk,
-  frame,
-  chalk,
-  white,
-} from "./student-room";
+import { partition, taskLight, frame, chalk, white } from "./student-room";
 import { rectangle } from "./student-market";
 import { service } from "./student-stalls";
+import {
+  spot,
+  ceiling,
+  limestone,
+  lowerHeaders,
+  privateLeaf,
+  fixedLight,
+  whiteMetal,
+  plaque,
+} from "./student-lower-room";
+import { lowerAtrium } from "./student-lower-atrium";
 
 const east = PI / 2;
-const navy = 0x394452;
+const navy = 0x424e5c;
+const rubber = 0x252426;
+const alloy = 0xb6b0a6;
+
+function bikeCentre(b) {
+  b.box(-15.668, 1.075, 23.682, 0.707, 0.099, 1.815, 0xae8860);
+  b.box(-15.659, 0.494, 23.682, 0.59, 0.966, 1.744, frame);
+  b.walls.rect(-15.668, 23.682, 0.702, 1.827);
+  b.sign(
+    -15.082,
+    2.485,
+    23.67,
+    1.381,
+    0.228,
+    -east,
+    "BIKE CENTRE",
+    "#163430",
+    "#f4d655",
+  );
+  b.box(-15.058, 1.779, 23.679, 0.066, 1.236, 1.923, 0xc9c7be);
+  const rim = new T.TorusGeometry(0.296, 0.021, 5, 26);
+  const bead = new T.TorusGeometry(0.274, 0.01, 4, 26);
+  for (const z of [23.19, 24.16]) {
+    b.shape(rim, -15.209, 1.533, z, 1, 1, 1, rubber, east);
+    b.shape(bead, -15.209, 1.533, z, 1, 1, 1, alloy, east);
+    b.pole(-15.21, 1.533, z, 0.063, 0.101, alloy, 0, 0, east);
+    for (let i = 0; i < 7; i++)
+      b.box(-15.209, 1.533, z, 0.004, 0.552, 0.004, alloy, 0, (i * PI) / 7);
+  }
+  const tube = ([z, y], [r, h], d = 0.034, c = 0x315365) =>
+    b.tube([-15.244, y, z], [-15.244, h, r], d, c);
+  const seat = [23.461, 1.976],
+    crank = [23.581, 1.472],
+    stem = [24.003, 1.978];
+  tube([23.19, 1.533], seat, 0.017);
+  tube([23.19, 1.533], crank, 0.018);
+  tube(crank, seat);
+  tube(seat, stem);
+  tube(crank, [24.042, 1.861], 0.046);
+  tube(stem, [24.16, 1.533], 0.024, rubber);
+  tube(seat, [23.428, 2.098], 0.023, alloy);
+  tube(stem, [23.985, 2.107], 0.029, alloy);
+  b.box(-15.245, 2.119, 23.445, 0.126, 0.046, 0.205, rubber);
+  b.pole(-15.245, 2.107, 23.985, 0.03, 0.342, rubber, 0, 0, east);
+  b.pole(-15.278, 1.472, 23.581, 0.166, 0.024, alloy, 0, 0, east);
+  for (const z of [23.091, 23.238, 23.443]) {
+    b.pole(-15.625, 1.23, z, 0.106, 0.206, rubber);
+    b.pole(-15.625, 1.342, z, 0.089, 0.024, 0xccae5e);
+  }
+}
+
 function vestibule(b) {
-  const concrete = 0xc7c8bd;
+  // WUSA's route from the service drive. The right side of 0501 is
+  // a convector, the opposite side is painted concrete block.
   for (const [v, c] of [
-    [20.494, concrete],
+    [20.494, 0xd4d2c6],
     [22.716, navy],
   ]) {
-    b.box(-17.46, 1.511, v, 4.99, 3.023, 0.156, c);
-    b.box(-17.46, 0.116, v, 4.99, 0.231, 0.199, 0x71706c);
+    b.box(-17.46, 1.556, v, 4.99, 3.112, 0.156, c);
+    b.box(-17.46, 0.066, v, 4.99, 0.131, 0.198, 0x71706c);
   }
-  b.box(-17.458, 2.713, 21.611, 5.008, 0.143, 2.178, chalk);
+  b.wall([-19.897, 20.577], [-14.961, 20.577], 0.12, 2.178, limestone());
+  b.box(-17.393, 0.51, 22.553, 3.45, 0.998, 0.195, 0xcec7b6);
+  for (const y of [0.139, 0.876])
+    for (const u of [-18.251, -16.549]) {
+      b.box(u, y, 22.451, 1.498, 0.096, 0.014, 0x8c877a);
+      for (const dh of [-0.024, 0.013])
+        b.box(u, y + dh, 22.439, 1.494, 0.016, 0.013, 0xc7c1b2);
+    }
+  b.box(-17.458, 2.367, 21.611, 5.008, 0.143, 2.178, chalk);
   b.box(
     -17.469,
-    0.014,
+    0.012,
     21.617,
     3.655,
     0.018,
@@ -40,466 +100,263 @@ function vestibule(b) {
     0,
     t.broadloom,
   );
-  for (const u of [-19.842, -14.944]) {
-    b.box(u, 2.872, 21.609, 0.237, 0.654, 2.274, concrete);
-    b.box(u, 2.87, 23.662, 0.235, 0.647, 2.146, concrete);
-  }
-  b.box(-14.936, 1.527, 23.65, 0.179, 3.054, 2.089, concrete);
-  b.box(-14.936, 1.52, 19.946, 0.17, 3.044, 1.199, concrete);
-  b.box(-17.466, 1.52, 19.482, 5.017, 3.044, 0.307, concrete);
+  b.box(-19.842, 2.702, 21.609, 0.237, 0.954, 2.274, 0xc7c8bd);
+  b.box(-19.842, 2.702, 23.662, 0.235, 0.954, 2.146, 0xc7c8bd);
+  b.box(-14.936, 1.568, 23.65, 0.179, 3.136, 2.089, chalk);
+  b.box(-14.936, 1.559, 19.946, 0.17, 3.118, 1.199, chalk);
+  b.box(-17.466, 1.544, 19.482, 5.017, 3.088, 0.307, 0xc7c8bd);
   for (const u of [-18.627, -15.596]) {
-    spot(b, u, 2.633, 21.611);
-    spot(b, u, 2.779, 23.663);
+    spot(b, u, 2.288, 21.611);
+    spot(b, u, 2.997, 23.663);
   }
-  // The service door immediately to the right leads to its own workshop.
-  b.box(-15.668, 1.109, 23.682, 0.707, 0.125, 1.815, 0xae8860);
-  b.box(-15.659, 0.494, 23.682, 0.59, 0.966, 1.744, frame);
-  b.walls.rect(-15.668, 23.682, 0.702, 1.827);
-  b.sign(
-    -15.059,
-    2.041,
-    23.67,
-    1.381,
-    0.233,
-    -east,
-    "BIKE CENTRE",
-    "#163430",
-    "#f4d655",
-  );
-  for (const z of [23.097, 23.347, 23.597, 23.847, 24.097]) {
-    b.pole(-15.553, 1.283, z, 0.131, 0.245, 0x303436);
-    b.pole(-15.553, 1.424, z, 0.107, 0.061, 0xc5a541);
-  }
-  // Two banks of short lockers, alternating orange and slate, are the
-  // first landmark after the second set of doors from the service lane.
-  for (const z of [19.341, 21.801]) {
-    b.box(-11.594, 1.042, z, 0.492, 2.084, 2.439, 0x293242);
-    for (let j = 0; j < 5; j++)
-      for (let k = 0; k < 3; k++) {
-        const v = z + 0.473 * (j - 2),
-          y = 0.407 + 0.627 * k;
-        b.box(
-          -11.865,
-          y,
-          v,
-          0.075,
-          0.597,
-          0.445,
-          (j + k + (z > 20 ? 1 : 0)) % 2 ? 0xde581c : 0x445574,
-        );
-        b.box(-11.916, y, v + 0.156, 0.04, 0.167, 0.061, 0x272631);
-        b.box(-11.943, y + 0.021, v + 0.157, 0.035, 0.063, 0.052, 0xbfb9ad);
-        for (const h of [0.198, 0.229])
-          b.box(-11.906, y + h, v, 0.013, 0.015, 0.231, frame);
-      }
-    b.walls.rect(-11.663, z, 0.541, 2.449);
-  }
-  closedBay(b, -13.452, 23.279, 1.162, PI, "", 0x7b756d);
+  b.pole(-16.56, 1.065, 20.592, 0.118, 0.027, alloy, 0, east);
+  b.pole(-16.56, 1.065, 20.612, 0.086, 0.017, 0x495b77, 0, east);
+  bikeCentre(b);
+  // Nine columns, three tiers. The open orange door breaks the line
+  // just before the service leaf, as seen from the inner pair.
+  b.box(-11.615, 1.003, 20.055, 0.533, 2.006, 2.976, 0x303538);
+  b.walls.rect(-11.615, 20.055, 0.533, 2.976);
+  for (let j = 0; j < 9; j++)
+    for (let k = 0; k < 3; k++) {
+      const v = 18.742 + 0.329 * j,
+        y = 0.413 + 0.623 * k,
+        open = j === 7 && k === 1;
+      const x = open ? -12.025 : -11.901,
+        z = open ? v + 0.119 : v;
+      const a = open ? 1.261 : 0;
+      b.box(x, y, z, 0.044, 0.607, 0.316, j % 2 ? 0xdf6429 : 0x465569, a);
+      b.box(
+        open ? -12.133 : -11.936,
+        y + 0.063,
+        z - 0.094 * Math.cos(a),
+        0.026,
+        0.149,
+        0.047,
+        0x272631,
+        a,
+      );
+      b.box(
+        open ? -12.148 : -11.951,
+        y + 0.071,
+        z - 0.094 * Math.cos(a),
+        0.014,
+        0.064,
+        0.031,
+        alloy,
+        a,
+      );
+    }
+  b.box(-11.481, 2.533, 20.253, 0.226, 1.082, 5.412, navy);
+  privateLeaf(b, -11.406, 22.342, -east, 0.937, 0x777e85);
+  for (const x of [-14.344, -13.365])
+    privateLeaf(b, x, 23.23, PI, 0.938, 0x8f9092);
+  b.box(-13.092, 2.488, 20.596, 3.44, 0.149, 5.51, chalk);
+  for (const z of [18.924, 22.032]) spot(b, -13.29, 2.416, z);
 }
-function thrift(b) {
-  partition(b, [-15.083, -7.97], [-15.083, 16.605], 2.972, 0xbbb8ae);
-  for (const [a, d] of [
-    [16.605, 7.235],
-    [3.201, -7.97],
-  ]) {
-    partition(b, [-13.775, a], [-13.775, d], 2.967, chalk);
-    for (let y = 0.192; y < 2.855; y += 0.196)
-      b.line([-13.695, a], [-13.695, d], y, 0.016, 0.008, 0xb7b4ad);
+
+function cibc(b, add) {
+  // Walk into the tiled ATM alcove. Its red reveal is set behind the
+  // glass bank partition on the far side of the 0106 shopfront.
+  b.floor(rectangle(-8.141, -4.193, -5.063, 1.884), 0.011, t.quartz);
+  b.floor(rectangle(-8.042, 2.031, -4.701, 8.013), 0.011, t.quartz);
+  partition(b, [-5.028, 1.921], [-8.14, 1.921], ceiling, 0xd7cdbe);
+  fixedLight(b, [-8.136, 1.97], [-8.136, 8.123], alloy, 5, 0.157);
+  b.box(-6.132, 1.289, 4.425, 0.796, 2.585, 4.963, 0xa98260);
+  b.box(-6.157, 0.531, 6.382, 1.422, 1.061, 1.431, 0xece6d8);
+  b.box(-6.157, 1.087, 6.382, 1.539, 0.057, 1.51, 0x9b744f);
+  b.box(-8.253, 2.473, -1.194, 5.491, 0.157, 6.063, chalk);
+  b.box(-7.419, 2.104, -4.035, 2.339, 0.429, 0.156, 0x80142b);
+  b.sign(-7.06, 2.109, -3.91, 1.026, 0.228, 0, "Deposit and Cash", "#84142a");
+  b.box(-9.632, 2.473, 5.077, 2.721, 0.157, 6.442, chalk);
+  for (const y of [-2.894, 0.33, 3.464, 6.682]) spot(b, -9.494, 2.385, y);
+  for (const x of [-7.028, -5.792]) {
+    b.box(x, 1.138, -4.021, 1.204, 2.276, 0.217, 0x80142b);
+    b.box(x, 0.992, -3.799, 0.917, 1.946, 0.276, 0x460f1c);
+    b.box(x, 1.277, -3.583, 0.798, 1.198, 0.295, 0x383437);
+    b.box(x, 1.294, -3.398, 0.711, 0.618, 0.168, 0x83898a, 0, -0.094);
+    b.box(x - 0.064, 1.339, -3.302, 0.478, 0.372, 0.032, 0x1c2028, 0, -0.094);
+    b.box(x - 0.064, 1.339, -3.278, 0.424, 0.307, 0.024, 0x61839a, 0, -0.094);
+    b.box(x, 0.939, -3.263, 0.909, 0.057, 0.451, 0xcfb893);
+    b.box(x + 0.131, 0.987, -3.194, 0.137, 0.037, 0.184, 0x4c4744);
+    b.box(x + 0.289, 1.276, -3.297, 0.076, 0.037, 0.077, 0x315548);
+    b.sign(x, 1.735, -3.416, 0.648, 0.203, 0, "CIBC", "#921438");
+    b.walls.rect(x, -3.658, 1.003, 0.976);
+    b.contact(x, -3.419, 1.538, 1.887, 0.024);
   }
-  partition(b, [-13.766, 3.201], [-15.083, 3.201], 2.978, frame);
-  partition(b, [-13.766, 7.235], [-15.083, 7.235], 2.978, frame);
-  b.box(-14.289, 0.49, 5.205, 0.772, 0.942, 3.916, 0xb7976e);
-  b.box(-14.282, 0.984, 5.205, 0.86, 0.06, 3.984, 0xf1c853);
-  b.box(-14.943, 1.891, 5.204, 0.178, 2.043, 3.914, 0xb3ad17);
-  b.walls.rect(-14.285, 5.206, 0.819, 3.951);
+  add(2, -7.028, -3.136, 0, 0, 1.135);
+}
+
+function thrift(b, add) {
+  const ink = 0x35424e;
+  partition(b, [-16.47, -10.641], [-11.001, -10.641], ceiling, 0xdec991);
+  partition(b, [-16.47, -0.054], [-10.83, -0.054], ceiling, 0xeae6da);
+  partition(b, [-11.001, -10.753], [-11.001, -6.552], ceiling, chalk);
+  partition(b, [-11.001, -4.544], [-11.001, -0.054], ceiling, chalk);
+  // The shutter rolls into the box over the short north-facing entrance.
+  b.box(-11.003, 2.715, -5.55, 0.19, 0.906, 2.114, 0xb9b8b0);
+  for (const y of [2.25, 2.302, 2.354, 2.406])
+    b.box(-11.001, y, -5.551, 0.213, 0.037, 2.096, alloy);
   b.sign(
-    -13.731,
-    2.481,
-    5.21,
-    3.524,
-    0.351,
+    -10.884,
+    2.656,
+    -5.55,
+    1.892,
+    0.31,
     east,
     "WUSA THRIFT",
-    "#e8bd25",
-    "#342f48",
+    "#e9c851",
+    "#30373b",
   );
-  for (const [v, c] of [
-    [3.71, 0x9379bf],
-    [4.147, 0x48767b],
-    [4.586, 0xd7855b],
-    [5.779, 0xeccc79],
-    [6.245, 0x567389],
-    [6.699, 0xb36a60],
-  ]) {
-    b.box(-14.806, 1.656, v, 0.117, 0.641, 0.332, c);
-    for (const i of [-1, 1])
-      b.box(
-        -14.795,
-        1.883,
-        v + 0.169 * i,
-        0.109,
-        0.202,
-        0.168,
-        c,
-        0,
-        -i * 0.314,
-      );
-  }
-  card(
-    b,
-    -13.621,
-    1.604,
-    9.56,
-    0.876,
-    1.267,
-    east,
-    "WUSA",
-    "Thrift",
-    "REWEAR  /  REUSE",
-    "#d8cf23",
-    "#2b2531",
-  );
-  // Cash machine recessed in a red alcove opposite the poster wall.
-  partition(b, [-10.784, -10.541], [-10.784, -5.681], 2.931, navy);
-  partition(b, [-10.784, -2.93], [-10.784, 6.842], 2.931, navy);
-  partition(b, [-10.784, 6.842], [-7.023, 6.842], 2.916, 0xf1e5d6);
-  partition(b, [-7.023, 6.842], [-7.023, 14.845], 2.916, 0x8e112e);
-  partition(b, [-7.023, 14.845], [-10.784, 14.845], 2.916, 0xf1e5d6);
-  partition(b, [-10.784, 14.845], [-10.784, 18.192], 2.928, navy);
-  b.floor(rectangle(-10.813, 6.893, -7.06, 14.741), 0.014, t.quartz);
-  for (const v of [9.887, 11.871]) {
-    b.box(-7.261, 1.026, v, 0.432, 2.053, 1.133, 0x490f21);
-    b.box(-7.539, 1.105, v, 0.382, 1.386, 0.922, frame);
-    b.box(-7.757, 1.446, v, 0.131, 0.441, 0.67, 0x8c9293);
-    b.box(-7.841, 1.447, v, 0.067, 0.347, 0.523, 0xb33251);
-    b.box(-7.835, 0.931, v, 0.343, 0.146, 0.797, 0xb0aead);
-    b.box(-7.964, 0.997, v + 0.169, 0.113, 0.067, 0.179, 0x35363b);
-    b.sign(-7.879, 1.436, v, 0.464, 0.208, -east, "CIBC", "#a92949");
-    b.walls.rect(-7.58, v, 0.88, 1.047);
-  }
-  b.sign(-7.141, 2.286, 10.884, 2.761, 0.3, -east, "CIBC", "#922043");
-  b.box(-12.313, 2.769, 6.216, 3.122, 0.123, 24.249, chalk);
-  for (const v of [-4.398, -1.191, 2.016, 5.223, 8.43, 11.637, 14.844, 18.051])
-    spot(b, -12.311, 2.699, v);
-  b.box(-13.612, 1.565, -3.432, 0.077, 1.072, 2.4, 0xdcb520);
-  for (let row = 0; row < 2; row++)
-    for (let i = 0; i < 5; i++) {
-      b.box(
-        -13.559,
-        1.319 + row * 0.419,
-        -4.361 + 0.464 * i,
-        0.049,
-        0.379,
-        0.381,
-        white,
-      );
-      b.box(
-        -13.529,
-        1.342 + row * 0.419,
-        -4.361 + 0.464 * i,
-        0.018,
-        0.162,
-        0.268,
-        i % 2 ? 0xa87542 : navy,
-      );
+  b.floor(rectangle(-16.405, -10.597, -11.08, -0.149), 0.012, t.broadloom);
+  const garments = [
+    0xc8a586, 0x59304c, 0x485662, 0x35716e, 0x44494a, 0xe0d5c6, 0x703e24,
+    0x6c7988, 0xbdb18a,
+  ];
+  const rack = (u, v, reverse) => {
+    for (const sign of [-1, 1]) {
+      const z = v + sign * 0.826;
+      b.pole(u, 0.762, z, 0.039, 1.52, alloy);
+      b.box(u, 0.102, z, 0.71, 0.047, 0.086, ink);
     }
-}
-function clinic(b, x, z, w, a, title, color) {
-  const u = Math.cos(a),
-    v = Math.sin(a);
-  const at = (l, d = 0) => [x + u * l + v * d, z - v * l + u * d];
-  const panel = (l, y, d, width, height, thick, finish, mat) => {
-    const [p, q] = at(l, d);
-    b.box(p, y, q, width, height, thick, finish, a, 0, 0, mat);
-  };
-  panel(0, 1.517, -0.805, w, 3.056, 0.155, 0x9f9583);
-  panel(0, 2.699, 0, w, 0.872, 0.184, color);
-  panel(0, 0.446, 0, w, 0.899, 0.182, 0x716759);
-  panel(0, 0.942, 0, w, 0.104, 0.48, chalk);
-  b.walls.add(at(-w * 0.5), at(w * 0.5), 0.137);
-  for (const i of [-1, 1]) {
-    panel(i * (w * 0.5 - 0.089), 1.579, 0, 0.177, 3.158, 0.226, frame);
-    b.walls.add(at(w * 0.5 * i, -0.766), at(w * 0.5 * i), 0.057);
-    panel(
-      i * (w * 0.5 - 0.531),
-      1.599,
-      0,
-      0.754,
-      1.271,
-      0.104,
-      0xb7c9ca,
-      t.insideGlass,
-    );
-    panel(i * (w * 0.5 - 0.986), 1.586, 0, 0.056, 1.395, 0.113, frame);
-  }
-  const [p, q] = at(0, 0.112);
-  b.sign(
-    p,
-    2.514,
-    q,
-    w - 0.299,
-    0.382,
-    a,
-    title,
-    color === 0x24534e ? "#24534e" : "#315363",
-  );
-  panel(0, 2.19, 0, w - 0.19, 0.04, 0.163, white, t.lit);
-  for (let i = -1; i <= 1; i++) {
-    panel(
-      i * 0.259,
-      1.167,
-      -0.078,
-      0.161,
-      0.345,
-      0.169,
-      i ? 0x467670 : 0xb4b2a9,
-    );
-    panel(i * 0.259, 1.358, -0.078, 0.136, 0.04, 0.128, 0x383a41);
-  }
-}
-function atriumFronts(b) {
-  // The photo from 1520 shows the dark WUSA window, a recessed illuminated
-  // pharmacy, and the return toward the dentist. Close the spaces between
-  // them all the way to the stair wall.
-  const { point } = axes(-3.516, -49.637, 0.276);
-  const panel = (u, y, v, w, h, d, finish, material) => {
-    const [x, z] = point(u, v);
-    b.box(x, y, z, w, h, d, finish, 0.276, 0, 0, material);
-  };
-  const lettering = (u, y, v, w, h, label, bg, fg) => {
-    const [x, z] = point(u, v);
-    b.sign(x, y, z, w, h, 0.276, label, bg, fg);
-  };
-  partition(b, [-13.332, -36.805], point(-5.433, 0), 3.173, 0xe3e0d9);
-  partition(b, point(-5.433, 0), point(-1.973, 0), 3.171, 0x2a2a2d);
-  for (const x of [-4.93, -3.788, -2.646]) {
-    panel(x, 1.385, 0.119, 1.088, 2.595, 0.064, 0x171b20);
-    panel(x, 1.996, 0.162, 0.997, 1.196, 0.032, 0x44474c, t.insideGlass);
-  }
-  lettering(-3.077, 1.449, 0.211, 1.243, 0.386, "WUSA", "#1a191b", "#edeadf");
-  for (const [l, r] of [
-    [-1.973, 1.14],
-    [2.919, 4.339],
-  ]) {
-    panel(
-      (l + r) / 2,
-      1.358,
-      -0.071,
-      r - l,
-      2.683,
-      0.057,
-      0xc3d9d8,
-      t.insideGlass,
-    );
-    panel((l + r) / 2, 0.138, 0, r - l, 0.271, 0.112, frame);
-    b.walls.add(point(l, 0.027), point(r, 0.027), 0.053);
-  }
-  for (const x of [-2.017, -0.931, 0.107, 1.14, 2.919, 4.339])
-    panel(x, 1.344, 0.013, 0.081, 2.665, 0.184, 0x23272a);
-  panel(1.145, 2.876, -0.006, 6.496, 0.603, 0.247, 0xb9b7ae);
-  panel(0.408, 2.482, 0.019, 4.892, 0.501, 0.297, frame);
-  lettering(
-    0.408,
-    2.481,
-    0.179,
-    4.792,
-    0.447,
-    "STUDENT HEALTH PHARMACY",
-    "#1f252a",
-    "#f4f2db",
-  );
-  // Visible shelves and a recessed cash desk, accessible through the gap.
-  b.walls.add(point(-1.96, -0.04), point(-1.96, -2.85), 0.064);
-  b.walls.add(point(-1.96, -2.85), point(4.347, -2.85), 0.092);
-  b.walls.add(point(4.347, -2.85), point(4.347, 0.046), 0.079);
-  partition(b, point(4.347, 0.046), [6.866, -46.545], 3.149, chalk);
-  panel(1.191, 1.58, -2.86, 6.301, 3.157, 0.16, 0xd3c9b9);
-  panel(-1.96, 1.579, -1.441, 0.164, 3.154, 2.846, chalk);
-  panel(4.347, 1.579, -1.441, 0.164, 3.154, 2.846, chalk);
-  for (const u of [-1.172, -0.129, 0.914, 2.198, 3.447]) {
-    for (let j = 0; j < 5; j++) {
-      const y = 0.581 + j * 0.338;
-      panel(u, y, -2.502, 1.011, 0.047, 0.461, 0xd9d9d6);
-      for (let n = 0; n < 6; n++) {
-        const k = u - 0.409 + n * 0.166;
-        panel(k, y + 0.125, -2.409, 0.129, 0.204, 0.119, 0xe3e4da);
-        panel(
-          k,
-          y + 0.156,
-          -2.34,
-          0.123,
-          0.057,
-          0.021,
-          [0x63a09b, 0xbd9054, 0x245463, 0xb68a9d, 0xac432f][
-            (j + Math.round(u + 1.4) + Math.floor(n / 3)) % 5
-          ],
+    b.pole(u, 1.519, v, 0.041, 1.736, alloy, 0, east);
+    for (let i = 0; i < 9; i++) {
+      const z = v + (i - 4) * 0.169,
+        lean = [0.052, -0.129, 0.06, -0.012][i % 4];
+      const colour = garments[reverse ? 8 - i : i],
+        length = [0.677, 0.731, 0.83, 0.991][i % 4];
+      b.box(u, 1.463, z, 0.014, 0.133, 0.019, alloy);
+      b.box(u, 1.367 - length / 2, z, 0.443, length, 0.08, colour, lean);
+      for (const sign of [-1, 1])
+        b.box(
+          u + sign * 0.216,
+          1.22,
+          z,
+          0.153,
+          0.307,
+          0.087,
+          colour,
+          lean,
+          0,
+          sign * 0.402,
         );
-      }
     }
-  }
-  for (const u of [-0.524, 2.563]) {
-    const [x, z] = point(u, -1.309);
-    taskLight(b, x, 2.96, z, 2.152, 0.276);
-  }
-  panel(-0.106, 0.514, -1.307, 3.394, 1.026, 0.57, 0xe2decd);
-  panel(-0.107, 1.059, -1.307, 3.462, 0.072, 0.662, 0x333837);
-  panel(0.933, 1.279, -1.229, 0.423, 0.416, 0.181, 0x323435);
-  b.walls.add(point(-1.871, -1.289), point(1.603, -1.289), 0.324);
-  const [px, pz] = point(-1.496, 0.193);
-  card(
-    b,
-    px,
-    1.231,
-    pz,
-    0.799,
-    1.876,
-    0.276,
-    "STUDENT",
-    "Health",
-    "PHARMACY",
-    "#daa8a8",
-    "#353338",
-  );
-  const { point: at } = axes(5.965, -39.131, -0.823);
-  const plane = (s, y, v, w, h, d, c) => {
-    const [x, z] = at(s, v);
-    b.box(x, y, z, w, h, d, c, -0.823);
+    b.contact(u, v, 1.27, 2.183, 0.024);
+    b.walls.rect(u, v, 0.629, 1.646, false);
   };
-  partition(b, [6.866, -46.545], at(-3.206, 0), 3.143, 0xddd8ce);
-  partition(b, at(3.206, 0), [10.977, -34.123], 3.172, 0xdad5cc);
-  for (const s of [-1, 1]) {
-    partition(b, at(s * 3.206, 0), at(s * 1.295, 0), 3.166, 0xe3e2da);
-    partition(b, at(s * 1.295, 0), at(s * 1.295, -2.579), 3.158, chalk);
-    plane(s * 1.322, 1.244, 0.025, 0.112, 2.491, 0.178, frame);
-  }
-  partition(b, at(-1.342, -2.579), at(1.342, -2.579), 3.159, chalk);
-  plane(0, 2.802, 0, 2.706, 0.734, 0.167, 0x46443f);
-  const [x, z] = at(0, 0.112);
-  b.sign(
-    x,
-    2.773,
-    z,
-    2.449,
-    0.367,
-    -0.823,
-    "Cᴰ   |   CAMPUS DENTIST",
-    "#37373a",
-  );
-  plane(0.3, 0.599, -1.892, 1.773, 1.183, 0.558, 0xe8e3dd);
-  plane(0.3, 1.206, -1.892, 1.874, 0.053, 0.623, 0x56534e);
-  plane(0.63, 1.38, -1.823, 0.364, 0.345, 0.179, 0x282828);
-  plane(-0.327, 0.704, -1.303, 1.368, 0.063, 0.408, frame);
-  for (const s of [-0.912, 0.258])
-    plane(s, 0.359, -1.303, 0.036, 0.705, 0.37, frame);
-  b.walls.add(at(-1.251, -1.347), at(1.291, -1.347), 0.16);
-  const [mx, mz] = at(-0.332, -0.817);
-  taskLight(b, mx, 2.627, mz, 0.889, -0.823);
-  const [dx, dz] = at(0.282, -2.48);
-  b.sign(dx, 1.773, dz, 0.641, 0.476, -0.823, "Cᴰ", "#f1efea", "#292929");
-  const [a, d] = at(-2.219, 0.108);
-  b.sign(a, 1.711, d, 0.66, 0.726, -0.823, "DENTIST", "#23282d");
-  // A-frame placards have weighted feet to either side of the route.
-  for (const [x, z, a, c, text] of [
-    [-2.101, -41.345, 0.396, "#efbd22", "WUSA"],
-    [1.892, -36.944, -0.741, "#353431", "Cᴰ"],
-  ]) {
-    b.box(x, 0.951, z, 0.831, 1.693, 0.086, frame, a);
-    b.box(x, 0.083, z, 1.015, 0.082, 0.427, frame, a);
-    b.walls.add([x, z], [x, z], 0.417, false);
-    for (const direction of [a, a + PI])
-      card(
-        b,
-        x + 0.08 * Math.sin(direction),
-        0.958,
-        z + 0.08 * Math.cos(direction),
-        0.746,
-        1.531,
-        direction,
-        "SLC",
-        text,
-        "LOWER ATRIUM",
-        c,
-        c === "#efbd22" ? "#251c1a" : "#f1e6d7",
-      );
-  }
+  rack(-15.641, -8.59, false);
+  rack(-15.641, -5.916, true);
+  rack(-12.944, -2.622, false);
+  b.box(-13.877, 0.497, -8.786, 2.113, 0.924, 0.761, 0xbe9d6b);
+  b.box(-13.877, 0.987, -8.786, 2.174, 0.058, 0.804, 0xead8bf);
+  b.box(-14.281, 1.194, -8.782, 0.369, 0.358, 0.169, ink, -0.11);
+  b.walls.rect(-13.877, -8.786, 2.17, 0.808);
+  add(1, -13.877, -8.341, 0, 0, 1.027);
+  for (const v of [-8.28, -5.483, -2.58])
+    taskLight(b, -13.438, 2.884, v, 1.627);
 }
-export function lowerLane(b, world) {
-  // Edges under the campus lawn are solid, with an opening around both
-  // lower vestibules. The exposed concrete is part of the exterior model.
-  for (let i = 0; i < westApproach.length; i++) {
-    const p = westApproach[i],
-      q = westApproach[(i + 1) % westApproach.length];
-    if (p[0] < -19 && q[0] < -19) continue;
-    b.line(p, q, 1.596, 0.16, 3.192, 0xb5b6ae);
-    b.line(p, q, 0.092, 0.182, 0.184, 0x6f6b62);
-  }
-  vestibule(b);
-  thrift(b);
-  // Keep the long bike-lane corridor open on the side of the
-  // newspaper office all the way to the Lower Atrium.
-  partition(b, [-13.294, -9.222], [-13.294, -26.511], 3.136, 0x939790);
-  partition(b, [-10.433, -10.498], [-10.433, -24.969], 3.141, 0xbdc2bc);
-  partition(b, [-10.454, -24.969], [7.431, -24.969], 3.127, 0xb8b6ac);
-  partition(b, [7.431, -24.969], [7.431, -13.873], 3.129, 0xa9a69b);
-  partition(b, [-10.437, -10.498], [-6.174, -10.498], 3.154, 0xc1bcad);
-  partition(b, [-6.174, -10.498], [-6.174, -13.873], 3.153, 0xb1b0a4);
-  partition(b, [-6.174, -13.873], [7.431, -13.873], 3.153, 0xc7bfb4);
-  partition(b, [-10.77, -0.099], [8.763, -0.099], 3.126, 0xbebdaf);
-  for (const v of [-11.723, -15.056, -18.389, -21.722, -25.055]) {
-    taskLight(b, -11.906, 2.961, v, 1.587, east);
-  }
-  for (const [u, v, a, tag] of [
-    [-10.447, -19.87, -east, ""],
-    [-13.275, -21.48, east, ""],
-    [-4.789, -24.969, PI, ""],
-    [4.719, -24.969, PI, ""],
-  ])
-    closedBay(b, u, v, 1.132, a, tag, 0x70918e);
-  b.sign(-1.733, 2.135, -25.088, 2.916, 0.29, PI, "STUDENT PUBLICATIONS");
-  b.sign(
-    -11.839,
-    2.457,
-    -24.894,
-    2.299,
-    0.258,
-    0,
-    "LOWER ATRIUM    ↑",
-    "#273c39",
-  );
-  clinic(b, -1.134, -0.304, 6.089, PI, "PHYSIOTHERAPY", 0x3c5a68);
-  atriumFronts(b);
-  partition(b, [-10.673, -5.681], [-9.692, -5.681], 2.927, chalk);
-  b.box(-8.129, 2.542, -5.681, 3.122, 1.052, 0.174, chalk);
-  for (const u of [-6.644, -9.692])
-    b.box(u, 1.05, -5.681, 0.084, 2.096, 0.174, frame);
-  // Guide the corridor into a left turn at the clinic reception.
-  // Between the sign wall and the CIBC alcove the inner hall stays open.
-  for (const v of [-31.144, -35.626, -41.408, -45.911]) {
-    taskLight(b, -11.747, 3.025, v, 1.71, east);
-  }
-  for (const u of [-6.934, -2.222, 2.491, 7.125])
-    taskLight(b, u, 3.029, -28.897);
-  desk(b, 7.953, -32.009, 2.639, 0, 3);
 
-  for (const x of [-3.038, -2.148, -1.258]) {
-    b.box(x, 0.479, -36.178, 0.855, 0.958, 0.536, 0x333b3c);
-    b.box(
-      x,
-      0.999,
-      -36.178,
-      0.864,
-      0.083,
-      0.563,
-      x < -2.4 ? 0x3b8068 : x < -1.6 ? 0x3570a1 : frame,
-    );
-  }
-  b.walls.rect(-2.141, -36.178, 2.596, 0.542, false);
+function physiotherapy(b, add) {
+  // The cross-passage 0502 turns past the clinic's recessed single leaf.
+  partition(b, [-7.914, -12.945], [-7.914, -15.756], ceiling, chalk);
+  partition(b, [-7.914, -12.945], [1.372, -12.945], ceiling, chalk);
+  partition(b, [1.372, -12.945], [1.372, -15.735], ceiling, chalk);
+  partition(b, [1.372, -15.735], [2.982, -15.735], ceiling, chalk);
+  partition(b, [2.982, -15.735], [2.982, -13.835], ceiling, whiteMetal);
+  partition(b, [2.982, -12.729], [2.982, -11.695], ceiling, whiteMetal);
+  privateLeaf(b, -3.626, -11.785, PI, 0.865, 0xdebd31);
+  b.sign(2.819, 2.171, -14.643, 1.52, 0.197, -east, "PHYSIOTHERAPY", "#385765");
+  plaque(b, 2.844, 1.432, -14.229, -east, "0108", "Campus\nPhysio");
+  b.box(5.915, 1.568, -15.606, 0.175, 3.136, 6.297, 0x708b8f);
+  b.box(5.657, 0.545, -15.372, 0.786, 1.081, 2.782, 0xb69167);
+  b.box(5.606, 1.123, -15.372, 0.864, 0.072, 2.853, 0xe4ddce);
+  b.box(5.451, 1.317, -14.817, 0.206, 0.365, 0.447, frame);
+  b.walls.rect(5.632, -15.372, 0.876, 2.862);
+  b.walls.add([5.915, -18.861], [5.915, -12.444], 0.084);
+  b.box(4.962, 1.58, -12.414, 2.044, 3.16, 0.153, chalk);
+  b.walls.add([4.007, -12.414], [5.982, -12.414], 0.08);
+  partition(b, [2.918, -15.848], [2.918, -18.83], ceiling, whiteMetal);
+  for (const u of [-7.216, -4.105, -1.005, 2.033])
+    taskLight(b, u, 2.903, -12.266, 1.283);
+  for (const v of [-14.345, -16.982]) taskLight(b, 4.582, 2.921, v, 1.56);
+  add(3, 5.143, -15.269, -east, 0, 0.931);
+}
+
+function corridor(b) {
+  // Navy reveals, white block infill and the two yellow cupboard doors
+  // on the kink in the route from the Bike Centre to Imprint.
+  partition(b, [-14.892, 19.413], [-14.892, 5.952], ceiling, chalk);
+  partition(b, [-14.892, 5.952], [-14.892, -0.054], ceiling, chalk);
+  partition(b, [-14.892, 5.952], [-11.001, 5.952], ceiling, chalk);
+  partition(b, [-11.001, 5.952], [-11.001, -0.054], ceiling, chalk);
+  partition(b, [-14.892, -10.69], [-14.892, -22.856], ceiling, chalk);
+  b.wall([-14.811, -10.73], [-14.811, -22.831], 0.136, 2.271, limestone());
+  b.wall([-10.919, 5.936], [-10.919, -0.031], 0.136, 2.27, limestone());
+  b.wall([-10.919, -6.552], [-10.919, -10.735], 0.136, 2.27, limestone());
+  partition(b, [-14.892, -22.856], [-14.257, -22.856], ceiling, chalk);
+  partition(b, [-11.383, -22.856], [-10.887, -22.856], ceiling, chalk);
+  privateLeaf(b, -14.747, -24.726, east, 0.948, 0x929087);
+  b.box(-10.969, 1.438, -18.695, 0.038, 2.876, 6.048, navy);
+  b.box(-10.993, 0.063, -18.695, 0.058, 0.126, 6.058, 0x646560);
+  b.box(-11.003, 1.691, -19.791, 0.014, 0.435, 0.324, 0xe8e4de);
+  b.box(-12.742, 2.435, -15.622, 3.676, 0.016, 0.079, 0x867f6e);
+  partition(b, [-8.129, 10.18], [-8.129, 8.16], ceiling, navy);
+
+  for (const v of [0.742, 1.669, 3.277, 4.204])
+    privateLeaf(b, -10.919, v, east, 0.892, 0xf2efe7);
+  privateLeaf(b, -14.815, 17.813, east, 0.963, 0x8a8983);
+  privateLeaf(b, -14.815, 16.797, east, 0.963, 0x8a8983);
+  for (const u of [-10.191, -9.229])
+    privateLeaf(b, u, -15.672, 0, 0.919, 0xeac31a);
+  // A continuous low soffit lined with recessed cans.
+  b.box(-13.088, 2.488, 11.711, 3.702, 0.15, 11.531, chalk);
+  b.box(-9.421, 2.488, -7.394, 3.158, 0.15, 6.344, chalk);
+  b.box(-13.045, 2.493, -16.757, 3.736, 0.15, 12.183, chalk);
+  for (const v of [
+    16.979, 13.983, 10.875, 7.663, -13.112, -16.271, -19.363, -21.401,
+  ])
+    spot(b, -12.773, 2.416, v);
+  for (const v of [-6.703, -9.474]) spot(b, -9.519, 2.416, v);
+  b.box(-12.821, 2.295, -22.724, 0.447, 0.176, 0.091, white, 0, 0, 0, t.lit);
+  b.sign(-12.821, 2.295, -22.675, 0.404, 0.151, 0, "EXIT", "#b23a21");
+  b.box(-14.787, 1.516, -18.934, 0.064, 1.144, 2.884, 0xecac1e);
+  b.panel(-14.749, 1.526, -18.935, 2.803, 1.096, east, (g, w, h) => {
+    g.fillStyle = "#eab12d";
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = "#241e18";
+    g.font = "bold 16px Arial";
+    g.fillText("Services offered by your Student Association", 12, 25);
+    g.fillText("WUSA", w - 63, 25);
+    for (let i = 0; i < 6; i++)
+      for (let k = 0; k < 2; k++) {
+        const x = 13 + i * 82,
+          y = 38 + k * 78;
+        g.fillStyle = "#f6f2e8";
+        g.fillRect(x, y, 75, 72);
+        g.fillStyle = "#353746";
+        g.fillRect(x + 4, y + 6, 42, 5);
+        g.fillRect(x + 4, y + 16, 63, 3);
+        g.fillStyle = ["#6a5289", "#edaf7b", "#549c8a", "#897973"][i % 4];
+        g.fillRect(x + 4, y + 32, 67, 34);
+        g.fillStyle = "#25242b";
+        g.fillRect(x + 4, y + 62, 67, 4);
+      }
+  });
+}
+
+export function lowerLane(b, world) {
   const add = service(b, world, "SLCB");
-  // Leave the arriving customer beyond the reach of the entrance closer.
+  for (let i = 0; i < westApproach.length - 1; i++) {
+    const a = westApproach[i],
+      d = westApproach[i + 1];
+    b.line(a, d, ceiling / 2, 0.153, ceiling, 0xe0dbd0);
+    b.line(a, d, 0.083, 0.17, 0.166, 0x706c67);
+  }
+  lowerHeaders(b);
+  vestibule(b);
   add(0, -16.021, 23.706, -east, 0, 0.85);
-  add(1, -13.899, 5.206, east);
-  add(2, -7.964, 9.887, -east);
-  add(3, -1.134, -0.304, PI);
-  add(4, 5.965, -39.131, -0.823);
-  add(5, -3.516, -49.637, 0.276, 0, 1.068);
+  corridor(b);
+  thrift(b, add);
+  cibc(b, add);
+  physiotherapy(b, add);
+  lowerAtrium(b, add);
 }

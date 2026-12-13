@@ -3,6 +3,8 @@ import * as T from "three";
 import { acousticTile } from "./acoustic";
 import { PI, textures as t } from "./build";
 import { rail, staircase } from "./staircase";
+import { pouredFloor } from "./student-lower-room.js";
+import { mezzanineVoid as upperEye } from "./student-atrium.js";
 import { floorWalls } from "./plan";
 import {
   union,
@@ -15,6 +17,7 @@ import {
   westApproach,
   eye,
   risers,
+  marketStairs,
   foyerRamp,
   foyerStair,
   fromCourt,
@@ -56,7 +59,26 @@ function railRun(b, [x, z], [r, s], h, finish = h) {
       d = [...end];
     a[1] += y;
     d[1] += y;
-    b.tube(a, d, y === 1.09 ? 0.066 : 0.021, y === 1.09 ? timber : guard);
+    if (y === 1.09) b.tube(a, d, 0.066, timber);
+    else {
+      // Slim rectangular strakes under a round maple cap. The cut ends
+      // are housed inside the posts at each change of pitch.
+      const dx = r - x,
+        dz = s - z,
+        dh = finish - h;
+      b.box(
+        (x + r) / 2,
+        (a[1] + d[1]) / 2,
+        (z + s) / 2,
+        Math.hypot(dx, dz, dh),
+        0.022,
+        0.017,
+        guard,
+        -Math.atan2(dz, dx),
+        0,
+        Math.atan2(dh, Math.hypot(dx, dz)),
+      );
+    }
   }
 }
 export function solidRamp(b, f, material) {
@@ -350,18 +372,138 @@ const core = [
   [-10.258, -34.155],
   [-10.258, -31.93],
 ];
-const upperEye = [
-  [-10.258, -31.93],
-  [-10.258, -34.155],
-  [-6.392, -37.598],
-  [-3.847, -41.241],
-  [-2.183, -42.426],
-  [-0.462, -40.961],
-  [0.929, -38.391],
-  [1.612, -35.713],
-  [-2.128, -34.155],
-  [-2.128, -31.93],
-];
+// Cast stair and grey enamel rails in the Lower Atrium. Each flight
+// terminates at the true nosing of the next landing. The lower corner
+// steps can be approached from the newspaper office or the atrium.
+function marketFlight(b, f) {
+  const stone = 0xaaa9a3,
+    treads = 0x727576,
+    strip = 0xd7d6c7;
+  const { edge, back, turn, inner, near, start, stations, rise } = f;
+  if (f.wrap) {
+    const depth = (edge - turn) / 3;
+    const length = (inner - near) / 3;
+    for (let i = 0; i < 3; i++) {
+      const u = edge - i * depth,
+        v = near + i * length;
+      const h = f.base + (i + 1) * rise;
+      b.box(
+        (u + start) * 0.5,
+        h - rise / 2,
+        (v + back) * 0.5,
+        u - start,
+        rise,
+        back - v,
+        stone,
+      );
+      b.box(
+        (u + start) * 0.5,
+        h - 0.009,
+        (v + back) * 0.5,
+        u - start + 0.009,
+        0.021,
+        back - v + 0.009,
+        treads,
+      );
+      b.box(u - 0.021, h + 0.003, (v + back) / 2, 0.04, 0.006, back - v, strip);
+      b.box(
+        (u + start - 0.043) / 2,
+        h + 0.003,
+        v + 0.021,
+        u - start - 0.043,
+        0.006,
+        0.04,
+        strip,
+      );
+    }
+    railRun(b, [start, near], [start, inner], f.base, f.base + 3 * rise);
+    const y = f.base + 1.071;
+    b.tube([edge + 0.256, y, back - 0.09], [edge, y, back - 0.09], 0.04, guard);
+    b.tube(
+      [edge, y, back - 0.09],
+      [turn, y + 3 * rise, back - 0.09],
+      0.04,
+      guard,
+    );
+  } else railRun(b, [turn, back], [turn, inner], f.base);
+  const v = (back + inner) / 2,
+    width = back - inner;
+  for (let i = 0; i < stations.length - 1; i++) {
+    const [u, y, n] = stations[i],
+      [to, h] = stations[i + 1];
+    const l = u - to;
+    // The corner landing is already the upper face of the third tread.
+    if (i || !f.wrap) {
+      b.box(
+        (u + to) / 2,
+        (y + h) / 2 - 0.115,
+        v,
+        Math.hypot(l, h - y),
+        0.209,
+        width - 0.013,
+        stone,
+        0,
+        0,
+        -Math.atan2(h - y, l),
+      );
+      if (n) {
+        const tread = l / n;
+        for (let j = 0; j < n; ++j) {
+          const x = u - (j + 0.5) * tread,
+            at = y + (j + 1) * rise;
+          b.box(
+            x,
+            at - rise * 0.5 - 0.037,
+            v,
+            tread,
+            rise + 0.074,
+            width,
+            stone,
+          );
+          b.box(
+            x + 0.001,
+            at - 0.006,
+            v,
+            tread + 0.004,
+            0.016,
+            width + 0.002,
+            treads,
+          );
+          b.box(
+            x + tread / 2 - 0.021,
+            at + 0.004,
+            v,
+            0.043,
+            0.005,
+            width,
+            strip,
+          );
+        }
+      } else {
+        b.box((u + to) / 2, y - 0.011, v, l, 0.024, width, treads);
+      }
+    }
+    for (const z of i === 0 ? (f.wrap ? [back] : [inner]) : [back, inner])
+      railRun(b, [u, z], [to, z], y, h);
+  }
+}
+function balconyRail(b, walls, loop, y, start, end) {
+  const join = loop.length - 1;
+  guards(
+    b,
+    walls,
+    loop,
+    y,
+    Array.from({ length: join - 1 }, (_, i) => [i + 1, i + 2]),
+  );
+  // Access to the next flight is through the short gap in the straight
+  // section on the Great Hall side. There is no rail across the stair exit.
+  const z = loop[0][1];
+  guards(b, walls, [loop[0], [start, z], [end, z], loop[join]], y, [
+    [0, 1],
+    [2, 3],
+  ]);
+}
 export function marketplace(b, walls) {
   b.floor(groundPlate, mainLevel, t.slateTile, [
     eye,
@@ -382,19 +524,7 @@ export function marketplace(b, walls) {
       [10.55, 25.94],
     ],
   ]);
-  const lino = t.quartz.clone();
-  lino.normalScale.setScalar(0.093);
-  lino.roughnessMap = null;
-  lino.roughness = 0.283;
-  lino.color.setRGB(1.16, 1.493, 1.213);
-  lino.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <map_fragment>",
-      `#include <map_fragment>
-       diffuseColor.rgb=mix(vec3(.209,.234,.202),diffuseColor.rgb,.21);`,
-    );
-  };
-  b.floor(westApproach, flex, lino);
+  b.floor(westApproach, flex, pouredFloor());
   b.floor(secondDeck, balcony, t.broadloom, [upperEye]);
   const { end, start, v, ramp } = pacLink;
   const stations = [end - 0.202, ...ramp, start];
@@ -430,34 +560,17 @@ export function marketplace(b, walls) {
     lounge,
     t.broadloom,
   );
-  guards(b, walls, eye, mainLevel, [
-    [0, 12],
-    [1, 2],
-    [2, 3],
-    [3, 4],
-    [4, 5],
-    [5, 6],
-    [6, 7],
-    [7, 8],
-    [8, 9],
-    [9, 10],
-    [10, 11],
-  ]);
-  // Keep the foot of 1520 open on its east side.
-  for (const [a, d] of [
-    [1, 2],
-    [2, 3],
-    [3, 4],
-    [4, 5],
-    [5, 6],
-  ]) {
-    b.line(eye[a], eye[d], mainLevel + 0.327, 0.063, 0.504, 0xb88e60);
-    b.line(eye[a], eye[d], mainLevel + 0.093, 0.089, 0.064, 0x493831);
+  balconyRail(b, walls, eye, mainLevel, -2.919, -1.157);
+  balconyRail(b, walls, upperEye, balcony, -2.128, -0.132);
+  b.box(-1.13, balcony - 0.116, -33.321, 1.996, 0.232, 1.686, buff);
+  for (const i of [1, 2, 3, 4, 5, 6]) {
+    b.line(eye[i], eye[i + 1], mainLevel + 0.347, 0.067, 0.542, 0xc19a68);
+    b.line(eye[i], eye[i + 1], mainLevel + 0.093, 0.083, 0.061, 0x493831);
   }
-  // White pharmacy banner hanging over the atrium.
-  const a = Math.atan2(1.559, 2.089);
-  b.box(-1.058, 0.553, -45.007, 2.561, 0.781, 0.048, 0xe7dfce, a);
-  b.panel(-1.029, 0.559, -44.969, 2.472, 0.757, a, (g, w, h) => {
+  // The banner follows the rail above the pharmacy's angled storefront.
+  const a = Math.atan2(1.512, 1.186);
+  b.box(-3.594, 0.553, -45.287, 2.412, 0.781, 0.036, 0xe7dfce, a);
+  b.panel(-3.569, 0.553, -45.268, 2.376, 0.756, a, (g, w, h) => {
     g.fillStyle = "#eeeae6";
     g.fillRect(0, 0, w, h);
     g.fillStyle = "#14313e";
@@ -467,16 +580,7 @@ export function marketplace(b, walls) {
     g.font = "bold 56px Arial";
     g.fillText("PHARMACY", 179, 109, w - 190);
   });
-  guards(b, walls, upperEye, balcony, [
-    [0, 9],
-    [1, 2],
-    [2, 3],
-    [3, 4],
-    [4, 5],
-    [5, 6],
-    [6, 7],
-    [7, 8],
-  ]);
+  for (const f of marketStairs) marketFlight(b, f);
   guards(b, walls, core, lounge, [
     [0, 1],
     [1, 2],
@@ -485,17 +589,20 @@ export function marketplace(b, walls) {
   for (const f of risers) staircase(b, f);
   // Full-height precast columns. Reserve both landings for through traffic.
   for (const [u, v, h, r] of [
-    [-8.579, -30.447, 12.184, 0.534],
-    [0.184, -30.434, 12.184, 0.553],
-    [7.887, -30.448, 7.833, 0.519],
-    [12.804, -30.419, 7.823, 0.443],
-    [20.841, -30.321, 7.816, 0.479],
+    [-8.896, -29.874, 12.184, 0.531],
+    [-0.724, -29.874, 12.184, 0.583],
+    [7.457, -29.874, 7.833, 0.554],
+    [12.533, -31.024, 7.823, 0.552],
+    [21.147, -30.667, 7.816, 0.612],
     [26.012, -30.381, 7.822, 0.471],
-    [0.097, -46.42, 7.858, 0.572],
-    [-5.725, -40.018, 12.118, 0.567],
-    [-12.684, -36.665, 12.176, 0.611],
+    [-1.307, -47.662, 7.858, 0.61],
+    [-6.575, -40.784, 12.118, 0.619],
+    [-10.618, -34.97, 12.176, 0.612],
+    [-4.38, -34.97, 12.176, 0.623],
+    [5.122, -35.238, 7.818, 0.62],
+    [11.664, -41.245, 7.814, 0.599],
   ]) {
-    const lo = u > 10 ? 0.055 : flex;
+    const lo = u > 15 ? 0.055 : flex;
     b.pole(u, (lo + h) / 2, v, r, h - lo, 0xbcb5aa);
     walls.between(lo, h).add(union.point(u, v), union.point(u, v), r / 2);
   }
@@ -517,7 +624,9 @@ export function marketplace(b, walls) {
     [balcony, 1.492],
     [lounge, 1.631],
   ]) {
-    b.box(-6.189, height - 0.208, -31.914, 8.194, 0.403, 0.143, buff);
+    if (height === lounge)
+      b.box(-6.189, height - 0.208, -31.914, 8.194, 0.403, 0.143, buff);
+    else b.box(-1.362, height - 0.225, -32.327, 17.693, 0.422, 0.137, buff);
     if (height !== lounge) {
       b.box(-6.177, height + 3.157, -30.68, 7.972, 0.142, 0.646, buff);
       b.box(

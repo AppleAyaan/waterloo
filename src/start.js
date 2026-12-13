@@ -62,8 +62,14 @@ function field(key) {
     <div>${list.map((name, i) => `<button type="button" data-trait="sex" data-index="${i}">${name}</button>`).join("")}</div></div>`;
   if (swatches[key]) {
     const cols = list.length > 10 ? 7 : list.length;
-    return `<div class="colour" role="group" aria-label="${label}"><div>${label}<output id="${key}-name"></output></div>
-    <div class="samples" style="--cols:${cols}">${swatches[key].map(([name, hex], i) => `<button type="button" data-trait="${key}" data-index="${i}" aria-label="${name}" title="${name}" style="--tone:${hex || "var(--original)"}">${icon("check")}</button>`).join("")}</div></div>`;
+    const showNames = key !== "skin";
+    const output = showNames ? `<output id="${key}-name"></output>` : "";
+    const buttons = swatches[key].map(([name, hex], i) => {
+      const title = showNames ? ` title="${name}"` : "";
+      return `<button type="button" data-trait="${key}" data-index="${i}" aria-label="${name}"${title} style="--tone:${hex || "var(--original)"}">${icon("check")}</button>`;
+    });
+    return `<div class="colour" role="group" aria-label="${label}"><div>${label}${output}</div>
+    <div class="samples" style="--cols:${cols}">${buttons.join("")}</div></div>`;
   }
   return `<div class="trait">
    <label for="${key}">${label}</label>
@@ -170,7 +176,8 @@ export function startScreen({ name, look }, game, done) {
       );
     for (const [key, palette] of Object.entries(swatches)) {
       const value = current[key];
-      find("#" + key + "-name").textContent = palette[value][0];
+      const output = find("#" + key + "-name");
+      if (output) output.textContent = palette[value][0];
       const colours = {
         fabric: outerwear[current.outfit].colour,
         pants: "#38425a",
