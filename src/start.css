@@ -389,6 +389,19 @@ body.choosing #hud {
 #start .gold:hover:enabled {
   background: #ffdf74;
 }
+#start .side {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+#start .side:hover {
+  color: inherit;
+}
 #start .pack {
   color: #ffcf93;
   font-size: 13px;
@@ -472,6 +485,7 @@ body.choosing #hud {
     gap: 6px 10px;
   }
   #start .join label,
+  #start .side,
   #start .pack {
     grid-column: span 2;
     margin: 0;

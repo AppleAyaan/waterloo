@@ -1,4 +1,4 @@
-import { customLook, traitsOf, outerwear } from "./appearance.js";
+import { customLook, traitsOf, outerwear, saveProfile } from "./appearance.js";
 import { choices, initial, shuffle, standardFit, swatches } from "./traits.js";
 import { cleanName } from "./session.js";
 import { studio } from "./studio.js";
@@ -132,7 +132,8 @@ function panel([name, , fields], i) {
   return `<div class="trait-page" data-section="${name.toLowerCase()}" role="tabpanel" id="page-${i}" aria-labelledby="tab-${i}" hidden>${fields.map(field).join("")}${fit}</div>`;
 }
 
-export function startScreen({ name, look }, game, done) {
+export function startScreen({ name, look }, game, done, { editing, signIn } = {}) {
+  const entryLook = look;
   const form = document.createElement("form");
   form.id = "start";
   form.innerHTML = `
@@ -146,7 +147,7 @@ export function startScreen({ name, look }, game, done) {
      <span role="status" hidden>Loading character…</span>
    </div>
    <div class="settings">
-    <h2>Create character</h2>
+    <h2>${editing ? "Edit character" : "Create character"}</h2>
     <div class="tabs" role="tablist" aria-label="Character settings">${sections
       .map(
         ([name], i) => `
@@ -160,7 +161,8 @@ export function startScreen({ name, look }, game, done) {
       <div class="pack" hidden>Some character options couldn’t load. <button type="button">Retry</button></div>
       <label for="player-name">Display name <small id="name-hint" aria-live="polite"></small></label>
       <input id="player-name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Your name" aria-describedby="name-hint" required>
-      <button class="gold" type="submit">Play ${icon("arrow")}</button>
+      <button class="gold" type="submit">${editing ? "Save" : "Play " + icon("arrow")}</button>
+      ${editing ? '<button type="button" class="side" data-action="cancel">Cancel</button>' : signIn ? '<button type="button" class="side" data-action="sign-in">Sign in with Google to save progress</button>' : ""}
     </div>
    </div>`;
   document.body.classList.add("choosing");
@@ -423,17 +425,26 @@ export function startScreen({ name, look }, game, done) {
     zoom(level - Math.sign(e.deltaY));
   };
   input.oninput = validate;
+  function finish(chosen, chosenLook) {
+    window.removeEventListener("blur", endComparison);
+    game.avatar.detail(0, chosenLook);
+    preview.dispose();
+    form.remove();
+    document.body.classList.remove("choosing");
+    done(chosen, chosenLook);
+  }
   form.onsubmit = (e) => {
     e.preventDefault();
     const chosen = cleanName(input.value);
     if (!chosen || play.disabled) return;
-    window.removeEventListener("blur", endComparison);
-    game.avatar.detail(0, look);
-    preview.dispose();
-    form.remove();
-    document.body.classList.remove("choosing");
-    done(chosen, look);
+    finish(chosen, look);
   };
+  if (editing) tool("cancel").onclick = () => finish(name, entryLook);
+  if (signIn)
+    tool("sign-in").onclick = () => {
+      saveProfile(cleanName(input.value) || name, look);
+      location.href = signIn();
+    };
   availableFields();
   show(0);
   update();

@@ -13,9 +13,58 @@ import {
   nearest,
   relayTick,
 } from "../src/session.js";
+import { settle } from "../src/account.js";
+import { getUser, handleAuth } from "./hanzpo-auth.js";
+
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "content-type": "application/json",
+      "cache-control": "no-store",
+    },
+  });
+
+async function account(request, env, ctx) {
+  const user = await getUser(request, env.DEV_EMAIL);
+  if (request.method === "GET") {
+    if (!user) return json({ signedIn: false });
+    const profile = await ctx.exports.Profile.getByName(user.sub).load();
+    return json({ signedIn: true, email: user.email, profile });
+  }
+  if (request.method !== "POST") return new Response(null, { status: 405 });
+  if (!user) return json({ error: "Sign in first" }, 401);
+  if (request.headers.get("Origin") !== new URL(request.url).origin)
+    return new Response(null, { status: 403 });
+  const text = await request.text();
+  if (text.length > 4096) return new Response(null, { status: 413 });
+  let input;
+  try {
+    input = JSON.parse(text);
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+  return json(await ctx.exports.Profile.getByName(user.sub).save(input));
+}
+
+export class Profile extends DurableObject {
+  async load() {
+    return (await this.ctx.storage.get("profile")) ?? null;
+  }
+  async save(input) {
+    const saved = await this.ctx.storage.get("profile");
+    const next = settle(saved, input, Date.now());
+    await this.ctx.storage.put("profile", next);
+    return next;
+  }
+}
+
 export default {
-  fetch(request, env, ctx) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const auth = await handleAuth(request);
+    if (auth) return auth;
+    if (url.pathname === "/account") return account(request, env, ctx);
     if (url.pathname !== "/session")
       return new Response("Not found", { status: 404 });
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket")
