@@ -142,7 +142,7 @@ function skin(g, head, vertices, triangles) {
   return { ring, clothing };
 }
 
-export function fitOutfit(person, outfit, style) {
+export function fitOutfit(person, outfit, style, portrait) {
   const opaque = (mesh) => mesh.geometry.hasAttribute("_cloth");
   const face = person.find(opaque),
     body = outfit.find(opaque);
@@ -154,7 +154,12 @@ export function fitOutfit(person, outfit, style) {
     skinWeight: [],
   };
   const triangles = [];
-  const { ring: top } = skin(face.geometry, true, vertices, triangles);
+  const { ring: top } = skin(
+    portrait ?? face.geometry,
+    true,
+    vertices,
+    triangles,
+  );
   const { ring: bottom, clothing } = skin(
     body.geometry,
     false,
@@ -221,5 +226,6 @@ export function fitOutfit(person, outfit, style) {
     clothes.geometry.deleteAttribute("normal");
     clothes.geometry.computeVertexNormals();
   }
+  if (portrait) return [wearer, clothes];
   return [wearer, clothes, ...person.filter((mesh) => !opaque(mesh))];
 }

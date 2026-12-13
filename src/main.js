@@ -1362,18 +1362,23 @@ async function init() {
   let done = 0;
   const load = (name) =>
     loader.loadAsync(asset("/" + name + ".glb")).then((o) => {
-      $("progress").style.setProperty("--p", ++done * 17 + 12 + "%");
+      const progress = Math.min(100, ++done * 14 + 12);
+      $("progress").style.setProperty("--p", progress + "%");
       return o;
     });
   const spawn = firstArrival();
   const profile = savedProfile();
   p.appearance = profile.look;
-  const [geo, campus, rig, ...trees] = await Promise.all([
+  const [geo, campus, rig, portrait, ...trees] = await Promise.all([
     fetch(asset("/campus.json")).then((r) => r.json()),
     window.DecompressionStream
       ? loadCampus(loader, spawn, mobileGraphics, p)
       : loadModels(loader).then((buildings) => ({ buildings })),
     loadRig(p.appearance, load),
+    load("portrait").catch((error) => {
+      console.warn("Using basic characters until portraits load", error);
+      return null;
+    }),
     ...["sugar-maple", "silver-birch", "norway-spruce", "art/Willow"].map(load),
     document.fonts.ready,
   ]);
@@ -1425,6 +1430,7 @@ async function init() {
     rig.id,
     (id) => loader.loadAsync(asset("/" + id + ".glb")),
     mobileGraphics,
+    portrait?.scene,
   );
   network = multiplayer(
     scene,

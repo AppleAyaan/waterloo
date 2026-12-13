@@ -1,5 +1,6 @@
 import { startGame, openDoors } from "./start-game.mjs";
-import { appearance } from "../src/appearance.js";
+import { customLook } from "../src/appearance.js";
+import { initial } from "../src/traits.js";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -26,11 +27,20 @@ try {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(url);
     if (!touch) {
-      await page.getByLabel("Character 2", { exact: true }).click();
+      const choose = (name) =>
+        page.getByRole("button", { name, exact: true }).click();
+      const tab = (name) =>
+        page.getByRole("tab", { name, exact: true }).click();
+      await choose("Female");
+      await page.locator("#face").selectOption({ label: "02" });
+      await tab("Hair");
+      await page.locator("#hair").selectOption({ label: "Braid" });
+      await page.locator("#brow").selectOption({ label: "02" });
+      await page.locator("#glasses").selectOption({ label: "Round" });
+      await choose("Honey");
+      await tab("Outfit");
       await page.locator("#outfit").selectOption({ label: "Button-down" });
-      await page.getByLabel("Olive", { exact: true }).click();
-      await page.getByRole("button", { name: "Hair colour" }).click();
-      await page.getByRole("button", { name: "Honey" }).click();
+      await choose("Olive");
     }
     await startGame(page, touch ? "Sam" : "Alex");
     return page;
@@ -46,7 +56,7 @@ try {
   const count = (page, n) =>
     page
       .locator("#party")
-      .filter({ hasText: n + " / 8" })
+      .filter({ hasText: new RegExp(n + " (?:of|/) 8") })
       .waitFor({ timeout: 8000 });
   await Promise.all([count(a, 2), count(b, 2)]);
   const move = async (page, name) => {
@@ -81,13 +91,27 @@ try {
           peer.z >= -58.5
         )
           return false;
-        let parts = 0;
+        let parts = 0,
+          custom = false;
         peer.pose.avatar.traverse((o) => {
-          if (o.isSkinnedMesh) parts++;
+          if (o.isSkinnedMesh) {
+            parts++;
+            if (o.geometry.hasAttribute("_region")) custom = true;
+          }
         });
-        return parts === 3;
+        return parts === 3 && custom;
       },
-      appearance(1, 2, 5, 3),
+      customLook({
+        ...initial,
+        sex: 1,
+        face: 1,
+        hair: 9,
+        brow: 1,
+        glasses: 1,
+        shade: 4,
+        outfit: 2,
+        fabric: 5,
+      }),
       { timeout: 7000 },
     );
   }

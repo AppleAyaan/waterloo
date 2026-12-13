@@ -2,13 +2,8 @@
 // Watch the real session requests so this check works against built assets.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import {
-  actors,
-  appearance,
-  fabrics,
-  hairColours,
-  outerwear,
-} from "../src/appearance.js";
+import { customLook } from "../src/appearance.js";
+import { choices, initial, swatches } from "../src/traits.js";
 
 const browser = await chromium.launch({
   channel: process.env.CHROME_CHANNEL || "chrome",
@@ -34,47 +29,81 @@ try {
   await page.goto(url.href);
   const button = (name) => page.getByRole("button", { name, exact: true });
   const name = page.getByLabel("Display name");
-  const outfit = page.locator("#outfit");
+  const tab = (name) => page.getByRole("tab", { name, exact: true });
+  const select = (key) => page.locator("#start select#" + key);
+  const option = (key, index) =>
+    select(key).selectOption({ label: choices[key][index] });
+  const swatch = (key, index) =>
+    page.locator('[data-trait="' + key + '"][data-index="' + index + '"]');
+  const readProfile = () =>
+    page
+      .locator("#start")
+      .evaluate((form) =>
+        Object.fromEntries([
+          ...[...form.querySelectorAll("select")].map((s) => [
+            s.id,
+            s.selectedIndex,
+          ]),
+          ...[
+            ...form.querySelectorAll('[data-trait][aria-pressed="true"]'),
+          ].map((b) => [b.dataset.trait, Number(b.dataset.index)]),
+        ]),
+      );
   const play = button("Play");
   await name.waitFor({ timeout: 55000 });
   assert.ok(await play.isDisabled());
   await name.fill("<bad>");
   assert.ok(await play.isDisabled());
   await name.fill("  Zoë  Park ");
-  await page
-    .locator(".portraits canvas:visible")
-    .nth(actors.length - 1)
-    .waitFor();
-  // A hidden avatar paints just the pale studio backdrop into every tile.
-  const portraits = await page
-    .locator(".portraits canvas")
-    .evaluateAll((tiles) =>
-      tiles.map((tile) => {
-        const pixels = tile
-          .getContext("2d")
-          .getImageData(0, 0, tile.width, tile.height).data;
-        let dark = 0;
-        for (let i = 0; i < pixels.length; i += 4) {
-          if (pixels[i + 3] && pixels[i] + pixels[i + 1] + pixels[i + 2] < 360)
-            dark++;
-        }
-        return dark > tile.width * tile.height * 0.01;
-      }),
+  // Sample the actual WebGL frame. A hidden player leaves just the grey
+  // background, whereas the skin and garment differ in both hue and value.
+  const frame = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => {
+            const game = document.querySelector("#game");
+            const stage = document
+              .querySelector("#start .stage")
+              .getBoundingClientRect();
+            const c = document.createElement("canvas");
+            c.width = c.height = 48;
+            const ctx = c.getContext("2d"),
+              scale = game.width / innerWidth;
+            ctx.drawImage(
+              game,
+              (stage.left + 0.3 * stage.width) * scale,
+              (stage.top + 0.15 * stage.height) * scale,
+              stage.width * 0.4 * scale,
+              stage.height * 0.65 * scale,
+              0,
+              0,
+              48,
+              48,
+            );
+            const pixels = ctx.getImageData(0, 0, 48, 48).data;
+            let colour = 0;
+            for (let i = 0; i < pixels.length; i += 4)
+              if (Math.abs(pixels[i] - pixels[i + 2]) > 27) colour++;
+            resolve(colour);
+          }),
+        ),
     );
-  assert.deepEqual(
-    portraits,
-    actors.map(() => true),
-    "Empty character portrait",
-  );
-  const current = () =>
-    page.locator(".portraits [aria-pressed=true]").getAttribute("aria-label");
-  const before = await current();
+  assert.deepEqual(await readProfile(), initial);
+  assert.ok((await frame()) > 70, "empty preview");
+  await button("Female").tap();
+  assert.equal((await readProfile()).sex, 1);
   await button("Randomize character").tap();
-  assert.notEqual(await current(), before);
-  await button("Close-up").tap();
+  const random = await readProfile();
+  assert.equal(random.sex, 1);
+  assert.notEqual(random.face, initial.face);
+  await button("Reset appearance").tap();
+  assert.deepEqual(await readProfile(), initial);
+  await button("Zoom in").tap();
+  assert.ok(await button("Zoom in").isDisabled());
   await button("Rotate left").tap();
   await button("Rotate right").tap();
-  await button("Close-up").tap();
+  await button("Zoom out").tap();
   for (const [width, height] of [
     [320, 568],
     [667, 320],
@@ -85,45 +114,78 @@ try {
     const r = await play.boundingBox();
     assert.ok(r.y + r.height <= height + 1, "Play is clipped at " + width);
   }
-  for (const i of actors.keys()) {
-    await button("Character " + (i + 1)).tap();
-    for (const { name: style } of outerwear) {
-      await outfit.selectOption({ label: style });
-      assert.equal(await outfit.inputValue(), style);
-      assert.equal(await current(), "Character " + (i + 1));
+  const expected = {
+    ...initial,
+    sex: 1,
+    face: 2,
+    build: 2,
+    shape: 2,
+    skin: 5,
+    complexion: 1,
+    eyes: 3,
+    iris: 4,
+    nose: 2,
+    jaw: 3,
+    lips: 2,
+    lipColour: 2,
+    hair: 5,
+    shade: 3,
+    brow: 4,
+    glasses: 1,
+    beard: 0,
+    outfit: 0,
+    fabric: 4,
+    pants: 3,
+    shoes: 2,
+  };
+  const panels = {
+    Body: ["face", "build", "shape", "skin", "complexion"],
+    Face: ["eyes", "iris", "nose", "jaw", "lips", "lipColour"],
+    Hair: ["hair", "shade", "brow", "glasses", "beard"],
+    Outfit: ["outfit", "fabric", "pants", "shoes"],
+  };
+  for (const [label, keys] of Object.entries(panels)) {
+    await tab(label).tap();
+    for (const key of keys) {
+      if (swatches[key]) {
+        for (const i of swatches[key].keys()) {
+          await swatch(key, i).tap();
+          assert.equal(
+            await swatch(key, i).getAttribute("aria-pressed"),
+            "true",
+          );
+        }
+        await swatch(key, expected[key]).tap();
+      } else {
+        await option(key, choices[key].length - 1);
+        await option(key, expected[key]);
+        assert.equal(await select(key).inputValue(), String(expected[key]));
+      }
     }
   }
-  await button("Next outfit").tap();
-  assert.equal(await outfit.inputValue(), outerwear[0].name);
+  assert.ok(await button("Zoom out").isDisabled());
   await button("Previous outfit").tap();
-  assert.equal(await outfit.inputValue(), outerwear.at(-1).name);
-  for (const [label] of fabrics) {
-    await button(label).tap();
-    assert.equal(await button(label).getAttribute("aria-pressed"), "true");
-  }
-  await button("Character 3").tap();
-  await outfit.selectOption({ label: "Field jacket" });
-  await button("Denim").tap();
-  await button("Hair colour").tap();
-  assert.equal(await button("Close-up").getAttribute("aria-pressed"), "true");
-  for (const [label] of hairColours) {
-    await button(label).tap();
-    assert.equal(await button(label).getAttribute("aria-pressed"), "true");
-  }
-  await button("Copper").tap();
-  await button("Outfit colour").tap();
-  assert.equal(await button("Close-up").getAttribute("aria-pressed"), "false");
-  assert.equal(await button("Denim").getAttribute("aria-pressed"), "true");
+  assert.equal(await select("outfit").inputValue(), "3");
+  await button("Next outfit").tap();
+  assert.equal(await select("outfit").inputValue(), "0");
+  await tab("Outfit").press("Home");
+  await button("Female").tap();
+  assert.deepEqual(await readProfile(), expected);
+  await button("Male").tap();
+  assert.deepEqual(await readProfile(), { ...expected, sex: 0 });
+  await button("Female").tap();
+  await page.locator("#start button[type=submit]:enabled").waitFor();
+  assert.ok((await frame()) > 70, "missing custom preview");
   assert.deepEqual(sessions, []);
   await play.tap();
   await page
     .locator("#party")
-    .filter({ hasText: "1 / 8" })
+    .filter({ hasText: /1 (?:of|\/) 8/ })
     .waitFor({ timeout: 12000 });
   assert.equal(sessions.length, 1);
   assert.equal(sessions[0].get("name"), "Zoë Park");
   assert.equal(sessions[0].get("room"), room);
-  const look = appearance(2, 0, 4, 2);
+  const look = customLook(expected);
   assert.equal(
     await page.evaluate(() => Number(localStorage.getItem("playerLook"))),
     look,
@@ -139,7 +201,7 @@ try {
   // The saved head can still use its distant mesh and another full
   // character's animation clips when its full download is unavailable.
   let blocked = 0;
-  await page.route("**/player-3.glb*", (route) => {
+  await page.route("**/player-2.glb*", (route) => {
     blocked++;
     return route.abort("failed");
   });
@@ -148,15 +210,21 @@ try {
   assert.ok(blocked > 0, "Missing model fallback was not exercised");
   await page.locator("#start button[type=submit]:enabled").waitFor();
   assert.equal(await name.inputValue(), "Zoë Park");
-  assert.equal(await current(), "Character 3");
-  assert.equal(await outfit.inputValue(), "Field jacket");
-  assert.equal(await button("Denim").getAttribute("aria-pressed"), "true");
-  await button("Hair colour").tap();
-  assert.equal(await button("Copper").getAttribute("aria-pressed"), "true");
+  assert.deepEqual(await readProfile(), expected);
+  assert.equal(sessions.length, 1);
+  // Failure to fetch the extra parts should still leave a usable creator.
+  await page.route("**/portrait.glb*", (route) => route.abort("failed"), {
+    times: 1,
+  });
+  await page.reload();
+  await button("Retry").waitFor({ timeout: 55000 });
+  await button("Retry").tap();
+  await page.locator("#start .pack").waitFor({ state: "hidden" });
+  assert.deepEqual(await readProfile(), expected);
   assert.equal(sessions.length, 1);
   assert.deepEqual(errors, []);
   console.log(
-    "Character, outfit, colours, rotation, name validation, private join and restored profile with interrupted model download passed",
+    "21 appearance controls, rotation, zoom, name validation, private join, save, model fallback and retry passed",
   );
 } finally {
   await browser.close();

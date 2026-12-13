@@ -9,8 +9,11 @@ import {
   hairId,
   naturalHair,
   outfitId,
+  presetCount,
+  traitsOf,
 } from "./appearance.js";
 import { fitCollar, fitOutfit, fitPonytail } from "./wardrobe.js";
+import { dress } from "./portrait.js";
 
 const finishes = new WeakMap();
 function finish(material, index, apply, source) {
@@ -112,7 +115,7 @@ export async function loadRig(look, load) {
 
 // All distance levels share one live skeleton. Replacing only its bound
 // surfaces preserves the current action, foot phase and hand contacts.
-export function actorLibrary(local, original, load, phone = false) {
+export function actorLibrary(local, original, load, phone = false, portrait) {
   const ready = new Map(),
     pending = new Map(),
     delayed = new Map();
@@ -183,11 +186,11 @@ export function actorLibrary(local, original, load, phone = false) {
   }
   // Reuse a fitted pair across all colours, room slots and preview changes.
   const fitted = new Map();
-  function surfaces(look, high) {
+  function surfaces(look, high, tailor) {
     const face = actorId(look) * 2 + Number(!high);
     const outfit = outfitId(look) * 2 + Number(!high);
     request(face);
-    if (face === outfit)
+    if (face === outfit && !tailor)
       return ready.get(face) ?? ready.get(face ^ 1) ?? originals;
     request(outfit);
     // Prefer a matching pair. If one download failed the two resolutions
@@ -196,6 +199,7 @@ export function actorLibrary(local, original, load, phone = false) {
     const a = fallback && ready.has(face ^ 1) ? face ^ 1 : face;
     const b = fallback && ready.has(outfit ^ 1) ? outfit ^ 1 : outfit;
     if (!ready.has(a) || !ready.has(b)) return ready.get(a) ?? originals;
+    if (tailor) return tailor(ready.get(a), ready.get(b), look, !high);
     const key = a * actors.length * 2 + b;
     if (!fitted.has(key))
       fitted.set(key, fitOutfit(ready.get(a), ready.get(b), outfitId(look)));
@@ -209,11 +213,14 @@ export function actorLibrary(local, original, load, phone = false) {
     for (const mesh of cloned) mesh.removeFromParent();
     let current = null,
       lastStyle,
+      wardrobe,
       high = near,
       views = [];
     function detail(range, style = look) {
       high = range < (phone ? 8 : 14) + (high ? 3 : 0);
-      const target = surfaces(style, high);
+      const custom = style >= presetCount;
+      if (custom && portrait) wardrobe ??= dress(portrait);
+      const target = surfaces(style, high, custom && wardrobe);
       if (target === current && lastStyle === style) return;
       lastStyle = style;
       current = target;
@@ -235,12 +242,17 @@ export function actorLibrary(local, original, load, phone = false) {
           cache.set(skeleton, mesh);
         }
         const m = source.material;
-        if (source.geometry.hasAttribute("_cloth"))
-          mesh.material = finish(m, uniform ?? style % dyes, fabric);
+        if (custom && wardrobe) mesh.material = m;
+        else if (source.geometry.hasAttribute("_cloth"))
+          mesh.material = finish(
+            m,
+            uniform ?? (custom ? traitsOf(style).fabric % dyes : style % dyes),
+            fabric,
+          );
         else if (hairSource.has(source))
           mesh.material = finish(
             m,
-            hairId(style),
+            custom ? 0 : hairId(style),
             hair,
             hairSource.get(source),
           );
@@ -260,6 +272,12 @@ export function actorLibrary(local, original, load, phone = false) {
   }
   return {
     make,
+    get detailed() {
+      return !!portrait;
+    },
+    async retryPortrait() {
+      portrait = (await load("portrait")).scene;
+    },
     available(look) {
       return loaded(actorId(look)) && loaded(outfitId(look));
     },
