@@ -99,7 +99,9 @@ export function lockOn(actor, people, range = 2.4) {
       person.down ||
       person.seated ||
       person.board ||
+      person.car ||
       person.state === "down" ||
+      person.state === "drive" ||
       Math.abs(person.y - actor.y) > 0.48
     )
       continue;
