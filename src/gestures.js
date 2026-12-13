@@ -23,8 +23,9 @@ export function tickGesture(p, dt) {
   const time = p.actionTime;
   p.actionTime += dt;
   const contact = time < timing.contact && p.actionTime >= timing.contact;
-  if (p.board || p.seated || p.actionTime >= timing.duration) p.action = null;
-  return !p.board && !p.seated && contact;
+  const interrupted = p.board || p.seated;
+  if (interrupted || p.actionTime >= timing.duration) p.action = null;
+  return !interrupted && contact;
 }
 // Only a person on the same floor, directly in front and visible through
 // the current collision layout can react. A closed moving leaf counts.
@@ -59,13 +60,14 @@ export function inReach(actor, target, walls) {
   }
   return true;
 }
-export function touchNearest(actor, people, walls) {
+// The nearest visible person directly ahead, other than any `skip` rejects.
+function nearestAhead(actor, people, walls, skip) {
   let d = Infinity,
     target;
   for (const person of people) {
     if (
       !person.object?.visible ||
-      person.action === "react" ||
+      skip?.(person) ||
       !inReach(actor, person, walls)
     )
       continue;
@@ -75,19 +77,19 @@ export function touchNearest(actor, people, walls) {
       target = person;
     }
   }
+  return target;
+}
+export function touchNearest(actor, people, walls) {
+  const target = nearestAhead(
+    actor,
+    people,
+    walls,
+    (person) => person.action === "react",
+  );
   return !!target?.react(-actor.actionSide, 25, actor);
 }
-// The person a shove or shoulder meets: the nearest one directly ahead.
+// The person a shove or shoulder meets.
 export function shoveNearest(actor, people, walls, strength, deliberate) {
-  let d = Infinity,
-    target;
-  for (const person of people) {
-    if (!person.object?.visible || !inReach(actor, person, walls)) continue;
-    const dist = (actor.x - person.x) ** 2 + (actor.z - person.z) ** 2;
-    if (dist < d) {
-      d = dist;
-      target = person;
-    }
-  }
+  const target = nearestAhead(actor, people, walls);
   return !!target?.stumble?.(-actor.actionSide, actor, strength, deliberate);
 }

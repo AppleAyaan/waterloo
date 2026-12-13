@@ -4,6 +4,7 @@ import { Player, Walls } from "../src/motion.js";
 import { snapshot, validGesture } from "../src/session.js";
 import {
   inReach,
+  shoveNearest,
   startGesture,
   tickGesture,
   touchNearest,
@@ -64,6 +65,29 @@ test("Only the nearest visible person reacts, on the correct side", () => {
   }));
   assert.ok(touchNearest(p, crowd, walls));
   assert.deepEqual(seen, [[1, 1]]);
+});
+
+test("A touch skips someone already reacting, a shove does not", () => {
+  const p = new Player(),
+    walls = new Walls();
+  const seen = [];
+  startGesture(p, "shove", 1);
+  const crowd = [0.9, 0.6].map((z, i) => ({
+    x: 0,
+    y: 0,
+    z,
+    object: { visible: true },
+    action: i ? "react" : null,
+    react: () => seen.push(["react", i]),
+    stumble: (side, actor, strength) =>
+      seen.push(["stumble", i, side, strength]),
+  }));
+  assert.ok(touchNearest(p, crowd, walls));
+  assert.ok(shoveNearest(p, crowd, walls, 2.2, true));
+  assert.deepEqual(seen, [
+    ["react", 0],
+    ["stumble", 1, -1, 2.2],
+  ]);
 });
 
 test("Animation events cannot select another participant, a floor or an arbitrary animation", () => {
