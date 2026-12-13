@@ -392,14 +392,10 @@ function kitchen(b) {
   for (const v of [-37.178, -40.046, -42.918, -45.794])
     taskLight(b, -16.705, 3.241, v, 0.943, side);
 
-  // The plan puts the lift west of the Brubakers stairs, opposite the
-  // south vestibule. Only the corridor through 1518 is a through route.
-  partition(b, [-21.799, -25.086], [-15.933, -25.086], 4.037, 0xd2c7af);
+  // The lift faces Brubakers. The opposite side of the core is reached
+  // through 1519 from the 1518 vestibule, off the main traffic path.
+  partition(b, [-22.804, -25.086], [-15.933, -25.086], 4.037, 0xd2c7af);
   partition(b, [-15.933, -25.086], [-15.933, -31.339], 4.037, 0xd2c7af);
-  partition(b, [-15.933, -31.339], [-17.47, -31.339], 4.037, 0xd2c7af);
-  partition(b, [-20.173, -31.339], [-21.844, -31.339], 4.039, 0xd2c7af);
-  closedBay(b, -18.104, -31.361, 0.909, PI, "1519", 0x795342);
-  closedBay(b, -16.551, -31.341, 0.886, PI, "1807A", 0x866252);
   const strike = -27.719;
   b.box(-15.833, 1.147, strike, 0.104, 2.293, 1.847, frame);
   for (const d of [-1, 1]) {

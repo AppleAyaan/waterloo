@@ -1,10 +1,20 @@
+import {
+  northEdge,
+  nestDeck,
+  studyDeck,
+  nestLevel,
+  studyLevel,
+} from "./student-north-floor.js";
+import { stairOpening } from "./student-switchback.js";
+import { lowerGlass, higherGlass } from "./student-arcs.js";
+import { stairTower } from "./student-tower.js";
 import { courtPoint } from "./pac.js";
 import * as T from "three";
 import { acousticTile } from "./acoustic";
 import { PI, textures as t } from "./build";
 import { rail, staircase } from "./staircase";
 import { pouredFloor } from "./student-lower-room.js";
-import { mezzanineVoid as upperEye } from "./student-atrium.js";
+import { mezzanineVoid as upperEye, meetingWells } from "./student-atrium.js";
 import { floorWalls } from "./plan";
 import {
   union,
@@ -16,7 +26,6 @@ import {
   groundPlate,
   westApproach,
   eye,
-  risers,
   marketStairs,
   foyerRamp,
   foyerStair,
@@ -310,18 +319,12 @@ function guards(b, walls, points, y, intervals) {
     b.line(points[a], points[c], y - 0.191, 0.167, 0.382, buff);
   }
 }
-// In plan the balcony faces the sweep of the glass rather than the axis of
-// the atrium. Its inner edge rakes back at the level-three lounge.
-const arc = (radius, from, to) =>
-  Array.from({ length: to - from + 1 }, (_, i) => {
-    const r = ((to - i) * PI) / 32;
-    return union.local(
-      -27.03 + radius * Math.cos(r),
-      -126.33 + radius * Math.sin(r),
-    );
-  });
+// The PAC bridge meets the short face north of 2508. Keep the stair
+// return in both slabs so the upper landings are inside the brick tower.
 const west = [
-  [-19.192, -24.976],
+  [-22.863, -24.976],
+  [-22.863, -31.321],
+  [-19.153, -31.321],
   union.local(-61.92, -143.77),
   union.local(-63.06, -144.96),
   union.local(-54.52, -156.13),
@@ -335,8 +338,8 @@ const studyBay = [
   [10.357, -14.838],
   [-10.146, -14.838],
   [-10.146, -17.342],
-  [-13.706, -17.342],
-  [-13.706, -24.976],
+  [-15.671, -17.342],
+  [-15.671, -24.976],
 ];
 export const secondDeck = [
   ...west,
@@ -345,32 +348,22 @@ export const secondDeck = [
   union.local(-18.448, -158.328),
   union.local(-18.448, -141.726),
   union.local(-27.029, -141.669),
-  ...arc(16.741, 16, 48),
+  ...lowerGlass.slice().reverse(),
   union.local(-27.04, -106.48),
   [30.383, -24.976],
   ...studyBay,
 ];
-export const thirdDeck = [
-  ...west,
-  union.local(-26.893, -159.685),
-  union.local(-26.879, -183.424),
-  union.local(-37.721, -193.778),
-  union.local(-47.411, -196.663),
-  union.local(-42.509, -201.887),
-  union.local(-45.087, -204.318),
-  union.local(-35.82, -214.091),
-  union.local(-21.969, -201.023),
-  union.local(-19.721, -175.791),
-  union.local(-18.448, -141.746),
-  union.local(-26.868, -141.638),
-  ...arc(20.823, 25, 48),
+const roomSide = [
+  union.local(-26.887, -148.565),
+  ...higherGlass.slice().reverse(),
+  [5.028, -24.976],
   ...studyBay,
 ];
-const core = [
-  [-2.128, -31.93],
-  [-2.128, -34.155],
-  [-10.258, -34.155],
-  [-10.258, -31.93],
+const unionThird = [...west, union.local(...northEdge[0]), ...roomSide];
+export const thirdDeck = [
+  ...west,
+  ...northEdge.map((p) => union.local(...p)),
+  ...roomSide,
 ];
 // Cast stair and grey enamel rails in the Lower Atrium. Each flight
 // terminates at the true nosing of the next landing. The lower corner
@@ -525,7 +518,11 @@ export function marketplace(b, walls) {
     ],
   ]);
   b.floor(westApproach, flex, pouredFloor());
-  b.floor(secondDeck, balcony, t.broadloom, [upperEye]);
+  b.floor(secondDeck, balcony, t.broadloom, [
+    upperEye,
+    stairOpening,
+    ...meetingWells,
+  ]);
   const { end, start, v, profile } = pacLink;
   for (let i = 1; i < profile.length; i++) {
     const l = profile[i - 1][0],
@@ -564,9 +561,11 @@ export function marketplace(b, walls) {
     apron,
   );
   for (const edge of [-34.712, -31.349]) {
-    b.box(-18.823, 1.705, edge, 2.707, 3.313, 0.117, 0xe3e0d7);
-    for (const y of [0.136, 2.905])
-      b.box(-18.823, y, edge, 2.701, 0.121, 0.146, 0x626465);
+    if (edge < v) {
+      b.box(-18.823, 1.705, edge, 2.707, 3.313, 0.117, 0xe3e0d7);
+      for (const y of [0.136, 2.905])
+        b.box(-18.823, y, edge, 2.701, 0.121, 0.146, 0x626465);
+    }
     const jamb = v + Math.sign(edge - v) * 1.013;
     const mid = (edge + jamb) / 2;
     const span = Math.abs(edge - jamb);
@@ -580,22 +579,28 @@ export function marketplace(b, walls) {
   b.sign(-20.295, 3.138, v, 1.851, 0.243, -PI / 2, "SLC  •  1809");
   b.sign(-17.543, 2.827, v, 1.856, 0.213, -PI / 2, "1518  •  Marketplace");
 
-  b.floor(thirdDeck, lounge, t.broadloom, [core]);
-  b.floor(
-    [
-      union.local(-21.969, -201.023),
-      union.local(-19.721, -175.791),
-      union.local(-18.448, -141.746),
-      union.local(-17.732, -141.746),
-      union.local(-18.342, -175.791),
-      union.local(-20.839, -201.023),
-    ],
-    lounge,
-    t.broadloom,
-  );
+  b.floor(unionThird, lounge, t.broadloom, [stairOpening]);
+  for (const [plate, height] of [
+    [nestDeck, nestLevel],
+    [studyDeck, studyLevel],
+  ]) {
+    const points = plate.map((p) => union.local(...p));
+    b.floor(points, height, t.broadloom);
+    b.floor(points, height - 0.351, t.path, [], true);
+  }
   balconyRail(b, walls, eye, mainLevel, -2.919, -1.157);
-  balconyRail(b, walls, upperEye, balcony, -2.128, -0.132);
-  b.box(-1.13, balcony - 0.116, -33.321, 1.996, 0.232, 1.686, buff);
+  // 1520 stops at 02. Leave the landing side open, with a continuous
+  // guard on the long edge facing the Great Hall.
+  guards(
+    b,
+    walls,
+    upperEye,
+    balcony,
+    Array.from({ length: upperEye.length - 1 }, (_, i) => [
+      i + 1,
+      (i + 2) % upperEye.length,
+    ]),
+  );
   for (const i of [1, 2, 3, 4, 5, 6]) {
     b.line(eye[i], eye[i + 1], mainLevel + 0.347, 0.067, 0.542, 0xc19a68);
     b.line(eye[i], eye[i + 1], mainLevel + 0.093, 0.083, 0.061, 0x493831);
@@ -614,15 +619,46 @@ export function marketplace(b, walls) {
     g.fillText("PHARMACY", 179, 109, w - 190);
   });
   for (const f of marketStairs) marketFlight(b, f);
-  guards(b, walls, core, lounge, [
-    [0, 1],
-    [1, 2],
-    [3, 0],
-  ]);
-  for (const f of risers) staircase(b, f);
+  stairTower(b, walls);
+  for (const loop of meetingWells) {
+    guards(b, walls, loop, balcony, [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 0],
+    ]);
+    // The adjacent hall is double-height. Cap the open passage on both
+    // ends, with a single interior light over the handrail at the gallery.
+    const [[left, front], [right], [, rear]] = loop;
+    const mid = (left + right) / 2;
+    b.box(mid, 3.853, front, right - left, 0.593, 0.143, 0x968975);
+    b.box(mid, 3.872, rear, right - left, 0.563, 0.147, 0xb6a890);
+    b.box(
+      mid,
+      7.963,
+      (front + rear) / 2,
+      right - left,
+      0.113,
+      rear - front,
+      0xebe7dd,
+    );
+    for (const u of [left + 0.497, right - 0.497])
+      b.pole(
+        u,
+        7.895,
+        (front + rear) / 2,
+        0.248,
+        0.034,
+        0xffffff,
+        0,
+        0,
+        0,
+        t.lit,
+      );
+  }
   // Full-height precast columns. Reserve both landings for through traffic.
   for (const [u, v, h, r] of [
-    [-8.896, -29.874, 12.184, 0.531],
+    [-8.896, -29.874, 8.119, 0.531],
     [-0.724, -29.874, 12.184, 0.583],
     [7.457, -29.874, 7.833, 0.554],
     [12.533, -31.024, 7.823, 0.552],
@@ -633,7 +669,7 @@ export function marketplace(b, walls) {
     [-10.618, -34.97, 12.176, 0.612],
     [-4.38, -34.97, 12.176, 0.623],
     [5.122, -35.238, 7.818, 0.62],
-    [11.664, -41.245, 7.814, 0.599],
+    [11.664, -41.245, 3.933, 0.599],
   ]) {
     const lo = u > 15 ? 0.055 : flex;
     b.pole(u, (lo + h) / 2, v, r, h - lo, 0xbcb5aa);
@@ -645,36 +681,40 @@ export function marketplace(b, walls) {
     roughness: 0.898,
   });
   soffit.onBeforeCompile = acousticTile;
+  // One continuous ceiling on the high side of 3812. A second grid
+  // at this grade would show through at the study-room corridor turn.
+  b.floor(
+    studyDeck.map((p) => union.local(...p)),
+    studyLevel + 2.368,
+    soffit,
+    [],
+    true,
+  );
   for (const [loop, holes, y] of [
     [westApproach, [eye], mainLevel],
-    [secondDeck, [upperEye], balcony],
-    [thirdDeck, [core], lounge],
+    [secondDeck, [upperEye, stairOpening, ...meetingWells], balcony],
+    [unionThird, [stairOpening], lounge],
   ]) {
     b.floor(loop, y - 0.352, soffit, holes, true);
   }
   for (const [height, width] of [
     [mainLevel, 1.081],
     [balcony, 1.492],
-    [lounge, 1.631],
   ]) {
-    if (height === lounge)
-      b.box(-6.189, height - 0.208, -31.914, 8.194, 0.403, 0.143, buff);
-    else b.box(-1.362, height - 0.225, -32.327, 17.693, 0.422, 0.137, buff);
-    if (height !== lounge) {
-      b.box(-6.177, height + 3.157, -30.68, 7.972, 0.142, 0.646, buff);
-      b.box(
-        -6.179,
-        height + 3.079,
-        -30.68,
-        width,
-        0.037,
-        0.132,
-        0xffffff,
-        0,
-        0,
-        0,
-        t.lit,
-      );
-    }
+    b.box(-1.362, height - 0.225, -32.327, 17.693, 0.422, 0.137, buff);
+    b.box(-6.177, height + 3.157, -30.68, 7.972, 0.142, 0.646, buff);
+    b.box(
+      -6.179,
+      height + 3.079,
+      -30.68,
+      width,
+      0.037,
+      0.132,
+      0xffffff,
+      0,
+      0,
+      0,
+      t.lit,
+    );
   }
 }
