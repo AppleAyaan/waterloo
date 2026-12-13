@@ -158,9 +158,7 @@ function impact(walls, pose) {
     point;
   for (let i = -2; i <= 2; i++) {
     const p = carPoint(pose, 0, (i * end) / 2);
-    for (const s of walls.cells.get(
-      Math.floor(p.x / 10) * 10000 + Math.floor(p.z / 10),
-    ) ?? []) {
+    for (const s of walls.near(p.x, p.z)) {
       if (p.y < s.lowY || p.y > s.highY) continue;
       const t = clamp(
         ((p.x - s.x) * s.dx + (p.z - s.z) * s.dz) /

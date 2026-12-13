@@ -26,6 +26,7 @@ import { smoothstep } from "./ease.js";
 export const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const delta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+const none = Object.freeze([]);
 const cell = (x, z) => Math.floor(x / 10) * 10000 + Math.floor(z / 10);
 function eachCell(x, z, u, v, margin, visit) {
   const i1 = Math.floor((Math.max(x, u) + margin) / 10),
@@ -79,6 +80,10 @@ export class Walls {
       if (!edges.length) this.cells.delete(key);
     });
   }
+  // Every edge indexed in the grid cell around a point.
+  near(x, z) {
+    return this.cells.get(cell(x, z)) ?? none;
+  }
   poly(p) {
     for (let i = 1; i < p.length; i++) this.add(p[i - 1], p[i]);
   }
@@ -102,7 +107,7 @@ export class Walls {
       [x, z],
       [u, v],
     ])
-      for (const s of this.cells.get(cell(cx, cz)) ?? []) {
+      for (const s of this.near(cx, cz)) {
         if (seen.has(s) || s.high || s.vehicle || y < s.lowY || y > s.highY)
           continue;
         seen.add(s);
@@ -123,10 +128,8 @@ export class Walls {
     return this.resolve(p, r, false, true, skip);
   }
   resolve(p, r, camera = false, query = false, skip) {
-    const nearby = this.cells.get(cell(p.x, p.z));
-    if (!nearby) return false;
     let hit = false;
-    for (const s of nearby) {
+    for (const s of this.near(p.x, p.z)) {
       if (
         s === skip ||
         (camera && (!s.high || (p.overCars && s.vehicle))) ||
