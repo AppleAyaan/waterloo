@@ -125,7 +125,35 @@ def lights():
         for z in [19.106, 21.314]:
             yield emitter(908-z/.0755468, levels[1]+2.759, 830+x/.07315,
                           8.314, .248, 1.256)
-    for n,y in enumerate(levels[1:], 2):
+    # Floor seven has its own ceiling plan, separate from the studios.
+    # Keep the line of fittings either side of the partition in Faculty
+    # Hall and two short rows in the smaller room on passage 7851.
+    def faculty(x, z, h=2.757, power=8.63):
+        return emitter(908-z/.0755468, levels[6]+h, 185+x/.07315,
+                       power, .217, 1.339)
+    for z in [2.293, 5.325, 7.311, 9.286, 11.305, 14.183]:
+        for x in [16.614, 19.216, 21.842, 24.466, 27.067]:
+            yield faculty(x, z, 2.913, 8.574)
+    for z in [1.68, 3.986, 6.292, 8.598]:
+        for x in [52.293, 55.484]:
+            yield faculty(x, z, 2.767, 8.935)
+    for z in [5.739, 7.536, 9.335]:
+        for x in [-4.158, -1.318]:
+            yield faculty(x, z)
+    for z in [6.407, 8.861]:
+        yield faculty(69.989, z, 2.69, 9.726)
+    for x in [-7.031, 7.839, 58.888, 72.718]:
+        for z in [1.756, 5.722, 9.689, 13.811]:
+            yield faculty(x, z, 2.891, 9.071)
+    for z in [-1.133, 16.618]:
+        for x in [-5.107, -.766, 3.575, 7.914, 12.254, 16.596, 20.938,
+                  25.01, 30.441, 34.348, 40.135, 44.703, 49.046, 53.385,
+                  57.731, 62.068, 66.412, 70.748]:
+            yield faculty(x, z, 2.891, 8.934)
+    for x in [30.794, 34.445]:
+        for z in [-4.799, 1.977, 5.896, 9.811, 13.597, 20.261]:
+            yield faculty(x, z, 2.891, 9.461)
+    for n,y in enumerate(levels[1:6], 2):
         for u in [658 if 2 < n < 7 else 687, 925]:
             for v in [116, 182, 259, 335, 413, 485, 563, 642, 723, 794, 864, 967, 1026, 1103, 1166]:
                 if n == 2 and (v < 165 or (u==687 and 413 <= v <= 554)):

@@ -1,3 +1,4 @@
+import { engineeringFaculty } from "./engineering-faculty";
 import { engineeringOutreach } from "./engineering-outreach";
 import { engineeringGround } from "./engineering-ground";
 import { engineeringIdeas } from "./engineering-ideas";
@@ -107,6 +108,7 @@ export function pearlSullivan(b, data) {
   inlay(b);
   engineeringGround(b);
   engineeringOutreach(b);
+  engineeringFaculty(b);
   engineeringIdeas(b);
   engineeringConrad(b);
   engineeringTheatres(b);

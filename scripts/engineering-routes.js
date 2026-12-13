@@ -304,6 +304,9 @@ export const engineeringRoutes = [
       [553, 755, (l6 + l7) / 2],
       [579, 755],
       [579, 648, l7],
+      // The doors from landing 7834 are offset from the last flight.
+      [579, 629, l7],
+      [645, 629, l7],
       [802, 648, l7],
     ),
   ],
