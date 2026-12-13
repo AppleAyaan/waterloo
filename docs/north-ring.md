@@ -28,3 +28,9 @@ Use the individual cross sections in `src/north-grade.js` when extending the ter
 `test/north-ring.test.js` probes both traffic lanes and the outside bus wheel tracks, drives through the reader and around the club island, checks the southern stalls and walks the Fed–Health connection in both directions. Supplementary local geometry comparisons used the packed Fed, Health and Hallman shells. The flat-shaded inspection views omit legible sign textures, foliage and the gameplay lighting.
 
 The first sector's isolated geometry check counted 10,239 triangles, excluding existing tree assets and the five sign planes. It found no collapsed faces and no same-facing coplanar overlap above 0.00003 square metres at four-decimal plane precision. Using the grade breaks along each stripe instead of independently splitting both paint triangles, and omitting the road gutter from parking edges, saved 3,256 triangles on the pre-fixture geometry. Lighting, grates and signs reuse the campus materials and one 96 × 96 drain tile. No browser timing data was taken.
+
+### Parked vehicles
+
+The 2024 orthoimage shows the heaviest use on the east side of R and towards the Health buildings in M. The game uses a lighter spread of 17 cars in R, 14 in M and the one pictured beside the Club island. Models and colours are illustrative. Each uses the existing instanced sedan or SUV and its distance mesh. The earlier 167 network IDs remain unchanged.
+
+Each parked car follows the plane of its four tyre contacts. The maximum residual from this fit is 3.2 mm. The north Ring test casts down onto the actual pavement at each wheel and verifies that the four corners clear the paint. The shared driving test exercises entering, departing and leaving each bay.

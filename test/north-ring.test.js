@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Raycaster, Vector3 } from "three";
+import { northBays } from "../src/north-bays.js";
 import { groundY } from "../src/motion.js";
 import { clearRoad } from "../src/driving.js";
 import { laneOffset, ringRoad } from "../src/traffic.js";
@@ -138,5 +139,38 @@ test("Physical separators match the parking island, fieldstones and sign posts",
       world.walls.blocked({ x, z, y: groundY(x, z) }, 0.315),
       [x, z].join(", "),
     );
+  }
+});
+test("M, R and Club cars clear the paint and share the crossfall under all four wheels", () => {
+  const bays = northBays().flat();
+  const paint = world.group.children.filter(
+    (m) =>
+      m.isMesh && !m.isInstancedMesh && m.material.color?.getHex() === 0xe5e3da,
+  );
+  assert.ok(paint.length > 0);
+  for (const [x, z, a, , , y, slope] of bays) {
+    const car = world.fleet.cars.find((c) => c.x === x && c.z === z);
+    assert.ok(car, "missing parked bay at " + x + ", " + z);
+    const normal = new Vector3(0, 1, 0).transformDirection(slope);
+    const s = Math.sin(a),
+      c = Math.cos(a);
+    for (const i of [-1, 1]) {
+      for (const j of [-1, 1]) {
+        const dx = 0.786 * c * i + 1.35 * s * j,
+          dz = -0.786 * s * i + 1.35 * c * j;
+        const tread = y - (normal.x * dx + normal.z * dz) / normal.y - 0.018;
+        assert.ok(
+          Math.abs(check(x + dx, z + dz) - tread) < 0.006,
+          "wheel contact at " + car.id,
+        );
+        // Probe each corner of the body envelope just above the asphalt.
+        check(x + c * i + s * 2.25 * j, z - s * i + c * 2.25 * j);
+        assert.equal(
+          ray.intersectObjects(paint, false).length,
+          0,
+          "divider under " + car.id,
+        );
+      }
+    }
   }
 });
