@@ -38,6 +38,7 @@ import { installPAC } from "./pac-hall";
 import { pacLocation, pacCeiling } from "./pac-entry.js";
 import { plantBanks } from "./creek-planting";
 import { creekTime } from "./build";
+import { installBreak } from "./rock-court.js";
 import { bounce } from "./bounce";
 import { qLocation } from "./quantum-floor";
 import { scienceLocation } from "./science-floor";
@@ -1619,6 +1620,7 @@ async function init() {
   data = campusPlan(geo);
   scene.environment = sky.environment;
   world = outdoors(data);
+  installBreak(world, loader);
   const train = world.track.load(loader).catch((error) => {
     console.error("ION vehicle unavailable", error);
   });
@@ -1703,6 +1705,9 @@ async function init() {
   pose = human(scene, avatar, p, scooters, camera);
   wash = bounce(scene);
   cast.bind(wash.register);
+  traffic.loadBuses(loader, cast).catch((error) => {
+    console.error("GRT vehicle unavailable", error);
+  });
   recreationStaff = recreation(world, loader, cast, wash.register);
   coffee = counterService({
     world,

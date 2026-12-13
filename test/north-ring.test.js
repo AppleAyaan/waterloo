@@ -333,3 +333,100 @@ test("The median pylon, paired lamps and stop pole have matching colliders and l
     check(38.454, z, "court");
   }
 });
+
+test("Columbia at Hagey carries ten lanterns and four paired pedestrian indicators on pattern one", async () => {
+  const { gatewayPhase } = await import("../src/north-signals.js");
+  const quads = (name) =>
+    world.group.children.reduce(
+      (n, m) =>
+        n +
+        (m.material?.name === "Columbia • " + name
+          ? m.geometry.index.count / 6
+          : 0),
+      0,
+    );
+  assert.equal(quads("paint"), 18);
+  assert.equal(quads("numbers"), 8);
+  for (const [second, lamps, count = 0] of [
+    [0, "RRRGGRSS"],
+    [8.1, "RRRGARSS"],
+    [11.1, "RRRGRRSS"],
+    [12.1, "GRRGRRSS"],
+    [20.2, "GRRARRSS"],
+    [23.2, "GRRRRRSS"],
+    [24.2, "GGRRRRWS"],
+    [33.8, "GGRRRR S", 24],
+    [34.2, "GGRRRRSS", 24],
+    [57.75, "GGRRRR S", 1],
+    [57.8, "AARRRRSS"],
+    [61.5, "RRRRRRSS"],
+    [64.9, "RRRRRGSS"],
+    [73, "RRRRRASS"],
+    [76, "RRRRRRSS"],
+    [77, "RRGRRRSW"],
+    [86, "RRGRRRSS", -14],
+    [99.7, "RRGRRRS ", -1],
+    [100, "RRGRRRSS"],
+    [102.9, "RRARRRSS"],
+    [106.2, "RRRRRRSS"],
+    [110, "RRRGGRSS"],
+  ])
+    assert.deepEqual(
+      gatewayPhase(second),
+      { state: lamps, count },
+      "phase at " + second,
+    );
+  for (let i = 0; i < 1100; i++) {
+    const second = (i + 0.1) / 10;
+    const { state, count } = gatewayPhase(second);
+    const [e, w, h, el, wl, hl, crossE, crossH] = state;
+    const columbia = [e, w, el, wl].some((s) => s !== "R");
+    const hagey = h !== "R" || hl !== "R";
+    assert.ok(!(columbia && hagey));
+    if (el !== "R") assert.equal(w, "R");
+    if (wl !== "R") assert.equal(e, "R");
+    if (crossE === "W" || count > 0) assert.equal(state.slice(0, 6), "GGRRRR");
+    if (crossH === "W" || count < 0) assert.equal(state.slice(0, 6), "RRGRRR");
+  }
+});
+
+test("Both Columbia shelters sit level, keep a clear aisle and join the crossing", () => {
+  for (const [x, z, s, u, v] of [
+    [-17.671, -439.318, -1, -14.653, -444.242],
+    [-35.47, -471.421, 1, -38.453, -468.173],
+  ]) {
+    for (const dx of [-2.266, -1.575, -0.246, 0, 1.59, 2.269]) {
+      for (const dz of [-0.722, -0.411, 0.231, 0.722]) {
+        assert.ok(Math.abs(check(x + dx, z + dz, "path") - 0.034) < 0.001);
+      }
+    }
+    for (const [a, c] of [
+      [x, z + s * 0.722],
+      [x, z - s * 0.722],
+      [x + s * 1.575, z - s * 0.41],
+      [u, v],
+    ]) {
+      assert.ok(world.walls.blocked({ x: a, z: c, y: 0 }, 0.227), a + "," + c);
+    }
+    walkBothWays(world.walls, [
+      [x - 1.721, z + s * 2.285],
+      [x - 1.721, z + s * 0.282],
+      [x + 1.559, z + s * 0.282],
+      [x + 1.559, z + s * 2.292],
+    ]);
+  }
+  walkBothWays(world.walls, [
+    [-19, -442],
+    [-11.35, -442.1],
+    [-7.7, -442.7],
+    [-7.7, -469],
+    [-12.7, -469.3],
+    [-24.7, -469.51],
+    [-35.1, -469.51],
+  ]);
+  walkBothWays(world.walls, [
+    [37.636, -441.41],
+    [37.749, -470.371],
+    [28.327, -470.353],
+  ]);
+});

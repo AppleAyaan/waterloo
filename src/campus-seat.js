@@ -1,3 +1,4 @@
+import { gardenSeatNear } from "./rock-seats.js";
 import { pavilionSeatNear } from "./gathering.js";
 import { couttsSeatNear } from "./coutts-floor.js";
 import { e2SeatNear } from "./e2-floor.js";
@@ -33,6 +34,7 @@ export function seatNear(p) {
     return;
   return (
     pavilionSeatNear(p.x, p.z, p.y) ??
+    gardenSeatNear(p.x, p.z, p.y) ??
     arenaSeatNear(p.x, p.z, p.y) ??
     poolSeatNear(p.x, p.z, p.y) ??
     scienceSeatNear(p.x, p.z, p.y) ??

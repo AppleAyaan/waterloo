@@ -1,3 +1,4 @@
+import { courtBikePoses, courtShrubs } from "./rock-court-dressing.js";
 import { laneCycles, museumLaneGrade } from "./museum-lane-grade.js";
 import { physicsBikePoses } from "./physics-court.js";
 import { physicsGrade } from "./physics-grade.js";
@@ -248,8 +249,6 @@ export function dress(world, models) {
     [115.365, -39.183, 3.083, 0x474844],
     [101.362, -47.277, 0.26, 0x34475e],
     [102.738, -47.43, -0.252, 0x591c23],
-    [88.419, -48.823, 1.023, 0x242121],
-    [88.555, -47.416, 1.326, 0x5d2a23],
   ])
     bikes.push([x, z, a, 0.972, c, chemistryGrade(x, z) + 0.034]);
   // E5. Cycles in the two banks visible from the rail crossing.
@@ -277,12 +276,14 @@ export function dress(world, models) {
   ]) {
     bikes.push([x, z, dir, 0.969, c, engineeringDatum + 0.041]);
   }
-  for(const [x,z,a,scale,paint,y,normal] of physicsBikePoses()){
+  for(const [x,z,a,scale,paint,y,normal] of [...physicsBikePoses(), ...courtBikePoses()]){
     const slope=new T.Matrix4().makeRotationFromQuaternion(
       new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),normal)
     );
     bikes.push([x,z,a,scale,paint,y,slope]);
   }
+  const grove = placeCopies(world, models[3], courtShrubs(), 2.72, "x", 0.82);
+  grove.userData.range = 92;
   const garden=placeCopies(world,models[3],[
     [112.51,138.217,-1.04,.981],
     [112.71,139.623,.93,1.13],

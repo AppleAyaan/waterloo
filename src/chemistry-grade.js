@@ -1,3 +1,4 @@
+import { gardenGrade } from "./rock-court-grade.js";
 import { laneWest } from "./service-grade.js";
 
 // Cross sections between the MC wall and the DC loading lane. Heights
@@ -396,6 +397,10 @@ export const chemistryRows = [
     -1.718, laneWest(-25.529),
   ],
 ];
+// Share the denser courtyard survey with the adjacent grid and the ESC seam.
+for (const row of chemistryRows)
+  if (row[0] >= -81.795)
+    for (let i = 0; i < 3; i++) row[i + 1] = gardenGrade(chemistryX[i], row[0]);
 const west = chemistryX[0],
   east = chemistryX.at(-1),
   north = chemistryRows[0][0],
@@ -413,6 +418,10 @@ export const chemistryCut = [
   [west, south],
 ];
 export function chemistryGrade(x, z) {
+  if (x < 98.041 && z >= -81.795) {
+    const level = gardenGrade(x, z);
+    if (level !== undefined) return level;
+  }
   if (x < west || x > east || z < north || z > south) return;
   let i = 0,
     j = 0;

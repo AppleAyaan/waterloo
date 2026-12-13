@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { strip, joinStreets } from "../src/street-joins.js";
+import { gatewayCurbCuts } from "../src/paving.js";
 function road(a, b, w = 7, asphalt = true) {
   const dx = b[0] - a[0],
     dz = b[1] - a[1],
@@ -8,18 +9,40 @@ function road(a, b, w = 7, asphalt = true) {
   const d = [dx / l, dz / l];
   return strip(a, b, d, d, w, w >= 7, asphalt);
 }
-function layout(ribbons) {
+function layout(ribbons, curbCuts) {
   const bed = [],
     paths = [],
     curbs = [],
     marks = [];
   joinStreets(ribbons, {
+    curbCuts,
     surface: (ring, asphalt) => (asphalt ? bed : paths).push(ring),
     curb: (edge) => curbs.push(edge),
     paint: (edge) => marks.push(edge),
   });
   return { bed, paths, curbs, marks };
 }
+test("Legacy curbs stop at the surveyed SCH corner and diagonal University edge", () => {
+  // A single run can enter and leave the replacement, with neither
+  // endpoint in it. The kerbs travel in opposite directions.
+  for (const [z, west, east] of [
+    [340, 107.36, () => 260.47],
+    [370, 77.64, () => 300.11],
+    [514, -9.37, (v) => (656 - v) / 0.925],
+  ]) {
+    const { curbs } = layout([road([-40, z], [350, z], 8)], gatewayCurbCuts);
+    assert.equal(curbs.length, 4);
+    for (const [[x, v], [u, w]] of curbs) {
+      assert.equal(v, w);
+      const a = Math.min(x, u), b = Math.max(x, u);
+      if (a === -40) assert.ok(Math.abs(b - west) < 1e-6);
+      else {
+        assert.ok(Math.abs(a - east(v)) < 1e-6);
+        assert.equal(b, 350);
+      }
+    }
+  }
+});
 function along(edges, check) {
   for (const line of edges)
     for (let i = 1; i < line.length; i++) {

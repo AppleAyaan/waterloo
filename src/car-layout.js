@@ -16,6 +16,16 @@ for (const [name, y, z, floor] of [
     floor,
   };
 }
+// LFS cab mouldings use body metres. The column is much more upright
+// than a passenger car's. Its origin is the centre of the steering rim.
+layouts.lfs = {
+  cushion: [0.624, 1.091, 4.602],
+  wheel: [0.624, 1.449, 5.078],
+  axis: [0, Math.cos(0.37), -Math.sin(0.37)],
+  grip: 0.217,
+  pedal: [0.523, 0.706, 5.324],
+  floor: 0.619,
+};
 export function seatLayout(layout) {
   return layouts[layout];
 }
