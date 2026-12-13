@@ -42,7 +42,7 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: earthEntrance(pivot, d), d, opening: 0 });
       continue;
     }
-    if (["STC", "B2", "QNC"].includes(d.building)) {
+    if (["STC", "B2", "B1", "QNC"].includes(d.building)) {
       frames.push({ pivot, leaves: scienceEntrance(pivot, d), d, opening: 0 });
       continue;
     }
@@ -95,7 +95,7 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: porterDoors(pivot, d), d, opening: 0 });
       continue;
     }
-    const hardware = ["AHS", "BMH", "PSE", "E5", "E3", "E6"].includes(
+    const hardware = ["AHS", "BMH", "PSE", "E5", "E3", "E6", "RCH"].includes(
       d.building,
     )
       ? 0xaab1aa

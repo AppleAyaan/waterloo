@@ -288,6 +288,19 @@ try {
       );
       continue;
     }
+    if (place.id === "RCH") {
+      await page.keyboard.down("w");
+      try {
+        await page
+          .locator("#location")
+          .filter({ hasText: "RCH · Level 3" })
+          .waitFor({ timeout: 18000 });
+      } finally {
+        await page.keyboard.up("w");
+      }
+      console.log("Walked from DWE into the Coutts lantern gallery");
+      continue;
+    }
     if (place.id === "E3") {
       await page.keyboard.down("w");
       try {
@@ -500,8 +513,10 @@ try {
     .filter({ hasText: "University of Waterloo Station" })
     .tap();
   await touch.locator("#travel").tap();
+  // Travel lands on the Fairway side. The live platform announcement
+  // cycles through the countdown, arrival and open-door states.
   await touch.waitForFunction(() =>
-    document.querySelector("#location").textContent.includes("Station"),
+    document.querySelector("#location").dataset.current?.startsWith("To Fairway · "),
   );
   await touch.locator("#pause").tap();
   assert.ok(await touch.locator("dialog").isVisible());

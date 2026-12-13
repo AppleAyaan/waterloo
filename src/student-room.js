@@ -1,6 +1,7 @@
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { PI, textures as t } from "./build";
 import { axes } from "./plan";
+import { chairShell, chairSled } from "./student-chair";
 
 export const chalk = 0xedece3,
   oak = 0xc2935c,
@@ -67,18 +68,8 @@ export function armchair(b, x, z, angle, color = 0x243446, y = 0.013) {
   b.contact(x, z, 1.439, 1.351, y + 0.007, angle);
 }
 export function studyChair(b, x, z, angle, color = 0x3b4049) {
-  const { point } = axes(x, z, angle);
-  b.shape(seat, x, 0.431, z, 0.496, 0.076, 0.488, color, angle);
-  const [a, d] = point(0, -0.211);
-  b.shape(seat, a, 0.67, d, 0.467, 0.336, 0.065, color, angle, -0.203);
-  for (const u of [-0.209, 0.209]) {
-    const [x0, z0] = point(u, -0.247),
-      [x1, z1] = point(u, 0.221),
-      [x2, z2] = point(u, -0.183);
-    b.tube([x0, 0.028, z0], [x1, 0.028, z1], 0.024, 0x9a948c);
-    b.tube([x2, 0.593, z2], [x0, 0.026, z0], 0.022, 0xa4a3a2);
-    b.tube([x1, 0.419, z1], [x1, 0.028, z1], 0.024, 0x9a978f);
-  }
+  b.shape(chairShell, x, 0, z, 1, 1, 1, color, angle);
+  b.shape(chairSled, x, 0, z, 1, 1, 1, 0xc3c2bd, angle, 0, 0, t.zinc);
   b.contact(x, z, 0.953, 0.962, 0.016, angle);
 }
 export function desk(b, x, z, width, angle = 0, chairs = 3, finish = chalk) {

@@ -1,6 +1,17 @@
 # x,y,z are positions in metres, at the luminous face of each fitting.
 # A light's last three values control intensity, tint and source radius.
+import json
+import sys
+
+
 def lights():
+    # The level of both Biology blocks follows the teaching complex.
+    datum = json.loads(sys.argv[3]).get("datum", 0)
+    for x, y, z, power, tint, spread in fittings():
+        yield (x, y + datum, z, power, tint, spread)
+
+
+def fittings():
     # Daylight through the two arms of the roof lantern.
     for i in range(25):
         yield (-18.8+i*2.55,11.43,46.46,14.6,-.06,3.7)
@@ -56,11 +67,41 @@ def lights():
     for z in [47.272,52.874,59.463,64.886,71.43,77.826]:
         yield (33.86,7.311,z,6.81,.164,.88)
         yield (33.86,11.08,z,5.126,.297,.72)
-    for y in [3.364,7.32,11.142]:
-        for x in [-25.652,-20.141,-14.659,-9.157,-3.634,1.867,7.27,12.666,18.181,23.797,29.265,34.781]:
-            yield (x,y,28.46,5.84,.166,.884)
-        for z in [22.921,27.673,32.519,37.619,41.734]:
-            yield (38.083,y,z,5.74,.23,.93)
+    # Biology 2 and the galleries to 271.
+    for y in [3.149,7.104,11.059]:
+        for x in [-24.161,-20.495,-16.839,-13.181,-9.524,-5.866,-2.208,1.449,5.107,8.764,12.422,16.079,19.737,23.395,27.051,30.709,34.367]:
+            yield (x,y,27.384,4.66,.18,.933)
+        for z in [19.324,23.369,27.387,31.494,35.253,38.635]:
+            yield (37.947,y,z,5.17,.189,.914)
+        for x,z in [(-24.146,30.115),(34.29,36.123)]:
+            yield (x,y+.332,z,4.66,.213,.75)
+        # B1's south wing, stair waiting areas and the east vestibule.
+        for z in [42.926,46.626,50.302,53.962,57.619,61.293,64.965,68.548,72.271,75.974,79.646,82.597]:
+            yield (59.815,y,z,4.95,.174,.981)
+        for z in [22.418,25.447,28.514,31.74,34.792]:
+            yield (60.948,y,z,6.214,.193,1.137)
+        for z in [19.096,38.431]:
+            for x in [41.442,45.652,49.461,53.947,59.85,63.312,67.892,70.589]:
+                if z<22 and (x>66 or x<55 and y>10):
+                    continue
+                yield (x,y,z,4.921,.185,.967)
+        for x,z in [(66.11,19.093),(57.241,82.151)]:
+            yield (x,y,z,4.094,.18,.81)
+    # B2 350. The grid turns with the wide boards.
+    for x in [-24.476,-21.986,-19.493,-17.024]:
+        for z in [16.743,19.725,22.727,24.837]:
+            yield (x,10.98,z,4.86,.157,.924)
+    # Science C&D, entrance to 188, the high room and the overpass.
+    for x in [66.011,69.019]:
+        yield (x,3.147,35.22,7.09,.461,1.021)
+    for z in [22.005,35.483]:
+        yield (53.605,3.19,z,5.375,.239,.838)
+        yield (56.997,7.226,z,4.817,.24,.901)
+    for x in [41.858,44.366,46.865,49.448,52.045,54.494,57.026]:
+        for z in [24.361,27.277,30.199,33.115]:
+            yield (x,7.225,z,10.773 if x<48 else 5.146,.328,1.159)
+    for z in [9.717,12.849,15.989]:
+        yield (38.141,6.893,z,4.864,.117,1.624)
     for z in [43.61,45.923,48.17,50.337]:
         yield (-29.36,3.33,z,2.138,.417,.684)
     yield (-25.81,3.183,46.912,5.102,.273,.819)

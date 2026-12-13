@@ -466,8 +466,10 @@ export function furnitureDetail(world) {
     candidates = [];
   world.group.updateMatrixWorld(true);
   world.group.traverse((mesh) => {
-    if (!mesh.isInstancedMesh || mesh.count < 48 || !mesh.boundingBox) return;
-    if (mesh.userData.fixedLayout && mesh.layers.mask === 1)
+    if (!mesh.isInstancedMesh || !mesh.boundingBox) return;
+    const custom = mesh.geometry.userData.furnitureLod;
+    if (!custom && mesh.count < 48) return;
+    if (mesh.count >= 48 && mesh.userData.fixedLayout && mesh.layers.mask === 1)
       candidates.push(mesh);
     const original = mesh.geometry,
       p = original.parameters;
@@ -482,9 +484,14 @@ export function furnitureDetail(world) {
       p.radiusTop === 0.5 &&
       p.radiusBottom === 0.5 &&
       p.radialSegments === 12;
-    if (!round && !post) return;
+    if (!round && !post && !custom) return;
     const bounds = mesh.boundingBox.clone().applyMatrix4(mesh.matrixWorld);
-    ranges.push({ mesh, bounds, original, lod: round ? box : tube });
+    ranges.push({
+      mesh,
+      bounds,
+      original,
+      lod: custom ?? (round ? box : tube),
+    });
   });
   for (const item of candidates) cullInstances(item);
   (world.details ??= []).push((p, mobile) => {

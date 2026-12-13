@@ -1,4 +1,5 @@
 import { courtOutline } from "./court-floor.js";
+import { coutts } from "./coutts.js";
 import { courtShops } from "./court-shops";
 import { westOutline } from "./west-plaza-floor.js";
 import { westShops } from "./west-shops";
@@ -244,7 +245,11 @@ export function architecture(b, data) {
         (p[0][0] === 320.69 && p[0][1] === -45.46))
     )
       continue;
-    if (code === "B2" || code === "LIB") continue;
+    if (code === "B1" || code === "B2" || code === "LIB") continue;
+    if (code === "RCH") {
+      coutts(b);
+      continue;
+    }
     if (code === "E6") {
       woodbridgeHall(b, data);
       continue;

@@ -51,16 +51,22 @@ test("SLC 1520 starts at a level platform over the short B1 return", () => {
     mainLevel,
   );
 });
-test("SLC 03 is independently walkable above the two lower flights", () => {
-  walkBothWays(
-    walls(),
-    [
-      at(-0.97, -33.043, balcony),
-      at(-6.231, -33.043, (lounge + balcony) * 0.5),
-      at(-11.724, -33.043, lounge),
-    ],
-    balcony,
-  );
+test("The west switchback reaches 02 and 03 via the same two runs", () => {
+  for (const [base, top] of [
+    [mainLevel, balcony],
+    [balcony, lounge],
+  ]) {
+    walkBothWays(
+      walls(),
+      [
+        at(-17.981, -29.253, base),
+        at(-21.798, -29.253, (base + top) / 2),
+        at(-21.798, -30.538, (base + top) / 2),
+        at(-17.981, -30.538, top),
+      ],
+      base,
+    );
+  }
 });
 test("SLC 1501 has an exterior grade, two banks of moving doors, a ramp and steps", () => {
   const w = walls();

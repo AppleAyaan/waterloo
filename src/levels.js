@@ -16,8 +16,7 @@ export function flight(from, to, width, steps, landing = 0) {
     return y + rise * Math.max(0, Math.min(1, climbed / (run - landing)));
   };
   const at = (u, v) => [x + c * u - s * v, z + s * u + c * v];
-  function sample(X, Z, h) {
-    if (h < low - 0.17 || h > high + 0.17) return;
+  function tread(X, Z) {
     const u = c * (X - x) + s * (Z - z);
     if (
       u < 0 ||
@@ -25,12 +24,18 @@ export function flight(from, to, width, steps, landing = 0) {
       Math.abs(-s * (X - x) + c * (Z - z)) > width / 2 + 0.002
     )
       return;
-    const value = surface(u);
+    return surface(u);
+  }
+  function sample(X, Z, h) {
+    if (h < low - 0.17 || h > high + 0.17) return;
+    const value = tread(X, Z);
+    if (value === undefined) return;
     // The same spot can have walkable floor both above and below it.
     if (Math.abs(h - value) < 0.145) return value;
   }
   return {
     at,
+    tread,
     sample,
     surface,
     steps,

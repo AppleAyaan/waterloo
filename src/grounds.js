@@ -1,4 +1,5 @@
 import { sitePath } from "./m4-site.js";
+import { couttsCut, couttsGrade, couttsGround } from "./coutts-grade.js";
 import { universityLane } from "./plaza-approach";
 import { terminalLot, terminalLight } from "./terminal-parking.js";
 import { onRingRoad } from "./ring-road.js";
@@ -10,6 +11,7 @@ import { laneCut } from "./service-grade";
 import { distanceBatches } from "./detail";
 import { fixedBounds } from "./static-bounds";
 import { hillCut, westGrade } from "./porter-grade";
+import { parkReplaces } from "./ion-park.js";
 import { pacGrade, pacGrounds,pacCut,pacPath,pacLot } from "./pac-grounds.js";
 import { gatheringGrounds, gatheringPath } from "./gathering.js";
 import { northwest } from "./porter-landscape";
@@ -82,7 +84,7 @@ function road(b, p, t) {
     m = w >= 5 && t !== "pedestrian" ? tx.road : tx.path;
   const segments = [];
   for (let i = 1; i < p.length; i++) {
-    if (onRingRoad(t, p, i) || pacPath(t,p,i)) continue;
+    if (onRingRoad(t, p, i) || pacPath(t,p,i) || parkReplaces(t,p,i)) continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
     if (
       (t === "cycleway" || t === "footway") &&
@@ -319,6 +321,7 @@ function fillet(a, b, w) {
 }
 function bench(b, x, z) {
   const y =
+    couttsGrade(x, z) ??
     pacGrade(x, z) ??
     westGrade(x, z) ??
     scienceGrade(x, z) ??
@@ -367,6 +370,7 @@ export function outdoors(data) {
       lowerCut,
       ...davisCuts,
       ...lectureCuts,
+      couttsCut,
       scienceCut(eastCut),
       basementCut,
       apronCut,
@@ -376,6 +380,7 @@ export function outdoors(data) {
     ],
   );
   eastBank(b);
+  couttsGround(b, tx, data);
   universityLane(b, data);
   for (const p of data.water) {
     b.floor(p, p[0][0] === 324.64 ? -0.971 : 0.002, tx.water);
@@ -532,7 +537,8 @@ export function forest(world, data, models) {
         x,
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
-          : (pacGrade(x, z) ??
+          : (couttsGrade(x, z) ??
+              pacGrade(x, z) ??
               westGrade(x, z) ??
               scienceGrade(x, z) ??
               serviceGrade(x, z) ??

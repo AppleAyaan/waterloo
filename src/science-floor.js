@@ -1,8 +1,23 @@
+import {
+  biologyOneY,
+  biologyOneName,
+  biologyOneWalls,
+  biologyOneDoors,
+} from "./biology-one-floor.js";
 import { onPlan } from "./plan.js";
 import { flight, levelAt, stairEdges } from "./levels.js";
 // The three shared storeys follow the window heads of the original
 // Biology block. The top of the stairs is also the NH bridge level.
-export const scienceFloors = [-3.645, 0.055, 4.01, 7.965];
+import { scienceFloors } from "./science-levels.js";
+import {
+  b2Outline,
+  quantumBridge,
+  biologyDoors,
+  biologyTwoWalls,
+  biologyTwoY,
+  biologyTwoName,
+} from "./biology-two-floor.js";
+export { scienceFloors, b2Outline, quantumBridge };
 const [basement, ground, second, third] = scienceFloors;
 const { PI } = Math;
 export const scienceStairs = [
@@ -24,6 +39,29 @@ export const well = [
   [-3.261, 48.888],
   [-10.43, 48.888],
 ];
+// These are the only upper slabs inside the atrium. The long hall
+// behind them and the stairs share the same edges with the render mesh.
+export const atriumDecks = [
+  [9.064, 43.114, 11.688, 49.731, second],
+  [30.172, 43.041, 42.413, 49.731, second],
+  [20.031, 43.041, 42.413, 49.731, third],
+];
+
+function atriumSupport(x, z, h) {
+  // A stair can be directly above the player. Only consider treads
+  // they can step onto, and keep the basement under the stair open.
+  const limit = h + 0.15;
+  let support = ground;
+  if (x >= -12.14 && x <= 48.855 && (h < -1.79 || onPlan(x, z, well)))
+    support = basement;
+  for (const [a, b, c, d, y] of atriumDecks)
+    if (y <= limit && x >= a && x <= c && z >= b && z <= d) support = y;
+  for (const flight of scienceStairs) {
+    const y = flight.tread(x, z);
+    if (y !== undefined && y <= limit && y > support) support = y;
+  }
+  return support;
+}
 export const stcOutline = [
   [-28.228, 43.045],
   [50.287, 43.045],
@@ -47,29 +85,11 @@ export const stcOutline = [
   [-23.407, 50.266],
   [-28.228, 50.266],
 ];
-export const b2Outline = [
-  [-28.197, 16.794],
-  [36.31, 16.794],
-  [36.31, 19.71],
-  [45.58, 19.71],
-  [45.398, 37.29],
-  [48.431, 37.29],
-  [48.431, 40.94],
-  [50.284, 41.207],
-  [50.284, 43.05],
-  [-28.197, 43.05],
-];
 export const nhBridge = [
   [-8.259, 68.445],
   [-5.653, 70.268],
   [-15.279, 83.747],
   [-17.836, 81.988],
-];
-export const quantumBridge = [
-  [36.534, 8.127],
-  [39.751, 8.127],
-  [39.751, 19.77],
-  [36.534, 19.77],
 ];
 // Aisle geometry is shared by the floor solver and the seating mesh.
 export const auditorium = {
@@ -85,7 +105,7 @@ export const auditorium = {
 };
 const inTheatre = (x, z, h) =>
   x > -2.189 && x < 23.119 && z > 54.295 && z < 70.256 && h >= -0.1 && h < 5.8;
-export const scienceDoors = [
+const stcDoors = [
   [0.445, 54.295, PI, 2.31, ground, true, "STC", 1, "lecture"],
   [19.683, 54.295, PI, 2.31, ground, true, "STC", 1, "lecture"],
   [10.421, 70.256, 0, 2.33, second, true, "STC", 1, "lecture"],
@@ -96,18 +116,6 @@ export const scienceDoors = [
   [44.571, 90.85, 0, 2.311, ground, true, "STC"],
   [10.367, 49.729, PI, 2.311, second, true, "STC"],
   [21.575, 49.729, PI, 2.311, third, true, "STC"],
-  [-27.79, 28.362, -PI / 2, 2.298, ground, false, "B2"],
-  [38.145, 19.686, PI, 2.304, ground, false, "B2"],
-  [38.145, 19.686, PI, 2.304, second, true, "B2"],
-  ...[ground, second, third].map((y) => [
-    38.137,
-    42.944,
-    0,
-    2.19,
-    y,
-    true,
-    "B2",
-  ]),
 ].map(([x, z, angle, width, y, internal, building, banks, kind]) => ({
   x,
   z,
@@ -121,17 +129,27 @@ export const scienceDoors = [
   ...(banks === 2
     ? { clear: 4.054, post: 0.106 }
     : {
-        clear: kind === "lecture" ? 1.931 : building === "B2" ? 1.844 : 1.904,
+        clear: kind === "lecture" ? 1.931 : 1.904,
       }),
-  ...(building === "B2" && z === 42.944 && y === ground
-    ? { assist: true }
-    : {}),
 }));
+export const scienceDoors = [...stcDoors, ...biologyDoors, ...biologyOneDoors];
 
 export function inScienceArea(x, z) {
-  return x >= -28.35 && x <= 50.42 && z >= 8.042 && z < 96.24;
+  return x >= -28.35 && x <= 72.716 && z >= 8.042 && z < 96.24;
 }
 export function scienceY(x, z, h) {
+  const b2 = biologyTwoY(x, z, h);
+  if (b2 !== undefined) return b2;
+  const b1 = biologyOneY(x, z, h);
+  if (b1 !== undefined) return b1;
+  if (z >= 40.05 && z < 43.045 && x >= -24.02 && x <= 50.357)
+    return h > 2 && x >= 30.172 && x <= 42.413
+      ? h > 6
+        ? third
+        : second
+      : ground;
+  if (z >= 43.045 && z < 49.731 && x >= -28.228 && x <= 50.287)
+    return atriumSupport(x, z, h);
   if (inTheatre(x, z, h)) {
     const { front, back } = auditorium;
     return (
@@ -139,7 +157,7 @@ export function scienceY(x, z, h) {
       (second - ground) * Math.min(1, Math.max(0, (z - front) / (back - front)))
     );
   }
-  if (h > 2.05 && z < 19.724 && onPlan(x, z, quantumBridge)) return second;
+
   if (
     h > 6.2 &&
     (onPlan(x, z, nhBridge) ||
@@ -148,7 +166,7 @@ export function scienceY(x, z, h) {
     return third;
   if (h > 2 && x >= -18.24 && x < 50.4 && z > 54 && z < 87.12)
     return h >= 6 ? third : second;
-  if (onPlan(x, z, stcOutline) || onPlan(x, z, b2Outline))
+  if (onPlan(x, z, stcOutline))
     return levelAt(x, z, h, scienceFloors, scienceStairs);
   return 0;
 }
@@ -159,7 +177,10 @@ export function scienceLocation(x, z, y) {
   if (y > 6 && onPlan(x, z, nhBridge))
     return "Science Teaching Complex · Needles Hall link";
   const floor = y > 6 ? "third floor" : y > 2 ? "second floor" : "first floor";
-  if (onPlan(x, z, b2Outline)) return "Biology 2 · " + floor;
+  const biology = biologyTwoName(x, z, y);
+  if (biology) return biology;
+  const first = biologyOneName(x, z, y);
+  if (first) return first;
   if (!onPlan(x, z, stcOutline)) return "";
   if (inTheatre(x, z, y)) return "STC · Lecture hall 1012";
   if (y < -1.05) return "STC · Lower atrium";
@@ -178,7 +199,8 @@ export function scienceWalls(walls) {
   main.poly([
     [-28.24, 44.683],
     [-28.24, 43.041],
-    [37.042, 43.041],
+    [-24.02, 43.041],
+    [-24.02, 40.05],
   ]);
   main.poly([
     [-28.24, 49.16],
@@ -210,7 +232,7 @@ export function scienceWalls(walls) {
     [47.74, 85.391],
     [50.292, 85.391],
     [50.292, 43.041],
-    [39.232, 43.041],
+    [50.357, 40.05],
   ]);
   // Ring Road stair tower, service room and screen beside the bicycle racks.
   main.poly([
@@ -281,7 +303,9 @@ export function scienceWalls(walls) {
   main.add([5.106, 46.519], [5.106, 48.939], 0.041);
   lower.add([-6.337, 43.748], [-6.337, 46.221], 0.031);
   lower.add([-6.31, 46.244], [-2.318, 46.244], 0.045, false);
-  for (const flight of scienceStairs) stairEdges(walls, flight);
+  // The glass returns guard a full-storey drop into the lower atrium.
+  // Never treat a stair handrail here as a jumpable fence.
+  for (const flight of scienceStairs) stairEdges(walls, flight, false);
   // Mezzanine footprints. The stair guards are registered only within
   // their own storey, so players can walk below each landing.
   mid.poly([
@@ -313,10 +337,8 @@ export function scienceWalls(walls) {
     [43.281, 49.831],
     [42.412, 49.831],
     [42.412, 43.07],
-    [39.229, 43.07],
   ]);
   mid.poly([
-    [37.043, 43.07],
     [30.172, 43.07],
     [30.172, 49.669],
     [11.524, 49.669],
@@ -333,7 +355,7 @@ export function scienceWalls(walls) {
   high.poly([
     [20.031, 46.582],
     [20.031, 43.074],
-    [37.041, 43.074],
+    [30.172, 43.074],
   ]);
   high.poly([
     [20.031, 48.917],
@@ -341,7 +363,6 @@ export function scienceWalls(walls) {
     [20.421, 49.72],
   ]);
   high.poly([
-    [39.23, 43.074],
     [42.415, 43.074],
     [42.415, 49.739],
     [43.264, 49.739],
@@ -385,45 +406,10 @@ export function scienceWalls(walls) {
     [-15.064, 54.026],
   ]);
   high.rect(20.1, 73.407, 23.031, 12.791);
-  // B2's doors line up across the north-south gallery, linking the
-  // narrow QNC overpass to the STC lift and to the B1 passage.
-  for (const w of [main, mid, high]) {
-    w.poly([
-      [37.034, 43.067],
-      [36.212, 43.067],
-      [36.212, 30.152],
-      [-28.203, 30.152],
-      [-28.203, 43.058],
-    ]);
-    w.poly([
-      [-28.207, 16.775],
-      [36.29, 16.775],
-      [36.29, 19.681],
-      [36.174, 19.681],
-      [36.174, 26.73],
-      [-28.207, 26.73],
-      [-28.207, 16.775],
-    ]);
-    w.poly([
-      [39.23, 43.055],
-      [39.965, 43.055],
-      [39.965, 40.908],
-      [48.438, 40.908],
-      [48.438, 37.32],
-      [39.965, 37.32],
-      [39.965, 19.71],
-      [45.625, 19.71],
-      [45.44, 37.317],
-    ]);
-    w.add([36.153, 19.689], [36.993, 19.689]);
-    w.add([39.283, 19.689], [40.052, 19.689]);
-    if (w !== main) w.add([-28.207, 26.73], [-28.207, 30.152]);
+  biologyTwoWalls(walls);
+  biologyOneWalls(walls);
+  for (const layer of [mid, high]) {
+    layer.add([30.172, 43.072], [30.172, 40.05]);
+    layer.add([42.406, 40.05], [42.406, 43.043]);
   }
-  main.add([-28.207, 26.73], [-28.207, 27.213]);
-  main.add([-28.207, 29.511], [-28.207, 30.152]);
-  high.add([36.182, 19.679], [39.972, 19.679]);
-  mid.add(quantumBridge[3], quantumBridge[0]);
-  mid.add(quantumBridge[2], quantumBridge[1]);
-  mid.add(quantumBridge[0], [37.045, 8.132]);
-  mid.add([39.248, 8.132], quantumBridge[1]);
 }

@@ -5,7 +5,7 @@ import { offlineWorld } from "../scripts/offline-world.mjs";
 import { qDoors } from "../src/quantum-floor.js";
 
 const { world, textures } = await offlineWorld({
-  withBuildings: ["STC", "B2", "QNC"],
+  withBuildings: ["STC", "B2", "B1", "QNC"],
 });
 world.group.updateMatrixWorld(true);
 
@@ -31,6 +31,8 @@ test("Room and overpass openings have complete jamb and leaf dimensions", () => 
 
 test("One clear sheet per leaf, with no opaque backing on either side", () => {
   for (const [name, point, axis, reach, n] of [
+    ["B1 east", [72.08, 1.765, 37.973], [-1, 0, 0], 3.32, 2],
+    ["B2 west", [-26.593, 1.784, 26.902], [1, 0, 0], 5, 2],
     ["STC west", [-30.4, 1.65, 46.384], [1, 0, 0], 8, 2],
     ["QNC 1801", [-28.7, 1.65, -34.438], [1, 0, 0], 8, 2],
     ["STC 1012", [0.21, 1.51, 53.5], [0, 0, 1], 2, 1],

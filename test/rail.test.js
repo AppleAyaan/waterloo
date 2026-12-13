@@ -2,7 +2,13 @@ import { stationDatum } from "../src/east-grade.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { railLine, articulated, displacement, wheelbase } from "../src/rail.js";
+import {
+  railLine,
+  articulated,
+  displacement,
+  campusDwell,
+} from "../src/rail.js";
+import { ionLengths } from "../src/ion-model.js";
 const data = JSON.parse(
   fs.readFileSync(new URL("../public/campus.json", import.meta.url)),
 );
@@ -18,7 +24,7 @@ test("ION keeps rigid sections and uniform speed through curved and joined track
       if (i)
         error = Math.max(
           error,
-          Math.abs(a[i].distanceTo(a[i - 1]) - wheelbase),
+          Math.abs(a[i].distanceTo(a[i - 1]) - ionLengths[i - 1]),
         );
       drift = Math.max(drift, Math.abs(previous[i].distanceTo(a[i]) - 0.2));
       previous[i].copy(a[i]);
@@ -28,7 +34,8 @@ test("ION keeps rigid sections and uniform speed through curved and joined track
   assert.ok(drift < 0.0005, "motion error " + drift);
 });
 test("ION dwells without jumping on either side of the stop", () => {
-  for (let i = -40; i <= 40; i++) assert.ok(displacement(i * 0.1) === 0);
+  for (let i = -5 * campusDwell; i <= 5 * campusDwell; i++)
+    assert.ok(displacement(i * 0.1) === 0);
   for (let i = -5000; i < 5000; i++) {
     const step = displacement((i + 1) / 60) - displacement(i / 60);
     assert.ok(step >= 0 && step < 0.195001);
