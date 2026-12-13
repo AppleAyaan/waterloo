@@ -115,7 +115,11 @@ export class Walls {
     if (!nearby) return false;
     let hit = false;
     for (const s of nearby) {
-      if (s === skip || (camera && (!s.high || (p.overCars && s.vehicle))))
+      if (
+        s === skip ||
+        (camera && (!s.high || (p.overCars && s.vehicle))) ||
+        (p.vault && !s.high && !s.vehicle)
+      )
         continue;
       const foot = p.y ?? 0;
       if (foot < s.lowY || foot > s.highY) continue;
@@ -357,8 +361,21 @@ export class Player {
     this.x += this.vx * dt;
     this.z += this.vz * dt;
     const height = this.y;
+    const radius = this.board ? 0.44 : 0.31;
     if (this.air) this.y = this.base;
-    walls.resolve(this, this.board ? 0.44 : 0.31);
+    this.vault = this.air && height - this.base > 0.3;
+    if (this.vault) {
+      const x = this.x,
+        z = this.z;
+      walls.resolve(this, radius);
+      const floor = inside ? 0 : groundY(this.x, this.z, this.base + 0.3);
+      this.vault = false;
+      if (walls.blocked(this, radius) && Math.abs(floor - this.base) > 1) {
+        this.x = x;
+        this.z = z;
+        walls.resolve(this, radius);
+      }
+    } else walls.resolve(this, radius);
     this.y = height;
     if (this.board && !inside) keepOutside(this);
     if (!inside) {

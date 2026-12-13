@@ -160,6 +160,25 @@ test("a jump rises about three quarters of a metre and lands on the ground", () 
   assert.ok(Math.abs(p.y - floor) < 0.05);
   assert.notEqual(p.state, "jump");
 });
+test("a running jump clears a fence but not a wall or a car", () => {
+  for (const [kind, cleared] of [
+    ["fence", true],
+    ["wall", false],
+    ["car", false],
+  ]) {
+    const { p, walls, advance } = session();
+    const edge = walls.add([-5, -2], [5, -2], 0.05, kind === "wall");
+    if (kind === "car") edge.vehicle = true;
+    advance(1, { y: 1, run: true });
+    p.jump();
+    advance(1.2, { y: 1, run: true });
+    assert.equal(p.z < -2, cleared, kind);
+  }
+  const { p, walls, advance } = session();
+  walls.add([-5, -2], [5, -2], 0.05, false);
+  advance(3, { y: 1, run: true });
+  assert.ok(p.z > -2);
+});
 test("four hits knock a player down until they stand at full health", () => {
   const { p, advance } = session();
   for (let i = 0; i < 3; i++) assert.equal(p.hurt(25), false);
