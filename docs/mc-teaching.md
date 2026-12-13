@@ -61,3 +61,18 @@ The six doors into MC 2061, 2062 and 2063 follow their own jamb and swing marks 
 - The [MFCF map](https://uwaterloo.ca/math-faculty-computing-facility/about/location-and-maps) and [CSCF teaching lab schedule](https://cs.uwaterloo.ca/cscf/teaching/labs) identify the rooms. The latter lists 31 nettop stations in 2061 and 30 iMacs each in 2062 and 2063. It describes a gradual conversion to Mac minis. The hardware mix may have changed.
 - The [Faculty of Math tour at 3m21s](https://www.youtube.com/watch?v=MdxYAg8QEA8&t=201s) shows opposing monitors, timber worktops, power channels, maroon swivel chairs, whiteboards, projection equipment and wall baffles. [CEMC's photo](https://uwaterloo.ca/math/news/centre-education-mathematics-and-computing-adds-grade-9-11) shows the backs of the curved aluminium desktops, keyboard, cables and white power trunking. The locations of these two shots within MC are unconfirmed. The grouped desks, carpet and wall finishes, fixture positions and the individual desk in the rear bay of 2061 are interpretations.
 - The 91 stations share two computer meshes with simpler silhouettes at distance. Both rooms and seats are culled by floor. The keyboard markings use a shared atlas. `test/mc-labs.test.js` checks both directions through every opening and around each bank, a pan and a screen at every desk and 37 usable positions with clear standing space.
+
+## Between 3086 and 3085
+
+MC 3003 occupies both halves of the block. Its four doors line up with two corridors. MC 3027 and 3005 have an internal door beside three separate windows. MC 3022 has two entrances from 3086. The private MC 03 drawing controls those walls, piers, shafts, door swings, openings and locker recesses. Compare the rooms on [the CS 105 lab slide](https://student.cs.uwaterloo.ca/~cs105/W20_content/lectures/01_Intro_and_Media_Computing.pdf#page=23) and the [MFCF floor map](https://uwaterloo.ca/math-faculty-computing-facility/about/location-and-maps).
+
+| Room | Workstations following the [CSCF lab inventory](https://cs.uwaterloo.ca/cscf/teaching/labs) | Standing positions |
+| --- | --- | --- |
+| 3022 | 30 nettop | 8 |
+| 3027 | 32 Mac mini | 8 |
+| 3005 | 32 iMac | 8 |
+| 3003 | 65 iMac | 16 |
+
+The [campus film](https://www.youtube.com/watch?v=MdxYAg8QEA8&t=198s) walks past a bank of dark lockers into a classroom with two facing pairs of desks over red and blue squares. On the far partition, wall panels alternate with shaded lights beside a door at the viewer's right. That combination and the direction of entry are a close match to 3027 looking towards 3005. At 3m30s the camera looks back towards a freestanding pier and the grey electrical cabinets. The room number is not readable in the film. The [Math Endowment Fund](https://uwaterloo.ca/math-endowment-fund/projects-funded) lists third-floor lockers. [CEMC](https://uwaterloo.ca/math/news/centre-education-mathematics-and-computing-adds-grade-9-11) shows the pale blue-green finish and the cream frame on the iMac side. The precise equipment generations, assignment of colours to rooms, wires, locker count, lighting, blind heights and furniture placement are inferred.
+
+`test/mc-labs.test.js` crosses all eleven central lab doorways in both directions and follows the perimeter of each desk bank. It also checks 159 chair pans and monitors, the forty standing positions and all three glazed openings at sill, pane and head height.

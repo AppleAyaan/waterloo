@@ -1,4 +1,5 @@
-import { labSeats, secondLabs } from "./mc-lab-floor.js";
+import { mcGrid } from "./mc-grid.js";
+import { labSeats, secondLabs, centralLabs, labs } from "./mc-lab-floor.js";
 import { theatreAt, theatreSeats } from "./mc-raked-floor.js";
 import { axes } from "./plan.js";
 
@@ -196,7 +197,14 @@ export const classrooms = [...firstClasses, ...secondClasses];
 export const secondLabDoors = secondLabs.flatMap((lab) =>
   lab.portals.map((args) => classDoor(lab, ...args)),
 );
-const teachingSpaces = [...classrooms, ...secondLabs];
+export const thirdLabHeads = centralLabs.flatMap((lab) =>
+  lab.portals.map((args) => classDoor(lab, ...args)),
+);
+export const thirdLabDoors = thirdLabHeads.map((d) => {
+  const [x, z] = mcGrid.point(d.x, d.z);
+  return { ...d, x, z, angle: d.angle + mcGrid.angle };
+});
+const teachingSpaces = [...classrooms, ...labs];
 
 export function classAt(x, z, y) {
   if (x < 19 || x > 99 || z < -151 || z > -54) return;

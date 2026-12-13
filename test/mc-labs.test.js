@@ -4,15 +4,25 @@ import { Raycaster, Vector3 } from "three";
 import { offlineWorld } from "../scripts/offline-world.mjs";
 import { indexRoutes } from "../scripts/route-geometry.js";
 import { mathLabel } from "../src/mc-floor.js";
-import { roomSeats, mcSeatNear, secondLabDoors } from "../src/mc-classrooms.js";
-import { secondLabs } from "../src/mc-lab-floor.js";
+import {
+  roomSeats,
+  mcSeatNear,
+  secondLabDoors,
+  thirdLabDoors,
+} from "../src/mc-classrooms.js";
+import { mcGrid, third } from "../src/mc-grid.js";
+import { upperLabel } from "../src/math-link.js";
+import { secondLabs, centralLabs, labs } from "../src/mc-lab-floor.js";
 import { walkBothWays } from "./walk.js";
 
 const { world, doors } = await offlineWorld({ withBuildings: ["MC"] });
 const cast = indexRoutes(world.group);
-const groups = ["MC", "MC 02", ...secondLabs.map((r) => "MC " + r.number)].map(
-  (n) => world.group.getObjectByName(n),
-);
+const groups = [
+  "MC",
+  "MC 02",
+  "MC 03",
+  ...labs.map((r) => "MC " + r.number),
+].map((n) => world.group.getObjectByName(n));
 
 function aperture(d) {
   const c = Math.cos(d.angle),
@@ -127,3 +137,55 @@ for (const r of secondLabs) {
     },
   );
 }
+
+for (const d of thirdLabDoors) {
+  test("MC " + d.name + " overhead clearance and both ways", () => {
+    const at = aperture(d);
+    walkBothWays(
+      world.walls,
+      [
+        at(0, d.name === "3005 3027" ? 1.072 : 1.799),
+        at(0, 0.273),
+        at(0, -0.612),
+        at(0, -1.183),
+      ],
+      third,
+      doors,
+    );
+  });
+}
+for (const r of centralLabs) {
+  test("MC " + r.number + " desk count and usable aisle seats", () => {
+    const n = { 3003: 65, 3005: 32, 3027: 32, 3022: 30 }[r.number];
+    countSeats(r, n);
+    const at = (x, z) => r.frame.point(x, z);
+    assert.equal(upperLabel(...at(0, 1), r.y), "MC " + r.number);
+    const route = [
+      at(-4.937, 1.15),
+      at(-4.937, r.depth - 0.613),
+      at(4.892, r.depth - 0.613),
+      at(4.892, 0.647),
+      at(-4.937, 0.647),
+    ];
+    walkBothWays(world.walls, route, third, doors);
+  });
+}
+test("Three separate windows between MC 3005 and 3027 retain their sill, glass and wall", () => {
+  for (const u of [-0.731, 2.191, 5.143]) {
+    const [x, z] = mcGrid.point(u, 3.38);
+    for (const h of [0.375, 1.552, 2.548]) {
+      const hit = cast(
+        groups,
+        new Raycaster(
+          new Vector3(x - 0.361, h + third, z),
+          new Vector3(1, 0, 0),
+          0,
+          0.649,
+        ),
+      );
+      assert.ok(hit);
+      assert.equal(hit.object.material.transparent, h === 1.552);
+    }
+    assert.ok(world.walls.blocked({ x, z, y: third }, 0.311));
+  }
+});
