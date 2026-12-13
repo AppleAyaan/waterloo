@@ -2,7 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DoubleSide, Raycaster, Vector3 } from "three";
 import { offlineWorld } from "../scripts/offline-world.mjs";
-import { station, levels } from "../src/engineering-floor.js";
+import {
+  station,
+  levels,
+  redFlights,
+  redStairs,
+} from "../src/engineering-floor.js";
 import { engineeringDatum } from "../src/east-grade.js";
 import { foot, returnRise } from "../src/engineering.js";
 import { e6Point, e6Levels, e6Span } from "../src/woodbridge-floor.js";
@@ -51,6 +56,59 @@ function walk(n, ...points) {
     doors,
   );
 }
+
+test("Run the E7 red stair from the donor wall to level 7 and all the way back", () => {
+  const route = [
+    [...station(485, 376), levels[0]],
+    [...station(485, 574), levels[1]],
+  ];
+  for (const { a, b, edge, turn, end, low, mid, high } of redStairs) {
+    const landing = edge + Math.sign(edge - turn) * 21;
+    const pivot = (turn + end) / 2;
+    route.push(
+      [...station(a, landing), low],
+      [...station(a, pivot), mid],
+      [...station(b, pivot), mid],
+      [...station(b, landing), high],
+    );
+  }
+  walkBothWays(world.walls, route, levels[0]);
+});
+
+test("E7 red stair treads and return landings line up with every walkable flight", () => {
+  const stair = buildings.find((building) => building.name === "PSE");
+  const probe = new Raycaster(new Vector3(), new Vector3(0, -1, 0), 0, 0.25);
+  probe.layers.enableAll();
+  const check = ([x, z], y, label) => {
+    probe.ray.origin.set(x, y + 0.2, z);
+    const [hit] = probe.intersectObject(stair, true);
+    assert.ok(
+      hit && Math.abs(hit.point.y - y) < 0.015,
+      `${label} expected height ${y}, got ${hit?.point.y}`,
+    );
+  };
+  for (const [index, f] of redFlights.entries()) {
+    const depth = (f.run - f.landing) / f.steps;
+    const rise = (f.high - f.low) / f.steps;
+    for (let i = 0; i < f.steps; i++) {
+      const u = (i + 0.5) * depth + (i >= f.steps / 2 ? f.landing : 0);
+      check(
+        f.at(u, 0),
+        f.surface(u) + rise / 2,
+        `flight ${index + 1}, tread ${i + 1}`,
+      );
+    }
+    if (f.landing)
+      check(f.at(f.run / 2, 0), f.surface(f.run / 2), "pitch landing");
+  }
+  for (const { a, b, turn, end, mid, level } of redStairs) {
+    check(
+      station((a + b) / 2, (turn + end) / 2),
+      mid,
+      `return above level ${level}`,
+    );
+  }
+});
 
 test("The E5 west overlook, double-height recess and fritted corridors have a single outward pane", () => {
   for (const [u, v, n, end] of [
