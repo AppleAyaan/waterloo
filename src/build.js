@@ -5,6 +5,8 @@ import {
   mobileGraphics,
   materialPath,
 } from "./render-budget.js";
+import { ripples } from "./water-surface.js";
+export { creekTime } from "./water-surface.js";
 import { glazing } from "./glazing";
 import * as T from "three";
 import { Walls } from "./motion";
@@ -286,24 +288,8 @@ void main() {`,
     color: 0xacc880,
   });
   textures.water.userData.scale = 6;
-  // Mix the shorter wind chop with a slower counter-directional swell.
-  // Only the water shader samples it. No extra scene render for reflections.
-  textures.water.onBeforeCompile = (shader) => {
-    shader.uniforms.creekTime = creekTime;
-    shader.fragmentShader =
-      "uniform float creekTime;\n" +
-      shader.fragmentShader.replace(
-        "#include <normal_fragment_maps>",
-        `
-      vec2 wind=vec2(-.011,.024)*creekTime;
-      vec2 chop=texture2D(normalMap,vNormalMapUv + wind).xy-.5;
-      vec2 swell=texture2D(normalMap,vNormalMapUv.yx*.526 - wind*.79).yx-.5;
-      normal=normalize(tbn * vec3(.386*chop+.321*swell,1.0));
-    `,
-      );
-  };
+  textures.water.onBeforeCompile = ripples;
 }
-export const creekTime = { value: 0 };
 export class Build {
   group = new T.Group();
   walls = new Walls();

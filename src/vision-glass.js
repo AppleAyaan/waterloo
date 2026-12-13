@@ -14,6 +14,7 @@ const finishes = {
   "Davis study vision": [0xbfa483, 0.132, 0.686, 1.31],
   "PAC cardio lights": [0x8cc3bd, 0.108, 0.497, 1.084],
   "Porter clear lights": [0x8baeba, 0.121, 0.53, 1.13],
+  "Shop ribbon glass": [0x354746, 0.183, 0.774, 0.447],
 };
 export const visionNames = Object.keys(finishes);
 

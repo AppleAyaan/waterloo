@@ -32,7 +32,11 @@ export const eastCut = [
   [east, north],
   [east, south],
   [west, south],
-  [west, 3.481],
+  // The west edge of the G2N labs projects beyond the east terrain grid.
+  // Keep the flat lawn below the survey out of the lower floor as well.
+  [west, 7.83],
+  [262.059, 7.83],
+  [262.059, 3.481],
   [252.186, 3.481],
   [252.186, laneCut[3][1]],
   laneCut[3],

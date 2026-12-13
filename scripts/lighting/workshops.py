@@ -1,6 +1,12 @@
 """Engineering 3, the lift tower and the glazed E5 overpass."""
 
 def lights():
+    from e3rooms import lights as labs
+    from engtwo import engineering_two
+
+    yield from labs()
+    yield from (p for p in engineering_two() if p[2] < 122)
+
     # Suspended lights above the three landings.
     for y in [1.148, 6.045, 10.805]:
         for x in [294.808, 298.69, 300.51]:

@@ -1,6 +1,7 @@
 import { courtSurface } from "./court-floor.js";
 import { couttsLocation } from "./coutts-floor.js";
 import { e2Location } from "./e2-floor.js";
+import { e3Location } from "./e3-floor.js";
 import { westSurface } from "./west-plaza-floor.js";
 import { phoSurface } from "./pho-floor.js";
 import { e6Walls, e6Y, e6Location } from "./woodbridge-floor.js";
@@ -117,6 +118,7 @@ function westWalk(x, z, rest) {
 
 export function engineeringLocation(x, z, h) {
   return (
+    e3Location(x, z, h) ||
     e2Location(x, z, h) ||
     couttsLocation(x, z, h) ||
     e6Location(x, z, h) ||
@@ -125,6 +127,18 @@ export function engineeringLocation(x, z, h) {
     skyLocation(x, z, h) ||
     workshopLabel(x, z, h)
   );
+}
+
+// Outdoor labels must not activate the indoor follow camera. The south
+// workshop wall is closer to the CPH map pin than to the E3 lobby pin.
+export function engineeringOutside(x, z) {
+  if (x >= 272.94 && x <= 316.43 && z >= 96.18 && z <= 110.31)
+    return "Engineering 2 · WEEF court";
+  if (z < 41 || z > 92 || x < 302.84) return;
+  if (x < 328.778 + 0.33 * (z - 62.812))
+    return z < 62.63 ? "Engineering 3 · Loading court" : "Engineering 3";
+  if (x < 337.82 + 0.33 * (z - 62.812))
+    return "Ring Road · Engineering 3";
 }
 
 // Only 2.24 m separates the passage floor from the underside of the

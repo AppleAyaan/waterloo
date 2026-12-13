@@ -1,6 +1,7 @@
 import { eastCut, eastGrade } from "./east-grade.js";
 import { couttsCut, courtBase } from "./coutts-grade.js";
 import { surveySurface } from "./survey-surface.js";
+import { waterSurface } from "./water-surface.js";
 
 // NRCan bare-earth returns at the two Engineering courts. A metre-wide
 // shoulder at the brickwork holds the first floor below the Physics walk.
@@ -31,8 +32,9 @@ const loading = surveySurface(northX, [
   [90,0,0,.12,.19,.14,.24,.28,.55,.58,edgeAt(90)],
   [92.4,0,-1.76,-1.76,-.34,-.38,-.49,.07,.56,.56,edgeAt(92.4)],
   [96.18,0,-1.76,-1.76,-1.71,-1.82,-1.61,-.91,.07,.17,edgeAt(96.18)],
-  [99.94,0,-1.76,-1.76,-1.76,-1.814,-1.81,-1.76,-.51,-.33,edgeAt(99.94)],
-  [103.6,0,-1.76,-1.76,-1.76,-1.89,-1.83,-1.88,-1.78,-.57,edgeAt(103.6)],
+  // The short concrete path below 2123 lines up with the two door sills.
+  [99.94,0,-1.76,-1.76,-1.76,-1.814,-1.724,-1.734,-.51,-.33,edgeAt(99.94)],
+  [103.6,0,-1.76,-1.76,-1.76,-1.89,-1.702,-1.702,-1.78,-.57,edgeAt(103.6)],
   [106.15,0,-1.76,-1.76,-1.76,-1.93,-1.83,-1.88,-1.78,-.61,edgeAt(106.15)],
   [110.31,0,-1.76,-1.76,-1.76,-1.94,-1.84,-1.88,-1.78,-.68,0],
 ]);
@@ -242,6 +244,9 @@ export function e2Ground(b, tx, data) {
       [252.95, 110.31],
     ],
     tx.path,
+    // E3 1101 is below the loading court. The two upper floors
+    // continue south over the path to WEEF.
+    [[[286.53, 84.22], [304.11, 84.22], [304.11, 99.76], [286.53, 99.76]]],
   );
   link.draw(
     b,
@@ -341,8 +346,7 @@ function reflectingPools(b, tx, data) {
   data.water = data.water.filter(
     (p) => p[0][0] !== 254.86 && p[0][0] !== 254.67,
   );
-  const water = tx.water.clone();
-  water.onBeforeCompile = tx.water.onBeforeCompile;
+  const water = waterSurface(tx.water);
   water.color.set(0x2a999f);
   water.roughness = 0.181;
   water.envMapIntensity = 0.67;

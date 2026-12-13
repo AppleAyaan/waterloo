@@ -24,9 +24,9 @@ export const volumes = {
   },
   plaza: { lo: [381, 1.6, 37], hi: [473, 12.41, 77], size: [336, 41, 149] },
   workshops: {
-    lo: [210, -1.16, -39],
-    hi: [375, 17.88, 96],
-    size: [314, 42, 260],
+    lo: [201, -3.34, -39],
+    hi: [375, 17.88, 112],
+    size: [333, 46, 288],
   },
   engineering: {
     lo: [359, engineeringDatum - 1, -87],

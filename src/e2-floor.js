@@ -56,6 +56,7 @@ e2Doors.push({
   angle: Math.PI,
   width: 2.208,
   internal: true,
+  kind: "workshop",
   name: "E3 workshop passage",
 });
 export function e2Walls(walls) {

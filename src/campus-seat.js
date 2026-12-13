@@ -1,6 +1,7 @@
 import { pavilionSeatNear } from "./gathering.js";
 import { couttsSeatNear } from "./coutts-floor.js";
 import { e2SeatNear } from "./e2-floor.js";
+import { e3SeatNear } from "./e3-floor.js";
 import { arenaSeatNear } from "./pac-court-floor.js";
 import { poolSeatNear } from "./pac-pool-floor.js";
 import { scienceSeatNear } from "./science-seats.js";
@@ -33,6 +34,7 @@ export function seatNear(p) {
     davisSeatNear(p.x, p.z, p.y) ??
     engineeringSeatNear(p.x, p.z, p.y) ??
     couttsSeatNear(p.x, p.z, p.y) ??
+    e3SeatNear(p.x, p.z, p.y) ??
     e2SeatNear(p.x, p.z, p.y)
   );
 }
@@ -75,12 +77,12 @@ export function advanceSeat(p, dt, input) {
   ));
   const slide = smoothstep((phase - 0.123) / 0.733);
   p.time += dt;
-  p.x = lerp(origin[0], target.x, slide);
-  p.z = lerp(origin[1], target.z, slide);
+  p.x = slide === 1 ? target.x : lerp(origin[0], target.x, slide);
+  p.z = slide === 1 ? target.z : lerp(origin[1], target.z, slide);
   p.angle =
     seat.angle + delta(seat.angle, target.angle) * smoothstep(phase / 0.673);
   p.seatBlend = smoothstep((phase - 0.37) / 0.63);
-  p.y = lerp(origin[2], target.y, p.seatBlend);
+  p.y = phase === 1 ? target.y : lerp(origin[2], target.y, p.seatBlend);
   if (phase === 0 && leaving) p.seated = null;
 }
 

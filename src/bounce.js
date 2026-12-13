@@ -1,6 +1,6 @@
 import { asset } from "./asset.js";
 import * as T from "three";
-import { volumes } from "./light-zones";
+import { volumes } from "./light-zones.js";
 
 // A local irradiance field covers the architecture and moving characters.
 // It is streamed on approach. At most two filtered texture lookups, independent of the

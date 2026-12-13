@@ -5,6 +5,7 @@ import { graphiteFloor } from "./woodbridge-finish";
 import { gatheringFinish } from "./gathering-finish";
 import { workshopVinyl } from "./workshop-vinyl";
 import { finishE2 } from "./e2-finish.js";
+import { waterSurface } from "./water-surface.js";
 import { printedGlass } from "./engineering-glass";
 import { snackDisplay } from "./snack-display";
 import { glazing } from "./glazing";
@@ -171,6 +172,13 @@ export async function loadModels(
           };
         }
         if (name === "Davis broadloom") o.material = textures.broadloom;
+        if (name === "E3 flume surface") {
+          const film = waterSurface(textures.water);
+          film.name = name;
+          film.color.set(0x79a59b);
+          film.envMapIntensity = 0.26;
+          o.material = film;
+        }
         if (
           name === "Batten diffuser" ||
           name === "Overpass lens" ||

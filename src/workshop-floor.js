@@ -165,14 +165,16 @@ export function workshopWalls(walls) {
   guard.add([edge, divider], [landing.upper, divider], 0.051, false);
   const high = walls.between(upper - 1.127, upper + 1.841);
   const low = walls.between(taxiLevel - 1.086, lower + 1.625);
-  high.poly(upperRun.slice(0, 15));
-  high.poly(upperRun.slice(15));
+  // The office and laboratory partitions include openings along both
+  // sides of 3185, 3189 and 3188. Keep only the returns at the ramp.
+  high.poly(upperRun.slice(0, 4));
+  high.poly(upperRun.slice(24));
   high.add([landing.upper, divider], [landing.upper, south], 0.05, false);
   low.poly(lowerRun.slice(0, 6));
-  // The south end opens into the Engineering 2 ramp at 91.992.
-  const junction = lowerRun.findIndex(([, z]) => z === 91.992);
-  low.poly(lowerRun.slice(6, junction + 1));
-  low.poly(lowerRun.slice(junction + 1));
+  // Keep the sloping ramp and Davis recess. From the first shop doors
+  // south to E2 at 91.992, E3's wall runs include the door reveals.
+  low.poly(lowerRun.slice(7, 10));
+  low.poly(lowerRun.slice(-3));
   for (const [a, b] of [
     [257.914, 258.254],
     [260.396, 261.202],

@@ -280,22 +280,14 @@ export function architecture(b, data) {
     }
     if (code === "AHS") continue;
     if (code === "E3") {
-      // The tower door is below the overpass. Follow the service face
-      // as far as the tower, leaving the lobby clear.
-      const i = p.findIndex(([x, z]) => x === 308.51 && z === 35.16);
-      const j = p.findIndex(([x, z]) => x === 302.9 && z === 40.98);
+      // The lower labs have their own wall runs. The overpass outline
+      // on the footprint is clear at street level.
       const layer = b.walls.between(-1.96, 2.163);
       workshops(b);
       const taxi = p.findIndex(([x, z]) => x === 260.62 && z === -10.1);
-      const south = p.findIndex(([x, z]) => x === 272.88 && z === 92.46);
-      layer.poly([...p.slice(0, south + 1), [262.53, 92.452]]);
-      layer.poly([[259.466, 92.448], ...p.slice(south + 1, taxi), [257.914, -9.867]]);
-      layer.poly([
-        [263.392, -9.867],
-        ...p.slice(taxi + 1, i + 1),
-        [302.6, 35.142],
-      ]);
-      layer.poly(p.slice(j));
+      const west = p.findIndex(([x, z]) => x === 257.71 && z === 20.25);
+      layer.poly([...p.slice(west, taxi), [257.914, -9.867]]);
+      layer.poly([[263.392, -9.867], ...p.slice(taxi + 1, taxi + 4)]);
       continue;
     }
     if (code === "E5") {

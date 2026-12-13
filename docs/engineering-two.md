@@ -1,6 +1,6 @@
 # Engineering 2
 
-Choose **E2** on the map and cross between the two pools. Press **F** or tap **Open door**. Straight ahead is the Pollock court exit. Turn left for the exhibition cases and stair to levels 2 and 3, or right for the Civil computer rooms. The main corridor runs from the west stair to Carl Pollock Hall. A ramp from level 2 and a flight of stairs beside the Lever lab both lead to the E3 workshop corridor. At the west end, descend the short flight to the covered passage into [Coutts](coutts.md).
+Choose **E2** on the map and cross between the two pools. Press **F** or tap **Open door**. Straight ahead is the Pollock court exit. Turn left for the exhibition cases and stair to levels 2 and 3, or right for the Civil computer rooms. The main corridor runs from the west stair to Carl Pollock Hall. A ramp from level 2 and a flight of stairs beside the Lever lab both lead to the [E3 workshop corridor](engineering-three.md). Another route leaves WEEF by 1844, climbs stair 1846 and crosses the loading court above the path to E3. At the west end, descend the short flight to the covered passage into [Coutts](coutts.md).
 
 For a desk, move beside an aisle chair and choose **Sit down**. Moving or using **Stand up** returns you to that spot. The 420 interactive places are the end chairs of accessible runs in 48 rooms. There are also fixed chairs at the inner desks, reception and meeting tables.
 
@@ -15,7 +15,7 @@ The 72 labels below include study rooms, suites, offices and labs. Each has an o
 | 3 | 3314, 3321, 3324, 3338, 3339, 3341, 3342, 3344, 3346, 3347, 3348, 3349, 3350, 3352, 3353, 3356, 3357, 3361, 3364 |
 | 4 | 4402, 4403, 4404 |
 
-The west exit opens at the first half landing. The high bridge meets the Physics side at X 191.35, Z 145.165, elevation 7.51 m. The E2 end of the bridge is on floor 3. Passage to Physics depends on the corresponding opening there. The Pollock and Douglas Wright ends are closed pending the adjoining interiors. The lift, service spaces and many individual office fronts stay closed. Access in the game does not describe real-world access or opening hours.
+The west exit opens at the first half landing. The high bridge meets the Physics side at X 191.35, Z 145.165, elevation 7.51 m. The E2 end of the bridge is on floor 3. Walk across to Physics 3005 and through the double doors into 3802. The Pollock and Douglas Wright ends are closed pending the adjoining interiors. The lift, service spaces and many individual office fronts stay closed. Access in the game does not describe real-world access or opening hours.
 
 ## Reference and fit
 
@@ -26,6 +26,6 @@ The west exit opens at the first half landing. The high bridge meets the Physics
 
 ## Model and checks
 
-[The Blender file](../models/E2.blend) uses metres with local X east, Y north, Z up and a world origin of X 258, Z 160. Enable **00 • Survey** for plan, south and east reference views. The drawings and survey are excluded from the public mesh. The full model has 175,038 triangles and 41 finishes. The distant mesh is approximately 176 KiB. Three room-number atlases serve the building. The 882 light sources are baked offline. Floor reflections use the positions of the diffusers.
+[The Blender file](../models/E2.blend) uses metres with local X east, Y north, Z up and a world origin of X 258, Z 160. Enable **00 • Survey** for plan, south and east reference views. The drawings and survey are excluded from the public mesh. The full model has 174,696 triangles and 41 finishes. The distant mesh is approximately 180 KiB. Three room-number atlases serve the building. The 882 light sources are baked offline. Floor reflections use the positions of the diffusers.
 
 Run `node --test test/e2.test.js` to walk the door approaches and both directions of the links. The checks cast rays at the rendered floors, overhead surfaces, stair routes and cushions. Use `node scripts/mobile-campus.mjs` for the distant mesh and `node scripts/lighting/capture.mjs engtwo` for the light volume.

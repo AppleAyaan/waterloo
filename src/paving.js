@@ -67,15 +67,24 @@ function outside(points, boundaries) {
 // asphalt and the underlying bank at the masonry, preserving each survey
 // triangle's slope right up to the wall. The rear extension makes the
 // pavilion concave, so subtract it separately from the main footprint.
-const pavilionCuts = [
+const pavilionCuts = cutPlanes([
   [...phoOutline.slice(0, 5), ...phoOutline.slice(7, -1)],
   phoOutline.slice(4, 8),
-].map((ring) =>
-  ring.map(([x, z], i) => {
-    const [u, v] = ring[(i + 1) % ring.length];
-    return ([a, c]) => (u - x) * (c - z) - (v - z) * (a - x);
-  }),
-);
+]);
+// G2N shares the taxi entrance level, beneath the grade of the lane. The
+// setback at the northeast corner leaves the sidewalk beside 1160 intact.
+const g2nCuts = cutPlanes([
+  [[262.059, -10.002], [294.955, -10.002], [294.955, 7.83], [262.059, 7.83]],
+  [[294.955, -6.228], [299.367, -6.228], [299.367, 7.83], [294.955, 7.83]],
+]);
+function cutPlanes(rings) {
+  return rings.map((ring) =>
+    ring.map(([x, z], i) => {
+      const [u, v] = ring[(i + 1) % ring.length];
+      return ([a, c]) => (u - x) * (c - z) - (v - z) * (a - x);
+    }),
+  );
+}
 export function gradeFace(b, p, material, uv, index, terrain = false) {
   // The Engineering courts take over from the first whole transect
   // south of E3. Clip both triangles at the same x station to preserve
@@ -91,17 +100,20 @@ export function gradeFace(b, p, material, uv, index, terrain = false) {
     }
     return;
   }
-  if (
-    p.every(([x]) => x < 387) ||
-    p.every(([x]) => x > 415) ||
-    p.every(([, , z]) => z < 40) ||
-    p.every(([, , z]) => z > 72)
-  )
-    return b.face(p, material, uv, index);
+  const crossesLabs =
+    p.some(([x]) => x > 262.059) && p.some(([x]) => x < 299.367) &&
+    p.some(([, , z]) => z > -10.002) && p.some(([, , z]) => z < 7.83);
+  const crossesPavilion =
+    p.some(([x]) => x >= 387) && p.some(([x]) => x <= 415) &&
+    p.some(([, , z]) => z >= 40) && p.some(([, , z]) => z <= 72);
+  if (!crossesLabs && !crossesPavilion) return b.face(p, material, uv, index);
+  const cuts = crossesLabs && crossesPavilion
+    ? [...g2nCuts, ...pavilionCuts]
+    : crossesLabs ? g2nCuts : pavilionCuts;
   for (let i = 0; i < index.length; i += 3) {
     const triangle = index.slice(i, i + 3).map((k) => [...uv[k], p[k][1]]);
     let pieces = [triangle];
-    for (const cut of pavilionCuts)
+    for (const cut of cuts)
       pieces = pieces.flatMap((piece) =>
         cut.some((d) => piece.every((v) => d(v) <= 0))
           ? [piece]

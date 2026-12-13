@@ -11,7 +11,7 @@ import { inDetailRange, mobileGraphics, surfaceScale } from "./render-budget.js"
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
 import { shopAt } from "./plaza-floor.js";
-import { engineeringCeiling, engineeringLocation } from "./engineering";
+import { engineeringCeiling, engineeringLocation, engineeringOutside } from "./engineering";
 import { furnitureDetail } from "./detail";
 import { trackOcclusion } from "./occlusion";
 import { installLibrary } from "./library";
@@ -1234,6 +1234,7 @@ function hud() {
     healthLocation(p.x, p.z) ||
     fedLocation(p.x, p.z) ||
     engineeringLocation(p.x, p.z, p.y) ||
+    engineeringOutside(p.x, p.z) ||
     lotBLocation(p.x, p.z) ||
     gatheringName(p.x, p.z) ||
     (mcDoors.some((d) => distance(d, p) < 8) && byId.MC.name) ||

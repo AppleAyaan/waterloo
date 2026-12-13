@@ -1,4 +1,5 @@
 import { engineeringRoomDoor } from "./engineering-room-doors";
+import { workshopLeaf } from "./workshop-leaf.js";
 import { poolEntrance } from "./pac-pool-doors.js";
 import { squashEntrance } from "./pac-squash-doors.js";
 import { galleryDoors } from "./davis-gallery-doors";
@@ -100,7 +101,7 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: engineeringRoomDoor(pivot, d), d, opening: 0 });
       continue;
     }
-    const hardware = ["AHS", "BMH", "PSE", "E5", "E3", "E6", "RCH", "E2"].includes(
+    const hardware = d.kind === "workshop" ? 0x322b29 : ["AHS", "BMH", "PSE", "E5", "E3", "E6", "RCH", "E2"].includes(
       d.building,
     )
       ? 0xaab1aa
@@ -127,6 +128,8 @@ export function installDoors(world) {
         const x = -side * w * 0.5;
         if (d.kind === "split") {
           engineeringStairDoor(leaf, d, w);
+        } else if (d.kind === "workshop") {
+          workshopLeaf(leaf, d, w, side, t.insideGlass);
         } else if (d.kind === "link") {
           // Charcoal fire doors in the E3 tower. Narrow vertical light
           // with a high transom and a low stainless kickplate.

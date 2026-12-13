@@ -258,6 +258,8 @@ export function dress(world, models) {
     [354.97, -26.91, 3.219, 0x343439],
   ])
     bikes.push([x, z, a, 0.937, c, engineeringHeight(x, z) + 0.056]);
+  // Single cycle leaning against the middle hoop in the E3 loading court.
+  bikes.push([318.498, 57.191, PI * 0.521, 0.991, 0x262b2d, 1.131]);
   // The small rack between the four spaces beside E7 and the service gate.
   for (const [x, z, dir, c] of [
     [451.34, 3.617, 0.129, 0x303134],
@@ -407,6 +409,23 @@ export function dress(world, models) {
     heightAt(u, v) - 0.061,
   ]);
   placeCopies(world, models[3], hedge, 1.832);
+  // Short hedge below the narrow lights on the 2134 return.
+  const shopHedge = [
+    [327.787, 80.625, 0.22, 0.953],
+    [328.529, 80.639, 2.687, 1.054],
+    [329.218, 80.546, 0.789, 1.107],
+    [329.972, 80.602, 1.309, 1.035],
+    [330.692, 80.568, 0.147, 1.026],
+    [331.257, 80.601, 2.545, 0.962],
+  ];
+  placeCopies(
+    world,
+    models[3],
+    shopHedge.map(([x, z, a, s]) => [x, z, a, s, null, eastGrade(x, z) - 0.036]),
+    1.598,
+    "z",
+    1.211,
+  );
   // The low north stair planter is raised above the diagonal walk.
   const stairBeds = [
     [351.629, -37.869, 0.724, 0.632],
