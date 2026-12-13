@@ -1,5 +1,15 @@
 # Engineering 5
 
+## From Ring Road to the E7 event hall
+
+The [second-floor plan](../references/facilities/E5/053E5_02FLR.pdf) places three door pairs in each row through vestibule 2809. The round porch column is between the middle pair and the pair nearest the slope. It stands outside the glazing. At the other end of 2811, four pairs sit between the deep piers of the E7 connection. The door swings follow the drawing. The map pin, the route into the atrium and the entrance marker share the centre bay. Compare the [west approach on foot](https://www.youtube.com/watch?v=KYdsh_6TfaU&t=157s), Lisa Logan’s [dusk view](https://www.archdaily.com/952235/university-of-waterloo-engineering-5-and-7-perkins-and-will) and the [accessibility guide](https://uwaterloo.ca/accessibility/getting-around/building-accessibility/engineering-5-e5).
+
+The [front and side photographs](https://smithandandersen.com/work/university-waterloo-engineering-5-building), [view from the crossing](https://www.google.com/maps/@?api=1&map_action=pano&pano=8MVmZi-_iuVVHfUfpmS-9Q&heading=59.52&pitch=-14) and [2024 aerial and laser profiles](engineering-views.md) show the split beside the stair. The lower path turns at the foot of the stairs and the turf rises immediately inside that turn. A concrete cheek follows the edge of the flight. The upper and lower walks meet towards the E3 bridge. The planter sits on the other side of the stair, beyond the cycle stand.
+
+A fit through the laser returns puts the lower and upper runs at about 4.63 m and 4.57 m in plan, with a landing just over 2.6 m long. The stairs retain the existing game elevations at the crossing and building. Scaling the measured rise to fit those elevations changes the difference in height by about half a metre. The count of fifteen risers per run, door and hardware dimensions, floor finishes, rail spacing and lamp positions are estimates.
+
+Run `node --test test/design-entrance.test.js` to check the ten openings against the packed building and the moving door leaves, both directions between the handrails, the approach from the pin and three lines up the thirty treads. The west approach replaces the old overlapping path strips. The door edges are separate at the meeting line and the entrance fittings reuse the existing metal and glazing materials.
+
 ## Second floor south of the black stair
 
 From E7, the first door on the left opens into 2814. Room 2103 opens off that hall, opposite the recess at 2106. The pair next to the pier leads into the east side of 2108. Its other entrance has frameless glass doors off 2113, near the west windows. The elevator recesses and vestibule 2811A sit between those routes. The two closing leaves at opposite ends of 2814 and the pair at the landing by Stair D work independently. The lift cars, enclosed stairs, washrooms and private offices stay closed.

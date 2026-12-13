@@ -21,26 +21,30 @@ export function engineeringWalls(walls) {
 
 // West stair, intermediate landing and upper walk. Coordinates here are
 // world metres so the two paths tie into the mapped junction under E3–E5.
+// Horizontal fit of the two climbs and the break between them at z=-32.
+// Retain the existing door and crossing heights at opposite ends.
 export const rise = 4.24,
   flights = [
-    [350.88, 355.08],
-    [357.16, 361.36],
-  ];
-export const north = -36.74,
-  south = -27.94;
+    [350.921, 355.55],
+    [358.187, 362.759],
+  ],
+  stairCount = 15;
+export const north = -35.477,
+  south = -28.041;
+export const atFlight = (x, z) => x + (z + 32) * 0.0247;
 // The cycle apron is cut into the slope. Keep the front lip on the
 // crossing's surveyed edge, then carry that level back under each hoop.
 export const bikePad = [340.25, 341.225, 343.42, 343.828, 345.777, 347.02].map(
   (x) => {
-    const z = -35.3 + ((x - 338.15) * (north + 35.3)) / 9.5;
+    const z = -35.3 - ((x - 338.15) * 1.44) / 9.5;
     return [x, eastGrade(x, z) - engineeringDatum, z];
   },
 );
 export const bikeWall = -39.061;
 const unit = (t) => Math.max(0, Math.min(1, t));
-export const stairs = (x) =>
+export const stairs = (x, z = -32) =>
   flights.reduce(
-    (sum, [a, b]) => sum + (rise / 2) * unit((x - a) / (b - a)),
+    (sum, [a, b]) => sum + (rise / 2) * unit((x - atFlight(a, z)) / (b - a)),
     0,
   );
 // NRCan ground sections south of the west stair. The paths converge at
@@ -48,13 +52,25 @@ export const stairs = (x) =>
 // [z, toe, lower walk grade, crest, upper walk grade, east retaining edge, path edge]
 export const returnRise = 1.414;
 export const bank = [
-  [south, 355.96, 0.032, 361.36, rise, 365.25, 348.33],
-  [-25.62, 355.916, 0.033, 361.35, 4.122, 365.31, 348.998],
-  [-20, 355.661, 0.277, 361.34, 3.863, 365.43, 350.86],
-  [-15, 355.932, 0.491, 361.32, 3.562, 365.56, 352.41],
-  [-10, 356.82, 0.773, 361.29, 3.221, 365.67, 354.02],
-  [-3.18, 358.68, 1.112, 361.26, 2.743, 365.83, 356.13],
-  [4.98, 359.63, 1.467, 361.21, 2.124, 366.03, 356.99],
+  [
+    south,
+    atFlight(flights[0][0], south),
+    0.038,
+    atFlight(flights[1][1], south),
+    rise,
+    365.218,
+    348.794,
+  ],
+  [-26.066, 351.259, 0.068, 363.009, rise, 365.264, 349.061],
+  [-25.62, 351.367, 0.089, 362.996, 4.218, 365.278, 349.263],
+  [-22.8, 352.461, 0.184, 362.882, 4.062, 365.355, 350.006],
+  [-20, 353.604, 0.289, 362.626, 3.882, 365.429, 350.86],
+  [-15, 354.858, 0.534, 362.184, 3.564, 365.56, 352.41],
+  [-10, 356.034, 0.775, 361.956, 3.221, 365.67, 354.02],
+  [-5, 357.508, 1.067, 361.834, 2.902, 365.787, 355.501],
+  [-3.18, 358.057, 1.154, 362.044, 2.743, 365.83, 356.13],
+  [0, 358.859, 1.31, 362.15, 2.521, 365.907, 356.581],
+  [4.98, 359.624, 1.539, 362.185, 2.124, 366.03, 356.99],
   [8.48, 359.91, 1.544, 361.18, 1.962, 366.09, 357.36],
   [12.79, 360.18, 1.51, 361.215, 1.705, 365.02, 357.615],
   [17.1, 360.42, returnRise, 361.25, returnRise, 363.87, 357.87],
@@ -91,7 +107,8 @@ export function engineeringHeight(x, z, height = 0) {
   return engineeringDatum + westWalk(x, z, base - engineeringDatum);
 }
 function westWalk(x, z, rest) {
-  if (z <= south) return x < 365.4 && x >= flights[0][0] ? stairs(x) : rest;
+  if (z <= south)
+    return x < 365.4 && x >= atFlight(flights[0][0], z) ? stairs(x, z) : rest;
   if (z > 17.1)
     return Math.abs(x - foot(z)) <= 1.71
       ? returnRise * unit((35.26 - z) / 18.16)
@@ -137,8 +154,7 @@ export function engineeringOutside(x, z) {
   if (z < 41 || z > 92 || x < 302.84) return;
   if (x < 328.778 + 0.33 * (z - 62.812))
     return z < 62.63 ? "Engineering 3 · Loading court" : "Engineering 3";
-  if (x < 337.82 + 0.33 * (z - 62.812))
-    return "Ring Road · Engineering 3";
+  if (x < 337.82 + 0.33 * (z - 62.812)) return "Ring Road · Engineering 3";
 }
 
 // Only 2.24 m separates the passage floor from the underside of the

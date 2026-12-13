@@ -220,9 +220,14 @@ def lights():
     for u in [64, 132, 197, 251]:
         for v in [98, 169, 231, 299, 367, 432, 508]:
             yield emitter(u, 7.02, v, 18.521, .163, 1.574)
-    for u in [51, 83, 131, 188, 248, 311, 361, 416]:
+    for u in [131, 188, 248, 311, 361]:
         for v in [575, 654]:
             yield emitter(u, 7.248, v, 9.447, .276, 1.239)
+    for u in [43.1, 82.86]:
+        for v in [562.4, 596.2, 630.4, 665.2]:
+            yield emitter(u, 7.239, v, 4.796, .257, 1.053)
+    for v in [571, 618, 665]:
+        yield emitter(414, 7.283, v, 8.15, .261, 1.12)
     # South corridor and Commons. Their suspended pendants run along
     # the X direction on sheet 02, where the old bays used cross strips.
     def commons(x, z, power=8.41, h=2.822):
