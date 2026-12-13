@@ -1,7 +1,7 @@
 import { validLook } from "./appearance.js";
 // A private room is addressed by an unlisted 128-bit invite. The public room
-// is split into numbered shards. The server assigns the slot and name. No
-// chat, account data or client-supplied display names.
+// is split into numbered shards. The server assigns the slot. Players choose
+// a display name: letters, digits, spaces and . _ ' - only. No chat or accounts.
 export const roomKey = /^[0-9a-f]{32}$/;
 export const publicKey = /^public-([0-9]|[1-5][0-9]|6[0-3])$/;
 export const publicRoom = (shard) => "public-" + shard;
@@ -17,6 +17,13 @@ export const playerNames = [
   "Elm",
   "Willow",
 ];
+export function cleanName(value) {
+  const name = String(value ?? "")
+    .normalize("NFC")
+    .replace(/\s+/g, " ")
+    .trim();
+  return /^[\p{L}\p{M}\p{N} ._'-]{1,16}$/u.test(name) ? name : "";
+}
 export function playerName(id) {
   const base = playerNames[id % playerNames.length];
   return id < playerNames.length

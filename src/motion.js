@@ -172,6 +172,7 @@ export class Player {
       board: null,
       car: null,
       seated: null,
+      tap: null,
       seatFrame: null,
       seatBlend: 0,
       steer: 0,

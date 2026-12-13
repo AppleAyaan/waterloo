@@ -1,0 +1,109 @@
+import { point, cos, sin, heightAt } from "./island.js";
+
+// The two stainless readers face arriving pedestrians. The central
+// machines are back to back, staggered along the length of the platform.
+export const readers = [
+  [6.196, -1],
+  [70.871, 1],
+  [28.032, -1, true],
+  [30.424, 1, true],
+].map(([s, side, machine = false]) => {
+  const [x, z] = point(
+    s + (machine ? 0 : 0.007 * side),
+    machine ? 0.413 * side : 0,
+  );
+  return {
+    machine,
+    x,
+    z,
+    y: heightAt(s) + (machine ? 1.364 : 1.078),
+    nx: (machine ? cos : sin) * side,
+    nz: (machine ? -sin : cos) * side,
+  };
+});
+
+export const tapDuration = 0.94,
+  contactTime = 0.536;
+const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+export const tapWeight = (t) =>
+  ease((t - 0.215) / 0.306) * ease((tapDuration - t) / 0.305);
+
+export function readerAt(p, stops = readers) {
+  if (p.seated || p.board || p.car || p.action || p.tap || p.speed > 3.3)
+    return;
+  let closest,
+    min = 1.44 ** 2;
+  for (const r of stops) {
+    const dx = p.x - r.x,
+      dz = p.z - r.z;
+    const distance = dx * dx + dz * dz;
+    if (distance >= min || Math.abs(p.y - r.y + 1.15) > 0.44) continue;
+    // Keep a prompt on the near side even approaching the angled post
+    // from the edge. Don't offer the machine through its metal cabinet.
+    if (dx * r.nx + dz * r.nz < (r.machine ? 0.24 : -0.08)) continue;
+    min = distance;
+    closest = r;
+  }
+  return closest;
+}
+
+// Walk the last few centimetres, face the reader and bring the right
+// hand to the pad. Validate exactly when the card reaches it. Interrupting
+// the approach by travelling away cannot grant a ride or play a chime.
+export function tapCard(p, reader) {
+  if (!reader || readerAt(p, [reader]) !== reader) return false;
+  const { nx, nz } = reader;
+  const angle = Math.atan2(-nx, -nz);
+  const side = reader.machine ? 0.164 : 0.188;
+  const dist = reader.machine ? 0.535 : 0.537;
+  p.tap = {
+    reader,
+    x: p.x,
+    z: p.z,
+    angle: p.angle,
+    dx: reader.x + nx * dist - nz * side - p.x,
+    dz: reader.z + nz * dist + nx * side - p.z,
+    da: Math.atan2(Math.sin(angle - p.angle), Math.cos(angle - p.angle)),
+    t: 0,
+    span: 0,
+  };
+  const a = p.tap;
+  a.span = Math.max(0.23, Math.hypot(a.dx, a.dz) / 1.9, Math.abs(a.da) / 7);
+  p.waving = p.turn = p.lean = p.speed = p.vx = p.vz = 0;
+  return true;
+}
+
+export function advanceTap(p, dt, ground, accept) {
+  const a = p.tap;
+  if (!a || dt <= 0) return;
+  const old = a.t,
+    x = p.x,
+    z = p.z;
+  a.t += dt;
+  const after = ease(a.t / a.span);
+  p.x = a.x + after * a.dx;
+  p.z = a.z + after * a.dz;
+  if (!a.reader.machine) {
+    // Approaching from the far shoulder can otherwise cut a chord
+    // through the reader. Follow its outside radius with both shoes.
+    const { x, z } = a.reader,
+      dx = p.x - x,
+      dz = p.z - z;
+    const d = Math.hypot(dx, dz);
+    if (d < 0.455 && d > 0) {
+      p.x = x + (dx * 0.455) / d;
+      p.z = z + (dz * 0.455) / d;
+    }
+  }
+  p.y = ground(p.x, p.z);
+  p.angle = a.angle + a.da * after;
+  p.time += dt;
+  const moved = Math.hypot(p.x - x, p.z - z);
+  p.speed = moved / dt;
+  p.change(p.speed > 0.12 ? "walk" : "idle");
+  p.stride = (p.stride + moved / 1.58) % 1;
+  const at = a.span + contactTime - 0.222;
+  if (old < at && a.t >= at) accept(a.reader);
+  if (a.t >= a.span + tapDuration - 0.222) p.tap = null;
+}
+export const tapPhase = (a) => a.t - a.span + 0.222;

@@ -144,3 +144,33 @@ test("ION sit and rise stay planted while the pelvis lowers to the cushion", asy
     previous = hip;
   }
 });
+
+import {
+  readers,
+  tapCard,
+  advanceTap,
+  tapPhase,
+  contactTime,
+} from "../src/ion-fare.js";
+import { groundY } from "../src/motion.js";
+test("All four right hands place a horizontal and a vertical WatCard against the reader", async () => {
+  for (const [name] of actors) {
+    const { player: p, pose, scene } = await actor(name);
+    for (const r of readers) {
+      p.place(r.x + r.nx * 0.91, r.z + r.nz * 0.91, 0.88);
+      assert.ok(tapCard(p, r));
+      while (tapPhase(p.tap) < contactTime) {
+        advanceTap(p, 1 / 120, groundY, () => {});
+        pose(1 / 120);
+      }
+      const centre = scene
+        .getObjectByName("hand_R")
+        .localToWorld(new Vector3(-0.038, 0.146, 0));
+      centre
+        .applyAxisAngle(new Vector3(0, 1, 0), p.angle)
+        .add(new Vector3(p.x, p.y, p.z));
+      const gap = centre.distanceTo(new Vector3(r.x, r.y, r.z));
+      assert.ok(gap < 0.025, name + " gap " + gap);
+    }
+  }
+});

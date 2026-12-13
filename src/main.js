@@ -1,7 +1,9 @@
+import { readerAt, tapCard, advanceTap } from "./ion-fare.js";
 import { lotBLocation } from "./lot-b.js";
 import { garage } from "./garage.js";
 import { actorLibrary } from "./actor-library.js";
-import { actors, actorId, choosePlayer } from "./appearance.js";
+import { actors, actorId, savedProfile, saveProfile } from "./appearance.js";
+import { startScreen } from "./start.js";
 import { mobileGraphics, surfaceScale } from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
@@ -403,9 +405,20 @@ function exitDriver() {
   network.flush?.();
   return world.fleet.leave(p);
 }
+function acceptPass(reader) {
+  p.ionPass = true;
+  world.track.validate(reader);
+  tone(1036, 0.28, 0.046);
+  notify("WatCard accepted · U-Pass");
+}
 function proximity() {
   action = null;
-  if (p.car) {
+  const validator = !interior && readerAt(p);
+  if (p.tap) {
+    // Complete the reach before offering a second interaction.
+  } else if (validator) {
+    offer("Tap WatCard", () => tapCard(p, validator));
+  } else if (p.car) {
     offer(p.speed < 0.45 ? "Exit car" : "Brake", () => {
       if (p.speed >= 0.45) keys.add("autoBrake");
       else if (!exitDriver()) notify("Doors blocked · park in an open space");
@@ -513,7 +526,7 @@ function proximity() {
     $("action").innerHTML = "<kbd>E</kbd>" + label;
     const verb = label.split(" ")[0];
     const use = $("use");
-    use.disabled = !!p.board && (!label || verb === "Brake");
+    use.disabled = !!p.tap || (!!p.board && (!label || verb === "Brake"));
     use.textContent = label
       ? {
           Go: "Exit",
@@ -524,19 +537,48 @@ function proximity() {
           Order: "Order",
           Brake: p.car ? "Stop" : "Ride",
         }[verb] || verb
-      : p.board
-        ? "Ride"
-        : "Wave";
+      : p.tap
+        ? "Tap"
+        : p.board
+          ? "Ride"
+          : "Wave";
     use.classList.toggle("available", !!label && verb !== "Brake");
     use.setAttribute("aria-label", label || use.textContent);
     $("hud").classList.toggle("braking", verb === "Brake");
     $("hud").classList.toggle("driving", !!p.car);
   }
 }
-let nextHand = 1;
+let nextHand = 1,
+  choosing = false,
+  avatar;
+function choose(profile) {
+  choosing = true;
+  document.body.classList.add("choosing");
+  const before = { zoom, pitch };
+  zoom = 3.3;
+  pitch = 0.06;
+  p.angle = yaw;
+  startScreen(
+    profile,
+    (look) => {
+      p.appearance = look;
+      avatar.detail(0, look);
+    },
+    (name, look) => {
+      saveProfile(name, look);
+      choosing = false;
+      document.body.classList.remove("choosing");
+      zoom = before.zoom;
+      pitch = before.pitch;
+      yaw = p.angle + PI;
+      network.join(name);
+    },
+  );
+}
 function punch() {
   if (
     panel.open ||
+    p.tap ||
     davisLift.moving ||
     libraryHall.lift.moving ||
     !startGesture(p, "punch", nextHand)
@@ -559,7 +601,7 @@ function controls() {
     close();
   };
   addEventListener("keydown", (e) => {
-    if (e.repeat) return;
+    if (e.repeat || choosing) return;
     if (panel.open) {
       if (e.code === "KeyM") close();
       return;
@@ -910,6 +952,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) * 0.001);
   last = now;
   if (panel.open || document.hidden) return;
+  if (choosing) avatar.detail(0, p.appearance);
   if (look.x || look.y) {
     yaw -= cameraRate(look.x) * dt * 2.85;
     pitch = clamp(pitch - cameraRate(look.y) * 1.52 * dt, -0.58, 0.98);
@@ -928,6 +971,7 @@ function frame(now) {
     if (!interior) doors.step(p, fixed, network.peers);
     if (libraryHall.lift.moving) libraryHall.lift.advance(p, fixed);
     else if (davisLift.moving) davisLift.advance(p, fixed);
+    else if (p.tap) advanceTap(p, fixed, groundY, acceptPass);
     else if (p.car) world.fleet.step(p, input, fixed);
     else p.step(fixed, input, yaw, active.walls, !!interior);
     if (
@@ -1071,7 +1115,8 @@ async function init() {
       return o;
     });
   const spawn = { x: 265, z: -109.05 };
-  p.appearance = choosePlayer();
+  const profile = savedProfile();
+  p.appearance = profile.look;
   const [geo, campus, student, ...trees] = await Promise.all([
     fetch(asset("/campus.json")).then((r) => r.json()),
     window.DecompressionStream
@@ -1146,7 +1191,8 @@ async function init() {
     world.fleet,
   );
   $("party").onclick = pause;
-  pose = human(scene, cast.make(p.appearance, true), p);
+  avatar = cast.make(p.appearance, true);
+  pose = human(scene, avatar, p);
   walkers = crowd(world.group, cast, p, mobileGraphics);
   wash = bounce(scene);
   cast.bind(wash.register);
@@ -1190,6 +1236,7 @@ async function init() {
   setTimeout(() => $("loading").remove(), 400);
   last = performance.now();
   requestAnimationFrame(frame);
+  choose(profile);
   if (import.meta.env.DEV)
     window.debugGame = {
       Raycaster: T.Raycaster,

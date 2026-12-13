@@ -6,6 +6,7 @@ import { human } from "./people";
 import { Player, clamp, delta } from "./motion";
 import {
   playerName,
+  cleanName,
   publicKey,
   publicRoom,
   roomCapacity,
@@ -59,13 +60,14 @@ export function multiplayer(
     offset = 0,
     count = 0,
     shard = 0,
+    self = "",
     status = "";
   const crowd = () => publicKey.test(room);
   function refresh() {
     const summary =
       slot < 0
         ? status
-        : playerName(slot) +
+        : self +
           " · " +
           (crowd() ? count + " online" : count + " / " + roomCapacity(room));
     badge.hidden = !room;
@@ -75,7 +77,7 @@ export function multiplayer(
       menu.textContent =
         summary +
         (peers.size
-          ? "   ·   " + [...peers.keys()].map(playerName).join(", ")
+          ? "   ·   " + [...peers.values()].map((p) => p.name).join(", ")
           : "");
   }
   function remove(id) {
@@ -130,10 +132,12 @@ export function multiplayer(
   function connect() {
     status = retries ? "Reconnecting…" : "Connecting…";
     refresh();
-    const ws = (socket = new WebSocket("/session?room=" + room));
+    const ws = (socket = new WebSocket(
+      "/session?room=" + room + "&name=" + encodeURIComponent(self),
+    ));
     ws.onmessage = (event) => {
       if (socket !== ws) return;
-      const [id, data, time] = JSON.parse(event.data);
+      const [id, data, time, label] = JSON.parse(event.data);
       if (id === "gesture") {
         const [who, hand] = data,
           peer = peers.get(who);
@@ -168,6 +172,7 @@ export function multiplayer(
       }
       if (id === "hello") {
         slot = data;
+        self = cleanName(label) || self;
         offset = time - performance.now();
         retries = 0;
         refresh();
@@ -182,9 +187,10 @@ export function multiplayer(
       )
         return;
       if (!data) {
+        const name = peers.get(id)?.name;
         remove(id);
         refresh();
-        if (!crowd()) notify(playerName(id) + " left");
+        if (!crowd() && name) notify(name + " left");
         return;
       }
       if (!validSnapshot(data)) return;
@@ -193,14 +199,14 @@ export function multiplayer(
       if (!peer) {
         peer = {
           ...new Player(),
-          name: playerName(id),
+          name: cleanName(time) || playerName(id),
           samples: [],
           zone: null,
         };
         peers.set(id, peer);
         refresh();
         if (!crowd()) notify(peer.name + " joined");
-      }
+      } else if (cleanName(time)) peer.name = cleanName(time);
       if (
         peer.zone !== data[0] ||
         Math.hypot(peer.x - data[1], peer.z - data[2]) > 7 ||
@@ -289,11 +295,18 @@ export function multiplayer(
         const other = new Player();
         const actor = cast.make(a.data[10] ?? id % dyes, range < 14);
         const pose = human(scene, actor, other, []);
-        const tag = nameTag(playerName(id));
-        pose.root.add(tag);
-        pool.set(id, { pose, other, tag, actor });
+        pool.set(id, { pose, other, actor });
       }
-      const { pose, other, tag, actor } = pool.get(id);
+      const rig = pool.get(id);
+      if (rig.label !== p.name) {
+        rig.tag?.removeFromParent();
+        rig.tag?.material.map.dispose();
+        rig.tag?.material.dispose();
+        rig.tag = nameTag(p.name);
+        rig.label = p.name;
+        rig.pose.root.add(rig.tag);
+      }
+      const { pose, other, tag, actor } = rig;
       actor.detail(range, a.data[10] ?? id % dyes);
       p.pose = pose;
       pose.root.visible = true;
@@ -320,6 +333,7 @@ export function multiplayer(
     }
   }
   function menu(button) {
+    if (!room) return;
     const panel = document.getElementById("panel");
     const section = document.createElement("section");
     section.id = "friends";
@@ -366,16 +380,20 @@ export function multiplayer(
     const key = new URLSearchParams(location.hash.slice(1)).get("room");
     return roomKey.test(key) ? key : "";
   };
-  select(invite());
+  function join(name) {
+    self = cleanName(name) || self;
+    if (!room) select(invite());
+  }
   addEventListener("hashchange", () => {
     const key = invite();
-    if (key !== room && (key || !crowd())) select(key);
+    if (room && key !== room && (key || !crowd())) select(key);
   });
   addEventListener("pagehide", disconnect);
   addEventListener("pageshow", () => {
     if (room && !socket) connect();
   });
   return {
+    join,
     tick,
     peers,
     menu,

@@ -11,11 +11,16 @@ export function collectDoors(world, frames) {
     color = new T.Color();
   for (const frame of frames) {
     const { pivot, d } = frame;
-    const id = d.building ?? "MC";
+    const id = (d.building ?? "MC") + (d.storey ? " / " + d.storey : "");
     if (!groups.has(id)) {
       const root = new T.Group();
       root.name = "Doors · " + id;
-      groups.set(id, { root, items: new Map(), bounds: new T.Box3() });
+      groups.set(id, {
+        root,
+        items: new Map(),
+        bounds: new T.Box3(),
+        level: d.storey ? d.y : undefined,
+      });
       world.group.add(root);
     }
     const { root, items, bounds } = groups.get(id);
@@ -105,8 +110,10 @@ export function collectDoors(world, frames) {
   function flush(player) {
     for (const mesh of touched) mesh.instanceMatrix.needsUpdate = true;
     touched.clear();
-    for (const { root, bounds } of groups.values())
-      root.visible = bounds.distanceToPoint(player) < 90;
+    for (const { root, bounds, level } of groups.values())
+      root.visible =
+        (level === undefined || Math.abs(level - player.y) < 2.96) &&
+        bounds.distanceToPoint(player) < 90;
   }
   return { update, flush };
 }

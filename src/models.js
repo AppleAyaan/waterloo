@@ -16,6 +16,41 @@ import { textures } from "./build";
 import { models, baseOf } from "./model-list.js";
 export { models } from "./model-list.js";
 
+// A single truncated tactile dome repeats on both edge colours.
+// The island's UVs span ten studs per 584 mm, including on the ramps.
+let stud;
+function warningStud() {
+  if (stud) return stud;
+  const n = 32;
+  const pixels = new Uint8Array(n * n * 4);
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) / n - 0.5,
+        y = (j + 0.5) / n - 0.5;
+      const radius = Math.hypot(x, y);
+      const incline = radius > 0.108 && radius < 0.201 ? 0.887 : 0;
+      const normal = new T.Vector3(
+        (x / radius) * incline,
+        (y / radius) * incline,
+        1,
+      ).normalize();
+      const k = (j * n + i) * 4;
+      pixels[k] = Math.round(127.5 + 127.5 * normal.x);
+      pixels[k + 1] = Math.round(127.5 + 127.5 * normal.y);
+      pixels[k + 2] = Math.round(127.5 + 127.5 * normal.z);
+      pixels[k + 3] = 255;
+    }
+  stud = new T.DataTexture(pixels, n, n);
+  stud.wrapS = stud.wrapT = T.RepeatWrapping;
+  stud.generateMipmaps = true;
+  stud.minFilter = T.LinearMipmapLinearFilter;
+  stud.magFilter = T.LinearFilter;
+  stud.repeat.set(10, 10);
+  stud.anisotropy = 4;
+  stud.needsUpdate = true;
+  return stud;
+}
+
 export async function loadModels(
   loader,
   catalog = models,
@@ -525,6 +560,20 @@ export async function loadModels(
         if (name === "Skylight frit") {
           o.material = textures.daylight;
         }
+        if (name === "Platform concrete") {
+          o.material = textures.pebbled.clone();
+          o.material.color.setRGB(3.406, 3.227, 3.097);
+          o.material.normalScale.setScalar(0.231);
+        }
+        if (name === "Tactile yellow" || name === "Tactile black") {
+          o.material.normalMap = warningStud();
+          o.material.normalScale.setScalar(0.73);
+        }
+        if (code === "ION" && name === "Heated glazing") {
+          o.material.side = T.DoubleSide;
+          o.material.opacity = 0.234;
+          o.material.envMapIntensity = 0.807;
+        }
         if (name === "Gallery light") o.material.emissive.set(0xffedbf);
         if (
           code === "Plaza" ||
@@ -548,6 +597,7 @@ export async function loadModels(
           "Skylight frit",
           "Engineering skylight",
         ].includes(name);
+        if (code === "ION" && name === "Heated glazing") o.castShadow = false;
         o.receiveShadow = true;
         fixedBounds(o);
         if (hasDistant) visiblePages(o);

@@ -40,25 +40,24 @@ export const studyRooms = [
   ["3E", 41.592, 188.779, 191.43, 190.774],
   ["3F", 41.592, 191.43, 194.11, 193.525],
 ];
-export const gates = [
-  ...[60.62, 63.7].flatMap((x) =>
+const foyerGates = [
+  ...[60.34, 63.98].flatMap((x) =>
     [208.117, 205.371].map((z) => ({
       building: "LIB",
-      kind: "vestibule",
+      kind: "slide",
       x,
       z,
       y: ground,
-      width: 2.002,
-      clear: 1.868,
+      width: 1.8,
+      vestibule: 0,
       angle: 0,
       internal: z < 208,
-      assist: true,
-      swing: 1,
     })),
   ),
   ...studyRooms.map(([name, x, , , z]) => ({
     building: "LIB",
     kind: "study",
+    storey: 3,
     name,
     x,
     z,
@@ -122,6 +121,74 @@ export const wells = [
     top: 3,
   },
 ];
+// Each landing in the guide has its own enclosure. The main floor has
+// inward pairs on the lobby side. Elsewhere the two slots open separately
+// on opposite sides of the landing. The short front stair changes its
+// entrance on all three floors and is open to the main floor.
+export function landingFront(n, k) {
+  if (k === 2) return n === 1 ? 201.634 : wells[k].front;
+  if (n === 2) return k === 0 ? 185.278 : 185.311;
+  return n === 1 ? 186.656 : 186.689;
+}
+function landingOpening(n, k, side, z, pair = false) {
+  const w = wells[k];
+  return {
+    building: "LIB",
+    kind: "stairs",
+    internal: true,
+    storey: n,
+    well: k,
+    side,
+    y: levels[n],
+    x: side ? w.x + side * 2.078 : 67.898,
+    z,
+    angle: side ? (side * Math.PI) / 2 : Math.PI,
+    swing: -1,
+    hinge: side || 1,
+    single: !pair,
+    width: pair ? 1.944 : 1.017,
+    clear: pair ? 1.83 : 0.905,
+  };
+}
+export const stairEntries = [
+  landingOpening(1, 0, -1, 187.315),
+  landingOpening(1, 0, 1, 187.315),
+  landingOpening(1, 1, -1, 187.315),
+  landingOpening(1, 1, 1, 187.315),
+  landingOpening(1, 2, -1, 202.789, true),
+  landingOpening(2, 0, 1, 186.657, true),
+  landingOpening(2, 1, -1, 186.657, true),
+  landingOpening(3, 2, 0, 202.278, true),
+  ...[3, 6, 7, 8, 9, 10].flatMap((n) => [
+    landingOpening(n, 0, -1, 187.343),
+    landingOpening(n, 0, 1, 187.343),
+    landingOpening(n, 1, -1, 187.343),
+    landingOpening(n, 1, 1, 187.343),
+  ]),
+];
+// Sixth is a walk-in slot in the curved front. Ten has a second
+// room behind a west-facing leaf and a step in the corridor wall.
+export const towerStudyDoors = [
+  ...[7, 8, 9].map((n) => [n + "A", n, 57.81, 184.765, 0]),
+  ["10A", 10, 57.766, 184.468, 0],
+  ["10B", 10, 60.821, 186.237, -Math.PI / 2],
+].map(([name, storey, x, z, angle]) => ({
+  building: "LIB",
+  kind: "study",
+  internal: true,
+  single: true,
+  name,
+  storey,
+  x,
+  z,
+  angle,
+  y: levels[storey],
+  width: 0.982,
+  clear: 0.872,
+  swing: -1,
+  hinge: -1,
+}));
+export const gates = [...foyerGates, ...stairEntries, ...towerStudyDoors];
 export const stairRuns = wells.map((w) => {
   const turns = [];
   for (let n = 1; n < w.top; n++) {
@@ -207,11 +274,14 @@ export function libraryLocation(x, z, y) {
   const n = closestFloor(y);
   if (n === 2 && (x < 40.94 || x > 83.38 || z < 168.4 || z > 210.84)) return;
   if (n === 2 && x > 57.976 && x < 66.344 && z > 208.117) return;
-  const k = inWell(x, z);
+  const k = wells.findIndex(
+    (w, i) => Math.abs(x - w.x) < 2.078 && z >= landingFront(n, i) && z < w.end,
+  );
   if (k >= 0 && (k !== 2 || n <= 3)) return "DP · Stairs · " + n;
   if (n === 1) {
     if (x > 68.139 && z < 186.42) return "DP · Microforms";
-    if (z > 205.331) return "DP · Special Collections & Archives";
+    if (z > 203.05 && x > 60.19 && x < 66.36)
+      return "DP · Special Collections & Archives";
   }
   if (n === 2) {
     if (x > 67.175 && z > 194.11 && z < 201.78) return "DP · Browsers Café";
@@ -232,6 +302,25 @@ export function libraryLocation(x, z, y) {
     }
     if (x < 49.38 && z < 195.612) return "DP · Government Publications";
   }
+  if (
+    n === 6 &&
+    x > 57.034 &&
+    x < 61.721 &&
+    z > 182.624 &&
+    z < 186.54 &&
+    z < 186.54 - 0.337 * Math.max(0, x - 59.06) ** 2
+  )
+    return "DP · James & Elise Devitt Study Room";
+  if (
+    n >= 7 &&
+    x > 57.034 &&
+    x < 61.721 &&
+    z > 182.624 &&
+    z < (n === 10 ? 185.703 : 184.765)
+  )
+    return "DP · Study room " + n + "A";
+  if (n === 10 && x > 60.821 && x < 65.676 && z > 184.466 && z < 186.776)
+    return "DP · Study room 10B";
   if (n === 7 && x > 67.51 && x < 70.433 && z > 188 && z < 193.865)
     return "DP · Reflection Space";
   return "DP · " + n + " · " + directory[n];

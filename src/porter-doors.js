@@ -1,30 +1,231 @@
 import { Build, PI, textures as t } from "./build";
-import { hingedLeaves, rail, hinges } from "./door-joinery";
-import { fullLight, insetFrame, maple, panicPair } from "./door-panels";
+import { hingedLeaves, rail, hinges, pane, vinyl } from "./door-joinery";
+import { insetFrame, maple, flushPanel, panelSection } from "./door-panels";
 import { handle } from "./interior-jambs";
 
 const satin = 0xc5c4bf,
   bronze = 0x433c3b;
-function terrace(side, w, powered) {
-  const b = fullLight(side, w, 2.151, {
-    stile: 0.097,
-    foot: 0.146,
-    top: 0.117,
-    sill: 0.029,
-    colour: satin,
-    glass: t.insideGlass,
-    label: powered && side === 1,
+// Arts' walkthrough at 2:44 shows the west bank before, during and
+// after a complete opening cycle. Each screen has its own sensor.
+const frost = 0xe1ded3;
+let automatic, alerts, hours;
+function marks() {
+  automatic ??= vinyl(192, 48, (g, w, h) => {
+    g.fillStyle = "#fbf9ec";
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = "#ad3028";
+    g.fillRect(30, 6, 132, 36);
+    g.beginPath();
+    g.moveTo(4, 24);
+    g.lineTo(26, 4);
+    g.lineTo(26, 44);
+    g.moveTo(188, 24);
+    g.lineTo(166, 4);
+    g.lineTo(166, 44);
+    g.fill();
+    g.fillStyle = "#fff7df";
+    g.font = "bold 15px Arial";
+    g.textAlign = "center";
+    g.fillText("AUTOMATIC SLIDING DOOR", 96, 29, 121);
   });
-  // The cross rail carries right through the adjacent fixed lights.
-  rail(b, (-side * w) / 2, 1.02, 0, w - 0.194, 0.123, 0.052, satin);
-  panicPair(b, w, side);
-  return b.finish();
+  alerts ??= vinyl(108, 192, (g) => {
+    g.fillStyle = "#f3eee5";
+    g.fillRect(55, 2, 51, 85);
+    g.strokeStyle = "#a41e1d";
+    g.lineWidth = 4;
+    g.beginPath();
+    g.arc(80, 27, 19, 0, PI * 2);
+    g.moveTo(66, 13);
+    g.lineTo(94, 41);
+    g.stroke();
+    g.fillStyle = "#4a4b49";
+    g.fillRect(67, 29, 24, 4);
+    g.font = "bold 10px Arial";
+    g.textAlign = "center";
+    g.fillText("SMOKE FREE", 80, 67, 43);
+    g.fillStyle = "#e0a535";
+    g.fillRect(3, 162, 103, 28);
+    g.fillStyle = "#1c1e19";
+    g.font = "bold 14px Arial";
+    g.fillText("CAUTION", 54, 181);
+  });
+  hours ??= vinyl(164, 192, (g) => {
+    g.fillStyle = "#f6f2e8";
+    g.fillRect(5, 3, 117, 85);
+    g.fillRect(3, 104, 89, 57);
+    g.fillStyle = "#383639";
+    g.fillRect(9, 7, 109, 17);
+    g.fillRect(7, 108, 81, 14);
+    g.fillStyle = "#efefef";
+    g.font = "bold 11px Arial";
+    g.textAlign = "center";
+    g.fillText("Dana Porter Library", 63, 19, 97);
+    g.fillText("CAUTION", 47, 119, 74);
+    g.fillStyle = "#995751";
+    g.fillText("LIBRARY HOURS", 63, 41, 86);
+    g.fillStyle = "#696365";
+    g.fillRect(24, 50, 78, 3);
+    g.fillRect(31, 59, 64, 3);
+    g.fillStyle = "#e5b43d";
+    g.beginPath();
+    g.moveTo(28, 126);
+    g.lineTo(42, 154);
+    g.lineTo(14, 154);
+    g.fill();
+    g.fillStyle = "#333a33";
+    g.fillText("!", 28, 149);
+    g.fillStyle = "#d9ede6";
+    g.fillRect(100, 128, 60, 61);
+    g.fillStyle = "#384b49";
+    g.fillText("NO BIKES", 130, 162, 51);
+  });
 }
 
+function welcome(b) {
+  b.panel(-1.35, 1.035, -0.059, 0.643, 1.793, 0, (g, w, h) => {
+    const text = (
+      s,
+      x,
+      y,
+      size,
+      ink = "#f4f0e5",
+      weight = 700,
+      align = "left",
+    ) => {
+      g.fillStyle = ink;
+      g.font = weight + " " + size * h + "px Arial";
+      g.textAlign = align;
+      g.fillText(s, x * w, y * h, 0.856 * w);
+    };
+    g.fillStyle = "#f5c02d";
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = "#1e2530";
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(w, 0);
+    g.lineTo(w, h * 0.221);
+    g.lineTo(0, h * 0.364);
+    g.fill();
+    g.fillRect(0, h * 0.845, w, h * 0.155);
+    g.fillRect(w * 0.066, h * 0.605, w * 0.54, h * 0.044);
+    text("Welcome", 0.108, 0.098, 0.055);
+    text("to the", 0.108, 0.153, 0.055);
+    text("Library!", 0.108, 0.208, 0.055);
+    for (const [j, line] of [
+      "Your partner in",
+      "anywhere, anytime",
+      "learning and research.",
+    ].entries())
+      text(line, 0.923, 0.364 + 0.033 * j, 0.026, "#37392b", 500, "right");
+    text("Connect with us", 0.094, 0.636, 0.021);
+    text("uwaterloo.ca/library", 0.88, 0.704, 0.02, "#453e27", 500, "right");
+    text("@UWLibrary", 0.88, 0.789, 0.021, "#453e27", 500, "right");
+    text("UNIVERSITY OF", 0.5, 0.919, 0.015, "#eeeae8", 700, "center");
+    text("WATERLOO", 0.5, 0.944, 0.027, "#eeeae8", 700, "center");
+  });
+}
+
+function terrace(pivot, d) {
+  marks();
+  const leaves = [],
+    frame = new Build(Infinity),
+    w = d.width / 2 - 0.003;
+  const west = !d.internal && d.x < 62.16;
+  for (const side of [-1, 1]) {
+    const x = side * 1.35;
+    for (const k of [-1, 1])
+      rail(frame, x + k * 0.398, 1.07, -0.093, 0.104, 2.14, 0.061, frost);
+    for (const [y, h] of [
+      [0.079, 0.158],
+      [1.028, 0.104],
+      [2.031, 0.218],
+    ])
+      rail(frame, x, y, -0.093, 0.692, h, 0.063, frost);
+    if (west && side === -1) {
+      frame.box(x, 1.03, -0.103, 0.697, 1.857, 0.048, 0xe4e1d9);
+      welcome(frame);
+    } else {
+      pane(frame, x, 1.045, -0.093, 0.692, 1.782, t.insideGlass);
+      if (!d.internal && (side === 1) === west)
+        pane(frame, x, 1.31, -0.084, 0.346, 0.404, hours);
+    }
+    const leaf = new Build(Infinity),
+      meeting = -side * (w / 2 - 0.061);
+    rail(leaf, meeting, 1.072, 0, 0.122, 2.108, 0.058, frost);
+    rail(leaf, side * (w / 2 - 0.021), 1.072, 0, 0.042, 2.108, 0.058, frost);
+    const centre = side * 0.04;
+    for (const [y, h] of [
+      [0.084, 0.132],
+      [1.028, 0.105],
+      [2.019, 0.214],
+    ])
+      rail(leaf, centre, y, 0, w - 0.164, h, 0.057, frost);
+    pane(leaf, centre, 1.045, 0, w - 0.164, 1.778, t.insideGlass);
+    pane(leaf, centre, 1.548, 0.009, 0.303, 0.076, automatic);
+    if (side === -1) {
+      leaf.pole(
+        meeting + 0.028,
+        0.867,
+        0,
+        0.041,
+        0.068,
+        0xb2b3b1,
+        0,
+        PI / 2,
+        0,
+        t.zinc,
+      );
+      if (!d.internal)
+        pane(leaf, meeting - 0.203, 1.333, 0.012, 0.246, 0.449, alerts);
+    }
+    leaf.box(-side * (w / 2 - 0.001), 1.074, 0, 0.006, 2.092, 0.041, 0x272421);
+    const group = leaf.finish();
+    group.position.set(side * (w / 2 + 0.003), 0, 0);
+    pivot.add(group);
+    leaves.push([group, side, { width: w, bank: 0, depth: 0, slide: 0.795 }]);
+  }
+  frame.box(0, 0.009, 0, 3.599, 0.017, 0.212, 0x858980, 0, 0, 0, t.zinc);
+  frame.box(0, 2.212, -0.022, 3.6, 0.149, 0.247, frost);
+  frame.box(0, 2.138, 0.026, 1.801, 0.016, 0.128, 0x514d48);
+  for (const s of [-1, 1]) {
+    frame.box(0, 2.189, -0.022 + s * 0.146, 0.263, 0.066, 0.06, 0x262a2f);
+    frame.box(0, 2.192, -0.022 + s * 0.178, 0.069, 0.024, 0.012, 0x657071);
+  }
+  pivot.add(frame.finish());
+  return leaves;
+}
+
+const stairLight = panelSection(0.556, 0.742, 0.527, 0.887);
 function panel(side, w, d) {
   const b = new Build(Infinity);
   const x = (-side * w) / 2;
-  b.box(x, 1.051, 0, w, 2.074, 0.047, 0x85412f, 0, 0, 0, maple());
+  if (d.kind === "stairs") {
+    flushPanel(
+      b,
+      side,
+      w,
+      0.014,
+      2.088,
+      stairLight,
+      0xb68155,
+      maple(),
+      0x70655d,
+    );
+    for (const s of [-1, 1])
+      b.box(
+        x,
+        0.11,
+        s * 0.026,
+        w - 0.018,
+        0.171,
+        0.009,
+        0x97938a,
+        0,
+        0,
+        0,
+        t.zinc,
+      );
+  } else b.box(x, 1.051, 0, w, 2.074, 0.047, 0x85412f, 0, 0, 0, maple());
   const spindle = -side * (w - 0.071);
   for (const f of [-1, 1])
     handle(b, spindle, 0.982, 0.029 * f, f === 1 ? 0 : PI, side * f);
@@ -34,16 +235,9 @@ function panel(side, w, d) {
 }
 
 export function porterDoors(pivot, d) {
+  if (d.kind === "slide") return terrace(pivot, d);
   const b = new Build(Infinity);
-  const outside = d.kind === "vestibule";
-  const high = outside ? 2.151 : 2.095;
-  insetFrame(b, d, {
-    high,
-    crown: high + 0.085,
-    colour: outside ? satin : bronze,
-  });
+  insetFrame(b, d, { high: 2.095, crown: 2.18, colour: bronze });
   pivot.add(b.finish());
-  return hingedLeaves(pivot, d, d, (s, w) =>
-    outside ? terrace(s, w, d.assist) : panel(s, w, d),
-  );
+  return hingedLeaves(pivot, d, d, (s, w) => panel(s, w, d));
 }

@@ -18,17 +18,21 @@ export function randomLook(previous = -1, random = Math.random) {
   return id * dyes + Math.floor(random() * dyes);
 }
 
-export function choosePlayer() {
-  let previous = -1;
+export function savedProfile() {
+  let name = "",
+    look = null;
   try {
-    const value = sessionStorage.getItem("lastCharacter");
-    if (value !== null) previous = Number(value);
+    name = localStorage.getItem("playerName") ?? "";
+    look = localStorage.getItem("playerLook");
   } catch {}
-  const choice = randomLook(previous);
+  look = look === null ? NaN : Number(look);
+  return { name, look: validLook(look) ? look : randomLook() };
+}
+export function saveProfile(name, look) {
   try {
-    sessionStorage.setItem("lastCharacter", String(choice));
+    localStorage.setItem("playerName", name);
+    localStorage.setItem("playerLook", String(look));
   } catch {}
-  return choice;
 }
 
 // Never make two neighbours in a group wear the same look. Keep each

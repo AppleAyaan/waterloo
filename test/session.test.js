@@ -8,6 +8,7 @@ import {
   publicRoom,
   roomCapacity,
   playerName,
+  cleanName,
   inSight,
   validDoorRequest,
 } from "../src/session.js";
@@ -28,6 +29,21 @@ test("public shards are numbered and hold more players than private rooms", () =
   assert.equal(names.size, 100);
   assert.equal(playerName(0), "Maple");
   assert.equal(playerName(8), "Maple 2");
+});
+test("display names are short plain text", () => {
+  assert.equal(cleanName("  Alex   Kim "), "Alex Kim");
+  assert.equal(cleanName("Zoë O'Neil"), "Zoë O'Neil");
+  assert.equal(cleanName("李明"), "李明");
+  for (const bad of [
+    "",
+    "   ",
+    "<b>x</b>",
+    "a".repeat(17),
+    "hi\u0000",
+    null,
+    42 + "&",
+  ])
+    assert.equal(cleanName(bad), "");
 });
 test("players see others only in the same zone and nearby", () => {
   const p = new Player();

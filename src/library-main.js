@@ -1,3 +1,4 @@
+import { serviceFront } from "./porter-fixed";
 import { pane } from "./door-joinery";
 import { PI, textures as t } from "./build";
 import { axes } from "./plan";
@@ -8,7 +9,6 @@ import {
   taskLight,
   studyChair,
   desk,
-  closedBay,
 } from "./student-room";
 import { monitor, carrel } from "./library-stacks";
 import { range } from "./bookcase";
@@ -41,31 +41,18 @@ function vestibule(b, h) {
     cx = 62.16,
     mid = 205.371,
     outer = 208.117;
-  // Two recessed leaves per side. One narrow centre light and a wider
-  // side light on either side continue down to separate kick rails.
+  // The filmed sliding banks park over their matching fixed panes.
+  // Each screen is independent of the other across the recessed mat.
   for (const z of [outer, mid]) {
-    for (const [lo, hi] of [
-      [57.976, 59.619],
-      [61.621, 62.699],
-      [64.701, 66.344],
-    ]) {
-      const x = (lo + hi) / 2,
-        w = hi - lo;
-      b.walls.add([lo, z], [hi, z], 0.05);
-      pane(b, x, 1.166, z, w, 2.14, t.insideGlass);
-      for (const [y, height] of [
-        [0.088, 0.176],
-        [1.02, 0.087],
-      ])
-        b.box(x, y, z, w, height, 0.105, metal);
-      b.box(x, 2.1935, z, w, 0.085, 0.136, metal);
-    }
-    // The operator heads sit against the continuous overlight rail.
-    b.box(cx, 2.311, z, 8.368, 0.15, 0.158, metal);
-    b.box(cx, 2.253, z + 0.085, 8.345, 0.016, 0.017, 0x747576);
-    pane(b, cx, (h + 2.386) / 2, z, 8.368, h - 2.386, t.insideGlass);
-    for (const x of [59.653, 60.62, 61.587, 62.733, 63.7, 64.667])
-      b.box(x, (h + 2.386) / 2, z, 0.063, h - 2.386, 0.138, metal);
+    b.walls.add([57.976, z], [59.44, z], 0.073);
+    b.walls.add([61.24, z], [63.08, z], 0.073);
+    b.walls.add([64.88, z], [66.344, z], 0.073);
+    for (const x of [58.258, 66.062])
+      b.box(x, h / 2, z, 0.564, h, 0.235, 0xd5d2c6);
+    b.box(cx, 1.144, z, 0.04, 2.288, 0.148, metal);
+    pane(b, cx, (h + 2.286) / 2, z, 7.24, h - 2.286, t.insideGlass, 0xabbdac);
+    for (const x of [58.569, 59.44, 61.24, 62.16, 63.08, 64.88, 65.751])
+      b.box(x, (h + 2.286) / 2, z, 0.063, h - 2.286, 0.138, metal);
     if (z === mid) {
       b.box(cx, 2.68, z - 0.112, 0.578, 0.301, 0.084, 0x284a40);
       b.sign(cx, 2.68, z - 0.161, 0.532, 0.267, PI, "EXIT", "#197346");
@@ -558,12 +545,10 @@ function eastReading(b, h) {
       0.113 * i,
     );
   }
-  partition(b, [67.671, 185.311], [74.703, 185.311], h);
-  partition(b, [74.703, 185.311], [74.703, 186.791], h);
+  partition(b, [67.671, 185.311], [70.45, 185.311], h);
   partition(b, [67.706, 188.037], [70.536, 188.037], h);
   partition(b, [67.706, 188.037], [67.706, 189.827], h);
   partition(b, [67.706, 189.827], [70.541, 189.827], h);
-  closedBay(b, 69.233, 188.037, 1.05, PI, "");
   range(b, 69.111, 190.332, 2.248, 0, 3);
   b.sign(69.123, 1.1, 190.674, 1.561, 0.217, 0, "Indigenous Reads", violet);
   copier(b, 69.809, 191.571, -PI / 2);
@@ -637,16 +622,16 @@ export function foyer(b, world, h) {
   welcome(b, h);
   browsers(b, world);
   wall(40.937, 193.796, 49.647, 193.796);
-  wall(49.647, 193.796, 49.647, 176.804);
+  wall(49.647, 185.278, 49.647, 176.804);
   wall(49.647, 176.804, 61.28, 176.804);
   wall(61.28, 168.401, 61.28, 176.804);
-  wall(49.647, 179.389, 66.46, 179.389);
+  serviceFront(b, h, 0, 179.389, 49.647, 66.46, [[51.17, 1.04]]);
   wall(66.46, 179.389, 66.46, 176.801);
   wall(61.28, 176.804, 66.883, 176.804);
   wall(68.168, 176.804, 70.166, 176.804);
   wall(70.166, 176.804, 70.166, 168.404);
-  wall(49.647, 185.278, 56.429, 185.278);
-  wall(56.429, 185.278, 56.429, 181.126);
+  wall(53.87, 185.278, 56.429, 185.278);
+  serviceFront(b, h, PI / 2, 56.429, 181.126, 185.278, [[182.711, 1.038]]);
   wall(56.429, 181.126, 49.647, 181.126);
   // The mural is continuous. Both ends meet dark glazed clerestories.
   for (const x of [56.212, 66.087]) {
@@ -659,9 +644,6 @@ export function foyer(b, world, h) {
       b.box(x, y, 179.616, 0.972, 0.373, 0.045, 0x656a68);
   }
   b.box(61.135, 3.648, 179.486, 9.585, 0.391, 0.121, 0x9e402c);
-  closedBay(b, 53.7, 185.278, 1.007, 0, "");
-  closedBay(b, 56.429, 182.711, 1.038, PI / 2, "");
-  closedBay(b, 51.17, 179.389, 1.04, 0, "");
   b.sign(
     53.728,
     1.579,
@@ -685,9 +667,11 @@ export function foyer(b, world, h) {
   b.box(68.135, (2.416 + h) / 2, 176.803, 3.955, h - 2.416, 0.14, chalk);
   computers(b, 69.419, 172.421, 3.767, -PI / 2, 2);
   desk(b, 65.939, 172.473, 2.009, PI / 2, 2);
-  partition(b, [63.983, 168.44], [63.983, 176.793], h);
-  for (const z of [171.979, 174.083, 175.98])
-    closedBay(b, 63.983, z, 0.889, PI / 2, "");
+  serviceFront(b, h, PI / 2, 63.983, 168.44, 176.793, [
+    [171.979, 0.948],
+    [174.083, 0.948, 1],
+    [175.98, 0.948],
+  ]);
   for (const x of [56.39, 67.694]) {
     b.box(x, h / 2, 185.236, 0.473, h, 0.477, chalk);
     b.walls.rect(x, 185.236, 0.473, 0.477);

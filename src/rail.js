@@ -1,5 +1,5 @@
 import { eastGrade } from "./east-grade.js";
-import { fitTrack } from "./island.js";
+import { fitTrack, location, boardingCentre } from "./island.js";
 import { CatmullRomCurve3, Vector3 } from "three";
 export const wheelbase = 6.04;
 
@@ -43,10 +43,15 @@ export function railLine(ways, offset) {
       (d - distance[lo]) / (distance[hi] - distance[lo]),
     );
   }
+  // A common longitudinal datum, independent of the sampling table
+  // and the stagger in world Z between the two platform edges.
+  const edge = table.findIndex((p) => p.z >= -134);
+  const q = table[edge];
+  const station = distance[edge] + boardingCentre - location(q.x, q.z)[0];
   return {
     sample,
     length: distance[n],
-    station: distance[table.findIndex((p) => p.z >= -126.79)],
+    station,
   };
 }
 export function articulated(line) {
