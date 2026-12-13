@@ -4,6 +4,7 @@ import { laneCycles, museumLaneGrade } from "./museum-lane-grade.js";
 import { physicsBikePoses } from "./physics-court.js";
 import { physicsGrade } from "./physics-grade.js";
 import { southPlanting } from "./south-trees.js";
+import { bauerBays } from "./bauer-parking.js";
 import { uwpBays } from "./uwp-parking.js";
 import { southBays } from "./south-parking.js";
 import { northBays } from "./north-bays.js";
@@ -437,6 +438,9 @@ export function dress(world, models) {
     vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
   );
   uwpBays().forEach((p, i) =>
+    vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
+  );
+  bauerBays().forEach((p, i) =>
     vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
   );
   world.fleet.finish();

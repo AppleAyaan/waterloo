@@ -65,6 +65,10 @@ export function parkName(x, z) {
   if (x > 600 && z > 945 && z < 1188) return "Waterloo Park · Silver Lake";
   if (x > 936 && x < 993 && z > 895 && z < 949)
     return "Waterloo Park · Victorian Gardens";
+  if (x > 443 && x < 467 && z > 902 && z < 953)
+    return "Waterloo Park · Harvest Tables";
+  if (x > 526 && x < 575 && z > 907 && z < 990)
+    return "Waterloo Park · Bauer Lot";
   if (x > 467 && x < 516 && z > 892 && z < 922)
     return "Waterloo Park · Splash pad";
   if (x > 476 && x < 516 && z >= 922 && z < 967)

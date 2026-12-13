@@ -6,6 +6,11 @@ import { waterSurface, creekTime } from "./water-surface.js";
 // Existing scanned materials use metre repeats. The GLBs contain no
 // duplicate texture images, only metres divided by the capture width.
 const palette = {
+  "artificial grass": ["grass", 0.43, 0.856, 0.858, 0.27],
+  "wet apron": ["road", 0.591, 0.691, 0.847, 0.141],
+  "buff edging": ["stone", 1.486, 0.972, 0.692, 0.308],
+  "shade cloth": ["road", 0.61, 0.59, 0.528, 0.13],
+  hardscape: ["road", 0.86, 0.893, 0.95, 0.19],
   "ball dirt": ["ballast", 3.24, 2.17, 1.68, 0.14],
   "green clay": ["road", 0.79, 1.19, 0.97, 0.19],
   "ivory block": ["stone", 1.853, 1.786, 1.421, 0.211],
@@ -70,6 +75,12 @@ export function finishPark(o, name, t) {
     m.name = name;
     m.color.setRGB(r, g, b);
     if (m.normalMap) m.normalScale.setScalar(strength);
+    if (kind === "shade cloth") m.side = T.DoubleSide;
+    if (kind === "wet apron") {
+      m.envMap = t.windows.envMap;
+      m.envMapIntensity = 0.89;
+      m.roughness = 0.287;
+    }
     if (kind === "granite") m.roughness = 0.29;
     if (kind === "weathered steel") {
       m.metalness = 0.26;
@@ -107,23 +118,40 @@ export function finishPark(o, name, t) {
 // Water rises from individual nozzles. A droplet follows a parabola
 // back to the surface. No per-frame CPU updates or extra render passes.
 export function silverFountains(group) {
-  const p = [],
-    v = [];
+  const sprays = (name) => {
+    const p = [],
+      v = [];
+    const spray = (x, y, z, h, r, n) => {
+      for (let i = 0; i < n; i++) {
+        p.push(x, y, z);
+        v.push(
+          i / n,
+          Math.sqrt((8 * h) / 9.81) * (0.83 + 0.17 * Math.sin(i * 3.851)),
+          i * 2.3999,
+          r,
+        );
+      }
+    };
+    return { spray, add: () => drawJets(group, name, p, v) };
+  };
+  // The splash pad sits 400 m away. Give it its own culling bounds.
+  const pad = sprays("Bauer splash pad");
+  pad.spray(490.79, -8.063, 903.56, 0.56, 0.24, 26);
+  pad.spray(498.3, -8.147, 910.63, 0.394, 0.34, 19);
+  pad.spray(501.92, -8.229, 905.87, 1.137, 0.332, 37);
+  pad.spray(503.42, -8.15, 913.9, 0.91, 0.22, 32);
+  pad.spray(493.7, -8.096, 911.73, 0.47, 0.29, 22);
+  pad.spray(506.47, -8.187, 912.63, 0.68, 0.203, 32);
+  pad.spray(505.11, -8.303, 901.93, 0.54, 0.24, 26);
+  pad.add();
+  const lake = sprays("Silver Lake fountain jets");
   const cx = 889.77,
     cz = 970.1,
     a = Math.atan2(4.75, 36.8);
   const jet = (u, y, z, h, r, n) => {
     const x = cx + u * Math.cos(a) + z * Math.sin(a);
     const d = cz - u * Math.sin(a) + z * Math.cos(a);
-    for (let i = 0; i < n; i++) {
-      p.push(x, y, d);
-      v.push(
-        i / n,
-        Math.sqrt((8 * h) / 9.81) * (0.83 + 0.17 * Math.sin(i * 3.851)),
-        i * 2.3999,
-        r,
-      );
-    }
+    lake.spray(x, y, d, h, r, n);
   };
   for (let i = 0; i < 7; i++) {
     const t = (i * 2 * Math.PI) / 7;
@@ -138,6 +166,9 @@ export function silverFountains(group) {
     const y = z < 9 ? -7.26 : z < 14 ? -7.88 : -8.49;
     for (let i = -2; i <= 2; i++) jet(i * 0.36, y, z, 0.112, 0.266, 12);
   }
+  lake.add();
+}
+function drawJets(group, name, p, v) {
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute(p, 3));
   geometry.setAttribute("flight", new T.Float32BufferAttribute(v, 4));
@@ -168,6 +199,6 @@ export function silverFountains(group) {
     );
   };
   const jets = new T.Points(geometry, material);
-  jets.name = "Silver Lake fountain jets";
+  jets.name = name;
   group.add(jets);
 }
