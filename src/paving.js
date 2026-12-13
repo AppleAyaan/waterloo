@@ -1,5 +1,5 @@
 import { alleyCut } from "./plaza-grade.js";
-import { couttsCut } from "./coutts-grade.js";
+import { engineeringCuts, e2Limit } from "./e2-grade.js";
 import { phoOutline } from "./pho-floor.js";
 import {
   eastGrade,
@@ -76,7 +76,21 @@ const pavilionCuts = [
     return ([a, c]) => (u - x) * (c - z) - (v - z) * (a - x);
   }),
 );
-export function gradeFace(b, p, material, uv, index) {
+export function gradeFace(b, p, material, uv, index, terrain = false) {
+  // The Engineering courts take over from the first whole transect
+  // south of E3. Clip both triangles at the same x station to preserve
+  // the original bank height and texture coordinates along the join.
+  if (terrain && p.every(([, , z]) => z >= e2Limit[1]) && p.some(([x]) => x < e2Limit[0])) {
+    if (p.every(([x]) => x <= e2Limit[0])) return;
+    for (let i = 0; i < index.length; i += 3) {
+      const tri = index.slice(i, i + 3).map((k) => p[k]);
+      const [q] = halves(tri, ([x]) => x - e2Limit[0]);
+      if (q.length >= 3)
+        b.face(q, material, q.map(([x, , z]) => [x, z]),
+          q.length === 3 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3]);
+    }
+    return;
+  }
   if (
     p.every(([x]) => x < 387) ||
     p.every(([x]) => x > 415) ||
@@ -144,16 +158,17 @@ export function drape(b, points, h, m, cut, clipped = false) {
     maxX = Math.max(...points.map((p) => p[0]));
   const minZ = Math.min(...points.map((p) => p[1])),
     maxZ = Math.max(...points.map((p) => p[1]));
-  if (
-    maxX > couttsCut[0][0] + 1e-7 &&
-    minX < couttsCut[2][0] - 1e-7 &&
-    maxZ > couttsCut[0][1] + 1e-7 &&
-    minZ < couttsCut[2][1] - 1e-7
-  ) {
-    // The lecture court has its own continuous pavement and stair wells.
-    for (const patch of outsideCut(points, couttsCut))
-      drape(b, patch, h, m, undefined, clipped);
-    return;
+  for (const cut of engineeringCuts) {
+    if (
+      maxX > cut[0][0] + 1e-7 &&
+      minX < cut[2][0] - 1e-7 &&
+      maxZ > cut[0][1] + 1e-7 &&
+      minZ < cut[2][1] - 1e-7
+    ) {
+      for (const patch of outsideCut(points, cut))
+        drape(b, patch, h, m, undefined, clipped);
+      return;
+    }
   }
   if (
     !clipped &&

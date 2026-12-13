@@ -7,11 +7,11 @@ import { actorLibrary, loadRig } from "./actor-library.js";
 import { loadMoves } from "./moves.js";
 import { savedProfile, saveProfile } from "./appearance.js";
 import { startScreen } from "./start.js";
-import { mobileGraphics, surfaceScale } from "./render-budget.js";
+import { inDetailRange, mobileGraphics, surfaceScale } from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
 import { shopAt } from "./plaza-floor.js";
-import { engineeringLocation } from "./engineering";
+import { engineeringCeiling, engineeringLocation } from "./engineering";
 import { furnitureDetail } from "./detail";
 import { trackOcclusion } from "./occlusion";
 import { installLibrary } from "./library";
@@ -1025,7 +1025,12 @@ function view(dt, now) {
   )
     camera.position.y = Math.min(camera.position.y, p.y + 2.161);
   if (!interior && engineeringLocation(p.x, p.z, p.y)) {
-    camera.position.y = Math.min(camera.position.y, p.y + 2.414);
+    const cam = camera.position;
+    cam.y = Math.min(
+      cam.y,
+      p.y + 2.414,
+      engineeringCeiling(cam.x, cam.z, p.y) ?? Infinity,
+    );
   }
   if (!interior) {
     const cam = camera.position;
@@ -1272,8 +1277,7 @@ function refreshVisibility() {
   for (const group of world.details) group(focus, mobileGraphics);
   for (const o of world.group.children)
     if (o.userData.range && !o.userData.perInstance) {
-      o.visible =
-        o.userData.center.distanceToSquared(focus) < o.userData.range ** 2;
+      o.visible = inDetailRange(o.userData, focus);
     }
 }
 function frame(now) {

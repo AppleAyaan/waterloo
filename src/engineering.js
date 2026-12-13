@@ -1,5 +1,6 @@
 import { courtSurface } from "./court-floor.js";
 import { couttsLocation } from "./coutts-floor.js";
+import { e2Location } from "./e2-floor.js";
 import { westSurface } from "./west-plaza-floor.js";
 import { phoSurface } from "./pho-floor.js";
 import { e6Walls, e6Y, e6Location } from "./woodbridge-floor.js";
@@ -116,6 +117,7 @@ function westWalk(x, z, rest) {
 
 export function engineeringLocation(x, z, h) {
   return (
+    e2Location(x, z, h) ||
     couttsLocation(x, z, h) ||
     e6Location(x, z, h) ||
     e7Location(x, z, h) ||
@@ -123,4 +125,11 @@ export function engineeringLocation(x, z, h) {
     skyLocation(x, z, h) ||
     workshopLabel(x, z, h)
   );
+}
+
+// Only 2.24 m separates the passage floor from the underside of the
+// Physics walk. A raised camera can get there before the player.
+export function engineeringCeiling(x, z, h) {
+  if (h < -1.32 && x >= 199.14 && x <= 204.741 && z >= 154.77 && z <= 171.26)
+    return -0.554;
 }

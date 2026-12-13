@@ -1,33 +1,30 @@
-import { engineeringDatum } from "./east-grade.js";
 import { flight, stairEdges } from "./levels.js";
+import {
+  dx,
+  dz,
+  rotation,
+  station,
+  drawing,
+  levels,
+} from "./engineering-axes.js";
+export {
+  rotation,
+  X,
+  Z,
+  sitePoint,
+  planPoint,
+  station,
+  drawing,
+  localLevels,
+  levels,
+} from "./engineering-axes.js";
+import {
+  theatreDoors,
+  theatreWalls,
+  theatreSurface,
+  theatreLabel,
+} from "./engineering-theatres-floor.js";
 
-// Perkins&Will plans. Stations are measured on the 2000 px drawings
-// relative to the crop at (366, 440). East and south are scaled separately
-// against the outside faces of the two wings. Coordinates refer to the
-// walking surface. Local north differs from campus north by 1.31 degrees.
-const dx = 0.0755468,
-  dz = 0.07315,
-  c = 0.99974,
-  s = 0.0228,
-  scale = c * c + s * s;
-export const rotation = Math.atan2(s, c);
-export const X = (u) => 365.14 + dx * (u - 35.276);
-export const Z = (v) => -75.907 + dz * (v - 6.12);
-export const sitePoint = (x, z) => [
-  365.14 + c * (x - 365.14) + s * (z + 32.37),
-  -32.37 + c * (z + 32.37) - s * (x - 365.14),
-];
-export const planPoint = (x, z) => [
-  365.14 + (c * (x - 365.14) - s * (z + 32.37)) / scale,
-  -32.37 + (c * (z + 32.37) + s * (x - 365.14)) / scale,
-];
-export const station = (u, v) => sitePoint(X(u), Z(v));
-export function drawing(x, z) {
-  const [a, b] = planPoint(x, z);
-  return [35.276 + (a - 365.14) / dx, 6.12 + (b + 75.907) / dz];
-}
-export const localLevels = [0.059, 4.24, 8.61, 12.98, 17.35, 21.72, 26.09];
-export const levels = localLevels.map((y) => engineeringDatum + y);
 const [ground, second] = levels;
 const north = Math.PI,
   east = Math.PI / 2,
@@ -59,6 +56,7 @@ export const e7Doors = [
   door("South walk", 468, 1007, south),
   door("South lobby", 468, 963, south, true),
   door("1416", 531, 963, south, true, 30),
+  ...theatreDoors,
 ];
 
 // The first flight crosses the donor wall. Level 2 has two parallel flights
@@ -319,7 +317,8 @@ export function e7Walls(walls) {
       605,
       1003,
     ]);
-    line(floor, [703, 103, 908, 103, 908, 553, 703, 553, 703, 103]);
+    if (n === 2) theatreWalls(floor);
+    else line(floor, [703, 103, 908, 103, 908, 553, 703, 553, 703, 103]);
     line(floor, [703, 685, 908, 685, 908, 1175, 703, 1175, 703, 685]);
     if (n === 1) {
       line(floor, [605, 185, 672, 185, 672, 553]);
@@ -365,13 +364,19 @@ export function e7Y(u, v, x, z, h) {
       )
         return mid;
   }
-  return levels[Math.max(0, Math.min(6, Math.round((h - ground) / 4.33)))];
+  const n = Math.max(0, Math.min(6, Math.round((h - ground) / 4.33)));
+  if (n === 2) return theatreSurface(u, v) ?? levels[n];
+  return levels[n];
 }
 export function e7Location(x, z, h) {
   if (x < 393 || x > 441 || z < -79 || z > 17) return "";
   const [u, v] = drawing(x, z);
   if (e7Y(u, v, x, z, h) === undefined) return "";
   const n = Math.max(1, Math.min(7, Math.round((h - ground) / 4.33) + 1));
+  if (n === 3) {
+    const room = theatreLabel(u, v);
+    if (room) return room;
+  }
   if (Math.abs(h - levels[n - 1]) > 0.088) return "E7 · Red stair";
   if (n === 1) {
     if (u > 497 && u < 564 && v > 743 && v < 963)

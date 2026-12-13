@@ -4,6 +4,7 @@ import { finishPlaza } from "./plaza-finishes";
 import { graphiteFloor } from "./woodbridge-finish";
 import { gatheringFinish } from "./gathering-finish";
 import { workshopVinyl } from "./workshop-vinyl";
+import { finishE2 } from "./e2-finish.js";
 import { printedGlass } from "./engineering-glass";
 import { snackDisplay } from "./snack-display";
 import { glazing } from "./glazing";
@@ -591,7 +592,22 @@ export async function loadModels(
           o.material.color.setRGB(1.026, 0.885, 0.658);
           o.material.normalScale.setScalar(0.157);
         }
+        if (name === "Engineering • ash" || name === "Engineering • rail") {
+          o.material = textures.wood.clone();
+          o.material.normalScale.setScalar(0.147);
+          if (name === "Engineering • ash") o.material.color.setRGB(1.81, 1.83, 1.76);
+          else o.material.color.setRGB(1.279, 0.697, 0.387);
+        }
+        if (name === "Engineering • sandstock") {
+          o.material = textures.buff.clone();
+          o.material.normalScale.setScalar(0.34);
+          o.material.color.setRGB(1.46, 1.018, 0.774);
+        }
+        if (name === "Engineering • monitor") {
+          o.material.emissive.set(0x345371);
+        }
         if (code === "Gathering") gatheringFinish(o, name, textures);
+        if (code === "E2") finishE2(o, name, textures);
         if (
           code === "Plaza" ||
           code === "PH" ||

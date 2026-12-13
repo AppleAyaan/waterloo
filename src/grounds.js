@@ -1,5 +1,6 @@
 import { sitePath } from "./m4-site.js";
-import { couttsCut, couttsGrade, couttsGround } from "./coutts-grade.js";
+import { couttsGrade, couttsGround } from "./coutts-grade.js";
+import { e2Ground, e2Grade, joinEngineering } from "./e2-grade.js";
 import { universityLane } from "./plaza-approach";
 import { terminalLot, terminalLight } from "./terminal-parking.js";
 import { onRingRoad } from "./ring-road.js";
@@ -75,6 +76,7 @@ function eastBank(b) {
         finish,
         p.map(([x, , z]) => [x, z]),
         [0, 2, 1, 0, 3, 2],
+        true,
       );
     }
   }
@@ -321,6 +323,7 @@ function fillet(a, b, w) {
 }
 function bench(b, x, z) {
   const y =
+    e2Grade(x, z) ??
     couttsGrade(x, z) ??
     pacGrade(x, z) ??
     westGrade(x, z) ??
@@ -370,8 +373,7 @@ export function outdoors(data) {
       lowerCut,
       ...davisCuts,
       ...lectureCuts,
-      couttsCut,
-      scienceCut(eastCut),
+      joinEngineering(scienceCut(eastCut)),
       basementCut,
       apronCut,
       shore,
@@ -380,6 +382,7 @@ export function outdoors(data) {
     ],
   );
   eastBank(b);
+  e2Ground(b, tx, data);
   couttsGround(b, tx, data);
   universityLane(b, data);
   for (const p of data.water) {
@@ -537,7 +540,8 @@ export function forest(world, data, models) {
         x,
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
-          : (couttsGrade(x, z) ??
+          : (e2Grade(x, z) ??
+              couttsGrade(x, z) ??
               pacGrade(x, z) ??
               westGrade(x, z) ??
               scienceGrade(x, z) ??

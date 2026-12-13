@@ -1,5 +1,6 @@
 import { eastGrade } from "./east-grade.js";
 import { couttsLevel } from "./coutts-floor.js";
+import { e2Level } from "./e2-floor.js";
 import { parkBoundary, parkHeight } from "./ion-park.js";
 import { serviceGrade, taxiGrade } from "./service-grade.js";
 import { westGrade } from "./porter-grade.js";
@@ -670,6 +671,8 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  const e2 = e2Level(x, z, height);
+  if (e2 !== undefined) return e2;
   const coutts = couttsLevel(x, z, height);
   if (coutts !== undefined) return coutts;
   const earth = earthLevel(x, z, height);
