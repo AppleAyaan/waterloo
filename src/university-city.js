@@ -11,14 +11,13 @@ const roads = [
   [884.9,163.9],[899.7,165.9],
   // Through street and the driveway beside University Place.
   [652.9,175.7],[777.9,176.3],
+  [743.8,175.8],[715.2,175.6],[716.3,220],[722.6,254.3],
 ];
 
 // [old first point, number of old points removed, new end of road].
 // Coordinates are in campus metres. The tile format uses local decimetres.
 const tie = new Map([
   ["704.4,175.5", [3, 703.26, 189.03]],
-  ["715.2,175.6", [2, 714.12, 189.04]],
-  ["743.8,175.8", [1, 746.23, 189.34]],
   ["809.7,177.5", [3]],
   ["831,187.7", [2, 827.43, 194.71]],
   ["825.2,165.1", [2, 824.39, 140.46]],
@@ -29,7 +28,15 @@ const tie = new Map([
 export function universityTile(key, data) {
   if (key !== "1_0" && key !== "2_0") return data;
   const west = key === "1_0" ? 4000 : 8000;
-  const tile = trimTile(key, data, { roads });
+  const tile = trimTile(key, data, {
+    roads,
+    buildings: [
+      [699.9, 200.5],
+      [767.8, 264.9],
+      [759.2, 195.7],
+    ],
+    areas: [[754.2, 233]],
+  });
   const ribbons = [];
   for (const road of tile.r) {
     const [kind, ...line] = road;

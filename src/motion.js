@@ -12,6 +12,7 @@ import { environmentGrade } from "./environment-grade.js";
 import { southGrade } from "./south-grade.js";
 import { physicsLevel } from "./physics-floor.js";
 import { parkHeight } from "./ion-park.js";
+import { retailLevel } from "./university-retail.js";
 import { cityExtent } from "./city-extent.js";
 import { serviceGrade, taxiGrade } from "./service-grade.js";
 import { westGrade } from "./porter-grade.js";
@@ -762,6 +763,10 @@ export function groundY(x, z, height = 0) {
   }
   const park = parkLevel(x, z);
   if (park !== undefined) return park;
+  if (x > 746 && z >= 187 && z < 224) {
+    const shop = retailLevel(x, z, height);
+    if (shop !== undefined) return shop;
+  }
   if (x > 249.343) return engineeringHeight(x, z, height);
   return eastGrade(x, z) ?? 0;
 }

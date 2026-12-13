@@ -30,6 +30,7 @@ export const models = {
   PhillipJunction: [554, 186],
   LesterJunction: [785, 182],
   UniversityPlace: [579, 253],
+  UniversityResidences: [727, 236],
   CPH: [335, 176],
   DWE: [272, 260],
   ION: [316.6, -120.01],

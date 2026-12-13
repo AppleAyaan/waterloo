@@ -12,7 +12,13 @@ export function universityLocation(x, z) {
     if (Math.abs(x - 817) < 12) return "University Avenue West & Lester Street";
     return "University Avenue West";
   }
-  if (z < centre || x > 676) return;
+  if (z < centre) return;
+  if (x > 676) {
+    if (x < 704 && z < 247) return "139 University Avenue West";
+    if (x < 773 && z >= 241 && z < 294) return "Avenue Apartments";
+    if (x > 742 && x < 778 && z < 235) return "131 University Avenue West";
+    return;
+  }
   if (z > 315) return "UW Place";
   if (x < 484 + 0.46 * (z - 217)) return "UW Place";
   const aisle = 576 + 0.19 * (z - 213);

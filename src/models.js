@@ -283,7 +283,7 @@ export async function loadModels(
             );
           };
         }
-        if (code === "UniversityPlace" || code === "LesterTowers") apartmentFinish(o, name);
+        if (name === "Court siding" || name === "Apartment sash") apartmentFinish(o, name);
         if (name === "Davis corrugated trim") {
           o.material.onBeforeCompile = (shader) => {
             shader.vertexShader =
