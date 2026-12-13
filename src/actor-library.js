@@ -1,4 +1,4 @@
-import { Color, SkinnedMesh } from "three";
+import { Color, Matrix4, SkinnedMesh, Sphere, Vector3 } from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import {
   actorId,
@@ -222,6 +222,23 @@ export function actorLibrary(
     const skeleton = cloned[0].skeleton;
     const parent = cloned[0].parent;
     for (const mesh of cloned) mesh.removeFromParent();
+    // SkinnedMesh otherwise caches a sphere from the first rendered pose.
+    // Track this rig's joints across outfit and LOD swaps, without skinning
+    // every vertex again just to decide visibility.
+    const headBounds = new Sphere(new Vector3(0, 1.6, 0), 0.5);
+    const bodyBounds = new Sphere(new Vector3(0, 0.93, 0), 1.32);
+    const toLocal = new Matrix4();
+    function updateBounds({ head, hips }) {
+      head.updateWorldMatrix(true, false);
+      parent.updateWorldMatrix(true, false);
+      toLocal.copy(parent.matrixWorld).invert();
+      headBounds.center
+        .setFromMatrixPosition(head.matrixWorld)
+        .applyMatrix4(toLocal);
+      bodyBounds.center
+        .setFromMatrixPosition(hips.matrixWorld)
+        .applyMatrix4(toLocal);
+    }
     let current = null,
       lastStyle,
       wardrobe,
@@ -249,6 +266,10 @@ export function actorLibrary(
           mesh.rotation.copy(source.rotation);
           mesh.scale.copy(source.scale);
           mesh.bind(skeleton, source.bindMatrix);
+          mesh.boundingSphere =
+            hairSource.has(source) || source.geometry.hasAttribute("_region")
+              ? headBounds
+              : bodyBounds;
           mesh.castShadow = mesh.receiveShadow = true;
           cache.set(skeleton, mesh);
         }
@@ -274,7 +295,14 @@ export function actorLibrary(
       register?.(scene);
     }
     detail(near ? 0 : 100);
-    return { scene, animations: local.animations, detail, lime, phone };
+    return {
+      scene,
+      animations: local.animations,
+      detail,
+      updateBounds,
+      lime,
+      phone,
+    };
   }
   function loaded(id) {
     if (ready.has(2 * id) || ready.has(2 * id + 1)) return true;
