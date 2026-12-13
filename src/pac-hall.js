@@ -1,3 +1,10 @@
+import { stairCorners } from "./pac-corners-floor.js";
+import { cornerFinishes,cornerRooms } from "./pac-corners.js";
+import { stairs,balustrade } from "./pac-stairs.js";
+import { eastInterior } from "./pac-interior.js";
+import { poolWalls } from "./pac-pool-floor.js";
+import { westInterior } from "./pac-west.js";
+import { fitnessRoom } from "./fitness-room.js";
 import {
   MeshStandardMaterial,
   NoColorSpace,
@@ -10,7 +17,7 @@ import { pacFrame } from "./pac.js";
 import {
   playing,
   firePairs,
-  eastWing,
+  northSteps,
   ramp,
   entryBounds,
   stair,
@@ -71,206 +78,43 @@ function tile(black) {
   return material;
 }
 
-function approach(b, white) {
-  // The two sets of steps flank the recessed slope. They stop at the
-  // fifth tread, the upper landing itself is the sixth.
-  for (const [v, w] of [
-    [right, outer],
-    [inner, left],
-  ]) {
-    b.floor(
-      [
-        [29.025, v],
-        [42.64, v],
-        [42.64, w],
-        [29.025, w],
-      ],
-      playing,
-      white,
-    );
-    const run = stair.run / stair.steps;
-    for (let i = 0; i < stair.steps; i++) {
-      const u = 44.72 - i * run;
-      const top = stair.surface((i + 1) * run);
-      b.box(u - run / 2, top - 0.08, (v + w) / 2, run, 0.16, w - v, 0xe9e7e2);
-      b.box(
-        u - 0.019,
-        top + 0.003,
-        (v + w) / 2,
-        0.039,
-        0.007,
-        w - v,
-        0x827b70,
-        0,
-        0,
-        0,
-        t.zinc,
-      );
-      b.box(u + 0.002, top - 0.028, (v + w) / 2, 0.004, 0.021, w - v, 0xb5ada1);
+function approach(b,white) {
+  for(const [f,v,w] of [[northSteps,right,outer],[stair,inner,left]]) {
+    const top=f.at(f.run,0)[0];
+    const toe=f.at(0,0)[0];
+    b.floor([[37.91,v],[top,v],[top,w],[37.91,w]],playing,white);
+    stairs(b,f,0xe9e7e2,0x8b8374);
+    b.box(top-.401,playing+.002,(v+w)/2,.53,.004,w-v-.025,0xb2aa9b,0,0,0,t.painted);
+    for(const line of [v+.063,w-.063]){
+      const dz=(v+w)/2-line;
+      balustrade(b,f,dz);
+      b.walls.add([toe+.151,line],[top-.274,line],.032,false);
     }
-    b.box(
-      42.237,
-      playing + 0.001,
-      (v + w) / 2,
-      0.56,
-      0.004,
-      w - v,
-      0xa9a297,
-      0,
-      0,
-      0,
-      t.painted,
-    );
   }
-  b.floor(
-    [
-      [29.025, outer],
-      [36.18, outer],
-      [36.18, inner],
-      [29.025, inner],
-    ],
-    playing,
-    white,
-  );
-  const v0 = outer,
-    v1 = inner,
-    u0 = 36.18,
-    u1 = 47.73;
-  b.face(
-    [
-      [u0, playing, v0],
-      [u0, playing, v1],
-      [u1, 0.052, v1],
-      [u1, 0.052, v0],
-    ],
-    t.slateTile,
-    [
-      [u0, v0],
-      [u0, v1],
-      [u1, v1],
-      [u1, v0],
-    ],
-  );
-  // Plinth below the return rails. Keep the end of the ramp flush
-  // with the atrium, including the portions exposed beside the steps.
-  for (const [v, direction] of [
-    [outer, -1],
-    [inner, 1],
-  ]) {
-    const r = v + direction * 0.024;
-    const edge = [
-      [36.18, playing, v],
-      [42.64, playing, v],
-      [42.64, ramp.surface(5.09), v],
-    ];
-    if (direction < 0) edge.reverse();
-    b.face(
-      edge,
-      white,
-      edge.map(([u, y]) => [u, y]),
-      [0, 1, 2],
-    );
-    for (let i = 0; i < 6; i++) {
-      const right = 44.72 - (i * stair.run) / 6,
-        left = right - stair.run / 6;
-      const height = stair.surface(((i + 1) * stair.run) / 6);
-      b.box(
-        (left + right) / 2,
-        (height + 0.056) / 2,
-        r,
-        right - left,
-        height - 0.056,
-        0.048,
-        0xd2d0ca,
-      );
+  balustrade(b,stair,0);
+  b.walls.add([52.01,-27.865],[50.264,-27.865],.033,false);
+  b.floor([[37.91,outer],[44.902,outer],[44.902,inner],[37.91,inner]],playing,white);
+  const four=[[44.902,outer],[44.902,inner],[52.732,inner],[52.732,outer]];
+  b.face(four.map(([u,v])=>[u,u<45?playing:.052,v]),t.slateTile,four);
+  for(const [v,f,s] of [[outer,northSteps,-1],[inner,stair,1]]){
+    const inset=v+s*.017;
+    const foot=f.at(0,0)[0];
+    const top=f.at(f.run,0)[0];
+    const at=(u)=>ramp.surface(52.732-u);
+    const fill=(a,c,y)=>{
+      const shape=[[a,at(a)-.009,v],[c,at(c)-.009,v],[c,y,inset],[a,y,inset]];
+      b.face(shape,white,shape.map(([x,y])=>[x,y]));
+    };
+    fill(44.902,top,playing);
+    for(let i=0;i<4;i++){
+      const a=top+i*f.run/4;
+      fill(a,a+f.run/4,playing-i*.16);
     }
-    const sideFace = [
-      [44.718, ramp.surface(47.73 - 44.718), v],
-      [47.73, 0.052, v],
-      [44.718, 0.052, v],
-    ];
-    if (direction < 0) sideFace.reverse();
-    b.face(
-      sideFace,
-      t.slateTile,
-      sideFace.map(([u, y]) => [u, y]),
-      [0, 2, 1],
-    );
-    const a = ramp.surface(47.73 - u0),
-      slope = Math.atan2(0.96, ramp.run);
-    for (const y of [0.058, 0.92]) {
-      b.box(
-        (u0 + u1) / 2,
-        (a + 0.052) / 2 + y,
-        v,
-        Math.hypot(0.96, ramp.run),
-        0.047,
-        0.047,
-        steel,
-        0,
-        0,
-        -slope,
-        t.zinc,
-      );
-      for (const [u, base] of [
-        [u0 - 0.17, playing],
-        [u1 + 0.17, 0.052],
-      ])
-        b.box(u, base + y, v, 0.34, 0.047, 0.047, steel, 0, 0, 0, t.zinc);
-    }
-    for (let i = 0; i <= 9; i++) {
-      const u = i === 0 ? 35.855 : i === 9 ? 48.055 : u0 + (ramp.run * i) / 9;
-      b.box(
-        u,
-        ramp.surface(u1 - u) + 0.47,
-        v,
-        0.041,
-        0.899,
-        0.041,
-        steel,
-        0,
-        0,
-        0,
-        t.zinc,
-      );
-    }
-    b.walls.add([35.855, v], [48.055, v], 0.043, false);
-  }
-  for (const v of [
-    right + 0.129,
-    outer - 0.175,
-    inner + 0.175,
-    -23.625,
-    left - 0.131,
-  ]) {
-    const angle = Math.atan2(0.96, stair.run);
-    b.box(
-      43.68,
-      playing + 0.462,
-      v,
-      Math.hypot(stair.run, 0.96),
-      0.049,
-      0.043,
-      steel,
-      0,
-      0,
-      -angle,
-      t.zinc,
-    );
-    for (const [u, base] of [
-      [42.463, playing],
-      [44.897, 0.052],
-    ]) {
-      b.box(u, base + 0.942, v, 0.354, 0.049, 0.043, steel, 0, 0, 0, t.zinc);
-      const at = u + (base > 0.2 ? -0.134 : 0.134);
-      b.box(at, base + 0.462, v, 0.043, 0.922, 0.043, steel, 0, 0, 0, t.zinc);
-      b.box(at, base + 0.009, v, 0.11, 0.017, 0.089, steel, 0, 0, 0, t.zinc);
-    }
-    b.box(43.68, 1.002, v, 0.044, 0.916, 0.044, steel, 0, 0, 0, t.zinc);
-    if (v > -26 && v < -21) b.walls.add([42.33, v], [45.04, v], 0.041, false);
+    fill(foot,52.732,.052);
+    balustrade(b,ramp,-s*(ramp.width/2-.039));
+    b.walls.add([44.722,v],[52.826,v],.036,false);
   }
 }
-
 function blade(b, u, y, v, w, h, angle, label) {
   const c = Math.cos(angle),
     s = Math.sin(angle);
@@ -294,301 +138,87 @@ function blade(b, u, y, v, w, h, angle, label) {
 }
 
 function canopy(b) {
-  const slat = maple();
-  b.box(36.073, 4.365, -26.435, 14.113, 0.921, 12.141, 0x50382b);
-  // Open maple baffle array along the direction of travel. The lengths
-  // follow the service counter as it cuts into the side of the field.
-  for (let i = 0; i < 99; i++) {
-    const v = -32.415 + 0.122 * i;
-    const end = v < -23.757 ? 29.04 : 40.195;
-    b.box(
-      (43.02 + end) / 2,
-      3.835,
-      v,
-      43.02 - end,
-      0.145,
-      0.058,
-      0xc89153,
-      0,
-      0,
-      0,
-      slat,
-    );
-  }
-  for (const u of [30.175, 34.238, 38.42, 42.326]) {
-    const end = u < 40 ? -23.754 : -20.392;
-    b.box(u, 3.743, (end + right) / 2, 0.129, 0.072, end - right, 0x353432);
-    b.box(
-      u,
-      3.701,
-      (end + right) / 2,
-      0.076,
-      0.026,
-      end - right - 0.027,
-      0xffffe7,
-      0,
-      0,
-      0,
-      t.lit,
-    );
-  }
-  // Face of the lowered lobby ceiling against the larger SLC atrium.
-  b.box(43.061, 4.589, -26.43, 0.261, 1.348, 12.132, chalk);
-  b.box(43.14, 3.861, -26.43, 0.244, 0.127, 12.132, 0xe5e1d8);
-  blade(b, 43.259, 3.655, -28.913, 3.72, 0.363, side, "PAC");
-  blade(b, 43.209, 3.655, -28.913, 3.72, 0.363, -side, "←  SLC");
-  blade(
-    b,
-    36.88,
-    3.495,
-    -23.853,
-    3.278,
-    0.344,
-    Math.PI,
-    "Athletics & Recreation Service Desk",
-  );
+ const m=maple();
+ // Baffle run and stepped front track the two actual stair widths.
+ b.box(43.735,3.659,-29.519,11.72,.272,6.916,0x624330);
+ for(let i=0;i<57;i++){
+   const v=right+.055+.12*i;
+   const end=v<outer?49.829:51.776;
+   b.box((end+37.921)/2,3.453,v,end-37.921,.142,.087,0xdba165,0,0,0,m);
+   if(end>50)b.box((49.619+end)/2,3.654,v,end-49.619,.255,.113,0x72553b);
+ }
+ for(const u of [39.55,42.19,44.824,47.464,50.104]){
+   const v1=u<50?right:outer;
+   for(let i=0;i<2;i++){
+     const z=v1+(left-v1)*(.25+.5*i);
+     b.box(u,3.372,z,.081,.058,(left-v1)*.45,0xe5e5e0);
+     b.box(u,3.341,z,.054,.014,(left-v1)*.45-.071,0xfffaf1,0,0,0,t.lit);
+   }
+ }
+ b.box(50.73,3.642,-28.348,2.321,.196,4.494,chalk);
+ b.box(51.793,3.628,-28.349,.215,.449,4.522,chalk);
+ b.box(49.862,3.626,-31.977,.219,.48,1.989,chalk);
+ blade(b,51.907,3.273,-28.551,3.227,.345,side,"PAC");
+ blade(b,51.665,3.272,-28.551,3.227,.345,-side,"←  SLC");
+ blade(b,44.862,3.151,-26.167,3.921,.329,Math.PI,"Athletics & Recreation Service Desk");
 }
 
-function reception(b, blackTile) {
-  // Recessed service desk. The staff counter behind it sits below the
-  // higher public ledge, with one lowered end by the concrete column.
-  b.box(36.57, 3.816, -22.012, 7.273, 0.247, 3.492, chalk);
-  b.box(36.57, 1.413, -23.345, 7.075, 0.804, 0.705, chalk);
-  b.box(
-    36.57,
-    1.838,
-    -23.224,
-    7.209,
-    0.054,
-    0.996,
-    0xf9f6ed,
-    0,
-    0,
-    0,
-    t.painted,
-  );
-  b.box(37.001, 1.952, -23.588, 6.349, 0.221, 0.318, chalk);
-  b.box(
-    37.001,
-    2.067,
-    -23.603,
-    6.372,
-    0.033,
-    0.337,
-    0xfaf7f2,
-    0,
-    0,
-    0,
-    t.painted,
-  );
-  b.box(36.57, 1.066, -23.697, 7.076, 0.108, 0.022, 0xc1bbb2, 0, 0, 0, t.zinc);
-  b.walls.rect(36.57, -23.362, 7.12, 0.785, false);
-  b.wall([40.235, -20.79], [32.897, -20.79], playing, 2.77, blackTile);
-  b.wall([32.895, -20.79], [32.895, -23.324], playing, 2.77, blackTile);
-  b.box(40.24, 2.368, -21.927, 0.157, 2.739, 3.178, black);
-  b.walls.add([40.25, -20.39], [40.25, -23.54]);
-  b.pole(32.779, 2.43, -23.662, 0.773, 2.856, 0xcdc9bd);
-  b.walls.add([32.779, -23.662], [32.779, -23.662], 0.388);
-  b.walls.add([32.679, -24.526], [32.679, -20.4]);
-  b.box(32.685, 2.386, -21.91, 0.238, 2.752, 3.034, 0x333132);
-  b.box(36.596, 2.588, -20.855, 1.285, 0.729, 0.084, black);
-  b.panel(36.596, 2.588, -20.904, 1.234, 0.672, Math.PI, (g, w, h) => {
-    g.fillStyle = "#141a24";
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = "#ffdd58";
-    g.fillRect(0, 0, 8, h);
-    g.font = "bold 24px Arial";
-    g.fillText("PAC     /    FACILITY ACCESS", 26, 39);
-    g.font = "20px Arial";
-    g.fillStyle = "#e7e8e8";
-    g.fillText("Fitness Centre", 27, 101);
-    g.fillText("Main Gym", 27, 162);
-    g.fillText("Small Gym", 27, 222);
-    for (const y of [78, 138, 198]) {
-      g.fillStyle = "#254362";
-      g.fillRect(297, y, 183, 32);
-      g.fillStyle = "#dceff2";
-      g.fillText("Level 1", 309, y + 23);
-    }
-  });
-  // Adjacent tiled pilaster, staff access and solid side returns.
-  b.wall([29.024, right], [43.159, right], playing, 2.925, blackTile);
-  b.wall([40.21, left], [29.024, left], playing, 2.921, blackTile);
-  b.walls.add([29.025, right], [43.188, right]);
-  b.walls.add([29.025, left], [44.96, left]);
-  for (const [v, s] of [
-    [right, -1],
-    [left, 1],
-  ]) {
-    const end = s < 0 ? 42.138 : 44.744;
-    b.box(
-      (29.026 + end) / 2,
-      2.655,
-      v + s * 0.114,
-      end - 29.026,
-      5.206,
-      0.226,
-      chalk,
-    );
-  }
-  // Clear safety returns between the outside units and the adjacent wall.
-  for (const [v, to] of [
-    [cabinets[0], right],
-    [cabinets.at(-1), -23.662],
-  ]) {
-    b.walls.add([laneU, v], [laneU, to], 0.024, false);
-    pane(
-      b,
-      laneU,
-      playing + 0.51,
-      (v + to) / 2,
-      Math.abs(to - v),
-      0.927,
-      t.insideGlass,
-      0xffffff,
-      side,
-    );
-    b.box(
-      laneU,
-      playing + 0.983,
-      (v + to) / 2,
-      0.037,
-      0.038,
-      Math.abs(to - v),
-      steel,
-      0,
-      0,
-      0,
-      t.zinc,
-    );
-  }
+function reception(b,blackTile) {
+ // 2101. Low end between the pier and the first of the casework bays.
+ b.box(42.981,3.455,-24.659,9.103,.281,2.929,chalk);
+ b.box(43.02,1.093,-25.738,9.003,.804,.705,chalk);
+ b.box(43.02,1.518,-25.617,9.052,.054,.996,0xf9f6ed,0,0,0,t.painted);
+ b.box(44.894,1.632,-25.981,4.962,.221,.318,chalk);
+ b.box(44.894,1.747,-25.996,4.98,.033,.336,0xfaf7f2,0,0,0,t.painted);
+ b.box(43.048,.747,-26.092,8.914,.107,.022,0xc1bbb2,0,0,0,t.zinc);
+ b.walls.rect(42.989,-25.701,9.04,.831,false);
+ b.wall([47.503,-23.51],[38.524,-23.51],playing,2.762,blackTile);
+ b.wall([38.537,-23.512],[38.537,-25.701],playing,2.762,blackTile);
+ b.box(47.582,2.091,-24.696,.158,2.793,2.799,black);
+ b.walls.add([47.582,-23.224],[47.582,-26.095]);
+ b.pole(42.136,2.042,-26.505,.685,2.7,0xcac6bb);
+ b.walls.add([42.136,-26.505],[42.136,-26.505],.342);
+ b.walls.add([38.459,-26.094],[38.459,-23.224]);
+ b.box(38.406,2.105,-24.698,.238,2.861,3.016,black);
+ b.box(43.7,2.268,-23.555,1.285,.729,.074,black);
+ b.panel(43.7,2.266,-23.603,1.234,.672,Math.PI,(g,w,h)=>{
+   g.fillStyle="#141a24"; g.fillRect(0,0,w,h);
+   g.fillStyle="#ffdd58";g.fillRect(0,0,8,h);
+   g.font="bold 24px Arial";g.fillText("PAC     /    FACILITY ACCESS",26,39);
+   g.font="20px Arial";g.fillStyle="#e7e8e8";
+   for(const [i,text] of ["Fitness Centre","Main Gym","Pool"].entries()){
+    const y=92+i*60;
+    g.fillText(text,28,y);
+    g.fillStyle="#52db8a";g.fillText("Open",w-86,y);
+    g.fillStyle="#e7e8e8";g.fillRect(24,y+13,w-49,1);
+   }
+ });
+ b.wall([37.928,right],[49.846,right],playing,2.883,blackTile);
+ b.box(43.886,1.633,-33.04,11.926,3.273,.206,chalk);
+ b.walls.add([37.889,right],[49.846,right]);
+ b.walls.add([37.859,left],[47.55,left]);
+ for(const [v,to] of [[cabinets[0],right],[cabinets[2],cabinets[3]],[cabinets[4],cabinets[5]],[cabinets.at(-1),-26.529]]){
+   b.walls.add([laneU,v],[laneU,to],.018,false);
+   pane(b,laneU,playing+.51,(v+to)/2,Math.abs(to-v),.927,t.insideGlass,0xffffff,side);
+   b.box(laneU,playing+.983,(v+to)/2,.037,.038,Math.abs(to-v),steel,0,0,0,t.zinc);
+ }
 }
-
-function rear(b, blackTile, porcelain) {
-  const [one, two] = firePairs,
-    post = (one + two) / 2;
-  for (const [a, c] of [
-    [right, one - 1.05],
-    [one + 1.05, two - 1.05],
-    [two + 1.05, left],
-  ]) {
-    b.box(29.025, 2.437, (a + c) / 2, 0.186, 2.868, c - a, black);
-    b.wall([29.125, c], [29.125, a], playing, 2.859, blackTile);
-    b.walls.add([29.025, a], [29.025, c]);
-  }
-  heldPair(b, one);
-  heldPair(b, two);
-  b.box(29.15, 3.136, post, 0.111, 0.248, 0.363, 0x243635);
-  b.sign(29.21, 3.136, post, 0.316, 0.172, side, "EXIT", "#077c57");
-  b.box(29.138, 2.785, post, 0.033, 0.191, 0.295, 0x67322e);
-  b.box(29.152, 2.344, post, 0.043, 0.155, 0.056, 0xbebcb2);
-  // PAC East between the original diagonally-set courtside entrance
-  // and the two pairs of held-open doors into the addition.
-  b.floor(eastWing, playing, porcelain);
-  const cover = porcelain.clone();
-  cover.map = cover.normalMap = null;
-  cover.color.set(0xe1dfd6);
-  b.floor(eastWing, 3.877, cover, [], true);
-  const wall = (a, c, finish) => {
-    if (finish) b.wall(a, c, playing, 2.936, finish);
-    else b.line(a, c, 2.439, 0.119, 2.854, 0xd8d4ca);
-    b.walls.add(a, c);
-    b.line(a, c, 1.081, 0.145, 0.136, 0x555455);
-  };
-  wall([20, -21.44], [20, -31.56]);
-  wall([20, -31.56], [29.026, -31.56], blackTile);
-  wall([29.025, -20.39], [29.025, -18.29]);
-  wall([29.025, -18.29], [26.645, -17.64]);
-  wall([26.645, -17.64], [23.96, -17.64]);
-  // A folded soffit and a flush direction board are visible through
-  // the right-hand pair from just inside the readers.
-  for (const u of [22.104, 25.795, 28.064]) {
-    for (const v of u > 25
-      ? [-20.62, -24.226, -27.88, -30.24]
-      : [-22.537, -26.557, -30.24]) {
-      b.box(u, 3.864, v, 1.163, 0.027, 0.294, 0xe7e5de);
-      b.box(u, 3.845, v, 1.09, 0.014, 0.203, 0xf0f5f5, 0, 0, 0, t.lit);
-    }
-  }
-  b.sign(
-    25.474,
-    2.467,
-    -31.547,
-    1.693,
-    0.331,
-    0,
-    "←  Main Gym   /   Small Gym",
-    "#181817",
-    "#f4c548",
-  );
-  b.box(20.123, 2.051, -27.491, 0.171, 2.202, 2.742, 0x615c53);
-  for (const s of [-1, 1]) {
-    b.box(
-      20.215,
-      2.067,
-      -27.491 + s * 0.487,
-      0.04,
-      2.091,
-      0.961,
-      0x383737,
-      0,
-      0,
-      0,
-      t.zinc,
-    );
-    b.box(
-      20.242,
-      2.094,
-      -27.491 + s * 0.487,
-      0.036,
-      0.064,
-      0.77,
-      steel,
-      0,
-      0,
-      0,
-      t.zinc,
-    );
-    b.box(20.237, 2.496, -27.491 + s * 0.263, 0.021, 0.49, 0.143, 0x4a5661);
-  }
-  b.box(20.236, 3.353, -27.49, 0.127, 0.224, 0.333, 0xdadcd2);
-  b.sign(20.304, 3.353, -27.49, 0.311, 0.185, side, "EXIT", "#178362");
-  // Keep the sides of the lower opening continuous from the stacked
-  // porcelain corner to the first chamfer of the hardwood.
-  b.box(22.362, 2.421, -30.824, 0.939, 2.821, 1.386, 0xc5bba9);
-  b.walls.rect(22.362, -30.824, 0.939, 1.386);
-  b.box(22.377, 2.497, -30.119, 0.79, 0.89, 0.047, black);
-  b.panel(
-    22.378,
-    2.497,
-    -30.092,
-    0.76,
-    0.86,
-    0,
-    (g, w, h) => {
-      g.fillStyle = "#272729";
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = "#ffdc60";
-      g.font = "600 36px Arial";
-      g.fillText("PAC    /    EAST", 29, 62);
-      g.font = "bold 24px Arial";
-      const lines = [
-        "01   Main Gym",
-        "        Small Gym",
-        "        Fitness Centre",
-        "02   Fitness Centre",
-        "        Athletics Office",
-        "03   Warrior Zone",
-      ];
-      for (let i = 0; i < lines.length; i++) {
-        g.fillStyle = i % 2 ? "#fff" : "#e6e1d5";
-        g.fillText(lines[i], 30, 143 + 64 * i, w - 60);
-      }
-    },
-    288,
-  );
+function rear(b,blackTile){
+ const [one,two]=firePairs;
+ for(const [a,c] of [[right,one-1.032],[one+1.032,two-1.032],[two+1.032,left]]){
+   if(c<=a)continue;
+   b.box(37.91,2.068,(a+c)/2,.182,2.768,c-a,black);
+   b.wall([38.009,c],[38.009,a],playing,2.765,blackTile);
+   b.walls.add([37.91,a],[37.91,c]);
+ }
+ heldPair(b,one);
+ heldPair(b,two);
+ const mid=(one+two)/2;
+ b.box(38.039,2.839,mid,.108,.279,.412,0x212a27);
+ b.sign(38.097,2.839,mid,.357,.21,side,"EXIT","#19764f");
+ b.box(38.04,2.487,mid,.072,.188,.227,0x813533);
+ b.box(38.037,1.904,mid,.043,.154,.054,0xbfb8a6);
 }
-
 export function installPAC(world) {
   const b = new Build(Infinity);
   b.walls = floorWalls(world.walls.between(-0.475, 2.982), pacFrame);
@@ -603,19 +233,45 @@ export function installPAC(world) {
   partyWall(b);
 
   canopy(b);
-  rear(b, charcoal, porcelain);
+  rear(b, charcoal);
+  poolWalls(world.walls);
+  eastInterior(b,world.walls,porcelain,charcoal);
+
   arenaWalls(world.walls);
   const lanes = turnstiles(b, b.walls);
-  const group = b.finish();
-  group.name = "PAC East";
+  // Keep complete collision data from the first frame. The finishes at
+  // each corner are in separate batches, so a view of SLC need not draw
+  // the cellar, equipment hall or far-side stairs.
+  const areas=[];
+  function place(group,name,u,v,r){
+    group.name=name;
+    group.position.set(-97,0,-206);
+    group.rotation.y=pacFrame.angle;
+    group.visible=false;
+    world.group.add(group);
+    const [x,z]=pacFrame.point(u,v);
+    areas.push({group,x,z,r});
+  }
+  const group=b.finish();
   group.add(lanes.group);
-  group.position.set(-97, 0, -206);
-  group.rotation.y = pacFrame.angle;
-  world.group.add(group);
-  const [x, z] = pacFrame.point(37, -26);
-  group.visible = false;
-  const update = (p) => {
-    group.visible = p.y < 9 && (x - p.x) ** 2 + (z - p.z) ** 2 < 64 ** 2;
-  };
-  return { ...lanes, update };
+  place(group,"PAC East",37,-26,54);
+  const fitness=new Build(Infinity);
+  fitnessRoom(fitness,world.walls);
+  place(fitness.finish(),"PAC · Fitness Centre",37,.37,53);
+  const west=new Build(Infinity);
+  westInterior(west,world.walls);
+  place(west.finish(),"PAC · Squash courts",-25,.4,49);
+  const finishes=cornerFinishes();
+  for(const site of stairCorners){
+    const c=new Build(Infinity);
+    cornerRooms(c,world.walls,site,finishes);
+    const [u,v]=site.landing[0];
+    place(c.finish(),"PAC · "+site.label+" stairs",u,v,49);
+  }
+  function update(p){
+    for(const {group,x,z,r} of areas){
+      group.visible=p.y<9 && (x-p.x)**2+(z-p.z)**2<(r+(group.visible?3.5:0))**2;
+    }
+  }
+  return { ...lanes, update, areas };
 }

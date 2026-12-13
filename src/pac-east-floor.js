@@ -1,0 +1,85 @@
+import { onPlan } from "./plan.js";
+import { flight } from "./levels.js";
+import { pacFrame } from "./pac.js";
+import { courtLevel, galleryLevel } from "./pac-court-floor.js";
+
+// The 2814 landing shares its east edge with 2818. At 2827 two short
+// arms converge on one landing before turning 45° to the lower hall.
+export const upperEast=.692;
+export const eastLanding=upperEast-(upperEast-courtLevel)*8/18;
+export const lowerWing=[
+ [19.95,-22.497],[20.69,-22.497],[20.69,-27.614],[19.95,-27.614],
+ [19.95,-31.576],[22.565,-31.576],[22.565,-23.45],[23.974,-24.545],
+ [27.392,-21.124],[26.26,-19.828],[32.69,-19.828],[32.69,-20.785],
+ [34.401,-20.785],[34.401,-23.14],[37.81,-23.14],[37.81,-20.31],[41.74,-20.31],
+ [41.74,-23.366],[44.047,-23.366],[44.047,-17.495],[25.853,-17.495],
+ [25.853,17.988],[23.96,17.988],[23.96,-16.88],[20,-20.68],[19.95,-20.68]
+];
+export const middleWing=[
+ [19.95,-24.067],[22.644,-24.067],[26.306,-20.405],[32.692,-20.405],
+ [32.692,-26.39],[30.139,-26.39],[29.125,-27.406],[29.125,-29.856],[22.644,-29.856],[22.644,-33.124],[37.91,-33.124],
+ [37.91,-23.193],[37.812,-23.193],[37.812,-17.462],[25.81,-17.462],
+ [25.81,-15.802],[23.96,-15.802],[23.96,-16.88],[20,-20.68],[19.95,-20.68]
+];
+export const upperWing=[
+ [19.95,-24.067],[22.644,-24.067],[23.528,-24.767],[25.993,-24.767],
+ [27.159,-23.601],[27.159,-20.484],[26.177,-19.63],[26.177,-17.692],
+ [23.96,-17.692],[23.96,-16.88],[20,-20.68],[19.95,-20.68]
+];
+// The 2812 and 1048B routes turn toward separate pool access points.
+export const toPool=[
+ [19.95,-37.474],[22.644,-37.474],[22.644,-29.856],[19.95,-29.856]
+];
+export const diagonal=flight([25.682,courtLevel,-22.833],[27.839,eastLanding,-24.99],4.834,10);
+export const split=[
+ [26.573,-27.406],[29.125,-27.406],[30.139,-26.39],[30.139,-23.817],
+ diagonal.at(diagonal.run,diagonal.width/2),diagonal.at(diagonal.run,-diagonal.width/2)
+];
+export const eastArm=flight([30.139,eastLanding,-25.1035],[32.692,upperEast,-25.1035],2.573,8);
+export const northArm=flight([27.849,eastLanding,-27.406],[27.849,upperEast,-29.856],2.552,8);
+export const eastHigh=flight([32.692,upperEast,-22.012],[27.159,galleryLevel,-22.012],2.656,17);
+export const northHigh=flight([24.761,upperEast,-29.856],[24.761,galleryLevel,-24.767],2.466,17);
+export const flightsEast=[diagonal,eastArm,northArm,eastHigh,northHigh];
+
+function door(portal,u,v,a,w,level,more={}){
+ return {...pacFrame.door("PAC",u,v,a,w,level,true),kind:"pool",portal,clear:w-.116,swing:1,kickPlate:true,...more};
+}
+export const eastDoors=[
+ door("2817 East",36.662,-23.458,0,1.894,upperEast),
+ door("2817 North",33.721,-20.454,Math.PI,1.952,upperEast),
+ door("2117",37.019,-17.462,Math.PI,1.984,upperEast),
+ door("1817",25.367,-22.507,-Math.PI/4,4.792,courtLevel,{banks:2,post:.102}),
+ door("2812",22.639,-31.495,-Math.PI/2,2.068,upperEast),
+ door("3808a",23.76,-23.80,0,1.149,galleryLevel,{single:true}),
+ door("3808b",24.989,-22.57,0,1.149,galleryLevel,{single:true}),
+ door("3808c",26.218,-21.34,0,1.149,galleryLevel,{single:true}),
+];
+
+export function eastLevel(u,v,y) {
+ if(y<-1.07 && u>=23.96 && u<25.853 && v>=-14.48 && v<17.988)return courtLevel;
+ if(u<19.94 || u>44.06 || v< -37.49 || v> -14.48)return;
+ for(const f of flightsEast){
+    const step=f.sample(u,v,y);
+    if(step!==undefined)return step;
+ }
+ if(u<22.645 && v>=-37.474){
+   if(y<-1.07 && v<=-31.576)return courtLevel;
+   if(y>=-1.07 && y<2.317 && v<=-29.856)return upperEast;
+ }
+ if(y >= 2.317) return onPlan(u,v,upperWing)?galleryLevel:undefined;
+ if(onPlan(u,v,split))return eastLanding;
+ // A three-metre-high floor change is never triggered by a jump.
+ if(y>=-1.07 && onPlan(u,v,middleWing))return upperEast;
+ if(y<=-1.07 && onPlan(u,v,lowerWing))return courtLevel;
+}
+export function eastRoom(u,v,y) {
+ const h=eastLevel(u,v,y);
+ if(h===undefined)return "";
+ return h>=galleryLevel-.06?"PAC 3 · East gallery":Math.abs(h-upperEast)<.06?"PAC 2 · East foyer":h<courtLevel+.06?"PAC 1 · East":"PAC · East stairs";
+}
+export function eastCap(u,v,y){
+ if(y<-1.07 && u>=23.959 && u<25.853 && v>=-14.5 && v<17.988)return .24;
+ if(u<19.95 || u>44.05 || v< -37.474 || v> -14.5)return;
+ if(u>=22.65&&u<=32.756&&v>-29.883&&v< -20.18&&y>=courtLevel+.041)return 6.045;
+ if(eastLevel(u,v,y)!==undefined)return y < -1.074 ? .325 : y<2.317 ?3.312:6.112;
+}

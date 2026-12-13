@@ -3,21 +3,22 @@ import { axes, floorWalls, onPlan } from "./plan.js";
 // The four diagonal portals, the bleacher ends and the open divider all
 // refer to the same floor drawing. +v points away from the pool.
 const frame = axes(-97, -206, -0.754);
+export const courtLevel = -2.427, galleryLevel = 3.871;
 const cx = 2.43,
-  cz = -0.235,
-  maple = 1.012,
-  gallery = 7.31;
+  cz = 0.525,
+  maple = courtLevel,
+  gallery = galleryLevel;
 const plan = [
-  [-19.05, -17.64],
-  [-15.2, -21.44],
-  [20, -21.44],
-  [23.96, -17.64],
-  [23.96, 16.72],
-  [20, 20.97],
+  [-19.05, -16.88],
+  [-15.2, -20.68],
+  [20, -20.68],
+  [23.96, -16.88],
+  [23.96, 17.48],
+  [20, 21.73],
   [20, 39.49],
   [-15.2, 39.49],
-  [-15.2, 20.97],
-  [-19.05, 16.72],
+  [-15.2, 21.73],
+  [-19.05, 17.48],
 ];
 
 const entries = ["North", "East", "South", "West"];
@@ -72,12 +73,12 @@ export function arenaHeight(x, z, height = 0) {
   if (!onPlan(u, v, plan)) return;
   const r = Math.abs(u - cx),
     length = Math.abs(v - cz);
-  if (height > 3.65) {
+  if (height > courtLevel + 2.638) {
     if (r >= last) {
       const walk = (length - stairStart) / (stairEnd - stairStart);
       return rear + Math.max(0, Math.min(1, walk)) * (gallery - rear);
     }
-    if (v < -19.18 || (r >= 16.08 && length >= stairEnd)) return gallery;
+    if (v < -18.42 || (r >= 16.08 && length >= stairEnd)) return gallery;
   }
   if (r < last && length <= 14.512) {
     const bank = stands[Number(u > cx)];
@@ -88,10 +89,10 @@ export function arenaHeight(x, z, height = 0) {
 
 export function arenaWalls(walls) {
   const layer = (lo, hi) => floorWalls(walls.between(lo, hi), frame);
-  const outer = layer(-0.04, 10.3),
-    lower = layer(-0.04, 2.93),
-    upper = layer(3.02, 10.3),
-    balcony = layer(4.16, 10.3);
+  const outer = layer(-3.479, 6.861),
+    lower = layer(-3.479, -0.509),
+    upper = layer(-0.419, galleryLevel-.327),
+    balcony = layer(0.721, 6.861);
   for (let i = 0; i < plan.length; i++) {
     const a = plan[i],
       b = plan[(i + 1) % plan.length];
@@ -99,7 +100,7 @@ export function arenaWalls(walls) {
       outer.add(a, b, 0.092);
       continue;
     }
-    upper.add(a, b, 0.099);
+    upper.add(a,b,.099);
     const w = Math.hypot(b[0] - a[0], b[1] - a[1]);
     for (const [l, r] of [
       [a, b],
@@ -152,7 +153,7 @@ export function arenaWalls(walls) {
       );
     }
   }
-  balcony.add([cx - 16.08, -19.18], [cx + 16.08, -19.18], 0.042, false);
+  balcony.add([cx - 16.08, -18.42], [cx + 16.08, -18.42], 0.042, false);
 }
 
 // Every aisle-end position has a clear standing return. The world height

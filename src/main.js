@@ -23,7 +23,7 @@ import {
 import { installStudent } from "./student-centre";
 import { studentLocation } from "./student-floor.js";
 import { recreation } from "./pac-service";
-import { arenaHeight } from "./pac-court-floor.js";
+import { arenaHeight, courtLevel } from "./pac-court-floor.js";
 import { gatheringName } from "./campus-seat.js";
 import { seatNear, takeSeat, leaveSeat, advanceSeat } from "./campus-seat.js";
 import { installPAC } from "./pac-hall";
@@ -994,7 +994,7 @@ function view(dt, now) {
   if (!interior) {
     const cam = camera.position;
     const stands = arenaHeight(cam.x, cam.z, p.y);
-    if (stands > 1.06) cam.y = Math.max(cam.y, stands + 1.198);
+    if (stands > courtLevel+.03 && p.y >= courtLevel-.21) cam.y = Math.max(cam.y, stands + 1.198);
     const roof = pacCeiling(cam.x, cam.z, p.y);
     if (roof !== undefined)
       camera.position.y = Math.min(camera.position.y, roof);

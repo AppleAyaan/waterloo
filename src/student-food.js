@@ -16,6 +16,7 @@ import {
   desk,
   studyChair,
   partition,
+  closedBay,
 } from "./student-room";
 
 const side = PI / 2;
@@ -358,42 +359,58 @@ function brubakers(b) {
     return [x, y, z];
   }
 }
+// The 1518 passage and the two shafts separate Brubakers Kitchen from
+// the PAC link. Face the counters across a recessed aisle in 1117.
+// The drawing shows the counters but does not identify each tenant.
 function kitchen(b) {
   b.floor(
     [
-      [-21.613, -25.089],
-      [-21.611, -30.794],
-      [-18.966, -30.798],
-      [-18.956, -34.62],
-      [-15.786, -39.208],
-      [-10.681, -39.159],
-      [-13.402, -33.628],
-      [-14.499, -25.098],
+      [-20.733, -35.595],
+      [-20.733, -48.499],
+      [-13.876, -48.499],
+      [-12.752, -41.093],
+      [-10.904, -35.595],
     ],
     0.018,
     t.clay,
   );
-  b.box(-16.965, 3.438, -29.935, 4.492, 0.605, 10.053, frame);
-  b.box(-14.78, 3.229, -31.077, 0.152, 0.677, 4.389, 0x1c1b1e);
-  b.sign(-14.674, 3.293, -31.052, 3.089, 0.452, side, "BRUBAKERS", "#222224");
-  b.sign(
-    -14.667,
-    2.948,
-    -31.919,
-    1.338,
-    0.241,
-    side,
-    "kitchen",
-    "#211f21",
-    "#f24031",
-  );
-  cooler(b, -15.254, -26.483, side, "COLD DRINKS", "#312b2c");
+  b.box(-17.273, 3.566, -42.199, 6.957, 0.184, 12.937, frame);
+  b.box(-15.824, 3.017, -35.739, 4.572, 0.729, 0.166, 0x1c1b1e);
+  b.sign(-15.832, 3.139, -35.646, 3.181, 0.386, 0, "BRUBAKERS", "#222224");
+  b.sign(-15.107, 2.81, -35.644, 1.328, 0.231, 0, "kitchen", "#211f21", "#f24031");
+  cooler(b, -19.251, -35.218, side, "COLD DRINKS", "#312b2c");
   for (const h of [0.714, 1.287, 1.86, 2.433])
-    b.box(-14.825, h, -25.499, 0.137, 0.551, 0.789, 0x764a39);
-  for (const u of [-15.765, -17.096])
-    for (const v of [-27.871, -29.374, -30.877])
-      taskLight(b, u, 3.062, v, 0.789);
+    b.box(-18.787, h, -35.216, 0.141, 0.053, 0.857, 0x764a39);
+  // Red tile with a single staggered green run down the centre. The
+  // slats, exposed pipes and cooler sit clear of the serving aisle.
+  for (let j = 0; j < 38; j++)
+    b.box(-16.491 + (j % 2) * 0.293, 0.022, -36.131 - j * 0.307,
+      0.298, 0.006, 0.298, 0x526c5a);
+  for (const [u, r] of [[-15.86, 0.244], [-15.619, 0.142]]) {
+    b.tube([u, 3.246, -46.771], [u, 3.246, -36.062], r, 0x483c33);
+  }
+  for (const v of [-37.178, -40.046, -42.918, -45.794])
+    taskLight(b, -16.705, 3.241, v, 0.943, side);
+
+  // The plan puts the lift west of the Brubakers stairs, opposite the
+  // south vestibule. Only the corridor through 1518 is a through route.
+  partition(b, [-21.799, -25.086], [-15.933, -25.086], 4.037, 0xd2c7af);
+  partition(b, [-15.933, -25.086], [-15.933, -31.339], 4.037, 0xd2c7af);
+  partition(b, [-15.933, -31.339], [-17.47, -31.339], 4.037, 0xd2c7af);
+  partition(b, [-20.173, -31.339], [-21.844, -31.339], 4.039, 0xd2c7af);
+  closedBay(b, -18.104, -31.361, 0.909, PI, "1519", 0x795342);
+  closedBay(b, -16.551, -31.341, 0.886, PI, "1807A", 0x866252);
+  const strike = -27.719;
+  b.box(-15.833, 1.147, strike, 0.104, 2.293, 1.847, frame);
+  for (const d of [-1, 1]) {
+    b.box(-15.758, 1.083, strike + d * 0.408, 0.052, 2.163, 0.797, 0x98968f);
+    b.box(-15.753, 1.108, strike + d * 0.856, 0.106, 2.216, 0.084, 0xc7c3b9);
+  }
+  b.box(-15.776, 1.089, strike + 1.076, 0.169, 0.266, 0.108, 0x616061);
+  b.sign(-15.805, 2.503, strike, 1.47, 0.22, side, "ELEVATOR  •  1806");
+  b.sign(-15.807, 2.527, -30.015, 1.722, 0.24, side, "1518  /  EXIT  →");
 }
+
 function seating(b) {
   // Radial counter over the lower hall. Individual stools follow the kink
   // in the balustrade, as seen in the University reopening photos.
@@ -445,11 +462,11 @@ export function foodCourt(b, world) {
   add(4, 24.176, -25.758, PI, 7.813);
   add(5, 23.738, -7.413, PI, 8.641);
   add(6, 17.316, -25.758, PI, 5.813);
-  add(7, -14.588, -37.818, 1.223, 4.267);
+  add(7, -18.21, -46.315, side, 4.252);
   add(8, -9.104, -48.158, 1.167, 5.336);
   add(9, -6.782, -54.098, 1.246, 5.022);
-  add(10, -18.951, -27.914, side, 5.34);
-  add(11, -16.446, -33.558, side, 4.89);
+  add(10, -18.21, -37.881, side, 4.147);
+  add(11, -18.21, -42.072, side, 4.163);
   add(12, -11.785, -43.369, 1.047, 5.071);
   add(13, -4.482, -60.218, 1.287, 5.659);
   add(14, -13.046, 8.137, side);

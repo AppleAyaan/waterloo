@@ -55,6 +55,7 @@ export async function offlineWorld({
     const davisLift = installDavisLift(world);
     installStudent(world);
     world.athletics = installPAC(world);
+    for(const {group} of world.athletics.areas)group.visible=true;
     const doors = installDoors(world);
     if (withBuildings || withCars) {
       const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
@@ -103,19 +104,19 @@ export async function offlineWorld({
           : models;
       if (subset.PAC) {
         const { pacMillwork } = await import("../src/pac-service.js");
-        const shop = await loader.loadAsync(
-          "/art/" + pacMillwork.file + ".glb",
-        );
-        world.group.add(pacMillwork.install(shop.scene));
+        const { poolDetail } = await import("../src/pac-pool.js");
+        const { exerciseKits } = await import("../src/fitness-gear.js");
         const { arenaDetail } = await import("../src/pac-court.js");
-        const gym = await loader.loadAsync("/art/" + arenaDetail.file + ".glb");
-        const court = arenaDetail.install(gym.scene);
-        // The high bays and seating absorb light even though they do not
-        // cast into the moving daylight shadow map on the device.
-        court.traverse((o) => {
-          if (o.isMesh && !o.material.transparent) o.castShadow = true;
-        });
-        world.group.add(court);
+        for(const item of [pacMillwork,arenaDetail,poolDetail,...exerciseKits]) {
+          const file=await loader.loadAsync("/art/"+item.file+".glb");
+          const model=item.install(file.scene);
+          // High bays, stands and equipment occlude baked light without
+          // adding these casters to the moving sun shadow on the phone.
+          model.traverse((o)=>{
+            if(o.isMesh && !o.material.transparent && !(o.material.emissiveIntensity>1.1)) o.castShadow=true;
+          });
+          world.group.add(model);
+        }
       }
       if (subset.DC) {
         const { barDetail } = await import("../src/davis-counter.js");

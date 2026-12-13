@@ -62,8 +62,8 @@ function maple() {
           // floor. The field ends at the last real lamp on every side.
           // Camera movement moves the broken highlights over the grain.
           `vec2 deltaXZ = cameraPosition.xz + vec2(97.,206.);
-           vec2 eye = mat2(.728956,-.684561,.684561,.728956)*deltaXZ - vec2(2.43,-.235);
-           float eyeY = max(.33,cameraPosition.y-1.012);
+           vec2 eye = mat2(.728956,-.684561,.684561,.728956)*deltaXZ - vec2(2.43,.525);
+           float eyeY = max(.33,cameraPosition.y+2.427);
            vec2 impact = court + (court-eye) * (11.945 / eyeY);
            float draw = 1.0-smoothstep(18.83,19.45,max(abs(impact.x),abs(impact.y)));
            impact += (timber-.19)*vec2(.86,.63);
@@ -86,7 +86,7 @@ export const arenaDetail = {
   x: -97,
   z: -206,
   radius: 66,
-  minY: -1,
+  minY: -3.48,
   install(scene) {
     scene.name = "PAC · Carl Totzke Court";
     scene.position.set(arenaDetail.x, 0, arenaDetail.z);

@@ -51,35 +51,52 @@ const old = (u, v, a, w, y = mainLevel, inside = false) =>
   union.door("SLC", u, v, a, w, y, inside);
 const plaza = axes(-41.24, -181.13, Math.atan2(-21.35, 1.25));
 const path3 = axes(-55.699, -194.673, -0.754);
-// Red South is on the older building grid. The ramp starts clear of the
-// lower roof and ends at a level landing in front of the automatic pair.
+// SLC 2509 has two level rests at the paired piers and a short
+// landing inside each end. The low sill opens onto PAC 2 at 2821.
+// Ordered from PAC toward SLC, in the 1968 Campus Centre frame.
 export const pacLink = {
-  end: -48.906,
+  end: -49.078,
   start: -19.148,
-  v: -32,
+  v: -33.377,
   width: 2.196,
-  ramp: [-35.812, -21.425],
+  profile: [
+    [-49.078, 0.692],
+    [-48.61, 0.692],
+    [-38.983, 2.19],
+    [-37.012, 2.19],
+    [-29.78, 3.315],
+    [-27.821, 3.315],
+    [-20.227, balcony],
+    [-19.148, balcony],
+  ],
 };
 export function pacLevel(u) {
-  const [a, b] = pacLink.ramp;
-  return (
-    4.131 + (balcony - 4.131) * Math.min(1, Math.max(0, (u - a) / (b - a)))
-  );
+  const rows = pacLink.profile;
+  for (let i = 1; i < rows.length; i++) {
+    const [b, high] = rows[i];
+    if (u > b) continue;
+    const [a, low] = rows[i - 1];
+    return low + (high - low) * Math.max(0, (u - a) / (b - a));
+  }
+  return balcony;
 }
 function onPacLink(u, v, y) {
-  return (
-    y > 3.423 &&
-    y < 6.11 &&
-    u >= pacLink.end - 0.092 &&
-    u < pacLink.start + 0.11 &&
-    Math.abs(v - pacLink.v) < pacLink.width / 2
-  );
+  if (
+    u < pacLink.end - 0.075 ||
+    u > pacLink.start + 0.11 ||
+    Math.abs(v - pacLink.v) > pacLink.width / 2
+  )
+    return false;
+  // Entrance 1809 and the pavement under 2509 stay at grade.
+  const deck = pacLevel(u);
+  return y > deck - 0.63 && y < deck + 1.72;
 }
 export const pacDoor = {
   ...old(pacLink.start, pacLink.v, -side, pacLink.width, balcony, true),
   name: "Red South",
   assist: true,
 };
+
 // Schedule B shows the two pairs on the Great Hall side closer together
 // than those facing the Marketplace. The room can divide between them.
 export const eventFronts = [
@@ -88,6 +105,17 @@ export const eventFronts = [
 ];
 export const studentDoors = [
   pacDoor,
+  {
+    ...old(-20.18, pacLink.v, -side, 2.064),
+    name: "1809",
+    assist: true,
+  },
+  {
+    ...old(-17.462, pacLink.v, -side, 2.026, mainLevel, true),
+    name: "1518",
+    assist: true,
+    swing: 1,
+  },
   { ...old(12.858, 25.96, 0, 3.674, flock), banks: 2, name: "1501" },
   { ...old(12.858, 21.781, 0, 3.674, flock, true), banks: 2, name: "1502" },
   // 1510 is a shallow recessed vestibule. The central pair is flanked
@@ -225,7 +253,7 @@ export const studentDoors = [
 }));
 const l = (...xz) => union.local(...xz);
 const northHalf = [
-  [-19.197, -34.724],
+  [-20.18, -34.724],
   l(-63.06, -144.96),
   l(-54.52, -156.13),
   l(-50.53, -153.39),
@@ -260,7 +288,7 @@ export const groundPlate = [
   [-32.01, -24.974],
   [-21.94, -24.974],
   [-21.94, -30.969],
-  [-19.197, -30.969],
+  [-20.18, -30.969],
   ...northHalf,
   l(-19.686, -141.736),
   l(-19.661, -106.59),
@@ -408,6 +436,9 @@ export function studentLevel(x, z, y) {
   if (x > -18.29) return;
   const [u, v] = union.local(x, z);
   if (onPacLink(u, v, y)) return pacLevel(u);
+  if (u >= -33.196 && u < -20.18 && v >= -34.717 && v <= -31.619)
+    return 0.024 + ((u + 33.196) / 13.016) * (mainLevel - 0.024);
+
   if (v >= -0.882 && v <= 38.478 && u <= -19.9 && onPlan(u, v, dock)) {
     if (v < 7.653 && u > -44.231) return fromCourt.surface(u + 44.231);
     return driveway(v);
@@ -445,6 +476,8 @@ export function studentLocation(x, z, y) {
   if (x < -107 || x > -18.293 || z < -236.7 || z > -59) return "";
   const [u, v] = union.local(x, z);
   if (onPacLink(u, v, y)) return "SLC 2 · PAC Red South link";
+  if (y < 1.9 && u >= -20.18 && u <= -17.462 && v > -34.71 && v < -31.348)
+    return "SLC 1518 · Red South entrance";
   if (!onPlan(u, v, groundPlate)) return "";
   if (u >= -10.28 && u <= -0.27 && v >= -34.9 && v <= -31.92)
     return "SLC · Marketplace stairs";
@@ -492,11 +525,27 @@ export function rim(walls, points, doors, closed = true) {
   }
 }
 export function perimeter(w) {
-  const bridge = floorWalls(w.between(3.423, 6.11), union);
-  const { start, end, v } = pacLink;
-  for (const edge of [v - 0.887, v + 0.887])
-    bridge.add([start, edge], [end, edge]);
-  bridge.add([end, v - 0.887], [end, v + 0.887]);
+  const { v, profile } = pacLink;
+  for (let i = 1; i < profile.length; i++) {
+    const [l, low] = profile[i - 1],
+      [r, high] = profile[i];
+    const bridge = floorWalls(w.between(low - 0.433, high + 1.32), union);
+    for (const edge of [v - 0.899, v + 0.899])
+      bridge.add([l, edge], [r, edge]);
+  }
+  // The solid base stops just beyond the first rest. Higher bays are
+  // open, with two posts per column line clear of the path to 1809.
+  const below = floorWalls(w.between(-2.817, 0.646), union);
+  below.rect(-44.006, v, 10.045, 2.21);
+  for (const [u] of profile.slice(2, 7))
+    for (const d of [-1.214, 1.214]) below.rect(u, v + d, 0.38, 0.412);
+  // The inner pair in 1518 faces the outer leaves at the foot of the
+  // link. The lift and stair doors are inset into the two returns.
+  for (const edge of [-34.714, -31.348]) {
+    below.add([-20.165, edge], [-17.462, edge]);
+    below.add([-17.462, edge], [-17.462, v + Math.sign(edge - v) * 0.987]);
+  }
+
   rim(
     w.between(-0.911, 1.86),
     groundPlate.map((p) => union.point(...p)),

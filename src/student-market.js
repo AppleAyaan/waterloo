@@ -510,10 +510,10 @@ export function marketplace(b, walls) {
     // Cut through the atrium tiles at the foot of the PAC ramp. The
     // flat surface would otherwise shimmer through the shallow incline.
     [
-      [38.132, -28.78],
-      [47.73, -28.78],
-      [47.73, -26.97],
-      [38.132, -26.97],
+      [44.881, -31.041],
+      [52.732, -31.041],
+      [52.732, -29.636],
+      [44.881, -29.636],
     ].map((q) => union.local(...courtPoint(...q))),
     [
       [10.55, 12.026],
@@ -526,16 +526,15 @@ export function marketplace(b, walls) {
   ]);
   b.floor(westApproach, flex, pouredFloor());
   b.floor(secondDeck, balcony, t.broadloom, [upperEye]);
-  const { end, start, v, ramp } = pacLink;
-  const stations = [end - 0.202, ...ramp, start];
-  for (let i = 1; i < stations.length; i++) {
-    const l = stations[i - 1],
-      r = stations[i];
+  const { end, start, v, profile } = pacLink;
+  for (let i = 1; i < profile.length; i++) {
+    const l = profile[i - 1][0],
+      r = profile[i][0];
     const p = [
-      [l, v - 1.094],
-      [l, v + 1.094],
-      [r, v + 1.094],
-      [r, v - 1.094],
+      [l, v - 1.082],
+      [l, v + 1.082],
+      [r, v + 1.082],
+      [r, v - 1.082],
     ];
     b.face(
       p.map(([x, z]) => [x, pacLevel(x), z]),
@@ -544,9 +543,43 @@ export function marketplace(b, walls) {
     );
   }
   b.box(start, balcony - 0.009, v, 0.304, 0.023, 2.176, 0xb9b9af);
-  // Red South at the far end is open through to the PAC landing.
-  b.box(end - 0.031, 6.68, v, 0.085, 0.306, 1.799, 0x242222);
-  b.sign(end + 0.019, 6.68, v, 1.776, 0.251, PI / 2, "PAC  •  RED SOUTH");
+  // A shallow reveal covers the joint where the two envelopes meet.
+  // There is no door or collision edge across the bottom of the ramp.
+  const head = pacLevel(end) + 2.508;
+  b.box(end + 0.152, head, v, 0.085, 0.291, 1.983, 0x242222);
+  b.sign(end + 0.199, head, v, 1.911, 0.245, PI / 2, "PAC  •  RED SOUTH");
+  b.sign(end + 0.105, head, v, 1.911, 0.245, -PI / 2, "SLC  •  2509");
+  b.box(end, pacLevel(end) - 0.006, v, 0.215, 0.022, 2.103, 0xb8b5ae);
+  // Below the bridge, 1809 leads through a separate glazed lobby (1518).
+  // The concrete walk rises just enough to take up the threshold.
+  const apron = [
+    [-33.196, -34.717],
+    [-33.196, -31.619],
+    [-20.18, -31.619],
+    [-20.18, -34.717],
+  ];
+  b.face(
+    apron.map(([x, z], i) => [x, i < 2 ? 0.024 : mainLevel, z]),
+    t.path,
+    apron,
+  );
+  for (const edge of [-34.712, -31.349]) {
+    b.box(-18.823, 1.705, edge, 2.707, 3.313, 0.117, 0xe3e0d7);
+    for (const y of [0.136, 2.905])
+      b.box(-18.823, y, edge, 2.701, 0.121, 0.146, 0x626465);
+    const jamb = v + Math.sign(edge - v) * 1.013;
+    const mid = (edge + jamb) / 2;
+    const span = Math.abs(edge - jamb);
+    b.wall([-17.462, edge], [-17.462, jamb], 0.159, 2.462, t.insideGlass);
+    for (const y of [0.145, 1.034, 2.292])
+      b.box(-17.462, y, mid, 0.134, 0.069, span, 0xa69f91);
+  }
+  b.box(-17.462, 2.958, -33.029, 0.147, 0.645, 3.387, buff);
+  b.box(-18.799, 3.275, -33.03, 2.712, 0.167, 3.402, buff);
+  b.box(-18.817, 3.182, v, 1.437, 0.026, 0.213, 0xfff9e9);
+  b.sign(-20.295, 3.138, v, 1.851, 0.243, -PI / 2, "SLC  •  1809");
+  b.sign(-17.543, 2.827, v, 1.856, 0.213, -PI / 2, "1518  •  Marketplace");
+
   b.floor(thirdDeck, lounge, t.broadloom, [core]);
   b.floor(
     [

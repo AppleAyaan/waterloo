@@ -1,114 +1,96 @@
 import { courtPoint, pacFrame } from "./pac.js";
-import { onPlan } from "./plan.js";
-import { arenaHeight } from "./pac-court-floor.js";
+import { arenaHeight, courtLevel, galleryLevel } from "./pac-court-floor.js";
+import { poolCeiling,poolHeight,poolLocation } from "./pac-pool-floor.js";
+import { westCeiling,westLevel,westName } from "./pac-west-floor.js";
 import { flight } from "./levels.js";
+import { fitnessLevel,fitnessName,overhead } from "./fitness-floor.js";
+import { cornerAt,cornerLevel } from "./pac-corners-floor.js";
+import { eastLevel, eastRoom, eastCap, upperEast } from "./pac-east-floor.js";
 
-// PAC East shares a threshold with the expansion. The SLC slab is 6
-// risers below the service desk. Keep its gallery and lower level intact.
-export const playing = 1.012;
-export const eastOpening = pacFrame.door(
-  "PAC",
-  37.865,
-  -26.435,
-  Math.PI / 2,
-  12.258,
-  0.052,
-  true,
-);
-export const stair = flight(
-  [44.72, 0.052, -23.68],
-  [42.64, playing, -23.68],
-  6.58,
-  6,
-);
-export const ramp = flight(
-  [47.73, 0.052, -27.875],
-  [36.18, playing, -27.875],
-  1.81,
-  1,
-);
-export const entryBounds = [-32.48, -28.78, -26.97, -20.39];
-export const cabinets = [-31.6, -29.99, -28.65, -27.31, -25.97, -24.63];
-export const laneU = 32.62;
-export const lanes = cabinets.slice(0, -1).map((v, i) => {
-  const [x, z] = courtPoint(laneU + 0.723, v + 0.03);
-  const reader = {
-    pac: true,
-    machine: true,
-    flat: true,
-    x,
-    z,
-    y: playing + 1.04,
-    nx: Math.cos(pacFrame.angle),
-    nz: -Math.sin(pacFrame.angle),
-    offset: 0.506,
-  };
-  return {
-    v,
-    middle: (v + cabinets[i + 1]) / 2,
-    span: cabinets[i + 1] - v,
-    reader,
-  };
+// 2818. The entry stairs are staggered on the plan. The shared ramp
+// finishes beyond the left steps and runs through to the outer slab.
+export const playing = upperEast;
+export const eastOpening = pacFrame.door("PAC",37.865,-26.875,Math.PI/2,13.317,.052,true);
+export const entryBounds = [-32.921,-31.041,-29.636,-26.095];
+export const stair = flight([51.728,.052,-27.865],[50.539,playing,-27.865],3.541,4);
+export const northSteps = flight([49.721,.052,-31.981],[48.547,playing,-31.981],1.88,4);
+export const ramp = flight([52.732,.052,-30.3385],[44.902,playing,-30.3385],1.405,1);
+export const entryFlights=[northSteps,ramp,stair];
+// Two narrow lanes on the right, a wide centre lane opposite the ramp
+// and three more on the service desk side. The centre has separate jambs.
+export const cabinets=[-32.69,-31.933,-31.176,-30.813,-29.748,-29.385,-28.62,-27.864,-27.107];
+export const laneU = 42.13;
+export const lanes = cabinets.slice(0,-1).flatMap((v,i)=>{
+ const span=cabinets[i+1]-v;
+ if(span < .55) return [];
+ const [x,z]=courtPoint(laneU+.61,v+.023);
+ const reader={pac:true,machine:true,flat:true,x,z,y:playing+1.04,nx:Math.cos(pacFrame.angle),nz:-Math.sin(pacFrame.angle),offset:span/2-.023};
+ return [{v,middle:v+span/2,span,reader}];
 });
+export const firePairs=[-31.915,-28.346];
 
-export function pacLevel(x, z, y) {
-  if (x < -152 || x > -24 || z < -275 || z > -138 || y < -1) return;
-  const floor = arenaHeight(x, z, y);
-  if (floor !== undefined) return floor;
-  if (y > 3.1) return;
-  const [u, v] = pacFrame.local(x, z);
-  if (u < 29.025) {
-    if (u >= 20 && onPlan(u, v, eastWing)) return playing;
-    return;
+export function pacLevel(x,z,y) {
+  if (x < -155 || x > -9 || z < -277 || z > -129 || y < -4) return;
+  const pool=poolHeight(x,z,y);
+  if(pool!==undefined)return pool;
+  const floor=arenaHeight(x,z,y);
+  if(floor!==undefined)return floor;
+  const [u,v]=pacFrame.local(x,z);
+  const west=westLevel(u,v,y);
+  if(west!==undefined)return west;
+  const corner=cornerAt(u,v);
+  if(corner){
+    const h=cornerLevel(corner,u,v,y);
+    if(h!==undefined)return h;
   }
-  if (v < entryBounds[0] || v > entryBounds[3] || u > 47.73) return;
-  if (v >= entryBounds[1] && v <= entryBounds[2])
-    return ramp.surface(47.73 - u);
-  return stair.surface(44.72 - u);
+  const east=eastLevel(u,v,y);
+  if(east!==undefined)return east;
+  const fit=fitnessLevel(u,v,y);
+  if(fit!==undefined)return fit;
+  if(y < -.337 || y > 2.884 || u<37.85 || u>52.732 || v<entryBounds[0] || v>entryBounds[3])return;
+  const f = v<entryBounds[1]?northSteps:v<entryBounds[2]?ramp:stair;
+  return f.surface(f.at(0,0)[0]-u);
+}
+export function pacLocation(x,z,y) {
+  if(pacLevel(x,z,y)===undefined)return "";
+  const [u,v]=pacFrame.local(x,z);
+  if(arenaHeight(x,z,y)!==undefined) {
+    if(y>galleryLevel-.497) return "PAC · Gallery";
+    if(y>courtLevel+.153)return "PAC · Bleachers";
+    return v>21.73?"PAC · Small Gym":"PAC · Carl Totzke Court";
+  }
+  const site=cornerAt(u,v);
+  if(site){
+    const h=cornerLevel(site,u,v,y);
+    if(h!==undefined)return "PAC "+(h>galleryLevel-.24?"3":h<courtLevel+.24?"1":"2")+" · "+site.label+(h>galleryLevel-.24?" gallery":"");
+  }
+  return poolLocation(x,z,y)||westName(u,v,y)||eastRoom(u,v,y) || fitnessName(u,v,y) ||
+    (u>laneU?"PAC East · Athletics & Recreation":"PAC 2 · East foyer");
 }
 
-export function pacLocation(x, z, y) {
-  if (pacLevel(x, z, y) === undefined) return "";
-  if (arenaHeight(x, z, y) !== undefined) {
-    if (y > 6.813) return "PAC · Gallery";
-    if (y > playing + 0.153) return "PAC · Bleachers";
-    return pacFrame.local(x, z)[1] > 20.97
-      ? "PAC · Small Gym"
-      : "PAC · Carl Totzke Court";
-  }
-  const [u, v] = pacFrame.local(x, z);
-  if (u > 44.72 && (v < entryBounds[1] || v > entryBounds[2])) return "";
-  return u > laneU ? "PAC East · Athletics & Recreation" : "PAC · East foyer";
+export function gateReader(p){
+  if(Math.abs(p.y-playing)>.41 || p.air || p.down || p.seated || p.board || p.car || p.action || p.tap || p.speed>3.3)return;
+  const [u,v]=pacFrame.local(p.x,p.z);
+  if(u<laneU+.25 || u>laneU+1.829)return;
+  for(const lane of lanes)if(v>=lane.v&&v<lane.v+lane.span)return lane.reader;
 }
-
-// The card for each lane is on the right when arriving. Restrict the
-// prompt to that side of the cabinet even if the next reader is closer.
-export function gateReader(p) {
-  if (Math.abs(p.y - playing) > 0.41 || p.air || p.down) return;
-  const [u, v] = pacFrame.local(p.x, p.z);
-  if (p.seated || p.board || p.car || p.action || p.tap || p.speed > 3.3)
-    return;
-  if (u < laneU + 0.25 || u > laneU + 2.02) return;
-  for (const lane of lanes) {
-    if (v >= lane.v && v < lane.v + lane.span) return lane.reader;
+export function pacCeiling(x,z,y){
+  if(x < -155 || x > -9 || z < -277 || z > -129)return;
+  const [u,v]=pacFrame.local(x,z);
+  const pool=poolCeiling(x,z,y);
+  if(pool!==undefined)return pool;
+  const west=westCeiling(u,v,y);
+  if(west!==undefined)return west;
+  const corner=cornerAt(u,v);
+  if(corner && cornerLevel(corner,u,v,y)!==undefined){
+    if(y<courtLevel+.078) return .257;
+    const landing=corner.landing;
+    const dx=Math.abs(u-landing[0][0]),dz=Math.abs(v-landing[0][1]);
+    if(dx<6.75&&dz<6.852||y>playing+.31)return 6.04;
+    return 3.334;
   }
-}
-
-// The SLC service entrance ends at the old PAC East corner. The court
-// edge closes the diagonal between the same survey stations as the GLB.
-export const eastWing = [
-  [20, -21.44],
-  [20, -31.56],
-  [29.025, -31.56],
-  [29.025, -18.29],
-  [26.645, -17.64],
-  [23.96, -17.64],
-];
-export const firePairs = [-28.839, -26.136];
-
-export function pacCeiling(x, z, y) {
-  if (y > 2.9 || x < -107 || x > -24 || z < -246 || z > -174) return;
-  const [u, v] = pacFrame.local(x, z);
-  if (u >= 19.65 && u < 44.17 && v >= -32.48 && v < -17.601)
-    return u < 29.025 ? 3.688 : 3.365;
+  const cap=eastCap(u,v,y);
+  if(cap!==undefined) return cap;
+  if(fitnessLevel(u,v,y)!==undefined)return y<-.591 && !overhead(u,v) ? .246 : 3.26;
+  if(y<2.9 && u>=37.86 && u<49.28 && v>=entryBounds[0] && v<=entryBounds[3])return 3.169;
 }

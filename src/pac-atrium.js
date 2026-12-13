@@ -2,7 +2,7 @@ import { courtPoint } from "./pac.js";
 
 // The PAC/SLC expansion uses a different grid from the glazed Ring Road
 // frontage. All desk positions refer to the service edge, never its centre.
-export const juice = { u: 43.014, v: -36.079, width: 5.72 };
+export const juice = { u: 46.976, v: -36.333, width: 5.72 };
 export const balconyVoid = [
   [43.293, -41.365],
   [45.107, -42.689],

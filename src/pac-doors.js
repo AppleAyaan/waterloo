@@ -16,8 +16,8 @@ const slot = panelSection(0.692, 0.852, 0.155, 0.861);
 // event walk and the architectural photographs. Each narrow lite cuts
 // through its leaf. The push bar faces the turnstiles.
 export function heldPair(b, v) {
-  const u = 29.025,
-    y = 1.012;
+  const u = 37.91,
+    y = .692;
   for (const side of [-1, 1]) {
     const jamb = v + side * 1.016;
     b.box(u, y + 1.083, jamb, 0.145, 2.165, 0.067, finish, 0, 0, 0, t.zinc);
@@ -31,7 +31,7 @@ export function heldPair(b, v) {
     b.walls.add([u, jamb], [u + 0.979, jamb - side * 0.039], 0.047);
   }
   b.box(u, y + 2.177, v, 0.145, 0.074, 2.105, finish, 0, 0, 0, t.zinc);
-  b.box(u, y + 2.54, v, 0.17, 0.655, 2.105, 0xeeeae2);
+  b.box(u, y + 2.548, v, 0.17, 0.666, 2.105, 0xeeeae2);
   b.box(u, y + 0.006, v, 0.145, 0.012, 1.962, 0xbbb6aa, 0, 0, 0, t.zinc);
 }
 

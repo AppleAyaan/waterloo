@@ -17,6 +17,11 @@ import { healthDoors } from "./health-floor.js";
 import { dcDoors } from "./davis-floor.js";
 import { linkDoors } from "./math-link.js";
 import { mcDoors, baseDoors } from "./mc-floor.js";
+import { poolDoors } from "./pac-pool-floor.js";
+import { westDoors as squashDoors } from "./pac-west-floor.js";
+import {fitnessDoors} from "./fitness-floor.js";
+import {eastDoors} from "./pac-east-floor.js";
+import { cornerDoors } from "./pac-corners-floor.js";
 import { arenaGates } from "./pac-court-floor.js";
 import { studentDoors } from "./student-floor.js";
 export const openings = [
@@ -34,7 +39,12 @@ export const openings = [
   ...earthDoors,
   ...gates,
   ...studentDoors,
-  ...arenaGates.filter((d) => d.portal === "East"),
+  ...poolDoors,
+  ...squashDoors,
+  ...eastDoors,
+  ...fitnessDoors,
+  ...arenaGates,
+  ...cornerDoors,
   ...mcDoors,
   ...linkDoors,
   ...baseDoors,

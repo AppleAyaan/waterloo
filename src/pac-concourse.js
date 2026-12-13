@@ -221,9 +221,9 @@ export function concourse(b, tile, ceramic) {
   // The round piers flank the axial view. The tables wrap them and are
   // above head level for a seated visitor, below a standing camera.
   for (const [u, v, r, h] of [
-    [50.612, -33.741, 0.376, 7.958],
-    [53.248, -23.194, 0.37, 7.958],
-    [46.251, -21.142, 0.341, 4.191],
+    [52.515, -38.061, 0.36, 7.958],
+    [59.378, -29.431, 0.361, 7.958],
+    [41.674, -40.381, 0.347, 4.191],
   ]) {
     b.pole(u, (h + 0.052) / 2, v, 2 * r, h - 0.052, 0xe0dcd3);
     b.walls.add([u, v], [u, v], r);
@@ -247,23 +247,10 @@ export function concourse(b, tile, ceramic) {
   }
   // The shallow return at the top of the Jugo shutter and the white
   // jambs frame the overhang between the entrance and the washrooms.
-  b.box(41.096, 4.511, -37.907, 4.177, 1.454, 10.722, chalk);
-  b.box(42.728, 1.937, -32.866, 1.143, 3.778, 0.706, dark);
-  b.wall([43.306, -32.503], [43.306, -33.236], 0.052, 3.755, tile);
-  b.wall([42.138, -32.498], [43.303, -32.498], 0.052, 3.755, tile);
-  b.walls.add([42.549, -32.863], [42.914, -32.863], 0.364);
-  b.box(43.32, 1.596, -32.862, 0.027, 0.406, 0.312, chalk);
-  b.sign(
-    43.34,
-    1.594,
-    -32.862,
-    0.303,
-    0.115,
-    half,
-    "PAC",
-    "#242831",
-    "#ffdb60",
-  );
+  b.box(44.113,4.497,-36.295,6.081,1.475,6.176,chalk);
+  b.box(46.818,1.91,-33.324,.849,3.735,.309,dark);
+  b.walls.add([44.012,-33.299],[47.221,-33.299],.093);
+  b.sign(47.263,1.592,-33.307,.27,.111,half,"PAC","#242831","#ffdb60");
 }
 
 // A new river illustration for the acknowledgement panel. The original
@@ -415,5 +402,5 @@ export function partyWall(b) {
   );
   b.box(56.086, 1.03, -20.354, 0.073, 0.204, 0.027, 0x66686a, 0, 0, 0, t.zinc);
   b.walls.add([55.697, -20.33], [57.686, -20.33]);
-  b.panel(40.323, 2.366, -21.926, 3.139, 2.696, half, river, 608);
+  b.panel(47.666,2.059,-24.686,2.754,2.616,half,river,608);
 }

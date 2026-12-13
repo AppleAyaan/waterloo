@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { offlineWorld } from "../scripts/offline-world.mjs";
 import { courtPoint, pacFrame } from "../src/pac.js";
 import { laneU, lanes, pacLocation, playing } from "../src/pac-entry.js";
-import { arenaGates } from "../src/pac-court-floor.js";
+import { arenaGates, courtLevel, galleryLevel } from "../src/pac-court-floor.js";
+import { eastLanding } from "../src/pac-east-floor.js";
 import { advanceTap, contactTime } from "../src/ion-fare.js";
 import { groundY, Player } from "../src/motion.js";
 import { advanceSeat, takeSeat, leaveSeat } from "../src/campus-seat.js";
@@ -32,7 +33,7 @@ test("Map arrival reaches the SLC atrium and Jugo Juice is next to the PAC stair
   );
   assert.ok(desk);
   const [u, v] = pacFrame.local(desk.x, desk.z);
-  assert.ok(u > 44 && u < 45 && v < -36 && v > -39);
+  assert.ok(Math.abs(u-48.286)<.012 && Math.abs(v+38.058)<.012);
   walkBothWays(
     walls,
     [
@@ -41,40 +42,30 @@ test("Map arrival reaches the SLC atrium and Jugo Juice is next to the PAC stair
       at(48.236, -43.12),
       at(49.101, -39),
       [desk.x, desk.z, desk.y],
-      at(48.088, -32.88),
+      at(51.234, -34.604),at(53.491,-33.061),
       byId.PAC.walkIn,
     ],
     0,
     doors,
   );
 });
-test("The landings and the centre slope reach all five PAC readers", () => {
-  for (const v of [-30.11, -27.875, -24.493, -22.315]) {
-    // After climbing the leftmost flight, turn around the end of the service desk.
-    const aisle = v > -23 ? -25.298 : v;
-    walkBothWays(
-      walls,
-      [
-        at(48.919, v),
-        at(45.121, v),
-        at(43.62, v),
-        at(41.571, v),
-        at(41.049, aisle),
-        at(36.063, aisle, playing),
-        at(34.673, aisle, playing),
-      ],
-      0,
-    );
+test("The two 4-riser approaches and the centre slope reach the six readers",()=>{
+  assert.equal(lanes.length,6);
+  assert.deepEqual(lanes.map(lane=>lane.span>.93),[false,false,true,false,false,false]);
+  for(const v of [-31.98,-30.3385,-28.776,-26.974]){
+    walkBothWays(walls,[
+        at(53.512,v,.052),at(50.148,v),at(48.102,v),at(44.299,v,playing)
+    ],.052);
   }
   for (const { middle, reader } of lanes) {
-    const p = here(34.193, middle);
+    const p = here(laneU+1.169, middle);
     assert.equal(athletics.reader(p), reader);
     assert.ok(blocked(laneU, middle));
   }
 });
 test("Each WatCard opens just its lane on contact, holds for a paused walker and releases for egress", () => {
   for (const { middle, reader } of lanes) {
-    const p = here(34.074, middle);
+    const p = here(laneU+1.167, middle);
     assert.equal(athletics.tap(p, reader), true);
     const contact = p.tap.span + contactTime - 0.222;
     let accepted = 0,
@@ -94,6 +85,10 @@ test("Each WatCard opens just its lane on contact, holds for a paused walker and
     assert.ok(!p.ionPass);
     for (const other of lanes)
       assert.equal(blocked(laneU, other.middle), reader !== other.reader);
+    // Sweep across glass, pivot and each end cap. Checking only the
+    // centre misses a closed shoulder-width obstruction at either end.
+    for(let i=-77;i<=77;i++)
+      assert.equal(blocked(laneU+i*.01,middle),false,`lane at ${middle}, station ${i}`);
     const pause = here(laneU, middle);
     wait(pause, 461);
     assert.ok(!blocked(laneU, middle));
@@ -101,23 +96,23 @@ test("Each WatCard opens just its lane on contact, holds for a paused walker and
     assert.ok(blocked(laneU, middle));
     wait(here(laneU - 1.76, middle), 78);
     assert.ok(!blocked(laneU, middle));
-    wait(p, 209);
+    wait(here(laneU+1.58,middle),209);
     assert.ok(blocked(laneU, middle));
   }
 });
 test("Leaving PAC during a card reach cannot authorize a gate", () => {
-  const p = here(34.144, lanes[1].middle);
+  const p = here(laneU+1.144, lanes[1].middle);
   assert.ok(athletics.tap(p, lanes[1].reader));
   p.place(...byId.PAC.walkIn, angle);
   advanceTap(p, dt, groundY, () => assert.fail("abandoned reach"));
   assert.ok(blocked(laneU, lanes[1].middle));
 });
-test("Three paired doors at PAC East swing independently around two fixed posts", () => {
+test("Three paired doors at the lower East portal swing independently around two fixed posts", () => {
   const d = arenaGates.find((d) => d.portal === "East");
   const at = (s, v = 0) => ({
     x: d.x + s * Math.cos(d.angle) + v * Math.sin(d.angle),
     z: d.z - s * Math.sin(d.angle) + v * Math.cos(d.angle),
-    y: playing,
+    y: courtLevel,
   });
   const gap = (d.clear + d.post) / 3;
   for (const bank of [-1, 0, 1]) {
@@ -131,31 +126,32 @@ test("Three paired doors at PAC East swing independently around two fixed posts"
     assert.ok(walls.blocked(at(bank * gap), 0.31));
   }
 });
-test("The held entrance pairs lead to the playing floor and the raised small-gym partition", () => {
-  for (const v of [-28.839, -26.136])
-    walkBothWays(
-      walls,
-      [
-        at(30.912, v),
-        at(27.243, v),
-        at(26.194, -26.164),
-        at(23.66, -21.156),
-        at(20.29, -17.913),
-        at(19.185, -15.953),
-        at(9.541, -15.995),
-        at(8.204, -0.023),
-        at(8.204, 30, playing),
-        at(2.43, 30, playing),
-      ],
-      playing,
-      doors,
-    );
-  assert.match(pacLocation(...at(2.43, 30, playing)), /Small Gym/);
-  assert.match(pacLocation(...at(2.43, 0, playing)), /Carl Totzke/);
+test("The two East stair arms join before descending to 1817 and the court",()=>{
+  for(const path of [
+    [[39.518,-31.915],[36.043,-31.915],[27.308,-31.915],[27.308,-30.338],[27.308,-27.122]],
+    [[39.432,-28.346],[36.518,-28.346],[34.302,-27.215],[34.302,-25.721],[32.924,-25.721],[29.931,-25.721]]
+  ]){
+    walkBothWays(walls,[
+      ...path.map(([u,v])=>at(u,v)),at(27.314,-26.609,eastLanding),
+      at(26.918,-25.986),at(24.808,-23.718),at(23.58,-22.553,courtLevel),
+      at(22.846,-19.641,courtLevel),at(20.559,-17.123),
+      at(18.189,-15.325),at(9.541,-15.176),at(8.204,0.527),at(8.204,30,courtLevel),at(2.43,30,courtLevel)
+    ],playing,doors);
+  }
+  assert.match(pacLocation(...at(2.43,30,courtLevel)),/Small Gym/);
+  assert.match(pacLocation(...at(2.43,0,courtLevel)),/Carl Totzke/);
+});
+test("Both upper flights open onto the third-floor East spectator gallery",()=>{
+  for(const path of [
+    [[31.164,-31.82],[24.135,-31.714],[24.135,-30.092],[24.135,-24.582],[23.824,-24.489],[23.824,-22.817]],
+    [[34.127,-26.317],[34.127,-22.677],[32.997,-22.677],[26.814,-22.677],[25.099,-23.601],[25.099,-21.272]]
+  ]){
+    walkBothWays(walls,[...path.map(([x,z])=>at(x,z)),at(23.447,-20.713,galleryLevel),at(21.388,-18.276,galleryLevel),at(18.925,-19.595,galleryLevel),at(1.964,-19.595,galleryLevel)],playing,doors);
+  }
 });
 test("A seated player can reverse into the aisle, stand using movement, or leave by map", () => {
   for (const steps of [18, 56, 121]) {
-    const p = here(-9.507, -0.069, 2.411);
+    const p = here(-9.507, .691, groundY(...courtPoint(-9.507,.691),-1.02));
     assert.ok(takeSeat(p));
     for (let i = 0; i < steps; i++) advanceSeat(p, dt, { x: 0, y: 0 });
     assert.ok(p.seatBlend >= 0 && p.seatBlend <= 1);

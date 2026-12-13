@@ -10,7 +10,7 @@ import { laneCut } from "./service-grade";
 import { distanceBatches } from "./detail";
 import { fixedBounds } from "./static-bounds";
 import { hillCut, westGrade } from "./porter-grade";
-import { pacGrade, pacGrounds } from "./pac-grounds.js";
+import { pacGrade, pacGrounds,pacCut,pacPath,pacLot } from "./pac-grounds.js";
 import { gatheringGrounds, gatheringPath } from "./gathering.js";
 import { northwest } from "./porter-landscape";
 import { drape, gradeFace, roadLine } from "./paving";
@@ -82,7 +82,7 @@ function road(b, p, t) {
     m = w >= 5 && t !== "pedestrian" ? tx.road : tx.path;
   const segments = [];
   for (let i = 1; i < p.length; i++) {
-    if (onRingRoad(t, p, i)) continue;
+    if (onRingRoad(t, p, i) || pacPath(t,p,i)) continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
     if (
       (t === "cycleway" || t === "footway") &&
@@ -362,6 +362,7 @@ export function outdoors(data) {
     tx.grass,
     [
       ...studentCuts,
+      pacCut,
       hillCut,
       lowerCut,
       ...davisCuts,
@@ -385,7 +386,7 @@ export function outdoors(data) {
   pacGrounds(b, tx, data);
   gatheringGrounds(b, data);
   for (const p of data.lots)
-    if (p[0][0] !== 22.32 && !terminalLot(p)) drape(b, p, 0.006, tx.road);
+    if (p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p)) drape(b, p, 0.006, tx.road);
   for (const [t, p] of data.paths) road(b, p, t);
   drape(
     b,

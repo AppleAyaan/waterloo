@@ -1,5 +1,6 @@
 import { pavilionSeatNear } from "./gathering.js";
 import { arenaSeatNear } from "./pac-court-floor.js";
+import { poolSeatNear } from "./pac-pool-floor.js";
 import { delta } from "./motion.js";
 
 function blend(f) {
@@ -19,7 +20,7 @@ export function seatNear(p) {
     p.speed > 2.8
   )
     return;
-  return pavilionSeatNear(p.x, p.z, p.y) ?? arenaSeatNear(p.x, p.z, p.y);
+  return pavilionSeatNear(p.x, p.z, p.y) ?? arenaSeatNear(p.x, p.z, p.y) ?? poolSeatNear(p.x, p.z, p.y);
 }
 
 // Rotate in the aisle first, then lower the hips onto the cushion. Reverse

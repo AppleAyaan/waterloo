@@ -534,7 +534,7 @@ export function dress(world, models) {
       i * 1.42,
       0.92 + (i % 3) * 0.091,
       null,
-      2.518,
+      -0.317,
     ]),
     1.962,
   );

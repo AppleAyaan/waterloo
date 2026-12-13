@@ -6,6 +6,7 @@ import { walkBothWays } from "./walk.js";
 import {
   bridgeLevel,
   pacLevel,
+  pacLink,
   studentDoors,
   union,
 } from "../src/student-floor.js";
@@ -223,9 +224,9 @@ test("SLC expansion looks over the lawn on all three levels and around the south
 });
 
 test("SLC has one pane each side of both skywalks, including the bend over MC 2075", () => {
-  for (const u of [-44.372, -30.531, -24.891]) {
-    const [x, z] = union.point(u, -32);
-    for (const v of [-35, -29])
+  for (const u of [-47.98, -44.49, -38.508, -35.063, -27.28, -23.207]) {
+    const [x, z] = union.point(u, pacLink.v);
+    for (const v of [pacLink.v - 1.32, pacLink.v + 1.32])
       view("SLC", x, pacLevel(u) + 1.612, z, ...union.point(u, v));
   }
   for (const x of [-9.883, 6.247, 24.239, 35.316]) {

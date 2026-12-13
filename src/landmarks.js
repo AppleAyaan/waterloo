@@ -1,4 +1,5 @@
 import { studentLink } from "./student-link";
+import { courtPoint } from "./pac.js";
 import { PI, textures as t } from "./build";
 const graphite = 0x2e383e,
   silver = 0xbac2c3,
@@ -73,25 +74,31 @@ export function slc(b) {
     0.034,
     t.pavers,
   );
+  // The strength room extends below the lawn. End the level plaza at
+  // the grass bank and leave an inset for the sloping walk into 1809.
   b.floor(
     [
-      [-91.5, -157.49],
-      [-84.44, -163.69],
-      [-77.27, -156.98],
-      [-48.32, -187.75],
+      courtPoint(55.3, -19.95),
       [-41.24, -181.13],
       [-39.99, -159.78],
       [-50.53, -153.39],
       [-54.52, -156.13],
       [-63.06, -144.96],
-      [-61.92, -143.77],
-      [-64.57, -141.1],
+      courtPoint(67.12, 21.36),
+      courtPoint(55.3, 21.36),
+    ],
+    0.032,
+    t.pavers,
+  );
+  b.floor(
+    [
+      courtPoint(54.104, 24.458),
+      courtPoint(67.12, 24.458),
+      courtPoint(67.12, 25.109),
       [-66.55, -143],
       [-70.74, -138.48],
-      [-77.98, -145.49],
-      [-91.69, -139.5],
-      [-93.46, -140.88],
-      [-81.82, -146.72],
+      courtPoint(55.262, 31.134),
+      courtPoint(54.104, 31.134),
     ],
     0.032,
     t.pavers,
@@ -106,7 +113,6 @@ export function slc(b) {
     for (const z of [-133.17, -128.09, -123.01, -117.93, -112.85])
       b.walls.rect(x, z, 0.114, 0.114);
   studentLink(b);
-  b.walls.between(-0.35, 3.602).add([-85.61, -162.46], [-76.43, -153.8], 1.12);
   b.panel(-21.512, 7.56, -212.36, 3.37, 7.79, PI / 2, (g, w, h) => {
     g.fillStyle = "#17181b";
     g.fillRect(0, 0, w, h);

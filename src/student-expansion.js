@@ -4,6 +4,7 @@ import { staircase } from "./staircase";
 import { axes } from "./plan";
 import {
   union,
+  pacLink,
   balcony,
   upperNorth,
   wingSteps,
@@ -202,20 +203,20 @@ export function upperLevel(b, world) {
   ]) {
     desk(b, u, v, 2.736, a, 3, 0xcfc9bc);
   }
-  // The tower elevator is being replaced. Its lobby lies west of
-  // 1520 and provides a direct sightline towards the bridge.
-  partition(b, [-14.032, -25.036], [-14.032, -30.768], 3.459, 0x9a6b49);
-  partition(b, [-14.032, -33.232], [-14.032, -35.087], 3.459, 0x9a6b49);
-  partition(b, [-19.069, -30.768], [-14.032, -30.768], 3.459, 0xdcd7ca);
-  partition(b, [-19.069, -33.232], [-14.032, -33.232], 3.459, 0xdcd7ca);
-  b.box(-14.032, 3.051, -32, 0.146, 0.816, 2.464, 0x9a6b49);
-  b.sign(-13.887, 2.893, -32, 2.281, 0.254, side, "PAC  •  RED SOUTH");
-  b.sign(-14.128, 2.893, -32, 2.281, 0.254, -side, "SLC  •  SECOND FLOOR");
-  taskLight(b, -16.548, 3.292, -32, 1.826);
+  // The 2509 portal aligns with the pair at the start of the bridge.
+  const link = pacLink.v;
+  partition(b, [-14.032, -25.036], [-14.032, link + 1.21], 3.459, 0x9a6b49);
+  partition(b, [-14.032, link - 1.21], [-14.032, -35.087], 3.459, 0x9a6b49);
+  for (const v of [link - 1.21, link + 1.21])
+    partition(b, [-19.069, v], [-14.032, v], 3.459, 0xdcd7ca);
+  b.box(-14.032, 3.051, link, 0.146, 0.816, 2.42, 0x9a6b49);
+  b.sign(-13.887, 2.893, link, 2.281, 0.254, side, "PAC  •  RED SOUTH");
+  b.sign(-14.128, 2.893, link, 2.281, 0.254, -side, "SLC  •  SECOND FLOOR");
+  taskLight(b, -16.548, 3.292, link, 1.826);
   partition(b, [-14.032, -35.087], [-19.023, -35.087], 3.482, 0xab805b);
   closedBay(b, -14.028, -28.576, 1.589, side, "", 0xa8a9a6);
   b.sign(-13.887, 2.551, -28.572, 2.51, 0.25, side, "ELEVATOR");
-  b.sign(-13.884, 2.548, -34.148, 1.631, 0.238, side, "MC BRIDGE  →");
+  b.sign(-13.884, 2.548, -31.12, 1.631, 0.238, side, "MC BRIDGE  →");
   for (const v of [-28.433, -31.367, -34.587])
     taskLight(b, -12.198, 3.292, v, 1.826);
   for (const v of [-26.993, -29.248]) {

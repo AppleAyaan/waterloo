@@ -1,3 +1,5 @@
+import {poolDetail} from "./pac-pool.js";
+import {exerciseKits} from "./fitness-gear.js";
 import { Group } from "three";
 import { appearance } from "./appearance.js";
 import { Player, delta } from "./motion.js";
@@ -68,7 +70,7 @@ function attendant(group, cast, u, v, y, a, look, colour, phase) {
 }
 
 export function recreation(world, loader, cast, light) {
-  for (const item of [pacMillwork, arenaDetail])
+  for (const item of [pacMillwork, arenaDetail,poolDetail,...exerciseKits])
     furnishRoom(world, loader, {
       ...item,
       install(scene) {
@@ -84,8 +86,8 @@ export function recreation(world, loader, cast, light) {
         attendant(
           world.group,
           cast,
-          36.791,
-          -22.369,
+          44.696,
+          -24.762,
           playing,
           Math.PI,
           appearance(1, 3, 0),
@@ -95,8 +97,8 @@ export function recreation(world, loader, cast, light) {
         attendant(
           world.group,
           cast,
-          38.382,
-          -22.344,
+          46.291,
+          -24.737,
           playing,
           Math.PI - 0.245,
           appearance(2, 2, 0),
@@ -106,8 +108,8 @@ export function recreation(world, loader, cast, light) {
         attendant(
           world.group,
           cast,
-          41.94,
-          -37.615,
+          45.902,
+          -37.869,
           0.052,
           Math.PI / 2,
           appearance(0, 3, 3),

@@ -5,6 +5,74 @@ import { axes } from "./plan.js";
 // including the jog at the loading door under the north wall.
 const site = axes(-97, -206, -0.754);
 const { point, angle } = site;
+
+// One hole through the original campus lawn. It includes the occupied
+// lower storey, the incised lane to the pool and the two parking courts.
+// Keep the east edge just inside the Bike Centre's separate dock cut.
+export const pacCut = [
+  [-34.06, -40],
+  [-21.55, -40],
+  [-21.55, -59.82],
+  [-25.331, -59.82],
+  [-25.331, -70.723],
+  [-16.912, -70.723],
+  [-13.62, -70.723],
+  [-13.62, -75.18],
+  [17.98, -75.18],
+  [17.98, -49.014],
+  [20.624, -49.014],
+  [20.624, -40.06],
+  [38.01, -40.06],
+  [38.01, -34.51],
+  [51.24, -34.51],
+  [51.24, -28.51],
+  [59.54, -28.51],
+  [59.54, -19.95],
+  [55.3, -19.95],
+  [55.3, 21.36],
+  [54.104, 21.36],
+  [54.104, 55.105],
+  [35.555, 55.105],
+  [35.555, 87.7],
+  [-25.701, 87.7],
+  [-34.06, 65.175],
+  [-34.06, 19.04],
+  [-32.2, 19.04],
+  [-32.2, 8.633],
+  [-35.405, 8.633],
+  [-35.405, -7.524],
+  [-32.2, -7.524],
+  [-32.2, -18.03],
+  [-34.06, -18.03],
+].map((p) => point(...p));
+
+// These map centrelines have been replaced by fitted walks, landings
+// and steps. A second flat strip would hover above the sunken paving.
+export function pacPath(type, path, i) {
+  const [x, z] = path[i],
+    [a, c] = path[i - 1];
+  if (x < -216 || x > 0 || z < -305 || z > -115) return false;
+  const [u, v] = site.local((x + a) * 0.5, (z + c) * 0.5);
+  if (type === "service") {
+    if (u > -17 && u < -13.62 && v > -77 && v < -42) return true;
+    return u > -43 && u < 0 && v > -43 && v < -37;
+  }
+  if (type !== "footway" && type !== "steps") return false;
+  if (u > 54.104 && u < 59.3 && v > 25 && v < 31.2) return true;
+  if (u >= -42.5 && u <= 54.104 && v >= 25.204 && v <= 55.105) return true;
+  if (u >= -32 && u <= 35.555 && v > 55.105 && v <= 85) return true;
+  if (v >= -50 && v < -34 && u > -28 && u < -13.62) return true;
+  return u > 17.98 && u < 24 && v >= -77.695 && v < -35.51;
+}
+export function pacLot(points) {
+  return points[0][0] === -140.27 && points[0][1] === -140.34;
+}
+
+// The 2018 survey sets zero at the low car park. The 2025 PAC drawing
+// identifies the entrance above both south flights as 2821, on floor 2.
+// Its landing is at campus +0.692, 3.527 m above the low parking stalls.
+const parking = -2.835;
+const outside = -parking;
 const panels = [],
   cells = new Map();
 const bin = (x) => Math.floor(x / 8);
@@ -48,7 +116,7 @@ const road = "road",
   concrete = "stone";
 
 export function pacGrade(x, z) {
-  if (x < -194 || x > 1 || z < -308 || z > -128) return;
+  if (x < -205 || x > 4 || z < -314 || z > -112) return;
   const [u, v] = site.local(x, z);
   const cell = cells.get(address(u, v));
   if (!cell) return;
@@ -58,7 +126,8 @@ export function pacGrade(x, z) {
     const s = (a * f.z2 - b * f.x2) / f.det;
     if (s < -1e-7 || s > 1.0000001) continue;
     const t = (f.x1 * b - f.z1 * a) / f.det;
-    if (t >= -1e-7 && s + t <= 1.0000001) return f.y + s * f.h1 + t * f.h2;
+    if (t >= -1e-7 && s + t <= 1.0000001)
+      return parking + f.y + s * f.h1 + t * f.h2;
   }
 }
 const lobby = 3.527;
@@ -86,7 +155,60 @@ patch(39.817, 43.557, 25.204, 32.026, null, lobby, middle, middle, lobby);
 patch(43.557, 47.63, 25.204, 42.198, null, middle);
 // Existing SLC paving is on a different baseline. Ease down to that
 // edge east of the return, where the upper lobby no longer overlooks it.
-patch(47.63, 54.104, 25.204, 55.105, null, middle, 0.023, 0.023, middle);
+patch(
+  47.63,
+  54.104,
+  25.204,
+  55.105,
+  null,
+  middle,
+  outside + 0.023,
+  outside + 0.023,
+  middle,
+);
+patch(38.222, 47.63, 21.21, 25.204, paving, middle);
+patch(
+  47.63,
+  54.104,
+  21.21,
+  25.204,
+  paving,
+  middle,
+  outside + 0.023,
+  outside + 0.023,
+  middle,
+);
+patch(54.104, 55.3, 21.21, 21.36, paving, outside + 0.023);
+
+// The public deck above 1072 projects beyond the cardio wall. Lower
+// glazing opens onto the shallow grass bank between the two buildings.
+patch(49.14, 50.485, -17.39, -9.024, concrete, 2.604, 2.696, 2.674, 2.68);
+patch(49.14, 52.758, -19.95, -17.39, concrete, 2.851, 2.914, 2.878, 2.604);
+patch(52.758, 55.3, -19.95, -17.39, paving, 2.914, outside, outside, 2.878);
+patch(52.758, 55.3, -17.39, -9.024, turf, 2.878, outside, outside, 2.697);
+patch(53.459, 55.3, -9.024, 9.864, turf, 2.697, outside, outside, 2.584);
+patch(49.137, 53.459, 9.864, 20.936, turf, 1.034, 2.584, 2.654, 1.068);
+patch(
+  53.459,
+  55.3,
+  9.864,
+  20.936,
+  turf,
+  2.584,
+  outside,
+  outside + 0.023,
+  2.654,
+);
+// Stepped cheek below the enclosed link. The planter at the lower
+// window falls away to the north while the paving meets the ramp.
+const apronY = (u) => middle + (outside + 0.023 - middle) *
+  Math.min(1, (u - 47.63) / (54.104 - 47.63));
+for (const [a, b] of [
+  [48.634, 49.137],
+  [49.137, 53.459],
+  [53.459, 54.104],
+  [54.104, 55.3],
+]) patch(a, b, 20.936, 21.21, concrete, apronY(a), apronY(b), apronY(b), apronY(a));
 
 // The two flights from West are separate from the broad stair at South.
 // The narrow pool stair faces back up the service cut in the other direction.
@@ -102,8 +224,8 @@ for (const [l, r, t, b, first, last] of flights)
 // verges and two door aprons rise independently from the parking curve.
 // [station, near kerb, centre elevation, walk edge elevation, facade]
 const west = [
-  [-73.08, -39.12, 0, 0, 0],
-  [-67.67, -39.317, 1.217, 1.217, 1.376],
+  [-73.08, -39.12, outside, outside, outside],
+  [-67.67, -39.317, 3.184, 3.184, 3.276],
   [-59.82, -39.431, 3.559, 3.591, 3.726],
   [-47.388, -39.637, 3.388, 3.451, 3.561],
   [-35.51, -39.827, 3.296, 3.417, lobby],
@@ -111,7 +233,9 @@ const west = [
   [-19.773, -40.053, 3.292, 3.358, 3.504],
   [-18.031, -40.081, 3.269, 3.467, 3.546],
   [-11.992, -40.149, 3.244, 3.51, 3.613],
+  [-7.524, -40.215, 3.263, 3.519, 3.579],
   [2.787, -40.366, 3.307, 3.54, 3.499],
+  [8.633, -40.471, 3.264, 3.486, 3.545],
   [15.983, -40.604, 3.21, 3.418, 3.603],
   [19.04, -40.651, 3.226, 3.456, lobby],
   [21.962, -40.707, 3.239, 3.408, lobby],
@@ -122,8 +246,8 @@ const west = [
   [46.083, -41.112, 3.206, 3.298, 3.195],
   [49.358, -41.16, 3.17, 3.233, 2.974],
   [52.148, -41.209, 3.125, 3.175, 2.886],
-  [55.214, -41.264, 3.071, 3.112, 2.791],
-  [65.175, -41.352, 0, 0, 0],
+  [55.214, -41.264, 3.071, 3.112, outside],
+  [65.175, -41.352, outside, outside, outside],
 ];
 for (let i = 1; i < west.length; i++) {
   const [t, x, a, c, e] = west[i - 1],
@@ -131,7 +255,7 @@ for (let i = 1; i < west.length; i++) {
   const band = (l, r, h, k, n, p, m) =>
     quad([x + l, t, h], [x + r, t, k], [y + r, b, n], [y + l, b, p], m);
   // Hinge the lawn back into the adjoining flat campus, beyond the path.
-  band(-22.57, -5.388, 0, a, d, 0, turf);
+  band(-22.57, -5.388, outside, a, d, outside, turf);
   band(-5.388, -5.25, a, a, d, d, concrete);
   band(-5.25, 0, a, a, d, d, road);
   band(0, 0.117, a, c, f, d, concrete);
@@ -146,14 +270,16 @@ for (let i = 1; i < west.length; i++) {
     continue;
   }
   const walk = t === -24.711 || t === 21.962;
+  const projecting = t >= -7.524 && b <= 8.633;
+  const wall = projecting ? -35.405 : -34.06;
   quad(
     [x + 0.117, t, c],
-    [-34.06, t, e],
-    [-34.06, b, g],
+    [wall, t, e],
+    [wall, b, g],
     [y + 0.117, b, f],
     t < -35.51 ? road : walk ? paving : turf,
   );
-  if (t >= -18.031 && b <= 19.04)
+  if (!projecting && t >= -18.031 && b <= 19.04)
     patch(-34.06, -32.194, t, b, turf, e, e - 0.014, g - 0.014, g);
 }
 // A crosswalk at station −22 and one at +25 terminate in the recesses.
@@ -170,18 +296,66 @@ patch(-20.833, -16.054, 36.51, 38.421, turf, lobby, lobby, lobby, lobby);
 patch(-20.833, -16.054, 38.421, 42.132, turf, lobby, lobby, 1.634, 1.634);
 patch(-20.833, -16.054, 42.132, 46.083, turf, 1.634);
 patch(-20.833, -16.054, 46.083, 49.358, turf, 1.634, 1.634, 0.036, 0.036);
+patch(-20.833, -16.054, 49.358, 52.148, paving, 0.036);
 patch(-34.06, -25.701, 38.421, 42.132, turf, lobby, lobby, 1.634, 3.461);
 patch(-34.06, -25.701, 42.132, 46.083, turf, 3.461, 1.634, 1.634, 3.195);
 patch(-34.06, -25.701, 46.083, 49.358, turf, 3.195, 1.634, 0.036, 2.974);
 patch(-34.06, -25.701, 49.358, 52.148, paving, 2.974, 0.036, 0.036, 2.886);
-patch(-34.06, -25.701, 52.148, 55.214, turf, 2.886, 0.036, 0.036, 2.791);
-patch(-34.06, -25.701, 55.214, 65.175, turf, 2.791, 0.036, 0, 0);
+patch(-34.06, -25.701, 52.148, 55.214, turf, 2.886, 0.036, 0.036, outside);
+patch(-34.06, -25.701, 55.214, 65.175, turf, outside, 0.036, 0.178, outside);
+patch(-25.701, -16.054, 52.148, 55.214, turf, 0.036);
+patch(-16.06, -15.995, 39.792, 49.782, concrete, 0.03);
+patch(21.102, 23.108, 36.545, 39.904, null, 0.033);
+patch(-15.996, 23.108, 39.811, 49.782, null, 0.034);
+patch(-16.023, 44.108, 49.782, 55.105, null, 0.033);
+patch(-16.054, -16.023, 49.782, 55.214, concrete, 0.033);
+patch(-16.023, 35.555, 54.962, 55.214, paving, 0.031);
+// A row of separate lawn beds divides the east walk from the court.
+// The drive and kerb ease back to existing campus grade at Ring Road.
+const courtBands = [
+  [-25.701, -19.941, turf],
+  [-19.941, -17.476, paving],
+  [-17.476, -3.894, turf],
+  [-3.894, -1.245, paving],
+  [-1.245, 9.828, turf],
+  [9.828, 12.356, paving],
+  [12.356, 13.395, concrete],
+  [13.395, 30.282, road],
+  [30.282, 35.555, road],
+];
+const courtRows = [
+  [55.214, 0.036],
+  [60.389, 0.039],
+  [65.175, 0.178],
+  [68.317, 0.327],
+  [72.879, 0.843],
+  [77.438, 1.561],
+  [87.7, outside],
+];
+for (let i = 1; i < courtRows.length; i++) {
+  const [t, y0] = courtRows[i - 1],
+    [b, y1] = courtRows[i];
+  for (const [l, r, m] of courtBands) {
+    let finish = t >= 77.438 && m === road ? turf : m;
+    if (t === 65.175 && m !== road) finish = paving;
+    if (l === 30.282 && t >= 60.389) finish = turf;
+    if (t >= 68.317 && l === 9.828) finish = turf;
+    patch(l, r, t, b, finish, y0, y0, y1);
+  }
+  if (t >= 65.175) {
+    const x = -34.06 + ((t - 65.175) * 8.359) / 22.525;
+    const z = -34.06 + ((b - 65.175) * 8.359) / 22.525;
+    triangle([x, t, outside], [-25.701, t, y0], [-25.701, b, y1], turf);
+    if (b < 87.699)
+      triangle([-25.701, b, y1], [z, b, outside], [x, t, outside], turf);
+  }
+}
 
 // North entrance court. Station −47.388 is the sharp change between
 // the truck apron, parking stalls and the footway to the Health buildings.
 patch(-34.06, -19.673, -47.388, -35.51, road, 3.561, 3.527, lobby, lobby);
 patch(-25.504, -19.694, -35.51, -34.469, road, lobby);
-patch(-19.673, -13.627, -42.488, -39.116, concrete, lobby);
+patch(-19.673, -16.912, -42.488, -39.116, concrete, lobby);
 patch(-19.673, -18.937, -48.088, -42.488, concrete, 0.752, 0.752, lobby);
 patch(-19.673, -16.912, -49.154, -48.088, paving, 0.752);
 // Pool service lane drops beneath the adjacent landing. A small intermediate
@@ -192,7 +366,8 @@ for (const [t, b, first, last] of [
   [-64.991, -58.108, 2.324, 1.516],
   [-58.108, -49.154, 1.516, 0.752],
   [-49.154, -48.088, 0.752, 0.752],
-  [-48.088, -42.488, 0.752, 0.147],
+  [-48.088, -44.11, 0.752, 0.445],
+  [-44.11, -39.148, 0.445, 0.41],
 ])
   patch(-16.912, -13.624, t, b, paving, first, first, last, last);
 // Retaining wall at the head of the lane stands between two different
@@ -219,13 +394,13 @@ for (const [t, b, a, c] of [
 ])
   patch(-27.745, -25.331, t, b, paving, a, a, c, c);
 quad(
-  [-34.06, -73.08, 0],
+  [-34.06, -73.08, outside],
   [-27.745, -73.24, 3.474],
   [-27.745, -67.67, 3.535],
-  [-34.06, -67.67, 1.376],
+  [-34.06, -67.67, 3.276],
   turf,
 );
-patch(-34.06, -27.745, -67.67, -59.82, turf, 1.376, 3.535, 3.622, 3.726);
+patch(-34.06, -27.745, -67.67, -59.82, turf, 3.276, 3.535, 3.622, 3.726);
 patch(-34.06, -27.745, -59.82, -47.388, turf, 3.726, 3.622, 3.561, 3.561);
 // North walk bends around the pool without cutting through Hallman.
 quad(
@@ -242,21 +417,21 @@ triangle(
   paving,
 );
 quad(
-  [-34.06, -73.08, 0],
-  [-33.62, -76.379, 0],
+  [-34.06, -73.08, outside],
+  [-33.62, -76.379, outside],
   [-27.745, -75.68, 3.321],
   [-27.745, -73.24, 3.474],
   paving,
 );
 quad(
-  [-33.62, -76.379, 0],
-  [-16.912, -82.94, 0],
+  [-33.62, -76.379, outside],
+  [-16.912, -82.94, outside],
   [-16.912, -77.695, 3.443],
   [-27.745, -75.68, 3.321],
   turf,
 );
 patch(-16.912, 17.98, -77.695, -75.18, paving, 3.443, 3.228, 3.186, 3.386);
-patch(-16.912, 11.811, -82.94, -77.695, turf, 0, 0, 3.265, 3.443);
+patch(-16.912, 11.811, -82.94, -77.695, turf, outside, outside, 3.265, 3.443);
 
 // Outdoor box office. The extension changed the last leg of the
 // approach. The old path continued south into the original red bank.
@@ -293,8 +468,11 @@ quad(
   [27.714, -52.243, lobby],
   turf,
 );
-patch(17.98, 27.714, -52.243, -44.214, paving, 3.321, lobby, lobby, 3.311);
-patch(17.98, 27.714, -44.214, -35.418, paving, 3.311, lobby, lobby, lobby);
+// A door at the end of stair 2834 opens onto a level pad beside
+// the box office. The paving continues around its outside return.
+patch(17.98, 27.714, -52.243, -49.014, paving, 3.321, lobby, lobby, lobby);
+patch(20.624, 27.714, -49.014, -38.605, paving, lobby);
+patch(23.682, 27.714, -38.605, -35.418, paving, lobby);
 quad(
   [27.714, -44.214, lobby],
   [29.246, -44.214, lobby],
@@ -305,47 +483,58 @@ quad(
 // Facing the climbing windows, the broad pool crossing fans out into
 // three walks. The higher branch runs north to BMH. The concrete strip
 // heading east meets the asphalt loop just before the first bollard.
-const corner = [17.98, -82.94, 2.176],
-  green = [17.98, -86.75, 1.544],
-  split = [25.838, -86.75, 1.981],
-  shoulder = [16.838, -91.294, 0.037],
-  landing = [18.995, -92.627, 0.037];
+const corner = [17.98, -82.94, 3.077],
+  green = [17.98, -86.75, 2.988],
+  split = [25.838, -86.75, 3.006],
+  shoulder = [16.838, -91.294, outside + 0.037],
+  landing = [18.995, -92.627, outside + 0.037];
 quad(
-  [11.811, -82.94, 0],
+  [11.811, -82.94, outside],
   corner,
   [17.98, -77.695, 3.228],
   [11.811, -77.695, 3.265],
   turf,
 );
-triangle([11.811, -82.94, 0], corner, green, turf);
-triangle([11.811, -82.94, 0], green, shoulder, turf);
+triangle([11.811, -82.94, outside], corner, green, turf);
+triangle([11.811, -82.94, outside], green, shoulder, turf);
 quad(shoulder, landing, split, green, paving);
-quad(landing, [25.72, -93.4, 0], [29.7, -91.95, 0], split, turf);
+quad(landing, [25.72, -93.4, outside], [29.7, -91.95, outside], split, turf);
 quad(
-  [29.7, -91.95, 0],
-  [48.791, -91.95, 0],
-  [48.791, -86.75, 0.039],
+  [29.7, -91.95, outside],
+  [48.791, -91.95, outside],
+  [48.791, -86.75, outside + 0.039],
   split,
   turf,
 );
-const bridge = [22.23, -82.94, 2.236],
-  inside = [27.211, -82.94, 2.301],
-  outside = [30.89, -82.94, 2.271],
-  bottom = [48.791, -82.94, 0.039];
+const bridge = [22.23, -82.94, 3.019],
+  inside = [27.211, -82.94, 3.011],
+  apronCorner = [30.89, -82.94, 3.013],
+  bottom = [48.791, -82.94, outside + 0.039];
 quad(green, split, bridge, corner, paving);
 triangle(split, inside, bridge, paving);
-triangle(split, outside, inside, paving);
-quad(split, [48.791, -86.75, 0.039], bottom, outside, paving);
+triangle(split, apronCorner, inside, paving);
+quad(split, [48.791, -86.75, outside + 0.039], bottom, apronCorner, paving);
 quad(corner, bridge, [22.23, -77.695, 3.122], [17.98, -77.695, 3.228], paving);
 triangle(bridge, inside, [22.23, -77.695, 3.122], paving);
 triangle(inside, [29.92, -77.695, 3.167], [22.23, -77.695, 3.122], paving);
-const nib = [35.683, -73.143, 0.059],
-  lawn = [37.81, -74.819, 0.059],
-  fold = [33.539, -73.145, 0.057];
-quad(inside, outside, lawn, nib, paving);
-quad(nib, lawn, [45.83, -65.677, 0.017], [44.124, -63.91, 0.017], paving);
-quad(outside, bottom, [48.791, -75.369, 0.014], lawn, turf);
-triangle(lawn, [48.791, -75.369, 0.014], [45.83, -65.677, 0.017], turf);
+const nib = [35.683, -73.143, outside + 0.059],
+  lawn = [37.81, -74.819, outside + 0.059],
+  fold = [33.539, -73.145, outside + 0.057];
+quad(inside, apronCorner, lawn, nib, paving);
+quad(
+  nib,
+  lawn,
+  [45.83, -65.677, outside + 0.017],
+  [44.124, -63.91, outside + 0.017],
+  paving,
+);
+quad(apronCorner, bottom, [48.791, -75.369, outside + 0.014], lawn, turf);
+triangle(
+  lawn,
+  [48.791, -75.369, outside + 0.014],
+  [45.83, -65.677, outside + 0.017],
+  turf,
+);
 triangle(inside, nib, [29.92, -77.695, 3.167], turf);
 triangle([29.92, -77.695, 3.167], nib, [29.92, -75.18, 3.163], turf);
 triangle([29.92, -75.18, 3.163], nib, fold, turf);
@@ -435,7 +624,7 @@ function retainingWall(b, tx, u, t, northHigh, s, southHigh, base) {
 function northBench(b, data) {
   const u = -29.34,
     v = -47.947;
-  const base = pacGrade(...point(u, v));
+  const base = pacGrade(...point(u, v)) - parking;
   const part = (du, dv, h, w, d, y, c) => {
     const [x, z] = point(u + du, v + dv);
     b.box(x, base + h, z, w, y, d, c, angle);
@@ -480,6 +669,7 @@ function northBench(b, data) {
 }
 
 export function pacGrounds(b, tx, data) {
+  b = b.raised(parking);
   northBench(b, data);
   for (const [material, points] of panels) {
     b.face(
@@ -490,12 +680,34 @@ export function pacGrounds(b, tx, data) {
     );
   }
   for (const flight of flights) stair(b, tx, flight);
-  const forecourt = b.walls.between(-0.32, 3.99);
+  for (let j = 0; j <= 7; j++) {
+    const v = 55.913 + 2.91 * j;
+    for (const [u, w] of [
+      [15.822, 4.71],
+      [27.774, 4.845],
+    ]) {
+      const [x, z] = point(u, v);
+      b.box(
+        x,
+        pacGrade(x, z) - parking + 0.013,
+        z,
+        w,
+        0.008,
+        0.077,
+        0xe0ded1,
+        angle,
+      );
+    }
+  }
+  const forecourt = b.walls.between(-0.39, 3.961);
   // No collider across the upper SLC link, which clears this slab.
   const edge = (...p) => forecourt.poly(p.map(([u, v]) => point(u, v)));
   edge([23.053, 36.51], [23.053, 49.824]);
-  edge([44.021, 55.127], [54.104, 55.127]);
-  edge([38.222, 25.204], [54.104, 25.204]);
+  edge([35.562, 55.105], [54.104, 55.105]);
+  // The west cheek of the Bike Centre service dock meets the low
+  // parking apron here. Keep its elevated edge out of the parking aisle.
+  edge([35.555, 55.105], [35.555, 87.7]);
+  edge([38.222, 25.204], [43.557, 25.204]);
   edge(
     [29.856, 36.51],
     [29.856, 42.198],
@@ -521,17 +733,38 @@ export function pacGrounds(b, tx, data) {
   for (const u of [24.684, 28.735, 32.756, 36.77, 40.778])
     forecourt.add(point(u, 51.116), point(u, 51.116), 0.043, false);
   const wall = (...args) => retainingWall(b, tx, ...args);
+  const planter = [
+    [49.137, 1.068],
+    [53.459, 2.654],
+    [54.104, 2.726],
+    [55.3, outside + 0.023],
+  ];
+  for (let i = 1; i < planter.length; i++) {
+    const [u, h] = planter[i - 1],
+      [v, k] = planter[i];
+    const a = apronY(u),
+      c = apronY(v);
+    const corners = [[u, h - 0.025], [u, a], [v, c], [v, k - 0.025]];
+    b.face(corners.map(([x, y]) => p3(x, 20.936, y)), tx.stone, corners);
+    if (i === 1) {
+      const [x, z] = point((u + v) / 2, 20.949);
+      b.box(x, (a + c) / 2 + 0.059, z, Math.hypot(c - a, v - u), 0.12,
+        0.171, 0xa9a89d, angle, 0, Math.atan2(c - a, v - u));
+      forecourt.add(point(u, 20.936), point(v, 20.936), 0.074);
+    }
+  }
   // The stair is open to the low lane at its foot only. The top landing
   // behind the mechanical return is at the level of the parking apron.
   wall(-19.674, -59.82, 2.783, -49.154, 4.176, 0.153);
   wall(-19.674, -49.154, 4.176, -42.488, 4.204, 0.153);
   b.walls.add(point(-26.494, -36.128), point(-25.924, -36.128), 0.26, false);
   wall(-16.908, -48.088, 0.842, -42.488, 3.677, 0.121);
+  wall(-16.908, -42.488, 3.677, -39.148, 3.68, 0.121);
 
-  const fence = point(-15.251, -42.435);
+  const fence = point(-15.251, -39.218);
   b.wall(
-    point(-13.627, -42.514),
-    point(-16.912, -42.514),
+    point(-13.627, -39.265),
+    point(-16.912, -39.265),
     0.061,
     3.44,
     tx.stone,
@@ -539,18 +772,18 @@ export function pacGrounds(b, tx, data) {
   b.box(fence[0], 3.475, fence[1], 3.329, 0.249, 0.196, 0xaeaa9f, angle);
   for (const h of [3.705, 4.582])
     b.line(
-      point(-16.861, -42.478),
-      point(-13.725, -42.478),
+      point(-16.861, -39.248),
+      point(-13.725, -39.248),
       h,
       0.044,
       0.044,
       satin,
     );
   for (let j = 0; j < 20; j++) {
-    const [x, z] = point(-16.876 + j * 0.165, -42.478);
+    const [x, z] = point(-16.876 + j * 0.165, -39.248);
     b.pole(x, 4.064, z, 0.029, 1.019, satin);
   }
-  b.walls.add(point(-16.876, -42.478), point(-13.719, -42.478), 0.056);
+  b.walls.add(point(-16.876, -39.248), point(-13.719, -39.248), 0.056);
   // West landing. Retaining wall runs between flights with independent
   // guard rails, and continues a short distance into the turf.
   wall(-25.712, 38.421, 3.702, 42.132, 2.145, 1.53);
@@ -626,8 +859,8 @@ export function pacGrounds(b, tx, data) {
     const u = -34.793 + j * 2.611;
     const a = point(u - 1.364, -47.001),
       c = point(u + 3.468, -41.628);
-    const low = pacGrade(...a),
-      high = pacGrade(...c);
+    const low = pacGrade(...a) - parking,
+      high = pacGrade(...c) - parking;
     const x = (a[0] + c[0]) / 2,
       z = (a[1] + c[1]) / 2;
     const run = Math.hypot(a[0] - c[0], a[1] - c[1]);

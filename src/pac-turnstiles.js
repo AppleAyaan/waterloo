@@ -40,7 +40,7 @@ export function turnstiles(b, walls) {
     2 * count,
   );
   const halos = batch(
-    new RingGeometry(0.053, 0.065, 20),
+    new RingGeometry(0.04, 0.054, 20),
     new MeshBasicMaterial(),
     count,
   );
@@ -51,17 +51,17 @@ export function turnstiles(b, walls) {
     hold: 0,
     angle: 0,
     hinges: [-1, 1].map((side, k) => {
-      const v = lane.middle + side * (lane.span / 2 - 0.106);
-      const width = lane.span / 2 - 0.124;
+      const v = lane.middle + side * (lane.span / 2 - 0.042);
+      const width = lane.span / 2 - 0.052;
       const index = i * 2 + k;
       const edge = walls.add(
         [laneU, v],
         [laneU, v - side * width],
-        0.017,
+        0.009,
         false,
         width,
       );
-      m.position.set(laneU - side * 0.723, playing + 1.037, v + 0.076 * side);
+      m.position.set(laneU - side * 0.61, playing + 1.037, v + 0.039 * side);
       m.rotation.set(-Math.PI / 2, 0, 0);
       m.updateMatrix();
       halos.setMatrixAt(index, m.matrix);
@@ -74,32 +74,32 @@ export function turnstiles(b, walls) {
   // Continuous swept rails beneath the optical cabinets. Rounded ends
   // leave room for the right shoulder to approach the round card target.
   for (const v of cabinets) {
-    walls.add([laneU - 0.731, v], [laneU + 0.731, v], 0.101, false);
+    walls.add([laneU - 0.612, v], [laneU + 0.612, v], 0.053, false);
     b.contact(laneU, v, 2.58, 0.631, playing + 0.003);
     for (const sign of [-1, 1]) {
-      const u = laneU + sign * 0.723;
-      b.pole(u, playing + 0.51, v, 0.194, 1.017, steel, 0, 0, 0, t.zinc);
-      b.pole(u, playing + 1.021, v, 0.179, 0.029, ink);
+      const u = laneU + sign * 0.61;
+      b.pole(u, playing + 0.51, v, 0.126, 1.017, steel, 0, 0, 0, t.zinc);
+      b.pole(u, playing + 1.021, v, 0.121, 0.029, ink);
     }
     b.box(
       laneU,
       playing + 0.954,
       v,
-      1.445,
+      1.22,
       0.131,
-      0.173,
+      0.121,
       steel,
       0,
       0,
       0,
       t.zinc,
     );
-    b.box(laneU, playing + 1.022, v, 1.445, 0.017, 0.152, ink);
+    b.box(laneU, playing + 1.022, v, 1.22, 0.017, 0.108, ink);
     b.box(
       laneU,
       playing + 0.498,
       v,
-      1.322,
+      1.089,
       0.797,
       0.016,
       0xffffff,
@@ -112,7 +112,7 @@ export function turnstiles(b, walls) {
       laneU,
       playing + 0.545,
       v,
-      0.152,
+      0.108,
       0.892,
       0.182,
       steel,

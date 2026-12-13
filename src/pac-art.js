@@ -30,7 +30,7 @@ function path(g, d, color, width = 0) {
 }
 
 // A varsity shield and a swept, angular helmet drawn for the game.
-function shield(g, x, y, w) {
+export function shield(g, x, y, w) {
   g.save();
   g.translate(x, y);
   g.scale(w / 100, w / 100);

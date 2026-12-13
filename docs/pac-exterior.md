@@ -4,7 +4,21 @@
 
 The [City of Waterloo 2024 orthophoto](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44) fixes the edges of the pool, main gym, cardio addition and two links to SLC. The [2018 Lake Erie laser returns](https://open.canada.ca/data/en/dataset/7069387e-9986-4297-9f55-0288e9676947) give sections through the earlier roofs and courts. The survey predates completion of the expansion. Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
 
-The drawings use metres with the same rotated axes as `src/pac.js`. Positive u points towards SLC and positive v towards the south parking court. Ground level for the exterior is the parking pavement at about 331.30 m in the survey. The model holds the centre roof at 17.12 m, lantern caps near 19.75 m and the pool roof at 8.19 m. The opposed gallery and end slopes have different runs and eave heights. The public thresholds, stair landings and tree crowns between samples are fitted estimates.
+The [Facilities floor plans](https://uwaterloo.ca/facilities/floor-plans) supplied for PAC 01, 02, 03 and SLC 01 and 02 fix the footprints and door positions. All three PAC floors share the court axes in `src/pac.js`. Positive u points towards SLC and positive v towards the south parking court. The older laser sections use parking pavement at about 331.30 m as their origin. Registering the four entrance risers to the indoor SLC walk puts that pavement at −2.835 m on the campus grid.
+
+| Feature | Campus elevation in metres |
+| --- | ---: |
+| Lower weight room 1072 | −3.035 |
+| Court and main PAC 1 corridors | −2.427 |
+| Split South stair landing | −1.133 |
+| SLC entrance walk | 0.052 |
+| PAC 2 and the high exterior landings | 0.692 |
+| PAC 3 gallery | 3.871 |
+| Pool roof | 5.359 |
+| Court roof | 14.286 |
+| Four stair lantern caps | 16.914 |
+
+The opposed gallery and end slopes have different runs and eave heights. At all four corners the low ceiling stops at the foot of the sloping metal roof. The underside of the roof rises above both upper flights and the landing. The roof sections and intermediate levels are fitted estimates.
 
 ## Which door is which
 
@@ -23,6 +37,10 @@ The [Daily Bulletin photograph and caption](https://uwaterloo.ca/daily-bulletin/
 
 The [completed fitness centre](https://athletics.uwaterloo.ca/images/2021/9/8/uwaterloo_slcpac_083121_26.jpg) and [upper gym photograph](https://uwaterloo.ca/alumni/sites/default/files/uploads/images/gym.jpg) informed the aperture depths. The overhead image resolves four distinct raised lights over the central strip. The five upper bays facing SLC, the two returns and the four rooflights each have one outward-facing glass surface.
 
-The split South stairs meet at 1.702 m and the high door landings at 3.527 m. The 2018 survey and the game's existing SLC service court differ in elevation. The model eases the right-hand paving into the existing SLC baseline and stops the stair at the dock parapet. The upper link meets the existing bridge at 4.131 m. The northern path, western service drive and outer grass banks also blend back to adjacent campus grades. These transitions and the inferred tread counts are approximations.
+The [SLC route to Red South](https://uwaterloo.ca/accessibility/catalogs/building-accessibility/slc-student-life-centre) has two levels. SLC entrance 1809 opens into vestibule 1518 at the pavement. Above it, the 2509 bridge descends from SLC 2 at 4.496 m to the PAC 2 doorway beside 2821 at 0.692 m. The paired piers and three ramp arrows in the drawings locate two rest landings. Their heights, the slope of each run and the underside of the stepped canopy are estimates. The view from the arcade beneath the link remains open between the piers.
 
-The exterior checks in `test/pac-exterior.test.js` trace the openings through both detailed shells, verify the glass normals and walk the main approaches in both directions. Source photography, video frames and point clouds remain outside the distributed assets.
+The public walk around 1518 follows the plan. The positions of individual tenants along the food court combine the [food services directory](https://uwaterloo.ca/food-services/locations-and-hours) and the [Brubakers Kitchen tour](https://www.youtube.com/watch?v=8a31Gu-YqBQ&t=18s). Counters and back-of-house finishes are approximate.
+
+The parking pavement, northern footpath, western service drive and outer grass banks blend into adjacent campus grades. Landing dimensions and tread counts follow the floor drawings and the available height sections. The exact paving gradients between control points are inferred.
+
+The exterior checks in `test/pac-exterior.test.js` trace the apertures through both shells, verify glass normals, test headroom on the corner stairs and walk the main approaches in both directions. Source drawings, photography, video frames and point clouds remain outside the distributed assets.

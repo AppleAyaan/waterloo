@@ -30,7 +30,7 @@ scene.traverse((o) => {
 const walls = new Walls();
 arenaWalls(walls);
 const down = new Vector3(0, -1, 0);
-const court = 1.012;
+const court = -2.427;
 const { point } = pacFrame;
 function close(value, expect, label = "") {
   assert.ok(
@@ -59,7 +59,7 @@ test("Every PAC gate fits three clear moving pairs under the six-pane viewing ba
       close(surface(u, v, y), court);
       assert.ok(!walls.blocked({ x: u, z: v, y }, 0.31));
       for (const h of [1.107, 2.774, 3.09, 5.482]) {
-        const ray = new Raycaster(new Vector3(u, h, v), dir, 0, 0.445);
+        const ray = new Raycaster(new Vector3(u, h - 3.439, v), dir, 0, 0.445);
         const hits = ray.intersectObject(scene, true);
         assert.deepEqual(
           hits.map(({ object }) => object.material.name),
@@ -100,19 +100,19 @@ test("All seven bleacher aisles lead to the rear crosswalk and the high bridge",
     const back = 2.43 + side * 20.26,
       platform = 2.43 + 17.38 * side;
     for (const aisle of aisles) {
-      const v = aisle - 0.235;
+      const v = aisle + 0.525;
       for (const end of [-1, 1]) {
-        const z = end < 0 ? -20.211 : 17.755;
+        const z = end < 0 ? -19.451 : 18.515;
         const route = [
           [2.43, v],
           [back, v],
-          [back, -0.235 + end * 17.373],
-          [platform, -0.235 + end * 17.373],
+          [back, 0.525 + end * 17.373],
+          [platform, 0.525 + end * 17.373],
           [platform, z],
         ];
         if (end < 0) route.push([2.43, z]);
-        close(walk(route), 7.31);
-        close(walk(route.reverse(), 7.31), court);
+        close(walk(route), 3.871);
+        close(walk(route.reverse(), 3.871), court);
       }
     }
   }
@@ -129,7 +129,7 @@ test("Aisle seats have a visible chair pan or bench, a clear standing point and 
         for (const sign of [-1, 1]) {
           const [x, z] = point(
             2.43 + side * (start + run * (i + 0.672)),
-            aisle - 0.235 + sign * 0.145,
+            aisle + 0.525 + sign * 0.145,
           );
           const seat = arenaSeatNear(x, z, arenaHeight(x, z, court));
           if (!seat) continue;
@@ -158,7 +158,7 @@ test("The divider is raised above a continuous playing surface and both basket p
     );
   }
   for (const sign of [-1, 1]) {
-    const [x, z] = point(2.43, sign * 15.248 - 0.235);
+    const [x, z] = point(2.43, sign * 15.248 + 0.525);
     assert.ok(walls.blocked({ x, z, y: court }, 0.31));
   }
 });
