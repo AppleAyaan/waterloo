@@ -50,10 +50,12 @@ export const states = [
   "jump",
   "down",
   "vault",
+  "drive",
 ];
 const round = (x) => Math.round(x * 1000) / 1000;
+// A driver adds the car, the steering and the brake and reverse lamps.
 export function snapshot(p, zone) {
-  return [
+  const state = [
     zone,
     round(p.x),
     round(p.z),
@@ -66,12 +68,29 @@ export function snapshot(p, zone) {
     round(p.y ?? 0),
     p.appearance ?? 0,
   ];
+  if (p.car)
+    state.push(
+      p.car.id,
+      round(clamp(p.steer ?? 0, -1, 1)),
+      (p.car.brake ? 1 : 0) | (p.car.reverse ? 2 : 0),
+    );
+  return state;
 }
+export const carOf = (s) => (s?.length === 14 ? s[11] : -1);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export function validSnapshot(s) {
   return (
     Array.isArray(s) &&
     (s.length === 9 ||
-      ((s.length === 10 || (s.length === 11 && validLook(s[10]))) &&
+      ((s.length === 10 ||
+        (s.length === 11 && validLook(s[10])) ||
+        (s.length === 14 &&
+          validLook(s[10]) &&
+          Number.isInteger(s[11]) &&
+          s[11] >= 0 &&
+          s[11] < 1000 &&
+          Math.abs(s[12]) <= 1 &&
+          [0, 1, 2, 3].includes(s[13]))) &&
         s[9] >= -20 &&
         s[9] <= 98)) &&
     typeof s[0] === "string" &&

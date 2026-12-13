@@ -9,6 +9,7 @@ import {
   validSnapshot,
   validDoorRequest,
   validGesture,
+  carOf,
 } from "../src/session.js";
 export default {
   fetch(request, env, ctx) {
@@ -63,7 +64,14 @@ export class CampusRoom extends DurableObject {
     const message = JSON.stringify(["count", this.clients.size]);
     for (const target of this.clients.keys()) this.post(target, message);
   }
-  fetch(request) {
+  // Where drivers left cars in this room, for everyone and for late joiners.
+  park(state) {
+    const packet = [state[11], state[1], state[2], state[3], state[9]];
+    this.ctx.storage.put("car:" + state[11], packet);
+    const message = JSON.stringify(["park", packet]);
+    for (const target of this.clients.keys()) this.post(target, message);
+  }
+  async fetch(request) {
     const url = new URL(request.url);
     this.key = url.searchParams.get("room");
     const pair = new WebSocketPair(),
@@ -88,6 +96,8 @@ export class CampusRoom extends DurableObject {
       time: Date.now(),
     });
     ws.send(JSON.stringify(["hello", id, Date.now(), name]));
+    const parked = await this.ctx.storage.list({ prefix: "car:" });
+    if (parked.size) this.post(ws, ["parked", [...parked.values()]]);
     this.census();
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
@@ -151,6 +161,8 @@ export class CampusRoom extends DurableObject {
       ws.close(1008, "Invalid state");
       return;
     }
+    const car = carOf(peer.state);
+    if (car >= 0 && carOf(state) !== car) this.park(peer.state);
     peer.state = state;
     ws.serializeAttachment({
       id: peer.id,
@@ -169,6 +181,8 @@ export class CampusRoom extends DurableObject {
       this.post(target, message);
     }
     this.clients.delete(ws);
+    if (carOf(peer.state) >= 0) this.park(peer.state);
+    if (!this.clients.size) this.ctx.storage.deleteAll();
     this.census();
   }
   webSocketError(ws) {

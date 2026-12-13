@@ -11,6 +11,8 @@ import {
   cleanName,
   inSight,
   validDoorRequest,
+  carOf,
+  states,
 } from "../src/session.js";
 import { Player } from "../src/motion.js";
 test("anonymous invites use exactly 128 bits of hexadecimal", () => {
@@ -102,4 +104,27 @@ test("a doorway event is transient and requires an on-foot world pose", () => {
   assert.equal(validDoorRequest(request, snapshot(p, "M3")), false);
   p.state = "mount";
   assert.equal(validDoorRequest(request, snapshot(p, "world")), false);
+});
+test("a driver's snapshot carries the car, steering and lamps", () => {
+  const p = new Player();
+  p.place(10, 20, 1);
+  p.car = { id: 7, brake: true, reverse: true };
+  p.steer = -0.4;
+  p.change("drive");
+  const s = snapshot(p, "world");
+  assert.equal(s.length, 14);
+  assert.deepEqual(s.slice(11), [7, -0.4, 3]);
+  assert.equal(carOf(s), 7);
+  assert.ok(validSnapshot(s));
+  assert.equal(states[s[4]], "drive");
+  for (const bad of [
+    [...s.slice(0, 11), 7.5, 0, 0],
+    [...s.slice(0, 11), -1, 0, 0],
+    [...s.slice(0, 11), 7, 2, 0],
+    [...s.slice(0, 11), 7, 0, 4],
+    [...s.slice(0, 11), 7, 0],
+  ])
+    assert.equal(validSnapshot(bad), false);
+  p.car = null;
+  assert.equal(carOf(snapshot(p, "world")), -1);
 });

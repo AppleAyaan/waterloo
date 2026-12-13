@@ -13,6 +13,7 @@ import {
   roomKey,
   snapshot,
   states,
+  carOf,
   validSnapshot,
 } from "./session";
 
@@ -85,7 +86,25 @@ export function multiplayer(
   function remove(id) {
     const remote = peers.get(id);
     if (remote?.pose) remote.pose.root.visible = false;
+    const rig = pool.get(id);
+    if (rig?.other.car) release(rig.other);
     peers.delete(id);
+  }
+  // A park can arrive before the driver's last interpolated sample. Hold it
+  // until that driver has let go, or the car would end where they faded out.
+  const pending = new Map();
+  function parked(packet) {
+    const car = fleet?.cars[packet?.[0]];
+    if (!car || car.driver === player) return;
+    if (car.driver) pending.set(car.id, packet);
+    else fleet.parkAt(packet);
+  }
+  function release(other) {
+    const id = other.car.id;
+    fleet.release(other);
+    const packet = pending.get(id);
+    pending.delete(id);
+    if (packet) fleet.parkAt(packet);
   }
   function disconnect() {
     clearTimeout(timer);
@@ -110,7 +129,13 @@ export function multiplayer(
       state[5] = 0;
       state[8] = 0;
       state[4] = states.indexOf(
-        player.board ? "coast" : player.down ? "down" : "idle",
+        player.car
+          ? "drive"
+          : player.board
+            ? "coast"
+            : player.down
+              ? "down"
+              : "idle",
       );
     }
     const message = JSON.stringify(state);
@@ -163,6 +188,14 @@ export function multiplayer(
         const [key, s] = data;
         if (validSnapshot(s) && s[0] === "world" && s[4] < 3)
           useDoor({ x: s[1], z: s[2], y: s[9] ?? 0 }, key);
+        return;
+      }
+      if (id === "park") {
+        parked(data);
+        return;
+      }
+      if (id === "parked") {
+        if (Array.isArray(data)) data.forEach(parked);
         return;
       }
       if (id === "count") {
@@ -297,8 +330,16 @@ export function multiplayer(
       }
       const range = Math.hypot(player.x - x, player.z - z, player.y - p.y);
       // Remote rigs are allocated on first sight and reused by room slot.
+      const packet = t > 0.5 ? b.data : a.data;
       if (p.zone !== zone() || range > 78) {
         if (p.pose) p.pose.root.visible = false;
+        const rig = pool.get(id);
+        if (rig?.other.car) {
+          Object.assign(rig.other, { x, z, y: p.y, angle: p.angle });
+          if (carOf(packet) >= 0 && p.zone === zone())
+            fleet.remote(rig.other, packet[11], packet[12], packet[13], range);
+          else release(rig.other);
+        }
         continue;
       }
       if (!pool.has(id)) {
@@ -325,7 +366,6 @@ export function multiplayer(
       other.z = z;
       other.y = p.y;
       other.angle = p.angle;
-      const packet = t > 0.5 ? b.data : a.data;
       other.change(states[packet[4]]);
       p.state = other.state;
       other.time += dt;
@@ -338,6 +378,9 @@ export function multiplayer(
       other.actionSide = p.actionSide;
       other.actionTime = p.actionTime;
       other.waving = packet[8] ? 0.5 : 0;
+      if (carOf(packet) >= 0 && fleet)
+        fleet.remote(other, packet[11], packet[12], packet[13], range);
+      else if (other.car) release(other);
       if (!other.board) other.stride += dist / Player.strideLength(other.speed);
       pose(dt);
       const width = clamp(range * 0.108, 0.814, 3.2);
