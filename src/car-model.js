@@ -9,6 +9,7 @@ export const bodyPaint = (name) => /^paint(_body)?$|body2/.test(name);
 export function carFinish(source, paint = 0xffffff) {
   const mat = source.clone();
   if (bodyPaint(mat.name)) {
+    mat.map = null;
     mat.color.set(paint);
     mat.roughness = 0.29;
     mat.metalness = 0.48;
