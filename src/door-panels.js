@@ -208,7 +208,15 @@ export function insetFrame(b, d, p) {
       }
     }
   }
-  if (post) rail(b, 0, high / 2, 0, post, high, 0.153, colour);
+  const divisions = [];
+  if (post) {
+    const n = d.banks ?? 2;
+    for (let i = 1; i < n; i++) {
+      const x = (clear + post) * (i / n - 0.5);
+      divisions.push(x);
+      rail(b, x, high / 2, 0, post, high, 0.153, colour);
+    }
+  }
   const head = 0.085;
   b.box(0, high + head / 2, 0, width, head, 0.147, colour, 0, 0, 0, t.zinc);
   b.box(0, 0.006, 0, clear, 0.012, 0.155, silver, 0, 0, 0, t.zinc);
@@ -232,7 +240,8 @@ export function insetFrame(b, d, p) {
           0,
           t.zinc,
         );
-      if (post) b.box(0, y, 0, post, rise, 0.145, colour, 0, 0, 0, t.zinc);
+      for (const x of divisions)
+        b.box(x, y, 0, post, rise, 0.145, colour, 0, 0, 0, t.zinc);
       pane(b, 0, y, -0.009, width - 0.121, rise, glass);
     }
   }

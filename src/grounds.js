@@ -9,6 +9,7 @@ import { laneCut } from "./service-grade";
 import { distanceBatches } from "./detail";
 import { fixedBounds } from "./static-bounds";
 import { hillCut, westGrade } from "./porter-grade";
+import { pacGrade, pacGrounds } from "./pac-grounds.js";
 import { northwest } from "./porter-landscape";
 import { drape, gradeFace, roadLine } from "./paving";
 import { scienceGrade, scienceCut } from "./earth-grade";
@@ -130,6 +131,10 @@ function road(b, p, t) {
       continue;
     if (t === "footway" && mx > 92 && mx < 119 && mz > 192 && mz < 223)
       continue;
+    // This old drive spur continued across the retaining wall into the
+    // Bike Centre dock. The parking court now ends at its west parapet.
+    if (t === "service" && p[i - 1][0] === -129.03 && p[i][0] === -113.86)
+      continue;
     // The service drive drops a full storey to the Bike Centre door. Use
     // the retaining walls and sloped sidewalk in student-market here.
     if (mx < -63 && mx > -141 && mz < -49 && mz > -143) {
@@ -229,6 +234,7 @@ function road(b, p, t) {
 }
 function bench(b, x, z) {
   const y =
+    pacGrade(x, z) ??
     westGrade(x, z) ??
     scienceGrade(x, z) ??
     serviceGrade(x, z) ??
@@ -291,6 +297,7 @@ export function outdoors(data) {
   }
   laurel(b, data, shore);
   northwest(b);
+  pacGrounds(b, tx, data);
   for (const p of data.lots)
     if (p[0][0] !== 22.32 && !terminalLot(p)) drape(b, p, 0.006, tx.road);
   for (const [t, p] of data.paths) road(b, p, t);
@@ -341,7 +348,7 @@ export function outdoors(data) {
       (x === 454.53 && z === 138.13)
     )
       continue;
-    const grade = scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
+    const grade = pacGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
     b.pole(x, grade + 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, grade + 5.1, z, 0.53, 0.23, 0xfdf5d4);
     b.pole(x, grade + 5.24, z, 0.71, 0.085, 0x273033);
@@ -431,7 +438,8 @@ export function forest(world, data, models) {
         x,
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
-          : (westGrade(x, z) ??
+          : (pacGrade(x, z) ??
+              westGrade(x, z) ??
               scienceGrade(x, z) ??
               serviceGrade(x, z) ??
               eastGrade(x, z) ??

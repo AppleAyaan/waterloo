@@ -1,6 +1,8 @@
 import { PI, textures as t } from "./build";
 import { axes } from "./plan";
 import { rectangle } from "./student-market";
+import { courtPoint } from "./pac.js";
+import { juice } from "./pac-atrium";
 import { union } from "./student-floor";
 import { service } from "./student-stalls";
 import {
@@ -439,7 +441,7 @@ export function foodCourt(b, world) {
   add(0, 30.621, 20.203, -side, 9.082);
   add(1, 4.291, 15.741, 0);
   add(2, -6.294, 7.337, PI);
-  add(3, ...union.local(-33.491, -191.229), side - union.angle, 6.092);
+  add(3, ...union.local(...courtPoint(juice.u, juice.v - 1.725)), side);
   add(4, 24.176, -25.758, PI, 7.813);
   add(5, 23.738, -7.413, PI, 8.641);
   add(6, 17.316, -25.758, PI, 5.813);

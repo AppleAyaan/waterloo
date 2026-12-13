@@ -301,11 +301,11 @@ export function architecture(b, data) {
     }
     if (code === "MC") mathPerimeter(b.walls.between(-1.36, 3.927), p);
     else if (code === "SLC") studentPerimeter(b.walls);
+    else if (code === "PAC") pacWalls(b.walls);
     else if (code !== "DC") b.walls.poly(p);
     if (name === "Univ of Waterloo Interlocking") continue;
     if (!code && plazaShell(name, p)) continue;
     if (code === "SLC") slc(b);
-    if (code === "PAC") pacWalls(b.walls);
     if (code === "MC") math(b);
     else if (code === "DC") {
       davis(b, data);

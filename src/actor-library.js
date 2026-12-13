@@ -11,7 +11,9 @@ function fabric(material, index) {
   if (!finishes.has(material)) finishes.set(material, []);
   const swatches = finishes.get(material);
   if (swatches[index]) return swatches[index];
-  const dye = new Color(fabrics[index][1]);
+  // Staff uniform swatches are local to their station. Keep the saved
+  // and networked profile palette independent of any scripted outfits.
+  const dye = new Color(typeof index === "string" ? index : fabrics[index][1]);
   const tinted = material.clone();
   tinted.customProgramCacheKey = () => "dyed-outerwear";
   tinted.onBeforeCompile = (shader) => {
@@ -140,7 +142,7 @@ export function actorLibrary(local, original, load, phone = false) {
       fitted.set(key, fitOutfit(ready.get(a), ready.get(b), outfitId(look)));
     return fitted.get(key);
   }
-  function make(look, near = false) {
+  function make(look, near = false, uniform) {
     const scene = clone(local.scene);
     const cloned = parts(scene);
     const skeleton = cloned[0].skeleton;
@@ -151,7 +153,7 @@ export function actorLibrary(local, original, load, phone = false) {
       high = near,
       views = [];
     function detail(range, style = look) {
-      const value = style % dyes;
+      const value = uniform ?? style % dyes;
       high = range < (phone ? 8 : 14) + (high ? 3 : 0);
       const target = surfaces(style, high);
       if (target === current && colour === value) return;

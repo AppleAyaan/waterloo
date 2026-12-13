@@ -1,6 +1,7 @@
 import { axes, onPlan, floorWalls } from "./plan.js";
 import { flight, stairEdges } from "./levels.js";
 import { third } from "./math-link.js";
+import { eastOpening } from "./pac-entry.js";
 
 // The north end of MC 03 has a dogleg above 2075. The two runs of glazing
 // there are perpendicular to one another. Only the long leg changes grade.
@@ -458,7 +459,7 @@ export function perimeter(w) {
   rim(
     w.between(-0.911, 1.86),
     groundPlate.map((p) => union.point(...p)),
-    studentDoors.filter((d) => !d.internal && d.y > -1),
+    [...studentDoors.filter((d) => !d.internal && d.y > -1), eastOpening],
   );
   rim(
     w.between(-4.01, -1.824),

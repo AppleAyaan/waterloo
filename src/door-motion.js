@@ -10,6 +10,7 @@ function point(d, u, v) {
 
 function prepare(walls, frame) {
   const { d, leaves } = frame;
+  if (!leaves.length) return [];
   const sliding = d.kind === "slide";
   const banks = new Map();
   const layer = walls.between(d.y - 0.88, d.y + 1.58);
@@ -20,8 +21,17 @@ function prepare(walls, frame) {
         point(d, (sign * d.width) / 2, 0),
         0.026,
       );
-    if (d.post)
-      layer.add(point(d, -d.post / 2, 0), point(d, d.post / 2, 0), 0.026);
+    if (d.post) {
+      const n = d.banks ?? 2;
+      for (let i = 1; i < n; i++) {
+        const x = (d.clear + d.post) * (i / n - 0.5);
+        layer.add(
+          point(d, x - d.post / 2, 0),
+          point(d, x + d.post / 2, 0),
+          0.026,
+        );
+      }
+    }
   }
   for (const [
     leaf,

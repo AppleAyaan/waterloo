@@ -1,3 +1,4 @@
+import { courtPoint } from "./pac.js";
 import * as T from "three";
 import { acousticTile } from "./acoustic";
 import { PI, textures as t } from "./build";
@@ -364,6 +365,14 @@ const upperEye = [
 export function marketplace(b, walls) {
   b.floor(groundPlate, mainLevel, t.slateTile, [
     eye,
+    // Cut through the atrium tiles at the foot of the PAC ramp. The
+    // flat surface would otherwise shimmer through the shallow incline.
+    [
+      [38.132, -28.78],
+      [47.73, -28.78],
+      [47.73, -26.97],
+      [38.132, -26.97],
+    ].map((q) => union.local(...courtPoint(...q))),
     [
       [10.55, 12.026],
       [12.542, 12.026],
@@ -405,7 +414,9 @@ export function marketplace(b, walls) {
     );
   }
   b.box(start, balcony - 0.009, v, 0.304, 0.023, 2.176, 0xb9b9af);
-  b.sign(end + 0.013, 6.638, v, 1.821, 0.23, PI / 2, "PAC  •  RED SOUTH");
+  // Red South at the far end is open through to the PAC landing.
+  b.box(end - 0.031, 6.68, v, 0.085, 0.306, 1.799, 0x242222);
+  b.sign(end + 0.019, 6.68, v, 1.776, 0.251, PI / 2, "PAC  •  RED SOUTH");
   b.floor(thirdDeck, lounge, t.broadloom, [core]);
   b.floor(
     [
