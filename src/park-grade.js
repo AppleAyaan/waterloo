@@ -49,7 +49,14 @@ export function inWaterlooPark(x, z) {
   );
 }
 export function parkName(x, z) {
+  if (
+    (x > 841 && x < 875 && z > 532 && z < 650) ||
+    (x > 841 && x < 965 && z >= 650 && z < 701)
+  )
+    return "Waterloo Tennis Club";
   if (!inWaterlooPark(x, z)) return;
+  if (x > 926 && x < 1064 && z > 725 && z < 864)
+    return "Waterloo Park · Cricket";
   if (x > 982 && z > 1130 && z < 1192) return "Waterloo Park · Grist Mill";
   if (x > 810 && z > 1091 && z < 1195) return "Perimeter Institute";
   if (x > 949 && x < 961 && z > 972 && z < 985)

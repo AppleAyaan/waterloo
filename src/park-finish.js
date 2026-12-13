@@ -12,7 +12,12 @@ const palette = {
   "shade cloth": ["road", 0.61, 0.59, 0.528, 0.13],
   hardscape: ["road", 0.86, 0.893, 0.95, 0.19],
   "ball dirt": ["ballast", 3.24, 2.17, 1.68, 0.14],
-  "green clay": ["road", 0.79, 1.19, 0.97, 0.19],
+  "muted green": ["pebbled", 0.754, 1.917, 1.386, 0.14],
+  "blue hardcourt": ["pebbled", 0.427, 1.157, 2.299, 0.16],
+  "batting mat": ["grass", 1.007, 0.817, 0.724, 0.213],
+  "teak shingle": ["shingle", 0.64, 0.457, 0.489, 0.291],
+  "tensile white": ["pebbled", 3.231, 3.809, 3.814, 0.065],
+  windscreen: ["pebbled", 0.144, 2.047, 1.73, 0.099],
   "ivory block": ["stone", 1.853, 1.786, 1.421, 0.211],
   "butter brick": ["stone", 2.06, 1.935, 1.414, 0.139],
   "auburn oak": ["wood", 0.811, 0.572, 0.408, 0.418],
@@ -41,7 +46,7 @@ function screen(label) {
   const pickets = label === "balusters";
   const map = canvas(128, 128, (g, n) => {
     g.strokeStyle = "#fff";
-    g.lineWidth = pickets ? 4.7 : 1.46;
+    g.lineWidth = pickets ? 4.7 : label === "net black" ? 2.4 : 1.46;
     g.beginPath();
     if (pickets)
       for (let k = 0; k < 8; k++) {
@@ -75,7 +80,9 @@ export function finishPark(o, name, t) {
     m.name = name;
     m.color.setRGB(r, g, b);
     if (m.normalMap) m.normalScale.setScalar(strength);
-    if (kind === "shade cloth") m.side = T.DoubleSide;
+    if (["shade cloth", "tensile white", "windscreen"].includes(kind))
+      m.side = T.DoubleSide;
+    if (kind === "tensile white") m.emissive.setHex(0x494b4b);
     if (kind === "wet apron") {
       m.envMap = t.windows.envMap;
       m.envMapIntensity = 0.89;
@@ -88,9 +95,14 @@ export function finishPark(o, name, t) {
     }
     if (kind === "shake" || kind === "enamel green") m.side = T.DoubleSide;
   } else if (
-    ["balusters", "screen", "nets", "backstop mesh", "diamond mesh"].includes(
-      kind,
-    )
+    [
+      "balusters",
+      "screen",
+      "nets",
+      "net black",
+      "backstop mesh",
+      "diamond mesh",
+    ].includes(kind)
   ) {
     const m = o.material;
     m.map = screen(kind);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { Raycaster, Vector3 } from "three";
+import { Box3, Raycaster, Vector3 } from "three";
 import { offlineWorld } from "../scripts/offline-world.mjs";
 import { indexRoutes } from "../scripts/route-geometry.js";
 import { walkBothWays } from "./walk.js";
@@ -275,4 +275,18 @@ test("Visible fixtures leave body clearance over both flights and the courtyard 
     646.411, 654.118, 657.041, 667.189, 671.225, 673.65, 677.062,
   ])
     check(x, -93.957);
+});
+
+test("The roof vents, gazebo and office fittings stay within the WCRI survey", () => {
+  for (const [name, west, east, north, south, base, roof] of [
+    ["WCRI-Clayfield", 707, 746, -135, -53, 7.7, 24.1],
+    ["WCRI-Fenwick", 662, 728, -233, -156, 4.2, 43.2],
+  ]) {
+    const box = new Box3().setFromObject(map.get(name), true);
+    const survey = new Box3(
+      new Vector3(west, base, north),
+      new Vector3(east, roof, south),
+    );
+    assert.ok(survey.containsBox(box), name);
+  }
 });

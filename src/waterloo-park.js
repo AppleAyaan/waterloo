@@ -20,7 +20,7 @@ const surfaces = {
   grass: ["grass", 1, 1, 1],
   garden: ["humus", 1.23, 1, 0.82],
   field: ["grass", 0.72, 0.92, 0.88],
-  court: ["road", 0.63, 1.16, 1.21],
+  court: ["pebbled", 1.085, 1.953, 1.923],
   street: ["road", 0.86, 0.86, 0.87],
   road: ["road", 1, 1, 1],
   lot: ["road", 1.23, 1.2, 1.13],

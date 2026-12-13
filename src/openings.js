@@ -7,6 +7,7 @@ import { courtDoors } from "./court-floor.js";
 import { couttsDoors } from "./coutts-floor.js";
 import { e2Doors } from "./e2-floor.js";
 import { e3Doors } from "./e3-floor.js";
+import { cphDoors } from "./cph-floor.js";
 import { needlesDoors } from "./needles-floor.js";
 import { dweDoors } from "./dwe-floor.js";
 import { tcDoors } from "./tatham-floor.js";
@@ -47,7 +48,8 @@ export const openings = [
   ...e3Doors,
   ...schDoors,
   ...tcDoors,
-  ...dweDoors.filter((d) => !d.name.startsWith("DWE CPH ")),
+  ...dweDoors,
+  ...cphDoors,
   ...physicsDoors,
   ...westDoors,
   atmDoor,

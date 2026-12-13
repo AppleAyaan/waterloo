@@ -9,6 +9,8 @@ const roads = [
   [809.2,165.2],[812.2,184.9,row=>row.length===5],[817.1,187.5],
   [830.2,187.7],[915.2,165.7],[823,165.6],[811.8,183.8],[830.3,169],
   [884.9,163.9],[899.7,165.9],
+  // Back lanes and both entrances into the two Lester parking lots.
+  [785.2,199],[799,265.5],[823.1,260.8],
   // Through street and the driveway beside University Place.
   [652.9,175.7],[777.9,176.3],
   [743.8,175.8],[715.2,175.6],[716.3,220],[722.6,254.3],
@@ -34,8 +36,20 @@ export function universityTile(key, data) {
       [699.9, 200.5],
       [767.8, 264.9],
       [759.2, 195.7],
+      // 203, 202 Lester and the four houses east of the intersection.
+      [811.2, 195],
+      [866.7, 218.2],
+      [853.6, 193.7],
+      [874.8, 195.8],
+      [891.2, 194.4],
+      [910.5, 190.7],
     ],
-    areas: [[754.2, 233]],
+    areas: [
+      [754.2, 233],
+      [776.6, 199.5],
+      [800, 275.7],
+      [868.6, 222.6],
+    ],
   });
   const ribbons = [];
   for (const road of tile.r) {

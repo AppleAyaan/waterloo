@@ -122,7 +122,7 @@ export const places = [
   ["EV3", "Environment 3", -105.887, 303.364, -Math.PI / 2, "EV3 · Atrium"],
   ["CMH", "Claudette Millar Hall", 533, 371, -Math.PI / 2],
   ["B1", "Biology 1", 71.33, 38.405, Math.PI / 2, "Biology 1"],
-  ["CPH", "Carl Pollock Hall", 337.32, 113.64, 2.48],
+  ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
   id,
   name,
@@ -136,6 +136,8 @@ export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
 byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
+byId.CPH.walkIn = [337.806, 213.381];
+byId.CPH.walkHeight = -1.68;
 byId.DWE.walkIn = [194.586, 245.878];
 byId.DWE.walkHeight = 2.03;
 byId.TC.walkIn = [104.39, 313.435];
@@ -275,6 +277,7 @@ export function arrival(place, exit = false) {
       EV3: [8.947, -0.185],
       SCH: [23.46, -0.165],
       HH: [4.598, -0.068],
+      CPH: [11.734, -0.164],
       DWE: [11.36, -0.078],
       E2: [12.36, -0.085],
       PHY: [9.86, -0.084],

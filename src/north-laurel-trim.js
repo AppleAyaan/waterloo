@@ -101,7 +101,7 @@ function rails(b, p, edge, grade) {
     if (terminal) basket(...c, angle);
   }
 }
-function crossingSign(b, x, z, a, y) {
+export function crossingSign(b, x, z, a, y) {
   const at = frame(x, z, a);
   b.box(x, y + 1.339, z, 0.052, 2.821, 0.062, 0x858985, a);
   b.box(x, y + 2.106, z, 0.563, 1.115, 0.025, 0x868a89, a);
