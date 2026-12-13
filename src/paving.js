@@ -7,6 +7,7 @@ import { gardenCuts } from "./rock-court-grade.js";
 import { alleyCut } from "./plaza-grade.js";
 import { pollockBanks, pollockLimit } from "./cph-grade.js";
 import { wrightCourt } from "./dwe-grade.js";
+import { pasPaving } from "./pas-grade.js";
 import { engineeringCuts, e2Limit } from "./e2-grade.js";
 import { physicsCut } from "./physics-grade.js";
 import { modernPaving } from "./modern-grade.js";
@@ -46,6 +47,7 @@ const surveyedCourts = [
   [[258, 227.54], null, [351.944, 242]],
   ...gatewayCuts,
   ...gardenCuts,
+  ...pasPaving,
   ...modernPaving,
   needlesCut,
   ...environmentPavingCuts,

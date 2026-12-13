@@ -1,6 +1,15 @@
+import { lesterAxis, lesterNorth } from "./lester-grade.js";
 // Keep the retail label on the plaza side of the road. The long bend
 // past Wilmot puts the sidewalk much farther south at the west end.
 export function universityLocation(x, z) {
+  if (z >= lesterNorth && z < 164.1 && x > 778 && x < 917) {
+    const u = x - lesterAxis(z);
+    if (Math.abs(z + 187.64) < 9.64 && u > -9.91)
+      return u < 12.75
+        ? "Lester Street & Hickory Street West"
+        : "Hickory Street West";
+    if (u > -18.47 && u < 18.52) return "Lester Street";
+  }
   if (x < 465 || x > 913 || z < 161 || z > 325) return;
   const centre =
     x < 512

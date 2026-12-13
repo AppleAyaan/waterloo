@@ -4,6 +4,7 @@ import { visionFrit } from "./engineering-glass.js";
 // illuminated sky dominates from the pavement, while a dark interior gives
 // only a faint reflection when looking out. No framebuffer refraction pass.
 const finishes = {
+  "Elora vision": [0xb3c1c5, 0.086, 0.384, 1.16],
   "EV3 vision": [0x79a2a4, 0.106, 0.519, 1.103],
   "Hagey vision": [0x95a6a9, 0.121, 0.581, 1.045],
   "Tatham vision": [0x8eaaad, 0.117, 0.504, 1.074],

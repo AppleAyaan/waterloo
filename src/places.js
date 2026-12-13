@@ -121,6 +121,7 @@ export const places = [
   ["AHS", "Health Expansion", -23.435, -359.255, Math.PI],
   ["BMH", "B.C. Matthews Hall", matthewsOpenings[0].x, matthewsOpenings[0].z, matthewsOpenings[0].angle],
   ["LHI", "Lyle S. Hallman Institute", hallmanCourt.x, hallmanCourt.z, hallmanCourt.angle],
+  ["PAS", "Psychology, Anthropology and Sociology", -66.338, 365.29, Math.PI, "PAS · Environment walkway"],
   ["ML", "Modern Languages", 2.512, 243.499, Math.PI / 2, "ML · Theatre of the Arts"],
   ["NH", "Ira G. Needles Hall", -42.165, 145.428, -Math.PI / 2, "NH · The Centre"],
   ["EV1", "Environment 1", -20.619, 304.953, Math.PI, "EV1 · Arts entrance"],
@@ -156,6 +157,8 @@ byId.DWE.walkIn = [194.586, 245.878];
 byId.DWE.walkHeight = 2.03;
 byId.TC.walkIn = [104.39, 313.435];
 byId.TC.walkHeight = 1.602;
+byId.PAS.walkIn = [-66.33, 369.016];
+byId.PAS.walkHeight = 2.4;
 byId.ML.walkIn = [-1.305, 243.499];
 byId.ML.walkHeight = 1.016;
 byId.NH.walkIn = [-36.223, 145.428];
@@ -212,22 +215,100 @@ byId.SLCB = {
   interior: "SLC lower level",
 };
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+// Positions and headings in campus coordinates. Reserve index zero for
+// the Davis Centre arrival. Each parked scooter moves independently.
+// prettier-ignore
 export const scooters = [
-  [255, -107.2],
-  [70, -51],
-  [143, -94],
-  [104, -193],
-  [-16, -108],
-  [56, 221],
-  [408, 5],
-  [445.676, 62.319],
-  [300, -137],
-  [-412, -224],
-  [31, 437],
-  [-46.31, 43.367],
-  [-45.239, 43.353],
-  [-44.294, 43.88],
-].map(([x, z], i) => ({ x, z, angle: 1.9 + i * 2 }));
+  // Davis Centre, main campus and the original STC stand.
+  [255, -107.2, 1.9],
+  [68.04, -51.05, 1.41],
+  [143, -94, -0.38],
+  [104, -193, 1.62],
+  [-16, -108, -2.66],
+  [58.21, 222.53, 2.8],
+  [407.74, 5.23, -0.91],
+  [445.676, 62.319, 2.1],
+  [300, -137, -0.95],
+  [-412, -224, 1.02],
+  [30.09, 433.98, 0.9],
+  [-46.31, 43.367, -1.232],
+  [-45.239, 43.353, 0.767],
+  [-44.294, 43.88, 2.768],
+  // North campus, Columbia, Phillip and Lester.
+  [-9.25, -203.65, 1.75],
+  [-21.8, -379.52, 4.76],
+  [29.27, -283.3, 0.27],
+  [25.74, -331.04, 1.4],
+  [-174.59, -360.61, 2.53],
+  [-92.16, -536.52, 0.15],
+  [101.1, -344.39, 0.62],
+  [476.42, -284.08, 1.91],
+  [611.15, -317.41, -0.15],
+  [693.37, -436.42, 1.9],
+  [616.1, -180.52, -0.27],
+  [677.01, -149.19, -1.26],
+  [613.58, -50.94, 6.19],
+  [811.36, -114.88, 0.48],
+  [312.13, -160.74, -0.02],
+  // Engineering, Science and the east court.
+  [399.89, -86.23, 1.34],
+  [342.1, -32.16, 0.3],
+  [448.16, -27.52, 0.04],
+  [314.8, 45.13, -1.23],
+  [333.5, 54.36, 0.92],
+  [170.31, -32.04, 1.44],
+  [82.6, -14.76, -0.92],
+  [-49.91, -29.69, -1.62],
+  [-37.18, 26.05, 2.61],
+  [41.77, 13.95, -0.06],
+  [146.56, 144.86, 1.7],
+  [246.24, 162.92, -1.61],
+  [194.96, 217.92, -2.71],
+  [334.68, 224.76, 0.72],
+  [181.11, 242.12, 4.48],
+  [187.51, 342.7, 1.36],
+  // Arts, Environment and the west side.
+  [128.34, 309.28, 3.27],
+  [50.24, 260.64, 1.98],
+  [10.96, 241.5, 0.21],
+  [-53.85, 145.71, 6.04],
+  [-26.67, 292.57, -1.71],
+  [-124.71, 333.35, -1.16],
+  [-115.17, 301.94, -0.61],
+  [143.65, 408.47, -0.96],
+  [224.17, 401.92, -0.42],
+  [-304, -131, -0.7],
+  [-224.08, 77.34, 1.52],
+  [-266.07, 233.51, -1.51],
+  // University Shops Plaza, University Avenue and the residences.
+  [493.25, 55.6, -1.12],
+  [532.98, 54.52, 1.24],
+  [594.54, 84.99, 0.62],
+  [594.88, 152.68, 3.02],
+  [510.02, 173.06, -1.64],
+  [529.4, 366.66, 0.11],
+  [634.04, 310.51, -1.04],
+  [812.21, 188.72, 1.48],
+  [780, 355, 1.62],
+  // Seagram, Waterloo Park, Silver Lake and Perimeter.
+  [568.92, 525.77, 1.92],
+  [839.22, 469.73, -1.64],
+  [1024, 431, -1.46],
+  [257.05, 688.24, 0.2],
+  [887.01, 955.81, 1.95],
+  [753.06, 886.08, -1.53],
+  [968.21, 953.16, 4.64],
+  [852.36, 649.41, -1.53],
+  [892.6, 528.2, 0.05],
+  [514.9, 943, -1.67],
+  [432.61, 892.66, -1.26],
+  [703, 703, -2.63],
+  [267.48, 872.19, -2.88],
+  [894.91, 1208.05, 3.46],
+  [928.36, 734.39, -0.46],
+  [834.9, 917.1, -2.99],
+  [136.04, 737.51, -1.19],
+].map(([x, z, angle]) => ({ x, z, angle }));
 
 // Keep the entire starting circle, the camera behind it and the path to
 // the first Lime clear of the bike racks along the Davis Centre walk.
@@ -287,6 +368,7 @@ export function arrival(place, exit = false) {
       ION: [15.025, 0.059, -2.994],
       E3: [11.27, -0.205],
       TC: [17.432, -0.168],
+      PAS: [6.86, -0.19],
       ML: [8.898, -0.156],
       NH: [16.232, -0.144],
       EV1: [11.705, -0.16],
@@ -300,6 +382,11 @@ export function arrival(place, exit = false) {
       CPH: [11.734, -0.164],
       DWE: [11.36, -0.078],
       E2: [12.36, -0.085],
+      HOO: [2.14, 0], HEY: [2.13, 0], HYG: [2.21, 0], TAH: [2.09, 0],
+      // Stop inside the two long planters along the Blair arcade.
+      "blair-myungga": [2.03, 0],
+      "blair-ups": [2.03, 0],
+      "blair-ken": [2.03, 0],
       PHY: [9.86, -0.084],
       RCH: [6.58, -0.077],
       BR: [26, -0.035],

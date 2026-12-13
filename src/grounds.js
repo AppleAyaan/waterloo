@@ -1,12 +1,16 @@
+import { lesterPath } from "./lester-road.js";
 import { societyWalks } from "./society-floor.js";
 import { phillipX } from "./phillip-grade.js";
 import { cooperative, towerGround, housingEnd } from "./phillip-courts.js";
 import { wcriWalks, wcriLots } from "./wcri-floor.js";
 import { iconWalks, iconLots } from "./icon-floor.js";
+import { residenceWalks, residenceLots } from "./residence-floor.js";
 import { pineCrown } from "./rock-planting.js";
 import { nrbGround, nrbGrade } from "./nrb-grade.js";
 import { graduateGround, gradGrade } from "./grad-grade.js";
 import { artsGround, artsGrade, joinArts } from "./arts-grade.js";
+import { pasGround } from "./pas-ground.js";
+import { pasGrade } from "./pas-grade.js";
 import { environmentCurbs, environmentGrade, environmentCut } from "./environment-grade.js";
 import { modernGround } from "./modern-ground.js";
 import { modernGrade, modernCut } from "./modern-grade.js";
@@ -45,6 +49,7 @@ import { laneCut } from "./service-grade";
 import { distanceBatches } from "./detail";
 import { fixedBounds } from "./static-bounds";
 import { hillCut, westGrade } from "./porter-grade";
+import { westPath } from "./seagram-west.js";
 import { parkReplaces } from "./ion-park.js";
 import { pacGrade, pacGrounds,pacCut,pacPath,pacLot } from "./pac-grounds.js";
 import { gatheringGrounds, gatheringPath } from "./gathering.js";
@@ -126,6 +131,8 @@ function bankStrip(b,eastern,residential=false) {
   }
 }
 function road(ribbons, p, t) {
+  if (p[0][0] > 755) p = lesterPath(t, p);
+  if (p.length < 2) return;
   const w = width(t),
     asphalt = w >= 5 && t !== "pedestrian";
   const segments = [];
@@ -134,7 +141,7 @@ function road(ribbons, p, t) {
   for (let i = 1; i < p.length; i++) {
     if (onRingRoad(t, p, i) || pacPath(t, p, i) || parkReplaces(t, p, i))
       continue;
-    if (uwpPath(t, p, i)) continue;
+    if (uwpPath(t, p, i) || westPath(t, p, i)) continue;
     // Replace the walks behind 158 University, including both south stairs.
     if ((t==="footway" && p[0][0]===601.39 && i>1) ||
         (t==="footway" && p[0][0]===592.99) ||
@@ -142,6 +149,8 @@ function road(ribbons, p, t) {
     if (t === "footway" && gatheringPath(p, i)) continue;
     if (healthPath(t, p, i) || northPath(t, p, i)) continue;
     if (wcriWalks(t, p) || iconWalks(t, p) || societyWalks(t, p)) continue;
+    if (residenceWalks(t, p)) continue;
+    if (t === "footway" && p[0][0] === 623.4 && p[0][1] === 162.64 && i === 9) continue;
     if (
       (t === "cycleway" || t === "footway") &&
       p[i][0] < -75 &&
@@ -520,6 +529,7 @@ export function outdoors(data) {
   artsGround(b, tx, data);
   dweGround(b, tx);
   waterlooPark(b, tx, data);
+  pasGround(b, data);
   modernGround(b, data);
   needlesGround(b, data);
   environmentGround(b, data);
@@ -542,7 +552,8 @@ export function outdoors(data) {
   northTerrain(b, tx);
   northArc(b, data);
   for (const p of data.lots) {
-    if (wcriLots(p) || iconLots(p)) continue;
+    if (p[0][0] === 359.29 || p[0][0] === 339.45 || p[0][0] === 149.02) continue;
+    if (wcriLots(p) || iconLots(p) || residenceLots(p)) continue;
     if (!uwpLot(p) && p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(lawn, p, 0.006, tx.road);
   }
   streets(lawn, data.paths);
@@ -580,6 +591,7 @@ export function outdoors(data) {
     bench(b, x, z);
   }
   for (const [x, z] of data.lights) {
+    if (x === 614.34 && z === 43.98) continue;
     if (nrbGrade(x,z)!==undefined || atGateway(x, z) || terminalLight(x, z) || northLighting(x, z)) continue;
     // Ring Road's crook lamps sit behind the galvanized panels.
     if (
@@ -701,6 +713,7 @@ export function forest(world, data, models) {
               artsGrade(x, z) ??
               environmentGrade(x, z) ??
               southGrade(x,z) ??
+              pasGrade(x, z) ??
               modernGrade(x, z) ??
               needlesGrade(x, z) ??
               physicsGrade(x, z) ??

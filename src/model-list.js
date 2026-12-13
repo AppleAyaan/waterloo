@@ -1,9 +1,14 @@
+import { eloraFloor } from "./phillip-grade.js";
 import { diningLevel } from "./pho-floor.js";
 import { engineeringDatum, stationDatum, plazaDatum } from "./east-grade.js";
 // The GLBs are in metres around local project origins. Apply the same scanned
 // materials as the landscape without copying the images into every model.
 export const models = {
   Society145: [696, -370],
+  Elora: [636, 47],
+  Blair: [633, -13],
+  Fergus: [710, -16],
+  Hespeler: [712, 47],
   "WCRI-Carver": [663,-78],
   "WCRI-Kershaw": [663,-110],
   "WCRI-Clayfield": [738,-94],
@@ -31,6 +36,7 @@ export const models = {
   E2: [258, 160],
   E3: [264, 48],
   SCH: [183, 310],
+  PAS: [-67, 423],
   ML: [-30, 245],
   NH: [-27, 122],
   EV1: [-26, 320],
@@ -58,6 +64,10 @@ export const models = {
   DWE: [272, 260],
   ION: [316.6, -120.01],
   "ION-Park": [588.44119, 560.86139],
+  SeagramBend: [463, 560],
+  SeagramWest: [315, 483],
+  LotA: [398, 440],
+  LotC: [224, 533],
   AlbertGate: [1031, 425],
   GraniteClub: [855, 488],
   SeagramLot: [666, 519],
@@ -97,6 +107,7 @@ export const models = {
 };
 
 export function baseOf(code) {
+  if (code === "Elora") return eloraFloor;
   return code === "PH"
     ? diningLevel
     : code === "Plaza"

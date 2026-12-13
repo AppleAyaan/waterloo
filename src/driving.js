@@ -223,8 +223,14 @@ export function drive(car, input, walls, dt, sample = groundY) {
     input.x ? 7 : 10,
     dt,
   );
-  const reversing = throttle * start < 0;
-  car.brake = !!input.brake || reversing;
+  const want = Math.sign(throttle);
+  car.gear ??= start < 0 ? -1 : 1;
+  if (want && want !== car.gear && (speed < 0.05 || start * want > 0)) {
+    car.gear = want;
+    if (speed < 0.05) car.shift = 0.2;
+  }
+  const reversing = want !== 0 && (want !== car.gear || start * want < 0);
+  car.brake = !!input.brake || reversing || car.shift > 0;
   car.skid = damp(
     car.skid,
     input.brake ? clamp((speed - 3) / 5, 0, 1) : 0,
@@ -238,8 +244,7 @@ export function drive(car, input, walls, dt, sample = groundY) {
       0.8 + 0.08 * speed,
     );
     car.velocity = Math.sign(start) * Math.max(0, speed - rate * dt);
-    if (reversing) car.shift = 0.2;
-  } else if (car.shift <= 0)
+  } else
     car.velocity = clamp(
       start + engine(speed, throttle) * throttle * dt,
       -reverseSpeed,
@@ -290,7 +295,17 @@ export function drive(car, input, walls, dt, sample = groundY) {
       pose = null;
       for (let i = 0; i < 5; i++) {
         const mid = (lo + hi) / 2;
-        const test = place(car, u, v, yaw, dt * mid, walls, sample, ground, loose);
+        const test = place(
+          car,
+          u,
+          v,
+          yaw,
+          dt * mid,
+          walls,
+          sample,
+          ground,
+          loose,
+        );
         if (test.blocked) [hi, stuck] = [mid, test];
         else [lo, pose] = [mid, test];
       }
@@ -317,7 +332,7 @@ export function drive(car, input, walls, dt, sample = groundY) {
   }
   car.velocity = u;
   car.slide = v;
-  car.reverse = car.velocity < 0;
+  car.reverse = car.gear < 0;
   spring(car, "pitch", "nod", clamp(-0.0045 * surge, -0.04, 0.04), dt);
   spring(car, "roll", "sway", clamp(0.0042 * u * yaw, -0.045, 0.045), dt);
 }

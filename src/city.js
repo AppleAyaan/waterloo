@@ -152,7 +152,7 @@ class UniversitySheet extends Sheet {
   }
 }
 function touchesSlope(points) {
-  return points.some(([x,z])=> x > 642 && x < 983 && z > 65 && z < 358);
+  return points.some(([x,z])=> x > 642 && x < 983 && z > -490 && z < 358);
 }
 
 const hash = (n) => {
@@ -441,7 +441,7 @@ function trees(data, origin, seed, limit) {
 
 function build(key, raw, limit) {
   const data = universityTile(key,raw);
-  const Surface = key === "1_0" || key === "2_0" ? UniversitySheet : Sheet;
+  const Surface = /^[12]_(0|-1|-2)$/.test(key) ? UniversitySheet : Sheet;
   const origin = key.split("_").map((n) => +n * tileSize);
   const seed = hash(origin[0] * 31 + origin[1]);
   const mats = materials();

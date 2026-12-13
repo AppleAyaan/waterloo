@@ -141,6 +141,25 @@ test("Lime · one scooter stays parked through the approach and returns to its n
   assert.ok(!near.visible && !far.visible);
 });
 
+test("Lime · fast travel reuses nearby parked rigs and keeps distant stops out of the scene", () => {
+  const scene = new Scene();
+  const fleet = [
+    { x: 255, z: -107.2, angle: 1.9 },
+    { x: 58.21, z: 222.53, angle: 2.8 },
+  ];
+  const update = limeRigs(scene, new Group(), { lime }, fleet);
+  update(fleet[0], null);
+  assert.equal(scene.children.length, 1);
+  const parked = scene.children[0];
+  update(fleet[1], null);
+  assert.equal(scene.children.length, 1);
+  assert.equal(scene.children[0], parked);
+  assert.equal(parked.position.x, fleet[1].x);
+  assert.equal(parked.rotation.y, fleet[1].angle);
+  update({ ...fleet[1], indoor: true }, null);
+  assert.equal(scene.children.length, 0);
+});
+
 test("Lime · signed travel excludes slip, approach and teleports, and peer steering wraps across π", () => {
   const p = {
     state: "ride",

@@ -1,3 +1,4 @@
+import { northLesterTrees } from "./lester-fittings.js";
 import { Matrix4 } from "three";
 // Positions and canopy heights from the two UW Place courts. Move trunks
 // clear of the verge lamps, front walks and raised garden edges. The
@@ -81,7 +82,7 @@ export function uwpTrees(data) {
   data.trees = data.trees.filter(
     ([x, z]) => !(x >= 456 && x < 677 && z > 190 && z < 316),
   );
-  for (const [x, z, h, s, a] of [...planting, ...avenuePlanting, ...lesterPlanting])
+  for (const [x, z, h, s, a] of [...planting, ...avenuePlanting, ...lesterPlanting, ...northLesterTrees])
     data.trees.push([x, z, s, h / heights[s], a]);
 }
 

@@ -1,3 +1,5 @@
+import { lesterCars, cornerCars } from "./lester-parallel.js";
+import { residenceShrubs } from "./residence-planting.js";
 import { marketFoliage } from "./market-floor.js";
 import { marketBays } from "./market-parking.js";
 import { lesterBays } from "./lester-parking.js";
@@ -8,7 +10,7 @@ import { laneCycles, museumLaneGrade } from "./museum-lane-grade.js";
 import { physicsBikePoses } from "./physics-court.js";
 import { physicsGrade } from "./physics-grade.js";
 import { southPlanting } from "./south-trees.js";
-import { fieldHouseBays, seagramBays } from "./seagram-parking.js";
+import { campusLotBays, fieldHouseBays, seagramBays } from "./seagram-parking.js";
 import { bauerBays } from "./bauer-parking.js";
 import { uwpBays } from "./uwp-parking.js";
 import { receivingBays, receivingCycles, southBays } from "./south-parking.js";
@@ -295,6 +297,7 @@ export function dress(world, models) {
     const bed = placeCopies(world, models[3], plot, 2.72, "x", 0.824);
     bed.userData.range = 96;
   }
+  placeCopies(world, models[3], residenceShrubs, 1.49, "z", 1.21);
   const grove = placeCopies(world, models[3], courtShrubs(), 2.72, "x", 0.82);
   grove.userData.range = 92;
   const garden=placeCopies(world,models[3],[
@@ -462,7 +465,9 @@ export function dress(world, models) {
   marketBays().forEach((p, i) =>
     vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
   );
-  for (const lot of [seagramBays(), fieldHouseBays()]) {
+  for (const lot of [
+    seagramBays(), fieldHouseBays(), campusLotBays(), lesterCars(), cornerCars(),
+  ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
     );
