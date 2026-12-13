@@ -51,6 +51,8 @@ export function universityTile(key, data) {
       [699.9, 200.5],
       [767.8, 264.9],
       [759.2, 195.7],
+      // U Style, 250 and the LINQ.
+      [859.9,90.1], [851,52.2], [855.1,4.5],
       // 203, 202 Lester and the four houses east of the intersection.
       [811.2, 195],
       [866.7, 218.2],

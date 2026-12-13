@@ -1,3 +1,4 @@
+import { lesterLobbies } from "./lester-lobbies.js";
 import { eloraDoors } from "./elora-floor.js";
 import { societyDoors } from "./society-floor.js";
 import { iconDoors } from "./icon-floor.js";
@@ -57,6 +58,7 @@ export const openings = [
   ...courtDoors,
   ...marketDoors,
   ...cornerShopDoors,
+  ...lesterLobbies.map(({door})=>door),
   ...couttsDoors,
   ...e2Doors,
   ...e3Doors,
