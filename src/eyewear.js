@@ -21,17 +21,16 @@ export function eyewear({ sex, glasses }, low) {
   function sweep(path) {
     const first = metal.length / 3;
     for (const [i, point] of path.entries()) {
-      const [x, y, z, dx, dy, dz] = point;
+      const [x, y, z, dx, dy, temple] = point;
       for (let j = 0; j < sides; j++) {
         const a = (Math.PI * 2 * j) / sides;
+        const uRadius = r * Math.cos(a),
+          vRadius = r * Math.sin(a);
+        // Lateral sections run along Z, with their cross-section in XY.
         metal.push(
-          x + r * dx * Math.cos(a),
-          y + r * (dy * Math.cos(a) + dz * Math.sin(a)),
-          z +
-            r *
-              (dz * Math.cos(a) +
-                dy ** 2 * Math.sin(a) +
-                dx ** 2 * Math.sin(a)),
+          x + dx * uRadius,
+          y + (temple ? vRadius : dy * uRadius),
+          z + (temple ? 0 : vRadius),
         );
         if (!i) continue;
         const u = first + i * sides + j,

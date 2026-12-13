@@ -1,7 +1,10 @@
 import * as T from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import {
+  deepCloneAttribute,
+  mergeGeometries,
+} from "three/addons/utils/BufferGeometryUtils.js";
 import { cuts } from "./traits.js";
-import { actorId, traitsOf } from "./appearance.js";
+import { traitsOf } from "./appearance.js";
 import { fitOutfit } from "./wardrobe.js";
 import { finishes } from "./portrait-materials.js";
 import { eyewear } from "./eyewear.js";
@@ -32,7 +35,7 @@ function sculpt(part, settings) {
   }
   dest.setIndex(source.index.clone());
   dest.setAttribute("position", new T.BufferAttribute(points, 3));
-  dest.setAttribute("uv", uv.clone());
+  dest.setAttribute("uv", deepCloneAttribute(uv));
   dest.computeVertexNormals();
   return dest;
 }
@@ -89,7 +92,7 @@ function details(get, t, bones, low) {
 function silhouette(g, t) {
   const { position } = g.attributes;
   const output = new Float32Array(position.count * 3);
-  const fit = [0, -0.105, 0.065, 0.153][t.build];
+  const fit = [0, -0.13, 0.08, 0.16][t.build];
   const female = t.sex;
   for (let i = 0; i < position.count; i++) {
     let x = position.getX(i),
@@ -103,86 +106,101 @@ function silhouette(g, t) {
     const hip = 1 - smoothstep(Math.abs(y + 0.035), 0.045, 0.235);
     const shoulder = 1 - smoothstep(Math.abs(y - 0.436), 0.052, 0.168);
     const athletic = t.build === 2 ? 1 : 0;
+    // The ringer tee was cut on the female MakeHuman base. Distribute
+    // the difference through the shoulder, waist and chest of that cut.
     const delta = female - Number(t.outfit === 1);
+    if (delta < 0) {
+      const panel =
+        smoothstep(y, 0.04, 0.18) *
+        (1 - smoothstep(y, 0.34, 0.46)) *
+        (1 - smoothstep(Math.abs(x), 0.139, 0.203));
+      // Match the profile of the crew tee between the sleeves. Retain
+      // the ringer's hem, piping and folds outside the front panel.
+      x *= 1 + 0.19 * panel;
+      z -= 0.034 * panel * smoothstep(-z, 0, 0.06);
+      const front = 0.139 - 1.45 * x * x - 0.029 * smoothstep(y, 0.391, 0.479);
+      const amount =
+        smoothstep(z, 0.015, 0.11) *
+        smoothstep(y, 0.08, 0.25) *
+        (1 - smoothstep(y, 0.415, 0.49)) *
+        (1 - smoothstep(Math.abs(x), 0.123, 0.182));
+      z += (front - z) * amount;
+    }
     x *=
       1 +
       torso *
         (fit +
-          athletic * (0.035 * shoulder - 0.094 * waist) -
-          female * (0.054 * shoulder + 0.078 * waist)) +
-      hip * (0.064 * female + 0.42 * fit) * center;
-    z +=
-      torso *
-      (fit * z +
-        smoothstep(z, 0.015, 0.078) *
-          (0.035 * delta * chest - 0.009 * female * waist));
+          athletic * (0.06 * shoulder - 0.118 * waist) -
+          female * 0.09 * shoulder -
+          Math.max(0, delta) * 0.083 * waist) +
+      hip * (0.04 * female + 0.19 * fit) * center;
+    const front = Math.max(0, delta) * (0.022 * chest - 0.009 * waist);
+    z += torso * (fit * z + smoothstep(z, 0.015, 0.078) * front);
     output.set([x, y, z], i * 3);
   }
   g.setAttribute("position", new T.BufferAttribute(output, 3));
 }
 
-function build(kit, person, outfit, style, low) {
-  const t = traitsOf(style);
-  const source = person.find((o) => o.geometry.hasAttribute("_cloth"));
-  const bones = ["head", "neck", "chest"].map((name) =>
-    source.skeleton.bones.findIndex((b) => b.name === name),
-  );
-  const get = (name) => kit.getObjectByName((low ? "low_" : "") + name);
-  const portrait = attach(sculpt(get("face"), t), bones);
-  const [wearer, clothes] = fitOutfit(person, outfit, t.outfit, portrait);
-  silhouette(wearer.geometry, t);
-  silhouette(clothes.geometry, t);
-  const trim = source.clone(false);
-  trim.geometry = details(get, t, bones, low);
-  trim.material = get("high-poly").material;
-  const views = [wearer, clothes, trim];
-  const tint = finishes(views, actorId(style));
-  return { views, tint };
-}
-
-// Bound the live cache to one near and one distant suit per rig. Old
-// profiles and preview changes must not grow a global list of variants.
+// Bound the cache to one near and one distant suit per rig. Colour changes
+// only update uniforms. Fitting glasses or changing hair can leave the
+// much larger body, neck stitching and skinning buffers in place.
 export function dress(kit) {
   const cache = [];
   return (person, outfit, style, low) => {
-    let result = cache[+low];
-    if (
-      result?.style === style &&
-      result.person === person &&
-      result.outfit === outfit
-    )
-      return result.views;
+    const last = cache[+low];
+    const sameRig = last?.person === person && last.outfit === outfit;
+    if (sameRig && last.style === style) return last.views;
+
     const t = traitsOf(style);
-    const key = [
-      t.sex,
-      t.face,
-      t.build,
-      t.shape,
-      t.jaw,
-      t.nose,
-      t.lips,
-      t.eyes,
-      t.brow,
-      t.hair,
-      t.glasses,
-    ].join("/");
-    if (
-      !result ||
-      result.key !== key ||
-      result.person !== person ||
-      result.outfit !== outfit
-    ) {
-      if (result)
-        for (const mesh of result.views) {
-          mesh.geometry.dispose();
-          mesh.material.dispose();
-        }
-      result = build(kit, person, outfit, style, low);
-      Object.assign(result, { person, outfit, key });
-      cache[+low] = result;
+    const changed = (...keys) =>
+      !sameRig || keys.some((k) => last.traits[k] !== t[k]);
+    const bodyChanged = changed(
+      "sex",
+      "face",
+      "build",
+      "shape",
+      "jaw",
+      "nose",
+      "eyes",
+      "lips",
+    );
+    const trimChanged = changed("sex", "face", "hair", "brow", "glasses");
+    if (!bodyChanged && !trimChanged) {
+      last.tint(t);
+      last.style = style;
+      last.traits = t;
+      return last.views;
     }
-    result.style = style;
-    result.tint(t);
-    return result.views;
+
+    const source = person.find((o) => o.geometry.hasAttribute("_cloth"));
+    const bones = ["head", "neck", "chest"].map((name) =>
+      source.skeleton.bones.findIndex((b) => b.name === name),
+    );
+    const get = (name) => kit.getObjectByName((low ? "low_" : "") + name);
+    let [wearer, clothes, trim] = last?.views ?? [];
+    if (bodyChanged) {
+      const face = attach(sculpt(get("face"), t), bones);
+      [wearer, clothes] = fitOutfit(person, outfit, t.outfit, face);
+      silhouette(wearer.geometry, t);
+      silhouette(clothes.geometry, t);
+      clothes.geometry.computeVertexNormals();
+    }
+    if (trimChanged) {
+      trim = source.clone(false);
+      trim.geometry = details(get, t, bones, low);
+      trim.material = get("high-poly").material;
+    }
+    const views = [wearer, clothes, trim];
+    if (last)
+      for (const [i, mesh] of last.views.entries()) {
+        if (mesh === views[i]) continue;
+        mesh.geometry.dispose();
+        if (sameRig) views[i].material = mesh.material;
+        else mesh.material.dispose();
+      }
+    const tint = sameRig ? last.tint : finishes(views, t.sex);
+    tint(t);
+    cache[+low] = { views, person, outfit, style, traits: t, tint };
+    return views;
   };
 }

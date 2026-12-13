@@ -218,8 +218,14 @@ try {
   });
   await page.reload();
   await button("Retry").waitFor({ timeout: 55000 });
+  assert.ok(await tab("Hair").isHidden());
+  assert.ok(await button("Female").isVisible());
+  await tab("Body").press("ArrowRight");
+  assert.ok(await select("outfit").isVisible());
+  await page.locator("#start button[type=submit]:enabled").waitFor();
   await button("Retry").tap();
   await page.locator("#start .pack").waitFor({ state: "hidden" });
+  assert.ok(await tab("Hair").isVisible());
   assert.deepEqual(await readProfile(), expected);
   assert.equal(sessions.length, 1);
   assert.deepEqual(errors, []);

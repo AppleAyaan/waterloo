@@ -25,6 +25,7 @@ body.choosing #hud {
   cursor: default;
 }
 #start svg {
+  stroke: currentColor;
   width: 21px;
   height: 21px;
   stroke-width: 1.8;
@@ -157,10 +158,19 @@ body.choosing #hud {
   height: 19px;
 }
 #start .fields {
-  overflow: auto;
+  overflow: hidden auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
   min-height: 0;
+  /* A short screen can hide a few controls. The local layers cover
+     the edge shadows independently at the top and bottom of the list. */
+  background:
+    linear-gradient(var(--paper) 55%, transparent) top / 100% 34px local,
+    linear-gradient(transparent, var(--paper) 45%) bottom / 100% 34px local,
+    linear-gradient(#0008, transparent) top / 100% 17px scroll,
+    linear-gradient(transparent, #0008) bottom / 100% 17px scroll;
+  background-repeat: no-repeat;
+  scroll-padding-block: 8px;
   scrollbar-width: thin;
   scrollbar-color: #65706f transparent;
 }
@@ -242,7 +252,7 @@ body.choosing #hud {
   color: #fff;
 }
 #start .colour {
-  padding: calc(var(--gap) * 0.75) 0 calc(var(--gap) * 0.95);
+  padding: calc(var(--gap) * 0.6) 0 calc(var(--gap) * 0.7);
 }
 #start output {
   font-size: 0.92em;
@@ -325,9 +335,6 @@ body.choosing #hud {
 }
 #start .gold:hover:enabled {
   background: #ffdf74;
-}
-#start .gold svg {
-  color: inherit;
 }
 #start .pack {
   color: #ffcf93;

@@ -50,18 +50,20 @@ const makeup = `
 `;
 
 const clothing = `
-  uniform vec3 shirtTint, pantsTint, shoeTint;
+  uniform vec3 shirtTint, pantsTint, shoeTint, fabricScale;
   varying float cloth;
 `;
 const dye = `
   vec3 tint=vec3(0.);
   float mask=1.,contrast=1.;
-  if(cloth>.05){tint=shirtTint;mask=cloth;contrast=12.25;}
-  else if(vMapUv.y<.5 && vMapUv.x>.5){tint=shoeTint;contrast=4.;}
-  else if(vMapUv.y>.5 && vMapUv.x<.75){tint=pantsTint;contrast=21.;}
+  if(cloth>.05){tint=shirtTint;mask=cloth;contrast=fabricScale.x;}
+  else if(vMapUv.y<.5 && vMapUv.x>.5){tint=shoeTint;contrast=fabricScale.z;}
+  else if(vMapUv.y>.5 && vMapUv.x<.75){tint=pantsTint;contrast=fabricScale.y;}
   if(tint.r>0.){
     float lightness=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
-    diffuseColor.rgb=mix(diffuseColor.rgb,tint*clamp(lightness*contrast,.06,2.76),mask*.95);
+    float fold=clamp(lightness*contrast,.04,2.1);
+    if(vMapUv.y<.5)fold=sqrt(fold);
+    diffuseColor.rgb=mix(diffuseColor.rgb,tint*fold,mask*.975);
   }
 `;
 const trim = `
@@ -143,6 +145,14 @@ function surface(
   };
 }
 const midtones = ["#cc9175", "#cf9c80"];
+// Inverse median luminance sampled from each garment's _CLOTH region,
+// denim and footwear. A cream tee and navy jacket take the same dye.
+const lightness = [
+  [16.1, 29, 18],
+  [11.2, 23, 33],
+  [3.28, 15.4, 8.3],
+  [2.33, 17.5, 60],
+];
 export function finishes([body, outfit, hair], actor) {
   const uniforms = {};
   for (const key of [
@@ -158,6 +168,7 @@ export function finishes([body, outfit, hair], actor) {
   ])
     uniforms[key] = { value: new Color() };
   uniforms.facialHair = { value: 0 };
+  uniforms.fabricScale = { value: null };
   uniforms.complexion = { value: 0 };
   surface(body, "face", uniforms, skin, makeup);
   surface(outfit, "outfit", uniforms, clothing, dye, "_cloth", "cloth");
@@ -169,6 +180,7 @@ export function finishes([body, outfit, hair], actor) {
       return uniforms[key].value.set(swatches[trait][t[trait]][1] ?? 0);
     }
     uniforms.skinTint.value.copy(set("skinTone", "skin")).multiply(inverse);
+    uniforms.fabricScale.value = lightness[t.outfit];
     set("hairTint", "shade");
     set("irisTint", "iris");
     set("lipTint", "lipColour");

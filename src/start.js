@@ -100,7 +100,7 @@ export function startScreen({ name, look }, game, done) {
       ${sections.map(([, , fields], i) => `<div class="trait-page" role="tabpanel" id="page-${i}" aria-labelledby="tab-${i}" hidden>${fields.map(field).join("")}</div>`).join("")}
     </div>
     <div class="join">
-      <div class="pack" hidden>Basic preview. Face details are unavailable. <button type="button">Retry</button></div>
+      <div class="pack" hidden>Some character options couldn’t load. <button type="button">Retry</button></div>
       <label for="player-name">Display name <small id="name-hint" aria-live="polite"></small></label>
       <input id="player-name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Your name" aria-describedby="name-hint" required>
       <button class="gold" type="submit">Play ${icon("arrow")}</button>
@@ -126,13 +126,25 @@ export function startScreen({ name, look }, game, done) {
     wait = 0,
     level = 1;
   input.value = name;
-  warning.hidden = game.cast.detailed;
+  function availableFields() {
+    const basic = !game.cast.detailed;
+    warning.hidden = !basic;
+    tool("shuffle").hidden = basic;
+    const supported = (key) =>
+      !basic || ["sex", "outfit", "fabric"].includes(key);
+    sections.forEach(([, , fields], i) => {
+      tabs[i].hidden = !fields.some(supported);
+      fields.forEach((key, j) => {
+        panels[i].children[j].hidden = !supported(key);
+      });
+    });
+  }
   find(".pack button").onclick = async (e) => {
     const b = e.currentTarget;
     b.disabled = true;
     try {
       await game.cast.retryPortrait();
-      warning.hidden = true;
+      availableFields();
     } catch {
       b.textContent = "Try again";
     } finally {
@@ -185,6 +197,7 @@ export function startScreen({ name, look }, game, done) {
         if (!edited.has("hair")) current.hair = current.sex ? 8 : initial.hair;
         if (!edited.has("brow")) current.brow = current.sex ? 9 : initial.brow;
       }
+      if (trait === "sex" && level === 2) zoom(1);
       update();
     };
   }
@@ -193,6 +206,8 @@ export function startScreen({ name, look }, game, done) {
       edited.add(select.id);
       current[select.id] =
         (select.selectedIndex + select.length + step) % select.length;
+      if (select.id === "build") zoom(0);
+      if (["face", "shape", "complexion"].includes(select.id)) zoom(2);
       update();
     };
     select.onchange = () => change(0);
@@ -218,16 +233,18 @@ export function startScreen({ name, look }, game, done) {
   tabs.forEach((tab, i) => {
     tab.onclick = () => show(i);
     tab.onkeydown = (e) => {
+      const visible = tabs.filter((t) => !t.hidden);
+      const current = visible.indexOf(tab);
       const target = {
-        ArrowRight: (i + 1) % tabs.length,
-        ArrowLeft: (i + tabs.length - 1) % tabs.length,
-        Home: 0,
-        End: tabs.length - 1,
+        ArrowRight: visible[(current + 1) % visible.length],
+        ArrowLeft: visible.at(current - 1),
+        Home: visible[0],
+        End: visible.at(-1),
       }[e.key];
       if (target === undefined) return;
       e.preventDefault();
-      show(target);
-      tabs[target].focus();
+      target.click();
+      target.focus();
     };
   });
   tool("shuffle").onclick = () => {
@@ -272,6 +289,7 @@ export function startScreen({ name, look }, game, done) {
     document.body.classList.remove("choosing");
     done(chosen, look);
   };
+  availableFields();
   show(0);
   update();
   if (matchMedia("(pointer: fine)").matches)
@@ -284,7 +302,7 @@ export function startScreen({ name, look }, game, done) {
       } else {
         wait += dt;
         if (wait > 8 && wait - dt <= 8)
-          loading.textContent = "Still loading. Try another outfit or face.";
+          loading.textContent = "Still loading. Try a different outfit or sex.";
       }
     }
     preview.draw(dt, look);

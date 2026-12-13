@@ -4,6 +4,7 @@ import {
   Uint8BufferAttribute,
   MathUtils,
 } from "three";
+import { deepCloneAttribute } from "three/addons/utils/BufferGeometryUtils.js";
 import { outerwear } from "./appearance.js";
 
 // All eight MakeHuman exports share the same rig, quantization frame and
@@ -195,10 +196,17 @@ export function fitOutfit(person, outfit, style, portrait) {
   }
   wearer.geometry.setIndex(triangles);
   clothes.geometry = new BufferGeometry();
-  for (const [name, attr] of Object.entries(body.geometry.attributes))
-    clothes.geometry.setAttribute(name, attr);
+  // A custom outfit is disposed on the next fit. Give it independent
+  // buffers so a refit can't evict a shared pedestrian's attributes.
+  for (const [name, attr] of Object.entries(body.geometry.attributes)) {
+    if (portrait && name === "normal") continue;
+    clothes.geometry.setAttribute(
+      name,
+      portrait && name !== "position" ? deepCloneAttribute(attr) : attr,
+    );
+  }
   clothes.geometry.setIndex(clothing);
-  if (outerwear[style].fitted) {
+  if (!portrait && outerwear[style].fitted) {
     // Straighten the fitted ringer tee over the other three frames.
     const p = body.geometry.attributes.position;
     const xyz = new Float32Array(p.count * 3);

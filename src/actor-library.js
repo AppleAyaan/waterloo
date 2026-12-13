@@ -4,7 +4,6 @@ import {
   actorId,
   actors,
   dyes,
-  fabrics,
   hairColours,
   hairId,
   naturalHair,
@@ -14,22 +13,27 @@ import {
 } from "./appearance.js";
 import { fitCollar, fitOutfit, fitPonytail } from "./wardrobe.js";
 import { dress } from "./portrait.js";
+import { swatches } from "./traits.js";
 
 const finishes = new WeakMap();
 function finish(material, index, apply, source) {
   if (!index) return material;
   if (!finishes.has(material)) finishes.set(material, []);
-  const swatches = finishes.get(material);
-  if (swatches[index]) return swatches[index];
+  const variants = finishes.get(material);
+  if (variants[index]) return variants[index];
   const tinted = material.clone();
   apply(tinted, index, source);
-  swatches[index] = tinted;
+  variants[index] = tinted;
   return tinted;
 }
 
 // Preserve the lightness of seams, contact shadows and fold highlights.
 function fabric(tinted, index) {
-  const dye = new Color(typeof index === "string" ? index : fabrics[index][1]);
+  // Staff uniform swatches are local to their station. Keep the saved
+  // and networked profile palette independent of any scripted outfits.
+  const dye = new Color(
+    typeof index === "string" ? index : swatches.fabric[index][1],
+  );
   tinted.customProgramCacheKey = () => "dyed-outerwear";
   tinted.onBeforeCompile = (shader) => {
     shader.uniforms.coatTone = { value: dye };
@@ -246,7 +250,7 @@ export function actorLibrary(local, original, load, phone = false, portrait) {
         else if (source.geometry.hasAttribute("_cloth"))
           mesh.material = finish(
             m,
-            uniform ?? (custom ? traitsOf(style).fabric % dyes : style % dyes),
+            uniform ?? (custom ? traitsOf(style).fabric : style % dyes),
             fabric,
           );
         else if (hairSource.has(source))

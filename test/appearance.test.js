@@ -489,6 +489,13 @@ test("Each face target changes the mesh, dyes preserve geometry and players stay
     assert.equal(changed[i].material, part.material);
   }
   assert.equal(disposed, false);
+  a.detail(0, customLook({ ...t, hair: 5, glasses: 1 }));
+  const [sameBody, sameOutfit, styled] = skinned(a.scene);
+  assert.equal(sameBody, skin);
+  assert.equal(sameOutfit, suit);
+  assert.notEqual(styled.geometry, hair.geometry);
+  assert.equal(styled.material, hair.material);
+  assert.equal(disposed, false);
   assert.ok(copy.equals(neighbour.skinTint.value));
   assert.ok(!copy.equals(uniforms.skinTint.value));
   assert.equal(uniforms.facialHair.value, 4);
