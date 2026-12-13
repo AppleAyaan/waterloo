@@ -1,4 +1,5 @@
 import { galleryDoors } from "./davis-gallery-doors";
+import { earthEntrance } from "./earth-entrances";
 import { scienceEntrance } from "./science-entrances";
 import { studentEntrance } from "./student-entrances";
 import { tunnelPair } from "./mc-tunnel-door";
@@ -32,6 +33,10 @@ export function installDoors(world) {
     pivot.rotation.y = d.angle;
     if (!d.building || d.building === "MC") {
       frames.push({ pivot, leaves: mathEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "ESC" || d.building === "EIT") {
+      frames.push({ pivot, leaves: earthEntrance(pivot, d), d, opening: 0 });
       continue;
     }
     if (["STC", "B2", "QNC"].includes(d.building)) {

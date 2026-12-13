@@ -1,0 +1,28 @@
+# Earth Sciences routes and exhibits
+
+## Walking the link
+
+From Chemistry 2, both upper overpasses lead into Earth Sciences & Chemistry (ESC). Follow the long corridor to its south end. The classroom wing continues west toward Biology 1. Go east to reach the Centre for Environmental and Information Technology (EIT).
+
+On the lower level, the mine tunnel connects ESC to the museum by way of the assay office windows. From the north doors opposite Davis, use either the ramp or the short stairs toward the lifts. The fossil pit is off to the west. A separate passage behind the pit looks back through the glass towards the skeleton. The Great Lakes fountain leads to the mineral collection and the two angled stair flights. The third-floor crossing beside the ECE offices turns north, then slopes down to the second floor of the Davis Centre at corridor 2836D.
+
+These directions describe the game. See the [museum visitor guide](https://uwaterloo.ca/earth-sciences-museum/visitors) for real opening hours and public access.
+
+## Architecture and grade
+
+- Waterloo’s [ESC guide](https://uwaterloo.ca/accessibility/getting-around/building-accessibility/earth-sciences-chemistry-1-esc) places the two overpasses on floors two and three. Compare the [entrance beneath C2](https://www.google.com/maps/@?api=1&map_action=pano&pano=UMd4LPmJ1tEb5hs13_ZYkw&heading=195.11&pitch=2&fov=57), the [loading side](https://www.google.com/maps/@?api=1&map_action=pano&pano=UXQiuUY6UvyvoQPdZlUGxw&heading=179.17&pitch=-2&fov=48), the [Rock Garden recess](https://www.google.com/maps/@?api=1&map_action=pano&pano=A6h1Nk822hvINOFax7g-1Q&heading=83.12&pitch=-8&fov=69) and the [arcade beneath the classrooms](https://www.google.com/maps/@?api=1&map_action=pano&pano=7QFWCTWVqbN989VbOzwHIQ&heading=63.28&pitch=-1&fov=54).
+- The [EIT guide](https://uwaterloo.ca/accessibility/getting-around/building-accessibility/centre-environmental-information-technology-eit) places the south ramp facing Physics, the north entrance opposite Davis, the café on level two and the Davis link by 3033 on level three. The [science buildings walk at 10m56s](https://www.youtube.com/watch?v=eO-3u-PlwLo&t=656s) follows the upper connection into EIT. The [Iron Warrior route guide](https://iwarrior.uwaterloo.ca/2024/02/02/51154/a-guide-to-the-uw-engineering-tunnels/) describes the turn by the ECE offices. The [Davis second floor](https://www2.cms.math.ca/Events/winter17/DC-floor2.pdf) gives the far landing.
+- [Teeple Architects](https://teeplearch.com/portfolio/centre-for-environmental-and-information-technology/) describes the tall atrium, geological stair and Great Lakes installation. Compare the [north return](https://www.google.com/maps/@?api=1&map_action=pano&pano=ssJsakR6i69dXEXIK76sfg&heading=131.10&pitch=0&fov=34), [bicycle stands and canopy](https://www.google.com/maps/@?api=1&map_action=pano&pano=miDjyEmMHYSytDuL_4VACg&heading=231.04&pitch=-5&fov=60) and [bridge elevation](https://www.google.com/maps/@?api=1&map_action=pano&pano=uhcier5BTsNhuncexsHvhw&heading=162.83&pitch=-7&fov=46). The bridge has an opaque centre bay, high sills, a window group at each end and handrails following its slope.
+- The [City of Waterloo aerial imagery](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer) and [NRCan terrain and surface models](https://open.canada.ca/data/en/dataset/957782bf-847c-4644-a757-e383c0057995) informed the grades and roof outlines. Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). The lowered science court and service lane share edge samples. The sills and stair landings have local adjustments.
+
+## Museum
+
+The [virtual tour](https://uwaterloo.ca/earth-sciences-museum/programs-and-tours/virtual-tour-earth-sciences-museum), its [room map](https://storage.net-fs.com/hosting/6282594/0/media/map_DC6BB6A1_CE7C_216C_41DB_DC2BF0380E2D.png) and the plan visible opposite the assay office in the [panoramas](https://storage.net-fs.com/hosting/6282594/0/) provided the public layout. The plan faces south. Its diagonal lecture wall, fossil viewing window, turn at the mine portal and offset mineral stairs guided the reconstruction.
+
+The [exhibit catalogue](https://uwaterloo.ca/earth-sciences-museum/museum-exhibits) and [dinosaur tour](https://uwaterloo.ca/earth-sciences-museum/events/dinosaur-tour) informed the Albertosaurus, Dimetrodon, cave bear, separate Tyrannosaurus skull, mine railway and nine-metre gneiss slab. The slab rises through two openings in the galleries. The [museum’s description of the Canadian silver mine](https://uwaterloo.ca/earth-sciences-museum/museum-exhibits) inspired the Cobalt displays. All models, signs and illustrations are original interpretations.
+
+The exact room dimensions, fossil anatomy, case contents, café details, stair counts, finishes, lighting and roof equipment are approximations. The café counter and lifts are scenery. Laboratory and lecture-room interiors, Physics and the Biology 1 interior beyond the classroom link are outside this route.
+
+## Verification
+
+`node --test test/earth.test.js test/chemistry.test.js test/davis.test.js test/davis-windows.test.js test/science-windows.test.js test/campus-routes.test.js` exercises both directions of the walks and checks the packed meshes. The tests distinguish the walkway below Davis from the bridge overhead, verify continuous grades and actual tread surfaces, trace views through each glazing type and check that the connecting doors have clear openings in the building shells.

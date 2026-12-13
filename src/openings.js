@@ -7,6 +7,7 @@ import { workshopDoors } from "./workshop-floor.js";
 import { skyDoors } from "./skywalk-floor.js";
 import { e5Doors } from "./design-floor.js";
 import { e7Doors } from "./engineering-floor.js";
+import { earthDoors } from "./earth-floor.js";
 import { chemistryDoors } from "./chemistry-floor.js";
 import { gates } from "./library-floor.js";
 import { qDoors } from "./quantum-floor.js";
@@ -29,6 +30,7 @@ export const openings = [
   ...skyDoors,
   ...workshopDoors,
   ...chemistryDoors,
+  ...earthDoors,
   ...gates,
   ...studentDoors,
   ...mcDoors,

@@ -5,8 +5,8 @@
 export const taxiLevel = -0.466;
 const stations = [
   // x, centre of drive, asphalt, upper edge of north bank, toes of south wall
-  [183.098, -21.115, 0, 0, 0],
-  [190.34, -21.23, -0.918, -0.264, -0.841],
+  [183.098, -21.115, -1.868, -0.808, -1.868],
+  [190.34, -21.23, -1.663, -0.574, -1.587],
   [195.24, -21.324, -1.461, -0.364, -1.374],
   [197.27, -21.361, -1.506, -0.342, -1.398],
   [198.603, -21.393, -1.504, -0.32, -1.382],
@@ -46,6 +46,13 @@ export const laneCut = [
   [east, south],
   [west, south],
 ];
+// The west end opens onto the low forecourt of the Earth Sciences
+// Museum. Both adjoining surveys share the same edge samples.
+export const laneRim = (x) =>
+  -1.868 * Math.max(0, (215.245 - x) / (215.245 - west));
+export const laneWest = (z) =>
+  -1.868 * Math.max(0, Math.min(1, (z - north) / (-27.739 - north)));
+
 export const sections = stations.map(([x, z, y, bank, ret]) => {
   const loading = x >= 257.513 && x <= 265.011;
   const drop = x >= 215.245 && x <= 249.389;
@@ -67,8 +74,8 @@ export const sections = stations.map(([x, z, y, bank, ret]) => {
       [z + 6.019, drop || loading ? sidewalk : ret * 0.44 + sidewalk * 0.56],
       [z + 6.252, loading ? sidewalk + 0.016 : ret],
       [z + 8.428, loading ? ret - 0.046 : ret * 0.596],
-      [south, loading ? taxiLevel - 0.023 : 0],
-    ],
+      [south, loading ? taxiLevel - 0.023 : laneRim(x)],
+    ].map(([v, height]) => [v, x === west ? laneWest(v) : height]),
   };
 });
 export function serviceGrade(x, z) {

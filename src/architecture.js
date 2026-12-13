@@ -16,6 +16,8 @@ import {
 } from "./east-grade.js";
 import { perimeter as studentPerimeter } from "./student-floor.js";
 import { chemistry } from "./chemistry";
+import { scienceCourt } from "./earth";
+import { earthWalls } from "./earth-walls";
 import { quantum } from "./quantum";
 import { science } from "./science";
 import { federation } from "./federation";
@@ -247,8 +249,11 @@ export function architecture(b, data) {
       woodbridgeHall(b, data);
       continue;
     }
+    if (code === "EIT" || code === "ESC") continue;
     if (code === "C2") {
       chemistry(b, data);
+      earthWalls(b.walls);
+      scienceCourt(b);
       continue;
     }
     if (code === "STC") {
@@ -314,9 +319,6 @@ export function architecture(b, data) {
         eastGrade(...p[0]) ?? 0,
       );
   }
-  b.box(83.72, 9.3, 38.36, 23.3, 4.1, 17.52, 0x998578);
-  for (let z of [29.59, 47.13])
-    b.box(83.72, 9.84, z, 22.8, 1.85, 0.22, 0x718592, 0, 0, 0, tx.windows);
   b.walls.poly([
     [344, 230.48],
     [351.55, 230.48],

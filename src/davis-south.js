@@ -245,6 +245,9 @@ export function southWing(decks) {
         if (x === east && y === second) {
           add(wall, x, north, x, 16.147);
           add(wall, x, 17.381, x, south);
+        } else if (x === west && y === second) {
+          add(wall, x, north, ...southPoint(43, 541));
+          add(wall, ...southPoint(43, 589), x, south);
         } else add(wall, x, north, x, south);
       }
       add(wall, west, south, east, south);
@@ -276,7 +279,6 @@ export function southWing(decks) {
     batch(ground, groundPoint, firstBlocks);
     add(ground, lobbyLeft + lobbySpan, lobbyAt, lobbyRight, lobbyAt);
     batch(mezz, southPoint, southBlocks);
-    add(mezz, ...southPoint(43, 541), ...southPoint(43, 589));
     for (const [u, v] of southPiers) {
       const [x, z] = southPoint(u, v);
       if (u === 500 && v !== 58 && v !== 708) ground.rect(x, z, 0.512, 0.536);

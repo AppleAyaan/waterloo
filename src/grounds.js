@@ -10,7 +10,7 @@ import { fixedBounds } from "./static-bounds";
 import { hillCut, westGrade } from "./porter-grade";
 import { northwest } from "./porter-landscape";
 import { drape, gradeFace, roadLine } from "./paving";
-import { chemistryGrade, chemistryCut } from "./chemistry-grade";
+import { scienceGrade, scienceCut } from "./earth-grade";
 import { libraryGarden } from "./arts-quad";
 import { cuts as studentCuts, union } from "./student-floor";
 import { lowerCut } from "./mc-floor";
@@ -229,7 +229,7 @@ function road(b, p, t) {
 function bench(b, x, z) {
   const y =
     westGrade(x, z) ??
-    chemistryGrade(x, z) ??
+    scienceGrade(x, z) ??
     serviceGrade(x, z) ??
     eastGrade(x, z) ??
     0;
@@ -274,8 +274,7 @@ export function outdoors(data) {
       lowerCut,
       ...davisCuts,
       ...lectureCuts,
-      chemistryCut,
-      eastCut,
+      scienceCut(eastCut),
       basementCut,
       apronCut,
       shore,
@@ -339,7 +338,7 @@ export function outdoors(data) {
       (x === 454.53 && z === 138.13)
     )
       continue;
-    const grade = eastGrade(x, z) ?? 0;
+    const grade = scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
     b.pole(x, grade + 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, grade + 5.1, z, 0.53, 0.23, 0xfdf5d4);
     b.pole(x, grade + 5.24, z, 0.71, 0.085, 0x273033);
@@ -430,7 +429,7 @@ export function forest(world, data, models) {
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
           : (westGrade(x, z) ??
-              chemistryGrade(x, z) ??
+              scienceGrade(x, z) ??
               serviceGrade(x, z) ??
               eastGrade(x, z) ??
               0),

@@ -13,6 +13,7 @@ import { healthHeight } from "./health-floor.js";
 import { courtHeight } from "./pac.js";
 import { stationHeight } from "./island.js";
 import { engineeringHeight } from "./engineering.js";
+import { earthLevel } from "./earth-floor.js";
 import { chemistryY } from "./chemistry-floor.js";
 import { davisSurface } from "./davis-floor.js";
 import { keepOutside } from "./openings.js";
@@ -401,6 +402,8 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  const earth = earthLevel(x, z, height);
+  if (earth !== undefined) return earth;
   const chem = chemistryY(x, z, height);
   if (chem !== undefined) return chem;
   const arts = quadY(x, z);

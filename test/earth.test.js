@@ -1,0 +1,165 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { DoubleSide, Raycaster, Vector3 } from "three";
+import { offlineWorld } from "../scripts/offline-world.mjs";
+import { earthRoutes } from "../scripts/earth-routes.js";
+import {
+  earthLocation,
+  fossilSteps,
+  mineralStairs,
+  yardStairs,
+  frontStair,
+} from "../src/earth-floor.js";
+import {
+  earthX,
+  earthRows,
+  earthGrade,
+  scienceGrade,
+} from "../src/earth-grade.js";
+import { sections, serviceGrade } from "../src/service-grade.js";
+import { groundY } from "../src/motion.js";
+import { walkBothWays } from "./walk.js";
+
+const sites = ["C2", "ESC", "EIT", "DC"];
+const { world, doors } = await offlineWorld({ withBuildings: sites });
+world.group.updateMatrixWorld(true);
+const models = [];
+for (const group of world.group.children) {
+  if (!sites.includes(group.name)) continue;
+  group.traverse((o) => {
+    if (o.isMesh) models.push(o);
+  });
+}
+
+for (const [name, route] of earthRoutes)
+  test(name, () => {
+    for (let i = 0; i < 9 * 90; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, route[0][2], doors);
+  });
+
+function castRay(x, y, z, u, w, v = y) {
+  const origin = new Vector3(x, y, z);
+  const path = new Vector3(u, v, w).sub(origin);
+  const distance = path.length();
+  const ray = new Raycaster(origin, path.normalize(), 0.001, distance);
+  ray.layers.enableAll();
+  return ray.intersectObjects(models, false);
+}
+
+function view(x, y, z, u, w, finish = "Science vision") {
+  const hits = castRay(x, y, z, u, w);
+  const where = [x, y, z].join(", ");
+  assert.deepEqual(
+    hits.map(({ object }) => object.userData.surface),
+    [finish],
+    where,
+  );
+  const [{ object, face }] = hits;
+  assert.equal(object.material.side, DoubleSide, where);
+  assert.ok(
+    object.material.transparent && object.material.opacity < 0.25,
+    where,
+  );
+  assert.ok(!object.material.depthWrite && !object.castShadow, where);
+  if (finish === "Science vision") {
+    const normal = face.normal.clone().transformDirection(object.matrixWorld);
+    assert.ok(
+      normal.dot(new Vector3(u - x, 0, w - z).normalize()) > 0.9,
+      where,
+    );
+  }
+}
+
+test("ESC stair recess and the Biology arcade look outside on the open sides", () => {
+  view(97.1, -1.019, -12.836, 94.798, -12.836);
+  for (const y of [3.101, 7.011]) {
+    view(97.1, y, -13.311, 94.798, -13.311);
+    view(97.1, y, -11.722, 94.798, -11.722);
+  }
+  view(96.1, -1.017, 38.644, 94.7, 38.644);
+});
+
+test("EIT north doors, café, south walk, courtyard and lantern have single outer panes", () => {
+  view(167.425, -0.316, -10.088, 167.425, -16.881);
+  view(166.341, 2.699, -10.266, 166.341, -16.551);
+  view(171.765, -0.296, -12.898, 174.548, -12.898);
+  view(170.784, -0.396, -12.571, 168.124, -12.571);
+  view(155.376, 3.033, 10.992, 155.376, 14.917);
+  view(159.671, 3.095, 11.142, 159.671, 14.971);
+  view(140.963, 3.025, 54.226, 140.963, 58.998);
+  view(144.297, 3.135, 54.955, 144.297, 58.976);
+  view(138.952, 3.12, 40.619, 138.952, 36.993);
+  view(125.391, 7.032, 40.252, 125.391, 36.677);
+  view(132.187, 7.011, 40.336, 132.187, 36.721);
+  view(140.797, 7.087, 40.455, 140.797, 36.663);
+  view(165.264, 13.931, 16.461, 157.61, 16.461);
+});
+
+test("Views into the fossil pit and assay office go through open wall apertures", () => {
+  view(158.044, -1.146, 16.289, 158.044, 12.242, "Clear interior glazing");
+  view(153.276, -1.017, 36.781, 153.276, 38.577, "Clear interior glazing");
+});
+
+test("EIT to DC return and its two window groups admit light from both sides", () => {
+  view(196.298, 7.052, 17.493, 199.824, 17.493);
+  for (const [x, y] of [
+    [198.113, 6.897],
+    [200.833, 6.606],
+    [211.088, 5.991],
+    [214.22, 5.828],
+  ]) {
+    view(x, y, 13.851, x, 10.531);
+    view(x, y, 13.851, x, 17.315);
+  }
+});
+
+test("Both C2 landing returns and the floors at DC 2836D remain physically open", () => {
+  for (const y of [3.051, 7.071])
+    assert.equal(castRay(108.52, y, -40.298, 108.52, -35.738).length, 0);
+  assert.equal(castRay(213.213, 5.963, 13.93, 221.424, 13.93, 5.728).length, 0);
+  assert.equal(castRay(191.997, 7.174, 20.353, 195.656, 20.353).length, 0);
+  const h = groundY(202, 13.903, 5.1);
+  assert.ok(h > 4.23 && h < 5.53);
+  assert.match(earthLocation(202, 13.903, h), /Bridge/);
+  assert.equal(groundY(202, 13.903), earthGrade(202, 13.903));
+  assert.equal(earthLocation(202, 13.903, 0), "");
+});
+
+test("Each museum stair and west step has a tread below the walking surface", () => {
+  for (const f of [fossilSteps, frontStair, ...mineralStairs, yardStairs]) {
+    for (const t of [0.056, 0.356, 0.572, 0.89]) {
+      const d = f.run * t;
+      const [x, z] = f.at(d, 0),
+        y = f.surface(d);
+      assert.ok(
+        castRay(x, y + 0.183, z, x, z, y - 0.212).length > 0,
+        [x, y, z].join(", "),
+      );
+      assert.ok(Math.abs(groundY(x, z, y) - y) < 0.01, [x, y, z].join(", "));
+    }
+  }
+});
+
+test("Davis service lane and the low museum court share both survey edges", () => {
+  const first = sections[0];
+  for (const [z, y] of first.row) {
+    assert.ok(
+      Math.abs(scienceGrade(first.x, z) - y) < 0.001,
+      [first.x, z, y].join(", "),
+    );
+  }
+  for (const { x, row } of sections) {
+    if (x > earthX.at(-1)) break;
+    const [z, y] = row.at(-1);
+    assert.ok(Math.abs(earthGrade(x, z) - y) < 0.001, [x, z, y].join(", "));
+    assert.ok(Math.abs(serviceGrade(x, z) - y) < 0.001, [x, z, y].join(", "));
+  }
+  for (const row of earthRows) {
+    assert.equal(row.length, earthX.length + 1);
+    for (const [i, x] of earthX.entries()) {
+      const y = earthGrade(x, row[0]);
+      if (y !== undefined)
+        assert.ok(Math.abs(y - row[i + 1]) < 0.001, [x, row[0], y].join(", "));
+    }
+  }
+});
