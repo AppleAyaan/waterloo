@@ -72,7 +72,7 @@ export function paperStack(count = 15) {
   return mesh;
 }
 const stacks = new Map();
-export function nestedCups(b, canvas, x, base, z, angle, tim, count = 15) {
+export function cupMaterials(canvas, tim, count = 15) {
   const key = count * 2 + Number(tim);
   if (!stacks.has(key)) {
     const h = paperHeight + lipPitch * (count - 1);
@@ -107,6 +107,9 @@ export function nestedCups(b, canvas, x, base, z, angle, tim, count = 15) {
       new MeshStandardMaterial({ map, roughness: 0.67 }),
     ]);
   }
-  const [geometry, material] = stacks.get(key);
+  return stacks.get(key);
+}
+export function nestedCups(b, canvas, x, base, z, angle, tim, count = 15) {
+  const [geometry, material] = cupMaterials(canvas, tim, count);
   b.shape(geometry, x, base, z, 1, 1, 1, 0xffffff, angle, 0, 0, material);
 }

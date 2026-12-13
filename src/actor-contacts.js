@@ -1,3 +1,4 @@
+import { holdOrder } from "./coffee-order.js";
 import { tapPhase, tapWeight } from "./ion-fare.js";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { maxSteer, seatLayout, steeringRotation } from "./car-layout.js";
@@ -157,10 +158,44 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     }
   }
 
+  function serve(w) {
+    const arm = limbs[0];
+    rotate(bones.spine, 0.169 * w, 0.142 * w, 0);
+    rotate(bones.chest, 0.071 * w, 0.066 * w, 0);
+    rotate(bones.neck, 0.143 * w, -0.14 * w, 0);
+    target.set(-0.174, 1.129, 0.612);
+    pole.set(-0.49, -1, -0.364);
+    reach(arm.arm, arm.elbow, arm.wrist, target, pole, w);
+    y.set(0, -0.07, 1);
+    z.set(0, 1, 0);
+    orientHand(arm, w);
+    closeHand(arm, 0.3 * w);
+  }
+
+  function pickup(time, item) {
+    const h = holdOrder(time, item);
+    if (!h.weight) return;
+    const reachOut = h.weight * (1 - h.lift),
+      arm = limbs[0];
+    rotate(bones.spine, 0.184 * reachOut, 0.117 * h.weight, 0.036 * reachOut);
+    rotate(bones.chest, 0.062 * reachOut, 0.117 * reachOut, 0);
+    rotate(bones.neck, 0.105 * reachOut - 0.035 * h.sip, -0.164 * h.weight, 0);
+    rotate(arm.shoulder, 0, 0.124 * h.weight, -0.076 * h.weight);
+    // Right thumb sits just under the rim. Tilt the wrist with the cup.
+    y.set(0.151, -Math.sin(h.pitch), Math.cos(h.pitch)).normalize();
+    z.set(0, Math.cos(h.pitch), Math.sin(h.pitch));
+    target.set(h.x - 0.044, h.y + 0.006, h.z).addScaledVector(y, -0.087);
+    target.y += Math.sin(h.weight * Math.PI) * 0.083;
+    pole.set(-0.61, -1, -0.372);
+    reach(arm.arm, arm.elbow, arm.wrist, target, pole, h.weight);
+    orientHand(arm, h.weight);
+    closeHand(arm, h.curl * 0.436);
+  }
   // Card long edge follows the fingers. At contact its broad face is
   // parallel to the metal reader or upright vending-machine display.
   function tap(p) {
     const phase = tapPhase(p.tap);
+    if (p.tap.reader.collect) return pickup(phase, p.tap.reader);
     const w = tapWeight(phase);
     if (!w) return;
     const arm = limbs[0];
@@ -169,11 +204,22 @@ export function actorContacts(bones, { aim, reach }, rotate) {
       sz = Math.sin(p.angle);
     const dx = r.x - p.x,
       dz = r.z - p.z;
-    rotate(bones.spine, (r.machine ? 0.045 : 0.158) * w, 0.17 * w, 0);
+    rotate(
+      bones.spine,
+      (r.flat ? 0.197 : r.machine ? 0.045 : 0.158) * w,
+      0.17 * w,
+      0,
+    );
     rotate(bones.chest, 0.034 * w, 0.116 * w, 0);
-    rotate(bones.neck, (r.machine ? 0.06 : 0.166) * w, -0.18 * w, 0);
+    rotate(
+      bones.neck,
+      (r.flat ? 0.19 : r.machine ? 0.06 : 0.166) * w,
+      -0.18 * w,
+      0,
+    );
     rotate(arm.shoulder, 0, 0.129 * w, -0.081 * w);
-    y.set(0, r.machine ? 1 : 0.71, r.machine ? 0 : 1).normalize();
+    if (r.flat) y.set(0, 0, 1);
+    else y.set(0, r.machine ? 1 : 0.71, r.machine ? 0 : 1).normalize();
     z.set(1, 0, 0);
     x.crossVectors(y, z);
     target
@@ -372,5 +418,5 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     }
   }
 
-  return { gesture, sit, tap, beforeSample, afterSample };
+  return { gesture, sit, tap, serve, beforeSample, afterSample };
 }

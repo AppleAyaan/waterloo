@@ -99,6 +99,11 @@ export async function offlineWorld({
         : Array.isArray(withBuildings)
           ? Object.fromEntries(withBuildings.map((id) => [id, models[id]]))
           : models;
+      if (subset.DC) {
+        const { barDetail } = await import("../src/davis-counter.js");
+        const bar = await loader.loadAsync("/art/" + barDetail.file + ".glb");
+        world.group.add(barDetail.install(bar.scene));
+      }
       if (subset.MC)
         mathHall.furnish(await loader.loadAsync("/art/comfy-chair.glb"));
       if (withBuildings)

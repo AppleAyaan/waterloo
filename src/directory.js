@@ -703,6 +703,17 @@ const tim = shop(
   ],
   "Coffee • donuts • sandwiches",
 );
+const davisTim = {
+  ...tim,
+  subtitle: "Davis Centre · Coffee & baked goods",
+  menu: [
+    ...tim.menu.map((item, i) => ({
+      ...item,
+      pack: ["hot", "iced", "bag", "box"][i],
+    })),
+    { title: "Toasted bagel", cost: 2.65, pack: "bag" },
+  ],
+};
 const star = cafe(
   "Starbucks",
   "104b3a",
@@ -785,7 +796,10 @@ const slc = [
   desk("Turnkey Desk", "222526", "ffcc36", "Campus information"),
 ];
 export const outlets = {
-  DC: [tim, desk("DC Bytes", "263a41", "f0b946", "Closed during construction")],
+  DC: [
+    davisTim,
+    desk("DC Bytes", "263a41", "f0b946", "Closed during construction"),
+  ],
   SLC: slc,
   SLCB: [
     retail(

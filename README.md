@@ -83,9 +83,13 @@ From the MC third floor walk north from 3085 and take the dogleg into the green 
 
 From the first floor of MC follow the hall to the pair of brown doors near 1076. Descend both flights and follow the green circles to Chemistry 2. At the bend turn right, then left, and take the stair on your left all the way up to the third floor. Turn left at the top and follow the windows onto the enclosed ramp. The ramp leads into the second floor of Davis. The north, south and service lane entrances to Chemistry 2 are on its first floor. [Route images](docs/views.md#chemistry-2) and [reference notes](public/credits.md#chemistry-2-and-the-indoor-route-between-mc-and-dc) show what is open.
 
+## Tim Hortons at Davis
+
+Face the counter beside the library and press **E** or tap **Order**. Choose a drink or snack. Your character walks to the register on the right and pays by WatCard. Wait for the chime, then press **E** or tap **Pick up** to collect it at the left. The 60-second sprint boost starts at pickup. Cancel the menu before choosing to keep your balance. [Counter references and order timing](docs/davis-coffee.md)
+
 ## Davis Centre Library
 
-From the main hall, open either pair of navy doors under the Library sign. Take the stairs at either end of the reading room or use the elevator across from circulation. Press **E** or tap **Lift** at the elevator to ride between the two floors. Downstairs, walk between the periodicals and the study tables, find the W Print station or follow the signs to O, the quiet study room in DC 0505. The printer is scenery. The [drawings and reference notes](docs/entrance-references.md#davis-centre-library) explain the two stairways and which rooms are open.
+From the main hall, open either pair of navy doors under the Library sign. Take the stairs at either end of the reading room or use the elevator across from circulation. Press **E** or tap **Lift** at the elevator to ride between the two floors. Downstairs, walk between the periodicals and the study tables or follow the signs to O, the quiet study room in DC 0505. The [drawings and reference notes](docs/entrance-references.md#davis-centre-library) explain the two stairways and which rooms are open.
 
 ## Davis lecture theatres
 

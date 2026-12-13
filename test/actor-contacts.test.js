@@ -174,3 +174,59 @@ test("All four right hands place a horizontal and a vertical WatCard against the
     }
   }
 });
+
+import { coffeeTill, holdOrder, register } from "../src/coffee-order.js";
+import { outlets } from "../src/directory.js";
+
+test("All four DC customers tap the pad, grasp the order and bring the lid or straw to the face", async () => {
+  const store = outlets.DC[0];
+  for (const [name] of actors) {
+    const { player: p, scene, pose, point } = await actor(name);
+    const hand = scene.getObjectByName("hand_R");
+    const till = coffeeTill(store);
+    function advance(phase) {
+      while (p.tap && tapPhase(p.tap) < phase) {
+        advanceTap(p, 1 / 96, groundY, (pad) => till.contact(p, pad, 25));
+        pose(1 / 96);
+      }
+    }
+    for (const item of store.menu.slice(0, 2)) {
+      p.place(207.233, -108.4, Math.PI * 2, 0.046);
+      assert.ok(till.buy(p, item, 25));
+      advance(contactTime);
+      const card = hand.localToWorld(new Vector3(-0.038, 0.146, 0));
+      const pad = new Vector3(
+        register.x - p.x,
+        register.y - p.y,
+        register.z - p.z,
+      );
+      assert.ok(card.distanceTo(pad) < 0.018, name + " misses reader");
+      advance(3);
+      till.step(5);
+      assert.ok(till.collect(p));
+      for (const phase of [contactTime, 0.812, 1.32, 1.618]) {
+        advance(phase);
+        const held = holdOrder(tapPhase(p.tap), p.tap.reader);
+        const grip = hand
+          .localToWorld(new Vector3(0, 0.087, 0))
+          .add(new Vector3(0.044, -0.006, 0));
+        const centre = new Vector3(held.x, held.y, held.z);
+        assert.ok(
+          grip.distanceTo(centre) < 0.009,
+          name + " loses " + item.title + " at " + phase,
+        );
+        if (phase !== 1.32) continue;
+        const tip = (
+          item.pack === "hot"
+            ? new Vector3(0, 0.077, -0.034)
+            : new Vector3(0, 0.155, -0.017)
+        )
+          .applyAxisAngle(new Vector3(1, 0, 0), held.pitch)
+          .add(centre);
+        const lips = point("jaw").add(new Vector3(0, -0.064, 0.097));
+        assert.ok(lips.distanceTo(tip) < 0.016, name + " misses lips");
+      }
+      advance(3);
+    }
+  }
+});

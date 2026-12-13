@@ -1,3 +1,4 @@
+import { counterService } from "./davis-service.js";
 import { readerAt, tapCard, advanceTap } from "./ion-fare.js";
 import { lotBLocation } from "./lot-b.js";
 import { garage } from "./garage.js";
@@ -69,6 +70,7 @@ let network,
   mathHall,
   libraryHall,
   davisLift,
+  coffee,
   studentHall,
   doors,
   renderer,
@@ -406,6 +408,7 @@ function exitDriver() {
   return world.fleet.leave(p);
 }
 function acceptPass(reader) {
+  if (reader.item) return coffee.contact(reader);
   p.ionPass = true;
   world.track.validate(reader);
   tone(1036, 0.28, 0.046);
@@ -414,8 +417,11 @@ function acceptPass(reader) {
 function proximity() {
   action = null;
   const validator = !interior && readerAt(p);
+  const counter = !interior && coffee?.label();
   if (p.tap) {
     // Complete the reach before offering a second interaction.
+  } else if (counter) {
+    offer(counter, coffee.interact);
   } else if (validator) {
     offer("Tap WatCard", () => tapCard(p, validator));
   } else if (p.car) {
@@ -473,6 +479,7 @@ function proximity() {
     if (!action) {
       let closest = Infinity;
       for (const zone of world.actions) {
+        if (zone.coffee) continue;
         if (Math.abs((zone.y ?? 0) - p.y) > 1.9) continue;
         const dist = distance(zone, p);
         if (
@@ -535,6 +542,7 @@ function proximity() {
           Meet: "Meet",
           Work: "Study",
           Order: "Order",
+          Pick: "Pick up",
           Brake: p.car ? "Stop" : "Ride",
         }[verb] || verb
       : p.tap
@@ -1041,6 +1049,7 @@ function frame(now) {
   wash(p, interior, dt);
   network.tick(dt, now);
   pose(dt);
+  coffee.update(dt);
   view(dt, now);
   if (!interior) {
     creekTime.value = now * 0.001;
@@ -1239,6 +1248,24 @@ async function init() {
   pose = human(scene, avatar, p);
   wash = bounce(scene);
   cast.bind(wash.register);
+  coffee = counterService({
+    world,
+    loader,
+    cast,
+    p,
+    open,
+    panel,
+    button,
+    close,
+    tone,
+    notify,
+    balance: () => money,
+    pay: (cost) => {
+      money -= cost;
+      $("cash").textContent = "$" + money.toFixed(2);
+    },
+    light: wash.register,
+  });
   cast.preload();
   campus.bind?.(wash.register);
   map = maps(

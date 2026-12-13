@@ -52,10 +52,18 @@ export function readerAt(p, stops = readers) {
 // the approach by travelling away cannot grant a ride or play a chime.
 export function tapCard(p, reader) {
   if (!reader || readerAt(p, [reader]) !== reader) return false;
+  return beginReach(p, reader);
+}
+
+// Callers with a wide accessible aisle can walk the player to a precise
+// point on a counter. Keep the platform's proximity rules in tapCard.
+export function beginReach(p, reader) {
+  if (p.board || p.car || p.tap || p.action || p.air || p.down || p.seated)
+    return false;
   const { nx, nz } = reader;
   const angle = Math.atan2(-nx, -nz);
   const side = reader.machine ? 0.164 : 0.188;
-  const dist = reader.machine ? 0.535 : 0.537;
+  const dist = reader.collect ? 0.575 : reader.machine ? 0.535 : 0.537;
   p.tap = {
     reader,
     x: p.x,
@@ -69,6 +77,19 @@ export function tapCard(p, reader) {
   };
   const a = p.tap;
   a.span = Math.max(0.23, Math.hypot(a.dx, a.dz) / 1.9, Math.abs(a.da) / 7);
+  // Follow the aisle on long approaches, then square up for contact.
+  if (Math.hypot(a.dx, a.dz) > 1.38 && reader.machine) {
+    const heading = Math.atan2(a.dx, a.dz);
+    a.inward = Math.atan2(
+      Math.sin(heading - p.angle),
+      Math.cos(heading - p.angle),
+    );
+    a.outward = Math.atan2(
+      Math.sin(angle - heading),
+      Math.cos(angle - heading),
+    );
+    a.span = Math.max(a.span * 1.24, 0.65);
+  }
   p.waving = p.turn = p.lean = p.speed = p.vx = p.vz = 0;
   return true;
 }
@@ -76,6 +97,10 @@ export function tapCard(p, reader) {
 export function advanceTap(p, dt, ground, accept) {
   const a = p.tap;
   if (!a || dt <= 0) return;
+  if (p.down || p.action === "react") {
+    p.tap = null;
+    return;
+  }
   const old = a.t,
     x = p.x,
     z = p.z;
@@ -96,7 +121,12 @@ export function advanceTap(p, dt, ground, accept) {
     }
   }
   p.y = ground(p.x, p.z);
-  p.angle = a.angle + a.da * after;
+  p.angle =
+    a.inward === undefined
+      ? a.angle + a.da * after
+      : a.angle +
+        a.inward * ease(a.t / 0.29) +
+        a.outward * ease(1 + (a.t - a.span) / 0.326);
   p.time += dt;
   const moved = Math.hypot(p.x - x, p.z - z);
   p.speed = moved / dt;
@@ -104,6 +134,6 @@ export function advanceTap(p, dt, ground, accept) {
   p.stride = (p.stride + moved / 1.58) % 1;
   const at = a.span + contactTime - 0.222;
   if (old < at && a.t >= at) accept(a.reader);
-  if (a.t >= a.span + tapDuration - 0.222) p.tap = null;
+  if (a.t >= a.span + (a.reader.duration ?? tapDuration) - 0.222) p.tap = null;
 }
 export const tapPhase = (a) => a.t - a.span + 0.222;

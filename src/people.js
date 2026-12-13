@@ -78,7 +78,8 @@ export function human(scene, gltf, p, parked = scooters) {
     root.rotation.set(0, 0, 0);
     root.scale.setScalar(1);
     animate(dt);
-    if (p.tap && !card) {
+    const paying = p.tap && !p.tap.reader.collect;
+    if (paying && !card) {
       card = new T.Mesh(
         new T.BoxGeometry(0.0017, 0.0856, 0.054),
         new T.MeshStandardMaterial({ color: 0xf5f2e7, roughness: 0.316 }),
@@ -98,7 +99,7 @@ export function human(scene, gltf, p, parked = scooters) {
       card.add(band, strip);
       body.getObjectByName("hand_R")?.add(card);
     }
-    if (card) card.visible = !!p.tap && tapWeight(tapPhase(p.tap)) > 0.066;
+    if (card) card.visible = !!paying && tapWeight(tapPhase(p.tap)) > 0.066;
     contact.visible = !p.seated;
     bike.visible = !!p.board;
     if (p.board) {
