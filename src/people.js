@@ -6,37 +6,10 @@ import { gestureTiming } from "./gesture-timing.js";
 import { inReach, startGesture, tickGesture } from "./gestures.js";
 import { studentPose } from "./pose";
 import * as T from "three";
-import { Build, PI, canvas, rand } from "./build";
+import { PI, canvas, rand } from "./build";
 import { scooters } from "./places";
-function scooter() {
-  const b = new Build(),
-    black = 0x1d2122,
-    lime = 0x84db16;
-  for (const z of [-0.47, 0.47]) {
-    b.pole(0, 0.154, z, 0.302, 0.083, black, 0, 0, PI / 2);
-    b.pole(0, 0.154, z, 0.18, 0.095, 0xacb3af, 0, 0, PI / 2);
-    b.pole(0, 0.154, z, 0.107, 0.115, black, 0, 0, PI / 2);
-  }
-  b.box(0, 0.135, 0, 0.2, 0.083, 0.85, lime);
-  b.box(0, 0.182, 0, 0.195, 0.022, 0.81, black);
-  b.tube([0, 0.15, 0.47], [0, 1.24, 0.365], 0.069, lime);
-  b.tube([0, 0.14, 0.24], [0, 0.44, 0.44], 0.092, black);
-  b.box(0, 0.83, 0.45, 0.098, 0.48, 0.068, 0xf2f6e9, 0, -0.097);
-  b.pole(0, 1.23, 0.365, 0.047, 0.58, black, 0, 0, PI / 2);
-  for (const side of [-1, 1]) {
-    b.pole(side * 0.202, 1.23, 0.365, 0.056, 0.157, 0x161919, 0, 0, PI / 2);
-    b.tube(
-      [side * 0.133, 1.215, 0.373],
-      [side * 0.252, 1.189, 0.413],
-      0.013,
-      0x44484c,
-    );
-  }
-  b.box(0, 1.26, 0.366, 0.119, 0.08, 0.129, black);
-  b.box(0, 1.24, 0.437, 0.08, 0.042, 0.019, 0xfaf6c1);
-  b.sign(0.102, 0.134, 0, 0.32, 0.074, PI / 2, "Lime", "#88d930", "#172719");
-  return b.finish();
-}
+import { limeRigs } from "./lime-rider.js";
+
 let shadowTemplate;
 function shadow() {
   if (shadowTemplate) return shadowTemplate.clone();
@@ -56,19 +29,13 @@ function shadow() {
   shadowTemplate = mesh;
   return mesh;
 }
-export function human(scene, gltf, p, parked = scooters) {
+export function human(scene, gltf, p, parked = scooters, camera) {
   const body = gltf.scene,
     root = new T.Group(),
-    bike = scooter(),
-    contact = shadow();
-  root.add(body, contact, bike);
+    contact = shadow(),
+    bikes = limeRigs(scene, root, gltf, parked, camera);
+  root.add(body, contact);
   scene.add(root);
-  for (const s of parked) {
-    s.object = bike.clone();
-    s.object.position.set(s.x, groundY(s.x, s.z), s.z);
-    s.object.rotation.y = s.angle;
-    scene.add(s.object);
-  }
   body.traverse((o) => {
     if (o.isMesh) o.castShadow = o.receiveShadow = true;
   });
@@ -78,7 +45,7 @@ export function human(scene, gltf, p, parked = scooters) {
     root.position.set(0, 0, 0);
     root.rotation.set(0, 0, 0);
     root.scale.setScalar(1);
-    animate(dt);
+    const riding = animate(dt);
     const paying = p.tap && !p.tap.reader.collect;
     if (paying && !card) {
       card = new T.Mesh(
@@ -102,38 +69,13 @@ export function human(scene, gltf, p, parked = scooters) {
     }
     if (card) card.visible = !!paying && tapWeight(tapPhase(p.tap)) > 0.066;
     contact.visible = !p.seated;
-    bike.visible = !!p.board;
-    if (p.board) {
-      const t = p.ride;
-      if (p.state === "mount") {
-        const dx = p.board.x - p.x,
-          dz = p.board.z - p.z;
-        bike.position.set(
-          dx * Math.cos(p.angle) - dz * Math.sin(p.angle),
-          0,
-          dx * Math.sin(p.angle) + dz * Math.cos(p.angle),
-        );
-        bike.rotation.y = delta(p.angle, p.board.angle) * (1 - t);
-      } else {
-        bike.position.set(0, 0, 0);
-        bike.rotation.y = 0;
-        if (p.state === "dismount") {
-          const u = 1 - t;
-          body.position.x = 0.58 * u * u * (3 - 2 * u);
-        }
-      }
-    }
     if (p.seatFrame) {
       p.seatFrame.decompose(root.position, root.quaternion, root.scale);
     } else {
       root.position.set(p.x, p.indoor ? 0 : (p.y ?? groundY(p.x, p.z)), p.z);
       root.rotation.set(0, p.angle, p.lean, "YXZ");
     }
-    for (const s of parked) {
-      s.object.visible = s !== p.board;
-      s.object.position.set(s.x, groundY(s.x, s.z), s.z);
-      s.object.rotation.y = s.angle;
-    }
+    bikes(p, riding);
   };
   update(0);
   update.root = root;

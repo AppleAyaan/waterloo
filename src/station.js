@@ -3,8 +3,48 @@ import * as T from "three";
 import { canvas, PI, textures as t } from "./build";
 import { point, sin, cos } from "./island.js";
 import { busPlatforms } from "./bus-platforms.js";
-import { readers } from "./ion-fare.js";
+import { allReaders } from "./ion-fare.js";
+import { parkScenery } from "./ion-park-station.js";
 const metal = 0x737d82;
+function routeDiagram(side, index) {
+  return (g, w, h) => {
+    g.fillStyle = "#e8e9e4";
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = "#0671a2";
+    g.fillRect(0, 0, w, 76);
+    g.fillStyle = "white";
+    g.font = "bold 44px Arial";
+    g.fillText("ION   /   Route 301", 32, 55);
+    g.fillStyle = "#132938";
+    g.font = "bold 32px Arial";
+    // An original line diagram. The filmed stop has a full network map.
+    for (const [i, name] of [
+      "Conestoga",
+      "Northfield",
+      "Research and Technology",
+      "University of Waterloo",
+      "Laurier – Waterloo Park",
+      side < 0 ? "Willis Way" : "Waterloo Public Square",
+      "Allen",
+      "Grand River Hospital",
+      "Central Station",
+      "Fairway",
+    ].entries()) {
+      const y = 134 + i * 70;
+      g.fillStyle = "#0671a2";
+      if (i < 9) g.fillRect(64, y, 12, 70);
+      g.fillStyle = i === index ? "#e09f1f" : "#15374b";
+      g.beginPath();
+      g.arc(70, y, 15, 0, 2 * PI);
+      g.fill();
+      g.fillText(name, 116, y + 11);
+    }
+    g.fillStyle = "#15374b";
+    g.font = "26px Arial";
+    g.fillText("Selected stops", 116, h - 33);
+  };
+}
+
 export function station(b, world) {
   const angle = -Math.atan2(cos, sin);
   // The anchor wall is visible from both sides. Each wayfinding blade
@@ -14,42 +54,7 @@ export function station(b, world) {
       const [x, z] = point(u, r * side);
       b.panel(x, y, z, w, h, angle + (side > 0 ? PI : 0), draw, 768);
     };
-    at(29.228, 1.56, 0.097, 1.318, 1.853, (g, w, h) => {
-      g.fillStyle = "#e8e9e4";
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = "#0671a2";
-      g.fillRect(0, 0, w, 76);
-      g.fillStyle = "white";
-      g.font = "bold 44px Arial";
-      g.fillText("ION   /   Route 301", 32, 55);
-      g.fillStyle = "#132938";
-      g.font = "bold 32px Arial";
-      // An original line diagram. The filmed stop has a full network map.
-      for (const [i, name] of [
-        "Conestoga",
-        "Northfield",
-        "Research and Technology",
-        "University of Waterloo",
-        "Laurier – Waterloo Park",
-        side < 0 ? "Willis Way" : "Waterloo Public Square",
-        "Allen",
-        "Grand River Hospital",
-        "Central Station",
-        "Fairway",
-      ].entries()) {
-        const y = 134 + i * 70;
-        g.fillStyle = "#0671a2";
-        if (i < 9) g.fillRect(64, y, 12, 70);
-        g.fillStyle = i === 3 ? "#e09f1f" : "#15374b";
-        g.beginPath();
-        g.arc(70, y, 15, 0, 2 * PI);
-        g.fill();
-        g.fillText(name, 116, y + 11);
-      }
-      g.fillStyle = "#15374b";
-      g.font = "26px Arial";
-      g.fillText("Selected stops", 116, h - 33);
-    });
+    at(29.228, 1.56, 0.097, 1.318, 1.853, routeDiagram(side, 3));
     const [infoX, infoZ] = point(29.228, 0.105 * side);
     b.sign(
       infoX,
@@ -176,7 +181,7 @@ export function station(b, world) {
 
 function farePads(b) {
   const lights = new Map();
-  for (const r of readers) {
+  for (const r of allReaders) {
     const pitch = r.machine ? 0 : -Math.atan(1 / 0.71);
     const yaw = Math.atan2(r.nx, r.nz);
     const face = b.panel(
@@ -259,6 +264,7 @@ function approach(b, world) {
     transparent: true,
     depthWrite: false,
   });
+  parkScenery(world, t, mesh, routeDiagram);
   // Mesh fence between the track and the stormwater pond, with the path
   // through the west fence at the southern end of the platform.
   for (const [start, end, lateral] of [

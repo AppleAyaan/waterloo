@@ -119,7 +119,14 @@ export async function loadRig(look, load) {
 
 // All distance levels share one live skeleton. Replacing only its bound
 // surfaces preserves the current action, foot phase and hand contacts.
-export function actorLibrary(local, original, load, phone = false, portrait) {
+export function actorLibrary(
+  local,
+  original,
+  load,
+  phone = false,
+  portrait,
+  lime,
+) {
   const ready = new Map(),
     pending = new Map(),
     delayed = new Map();
@@ -267,7 +274,7 @@ export function actorLibrary(local, original, load, phone = false, portrait) {
       register?.(scene);
     }
     detail(near ? 0 : 100);
-    return { scene, animations: local.animations, detail };
+    return { scene, animations: local.animations, detail, lime, phone };
   }
   function loaded(id) {
     if (ready.has(2 * id) || ready.has(2 * id + 1)) return true;

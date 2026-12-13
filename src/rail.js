@@ -1,7 +1,20 @@
 import { eastGrade } from "./east-grade.js";
 import { fitTrack, location, boardingCentre } from "./island.js";
 import { CatmullRomCurve3, Vector3 } from "three";
-export const wheelbase = 6.04;
+import { fitParkTrack, parkLocation, parkCentre } from "./ion-park.js";
+import { ionLengths } from "./ion-model.js";
+
+export const halfLength = ionLengths.reduce((sum, n) => sum + n, 0) / 2;
+export const campusDwell = 25,
+  parkDwell = 20,
+  cruise = 11.7,
+  ramp = 12;
+
+export function parkTime(line) {
+  return (
+    (campusDwell + parkDwell) / 2 + ramp + (line.park - line.station) / cruise
+  );
+}
 
 // Build an arc-length table for each *running line*. The source ways have
 // duplicated endpoints and wildly different vertex spacing. Interpolating
@@ -25,6 +38,7 @@ export function railLine(ways, offset) {
     pt.x += v.z * offset;
     pt.z -= v.x * offset;
     fitTrack(pt, offset < 0);
+    fitParkTrack(pt, offset < 0);
     pt.y = eastGrade(pt.x, pt.z) ?? 0;
     distance.push(i ? distance[i - 1] + pt.distanceTo(table[i - 1]) : 0);
     table.push(pt);
@@ -48,8 +62,12 @@ export function railLine(ways, offset) {
   const edge = table.findIndex((p) => p.z >= -134);
   const q = table[edge];
   const station = distance[edge] + boardingCentre - location(q.x, q.z)[0];
+  const parkIndex = table.findIndex((p) => p.z >= 544);
+  const v = table[parkIndex];
+  const park = distance[parkIndex] + parkCentre - parkLocation(v.x, v.z)[0];
   return {
     sample,
+    park,
     length: distance[n],
     station,
   };
@@ -61,12 +79,13 @@ export function articulated(line) {
     for (let i = 1; i < axles.length; i++) {
       const prev = axles[i - 1],
         next = axles[i];
-      d -= wheelbase;
+      const length = ionLengths[i - 1];
+      d -= length;
       // Find the fixed length chord. Both ends of each articulation are
       // represented by the same point, even through changes of curvature.
       for (let j = 0; j < 3; j++) {
         line.sample(d, next);
-        const error = prev.distanceTo(next) - wheelbase;
+        const error = prev.distanceTo(next) - length;
         if (Math.abs(error) < 1e-7) break;
         d += error;
       }
@@ -76,14 +95,12 @@ export function articulated(line) {
 }
 // Analytically integrated smooth acceleration. Zero velocity during dwell,
 // zero acceleration at both ends of the ramp.
-export function displacement(time) {
-  const t = Math.max(0, Math.abs(time) - 4),
-    ramp = 12,
-    v = 11.7,
+export function displacement(time, dwell = campusDwell) {
+  const t = Math.max(0, Math.abs(time) - dwell / 2),
     u = t / ramp;
   return (
     Math.sign(time) *
-    v *
+    cruise *
     (t < ramp ? ramp * u ** 3 * (1 - u * 0.5) : t - ramp / 2)
   );
 }

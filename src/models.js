@@ -572,7 +572,7 @@ export async function loadModels(
           o.material.normalMap = warningStud();
           o.material.normalScale.setScalar(0.73);
         }
-        if (code === "ION" && name === "Heated glazing") {
+        if ((code === "ION" || code === "ION-Park") && name === "Heated glazing") {
           o.material.side = T.DoubleSide;
           o.material.opacity = 0.234;
           o.material.envMapIntensity = 0.807;
@@ -614,7 +614,7 @@ export async function loadModels(
           "Skylight frit",
           "Engineering skylight",
         ].includes(name);
-        if (code === "ION" && name === "Heated glazing") o.castShadow = false;
+        if ((code === "ION" || code === "ION-Park") && name === "Heated glazing") o.castShadow = false;
         o.receiveShadow = true;
         fixedBounds(o);
         if (hasDistant) visiblePages(o);

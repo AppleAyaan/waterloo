@@ -1,3 +1,11 @@
+import {
+  loungeLevel,
+  northLevel,
+  northFlights,
+  nestLevel,
+  studyLevel,
+} from "./student-north-floor.js";
+import { switchback, onReturn, stairCore } from "./student-switchback.js";
 import { axes, onPlan, floorWalls } from "./plan.js";
 import {
   atriumStair,
@@ -31,6 +39,7 @@ export function onStudentBridge(x, z, y) {
   const { start, turn, end, north, south } = pathThree;
   return (
     y > 3.73 &&
+    (y < 7.26 || x > -17.49) &&
     x >= start - 0.21 &&
     x <= end + 0.09 &&
     z >= north &&
@@ -44,7 +53,7 @@ export const union = axes(-71.75, -105.36, -0.754);
 export const mainLevel = 0.052,
   flex = -3.468,
   flock = -0.562,
-  lounge = 8.361,
+  lounge = loungeLevel,
   upperNorth = 5.534;
 const side = Math.PI / 2;
 const old = (u, v, a, w, y = mainLevel, inside = false) =>
@@ -105,6 +114,137 @@ export const eventFronts = [
 ];
 export const studentDoors = [
   pacDoor,
+  // The paired study rooms share a folding divider. Their doors are
+  // recessed between the side entrances to 2133 and 2136.
+  {
+    ...old(8.991, -19.444, 0, 0.988, balcony, true),
+    name: "2132",
+    single: true,
+    hinge: -1,
+    swing: 1,
+  },
+  {
+    ...old(3.58, -23.57, side, 0.989, balcony, true),
+    name: "2133",
+    single: true,
+    hinge: -1,
+    swing: 1,
+  },
+  {
+    ...old(3.011, -22.358, 0, 0.988, balcony, true),
+    name: "2134",
+    single: true,
+    hinge: 1,
+    swing: 1,
+  },
+  {
+    ...old(-4.253, -22.358, 0, 0.989, balcony, true),
+    name: "2135",
+    single: true,
+    hinge: -1,
+    swing: 1,
+  },
+  {
+    ...old(-4.822, -23.57, side, 0.989, balcony, true),
+    name: "2136",
+    single: true,
+    hinge: 1,
+    swing: -1,
+  },
+  {
+    ...old(-12.382, -47.176, side, 1.878, balcony, true),
+    name: "2139",
+    swing: -1,
+  },
+  // The Lounge on 3 has three approaches. Two pairs face 3501 while
+  // the single leaf faces the diagonal section towards 3202.
+  {
+    ...old(-10.135, -41.319, side, 1.927, lounge, true),
+    name: "3106",
+    swing: -1,
+  },
+  {
+    ...old(-9.245, -30.29, side, 1.911, lounge, true),
+    name: "3106A",
+    swing: -1,
+  },
+  {
+    ...old(-9.348, -54.137, 0.763, 0.989, lounge, true),
+    name: "3106 north",
+    single: true,
+    hinge: 1,
+    swing: -1,
+  },
+  {
+    ...old(-5.077, -59.325, -0.805, 0.989, lounge, true),
+    name: "3202",
+    single: true,
+    hinge: 1,
+    swing: 1,
+  },
+  // Opposite swing hands across the dividing wall between the two large
+  // study rooms. The individual rooms around the corner open inward.
+  {
+    ...old(-37.142, -83.229, side, 1.038, studyLevel, true),
+    name: "3221",
+    single: true,
+    hinge: -1,
+    swing: -1,
+  },
+  {
+    ...old(-37.142, -84.398, side, 1.038, studyLevel, true),
+    name: "3223",
+    single: true,
+    hinge: 1,
+    swing: -1,
+  },
+  {
+    ...old(-39.699, -93.038, 0, 1.042, studyLevel, true),
+    name: "3229",
+    single: true,
+    hinge: -1,
+    swing: 1,
+  },
+  {
+    ...old(-40.85, -93.038, 0, 1.038, studyLevel, true),
+    name: "3231",
+    single: true,
+    hinge: 1,
+    swing: 1,
+  },
+  {
+    ...old(-45.957, -93.038, 0, 1.038, studyLevel, true),
+    name: "3233",
+    single: true,
+    hinge: -1,
+    swing: 1,
+  },
+  // The landing doors are single leaves. 1519 opens into 1518. The
+  // second and third floor doors both swing into the stair enclosure.
+  {
+    ...old(-18.124, -31.262, 0, 0.989, mainLevel, true),
+    name: "1519",
+    single: true,
+    hinge: 1,
+    swing: -1,
+    clear: 0.889,
+  },
+  {
+    ...old(-17.713, -31.221, 0, 0.989, balcony, true),
+    name: "2508",
+    single: true,
+    hinge: 1,
+    swing: 1,
+    clear: 0.889,
+  },
+  {
+    ...old(-15.762, -30.587, side, 0.988, lounge, true),
+    name: "3505",
+    single: true,
+    hinge: 1,
+    swing: -1,
+    clear: 0.888,
+  },
   {
     ...old(-20.18, pacLink.v, -side, 2.064),
     name: "1809",
@@ -286,9 +426,9 @@ export const groundPlate = [
   [-25.667, -9.107],
   [-32.01, -9.107],
   [-32.01, -24.974],
-  [-21.94, -24.974],
-  [-21.94, -30.969],
-  [-20.18, -30.969],
+  [-22.862, -24.974],
+  [-22.862, -31.321],
+  [-20.18, -31.321],
   ...northHalf,
   l(-19.686, -141.736),
   l(-19.661, -106.59),
@@ -358,14 +498,9 @@ export const marketStairs = [
     longSteps: 17,
   }),
 ];
-export const risers = [
-  flight(
-    [-2.128, balcony, -33.043],
-    [-10.258, lounge, -33.043],
-    2.223,
-    24,
-    1.158,
-  ),
+export const tower = [
+  switchback(mainLevel, balcony),
+  switchback(balcony, lounge),
 ];
 export const foyerStair = flight(
   [13.988, mainLevel, 18.182],
@@ -433,6 +568,10 @@ export function entryY(v) {
 export function studentLevel(x, z, y) {
   if (x < -141 || x > 39 || z < -236.7 || z > -59) return;
   if (onStudentBridge(x, z, y)) return bridgeLevel(x);
+  if (y > 7.26 && z < -141.61 && x >= -56 && x < -17.51) {
+    const high = northLevel(x, z);
+    if (high !== undefined) return high;
+  }
   if (x > -18.29) return;
   const [u, v] = union.local(x, z);
   if (onPacLink(u, v, y)) return pacLevel(u);
@@ -454,10 +593,11 @@ export function studentLevel(x, z, y) {
       const value = r.sample(u, v, y);
       if (value !== undefined) return value;
     }
-    for (const r of risers) {
-      const value = r.sample(u, v, y);
-      if (value !== undefined) return value;
-    }
+  }
+  if (y > -0.41 && onReturn(u, v)) {
+    const low = tower[0].height(u, v),
+      high = tower[1].height(u, v);
+    return Math.abs(low - y) < Math.abs(high - y) ? low : high;
   }
   if (y < -1.73 && onPlan(u, v, westApproach)) return flex;
   if (!onPlan(u, v, groundPlate)) return;
@@ -473,16 +613,34 @@ export function studentLevel(x, z, y) {
 }
 export function studentLocation(x, z, y) {
   if (onStudentBridge(x, z, y)) return "SLC 2 / MC 3 · Bridge";
+  if (y > 7.26 && z < -141.61 && x >= -56 && x < -17.51) {
+    const h = northLevel(x, z);
+    if (h === studyLevel)
+      return z < -185 ? "SLC 3 · Study rooms" : "SLC 3 · Student services";
+    if (h === nestLevel)
+      return z > -152.611 ? "SLC 3 · The Nest" : "SLC 3 · East landing";
+    if (h !== undefined) return "SLC 3 · East gallery";
+  }
   if (x < -107 || x > -18.293 || z < -236.7 || z > -59) return "";
   const [u, v] = union.local(x, z);
   if (onPacLink(u, v, y)) return "SLC 2 · PAC Red South link";
   if (y < 1.9 && u >= -20.18 && u <= -17.462 && v > -34.71 && v < -31.348)
     return "SLC 1518 · Red South entrance";
+  if (y > -0.41 && onReturn(u, v)) return "SLC · West stairs";
   if (!onPlan(u, v, groundPlate)) return "";
   if (u >= -10.28 && u <= -0.27 && v >= -34.9 && v <= -31.92)
     return "SLC · Marketplace stairs";
   if (y < -1.33) return v < -25 ? "SLC · Lower Atrium" : "SLC · Lower level";
-  if (y > 7.26) return "SLC · Lounge on 3";
+  if (y > 7.26) {
+    if (x > -34.841 && x < -26.89 && z >= -153.294 && z <= -148.514)
+      return "SLC 3202 · Study room";
+    if (u < -10.93 || v < -59.819) return "SLC 3 · Student services";
+    return "SLC · Lounge on 3";
+  }
+  if (y > 3.26 && v >= -24.253 && u > -10.67 && u < 9.57)
+    return "SLC 2 · Study rooms";
+  if (y > 3.26 && u < -12.365 && v > -50.39 && v < -44.84)
+    return "SLC 2139 · Clubs Community Centre";
   if (y > 3.26) return z < -163 ? "SLC · Black & Gold" : "SLC · Second floor";
   if (z < -158) return "SLC · PAC expansion";
   if (v < -30) return "SLC · Brubakers";
@@ -530,8 +688,7 @@ export function perimeter(w) {
     const [l, low] = profile[i - 1],
       [r, high] = profile[i];
     const bridge = floorWalls(w.between(low - 0.433, high + 1.32), union);
-    for (const edge of [v - 0.899, v + 0.899])
-      bridge.add([l, edge], [r, edge]);
+    for (const edge of [v - 0.899, v + 0.899]) bridge.add([l, edge], [r, edge]);
   }
   // The solid base stops just beyond the first rest. Higher bays are
   // open, with two posts per column line clear of the path to 1809.
@@ -542,7 +699,7 @@ export function perimeter(w) {
   // The inner pair in 1518 faces the outer leaves at the foot of the
   // link. The lift and stair doors are inset into the two returns.
   for (const edge of [-34.714, -31.348]) {
-    below.add([-20.165, edge], [-17.462, edge]);
+    if (edge < v) below.add([-20.165, edge], [-17.462, edge]);
     below.add([-17.462, edge], [-17.462, v + Math.sign(edge - v) * 0.987]);
   }
 
@@ -557,11 +714,12 @@ export function perimeter(w) {
     studentDoors.filter((d) => !d.internal && d.y < -1),
   );
   for (const f of marketStairs) f.sides(w, union);
-  for (const f of [...risers, foyerRamp, foyerStair, fromCourt]) {
+  stairCore(floorWalls(w.between(-0.618, 9.012), union));
+  for (const f of [foyerRamp, foyerStair, fromCourt]) {
     const mapped = { ...f, at: (u, v) => union.point(...f.at(u, v)) };
     stairEdges(w, mapped);
   }
-  for (const f of [wingSteps, wingRamp]) stairEdges(w, f);
+  for (const f of [wingSteps, wingRamp, ...northFlights]) stairEdges(w, f);
   const land = floorWalls(w.between(-4, 1.72), union);
   land.add([-19.95, 19.294], [-39.015, 19.294]);
   land.add([-37.654, 25.688], [-19.94, 25.688]);

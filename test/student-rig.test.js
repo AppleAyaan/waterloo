@@ -5,6 +5,7 @@ import { MeshStandardMaterial, Quaternion, Vector3 } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { Player, Walls } from "../src/motion.js";
+import { limeGrip, limeLayout } from "../src/lime-layout.js";
 import { studentPose } from "../src/pose.js";
 
 // Run the same compressed geometry, rig and clip data as the game. No canvas,
@@ -105,7 +106,7 @@ test("skinned student stays posed through starts, turns, waves, rests and scoote
     for (let i = 0; i < Math.round(seconds * 60); i++) {
       const dt = 1 / 60;
       p.step(dt, { x: 0, y, run, brake }, Math.PI, walls, false);
-      update(dt);
+      const ride = update(dt);
       scene.updateMatrixWorld();
       const span =
         left.getWorldPosition(point).x - right.getWorldPosition(other).x;
@@ -119,12 +120,18 @@ test("skinned student stays posed through starts, turns, waves, rests and scoote
         height = Math.min(height, point.y);
       }
       if (p.ride === 1) {
-        assert.ok(Math.abs(height - 0.193) < 0.024, "deck contact " + height);
         assert.ok(
-          left
-            .getWorldPosition(point)
-            .distanceTo(other.set(0.204, 1.259, 0.289)) < 0.005,
+          Math.abs(height - limeLayout.deckHeight) < 0.006,
+          "deck contact " + height,
         );
+        for (const [hand, side] of [
+          [left, 1],
+          [right, -1],
+        ]) {
+          const grip = limeGrip(side, ride.steer, other);
+          const held = hand.localToWorld(point.set(side * 0.042, 0.072, 0));
+          assert.ok(held.distanceTo(grip) < 0.003);
+        }
       } else if (!p.board) {
         assert.ok(
           height > -0.018 && height < 0.11,

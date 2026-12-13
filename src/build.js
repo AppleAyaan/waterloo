@@ -151,7 +151,7 @@ export function prepare() {
   textures.terrazzo.roughnessMap = null;
   textures.quartz.normalScale.setScalar(0.35);
   textures.quartz.color.setRGB(1.268, 1.276, 1.251);
-  textures.grass.color.set(0x9ac66a);
+  textures.grass.color.setRGB(0.52, 1.1, 0.5);
   textures.grass.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace("void main() {", "varying vec2 lawn;\nvoid main() {")
@@ -176,6 +176,10 @@ void main() {`,
         `#include <map_fragment>
  float lawnPatch=lawnNoise(lawn*.045)*.6+lawnNoise(lawn*.21)*.4;
  diffuseColor.rgb*=mix(vec3(.74,.86,.66),vec3(1.16,1.1,.8),lawnPatch);`,
+      )
+      .replace(
+        "#include <aomap_fragment>",
+        "#include <aomap_fragment>\n reflectedLight.indirectSpecular*=.4;",
       );
   };
   textures.herring.normalScale.setScalar(0.287);

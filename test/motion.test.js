@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { places, scooters, arrival } from "../src/places.js";
 import { Player, Walls } from "../src/motion.js";
+import { parkLocation, parkLength } from "../src/ion-park.js";
 const data = JSON.parse(
   fs.readFileSync(new URL("../public/campus.json", import.meta.url)),
 );
@@ -239,6 +240,17 @@ test("hills slow the Lime going up and speed it up going down", () => {
 test("all doors, spawns and exits are in the walkable region", () => {
   for (const place of places)
     for (const { x, z } of [place, arrival(place), arrival(place, true)]) {
+      // The park island extends beyond the original campus square. Check
+      // both its usable width and the actual clipping applied by movement.
+      const player = new Player();
+      player.place(x, z, 0);
+      player.bounds();
+      assert.ok(Math.hypot(player.x - x, player.z - z) < 1e-6, place.id);
+      if (place.id === "LWP") {
+        const [along, side] = parkLocation(x, z);
+        assert.ok(along >= 0 && along <= parkLength && Math.abs(side) < 2);
+        continue;
+      }
       const e = (2 * x + z) / Math.sqrt(5),
         s = (-x + 2 * z) / Math.sqrt(5);
       assert.ok(

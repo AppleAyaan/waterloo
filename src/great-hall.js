@@ -1,3 +1,4 @@
+import { meetingWells } from "./student-atrium.js";
 import { PI, textures as t } from "./build";
 import { axes } from "./plan";
 import {
@@ -320,7 +321,8 @@ export function greatHall(b, world) {
     [-26.42, 5.039, -14.78, 7.631],
     [-25.145, 7.641, -14.764, 9.911],
     [-26.659, 9.947, -14.764, 19.213],
-    [-19.291, -24.94, -14.775, -6.677],
+    [-19.291, -24.94, -15.564, -18.41],
+    [-19.291, -18.41, -14.775, -6.677],
     [-31.85, -24.974, -19.352, -9.211],
     [-14.811, 14.524, -1.01, 19.225],
     [-9.939, 19.289, -1.036, 25.212],
@@ -336,11 +338,19 @@ export function greatHall(b, world) {
   closedBay(b, -4.827, 14.47, 1.078, PI, "1102");
   for (const v of [-3.865, 1.374, 4.212])
     closedBay(b, 14.973, v, 0.984, -side, "", 0x6a5941);
-  for (const x of [-12.722, 12.653]) {
-    b.box(x, 3.187, -6.729, 4.055, 0.205, 36.44, chalk);
+  // The two short links behind the MPR are open to the gallery above.
+  // Return the corridor soffit into each opening and leave the wall
+  // reveal visible up to the slab. There is no suspended grid in the void.
+  for (const [[left, front], [right], [, rear]] of meetingWells) {
+    const x = left < 0 ? -12.722 : 12.653;
+    b.box(x, 3.187, (11.491 + rear) / 2, 4.055, 0.205, 11.491 - rear, chalk);
+    b.box(x, 3.187, (-24.949 + front) / 2, 4.055, 0.205, 24.949 + front, chalk);
+    for (const v of [front - 0.061, rear + 0.061])
+      b.box(x, 3.485, v, 4.055, 0.803, 0.124, chalk);
+    const inside = left < 0 ? right + 0.162 : left - 0.162;
+    b.box(inside, 3.574, (front + rear) / 2, 0.339, 0.996, rear - front, chalk);
     for (const v of [
-      -23.043, -19.827, -16.611, -13.395, -10.179, -6.963, -3.747, -0.531,
-      2.685, 5.901, 9.117,
+      -16.611, -13.395, -10.179, -6.963, -3.747, -0.531, 2.685, 5.901, 9.117,
     ])
       spot(b, x, 3.066, v);
   }

@@ -1,10 +1,19 @@
 import { holdOrder } from "./coffee-order.js";
 import { tapPhase, tapWeight } from "./ion-fare.js";
 import { Matrix4, Quaternion, Vector3 } from "three";
+import { limeGrip, limeLayout } from "./lime-layout.js";
 import { maxSteer, seatLayout, steeringRotation } from "./car-layout.js";
 
 const up = new Vector3(0, 1, 0);
 const across = new Vector3(1, 0, 0);
+
+// Joint angles fitted to the skinned fingertips at the two lever stops.
+// Three joints per finger, in contactLimb order, in radians.
+const restingGrip = [
+  0, 0.195, 0.405, 0.1, 0.385, 0.53, 1.21, 0.13, 0.62, 0.94, 0.285, 0.93,
+];
+const squeeze = [0.28, -0.11, 0.295, 0.39, 0.015, 0.335];
+const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 function contactLimb(bones, side) {
   const limb = (n) => bones[n + (side > 0 ? "_L" : "_R")];
@@ -20,26 +29,36 @@ function contactLimb(bones, side) {
     }
   }
   // Aim the thumb around the index finger in the palm's own frame.
-  let parent = new Quaternion();
-  const thumbs = [
+  function thumbPose(axes) {
+    const parent = new Quaternion();
+    return axes.map((v, i) => {
+      const bone = limb("thumb_0" + (i + 1));
+      const local = new Vector3(...v)
+        .normalize()
+        .applyQuaternion(parent.clone().invert());
+      const rotation = new Quaternion()
+        .setFromUnitVectors(up.clone().applyQuaternion(bone.quaternion), local)
+        .multiply(bone.quaternion);
+      parent.multiply(rotation);
+      return { bone, rotation };
+    });
+  }
+  const thumbs = thumbPose([
     [side * 0.52, 0.77, 0.33],
     [side * 0.19, 0.88, -0.41],
     [side * 0.03, 0.42, -0.92],
-  ].map((v, i) => {
-    const bone = limb("thumb_0" + (i + 1));
-    const local = new Vector3(...v)
-      .normalize()
-      .applyQuaternion(parent.clone().invert());
-    const rotation = new Quaternion()
-      .setFromUnitVectors(up.clone().applyQuaternion(bone.quaternion), local)
-      .multiply(bone.quaternion);
-    parent.multiply(rotation);
-    return { bone, rotation };
-  });
+  ]);
+  // The right thumb rests on the throttle paddle, the left curls underneath.
+  const gripThumb = thumbPose([
+    [side * 0.65, 0.375, 0.66],
+    [side * 0.61, 0.75, side < 0 ? 0.14 : -0.15],
+    [side * 0.14, 0.85, side < 0 ? 0.3 : -0.545],
+  ]);
   return {
     side,
     fingers,
     thumbs,
+    gripThumb,
     shoulder: limb("shoulder"),
     arm: limb("upperarm"),
     elbow: limb("forearm"),
@@ -48,7 +67,9 @@ function contactLimb(bones, side) {
     knee: limb("calf"),
     foot: limb("foot"),
     sole: new Vector3(),
-    soleRotation: new Quaternion(),
+    soleRotation: limb("foot").getWorldQuaternion(new Quaternion()),
+    toe: limb("toe"),
+    toeRotation: limb("toe").quaternion.clone(),
   };
 }
 
@@ -191,6 +212,91 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     closeHand(arm, blend * 0.615);
   }
 
+  function gripBar(arm, steer, brake, w) {
+    const side = arm.side;
+    axis.fromArray(limeLayout.axis);
+    // The grips are swept 18.7 degrees toward the rider. In the palm frame
+    // the knuckles face forwards, index toward the stem, palm down.
+    z.set(-side, 0.021, 0.338).normalize().applyAxisAngle(axis, steer);
+    y.set(side * 0.338, -0.24, 1).applyAxisAngle(axis, steer);
+    x.crossVectors(y, z).normalize();
+    y.crossVectors(z, x);
+    limeGrip(side, steer, target)
+      .addScaledVector(x, -side * (limeLayout.gripRadius + 0.026))
+      .addScaledVector(y, -0.072);
+    target.y += Math.sin(w * Math.PI) * 0.115;
+    pole.set(side * 0.67, -1, -0.485);
+    reach(arm.arm, arm.elbow, arm.wrist, target, pole, w);
+    orientHand(arm, w);
+    // Index and middle cover the brake. Ring and little finger stay wrapped
+    // around the rubber, even when the lever is pulled all the way in.
+    for (let i = 0; i < arm.fingers.length; i++) {
+      const { bone, base } = arm.fingers[i];
+      const bend = restingGrip[i] + (i < 6 ? squeeze[i] * brake : 0);
+      q.setFromAxisAngle(across, -bend).premultiply(base);
+      bone.quaternion.slerp(q, w);
+    }
+    for (const { bone, rotation } of arm.gripThumb)
+      bone.quaternion.slerp(rotation, w);
+  }
+
+  function ride(body, p, drive) {
+    const t = p.ride;
+    const approach =
+      p.state === "mount" && p.mountWalk > 0
+        ? ease((p.time - p.mountWalk + 0.19) / 0.19)
+        : 1;
+    if (!t && !approach) return;
+    const { steer, brake } = drive;
+    const hand = ease((t + (p.state === "mount" ? approach * 0.15 : 0)) / 0.68);
+    const leaving = p.state === "dismount";
+    // Anchor the pavement end of each step before shifting the pelvis.
+    for (const leg of limbs) leg.foot.getWorldPosition(leg.sole);
+    const dip = Math.sin(t * Math.PI);
+    if (leaving) body.position.x = 0.58 * (1 - t);
+    target.set(0, 1.028 - 0.042 * brake, -0.129 - 0.051 * brake);
+    bones.hips.position.lerp(target, t);
+    bones.hips.position.y -= dip * (leaving ? 0.098 : 0.077);
+    rotate(bones.hips, 0, -0.18 * t, 0);
+    rotate(
+      bones.spine,
+      (0.135 - 0.075 * brake) * t + dip * 0.122,
+      t * (0.16 + 0.24 * steer),
+      0,
+    );
+    rotate(bones.neck, -0.098 * t, 0.21 * steer * t, 0);
+
+    for (const leg of limbs) {
+      const lead = leg.side > 0;
+      const w = ease((t - (lead !== leaving ? 0 : 0.5)) * 2);
+      // Stagger the shoes on the 160 mm mat. The rear toes point out,
+      // clearing the front heel, with both soles level on the deck.
+      target.set(
+        lead ? 0.044 : -0.027,
+        limeLayout.deckHeight + (lead ? 0.084 : 0.089),
+        lead ? limeLayout.mat[1] - 0.186 : limeLayout.mat[0] + 0.078,
+      );
+      if (leaving) leg.sole.x += 0.58;
+      else
+        leg.sole.lerp(
+          ankle.set(lead ? 0.156 : -0.171, 0.088, lead ? 0 : -0.087),
+          approach,
+        );
+      target.lerp(leg.sole, 1 - w);
+      target.y += 0.122 * Math.sin(w * Math.PI);
+      pole.set(lead ? 0.11 : -0.43, 0, 1);
+      reach(leg.thigh, leg.knee, leg.foot, target, pole, 1);
+
+      leg.knee.getWorldQuaternion(parent).invert();
+      q.setFromAxisAngle(up, lead ? -0.054 : -0.268)
+        .multiply(leg.soleRotation)
+        .premultiply(parent);
+      leg.foot.quaternion.slerp(q, leaving ? w : approach);
+      leg.toe.quaternion.slerp(leg.toeRotation, leaving ? w : approach);
+      gripBar(leg, steer, brake, hand);
+    }
+  }
+
   function restHands(arm, blend) {
     target.set(arm.side * 0.143, 0.183, 0.235 + arm.side * 0.021);
     pole.set(arm.side * 0.54, -1, -0.661);
@@ -255,5 +361,5 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     closeHand(arm, closure * w);
   }
 
-  return { sit, tap, serve, hold };
+  return { sit, tap, serve, hold, ride };
 }

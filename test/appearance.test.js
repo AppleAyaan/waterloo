@@ -811,3 +811,23 @@ test("Each face target changes the mesh, dyes preserve geometry and players stay
   assert.equal(disposed, true);
   assert.equal(skinned(b.scene)[0], other);
 });
+test("Randomized looks favour common features over rare accessories", () => {
+  let seed = 7;
+  const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const count = { piercing: 0, ink: 0, otherEye: 0, dyed: 0, beard: 0 };
+  const n = 4000;
+  for (const sex of [0, 1])
+    for (let i = 0; i < n; i++) {
+      const look = shuffle({ ...initial, sex }, random);
+      count.piercing += look.piercing > 0;
+      count.ink += look.ink > 0;
+      count.otherEye += look.otherEye > 0;
+      count.dyed += look.shade > 7;
+      if (sex === 1) count.beard += look.beard > 0;
+    }
+  assert.ok(count.piercing / (2 * n) < 0.1, String(count.piercing));
+  assert.ok(count.ink / (2 * n) < 0.05);
+  assert.ok(count.otherEye / (2 * n) < 0.01);
+  assert.ok(count.dyed / (2 * n) < 0.05);
+  assert.equal(count.beard, 0);
+});

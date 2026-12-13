@@ -52,7 +52,7 @@ import { installAtmosphere, skyMaps } from "./sky.js";
 import { campusPlan } from "./footprints";
 import { dress } from "./set-dressing";
 import "./style.css";
-import { film } from "./film";
+import { film, installGrade } from "./film";
 import { groundY } from "./motion";
 import {
   shoveNearest,
@@ -167,6 +167,10 @@ function sound() {
   tone(588, 0.24);
 }
 function setScene(inside) {
+  if (p.ion) {
+    world.track.leave(p);
+    canvas.style.opacity = "";
+  }
   if (p.car) {
     network.flush?.();
     world.fleet.leave(p, true);
@@ -479,10 +483,15 @@ function acceptPass(reader) {
 }
 function proximity() {
   action = null;
+  const ride = !interior && world.track.prompt(p);
   const validator = !interior && (athletics.reader(p) || readerAt(p));
   const counter = !interior && coffee?.label();
   if (p.tap) {
     // Complete the reach before offering a second interaction.
+  } else if (ride) {
+    offer(ride.label, () => ride.use(notify));
+  } else if (p.ion) {
+    // Only cabin actions apply here, even while beside a platform reader.
   } else if (p.seated?.kind === "campus") {
     if (!p.seated.leaving) offer("Stand up", () => leaveSeat(p));
   } else if (seatNear(p)) {
@@ -586,8 +595,13 @@ function proximity() {
       });
   }
   const label = action?.name || "";
+  const inTransit = ride || (validator && !validator.pac && !p.ion);
+  const prompt = $("ride-action");
+  prompt.hidden = !(inTransit && label);
+  $("use").hidden = !!p.ion && !label;
   if (shownAction !== label) {
     shownAction = label;
+    prompt.lastElementChild.textContent = label;
     const verb = label.split(" ")[0];
     const use = $("use");
     use.disabled = !!p.tap || (!!p.board && (!label || verb === "Brake"));
@@ -618,7 +632,7 @@ let nextHand = 1,
   choosing,
   avatar;
 function wave() {
-  if (p.seated || p.board || p.down) return;
+  if (p.ion || p.seated || p.board || p.down) return;
   p.waving = 3.5;
   if (interior) return;
   let best = null,
@@ -636,7 +650,7 @@ function wave() {
   best?.greet();
 }
 function jump() {
-  if (p.tap || davisLift.moving || libraryHall.lift.moving) return;
+  if (p.ion || p.tap || davisLift.moving || libraryHall.lift.moving) return;
   if (p.jump()) tone(200, 0.08, 0.03, "triangle");
 }
 let pressing = 0,
@@ -702,7 +716,7 @@ function struck(knocked) {
   if (!interior) walkers?.alarm(p.x, p.z, 10);
 }
 function hitByPedestrian(side, from) {
-  if (interior || p.seated || p.board || p.car || p.tap || p.down) return;
+  if (interior || p.ion || p.seated || p.board || p.car || p.tap || p.down) return;
   if (startGesture(p, "react", side)) network?.gesture(2 * side);
   p.knock(from.x, from.z, 1.7);
   struck(p.hurt(15));
@@ -724,6 +738,7 @@ function feed() {
 function punch() {
   if (
     panel.open ||
+    p.ion ||
     p.tap ||
     davisLift.moving ||
     libraryHall.lift.moving ||
@@ -910,7 +925,7 @@ function view(dt, now) {
     if (driving) pitch = damp(pitch, 0.302, 4.5, dt);
   }
   if (
-    p.seated?.kind === "campus" &&
+    (p.seated?.kind === "campus" || p.seated?.kind === "ion") &&
     !p.seated.leaving &&
     p.seated.t < 1 &&
     orbit === null
@@ -968,7 +983,7 @@ function view(dt, now) {
   if (trip) r *= 1 - trip.inside;
   const ty =
     p.y -
-    (p.seated?.kind === "campus" ? p.seatBlend * 0.441 : 0) +
+    (p.seated?.target ? p.seatBlend * 0.441 : 0) +
     (driving ? 1.23 : 1.23 + p.ride * 0.15 + Math.max(-pitch, 0) * r);
   pose.avatar.visible = r > 0.69;
   camera.position.set(
@@ -1050,6 +1065,12 @@ function view(dt, now) {
     const g = trip.inside;
     camera.lookAt(p.x - g * sin, ty + 0.623 * g, p.z - g * cos);
   } else camera.lookAt(fx, ty, fz);
+  if (p.ion) {
+    pose.avatar.visible = world.track.camera(p, camera, yaw, pitch);
+    const fade = world.track.fade(p);
+    if (fade || canvas.style.opacity)
+      canvas.style.opacity = fade ? String(1 - fade) : "";
+  }
   camera.fov = damp(
     camera.fov,
     (innerWidth < 680 ? 63 : 54) +
@@ -1168,6 +1189,7 @@ function hud() {
   );
   const text =
     interior?.interior ||
+    world.track.label(p) ||
     byId[shopAt(p.x, p.z)]?.name ||
     (davisLift.moving && "Elevator to " + davisLift.destination) ||
     (libraryHall.lift.moving &&
@@ -1197,15 +1219,16 @@ function hud() {
   else if (p.board) help("board");
   const speed =
     (p.car?.reverse ? "R  " : "") + Math.round(p.speed * 3.6) + " km/h";
-  $("jump").hidden = !!(p.board || p.car || p.seated);
+  $("jump").hidden = !!(p.board || p.car || p.seated || p.ion);
   $("strike").hidden = !!(
+    p.ion ||
     p.board ||
     p.seated ||
     libraryHall.lift.moving ||
     davisLift.moving
   );
   $("run").textContent = p.board || p.car ? "Brake" : "Run";
-  $("run").hidden = !!interior;
+  $("run").hidden = !!(interior || p.ion);
   $("speed").hidden = !(p.board || p.car);
   if (p.board || p.car) $("speed").textContent = speed;
 }
@@ -1255,19 +1278,26 @@ function frame(now) {
     run: touchRun || down("ShiftLeft", "ShiftRight"),
     brake: touchBrake || down("Space", "autoBrake"),
   };
+  // Evaluate the train once before stepping the passenger in its local frame.
+  if (!interior) world.track(dt, p, tone, network.clock());
   while (acc >= fixed) {
     if (!interior) {
       doors.step(p, fixed, network.peers);
       athletics.step(p, fixed);
     }
-    if (libraryHall.lift.moving) libraryHall.lift.advance(p, fixed);
+    if (p.ion) world.track.step(p, fixed, input, yaw);
+    else if (libraryHall.lift.moving) libraryHall.lift.advance(p, fixed);
     else if (davisLift.moving) davisLift.advance(p, fixed);
     else if (p.tap) advanceTap(p, fixed, groundY, acceptPass);
     else if (p.seated?.kind === "campus") advanceSeat(p, fixed, input);
     else if (p.car) world.fleet.step(p, input, fixed);
-    else p.step(fixed, input, yaw, active.walls, !!interior);
+    else {
+      const x = p.x, z = p.z;
+      p.step(fixed, input, yaw, active.walls, !!interior);
+      if (!interior) world.track.cross(p, x, z, notify);
+    }
     const kind = p.action;
-    if (tickGesture(p, fixed) && !interior) {
+    if (!p.ion && tickGesture(p, fixed) && !interior) {
       if (
         kind === "punch" &&
         touchNearest(p, world.group.pedestrians, world.walls)
@@ -1281,7 +1311,7 @@ function frame(now) {
     }
     acc -= fixed;
   }
-  if (!p.car && !p.board && !p.seated) separate(dt);
+  if (!p.ion && !p.car && !p.board && !p.seated) separate(dt);
   health();
   if (p.car) world.fleet.sync(p.car);
   if (
@@ -1307,7 +1337,6 @@ function frame(now) {
     athletics.update(p);
     recreationStaff(p, dt);
     doors.flush(p);
-    world.track(dt, p, tone, network.clock());
     walkers(dt, p);
     flock(dt, p);
   }
@@ -1353,14 +1382,15 @@ async function init() {
   });
   scene = new T.Scene();
   installAtmosphere();
+  installGrade();
   scene.fog = new T.FogExp2(0xffffff, 0.0021);
   camera = new T.PerspectiveCamera(54, 1, 0.16, 420);
   resize();
   addEventListener("resize", resize);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
-  renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMapping = T.CustomToneMapping;
+  renderer.toneMappingExposure = 1.6;
   hemi = new T.HemisphereLight(0xb6d2ff, 0x8a7a66, 0.2);
   sun = new T.DirectionalLight(0xffd49d, 4.4);
   camera.layers.enable(2);
@@ -1422,7 +1452,7 @@ async function init() {
   const spawn = firstArrival();
   const profile = savedProfile();
   p.appearance = profile.look;
-  const [geo, campus, rig, moves, portrait, ...trees] = await Promise.all([
+  const [geo, campus, rig, moves, portrait, lime, ...trees] = await Promise.all([
     fetch(asset("/campus.json")).then((r) => r.json()),
     window.DecompressionStream
       ? loadCampus(loader, spawn, mobileGraphics, p)
@@ -1433,6 +1463,7 @@ async function init() {
       console.warn("Using basic characters until portraits load", error);
       return null;
     }),
+    load("art/lime-v1"),
     ...["sugar-maple", "silver-birch", "norway-spruce", "art/Willow"].map(load),
     document.fonts.ready,
   ]);
@@ -1440,6 +1471,9 @@ async function init() {
   data = campusPlan(geo);
   scene.environment = sky.environment;
   world = outdoors(data);
+  const train = world.track.load(loader).catch((error) => {
+    console.error("ION vehicle unavailable", error);
+  });
   world.fleet = garage(world, textures.contact, mobileGraphics);
   mathHall = installMath(
     world,
@@ -1486,6 +1520,7 @@ async function init() {
     (id) => loader.loadAsync(asset("/" + id + ".glb")),
     mobileGraphics,
     portrait?.scene,
+    lime,
   );
   network = multiplayer(
     scene,
@@ -1501,7 +1536,7 @@ async function init() {
   );
   $("party").onclick = pause;
   avatar = cast.make(p.appearance, true);
-  pose = human(scene, avatar, p);
+  pose = human(scene, avatar, p, scooters, camera);
   wash = bounce(scene);
   cast.bind(wash.register);
   recreationStaff = recreation(world, loader, cast, wash.register);
@@ -1534,6 +1569,7 @@ async function init() {
     network.peers,
     world.actions,
     campus.cache?.previewPlace,
+    world.track.lines,
   );
   setScene(null);
   yaw = spawn.yaw;
@@ -1550,6 +1586,7 @@ async function init() {
   doors.flush(p);
   refreshVisibility();
   world.sight(mobileGraphics, focus);
+  await train;
   world.track(0, p, tone);
   signs.begin(camera.position);
   renderFrame(scene);

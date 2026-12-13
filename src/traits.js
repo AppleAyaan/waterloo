@@ -436,34 +436,71 @@ export function unpack(value) {
   }
   return result;
 }
+const plain = [40, 3, 0.8, 0.6, 0.4, 0.4, 0.3, 0.3, 0.2, 0.2];
+const makeup = { liner: [94, 4, 1, 0.6, 0.4], blush: [96, 2, 1.5, 0.2, 0.3] };
+const odds = {
+  male: {
+    hair: [12, 18, 12, 9, 4, 1, 0.4, 0.4, 2, 0.4, 4, 2, 2, 0.2, 9, 0.4, 7],
+    beard: [46, 22, 4, 7, 14, 3, 1, 3],
+    earrings: [90, 7, 2.5, 0.2, 0.2, 0.1],
+    lipColour: [97, 2, 0.2, 0.2, 0.2, 0.1, 0.1, 0.05, 0.1, 0.05],
+    shadow: [98, 1, 0.5, 0.2, 0.1, 0.1, 0.05, 0.02, 0.02, 0.02],
+    ...makeup,
+  },
+  female: {
+    hair: [1, 2, 2, 0.5, 5, 12, 8, 6, 18, 6, 0.3, 1, 14, 8, 3, 8, 4],
+    beard: [1, 0, 0, 0, 0, 0, 0, 0],
+    earrings: [42, 30, 14, 5, 7, 2],
+    lipColour: [58, 15, 4, 6, 4, 1, 6, 1.5, 4, 0.5],
+    shadow: [64, 9, 11, 7, 3, 2, 1.5, 0.6, 0.6, 0.6],
+    liner: [62, 22, 9, 5, 2],
+    blush: [66, 13, 12, 2, 7],
+  },
+  any: {
+    shade: [30, 25, 18, 4, 9, 8, 1.5, 1, ...Array(12).fill(0.25)],
+    dye: [93, 3, 0.5, 3, 0.5],
+    iris: [46, 6, 12, 7, 1, 19, 5, 0.1, 0.5, 2],
+    otherEye: [99.5, ...Array(10).fill(0.05)],
+    glasses: [64, 5, 14, 8, 3, 2, 2, 0.5, 1.5],
+    complexion: [58, 14, 10, 4, 9, 5],
+    ink: [97, ...Array(6).fill(0.5)],
+    scar: [96, 1, 1.2, 0.8, 1],
+    hat: [76, 9, 3, 6, 1.5, 4.5],
+    piercing: [93, 4, 1.6, 1, 0.2, 0.2],
+    pattern: [72, 7, 3, 6, 0.6, 0.6, 5, 0.8, 4],
+    fabric: [
+      34, 6, 6, 10, 8, 5, 2, 2, 3, 4, 8, 7, 1.5, 1.5, 0.6, 1, 0.5, 0.6, 0.5,
+      0.5,
+    ],
+    pants: [34, 18, 8, 13, 10, 8, 2, 5, 1.5, 0.5],
+    shoes: [30, 26, 26, 2, 9, 0.3, 0.6, 0.3, 0.7, 0.8],
+    hatColour: [30, 8, 14, 18, 6, 6, 2, 5, 1, 1],
+    metal: [30, 34, 22, 6, 5, 0.6, 0.6, 0.6, 0.6, 0.6],
+    accent: plain,
+    tips: plain,
+  },
+};
+function pick(weights, count, random) {
+  const w = Array.from({ length: count }, (_, i) => weights[i] ?? 0.2);
+  let left = random() * w.reduce((sum, v) => sum + v, 0);
+  for (let i = 0; i < count; i++) if ((left -= w[i]) < 0) return i;
+  return 0;
+}
 export function shuffle(traits, random = Math.random) {
   const next = {};
-  for (const key of fields)
-    next[key] = Math.floor(random() * choices[key].length);
+  const table = {
+    ...odds.any,
+    ...(traits.sex === 1 ? odds.female : odds.male),
+  };
+  for (const key of fields) {
+    const count = choices[key].length;
+    next[key] = table[key]
+      ? pick(table[key], count, random)
+      : Math.floor(random() * count);
+  }
   next.sex = traits.sex;
   Object.assign(next, standardFit);
   if (next.face === traits.face)
     next.face = (traits.face + 1) % choices.face.length;
-  // Prefer a few coordinated details over a full set of accessories.
-  for (const key of [
-    "glasses",
-    "complexion",
-    "lipColour",
-    "beard",
-    "pants",
-    "shoes",
-    "dye",
-    "hat",
-    "earrings",
-    "piercing",
-    "liner",
-    "shadow",
-    "blush",
-    "pattern",
-  ])
-    if (random() < 0.64) next[key] = 0;
-  for (const key of ["otherEye", "ink", "scar"])
-    if (random() < 0.82) next[key] = 0;
-  if (next.sex === 1) next.beard = 0;
   return next;
 }

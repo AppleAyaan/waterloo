@@ -1,6 +1,13 @@
 import { Build, textures as t } from "./build";
 import { exitBar, hingedLeaves, hinges, pull, rail } from "./door-joinery";
-import { fullLight, insetFrame, panicPair } from "./door-panels";
+import {
+  panelSection,
+  flushPanel,
+  maple,
+  fullLight,
+  insetFrame,
+  panicPair,
+} from "./door-panels";
 import { visionGlass } from "./vision-glass";
 
 const aluminium = 0xc8c7bf;
@@ -53,7 +60,150 @@ function lowerEntrance(pivot, d) {
   });
 }
 
+const stairLight = panelSection(0.635, 0.811, 0.543, 0.884);
+const studyLight = panelSection(0.524, 0.812, 0.505, 0.873);
+
+// The doorway body ends at the soffit of the masonry lintel. Keep the
+// glazing recessed in the leaf and the backing out of the vision panel.
+function upperEntrance(pivot, d) {
+  const stair = ["1519", "2508", "3505"].includes(d.name);
+  const room =
+    /^213[2-6]$/.test(d.name) ||
+    ["3221", "3223", "3229", "3231", "3233"].includes(d.name);
+  const club = d.name === "2139";
+  const high = 2.121,
+    colour =
+      d.name === "3202"
+        ? 0xa8a79e
+        : room
+          ? 0x444543
+          : stair
+            ? 0x777973
+            : 0x636563;
+  const frame = new Build(Infinity);
+  insetFrame(frame, d, { high, crown: 2.206, colour });
+  pivot.add(frame.finish());
+  return hingedLeaves(pivot, d, d, (side, w) => {
+    const x = -side * w * 0.5;
+    const latch = -side * (w - 0.074);
+    const face = d.swing;
+    const b = new Build(Infinity);
+    if (d.name === "3202") {
+      const glass = fullLight(side, w, high, {
+        colour,
+        glass: t.insideGlass,
+        stile: 0.062,
+        foot: 0.103,
+        top: 0.077,
+      });
+      hinges(glass, side, face, 0.01, high, aluminium);
+      for (const k of [-1, 1]) {
+        glass.box(latch, 1.048, 0.03 * k, 0.054, 0.267, 0.026, 0x272725);
+        glass.box(latch, 1.138, 0.046 * k, 0.032, 0.009, 0.006, 0xbd3e37);
+        glass.box(
+          latch + side * 0.048,
+          1.006,
+          0.082 * k,
+          0.127,
+          0.024,
+          0.029,
+          aluminium,
+        );
+        glass.box(latch, 1.006, 0.054 * k, 0.026, 0.026, 0.053, aluminium);
+      }
+      return glass.finish();
+    }
+    if (room || stair || club) {
+      flushPanel(
+        b,
+        side,
+        w,
+        0.013,
+        high - 0.005,
+        stair ? stairLight : studyLight,
+        room ? 0xd6ae87 : stair ? 0xad8668 : 0xd3ae81,
+        maple(),
+        0x695849,
+      );
+    } else {
+      // The return opposite the blue lounge chairs is a pale solid
+      // double leaf in the university's room photographs.
+      b.box(x, high / 2 + 0.004, 0, w, high - 0.018, 0.046, 0xe6e5df);
+    }
+    hinges(b, side, face, 0.012, high, aluminium);
+    for (const k of [-1, 1]) {
+      b.box(
+        x,
+        0.115,
+        0.026 * k,
+        w - 0.014,
+        0.192,
+        0.006,
+        0xb9b8b3,
+        0,
+        0,
+        0,
+        t.zinc,
+      );
+      b.box(
+        latch,
+        1.01,
+        0.03 * k,
+        0.058,
+        0.185,
+        0.012,
+        aluminium,
+        0,
+        0,
+        0,
+        t.zinc,
+      );
+      b.box(latch, 1.008, 0.055 * k, 0.031, 0.033, 0.054, 0x888980);
+      b.box(
+        latch + side * 0.057,
+        1.008,
+        0.086 * k,
+        0.143,
+        0.024,
+        0.029,
+        0xbabbb5,
+        0,
+        0,
+        0,
+        t.zinc,
+      );
+    }
+    if (!room) {
+      b.box(
+        -side * 0.192,
+        high - 0.051,
+        0.051 * face,
+        0.289,
+        0.073,
+        0.059,
+        0x797a76,
+        0,
+        0,
+        0,
+        t.zinc,
+      );
+      b.box(
+        -side * 0.355,
+        high - 0.013,
+        0.087 * face,
+        0.213,
+        0.017,
+        0.026,
+        0x474845,
+      );
+    }
+    return b.finish();
+  });
+}
+
 export function studentEntrance(pivot, d) {
+  if (d.internal && (d.name === "1519" || (d.y > 3 && d.name !== "Red South")))
+    return upperEntrance(pivot, d);
   if (d.y < -1 && d.internal && /^01/.test(d.name))
     return lowerEntrance(pivot, d);
   const mpr = d.internal && !d.name;
