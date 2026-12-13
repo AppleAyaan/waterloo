@@ -124,7 +124,8 @@ function engine(speed, throttle) {
 
 // Integrate the rear axle, then recover the body centre. Turning in
 // reverse swings the nose around the rear wheels.
-function place(car, u, v, yaw, t, walls, sample, feet) {
+function place(car, u, v, yaw, t, walls, sample, ground, loose) {
+  const feet = ground.feet;
   const turn = yaw * t;
   const angle = car.angle + turn;
   const mid = car.angle + turn / 2;
@@ -144,8 +145,9 @@ function place(car, u, v, yaw, t, walls, sample, feet) {
     ...road.feet.map((foot, i) => Math.abs(foot - feet[i])),
   );
   if (
-    road.grade > 0.5 ||
-    road.warp > 0.25 ||
+    (!loose &&
+      (road.grade > Math.max(0.5, ground.grade + 1e-6) ||
+        road.warp > Math.max(0.25, ground.warp + 1e-6))) ||
     step > 0.3 + 0.55 * roll ||
     !Number.isFinite(y) ||
     !clearRoad({ x, y, z, angle, length: car.length }, walls)
@@ -276,7 +278,9 @@ export function drive(car, input, walls, dt, sample = groundY) {
   if (Math.abs(v) < 1e-3) v = 0;
   if (Math.abs(car.spin) < 1e-3) car.spin = 0;
   if (u || v || yaw) {
-    let pose = place(car, u, v, yaw, dt, walls, sample, ground.feet),
+    const loose =
+      (car.stall ?? 0) > 1 && (ground.grade > 0.5 || ground.warp > 0.25);
+    let pose = place(car, u, v, yaw, dt, walls, sample, ground, loose),
       stuck = null,
       moved = 1;
     if (pose.blocked) {
@@ -286,12 +290,13 @@ export function drive(car, input, walls, dt, sample = groundY) {
       pose = null;
       for (let i = 0; i < 5; i++) {
         const mid = (lo + hi) / 2;
-        const test = place(car, u, v, yaw, dt * mid, walls, sample, ground.feet);
+        const test = place(car, u, v, yaw, dt * mid, walls, sample, ground, loose);
         if (test.blocked) [hi, stuck] = [mid, test];
         else [lo, pose] = [mid, test];
       }
       moved = lo;
     }
+    car.stall = throttle && (!pose || moved < 0.05) ? (car.stall ?? 0) + dt : 0;
     if (pose) {
       Object.assign(car, pose);
       car.travel += u * dt * moved;
