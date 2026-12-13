@@ -253,9 +253,12 @@ function enter(place, counter) {
   if (zone) {
     yaw = zone.face;
     pitch = 0.036;
+    // The SLC basement uses the walkable approach to each desk as its
+    // action point. A second offset places players back in clinic doors.
+    const offset = zone.building === "SLCB" ? 0 : 1.32;
     p.place(
-      zone.x + Math.sin(yaw) * 1.32,
-      zone.z + Math.cos(yaw) * 1.32,
+      zone.x + Math.sin(yaw) * offset,
+      zone.z + Math.cos(yaw) * offset,
       yaw + PI,
       zone.y ?? 0,
     );
