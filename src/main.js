@@ -19,6 +19,8 @@ import { engineeringCeiling, engineeringLocation, engineeringOutside } from "./e
 import { schLocation } from "./sch-floor.js";
 import { furnitureDetail } from "./detail";
 import { trackOcclusion } from "./occlusion";
+import { freeze } from "./freeze.js";
+import { stillShadows } from "./still-shadows.js";
 import { installLibrary } from "./library";
 import {
   libraryLocation,
@@ -141,7 +143,9 @@ let yaw,
   myName = "",
   signedIn = null,
   studioCast,
-  respawning = false;
+  respawning = false,
+  sweep = 0,
+  stillLight;
 const accountLoad = loadAccount();
 const store = accountSaver((saved) => {
   if (saved.money < money - 0.001) {
@@ -259,6 +263,7 @@ function setScene(inside) {
   active.group.visible = true;
   scene.background = inside ? new T.Color(0xc2cace) : sky.background;
   scene.fog.density = inside ? 0 : 0.0021;
+  stillLight?.refresh();
   hemi.intensity = inside ? 2.5 : 0.2;
   sun.intensity = inside ? 1.45 : 5.6;
   scene.environmentIntensity = inside ? 0.45 : 0.55;
@@ -1477,7 +1482,10 @@ function frame(now) {
     world.sight(mobileGraphics, focus);
   }
   signs.begin(camera.position);
+  stillLight?.before(now, p.x, p.z);
   renderFrame(scene);
+  stillLight?.after();
+  if (++sweep % 120 === 1 && freeze(scene).settled) stillLight?.refresh();
   uploads?.finish();
   signs.finish(renderer.initTexture);
   if (!import.meta.env.DEV) return;
@@ -1538,6 +1546,7 @@ async function init() {
   sun.shadow.radius = 2.15;
   sun.shadow.bias = -0.00015;
   scene.add(hemi, sun, sun.target);
+  if (!mobileGraphics) stillLight = stillShadows(scene, sun);
   if (!mobileGraphics) {
     farSun = new T.DirectionalLight(0xffffff, 0);
     farSun.castShadow = true;
