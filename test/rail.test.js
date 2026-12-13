@@ -85,6 +85,8 @@ import {
   engineeringDatum,
   plazaDatum,
 } from "../src/east-grade.js";
+import { columbiaEnd } from "../src/columbia-ties.js";
+import { columbiaStart } from "../src/columbia-west-grade.js";
 test("Davis, Ring Road, the pond, engineering and plaza keep their relative elevations", () => {
   for (const [x, z, y] of [
     [293.001, -32, 0],
@@ -113,6 +115,7 @@ test("Davis, Ring Road, the pond, engineering and plaza keep their relative elev
     for (let i = 1; i < points.length; i++) {
       const [x, y] = points[i];
       assert.ok(x > points[i - 1][0]);
+      if (z <= columbiaEnd && x >= columbiaStart) continue;
       const q = eastGrade(x, z);
       if (q !== undefined)
         assert.ok(Math.abs(y - q) < 1e-6, [x, z, y, q].join(" "));

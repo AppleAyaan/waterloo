@@ -7,10 +7,11 @@ import { surveySurface } from "./survey-surface.js";
 
 // The Engineering court continues beneath the two E2 decks. Stitch
 // elevations from both neighbouring courts and the south drive at z242.
+// Keep the crest at x=378 where the Pollock walk meets Ring Road.
 const stations = [
   157, 165, 176, 180, 190, 195.54, 198.05, 201.81, 204.13, 205.19, 210.1, 219,
   234.2, 246, 251, 258, 259.83, 265.5, 267.31, 269.13, 274, 280, 286, 292, 302,
-  316, 325, 330, 335, 342, 348, 353, 359, 364, 369, 376, 383, 390, 396,
+  316, 325, 330, 335, 342, 348, 353, 359, 364, 369, 376, 378, 383, 390, 396,
 ];
 const xs = [
   ...new Set([...stations, ...xStations.filter((x) => x >= 157 && x <= 396)]),

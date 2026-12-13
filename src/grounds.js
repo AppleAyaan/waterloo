@@ -166,6 +166,13 @@ function road(ribbons, p, t) {
     if (healthPath(t, p, i) || northPath(t, p, i)) continue;
     if (wcriWalks(t, p) || iconWalks(t, p) || societyWalks(t, p)) continue;
     if (residenceWalks(t, p)) continue;
+    // Campus Court has one continuous parking court and covered walks.
+    if ((t === "service" || t === "footway") &&
+        (p[0][0] === 691.84 || p[0][0] === 632.57 || p[0][0] === 673.3 ||
+         p[0][0] === 691.79 || p[0][0] === 626.09 || p[0][0] === 695.64 ||
+         p[0][0] === 664.81 || p[0][0] === 688.03 || p[0][0] === 618.27 ||
+         (p[0][0] === 608.27 && p[0][1] === 88.48 && i > 1) ||
+         (p[0][0] === 691.96 && p[i][1] < 161))) continue;
     if (t === "footway" && p[0][0] === 623.4 && p[0][1] === 162.64 && i === 9) continue;
     if (
       (t === "cycleway" || t === "footway") &&
@@ -599,6 +606,7 @@ export function outdoors(data) {
       drapeOutside(lawn, p, 0.006, tx.road, apronCut);
       continue;
     }
+    if (p[0][0] === 623.39 || p[0][0] === 623.41) continue;
     if (!uwpLot(p) && p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(lawn, p, 0.006, tx.road);
   }
   streets(lawn, data.paths);

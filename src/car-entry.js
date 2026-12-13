@@ -181,7 +181,7 @@ const phases = {
             : lerp(0.45, wide, ease((u - 0.7) / 0.3)),
         );
         hand(pose, 1, Math.min(ease(u / 0.25), 1 - ease((u - 0.7) / 0.2)), () =>
-          door.point(door.length - 0.25, door.belt - 0.07, 0.06),
+          door.point(...door.pull),
         );
       },
     },

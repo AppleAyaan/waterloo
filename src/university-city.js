@@ -12,6 +12,8 @@ const roads = [
   [830.2,187.7],[915.2,165.7],[823,165.6],[811.8,183.8],[830.3,169],
   [884.9,163.9],[899.7,165.9],
   // Back lanes and both entrances into the two Lester parking lots.
+  // Campus Court delivery spur and walk through the market clock.
+  [755.4,88.5],[730.9,143.2],
   [785.2,199],[799,265.5],[823.1,260.8],
   // Through street and the driveway beside University Place.
   [652.9,175.7],[777.9,176.3],
@@ -48,6 +50,7 @@ export function universityTile(key, data) {
   const tile = trimTile(key, data, {
     roads,
     buildings: [
+      [756.2, 98.3], // 140 University, replaced by the measured supermarket.
       [699.9, 200.5],
       [767.8, 264.9],
       [759.2, 195.7],
@@ -62,6 +65,7 @@ export function universityTile(key, data) {
       [910.5, 190.7],
     ],
     areas: [
+      [763.2, 118.7], [721.2, 155.6],
       [754.2, 233],
       [776.6, 199.5],
       [800, 275.7],
@@ -85,5 +89,14 @@ export function universityTile(key, data) {
       if (next.length >= 4) ribbons.push([kind, ...next]);
     } else ribbons.push(road);
   }
-  return { ...tile, r: ribbons };
+  // Decimetre tiles meet the market return at z139.75. Keep the
+  // neighbouring row south of it, including the adjacent party line.
+  const b = key === "1_0" ? tile.b.map(row => {
+    if (row[1] === 3481 && row[2] === 1386)
+      return [row[0], 3481, 1398, 3628, 1398, ...row.slice(5)];
+    if (row[1] === 3826 && row[2] === 1392)
+      return [...row.slice(0, -1), 1398];
+    return row;
+  }) : tile.b;
+  return { ...tile, b, r: ribbons };
 }

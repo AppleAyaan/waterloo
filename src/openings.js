@@ -1,3 +1,4 @@
+import { campusCourtDoors } from "./campus-court-floor.js";
 import { lesterLobbies } from "./lester-lobbies.js";
 import { eloraDoors } from "./elora-floor.js";
 import { societyDoors } from "./society-floor.js";
@@ -54,6 +55,7 @@ export const openings = [
   ...societyDoors,
   ...iconDoors,
   ...eloraDoors,
+  ...campusCourtDoors,
   ...residenceDoors,
   ...shopDoors,
   ...courtDoors,

@@ -564,6 +564,11 @@ export async function loadModels(
         if (name === "Ribbon glazing") o.material = textures.windows;
         if (name === "Orientation tie") o.material.side = T.DoubleSide;
         if (name === "Sedum") o.material = textures.grass;
+        if (name === "Campus Court cedar") {
+          o.material = textures.shingle.clone();
+          o.material.color.setRGB(.87, .729, .613);
+          o.material.roughness = .886;
+        }
         if (name === "Staggered slate") {
           o.material = textures.quartz.clone();
           o.material.onBeforeCompile = (shader) => {

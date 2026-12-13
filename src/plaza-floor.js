@@ -1,3 +1,4 @@
+import { campusCourtAt, campusCourtFront } from "./campus-court-floor.js";
 import { eloraFront, eloraAt } from "./elora-floor.js";
 import { cornerAt, cornerFront } from "./corner-floor.js";
 import { marketAt, marketFront } from "./market-floor.js";
@@ -51,7 +52,7 @@ export const shopDoors = [
   door("WF", 43.386, -10.339, 2.018, east),
 ];
 export function shopFront(id) {
-  const unit = cornerFront(id) ?? marketFront(id) ?? westFront(id) ?? courtFront(id) ?? iconFront(id) ?? societyFront(id) ?? residenceFront(id) ?? eloraFront(id);
+  const unit = cornerFront(id) ?? marketFront(id) ?? westFront(id) ?? courtFront(id) ?? iconFront(id) ?? societyFront(id) ?? residenceFront(id) ?? eloraFront(id) ?? campusCourtFront(id);
   if (unit) return unit;
   if (id === "PH" || id === "BM") return phoFront(id);
   const { x, z, angle, u } = shopDoors.find((d) => d.building === id);
@@ -66,7 +67,7 @@ export function shopFront(id) {
   };
 }
 export function shopAt(x, z) {
-  if (x > 600) return iconAt(x, z) ?? societyAt(x, z) ?? residenceAt(x, z) ?? eloraAt(x, z);
+  if (x > 600) return iconAt(x, z) ?? societyAt(x, z) ?? residenceAt(x, z) ?? eloraAt(x, z) ?? campusCourtAt(x, z);
   if (z >= 118 && x >= 538) return cornerAt(x,z);
   if (z > 72) return x > 479 ? courtAt(x, z) : westAt(x, z);
   if (x > 480) return marketAt(x, z);

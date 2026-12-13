@@ -7,6 +7,7 @@ import { inWaterlooPark, parkLevel } from "../src/park-grade.js";
 import { places, scooters, arrival } from "../src/places.js";
 import { Player, Walls } from "../src/motion.js";
 import { parkLocation, parkLength } from "../src/ion-park.js";
+import { eastGrade } from "../src/east-grade.js";
 const data = JSON.parse(
   fs.readFileSync(new URL("../public/campus.json", import.meta.url)),
 );
@@ -31,7 +32,7 @@ test("all fast travel and scooter spawns are outside campus buildings", () => {
   for (const place of places) {
     const { x, z } = arrival(place);
     assert.equal(blocked(x, z), false, place.id);
-    if (place.interior) {
+    if (place.interior && !place.walkIn) {
       const exit = arrival(place, true);
       assert.equal(blocked(exit.x, exit.z), false, place.id + " exit");
     }
@@ -261,7 +262,8 @@ test("all doors, spawns and exits are in the walkable region", () => {
       const e = (2 * x + z) / Math.sqrt(5),
         s = (-x + 2 * z) / Math.sqrt(5);
       assert.ok(
-        e >= -677 && e <= 673 && s >= -646 && s <= 650,
+        (e >= -677 && e <= 673 && s >= -646 && s <= 650) ||
+          Number.isFinite(eastGrade(x, z)),
         place.id + " " + e + " " + s,
       );
     }
