@@ -94,9 +94,9 @@ export const places = [
     lazeez.angle,
     "Lazeez Shawarma",
   ],
-  ["SCH", "South Campus Hall", 188, 338, 0],
+  ["SCH", "South Campus Hall", 183.097, 322.864, 0, "SCH · Main doors"],
   ["V1", "Village 1", -391, -241.21, 0],
-  ["HH", "Hagey Hall", 30, 432, 0],
+  ["HH", "Hagey Hall", 17.884, 431.567, -0.039],
   ["CIF", "Columbia Icefield", -95, -546.38, 0],
   ["ML", "Modern Languages", -9, 276.22, 0],
   ["EC5", "East Campus 5", 478, -298.43, 0],
@@ -128,6 +128,8 @@ export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
 byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
+byId.SCH.walkIn = [183.097, 320.193];
+byId.SCH.walkHeight = 1.02;
 byId.E2.walkIn = [264.435, 164.232];
 byId.E2.walkHeight = -1.68;
 byId.PHY.walkIn = [145.039, 130.65];
@@ -244,6 +246,8 @@ export function arrival(place, exit = false) {
       WF: [12.746, -0.109],
       ION: [15.025, 0.059, -2.994],
       E3: [11.27, -0.205],
+      SCH: [23.46, -0.165],
+      HH: [4.598, -0.068],
       E2: [12.36, -0.085],
       PHY: [9.86, -0.084],
       RCH: [6.58, -0.077],

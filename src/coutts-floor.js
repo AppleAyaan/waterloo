@@ -1,3 +1,4 @@
+import { planWalls } from "./plan-walk.js";
 import { couttsGrade } from "./coutts-grade.js";
 import { layers } from "./coutts-walls.js";
 
@@ -75,17 +76,7 @@ export const couttsDoors = [
 ];
 
 export function couttsWalls(walls) {
-  for (const [low, high, r, solid, chains] of layers) {
-    const layer = walls.between(low, high);
-    for (const path of chains) {
-      let a = couttsPoint(path[0], path[1]);
-      for (let i = 2; i < path.length; i += 2) {
-        const b = couttsPoint(path[i], path[i + 1]);
-        layer.add(a, b, r, !!solid);
-        a = b;
-      }
-    }
-  }
+  planWalls(walls, layers, couttsPoint);
 }
 function vestibule(u, d) {
   return u > -6.2 && u < -1.06 && d >= 18.72 && d <= 21.54;

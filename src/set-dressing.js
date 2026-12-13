@@ -1,5 +1,7 @@
 import { physicsBikePoses } from "./physics-court.js";
 import { physicsGrade } from "./physics-grade.js";
+import { southPlanting } from "./south-trees.js";
+import { southBays } from "./south-parking.js";
 import { terminalBays } from "./terminal-parking.js";
 import { lotBCars } from "./lot-b.js";
 import { bodyPaint, carFinish } from "./car-model.js";
@@ -409,7 +411,11 @@ export function dress(world, models) {
   terminalBays().forEach((p, i) =>
     vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
   );
+  southBays().forEach((p, i) =>
+    vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
+  );
   world.fleet.finish();
+  southPlanting(world, models[3], placeCopies);
 
   // Low clipped hedge against the stones. Its roots follow the slope
   // under the bike terrace, so the two ends sit at different heights.

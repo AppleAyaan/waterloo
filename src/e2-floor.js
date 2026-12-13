@@ -1,3 +1,4 @@
+import { planWalls } from "./plan-walk.js";
 import { onPlan } from "./plan.js";
 import { rooms, entries, aisleSeats } from "./e2-plan.js";
 import { layers } from "./e2-walls.js";
@@ -60,18 +61,7 @@ e2Doors.push({
   name: "E3 workshop passage",
 });
 export function e2Walls(walls) {
-  for (const [low, high, r, solid, chains] of layers) {
-    const layer = walls.between(low, high);
-    for (const path of chains)
-      for (let i = 2; i < path.length; i += 2) {
-        layer.add(
-          [path[i - 2], path[i - 1]],
-          [path[i], path[i + 1]],
-          r,
-          !!solid,
-        );
-      }
-  }
+  planWalls(walls, layers);
 }
 
 const passage = [

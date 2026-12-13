@@ -1,6 +1,9 @@
 import { courtOutline } from "./court-floor.js";
 import { coutts } from "./coutts.js";
 import { engineeringTwo } from "./e2.js";
+import { southGrade } from "./south-grade.js";
+import { southRing } from "./south-ring.js";
+import { southCampusHall } from "./sch.js";
 import { physics } from "./physics.js";
 import { courtShops } from "./court-shops";
 import { westOutline } from "./west-plaza-floor.js";
@@ -147,6 +150,8 @@ function landmark(b, p) {
     id === "LZ"
   )
     return;
+  // Keep the theatre doors level with the raised forecourt.
+  if(id==="HH")b=b.raised(southGrade(x,z));
   if (p.interior) {
     b.walls.add(
       [x - 2.1 * c + 0.3 * s, z + 2.1 * s + 0.3 * c],
@@ -189,8 +194,9 @@ function landmark(b, p) {
       );
     }
   }
-  const X = x + (id === "DC" ? 20 : 6) * s - 4 * c,
-    Z = z + 6 * c + (id === "DC" ? 6.6 : 4) * s;
+  const X = id==="HH" ? 11.637 : x + (id === "DC" ? 20 : 6) * s - 4 * c,
+    Z = id==="HH" ? 432.743 : z + 6 * c + (id === "DC" ? 6.6 : 4) * s;
+  if(id==="HH")b=b.raised(southGrade(X,Z)-b.datum);
   b.box(X, 1.52, Z, 1.2, 3.04, 0.22, 0x171819, a);
   b.walls.add([X, Z], [X, Z], 0.46);
   b.panel(X + 0.118 * s, 1.62, Z + 0.118 * c, 1.18, 2.8, a, (g, W, H) => {
@@ -244,7 +250,8 @@ export function architecture(b, data) {
     if (
       !code &&
       ((p[0][0] === 283.45 && p[0][1] === -66.94) ||
-        (p[0][0] === 320.69 && p[0][1] === -45.46))
+        (p[0][0] === 320.69 && p[0][1] === -45.46) ||
+        (p[0][0] === 153.63 && p[0][1] === 371.29))
     )
       continue;
     if (code === "B1" || code === "B2" || code === "LIB") continue;
@@ -284,6 +291,11 @@ export function architecture(b, data) {
       continue;
     }
     if (code === "AHS" || code === "LHI") continue;
+    if (code === "SCH") {
+      southCampusHall(b);
+      southRing(b);
+      continue;
+    }
     if (code === "E3") {
       // The lower labs have their own wall runs. The overpass outline
       // on the footprint is clear at street level.
@@ -322,7 +334,7 @@ export function architecture(b, data) {
       shell(
         b,
         p,
-        Math.min(+levels || { PAC: 3, SCH: 3, HH: 4 }[code] || 2, 19),
+        Math.min(+levels || { PAC: 3, HH: 4 }[code] || 2, 19),
         code,
         material,
         eastGrade(...p[0]) ?? 0,

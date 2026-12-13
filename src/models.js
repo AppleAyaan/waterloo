@@ -5,6 +5,8 @@ import { graphiteFloor } from "./woodbridge-finish";
 import { gatheringFinish } from "./gathering-finish";
 import { workshopVinyl } from "./workshop-vinyl";
 import { finishE2 } from "./e2-finish.js";
+import { finishSouthRing } from "./south-finish.js";
+import { finishSouthHall } from "./sch-finish.js";
 import { waterSurface } from "./water-surface.js";
 import { printedGlass } from "./engineering-glass";
 import { snackDisplay } from "./snack-display";
@@ -656,6 +658,8 @@ export async function loadModels(
         }
         if (code === "Gathering") gatheringFinish(o, name, textures);
         if (code === "E2") finishE2(o, name, textures);
+        if (code === "SCH") finishSouthHall(o, name, textures);
+        if (code === "SouthRing") finishSouthRing(o, name, textures);
         if (
           code === "Plaza" ||
           code === "PH" ||
@@ -678,6 +682,7 @@ export async function loadModels(
           "Skylight frit",
           "Engineering skylight",
         ].includes(name);
+        if (code === "SouthRing" && (name.startsWith("Gateway • ") || name==="Shelter vision")) o.castShadow=false;
         if ((code === "ION" || code === "ION-Park") && name === "Heated glazing") o.castShadow = false;
         o.receiveShadow = true;
         fixedBounds(o);

@@ -12,6 +12,7 @@ import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
 import { shopAt } from "./plaza-floor.js";
 import { engineeringCeiling, engineeringLocation, engineeringOutside } from "./engineering";
+import { schLocation } from "./sch-floor.js";
 import { furnitureDetail } from "./detail";
 import { trackOcclusion } from "./occlusion";
 import { installLibrary } from "./library";
@@ -42,6 +43,10 @@ import { earthHeadroom, earthLocation } from "./earth-floor";
 import { physicsLocation } from "./physics-floor";
 import { chemistryLabel, inTunnel, wellAt } from "./chemistry-floor";
 import { libraryCamera } from "./davis-view.js";
+import { southLocation } from "./h-grade.js";
+import { installSeagram } from "./seagram.js";
+import { installHGates } from "./h-gates.js";
+import { installSouthLift } from "./sch-lift.js";
 import { installDavisLift } from "./davis-lift.js";
 import { inDavis, davisLocation } from "./davis-floor";
 import { installMath } from "./math";
@@ -95,6 +100,7 @@ let network,
   mathHall,
   libraryHall,
   davisLift,
+  southLift,
   coffee,
   studentHall,
   athletics,
@@ -171,6 +177,11 @@ function sound() {
   );
   tone(588, 0.24);
 }
+function movingLift() {
+  if (southLift?.moving) return southLift;
+  if (davisLift?.moving) return davisLift;
+  if (libraryHall?.lift.moving) return libraryHall.lift;
+}
 function setScene(inside) {
   if (p.ion) {
     world.track.leave(p);
@@ -180,8 +191,7 @@ function setScene(inside) {
     network.flush?.();
     world.fleet.leave(p, true);
   }
-  libraryHall?.lift.cancel();
-  davisLift?.cancel();
+  movingLift()?.cancel();
   clearPads();
   if (active !== world) active.group.visible = false;
   interior = inside;
@@ -509,14 +519,13 @@ function proximity() {
     );
   } else if (p.car) {
     if (!p.car.entry) offer("Get out", getOutOfCar);
-  } else if (libraryHall?.lift.moving || davisLift?.moving) {
+  } else if (movingLift()) {
     // The lift owns the transition until the passenger clears the threshold.
   } else if (!interior && davisLift?.at(p)) {
     offer("Elevator to " + davisLift.at(p), () => davisLift.call(p, tone));
-  } else if (!interior && libraryHall?.lift.at(p)) {
-    offer("Use elevator", () =>
-      libraryHall.lift.call(p, open, button, close, tone),
-    );
+  } else if (!interior && (southLift?.at(p) || libraryHall?.lift.at(p))) {
+    const lift = southLift.at(p) ? southLift : libraryHall.lift;
+    offer("Use elevator", () => lift.call(p, open, button, close, tone));
   } else if (p.board) {
     if (p.state !== "mount" && p.state !== "dismount")
       offer("Get off", getOffLime);
@@ -562,6 +571,7 @@ function proximity() {
           continue;
         if (zone.balance && (dist > 1.85 || !inVestibule(p.x, p.z))) continue;
         if (zone.shop && shopAt(p.x, p.z) !== zone.building) continue;
+        if (zone.building === "SCH" && zone.room && schLocation(p.x,p.z,p.y) !== zone.room) continue;
         closest = dist;
         offer(zone.name, () =>
           zone.balance
@@ -655,7 +665,7 @@ function wave() {
   best?.greet();
 }
 function jump() {
-  if (p.ion || p.tap || davisLift.moving || libraryHall.lift.moving) return;
+  if (p.ion || p.tap || movingLift()) return;
   if (p.jump()) tone(200, 0.08, 0.03, "triangle");
 }
 let pressing = 0,
@@ -752,8 +762,7 @@ function punch() {
     panel.open ||
     p.ion ||
     p.tap ||
-    davisLift.moving ||
-    libraryHall.lift.moving ||
+    movingLift() ||
     !startGesture(p, "punch", nextHand)
   )
     return;
@@ -955,7 +964,7 @@ function view(dt, now) {
     yaw += delta(yaw, p.seated.target.angle + PI) * (1 - Math.exp(-5.55 * dt));
     pitch = damp(pitch, 0.165, 6, dt);
   }
-  const trip = libraryHall.lift.camera ?? davisLift.camera;
+  const trip = movingLift()?.camera;
   if (trip) {
     yaw += delta(yaw, trip.heading + PI) * (1 - Math.exp(-12 * dt));
     pitch = damp(pitch, 0.012, 12, dt);
@@ -975,6 +984,7 @@ function view(dt, now) {
         physicsLocation(p.x, p.z, p.y) ||
         earthLocation(p.x, p.z, p.y) ||
         chemistryLabel(p.x, p.z, p.y) ||
+        schLocation(p.x, p.z, p.y) ||
         engineeringLocation(p.x, p.z, p.y) ||
         inDavis(p.x, p.z, p.y) ||
         healthLocation(p.x, p.z, p.y) ||
@@ -1026,6 +1036,8 @@ function view(dt, now) {
     (shopAt(p.x, p.z) || shopAt(camera.position.x, camera.position.z))
   )
     camera.position.y = Math.min(camera.position.y, p.y + 2.161);
+  if (!interior && schLocation(p.x, p.z, p.y))
+    camera.position.y = Math.min(camera.position.y, p.y + 2.387);
   if (!interior && engineeringLocation(p.x, p.z, p.y)) {
     const cam = camera.position;
     cam.y = Math.min(
@@ -1089,7 +1101,7 @@ function view(dt, now) {
       ? p.y + 1.42 + 0.132 * trip.inside
       : Math.min(camera.position.y, limit);
   }
-  if (davisLift.camera) camera.position.y = p.y + 1.42 + 0.132 * trip.inside;
+  if (trip) camera.position.y = p.y + 1.42 + 0.132 * trip.inside;
   if (trip && trip.inside > 0.01) {
     const g = trip.inside;
     camera.lookAt(p.x - g * sin, ty + 0.623 * g, p.z - g * cos);
@@ -1220,9 +1232,7 @@ function hud() {
     interior?.interior ||
     world.track.label(p) ||
     byId[shopAt(p.x, p.z)]?.name ||
-    (davisLift.moving && "Elevator to " + davisLift.destination) ||
-    (libraryHall.lift.moving &&
-      "Elevator to " + libraryHall.lift.destination) ||
+    (movingLift() && "Elevator to " + movingLift().destination) ||
     libraryLocation(p.x, p.z, p.y) ||
     pacLocation(p.x, p.z, p.y) ||
     studentLocation(p.x, p.z, p.y) ||
@@ -1237,6 +1247,8 @@ function hud() {
     healthLocation(p.x, p.z, p.y) ||
     fedLocation(p.x, p.z) ||
     engineeringLocation(p.x, p.z, p.y) ||
+    schLocation(p.x, p.z, p.y) ||
+    southLocation(p.x,p.z) ||
     engineeringOutside(p.x, p.z) ||
     lotBLocation(p.x, p.z) ||
     gatheringName(p.x, p.z) ||
@@ -1255,8 +1267,7 @@ function hud() {
     p.ion ||
     p.board ||
     p.seated ||
-    libraryHall.lift.moving ||
-    davisLift.moving
+    movingLift()
   );
   $("run").textContent = p.board || p.car ? "Brake" : "Run";
   $("run").hidden = !!(interior || p.ion);
@@ -1316,9 +1327,9 @@ function frame(now) {
       doors.step(p, fixed, network.peers);
       athletics.step(p, fixed);
     }
+    const lift = movingLift();
     if (p.ion) world.track.step(p, fixed, input, yaw);
-    else if (libraryHall.lift.moving) libraryHall.lift.advance(p, fixed);
-    else if (davisLift.moving) davisLift.advance(p, fixed);
+    else if (lift) lift.advance(p, fixed);
     else if (p.tap) advanceTap(p, fixed, groundY, acceptPass);
     else if (p.seated?.kind === "campus") advanceSeat(p, fixed, input);
     else if (p.car) world.fleet.step(p, input, fixed);
@@ -1368,6 +1379,8 @@ function frame(now) {
     athletics.update(p);
     recreationStaff(p, dt);
     doors.flush(p);
+    world.hGates(p, dt, network.peers);
+    world.seagram(p, network.clock());
     walkers(dt, p);
     flock(dt, p);
   }
@@ -1519,6 +1532,9 @@ async function init() {
   );
   libraryHall = installLibrary(world);
   davisLift = installDavisLift(world);
+  southLift = installSouthLift(world);
+  world.hGates = installHGates(world);
+  world.seagram = installSeagram(world);
   studentHall = installStudent(world);
   athletics = installPAC(world);
   doors = installDoors(world);

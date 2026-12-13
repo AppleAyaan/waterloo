@@ -855,12 +855,18 @@ export const outlets = {
   SCH: [
     tim,
     gear,
-    dine(
+    shop(
       "South Side Marketplace",
+      "kitchen",
       "1c282d",
       "f5cf6b",
-      "Noodle bowl",
-      "Flatbread",
+      [
+        ["Pizza slice", 4],
+        ["Shawarma wrap", 8],
+        ["Pasta bowl", 9],
+        ["Noodle bowl", 10],
+        ["Iced tea", 2],
+      ],
       "Marketplace",
     ),
   ],

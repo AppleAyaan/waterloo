@@ -1,0 +1,176 @@
+import { surveySurface } from "./survey-surface.js";
+import { hageyBank } from "./hagey-bank.js";
+import { besideH, hGrade, hGround } from "./h-grade.js";
+import { xStations, sections } from "./south-stations.js";
+
+// Keep the Hagey side separate, so the flat triangles north of the
+// service drive cannot cover the neighbouring Arts and Environment work.
+const joint = xStations.indexOf(77.64);
+const southBank = surveySurface(
+  xStations.slice(joint),
+  sections.map(([z, ...row]) => [z, ...row.slice(joint)]),
+);
+const lotH = surveySurface(
+  xStations.slice(0, joint + 1),
+  sections.filter(([z]) => z >= 400.36).map((row) => row.slice(0, joint + 2)),
+);
+export const westRingX = xStations[0];
+export const westRingStations = sections
+  .filter(([z]) => z >= 446.34)
+  .map(([z, h]) => [z, h]);
+// Blend the west bend back to the original grade pending the next
+// Ring section. Both end rows of this transition are at ground zero.
+const bend = surveySurface(
+  [-59.37, -39.5, -21.5, westRingX],
+  westRingStations.map(([z, h]) => [z, 0, h * 0.51, h * 0.91, h]),
+);
+export const southBanks = [southBank, lotH, bend];
+export const southCut = [
+  ...southBank.cut.slice(0, 3),
+  bend.cut[3],
+  bend.cut[0],
+  bend.cut[1],
+  lotH.cut[0],
+  lotH.cut[1],
+];
+const westStairs = hageyBank(lotH, true);
+const eastStairs = hageyBank(southBank, false);
+// The ends of the retaining wall are also survey break points. At the
+// stairs the lawn and walk are over two metres apart at the same x,z.
+// Sample the apron from its outer lip instead of stretching turf over it.
+const wallX = 181.791,
+  wallZ = 341.485;
+const wallRun = Math.hypot(10.065, 12.645);
+const dx = -10.065 / wallRun,
+  dz = 12.645 / wallRun;
+const depth = 5.25;
+function onApron(k, d) {
+  return [wallX + dx * k + dz * d, wallZ + dz * k - dx * d];
+}
+const apron = [
+  onApron(0, 0),
+  onApron(wallRun, 0),
+  onApron(wallRun, depth),
+  onApron(0, depth),
+];
+function lowerCourt(x, z) {
+  const k = (x - wallX) * dx + (z - wallZ) * dz;
+  const d = (x - wallX) * dz - (z - wallZ) * dx;
+  if (k < 0 || k > wallRun || d < 0 || d > depth) return;
+  const toe = -2.926 - 0.002 * k;
+  const low =
+    toe + ((southBank.height(...onApron(k, depth)) - toe) * d) / depth;
+  const fraction = Math.min(1, k / 0.16, (wallRun - k) / 1.67);
+  return fraction * low + (1 - fraction) * southBank.height(x, z);
+}
+export function southGrade(x, z) {
+  if (z < 256.08 || x > 396) return;
+  if (x >= 171.72 && x <= 185.91 && z >= 341.48 && z <= 357.41) {
+    const walk = lowerCourt(x, z);
+    if (walk !== undefined) return walk;
+  }
+  if (z > 409 && z < 521 && x < 104) {
+    const y = (x < 77.64 ? westStairs : eastStairs).height(x, z);
+    if (y !== undefined) return y;
+  }
+  return (
+    (z >= 360 && z <= 580 && x >= 0 && x <= 225 ? hGrade(x, z) : undefined) ??
+    southBank.height(x, z) ??
+    lotH.height(x, z) ??
+    bend.height(x, z)
+  );
+}
+
+// Inside this rectangle the entrances, ramps, lanes and kerbs have their
+// own outlines. Keep the old map lines up to the edges beyond the junctions.
+export const gatewayCuts = [
+  [107.36, 256.08, 260.47, 437.34],
+  [77.64, 355.72, 107.36, 400.36],
+  [260.47, 358.995, 285.053, 437.34],
+  [285.053, 358.995, 300.11, 390.25],
+].map(([x, z, u, v]) => [
+  [x, z],
+  [u, z],
+  [u, v],
+  [x, v],
+]);
+
+// South of Hagey the outside edge follows University Avenue. A straight
+// east/west cut would slice through both carriageways and the H lot bays.
+export const avenueCut = [
+  ([x]) => x - westRingX,
+  ([x]) => 260.47 - x,
+  ([, z]) => z - 400.36,
+  ([, z]) => 592 - z,
+  ([x, z]) => 656 - 0.925 * x - z,
+];
+export function atGateway(x, z) {
+  if (z < 256.08 || z > 592 || x < westRingX || x > 300.11) return false;
+  return (
+    (x <= 260.47 && z >= 400.36 && z + 0.925 * x <= 656) ||
+    gatewayCuts.some(
+      ([[l, n], , [r, s]]) => x >= l && x <= r && z >= n && z <= s,
+    )
+  );
+}
+
+export function southGround(b, t) {
+  // Do not lay the hillside through the lower storey or through the
+  // raised flats behind the milky north lights. The Arts tunnel has
+  // its own ceiling under the turf on the west.
+  const hall = [
+    [151.406, 280.756],
+    [153.536, 280.756],
+    [153.536, 278.622],
+    [158.108, 278.622],
+    [158.108, 280.756],
+    [160.548, 280.756],
+    [160.548, 278.622],
+    [165.118, 278.622],
+    [165.118, 280.756],
+    [167.557, 280.756],
+    [167.557, 278.622],
+    [172.129, 278.622],
+    [172.129, 280.756],
+    [174.567, 280.756],
+    [174.567, 278.622],
+    [179.445, 278.622],
+    [179.445, 292.576],
+    [195.611, 292.576],
+    [195.611, 301.801],
+    [214.465, 301.801],
+    [214.465, 327.651],
+    [195.726, 327.651],
+    [195.726, 329.604],
+    [188.58, 329.604],
+    [188.58, 327.623],
+    [186.472, 327.623],
+    [186.472, 329.627],
+    [181.578, 329.627],
+    [181.578, 336.801],
+    [165.489, 336.801],
+    [165.489, 322.518],
+    [153.537, 322.518],
+    [153.537, 320.647],
+    [151.104, 320.647],
+    [151.104, 308.633],
+    [153.537, 308.633],
+    [153.537, 306.677],
+    [158.412, 306.677],
+    [158.412, 294.49],
+    [153.54, 294.49],
+    [153.54, 292.37],
+    [151.406, 292.37],
+  ];
+  for (const bank of southBanks) {
+    const outline = bank === bend ? bank.cut : besideH(bank.cut, bank === lotH);
+    const holes =
+      bank === southBank
+        ? [hall, apron, ...eastStairs.cuts]
+        : bank === lotH
+          ? westStairs.cuts
+          : [];
+    bank.draw(b, outline, t.grass, holes, -0.018);
+  }
+  hGround(b, t.grass);
+}

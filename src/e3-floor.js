@@ -1,3 +1,4 @@
+import { planWalls, stairHeight } from "./plan-walk.js";
 import { flight, stairEdges } from "./levels.js";
 import { onPlan } from "./plan.js";
 import { roomSeats } from "./room-seats.js";
@@ -49,31 +50,6 @@ export const e3Doors = entries.map(([id, x, z, y, angle, width, usage]) => ({
   width,
 }));
 
-// 1846, 2152 and both G2N cores have stacked flights. At a turn choose
-// the closest tread in height, including the intermediate landings.
-function stairHeight(x, z, h) {
-  let step,
-    closest = Infinity;
-  for (const stair of stairs) {
-    const y = stair.tread(x, z);
-    if (y === undefined) continue;
-    const gap = Math.abs(h - y);
-    if (gap < closest) {
-      closest = gap;
-      step = y;
-    }
-  }
-  for (const [x0, z0, x1, z1, y] of landings) {
-    if (x < x0 || x > x1 || z < z0 || z > z1) continue;
-    const gap = Math.abs(h - y);
-    if (gap < closest) {
-      closest = gap;
-      step = y;
-    }
-  }
-  return step;
-}
-
 // The north addition has floors 01, 03 and 04. Door 1162 rises from
 // the taxi level to the older workshops on 02.
 function northLevel(x, z, h) {
@@ -90,7 +66,7 @@ function northLevel(x, z, h) {
         ? upper
         : fourth;
   if (storey === taxiLevel && x < (z < -5.921 ? 263.392 : 262.059)) return;
-  const step = stairHeight(x, z, h);
+  const step = stairHeight(stairs, landings, x, z, h);
   if (step !== undefined && Math.abs(step - storey) > 0.001) return step;
   if (storey === upper && onPlan(x, z, upperRun)) return;
   return storey;
@@ -113,7 +89,7 @@ export function e3Level(x, z, h = 0) {
     z <= 107.218 &&
     (z < 104.03 ? x >= 286.53 && x <= 289.58 : x >= 286.325 && x <= 293.32);
   if (!weef && !onPlan(x, z, floorPlate[0])) return;
-  const step = stairHeight(x, z, h);
+  const step = stairHeight(stairs, landings, x, z, h);
   if (step !== undefined) return step;
   if (weef || (x >= 286.53 && x <= 304.11 && z >= 84.22 && z <= 99.76)) {
     if (h < (court + lower) * 0.5) return court;
@@ -149,17 +125,6 @@ export function e3Location(x, z, h) {
 }
 
 export function e3Walls(walls) {
-  for (const [low, high, r, solid, chains] of layers) {
-    const layer = walls.between(low, high);
-    for (const path of chains)
-      for (let i = 2; i < path.length; i += 2) {
-        layer.add(
-          [path[i - 2], path[i - 1]],
-          [path[i], path[i + 1]],
-          r,
-          !!solid,
-        );
-      }
-  }
+  planWalls(walls, layers);
   for (const stair of stairs) stairEdges(walls, stair);
 }

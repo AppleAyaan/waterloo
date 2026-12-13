@@ -2,6 +2,8 @@ import { eastGrade } from "./east-grade.js";
 import { couttsLevel } from "./coutts-floor.js";
 import { e2Level } from "./e2-floor.js";
 import { e3Level } from "./e3-floor.js";
+import { schLevel } from "./sch-floor.js";
+import { southGrade } from "./south-grade.js";
 import { physicsLevel } from "./physics-floor.js";
 import { parkBoundary, parkHeight } from "./ion-park.js";
 import { serviceGrade, taxiGrade } from "./service-grade.js";
@@ -674,6 +676,10 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  const south = schLevel(x, z, height);
+  if (south !== undefined) return south;
+  const slope = southGrade(x, z);
+  if (slope !== undefined) return slope;
   const workshops = e3Level(x, z, height);
   if (workshops !== undefined) return workshops;
   const phy = physicsLevel(x, z, height);

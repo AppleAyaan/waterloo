@@ -1,6 +1,7 @@
 import { alleyCut } from "./plaza-grade.js";
 import { engineeringCuts, e2Limit } from "./e2-grade.js";
 import { physicsCut } from "./physics-grade.js";
+import { atGateway, avenueCut, gatewayCuts, southBanks, southGrade } from "./south-grade.js";
 import { phoOutline } from "./pho-floor.js";
 import {
   eastGrade,
@@ -20,7 +21,7 @@ import {
   scienceGrade,
 } from "./earth-grade.js";
 
-const surveyedCourts = [...engineeringCuts, physicsCut];
+const surveyedCourts = [...engineeringCuts, physicsCut, ...gatewayCuts];
 // Clip each paving triangle on a surveyed grade break. Keeping the same
 // breaklines in both surfaces prevents the paths vanishing into the hill.
 function halves(ring, offset) {
@@ -185,6 +186,18 @@ export function drape(b, points, h, m, cut, clipped = false) {
       return;
     }
   }
+  if (maxZ > 400.36 && minZ < 592 && avenueCut.every(f=>points.some(p=>f(p)>1e-7))) {
+    for(const patch of outside(points,avenueCut)) drape(b,patch,h,m,undefined,clipped);
+    return;
+  }
+  for (const bank of southBanks) {
+    const [[sw, sn], , [se, ss]] = bank.cut;
+    if (maxX <= sw + 1e-7 || maxZ <= sn + 1e-7 || minX >= se - 1e-7 || minZ >= ss - 1e-7) continue;
+    bank.draw(b, points, m, [], h);
+    for (const patch of outsideCut(points, bank.cut))
+      drape(b, patch, h, m, undefined, clipped);
+    return;
+  }
   if (
     !clipped &&
     across &&
@@ -319,11 +332,14 @@ export function drape(b, points, h, m, cut, clipped = false) {
 // Subdivide curbs and painted lines where the lane changes slope.
 // A single horizontal box would disappear into the uphill pavement.
 export function roadLine(b, a, c, y, w, h, colour) {
+  const south = southGrade(...a) !== undefined || southGrade(...c) !== undefined;
+  if (south && atGateway(...a) && atGateway(...c)) return;
   if (
+    !south && (
     Math.max(a[0], c[0]) < eastCut[0][0] ||
     Math.min(a[0], c[0]) > eastCut[2][0] ||
     Math.min(a[1], c[1]) > eastCut[2][1] ||
-    Math.max(a[1], c[1]) < eastCut[0][1]
+    Math.max(a[1], c[1]) < eastCut[0][1])
   ) {
     b.line(a, c, y, w, h, colour);
     return;
@@ -333,15 +349,16 @@ export function roadLine(b, a, c, y, w, h, colour) {
     len = Math.hypot(dx, dz);
   const mx = (a[0] + c[0]) / 2,
     mz = (a[1] + c[1]) / 2;
-  const l = eastGrade(...a) ?? 0,
-    r = eastGrade(...c) ?? 0;
+  const grade = south ? southGrade : eastGrade;
+  const l = grade(...a) ?? 0, r = grade(...c) ?? 0;
   if (
     len > 8 ||
-    (len > 0.15 && Math.abs((eastGrade(mx, mz) ?? 0) - (l + r) / 2) > 0.004)
+    (south && len > 0.08 && atGateway(...a) !== atGateway(...c)) ||
+    (len > 0.15 && Math.abs((grade(mx, mz) ?? 0) - (l + r) / 2) > 0.004)
   ) {
     roadLine(b, a, [mx, mz], y, w, h, colour);
     roadLine(b, [mx, mz], c, y, w, h, colour);
-  } else
+  } else if (!south || !atGateway(mx,mz))
     b.box(
       mx,
       y + (l + r) / 2,

@@ -1,4 +1,6 @@
 import { sitePath } from "./m4-site.js";
+import { southTrees } from "./south-trees.js";
+import { atGateway, southCut, southGrade, southGround } from "./south-grade.js";
 import { couttsGrade, couttsGround } from "./coutts-grade.js";
 import { e2Ground, e2Grade, joinEngineering } from "./e2-grade.js";
 import { physicsYard } from "./physics-court.js";
@@ -327,6 +329,7 @@ function fillet(a, b, w) {
 }
 function bench(b, x, z) {
   const y =
+    southGrade(x, z) ??
     physicsGrade(x, z) ??
     e2Grade(x, z) ??
     couttsGrade(x, z) ??
@@ -376,6 +379,7 @@ export function outdoors(data) {
       ...studentCuts,
       pacCut,
       hillCut,
+      southCut,
       lowerCut,
       ...davisCuts,
       ...lectureCuts,
@@ -389,6 +393,7 @@ export function outdoors(data) {
     ],
   );
   eastBank(b);
+  southGround(b, tx);
   e2Ground(b, tx, data);
   physicsGround(b, tx);
   physicsYard(b, data);
@@ -429,11 +434,13 @@ export function outdoors(data) {
   }
   libraryGarden(data);
   for (const [x, z] of data.benches) {
+    if (atGateway(x,z)) continue;
     // The Rock Garden seats follow the diagonal paths and pergola.
     if (x > 46 && x < 82 && z > -50 && z < 0) continue;
     bench(b, x, z);
   }
   for (const [x, z] of data.lights) {
+    if (atGateway(x,z)) continue;
     if (terminalLight(x, z)) continue;
     // Ring Road's crook lamps sit behind the galvanized panels.
     if (
@@ -453,7 +460,7 @@ export function outdoors(data) {
       (x === 454.53 && z === 138.13)
     )
       continue;
-    const grade = physicsGrade(x, z) ?? e2Grade(x, z) ?? pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
+    const grade = southGrade(x,z) ?? physicsGrade(x, z) ?? e2Grade(x, z) ?? pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
     b.pole(x, grade + 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, grade + 5.1, z, 0.53, 0.23, 0xfdf5d4);
     b.pole(x, grade + 5.24, z, 0.71, 0.085, 0x273033);
@@ -498,6 +505,7 @@ export function outdoors(data) {
       (scienceGrade(x, z) ?? eastGrade(x, z) ?? 0) + 0.041,
     );
   }
+  southTrees(data);
   trailEntrance(b, data);
   architecture(b, data);
   const track = train(b, data);
@@ -550,7 +558,8 @@ export function forest(world, data, models) {
         x,
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
-          : (physicsGrade(x, z) ??
+          : (southGrade(x,z) ??
+              physicsGrade(x, z) ??
               e2Grade(x, z) ??
               couttsGrade(x, z) ??
               pacGrade(x, z) ??

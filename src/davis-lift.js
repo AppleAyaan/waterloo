@@ -3,8 +3,7 @@
 import { Build, PI, textures as t } from "./build";
 import { basement, liftCut } from "./davis-basement-floor.js";
 import { decks } from "./davis-floor.js";
-import { trip } from "./lift-trip.js";
-import { delta, Player } from "./motion.js";
+import { trip, walkPassenger } from "./lift-trip.js";
 
 const x = 225.284,
   z = -91.306,
@@ -461,20 +460,7 @@ export function installDavisLift(world) {
     // Rotate the common lift ride from the east-facing Porter lift to
     // this north-facing landing, including the passenger's turn inside.
     a.heading += PI / 2;
-    const nx = x + a.v,
-      nz = z - a.u;
-    p.vx = (nx - p.x) / dt;
-    p.vz = (nz - p.z) / dt;
-    p.x = nx;
-    p.z = nz;
-    p.y = a.y;
-    p.speed = Math.hypot(p.vx, p.vz);
-    p.stride += (p.speed * dt) / Player.strideLength(p.speed);
-    p.time += dt;
-    p.boost = Math.max(0, p.boost - dt);
-    const focus = p.speed > 0.22 ? Math.atan2(p.vx, p.vz) : a.heading;
-    p.angle += delta(p.angle, focus) * (1 - Math.exp(-dt * 12));
-    p.change(p.speed > 0.08 ? "walk" : "idle");
+    walkPassenger(p, dt, x + a.v, z - a.u, a);
     s.camera = a;
     if (time >= s.path.duration) cancel();
   }
