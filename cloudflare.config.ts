@@ -3,7 +3,10 @@ import { defineConfig, exports } from "cf/config";
 export default defineConfig({
   worker: {
     entrypoint,
-    exports: { CampusRoom: exports.durableObject({ storage: "sqlite" }) },
+    exports: {
+      CampusRoom: exports.durableObject({ storage: "sqlite" }),
+      Profile: exports.durableObject({ storage: "sqlite" }),
+    },
     name: "waterloo",
     compatibilityDate: "2026-12-11",
     domains: ["waterloo.hanzpo.com"],

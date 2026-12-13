@@ -123,6 +123,12 @@ Play joins the public campus by default. To play privately, open Pause → Creat
 
 Each invite connects to a separate Cloudflare Durable Object over WebSockets. The room relays position, floor, movement, waves and scooter poses, and provides a common clock for the ION. Avatars are visible to each other in the same space. Shopping, cash, parked scooters and ambient characters remain local. Each client controls its own movement. The server checks packet bounds and rate, without simulating physics or competitive play. No external account or voice chat is required.
 
+## Accounts
+
+Signing in is optional. Pause → Sign in with Google, or the link under Play, goes through auth.hanzpo.com. A signed-in player's display name, character and cash are kept in a `Profile` Durable Object keyed by their Google account, so they return on any device. Pause → Edit character changes the name and look at any time. Saved cash can only grow at about the rate the game pays out.
+
+To act as a signed-in player on localhost, give the Worker a `DEV_EMAIL` value.
+
 ## Campus art
 
 See the [before and after gallery](docs/views.md) and [visual reference study](public/credits.md#visual-reference-study). The main landmarks use separate architectural models over the mapped campus. Building surfaces combine colour, ambient occlusion, roughness and tangent-space normals. A window shader adds interior depth to secondary façades.

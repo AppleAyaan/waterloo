@@ -168,7 +168,7 @@ function footPlacement(bones, p, floor) {
 // Motion capture from Quaternius' Universal Animation Library, retargeted by
 // scripts/moves.mjs. Each gesture maps action time to clip time through
 // [action, clip] pairs so the fist, palm or bread leaves at the contact beat.
-const moveLength = {
+export const moveLength = {
   jump_start: 1.33,
   jump_air: 2.5,
   jump_land: 1.27,

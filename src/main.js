@@ -6,6 +6,8 @@ import { roadTraffic } from "./traffic.js";
 import { actorLibrary, loadRig } from "./actor-library.js";
 import { loadMoves } from "./moves.js";
 import { savedProfile, saveProfile } from "./appearance.js";
+import { accountSaver, loadAccount, signInUrl } from "./account.js";
+import { moveLength } from "./pose.js";
 import { startScreen } from "./start.js";
 import { inDetailRange, mobileGraphics, surfaceScale } from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
@@ -129,7 +131,25 @@ let yaw,
   px = 1,
   action = null,
   shownAction,
-  money = 25;
+  money = 25,
+  myName = "",
+  signedIn = null,
+  studioCast,
+  respawning = false;
+const accountLoad = loadAccount();
+const store = accountSaver((saved) => {
+  if (saved.money < money - 0.001) {
+    money = saved.money;
+    $("cash").textContent = "$" + money.toFixed(2);
+  }
+});
+function remember(now = false) {
+  if (signedIn) store({ name: myName, look: p.appearance, money }, now);
+}
+function cash() {
+  $("cash").textContent = "$" + money.toFixed(2);
+  remember();
+}
 const keys = new Set(),
   stick = { x: 0, y: 0 },
   look = { x: 0, y: 0 },
@@ -339,6 +359,21 @@ function pause() {
       close();
     });
   network.menu(button);
+  button("Edit character", editCharacter);
+  if (signedIn) {
+    const who = document.createElement("p");
+    who.className = "account";
+    who.textContent = "Signed in as " + signedIn;
+    panel.append(who);
+    button("Sign out", () => {
+      remember(true);
+      location.href = "/.auth/logout";
+    });
+  } else
+    button("Sign in with Google", () => {
+      sessionStorage.setItem("guestMoney", String(money));
+      location.href = signInUrl();
+    });
   button("Back to Davis Centre", () => {
     travel(byId.DC);
     close();
@@ -371,7 +406,7 @@ function buy() {
       for (const lines of [0, 2, 4, 8, 12])
         button(lines ? lines + " lines" : "No hot sauce", () => {
           money -= cost;
-          $("cash").textContent = "$" + money.toFixed(2);
+          cash();
           p.boost = 90;
           close();
           tone(830, 0.25);
@@ -410,7 +445,7 @@ function order(store) {
         return;
       }
       money -= cost;
-      $("cash").textContent = "$" + money.toFixed(2);
+      cash();
       if (store.kind !== "retail") p.boost = 60;
       if (bread) p.bread = (p.bread || 0) + bread;
       notify(
@@ -423,6 +458,38 @@ function order(store) {
       tone(820, 0.24);
     });
   button("Leave", close);
+}
+function editCharacter() {
+  close();
+  choosing = startScreen(
+    { name: myName, look: p.appearance },
+    { renderer, cast: studioCast, avatar, pose },
+    (name, look) => {
+      choosing = null;
+      choose(name, look);
+      remember(true);
+    },
+    { editing: true },
+  );
+}
+function choose(name, look) {
+  saveProfile(name, look);
+  p.appearance = look;
+  if (name !== myName && myName) network.rename(name);
+  myName = name;
+}
+function respawn() {
+  const { down, state, time, health } = p;
+  setScene(null);
+  const spawn = firstArrival();
+  yaw = spawn.yaw;
+  pitch = 0.022;
+  p.place(spawn.x, spawn.z, yaw + PI);
+  world.walls.resolve(p, 0.33);
+  Object.assign(p, { down, state, time, health });
+  ui = -100;
+  proximity();
+  hud();
 }
 function interact() {
   if (!panel.open && action) {
@@ -441,7 +508,7 @@ function study(id, name) {
   }
   studied.set(id, performance.now());
   money += 5;
-  $("cash").textContent = "$" + money.toFixed(2);
+  cash();
   tone(627, 0.3);
   notify("You studied and earned $5");
 }
@@ -1352,6 +1419,11 @@ function frame(now) {
     acc -= fixed;
   }
   if (p.ion) world.track.sync(p);
+  if (!p.down) respawning = false;
+  else if (!respawning && p.down <= moveLength.get_up) {
+    respawning = true;
+    respawn();
+  }
   if (!p.ion && !p.car && !p.board && !p.seated) separate(dt);
   health();
   if (p.car) world.fleet.sync(p.car);
@@ -1492,6 +1564,18 @@ async function init() {
     });
   const spawn = firstArrival();
   const profile = savedProfile();
+  const saved = await accountLoad;
+  if (saved.signedIn) {
+    signedIn = saved.email;
+    const guest = Number(sessionStorage.getItem("guestMoney"));
+    sessionStorage.removeItem("guestMoney");
+    if (saved.profile) {
+      if (saved.profile.name) profile.name = saved.profile.name;
+      if (saved.profile.look !== null) profile.look = saved.profile.look;
+      money = saved.profile.money;
+    } else if (Number.isFinite(guest) && guest > 0) money = guest;
+    $("cash").textContent = "$" + money.toFixed(2);
+  }
   p.appearance = profile.look;
   const [geo, campus, rig, moves, portrait, lime, ...trees] = await Promise.all([
     fetch(asset("/campus.json")).then((r) => r.json()),
@@ -1589,6 +1673,7 @@ async function init() {
   );
   $("party").onclick = pause;
   avatar = cast.make(p.appearance, true);
+  studioCast = cast;
   pose = human(scene, avatar, p, scooters, camera);
   wash = bounce(scene);
   cast.bind(wash.register);
@@ -1607,7 +1692,7 @@ async function init() {
     balance: () => money,
     pay: (cost) => {
       money -= cost;
-      $("cash").textContent = "$" + money.toFixed(2);
+      cash();
     },
     light: wash.register,
   });
@@ -1654,8 +1739,8 @@ async function init() {
     profile,
     { renderer, cast, avatar, pose },
     (name, look) => {
-      saveProfile(name, look);
-      p.appearance = look;
+      choose(name, look);
+      remember(true);
       walkers = crowd(
         world.group,
         cast,
@@ -1675,6 +1760,7 @@ async function init() {
       network.join(name);
       help("walk");
     },
+    { signIn: signedIn ? null : signInUrl },
   );
   if (import.meta.env.DEV)
     window.debugGame = {

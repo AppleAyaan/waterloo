@@ -462,6 +462,13 @@ export function multiplayer(
     const key = new URLSearchParams(location.hash.slice(1)).get("room");
     return roomKey.test(key) ? key : "";
   };
+  function rename(name) {
+    self = cleanName(name) || self;
+    if (socket) {
+      disconnect();
+      connect();
+    }
+  }
   function join(name) {
     self = cleanName(name) || self;
     if (!room) select(invite());
@@ -476,6 +483,7 @@ export function multiplayer(
   });
   return {
     join,
+    rename,
     tick,
     peers,
     everyone: {
