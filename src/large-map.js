@@ -36,7 +36,6 @@ export function openAtlas(
           <button aria-label="Show my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 0v4m0 16v4M0 12h4m16 0h4"/></svg></button>
         </div>
         <span class="map-scale"></span>
-        <button id="findLime">Nearest Lime</button>
       </section>
       <div id="list" aria-label="Destinations"></div>
     </div>
@@ -182,14 +181,6 @@ export function openAtlas(
         best = d;
       }
     }
-    if (view.scale > 0.26)
-      for (const stop of scooters) {
-        const d = distance(stop, at) * view.scale;
-        if (stop !== player.board && d < Math.min(10, best)) {
-          best = d;
-          p = { ...stop, name: "Lime scooter", id: "Lime", pin: true };
-        }
-      }
     choose(
       p ?? { x, z, id: "Pin", name: "Custom waypoint", pin: true },
       false,
@@ -208,21 +199,6 @@ export function openAtlas(
   self.onclick = () => {
     view.fit(here.x, here.z, 453, 453);
     custom();
-  };
-  $("#findLime").onclick = () => {
-    const near = scooters.reduce(
-      (a, b) =>
-        b === player.board || (a && distance(a, here) <= distance(b, here))
-          ? a
-          : b,
-      null,
-    );
-    if (!near) return;
-    clear();
-    const span = Math.max(125, 1.62 * distance(here, near));
-    view.fit((near.x + here.x) / 2, (near.z + here.z) / 2, span, span);
-    custom();
-    choose({ ...near, id: "Lime", name: "Lime scooter", pin: true });
   };
   const defaults = { Campus: "DC", Park: "WP", Plaza: "LZ", Area: "SL" };
   for (const b of tabs)
