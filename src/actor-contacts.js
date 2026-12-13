@@ -1,3 +1,4 @@
+import { tapPhase, tapWeight } from "./ion-fare.js";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { maxSteer, seatLayout, steeringRotation } from "./car-layout.js";
 import { gestureTiming } from "./gesture-timing.js";
@@ -154,6 +155,39 @@ export function actorContacts(bones, { aim, reach }, rotate) {
       leg.knee.getWorldQuaternion(parent);
       leg.foot.quaternion.copy(parent.invert().multiply(leg.soleRotation));
     }
+  }
+
+  // Card long edge follows the fingers. At contact its broad face is
+  // parallel to the metal reader or upright vending-machine display.
+  function tap(p) {
+    const phase = tapPhase(p.tap);
+    const w = tapWeight(phase);
+    if (!w) return;
+    const arm = limbs[0];
+    const r = p.tap.reader;
+    const sx = Math.cos(p.angle),
+      sz = Math.sin(p.angle);
+    const dx = r.x - p.x,
+      dz = r.z - p.z;
+    rotate(bones.spine, (r.machine ? 0.045 : 0.158) * w, 0.17 * w, 0);
+    rotate(bones.chest, 0.034 * w, 0.116 * w, 0);
+    rotate(bones.neck, (r.machine ? 0.06 : 0.166) * w, -0.18 * w, 0);
+    rotate(arm.shoulder, 0, 0.129 * w, -0.081 * w);
+    y.set(0, r.machine ? 1 : 0.71, r.machine ? 0 : 1).normalize();
+    z.set(1, 0, 0);
+    x.crossVectors(y, z);
+    target
+      .set(sx * dx - sz * dz, r.y - p.y, sz * dx + sx * dz)
+      .addScaledVector(y, -0.146)
+      .addScaledVector(x, 0.052);
+    // Lead with the elbow as the card comes out of the pocket, then
+    // lower it by the last three centimetres onto the pad.
+    target.y += Math.sin(w * Math.PI) * 0.142;
+    target.x -= (1 - w) * 0.079;
+    pole.set(-0.55, -1, -0.27);
+    reach(arm.arm, arm.elbow, arm.wrist, target, pole, w);
+    orientHand(arm, w);
+    closeHand(arm, w * 0.179);
   }
 
   function gesture(p) {
@@ -338,5 +372,5 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     }
   }
 
-  return { gesture, sit, beforeSample, afterSample };
+  return { gesture, sit, tap, beforeSample, afterSample };
 }

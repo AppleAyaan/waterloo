@@ -1,3 +1,4 @@
+import { readerAt, tapCard, advanceTap } from "./ion-fare.js";
 import { lotBLocation } from "./lot-b.js";
 import { garage } from "./garage.js";
 import { actorLibrary } from "./actor-library.js";
@@ -399,9 +400,20 @@ function exitDriver() {
   network.flush?.();
   return world.fleet.leave(p);
 }
+function acceptPass(reader) {
+  p.ionPass = true;
+  world.track.validate(reader);
+  tone(1036, 0.28, 0.046);
+  notify("WatCard accepted · U-Pass");
+}
 function proximity() {
   action = null;
-  if (p.car) {
+  const validator = !interior && readerAt(p);
+  if (p.tap) {
+    // Complete the reach before offering a second interaction.
+  } else if (validator) {
+    offer("Tap WatCard", () => tapCard(p, validator));
+  } else if (p.car) {
     offer(p.speed < 0.45 ? "Exit car" : "Brake", () => {
       if (p.speed >= 0.45) keys.add("autoBrake");
       else if (!exitDriver()) notify("Doors blocked · park in an open space");
@@ -509,7 +521,7 @@ function proximity() {
     $("action").innerHTML = "<kbd>E</kbd>" + label;
     const verb = label.split(" ")[0];
     const use = $("use");
-    use.disabled = !!p.board && (!label || verb === "Brake");
+    use.disabled = !!p.tap || (!!p.board && (!label || verb === "Brake"));
     use.textContent = label
       ? {
           Go: "Exit",
@@ -520,9 +532,11 @@ function proximity() {
           Order: "Order",
           Brake: p.car ? "Stop" : "Ride",
         }[verb] || verb
-      : p.board
-        ? "Ride"
-        : "Wave";
+      : p.tap
+        ? "Tap"
+        : p.board
+          ? "Ride"
+          : "Wave";
     use.classList.toggle("available", !!label && verb !== "Brake");
     use.setAttribute("aria-label", label || use.textContent);
     $("hud").classList.toggle("braking", verb === "Brake");
@@ -533,6 +547,7 @@ let nextHand = 1;
 function punch() {
   if (
     panel.open ||
+    p.tap ||
     davisLift.moving ||
     libraryHall.lift.moving ||
     !startGesture(p, "punch", nextHand)
@@ -911,6 +926,7 @@ function frame(now) {
     if (!interior) doors.step(p, fixed, network.peers);
     if (libraryHall.lift.moving) libraryHall.lift.advance(p, fixed);
     else if (davisLift.moving) davisLift.advance(p, fixed);
+    else if (p.tap) advanceTap(p, fixed, groundY, acceptPass);
     else if (p.car) world.fleet.step(p, input, fixed);
     else p.step(fixed, input, yaw, active.walls, !!interior);
     if (

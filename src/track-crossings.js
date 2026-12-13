@@ -153,8 +153,8 @@ export function crossingDecks(world, lines, t) {
         [
           at(-1.792, v - 0.07),
           at(1.756, v - 0.07),
-          point(0, 1.839),
-          point(0, -1.839),
+          point(-0.44, 2.04),
+          point(-0.44, -2.04),
         ],
         0.034,
         t.path,

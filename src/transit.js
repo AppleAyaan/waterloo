@@ -17,13 +17,14 @@ export function train(b, data) {
   trackBed(b, lines[1], false);
   overhead(b, lines);
   crossingDecks(b, lines, t);
-  station(b.raised(stationDatum), b);
+  const pads = station(b.raised(stationDatum), b);
   const cars = Array.from({ length: 5 }, (_, i) => vehicle(i));
   b.group.add(...cars);
   const gates = trackGates(b, line);
   const solve = articulated(line);
   let elapsed = -9;
-  return (dt, player, sound, clock = null) => {
+  const update = (dt, player, sound, clock = null) => {
+    pads.step(dt);
     if (
       elapsed < 3.6 &&
       elapsed + dt >= 3.6 &&
@@ -57,4 +58,6 @@ export function train(b, data) {
       );
     });
   };
+  update.validate = pads.blink;
+  return update;
 }

@@ -1,6 +1,7 @@
 import { stationDatum } from "./east-grade.js";
-// The two platform polygons meet along this 78.62 m line. Distances run
-// south from the north ramp. Positive lateral offsets are towards Lot B.
+// Distances increase south along the island. The yellow edge continues
+// down both ramps. The north crossing has a separate, level approach.
+// Positive lateral offsets are towards Lot B.
 const dx = 11.58,
   dz = 77.76;
 export const length = Math.hypot(dx, dz),
@@ -14,16 +15,29 @@ export const location = (x, z) => [
   (x - 310.81) * sin + (z + 158.89) * cos,
   (x - 310.81) * cos - (z + 158.89) * sin,
 ];
+export const boardingCentre = 23.05;
+export const boardingBands = [
+  [9.84, 11.28],
+  [16.82, 19.03],
+  [26.96, 29.3],
+  [34.72, 36.31],
+];
 const rise = 0.48;
 export const deck = stationDatum + rise;
 export function heightAt(s) {
   return (
-    stationDatum + rise * Math.max(0, Math.min(1, s / 7.1, (length - s) / 5.5))
+    stationDatum +
+    rise *
+      Math.max(
+        0,
+        Math.min(1, (s + 0.44) / 6.26, (length - s) / (length - 70.42)),
+      )
   );
 }
 export function stationHeight(x, z) {
   const [s, r] = location(x, z);
-  if (Math.abs(r) > 1.86 + (0.44 * (heightAt(s) - stationDatum)) / rise) return;
+  if (s < -0.44 || s > length) return;
+  if (Math.abs(r) > 2.04 + (0.26 * (heightAt(s) - stationDatum)) / rise) return;
   return heightAt(s);
 }
 // Surveyed lines diverge before the ramps. Fit the straight boarding
