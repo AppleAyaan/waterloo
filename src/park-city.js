@@ -19,6 +19,14 @@ export function parkTile(key, data) {
     const p = unpack(row);
     const x = p.reduce((s, v) => s + v[0], 0) / p.length;
     const z = p.reduce((s, v) => s + v[1], 0) / p.length;
+    // The long tennis dome and the two-storey clubhouse straddle the
+    // park grade boundary. Their full footprints now live in TennisClub.
+    if (
+      key === "2_1" &&
+      ((x > 842 && x < 875 && z > 532 && z < 642) ||
+        (x > 867 && x < 884 && z > 645 && z < 657))
+    )
+      return false;
     // Preserve the city buildings beyond the playing fields and mill.
     return (
       !inWaterlooPark(x, z) ||
