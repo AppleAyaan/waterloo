@@ -5,7 +5,6 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { carFinish, createCar } from "../src/car-model.js";
-import { doorOutlines } from "../src/car-door.js";
 import { maxSteer, seatLayout, steeringRotation } from "../src/car-layout.js";
 
 // Decode every packed vertex and index. Texture transcodes are device-specific,
@@ -225,14 +224,19 @@ for (const [name, length, nearLimit, farLimit] of [
     () => {
       const car = createCar(model, { length, paint: 0x39485e });
       const shell = car.cabin.getObjectByName("shell_cabin");
-      const outline = doorOutlines[car.layout];
+      const door = car.door;
+      const source = model.scene.getObjectByName("driver_door");
+      const liner = model.scenes[2].getObjectByName("door_liner");
+      assert.deepEqual(door.hinge, liner.position);
+      assert.deepEqual(door.hinge, source.position);
+      assert.ok(door.length > 1 && door.length < 1.3);
       car.root.updateMatrixWorld(true);
       const frame = new T.Matrix4()
         .copy(car.cabin.matrixWorld)
         .invert()
         .multiply(shell.matrixWorld);
-      const rear = outline.at(-1)[0] + 0.05,
-        front = outline[0][0] - 0.05;
+      const rear = door.rear + 0.05,
+        front = door.hinge.z - 0.05;
       const position = shell.geometry.attributes.position;
       const v = new T.Vector3();
       let left = 0;
@@ -245,7 +249,18 @@ for (const [name, length, nearLimit, farLimit] of [
       const trim = car.door.pivot.children.filter(
         (panel) => panel.material.name === shell.material.name,
       );
-      assert.ok(trim.length > 0);
+      assert.equal(trim.length, 1);
+      assert.equal(trim[0].geometry, liner.children[0].geometry);
+      // The hand target follows the authored handle, even after the door
+      // has swung open. Other cars retain the closed source geometry.
+      const grip = door.point(...door.pull).sub(door.hinge);
+      for (const angle of [0.45, 0.95, 0]) {
+        door.set(angle);
+        door.pivot.updateMatrix();
+        const moved = grip.clone().applyMatrix4(door.pivot.matrix);
+        assert.ok(moved.distanceTo(door.point(...door.pull)) < 1e-6);
+        assert.equal(source.rotation.y, 0);
+      }
       car.dispose();
     },
   );

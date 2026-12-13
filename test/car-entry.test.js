@@ -14,6 +14,7 @@ function door() {
     rear: 0.05,
     length: 1.15,
     belt: 0.95,
+    pull: [0.9, 0.88, 0.06],
     angle: 0,
     set(a) {
       this.angle = a;

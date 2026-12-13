@@ -129,7 +129,7 @@ export function garage(world, material, mobile = false) {
     active.add(car);
   }
   // Getting in or out runs as a timed entry on the car, only for cars with
-  // a cut door. A local driver getting in starts from a world position that
+  // a hinged door. A local driver getting in starts from a world position that
   // is moved into the cabin frame at the first sync. The length, which
   // includes that walk, is known from then on.
   function begin(car, mode, fields) {

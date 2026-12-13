@@ -3,8 +3,8 @@
 export const maxSteer = 0.58;
 const layouts = {};
 for (const [name, y, z, floor] of [
-  ["sedan", 0, 0, 0.3],
-  ["suv", 0.15, 0.18, 0.36],
+  ["sedan", 0, 0.277, 0.3],
+  ["suv", 0.15, 0.361, 0.36],
 ]) {
   layouts[name] = {
     offset: [0, y, z],

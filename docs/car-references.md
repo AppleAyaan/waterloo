@@ -1,32 +1,37 @@
 # Cars
 
-[Vehicles.blend](../models/Vehicles.blend) has a sedan and a crossover. Each model has an editable exterior, a distance collection, a cabin and a locked CC0 wireframe lined up in metres. Toggle the collection visibility in Blender’s Outliner to compare the contours. The six inspection cameras include the roof and underside. The Text Editor contains `trim.svg` for the lamp optics and fictional MATH 135 and STAT 230 plates, plus `fascia.svg` for the dashboard.
+[Vehicles.blend](../models/Vehicles.blend) contains the sedan and crossover in metres. Each has separate exterior, distance and cabin collections. The distance collections start hidden. Rotate the driver hinge around its local Z axis to inspect the aperture. Its children include the mirror, glazing, exterior pressing and inner door card. The Text Editor holds the two original illustrations for the instrument panel and the light lenses, including fictional Ontario plates.
 
-## Sources and decisions
+## Bodywork
 
-- [Tevy Family Sedan v1](https://tevy.dev/models/family-sedan) and [Mid-Size SUV v1](https://tevy.dev/models/suv) supply the base shapes and texture maps under CC0. The full-size and reduced source models established axle positions, wheel profiles and body dimensions. The full-detail SUV also shows the missing bonnet breaks, door pulls and rear hatch contour. Both in-game vehicles are generic designs.
-- [Ontario front bumper photograph](https://i.epochtimes.com/assets/uploads/2019/04/shutterstock_1357528013.jpg) and [a sedan on a Toronto street](https://images.turo.com/media/vehicle/images/9_dZg1XGSR27GTI8f9oK0w.jpg) informed the proportions, placement and contrast of the plates. The [crossover front detail](https://www.lombardihonda.com/storage/app/media/uploaded-files/HONDA-CR-V-2024-BLEU-1.png) and [projector close-up](https://www.hondaofnewrochelle.com/static/brand-honda/vehicle/2024/Honda/CR-V/MRP/09.jpg) informed the thin light guide, inset reflectors and amber corners. No photographic textures from these references are shipped.
-- The original side glass on the sedan had a second surface behind it. Hardware, headrests and interior trim broke through the glazing, and some panel seams folded back onto themselves. The new shells retain one exterior glass surface, refitted A-pillars, revised seals, tire shoulders and a separate exterior light treatment. The underlying AO, sedan body finish and tire normal map remain. Each vehicle uses an additional 512 × 512 mipmapped KTX2 atlas.
-- The first two glTF scenes, `exterior` and `distance`, contain matching sets of nine exterior materials. They share image storage and wheel pivots. The four wheels reuse one mesh per level. Parking batches merge the four copies with the same material across their transforms. The windshield, seals, body and all four wheels change detail as a unit. Occupied bays are omitted in the camera and directional light lists.
+The [Civic specifications](https://www.honda.ca/-/media/Brands/Honda/Models/CIVIC-SEDAN/2023/PDF/2023-Honda-Civic-Sedan-Specifications-EN.pdf?rev=57f4452fe15c4a36b719d6959834886b#page=3) and [CR-V specifications](https://www.honda.ca/-/media/Brands/Honda/Models/CR-V/2023/PDF-Files/2023-Honda-CR-V-Specifications---EN_v2.pdf?rev=7142bf687124498db57625f525c64bdd#page=4) provide the body lengths, axle spacing and tyre sizes. The sedan has a 2.735 m wheelbase, and the crossover has a 2.700 m wheelbase. The game scales each complete model to the length assigned to its parking space or traffic lane.
+
+The [sedan side view](https://www.autotrader.ca/editorial/20210616/2022-honda-civic-first-drive-review) and [rear three-quarter and front views](https://www.kbb.com/honda/civic/2023/touring-sedan-4d/) informed the rising beltline, swept rear glass, nose, tail pockets and arch openings. The [crossover front](https://www.lombardihonda.com/storage/app/media/uploaded-files/HONDA-CR-V-2024-BLEU-1.png), [projector detail](https://www.hondaofnewrochelle.com/static/brand-honda/vehicle/2024/Honda/CR-V/MRP/09.jpg) and [rear view](https://www.autofun.co.id/berita/all-new-honda-crv-2023-sudah-terlihat-di-indonesia-ada-varian-hybrid-juga-70933) informed the set-back grille, narrow lenses and light guides up the hatch pillars. The badges and details are original. Photographs are visual references only.
+
+Eight exterior finishes cover paint, trim, glass, alloy, tyres, front optics, brake lights and reverse lights. The two levels share the tyre normal map and a 1024 × 1024 mipmapped KTX2 texture for the plates, grille, reflectors, mirror inserts and lamps. The four wheels share a mesh at each level. The parking batches combine pieces by material. The entire shell changes detail at once.
 
 ## Driver fit
+
+The [Tevy Family Sedan](https://tevy.dev/models/family-sedan) and [Mid-Size SUV](https://tevy.dev/models/suv) CC0 assets supply the tyre normal maps and parts of the refitted seats, console and steering assembly.
 
 The [Honda owner’s guide cabin view](https://techinfo.honda.com/rjanisis/pubs/om/ah/a3a02424iom/enu/images/data/slider/yoko_in.jpg), [crossover photograph](https://platform.cstatic-images.com/xlarge/in/v2/stock_photos/67399961-8f74-4d54-8b21-174db6b77332/8ae92ede-400a-4b30-adfc-301053d49a73.png) and [sedan photograph](https://platform.cstatic-images.com/in/v2/stock_photos/e82774af-2ac9-42a4-be6f-2e5c160872d1/9b5a5cdb-c083-48c6-b32d-252eea8b3e54.png) informed the slim air registers, three-spoke wheel, climate controls, mirror and gear selector. The seats, bolsters and steering grip were refitted from the Tevy full-detail assets. The dials and small navigation display are original illustrations and remain static.
 
 Only nearby moving vehicles display the third scene, `cabin`, behind single-pass tinted glass. It adds three materials and one 512 × 256 mipmapped KTX2 image per model. Far and parked shells keep opaque glass. Each car shares geometry with other cars of its type and has its own steering pivot, paint and lamp settings.
 
-[car-layout.js](../src/car-layout.js) gives the contact points in glTF metres, facing +Z with the driver on +X. The character root uses the cushion point in the local frame of `car.cabin`. The steering rim has a 175 mm grip radius and a 17 mm cross section radius. The visible steering arc keeps both hands on the rim. The four characters were checked in Blender against both packed shells, at centre steering and with the wheel turned.
+[car-layout.js](../src/car-layout.js) gives the contact points in glTF metres, facing +Z with the driver on +X. The character root uses the cushion point in the local frame of `car.cabin`. The steering rim has a 175 mm grip radius and a 17 mm cross section radius. The visible steering arc keeps both hands on the rim.
 
-## Offline checks
+The glTF driver hinge carries its own rear edge, belt height and handle coordinates. Both the outside skin and the inner liner start in that local frame. The game attaches the liner to the moving leaf when a vehicle becomes active. This preserves shared mesh buffers while each driver turns the steering wheel and moves the door independently.
 
-| Packed model | Near triangles before | Near now | Distance before | Distance now |
-| --- | ---: | ---: | ---: | ---: |
-| Sedan | 60,300 | 17,855 | 7,164 | 3,847 |
-| Crossover | 10,902 | 9,354 | 1,923 | 2,892 |
+## Geometry and checks
 
-The old distance counts came from running the previous part-by-part simplification on the two original GLBs. The new distance shell spends additional triangles around the crossover roof, pillars and tires. One near pair uses 27,209 triangles and one distance pair uses 6,739. These counts include every wheel. The visible cabin adds 4,376 triangles in the sedan and 4,148 in the crossover. The two GLBs total 1,100,464 bytes including interiors and both detail levels. Totals exclude occupants, the light-only shadow proxy and repeated parking instances.
+| Model | Previous exterior | New exterior | Previous distance | New distance | Cabin |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sedan | 17,855 | 10,610 | 3,847 | 2,418 | 4,324 |
+| Crossover | 9,354 | 9,416 | 2,892 | 2,462 | 4,348 |
 
-`node --test test/car-model.test.js test/car-batches.test.js` decodes both final GLBs and checks for coincident faces, zero-area triangles, winding against authored normals, level selection, light state, wheel travel and the parking handoff. The visual review used separate Blender renders of each collection and a 30-direction offline surface inspection. Device-specific aliasing and frame times have not been measured.
+Triangle counts include all four wheels. The two exterior models together use 20,026 triangles nearby and 4,880 at distance. Both glTF files total 729,056 bytes, including cabins and textures. The totals exclude characters, shadows and repeated parking instances.
+
+`node --test test/car-model.test.js test/car-entry.test.js test/car-batches.test.js` checks the packed triangles, normals, light states, wheel travel, steering contacts, door swing, hand target and parking visibility. The visual review included Blender renders and in-game views of both cars with the driver seated and the door open.
 
 ## Lot B and driving
 
