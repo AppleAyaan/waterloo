@@ -3,6 +3,7 @@ import { Player, damp, delta, groundY } from "./motion.js";
 import { crowdLooks } from "./appearance.js";
 import { pedestrianPaths } from "./pedestrian-paths.js";
 import { gestureTiming } from "./gesture-timing.js";
+import { inReach, startGesture, tickGesture } from "./gestures.js";
 import { studentPose } from "./pose";
 import * as T from "three";
 import { Build, PI, canvas, rand } from "./build";
@@ -154,20 +155,46 @@ function pedestrian([x, z, u, v, h = 0], look) {
     dodge = 0,
     greet = 0,
     facing = 0,
-    bumped = 0;
+    bumped = 0,
+    mode = null,
+    modeTime = 0,
+    loose = false,
+    cooldown = 0,
+    hand = 1;
+  const brave = rand() < 0.35;
   const p = new Player();
   p.appearance = look;
+  p.brave = brave;
   p.react = (side = 1, damage = 0) => {
-    if (p.action || p.down) return false;
+    if (p.action === "react" || p.down) return false;
+    if (damage) p.provoked = true;
     if (damage && p.hurt(damage)) {
-      wait = Player.downTime + 1.2;
+      mode = "flee";
+      modeTime = 7;
+      loose = true;
       return true;
     }
+    if (damage) p.provoke();
     p.action = "react";
     p.actionSide = side;
     p.actionTime = 0;
     wait = gestureTiming.react.duration + (damage ? 1.6 : 0.907);
     return true;
+  };
+  p.provoke = () => {
+    if (p.down) return;
+    if (mode !== "fight") {
+      mode = brave ? "fight" : "flee";
+      modeTime = brave ? 12 : 6 + rand() * 3;
+    } else modeTime = 12;
+    loose = true;
+  };
+  p.alarm = () => {
+    if (p.down || mode) return;
+    mode = "flee";
+    modeTime = 4 + rand() * 4;
+    loose = true;
+    greet = 0;
   };
   p.greet = () => {
     if (p.down || p.action || greet) return false;
@@ -175,12 +202,13 @@ function pedestrian([x, z, u, v, h = 0], look) {
     wait = Math.max(wait, 2.9);
     return true;
   };
+  p.free = () => !loose;
   p.bump = (side) => {
     if (bumped > 0 || !p.react(side)) return false;
     bumped = 1.5;
     return true;
   };
-  p.move = (dt, player) => {
+  p.move = (dt, player, walls, hit) => {
     p.recover(dt);
     bumped = Math.max(0, bumped - dt);
     if (p.down) {
@@ -188,9 +216,10 @@ function pedestrian([x, z, u, v, h = 0], look) {
       p.speed = 0;
       return;
     }
-    if (p.action) {
-      p.actionTime += dt;
-      if (p.actionTime >= gestureTiming[p.action].duration) p.action = null;
+    const contact = tickGesture(p, dt);
+    if (loose) {
+      roam(dt, player, walls, hit, contact);
+      return;
     }
     wait = Math.max(0, wait - dt);
     greet = Math.max(0, greet - dt);
@@ -241,6 +270,74 @@ function pedestrian([x, z, u, v, h = 0], look) {
     p.time += dt;
     p.stride += (dt * p.speed) / height / Player.strideLength(p.speed / height);
   };
+  const route = () => {
+    const back = clock >= period,
+      time = clock % period;
+    const tail = Math.max(0, Math.min(time, duration - time));
+    const d =
+      tail < ease
+        ? (0.5 * pace * tail * tail) / ease
+        : pace * (tail - ease * 0.5);
+    const distance = time < duration * 0.5 !== back ? d : length - d;
+    return [
+      x + (u - x) * (distance / length),
+      z + (v - z) * (distance / length),
+    ];
+  };
+  const roam = (dt, player, walls, hit, contact) => {
+    modeTime -= dt;
+    cooldown = Math.max(0, cooldown - dt);
+    const rx = player.x - p.x,
+      rz = player.z - p.z,
+      range = Math.hypot(rx, rz);
+    if (mode === "fight" && (player.down || range > 15 || player.car))
+      modeTime = 0;
+    if (mode && modeTime <= 0) mode = null;
+    let goal = 0,
+      heading = p.angle;
+    if (mode === "flee") {
+      heading = Math.atan2(-rx, -rz);
+      goal = range < 22 ? 4.6 * height : 0;
+    } else if (mode === "fight") {
+      heading = Math.atan2(rx, rz);
+      goal = range > 0.82 ? (range > 3 ? 4.2 : 2) * height : 0;
+      if (contact && walls && inReach(p, player, walls)) hit?.(-p.actionSide);
+      if (
+        range < 1.05 &&
+        cooldown === 0 &&
+        Math.abs(delta(p.angle, heading)) < 0.4 &&
+        startGesture(p, "punch", hand)
+      ) {
+        hand *= -1;
+        cooldown = 0.75 + rand() * 0.5;
+      }
+    } else {
+      const [px, pz] = route();
+      const dx = px - p.x,
+        dz = pz - p.z,
+        d = Math.hypot(dx, dz);
+      if (d < 0.12) {
+        loose = false;
+        dodge = 0;
+        p.x = px;
+        p.z = pz;
+        wait = 0.6;
+      } else {
+        heading = Math.atan2(dx, dz);
+        goal = Math.min(pace, d * 3);
+      }
+    }
+    p.angle += delta(p.angle, heading) * Math.min(1, dt * 9);
+    if (p.action === "react") goal = 0;
+    p.speed = damp(p.speed, goal, 6, dt);
+    p.x += Math.sin(p.angle) * p.speed * dt;
+    p.z += Math.cos(p.angle) * p.speed * dt;
+    walls?.resolve(p, 0.3);
+    p.y = groundY(p.x, p.z, h);
+    p.change(p.speed < 0.05 ? "idle" : p.speed > 3 ? "run" : "walk");
+    p.time += dt;
+    p.stride += (dt * p.speed) / height / Player.strideLength(p.speed / height);
+  };
   p.move(0);
   let outfit,
     animate,
@@ -284,15 +381,23 @@ function pedestrian([x, z, u, v, h = 0], look) {
   return p;
 }
 
-export function crowd(world, library, player, phone) {
+export function crowd(world, library, player, phone, walls, hit) {
   const looks = crowdLooks(pedestrianPaths.length, player.appearance);
   const people = pedestrianPaths.map((path, i) => pedestrian(path, looks[i]));
   const nearby = [];
   world.pedestrians = people;
-  return (dt, p) => {
+  const alarm = (x, z, radius = 14, source) => {
+    for (const n of people)
+      if (n !== source && Math.hypot(n.x - x, n.z - z) < radius) n.alarm();
+  };
+  const update = (dt, p) => {
     nearby.length = 0;
     for (const n of people) {
-      n.move(dt, p);
+      n.move(dt, p, walls, hit);
+      if (n.provoked) {
+        n.provoked = false;
+        alarm(n.x, n.z, 14, n);
+      }
       const d = Math.hypot(n.x - p.x, n.z - p.z, n.y - p.y);
       n.range = d;
       if (d < (phone ? 10 : 17)) nearby.push(n);
@@ -307,4 +412,6 @@ export function crowd(world, library, player, phone) {
     for (const n of people)
       n.render(world, library, dt, n.range, nearby.includes(n));
   };
+  update.alarm = alarm;
+  return update;
 }

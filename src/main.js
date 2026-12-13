@@ -607,6 +607,16 @@ function separate() {
       touched = !!push(peer, 0.55) || touched;
   if (touched) active.walls.resolve(p, 0.31);
 }
+function struck(knocked) {
+  tone(knocked ? 70 : 120, knocked ? 0.35 : 0.12, 0.06, "triangle");
+  if (knocked) notify("Knocked down");
+  if (!interior) walkers?.alarm(p.x, p.z, 10);
+}
+function hitByPedestrian(side) {
+  if (interior || p.seated || p.board || p.car || p.tap || p.down) return;
+  if (startGesture(p, "react", side)) network?.gesture(2 * side);
+  struck(p.hurt(15));
+}
 let shownHealth = -1;
 function health() {
   const value = Math.ceil(p.health);
@@ -1238,10 +1248,7 @@ async function init() {
     doors.use,
     () => active.walls,
     world.fleet,
-    (knocked) => {
-      tone(knocked ? 70 : 120, knocked ? 0.35 : 0.12, 0.06, "triangle");
-      if (knocked) notify("Knocked down");
-    },
+    struck,
   );
   $("party").onclick = pause;
   avatar = cast.make(p.appearance, true);
@@ -1312,7 +1319,14 @@ async function init() {
     (name, look) => {
       saveProfile(name, look);
       p.appearance = look;
-      walkers = crowd(world.group, cast, p, mobileGraphics);
+      walkers = crowd(
+        world.group,
+        cast,
+        p,
+        mobileGraphics,
+        world.walls,
+        hitByPedestrian,
+      );
       choosing = null;
       network.join(name);
     },

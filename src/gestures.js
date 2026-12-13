@@ -65,7 +65,7 @@ export function touchNearest(actor, people, walls) {
   for (const person of people) {
     if (
       !person.object?.visible ||
-      person.action ||
+      person.action === "react" ||
       !inReach(actor, person, walls)
     )
       continue;
