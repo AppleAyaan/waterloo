@@ -94,6 +94,7 @@ export function snapshot(p, zone) {
         (p.car.reverse ? 2 : 0) |
         (p.car.entry ? (p.car.entry.mode === "in" ? 4 : 8) : 0),
     );
+  else if (p.board?.kind === "bike") state.push(1);
   return state;
 }
 export const carOf = (s) => (s?.length === 14 ? s[11] : -1);
@@ -104,6 +105,7 @@ export function validSnapshot(s) {
     (s.length === 9 ||
       ((s.length === 10 ||
         s.length === 11 ||
+        (s.length === 12 && s[11] === 1) ||
         (s.length === 14 &&
           Number.isInteger(s[11]) &&
           s[11] >= 0 &&

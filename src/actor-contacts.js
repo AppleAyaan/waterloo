@@ -2,6 +2,7 @@ import { holdOrder } from "./coffee-order.js";
 import { tapPhase, tapWeight } from "./ion-fare.js";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { limeGrip, limeLayout } from "./lime-layout.js";
+import { bikeGrip, bikeLayout, bikePedal } from "./bike-model.js";
 import { maxSteer, seatLayout, steeringRotation } from "./car-layout.js";
 import { smoothstep } from "./ease.js";
 
@@ -212,17 +213,24 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     closeHand(arm, blend * 0.615);
   }
 
-  function gripBar(arm, steer, brake, w) {
+  const limeBar = {
+    axis: limeLayout.axis,
+    grip: limeGrip,
+    radius: limeLayout.gripRadius,
+  };
+  const bikeBar = { axis: bikeLayout.axis, grip: bikeGrip, radius: 0.016 };
+  function gripBar(arm, steer, brake, w, bar = limeBar) {
     const side = arm.side;
-    axis.fromArray(limeLayout.axis);
+    axis.fromArray(bar.axis);
     // The grips are swept 18.7 degrees toward the rider. In the palm frame
     // the knuckles face forwards, index toward the stem, palm down.
     z.set(-side, 0.021, 0.338).normalize().applyAxisAngle(axis, steer);
     y.set(side * 0.338, -0.24, 1).applyAxisAngle(axis, steer);
     x.crossVectors(y, z).normalize();
     y.crossVectors(z, x);
-    limeGrip(side, steer, target)
-      .addScaledVector(x, -side * (limeLayout.gripRadius + 0.026))
+    bar
+      .grip(side, steer, target)
+      .addScaledVector(x, -side * (bar.radius + 0.026))
       .addScaledVector(y, -0.072);
     target.y += Math.sin(w * Math.PI) * 0.115;
     pole.set(side * 0.67, -1, -0.485);
@@ -240,7 +248,68 @@ export function actorContacts(bones, { aim, reach }, rotate) {
       bone.quaternion.slerp(rotation, w);
   }
 
+  let legLength = 0;
+  function rideBike(body, p, drive) {
+    const t = p.ride;
+    const approach =
+      p.state === "mount" && p.mountWalk > 0
+        ? smoothstep((p.time - p.mountWalk + 0.19) / 0.19)
+        : 1;
+    if ((!t && !approach) || !bikeLayout.ready) return;
+    const { steer, brake, crank = 0 } = drive;
+    bikeBar.axis = bikeLayout.axis;
+    const hand = smoothstep(
+      (t + (p.state === "mount" ? approach * 0.15 : 0)) / 0.68,
+    );
+    const leaving = p.state === "dismount";
+    for (const leg of limbs) leg.foot.getWorldPosition(leg.sole);
+    if (!legLength) {
+      const [leg] = limbs;
+      leg.thigh.getWorldPosition(target);
+      leg.knee.getWorldPosition(pole);
+      legLength = target.distanceTo(pole) + pole.distanceTo(leg.sole);
+    }
+    const dip = Math.sin(t * Math.PI);
+    if (leaving) body.position.x = 0.58 * (1 - t);
+    const [, seat, back] = bikeLayout.saddle;
+    const [, cy, cz] = bikeLayout.crank,
+      [, py, pz] = bikeLayout.pedals[0];
+    const low = cy - Math.hypot(py, pz) + 0.075,
+      reachable = Math.sqrt(
+        Math.max(0, (legLength * 0.97) ** 2 - (back + 0.04 - cz) ** 2),
+      );
+    target.set(0, Math.min(seat + 0.09, low + reachable), back - 0.02);
+    bones.hips.position.lerp(target, t);
+    bones.hips.position.y += dip * 0.05;
+    rotate(
+      bones.spine,
+      (0.3 - 0.06 * brake) * t + dip * 0.1,
+      0.12 * steer * t,
+      0,
+    );
+    rotate(bones.neck, -0.2 * t, 0.21 * steer * t, 0);
+    for (const leg of limbs) {
+      const side = leg.side;
+      const w = smoothstep((t - (side > 0 !== leaving ? 0 : 0.5)) * 2);
+      bikePedal(side, crank, target);
+      target.y += 0.075;
+      target.z -= 0.06;
+      if (leaving) leg.sole.x += 0.58;
+      else leg.sole.lerp(ankle.set(side * 0.17, 0.088, 0), approach);
+      target.lerp(leg.sole, 1 - w);
+      target.y += 0.3 * Math.sin(w * Math.PI);
+      pole.set(side * 0.2, 0.3, 1);
+      reach(leg.thigh, leg.knee, leg.foot, target, pole, 1);
+      leg.knee.getWorldQuaternion(parent).invert();
+      q.copy(leg.soleRotation).premultiply(parent);
+      leg.foot.quaternion.slerp(q, leaving ? w : approach);
+      leg.toe.quaternion.slerp(leg.toeRotation, leaving ? w : approach);
+      gripBar(leg, steer, brake, hand, bikeBar);
+    }
+  }
+
   function ride(body, p, drive) {
+    if (p.board?.kind === "bike") return rideBike(body, p, drive);
     const t = p.ride;
     const approach =
       p.state === "mount" && p.mountWalk > 0
