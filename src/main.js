@@ -701,13 +701,16 @@ function proximity() {
         network.flush?.();
         tone(154, 0.2, 0.032, "triangle");
       });
-    const near = scooters.find(
-      (s) =>
-        Math.abs(groundY(s.x, s.z) - p.y) < 1.2 &&
-        distance(p, s) < 2.5 &&
-        !action &&
-        p.speed <= 3,
-    );
+    let near;
+    if (!action && p.speed <= 3) {
+      let best = 2.5 ** 2;
+      for (const s of scooters) {
+        const gap = (p.x - s.x) ** 2 + (p.z - s.z) ** 2;
+        if (gap >= best || Math.abs(groundY(s.x, s.z) - p.y) >= 1.2) continue;
+        near = s;
+        best = gap;
+      }
+    }
     if (near)
       offer("Ride Lime", () => {
         p.mount(near);
