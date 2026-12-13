@@ -1,5 +1,6 @@
 import { secondClasses, secondClassFinishes } from "./mc-second-classes";
 import { installClassrooms } from "./mc-teaching";
+import { installTheatres } from "./mc-theatres";
 import { corridorTile, officeCeiling } from "./mc-office-fronts";
 import { loungeChairs } from "./comfy";
 import { firstFloor } from "./math-first";
@@ -133,15 +134,6 @@ function hall(b, walls) {
   // 2085, between the two raked lecture theatres.
   firstFloor(b, walls, label);
   b.box(63.45, head, -66.903, 4, 0.133, 14.501, enamel);
-  room(46.5, 61.45, -74.15, -58.88);
-  room(65.45, 83.37, -74.15, -58.88);
-  for (const [x, a, n] of [
-    [61.494, Math.PI / 2, "2066"],
-    [65.408, -Math.PI / 2, "2065"],
-  ]) {
-    label(x, -60.67, a, n, 0);
-    label(x, -72.864, a, n);
-  }
   b.box(63.45, 0.046, -61.078, 3.79, 0.018, 2.187, 0x414347);
   b.sign(66.19, 1.438, -58.493, 0.295, 0.124, 0, "MC   2085", "#383937");
   for (let z of [-61, -65, -70.3, -73]) downlight(63.45, z);
@@ -206,17 +198,10 @@ function hall(b, walls) {
   // End the fixtures at the edge of the open well over 2084.
   for (let x of [37.697, 40.873]) downlight(x, -69.267);
   room(82.11, 85.39, -79.58, -74.15);
-  room(83.37, 85.39, -74.15, -58.91);
+  room(80.4, 85.39, -74.15, -58.91);
 
   for (let x of [43.2, 48, 53.12, 58.03, 63.45, 68.55, 73.5, 78.5])
     downlight(x, -76.82, Math.PI / 2);
-  for (let [x, n] of [
-    [51.12, "2066"],
-    [59.1, "2066"],
-    [68.11, "2065"],
-    [79.03, "2065"],
-  ])
-    label(x, -74.15, Math.PI, n);
   // 2072, 2098, 2076 and 2073 form the east/west and north/south circulation.
   slab(35.59, 85.39, -141.91, -80.358, level, secondClassFinishes);
   slab(39.304, 85.39, -80.358, -79.58);
@@ -469,6 +454,7 @@ export function installMath(world, loadChairs, register) {
   hall(b, world.walls);
   const lower = b.finish();
   const teaching = installClassrooms(world);
+  const theatres = installTheatres(world);
   const span = new Build();
   bridgeAndStairs(span, world.walls);
   const link = span.finish();
@@ -497,6 +483,7 @@ export function installMath(world, loadChairs, register) {
   const update = (player) => {
     const near = Math.hypot(player.x - 60, player.z + 103) < 85;
     teaching(player);
+    theatres(player);
     lower.visible = near;
     upper.visible = near && (player.y > 1.88 || player.z > -73.2);
     const toLounge = (player.x - 50.1) ** 2 + (player.z + 67.55) ** 2;
