@@ -1,4 +1,5 @@
 import { engineeringRoomDoor } from "./engineering-room-doors";
+import { interviewLeaf } from "./tatham.js";
 import { workshopLeaf } from "./workshop-leaf.js";
 import { physicsDoor } from "./physics-doors";
 import { poolEntrance } from "./pac-pool-doors.js";
@@ -106,7 +107,7 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: engineeringRoomDoor(pivot, d), d, opening: 0 });
       continue;
     }
-    const hardware = d.kind === "workshop" ? 0x322b29 : ["AHS", "BMH", "PSE", "E5", "E3", "E6", "RCH", "E2"].includes(
+    const hardware = d.kind === "workshop" ? 0x322b29 : ["AHS", "BMH", "PSE", "E5", "E3", "E6", "RCH", "E2", "TC"].includes(
       d.building,
     )
       ? 0xaab1aa
@@ -131,7 +132,9 @@ export function installDoors(world) {
         const leaf = new Build(),
           w = d.single ? width - 0.14 : width * 0.5 - 0.06;
         const x = -side * w * 0.5;
-        if (d.kind === "split") {
+        if (d.kind === "tatham") {
+          interviewLeaf(leaf, d, w, side, t.insideGlass);
+        } else if (d.kind === "split") {
           engineeringStairDoor(leaf, d, w);
         } else if (d.kind === "workshop") {
           workshopLeaf(leaf, d, w, side, t.insideGlass);

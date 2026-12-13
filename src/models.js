@@ -6,6 +6,7 @@ import { gatheringFinish } from "./gathering-finish";
 import { workshopVinyl } from "./workshop-vinyl";
 import { finishE2 } from "./e2-finish.js";
 import { finishSouthRing } from "./south-finish.js";
+import { finishTatham } from "./tatham.js";
 import { finishSouthHall } from "./sch-finish.js";
 import { waterSurface } from "./water-surface.js";
 import { printedGlass } from "./engineering-glass";
@@ -736,6 +737,7 @@ export async function loadModels(
         }
         if (code === "Gathering") gatheringFinish(o, name, textures);
         if (code === "E2") finishE2(o, name, textures);
+        if (code === "TC") finishTatham(o, name, textures);
         if (code === "SCH") finishSouthHall(o, name, textures);
         const southRoad = code === "SouthRing" || code === "LotH";
         if (southRoad) finishSouthRing(o, name, textures);

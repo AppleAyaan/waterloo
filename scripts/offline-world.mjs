@@ -44,7 +44,7 @@ export async function offlineWorld({
     const { outdoors } = await import("../src/grounds.js");
     const { installMath } = await import("../src/math.js");
     const { installDavisLift } = await import("../src/davis-lift.js");
-    const { installSouthLift } = await import("../src/sch-lift.js");
+    const { installSouthLift, installTathamLift } = await import("../src/sch-lift.js");
     const { installLibrary } = await import("../src/library.js");
     const { installStudent } = await import("../src/student-centre.js");
     const { installPAC } = await import("../src/pac-hall.js");
@@ -55,6 +55,7 @@ export async function offlineWorld({
     const library = installLibrary(world);
     const davisLift = installDavisLift(world);
     const southLift = installSouthLift(world);
+    const tathamLift = installTathamLift(world);
     installStudent(world);
     world.athletics = installPAC(world);
     for(const {group} of world.athletics.areas)group.visible=true;
@@ -132,7 +133,7 @@ export async function offlineWorld({
           ...(await loadModels(loader, subset, { hasDistant: true })),
         );
     }
-    return { world, doors, textures, davisLift, southLift, library };
+    return { world, doors, textures, davisLift, southLift, tathamLift, library };
   } finally {
     hook.deregister();
     if (originalSelf === undefined) delete globalThis.self;
