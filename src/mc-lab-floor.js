@@ -149,7 +149,109 @@ export const centralLabs = [
     ],
   },
 ];
-export const labs = [...secondLabs, ...centralLabs];
+// The outer bays face SLC. The two small labs each occupy one bay.
+// Further along, 3004 has a second frontage onto 3084B by the lifts.
+const westFace = 16.2805;
+const lamps = [
+  [-4.4, -1.46, 1.46, 4.4],
+  [1.376, 4.032, 6.688],
+];
+const bay = [
+  [-1.304, 1.304],
+  [1.376, 4.032, 6.688],
+];
+export const westLabs = [
+  {
+    number: "3011",
+    frame: mcRoom(-25.235, 16.351),
+    width: 5.572,
+    depth: 8.101,
+    y: third,
+    lamps: bay,
+    computer: "dock",
+    desks: [...twin(-1.679, 1.717, 2.136, 3), ...twin(-1.679, 1.717, 5.473, 3)],
+    portals: [["3085", -27.2495, westFace, back, 1.023, 1]],
+  },
+  {
+    number: "3010",
+    frame: mcRoom(-19.5645, 16.351),
+    width: 5.573,
+    depth: 8.101,
+    y: third,
+    lamps: bay,
+    computer: "thin",
+    desks: [[-1.987, 1.683, 1.273, 5, 1], ...twin(-1.987, 1.939, 4.855, 5)],
+    portals: [["3085", -17.412, westFace, back, 1.008, -1]],
+  },
+  {
+    number: "3008",
+    frame: mcRoom(-10.816, 16.351),
+    width: 11.73,
+    depth: 8.101,
+    y: third,
+    lamps,
+    computer: "thin",
+    desks: [...twin(-3.995, 4.132, 2.343, 8), ...twin(-3.995, 4.132, 5.461, 8)],
+    portals: [
+      ["3085 A", -15.511, westFace, back, 1.008, 1],
+      ["3085 B", -5.5355, westFace, back, 1.007, -1],
+    ],
+  },
+  {
+    number: "3006",
+    frame: mcRoom(1.6295, 16.351),
+    width: 11.697,
+    depth: 8.101,
+    y: third,
+    lamps,
+    computer: "tutorial",
+    desks: [
+      ...twin(-4.137, -0.924, 2.22, 3),
+      ...twin(0.891, 4.104, 2.22, 3),
+      ...twin(-4.137, -0.924, 5.426, 3),
+      ...twin(0.891, 4.104, 5.426, 3),
+    ],
+    portals: [
+      ["3085 A", -3.6265, westFace, back, 1.023, 1],
+      ["3085 B", 6.349, westFace, back, 1.024, -1],
+    ],
+  },
+  {
+    number: "3004",
+    frame: mcRoom(13.238, 16.351),
+    width: 11.226,
+    depth: 8.101,
+    y: third,
+    lamps,
+    computer: "finance",
+    desks: [
+      ...twin(-4.245, 4.245, 3.576, 10),
+      [-4.753, -1.098, 7.729, 3, -1],
+      [1.098, 4.789, 7.729, 3, -1],
+    ],
+    portals: [
+      ["3085 A", 8.25, westFace, back, 1.024, 1],
+      ["3085 B", 18.0875, westFace, back, 1.007, -1],
+      ["3084B", 19.476, 19.562, Math.PI / 2, 1.868, 0],
+    ],
+  },
+  {
+    number: "3017",
+    frame: mcRoom(-25.219, -12.946),
+    width: 5.508,
+    depth: 3.708,
+    y: third,
+    lamps: [
+      [-1.285, 1.285],
+      [0.817, 2.741],
+    ],
+    computer: "help",
+    desks: [],
+    portals: [["3086", -27.2495, -9.167, 0, 1.023, -1]],
+  },
+];
+export const thirdLabs = [...centralLabs, ...westLabs];
+export const labs = [...secondLabs, ...thirdLabs];
 
 export function labSeats(room) {
   const positions = [];
@@ -169,7 +271,9 @@ export function labSeats(room) {
         desk: z,
         side,
       };
-      if (j === 0 || j === n - 1) {
+      if (room.number === "3004" && z > 7) {
+        seat.approach = [...room.frame.point(u, v - 0.759), room.y];
+      } else if (j === 0 || j === n - 1) {
         const aisle = j === 0 ? l - 0.474 : r + 0.474;
         seat.approach = [...room.frame.point(aisle, v), room.y];
       }

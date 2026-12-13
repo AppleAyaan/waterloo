@@ -1,3 +1,4 @@
+import { biologyClassrooms } from "./biology-classrooms.js";
 import { biologyOneSigns } from "./biology-one";
 import { biologySigns } from "./biology-two";
 import { scienceCourt } from "./science-court";
@@ -37,6 +38,7 @@ export function science(b, data) {
   scienceWalls(b.walls);
   scienceCourt(b, data);
   biologyOneSigns(b);
+  biologyClassrooms(b);
   biologySigns(b);
   for (const f of scienceStairs) staircase(b, f);
   for (const [a, q, y] of rails) rail(b, a, q, y);

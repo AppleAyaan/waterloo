@@ -7,7 +7,8 @@ import { secondLabDoors } from "./mc-classrooms";
 import { labSeats, labs } from "./mc-lab-floor";
 import { officeCeiling, officeFronts } from "./mc-office-fronts";
 import { registerClass } from "./mc-teaching";
-import { computer } from "./mc-workstation";
+import { deskPlace, westLabEnd } from "./mc-lab-west";
+import { westLabs } from "./mc-lab-floor";
 
 const paint = 0xe5e1d6,
   trim = 0x484746,
@@ -95,7 +96,8 @@ export function secondLabWalls(b) {
 }
 
 function islands(b, r) {
-  const mac = r.computer === "iMac";
+  const mac =
+    r.computer === "iMac" || r.computer === "finance" || r.computer === "dock";
   for (const [l, end, z, count, side] of r.desks) {
     const w = end - l,
       x = (l + end) / 2;
@@ -110,7 +112,7 @@ function islands(b, r) {
         b.box(u, 0.745, z, 0.003, 0.0018, 0.647, 0x363738);
     }
     b.box(x, 0.559, z - side * 0.226, w - 0.097, 0.142, 0.118, 0x535458);
-    if (side > 0 || count === 1) {
+    if ((side > 0 || count === 1) && r.computer !== "tutorial") {
       b.box(
         x,
         0.778,
@@ -125,7 +127,7 @@ function islands(b, r) {
     b.contact(x, z + side * 0.264, w * 1.462, 1.864, 0.013);
   }
   for (const seat of labSeats(r)) {
-    computer(b, seat, mac);
+    deskPlace(b, r, seat);
     if (r.computer === "mini") {
       b.box(
         seat.u - 0.295 * seat.side,
@@ -186,6 +188,7 @@ function lighting(b, r) {
       );
     }
   }
+  if (r.width < 6) return;
   for (const x of r.lamps ? [-2.875, 2.875] : [-1.205, 1.205]) {
     const z = x < 0 ? 2.684 : r.lamps ? r.depth - 2.563 : 9.831;
     b.box(x, 3.005, z, 0.598, 0.032, 0.598, 0x666660);
@@ -310,6 +313,7 @@ export function installLabs(world) {
     islands(b, r);
     lighting(b, r);
     if (r.number.startsWith("2")) labEnd(b, r);
+    else if (westLabs.includes(r)) westLabEnd(b, r);
     else centralLabEnd(b, r);
     registerClass(world, r, b.finish());
   }

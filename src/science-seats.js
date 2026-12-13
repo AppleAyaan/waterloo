@@ -1,3 +1,9 @@
+import {
+  gatherings,
+  gatheringSeats,
+  banks370,
+  seat370,
+} from "./biology-classroom-floor.js";
 import { auditorium, theatres, theatreSeat } from "./teaching-plan.js";
 import { conference, seminars, seminarRows, study1013 } from "./stc-rooms.js";
 import { axes } from "./plan.js";
@@ -6,7 +12,9 @@ import { seminar350 } from "./biology-two-floor.js";
 import { biologyFloors } from "./science-levels.js";
 
 const [g, m, h] = biologyFloors;
-export const scienceSeats = [];
+export const scienceSeats = gatherings.flatMap(gatheringSeats);
+for (const row of banks370)
+  for (const edge of [0, 4]) scienceSeats.push(seat370(row, edge));
 
 // Preserve the aisle point and its own tread height when standing up.
 // The end of a curved row sits a little nearer the stage than its centre.

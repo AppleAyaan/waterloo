@@ -1,3 +1,9 @@
+import {
+  biologyClassDoors,
+  biologyClassName,
+  biologyClassTables,
+  classroomBreaks,
+} from "./biology-classroom-floor.js";
 import { flight } from "./levels.js";
 import { biologyFloors } from "./science-levels.js";
 
@@ -53,6 +59,7 @@ function portal(name, x, z, angle, width, y, options = {}) {
   };
 }
 export const biologyOneDoors = [
+  ...biologyClassDoors.filter((d) => d.building === "B1"),
   portal("160", 64.14, 35.082, -PI / 2, 1.151, g, { kind: "glass", swing: -1 }),
   portal("191 East", 71.33, 38.405, PI / 2, 1.853, g, {
     internal: false,
@@ -125,6 +132,8 @@ export function biologyOneY(x, z, y) {
 
 export function biologyOneName(x, z, y) {
   if (!contains(x, z)) return "";
+  const room = biologyClassName(x, z, y);
+  if (room) return room;
   const i = biologyFloors.indexOf(nearest(y));
   if (
     i !== 2 &&
@@ -184,7 +193,7 @@ export function biologyOneWalls(walls) {
     [47.048, 84.352],
     [47.048, 40.05],
   ]);
-  solid.add([48.329, 17.562], [71.33, 17.562]);
+  biologyClassTables(walls, "B1");
   solid.poly([
     [65.128, 20.608],
     [71.33, 20.608],
@@ -192,8 +201,7 @@ export function biologyOneWalls(walls) {
   ]);
   solid.add([63.411, 20.608], [65.128, 20.608]);
   solid.add([63.411, 20.608], [63.411, 33.23]);
-  solid.add([58.368, 22.857], [58.368, 34.617]);
-  solid.add([61.137, 40.05], [61.137, 84.124]);
+  walls.between(g - 0.39, m + 1.967).add([58.368, 22.857], [58.368, 34.617]);
   solid.poly([
     [58.528, 80.508],
     [51.641, 80.508],
@@ -219,7 +227,48 @@ export function biologyOneWalls(walls) {
     const band = walls.between(y - 0.682, y + 1.734);
     gaps(band, 17.562, 20.608, 65.128, true, [[19.093, 1.777]]);
     gaps(band, 48.329, 72.716, 40.05, false, [[59.879, 1.808]]);
-    band.add([58.528, 40.05], [58.528, 80.508]);
+    classroomBreaks(
+      band,
+      y,
+      "z",
+      17.562,
+      i === 1 ? 16.791 : 17.562,
+      48.329,
+      71.33,
+    );
+    const [n, s] = [
+      [40.282, 51.26],
+      [40.282, 46.121],
+      [47.663, 62.149],
+    ][i];
+    band.add([58.528, 40.05], [58.528, n]);
+    classroomBreaks(band, y, "x", 58.528, 57.793, n, s);
+    band.add([58.528, s], [58.528, 80.508]);
+    const edge = i === 1 ? 51.122 : 47.192;
+    band.poly([
+      [57.793, n],
+      [edge, n],
+      [edge, s],
+      [57.793, s],
+    ]);
+    if (i === 1)
+      band.poly([
+        [63.498, 16.791],
+        [63.498, 9.975],
+        [72.335, 9.975],
+        [72.335, 16.791],
+      ]);
+    if (i === 2) {
+      band.add([61.137, 40.05], [61.137, 59.741]);
+      classroomBreaks(band, y, "x", 61.137, 61.849, 59.741, 71.791);
+      band.add([61.137, 71.791], [61.137, 84.124]);
+      band.poly([
+        [61.849, 59.741],
+        [72.446, 59.741],
+        [72.446, 71.791],
+        [61.849, 71.791],
+      ]);
+    } else band.add([61.137, 40.05], [61.137, 84.124]);
     if (!i) {
       band.poly([
         [72.716, 33.23],
@@ -283,8 +332,21 @@ export function biologyOneWalls(walls) {
           [55.028, 17.562],
           [55.028, 20.608],
           [58.368, 20.608],
-          [58.368, 36.876],
+          [58.368, 26.395],
+          [53.016, 26.395],
+          [53.016, 20.882],
+          [48.329, 20.882],
+        ]);
+        band.poly([
+          [58.368, 28.323],
+          [53.016, 28.323],
+          [53.016, 36.876],
           [48.329, 36.876],
+        ]);
+        band.poly([
+          [53.016, 36.876],
+          [58.368, 36.876],
+          [58.368, 28.323],
         ]);
       }
     }

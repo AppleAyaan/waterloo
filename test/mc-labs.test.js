@@ -12,7 +12,12 @@ import {
 } from "../src/mc-classrooms.js";
 import { mcGrid, third } from "../src/mc-grid.js";
 import { upperLabel } from "../src/math-link.js";
-import { secondLabs, centralLabs, labs } from "../src/mc-lab-floor.js";
+import {
+  secondLabs,
+  centralLabs,
+  westLabs,
+  labs,
+} from "../src/mc-lab-floor.js";
 import { walkBothWays } from "./walk.js";
 
 const { world, doors } = await offlineWorld({ withBuildings: ["MC"] });
@@ -73,16 +78,25 @@ function countSeats(r, n) {
       ),
     );
     assert.ok(pan, seat.id + " missing pan");
-    const screen = cast(
-      [group],
-      new Raycaster(
-        new Vector3(x, y + 0.582, z),
-        new Vector3(Math.sin(seat.angle), 0, Math.cos(seat.angle)),
-        0,
-        0.809,
-      ),
-    );
-    assert.ok(screen, seat.id + " no screen");
+    const monitors =
+      r.computer === "finance" && seat.desk > 7
+        ? [-0.28, 0.28]
+        : ["tutorial", "dock"].includes(r.computer)
+          ? []
+          : [0];
+    for (const offset of monitors) {
+      const [xx, zz] = r.frame.point(seat.u + offset, seat.v);
+      const screen = cast(
+        [group],
+        new Raycaster(
+          new Vector3(xx, y + 0.582, zz),
+          new Vector3(Math.sin(seat.angle), 0, Math.cos(seat.angle)),
+          0,
+          0.809,
+        ),
+      );
+      assert.ok(screen, seat.id + " no screen");
+    }
     if (!seat.approach) continue;
     ends++;
     const [a, b, c] = seat.approach;
@@ -144,7 +158,10 @@ for (const d of thirdLabDoors) {
     walkBothWays(
       world.walls,
       [
-        at(0, d.name === "3005 3027" ? 1.072 : 1.799),
+        at(
+          0,
+          d.name === "3005 3027" || d.name === "3004 3084B" ? 1.072 : 1.799,
+        ),
         at(0, 0.273),
         at(0, -0.612),
         at(0, -1.183),
@@ -189,3 +206,55 @@ test("Three separate windows between MC 3005 and 3027 retain their sill, glass a
     assert.ok(world.walls.blocked({ x, z, y: third }, 0.311));
   }
 });
+
+for (const r of westLabs) {
+  test("MC " + r.number + " from 3085 or 3086 into the public area", () => {
+    const at = (u, v) => r.frame.point(u, v);
+    const n = { 3004: 26, 3006: 24, 3008: 32, 3010: 15, 3011: 12 }[r.number];
+    if (n) countSeats(r, n);
+    const [a, b] = r.number === "3017" ? [-1.848, 2.854] : [0, 1.061];
+    assert.equal(upperLabel(...at(a, b), r.y), "MC " + r.number);
+    const route = {
+      3004: [
+        [-5.031, 0.771],
+        [-5.031, 5.356],
+        [5.033, 5.356],
+        [5.033, 0.76],
+      ],
+      3006: [
+        [-5.173, 1.069],
+        [-5.173, 6.993],
+        [4.945, 6.993],
+        [4.945, 1.063],
+      ],
+      3008: [
+        [-5.021, 1.069],
+        [-5.021, 6.993],
+        [4.91, 6.993],
+        [4.91, 1.063],
+      ],
+      3010: [
+        [2.241, 0.831],
+        [2.353, 6.936],
+        [-2.338, 6.936],
+        [-2.338, 0.831],
+      ],
+      3011: [
+        [-2.18, 0.812],
+        [-2.18, 6.993],
+        [2.176, 6.993],
+        [2.172, 0.817],
+      ],
+      3017: [
+        [-1.89, 3.067],
+        [1.998, 3.067],
+      ],
+    }[r.number];
+    walkBothWays(
+      world.walls,
+      route.map((p) => at(...p)),
+      third,
+      doors,
+    );
+  });
+}

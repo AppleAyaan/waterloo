@@ -1,7 +1,7 @@
 // MC 03, registered to corners of the 3018 and 3003 blocks. A repeated
 // room number is a separate leaf, usually at the far end of a classroom.
 // Keep the 3087 staff hall distinct from the public faces on 3086.
-import { centralLabWalls } from "./mc-lab-gallery";
+import { centralLabWalls, westLabWalls } from "./mc-lab-gallery";
 import { PI } from "./build";
 import { officeFronts } from "./mc-office-fronts";
 
@@ -30,29 +30,11 @@ const gallery = [
   ],
   [
     null,
-    16.21,
-    PI,
-    -28.72,
-    19.55,
-    [
-      [-27.353, "3011", -1],
-      [-17.497, "3010", 1],
-      [-15.627, "3008", -1],
-      [-5.555, "3008", 1],
-      [-3.649, "3006", -1],
-      [6.351, "3006", 1],
-      [8.257, "3004", -1],
-      [18.113, "3004", 1],
-    ],
-  ],
-  [
-    null,
     -9.08,
     0,
-    -28.72,
+    -22.367,
     19.55,
     [
-      [-27.353, "3017", -1],
       [-17.497, "3061", 1],
       [-15.627, "3026", -1],
       [-5.555, "3026", 1],
@@ -166,8 +148,9 @@ export function labFronts(b, mass) {
   mass(-28.72, -16.827, -5.078, 3.38);
   mass(-16.8, -4.951, 3.461, 11.841);
   centralLabWalls(b);
-  mass(-28.72, 19.55, 16.412, 24.64);
-  mass(-28.72, 10.478, -17.498, -9.281);
+  westLabWalls(b);
+  mass(-28.72, -22.367, -17.498, -13.045);
+  mass(-22.367, 10.478, -17.498, -9.281);
   mass(10.478, 19.55, -15.211, -9.281);
   mass(-28.72, 13.28, -24.21, -19.773);
   mass(13.28, 19.55, -24.21, -17.318);

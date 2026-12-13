@@ -1,6 +1,6 @@
 import { secondClasses, secondClassFinishes } from "./mc-second-classes";
 import { installClassrooms } from "./mc-teaching";
-import { checker } from "./mc-lab-gallery";
+import { checker, financeFloor } from "./mc-lab-gallery";
 import { installLabs, secondLabWalls } from "./mc-labs";
 import { installTheatres } from "./mc-theatres";
 import { corridorTile, officeCeiling } from "./mc-office-fronts";
@@ -303,6 +303,9 @@ function lounges(world) {
   const table = (...p) => studyTable(b, layout, ...p);
   const zone = (name, x, z) => actions.push({ name, x, z });
   b.walls = floorWalls(world.walls.between(4.725, 8.772), mcGrid);
+  const warm = t.terrazzo.clone();
+  warm.color.setRGB(2.467, 3.171, 3.263);
+  warm.roughness = 0.311;
   // Cut the floor edge around the 3080 stair, 3081 and the entry to QNC.
   b.floor(
     [
@@ -322,8 +325,8 @@ function lounges(world) {
       [-40.34, 12.24],
     ],
     0,
-    t.terrazzo,
-    [checker],
+    warm,
+    [checker, financeFloor],
   );
   b.box(0.7, h + 0.067, 0, 82.11, 0.134, 49.52, 0xf1efe6);
   wall(0.685, -24.644, 82.172, 0.171);
@@ -359,7 +362,6 @@ function lounges(world) {
 
   wall(-9.768, 24.687, 58.29, 0.138);
 
-  wall(19.449, 21.605, 0.171, 6.342);
   // Staggered fixtures in the two long galleries, 3084, the west stair
   // and the shop aisles. No lamps above the void at the balcony.
   const lamp = (x, z, a = 0) =>

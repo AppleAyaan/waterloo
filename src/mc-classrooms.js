@@ -1,5 +1,5 @@
 import { mcGrid } from "./mc-grid.js";
-import { labSeats, secondLabs, centralLabs, labs } from "./mc-lab-floor.js";
+import { labSeats, secondLabs, thirdLabs, labs } from "./mc-lab-floor.js";
 import { theatreAt, theatreSeats } from "./mc-raked-floor.js";
 import { axes } from "./plan.js";
 
@@ -197,7 +197,7 @@ export const classrooms = [...firstClasses, ...secondClasses];
 export const secondLabDoors = secondLabs.flatMap((lab) =>
   lab.portals.map((args) => classDoor(lab, ...args)),
 );
-export const thirdLabHeads = centralLabs.flatMap((lab) =>
+export const thirdLabHeads = thirdLabs.flatMap((lab) =>
   lab.portals.map((args) => classDoor(lab, ...args)),
 );
 export const thirdLabDoors = thirdLabHeads.map((d) => {

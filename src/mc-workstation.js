@@ -119,7 +119,7 @@ function parts() {
   return { part, join, geometry };
 }
 
-function monitor(mac, far) {
+function monitor(mac, far, secondary = false) {
   const { part, join, geometry } = parts();
   const w = mac ? 0.264 : 0.271,
     bot = mac ? 0.084 : 0.147,
@@ -188,7 +188,7 @@ function monitor(mac, far) {
   const neck = upright(mac ? 0.052 : 0.038, 0.282, -0.111);
   join(trim, neck, base);
   part(trim, neck);
-  if (!far) {
+  if (!far && !secondary) {
     const keys = mac ? 0xe9e8df : plastic;
     const x = mac ? -0.03 : -0.022,
       w = mac ? 0.173 : 0.216;
@@ -302,21 +302,23 @@ function base(far) {
   }
   return geometry();
 }
+const auxiliary = monitor(false, false, true);
 const stand = base(false),
   aluminium = monitor(true, false),
   lcd = monitor(false, false);
 stand.userData.furnitureLod = base(true);
 aluminium.userData.furnitureLod = monitor(true, true);
 lcd.userData.furnitureLod = monitor(false, true);
+auxiliary.userData.furnitureLod = lcd.userData.furnitureLod;
 export function chair(b, x, z, a, colour = 0x622838) {
   b.shape(stand, x, 0, z, 1, 1, 1, 0xffffff, a, 0, 0, finish);
   b.shape(cushion, x, 0.424, z, 1.05, 1.276, 1.022, colour, a, 0, 0, cloth);
 }
-export function computer(b, seat, mac) {
+export function computer(b, seat, mac, dual = false, colour) {
   const a = seat.side > 0 ? 0 : Math.PI;
   b.shape(
     mac ? aluminium : lcd,
-    seat.u,
+    seat.u - (dual ? 0.28 * seat.side : 0),
     0.745,
     seat.desk,
     1,
@@ -328,5 +330,20 @@ export function computer(b, seat, mac) {
     0,
     finish,
   );
-  chair(b, seat.u, seat.v, a);
+  if (dual)
+    b.shape(
+      auxiliary,
+      seat.u + 0.28 * seat.side,
+      0.745,
+      seat.desk,
+      1,
+      1,
+      1,
+      0xffffff,
+      a,
+      0,
+      0,
+      finish,
+    );
+  chair(b, seat.u, seat.v, a, colour);
 }
