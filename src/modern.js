@@ -229,7 +229,7 @@ function tunnel(b) {
   b.floor(artsTunnel, ceiling, t.painted, [], true);
   b.floor(artsTunnel, ceiling + 0.129, t.stone);
   for (let i = 0; i < artsTunnel.length; i++) {
-    if (i === 0 || i === 7) continue;
+    if (i === 0 || i === 4 || i === 7) continue;
     const a = artsTunnel[i],
       d = artsTunnel[(i + 1) % artsTunnel.length];
     b.line(a, d, one + 1.26, 0.13, 2.52, 0xe3dfd6);
