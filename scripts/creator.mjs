@@ -108,6 +108,7 @@ try {
   // unreachable field into view even when the browser blocks touch.
   const client = await page.context().newCDPSession(page);
   for (const [width, height] of [
+    [375, 667],
     [320, 568],
     [667, 320],
     [844, 390],
@@ -116,6 +117,17 @@ try {
     await page.setViewportSize({ width, height });
     const r = await play.boundingBox();
     assert.ok(r.y + r.height <= height + 1, "Play is clipped at " + width);
+    if (width === 375) {
+      for (const name of ["Face", "Hair", "Outfit", "Body"]) {
+        await tab(name).tap();
+        assert.ok(
+          await page
+            .locator("#start .fields")
+            .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+          name + " options should fit at " + width,
+        );
+      }
+    }
     if (width === 320) {
       await tab("Face").tap();
       const pane = page.locator("#start .fields");
