@@ -1,5 +1,6 @@
 import { lotBCars } from "./lot-b.js";
 import { bodyPaint, carFinish } from "./car-model.js";
+import { parkOnSlope } from "./parking-grade.js";
 import { parkCourt } from "./court-parking";
 import { parkWest } from "./west-parking";
 import { north } from "./plaza-floor";
@@ -307,6 +308,11 @@ export function dress(world, models) {
   parkNorth(parking);
   parkWest(parking);
   parkCourt(parking);
+  // Ring Road short-stay bays. Keep the two accessible spaces and the
+  // bus hatch clear. Append to the last batch to preserve existing IDs.
+  parkOnSlope(parking, 1, 275.313, -155.448, 0.094, 0xc5cccd);
+  parkOnSlope(parking, 1, 276.529, -142.928, 0.113, 0x394459);
+  parkOnSlope(parking, 1, 277.85, -130.261, 0.109, 0x4c5050);
   placeCopies(
     world,
     models[3],

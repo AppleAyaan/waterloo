@@ -1,8 +1,7 @@
 import { textures as t } from "./build";
 import { sections, serviceGrade as grade } from "./service-grade.js";
 const at = (row, i, h = 0) => [row.x, row.row[i][1] + h, row.row[i][0]];
-const left = sections[0],
-  right = sections.at(-1);
+const left = sections[0];
 export function serviceLane(b) {
   const curb = 0xb2afa5,
     paint = 0xb98635;
@@ -115,12 +114,12 @@ export function serviceLane(b) {
       }
     }
   }
-  // The drive crosses its cut boundary to meet the Chemistry service lane
-  // and turns north at the Ring Road junction.
-  for (const [a, x, z] of [
-    [left, 171.65, -20.88],
-    [right, 297.08, -21.96],
-  ]) {
+  // The west apron extends to the Chemistry service lane. The eastern
+  // end meets the sloping Ring Road junction exactly at the survey cut.
+  {
+    const a = left,
+      x = 171.65,
+      z = -20.88;
     const ends = [
       [x, z - 3.75],
       [x, z + 3.75],

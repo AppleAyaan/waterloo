@@ -1,4 +1,5 @@
 import { universityLane } from "./plaza-approach";
+import { onRingRoad } from "./ring-road.js";
 import { trailEntrance } from "./ring-trail";
 import { engineeringHeight } from "./engineering";
 import { eastCut, eastGrade, transects as eastern } from "./east-grade";
@@ -76,6 +77,7 @@ function road(b, p, t) {
   const w = width(t),
     m = w >= 5 && t !== "pedestrian" ? tx.road : tx.path;
   for (let i = 1; i < p.length; i++) {
+    if (onRingRoad(t, p, i)) continue;
     if (
       (t === "cycleway" || t === "footway") &&
       p[i][0] < -75 &&
@@ -208,34 +210,9 @@ function road(b, p, t) {
     );
     if (t === "unclassified" && mz > 21 && mz < 102 && mx < -49 && mx > -71)
       continue;
-    // Centre stripe and curbs stop at the three zebra crossings.
-    if (t === "unclassified" && mx > 299 && mx < 309 && mz > -38.5 && mz < -16)
-      continue;
     if (w >= 7) {
       roadLine(b, [x, z], [u, v], 0.022, 0.09, 0.014, 0xdba94e);
       for (const s of [1, -1]) {
-        if (mx > 291 && mx < 296 && mz < -57 && mz > -65 && s * c < 0) continue; // DC bus bay
-        if (
-          t === "unclassified" &&
-          mx > 318 &&
-          mx < 328 &&
-          mz > 27 &&
-          mz < 49
-        ) {
-          if (s < 0 && mz > 35) {
-            roadLine(
-              b,
-              [323.931, 49.73],
-              [u - c, v + a],
-              0.038,
-              0.18,
-              0.085,
-              0xa8a7a1,
-            );
-            continue;
-          }
-          if (mz < 35) continue;
-        }
         roadLine(
           b,
           [x + s * c, z - s * a],
@@ -332,24 +309,6 @@ export function outdoors(data) {
     tx.road,
   );
   plazaFloor(b);
-  drape(
-    b,
-    [
-      [237, -117.95],
-      [241.03, -116.41],
-      [260.24, -120.63],
-      [269, -118.4],
-      [280, -111.9],
-      [280, -105.4],
-      [261, -105.5],
-      [258, -101.9],
-      [237, -101.9],
-    ],
-    0.033,
-    tx.court,
-  );
-  for (let x = 246; x < 280; x += 8)
-    roadLine(b, [x, -111.9], [x, -105.5], 0.035, 0.094, 0.005, 0x94806c);
   for (let x of [244, 254, 266]) {
     b.box(x, 0.039, -110.7, 0.47, 0.01, 0.47, 0x505455);
     for (let i = 0; i < 8; i++)
@@ -362,6 +321,17 @@ export function outdoors(data) {
     bench(b, x, z);
   }
   for (const [x, z] of data.lights) {
+    // Ring Road's crook lamps sit behind the galvanized panels.
+    if (
+      (x === 295.01 && z === -104.05) ||
+      (x === 300.97 && z === -79.76) ||
+      (x === 289.75 && z === -146.74) ||
+      (x === 287.75 && z === -164.91) ||
+      (x === 291.65 && z === -127.56) ||
+      (x === 322.85 && z === 10.05) ||
+      (x === 314.86 && z === -15.23)
+    )
+      continue;
     if (x === 334.15 && z === 47.06) continue; // Hooked arm at the E3 loading crossing
     if (
       (x === 430.5 && z === 80.45) ||

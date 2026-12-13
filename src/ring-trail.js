@@ -1,3 +1,4 @@
+import { ringRoad } from "./ring-road.js";
 import { textures as t, PI } from "./build";
 import { drape } from "./paving";
 import { eastGrade as grade, ringSteps } from "./east-grade";
@@ -7,19 +8,7 @@ const concrete = 0x999487,
 export function trailEntrance(b, data) {
   const { toe, crest, low, high, north, south, treads } = ringSteps;
   const add = (p, m, h = 0.034) => drape(b, p, h, m);
-  const white = t.painted.clone(),
-    yellow = t.painted.clone();
-  white.color.set(0xe5e3da);
-  yellow.color.set(0xe5ab36);
-  const road = t.road.clone();
-  road.color.multiplyScalar(1.084);
-  const line = (a, c, w, m = white, height = 0.052) => {
-    const dx = c[0] - a[0],
-      dz = c[1] - a[1],
-      r = (0.5 * w) / Math.hypot(dx, dz);
-    const p = (q, s) => [q[0] + s * r * dz, q[1] - s * r * dx];
-    add([p(a, -1), p(a, 1), p(c, 1), p(c, -1)], m, height);
-  };
+  const { white, yellow, line } = ringRoad(b);
   const bars = (a, c, width, n) => {
     line(
       [a[0] + width[0], a[1] + width[1]],
@@ -30,65 +19,27 @@ export function trailEntrance(b, data) {
     const lerp = (u) => [a[0] + u * (c[0] - a[0]), a[1] + u * (c[1] - a[1])];
     for (let j = 0; j < n; j++) {
       const p = lerp((j + 0.5) / n);
-      line(p, [p[0] + width[0], p[1] + width[1]], 0.512);
+      line(p, [p[0] + width[0], p[1] + width[1]], 0.512, white, 0.033);
     }
   };
-  // DC side curb fan, tactile paving and the channelized service lane.
-  add(
-    [
-      [293.001, -31.027],
-      [295.96, -32.28],
-      [298.78, -32.867],
-      [299.34, -29.96],
-      [297.521, -28.292],
-      [296.179, -26.715],
-      [294.931, -24.681],
-      [293.001, -24.813],
-    ],
-    t.herring,
-  );
-  add(
-    [
-      [293.001, -19.51],
-      [295.66, -19.53],
-      [297.54, -19.13],
-      [300.22, -17.38],
-      [301.024, -15.684],
-      [301.822, -12.858],
-      [299.47, -12.31],
-      [293.001, -14.461],
-    ],
-    t.herring,
-  );
-  add(
-    [
-      [294.347, -26.671],
-      [297.112, -33.391],
-      [306.362, -35.946],
-      [307.789, -30.684],
-      [311.977, -15.231],
-      [302.72, -12.91],
-      [298.378, -17.854],
-      [294.712, -18.57],
-    ],
-    road,
-    0.027,
-  );
-  line([301.519, -34.29], [300.995, -36.239], 0.092, yellow);
-  line([306.757, -14.832], [306.311, -16.84], 0.092, yellow);
   bars([297.618, -32.483], [306.521, -34.527], [0.631, 2.634], 10);
   bars([295.188, -26.86], [297.307, -17.517], [2.375, -0.534], 11);
   bars([300.217, -16.063], [311.101, -18.607], [0.665, 2.691], 12);
-  line([297.499, -33.341], [301.383, -34.265], 0.323);
+  // The two white corner returns continue right to the side crossing.
+  line([298.249, -29.849], [297.138, -29.59], 0.115);
+  line([297.151, -29.525], [297.548, -27.451], 0.115);
+  line([299.698, -17.991], [300.202, -16.122], 0.115);
+  line([300.235, -15.993], [300.866, -13.435], 0.115);
+  line([297.871, -33.434], [301.383, -34.265], 0.323);
   line([305.825, -14.172], [311.963, -15.583], 0.317);
   line([294.277, -26.671], [295.167, -22.658], 0.323);
   for (const [x, z, a] of [
-    [297.426, -30.496, 1.29],
-    [295.848, -27.862, 0.332],
-    [297.203, -17.106, -0.233],
-    [299.486, -15.548, 0.642],
-    [307.32, -33.11, 1.29],
-    [311.786, -17.649, 1.271],
+    [296.189, -30.643, 1.112],
+    [294.819, -28.014, 1.005],
+    [297.192, -17.394, -0.351],
+    [299.075, -16.016, -0.669],
+    [307.837, -32.865, -1.314],
+    [312.285, -17.432, -1.298],
   ]) {
     const dx = 0.771 * Math.cos(a),
       dz = 0.771 * Math.sin(a);
@@ -98,17 +49,21 @@ export function trailEntrance(b, data) {
   // between a recessed planter and the pines.
   add(
     [
-      [305.692, -36.925],
+      [305.957, -36.925],
       [307.99, -37.562],
       [310.63, -37.821],
       [311.986, -34.976],
       [311.986, -27.616],
       [313.189, -21.136],
       [315.394, -16.707],
-      [312.218, -15.601],
-      [308.327, -28.21],
-      [307.287, -31.767],
-      [306.392, -34.666],
+      [311.901, -15.76],
+      [311.062, -18.813],
+      [310.66, -19.828],
+      [309.21, -25.134],
+      [307.96, -29.86],
+      [307.543, -31.49],
+      [306.776, -34.225],
+      [306.362, -35.946],
     ],
     t.path,
     0.039,
@@ -306,6 +261,8 @@ export function trailEntrance(b, data) {
     // its own elevations above the east-campus datum.
     data.trees.push([x, z, k, s, a]);
   }
+  // A legacy tree was in the middle of the paved drop-off.
+  data.trees = data.trees.filter(([x, z]) => x !== 271.63 || z !== -113.86);
   trailFurniture(b);
 }
 
@@ -372,36 +329,13 @@ function trailFurniture(b) {
   shelter(0.869, 1.482, -3.632, 0.053, 2.939, 0.052, frame);
   shelter(0.869, 2.533, -3.632, 0.067, 0.734, 0.361, 0xedeadb);
   shelter(0.9, 2.694, -3.632, 0.025, 0.275, 0.324, 0x184b86);
-  const yellow = t.painted.clone();
-  yellow.color.set(0xd0a652);
-  const paint = (a, c, r) =>
-    drape(
-      b,
-      [p(...a), p(...c), p(c[0], c[1] + r), p(a[0], a[1] + r)],
-      0.045,
-      yellow,
-    );
-  for (let j = 0; j < 10; j++)
-    paint([3.37, -5.577 + j * 1.123], [5.399, -4.425 + j * 1.123], 0.11);
-  const apron = [
-    p(-1.13, -5.033),
-    p(3.468, -5.033),
-    p(3.468, 5.681),
-    p(0.013, 5.68),
-    p(-1.13, 3.571),
-  ];
-  drape(b, apron, 0.032, t.herring);
+  // Small concrete return where the back of the shelter recesses into
+  // the lawn. The road's continuous paver field starts underneath it.
   drape(
     b,
-    [p(3.437, -8.45), p(9.453, -14.267), p(8.613, 16.828), p(3.437, 8.761)],
-    0.026,
-    t.road,
-  );
-  drape(
-    b,
-    [p(5.354, -4.481), p(5.466, -4.481), p(5.466, 5.769), p(5.354, 5.769)],
-    0.045,
-    yellow,
+    [p(-1.301, -5.033), p(0.98, -5.033), p(1.191, 4.012), p(-1.301, 4.012)],
+    0.048,
+    t.herring,
   );
   // Narrow cabinet immediately east of the trail.
   const [hut, edge] = fixture(319.531, -46.488, 0.107);
@@ -416,103 +350,5 @@ function trailFurniture(b) {
       hut(-1.068, y, k * 0.524, 0.039, 0.029, 0.773, 0x525e5c);
     edge(k * 1.02, -1.133, k * 1.02, 1.133);
     edge(-1.02, k * 1.133, 1.02, k * 1.133);
-  }
-  // Each galvanized panel has slashes facing its neighbour.
-  const rail = (a, c, n) => {
-    const pts = (k, y) => {
-      const u = k / n,
-        x = a[0] + (c[0] - a[0]) * u,
-        z = a[1] + (c[1] - a[1]) * u;
-      return [x, grade(x, z) + y, z];
-    };
-    for (let k = 0; k <= n; k++) {
-      const [x, y, z] = pts(k, 0);
-      b.box(x, y + 0.544, z, 0.064, 1.069, 0.062, galvanized, 0.24);
-      b.box(x, y + 0.047, z, 0.172, 0.073, 0.164, 0x707778, 0.24);
-      if (k === n) continue;
-      for (const h of [0.146, 1.041])
-        b.tube(pts(k, h), pts(k + 1, h), 0.055, galvanized);
-      const rise = k % 2 === 0 ? 1 : -1;
-      for (let r = -1; r <= 1; r++) {
-        const f = 0.5 + r * 0.283,
-          lo = Math.max(0, f - 0.179),
-          hi = Math.min(1, f + 0.179);
-        b.tube(
-          pts(k + lo, 0.599 + (lo - f) * 2.497 * rise),
-          pts(k + hi, 0.599 + (hi - f) * 2.497 * rise),
-          0.036,
-          galvanized,
-        );
-      }
-    }
-    b.walls.between(-0.4, 2.121).add(a, c, 0.042, false);
-  };
-  const long = [
-    [297.46, -73.02],
-    [300.642, -59.71],
-    [303.533, -48.359],
-    [306.09, -38.38],
-  ];
-  const stop = [
-    [311.908, -14.36],
-    [314.584, -4.847],
-    [318.119, 5.997],
-    [321.065, 17.694],
-  ];
-  for (const l of [long, stop]) {
-    const apron = l.flatMap(([x, z]) => [[x - 0.707, z]]);
-    drape(
-      b,
-      apron.concat(
-        l
-          .slice()
-          .reverse()
-          .map(([x, z]) => [x + 0.584, z]),
-      ),
-      0.033,
-      t.path,
-    );
-    for (let j = 1; j < l.length; j++) {
-      const [x, z] = l[j - 1],
-        [X, Z] = l[j];
-      rail(
-        [x + 0.107, z + 0.431],
-        [X - 0.11, Z - 0.424],
-        Math.round((Z - z) / 2.52),
-      );
-      if (j === 1) continue;
-      b.box(x, grade(x, z) + 0.513, z, 0.65, 0.993, 0.72, 0x5e6060, 0.257);
-      b.box(x, grade(x, z) + 1.011, z, 0.557, 0.016, 0.625, 0x534239, 0.257);
-      b.walls.add([x, z], [x, z], 0.337);
-    }
-  }
-  for (const [x, z, side] of [
-    [305.357, -41.041, -1],
-    [284.039, -72.644, 1],
-    [294.577, -28.084, 1],
-    [318.806, 9.052, -1],
-  ]) {
-    const y = grade(x, z);
-    const end = (r, h) => [x + r * side, y + h, z - r * 0.25 * side];
-    b.pole(x, y + 3.78, z, 0.123, 7.584, 0x676f70);
-    b.pole(x, y + 0.216, z, 0.238, 0.488, galvanized);
-    b.tube(end(0, 7.56), end(0.241, 7.962), 0.113, galvanized);
-    b.tube(end(0.241, 7.962), end(0.642, 8.193), 0.094, galvanized);
-    b.tube(end(0.642, 8.193), end(2.243, 8.591), 0.092, galvanized);
-    const [u, h, v] = end(2.592, 8.621);
-    b.box(u, h, v, 0.862, 0.113, 0.31, 0x5b6563, 0.243, 0, 0.092 * side);
-    b.box(
-      u,
-      h - 0.062,
-      v,
-      0.69,
-      0.038,
-      0.266,
-      0xcacaca,
-      0.243,
-      0,
-      0.092 * side,
-    );
-    b.walls.add([x, z], [x, z], 0.076);
   }
 }
