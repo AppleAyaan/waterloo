@@ -1,3 +1,4 @@
+import { startGame, openDoors } from "./start-game.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -23,11 +24,7 @@ try {
     });
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(url);
-    await page
-      .locator("#loading")
-      .waitFor({ state: "detached", timeout: 35000 });
-    await page.locator("#player-name").fill(touch ? "Sam" : "Alex");
-    await page.locator("#start .gold").click();
+    await startGame(page, touch ? "Sam" : "Alex");
     return page;
   }
   const a = await load(url, false);
@@ -53,6 +50,7 @@ try {
     move(a, "Mathematics & Computer"),
     move(b, "Mathematics & Computer"),
   ]);
+  await openDoors(a);
   await a.bringToFront();
   await a.keyboard.down("Shift");
   await a.keyboard.down("w");
@@ -107,7 +105,7 @@ try {
       { timeout: 7000 },
     );
   await b.locator("#party").tap();
-  await b.getByText("Leave group", { exact: true }).tap();
+  await b.getByText("Leave private room", { exact: true }).tap();
   await count(a, 1);
   assert.equal(new URL(b.url()).hash, "");
   assert.deepEqual(errors, []);

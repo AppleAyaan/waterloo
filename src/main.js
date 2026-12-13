@@ -90,7 +90,7 @@ let network,
   pose,
   walkers,
   flock;
-let yaw = 1.64,
+let yaw,
   pitch = 0.022,
   zoom = 5.55,
   cameraDistance = zoom,
@@ -549,32 +549,8 @@ function proximity() {
   }
 }
 let nextHand = 1,
-  choosing = false,
+  choosing,
   avatar;
-function choose(profile) {
-  choosing = true;
-  document.body.classList.add("choosing");
-  const before = { zoom, pitch };
-  zoom = 3.3;
-  pitch = 0.06;
-  p.angle = yaw;
-  startScreen(
-    profile,
-    (look) => {
-      p.appearance = look;
-      avatar.detail(0, look);
-    },
-    (name, look) => {
-      saveProfile(name, look);
-      choosing = false;
-      document.body.classList.remove("choosing");
-      zoom = before.zoom;
-      pitch = before.pitch;
-      yaw = p.angle + PI;
-      network.join(name);
-    },
-  );
-}
 function wave() {
   if (p.seated || p.board || p.down) return;
   p.waving = 3.5;
@@ -1017,7 +993,9 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) * 0.001);
   last = now;
   if (panel.open || document.hidden) return;
-  if (choosing) avatar.detail(0, p.appearance);
+  if (choosing) return choosing(dt);
+  // A full-resolution selection can finish loading after Play.
+  avatar.detail(0, p.appearance);
   if (look.x || look.y) {
     yaw -= cameraRate(look.x) * dt * 2.85;
     pitch = clamp(pitch - cameraRate(look.y) * 1.52 * dt, -0.58, 0.98);
@@ -1282,11 +1260,11 @@ async function init() {
   setScene(null);
   const scatter = Math.random() * PI * 2,
     reach = 3 * Math.sqrt(Math.random());
-  p.place(
-    spawn.x + Math.sin(scatter) * reach,
-    spawn.z + Math.cos(scatter) * reach,
-    yaw + PI,
-  );
+  // Keep the first Lime straight ahead from every multiplayer spawn point.
+  const x = spawn.x + Math.sin(scatter) * reach,
+    z = spawn.z + Math.cos(scatter) * reach;
+  yaw = Math.atan2(x - scooters[0].x, z - scooters[0].z);
+  p.place(x, z, yaw + PI);
   active.walls.resolve(p, 0.31);
   controls();
   hud();
@@ -1307,7 +1285,16 @@ async function init() {
   setTimeout(() => $("loading").remove(), 400);
   last = performance.now();
   requestAnimationFrame(frame);
-  choose(profile);
+  choosing = startScreen(
+    profile,
+    { renderer, cast, avatar, pose },
+    (name, look) => {
+      saveProfile(name, look);
+      p.appearance = look;
+      choosing = null;
+      network.join(name);
+    },
+  );
   if (import.meta.env.DEV)
     window.debugGame = {
       Raycaster: T.Raycaster,

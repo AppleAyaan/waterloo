@@ -1,5 +1,6 @@
 // Use the local build to inspect residency and deliberately interrupt a
 // single download. The public site exposes no scene handles.
+import { startGame } from "./start-game.mjs";
 import { chromium, devices } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -20,7 +21,8 @@ try {
   await page.route("**/art/Plaza.glb*", (r) =>
     ++attempts === 1 ? r.abort("failed") : r.continue(),
   );
-  await page.goto("http://127.0.0.1:5173/");
+  await page.goto(process.env.URL || "http://127.0.0.1:5173/");
+  await startGame(page);
   await page.waitForFunction(() => !!window.debugGame);
   const travel = (id) =>
     page.evaluate((id) => debugGame.travel(debugGame.byId[id]), id);

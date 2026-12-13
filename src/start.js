@@ -1,47 +1,145 @@
-import { actors, dyes, actorId } from "./appearance.js";
+import {
+  actors,
+  dyes,
+  actorId,
+  randomLook,
+  fabrics,
+  outerwear,
+} from "./appearance.js";
 import { cleanName } from "./session.js";
+import { studio } from "./studio.js";
+import "./start.css";
 
-const arrow = (d) =>
+const originalColours = ["#445d61", "#b84336", "#d4b98b", "#bcbea4"];
+const icon = (d) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
-export function startScreen({ name, look }, change, done) {
+export function startScreen({ name, look }, game, done) {
   const form = document.createElement("form");
   form.id = "start";
   form.innerHTML = `
-    <input id="player-name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Your name" aria-label="Your name">
-    <div class="pick"><span>Character</span><button type="button" aria-label="Previous character">${arrow("M15 5l-7 7 7 7")}</button><output></output><button type="button" aria-label="Next character">${arrow("M9 5l7 7-7 7")}</button></div>
-    <div class="pick"><span>Colour</span><button type="button" aria-label="Previous colour">${arrow("M15 5l-7 7 7 7")}</button><output></output><button type="button" aria-label="Next colour">${arrow("M9 5l7 7-7 7")}</button></div>
-    <button class="gold" type="submit">Play</button>`;
+    <div class="settings">
+      <div class="sheet">
+        <div class="word"><i></i> WATERLOO</div>
+        <h2>Create your character</h2>
+        <label for="player-name">Display name</label>
+        <input id="player-name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Your name" aria-describedby="name-hint" required>
+        <small id="name-hint">Visible to other players</small>
+        <fieldset>
+          <legend>Character <output></output></legend>
+          <div class="portraits">${actors
+            .map(
+              (_, i) => `
+            <button type="button" aria-label="${outerwear[i]}" title="${outerwear[i]}">
+              ${i + 1}<canvas width="160" height="160" hidden></canvas>
+            </button>`,
+            )
+            .join("")}</div>
+        </fieldset>
+        <fieldset>
+          <legend>Colour <output></output></legend>
+          <div class="swatches">${fabrics
+            .map(
+              ([label, colour]) => `
+            <button type="button" aria-label="${label}" title="${label}" style="--fabric:${colour ?? "transparent"}">
+              ${icon("M5 12l5 5L20 7")}
+            </button>`,
+            )
+            .join("")}</div>
+        </fieldset>
+        <div class="actions">
+          <button type="button" aria-label="Randomize character" title="Randomize character">${icon("M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3.5m4-5C15 8 16 6 18 6h3m-3-3 3 3-3 3")}</button>
+          <button class="gold" type="submit">Play ${icon("M4 12h16m-6-6 6 6-6 6")}</button>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="turntable">
+        <button type="button" aria-label="Rotate left">${icon("M9 5l-7 7 7 7M3 12h10a7 7 0 0 1 7 7")}</button>
+        <button type="button" aria-label="Close-up" aria-pressed="false">${icon("M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6M7 10h6m-3-3v6")}</button>
+        <button type="button" aria-label="Rotate right">${icon("M15 5l7 7-7 7m6-7h-10a7 7 0 0 0-7 7")}</button>
+      </div>
+      <span role="status" hidden>Loading character…</span>
+    </div>`;
+  document.body.classList.add("choosing");
   document.body.append(form);
   const input = form.querySelector("input"),
-    play = form.querySelector(".gold"),
+    hint = form.querySelector("small"),
     [who, tone] = form.querySelectorAll("output"),
-    [lastWho, nextWho, lastTone, nextTone] =
-      form.querySelectorAll(".pick button");
-  let id = actorId(look),
-    dye = look % dyes;
+    characters = form.querySelectorAll(".portraits button"),
+    colours = form.querySelectorAll(".swatches button"),
+    [shuffle, play] = form.querySelectorAll(".actions button"),
+    [left, zoom, right] = form.querySelectorAll(".turntable button"),
+    stage = form.querySelector(".stage"),
+    loading = stage.querySelector("span"),
+    preview = studio(game, stage, form.querySelectorAll("canvas"));
   input.value = name;
-  function show() {
-    who.textContent = id + 1 + " / " + actors.length;
-    tone.textContent = dye + 1 + " / " + dyes;
-    change(id * dyes + dye);
+  function validate() {
+    const invalid = !cleanName(input.value);
+    input.setAttribute("aria-invalid", invalid && !!input.value);
+    hint.textContent =
+      invalid && input.value
+        ? "Use letters, numbers, spaces or . _ ' -"
+        : "Visible to other players";
+    play.disabled = invalid || !loading.hidden;
   }
-  const step = (n, by, size) => (n + by + size) % size;
-  lastWho.onclick = () => ((id = step(id, -1, actors.length)), show());
-  nextWho.onclick = () => ((id = step(id, 1, actors.length)), show());
-  lastTone.onclick = () => ((dye = step(dye, -1, dyes)), show());
-  nextTone.onclick = () => ((dye = step(dye, 1, dyes)), show());
-  const valid = () => (play.disabled = !cleanName(input.value));
-  input.oninput = valid;
+  function select(next) {
+    look = next;
+    const id = actorId(look),
+      dye = look % dyes;
+    who.textContent = outerwear[id];
+    tone.textContent = fabrics[dye][0];
+    colours[0].style.setProperty("--fabric", originalColours[id]);
+    characters.forEach((el, i) => el.setAttribute("aria-pressed", i === id));
+    colours.forEach((el, i) => el.setAttribute("aria-pressed", i === dye));
+    loading.hidden = game.cast.available(look);
+    validate();
+  }
+  characters.forEach(
+    (el, i) => (el.onclick = () => select(i * dyes + (look % dyes))),
+  );
+  colours.forEach(
+    (el, i) => (el.onclick = () => select(actorId(look) * dyes + i)),
+  );
+  shuffle.onclick = () => select(randomLook(look));
+  left.onclick = () => preview.turn(-Math.PI / 4);
+  right.onclick = () => preview.turn(Math.PI / 4);
+  zoom.onclick = () => {
+    const close = preview.zoom();
+    zoom.setAttribute("aria-pressed", close);
+    zoom.innerHTML = icon(
+      "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6M7 10h6" +
+        (close ? "" : "m-3-3v6"),
+    );
+  };
+  let lastX;
+  stage.onpointerdown = (e) => {
+    if (e.target !== stage || !e.isPrimary) return;
+    stage.setPointerCapture(e.pointerId);
+    lastX = e.clientX;
+  };
+  stage.onpointermove = (e) => {
+    if (!stage.hasPointerCapture(e.pointerId)) return;
+    preview.turn((e.clientX - lastX) * 0.015);
+    lastX = e.clientX;
+  };
+  input.oninput = validate;
   form.onsubmit = (e) => {
     e.preventDefault();
     const chosen = cleanName(input.value);
-    if (!chosen) return;
-    input.blur();
+    if (!chosen || play.disabled) return;
+    game.avatar.detail(0, look);
+    preview.dispose();
     form.remove();
-    done(chosen, id * dyes + dye);
+    document.body.classList.remove("choosing");
+    done(chosen, look);
   };
-  show();
-  valid();
-  input.focus();
+  select(look);
+  return (dt) => {
+    if (!loading.hidden && game.cast.available(look)) {
+      loading.hidden = true;
+      validate();
+    }
+    preview.draw(dt, look);
+  };
 }

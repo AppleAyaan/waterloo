@@ -1,3 +1,4 @@
+import { startGame, openDoors } from "./start-game.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { places } from "../src/places.js";
@@ -21,21 +22,13 @@ async function session(mobile = false) {
     if (r.status() >= 400) errors.push(r.status() + " " + r.url());
   });
   await page.goto(url);
-  await page.locator("#loading").waitFor({ state: "detached", timeout: 30000 });
+  await startGame(page);
   return page;
 }
 try {
   const page = await session();
   const key = (k) => page.keyboard.press(k);
-  // Walking through an entrance now requires an intentional press with
-  // the door in reach. Leave the automatic sensors to the simulation.
-  await page.evaluate(() => {
-    const prompt = document.querySelector("#action");
-    new MutationObserver(() => {
-      if (!prompt.hidden && prompt.dataset.text === "Open door")
-        window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyE" }));
-    }).observe(prompt, { attributes: true, attributeFilter: ["data-text"] });
-  });
+  await openDoors(page);
   const walkTo = async (label) => {
     if (label === "Enter") await page.keyboard.down("Shift");
     await page.keyboard.down("w");

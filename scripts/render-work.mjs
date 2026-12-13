@@ -1,5 +1,6 @@
 // Run against the local dev server. Report submissions, not an FPS claim.
 // The counts include the directional shadow map and fullscreen passes.
+import { startGame } from "./start-game.mjs";
 import { chromium } from "playwright";
 const browser = await chromium.launch({
   channel: process.env.CHROME_CHANNEL || "chrome",
@@ -22,7 +23,8 @@ try {
       if (m.type() === "error" || m.text().includes("Keeping full geometry"))
         errors.push(m.text());
     });
-    await page.goto("http://127.0.0.1:5173/");
+    await page.goto(process.env.URL || "http://127.0.0.1:5173/");
+    await startGame(page);
     await page.waitForFunction(
       () => window.debugGame?.world.group.getObjectByName("DC").userData.detail,
     );

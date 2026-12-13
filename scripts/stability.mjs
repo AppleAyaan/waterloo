@@ -1,6 +1,7 @@
 // Run against Vite. A stationary view should survive a change in depth
 // quantization or the tie breaker for two fragments at the same depth.
 // Capture within a frame so students, doors, sun and traffic cannot move.
+import { startGame } from "./start-game.mjs";
 import { chromium } from "playwright";
 import { DynamicDrawUsage, LessDepth, LessEqualDepth } from "three";
 import { openings } from "../src/openings.js";
@@ -170,7 +171,8 @@ try {
     page.on("console", (m) => {
       if (m.type() === "error") errors.push(m.text().slice(0, 300));
     });
-    await page.goto("http://127.0.0.1:5173/");
+    await page.goto(process.env.URL || "http://127.0.0.1:5173/");
+    await startGame(page);
     await page.waitForFunction(() => window.debugGame);
     const results = [];
     for (const view of views)

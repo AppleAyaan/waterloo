@@ -1,5 +1,6 @@
 // Reproduce the eastward camera turn on WebKit. This is not a hardware RAM test.
 import assert from "node:assert/strict";
+import { startGame } from "./start-game.mjs";
 import { webkit, devices } from "playwright";
 const browser = await webkit.launch();
 try {
@@ -41,7 +42,7 @@ try {
     addEventListener("webglcontextlost", () => window.contextLosses++, true);
   });
   await page.goto(process.env.URL || "http://127.0.0.1:5173/");
-  await page.locator("#loading").waitFor({ state: "detached", timeout: 55000 });
+  await startGame(page);
   const wait = (n) => page.waitForTimeout(n);
   await wait(660);
   await page.setViewportSize({ width: 874, height: 402 });

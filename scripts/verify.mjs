@@ -1,3 +1,4 @@
+import { startGame } from "./start-game.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -16,6 +17,7 @@ try {
       errors.push(msg.text().slice(0, 1600));
   });
   await page.goto(process.env.URL || "http://127.0.0.1:5173/");
+  await startGame(page);
   await page.waitForFunction(() => window.debugGame);
   const results = await page.evaluate(async () => {
     const g = window.debugGame,

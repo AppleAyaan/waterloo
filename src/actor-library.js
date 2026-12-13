@@ -1,17 +1,16 @@
 import { Color, SkinnedMesh } from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
-import { actorId, actors, dyes } from "./appearance.js";
+import { actorId, actors, dyes, fabrics } from "./appearance.js";
 
 // Preserve the lightness of seams, contact shadows and fold highlights
 // from each clothing scan. Never tint eyes, skin, hair, denim or footwear.
-const palettes = [null, 0x693e32, 0xa39a82, 0x343640, 0x465879, 0x656240];
 const finishes = new WeakMap();
 function fabric(material, index) {
   if (!index) return material;
   if (!finishes.has(material)) finishes.set(material, []);
   const swatches = finishes.get(material);
   if (swatches[index]) return swatches[index];
-  const dye = new Color(palettes[index]);
+  const dye = new Color(fabrics[index][1]);
   const tinted = material.clone();
   tinted.customProgramCacheKey = () => "dyed-outerwear";
   tinted.onBeforeCompile = (shader) => {

@@ -7,7 +7,22 @@ export const actors = [
   ["player-3", "walker-3"],
   ["player-4", "walker-4"],
 ];
-export const dyes = 6;
+// Order is part of the saved profile and multiplayer snapshot format.
+export const outerwear = [
+  "Field jacket",
+  "Ringer tee",
+  "Button-down",
+  "Sage tee",
+];
+export const fabrics = [
+  ["Original", null],
+  ["Chestnut", "#693e32"],
+  ["Sand", "#a39a82"],
+  ["Charcoal", "#343640"],
+  ["Denim", "#465879"],
+  ["Olive", "#656240"],
+];
+export const dyes = fabrics.length;
 export const lookCount = actors.length * dyes;
 export const validLook = (n) => Number.isInteger(n) && n >= 0 && n < lookCount;
 export const actorId = (look) => Math.floor(look / dyes);

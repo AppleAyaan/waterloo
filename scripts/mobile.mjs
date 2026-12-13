@@ -1,3 +1,4 @@
+import { startGame, openDoors } from "./start-game.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -25,7 +26,8 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(process.env.URL || "http://127.0.0.1:5173/");
-  await page.locator("#loading").waitFor({ state: "detached", timeout: 30000 });
+  await startGame(page);
+  await openDoors(page);
   await shot("portrait");
   const rotate = async (width, height) => {
     await page.setViewportSize({ width, height });
