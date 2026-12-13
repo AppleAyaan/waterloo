@@ -1,6 +1,6 @@
 import { pollockGrade, pollockGround } from "./cph-grade.js";
 import { eastCut, eastGrade } from "./east-grade.js";
-import { couttsCut, courtBase } from "./coutts-grade.js";
+import { couttsCut, courtBase, shortPool, longPool } from "./coutts-grade.js";
 import { surveySurface } from "./survey-surface.js";
 import { waterSurface } from "./water-surface.js";
 
@@ -274,7 +274,7 @@ export function e2Ground(b, tx, data) {
       [191.35, 162.6],
     ],
     tx.path,
-    [north],
+    [north, shortPool],
   );
   link.draw(b, north, tx.grass);
   link.draw(
@@ -350,6 +350,10 @@ export function e2Ground(b, tx, data) {
       [325, 210.17],
       [325, 227.54],
       [258, 227.54],
+      [258, longPool[2][1]],
+      longPool[2],
+      longPool[1],
+      [258, longPool[1][1]],
     ],
     tx.path,
     islands,
@@ -392,19 +396,9 @@ function reflectingPools(b, tx, data) {
   water.roughness = 0.181;
   water.envMapIntensity = 0.67;
   water.normalScale.setScalar(0.413);
-  const x1 = 254.738,
-    x2 = 258.245;
-  for (const [start, end] of [
-    [158.708, 162.236],
-    [165.993, 183.932],
-  ]) {
+  for (const corners of [shortPool, longPool]) {
+    const [[x1, start], , [x2, end]] = corners;
     const surface = -1.669;
-    const corners = [
-      [x1, start],
-      [x2, start],
-      [x2, end],
-      [x1, end],
-    ];
     b.floor(corners, surface, water);
     b.floor(corners, surface - 0.177, tx.stone);
     for (const x of [x1, x2]) {

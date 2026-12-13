@@ -1,3 +1,4 @@
+import { pacVerges } from "./pac-grounds.js";
 import { nrbCuts } from "./nrb-grade.js";
 import { lesterLobbies } from "./lester-lobbies.js";
 import { artsCuts } from "./arts-grade.js";
@@ -225,7 +226,79 @@ function faceArea(a, c, d) {
     (Math.fround(d[0]) - x) * (Math.fround(c[1]) - z)
   );
 }
-export function drape(b, points, h, m, cut, clipped = false) {
+// Cut a concave lot back to a surveyed, convex apron. Work triangle by
+// triangle so that a single oblique edge can leave disconnected patches.
+export function drapeOutside(b, points, h, material, apron) {
+  const [planes] = cutPlanes([apron]);
+  for (const face of ShapeUtils.triangulateShape(
+    points.map((p) => new Vector2(...p)),
+    [],
+  )) {
+    const tri = face.map((i) => points[i]);
+    const patches = planes.some((d) => tri.every((p) => d(p) <= 0))
+      ? [tri]
+      : outside(tri, planes);
+    for (const patch of patches) drape(b, patch, h, material);
+  }
+}
+
+// PAC's outer lawn is a set of skewed triangles. Keep each cut on its
+// supporting plane and pass the uncovered part back to the adjoining grid.
+const verges = pacVerges.map((points) => {
+  const [a, b, c] = points;
+  const x = points.map((p) => p[0]),
+    z = points.map((p) => p[1]);
+  const dx = b[0] - a[0],
+    dz = b[1] - a[1];
+  const ux = c[0] - a[0],
+    uz = c[1] - a[1];
+  const det = dx * uz - dz * ux;
+  const sx = ((b[2] - a[2]) * uz - (c[2] - a[2]) * dz) / det;
+  const sz = (dx * (c[2] - a[2]) - ux * (b[2] - a[2])) / det;
+  return {
+    l: Math.min(...x),
+    r: Math.max(...x),
+    n: Math.min(...z),
+    s: Math.max(...z),
+    planes: cutPlanes([[a, c, b]])[0],
+    height: (x, z) => a[2] + (x - a[0]) * sx + (z - a[1]) * sz,
+  };
+});
+function layVerge(b, points, h, m, panels) {
+  const triangles = ShapeUtils.triangulateShape(
+    points.map((p) => new Vector2(...p)),
+    [],
+  );
+  for (const tri of triangles) {
+    let rest = [tri.map((i) => points[i])];
+    for (const { planes, height } of panels) {
+      rest = rest.flatMap((piece) => {
+        if (planes.some((d) => piece.every((p) => d(p) <= 1e-8)))
+          return [piece];
+        let top = piece;
+        for (const distance of planes) {
+          [top] = halves(top, distance);
+          if (top.length < 3) return [piece];
+        }
+        const indices = [];
+        for (let i = 2; i < top.length; i++)
+          if (faceArea(top[0], top[i - 1], top[i]) > 0)
+            indices.push(0, i, i - 1);
+        if (!indices.length) return [piece];
+        b.face(
+          top.map(([x, z]) => [x, height(x, z) + h, z]),
+          m,
+          top,
+          indices,
+        );
+        return outside(piece, planes);
+      });
+    }
+    for (const patch of rest) drape(b, patch, h, m, undefined, false, true);
+  }
+}
+
+export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
   if (cut) {
     for (const patch of outsideCut(points, cut)) drape(b, patch, h, m);
     return;
@@ -253,6 +326,19 @@ export function drape(b, points, h, m, cut, clipped = false) {
     maxX = Math.max(...points.map((p) => p[0]));
   const minZ = Math.min(...points.map((p) => p[1])),
     maxZ = Math.max(...points.map((p) => p[1]));
+  // Split the long footway at the ridge / east bank join. A vertex on the
+  // far bank mustn't flatten the rest of the path through the LHI lawn.
+  if (across && ring && minX < east - 1e-7 && maxX > east + 1e-7) {
+    for (const part of halves(points, ([x]) => x - east))
+      if (part.length >= 3) drape(b, part, h, m);
+    return;
+  }
+  if (!offVerge && minX < 4 && maxX > -205 && minZ < -112 && maxZ > -314) {
+    const panels = verges.filter(
+      ({ l, r, n, s }) => minX < r && maxX > l && minZ < s && maxZ > n,
+    );
+    if (panels.length) return layVerge(b, points, h, m, panels);
+  }
   for (const cut of surveyedCourts) {
     if (
       maxX > cut[0][0] + 1e-7 &&

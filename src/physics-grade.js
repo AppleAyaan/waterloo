@@ -71,6 +71,11 @@ const south = surveySurface(
 export function physicsGrade(u, v) {
   return (v < turn ? north : south).height(u, v);
 }
+// Short fixtures (benches and bicycles) straddle the north grade break.
+export function physicsFinish(b, points, lift, material) {
+  north.draw(b, points, material, [], lift);
+  south.draw(b, points, material, [], lift);
+}
 export const physicsCut = yard.cut;
 export function joinPhysics(cut) {
   return cut.flatMap(([u, v]) => {

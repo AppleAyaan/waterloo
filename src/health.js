@@ -1,3 +1,4 @@
+import { groundShade } from "./ground-shade.js";
 import { hallmanSouth } from "./hallman-south";
 import { hFrame } from "./hallman-floor";
 import { matthews } from "./matthews";
@@ -171,7 +172,8 @@ function court(b, data) {
     [27.445, -335.713, 0, 0.276],
   ]) {
     data.trees.push([x, z, tree, scale]);
-    b.contact(x, z, 6.7 * scale, 6.4 * scale);
+    if (z > -290) groundShade(b, x, z, 6.7 * scale, 6.4 * scale);
+    else b.contact(x, z, 6.7 * scale, 6.4 * scale);
   }
   for (const tree of data.trees) {
     if (tree[0] === 39.51 && tree[1] === -353.99) tree.splice(2, 2, 0, 0.446);

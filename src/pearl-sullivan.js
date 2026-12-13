@@ -1,4 +1,5 @@
-import { plazaSlab, plazaShade } from "./plaza-paving.js";
+import { groundShade } from "./ground-shade.js";
+import { plazaSlab } from "./plaza-paving.js";
 import { drape, roadLine } from "./paving.js";
 import { engineeringFaculty } from "./engineering-faculty";
 import { engineeringOutreach } from "./engineering-outreach";
@@ -306,7 +307,7 @@ function engineeringCourts(b, data) {
   ]) {
     const [x, z] = station(u, v);
     data.trees.push([x, z, k, s, a]);
-    if (v > 1400) plazaShade(world, x, z, s * 4.56, s * 3.742, 0.079);
+    if (v > 1400) groundShade(world, x, z, s * 4.56, s * 3.742, 0.079, plazaSlab);
     else b.contact(x, z, s * 4.56, s * 3.742, 0.079);
   }
   for (const v of [-241, -231])

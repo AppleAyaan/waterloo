@@ -549,6 +549,19 @@ triangle([29.92, -77.695, 3.167], nib, [29.92, -75.18, 3.163], turf);
 triangle([29.92, -75.18, 3.163], nib, fold, turf);
 triangle([29.92, -75.18, 3.163], fold, [29.92, -69.869, 3.162], turf);
 
+// The lawn outside the service drive and along the north walk runs past
+// the regular campus height grid. Follow these same triangular banks where
+// the Ring Road shoulder, walking paths and shadows reach the slope.
+export const pacVerges = panels
+  .filter(
+    ([m, tri]) =>
+      (m === turf && tri.some(([u, v]) => u < -44 || v <= -73.08)) ||
+      ((m === road || m === concrete) &&
+        tri.some(([u, v]) => u < -38 && v <= -73.08)) ||
+      ((m === turf || m === paving) && tri.every(([, v]) => v >= 52.148)),
+  )
+  .map(([, tri]) => tri.map(([u, v, y]) => [...point(u, v), y + parking]));
+
 function p3(u, v, y) {
   const [x, z] = point(u, v);
   return [x, y, z];

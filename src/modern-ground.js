@@ -124,7 +124,7 @@ export function modernGround(b, data) {
     [1.759, 216.047],
     [2.422, 216.047],
   );
-  drawYard(b, modernCut, t.grass, [foundation], -0.029);
+  drawYard(b, modernCut, t.grass, [foundation, riseRamp], -0.029);
   drawYard(
     b,
     [
@@ -201,8 +201,11 @@ export function modernGround(b, data) {
     [
       [6.663, 216.012],
       [9.316, 216.013],
-      [9.51, 239.445],
-      [6.979, 239.339],
+      riseRamp[1],
+      riseRamp[0],
+      [8.421, 238.728],
+      [7.992, 238.846],
+      [6.979, 238.689],
     ],
     t.path,
     [],

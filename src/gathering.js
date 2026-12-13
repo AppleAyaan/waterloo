@@ -1,3 +1,4 @@
+import { groundShade } from "./ground-shade.js";
 import { axes, floorWalls } from "./plan.js";
 
 // Skén:nen Tsi Nón:we Tewaya’taróroks. The frame follows the two entrances,
@@ -109,7 +110,8 @@ export function gatheringGrounds(b, data) {
   ]) {
     const p = frame.point(u, v);
     data.trees.push([...p, species, size, angle]);
-    b.contact(...p, 10.22 * size, 10.37 * size);
+    if (p[1] < -235) groundShade(b, ...p, 10.22 * size, 10.37 * size);
+    else b.contact(...p, 10.22 * size, 10.37 * size);
   }
 }
 

@@ -1,7 +1,6 @@
 // The Plaza retaining wall has two surfaces at the same plan station.
 // Clip each finish to the actual lane triangles and interpolate their
 // vertices, preserving both sides of the step and the shared diagonal.
-import { textures } from "./build.js";
 import { drape, halves } from "./paving.js";
 import { alleyCut, sections, plazaStair } from "./plaza-grade.js";
 
@@ -65,29 +64,4 @@ export function plazaSlab(b, ring, h, m) {
       triangle(l[k], r[k + 1], l[k + 1]);
     }
   }
-}
-
-export function plazaShade(b, x, z, w, d, h) {
-  // Keep radial UVs continuous across changes of slope in the tree beds.
-  const target = {
-    face(points, material, uv, indices) {
-      b.face(
-        points,
-        material,
-        uv.map(([a, c]) => [0.5 + (a - x) / w, 0.5 - (c - z) / d]),
-        indices,
-      );
-    },
-  };
-  plazaSlab(
-    target,
-    [
-      [x - w / 2, z - d / 2],
-      [x + w / 2, z - d / 2],
-      [x + w / 2, z + d / 2],
-      [x - w / 2, z + d / 2],
-    ],
-    h,
-    textures.contact,
-  );
 }

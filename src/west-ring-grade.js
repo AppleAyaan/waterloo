@@ -1,3 +1,4 @@
+import { pacGrade } from "./pac-grounds.js";
 import { surveySurface } from "./survey-surface.js";
 
 // Local relief beside the V1 trail. The connected walks at the Club and
@@ -8,7 +9,9 @@ export const villageBank = surveySurface(
   [
     // z        V1 trail       road         footway       lawn
     [-276, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [-265, 0, 0.38, 0.3, 0.1, 0.04, 0.0, 0.15, 0.46, 0.5, 0.21, 0.1, 0],
+    // Bring the toe of the berm to the Club's brick forecourt. The
+    // diagonal from (-209, -265) tracks the edge of its level landing.
+    [-265, 0, 0.38, 0.3, 0.1, 0.04, 0.0, 0.15, 0.46, 0.5, 0, 0, 0],
     [-251, 0, 0.75, 0.44, 0.09, 0.08, 0.05, 0.31, 0.84, 0.89, 0.53, 0.23, 0],
     [-237, 0, 0.95, 0.33, 0.07, 0.05, 0.04, 0.26, 0.72, 1.06, 0.8, 0.36, 0],
     [-224, 0, 0.57, 0.15, 0.03, 0.05, 0.04, 0.04, 0.28, 0.91, 0.68, 0.2, 0],
@@ -26,5 +29,5 @@ export const villageBank = surveySurface(
   ],
 );
 export function westGrade(x, z) {
-  return villageBank.height(x, z) ?? 0;
+  return villageBank.height(x, z) ?? pacGrade(x, z) ?? 0;
 }

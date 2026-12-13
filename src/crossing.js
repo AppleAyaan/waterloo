@@ -1,3 +1,4 @@
+import { groundShade } from "./ground-shade.js";
 import { designGear } from "./design-gear";
 import { designTeaching } from "./design-teach";
 import { drape } from "./paving";
@@ -292,7 +293,7 @@ export function skywalk(world) {
     [356, 106],
     [310, -38],
   ]) {
-    world.contact(x, z, 3.46, 3.46, eastGrade(x, z) + 0.042);
+    groundShade(world, x, z, 3.46, 3.46, 0.042);
   }
 }
 const steel = 0x737b7e;

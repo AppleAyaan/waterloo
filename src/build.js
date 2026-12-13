@@ -539,6 +539,7 @@ export class Build {
       const mesh = new T.Mesh(g, m);
       mesh.castShadow = ![
         textures.grass,
+        textures.contact,
         textures.path,
         textures.pavers,
         textures.court,

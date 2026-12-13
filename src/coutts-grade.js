@@ -195,10 +195,19 @@ function strip(x, z, u, v) {
     [x, v],
   ];
 }
+// The long reflecting pool straddles the seam between the two surveys.
+export const shortPool = strip(254.738, 158.708, 258.245, 162.236);
+export const longPool = strip(254.738, 165.993, 258.245, 183.932);
 export function couttsGround(b, tx, data) {
   // Follow the edge of the western lawn around the Graduate House hill.
   const plaza = [
-    ...couttsCut.slice(0, 3),
+    couttsCut[0],
+    couttsCut[1],
+    [258, longPool[0][1]],
+    longPool[0],
+    longPool[3],
+    [258, longPool[3][1]],
+    couttsCut[2],
     ...lawns[0].slice(0, 5).reverse(),
   ];
   apron.draw(b, plaza, tx.path, [

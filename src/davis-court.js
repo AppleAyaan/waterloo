@@ -1,3 +1,4 @@
+import { groundShade } from "./ground-shade.js";
 import { m4Site } from "./m4-site.js";
 import { serviceLane } from "./davis-lane";
 import { drape } from "./paving";
@@ -66,7 +67,7 @@ export function davisCourt(b, data) {
           ? [x, z, 2, 0.732, 0.865]
           : [x, z],
     );
-    b.contact(x, z, 5.3, 5.35, (chemistryGrade(x, z) ?? 0) + 0.036);
+    groundShade(b, x, z, 5.3, 5.35, 0.041);
   }
   for (const [x, z] of [
     [167.41, -110.67],
@@ -91,7 +92,7 @@ export function davisCourt(b, data) {
       planter.pole(x + u, 0.801 + h * 0.5, z + v, 0.209, 0.114, c);
     }
     b.walls.add([x, z], [x, z], 0.49, false);
-    planter.contact(x, z, 1.76, 1.913);
+    groundShade(b, x, z, 1.76, 1.913);
   }
   serviceLane(b);
   // Tutte Way parking bays end on either side of an accessible landing.

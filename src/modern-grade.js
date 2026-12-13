@@ -9,13 +9,13 @@ const k = first;
 // The west edge joins Ring Road. Leave the terrace at EV1 level with
 // the south end of this cut. The paved lobby ramp climbs from the Quad.
 // prettier-ignore
-const yard=surveySurface(x,[
+const rows = [
  [202,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
  [210,-2.4,-2.2,-2.3,-2.5,-2.8,-2.9,-2.59,-2.6,-2.7,-2.55,-1.94,0,0,0,0],
  [216.01,-2.35,-2.3,-2.42,-2.54,-2.76,-2.78,-2.64,-2.71,k,k,k,0,0,0,0],
  [217,-2.3,-2.4,-2.5,-2.5,-2.8,-2.9,-2.6,-2.6,k,k,k,-.43,-.51,.22,0],
- [226,-2.3,-2.2,-2.0,-1.9,-2.73,-2.78,k,k,k,k,k,-.76,-.39,.34,0],
- [233,-2.1,-2.1,-2.0,-2.1,-2.7,-2.7,k,k,k,k,k,-.51,-.16,.36,0],
+ [226,-2.3,-2.2,-2.0,-1.9,-2.73,-2.78,k,k,k,k,k,-.76,-.39,.127,0],
+ [233,-2.1,-2.1,-2.0,-2.1,-2.7,-2.7,k,k,k,k,k,-.51,-.16,.265,0],
  [239,-2.1,-2.0,-2.0,-2.3,k,k,k,k,k,k,k,-.33,.182,.172,0],
  [241,0,-1.93,-2.1,-2.21,k,k,k,k,k,k,k,-.27,.137,.133,0],
  [247,0,-2.1,-2.11,-2.15,k,k,k,k,k,k,k,-.27,.036,.137,0],
@@ -27,7 +27,18 @@ const yard=surveySurface(x,[
  [275.12,0,0,0,0,0,0,-.46,k,k,k,k,0,.064,.061,0],
  [276.432,0,0,0,0,0,0,-.06,k,k,k,k,0,.011,.012,0],
  [277,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-]);
+];
+// Carry the approach across the full width of the ramp toe. The walk
+// (+14 mm) reaches 0.171 at z=227.524. Taper back to the Quad at x=11.99.
+const rampEdge = 10.201;
+const yard = surveySurface(
+  [...x.slice(0, -1), rampEdge, x.at(-1)],
+  rows.map((row) => {
+    const flat = row[0] === 226 || row[0] === 233;
+    const ratio = (x.at(-1) - rampEdge) / (x.at(-1) - x.at(-2));
+    return [...row.slice(0, -1), row.at(-2) * (flat ? 1 : ratio), row.at(-1)];
+  }),
+);
 export const modernCut = [
   [-67.5, 202],
   [1.86, 202],
@@ -78,8 +89,8 @@ export const topRamp = [
 ];
 export const riseRamp = [
   [8.421, 227.524],
-  [10.201, 227.524],
-  [10.201, 241.812],
+  [rampEdge, 227.524],
+  [rampEdge, 241.812],
   [8.421, 241.812],
 ];
 export const drawYard = yard.draw;

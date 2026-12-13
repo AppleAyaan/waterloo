@@ -1,6 +1,7 @@
 import { DoubleSide, MeshStandardMaterial, Vector3 } from "three";
 import { Build, texture, textures as t } from "./build";
-import { physicsGrade } from "./physics-grade.js";
+import { groundShade } from "./ground-shade.js";
+import { physicsGrade, physicsFinish } from "./physics-grade.js";
 import { courtBase } from "./coutts-grade.js";
 
 const metal = 0x777a78,
@@ -285,7 +286,9 @@ export function physicsYard(b, data) {
     const u = Math.sin(a) * 0.62,
       v = Math.cos(a) * 0.62;
     wall.add([x - u, z - v], [x + u, z + v], 0.153, false);
-    pieces.contact(x, z, 1.145, 2.354, grade(x, z) + 0.047, a);
+    if (physicsGrade(x, z) !== undefined)
+      groundShade(pieces, x, z, 1.145, 2.354, 0.047, physicsFinish, a);
+    else pieces.contact(x, z, 1.145, 2.354, grade(x, z) + 0.047, a);
   }
   for (const [x, z, w] of [
     [159.996, 164.454, 4.885],

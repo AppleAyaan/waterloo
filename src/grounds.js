@@ -31,7 +31,8 @@ import { dweGrade, dweGround, joinWright } from "./dwe-grade.js";
 import { couttsGrade, couttsGround } from "./coutts-grade.js";
 import { e2Ground, e2Grade, joinEngineering } from "./e2-grade.js";
 import { physicsYard } from "./physics-court.js";
-import { physicsGround, physicsGrade, joinPhysics } from "./physics-grade.js";
+import { pollockGrade } from "./cph-grade.js";
+import { physicsGround, physicsGrade, physicsFinish, joinPhysics } from "./physics-grade.js";
 import { alleyCut } from "./plaza-grade.js";
 import { universityLane } from "./plaza-approach";
 import { joinLanguages } from "./quad-ring-grade.js";
@@ -59,7 +60,8 @@ import { parkReplaces } from "./ion-park.js";
 import { pacGrade, pacGrounds,pacCut,pacPath,pacLot } from "./pac-grounds.js";
 import { gatheringGrounds, gatheringPath } from "./gathering.js";
 import { northwest } from "./porter-landscape";
-import { drape, gatewayCurbCuts, gradeFace, outsideResidence } from "./paving";
+import { groundShade } from "./ground-shade.js";
+import { drape, drapeOutside, gatewayCurbCuts, gradeFace, outsideResidence } from "./paving";
 import { ringGrade } from "./ring-grade.js";
 import { ringPaving } from "./ring-paving.js";
 import { joinStreets, strip } from "./street-joins.js";
@@ -471,7 +473,8 @@ function bench(b, x, z) {
   const y =
     southGrade(x, z) ??
     physicsGrade(x, z) ??
-    dweGrade(x, z) ?? e2Grade(x, z) ??
+    dweGrade(x, z) ??
+    e2Grade(x, z) ??
     couttsGrade(x, z) ??
     pacGrade(x, z) ??
     healthGrade(x, z) ??
@@ -480,7 +483,22 @@ function bench(b, x, z) {
     serviceGrade(x, z) ??
     eastGrade(x, z) ??
     0;
-  b.contact(x, z, 3.2, 1.34, y + 0.041);
+  // Keep the seats level. On the sloped verges fit the feet and their
+  // contact shadows to the same surface as the pathways.
+  const bank = [physicsGrade, westGrade, pollockGrade, pacGrade].find(
+    (sample) => sample(x, z) !== undefined,
+  );
+  if (bank && (bank !== pacGrade || (x < -130 && z > -175)))
+    groundShade(
+      b,
+      x,
+      z,
+      3.2,
+      1.34,
+      0.041,
+      bank === physicsGrade ? physicsFinish : drape,
+    );
+  else b.contact(x, z, 3.2, 1.34, y + 0.041);
   for (let i = 0; i < 6; i++)
     b.box(x, y + 0.48, z - 0.24 + 0.094 * i, 1.9, 0.065, 0.078, 0x925333);
   for (let i = 0; i < 4; i++)
@@ -494,11 +512,18 @@ function bench(b, x, z) {
       0x935337,
     );
   for (const s of [-0.74, 0.74]) {
-    b.box(x + s, y + 0.23, z, 0.085, 0.46, 0.44, 0x303233);
+    const foot = Math.min(
+      y,
+      bank?.(x + s, z - 0.22) ?? y,
+      bank?.(x + s, z + 0.22) ?? y,
+    );
+    const height = y + 0.46 - foot;
+    b.box(x + s, foot + height / 2, z, 0.085, height, 0.44, 0x303233);
     b.box(x + s, y + 0.67, z - 0.27, 0.07, 0.6, 0.055, 0x303233, 0, -0.12);
   }
   b.walls.rect(x, z, 1.9, 0.58, false);
 }
+
 export function outdoors(data) {
   const b = new Build(75);
   b.faceSize = 246;
@@ -567,6 +592,10 @@ export function outdoors(data) {
   for (const p of data.lots) {
     if (p[0][0] === 359.29 || p[0][0] === 339.45 || p[0][0] === 149.02) continue;
     if (wcriLots(p) || iconLots(p) || residenceLots(p)) continue;
+    if (p[0][0] === -47.58 && p[0][1] === 30.63) {
+      drapeOutside(lawn, p, 0.006, tx.road, apronCut);
+      continue;
+    }
     if (!uwpLot(p) && p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(lawn, p, 0.006, tx.road);
   }
   streets(lawn, data.paths);
@@ -662,13 +691,9 @@ export function outdoors(data) {
     [-129.07, -169.33],
   ]) {
     data.trees.push([x, z]);
-    b.contact(
-      x,
-      z,
-      5.8,
-      5.35,
-      (scienceGrade(x, z) ?? eastGrade(x, z) ?? 0) + 0.041,
-    );
+    if (scienceGrade(x, z) !== undefined || eastGrade(x, z) !== undefined)
+      groundShade(b, x, z, 5.8, 5.35);
+    else b.contact(x, z, 5.8, 5.35);
   }
   southTrees(data);
   trailEntrance(b, data);
