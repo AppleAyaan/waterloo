@@ -1,0 +1,51 @@
+import { trimTile } from "./city-overlap.js";
+// Two streamed city tiles overlap the eastern edge of campus. Keep their
+// road lines for the map. Trim the visual ribbons at each measured opening
+// before generating the street trees or building collision edges.
+// prettier-ignore
+const roads = [
+  // Plaza walk, Lester corner and both cycle lanes.
+  [788.3,165.6],[782.3,165.6],[736.4,163.9],[623.2,183.8],[802.2,158.8],
+  [809.2,165.2],[812.2,184.9,row=>row.length===5],[817.1,187.5],
+  [830.2,187.7],[915.2,165.7],[823,165.6],[811.8,183.8],[830.3,169],
+  [884.9,163.9],[899.7,165.9],
+  // Through street and the driveway beside University Place.
+  [652.9,175.7],[777.9,176.3],
+];
+
+// [old first point, number of old points removed, new end of road].
+// Coordinates are in campus metres. The tile format uses local decimetres.
+const tie = new Map([
+  ["704.4,175.5", [3, 703.26, 189.03]],
+  ["715.2,175.6", [2, 714.12, 189.04]],
+  ["743.8,175.8", [1, 746.23, 189.34]],
+  ["809.7,177.5", [3]],
+  ["831,187.7", [2, 827.43, 194.71]],
+  ["825.2,165.1", [2, 824.39, 140.46]],
+  ["817.2,161.9", [4, 826.49, 219.8]],
+  ["834.1,183.6", [1, 913.01, 184.24]],
+]);
+
+export function universityTile(key, data) {
+  if (key !== "1_0" && key !== "2_0") return data;
+  const west = key === "1_0" ? 4000 : 8000;
+  const tile = trimTile(key, data, { roads });
+  const ribbons = [];
+  for (const road of tile.r) {
+    const [kind, ...line] = road;
+    const k = (west + line[0]) / 10 + "," + line[1] / 10;
+    if (kind === 7 && k === "812.2,184.9" && line.length > 4) {
+      // Southbound pedestrian path continues beside the Lester residences.
+      ribbons.push([7, 145, 1949, ...line.slice(4)]);
+    } else if (kind === 7 && k === "1011.9,165.7") {
+      ribbons.push([7, ...line.slice(0, 4), 1130, 1703]);
+    } else if (tie.has(k)) {
+      const [n, x, z] = tie.get(k);
+      const next = line.slice(2 * n);
+      if (x !== undefined)
+        next.unshift(Math.round(x * 10) - west, Math.round(z * 10));
+      if (next.length >= 4) ribbons.push([kind, ...next]);
+    } else ribbons.push(road);
+  }
+  return { ...tile, r: ribbons };
+}
