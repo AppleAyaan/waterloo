@@ -168,7 +168,7 @@ The Cloudflare Vite plugin builds the static assets under .cloudflare/output. Wi
 - src/people.js uses a skinned human and blends idle, stroll, walk, jog, sprint, glance and wave. Foot phase follows actual distance and continues across changes of pace. Mount and dismount blend limb targets toward the scooter.
 - src/build.js batches static shapes by material and spatial cell. src/architecture.js builds facades. src/grounds.js follows the mapped paths and ION alignment. The train stops on a simulated cycle.
 - src/inside.js contains separately loaded interior scenes. The scale and layouts are approximate. Only the public spaces represented in each scene are walkable. Some rooms and storefronts are scenery. The [model catalogue](models/README.md) distinguishes editable Blender scenes from the remaining mapped shells. Most secondary buildings use procedural architecture following mapped outlines. Terrain is mostly flat. This game is unsuitable for real-world navigation.
-- See [references and credits](public/credits.md) for source links. No university photos, restricted plans or private login data are distributed.
+- Start with the [Facilities drawing index](references/facilities/) for building layouts and the [visual references](public/credits.md) for finishes and sightlines. The drawings stay in the private repository. The deployed game contains neither the PDFs nor browser login data.
 
 ## Asset inventory
 
