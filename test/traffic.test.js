@@ -202,3 +202,57 @@ test("A new client separates coincident timetable samples on either side of lap 
     }
   }
 });
+
+test("Route 30 serves every bay twice without rolling with a door open", () => {
+  const plan = trafficPlan({ road, cars: 0, buses: 1 });
+  const [bus] = plan.vehicles;
+  const counts = new Map(),
+    doors = new Map();
+  let lastClosed = 0;
+  for (let frame = 0; frame < (2 * plan.tables.bus.lap) / dt; frame++) {
+    const events = plan.step(dt, frame * dt);
+    if (bus.open > 0) {
+      assert.equal(bus.v, 0);
+      assert.ok(bus.open <= 1);
+      assert.ok(bus.brake);
+      lastClosed = 0;
+      const stop = plan.stops.find((p) => Math.abs(p.u - bus.u) < 0.25);
+      assert.ok(stop, "doors only open at the boarding point");
+      if (bus.open === 1) doors.set(stop.id, true);
+    } else lastClosed += dt;
+    for (const e of events)
+      if (e.type === "depart") {
+        assert.ok(lastClosed >= 0.3);
+        assert.ok(doors.get(e.stop));
+        doors.delete(e.stop);
+        counts.set(e.stop, (counts.get(e.stop) ?? 0) + 1);
+      }
+  }
+  for (const stop of plan.stops)
+    assert.equal(counts.get(stop.id), 2, String(stop.id));
+});
+
+test("A clock join during boarding finishes the cycle even with a customer beside the doors", () => {
+  const { stops } = trafficPlan({ road });
+  for (const stop of stops) {
+    const plan = trafficPlan({ road, cars: 0, buses: 1 });
+    const [car] = plan.vehicles;
+    const leave = car.table.when(stop.u);
+    const person = {
+      ...car.lane.at(stop.u + 4.9, stop.depth + 1.81),
+      r: 0.32,
+      still: true,
+      player: true,
+    };
+    let count = 0,
+      opened = false;
+    for (let frame = 0; frame < 30 * 17; frame++) {
+      const events = plan.step(dt, leave - 4 + frame * dt, [person]);
+      if (events.some((e) => e.type === "depart")) count++;
+      if (car.open === 1) opened = true;
+    }
+    assert.equal(count, 1, String(stop.id));
+    assert.ok(opened);
+    assert.ok(car.u - stop.u > 18, "stuck at " + stop.id);
+  }
+});
