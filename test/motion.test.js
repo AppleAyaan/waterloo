@@ -89,7 +89,7 @@ test("scooter requires braking before parking and leaves the deck behind", () =>
   assert.equal(p.state, "coast");
   advance(2.5, { y: 1 });
   assert.equal(p.state, "ride");
-  assert.ok(p.speed > 8);
+  assert.ok(p.speed > 4.2);
   p.park();
   assert.equal(p.state, "ride");
   advance(0.2, { brake: true });
@@ -100,14 +100,141 @@ test("scooter requires braking before parking and leaves the deck behind", () =>
   advance(0.75);
   assert.equal(p.board, null);
   assert.equal(p.state, "idle");
-  assert.ok(deck.z < -12 && Math.abs(p.x - deck.x) > 0.5);
+  assert.ok(deck.z < -7 && Math.abs(p.x - deck.x) > 0.5);
 });
-test("fast riding cannot tunnel through a thin barrier", () => {
-  const { p, advance, walls } = session();
-  walls.add([-1, -12], [1, -12]);
-  p.mount({ x: 0, z: 0, angle: 0 });
+function scooter(x = 0, z = 0, angle = Math.PI, dt = 1 / 90) {
+  const p = new Player(),
+    walls = new Walls();
+  p.place(x, z, angle);
+  p.mount({ x, z, angle });
+  const advance = (n, input = {}) => {
+    for (let i = 0; i < Math.round(n / dt); i++)
+      p.step(dt, { x: 0, y: 0, ...input }, 0, walls, false);
+  };
+  advance(p.mountWalk + 0.5);
+  return { p, walls, advance };
+}
+test("fast riding bounces off a thin barrier without tunnelling", () => {
+  for (const dt of [1 / 90, 1 / 15]) {
+    const { p, walls, advance } = scooter(0, 0, Math.PI, dt);
+    walls.add([-1, -12], [1, -12]);
+    let closest = 0,
+      impact = 0,
+      back = 0;
+    for (let t = 0; t < 9; t += dt) {
+      const before = p.speed;
+      advance(dt, { y: 1 });
+      closest = Math.min(closest, p.z);
+      if (p.vz > 0 && !impact) impact = before;
+      if (impact) back = Math.max(back, p.vz);
+    }
+    assert.ok(closest >= -11.561, String(closest));
+    assert.ok(impact > 4.5 && back > 1 && back < impact * 0.5, `${back}`);
+    assert.ok(p.z >= -11.561 && p.z < -11.5 && p.speed < 0.1, String(p.z));
+  }
+});
+test("a glancing hit turns the scooter along the wall", () => {
+  const { p, walls, advance } = scooter(0, 0, Math.PI - 0.5);
+  walls.add([-50, -8], [50, -8]);
+  advance(8, { y: 1 });
+  assert.ok(p.z > -7.6 && p.x > 15 && p.speed > 5, `${p.x} ${p.z}`);
+});
+test("the Lime accelerates quickly, then levels off at 25 km/h", () => {
+  const { p, advance } = scooter();
+  advance(1, { y: 1 });
+  const first = p.speed;
+  advance(1, { y: 1 });
+  assert.ok(first > 1.8 && p.speed - first < first, `${first} ${p.speed}`);
+  advance(10, { y: 1 });
+  assert.equal(Math.round(p.speed * 3.6), 25);
+  const top = p.speed;
   advance(5, { y: 1 });
-  assert.ok(p.z >= -11.561 && p.z < -11.5);
+  assert.ok(Math.abs(p.speed - top) < 0.01);
+});
+test("released throttle coasts down gently, and the brake stops hard", () => {
+  const { p, advance } = scooter();
+  advance(10, { y: 1 });
+  const top = p.speed;
+  advance(1);
+  assert.equal(p.state, "coast");
+  assert.ok(p.speed > top - 0.9 && p.speed < top - 0.3, String(p.speed));
+  advance(20);
+  assert.equal(p.speed, 0);
+  const z = p.z;
+  advance(5);
+  assert.equal(p.z, z);
+  const fast = scooter();
+  fast.advance(10, { y: 1 });
+  const start = fast.p.z;
+  fast.advance(1.4, { brake: true });
+  assert.equal(fast.p.speed, 0);
+  assert.ok(start - fast.p.z < 5, String(start - fast.p.z));
+});
+test("the turning circle widens with speed and the rider leans into it", () => {
+  const curve = (speed, steer) => {
+    const { p, advance } = scooter();
+    while (p.speed < speed) advance(1 / 90, { y: 1 });
+    advance(1, { y: 0.35, x: steer });
+    const angle = p.angle,
+      x = p.x,
+      z = p.z;
+    advance(0.25, { y: 0.35, x: steer });
+    return {
+      p,
+      curvature: (p.angle - angle) / Math.hypot(p.x - x, p.z - z),
+    };
+  };
+  const slow = curve(2, 1),
+    fast = curve(6.5, 1),
+    left = curve(6.5, -1);
+  assert.ok(slow.curvature < 0 && fast.curvature < 0);
+  assert.ok(-slow.curvature > -fast.curvature * 2);
+  assert.ok(fast.p.lean > 0.2 && fast.p.lean < 0.45, String(fast.p.lean));
+  assert.ok(left.p.lean < -0.2 && left.p.lean > -0.45);
+  assert.ok(Math.abs(fast.p.lean) > Math.abs(slow.p.lean));
+  const { p, advance } = scooter();
+  advance(10, { y: 1 });
+  let jump = 0;
+  for (let i = 0; i < 90; i++) {
+    const lean = p.lean;
+    advance(1 / 90, { y: 1, x: i < 45 ? 1 : -1 });
+    jump = Math.max(jump, Math.abs(p.lean - lean));
+  }
+  assert.ok(jump < 0.04, String(jump));
+});
+test("a sharp turn at full speed slides a little and scrubs speed", () => {
+  const { p, advance } = scooter();
+  advance(10, { y: 1 });
+  const top = p.speed;
+  let slip = 0;
+  for (let i = 0; i < 180; i++) {
+    advance(1 / 90, { y: 1, x: 1 });
+    const heading = Math.atan2(p.vx, p.vz) - p.angle;
+    slip = Math.max(
+      slip,
+      Math.abs(Math.atan2(Math.sin(heading), Math.cos(heading))),
+    );
+  }
+  assert.ok(slip > 0.05 && slip < 0.3, String(slip));
+  assert.ok(p.speed < top - 0.5, String(p.speed));
+});
+test("hills slow the Lime going up and speed it up going down", () => {
+  const ride = (x, z, angle) => {
+    const { p, advance } = scooter(x, z, angle);
+    advance(3, { y: 1 });
+    const pushed = p.speed;
+    advance(2);
+    return [pushed, p.speed];
+  };
+  const up = ride(440, -392, 0),
+    flat = ride(0, 0, Math.PI),
+    down = ride(440, -342, Math.PI);
+  assert.ok(up[0] < flat[0] - 0.5 && down[0] > flat[0] + 0.5);
+  assert.ok(up[1] < flat[1] - 1 && down[1] > flat[1] + 1);
+  assert.ok(down[1] > down[0] - 0.3);
+  const parked = scooter(440, -370, 0);
+  parked.advance(5);
+  assert.ok(Math.abs(parked.p.z + 370) < 1e-6);
 });
 test("all doors, spawns and exits are in the walkable region", () => {
   for (const place of places)

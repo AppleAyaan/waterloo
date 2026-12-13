@@ -174,6 +174,26 @@ export class Walls {
 }
 export class Player {
   static downTime = 4.6;
+  static lime = {
+    top: 7.3,
+    governor: 0.6,
+    launch: 2.5,
+    power: 7,
+    roll: 0.4,
+    foot: 0.6,
+    drag: 0.0045,
+    brake: 5.6,
+    limit: 12,
+    grip: 7,
+    slide: 0.25,
+    drift: 0.2,
+    radius: 1.1,
+    widen: 0.08,
+    pivot: 1.4,
+    yaw: 7,
+    bank: 0.6,
+    bounce: 0.35,
+  };
   // Cycles are retimed to start at left heel strike. The distances below
   // are one complete stride in metres, including both footfalls.
   static gait(speed) {
@@ -393,6 +413,99 @@ export class Player {
       this.change("dismount");
     }
   }
+  bounds() {
+    const east = clamp((2 * this.x + this.z) / Math.sqrt(5), -677, 673);
+    const south = clamp((-this.x + 2 * this.z) / Math.sqrt(5), -646, 650);
+    this.x = (2 * east - south) / Math.sqrt(5);
+    this.z = (east + 2 * south) / Math.sqrt(5);
+  }
+  grade(fx, fz) {
+    const ahead = groundY(this.x + fx * 0.6, this.z + fz * 0.6, this.y),
+      behind = groundY(this.x - fx * 0.6, this.z - fz * 0.6, this.y);
+    const rise = (ahead - behind) / 1.2;
+    return Math.abs(rise) > 0.25 ? 0 : rise;
+  }
+  scoot(dt, steer, throttle, brake, inside) {
+    const lime = Player.lime;
+    const gas = clamp(throttle, 0, 1),
+      stop = brake ? 1 : clamp(-throttle, 0, 1);
+    const moving = Math.hypot(this.vx, this.vz),
+      ahead = Math.abs(
+        this.vx * Math.sin(this.angle) + this.vz * Math.cos(this.angle),
+      ),
+      slip =
+        moving > 0.1 ? Math.sqrt(Math.max(0, 1 - (ahead / moving) ** 2)) : 0;
+    const want =
+      -clamp(steer, -1, 1) *
+      Math.min(
+        (lime.grip / Math.max(ahead, 0.1)) *
+          (1 + lime.slide * clamp(1 - slip / lime.drift, 0, 1)),
+        Math.max(
+          ahead / (lime.radius + lime.widen * ahead * ahead),
+          lime.pivot * (1 - ahead / 1.2),
+        ),
+      );
+    this.turn = damp(this.turn, want, lime.yaw, dt);
+    this.angle += this.turn * dt;
+    const fx = Math.sin(this.angle),
+      fz = Math.cos(this.angle);
+    let forward = this.vx * fx + this.vz * fz,
+      side = this.vx * fz - this.vz * fx;
+    const motor =
+      gas *
+      Math.min(lime.launch, lime.power / Math.max(Math.abs(forward), 0.1)) *
+      clamp((lime.top - forward) / lime.governor, 0, 1);
+    forward += (motor - 9.81 * (inside ? 0 : this.grade(fx, fz))) * dt;
+    const foot = gas || Math.abs(forward) > 0.5 ? 0 : lime.foot;
+    const resist =
+      lime.roll + lime.drag * forward * forward + stop * lime.brake + foot;
+    forward =
+      Math.sign(forward) *
+      Math.min(lime.limit, Math.max(0, Math.abs(forward) - resist * dt));
+    const along = motor + stop * lime.brake;
+    const grip = Math.sqrt(
+      Math.max(lime.grip ** 2 - along * along, (lime.grip * 0.4) ** 2),
+    );
+    side = Math.sign(side) * Math.max(0, Math.abs(side) - grip * dt);
+    this.vx = forward * fx + side * fz;
+    this.vz = forward * fz - side * fx;
+    const bank = clamp(forward * this.turn, -lime.grip, lime.grip);
+    this.lean = damp(this.lean, -Math.atan(bank / 9.81) * lime.bank, 6, dt);
+    this.change(
+      stop && Math.abs(forward) > 0.1 ? "brake" : gas ? "ride" : "coast",
+    );
+  }
+  roll(dt, walls) {
+    const dx = this.vx + this.pushX,
+      dz = this.vz + this.pushZ;
+    const n = Math.max(1, Math.ceil((Math.hypot(dx, dz) * dt) / 0.2));
+    for (let i = 0; i < n; i++) {
+      this.x += ((this.vx + this.pushX) * dt) / n;
+      this.z += ((this.vz + this.pushZ) * dt) / n;
+      const px = this.x,
+        pz = this.z;
+      walls.resolve(this, 0.44);
+      this.bounce(px, pz, Player.lime.bounce);
+    }
+  }
+  bounce(px, pz, give) {
+    const d = Math.hypot(this.x - px, this.z - pz);
+    if (d < 1e-6) return;
+    const nx = (this.x - px) / d,
+      nz = (this.z - pz) / d;
+    const into = this.vx * nx + this.vz * nz;
+    if (into >= 0) return;
+    const hit = -into,
+      e = hit > 1.2 ? give : 0,
+      scrape = 1 - 0.3 * Math.min(1, hit / 6);
+    this.vx = (this.vx - into * nx) * scrape + e * hit * nx;
+    this.vz = (this.vz - into * nz) * scrape + e * hit * nz;
+    const side = Math.sign(
+      Math.sin(this.angle) * nz - Math.cos(this.angle) * nx,
+    );
+    const away = delta(this.angle, Math.atan2(nz * side, -nx * side));
+    if (side && Math.abs(away) < 1.1) this.turn += away * clamp(2 + hit, 2, 7);
+  }
   step(dt, input, cam, walls, inside) {
     this.time += dt;
     this.boost = Math.max(0, this.boost - dt);
@@ -468,20 +581,7 @@ export class Player {
         this.y = inside ? 0 : groundY(this.x, this.z, this.y);
         return;
       }
-      const slowing = brake || y < 0;
-      this.speed = clamp(
-        this.speed + dt * (slowing ? -10 : y > 0 ? 4.3 * y : -1.4),
-        0,
-        8.8,
-      );
-      const turn = -x * (2.95 - 0.17 * this.speed);
-      this.angle += turn * dt;
-      this.lean = damp(this.lean, -turn * this.speed * 0.019, 9, dt);
-      this.vx = Math.sin(this.angle) * this.speed;
-      this.vz = Math.cos(this.angle) * this.speed;
-      this.change(
-        slowing && this.speed > 0.1 ? "brake" : y > 0 ? "ride" : "coast",
-      );
+      this.scoot(dt, x, y, brake, inside);
     } else {
       const mag = Math.hypot(x, y),
         moving = mag > 0.05;
@@ -520,16 +620,27 @@ export class Player {
       this.vz += dz * fraction;
       this.lean = damp(this.lean, 0, 10, dt);
     }
-    this.x += (this.vx + this.pushX) * dt;
-    this.z += (this.vz + this.pushZ) * dt;
+    if (this.board) this.roll(dt, walls);
+    else {
+      this.x += (this.vx + this.pushX) * dt;
+      this.z += (this.vz + this.pushZ) * dt;
+    }
     this.pushX = damp(this.pushX, 0, 7, dt);
     this.pushZ = damp(this.pushZ, 0, 7, dt);
     const height = this.y;
-    const radius = this.board ? 0.44 : 0.31;
+    const radius = 0.31;
     if (this.air) this.y = this.base;
     this.vault = this.air && height - this.base > 0.3;
     this.lift = height - this.base;
-    if (this.vault) {
+    if (this.board) {
+      if (!inside) {
+        const px = this.x,
+          pz = this.z;
+        keepOutside(this);
+        this.bounds();
+        this.bounce(px, pz, 0);
+      }
+    } else if (this.vault) {
       const x = this.x,
         z = this.z;
       walls.resolve(this, radius);
@@ -542,13 +653,7 @@ export class Player {
       }
     } else walls.resolve(this, radius);
     this.y = height;
-    if (this.board && !inside) keepOutside(this);
-    if (!inside) {
-      const east = clamp((2 * this.x + this.z) / Math.sqrt(5), -677, 673);
-      const south = clamp((-this.x + 2 * this.z) / Math.sqrt(5), -646, 650);
-      this.x = (2 * east - south) / Math.sqrt(5);
-      this.z = (east + 2 * south) / Math.sqrt(5);
-    }
+    if (!inside && !this.board) this.bounds();
     // Roll over small changes of grade and curbs without a vertical snap.
     if (this.air) {
       this.vy -= 18 * dt;
@@ -569,7 +674,7 @@ export class Player {
     }
     const speed = Math.hypot(this.x - a, this.z - b) / dt;
     if (this.board) {
-      if (speed < this.speed * 0.35) this.speed = speed;
+      this.speed = Math.hypot(this.vx, this.vz);
     } else if (this.down) {
       this.speed = 0;
     } else if (this.air) {
