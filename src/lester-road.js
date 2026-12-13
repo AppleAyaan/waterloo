@@ -1,3 +1,4 @@
+import { lesterCourt } from "./lester-court.js";
 import { lesterFittings } from "./lester-fittings.js";
 import { textures as t } from "./build.js";
 import { lesterAxis, lesterNorth } from "./lester-grade.js";
@@ -353,6 +354,7 @@ export function lesterRoad(b, p) {
     0.039,
   );
   lesterFittings(b, point);
+  lesterCourt(b);
 }
 
 // Keep the campus chart intact. Only the old visual road ribbons and

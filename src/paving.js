@@ -1,3 +1,4 @@
+import { lesterLobbies } from "./lester-lobbies.js";
 import { artsCuts } from "./arts-grade.js";
 import { phillipX } from "./phillip-grade.js";
 import { cooperative, towerGround, housingJoin, housingEnd } from "./phillip-courts.js";
@@ -111,6 +112,7 @@ function outside(points, boundaries) {
 // asphalt and the underlying bank at the masonry, preserving each survey
 // triangle's slope right up to the wall. The rear extension makes the
 // pavilion concave, so subtract it separately from the main footprint.
+const lobbyCuts=cutPlanes(lesterLobbies.map(({footprint})=>footprint));
 const pavilionCuts = cutPlanes([
   [...phoOutline.slice(0, 5), ...phoOutline.slice(7, -1)],
   phoOutline.slice(4, 8),
@@ -151,8 +153,9 @@ export function gradeFace(b, p, material, uv, index, terrain = false) {
   const crossesPavilion =
     p.some(([x]) => x >= 387) && p.some(([x]) => x <= 415) &&
     p.some(([, , z]) => z >= 40) && p.some(([, , z]) => z <= 72);
-  if (!crossesLabs && !crossesPavilion) return b.face(p, material, uv, index);
-  const cuts = crossesLabs && crossesPavilion
+  const lobby=p.some(([x])=>x>824)&&p.some(([x])=>x<837)&&p.some(([, ,z])=>z>4)&&p.some(([, ,z])=>z<103);
+  if (!crossesLabs && !crossesPavilion && !lobby) return b.face(p, material, uv, index);
+  const cuts = lobby ? lobbyCuts : crossesLabs && crossesPavilion
     ? [...g2nCuts, ...pavilionCuts]
     : crossesLabs ? g2nCuts : pavilionCuts;
   for (let i = 0; i < index.length; i += 3) {
