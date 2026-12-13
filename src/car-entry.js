@@ -16,13 +16,82 @@ export function entrySpots(door, cushion) {
     out: { x: x + 0.75, z: door.rear - 0.1, yaw: 0.43 },
   };
 }
+// A box edge strictly between the two points, with the box as [x0, z0, x1, z1].
+function crosses(a, b, [x0, z0, x1, z1]) {
+  let t0 = 0,
+    t1 = 1;
+  for (const [p, d, lo, hi] of [
+    [a.x, b.x - a.x, x0, x1],
+    [a.z, b.z - a.z, z0, z1],
+  ]) {
+    if (Math.abs(d) < 1e-9) {
+      if (p <= lo || p >= hi) return false;
+      continue;
+    }
+    let u = (lo - p) / d,
+      v = (hi - p) / d;
+    if (u > v) [u, v] = [v, u];
+    t0 = Math.max(t0, u);
+    t1 = Math.min(t1, v);
+    if (t0 >= t1) return false;
+  }
+  return true;
+}
+// The shortest walk from the driver's start to the door that keeps clear
+// of the body, around the nearer end of the car when it is in the way.
+export function entryPath(from, door, body) {
+  if (!body) return [from, door];
+  const [x0, z0, x1, z1] = body;
+  const solid = [
+    x0 - 0.12,
+    z0 - 0.12,
+    Math.min(x1 + 0.12, door.x - 0.05),
+    z1 + 0.12,
+  ];
+  const m = 0.5;
+  const nodes = [
+    from,
+    door,
+    { x: x0 - m, z: z0 - m },
+    { x: x1 + m, z: z0 - m },
+    { x: x0 - m, z: z1 + m },
+    { x: x1 + m, z: z1 + m },
+  ];
+  const cost = nodes.map(() => Infinity),
+    back = nodes.map(() => -1),
+    done = nodes.map(() => false);
+  cost[0] = 0;
+  for (;;) {
+    let i = -1;
+    for (let k = 0; k < nodes.length; k++)
+      if (!done[k] && cost[k] < Infinity && (i < 0 || cost[k] < cost[i])) i = k;
+    if (i < 0 || i === 1) break;
+    done[i] = true;
+    for (let k = 0; k < nodes.length; k++) {
+      if (done[k] || crosses(nodes[i], nodes[k], solid)) continue;
+      const c =
+        cost[i] + Math.hypot(nodes[k].x - nodes[i].x, nodes[k].z - nodes[i].z);
+      if (c < cost[k]) [cost[k], back[k]] = [c, i];
+    }
+  }
+  if (back[1] < 0) return [from, door];
+  const path = [];
+  for (let i = 1; i >= 0; i = back[i]) path.unshift(nodes[i]);
+  return path;
+}
+const pathLength = (path) =>
+  path.reduce(
+    (sum, b, i) =>
+      i ? sum + Math.hypot(b.x - path[i - 1].x, b.z - path[i - 1].z) : sum,
+    0,
+  );
+const route = (entry, spots) =>
+  (entry.path ??= entryPath(entry.from, spots.door, entry.body));
 export function walkTime(entry, spots) {
   if (!entry.from) return 0;
-  const d = Math.hypot(
-    entry.from.x - spots.door.x,
-    entry.from.z - spots.door.z,
-  );
-  return clamp(d / 1.5, 0.25, 1.3);
+  const path = route(entry, spots);
+  const d = pathLength(path);
+  return path.length > 2 ? clamp(d / 1.6, 1, 8) : clamp(d / 1.5, 0.25, 1.3);
 }
 // The door point nearest a reaching shoulder, slightly inside or outside.
 function grab(door, shoulder, y, out, from = 0.35) {
@@ -56,18 +125,47 @@ const phases = {
     {
       name: "walk",
       duration: walkTime,
-      pose(u, { entry: { from }, spots, door }, pose) {
-        const heading = Math.atan2(
-          spots.door.x - from.x,
-          spots.door.z - from.z,
-        );
-        move(pose, from, spots.door, ease(u));
+      pose(u, { entry, spots, door }, pose) {
+        const { from } = entry;
+        const path = route(entry, spots);
+        const total = pathLength(path);
+        let left = ease(u) * total,
+          i = 1;
+        for (; i < path.length - 1; i++) {
+          const d = Math.hypot(
+            path[i].x - path[i - 1].x,
+            path[i].z - path[i - 1].z,
+          );
+          if (left <= d) break;
+          left -= d;
+        }
+        const a = path[i - 1],
+          b = path[i],
+          d = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+        const k = clamp(left / d, 0, 1);
+        const heading = Math.atan2(b.x - a.x, b.z - a.z);
+        move(pose, a, b, k);
         pose.y = 0;
-        pose.yaw =
-          u < 0.6
-            ? turn(from.yaw, heading, ease(u / 0.3))
-            : turn(heading, spots.door.yaw, ease((u - 0.6) / 0.4));
-        pose.speed = 1.45 * Math.sin(Math.PI * u) ** 0.5;
+        const last = i === path.length - 1;
+        if (path.length === 2)
+          pose.yaw =
+            u < 0.6
+              ? turn(from.yaw, heading, ease(u / 0.3))
+              : turn(heading, spots.door.yaw, ease((u - 0.6) / 0.4));
+        else {
+          const before =
+            i === 1
+              ? from.yaw
+              : Math.atan2(a.x - path[i - 2].x, a.z - path[i - 2].z);
+          pose.yaw =
+            last && k > 0.6
+              ? turn(heading, spots.door.yaw, ease((k - 0.6) / 0.4))
+              : turn(before, heading, ease(k / (i === 1 ? 0.3 : 0.25)));
+        }
+        pose.speed =
+          path.length > 2
+            ? (6 * u * (1 - u) * total) / walkTime(entry, spots)
+            : 1.45 * Math.sin(Math.PI * u) ** 0.5;
         pose.seat = 0;
         door.set(0);
       },

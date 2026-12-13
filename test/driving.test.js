@@ -54,7 +54,7 @@ test("A driver steers around the rear axle and shifts through rest before revers
   assert.ok(b.velocity > 0 && b.brake && !b.reverse);
   advance(b, walls, 34, { y: -1 });
   assert.equal(b.velocity, 0);
-  assert.ok(!b.reverse);
+  assert.ok(b.reverse);
   const start = b.travel;
   advance(b, walls, 80, { y: -1 });
   assert.ok(b.velocity < 0 && b.reverse && b.travel < start);
@@ -360,4 +360,17 @@ test("Holding the throttle against a steep bank from flat ground never climbs it
     wall = (x, z) => Math.max(0, 0.7 * (z - 136));
   advance(car, walls, 400, { y: 1 }, wall);
   assert.ok(car.z < 137 && car.y < 0.9);
+});
+test("Reverse is a gear: it shows only after a stop, and a car rolling back on a hill can still pull forward", () => {
+  const walls = new Walls(),
+    car = blank(),
+    hill = (x, z) => 0.3 * (z - 134);
+  advance(car, walls, 30, {}, hill);
+  assert.ok(car.velocity < 0 && !car.reverse);
+  advance(car, walls, 200, { y: 1 }, hill);
+  assert.ok(car.velocity > 1 && !car.reverse);
+  const flat = blank();
+  advance(flat, walls, 60, { y: 1 });
+  advance(flat, walls, 4, { y: -1 });
+  assert.ok(flat.velocity > 0 && !flat.reverse && flat.brake);
 });
