@@ -40,6 +40,22 @@ The [Faculty room inventory](https://uwaterloo.ca/health/faculty-staff/room-book
 | 2703 | 30 | 10 | Extended U, side door between tables, roller blinds and ceiling-mounted projector |
 | 3725 | 6 | 1 | Small meeting table, a glazed entrance and a window along one side |
 
-The [Indigenous Gathering Space](https://uwaterloo.ca/health/about/indigenous-initiatives/indigenous-teachings-and-resources) is in 3701. The movable circle of seats is an estimate. The layout of the nearby work tables is also approximate. Staff offices and the elevator are closed. The main corridor into Matthews Hall and the connection through 1816 are open. Hallman South and the upper Matthews Hall links are outside this stage.
+The [Indigenous Gathering Space](https://uwaterloo.ca/health/about/indigenous-initiatives/indigenous-teachings-and-resources) is in 3701. The movable circle of seats is an estimate. The layout of the nearby work tables is also approximate. Staff offices and the elevator are closed. The main corridor into Matthews Hall and the connection through 1816 are open. The upper Matthews Hall links are outside this stage.
 
 The offline tests in [health.test.js](../test/health.test.js) and [hallman.test.js](../test/hallman.test.js) walk both ways, sample floors and headroom, inspect the glass from inside, check chair return points and cross the outdoor grade seams.
+
+## Hallman South
+
+The Matthews Hall first-floor sheet spans both halves of Hallman South. The basement sheet registers to the stair and lift cores, with local adjustments to fit the exterior walls. Stairs K and L descend separately, on opposite sides of the public path. The glazing and brickwork on the low bridge follow the views from BMH Green. The lower windows, handrails, planted bank and corner at 0602 step down towards the path. Heights between surveyed points and the internal ceiling profiles are estimates.
+
+The [Faculty room inventory](https://uwaterloo.ca/health/faculty-staff/room-booking-procedures), [room photographs](https://uwaterloo.ca/health/faculty-health-bookable-meeting-room-pictures) and Health Computing views from both ends of the rooms informed the furniture and teaching equipment.
+
+| Room | Layout in the game |
+| --- | --- |
+| [1621](https://uwaterloo.atlassian.net/wiki/spaces/HEALTHHELP/pages/43062657069) | Sun Life Financial Auditorium, with 93 tablet-arm seats and two clear wheelchair positions. The rear doors open to separate stair aisles. A projection booth, stepped ceiling, wall lamps, lectern and writing surfaces follow the room views. |
+| [1633](https://uwaterloo.atlassian.net/wiki/spaces/HEALTHHELP/pages/43062493246) | Eight tables and 20 chairs around the conference space. The room inventory gives those quantities even though the booking introduction allows 24 occupants. The adjacent Fireplace Lounge 1656 opens to court 1646. |
+| 1602 and 1606 | The [Kinesiology event description](https://uwaterloo.ca/kinesiology-health-sciences/events/kin-50-looking-back-moving-forward) identifies practical exercise assessment in this wing. Equipment and support furniture are based on the [Manulife facility description](https://uwaterloo.ca/centre-community-clinical-applied-research-excellence/about/our-facilities). Machine selection, spacing and accessory stations are approximate. These displays use the PAC meshes without the PAC exercise controls. |
+
+The Faculty lists the [1623 kitchen](https://uwaterloo.ca/health/faculty-staff/deans-update/deans-update-october-2021). Its apron faces the Green. The contact directory identifies [1616 as an office](https://uwaterloo.ca/public-health-sciences/profiles/david-hammond), so the older outreach mention in the booking introduction did not establish a separate teaching room. Offices, research rooms, storage, lifts and the small west mezzanine remain closed.
+
+[Hallman South tests](../test/hallman-south.test.js) walk from EXP 1836 into Matthews Hall, along both lower approaches, down both auditorium aisles and through the activity rooms. They also check clearances, façade glass, the gallery roof and ground support towards PAC.

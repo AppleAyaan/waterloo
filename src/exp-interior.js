@@ -25,6 +25,7 @@ import {
   stepGuard,
   detail,
 } from "./health-detail";
+import { westDoor } from "./hallman-south-floor";
 import { expSeminars, foldingTable, mobileChair } from "./health-teaching";
 import { expLabs } from "./exp-labs";
 import { lecture1689 } from "./exp-theatre";
@@ -490,7 +491,7 @@ function promenade(b) {
 }
 
 function cafeAndGallery(b) {
-  const south = partitions(b, expDoors, cafe, 3.543);
+  const south = partitions(b, [...expDoors, westDoor], cafe, 3.543);
   south.x(-37.023, -319.419, -300.161, null);
   south.line([-37.023, -300.161], [-36.85, -300.161], null);
   south.x(-36.85, -300.161, -299.48, null);
@@ -529,7 +530,7 @@ function cafeAndGallery(b) {
     0xb79971,
   );
   south.layer.rect(-29.22, -302.056, 7.689, 0.892);
-  office(b, -35.475, cafe, -299.629, N, "LHI", 1.823);
+  sign(b, -35.501, cafe + 2.741, -299.626, N, "Hallman South", 1.417);
   const upper = partitions(b, expDoors, gallery, 8.86);
   upper.x(-27.589, -319.422, -314.036);
   upper.z(-314.044, -36.893, -27.589);

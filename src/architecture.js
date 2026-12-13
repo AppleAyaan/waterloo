@@ -385,6 +385,7 @@ export function architecture(b, data) {
         path[0][0] !== 155.91 &&
         path[0][0] !== 109.65 &&
         path[0][0] !== -85.61 &&
+        path[0][0] !== -22.92 && // Hallman 1653 over the lower walk
         path[0][0] !== 191.34 &&
         path[0][0] !== 266.81 &&
         !(

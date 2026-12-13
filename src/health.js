@@ -1,3 +1,6 @@
+import { hallmanSouth } from "./hallman-south";
+import { hFrame } from "./hallman-floor";
+import { bmhJoins } from "./hallman-south-floor";
 import { hallmanNorth } from "./hallman-interior";
 import { expansion } from "./exp-interior";
 import { columbia } from "./health-levels";
@@ -17,12 +20,12 @@ export function health(b, data) {
   const edge = (...p) => w.poly(p);
   expansion(b);
   hallmanNorth(b);
+  hallmanSouth(b);
   // Keep the fitted counter collisions on the lower floor of the café.
   const kiosk = Object.create(b);
   kiosk.walls = b.walls.between(-0.036, 3.475);
   fitOut(kiosk, byId.AHS, b.actions, b.layout);
-  // Perimeter edges continue below the first-floor link. The bridge
-  // occupies only the upper storey of this slot.
+  // Hallman supplies the exterior walls and the link below 1653.
   edge([-57.527, -358.007], [-25.285, -358.007]);
   edge(
     [-57.539, -358.008],
@@ -32,34 +35,7 @@ export function health(b, data) {
   );
   b.walls.between(9.18, 20.032).add([-25.359, -358.001], [-25.359, -319.454]);
   b.walls.between(9.18, 20.032).add([-37.19, -319.537], [-25.359, -319.537]);
-  edge(
-    [-25.16, -299.705],
-    [-24.326, -261.063],
-    [-28.112, -262.268],
-    [-28.297, -264.074],
-    [-31.246, -263.931],
-    [-31.326, -269.713],
-    [-40.583, -269.421],
-    [-41.024, -285.836],
-    [-72.797, -284.719],
-    [-73.365, -300.363],
-    [-60.17, -301.414],
-    [-37.037, -302.194],
-  );
-  edge(
-    [-19.028, -299.704],
-    [-21.737, -299.692],
-    [-20.918, -271.956],
-    [0.13, -272.649],
-    [0.073, -281.04],
-    [10.988, -281.371],
-    [10.685, -287.791],
-    [30.696, -288.463],
-    [30.698, -292.88],
-    [28.42, -292.85],
-    [28.408, -303.001],
-    [34.505, -302.995],
-  );
+  edge(hFrame.point(27.016, -1.275), [28.408, -303.001], [34.505, -302.995]);
   edge(
     [36.678, -302.995],
     [38.624, -302.213],
@@ -91,12 +67,18 @@ function hallway(b) {
   const [north, south, east] = healthSides;
   for (const path of [north, south, east]) {
     for (let i = 1; i < path.length; i++) {
-      const a = path[i - 1],
-        q = path[i];
-      b.line(a, q, 2.023, 0.226, 4.032, white);
-      b.line(a, q, 0.179, 0.282, 0.223, metal);
-      b.line(a, q, 2.928, 0.266, 0.131, oak);
-      b.walls.add(a, q, 0.117);
+      const slices = [[path[i - 1], path[i]]];
+      if (path === south && (i === 1 || i === 3)) {
+        const [p, q] = bmhJoins[i === 1 ? 0 : 1].map((x) => hFrame.point(...x));
+        slices[0][1] = p;
+        slices.push([q, path[i]]);
+      }
+      for (const [a, q] of slices) {
+        b.line(a, q, 2.023, 0.226, 4.032, white);
+        b.line(a, q, 0.179, 0.282, 0.223, metal);
+        b.line(a, q, 2.928, 0.266, 0.131, oak);
+        b.walls.add(a, q, 0.117);
+      }
     }
   }
   b.floor(healthHall, floor, t.tile);
@@ -224,8 +206,10 @@ function court(b, data) {
   );
   b.floor(
     [
-      [-36.932, -302.197],
-      [-47.576, -301.77],
+      [-36.932, -300.291],
+      [-39.151, -300.27],
+      [-39.171, -300.969],
+      [-47.599, -300.741],
       [-47.576, -309.119],
       [-36.972, -310.048],
     ],
@@ -469,13 +453,13 @@ function court(b, data) {
   });
 
   b.walls.rect(32.25, -290.57, 1.32, 0.292);
-  b.box(-9.99, 4.997, -272.231, 6.239, 1.064, 0.192, 0x352e29, 0.033);
-  b.panel(-9.99, 4.997, -272.126, 6.195, 1.008, 0.033, (g, W, H) => {
+  const [x, z] = hFrame.point(-14.919, 27.722);
+  b.panel(x, 2.326, z, 5.983, 1.058, hFrame.angle, (g, W, H) => {
     g.fillStyle = "#352e29";
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.font = "bold 31px Arial";
-    g.fillText("B.C. MATTHEWS", W * 0.5, H * 0.267, W * 0.93);
-    g.fillText("HALL", W * 0.5, H * 0.738);
+    g.fillText("LYLE S. HALLMAN INSTITUTE", W * 0.5, H * 0.266, W * 0.947);
+    g.fillText("FOR HEALTH PROMOTION", W * 0.5, H * 0.729, W * 0.882);
   });
 }
