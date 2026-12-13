@@ -69,9 +69,9 @@ export function multiplayer(
     const summary =
       slot < 0
         ? status
-        : self +
-          " · " +
-          (crowd() ? count + " online" : count + " / " + roomCapacity(room));
+        : crowd()
+          ? count + " online"
+          : "Private room, " + count + " of " + roomCapacity(room);
     badge.hidden = !room;
     badge.textContent = summary;
     const menu = document.getElementById("party-status");
@@ -79,7 +79,7 @@ export function multiplayer(
       menu.textContent =
         summary +
         (peers.size
-          ? "   ·   " + [...peers.values()].map((p) => p.name).join(", ")
+          ? ". Nearby: " + [...peers.values()].map((p) => p.name).join(", ")
           : "");
   }
   function remove(id) {

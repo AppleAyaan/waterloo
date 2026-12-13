@@ -21,7 +21,7 @@ export function startScreen({ name, look }, game, done) {
   form.innerHTML = `
     <div class="settings">
       <div class="sheet">
-        <div class="word"><i></i> WATERLOO</div>
+        <div class="word">University of Waterloo</div>
         <h2>Create your character</h2>
         <label for="player-name">Display name</label>
         <input id="player-name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Your name" aria-describedby="name-hint" required>

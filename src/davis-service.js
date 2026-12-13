@@ -207,7 +207,7 @@ export function counterService({
       button(item.title + " <b>$" + item.cost.toFixed(2) + "</b>", () => {
         close();
         if (item.cost > balance())
-          return notify("Not enough on your WatCard · study to earn $5");
+          return notify("Not enough money. Study in a building to earn $5.");
         till.buy(p, item, balance());
       });
     }
@@ -220,7 +220,7 @@ export function counterService({
     const order = till.order;
     if (!order) return menu();
     if (order.left > 0) {
-      notify(order.item.title + " · preparing order #" + order.number);
+      notify("Order #" + order.number + ": " + order.item.title);
       return;
     }
     till.collect(p);
@@ -230,11 +230,11 @@ export function counterService({
     if (result === "paid") {
       pay(pad.item.cost);
       tone(846, 0.17);
-      notify("WatCard accepted · order #" + till.order.number);
+      notify("Paid for order #" + till.order.number);
     }
     if (result === "picked") {
       tone(613, 0.156);
-      notify(pad.item.title + " · 60s sprint boost");
+      notify(pad.item.title + ". You run faster for 60 seconds.");
     }
   }
   function update(dt) {
@@ -246,7 +246,7 @@ export function counterService({
     const order = till.order;
     if (ready && range < 20) {
       tone(1220, 0.26, 0.03);
-      notify("Order #" + order.number + " ready · collect on the left");
+      notify("Order #" + order.number + " is ready on the left");
     }
     if (range < 19 && !clerk) clerk = cashier(world.group, cast, wardrobe);
     clerk?.(range, order, dt);

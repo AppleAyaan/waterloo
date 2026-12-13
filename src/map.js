@@ -166,7 +166,7 @@ export function maps(data, player, go, close, notify, peers, actions, preview) {
         "   " +
         Math.round(distance(target, player)) +
         " m" +
-        (rise > 1.85 ? " · upstairs" : rise < -1.85 ? " · downstairs" : "");
+        (rise > 1.85 ? ", upstairs" : rise < -1.85 ? ", downstairs" : "");
       if (distance(target, player) < 5 && Math.abs(rise) <= 1.85) {
         notify("Reached " + target.name);
         target = null;
@@ -190,7 +190,7 @@ export function maps(data, player, go, close, notify, peers, actions, preview) {
         el.classList.toggle("selected", directory[i] === p),
       );
       pin.textContent =
-        target === p ? "Clear waypoint" : "Set waypoint · " + p.id;
+        target === p ? "Clear waypoint" : "Set waypoint at " + p.id;
     }
     for (const p of directory) {
       const el = document.createElement("button");

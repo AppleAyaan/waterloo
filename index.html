@@ -21,30 +21,26 @@
       aria-label="University of Waterloo campus, third-person game"
     ></canvas>
     <div id="hud">
-      <header>
-        <div class="word"><i></i> WATERLOO</div>
-        <h1 id="location">Davis Centre</h1>
-        <button hidden id="party" aria-label="Group settings"></button>
-      </header>
       <div id="tools">
-        <span id="cash">$25.00</span
-        ><button id="sound" aria-label="Toggle audio" title="Sound (V)">
+        <button id="sound" aria-label="Sound">
           <svg viewBox="0 0 24 24">
             <path d="M11 4 5 9H2v6h3l6 5Z" />
             <path id="waves" d="m16 9 6 6m0-6-6 6" />
           </svg></button
-        ><button id="pause" title="Pause (Esc)" aria-label="Pause">
+        ><button id="pause" aria-label="Pause">
           <svg viewBox="0 0 24 24">
             <path d="M8 5v14M16 5v14" style="stroke-width: 4" />
           </svg>
         </button>
+        <span id="cash">$25.00</span>
       </div>
+      <button hidden id="party" aria-label="Room"></button>
+      <div id="help" hidden></div>
+      <h1 id="location"></h1>
       <button id="mini" aria-label="Open campus map">
-        <canvas width="380" height="380" id="radar"></canvas
-        ><span><kbd>M</kbd> Map</span
-        ><div id="health"><i></i></div>
+        <canvas width="380" height="380" id="radar"></canvas>
+        <div id="health"><i></i></div>
       </button>
-      <div id="keys"></div>
       <div id="stick" class="pad" aria-label="Move and steer">
         <div>
           <svg viewBox="0 0 24 24">
@@ -60,8 +56,8 @@
           </svg>
         </div>
       </div>
-      <button id="strike" title="Punch (Q)">Punch</button>
-      <button id="jump" title="Jump (Space)">Jump</button>
+      <button id="strike">Punch</button>
+      <button id="jump">Jump</button>
       <button id="use" aria-label="Wave">Wave</button>
       <output id="speed" hidden></output>
       <button id="run">Run</button>
@@ -78,9 +74,9 @@
     </div>
     <dialog id="panel"></dialog>
     <section id="loading">
-      <div class="word"><i></i> WATERLOO</div>
+      <h2>University of Waterloo</h2>
       <div id="progress"></div>
-      <p>Arriving at Davis Centre</p>
+      <p>Loading campus</p>
     </section>
     <script type="module" src="/src/main.js"></script>
   </body>

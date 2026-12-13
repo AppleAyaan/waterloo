@@ -242,9 +242,7 @@ function enter(place, counter) {
   else p.place(...active.start, yaw + PI);
   proximity();
   hud();
-  if (!zone && !place.walkIn && !place.store)
-    notify("Gold · activities     /     Green · exit");
-  else $("toast").style.opacity = 0;
+  $("toast").style.opacity = 0;
   tone(262, 0.21);
 }
 function close() {
@@ -275,14 +273,12 @@ function showMap() {
   map.open(panel, interior);
 }
 function pause() {
-  open("Waterloo");
-  panel.insertAdjacentHTML(
-    "beforeend",
-    touchUI.matches
-      ? "<p>Steer with your left thumb and look around with your right. Tap Run to toggle sprinting. Tap the gold button to interact. Punch works at arm’s length. Four punches knock a person down.</p><p>On a Lime, push forward to accelerate. Hold Brake to stop, then tap Park.</p><p>Stand beside a car and tap Drive. Pull back to reverse. Hold Brake to stop, then tap Exit.</p>"
-      : "<p>WASD or arrows to move. Hold Shift to run. Drag to look around and scroll to zoom. Press Space to jump, E to interact, F to wave or Q to punch.</p><p>On a scooter, steer with A and D. Hold W to accelerate and S or Space to brake. Stop to park.</p><p>Press E beside a car to drive. Hold W to accelerate or S to reverse, steer with A and D. Brake with Space and press E to get out.</p>",
-  );
+  open("Paused");
   button("Resume", close, true);
+  button("Controls", () => {
+    close();
+    help(p.car ? "car" : p.board ? "board" : "walk", true);
+  });
   button(touchUI.matches ? "Campus map" : "Campus map <b>M</b>", showMap);
   if (touchUI.matches && document.fullscreenEnabled)
     button(
@@ -293,7 +289,7 @@ function pause() {
           if (document.fullscreenElement) await document.exitFullscreen();
           else await document.documentElement.requestFullscreen();
         } catch {
-          notify("Fullscreen unavailable");
+          notify("Fullscreen is not available");
         }
       },
     );
@@ -328,7 +324,7 @@ function buy() {
     button(item + " <b>$" + cost.toFixed(2) + "</b>", () => {
       if (money < cost) {
         close();
-        notify("Study on campus to earn $5");
+        notify("Not enough money. Study in a building to earn $5.");
         return;
       }
       open("Hot sauce?");
@@ -339,7 +335,11 @@ function buy() {
           p.boost = 90;
           close();
           tone(830, 0.25);
-          notify(item + " · " + lines + " lines · 90s sprint boost");
+          notify(
+            item +
+              (lines ? " with " + lines + " lines of hot sauce" : "") +
+              ". You run faster for 90 seconds.",
+          );
         });
     });
   }
@@ -368,7 +368,7 @@ function order(store) {
     button(title + " <b>$" + cost.toFixed(2) + "</b>", () => {
       close();
       if (money < cost) {
-        notify("Study on campus to earn $5");
+        notify("Not enough money. Study in a building to earn $5.");
         return;
       }
       money -= cost;
@@ -377,10 +377,10 @@ function order(store) {
       if (bread) p.bread = (p.bread || 0) + bread;
       notify(
         bread
-          ? "Bread · " + p.bread + " pieces · press E near geese"
+          ? "Bought bread for the geese"
           : store.kind === "retail"
             ? "Bought " + title
-            : title + " · 60s sprint boost",
+            : title + ". You run faster for 60 seconds.",
       );
       tone(820, 0.24);
     });
@@ -405,7 +405,7 @@ function study(id, name) {
   money += 5;
   $("cash").textContent = "$" + money.toFixed(2);
   tone(627, 0.3);
-  notify(name + " · +$5");
+  notify("You studied and earned $5");
 }
 function exitDriver() {
   network.flush?.();
@@ -416,7 +416,7 @@ function acceptPass(reader) {
   p.ionPass = true;
   world.track.validate(reader);
   tone(1036, 0.28, 0.046);
-  notify("WatCard accepted · U-Pass");
+  notify("U-Pass accepted");
 }
 function proximity() {
   action = null;
@@ -431,7 +431,8 @@ function proximity() {
   } else if (p.car) {
     offer(p.speed < 0.45 ? "Exit car" : "Brake", () => {
       if (p.speed >= 0.45) keys.add("autoBrake");
-      else if (!exitDriver()) notify("Doors blocked · park in an open space");
+      else if (!exitDriver())
+        notify("The doors are blocked. Park somewhere open.");
       else {
         network.flush?.();
         pitch = 0.1;
@@ -469,7 +470,7 @@ function proximity() {
         study(interior.id, zone.name);
       });
   } else if (p.bread && !p.car && flock?.near(p)) {
-    offer("Feed geese · " + p.bread + " left", feed);
+    offer("Feed geese (" + p.bread + ")", feed);
   } else if (doors.nearby(p)) {
     offer("Open door", () => {
       const key = doors.use(p);
@@ -498,7 +499,7 @@ function proximity() {
         closest = dist;
         offer(zone.name, () =>
           zone.balance
-            ? notify("Balance · $" + money.toFixed(2))
+            ? notify("Your WatCard has $" + money.toFixed(2))
             : zone.building === "LZ"
               ? buy()
               : zone.store
@@ -511,7 +512,7 @@ function proximity() {
     if (car)
       offer("Drive " + car.label, () => {
         if (network.ready?.() === false)
-          return notify("Waiting for the group connection");
+          return notify("Connecting to the server");
         network.flush?.();
         if (!world.fleet.enter(p, car)) return;
         clearPads();
@@ -949,6 +950,82 @@ function view(dt, now) {
     farSun.due = now + 4000;
   }
 }
+let place = "",
+  placeTimer;
+const placeSeen = new Map();
+function announce(text) {
+  const now = performance.now();
+  if (text !== place) {
+    place = text;
+    if (now - (placeSeen.get(text) ?? -Infinity) > 30000) {
+      $("location").textContent = text;
+      $("location").classList.add("show");
+      clearTimeout(placeTimer);
+      placeTimer = setTimeout(
+        () => $("location").classList.remove("show"),
+        4000,
+      );
+    }
+  }
+  placeSeen.set(text, now);
+}
+const controlList = {
+  walk: [
+    ["W A S D", "Move"],
+    ["Shift", "Run"],
+    ["Space", "Jump"],
+    ["E", "Use"],
+    ["F", "Wave"],
+    ["Q", "Punch"],
+    ["M", "Map"],
+    ["Esc", "Pause"],
+  ],
+  car: [
+    ["W", "Drive"],
+    ["S", "Reverse"],
+    ["A D", "Steer"],
+    ["Space", "Brake"],
+    ["E", "Get out"],
+  ],
+  board: [
+    ["W", "Ride"],
+    ["A D", "Steer"],
+    ["S", "Brake"],
+    ["E", "Park"],
+  ],
+};
+function help(kind, again) {
+  if (touchUI.matches && kind !== "walk") return;
+  const seen = JSON.parse(localStorage.getItem("seenHelp") || "[]");
+  const box = $("help");
+  if ((!again && seen.includes(kind)) || box.dataset.kind === kind) return;
+  box.dataset.kind = kind;
+  box.innerHTML =
+    (touchUI.matches
+      ? "<p>Move with your left thumb and look around with your right. Tap the gold button to use things.</p>"
+      : "<dl>" +
+        controlList[kind]
+          .map(
+            ([keys, label]) =>
+              "<dt>" +
+              keys
+                .split(" ")
+                .map((k) => "<kbd>" + k + "</kbd>")
+                .join("") +
+              "</dt><dd>" +
+              label +
+              "</dd>",
+          )
+          .join("") +
+        "</dl>") + "<button>Got it</button>";
+  box.hidden = false;
+  box.querySelector("button").onclick = () => {
+    box.hidden = true;
+    delete box.dataset.kind;
+    if (!seen.includes(kind))
+      localStorage.setItem("seenHelp", JSON.stringify([...seen, kind]));
+  };
+}
 function hud() {
   map.tick(yaw, interior, active);
   const near = places.reduce((a, b) =>
@@ -957,9 +1034,9 @@ function hud() {
   const text =
     interior?.interior ||
     byId[shopAt(p.x, p.z)]?.name ||
-    (davisLift.moving && "DC · Elevator to " + davisLift.destination) ||
+    (davisLift.moving && "Elevator to " + davisLift.destination) ||
     (libraryHall.lift.moving &&
-      "DP · Elevator to " + libraryHall.lift.destination) ||
+      "Elevator to " + libraryHall.lift.destination) ||
     libraryLocation(p.x, p.z, p.y) ||
     studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||
@@ -978,19 +1055,11 @@ function hud() {
       distance(p, near) > 3.52 &&
       "University Shops Plaza") ||
     (distance(near, p) < 72 ? near.name : "University of Waterloo");
-  if ($("location").textContent !== text) $("location").textContent = text;
+  announce(text);
+  if (p.car) help("car");
+  else if (p.board) help("board");
   const speed =
-    (p.car?.reverse ? "R · " : "") + Math.round(p.speed * 3.6) + " km/h";
-  const hint = p.car
-    ? "<span><kbd>W S</kbd> Drive / reverse</span><span><kbd>A D</kbd> Steer</span><span><kbd>Space</kbd> Brake</span><b>" +
-      speed +
-      "</b>"
-    : p.board
-      ? "<span><kbd>W</kbd> Accelerate</span><span><kbd>A D</kbd> Steer</span><span><kbd>Space</kbd> Brake</span><b>" +
-        Math.round(p.speed * 3.6) +
-        " km/h</b>"
-      : "<span><kbd>W A S D</kbd> Move</span><span><kbd>Shift</kbd> Run</span><span><kbd>Space</kbd> Jump</span><span><kbd>Q</kbd> Punch</span><span><kbd>E</kbd> Interact</span>";
-  if ($("keys").innerHTML !== hint) $("keys").innerHTML = hint;
+    (p.car?.reverse ? "R  " : "") + Math.round(p.speed * 3.6) + " km/h";
   $("jump").hidden = !!(p.board || p.car || p.seated);
   $("strike").hidden = !!(
     p.board ||
@@ -1350,6 +1419,7 @@ async function init() {
       );
       choosing = null;
       network.join(name);
+      help("walk");
     },
   );
   if (import.meta.env.DEV)
