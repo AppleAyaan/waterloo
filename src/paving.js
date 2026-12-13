@@ -1,3 +1,4 @@
+import { nrbCuts } from "./nrb-grade.js";
 import { artsCuts } from "./arts-grade.js";
 import { phillipX } from "./phillip-grade.js";
 import { cooperative, towerGround, housingJoin, housingEnd } from "./phillip-courts.js";
@@ -53,7 +54,9 @@ const surveyedCourts = [
   ...artsCuts,
   [[128.4, 208.8], null, [176, 264.11]],
 ];
+const nrbPlanes = cutPlanes(nrbCuts);
 export const gatewayCurbCuts = [
+  ...nrbPlanes.map(inside=>({inside,bounds:[360,270,480,379],asphalt:true})),
   ...cutPlanes(gatewayCuts).map((inside, i) => ({
     inside,
     bounds: [...gatewayCuts[i][0], ...gatewayCuts[i][2]],
@@ -128,6 +131,35 @@ function cutPlanes(rings) {
       return ([a, c]) => (u - x) * (c - z) - (v - z) * (a - x);
     }),
   );
+}
+// An oblique excavation crosses the city lawn, east bank, south bank
+// and Lot A strips. Clip those surfaces in XZ and interpolate each
+// triangle's height exactly at the new edges.
+export function outsideResidence(b) {
+  const base=Object.create(b);
+  base.face=(p,material,uv,index=[0,1,2,0,2,3])=>{
+    const away=pts=>pts.every(([x])=>x<360)||pts.every(([x])=>x>480)||pts.every(([,,z])=>z<270)||pts.every(([,,z])=>z>379);
+    if(away(p))return b.face(p,material,uv,index);
+    const keep=[];
+    for(let i=0;i<index.length;i+=3){
+      const tri=index.slice(i,i+3);
+      const pts=tri.map(j=>p[j]);
+      if(away(pts)){keep.push(...tri);continue;}
+      const ring=pts.map(([x,y,z])=>[x,z,y]);
+      let pieces=[ring];
+      for(const cut of nrbPlanes)
+        pieces=pieces.flatMap(piece=>cut.some(f=>piece.every(q=>f(q)<=0))?[piece]:outside(piece,cut));
+      if(pieces.length===1&&pieces[0]===ring){keep.push(...tri);continue;}
+      for(const piece of pieces){
+        const faces=[];
+        for(let j=2;j<piece.length;j++)
+          if(faceArea(piece[0],piece[j-1],piece[j])<0)faces.push(0,j-1,j);
+        if(faces.length)b.face(piece.map(([x,z,y])=>[x,y,z]),material,piece,faces);
+      }
+    }
+    if(keep.length)b.face(p,material,uv,keep);
+  };
+  return base;
 }
 export function gradeFace(b, p, material, uv, index, terrain = false) {
   // The Engineering courts take over from the first whole transect

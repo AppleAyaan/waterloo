@@ -167,6 +167,19 @@ export async function loadModels(
             o.material.roughness = 0.434;
           }
         }
+        if (code === "NRB" && name.startsWith("Residence • ")) {
+          const label = name.slice(12);
+          const timber = label === "ash" || label === "laminated birch";
+          const brick = label === "buff brick";
+          if (timber || brick || label.endsWith("precast")) {
+            const finish = (timber ? textures.wood : brick ? textures.buff : textures.pebbled).clone();
+            finish.color.copy(o.material.color).multiplyScalar(timber ? 4.32 : brick ? 3.05 : 5.28);
+            if (brick) finish.color.setRGB(1.116,1.239,1.582);
+            if (label === "amber precast") finish.color.setRGB(2.967,2.543,2.323);
+            finish.normalScale.setScalar(brick ? .271 : .107);
+            o.material = finish;
+          }
+        }
         if (code === "GH" && (name === "Graduate • cedar" || name === "Graduate • exposed timber" || name === "Graduate • amber wood" || name === "Graduate • stained oak" || name === "Graduate • bar top")) {
           const wood = textures.wood.clone();
           wood.color.copy(o.material.color).multiplyScalar(3.86);

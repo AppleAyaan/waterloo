@@ -16,6 +16,7 @@ import { environmentThree } from "./environment-three.js";
 import { courtOutline } from "./court-floor.js";
 import { coutts } from "./coutts.js";
 import { engineeringTwo } from "./e2.js";
+import { newResidence } from "./nrb.js";
 import { gradHouse } from "./grad.js";
 import { artsLecture } from "./arts-lecture.js";
 import { hagey } from "./hagey.js";
@@ -249,6 +250,7 @@ export function architecture(b, data) {
   icon(b, data);
   society(b);
   residence(b);
+  newResidence(b);
   eloraHouse(b);
   data.trees.push(...residenceTrees);
   data.trees.push(
@@ -259,6 +261,8 @@ export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S") continue;
+    // The two construction footprints include the former bridge envelope.
+    if (p[0][0] === 399.47 || p[0][0] === 458.44) continue;
     if (wcriSite(name, p) || iconSite(name, p) || societySite(name, p)) continue;
     if (name === "Elora House" || residenceSite(name, p)) continue;
     if (name === "Wilmot Court" || name === "Wellesley Court") continue;
@@ -439,6 +443,7 @@ export function architecture(b, data) {
     ...data.bridges.filter(
       // The E2 model owns its two high-level links to PHY and DWE.
       (path) =>
+        path[0][0] !== 399.42 && // Lot A bridge
         path[0][0] !== 469.25 && // glazed E7–E6 link
         path[0][0] !== 33.16 &&
         path[0][0] !== -6.05 &&
