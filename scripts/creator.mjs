@@ -187,6 +187,20 @@ try {
             await swatch(key, i).getAttribute("aria-pressed"),
             "true",
           );
+          if (key === "skin") {
+            const group = page.getByRole("group", { name: "Skin tone" });
+            assert.equal((await group.innerText()).trim(), "Skin tone");
+            assert.equal(await swatch(key, i).getAttribute("title"), null);
+            assert.equal(
+              await swatch(key, i).getAttribute("aria-label"),
+              `Skin tone ${i + 1}`,
+            );
+          } else {
+            assert.equal(
+              await page.locator("#" + key + "-name").textContent(),
+              choices[key][i],
+            );
+          }
         }
         await swatch(key, expected[key]).tap();
       } else {

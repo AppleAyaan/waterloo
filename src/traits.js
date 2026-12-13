@@ -15,17 +15,17 @@ export const cuts = [
 ];
 export const swatches = {
   skin: [
-    ["Porcelain", "#f3d3bd"],
-    ["Peach", "#e7b999"],
-    ["Warm beige", "#d4a485"],
-    ["Honey", "#c48f68"],
-    ["Tan", "#ab7653"],
-    ["Umber", "#8d583d"],
-    ["Sienna", "#79462f"],
-    ["Chestnut", "#643822"],
-    ["Ebony", "#4d2d22"],
-    ["Espresso", "#3b251f"],
-  ],
+    "#f3d3bd",
+    "#e7b999",
+    "#d4a485",
+    "#c48f68",
+    "#ab7653",
+    "#8d583d",
+    "#79462f",
+    "#643822",
+    "#4d2d22",
+    "#3b251f",
+  ].map((hex, i) => [`Skin tone ${i + 1}`, hex]),
   shade: [
     ["Black", "#151217"],
     ["Espresso", "#2d1d19"],
