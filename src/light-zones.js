@@ -2,6 +2,16 @@ import { scienceDatum } from "./science-levels.js";
 import { engineeringDatum } from "./east-grade.js";
 // Bounds and voxel counts are in XYZ order. The sampling order is x first.
 export const volumes = {
+  envone: {
+    lo: [-70, -3.5, 297],
+    hi: [14, 12, 345],
+    size: [203, 38, 116],
+  },
+  envwest: {
+    lo: [-124, -3.5, 282],
+    hi: [-56, 16, 362],
+    size: [165, 47, 194],
+  },
   tatham: {
     lo: [86.63, -2.867, 254.119],
     hi: [110.253, 13.501, 347.758],

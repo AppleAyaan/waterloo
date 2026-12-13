@@ -1,3 +1,6 @@
+import { ev1Level } from "./ev1-floor.js";
+import { ev2Level } from "./ev2-floor.js";
+import { ev3Level } from "./environment-three-floor.js";
 import { eastGrade } from "./east-grade.js";
 import { couttsLevel } from "./coutts-floor.js";
 import { e2Level } from "./e2-floor.js";
@@ -5,6 +8,7 @@ import { e3Level } from "./e3-floor.js";
 import { tcLevel } from "./tatham-floor.js";
 import { schLevel } from "./sch-floor.js";
 import { parkLevel } from "./park-grade.js";
+import { environmentGrade } from "./environment-grade.js";
 import { southGrade } from "./south-grade.js";
 import { physicsLevel } from "./physics-floor.js";
 import { parkHeight } from "./ion-park.js";
@@ -725,6 +729,13 @@ export function groundY(x, z, height = 0) {
   if (pac !== undefined) return pac;
   const mc = mathUpperHeight(x, z, height);
   if (mc !== undefined) return mc;
+  // EV3 spans the EV2 roof. Resolve upper floors and the EV1 transfer
+  // stair before sampling the public paths beneath them.
+  const env = ev3Level(x, z, height) ??
+    ev1Level(x, z, height) ??
+    ev2Level(x, z, height) ??
+    environmentGrade(x, z, height);
+  if (env !== undefined) return env;
   const q = qHeight(x, z, height);
   if (q !== undefined) return q;
   const court = courtSurface(x, z);

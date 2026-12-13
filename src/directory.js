@@ -916,6 +916,9 @@ export const outlets = {
       "Poke & wraps",
     ),
   ],
+  EV1: [
+    cafe("ES Coffee Shop", "194434", "f3e7c9", "Iced coffee", "Environment"),
+  ],
   EV3: [
     cafe("Ev3rgreen Café", "235a3b", "e3eea1", "Chai latte", "Environment"),
   ],

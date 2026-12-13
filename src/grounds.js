@@ -1,4 +1,6 @@
 import { pineCrown } from "./rock-planting.js";
+import { environmentCurbs, environmentGrade, environmentCut } from "./environment-grade.js";
+import { environmentGround } from "./environment-ground.js";
 import { rockCourt } from "./rock-court.js";
 import { sitePath } from "./m4-site.js";
 import { parkArea, parkGrade, joinSouthPark } from "./park-grade.js";
@@ -409,7 +411,7 @@ function streets(b, paths) {
     surface(p, asphalt, cut) {
       drape(b, p, asphalt ? 0.012 : 0.023, asphalt ? tx.road : tx.path, cut);
     },
-    curb: (edge) => finish.curb(edge, 1),
+    curb: (edge) => environmentCurbs(edge, finish),
     paint: (edge) => finish.stripe(edge, 0.09, finish.yellow, 0.021),
   });
 }
@@ -467,6 +469,7 @@ export function outdoors(data) {
       pacCut,
       hillCut,
       joinSouthPark(southCut),
+      environmentCut,
       lowerCut,
       ...davisCuts,
       ...lectureCuts,
@@ -483,6 +486,7 @@ export function outdoors(data) {
   eastBank(b);
   southGround(b, tx);
   waterlooPark(b, tx, data);
+  environmentGround(b, data);
   e2Ground(b, tx, data);
   physicsGround(b, tx);
   physicsYard(b, data);
@@ -653,6 +657,7 @@ export function forest(world, data, models) {
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
           : (parkGrade(x, z) ??
+              environmentGrade(x, z) ??
               southGrade(x,z) ??
               physicsGrade(x, z) ??
               e2Grade(x, z) ??

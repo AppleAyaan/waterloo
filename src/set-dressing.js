@@ -1,3 +1,4 @@
+import { environmentBikes, environmentShrubs } from "./environment-planting.js";
 import { courtBikePoses, courtShrubs } from "./rock-court-dressing.js";
 import { laneCycles, museumLaneGrade } from "./museum-lane-grade.js";
 import { physicsBikePoses } from "./physics-court.js";
@@ -276,11 +277,15 @@ export function dress(world, models) {
   ]) {
     bikes.push([x, z, dir, 0.969, c, engineeringDatum + 0.041]);
   }
-  for(const [x,z,a,scale,paint,y,normal] of [...physicsBikePoses(), ...courtBikePoses()]){
+  for(const [x,z,a,scale,paint,y,normal] of [...physicsBikePoses(), ...courtBikePoses(), ...environmentBikes()]){
     const slope=new T.Matrix4().makeRotationFromQuaternion(
       new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),normal)
     );
     bikes.push([x,z,a,scale,paint,y,slope]);
+  }
+  for (const plot of environmentShrubs()) {
+    const bed = placeCopies(world, models[3], plot, 2.72, "x", 0.824);
+    bed.userData.range = 96;
   }
   const grove = placeCopies(world, models[3], courtShrubs(), 2.72, "x", 0.82);
   grove.userData.range = 92;

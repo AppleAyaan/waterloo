@@ -20,6 +20,7 @@ import {
 const aluminium = 0xc4c1b9;
 const graphite = 0x595d5d;
 const lectureLight = panelSection(0.684, 0.852, 0.432, 0.848);
+const studioLight = panelSection(0.658, 0.849, 0.161, 0.946);
 const passageLight = panelSection(0.248, 0.705, 0.441, 0.912);
 const stairLight = panelSection(0.627, 0.81, 0.45, 0.873);
 
@@ -86,7 +87,7 @@ function passage(pivot, d) {
   const biology = d.building === "B2" || d.building === "B1";
   const frame = new Build(Infinity);
   const high = 2.14,
-    paint = biology ? 0xa4a59f : 0xc3c6c3;
+    paint = d.passagePaint ?? (biology ? 0xa4a59f : 0xc3c6c3);
   insetFrame(frame, d, {
     high,
     crown: biology ? 2.49 : 2.59,
@@ -104,7 +105,7 @@ function passage(pivot, d) {
       w,
       0.015,
       high - 0.006,
-      biology ? passageLight : stairLight,
+      d.studioLight ? studioLight : biology ? passageLight : stairLight,
       paint,
       t.painted,
       0x787d78,

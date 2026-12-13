@@ -1,3 +1,6 @@
+import { ev1Name, ev1Ceiling } from "./ev1-floor.js";
+import { ev2Name, ev2Ceiling } from "./ev2-floor.js";
+import { ev3Location } from "./environment-three-floor.js";
 import { counterService } from "./davis-service.js";
 import { readerAt, tapCard, advanceTap } from "./ion-fare.js";
 import { lotBLocation } from "./lot-b.js";
@@ -1071,6 +1074,7 @@ function view(dt, now) {
         physicsLocation(p.x, p.z, p.y) ||
         earthLocation(p.x, p.z, p.y) ||
         chemistryLabel(p.x, p.z, p.y) ||
+        environmentLocation(p.x, p.z, p.y) ||
         tcLocation(p.x, p.z, p.y) ||
         schLocation(p.x, p.z, p.y) ||
         engineeringLocation(p.x, p.z, p.y) ||
@@ -1136,6 +1140,11 @@ function view(dt, now) {
   }
   if (!interior) {
     const cam = camera.position;
+    if (p.x >= -124 && p.x <= 13 && p.z >= 283 && p.z <= 361) {
+      const lid = ev1Ceiling(cam.x, cam.z, p.y) ?? ev2Ceiling(cam.x, cam.z, p.y);
+      if (ev3Location(p.x, p.z, p.y)) cam.y = Math.min(cam.y, p.y + 2.52);
+      else if (lid !== undefined && lid > p.y + 1.2) cam.y = Math.min(cam.y, lid - 0.12);
+    }
     const stands = arenaHeight(cam.x, cam.z, p.y);
     if (stands > courtLevel + 0.03 && p.y >= courtLevel - 0.21)
       cam.y = Math.max(cam.y, stands + 1.198);
@@ -1336,6 +1345,7 @@ function hud() {
     healthLocation(p.x, p.z, p.y) ||
     fedLocation(p.x, p.z) ||
     engineeringLocation(p.x, p.z, p.y) ||
+    environmentLocation(p.x, p.z, p.y) ||
     tcLocation(p.x, p.z, p.y) ||
     schLocation(p.x, p.z, p.y) ||
     southLocation(p.x,p.z) ||
@@ -1838,3 +1848,7 @@ init().catch((e) => {
   $("loading").querySelector("p").textContent =
     "Could not load campus. Check WebGL 2 and refresh.";
 });
+
+function environmentLocation(x, z, y) {
+  return ev3Location(x, z, y) || ev1Name(x, z, y) || ev2Name(x, z, y);
+}

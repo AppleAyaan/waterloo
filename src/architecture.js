@@ -1,3 +1,6 @@
+import { environmentOne } from "./ev1.js";
+import { environmentTwo } from "./ev2.js";
+import { environmentThree } from "./environment-three.js";
 import { courtOutline } from "./court-floor.js";
 import { coutts } from "./coutts.js";
 import { engineeringTwo } from "./e2.js";
@@ -44,7 +47,7 @@ import { places } from "./places";
 const steel = 0x41494c,
   white = 0xd5d4ca,
   cream = 0xb8b1a1;
-const glass = ["E5", "PSE", "STC", "SLC", "EIT", "EV3", "AHS", "EC5"];
+const glass = ["E5", "PSE", "STC", "SLC", "EIT", "AHS", "EC5"];
 function pane(b, a, c, base, h, num, code) {
   const [x, z] = a,
     [u, v] = c,
@@ -288,6 +291,18 @@ export function architecture(b, data) {
     }
     if (code === "FED") {
       federation(b, data);
+      continue;
+    }
+    if (code === "EV1") {
+      environmentOne(b);
+      continue;
+    }
+    if (code === "EV2") {
+      environmentTwo(b);
+      continue;
+    }
+    if (code === "EV3") {
+      environmentThree(b);
       continue;
     }
     if (code === "BMH") {
