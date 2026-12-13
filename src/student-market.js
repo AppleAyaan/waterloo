@@ -316,7 +316,7 @@ function guards(b, walls, points, y, intervals) {
   for (const [a, c] of intervals) {
     railRun(b, points[a], points[c], y);
     layer.add(points[a], points[c], 0.049, false);
-    b.line(points[a], points[c], y - 0.191, 0.167, 0.382, buff);
+    b.line(points[a], points[c], y - 0.195, 0.167, 0.382, buff);
   }
 }
 // The PAC bridge meets the short face north of 2508. Keep the stair

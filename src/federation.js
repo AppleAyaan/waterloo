@@ -77,8 +77,8 @@ export function federation(b, data) {
     [19.4, 23.244],
   ])
     barrier([u, v], [u + 0.612, v], 0.38);
-  floor(quad(21.038, 28.253, -5.151, -0.021), landing, t.tile);
-  floor(quad(22.925, 28.233, -0.021, 2.541), landing, t.tile);
+  floor(quad(21.038, 28.14, -5.094, -0.021), landing, t.tile);
+  floor(quad(22.925, 28.14, -0.021, 2.541), landing, t.tile);
   slope(
     quad(22.925, 26.388, 2.541, 11.636),
     [landing, landing, grade, grade],
