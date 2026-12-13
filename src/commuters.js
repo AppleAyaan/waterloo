@@ -155,6 +155,7 @@ export function commuters({
   clock = () => Date.now() / 1000,
   phone,
   people,
+  openDoor = () => {},
 }) {
   const island = (x, z) => {
     const [s, r] = location(x, z);
@@ -171,6 +172,7 @@ export function commuters({
       const landing = [place.x + sx * reach, place.z + sz * reach];
       return {
         id: place.id,
+        front: { x: place.x, z: place.z },
         sill: [place.x + sx * 0.5, place.z + sz * 0.5],
         landing,
         node: graph.nearest(...landing),
@@ -212,6 +214,7 @@ export function commuters({
   const free = () => slots.find((s) => !s.on);
   const count = (kind) => slots.filter((s) => s.on && s.kind === kind).length;
   function start(slot, kind, lane) {
+    slot.opened = false;
     slot.on = true;
     slot.kind = kind;
     slot.lane = lane;
@@ -298,6 +301,8 @@ export function commuters({
           rest: from === 0,
         }),
       );
+      slot.exit = b.front;
+      if (from === 0) openDoor({ ...a.front, y: n.y });
       return true;
     }
     return false;
@@ -499,6 +504,10 @@ export function commuters({
         n.reset(lane);
         n.phoneOut = slot.phoneChance;
         continue;
+      }
+      if (!slot.opened && slot.kind === "walker" && slot.lane.left < 1.2) {
+        slot.opened = true;
+        openDoor({ ...slot.exit, y: n.y });
       }
       if (slot.lane.done || range > 92) release(slot);
     }

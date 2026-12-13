@@ -1648,6 +1648,7 @@ async function init() {
           buildings: data.buildings,
           trips: world.track.trips,
           clock: () => network.clock() ?? Date.now() / 1000,
+          openDoor: (n) => !interior && doors.use(n),
         },
       );
       choosing = null;
