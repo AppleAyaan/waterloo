@@ -124,7 +124,7 @@ export function shopPanels(b, f, registers, y0) {
         id === "LZ"
           ? "Order at Lazeez"
           : store.kind === "desk"
-            ? store.subtitle + " · " + name
+            ? name
             : (store.kind === "retail" ? "Shop at " : "Order at ") + name,
       store,
       face: f.angle + dir,

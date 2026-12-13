@@ -197,7 +197,7 @@ export function counterService({
     open(store.name);
     panel.insertAdjacentHTML(
       "beforeend",
-      "<p>Davis Centre &nbsp; · &nbsp; WatCard $" +
+      "<p>WatCard $" +
         balance().toFixed(2) +
         " available</p>",
     );
