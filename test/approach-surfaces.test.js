@@ -5,7 +5,7 @@ import { offlineWorld } from "../scripts/offline-world.mjs";
 import { span, towerY } from "../src/skywalk-floor.js";
 import { openings } from "../src/openings.js";
 
-const { world, doors } = await offlineWorld({ withBuildings: ["E3"] });
+const { world, doors } = await offlineWorld({ withBuildings: ["E3", "E5"] });
 world.group.updateMatrixWorld(true);
 const bridge = world.group.getObjectByName("E3");
 const shopDoors = openings.filter((d) => d.kind === "shop");
@@ -51,16 +51,26 @@ test("Each glazed bay on the E3 bend and straight has one outward sheet", () => 
 });
 
 test("Bridge caps stay clear of zinc returns and the E5 door head", () => {
-  for (const [x, y, z, a, b] of [
-    [343.5729, 12.0847, 25.8995, 0.977, -0.212],
-    [366.3428, 12.7909, 14.9409, 0.662, -0.749],
-    [372.0853, 12.792, 6.7664, 0.012, 1],
-    [371.7426, 13.3102, 3.842, 0.023, 1],
+  // Peer along the inner lip of the silver cover at each narrow return,
+  // then at the last cap shared by the building and overpass.
+  for (const [i, y] of [
+    [30, 12.0847],
+    [49, 12.7909],
+    [55, 12.792],
+    [58, 13.3102],
   ]) {
-    const n = new Vector3(a, 0, b).normalize();
-    const p = new Vector3(x, y, z).addScaledVector(n, 0.014);
+    const [x, z] = span[i][1],
+      [u, v] = span[i - 1][1];
+    const n = new Vector3(u - x, 0, v - z).normalize();
+    const p = new Vector3(x, y, z)
+      .addScaledVector(n, 0.0325 + 0.014)
+      .addScaledVector(new Vector3(-n.z, 0, n.x), 0.062);
     const hits = trace(
-      [bridge, world.group.getObjectByName("Doors · E5")],
+      [
+        bridge,
+        world.group.getObjectByName("E5"),
+        world.group.getObjectByName("Doors · E5 / 3"),
+      ],
       p,
       n.negate(),
       0.028,
@@ -85,6 +95,55 @@ function through(d, u, y) {
     0.44,
   );
 }
+
+test("3818 has two opposed door leaves, two fixed sidelights and a single clear transom", () => {
+  const link = openings.filter(
+    (d) => d.building === "E5" && d.name === "South passage",
+  );
+  assert.deepEqual(
+    link.map((d) => [d.hinge, d.single, d.swing]),
+    [
+      [1, true, 1],
+      [-1, true, 1],
+    ],
+  );
+  const frames = world.group.getObjectByName("Doors · E5 / 3");
+  const faces = [bridge, world.group.getObjectByName("E5"), frames];
+  function passage(d, u, y, back = 0.491) {
+    return trace(
+      faces,
+      point(d, u, y, 1.224),
+      new Vector3(-d.nx, 0, -d.nz),
+      1.224 + back,
+    );
+  }
+  function glazed(hits) {
+    assert.equal(hits.length, 1);
+    const [{ object }] = hits;
+    assert.ok(object.material.transparent && !object.material.depthWrite);
+    assert.equal(object.material.side, DoubleSide);
+  }
+  for (const d of link) {
+    glazed(passage(d, 0, 1.583));
+    glazed(passage(d, d.hinge * 0.802, 1.524, 0.188));
+    glazed(passage(d, -0.173, 2.792));
+  }
+  for (const [i, d] of link.entries()) {
+    const p = point(d, 0.012, 0, -1.176);
+    const bank = doors.nearby(p);
+    assert.equal(bank.frame.d, d);
+    assert.equal(bank.panels.length, 1);
+    assert.ok(doors.use(p));
+    for (let k = 0; k < 91; k++) doors.step(null, 1 / 60);
+    doors.flush(p);
+    assert.ok(bank.amount > 0.993);
+    for (const u of [-0.38, 0, 0.38]) {
+      for (const y of [0.17, 0.977, 1.529, 1.959])
+        assert.equal(passage(d, u, y).length, 0);
+    }
+    if (!i) glazed(passage(link[1], 0.124, 1.738));
+  }
+});
 
 test("Shop leaves each carry one pane and Lazeez has a single printed face", () => {
   for (const d of shopDoors) {

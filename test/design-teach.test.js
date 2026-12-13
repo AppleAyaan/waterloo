@@ -22,9 +22,14 @@ import {
 } from "../src/design-teach-floor.js";
 const { world, doors } = await offlineWorld({ withBuildings: ["E5"] });
 const cast = indexRoutes(world.group);
-const spaces = ["E5", "E5 3101", "E5 3102", "E5 3052", "E5 3812A"].map((n) =>
-  world.group.getObjectByName(n),
-);
+const spaces = [
+  "E5",
+  "E5 3101",
+  "E5 3102",
+  "E5 3052",
+  "E5 3812A",
+  "E5 3812",
+].map((n) => world.group.getObjectByName(n));
 function point(frame, x, y, z) {
   const [u, v] = frame.at(x, z);
   return new Vector3(u, frame.level + y, v);
@@ -172,12 +177,13 @@ test("E5 classroom and west gallery seats match their pans and room boundaries",
     3102: 118,
     3052: 20,
     "3812A": 12,
+    3812: 29,
   });
   assert.deepEqual(errors, []);
 });
 test("Sit and return at all E5 classroom and west gallery aisle seats", () => {
   const errors = [];
-  assert.equal(mmeSeats.filter((c) => c.approach).length, 70);
+  assert.equal(mmeSeats.filter((c) => c.approach).length, 99);
   for (const seat of mmeSeats) {
     if (!seat.approach) continue;
     const [x, z, y] = seat.approach;

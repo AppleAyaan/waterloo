@@ -2,6 +2,7 @@
 
 def lights():
     from e3rooms import lights as labs
+    from engineering import overpass
     from engtwo import engineering_two
 
     yield from labs()
@@ -16,14 +17,7 @@ def lights():
             yield (303.181, y+2.96, 39.402, 6.027, .342, 1.101)
     for y in [3.5965, 8.425]:
         yield (294.192, y+2.085, 37.023, 6.618, .254, 1.291)
-    # Overpass. Alternate pairs of recessed fixtures are separated by
-    # a grille. Shorter intervals along the inside of the bend.
-    for x in [302.99, 306.09, 312.14, 315.24, 321.22, 324.26, 330.33,
-              333.36, 339.41, 342.48, 348.53, 351.55, 357.61, 360.55]:
-        yield (x, 13.679, 32.295-(x-303.827)*.2118, 6.826, .169, 1.246)
-    for x,z in [(299.67,33.23), (365.09,18.698), (367.421,16.815),
-                (369.71,12.49), (370.14,9.05), (370.09,5.83)]:
-        yield (x, 13.679, z, 7.1, .168, 1.263)
+    yield from overpass()
     # 2835 and the two levels of the DC South Wing
     for floor in [4.23, 8.39]:
         for z in [-33.701,-29.48,-25.24,-21.166,-16.941,-12.763]:

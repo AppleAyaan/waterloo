@@ -1,8 +1,12 @@
 import { shopDatum } from "./east-grade.js";
 import { onPlan } from "./plan.js";
 import { flight, levelAt, stairEdges } from "./levels.js";
-import { levels, station, rotation } from "./engineering-floor.js";
 import { decks } from "./davis-floor.js";
+import { levels, roomFrame } from "./engineering-axes.js";
+
+// The bridge link shares the long and short axes of 053E5 level 03.
+// The doors sit in the first bay beyond the E5 facade.
+const link = roomFrame(337, 793, "E5", 3);
 
 // E3 service court, machine shop passage, E5 link. The lift labels the
 // overpass 3. These are the same physical heights used at both ends.
@@ -41,20 +45,13 @@ export const skyDoors = [
     kind: "link",
     internal: true,
   },
-  ...[76, 101].map((u) => {
-    const [x, z] = station(u, 1097);
-    return {
-      building: "E5",
-      name: "South passage",
-      swing: 1,
-      x,
-      y: deck,
-      z,
-      angle: rotation,
-      width: 24 * 0.0755468,
-      internal: true,
-    };
-  }),
+  ...[19.803, 21.046].map((z, i) =>
+    link.door("South passage", 22.91, z, Math.PI / 2, 1.236, {
+      single: true,
+      hinge: i === 0 ? 1 : -1,
+      shopfront: true,
+    }),
+  ),
 ].map((d) => ({ building: "E3", ...d }));
 
 // Glazed cheeks on the east landing. Starting at each lobby, take
@@ -94,50 +91,48 @@ const square = [
     [302.518, 34.827],
   ],
 ];
-const straight = [
-  [303.827, 32.295],
-  [361.272, 20.128],
+// The twelve chords on the Facilities drawing have different lengths on
+// opposite sides. Each pair below is a mullion, going from the long straight
+// to E5. The last four bays are the short tangent facing the red corridor.
+const endBays = [
+  [34.781, 29.632, 38.619, 28.932],
+  [34.57, 28.704, 38.308, 27.538],
+  [34.245, 27.797, 37.834, 26.181],
+  [33.843, 26.923, 37.215, 24.901],
+  [33.331, 26.119, 36.453, 23.694],
+  [32.734, 25.373, 35.566, 22.597],
+  [32.061, 24.728, 34.561, 21.608],
+  [31.32, 24.141, 33.46, 20.75],
+  [30.516, 23.648, 32.262, 20.022],
+  [29.666, 23.269, 30.996, 19.459],
+  [28.777, 22.999, 29.675, 19.047],
+  [27.865, 22.838, 28.32, 18.794],
+  [26.94, 22.776, 26.94, 18.711],
+  [25.8, 22.776, 25.8, 18.711],
+  [24.665, 22.776, 24.665, 18.711],
+  [23.518, 22.776, 23.518, 18.711],
+  [22.2376, 22.776, 22.2376, 18.711],
+].map(([x, z, u, v]) => [link.at(x, z), link.at(u, v)]);
+
+// The tower is slightly wider. Keep its own landing and the first
+// square-ended bay, then divide the straight run between the surveyed ends.
+const start = [
+  [303.332, 30.321],
+  [304.322, 34.269],
 ];
-const curve = [
-  [362.823, 19.698],
-  [364.313, 19.126],
-  [365.671, 18.349],
-  [366.859, 17.348],
-  [367.914, 16.147],
-  [368.784, 14.771],
-  [369.443, 13.247],
-  [369.898, 11.616],
-  [370.106, 9.948],
-  [370.132, 8.254],
-  [370.103, 6.776],
-  [370.07, 5.285],
-  station(89, 1097),
-];
-const line = Array.from({ length: 39 }, (_, i) =>
-  straight[0].map((a, k) => a + (i * (straight[1][k] - a)) / 38),
-);
-const route = [...line, ...curve];
-export const span = [
-  ...square,
-  ...route.map(([x, z], i) => {
-    if (i === route.length - 1) return [station(62, 1097), station(116, 1097)];
-    const [x0, z0] = route[Math.max(0, i - 1)],
-      [x1, z1] = route[i + 1],
-      s = 2.035 / Math.hypot(x1 - x0, z1 - z0);
-    const dx = (z1 - z0) * s,
-      dz = (x0 - x1) * s;
-    return [
-      [x + dx, z + dz],
-      [x - dx, z - dz],
-    ];
+const straight = Array.from({ length: 38 }, (_, i) =>
+  start.map(([x, z], side) => {
+    const [u, v] = endBays[0][side];
+    return [x + ((u - x) * i) / 38, z + ((v - z) * i) / 38];
   }),
-];
+);
+export const span = [...square, ...straight, ...endBays];
 const outline = [...span.map(([n]) => n), ...span.map(([, s]) => s).reverse()];
 export const columns = [
-  [311.53, 30.65],
-  [327.938, 27.189],
-  [358.961, 20.592],
-  [368.706, 14.906],
+  [311.53, 30.395],
+  [327.938, 26.348],
+  link.at(37.121, 31.767),
+  link.at(32.39, 22.446),
 ];
 
 export function skyWalls(walls) {
@@ -151,19 +146,22 @@ export function skyWalls(walls) {
       layer.add([list[i - 2], list[i - 1]], [list[i], list[i + 1]], r, high);
   };
   const upper = walls.between(deck - 1.037, deck + 1.873);
+  // Keep shoulders inside the continuous handrail and between the posts.
+  const handrail = 0.241;
   for (let i = 1; i < span.length; i++) {
-    upper.add(span[i - 1][0], span[i][0], 0.065);
-    if (i > 2) upper.add(span[i - 1][1], span[i][1], 0.065);
+    upper.add(span[i - 1][0], span[i][0], handrail);
+    if (i > 2) upper.add(span[i - 1][1], span[i][1], handrail);
   }
   upper.add(span[0][0], span[0][1], 0.054);
   upper.add(span[0][1], [299.431, 35.137], 0.035);
   upper.add([301.025, 35.137], span[2][1], 0.036);
+  // Outward-opening leaves either side of the fixed strike post.
   for (const [a, b] of [
-    [62, 64],
-    [88, 89],
-    [113, 116],
+    [18.711, 19.185],
+    [20.421, 20.428],
+    [21.664, 22.776],
   ])
-    upper.add(station(a, 1097), station(b, 1097), 0.042);
+    upper.add(link.at(22.91, a), link.at(22.91, b), 0.039);
   line(low, [304.524, 38.282, 304.524, 35.142, 302.6, 35.142]);
   line(low, [304.524, 40.454, 304.524, 40.996, 302.814, 40.996]);
   for (const y of towerY) {
@@ -216,7 +214,7 @@ export function skyY(x, z, h) {
 }
 export function skyLocation(x, z, h) {
   if (skyY(x, z, h) === undefined) return "";
-  if (z < 35.137) return "Engineering 5 · Bridge";
+  if (z < 35.137) return "Engineering 5 · 3818 Bridge";
   if (Math.abs(h - court) < 0.07) return "E3 · Ring Road lobby";
   if (Math.abs(h - shop) < 0.07) return "E3 · Machine shop landing";
   if (Math.abs(h - deck) < 0.07) return "Engineering 3 · Bridge landing";

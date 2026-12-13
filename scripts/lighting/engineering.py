@@ -8,6 +8,24 @@ def emitter(u, height, v, power=8.54, tint=.325, spread=1.18):
     return (365.14+dx*.99974+dz*.0228, height+2.195, -32.37+dz*.99974-dx*.0228,
             power, tint, spread)
 
+# 3818 crosses the overlap of the E3 and E5 volumes. Use the same lens
+# centres in both bakes all the way to the two linear runs in 3812.
+def overpass():
+    for x, z in [
+        (303.173, 32.46), (306.037, 31.75), (311.93, 30.297),
+        (314.876, 29.57), (320.769, 28.117), (323.716, 27.39),
+        (329.609, 25.937), (332.555, 25.21), (338.448, 23.756),
+        (341.395, 23.03), (347.288, 21.576), (350.234, 20.85),
+        (356.127, 19.396), (359.074, 18.67), (363.648, 16.911),
+        (365.447, 15.389), (367.739, 11.384), (368.101, 9.113),
+        (368.059, 5.688),
+    ]:
+        yield x, 13.679, z, 6.826, .169, 1.246
+    for v in [713, 762, 811, 860, 909, 958, 1007, 1056, 1085]:
+        for u in [54, 100]:
+            yield emitter(u, 11.512, v, 4.379, .309, 1.094)
+
+
 def lights():
     # North lobby, donor wall and atrium. The graduated light panels on
     # the underside of the folded stair follow each offset half landing.
@@ -246,9 +264,11 @@ def lights():
             yield emitter(214 if n == 6 else 120, y+2.76, v)
             yield emitter(351, y+2.753, v)
         for v in [713, 774, 844, 913, 973, 1038]:
-            yield emitter(76 if n == 3 else 120, y+2.799, v)
+            if n != 3:
+                yield emitter(120, y+2.799, v)
             if n != 3 or v < 1003:
                 yield emitter(352, y+2.779, v)
+    yield from (p for p in overpass() if p[0] > 353)
     # E7 – E6 link. The three sections of ceiling follow the skew in plan.
     for x,z in [(437.18,-31.533),(439.22,-31.594),(441.45,-31.631),
                 (443.4,-31.695),(445.73,-31.74),(448.91,-31.583),

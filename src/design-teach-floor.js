@@ -145,6 +145,28 @@ for (const [x, start] of [
     chairs,
   });
 }
+// 3812. The wood runs at the west glass break around the columns.
+// The last return leaves the narrow window beside the bridge clear.
+export const galleryBenches = [
+  [-1.317, 2.021, 5],
+  [2.565, 6.481, 6],
+  [7.63, 11.082, 5],
+  [11.503, 15.035, 5],
+  [16.168, 18.276, 3],
+  [18.618, 20.929, 3],
+];
+for (const [i, [a, b, n]] of galleryBenches.entries()) {
+  for (let j = 0; j < n; j++) {
+    const x = a + ((b - a) * (j + 0.5)) / n;
+    place(mme, mmeSeats, "E5/3812/" + i + "/" + j, x, 22.006, Math.PI, [
+      x,
+      21.194,
+    ]);
+  }
+}
+for (const x of [17.216, 17.89])
+  place(mme, mmeSeats, "E5/3812/sofa/" + x, x, 17.988, 0, [x, 18.823]);
+
 export function mmeWalls(layer) {
   const line = (a, b, r = 0.073, tall = true) =>
     layer.add(mme.at(...a), mme.at(...b), r, tall);
@@ -225,6 +247,9 @@ export function mmeWalls(layer) {
     const r = id === 3052 ? 0.33 : 0.529;
     line([x, z - r], [x, z + r], 0.351, false);
   }
+  for (const [a, b] of galleryBenches)
+    line([a + 0.193, 22.006], [b - 0.193, 22.006], 0.267, false);
+  line([17.05, 17.913], [18.061, 17.913], 0.377, false);
   furnitureWalls(line, [...teachingRooms, studyBay]);
 }
 export function mmeLabel(u, v) {
@@ -251,4 +276,5 @@ export function mmeLabel(u, v) {
   )
     return "E5 · 3101";
   if (x > -10.311 && x < -2.086 && z > 19.508) return "E5 · 3812A Study";
+  if (x > -2.086 && z > 17.41) return "E5 · 3812 · E3 bridge approach";
 }

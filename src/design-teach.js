@@ -8,7 +8,12 @@ import {
   display,
   wallClock,
 } from "./engineering-furniture";
-import { mme, teachingRooms, studyBay } from "./design-teach-floor.js";
+import {
+  mme,
+  teachingRooms,
+  studyBay,
+  galleryBenches,
+} from "./design-teach-floor.js";
 
 const turn = Math.PI / 2;
 const steel = 0xaba9a5,
@@ -408,6 +413,118 @@ function study(b) {
   b.box(-8.436, 0.785, 19.955, 0.151, 0.027, 0.17, black);
   b.box(-8.436, 0.799, 19.972, 0.118, 0.009, 0.112, enamel);
 }
+// Cushion fronts roll into the seat pan, the same direction as the
+// inclined backrest. Flat ends are the inset piping on the upholstery.
+function upholstery(section) {
+  const geometry = new T.BufferGeometry(),
+    points = [],
+    index = [];
+  const n = section.length;
+  for (const x of [-0.32, 0.32])
+    for (const [z, h] of section) points.push(x, h, z);
+  for (let p = 0; p < n; p++) {
+    const q = (p + 1) % n;
+    index.push(p, n + p, n + q, p, n + q, q);
+    if (p && q) index.push(0, p, q, n, n + q, n + p);
+  }
+  geometry.setAttribute("position", new T.Float32BufferAttribute(points, 3));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+const pad = upholstery([
+  [-0.27, 0.286],
+  [0.211, 0.286],
+  [0.253, 0.318],
+  [0.255, 0.409],
+  [0.22, 0.456],
+  [-0.21, 0.451],
+  [-0.273, 0.4],
+]);
+const bolster = upholstery([
+  [-0.369, 0.297],
+  [-0.241, 0.31],
+  [-0.207, 0.391],
+  [-0.269, 0.816],
+  [-0.301, 0.852],
+  [-0.392, 0.847],
+  [-0.436, 0.798],
+]);
+const oxblood = new T.MeshStandardMaterial({
+  color: 0xad1724,
+  roughness: 0.79,
+});
+function gallery(b) {
+  // Laminated wood shells return all the way down to the toe kick.
+  for (const [a, c] of galleryBenches) {
+    const centre = (a + c) / 2,
+      span = c - a,
+      z = 22.006;
+    b.box(centre, 0.419, z, span, 0.074, 0.532, 0xf2dcb7, 0, 0, 0, t.wood);
+    b.box(
+      centre,
+      0.207,
+      z + 0.158,
+      span - 0.105,
+      0.323,
+      0.097,
+      0xe1c291,
+      0,
+      0,
+      0,
+      t.wood,
+    );
+    b.box(centre, 0.042, z + 0.029, span - 0.13, 0.061, 0.415, 0x574538);
+    for (const x of [a + 0.044, centre, c - 0.044]) {
+      b.box(x, 0.218, z, 0.074, 0.33, 0.523, 0xe3c59e, 0, 0, 0, t.wood);
+    }
+    b.contact(centre, z + 0.009, span + 0.104, 0.713, 0.019);
+  }
+  // A two-place lounge chair against the red wall before 3101.
+  const x = 17.553,
+    z = 17.988;
+  b.box(x, 0.228, z - 0.051, 1.439, 0.164, 0.705, 0x881421);
+  for (const s of [-1, 1]) {
+    b.shape(pad, x + s * 0.337, 0, z, 1, 1, 1, 0xffffff, 0, 0, 0, oxblood);
+    b.shape(
+      bolster,
+      x + s * 0.337,
+      0.005,
+      z,
+      1.019,
+      1,
+      1,
+      0xffffff,
+      0,
+      0,
+      0,
+      oxblood,
+    );
+    b.box(x + s * 0.73, 0.385, z - 0.086, 0.129, 0.388, 0.69, 0x9d1721);
+    for (const r of [-1, 1])
+      b.box(
+        x + s * 0.667,
+        0.093,
+        z - 0.074 + r * 0.252,
+        0.055,
+        0.168,
+        0.055,
+        steel,
+        0,
+        0,
+        0,
+        t.zinc,
+      );
+  }
+  b.contact(x, z - 0.077, 1.763, 0.977, 0.021);
+  // Recessed white cabinet with a dark key pull and flush silver trim.
+  b.box(16.307, 1.592, 17.517, 0.464, 0.617, 0.077, steel, 0, 0, 0, t.zinc);
+  b.box(16.307, 1.592, 17.564, 0.422, 0.569, 0.022, 0xddd9d5);
+  b.box(16.211, 1.593, 17.577, 0.156, 0.431, 0.018, grey);
+  b.box(16.211, 1.584, 17.589, 0.084, 0.285, 0.012, 0x9b3032);
+  b.box(16.433, 1.577, 17.59, 0.027, 0.099, 0.034, black);
+}
+
 export function designTeaching(world) {
   for (const room of teachingRooms) {
     const b = new Build(Infinity);
@@ -429,5 +546,8 @@ export function designTeaching(world) {
   }
   const b = new Build(Infinity);
   study(b);
+  const aisle = new Build(Infinity);
+  gallery(aisle);
+  addRoom(world, aisle, mme, "E5 3812", 10.14, 19.706, 43);
   addRoom(world, b, mme, "E5 3812A", -5.849, 21.281, 44);
 }
