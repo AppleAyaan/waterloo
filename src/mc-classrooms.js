@@ -1,3 +1,4 @@
+import { fourthClasses, consulting, treadHeight } from "./mc-four-floor.js";
 import { mcGrid } from "./mc-grid.js";
 import { labSeats, secondLabs, thirdLabs, labs } from "./mc-lab-floor.js";
 import { theatreAt, theatreSeats } from "./mc-raked-floor.js";
@@ -204,7 +205,7 @@ export const thirdLabDoors = thirdLabHeads.map((d) => {
   const [x, z] = mcGrid.point(d.x, d.z);
   return { ...d, x, z, angle: d.angle + mcGrid.angle };
 });
-const teachingSpaces = [...classrooms, ...labs];
+const teachingSpaces = [...classrooms, ...labs, ...fourthClasses, consulting];
 
 export function classAt(x, z, y) {
   if (x < 19 || x > 99 || z < -151 || z > -54) return;
@@ -218,6 +219,7 @@ export function classAt(x, z, y) {
 }
 
 export function roomSeats(room) {
+  if (room.runs) return upperClassSeats(room);
   if (room.tiered) return theatreSeats(room);
   if (room.desks) return labSeats(room);
   const seats = [];
@@ -270,4 +272,34 @@ export function mcSeatNear(x, z, y) {
     }
   }
   return match;
+}
+
+function upperClassSeats(room) {
+  const seats = [];
+  for (const [r, [v, l, h, n]] of room.runs.entries()) {
+    const z0 = v + (room.loose ? 0.423 : 0.51);
+    const floor = room.y + treadHeight(room, z0);
+    for (let k = 0; k < n; k++) {
+      const u = l + ((h - l) * (k + 0.5)) / n;
+      const [x, z] = room.frame.point(u, z0);
+      const s = {
+        id: "MC/" + room.number + "/" + r + "/" + k,
+        x,
+        z,
+        y: floor + 0.467,
+        u,
+        v: z0,
+        angle: room.frame.angle + Math.PI,
+      };
+      if (k === 0 || k === n - 1) {
+        const aisle = (n === 1 ? l + h > 0 : k === n - 1)
+          ? h + 0.438
+          : l - 0.438;
+        if (Math.abs(aisle) < room.width / 2 - 0.378 && z0 < room.depth - 0.412)
+          s.approach = [...room.frame.point(aisle, z0), floor];
+      }
+      seats.push(s);
+    }
+  }
+  return seats;
 }

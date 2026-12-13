@@ -105,7 +105,9 @@ function floorFinish() {
   return vinyl;
 }
 
-function blockWall() {
+let block;
+export function blockWall() {
+  if (block) return block;
   const blocks = canvas(384, 384, (g) => {
     g.fillStyle = "#dfdfd4";
     g.fillRect(0, 0, 384, 384);
@@ -130,6 +132,7 @@ function blockWall() {
     bumpScale: 0.0016,
   });
   enamel.userData.scale = 1.219;
+  block = enamel;
   return enamel;
 }
 

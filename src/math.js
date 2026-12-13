@@ -1,3 +1,4 @@
+import { installFourth } from "./mc-four";
 import { secondClasses, secondClassFinishes } from "./mc-second-classes";
 import { installClassrooms } from "./mc-teaching";
 import { checker, financeFloor } from "./mc-lab-gallery";
@@ -328,7 +329,13 @@ function lounges(world) {
     warm,
     [checker, financeFloor],
   );
-  b.box(0.7, h + 0.067, 0, 82.11, 0.134, 49.52, 0xf1efe6);
+  // Leave 3080 open above the 11-step flight to 4101.
+  b.box(0.7, h + 0.067, -0.123, 82.11, 0.134, 49.274, 0xf1efe6);
+  for (const [l, r] of [
+    [-40.355, 21.25],
+    [26.298, 41.755],
+  ])
+    b.box((l + r) / 2, h + 0.067, 24.637, r - l, 0.134, 0.246, 0xf1efe6);
   wall(0.685, -24.644, 82.172, 0.171);
   // The outside corner on sheet 03 is stepped. The SLC link doubles
   // back on itself and enters on the west side of 3012A.
@@ -457,6 +464,7 @@ export function installMath(world, loadChairs, register) {
   installClassrooms(world);
   const theatres = installTheatres(world);
   installLabs(world);
+  installFourth(world);
   const span = new Build();
   bridgeAndStairs(span, world.walls);
   const link = span.finish();

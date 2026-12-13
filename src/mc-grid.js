@@ -5,3 +5,4 @@ export const mcGrid = axes(60.38, -101.58, -Math.PI / 2);
 export const third = 6.34;
 export const mcRoom = (u, v, angle = 0) =>
   axes(...mcGrid.point(u, v), mcGrid.angle + angle);
+export const fourth = 10.16;

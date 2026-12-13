@@ -1,5 +1,6 @@
 // MC 02, aligned to the door centres in the exterior mesh. +Z points to the
 // Rock Garden. A continuous walking surface follows the stair nosings.
+import { fourthDoors } from "./mc-four-floor.js";
 import { flight } from "./levels.js";
 import { rakedDoors, theatreAt, steppedGrade } from "./mc-raked-floor.js";
 import {
@@ -69,6 +70,7 @@ export const baseDoors = [
   ...secondTeachingDoors,
   ...secondLabDoors,
   ...thirdLabDoors,
+  ...fourthDoors,
   ...rakedDoors,
   {
     name: "1104",
