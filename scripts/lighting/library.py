@@ -49,4 +49,23 @@ def lights():
     for x in [40.016,43.531,47.046,50.561,54.076,57.591,61.106,64.621,68.136,71.651,75.166,78.681,82.196,85.147]:
         for z in [167.804,171.451,175.098,178.745,182.392,186.039,189.686,193.333,196.98,200.627,204.274,207.921,211.568]:
             if 49.3<x<66.9 and z<177 or 187<z<194 and (49.55<x<54.15 or 70.21<x<74.811): continue
+            if x>67.3 and z<181.31 or x>76.31 and z<200.649: continue
             yield x, 8.59, z, 9.12, .283, 1.289
+    # LIB 323, vestibule, Geospatial, Sandbox. Recessed ceiling lights
+    # sit below the structural beams in the 03 plate.
+    for x in [68.885, 71.322, 73.761]:
+        for z in [167.335,170.383,173.431,176.479]:
+            if z<176 or x>69: yield x, 8.418, z, 7.39, .18, 1.228
+    for x in [70.104,73.152]:
+        yield x, 8.418, 179.527, 7.236, .19, 1.124
+    for x in [76.809,80.467,84.122]:
+        for z in [167.335,170.383,173.431,176.479,179.527]:
+            yield x, 8.429, z, 8.00, .23, 1.327
+    for x in [78.636,81.074,84.122]:
+        for z in [183.794,187.452,190.5,193.548]:
+            if z < 185 and x < 79: continue
+            yield x, 8.429, z, 8.162, .25, 1.306
+    # Two suspended continuous strips along the magazine cases.
+    for z in [195.755,198.803]:
+        for x in [78.071,80.32,82.57,84.793]:
+            yield x, 7.96, z, 5.065, .268, 1.12

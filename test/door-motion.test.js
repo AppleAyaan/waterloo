@@ -125,3 +125,68 @@ for (const d of openings.filter((d) => d.kind === "slide")) {
       assert.equal(walls.resolve(at(z), 0.31, true), true);
   });
 }
+
+for (const sign of [-1, 1]) {
+  test(`full-swing pair (${sign}) folds against both returns and clears the passage`, () => {
+    const d = { ...manual, swing: sign, swingLimit: Math.PI };
+    const { doors, walls, advance, frame } = setup(d, [
+      panel(-1, 0, -1, 1, 0),
+      panel(1, 0, 1, 1, 0),
+    ]);
+    const left = frame.leaves[0][0],
+      right = frame.leaves[1][0];
+    const byReturn = { x: d.x - 1.79, z: d.z + sign * 0.39, y: d.y };
+    assert.ok(doors.use(outside));
+    advance(0.8, away);
+    assert.ok(sign * right.rotation.y > 1.5 && sign * right.rotation.y < 1.8);
+    advance(1, away);
+    advance(3, byReturn);
+    assert.equal(left.rotation.y, -sign * Math.PI);
+    assert.equal(right.rotation.y, sign * Math.PI);
+    assert.ok(!walls.blocked({ ...d }, 0.31));
+    for (const side of [-1, 1]) {
+      assert.ok(walls.blocked({ ...d, x: d.x + side * 1.85 }, 0.31));
+      assert.ok(
+        !walls.blocked({ ...d, x: d.x + side, z: d.z + sign * 0.64 }, 0.31),
+      );
+    }
+    advance(3, away);
+    assert.ok(
+      sign * right.rotation.y < Math.PI - 0.75 &&
+        sign * right.rotation.y > Math.PI / 2,
+    );
+    advance(8, away);
+    assert.equal(Math.abs(left.rotation.y), 0);
+    assert.ok(walls.blocked({ ...d }, 0.31));
+  });
+
+  test(`full-swing pair (${sign}) pauses before a person at a sidelight`, () => {
+    const d = { ...manual, swing: sign, swingLimit: Math.PI };
+    const { doors, walls, advance, frame } = setup(d, [
+      panel(-1, 0, -1, 1, 0),
+      panel(1, 0, 1, 1, 0),
+    ]);
+    const leaf = frame.leaves[1][0];
+    const actor = {
+      x: d.x + 1.73,
+      z: d.z + sign * 0.58,
+      y: d.y,
+      zone: "world",
+    };
+    assert.ok(doors.use(outside));
+    advance(4, actor);
+    const held = leaf.rotation.y * sign;
+    assert.ok(held > Math.PI / 2 && held < Math.PI);
+    assert.ok(!walls.resolve({ ...actor }, 0.31));
+    advance(2, d, new Map([[3, actor]]));
+    assert.equal(leaf.rotation.y * sign, held);
+    advance(2, d);
+    assert.equal(leaf.rotation.y * sign, Math.PI);
+    advance(2, away);
+    assert.ok(leaf.rotation.y * sign < Math.PI);
+    advance(2, actor);
+    assert.equal(leaf.rotation.y * sign, Math.PI);
+    advance(9, away);
+    assert.equal(Math.abs(leaf.rotation.y), 0);
+  });
+}

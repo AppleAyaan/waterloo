@@ -1,6 +1,12 @@
 import { Build, PI, textures as t } from "./build";
-import { hingedLeaves, rail, hinges, pane, vinyl } from "./door-joinery";
-import { insetFrame, maple, flushPanel, panelSection } from "./door-panels";
+import { hingedLeaves, rail, hinges, pane, vinyl, pull } from "./door-joinery";
+import {
+  insetFrame,
+  maple,
+  flushPanel,
+  panelSection,
+  fullLight,
+} from "./door-panels";
 import { handle } from "./interior-jambs";
 
 const satin = 0xc5c4bf,
@@ -196,17 +202,18 @@ function terrace(pivot, d) {
 }
 
 const stairLight = panelSection(0.556, 0.742, 0.527, 0.887);
+const roomLight = panelSection(0.183, 0.817, 0.474, 0.879);
 function panel(side, w, d) {
   const b = new Build(Infinity);
   const x = (-side * w) / 2;
-  if (d.kind === "stairs") {
+  if (d.kind === "stairs" || d.kind === "journals") {
     flushPanel(
       b,
       side,
       w,
       0.014,
       2.088,
-      stairLight,
+      d.kind === "stairs" ? stairLight : roomLight,
       0xb68155,
       maple(),
       0x70655d,
@@ -234,7 +241,108 @@ function panel(side, w, d) {
   return b.finish();
 }
 
+// The Learning Lab has a 5.08 m glass front. Set the hinge barrels
+// inside the classroom so the pulls clear the fixed panes when folded.
+function learningLab(pivot, d) {
+  const b = new Build(Infinity);
+  // At full swing the leaf and sidelight overlap. Keep the two clear
+  // panes neutral enough to read through to the window wall.
+  const glass = t.insideGlass.clone();
+  glass.name = "Learning Lab glass";
+  glass.opacity = 0.055;
+  glass.roughness = 0.133;
+  const w = d.width,
+    span = d.clear;
+  const height = 2.18,
+    railHeight = 0.051,
+    sill = 0.122;
+  const outer = w / 2 - 0.025;
+  const depth = 0.137;
+  rail(b, 0, height + railHeight / 2, depth, w, railHeight, 0.123, satin);
+  rail(b, 0, 2.829, depth, w, 0.052, 0.112, satin);
+  pane(b, 0, 2.517, depth, span, 0.572, glass);
+  for (const sign of [-1, 1]) {
+    const pivotX = span / 2 + 0.026;
+    for (const x of [outer, pivotX]) {
+      rail(b, x * sign, height / 2, depth, 0.052, height, 0.11, satin);
+      rail(b, x * sign, 2.517, depth, 0.052, 0.572, 0.11, satin);
+    }
+    const light = outer - pivotX - 0.052,
+      x = (sign * (pivotX + outer)) / 2;
+    pane(b, x, 2.517, depth, light, 0.572, glass);
+    pane(b, x, (height + sill) / 2, depth, light, height - sill, glass);
+    rail(b, x, sill / 2, depth, light, sill, 0.109, satin);
+    rail(
+      b,
+      sign * (span / 2 + 0.021),
+      1.09,
+      0.052,
+      0.038,
+      height,
+      0.078,
+      satin,
+    );
+    b.box(
+      sign * (span / 2 - 0.003),
+      1.09,
+      0.039,
+      0.016,
+      height,
+      0.028,
+      0x504d47,
+    );
+  }
+  // Fixed dark oval, read from the circulation side.
+  pane(
+    b,
+    0,
+    2.5,
+    depth + 0.004,
+    1.12,
+    0.284,
+    vinyl(384, 96, (g, w, h) => {
+      g.fillStyle = "#373169";
+      g.beginPath();
+      g.ellipse(w / 2, h / 2, w / 2 - 1, h / 2 - 1, 0, 0, PI * 2);
+      g.fill();
+      g.fillStyle = "#fff";
+      g.font = "bold 34px Arial";
+      g.textAlign = "center";
+      g.fillText("Learning lab", w / 2, h / 2 + 11);
+    }),
+  );
+  pivot.add(b.finish());
+  return hingedLeaves(pivot, d, d, (side, width) => {
+    const leaf = fullLight(side, width, height, {
+      stile: 0.055,
+      foot: 0.127,
+      top: 0.061,
+      colour: satin,
+      glass: glass,
+    });
+    for (const f of [-1, 1])
+      pull(leaf, -side * (width - 0.034), 1.045, f, 0x787673, 0.384);
+    hinges(leaf, side, d.swing, 0.017, height - 0.01, satin);
+    leaf.box(
+      -side * 0.207,
+      2.116,
+      -0.053,
+      0.304,
+      0.097,
+      0.061,
+      0xa3a19e,
+      0,
+      0,
+      0,
+      t.zinc,
+    );
+    leaf.box(-side * 0.188, 2.171, -0.039, 0.269, 0.014, 0.027, 0x4f4e4d);
+    return leaf.finish();
+  });
+}
+
 export function porterDoors(pivot, d) {
+  if (d.name === "323") return learningLab(pivot, d);
   if (d.kind === "slide") return terrace(pivot, d);
   const b = new Build(Infinity);
   insetFrame(b, d, { high: 2.095, crown: 2.18, colour: bronze });

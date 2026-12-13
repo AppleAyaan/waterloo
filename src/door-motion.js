@@ -50,6 +50,7 @@ function prepare(walls, frame) {
           index,
         frame,
         sliding,
+        limit: d.swingLimit ?? swing,
         panels: [],
         left: Infinity,
         right: -Infinity,
@@ -81,7 +82,7 @@ function prepare(walls, frame) {
 // rotating face normal alone can instead shove us behind the hinge on
 // re-entry. Hold our lateral position and clear the rail or its round end.
 function backstep(bank, panel, p, radius) {
-  if (bank.speed <= 0) return false;
+  if (bank.speed <= 0 || bank.amount * bank.limit >= Math.PI / 2) return false;
   const {
     frame: { d },
     direction,
@@ -91,7 +92,7 @@ function backstep(bank, panel, p, radius) {
     dz = p.z - edge.z;
   const u = -side * (dx * d.nz - dz * d.nx);
   const v = direction * (dx * d.nx + dz * d.nz);
-  const a = bank.amount * swing,
+  const a = bank.amount * bank.limit,
     c = Math.cos(a),
     s = Math.sin(a);
   if (u <= 0 || v <= 0 || v * c < Math.min(u, width * c) * s) return false;
@@ -119,7 +120,7 @@ function pose(bank) {
       edge.x = d.x + u * d.nz + depth * d.nx;
       edge.z = d.z - u * d.nx + depth * d.nz;
     } else {
-      const angle = side * direction * amount * swing;
+      const angle = side * direction * amount * bank.limit;
       leaf.rotation.y = angle;
       // Rotate about the actual jamb. The free end of a closed leaf is
       // at -side * width in local X, with +Z pointing out of the building.
@@ -147,9 +148,10 @@ function occupied(bank, p) {
   const v = dx * d.nx + dz * d.nz;
   if (!bank.sliding) {
     const depth = v * bank.direction;
+    const wing = bank.limit > Math.PI / 2 ? bank.extent : 0;
     return (
-      u > bank.left - 0.26 &&
-      u < bank.right + 0.26 &&
+      u > bank.left - wing - 0.26 &&
+      u < bank.right + wing + 0.26 &&
       depth > -0.61 &&
       depth < bank.extent + 0.38
     );
@@ -168,6 +170,28 @@ function occupied(bank, p) {
   return across > bank.left - 0.28 && across < bank.right + 0.28;
 }
 
+// A 180° leaf returns against a fixed sidelight. Pause the second half
+// before pinning someone there. On the latch side backstep still applies.
+function againstReturn(bank, p) {
+  const { d } = bank.frame;
+  const a = bank.amount * bank.limit;
+  const c = Math.cos(a),
+    s = Math.sin(a);
+  for (const { edge, side, width } of bank.panels) {
+    const dx = p.x - edge.x,
+      dz = p.z - edge.z;
+    const u = -side * (dx * d.nz - dz * d.nx);
+    const v = bank.direction * (dx * d.nx + dz * d.nz);
+    if (u >= 0 || v < 0) continue;
+    const along = u * c + v * s,
+      ahead = v * c - u * s;
+    if (ahead < 0 || along < 0) continue;
+    const tip = Math.max(0, along - width);
+    if (ahead * ahead + tip * tip < 0.41 ** 2) return true;
+  }
+  return false;
+}
+
 // Limit acceleration, coast at a controlled speed and brake into each stop.
 // A reversal while closing carries the current velocity across the change.
 function advance(bank, open, dt) {
@@ -175,14 +199,18 @@ function advance(bank, open, dt) {
   const assisted = bank.frame.d.assist;
   const remaining = open ? 1 - amount : amount;
   if (!remaining && !bank.speed) return false;
+  // A longer arc keeps the same angular speed and acceleration.
+  const scale = swing / bank.limit;
   const rate = sliding
     ? (open ? 0.51 : 0.39) / extent
     : open
       ? assisted
-        ? 0.51
-        : 1.66
-      : 0.14 + 0.18 * Math.min(1, amount / 0.17);
-  const accel = sliding ? 2.3 / extent : assisted ? 1.4 : open ? 6.8 : 1.2;
+        ? 0.51 * scale
+        : 1.66 * scale
+      : scale * (0.14 + 0.18 * Math.min(1, amount / (0.17 * scale)));
+  const accel = sliding
+    ? 2.3 / extent
+    : scale * (assisted ? 1.4 : open ? 6.8 : 1.2);
   const target =
     Math.min(rate, Math.sqrt(2 * accel * remaining)) * (open ? 1 : -1);
   const old = bank.speed;
@@ -250,11 +278,14 @@ export function driveDoors(walls, frames, batches) {
   function step(p, dt, peers) {
     for (const bank of active) {
       let present = occupied(bank, p);
-      if (!present && peers?.size)
+      const returns = bank.limit > Math.PI / 2;
+      let blocked = returns && present && againstReturn(bank, p);
+      if ((!present || returns) && peers?.size)
         for (const peer of peers.values()) {
           if (peer.zone === "world" && occupied(bank, peer)) {
             present = true;
-            break;
+            if (!returns) break;
+            blocked ||= againstReturn(bank, peer);
           }
         }
       bank.hold = Math.max(
@@ -262,6 +293,10 @@ export function driveDoors(walls, frames, batches) {
         bank.hold - dt,
         present ? (bank.sliding ? 1.55 : 0.83) : 0,
       );
+      if (blocked) {
+        bank.speed = 0;
+        continue;
+      }
       if (advance(bank, bank.hold > 0, dt)) {
         pose(bank);
         dirty.add(bank.frame);

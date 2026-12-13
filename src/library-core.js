@@ -1,3 +1,4 @@
+import { journalGround } from "./porter-interior";
 import { serviceFront } from "./porter-fixed";
 import * as T from "three";
 import { PI, textures as t } from "./build";
@@ -71,7 +72,8 @@ export function plate(b, n, height) {
     );
     b.floor(p, 0, t.path, [plan]);
     b.floor(plan, 0, flooring, groundHoles);
-  } else b.floor(p, 0, flooring, groundHoles);
+  } else if (n === 3) journalGround(b, p, flooring, groundHoles, tile);
+  else b.floor(p, 0, flooring, groundHoles);
   const lid = n === 2 ? rect(40.926, 168.391, 83.396, 210.849) : p;
   b.floor(lid, height, tile, ceilingHoles, true);
   // An opaque return on the hidden side shades the underside of the stair

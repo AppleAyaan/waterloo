@@ -188,7 +188,61 @@ export const towerStudyDoors = [
   swing: -1,
   hinge: -1,
 }));
-export const gates = [...foyerGates, ...stairEntries, ...towerStudyDoors];
+// LIB 03, east side. The 323 leaves both turn back over the sidelights.
+// The short diagonal into 328 is separate from the adjacent 329 entrance.
+export const journalDoors = [
+  {
+    name: "323",
+    x: 71.652,
+    z: 177.137,
+    width: 5.083,
+    clear: 2.45,
+    angle: 0,
+    swingLimit: Math.PI,
+  },
+  {
+    name: "328",
+    x: 75.457,
+    z: 182.133,
+    width: 1.08,
+    clear: 0.97,
+    angle: -Math.atan2(0.888, 0.614),
+    single: true,
+    hinge: -1,
+  },
+  {
+    name: "329",
+    x: 76.312,
+    z: 184.476,
+    width: 1.02,
+    clear: 0.916,
+    angle: -Math.PI / 2,
+    single: true,
+    hinge: -1,
+  },
+  {
+    name: "338",
+    x: 76.337,
+    z: 197.459,
+    width: 1.837,
+    clear: 1.745,
+    angle: -Math.PI / 2,
+  },
+].map((d) => ({
+  ...d,
+  building: "LIB",
+  kind: "journals",
+  internal: true,
+  storey: 3,
+  y: levels[3],
+  swing: -1,
+}));
+export const gates = [
+  ...foyerGates,
+  ...stairEntries,
+  ...journalDoors,
+  ...towerStudyDoors,
+];
 export const stairRuns = wells.map((w) => {
   const turns = [];
   for (let n = 1; n < w.top; n++) {
@@ -290,11 +344,13 @@ export function libraryLocation(x, z, y) {
       return "DP · Library Accessibility Services";
   }
   if (n === 3) {
-    if (x > 67.259 && x < 74.817 && z < 177.182) return "DP · Learning Lab";
-    if (x > 76.28 && z > 182.902 && z < 194.21) return "DP · Computer Lab";
-    if (x > 76.28 && z >= 194.21 && z < 200.528)
+    if (x > (z > 175.086 ? 69.111 : 67.416) && x < 74.816 && z < 177.137)
+      return "DP · Learning Lab";
+    if (x > 76.312 && z > (x < 78.327 ? 183.966 : 181.953) && z < 194.15)
+      return "DP · EdTech Sandbox";
+    if (x > 76.337 && z >= 194.15 && z < 200.648)
       return "DP · Sims Reading Room";
-    if (x > 74.811 && z < 182.06) return "DP · Geospatial Centre";
+    if (x > 74.883 && z < 181.953) return "DP · Geospatial Centre";
     if (x > 38.1 && x < 42.163) {
       for (const [id, front, a, b] of studyRooms)
         if (x < front && z > a && z < b) return "DP · Study room " + id;

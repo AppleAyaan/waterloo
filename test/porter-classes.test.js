@@ -1,0 +1,179 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { Raycaster, Vector3 } from "three";
+import { offlineWorld } from "../scripts/offline-world.mjs";
+import { indexRoutes } from "../scripts/route-geometry.js";
+import { levels, journalDoors, libraryLocation } from "../src/library-floor.js";
+import { porterSeats, porterSeatNear } from "../src/porter-classes.js";
+import { seatNear } from "../src/campus-seat.js";
+import { walkBothWays } from "./walk.js";
+
+const { world, doors, textures } = await offlineWorld({
+  withBuildings: ["LIB"],
+});
+const { walls } = world;
+const level = levels[3];
+world.group.updateMatrixWorld(true);
+
+function surfaces(x, z, dx, dz, distance) {
+  const ray = new Raycaster(
+    new Vector3(x, level + 1.534, z),
+    new Vector3(dx, 0, dz),
+    0.001,
+    distance,
+  );
+  ray.layers.enableAll();
+  return ray
+    .intersectObject(world.group, true)
+    .map(({ object }) =>
+      object.material === textures.insideGlass
+        ? "clear"
+        : (object.userData.surface ?? object.material.name),
+    );
+}
+
+test("The east reading rooms and north teaching room look through the Porter shell", () => {
+  for (const x of [68.756, 70.405, 72.054, 73.703])
+    assert.deepEqual(surfaces(x, 166.49, 0, -1, 1.944), [
+      "Porter clear lights",
+    ]);
+  for (const z of [
+    171.481, 179.726, 184.673, 186.322, 191.269, 196.216, 197.865, 199.514,
+  ])
+    assert.deepEqual(surfaces(85.969, z, 1, 0, 1.38), ["Porter clear lights"]);
+  for (const z of [195.356, 199.572])
+    assert.deepEqual(surfaces(76.025, z, 1, 0, 0.637), ["clear"]);
+});
+
+function settle(seconds, player) {
+  for (let i = 0; i < Math.round(seconds * 90); i++) doors.step(player, 1 / 90);
+  doors.flush(player ?? { x: 71, z: 178, y: level });
+}
+
+test("323's leaves fold against the fixed sidelights and return without a duplicate closure", () => {
+  const [d] = journalDoors;
+  const actor = { x: d.x, z: d.z + 1.094, y: level };
+  const pane = "Learning Lab glass";
+  const through = (x) => surfaces(x, d.z + 0.446, 0, -1, 0.885);
+  assert.equal(d.swingLimit, Math.PI);
+  assert.ok(doors.use(actor));
+  for (const s of [-1, 1]) {
+    assert.deepEqual(through(d.x + s * 0.54), [pane]);
+    assert.deepEqual(through(d.x + s * 1.88), [pane]);
+  }
+  settle(1.825, actor);
+  for (const s of [-1, 1]) {
+    assert.deepEqual(through(d.x + s * 0.54), []);
+    assert.deepEqual(through(d.x + s * 1.88), [pane, pane]);
+    assert.ok(!walls.blocked({ x: d.x + s * 0.812, z: d.z, y: level }, 0.314));
+    assert.ok(walls.blocked({ x: d.x + s * 1.88, z: d.z, y: level }, 0.314));
+  }
+  settle(9, null);
+  assert.deepEqual(through(d.x + 0.54), [pane]);
+  assert.deepEqual(through(d.x + 1.88), [pane]);
+});
+
+const groups = ["LIB", "LIB Plate 3", "LIB Journals"].map((name) =>
+  world.group.getObjectByName(name),
+);
+const cast = indexRoutes(world.group);
+for (const [number, total, label, approach] of [
+  [
+    323,
+    35,
+    "Learning Lab",
+    [
+      [71.625, 179.11],
+      [71.645, 177.131],
+      [71.213, 175.291],
+      [70.461, 173.783],
+    ],
+  ],
+  [
+    328,
+    6,
+    "Geospatial Centre",
+    [
+      [74.573, 182.795],
+      [75.457, 182.133],
+      [76.845, 181.235],
+      [78.571, 180.19],
+      [78.83, 178.841],
+      [83.064, 179.011],
+      [83.064, 177.977],
+    ],
+  ],
+  [
+    329,
+    32,
+    "EdTech Sandbox",
+    [
+      [75.335, 184.46],
+      [78.681, 184.493],
+      [80.163, 185.205],
+      [80.18, 186.21],
+    ],
+  ],
+  [
+    338,
+    18,
+    "Sims Reading Room",
+    [
+      [75.482, 197.469],
+      [78.974, 197.401],
+    ],
+  ],
+]) {
+  test(
+    "DP " +
+      number +
+      " has the photographed furniture types, clear places and an aisle to the door",
+    () => {
+      settle(9, null);
+      const seats = porterSeats.filter((s) => s.number === number);
+      assert.equal(seats.length, total);
+      assert.ok(seats.some((s) => s.approach));
+      for (const s of seats) {
+        assert.equal(libraryLocation(s.x, s.z, level), "DP · " + label, s.id);
+        const origin = new Vector3(s.x, s.y + 0.013, s.z);
+        const above = cast(
+          groups,
+          new Raycaster(origin, new Vector3(0, 1, 0), 0.001, 1.207),
+        );
+        assert.ok(!above, s.id + " back or seat at " + above?.point.y);
+        const forward = new Vector3(Math.sin(s.angle), 0, Math.cos(s.angle));
+        const leg = cast(
+          groups,
+          new Raycaster(
+            origin.add(new Vector3(0, 0.057, 0)),
+            forward,
+            0.102,
+            0.422,
+          ),
+        );
+        assert.ok(!leg, s.id + " knee room");
+        if (!s.approach) continue;
+        const [x, z, y] = s.approach;
+        assert.equal(walls.blocked({ x, z, y }, 0.317), false, s.id);
+        assert.equal(seatNear({ x, z, y }), s);
+        assert.equal(porterSeatNear(x, z, levels[2]), undefined);
+        const head = cast(
+          groups,
+          new Raycaster(
+            new Vector3(x, y + 0.013, z),
+            new Vector3(0, 1, 0),
+            0,
+            1.884,
+          ),
+        );
+        assert.ok(!head, s.id + " aisle");
+      }
+      walkBothWays(walls, approach, level, doors);
+      assert.equal(
+        seatNear({ x: approach.at(-1)[0], z: approach.at(-1)[1], y: level })
+          ?.number,
+        number,
+      );
+    },
+  );
+}
