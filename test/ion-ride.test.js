@@ -90,35 +90,55 @@ function frame(p, t, input = idle, yaw = 0) {
     }
   }
 }
-function board(direction, park, door, offset = 0) {
+const forward = { x: 0, y: 1 };
+function approachYaw(dir, park) {
+  const locate = park ? parkPoint : point;
+  const [x, z] = locate(16),
+    [u, v] = locate(16, dir);
+  return Math.atan2(u - x, v - z);
+}
+function walk(p, t, yaw, input = forward) {
+  const { x, y, z } = p;
+  if (p.ion) frame(p, t, input, yaw);
+  else {
+    track(dt, p, null, t);
+    p.step(dt, input, yaw, world.walls, false);
+    track.cross(p, x, z);
+  }
+  assert.ok(Math.hypot(p.x - x, p.z - z, p.y - y) < 0.048, "sill continuity");
+}
+function board(direction, park, door, offset = 0, tapped = true) {
   const p = place(direction, park, door, offset);
-  let t = at(direction, park);
-  p.ionPass = true;
+  const t = at(direction, park),
+    yaw = approachYaw(direction, park);
+  p.angle = yaw + Math.PI;
+  p.ionPass = tapped;
   frame(p, t);
-  const action = track.prompt(p);
-  assert.match(
-    action?.label ?? "",
-    new RegExp(direction > 0 ? "Fairway" : "Conestoga"),
-  );
-  action.use();
+  assert.equal(track.prompt(p), undefined);
+  for (let i = 0; i < 95 && (!p.ion || direction * p.ion.x > 0.43); i++)
+    walk(p, t, yaw);
+  assert.ok(p.ion);
   assert.equal(p.ionPass, false);
+  assert.equal(p.ion.validated, tapped);
   assert.equal(p.ion.trip.direction, direction);
   assert.equal(p.ion.trip.open, 1);
   assert.ok(!readerAt(p));
-  for (let i = 0; i < 132 && p.ion.walk; i++) {
-    t += dt;
-    frame(p, t);
-    const { x, z } = p.ion;
-    if (Math.abs(x) > 0.9 && Math.abs(x) < 1.7)
-      assert.ok(Math.abs(z - door.center) < 0.002, "door jamb penetration");
-    if (Math.abs(x) > 1.69) assert.ok(!world.walls.blocked(p, 0.31));
-    assert.ok(p.speed < 2.8);
-  }
   assert.ok(!p.ion.walk);
-  assert.equal(p.ion.z, door.center);
+  assert.ok(Math.abs(p.ion.z - door.center - offset) < 0.002);
+  for (let i = 0; i < 12; i++) frame(p, t);
   return { p, t };
 }
 
+function walkOut(p, t, dir, park) {
+  const yaw = approachYaw(-dir, park);
+  for (let i = 0; i < 140 && p.ion; i++) walk(p, t, yaw);
+  assert.ok(!p.ion, "still on train " + [p.ion?.x, p.ion?.z, dir, park]);
+  assert.ok(p.speed > 0.5 && Math.hypot(p.vx, p.vz) > 0.5);
+  const [, r] = (park ? parkLocation : location)(p.x, p.z);
+  assert.ok(Math.abs(r + dir * 2.18) < 0.04);
+  assert.ok(Math.abs(p.y - groundY(p.x, p.z)) < 1e-5);
+  assert.ok(!world.walls.blocked(p, 0.31));
+}
 test("The park island, two inclined validators and both vending machines use the model datum", () => {
   const asset = world.group.getObjectByName("ION-Park");
   assert.ok(asset);
@@ -178,7 +198,7 @@ test("All 16 station door approaches stay on the centre island until the open do
   for (const direction of [-1, 1])
     for (const park of [false, true])
       for (const door of ionDoors) {
-        const { p } = board(direction, park, door, 0.77);
+        const { p, t } = board(direction, park, door, 0.179);
         assert.ok(
           Math.abs(
             p.y -
@@ -199,24 +219,45 @@ test("All 16 station door approaches stay on the centre island until the open do
             0.002,
         );
         assert.ok(Math.abs(r + 3.81 * direction) < 0.002);
-        track.leave(p);
-        assert.equal(p.ion, null);
+        walkOut(p, t, direction, park);
       }
 });
 
-test("A ticket check, wrong edge, closing leaves and stale prompts all protect the sill", () => {
-  const door = ionDoors[1],
-    p = place(1, false, door);
-  frame(p, 0);
-  assert.ok(!track.prompt(p)?.label.startsWith("Board"));
-  p.ionPass = true;
-  const stale = track.prompt(p);
-  for (const t of [9, 11.1, 12.5, 13, 22, 46, 63]) {
-    frame(p, t);
-    assert.ok(!track.prompt(p));
-    stale.use();
+test("Walking in without a recorded tap still uses the actual doorway", () => {
+  const { p, t } = board(1, false, ionDoors[0], -0.16, false);
+  walkOut(p, t, 1, false);
+});
+test("Closed leaves, the train side and the opposite platform edge stop a walker", () => {
+  for (const [dir, t, offset] of [
+    [1, 12.5, 0],
+    [1, 11.89, 0],
+    [1, -12.32, 0],
+    [1, 0, 1.05],
+    [-1, 0, 0],
+  ]) {
+    const p = place(dir, false, ionDoors[1], offset);
+    const yaw = approachYaw(dir, false);
+    p.angle = yaw + Math.PI;
+    p.ionPass = true;
+    for (let i = 0; i < 70; i++) walk(p, t, yaw);
     assert.ok(!p.ion && p.ionPass);
+    assert.ok(Math.abs(location(p.x, p.z)[1] + dir * 2.18) < 1e-6);
+    assert.equal(track.prompt(p), undefined);
   }
+});
+
+test("A train arriving at a stationary player never pulls them in", () => {
+  const p = place(1, false, ionDoors[0]);
+  for (const t of [-15, -12.5, -10, -5, 0, 8.2, 11, 13]) {
+    frame(p, t);
+    track.cross(p, p.x, p.z);
+    assert.ok(!p.ion);
+  }
+});
+test("On-vehicle, mid-air, seated or busy states cannot attach to a train", () => {
+  const p = place(1, false, ionDoors[1]);
+  const { x, z } = p;
+  frame(p, 0);
   for (const prop of [
     "car",
     "board",
@@ -227,15 +268,12 @@ test("A ticket check, wrong edge, closing leaves and stale prompts all protect t
     "hop",
     "action",
   ]) {
-    frame(p, 0);
     p[prop] = true;
-    assert.ok(!track.prompt(p));
+    [p.x, p.z] = point(boardingCentre + ionDoors[1].center, -2.2);
+    track.cross(p, x, z);
+    assert.ok(!p.ion);
     p[prop] = null;
   }
-  const wrong = place(-1, false, door);
-  wrong.ionPass = true;
-  frame(wrong, 0);
-  assert.ok(!track.prompt(wrong));
 });
 
 test("Both directions stop, sit, ride the bend, stand and alight on the next platform", () => {
@@ -269,18 +307,19 @@ test("Both directions stop, sit, ride the bend, stand and alight on the next pla
       frame(p, t);
     }
     assert.equal(p.seated, null);
-    assert.match(track.prompt(p)?.label, /^Exit at/);
-    track.prompt(p).use();
-    for (let i = 0; i < 240 && p.ion; i++) {
+    // Standing up leaves us alongside the seat. Walk back down the
+    // aisle before turning out through the same door at the other stop.
+    const door = ionDoors[dir > 0 ? 2 : 3];
+    const yaw =
+      p.ion.trip.model.cars[2].rotation.y +
+      (door.center > p.ion.z ? Math.PI : 0);
+    for (let i = 0; i < 140 && Math.abs(p.ion.z - door.center) > 0.11; i++) {
       t += dt;
-      frame(p, t);
+      walk(p, t, yaw);
     }
-    assert.equal(p.ion, null);
-    const [, r] = (park ? location : parkLocation)(p.x, p.z);
-    assert.ok(Math.abs(r + 1.655 * dir) < 0.001);
-    assert.ok(Math.abs(p.y - groundY(p.x, p.z)) < 1e-5);
-    assert.ok(!world.walls.blocked(p, 0.31));
-    assert.equal(p.speed, 0);
+    for (let i = 0; i < 10; i++) frame(p, (t += dt));
+    assert.ok(Math.abs(p.ion.z - door.center) < 0.1);
+    walkOut(p, t, dir, !park);
   }
 });
 
@@ -328,7 +367,7 @@ test("Staying aboard crosses each map boundary under blackout and returns to the
     }
     assert.equal(turn, 1);
     assert.ok(arrived);
-    assert.match(track.prompt(p).label, /^Exit/);
+    walkOut(p, t, p.ion.trip.direction, park);
   }
 });
 
@@ -382,26 +421,23 @@ test("Park crossings have a continuous raised deck up to both ramps and clear wa
   }
 });
 
-test("Resuming after a suspended frame always finishes the accepted transfer on the intended side", () => {
-  const p = place(1, false, ionDoors[1], 0.93);
-  p.ionPass = true;
-  frame(p, 0);
-  const enter = track.prompt(p);
-  enter.use();
-  frame(p, 41);
-  assert.ok(p.ion && !p.ion.walk);
-  assert.equal(p.ion.z, ionDoors[1].center);
-  assert.ok(p.speed < 3);
-  frame(p, at(1, true));
-  const exit = track.prompt(p);
-  assert.match(exit.label, /^Exit/);
-  exit.use();
-  frame(p, at(1, true) + 22);
-  assert.equal(p.ion, null);
-  const [s, r] = parkLocation(p.x, p.z);
-  assert.ok(Math.abs(s - parkCentre - ionDoors[1].center) < 1e-5);
-  assert.ok(Math.abs(r + 1.655) < 1e-5);
-  assert.ok(Math.abs(groundY(p.x, p.z) - p.y) < 1e-5);
+test("A suspended tab resumes on the correct side of the moving sill", () => {
+  for (const inside of [false, true]) {
+    const p = place(1, false, ionDoors[1]);
+    const yaw = approachYaw(1, false);
+    p.angle = yaw + Math.PI;
+    for (let i = 0; i < 65 && (!p.ion || (inside && p.ion.x > 1.21)); i++)
+      walk(p, 0, yaw);
+    assert.ok(p.ion);
+    frame(p, 41);
+    assert.equal(!!p.ion, inside);
+    if (!inside) {
+      const [s, r] = location(p.x, p.z);
+      assert.ok(Math.abs(s - boardingCentre - ionDoors[1].center) < 1e-5);
+      assert.ok(Math.abs(r + 2.18) < 1e-5);
+      assert.ok(Math.abs(groundY(p.x, p.z) - p.y) < 1e-5);
+    } else assert.ok(p.ion.x < 1);
+  }
 });
 
 test("Arrival estimates match each platform on both sides of a shared clock rollover", () => {

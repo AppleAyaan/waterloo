@@ -1,6 +1,8 @@
 # Riding the ION
 
-Tap a WatCard at an inclined blue reader or ticket machine. On the island, stand at a black edge strip on the side marked for your destination. Choose **Board** while the train doors are fully open. Inside the train, move down the aisle or choose **Sit down**. Use **Stand up** or move the stick to get up. Once the next platform is reached, choose **Exit** to walk to the nearest open door. To change your mind at the same stop, walk back to the open doorway.
+Tap a WatCard at an inclined blue reader or ticket machine. Walk across a black strip through the open train doors. Your direction and pace carry through to the car. You can turn around in the doorway. Move down the aisle or choose **Sit down**. Use **Stand up** or move the stick to get up. Walk back out through any open door on the platform side.
+
+The [GRT boarding guide](https://www.grt.ca/rider-information/how-to-ride/riding-the-train/) places fare checks on the platform before boarding and describes the black door markings. In the game, a missed tap gives a reminder and the door stays walkable.
 
 The two playable stations are University of Waterloo and Laurier–Waterloo Park. Take the Fairway train south to the park and the Conestoga train north to campus. The [next stop north](https://www.grt.ca/media/fd4i2kdt/rt-station.pdf) and stations further south lie outside the playable corridor. Staying aboard past the last mapped stop transfers you to a train on the other track under a brief fade. The HUD describes the return. This is a game shortcut. The train's destination displays name the actual line termini.
 

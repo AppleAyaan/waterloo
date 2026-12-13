@@ -55,13 +55,13 @@ function run(line, direction, offset) {
       const q = direction * (phase - (park ? parkTime : 0));
       const half = (park ? parkDwell : campusDwell) / 2;
       this.stop = Math.abs(q) <= half ? (park ? "park" : "uw") : null;
-      // First the plug doors come outward, then the leaves part. Reserve
-      // the final two seconds of full travel for passengers in the sill.
+      // First the plug doors come outward, then the leaves part. The
+      // walking collision tests the current clearance of the actual leaves.
       this.open = ease(
         Math.min((q + half - 0.74) / 1.42, (half - q - 1) / 1.55),
       );
       this.seconds = half - q;
-      this.accepting = this.open === 1 && this.seconds >= 4.55;
+      this.accepting = this.open === 1;
       this.warning = this.open > 0 && this.seconds < 3.86;
     },
     until(stop) {

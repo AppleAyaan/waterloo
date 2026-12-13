@@ -1291,7 +1291,11 @@ function frame(now) {
     else if (p.tap) advanceTap(p, fixed, groundY, acceptPass);
     else if (p.seated?.kind === "campus") advanceSeat(p, fixed, input);
     else if (p.car) world.fleet.step(p, input, fixed);
-    else p.step(fixed, input, yaw, active.walls, !!interior);
+    else {
+      const x = p.x, z = p.z;
+      p.step(fixed, input, yaw, active.walls, !!interior);
+      if (!interior) world.track.cross(p, x, z, notify);
+    }
     const kind = p.action;
     if (!p.ion && tickGesture(p, fixed) && !interior) {
       if (

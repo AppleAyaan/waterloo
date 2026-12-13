@@ -68,11 +68,13 @@ for (const side of [-1, 1]) {
 }
 
 const limit = (x, min, max) => Math.max(min, Math.min(x, max));
-function clearSpan(x, z, open) {
-  const s = Math.abs(z);
+// The cab-end leaves slide in one direction. The centre pairs part at
+// the middle. Use the same clearance for feet crossing in either direction.
+export function throughDoor(z, open) {
+  if (!open) return false;
+  const f = limit((open - 0.17) / 0.83, 0, 1);
   for (const { center, width } of ionDoors) {
     const dz = (z - center) * Math.sign(center);
-    const f = limit((open - 0.17) / 0.83, 0, 1);
     if (
       Math.abs(dz) < width / 2 - 0.193 &&
       f > 0 &&
@@ -80,8 +82,13 @@ function clearSpan(x, z, open) {
         ? Math.abs(dz) < (width * f) / 2 - 0.193
         : dz > width * (0.5 - f) + 0.193)
     )
-      return 1.71;
+      return true;
   }
+  return false;
+}
+function clearSpan(x, z, open) {
+  if (throughDoor(z, open)) return 1.71;
+  const s = Math.abs(z);
   // Aisle widths here include clearance for an avatar's shoulders.
   if (s > 12.002) return 0.94;
   if (s > 11.56) return 0.118 + 1.86 * (s - 11.56);

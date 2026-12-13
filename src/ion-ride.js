@@ -3,20 +3,27 @@ import { boardingCentre, deck, location, point } from "./island.js";
 import { parkCentre, parkDeck, parkLocation, parkPoint } from "./ion-park.js";
 import {
   clampIon,
+  throughDoor,
   ionCenters,
   ionDoors,
   ionSeats,
   ionFloor,
 } from "./ion-model.js";
-import { readerAt } from "./ion-fare.js";
 import { delta, Player } from "./motion.js";
 
 const stops = {
-  uw: { name: "University of Waterloo", centre: boardingCentre, point, deck },
+  uw: {
+    name: "University of Waterloo",
+    centre: boardingCentre,
+    point,
+    deck,
+    location,
+  },
   park: {
     name: "Laurier–Waterloo Park",
     centre: parkCentre,
     point: parkPoint,
+    location: parkLocation,
     deck: parkDeck,
   },
 };
@@ -24,20 +31,25 @@ const limit = (x, lo, hi) => Math.max(lo, Math.min(x, hi));
 const mix = (a, b, t) => a + (b - a) * t;
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const yawAt = (trip, z) => trip.model.cars[section(z)].rotation.y;
-const threshold = 3.81;
+// The platform edge is 2.30 m from the island centre. Switch frames
+// just short of it so neither foot ever samples the track bed.
+const trackOffset = 3.81,
+  edge = 2.18,
+  sill = trackOffset - edge;
+const body = 1.335;
 const seatList = ionSeats.map((seat) => ({
   ...seat,
   z: seat.z + ionCenters[seat.car],
   approach: [seat.approach[0], seat.approach[1] + ionCenters[seat.car]],
 }));
 
-function platform(p) {
+function platform(p, reach = 2.3) {
   let stop;
   if (p.x > 307 && p.x < 327 && p.z > -160 && p.z < -79) stop = "uw";
   else if (p.x > 568 && p.x < 609 && p.z > 522 && p.z < 599) stop = "park";
   else return;
   const [s, r] = (stop === "uw" ? location : parkLocation)(p.x, p.z);
-  if (s < 0 || s > 79.06 || Math.abs(r) > 2.3) return;
+  if (s < 0 || s > 79.06 || Math.abs(r) > reach) return;
   return { stop, r, z: s - stops[stop].centre, direction: r < 0 ? 1 : -1 };
 }
 
@@ -80,12 +92,6 @@ function follow(p, step, moving) {
   if (moving) p.stride = (p.stride + moving / Player.strideLength(p.speed)) % 1;
 }
 
-function nearestDoor(z) {
-  let result = ionDoors[0];
-  for (const door of ionDoors)
-    if (Math.abs(door.center - z) < Math.abs(result.center - z)) result = door;
-  return result;
-}
 function nearestSeat(r) {
   let seat,
     best = Infinity;
@@ -109,8 +115,7 @@ function halt(p) {
   p.change("idle");
 }
 
-// Route every automatic transfer down the aisle first. Only a door centre
-// may be crossed, irrespective of the player's starting lateral position.
+// Only sitting down uses an assisted walk along the aisle.
 function walkTo(r, steps, after) {
   let x = r.x,
     z = r.z,
@@ -134,30 +139,25 @@ function walkTo(r, steps, after) {
   };
 }
 
-function board(p, trip, platform, door) {
-  const { r, z, stop } = platform;
-  const dir = trip.direction;
-  const ride = (p.ion = {
+function board(p, trip, at) {
+  const heading = yawAt(trip, at.z);
+  const c = Math.cos(heading),
+    s = Math.sin(heading);
+  // Rotate the existing walking velocity into the car. No forced path to
+  // a door centre, change of facing, or restart of the gait cycle.
+  p.ion = {
     trip,
-    origin: stop,
-    x: r + dir * threshold,
-    z,
+    platform: at.stop,
+    validated: !!p.ionPass,
+    x: at.r + trip.direction * trackOffset,
+    z: at.z,
     y: ionFloor,
-    heading: p.angle - yawAt(trip, z),
-    vx: 0,
-    vz: 0,
-  });
-  const clear = dir * Math.max(Math.abs(ride.x), 1.8);
-  ride.walk = walkTo(
-    ride,
-    [
-      [clear, z],
-      [clear, door.center],
-      [dir * 0.36, door.center],
-    ],
-    "board",
-  );
-  halt(p);
+    heading: p.angle - heading,
+    vx: p.vx * c - p.vz * s,
+    vz: p.vx * s + p.vz * c,
+  };
+  p.vx = p.vz = p.turn = p.pushX = p.pushZ = p.waving = 0;
+  p.lean = 0;
   p.ionPass = false;
 }
 
@@ -199,36 +199,42 @@ function leave(p) {
   p.seatBlend = 0;
   halt(p);
 }
-function land(p, walk) {
-  const site = stops[walk.stop],
-    end = walk.legs.at(-1);
+// Both coordinates and velocity travel back to the platform. If the tab
+// was asleep while the doors shut, use the original stop and the side of
+// the threshold the rider was on, not the new position of the train.
+function land(p, r, stopped = false) {
+  const site = stops[r.platform];
+  const dir = r.trip.direction;
   const [x, z] = site.point(
-    site.centre + end.v,
-    end.u - threshold * Math.sign(end.u),
+    site.centre + r.z,
+    (stopped ? -edge : dir * r.x - trackOffset) * dir,
   );
-  leave(p);
+  const [u, v] = site.point(
+    site.centre + r.z + 1,
+    (stopped ? -edge : dir * r.x - trackOffset) * dir,
+  );
+  p.ion = null;
   p.x = x;
   p.z = z;
   p.base = p.y = site.deck;
+  if (stopped) halt(p);
+  else {
+    p.vx = (v - z) * r.vx + (u - x) * r.vz;
+    p.vz = (v - z) * r.vz - (u - x) * r.vx;
+  }
 }
 
 function transfer(p, dt) {
   const r = p.ion,
     walk = r.walk;
-  const { legs, after } = walk;
+  const { legs } = walk;
   walk.t += dt;
-  // If a background tab skips the entire dwell, finish on the chosen side
-  // of the sill instead of making the passenger run after the departing car.
-  const arrived =
-    walk.t >= walk.duration ||
-    (after !== "seat" && (!r.trip.stop || r.trip.open < 0.985));
-  if (arrived) {
+  if (walk.t >= walk.duration) {
     const end = legs.at(-1);
     r.x = end.u;
     r.z = end.v;
     r.walk = null;
-    if (after === "exit") land(p, walk);
-    if (after === "seat") sit(p, walk.target);
+    sit(p, walk.target);
     return;
   }
   // Short acceleration ramps leave a constant gait through the open doorway.
@@ -264,7 +270,25 @@ function stroll(r, input, yaw, dt) {
   const m = Math.min(1, (dt * (moving ? 9.2 : 14)) / (Math.hypot(dx, dz) || 1));
   r.vx += dx * m;
   r.vz += dz * m;
-  [r.x, r.z] = clampIon(r.x + r.vx * dt, r.z + r.vz * dt);
+  const { direction, open, stop } = r.trip;
+  const x = r.x + r.vx * dt,
+    z = r.z + r.vz * dt;
+  const along = direction * x;
+  // Resolve against the jamb instead of snapping sideways through a seat
+  // if the stick turns down the length of the train while in the doorway.
+  const sliding =
+    along > 0.947 && throughDoor(r.z, open) && !throughDoor(z, open);
+  const nextZ = sliding ? r.z : z;
+  if (sliding) r.vz = 0;
+  [r.x, r.z] = clampIon(
+    x,
+    nextZ,
+    direction > 0 ? open : 0,
+    direction < 0 ? open : 0,
+  );
+  if (Math.abs(x - r.x) > 1e-6) r.vx = 0;
+  if (Math.abs(z - r.z) > 1e-6) r.vz = 0;
+  r.platform = direction * r.x > body ? stop : null;
 }
 
 function step(p, dt, input, yaw) {
@@ -272,12 +296,24 @@ function step(p, dt, input, yaw) {
   const r = p.ion,
     x = r.x,
     z = r.z;
-  if (r.trip.stop !== r.origin) r.origin = null;
+  if (
+    r.platform &&
+    (r.trip.stop !== r.platform || !throughDoor(r.z, r.trip.open))
+  ) {
+    land(p, r, true);
+    return;
+  }
   const sitting = !!p.seated;
   if (sitting) seating(p, dt, input);
   else if (r.walk) transfer(p, dt);
   else stroll(r, input, yaw, dt);
-  if (p.ion) follow(p, dt, sitting ? 0 : Math.hypot(r.x - x, r.z - z));
+  follow(p, dt, sitting ? 0 : Math.hypot(r.x - x, r.z - z));
+  if (
+    r.platform &&
+    r.trip.direction * r.x >= sill &&
+    r.vx * r.trip.direction > 0
+  )
+    land(p, r);
 }
 
 // The camera is clipped to the cabin along the requested orbit ray. Through
@@ -293,7 +329,7 @@ function camera(p, camera, yaw, pitch) {
     (1.022 - Math.sign(sin) * r.x) / Math.max(0.001, Math.abs(sin)),
     (12.89 - Math.sign(cos) * r.z) / Math.max(0.001, Math.abs(cos)),
   );
-  if (r.walk && r.walk.after !== "seat" && Math.abs(r.x) > 0.78) distance = 0;
+  if (Math.abs(r.x) > 0.98) distance = 0;
   distance *= ease((distance - 0.64) / 0.41);
   const visible = distance > 0.73;
   const floor = p.y - (r.y - ionFloor);
@@ -315,8 +351,7 @@ function camera(p, camera, yaw, pitch) {
 }
 
 function cabinAction(p) {
-  const r = p.ion,
-    trip = r.trip;
+  const r = p.ion;
   if (r.walk || p.seated?.leaving) return;
   if (p.seated)
     return {
@@ -325,41 +360,7 @@ function cabinAction(p) {
         if (p.seated?.kind === "ion") p.seated.leaving = true;
       },
     };
-  const door = nearestDoor(r.z);
-  if (
-    trip.accepting &&
-    (!r.origin ||
-      (trip.direction * r.x > 0.65 && Math.abs(door.center - r.z) < 0.83))
-  ) {
-    const walk = walkTo(
-      r,
-      [
-        [0, r.z],
-        [0, door.center],
-        [2.155 * trip.direction, door.center],
-      ],
-      "exit",
-    );
-    if (walk.duration < trip.seconds - 2.63) {
-      const stop = (walk.stop = trip.stop);
-      return {
-        label: stop === "uw" ? "Exit at Waterloo" : "Exit at Waterloo Park",
-        use() {
-          if (
-            p.ion !== r ||
-            p.seated ||
-            r.walk ||
-            !trip.accepting ||
-            trip.stop !== stop ||
-            walk.duration >= trip.seconds - 2.63
-          )
-            return;
-          r.vx = r.vz = 0;
-          r.walk = walk;
-        },
-      };
-    }
-  }
+  if (Math.abs(r.x) > 0.95) return;
   const target = nearestSeat(r);
   if (target)
     return {
@@ -382,69 +383,48 @@ function cabinAction(p) {
 }
 
 export function passengerActions(trips) {
-  function boardingSpot(p) {
+  function cross(p, fromX, fromZ, notify) {
+    if (p.ion || p.indoor || p.board || p.car || p.seated || p.tap) return;
+    const at = platform(p, 2.42);
+    if (!at || Math.abs(at.r) < edge) return;
+    const site = stops[at.stop];
+    const [, before] = site.location(fromX, fromZ);
+    const outward = -at.direction * (at.r - before);
+    if (outward <= 0 || Math.abs(before) > 2.3) return;
+    // Keep the crossings and both ramps independent of the level edge.
+    const along = at.z + site.centre;
+    if (along < 6.52 || along > 70.42) return;
     if (
-      p.ion ||
-      p.indoor ||
-      p.board ||
-      p.car ||
-      p.down ||
-      p.action ||
-      p.air ||
-      p.hop ||
-      p.seated ||
-      p.tap ||
-      p.speed > 3.3
-    )
-      return;
-    const at = platform(p);
-    if (
-      !at ||
-      Math.abs(at.r) < 0.98 ||
-      Math.abs(p.y - stops[at.stop].deck) > 0.11
-    )
-      return;
-    return at;
+      !p.down &&
+      !p.action &&
+      !p.air &&
+      !p.hop &&
+      Math.abs(p.y - site.deck) < 0.11
+    ) {
+      const trip = trips.find(
+        (t) =>
+          t.visible &&
+          t.stop === at.stop &&
+          t.direction === at.direction &&
+          throughDoor(at.z, t.open),
+      );
+      if (trip) {
+        board(p, trip, at);
+        if (!p.ion.validated)
+          notify?.("No tap recorded · Use the blue reader before boarding");
+        else if (trip.direction < 0 === (at.stop === "uw"))
+          notify?.("Next stop off map · Returns on the opposite track");
+        return;
+      }
+    }
+    // Keep along-platform motion even when pushing into a shut leaf.
+    const [x, z] = site.point(along, -at.direction * edge);
+    p.x = x;
+    p.z = z;
+    if (!p.air) p.y = p.base = site.deck;
   }
   function prompt(p) {
     if (p.ion) return cabinAction(p);
-    const at = boardingSpot(p);
-    if (!at) return;
-    const trip = trips.find(
-      (t) =>
-        t.visible &&
-        t.stop === at.stop &&
-        t.direction === at.direction &&
-        t.accepting,
-    );
-    const door = nearestDoor(at.z);
-    if (!trip || Math.abs(door.center - at.z) > 1.02) return;
-    if (!p.ionPass) {
-      if (readerAt(p)) return;
-      return {
-        label: "Find WatCard reader",
-        use(notify) {
-          notify?.("Tap at a blue platform reader first");
-        },
-      };
-    }
-    return {
-      label: "Board ION · " + trip.destination,
-      use(notify) {
-        const now = boardingSpot(p);
-        if (
-          !p.ionPass ||
-          !trip.accepting ||
-          trip.stop !== now?.stop ||
-          now.direction !== trip.direction ||
-          Math.abs(now.z - door.center) > 1.02
-        )
-          return;
-        board(p, trip, now, door);
-        if (trip.direction < 0 === (at.stop === "uw"))
-          notify?.("Next stop off map · Returns on the opposite track");
-      },
-    };
   }
   function label(p) {
     if (p.ion) {
@@ -462,14 +442,14 @@ export function passengerActions(trips) {
     }
     const at = platform(p);
     if (!at) return;
-    if (!p.ionPass) return stops[at.stop].name;
+    if (Math.abs(at.r) < 0.6) return stops[at.stop].name;
     let wait = Infinity,
       name;
     for (const t of trips) {
       if (t.direction !== at.direction) continue;
       if (t.stop === at.stop) {
         if (t.accepting)
-          return "To " + t.destination + " · Board at black strips";
+          return "To " + t.destination + " · Walk through open doors";
         if (t.seconds < 5) return "To " + t.destination + " · Doors closing";
         return "To " + t.destination + " · Arriving";
       }
@@ -480,6 +460,7 @@ export function passengerActions(trips) {
   }
   return {
     prompt,
+    cross,
     step,
     label,
     camera,
