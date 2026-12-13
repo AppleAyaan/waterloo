@@ -1532,7 +1532,7 @@ async function init() {
     travel,
     close,
     notify,
-    network.peers,
+    network.everyone,
     world.actions,
     campus.cache?.previewPlace,
   );
