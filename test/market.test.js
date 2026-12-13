@@ -51,3 +51,31 @@ test("The arcade and pub reach the correct counter on each side of the rise", ()
     5.282,
   );
 });
+
+import { layers as corner } from "../src/corner-walls.js";
+import {
+  cornerDoors,
+  lowerRegisters,
+  lowerRow,
+  streetRow,
+  upperRegisters,
+} from "../src/corner-floor.js";
+
+test("The restaurants and both entrances of each upper shop open onto the matching floor", () => {
+  const walls = new Walls();
+  planWalls(walls, corner);
+  for (const door of cornerDoors) {
+    const { building, y } = door;
+    const frame = upperRegisters[building] ? streetRow : lowerRow;
+    const [u, v, a] = lowerRegisters[building] ?? upperRegisters[building];
+    const [x, z] = frame.point(u + 1.32 * Math.sin(a), v + 1.32 * Math.cos(a));
+    assert.equal(groundY(x, z), y);
+    assert.equal(shopAt(x, z), building);
+    assert.equal(walls.blocked({ x, y, z }, 0.31), false, building);
+    assert.equal(walls.blocked(door, 0.31), false, building);
+    assert.equal(
+      shopAt(door.x - Math.sin(door.angle), door.z - Math.cos(door.angle)),
+      building,
+    );
+  }
+});

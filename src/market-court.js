@@ -11,9 +11,11 @@ import { planWalls } from "./plan-walk.js";
 import { layers as shops } from "./market-walls.js";
 import { layers as pub } from "./molly-walls.js";
 import { signs } from "./market-signs.js";
+import { cornerCourt } from "./corner-court.js";
 import { marketPrint } from "./market-print.js";
 
 export function marketCourt(b, p) {
+  cornerCourt(b,p);
   planWalls(b.walls, shops);
   planWalls(b.walls, pub);
   shopPanels(b, market, marketRegisters, 0);
