@@ -29,7 +29,7 @@ const through = (x) =>
           : x >= 269
             ? -2.15
             : -2.135;
-const court = surveySurface(xs, [
+export const wrightCourt = surveySurface(xs, [
   [227.54, ...xs.map(north)],
   [
     229.83,
@@ -49,7 +49,7 @@ const court = surveySurface(xs, [
 
 export function dweGrade(x, z) {
   if (x < 157 || x > 396 || z > 242 || z < (x < 258 ? 234.5 : 227.54)) return;
-  return court.height(x, z);
+  return wrightCourt.height(x, z);
 }
 
 // One cut through all three adjacent surfaces keeps the flat default
@@ -73,8 +73,8 @@ export function dweGround(b, t) {
     [188.464, 242],
     [157, 242],
   ];
-  court.draw(b, grass, t.grass);
-  court.draw(
+  wrightCourt.draw(b, grass, t.grass);
+  wrightCourt.draw(
     b,
     [
       ...grass.slice(1, -1),
@@ -99,7 +99,7 @@ export function dweGround(b, t) {
     ],
     t.path,
   );
-  court.draw(
+  wrightCourt.draw(
     b,
     [
       [298.943, 227.54],
@@ -111,7 +111,7 @@ export function dweGround(b, t) {
     ],
     t.path,
   );
-  court.draw(
+  wrightCourt.draw(
     b,
     [
       [351.944, 227.54],

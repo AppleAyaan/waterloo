@@ -422,6 +422,8 @@ function streets(b, paths) {
     b,
     (x, z) =>
       southGrade(x, z) ??
+      dweGrade(x, z) ??
+      e2Grade(x, z) ??
       eastGrade(x, z) ??
       northGrade(x, z) ??
       scienceGrade(x, z) ??

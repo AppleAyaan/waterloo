@@ -5,6 +5,7 @@ import { environmentPavingCuts } from "./environment-grade.js";
 import { gardenCuts } from "./rock-court-grade.js";
 import { alleyCut } from "./plaza-grade.js";
 import { pollockBanks, pollockLimit } from "./cph-grade.js";
+import { wrightCourt } from "./dwe-grade.js";
 import { engineeringCuts, e2Limit } from "./e2-grade.js";
 import { physicsCut } from "./physics-grade.js";
 import { modernPaving } from "./modern-grade.js";
@@ -31,7 +32,9 @@ import {
   scienceGrade,
 } from "./earth-grade.js";
 
-const slopedBanks = [...southBanks, ...pollockBanks];
+// The approach under the CPH bridge drops more than two metres. Split
+// the walks and road on the same triangles as the lawn and walking surface.
+const slopedBanks = [...southBanks, ...pollockBanks, wrightCourt];
 const surveyedCourts = [
   // The vestibule, patio and broad steps sit on continuous brick paving.
   [[325, 205.36], null, [351.944, 227.54]],

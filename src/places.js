@@ -105,7 +105,6 @@ export const places = [
   ["AL", "Arts Lecture Hall", 51.937, 273.187, Math.PI, "AL · Main doors"],
   ["HH", "Hagey Hall", 13.56, 429.529, 0, "HH · Humanities Theatre"],
   ["CIF", "Columbia Icefield", -95, -546.38, 0],
-  ["ML", "Modern Languages", -9, 276.22, 0],
   ["EC5", "East Campus 5", 478, -298.43, 0],
   [
     "FED",
