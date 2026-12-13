@@ -336,17 +336,43 @@ try {
       );
       continue;
     }
-    if (place.id === "C2") {
+    if (place.id === "EIT") {
+      // The museum and café are on campus, with no separate Enter prompt.
+      await key("m");
+      await page.locator("#searchMap").fill("CEIT Café");
+      await page.locator("#travel").click();
+      await page
+        .locator("#location")
+        .filter({ hasText: "EIT · CEIT Café" })
+        .waitFor({ timeout: 5000 });
+      await page
+        .locator("#action")
+        .filter({ hasText: "Order at CEIT Café" })
+        .waitFor({ timeout: 5000 });
+      await key("e");
+      await page
+        .locator("dialog button")
+        .filter({ hasText: "Mocha" })
+        .waitFor();
+      await page.getByText("Leave", { exact: true }).click();
+      console.log("Reached the café counter above the museum");
+      continue;
+    }
+    if (place.id === "C2" || place.id === "ESC") {
+      const firstFloor =
+        place.id === "C2"
+          ? "Chemistry 2 · First floor"
+          : "Earth Sciences & Chemistry · Floor 1";
       await page.keyboard.down("w");
       try {
         await page
           .locator("#location")
-          .filter({ hasText: "Chemistry 2 · First floor" })
+          .filter({ hasText: firstFloor })
           .waitFor({ timeout: 15000 });
       } finally {
         await page.keyboard.up("w");
       }
-      console.log("Walked through the recessed north entrance of Chemistry 2");
+      console.log("Walked into", firstFloor);
       continue;
     }
     if (place.id === "DC") {

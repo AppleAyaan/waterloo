@@ -19,6 +19,7 @@ import {
 import { sections, serviceGrade } from "../src/service-grade.js";
 import { groundY } from "../src/motion.js";
 import { walkBothWays } from "./walk.js";
+import { outlets } from "../src/directory.js";
 
 const sites = ["C2", "ESC", "EIT", "DC"];
 const { world, doors } = await offlineWorld({ withBuildings: sites });
@@ -77,6 +78,20 @@ test("ESC stair recess and the Biology arcade look outside on the open sides", (
     view(97.1, y, -11.722, 94.798, -11.722);
   }
   view(96.1, -1.017, 38.644, 94.7, 38.644);
+});
+
+test("CEIT Café map arrival faces the walk-in counter on the museum's second floor", () => {
+  const counters = world.actions.filter((a) => a.building === "EIT" && a.store);
+  assert.deepEqual(
+    counters.map((a) => a.store),
+    outlets.EIT,
+  );
+  const { x, y, z, face } = counters[0];
+  const p = { x: x + Math.sin(face) * 1.32, z: z + Math.cos(face) * 1.32, y };
+  assert.equal(groundY(p.x, p.z, y), y);
+  assert.equal(earthLocation(p.x, p.z, y), "EIT · CEIT Café");
+  assert.ok(!world.walls.blocked(p, 0.31));
+  assert.ok(!doors.nearby(p));
 });
 
 test("EIT north doors, café, south walk, courtyard and lantern have single outer panes", () => {
