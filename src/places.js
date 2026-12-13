@@ -1,4 +1,5 @@
 import { courtRegisters } from "./court-floor.js";
+import { couttsDoors, couttsPoint, couttsFloors } from "./coutts-floor.js";
 import { strip } from "./west-plaza-floor.js";
 import { shopFront } from "./plaza-floor.js";
 import { e6Doors, e6Point, e6Levels } from "./woodbridge-floor.js";
@@ -47,6 +48,7 @@ export const places = [
     "Earth Sciences Museum",
   ],
   ["E3", "Engineering 3", 304.524, 39.368, Math.PI / 2, "E3 · Ring Road lobby"],
+  ["RCH", "J.R. Coutts Engineering Lecture Hall", couttsDoors[0].x, couttsDoors[0].z, 0, "RCH · Level 3"],
   ["BR", "Engineering 5 Bridge", 323.0, 28.6, 0.34],
   [
     "E5",
@@ -113,6 +115,8 @@ export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
 byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
+byId.RCH.walkIn = couttsPoint(-3.63, 10.042);
+byId.RCH.walkHeight = couttsFloors[2];
 byId.E6.walkIn = e6Point(386, 244);
 byId.E6.walkHeight = e6Levels[0];
 byId.E5.walkIn = station(144, 591);
@@ -212,6 +216,7 @@ export function arrival(place, exit = false) {
       WF: [12.746, -0.109],
       ION: [15.025, 0.059, -2.994],
       E3: [11.27, -0.205],
+      RCH: [6.58, -0.077],
       BR: [26, -0.035],
       E5: [26, -0.249],
       E6: [17.106, -0.14],

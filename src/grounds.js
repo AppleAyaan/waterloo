@@ -1,4 +1,5 @@
 import { sitePath } from "./m4-site.js";
+import { couttsCut, couttsGrade, couttsGround } from "./coutts-grade.js";
 import { universityLane } from "./plaza-approach";
 import { terminalLot, terminalLight } from "./terminal-parking.js";
 import { onRingRoad } from "./ring-road.js";
@@ -319,6 +320,7 @@ function fillet(a, b, w) {
 }
 function bench(b, x, z) {
   const y =
+    couttsGrade(x, z) ??
     pacGrade(x, z) ??
     westGrade(x, z) ??
     scienceGrade(x, z) ??
@@ -367,6 +369,7 @@ export function outdoors(data) {
       lowerCut,
       ...davisCuts,
       ...lectureCuts,
+      couttsCut,
       scienceCut(eastCut),
       basementCut,
       apronCut,
@@ -376,6 +379,7 @@ export function outdoors(data) {
     ],
   );
   eastBank(b);
+  couttsGround(b, tx, data);
   universityLane(b, data);
   for (const p of data.water) {
     b.floor(p, p[0][0] === 324.64 ? -0.971 : 0.002, tx.water);
@@ -532,7 +536,8 @@ export function forest(world, data, models) {
         x,
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
-          : (pacGrade(x, z) ??
+          : (couttsGrade(x, z) ??
+              pacGrade(x, z) ??
               westGrade(x, z) ??
               scienceGrade(x, z) ??
               serviceGrade(x, z) ??

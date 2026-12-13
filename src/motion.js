@@ -1,4 +1,5 @@
 import { eastGrade } from "./east-grade.js";
+import { couttsLevel } from "./coutts-floor.js";
 import { serviceGrade, taxiGrade } from "./service-grade.js";
 import { westGrade } from "./porter-grade.js";
 import { quadY } from "./quad-floor.js";
@@ -693,6 +694,8 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  const coutts = couttsLevel(x, z, height);
+  if (coutts !== undefined) return coutts;
   const earth = earthLevel(x, z, height);
   if (earth !== undefined) return earth;
   const chem = chemistryY(x, z, height);

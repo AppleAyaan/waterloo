@@ -1,4 +1,5 @@
 import { alleyCut } from "./plaza-grade.js";
+import { couttsCut } from "./coutts-grade.js";
 import { phoOutline } from "./pho-floor.js";
 import {
   eastGrade,
@@ -143,6 +144,17 @@ export function drape(b, points, h, m, cut, clipped = false) {
     maxX = Math.max(...points.map((p) => p[0]));
   const minZ = Math.min(...points.map((p) => p[1])),
     maxZ = Math.max(...points.map((p) => p[1]));
+  if (
+    maxX > couttsCut[0][0] + 1e-7 &&
+    minX < couttsCut[2][0] - 1e-7 &&
+    maxZ > couttsCut[0][1] + 1e-7 &&
+    minZ < couttsCut[2][1] - 1e-7
+  ) {
+    // The lecture court has its own continuous pavement and stair wells.
+    for (const patch of outsideCut(points, couttsCut))
+      drape(b, patch, h, m, undefined, clipped);
+    return;
+  }
   if (
     !clipped &&
     across &&

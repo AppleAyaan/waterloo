@@ -578,6 +578,19 @@ export async function loadModels(
           o.material.envMapIntensity = 0.807;
         }
         if (name === "Gallery light") o.material.emissive.set(0xffedbf);
+        if (name === "Coutts • quarry tile" || name === "Coutts • basalt tile") {
+          const clay = name === "Coutts • quarry tile";
+          o.material = textures.terrazzo.clone();
+          o.material.color.setRGB(
+            ...(clay ? [2.863, 1.129, 0.688] : [0.541, 0.642, 0.733]),
+          );
+          o.material.roughness = clay ? 0.269 : 0.491;
+        }
+        if (name === "Coutts • oak") {
+          o.material = textures.wood.clone();
+          o.material.color.setRGB(1.026, 0.885, 0.658);
+          o.material.normalScale.setScalar(0.157);
+        }
         if (code === "Gathering") gatheringFinish(o, name, textures);
         if (
           code === "Plaza" ||

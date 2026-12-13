@@ -288,6 +288,19 @@ try {
       );
       continue;
     }
+    if (place.id === "RCH") {
+      await page.keyboard.down("w");
+      try {
+        await page
+          .locator("#location")
+          .filter({ hasText: "RCH · Level 3" })
+          .waitFor({ timeout: 18000 });
+      } finally {
+        await page.keyboard.up("w");
+      }
+      console.log("Walked from DWE into the Coutts lantern gallery");
+      continue;
+    }
     if (place.id === "E3") {
       await page.keyboard.down("w");
       try {
