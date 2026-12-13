@@ -344,3 +344,20 @@ test("A smooth bank at 60 and 30 frames a second is driven the same, and a ledge
   advance(car, walls, 300, { y: 1 }, (_, z) => (z > 150 ? 0.45 : 0));
   assert.ok(car.z < 150);
 });
+test("A car already on ground steeper than the limit can still drive off it", () => {
+  const walls = new Walls(),
+    car = blank(),
+    bank = (x) => 0.56 * (x + 222);
+  advance(car, walls, 120, { y: 1 }, bank);
+  assert.ok(car.travel > 1);
+  const turned = blank();
+  advance(turned, walls, 120, { x: 1, y: 1 }, bank);
+  assert.ok(turned.travel > 1);
+});
+test("Holding the throttle against a steep bank from flat ground never climbs it", () => {
+  const walls = new Walls(),
+    car = blank(),
+    wall = (x, z) => Math.max(0, 0.7 * (z - 136));
+  advance(car, walls, 400, { y: 1 }, wall);
+  assert.ok(car.z < 137 && car.y < 0.9);
+});
