@@ -3,7 +3,8 @@ import * as T from "three";
 import { createCar } from "./car-model.js";
 import { maxSteer, seatLayout } from "./car-layout.js";
 import { accessDistance, alight, drive, parkCollider } from "./driving.js";
-import { groundY } from "./motion.js";
+import { Player, groundY } from "./motion.js";
+import { entryLength, entryPose, entrySpots } from "./car-entry.js";
 import { axlePlane } from "./parking-grade.js";
 
 // Keep parked cars in their original instanced sets even if someone
@@ -18,6 +19,11 @@ export function garage(world, material, mobile = false) {
   const placement = new T.Matrix4();
   const moved = new Set(),
     waiting = new Map();
+  const frame = new T.Matrix4(),
+    inverse = new T.Matrix4(),
+    point = new T.Vector3(),
+    pose = {};
+  const still = { x: 0, y: 0, run: false, brake: true };
   const active = new Set();
   let contacts;
   function register(model, poses, length, batch) {
@@ -121,15 +127,91 @@ export function garage(world, material, mobile = false) {
     });
     active.add(car);
   }
+  // Pose the driver through an entry or exit: their root is held in the
+  // car's frame, the door swings and one hand can follow a door point.
+  function choreograph(car, p) {
+    const { mesh, entry } = car;
+    const cushion = seatLayout(mesh.layout).cushion;
+    if (entry.start) {
+      inverse.copy(mesh.cabin.matrixWorld).invert();
+      point.set(entry.start.x, car.y, entry.start.z).applyMatrix4(inverse);
+      entry.from = {
+        x: point.x,
+        z: point.z,
+        yaw: entry.start.angle - car.angle,
+      };
+      entry.start = null;
+    }
+    entryPose(entry, mesh.door, cushion, pose);
+    entry.length ??= entryLength(entry, entrySpots(mesh.door, cushion));
+    frame.makeRotationY(pose.yaw).setPosition(pose.x, pose.y, pose.z);
+    p.seatFrame.multiplyMatrices(mesh.cabin.matrixWorld, frame);
+    p.seatBlend = pose.seat;
+    p.gaitSpeed = pose.speed;
+    if (pose.reach) {
+      const { point: at, side, w } = pose.reach;
+      const dx = at.x - pose.x,
+        dz = at.z - pose.z,
+        c = Math.cos(pose.yaw),
+        s = Math.sin(pose.yaw);
+      p.reach = {
+        side,
+        w,
+        point: new T.Vector3(dx * c - dz * s, at.y - pose.y, dx * s + dz * c),
+      };
+    } else p.reach = null;
+  }
   function sync(car, range = 0) {
     const { mesh, driver: p } = car;
     mesh.update(car);
     mesh.detail(range, mobile);
     mesh.root.visible = range < (mobile ? 90 : 140);
     mesh.cabin.updateWorldMatrix(true, false);
-    p.seatFrame.multiplyMatrices(mesh.cabin.matrixWorld, car.seat);
+    if (car.entry) choreograph(car, p);
+    else {
+      mesh.door?.set(0);
+      p.seatFrame.multiplyMatrices(mesh.cabin.matrixWorld, car.seat);
+      p.seatBlend = 1;
+      p.gaitSpeed = undefined;
+      p.reach = null;
+    }
     p.steer = car.steer / maxSteer;
     contact(car);
+  }
+  function advance(car, dt) {
+    const entry = car.entry,
+      p = car.driver;
+    if (!entry) return;
+    entry.t += dt;
+    if (p.gaitSpeed > 0.05)
+      p.stride =
+        (p.stride + (dt * p.gaitSpeed) / Player.strideLength(p.gaitSpeed)) % 1;
+    if (entry.length === undefined || entry.t < entry.length) return;
+    if (entry.mode === "in") car.entry = null;
+    else if (entry.remote) entry.t = entry.length;
+    else {
+      const spot = entry.end;
+      park(car);
+      p.place(spot.x, spot.z, spot.angle, spot.y);
+    }
+  }
+  // The driver's door must open and the path past its swing must be clear.
+  function exitSpot(car) {
+    const { mesh } = car;
+    const spots = entrySpots(mesh.door, seatLayout(mesh.layout).cushion);
+    mesh.cabin.updateWorldMatrix(true, false);
+    const world = (spot) =>
+      new T.Vector3(spot.x, 0, spot.z).applyMatrix4(mesh.cabin.matrixWorld);
+    const out = world(spots.out),
+      gap = world(spots.gap);
+    out.y = groundY(out.x, out.z, car.y);
+    if (
+      Math.abs(out.y - car.y) > 0.4 ||
+      walls.blocked(out, 0.34) ||
+      walls.blocked({ x: gap.x, y: car.y, z: gap.z }, 0.22)
+    )
+      return null;
+    return { x: out.x, z: out.z, y: out.y, angle: car.angle + spots.out.yaw };
   }
   function park(car, resting) {
     const p = car.driver;
@@ -140,6 +222,9 @@ export function garage(world, material, mobile = false) {
       p.seatFrame = null;
       p.seated = null;
       p.seatBlend = 0;
+      p.gaitSpeed = undefined;
+      p.reach = null;
+      car.entry = null;
       p.car = null;
       p.steer = 0;
       car.driver = null;
@@ -175,7 +260,9 @@ export function garage(world, material, mobile = false) {
       !Number.isFinite(accessDistance(p, car, walls))
     )
       return false;
+    const start = { x: p.x, z: p.z, angle: p.angle };
     take(car, p);
+    if (car.mesh.door) car.entry = { mode: "in", t: 0, start };
     follow(p, car);
     // The sitting pose has its own continuous blend. Older rooms only
     // know the base on-foot and scooter cycles and reject unknown codes.
@@ -185,7 +272,13 @@ export function garage(world, material, mobile = false) {
   }
   function leave(p, travel = false) {
     if (!p.car) return false;
+    if (p.car.entry && !travel) return false;
     if (!travel && p.speed > 0.45) return false;
+    const end = !travel && p.car.mesh.door && exitSpot(p.car);
+    if (end) {
+      p.car.entry = { mode: "out", t: 0, end };
+      return true;
+    }
     const spot = alight(p.car, walls);
     if (!spot && !travel) return false;
     park(p.car);
@@ -195,14 +288,25 @@ export function garage(world, material, mobile = false) {
   }
   function step(p, input, dt) {
     p.time += dt;
-    drive(p.car, input, walls, dt);
-    follow(p, p.car);
+    const car = p.car;
+    drive(car, car.entry ? still : input, walls, dt);
+    follow(p, car);
+    advance(car, dt);
   }
   function remote(p, id, steer, flags, range) {
     const car = cars[id];
     if (p.car && p.car !== car) park(p.car);
     if (!car || (car.driver && car.driver !== p)) return false;
-    if (!car.driver) take(car, p);
+    if (!car.driver) {
+      take(car, p);
+      if (flags & 4 && car.mesh.door)
+        car.entry = { mode: "in", t: 0, remote: true };
+    }
+    if (flags & 8 && car.entry?.mode !== "out" && car.mesh.door)
+      car.entry = { mode: "out", t: 0, remote: true };
+    const now = performance.now();
+    advance(car, Math.min(0.1, (now - (car.clock ?? now)) / 1000));
+    car.clock = now;
     const changed =
       car.x !== p.x || car.z !== p.z || car.angle !== p.angle || !car.edge;
     car.travel +=

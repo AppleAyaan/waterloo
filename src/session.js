@@ -72,7 +72,9 @@ export function snapshot(p, zone) {
     state.push(
       p.car.id,
       round(clamp(p.steer ?? 0, -1, 1)),
-      (p.car.brake ? 1 : 0) | (p.car.reverse ? 2 : 0),
+      (p.car.brake ? 1 : 0) |
+        (p.car.reverse ? 2 : 0) |
+        (p.car.entry ? (p.car.entry.mode === "in" ? 4 : 8) : 0),
     );
   return state;
 }
@@ -90,7 +92,9 @@ export function validSnapshot(s) {
           s[11] >= 0 &&
           s[11] < 1000 &&
           Math.abs(s[12]) <= 1 &&
-          [0, 1, 2, 3].includes(s[13]))) &&
+          Number.isInteger(s[13]) &&
+          s[13] >= 0 &&
+          s[13] < 16)) &&
         s[9] >= -20 &&
         s[9] <= 98)) &&
     typeof s[0] === "string" &&

@@ -117,7 +117,10 @@ export function human(scene, gltf, p, parked = scooters) {
       } else {
         bike.position.set(0, 0, 0);
         bike.rotation.y = 0;
-        if (p.state === "dismount") body.position.x = 0.58 * (1 - t);
+        if (p.state === "dismount") {
+          const u = 1 - t;
+          body.position.x = 0.58 * u * u * (3 - 2 * u);
+        }
       }
     }
     if (p.seatFrame) {

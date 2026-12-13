@@ -228,6 +228,7 @@ export class Player {
       vz: 0,
       speed: 0,
       stride: 0.26,
+      gaitSpeed: undefined,
       turn: 0,
       ride: 0,
       board: null,
@@ -377,6 +378,11 @@ export class Player {
     if (this.board || this.speed > 3) return;
     this.board = board;
     this.mountStart = { x: this.x, z: this.z };
+    this.mountWalk = clamp(
+      Math.hypot(board.x - this.x, board.z - this.z) / 1.5,
+      0.2,
+      1.4,
+    );
     this.turn = 0;
     this.change("mount");
     this.vx = this.vz = this.speed = 0;
@@ -419,13 +425,30 @@ export class Player {
       b = this.z;
     if (this.board) {
       if (this.state === "mount" || this.state === "dismount") {
-        const t = Math.min(1, this.time / 0.46),
-          k = t * t * (3 - 2 * t);
-        this.ride = this.state === "mount" ? k : 1 - k;
-        if (this.state === "mount") {
+        const mount = this.state === "mount";
+        const walk = mount ? this.mountWalk : 0;
+        const t = Math.min(1, this.time / (walk + (mount ? 0.5 : 0.7)));
+        const step = mount ? (this.time - walk) / 0.5 : t;
+        const ease = (u) => {
+          const x = clamp(u, 0, 1);
+          return x * x * (3 - 2 * x);
+        };
+        // Walk up to the deck, take the bars, then step on one foot at a
+        // time. Getting off steps down to the side the same way.
+        this.ride = mount ? ease(step) : 1 - ease(step);
+        if (mount) {
+          const k = ease(this.time / walk);
           this.x = this.mountStart.x * (1 - k) + this.board.x * k;
           this.z = this.mountStart.z * (1 - k) + this.board.z * k;
           walls.resolve(this, 0.44);
+          const gait =
+            this.time < walk
+              ? 1.45 * Math.sqrt(Math.sin((Math.PI * this.time) / walk))
+              : 0;
+          this.gaitSpeed = gait;
+          if (gait > 0.05)
+            this.stride =
+              (this.stride + (dt * gait) / Player.strideLength(gait)) % 1;
         }
         if (t >= 1) {
           if (!this.ride) {
@@ -440,6 +463,7 @@ export class Player {
             walls.resolve(this, 0.31);
             this.change("idle");
           } else this.change("coast");
+          this.gaitSpeed = undefined;
         }
         this.y = inside ? 0 : groundY(this.x, this.z, this.y);
         return;

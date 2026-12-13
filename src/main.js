@@ -429,6 +429,32 @@ function study(id, name) {
   tone(627, 0.3);
   notify("You studied and earned $5");
 }
+// Like GTA, asking to get out while moving brakes first and then gets out.
+let stopping = null;
+function getOutOfCar() {
+  stopping = null;
+  if (p.speed >= 0.45) {
+    keys.add("autoBrake");
+    stopping = getOutOfCar;
+  } else if (!exitDriver()) notify("The door is blocked. Park somewhere open.");
+  else {
+    network.flush?.();
+    clearPads();
+    tone(117, 0.12, 0.049, "triangle");
+  }
+}
+function getOffLime() {
+  stopping = null;
+  if (p.speed < 1.5) p.park();
+  else {
+    keys.add("autoBrake");
+    stopping = getOffLime;
+  }
+}
+function horn() {
+  tone(392, 0.32, 0.05, "sawtooth");
+  tone(466, 0.32, 0.04, "sawtooth");
+}
 function exitDriver() {
   network.flush?.();
   return world.fleet.leave(p);
@@ -464,17 +490,7 @@ function proximity() {
       validator.pac ? athletics.tap(p, validator) : tapCard(p, validator),
     );
   } else if (p.car) {
-    offer(p.speed < 0.45 ? "Exit car" : "Brake", () => {
-      if (p.speed >= 0.45) keys.add("autoBrake");
-      else if (!exitDriver())
-        notify("The doors are blocked. Park somewhere open.");
-      else {
-        network.flush?.();
-        pitch = 0.1;
-        clearPads();
-        tone(117, 0.12, 0.049, "triangle");
-      }
-    });
+    if (!p.car.entry) offer("Get out", getOutOfCar);
   } else if (libraryHall?.lift.moving || davisLift?.moving) {
     // The lift owns the transition until the passenger clears the threshold.
   } else if (!interior && davisLift?.at(p)) {
@@ -485,10 +501,7 @@ function proximity() {
     );
   } else if (p.board) {
     if (p.state !== "mount" && p.state !== "dismount")
-      offer(p.speed < 1.5 ? "Park Lime" : "Brake", () => {
-        if (p.speed < 1.5) p.park();
-        else keys.add("autoBrake");
-      });
+      offer("Get off", getOffLime);
   } else if (interior) {
     if (Math.hypot(p.x - active.entrance[0], p.z - active.entrance[1]) < 2.14)
       offer("Go outside", () => travel(interior, true));
@@ -572,7 +585,7 @@ function proximity() {
   if ($("action").dataset.text !== label) {
     $("action").dataset.text = label;
     $("action").hidden = !label;
-    $("action").innerHTML = "<kbd>E</kbd>" + label;
+    $("action").innerHTML = "<kbd>F</kbd>" + label;
     const verb = label.split(" ")[0];
     const use = $("use");
     use.disabled = !!p.tap || (!!p.board && (!label || verb === "Brake"));
@@ -586,6 +599,7 @@ function proximity() {
           Order: "Order",
           Pick: "Pick up",
           Brake: p.car ? "Stop" : "Ride",
+          Get: p.car ? "Exit" : "Off",
         }[verb] || verb
       : p.tap
         ? "Tap"
@@ -742,8 +756,11 @@ function controls() {
     }
     keys.add(e.code);
     switch (e.code) {
-      case "KeyE":
+      case "KeyF":
         interact();
+        break;
+      case "KeyE":
+        if (p.car && !p.car.entry) horn();
         break;
       case "KeyM":
         showMap();
@@ -755,10 +772,10 @@ function controls() {
       case "KeyV":
         sound();
         break;
-      case "KeyQ":
+      case "KeyR":
         punch();
         break;
-      case "KeyF":
+      case "KeyG":
         wave();
         break;
       case "Space":
@@ -783,6 +800,23 @@ function controls() {
     canvas.setPointerCapture(orbit);
   };
   canvas.onlostpointercapture = () => (orbit = null);
+  let pressX = 0,
+    pressY = 0,
+    pressAt = 0;
+  canvas.addEventListener("pointerdown", (e) => {
+    pressX = e.clientX;
+    pressY = e.clientY;
+    pressAt = performance.now();
+  });
+  canvas.addEventListener("pointerup", (e) => {
+    if (
+      e.pointerType === "mouse" &&
+      e.button === 0 &&
+      performance.now() - pressAt < 280 &&
+      Math.hypot(e.clientX - pressX, e.clientY - pressY) < 6
+    )
+      punch();
+  });
   canvas.onpointermove = (e) => {
     if (orbit !== e.pointerId) return;
     yaw -= (e.clientX - dragX) * 0.005;
@@ -859,9 +893,15 @@ const sunOffset = new T.Vector3(...sunDirection);
 const lightX = new T.Vector3(sunOffset.z, 0, -sunOffset.x).normalize();
 const lightY = sunOffset.clone().cross(lightX).normalize();
 function view(dt, now) {
-  if ((p.board || p.car) && now - lastDrag > 1250 && orbit === null) {
-    yaw += delta(yaw, p.angle + PI) * (1 - Math.exp(-(p.car ? 5.8 : 4) * dt));
-    if (p.car) pitch = damp(pitch, 0.302, 4.5, dt);
+  // While walking up to a car door or climbing in, follow the person, not
+  // the car. Swing behind the car once they are mostly seated.
+  const boarding = p.car?.entry && p.seatFrame && p.seatBlend < 0.6;
+  const driving = !!p.car && !boarding;
+  const fx = boarding ? p.seatFrame.elements[12] : p.x,
+    fz = boarding ? p.seatFrame.elements[14] : p.z;
+  if ((p.board || driving) && now - lastDrag > 1250 && orbit === null) {
+    yaw += delta(yaw, p.angle + PI) * (1 - Math.exp(-(driving ? 5.8 : 4) * dt));
+    if (driving) pitch = damp(pitch, 0.302, 4.5, dt);
   }
   if (
     p.seated?.kind === "campus" &&
@@ -880,7 +920,7 @@ function view(dt, now) {
   const sin = Math.sin(yaw),
     cos = Math.cos(yaw),
     cp = Math.cos(pitch);
-  let d = p.car
+  let d = driving
     ? Math.max(6.9, zoom + 2.2)
     : interior ||
         shopAt(p.x, p.z) ||
@@ -903,12 +943,12 @@ function view(dt, now) {
     if (
       active.walls.resolve(
         {
-          x: p.x + sin * cp * t,
+          x: fx + sin * cp * t,
           // Wall height intervals use the occupant's floor. A raised
           // follow camera must stay on the same side of the facade.
           y: p.y,
-          overCars: !!p.car,
-          z: p.z + cos * cp * t,
+          overCars: driving,
+          z: fz + cos * cp * t,
         },
         0.18,
         true,
@@ -923,19 +963,19 @@ function view(dt, now) {
   const ty =
     p.y -
     (p.seated?.kind === "campus" ? p.seatBlend * 0.441 : 0) +
-    (p.car ? 1.23 : 1.23 + p.ride * 0.15 + Math.max(-pitch, 0) * r);
+    (driving ? 1.23 : 1.23 + p.ride * 0.15 + Math.max(-pitch, 0) * r);
   pose.avatar.visible = r > 0.69;
   camera.position.set(
-    p.x + sin * cp * r,
+    fx + sin * cp * r,
     Math.max(
-      (interior ? 0 : groundY(p.x + sin * cp * r, p.z + cos * cp * r, p.y)) +
+      (interior ? 0 : groundY(fx + sin * cp * r, fz + cos * cp * r, p.y)) +
         0.35,
       ty +
-        (p.car
+        (driving
           ? Math.max(1.29 + Math.max(0, 5.94 - r) * 1.045, Math.sin(pitch) * r)
           : Math.sin(pitch) * r),
     ),
-    p.z + cos * cp * r,
+    fz + cos * cp * r,
   );
   if (
     !interior &&
@@ -1003,7 +1043,7 @@ function view(dt, now) {
   if (trip && trip.inside > 0.01) {
     const g = trip.inside;
     camera.lookAt(p.x - g * sin, ty + 0.623 * g, p.z - g * cos);
-  } else camera.lookAt(p.x, ty, p.z);
+  } else camera.lookAt(fx, ty, fz);
   camera.fov = damp(
     camera.fov,
     (innerWidth < 680 ? 63 : 54) +
@@ -1062,9 +1102,9 @@ const controlList = {
     ["W A S D", "Move"],
     ["Shift", "Run"],
     ["Space", "Jump"],
-    ["E", "Use"],
-    ["F", "Wave"],
-    ["Q", "Punch"],
+    ["F", "Use, enter, exit"],
+    ["R Click", "Punch"],
+    ["G", "Wave"],
     ["M", "Map"],
     ["Esc", "Pause"],
   ],
@@ -1073,18 +1113,19 @@ const controlList = {
     ["S", "Reverse"],
     ["A D", "Steer"],
     ["Space", "Brake"],
-    ["E", "Get out"],
+    ["E", "Horn"],
+    ["F", "Get out"],
   ],
   board: [
     ["W", "Ride"],
     ["A D", "Steer"],
     ["S", "Brake"],
-    ["E", "Park"],
+    ["F", "Get off"],
   ],
 };
 function help(kind, again) {
   if (touchUI.matches && kind !== "walk") return;
-  const seen = JSON.parse(localStorage.getItem("seenHelp") || "[]");
+  const seen = JSON.parse(localStorage.getItem("seenControls") || "[]");
   const box = $("help");
   if ((!again && seen.includes(kind)) || box.dataset.kind === kind) return;
   box.dataset.kind = kind;
@@ -1111,7 +1152,7 @@ function help(kind, again) {
     box.hidden = true;
     delete box.dataset.kind;
     if (!seen.includes(kind))
-      localStorage.setItem("seenHelp", JSON.stringify([...seen, kind]));
+      localStorage.setItem("seenControls", JSON.stringify([...seen, kind]));
   };
 }
 function hud() {
@@ -1199,6 +1240,8 @@ function frame(now) {
   }
   acc += dt;
   const down = (a, b) => +(keys.has(a) || keys.has(b));
+  if (stopping && !p.car && !p.board) stopping = null;
+  if (stopping && p.speed < (p.car ? 0.45 : 1.5)) stopping();
   if (p.speed < 0.1) keys.delete("autoBrake");
   const input = {
     x: stick.x + down("KeyD", "ArrowRight") - down("KeyA", "ArrowLeft"),

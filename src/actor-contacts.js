@@ -243,5 +243,17 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     }
   }
 
-  return { sit, tap, serve };
+  // Place one hand at a point in the unrotated avatar frame, such as a
+  // door handle or the edge of a swinging door.
+  function hold(side, point, w, closure = 0) {
+    if (w < 0.001) return;
+    const arm = limbs[side > 0 ? 1 : 0];
+    target.copy(point);
+    pole.set(arm.side * 0.5, -1, -0.35);
+    reach(arm.arm, arm.elbow, arm.wrist, target, pole, w);
+    orientHand(arm, w);
+    closeHand(arm, closure * w);
+  }
+
+  return { sit, tap, serve, hold };
 }

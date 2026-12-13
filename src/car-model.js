@@ -1,5 +1,6 @@
 import * as T from "three";
 import { maxSteer, seatLayout, steeringRotation } from "./car-layout.js";
+import { cutDoor } from "./car-door.js";
 
 export const bodyPaint = (name) => /^paint(_body)?$|body2/.test(name);
 
@@ -121,6 +122,7 @@ export function createCar(model, { length, paint }) {
     return { hull, wheels };
   }
   const near = assembly(model.scene);
+  const door = interior ? cutDoor(near.hull, layout) : null;
   const far = model.scenes?.[1] && assembly(model.scenes[1]);
   root.add(cabin);
   if (far) far.hull.visible = false;
@@ -184,10 +186,12 @@ export function createCar(model, { length, paint }) {
     root.removeFromParent();
     // Only materials are per car. Geometry and texture storage are shared.
     for (const mat of materials.values()) mat.dispose();
+    door?.dispose();
   }
   return {
     root,
     cabin,
+    door,
     layout,
     get steering() {
       return steering;

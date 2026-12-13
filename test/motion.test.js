@@ -81,7 +81,9 @@ test("scooter requires braking before parking and leaves the deck behind", () =>
   const { p, advance } = session();
   const deck = { x: 0.5, z: -0.5, angle: 1 };
   p.mount(deck);
-  advance(0.23);
+  advance(p.mountWalk);
+  assert.ok(p.ride < 0.05 && Math.hypot(p.x - deck.x, p.z - deck.z) < 0.05);
+  advance(0.25);
   assert.ok(p.ride > 0.4 && p.ride < 0.6);
   advance(0.3);
   assert.equal(p.state, "coast");
@@ -95,7 +97,7 @@ test("scooter requires braking before parking and leaves the deck behind", () =>
   advance(1, { brake: true });
   p.park();
   assert.equal(p.state, "dismount");
-  advance(0.5);
+  advance(0.75);
   assert.equal(p.board, null);
   assert.equal(p.state, "idle");
   assert.ok(deck.z < -12 && Math.abs(p.x - deck.x) > 0.5);

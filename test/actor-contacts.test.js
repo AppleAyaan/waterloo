@@ -238,3 +238,34 @@ test("All four DC customers tap the pad, grasp the order and bring the lid or st
     }
   }
 });
+
+test("A guard held after a punch leaves the legs on the jogging stride", async () => {
+  const dt = 1 / 60;
+  const run = async (punched) => {
+    const { player, pose, scene } = await actor();
+    if (punched) {
+      player.action = "punch";
+      player.actionSide = 1;
+      for (let t = 0; t < gestureTiming.punch.duration; t += dt) {
+        player.actionTime = t;
+        pose(dt);
+      }
+      player.action = null;
+    }
+    player.change("run");
+    player.speed = 3;
+    for (let i = 0; i < 60; i++) {
+      player.stride = (i * dt * 3) / Player.strideLength(3);
+      pose(dt);
+    }
+    const bone = (n) => scene.getObjectByName(n).quaternion.clone();
+    return {
+      legs: ["thigh_L", "calf_L", "thigh_R", "calf_R"].map(bone),
+      arm: bone("upperarm_R"),
+    };
+  };
+  const plain = await run(false),
+    guarded = await run(true);
+  plain.legs.forEach((q, i) => assert.ok(q.angleTo(guarded.legs[i]) < 0.03));
+  assert.ok(plain.arm.angleTo(guarded.arm) > 0.2);
+});

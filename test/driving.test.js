@@ -129,6 +129,14 @@ test("Every outdoor parking bay can be approached, driven out of and returned to
   );
   const p = new Player(),
     matrix = new Matrix4();
+  // Play an entry or exit through to the end, with the car held still.
+  function settle(car) {
+    for (let i = 0; i < 1000 && car.entry; i++) {
+      fleet.step(p, { x: 0, y: 1 }, dt);
+      if (p.car) fleet.sync(car);
+    }
+    assert.equal(car.entry ?? null, null);
+  }
   let sedan = 0,
     suv = 0;
   for (const car of fleet.cars) {
@@ -147,6 +155,8 @@ test("Every outdoor parking bay can be approached, driven out of and returned to
     p.place(spot.x, spot.z, spot.angle + Math.PI, spot.y);
     assert.equal(fleet.nearest(p)?.id, id, why);
     assert.ok(fleet.enter(p, car), why);
+    assert.ok(car.entry, why);
+    settle(car);
     assert.equal(p.seated, "driver");
     assert.ok(p.seatFrame.elements.every(Number.isFinite));
     assert.equal(car.edge, null);
@@ -159,6 +169,7 @@ test("Every outdoor parking bay can be approached, driven out of and returned to
     });
     assert.ok(Math.max(...options) > 3.4, why);
     assert.ok(fleet.leave(p), why);
+    settle(car);
     assert.equal(p.seatFrame, null);
     assert.ok(walls.blocked(car, 0.25), why);
     assert.equal(walls.blocked(p, 0.31), false, why);
@@ -172,12 +183,14 @@ test("Every outdoor parking bay can be approached, driven out of and returned to
   const spot = alight(car, walls);
   p.place(spot.x, spot.z, spot.angle + Math.PI, spot.y);
   assert.ok(fleet.enter(p, car));
+  settle(car);
   for (let i = 0; i < 108; i++) fleet.step(p, { x: 0, y: 1 }, dt);
   assert.ok(p.speed > 3);
   assert.ok(!fleet.leave(p));
   for (let i = 0; i < 85; i++) fleet.step(p, { x: 0, y: 0, brake: true }, dt);
   fleet.sync(car);
   assert.ok(fleet.leave(p));
+  settle(car);
   assert.ok(!walls.blocked(car.origin, 0.25));
   assert.ok(walls.blocked(car, 0.25));
   shadow.getMatrixAt(car.id, matrix);

@@ -117,11 +117,18 @@ test("a driver's snapshot carries the car, steering and lamps", () => {
   assert.equal(carOf(s), 7);
   assert.ok(validSnapshot(s));
   assert.equal(states[s[4]], "drive");
+  p.car.entry = { mode: "in" };
+  assert.equal(snapshot(p, "world")[13], 7);
+  p.car.entry = { mode: "out" };
+  assert.equal(snapshot(p, "world")[13], 11);
+  assert.ok(validSnapshot(snapshot(p, "world")));
+  p.car.entry = null;
   for (const bad of [
     [...s.slice(0, 11), 7.5, 0, 0],
     [...s.slice(0, 11), -1, 0, 0],
     [...s.slice(0, 11), 7, 2, 0],
-    [...s.slice(0, 11), 7, 0, 4],
+    [...s.slice(0, 11), 7, 0, 16],
+    [...s.slice(0, 11), 7, 0, 1.5],
     [...s.slice(0, 11), 7, 0],
   ])
     assert.equal(validSnapshot(bad), false);

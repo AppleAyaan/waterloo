@@ -1,4 +1,10 @@
-import { AnimationMixer, Euler, Vector3, Quaternion } from "three";
+import {
+  AnimationClip,
+  AnimationMixer,
+  Euler,
+  Vector3,
+  Quaternion,
+} from "three";
 import { actorContacts } from "./actor-contacts.js";
 import { gestureTiming } from "./gesture-timing.js";
 import { Player, clamp, damp, delta, groundY } from "./motion.js";
@@ -221,6 +227,18 @@ const moveLength = {
   get_up: 1.53,
 };
 const t = gestureTiming;
+const upperBody = [
+  "guard",
+  "jab",
+  "cross",
+  "throw",
+  "push",
+  "dash",
+  "hit_head",
+  "hit_chest",
+];
+const quick = new Set(upperBody.slice(1).flatMap((n) => [n, n + "_upper"]));
+const legs = /^(hips|thigh|calf|foot|toe)_?/;
 const gestureMoves = {
   punch: (side) =>
     side === -1
@@ -273,8 +291,25 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
   }
 
   const contacts = actorContacts(bones, limbSolver(), rotate);
-  const moves = Object.keys(moveLength).filter((name) => actions[name]);
-  const want = new Map();
+  // Moving characters play gestures and the guard on the upper body only,
+  // so their legs keep the stride instead of sliding in a planted stance.
+  const layers = Object.keys(moveLength).filter((name) => actions[name]);
+  for (const name of upperBody) {
+    if (!actions[name]) continue;
+    const clip = actions[name].getClip();
+    const upper = new AnimationClip(
+      name + "_upper",
+      clip.duration,
+      clip.tracks.filter((track) => !legs.test(track.name)),
+    );
+    const action = mixer.clipAction(upper).play();
+    action.paused = true;
+    action.weight = 0;
+    actions[upper.name] = action;
+    layers.push(upper.name);
+  }
+  const want = new Map(),
+    level = new Map();
   let previousSpeed = p.speed,
     previousAngle = p.angle,
     walk = 0,
@@ -301,8 +336,19 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
     const u = clamp(x, 0, 1);
     return u * u * (3 - 2 * u);
   };
+  function stepLeg(side, k) {
+    if (k < 0.001) return;
+    rotate(bones["thigh" + side], -0.95 * k, 0, 0);
+    rotate(bones["calf" + side], 1.35 * k, 0, 0);
+    rotate(bones["foot" + side], -0.3 * k, 0, 0);
+  }
   function cue(name, time, weight) {
     if (weight > 0.001) want.set(name, { time, weight });
+  }
+  function gesture(name, time, weight) {
+    const moving = clamp(walk * 1.3, 0, 1);
+    cue(name, time, weight * (1 - moving));
+    cue(name + "_upper", time, weight * moving);
   }
   // Pick the clips for the current state, then fade every move clip toward
   // its target weight. Locomotion fills whatever weight the moves leave.
@@ -330,7 +376,7 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
       return;
     }
     if (running)
-      cue("climb", Math.min(0.67, 0.62 + landTime), 1 - landTime / 0.16);
+      cue("climb", Math.min(0.67, 0.62 + landTime), 1 - landTime / 0.3);
     else
       cue(
         "jump_land",
@@ -338,35 +384,39 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
         landDepth * (1 - smooth((landTime - 0.3) / 0.5)) * (1 - walk),
       );
     const make = gestureMoves[p.action];
-    let gesture = 0;
+    let amount = 0;
     if (make) {
       const [name, keys] = make(p.actionSide);
       const duration = keys[keys.length - 2],
         time = p.actionTime;
       const hold = p.action === "shove" ? t.shove.contact : 0.08;
-      gesture = smooth(Math.min(time / hold, (duration - time) / 0.18));
-      cue(name, remap(keys, time), gesture);
+      amount = smooth(Math.min(time / hold, (duration - time) / 0.18));
+      gesture(name, remap(keys, time), amount);
     }
-    cue("guard", 0.87, guard * (1 - gesture));
+    gesture("guard", 0.87, guard * (1 - amount));
   }
+  // Whole-body clips share one unit of weight with locomotion. An upper
+  // layer is weighted against that unit so it owns its share of the torso.
   function blend(dt) {
-    let total = 0;
-    for (const name of moves) {
-      const action = actions[name],
-        target = want.get(name);
-      if (target) action.time = target.time;
-      const goal = target?.weight ?? 0;
-      action.weight = damp(
-        action.weight,
-        goal,
-        goal > action.weight ? 24 : 12,
-        dt,
-      );
-      if (action.weight < 0.001) action.weight = 0;
-      total += action.weight;
+    let whole = 0,
+      upper = 0;
+    for (const name of layers) {
+      const target = want.get(name);
+      if (target) actions[name].time = target.time;
+      const goal = target?.weight ?? 0,
+        now = level.get(name) ?? 0;
+      const rate = goal > now ? (quick.has(name) ? 20 : 9) : 7;
+      const w = damp(now, goal, rate, dt);
+      level.set(name, w < 0.001 ? 0 : w);
+      if (name.endsWith("_upper")) upper += level.get(name);
+      else whole += level.get(name);
     }
-    if (total > 1) for (const name of moves) actions[name].weight /= total;
-    return 1 - Math.min(1, total);
+    const scale = whole > 1 ? 1 / whole : 1,
+      lift = 1 / (1 - Math.min(0.97, upper));
+    for (const name of layers)
+      actions[name].weight =
+        level.get(name) * (name.endsWith("_upper") ? lift : scale);
+    return 1 - Math.min(1, whole);
   }
   return (dt) => {
     body.position.set(0, 0, 0);
@@ -396,7 +446,9 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
     if (p.action === "punch") guardTime = 2.2;
     if (p.action === "react" || p.action === "stagger") guardTime = 0;
     guardTime = Math.max(p.fighting ? 0.3 : 0, guardTime - dt);
-    const speed = p.board || sit || knocked || air || hopping ? 0 : p.speed;
+    const speed =
+      p.gaitSpeed ??
+      (p.board || sit || knocked || air || hopping ? 0 : p.speed);
     const standing = p.state === "idle";
     walk = damp(walk, clamp(speed / 1.1, 0, 1), 17, dt);
     gait = damp(gait, Player.gait(speed), 14, dt);
@@ -473,11 +525,20 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
       body.position.y = (0.107 - 0.032 * brake) * t;
       body.position.z = (-0.087 - 0.023 * brake) * t;
       grip(t, brake);
+      if (p.state === "mount" || p.state === "dismount") {
+        const early = Math.sin(Math.PI * clamp(t / 0.6, 0, 1)),
+          late = Math.sin(Math.PI * clamp((t - 0.4) / 0.6, 0, 1));
+        const mount = p.state === "mount";
+        stepLeg("_L", mount ? early : late);
+        stepLeg("_R", mount ? late : early);
+      }
     } else if (!knocked && !hopping) {
       leap = damp(leap, air ? 1 : 0, 22, dt);
-      if (leap < 0.5 && rest > 0.5) plant(dt, phase, stance, walk, turn, pivot);
+      if (leap < 0.5 && rest > 0.5 && !p.seated)
+        plant(dt, phase, stance, walk, turn, pivot);
       if (p.tap) contacts.tap(p);
       if (p.serve) contacts.serve(p.serve);
     }
+    if (p.reach) contacts.hold(p.reach.side, p.reach.point, p.reach.w, 0.7);
   };
 }
