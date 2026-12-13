@@ -99,3 +99,5 @@ def lights():
     for i in range(15):
         x=-16.925+3.07*i
         yield(x,8.985-(33.742-x)*.03533,-146.99,6.437,.085,.97)
+    from pac import lights as athletics
+    yield from athletics()

@@ -21,6 +21,11 @@ import {
 } from "./library-floor";
 import { installStudent } from "./student-centre";
 import { studentLocation } from "./student-floor.js";
+import { recreation } from "./pac-service";
+import { arenaHeight } from "./pac-court-floor.js";
+import { courtSeat, sitCourt, standCourt, advanceSeat } from "./pac-seat.js";
+import { installPAC } from "./pac-hall";
+import { pacLocation, pacCeiling } from "./pac-entry.js";
 import { plantBanks } from "./creek-planting";
 import { creekTime } from "./build";
 import { bounce } from "./bounce";
@@ -73,6 +78,8 @@ let network,
   davisLift,
   coffee,
   studentHall,
+  athletics,
+  recreationStaff,
   doors,
   renderer,
   uploads,
@@ -223,7 +230,7 @@ function travel(place, exit = false) {
 function enter(place, counter) {
   setScene(place.walkIn ? null : place);
   ui = -100;
-  yaw = place.walkIn ? place.angle : 0;
+  yaw = place.walkIn ? (place.walkAngle ?? place.angle) : 0;
   pitch = ["DC", "PSE", "E5", "E6"].includes(place.id) ? -0.12 : 0.075;
   const zone = active.actions.filter(
     (a) => a.store && (!place.walkIn || a.building === place.id),
@@ -413,6 +420,13 @@ function exitDriver() {
 }
 function acceptPass(reader) {
   if (reader.item) return coffee.contact(reader);
+  if (reader.pac) {
+    if (athletics.accept(reader)) {
+      tone(962, 0.158, 0.043);
+      notify("WatCard accepted · PAC");
+    }
+    return;
+  }
   p.ionPass = true;
   world.track.validate(reader);
   tone(1036, 0.28, 0.046);
@@ -420,14 +434,20 @@ function acceptPass(reader) {
 }
 function proximity() {
   action = null;
-  const validator = !interior && readerAt(p);
+  const validator = !interior && (athletics.reader(p) || readerAt(p));
   const counter = !interior && coffee?.label();
   if (p.tap) {
     // Complete the reach before offering a second interaction.
+  } else if (p.seated?.kind === "bleachers") {
+    if (!p.seated.leaving) offer("Stand up", () => standCourt(p));
+  } else if (courtSeat(p)) {
+    offer("Sit down", () => sitCourt(p));
   } else if (counter) {
     offer(counter, coffee.interact);
   } else if (validator) {
-    offer("Tap WatCard", () => tapCard(p, validator));
+    offer("Tap WatCard", () =>
+      validator.pac ? athletics.tap(p, validator) : tapCard(p, validator),
+    );
   } else if (p.car) {
     offer(p.speed < 0.45 ? "Exit car" : "Brake", () => {
       if (p.speed >= 0.45) keys.add("autoBrake");
@@ -796,6 +816,15 @@ function view(dt, now) {
     yaw += delta(yaw, p.angle + PI) * (1 - Math.exp(-(p.car ? 5.8 : 4) * dt));
     if (p.car) pitch = damp(pitch, 0.302, 4.5, dt);
   }
+  if (
+    p.seated?.kind === "bleachers" &&
+    !p.seated.leaving &&
+    p.seated.t < 1 &&
+    orbit === null
+  ) {
+    yaw += delta(yaw, p.seated.target.angle + PI) * (1 - Math.exp(-5.55 * dt));
+    pitch = damp(pitch, 0.165, 6, dt);
+  }
   const trip = libraryHall.lift.camera ?? davisLift.camera;
   if (trip) {
     yaw += delta(yaw, trip.heading + PI) * (1 - Math.exp(-12 * dt));
@@ -809,6 +838,7 @@ function view(dt, now) {
     : interior ||
         shopAt(p.x, p.z) ||
         libraryLocation(p.x, p.z, p.y) ||
+        pacLocation(p.x, p.z, p.y) ||
         studentLocation(p.x, p.z, p.y) ||
         upperLabel(p.x, p.z, p.y) ||
         inMath(p.x, p.z) ||
@@ -844,7 +874,9 @@ function view(dt, now) {
   let r = cameraDistance;
   if (trip) r *= 1 - trip.inside;
   const ty =
-    p.y + (p.car ? 1.23 : 1.23 + p.ride * 0.15 + Math.max(-pitch, 0) * r);
+    p.y -
+    (p.seated?.kind === "bleachers" ? p.seatBlend * 0.441 : 0) +
+    (p.car ? 1.23 : 1.23 + p.ride * 0.15 + Math.max(-pitch, 0) * r);
   pose.avatar.visible = r > 0.69;
   camera.position.set(
     p.x + sin * cp * r,
@@ -867,6 +899,12 @@ function view(dt, now) {
     camera.position.y = Math.min(camera.position.y, p.y + 2.414);
   }
   if (!interior) {
+    const cam = camera.position;
+    const stands = arenaHeight(cam.x, cam.z, p.y);
+    if (stands > 1.06) cam.y = Math.max(cam.y, stands + 1.198);
+    const roof = pacCeiling(cam.x, cam.z, p.y);
+    if (roof !== undefined)
+      camera.position.y = Math.min(camera.position.y, roof);
     const clearance = earthHeadroom(p.x, p.z, p.y);
     if (clearance !== undefined)
       camera.position.y = Math.min(camera.position.y, p.y + clearance);
@@ -1038,6 +1076,7 @@ function hud() {
     (libraryHall.lift.moving &&
       "Elevator to " + libraryHall.lift.destination) ||
     libraryLocation(p.x, p.z, p.y) ||
+    pacLocation(p.x, p.z, p.y) ||
     studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||
     earthLocation(p.x, p.z, p.y) ||
@@ -1117,10 +1156,14 @@ function frame(now) {
     brake: touchBrake || down("Space", "autoBrake"),
   };
   while (acc >= fixed) {
-    if (!interior) doors.step(p, fixed, network.peers);
+    if (!interior) {
+      doors.step(p, fixed, network.peers);
+      athletics.step(p, fixed);
+    }
     if (libraryHall.lift.moving) libraryHall.lift.advance(p, fixed);
     else if (davisLift.moving) davisLift.advance(p, fixed);
     else if (p.tap) advanceTap(p, fixed, groundY, acceptPass);
+    else if (p.seated?.kind === "bleachers") advanceSeat(p, fixed, input);
     else if (p.car) world.fleet.step(p, input, fixed);
     else p.step(fixed, input, yaw, active.walls, !!interior);
     const swing = p.action === "punch";
@@ -1156,6 +1199,8 @@ function frame(now) {
     mathHall(p);
     libraryHall.update(p);
     studentHall(p);
+    athletics.update(p);
+    recreationStaff(p, dt);
     doors.flush(p);
     world.track(dt, p, tone, network.clock());
     walkers(dt, p);
@@ -1292,6 +1337,7 @@ async function init() {
   libraryHall = installLibrary(world);
   davisLift = installDavisLift(world);
   studentHall = installStudent(world);
+  athletics = installPAC(world);
   doors = installDoors(world);
   const { buildings } = campus;
   uploads = campus.uploads;
@@ -1345,6 +1391,7 @@ async function init() {
   pose = human(scene, avatar, p);
   wash = bounce(scene);
   cast.bind(wash.register);
+  recreationStaff = recreation(world, loader, cast, wash.register);
   coffee = counterService({
     world,
     loader,
@@ -1391,6 +1438,7 @@ async function init() {
   mathHall(p);
   libraryHall.update(p);
   studentHall(p);
+  athletics.update(p);
   doors.flush(p);
   refreshVisibility();
   world.sight(mobileGraphics, focus);

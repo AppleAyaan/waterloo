@@ -12,6 +12,8 @@ import {
   lounge,
   mainLevel,
 } from "./student-floor";
+import { balconyCut } from "./pac-atrium";
+import { courtPoint } from "./pac.js";
 import { climbing } from "./student-climbing";
 import { solidRamp } from "./student-market";
 import {
@@ -23,7 +25,6 @@ import {
   closedBay,
   taskLight,
   desk,
-  armchair,
   card,
 } from "./student-room";
 
@@ -460,11 +461,12 @@ const northFloor = [
 ];
 function wing(b, walls) {
   const y = upperNorth;
-  b.floor(northFloor, y, t.broadloom);
-  b.floor(northFloor, y - 0.294, t.path, [], true);
+  b.floor(northFloor, y, t.broadloom, [balconyCut]);
+  b.floor(northFloor, y - 0.294, t.path, [balconyCut], true);
   staircase(b, wingSteps);
   solidRamp(b, wingRamp, t.broadloom);
   const high = walls.between(3.844, 6.994);
+  rim(high, balconyCut, []);
   rim(high, northFloor, [
     { x: -23.873, z: -160.194, width: 3.677, angle: 0 },
     { x: -20.448, z: -174.086, width: 1.568, angle: 0 },
@@ -561,14 +563,10 @@ function wing(b, walls) {
   hall.box(-33.141, 1.678, -180.894, 5.552, 2.791, 0.151, frame);
   hall.box(-33.141, 1.658, -180.81, 5.363, 2.595, 0.031, white);
   for (const v of [-182.925, -186.048, -189.171]) desk(hall, -24.22, v, 2.318);
-  partition(hall, [-47.027, -187.051], [-41.307, -192.919], 3.631, 0xba9873);
-  for (const [x, z] of [
-    [-34.61, -189.146],
-    [-38.058, -192.312],
-    [-41.506, -195.478],
-    [-36.809, -199.214],
-  ])
-    desk(hall, x, z, 2.826, -0.754);
+  for (const v of [-26.32, -30.56, -34.78, -39.124]) {
+    const [x, z] = courtPoint(40.96, v);
+    desk(hall, x, z, 2.826, -0.754 + side);
+  }
   const lights = hall.finish();
   lights.position.y = y;
   b.group.add(lights);
@@ -634,25 +632,19 @@ export function expansion(b, world) {
   ]) {
     if (z > -174.12) taskLight(b, -23.819, 5.128, z, 4.778);
     else taskLight(b, -23.601, 5.128, z, 6.734);
-    taskLight(b, -33.019, 5.128, z, 10.612);
+    if (z > -186.892) taskLight(b, -33.019, 5.128, z, 10.612);
   }
   for (const z of [-143.69, -148.441, -153.192, -157.943])
     taskLight(b, -23.097, 4.064, z, 7.738);
   b.box(-23.837, 1.763, -155.496, 0.709, 3.434, 0.32, 0x383637);
   b.walls.rect(-23.837, -155.496, 0.707, 0.321);
   b.sign(-23.839, 2.221, -155.317, 0.641, 0.298, 0, "PAC   ↑");
-  partition(b, [-36.142, -194.721], [-36.142, -187.401], 5.41, 0xc59a68);
-  partition(b, [-36.142, -187.401], [-33.201, -187.401], 5.411, 0xc59a68);
-  partition(b, [-36.142, -194.721], [-33.201, -194.721], 5.411, 0xc59a68);
   for (const z of [-151.017, -155.928]) desk(b, -30.781, z, 2.541);
   for (const z of [-188.067, -193.588, -199.109]) {
     b.box(-27.62, 2.581, z, 1.014, 4.998, 1.478, 0xc59250);
     b.walls.rect(-27.62, z, 1.014, 1.478);
   }
-  for (const x of [-40.183, -34.728]) {
-    for (const v of [-197.695, -200.483]) armchair(b, x, v, PI, 0xe9ad36);
-  }
-  partition(b, [-41.414, -204.325], [-34.21, -211.391], 5.294, 0xeeeae3);
+  partition(b, courtPoint(41.761, -39.19), [-34.21, -211.391], 5.185, 0xeeeae3);
   partition(b, [-31.303, -211.656], [-22.517, -211.656], 5.29, 0xdbb38e);
   b.box(-32.764, 4.107, -211.451, 3.412, 2.329, 0.271, chalk);
   b.sign(-32.748, 3.073, -211.194, 2.281, 0.302, 0, "CLIMBING WALL");

@@ -5,18 +5,20 @@ import { e6Doors, e6Point, e6Levels } from "./woodbridge-floor.js";
 import { towerY } from "./skywalk-floor.js";
 import { station, rotation, levels } from "./engineering-floor.js";
 import { ground as libraryDeck } from "./library-floor.js";
-import { union, mainLevel, flex } from "./student-floor.js";
+import { union, mainLevel, flex, studentDoors } from "./student-floor.js";
+import { courtPoint, pacFrame } from "./pac.js";
 import { fed, fedDoors } from "./federation-floor.js";
 import { outlets, storefronts } from "./directory.js";
 // Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
 const lazeez = shopFront("LZ");
+const pac = studentDoors.find((door) => door.name === "PAC");
 export const places = [
   ["DC", "Davis Centre", 237.4, -108.95, Math.PI / 2, "Davis Centre Library"],
   ["MC", "Mathematics & Computer", 63.45, -58.46, 0, "MC third floor"],
   ["C2", "Chemistry 2", 144.617, -86.731, Math.PI, "Chemistry 2"],
   ["M3", "Mathematics 3", 94, -196.6, 0, "M3 second floor"],
   ["SLC", "Student Life Centre", -23.67, -106.5, 0, "Student Life Centre"],
-  ["PAC", "Physical Activities Complex", -89.15, -158.69, 0.817],
+  ["PAC", "Physical Activities Complex", pac.x, pac.z, pac.angle, "PAC East"],
   [
     "QNC",
     "Quantum Nano Centre",
@@ -28,8 +30,22 @@ export const places = [
   ["LIB", "Dana Porter Library", 60.071, 208.117, 0, "Dana Porter Library"],
   ["B2", "Biology 2", -27.79, 28.362, -Math.PI / 2, "Biology 2"],
   ["STC", "Science Teaching Complex", -28.23, 47.954, -Math.PI / 2],
-  ["ESC", "Earth Sciences & Chemistry", 96.58, -11.235, -Math.PI / 2, "Earth Sciences & Chemistry"],
-  ["EIT", "Earth Sciences Museum", 171.22, -14.207, Math.PI, "Earth Sciences Museum"],
+  [
+    "ESC",
+    "Earth Sciences & Chemistry",
+    96.58,
+    -11.235,
+    -Math.PI / 2,
+    "Earth Sciences & Chemistry",
+  ],
+  [
+    "EIT",
+    "Earth Sciences Museum",
+    171.22,
+    -14.207,
+    Math.PI,
+    "Earth Sciences Museum",
+  ],
   ["E3", "Engineering 3", 304.524, 39.368, Math.PI / 2, "E3 · Ring Road lobby"],
   ["BR", "Engineering 5 Bridge", 323.0, 28.6, 0.34],
   [
@@ -119,6 +135,9 @@ byId.DC.walkIn = [233.2, -108.95];
 byId.FED.walkIn = fed.point(25.864, -2.641);
 byId.AHS.walkIn = [-22.54, -354.09];
 byId.SLC.walkIn = [-23.67, -111];
+byId.PAC.walkIn = courtPoint(49.029, -27.875);
+byId.PAC.walkHeight = mainLevel;
+byId.PAC.walkAngle = pacFrame.angle + Math.PI / 2;
 byId.SLC.walkHeight = mainLevel;
 byId.SLCB = {
   ...byId.SLC,
@@ -172,7 +191,7 @@ export function arrival(place, exit = false) {
       LIB: [20.884, -0.127, 0],
       PSE: [18.2, -0.231],
       SLC: [18, -0.172, 0.317],
-      PAC: [17, -0.236, 0.288],
+      PAC: [11.53, -0.121],
       M3: [38, -0.204, -0.882],
       LZ: [13.316, -0.085],
       PH: [13.188, -0.132, 0.795 + 0.212],

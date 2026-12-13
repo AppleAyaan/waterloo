@@ -12,6 +12,7 @@ const finishes = {
   // the service lane have a much warmer reflective coating.
   "Davis gallery vision": [0x6e9cad, 0.114, 0.533, 1.06],
   "Davis study vision": [0xbfa483, 0.132, 0.686, 1.31],
+  "PAC cardio lights": [0x8cc3bd, 0.108, 0.497, 1.084],
   "Porter clear lights": [0x8baeba, 0.121, 0.53, 1.13],
 };
 export const visionNames = Object.keys(finishes);

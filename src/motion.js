@@ -10,7 +10,8 @@ import { courtSurface } from "./science-court-floor.js";
 import { inScienceArea, scienceY } from "./science-floor.js";
 import { inFedBounds, fedHeight } from "./federation-floor.js";
 import { healthHeight } from "./health-floor.js";
-import { courtHeight } from "./pac.js";
+import { pacGrade } from "./pac-grounds.js";
+import { pacLevel } from "./pac-entry.js";
 import { stationHeight } from "./island.js";
 import { engineeringHeight } from "./engineering.js";
 import { earthLevel } from "./earth-floor.js";
@@ -431,8 +432,12 @@ export function groundY(x, z, height = 0) {
   if (grade !== undefined) return grade;
   const deck = deckHeight(x, z);
   if (deck !== undefined) return deck;
+  const east = pacLevel(x, z, height);
+  if (east !== undefined) return east;
   const sl = studentLevel(x, z, height);
   if (sl !== undefined) return sl;
+  const pac = pacGrade(x, z);
+  if (pac !== undefined) return pac;
   const mc = mathUpperHeight(x, z, height);
   if (mc !== undefined) return mc;
   const q = qHeight(x, z, height);
@@ -443,7 +448,6 @@ export function groundY(x, z, height = 0) {
   if (inFedBounds(x, z)) return fedHeight(x, z);
   if (x >= -38.2 && x < 54 && z > -358.09 && z < -298.7)
     return healthHeight(x, z);
-  if (x < -73 && x > -124 && z < -129 && z > -175) return courtHeight(x, z);
   if (x >= 28 && x < 87 && z < -56.78 && z > -147)
     return mathHeight(x, z, height);
   const dc = davisSurface(x, z, height);

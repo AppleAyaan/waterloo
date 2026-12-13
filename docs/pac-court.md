@@ -1,0 +1,20 @@
+# Carl Totzke Court and the small gym
+
+## Layout
+
+[Waterloo Athletics](https://athletics.uwaterloo.ca/sports/2018/12/10/pac-gyms.aspx) identifies both gyms and the [replacement sports floor](https://athletics.uwaterloo.ca/news/2020/11/5/New_PACFloor_CarlTotzke.aspx). The [exam seating drawing](https://uwaterloo.ca/the-centre/sites/default/files/uploads/documents/pac-layout-1.pdf), [CS 136 plan](https://student.cs.uwaterloo.ca/~cs136/PACLargeGym.pdf) and [exam orientation conventions](https://uwaterloo.ca/odyssey/instruct/exams/layout-conventions) establish the four diagonal banks and the opening across the short end of the main gym. The event drawings show the bleachers retracted. The game shows their basketball configuration.
+
+Coordinates follow the [PAC exterior](pac-exterior.md). The court runs along v, centred at (2.43, −0.235). The main entrance step count puts the playing surface 1.012 m above the parking pavement. A fit of the [pool-end photograph](https://athletics.uwaterloo.ca/images/2021/12/6/20211017_325.jpg) to the painted corners places the gallery about 6.38 m above the maple. The model uses 6.298 m, following the adjoining roof and floor elevations. The small gym runs across u rather than along v. The lanterns over the corners terminate inside the exterior walls to keep the two raked end ceilings clear.
+
+## Visual checks
+
+- [Entry footage at 3m55s](https://www.youtube.com/watch?v=81DwIO5neBU&t=235s) shows the black heads over the ground doors, a red exit light, an electronic clock and the concrete surround to the upper window. [The reverse view from the seats](https://www.youtube.com/watch?v=T4kjtG_P8wU&t=129s) fixes East and South in relation to the announcer's position and team benches.
+- [The Athletics centre-court view](https://athletics.uwaterloo.ca/sports/2018/12/10/pac-gyms.aspx) shows 13 rows of moulded seats with two gold bands. The four blocks contain approximately 10, 16, 16 and 10 seats per row. The opposite bank has continuous benches, four aisles and a central commentary position. [The rolling end goals and pool-side bridge](https://www.youtube.com/watch?v=g3ljZafr3FE&t=25s) distinguish the opaque lower facing, glass rail and checkerboard absorption panels.
+- [Cross-court use](https://www.youtube.com/watch?v=JWuwKJICQkI&t=48s) and [the badminton setup](https://athletics.uwaterloo.ca/news/2022/3/3/2022-oua-badminton-championship-info.aspx) show how the overhead frames fold and where the speaker rows hang. [The raised division](https://www.youtube.com/watch?v=dGnfSPTecNM&t=149s) and [the close view of the small gym](https://uwimprint.ca/wp-content/uploads/2025/05/img-20250510-wa0007.jpg) show the pitched trusses, twin luminaires and two tiers of title pennants. The model uses the open configuration, with 24 upper pennants, 12 lower pennants and two flags.
+- The [floor film](https://www.youtube.com/watch?v=cfVhBCdlGog&t=54s) and [court rules](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-v10a.pdf#page=7) guide the 28 × 15 m court, 6.75 m arcs and rims at 3.05 m. Original shield, lettering and dedication artwork sit in the same finish as the varnish. The reflections project the ceiling light positions onto the wood.
+
+## Scope and checks
+
+These are measured fits to public photographs, video and event drawings. The exact jamb depths, individual trophy inscriptions, seat pitch, service cupboards, auxiliary lines, rig attachment points and lamp output are approximate. The electronic displays show a fixed pregame state. The upper doors beyond the public seating and equipment stores are closed.
+
+The court streams as one separate Blender export. The four public door banks, seat levels and collisions are available before its artwork loads. The checks in `test/pac-court.test.js` trace the twelve lower pair openings and gallery panes, walk the seven aisles to the bridge, compare all 176 aisle-end seat positions against the mesh and check travel under the raised divider. The exterior tests cover the fitness-centre apertures and surrounding approaches. No source images, recordings or exam drawings ship in the game.

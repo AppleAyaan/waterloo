@@ -62,7 +62,7 @@ export function beginReach(p, reader) {
     return false;
   const { nx, nz } = reader;
   const angle = Math.atan2(-nx, -nz);
-  const side = reader.machine ? 0.164 : 0.188;
+  const side = reader.offset ?? (reader.machine ? 0.164 : 0.188);
   const dist = reader.collect ? 0.575 : reader.machine ? 0.535 : 0.537;
   p.tap = {
     reader,

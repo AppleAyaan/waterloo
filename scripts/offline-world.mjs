@@ -46,6 +46,7 @@ export async function offlineWorld({
     const { installDavisLift } = await import("../src/davis-lift.js");
     const { installLibrary } = await import("../src/library.js");
     const { installStudent } = await import("../src/student-centre.js");
+    const { installPAC } = await import("../src/pac-hall.js");
     const { installDoors } = await import("../src/doors.js");
     const file = new URL("../public/campus.json", import.meta.url);
     const world = outdoors(campusPlan(JSON.parse(readFileSync(file))));
@@ -53,6 +54,7 @@ export async function offlineWorld({
     const library = installLibrary(world);
     const davisLift = installDavisLift(world);
     installStudent(world);
+    world.athletics = installPAC(world);
     const doors = installDoors(world);
     if (withBuildings || withCars) {
       const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
@@ -99,6 +101,22 @@ export async function offlineWorld({
         : Array.isArray(withBuildings)
           ? Object.fromEntries(withBuildings.map((id) => [id, models[id]]))
           : models;
+      if (subset.PAC) {
+        const { pacMillwork } = await import("../src/pac-service.js");
+        const shop = await loader.loadAsync(
+          "/art/" + pacMillwork.file + ".glb",
+        );
+        world.group.add(pacMillwork.install(shop.scene));
+        const { arenaDetail } = await import("../src/pac-court.js");
+        const gym = await loader.loadAsync("/art/" + arenaDetail.file + ".glb");
+        const court = arenaDetail.install(gym.scene);
+        // The high bays and seating absorb light even though they do not
+        // cast into the moving daylight shadow map on the device.
+        court.traverse((o) => {
+          if (o.isMesh && !o.material.transparent) o.castShadow = true;
+        });
+        world.group.add(court);
+      }
       if (subset.DC) {
         const { barDetail } = await import("../src/davis-counter.js");
         const bar = await loader.loadAsync("/art/" + barDetail.file + ".glb");

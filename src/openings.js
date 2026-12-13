@@ -17,6 +17,7 @@ import { healthDoors } from "./health-floor.js";
 import { dcDoors } from "./davis-floor.js";
 import { linkDoors } from "./math-link.js";
 import { mcDoors, baseDoors } from "./mc-floor.js";
+import { arenaGates } from "./pac-court-floor.js";
 import { studentDoors } from "./student-floor.js";
 export const openings = [
   ...shopDoors,
@@ -33,6 +34,7 @@ export const openings = [
   ...earthDoors,
   ...gates,
   ...studentDoors,
+  ...arenaGates.filter((d) => d.portal === "East"),
   ...mcDoors,
   ...linkDoors,
   ...baseDoors,

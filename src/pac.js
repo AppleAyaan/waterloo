@@ -1,35 +1,47 @@
-// The original gym's grid is rotated relative to the SLC and the rest of campus.
-// Both high doors share the broad landing above the parking court.
-const a = Math.atan2(0.684, 0.729),
-  c = Math.cos(a),
-  s = Math.sin(a);
-export const courtPoint = (u, v) => [-97 + u * c - v * s, -206 + u * s + v * c];
-const ramp = (u) => Math.max(0, Math.min(u, 1));
-export function courtHeight(x, z) {
-  const u = (x + 97) * c + (z + 206) * s,
-    v = (z + 206) * c - (x + 97) * s;
-  if (u < 21.08 || v < 25.6 || u > 53.57 || v > 51.92) return 0;
-  if (u > 47.12 && v > 47.22) return 0;
-  const h = 1.419;
-  if (u > 47.12) return h * ramp((53.57 - u) / 6.45);
-  if (v > 47.22) return h * ramp((51.92 - v) / 4.7);
-  if (u < 28.72) return h * (1 + ramp((42.088 - v) / 3.402));
-  if (v < 32.24) return h * (1 + ramp((43.707 - u) / 3.537));
-  return h;
-}
+import { axes } from "./plan.js";
+
+// PAC's pool, main court and Red South stairs follow a diagonal grid.
+// The stepped edges are the exterior faces of the Blender model, including
+// the recess at Blue North and the setback between the two south doors.
+export const pacFrame = axes(-97, -206, -0.754);
+export const courtPoint = pacFrame.point;
 export function pacWalls(walls) {
-  const rail = (...points) =>
+  const run = (...points) =>
     walls.poly(points.map(([u, v]) => courtPoint(u, v)));
-  rail([21.1, 40.3], [21.1, 51.95]);
-  rail([47.15, 51.95], [47.15, 47.22], [53.57, 47.22]);
-  rail([43.8, 25.6], [47.2, 25.6], [53.57, 25.6]);
-  rail(
-    [28.72, 37.02],
-    [28.72, 42.12],
-    [43.77, 42.12],
-    [43.77, 32.24],
-    [38.14, 32.24],
+  run(
+    [-13.62, -75.18],
+    [17.98, -75.18],
+    [17.98, -35.51],
+    [29.025, -35.51],
+    [29.025, -32.794],
+    [37.86, -32.794],
+    [37.86, -32.48],
   );
-  rail([24.93, 38.36], [24.93, 42.24]);
-  rail([40.07, 29], [43.81, 29]);
+  // The main lobby connects directly to the SLC atrium beneath its gallery.
+  run(
+    [37.86, -20.39],
+    [37.86, -19.95],
+    [48.65, -19.95],
+    [48.65, 22.428],
+    [38.222, 22.428],
+    [38.222, 22.953],
+    [38.222, 25.201],
+    [38.222, 36.51],
+    [21, 36.51],
+    [21, 39.811],
+    [-16, 39.811],
+    [-16, 36.51],
+    [-34.06, 36.51],
+    [-34.06, 19.04],
+    [-32.2, 19.04],
+    [-32.2, -18.03],
+    [-34.06, -18.03],
+    [-34.06, -35.51],
+    [-25.505, -35.51],
+    [-25.505, -34.51],
+    [-19.694, -34.51],
+    [-19.694, -35.51],
+    [-13.62, -35.51],
+    [-13.62, -75.18],
+  );
 }

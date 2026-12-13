@@ -4,6 +4,8 @@ import { scienceEntrance } from "./science-entrances";
 import { studentEntrance } from "./student-entrances";
 import { tunnelPair } from "./mc-tunnel-door";
 import { theatreDoors } from "./davis-lecture-doors";
+import { arenaGates } from "./pac-court-floor.js";
+import { pacEntrance } from "./pac-doors";
 import { driveDoors } from "./door-motion.js";
 import { collectDoors } from "./door-batches";
 import * as T from "three";
@@ -17,6 +19,21 @@ import { shopEntrance } from "./shop-entrances";
 
 export function installDoors(world) {
   const frames = [];
+  // Public entry is via PAC East. The other corners are exit-only
+  // vestibules. Keep the fitted pairs in the jamb at those landings.
+  for (const d of arenaGates) {
+    if (d.portal === "East") continue;
+    const pivot = new T.Group();
+    pivot.position.set(d.x, d.y, d.z);
+    pivot.rotation.y = d.angle;
+    pacEntrance(pivot, d);
+    frames.push({ pivot, d, leaves: [] });
+    const at = (u) => [
+      d.x + u * Math.cos(d.angle),
+      d.z - u * Math.sin(d.angle),
+    ];
+    world.walls.between(-0.1, 2.94).add(at(-2.667), at(2.667));
+  }
   const shopGlass = t.atrium.clone();
   shopGlass.opacity = 0.435;
   shopGlass.depthWrite = false;
@@ -41,6 +58,10 @@ export function installDoors(world) {
     }
     if (["STC", "B2", "QNC"].includes(d.building)) {
       frames.push({ pivot, leaves: scienceEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "PAC") {
+      frames.push({ pivot, leaves: pacEntrance(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "SLC") {
