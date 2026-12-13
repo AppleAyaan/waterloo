@@ -48,6 +48,7 @@ import { laneCut } from "./service-grade";
 import { distanceBatches } from "./detail";
 import { fixedBounds } from "./static-bounds";
 import { hillCut, westGrade } from "./porter-grade";
+import { westPath } from "./seagram-west.js";
 import { parkReplaces } from "./ion-park.js";
 import { pacGrade, pacGrounds,pacCut,pacPath,pacLot } from "./pac-grounds.js";
 import { gatheringGrounds, gatheringPath } from "./gathering.js";
@@ -139,7 +140,7 @@ function road(ribbons, p, t) {
   for (let i = 1; i < p.length; i++) {
     if (onRingRoad(t, p, i) || pacPath(t, p, i) || parkReplaces(t, p, i))
       continue;
-    if (uwpPath(t, p, i)) continue;
+    if (uwpPath(t, p, i) || westPath(t, p, i)) continue;
     // Replace the walks behind 158 University, including both south stairs.
     if ((t==="footway" && p[0][0]===601.39 && i>1) ||
         (t==="footway" && p[0][0]===592.99) ||
@@ -548,6 +549,7 @@ export function outdoors(data) {
   northTerrain(b, tx);
   northArc(b, data);
   for (const p of data.lots) {
+    if (p[0][0] === 359.29 || p[0][0] === 339.45 || p[0][0] === 149.02) continue;
     if (wcriLots(p) || iconLots(p) || residenceLots(p)) continue;
     if (!uwpLot(p) && p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(b, p, 0.006, tx.road);
   }

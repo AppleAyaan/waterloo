@@ -1,3 +1,6 @@
+import { hPoint } from "./h-grade.js";
+import { southGrade } from "./south-grade.js";
+import { axlePlane } from "./parking-grade.js";
 import { seagramPoint } from "./seagram-east.js";
 
 // Sparse rows from the spring aerial, in the Seagram street frame.
@@ -125,4 +128,72 @@ export function fieldHouseBays() {
   ])
     sets[m].push([u, v, a, 0.964, carPaint[paint], 0.049]);
   return sets;
+}
+
+// Stalls next to Seagram on the campus side of the rail line. Occupancy
+// is concentrated near University, with much lighter use by the creek.
+// The central cross aisles, new residence and work trailers stay clear.
+export function campusLotBays() {
+  const rows = [[], []];
+  function bank(u, v, step, skew, start, side, marks) {
+    const d = 2.67 * side;
+    for (const [i, ch] of [...marks].entries()) {
+      if (ch === ".") continue;
+      const paint = "1234567".includes(ch)
+        ? Number(ch)
+        : -("abcdefg".indexOf(ch) + 1);
+      const shift = (i + start + 0.5) * step;
+      const [x, z] = hPoint(u + shift - skew * d, v + skew * shift + d);
+      const angle =
+        Math.atan2(13.01, 13.44) - Math.atan(skew) + (paint < 0 ? Math.PI : 0);
+      const { slope, height } = axlePlane(
+        x,
+        z,
+        angle,
+        (x, z) => southGrade(x, z) ?? 0,
+      );
+      const finish = carPaint[Math.abs(paint)];
+      const size = Math.abs(paint) === 3 || Math.abs(paint) === 6 ? 1 : 0;
+      rows[size].push([x, z, angle, 0.96, finish, height + 0.033, slope]);
+    }
+  }
+  function c(u, v, start, side, marks) {
+    bank(u, v, 2.713, 0.0221, start, side, marks);
+  }
+  function a(u, v, start, side, marks, step = 2.609) {
+    bank(u, v, step, 0.022, start, side, marks);
+  }
+  // C, from the mature trees on University to the trail by Laurel Creek.
+  c(-123.98, 100.111, 0, 1, "52a.6e3..1");
+  c(-123.98, 100.111, 39, 1, "23.1b.7f2c1.42.a3e.5a..f152b");
+  c(-119.239, 119.614, 0, -1, "b156.3a1.7.5");
+  c(-119.239, 119.614, 36, -1, "4.72a.f1...c1.2g.62e5a.6cb");
+  c(-119.239, 119.614, 0, 1, ".216d..a");
+  c(-119.239, 119.614, 41, 1, ".2.b53..2da17e.615.a2");
+  c(-119.596, 137.214, 2, -1, "b.3..1");
+  c(-119.596, 137.214, 43, -1, "7.2...1.5b.6a3");
+  c(-119.596, 137.214, 47, 1, ".3b..16..a4");
+  c(-120.028, 154.708, 47, -1, "1f.2d..1.");
+  c(-120.028, 154.708, 53, 1, ".e2a");
+  c(-113.349, 171.797, 1, -1, "2");
+  c(-113.349, 171.797, 41, -1, "..e.2....13a");
+  c(-87.58, 204.27, 43, 1, ".2");
+  c(-71.772, 221.457, 33, -1, ".6..b1e");
+  c(-50.709, 239.777, 14, -1, ".7");
+  // A, starting with the two short banks beside the offices.
+  a(156.715, 143.023, 0, 1, "a2b.e1.c2.615.1", 2.624);
+  a(156.317, 161.813, 0, -1, "2a1..5.1b3e.2a1", 2.616);
+  a(156.317, 161.813, 2, 1, ".1..6..2..3b.1", 2.616);
+  a(142.914, 192.789, 1, 1, ".4b.3e5a1..6.1.2.1b5a.3..1");
+  a(143.737, 211.102, 0, -1, "3a2.e41b.6c.5.12a.e.316", 2.608);
+  a(143.737, 211.102, 0, 1, ".a2e.1b2..6..2d.1g..b", 2.608);
+  a(137.706, 228.458, 0, -1, ".1.6a2...e15b..2.36..a");
+  a(137.706, 228.458, 0, 1, "b2a..e.3.2..6a.1");
+  a(210.937, 229.867, 6, -1, "e..1", 2.611);
+  a(127.047, 244.777, 0, -1, "1f..b3.2a", 2.613);
+  a(127.047, 244.777, 0, 1, "3..b.2", 2.613);
+  a(127.004, 265.893, 0, -1, "d2.1......6", 2.714);
+  a(127.004, 265.893, 0, 1, ".2b", 2.714);
+  a(201.681, 267.597, 8, 1, "1", 2.717);
+  return rows;
 }

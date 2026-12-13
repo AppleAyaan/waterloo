@@ -1,3 +1,5 @@
+import { driveWest, westName } from "./seagram-west.js";
+
 // West cut of the station approach at x = 539. Z, Y in campus metres.
 // The crossing's local zero is about 3.52 m below the campus datum.
 // Both walks tie to the existing flat lawn at the ends of this row.
@@ -65,6 +67,7 @@ export function seagramPoint(u, v) {
 // The club and stadium lots replace every old roadside tree, including
 // trees that otherwise appear in the stalls as adjacent tiles load.
 export function seagramPlanting(x, z) {
+  if (x < 572) return driveWest(x, z);
   if (x < 572 || x > 1091 || z < 380 || z > 650) return false;
   const u = (x - 600) * c - (z - 507.92) * s,
     v = (x - 600) * s + (z - 507.92) * c;
@@ -76,6 +79,7 @@ export function seagramPlanting(x, z) {
 }
 
 export function seagramName(x, z) {
+  if (x < 572) return westName(x, z);
   if (x < 572 || x > 1080 || z < 389 || z > 578) return;
   const u = (x - 600) * c - (z - 507.92) * s,
     v = (x - 600) * s + (z - 507.92) * c;
