@@ -63,12 +63,14 @@ test("STC stairs, mezzanine lobbies and both bridges form a continuous three-flo
 });
 test("B2 ground passage, beneath QNC and NH, remains independent of the bridges", () => {
   roundTrip([
-    [-33, 28.32],
-    [38.101, 28.32],
+    [-33, 27.372],
+    [38.101, 27.372],
     [38.101, 47.785],
   ]);
   roundTrip([
-    [38.151, 15],
+    [41.657, 15],
+    [41.657, 19.093],
+    [38.151, 19.093],
     [38.151, 46.991],
   ]);
   roundTrip([

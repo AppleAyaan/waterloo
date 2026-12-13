@@ -103,7 +103,7 @@ function lecture(pivot, d) {
 // The door into Biology has broader lights and a narrower sidelight
 // on each jamb. The caution label is on the left viewed from STC.
 function passage(pivot, d) {
-  const biology = d.building === "B2";
+  const biology = d.building === "B2" || d.building === "B1";
   const frame = new Build(Infinity);
   const high = 2.14,
     paint = biology ? 0xa4a59f : 0xc3c6c3;
@@ -112,7 +112,7 @@ function passage(pivot, d) {
     crown: biology ? 2.49 : 2.59,
     colour: 0xb5b6af,
     backing: 0xcdcdc6,
-    sidelights: biology,
+    sidelights: biology && d.width - d.clear > 0.227,
     glass: t.insideGlass,
   });
   pivot.add(frame.finish());
@@ -265,12 +265,45 @@ function glazed(pivot, d) {
   });
 }
 
+// B2 350 has narrow, solid yellow leaves inside dark steel reveals.
+function seminar(pivot, d) {
+  const frame = new Build(Infinity);
+  insetFrame(frame, d, {
+    high: 2.156,
+    crown: 2.491,
+    colour: 0x333030,
+    backing: 0xd2cdbd,
+  });
+  pivot.add(frame.finish());
+  return hingedLeaves(pivot, d, d, (side, w) => {
+    const b = new Build(Infinity);
+    b.box(
+      (-side * w) / 2,
+      1.082,
+      0,
+      w - 0.009,
+      2.132,
+      0.045,
+      0xe3b268,
+      0,
+      0,
+      0,
+      t.painted,
+    );
+    for (const s of [-1, 1]) {
+      const x = -side * (w - 0.094);
+      b.box(x, 1.017, s * 0.039, 0.072, 0.123, 0.047, 0xbec1c1);
+      b.box(x + side * 0.042, 1.037, s * 0.076, 0.146, 0.031, 0.032, 0x545660);
+    }
+    hinges(b, side, 1, 0.017, 2.141, 0x7f8584);
+    return b.finish();
+  });
+}
+
 export function scienceEntrance(pivot, d) {
+  if (d.kind === "seminar") return seminar(pivot, d);
   if (d.kind === "lecture") return lecture(pivot, d);
-  if (
-    (d.building === "B2" && d.z === 42.944) ||
-    (d.building === "STC" && d.y > 2)
-  )
+  if (d.kind === "passage" || (d.building === "STC" && d.y > 2))
     return passage(pivot, d);
   return glazed(pivot, d);
 }

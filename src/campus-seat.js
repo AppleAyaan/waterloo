@@ -2,6 +2,7 @@ import { pavilionSeatNear } from "./gathering.js";
 import { couttsSeatNear } from "./coutts-floor.js";
 import { arenaSeatNear } from "./pac-court-floor.js";
 import { poolSeatNear } from "./pac-pool-floor.js";
+import { scienceSeatNear } from "./science-seats.js";
 import { delta } from "./motion.js";
 
 function blend(f) {
@@ -25,6 +26,7 @@ export function seatNear(p) {
     pavilionSeatNear(p.x, p.z, p.y) ??
     arenaSeatNear(p.x, p.z, p.y) ??
     poolSeatNear(p.x, p.z, p.y) ??
+    scienceSeatNear(p.x, p.z, p.y) ??
     couttsSeatNear(p.x, p.z, p.y)
   );
 }
