@@ -5,6 +5,8 @@ import { ev1Level } from "./ev1-floor.js";
 import { ev2Level } from "./ev2-floor.js";
 import { ev3Level } from "./environment-three-floor.js";
 import { eastGrade } from "./east-grade.js";
+import { pasLevel } from "./pas-floor.js";
+import { pasGrade } from "./pas-grade.js";
 import { modernLevel } from "./modern-floor.js";
 import { modernGrade } from "./modern-grade.js";
 import { couttsLevel } from "./coutts-floor.js";
@@ -700,6 +702,8 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  const pas = pasLevel(x, z, height) ?? pasGrade(x, z, height);
+  if (pas !== undefined) return pas;
   const pollock = cphLevel(x, z, height);
   if (pollock !== undefined) return pollock;
   const wright = dweLevel(x, z, height);
