@@ -2,7 +2,7 @@ import { validLook } from "./appearance.js";
 import { cityExtent } from "./city-extent.js";
 // A private room is addressed by an unlisted 128-bit invite. The public room
 // is split into numbered shards. The server assigns the slot. Players choose
-// a display name: letters, digits, spaces and . _ ' - only. No chat or accounts.
+// a display name: letters, digits, spaces and . _ ' - only.
 export const roomKey = /^[0-9a-f]{32}$/;
 export const publicKey = /^public-([0-9]|[1-5][0-9]|6[0-3])$/;
 export const publicRoom = (shard) => "public-" + shard;
@@ -10,6 +10,27 @@ export const roomCapacity = (key) => (publicKey.test(key) ? 100 : 8);
 export const sightRange = 90;
 export const crowdLimit = 24;
 export const relayTick = 50;
+export const chatLimit = 140;
+export function cleanChat(value) {
+  const text = Array.from(
+    String(value ?? "")
+      .normalize("NFC")
+      .replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cn}]/gu, "")
+      .replace(/\s+/g, " ")
+      .trim(),
+  );
+  return text.slice(0, chatLimit).join("").trim();
+}
+export function validChat(event) {
+  return (
+    Array.isArray(event) &&
+    event.length === 2 &&
+    event[0] === "chat" &&
+    typeof event[1] === "string" &&
+    event[1].length <= chatLimit * 2 &&
+    !!cleanChat(event[1])
+  );
+}
 export const playerNames = [
   "Maple",
   "Spruce",

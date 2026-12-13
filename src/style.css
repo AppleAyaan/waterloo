@@ -772,3 +772,70 @@ body {
   border: 1px solid #ffffff20;
   user-select: text;
 }
+
+#chat {
+  position: absolute;
+  left: 24px;
+  bottom: calc(58px + clamp(138px, 13.7vw, 209px));
+  width: min(380px, calc(100vw - 48px));
+  transition: opacity 0.6s;
+}
+#chat.quiet {
+  opacity: 0;
+}
+#chat ol {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+#chat .name {
+  margin-right: 6px;
+  font-weight: 650;
+  color: #76ffe5;
+}
+#chat .name.mine {
+  color: var(--gold);
+}
+.blurred {
+  filter: blur(6px);
+}
+#chat input {
+  pointer-events: auto;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #000c;
+  outline: none;
+  user-select: text;
+  touch-action: auto;
+  text-shadow: none;
+}
+@media (any-pointer: coarse), (max-width: 730px) {
+  #chat {
+    left: var(--left);
+    bottom: auto;
+    top: calc(var(--top) + 77px + clamp(84px, 22dvh, 108px));
+    width: min(62vw, 330px);
+    font-size: 13px;
+  }
+  #chat form {
+    position: fixed;
+    top: var(--top);
+    left: var(--left);
+    right: var(--right);
+  }
+  #chat input {
+    font-size: 16px;
+  }
+}
+@media (orientation: landscape) and (any-pointer: coarse),
+  (orientation: landscape) and (max-width: 730px) {
+  #chat {
+    top: calc(var(--top) + 12px + clamp(78px, 22dvh, 107px));
+  }
+}

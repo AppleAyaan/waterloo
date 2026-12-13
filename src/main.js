@@ -17,6 +17,7 @@ import { savedProfile, saveProfile } from "./appearance.js";
 import { accountSaver, loadAccount, signInUrl } from "./account.js";
 import { moveLength } from "./pose.js";
 import { startScreen } from "./start.js";
+import { chatBox } from "./chat.js";
 import { inDetailRange, mobileGraphics, surfaceScale } from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
@@ -194,6 +195,7 @@ let touchRun = false,
   audio,
   muted = true,
   timer,
+  talk,
   lastStep = 0;
 function notify(msg) {
   msg = msg.replaceAll(" · ", " ");
@@ -905,6 +907,7 @@ function controls() {
   $("sound").onclick = sound;
   $("pause").onclick = pause;
   $("mini").onclick = showMap;
+  $("talk").onclick = () => talk.open();
   $("strike").onpointerdown = (e) => {
     e.preventDefault();
     punch();
@@ -946,6 +949,11 @@ function controls() {
         break;
       case "KeyG":
         wave();
+        break;
+      case "KeyT":
+      case "Enter":
+        e.preventDefault();
+        talk.open();
         break;
       case "Space":
         e.preventDefault();
@@ -1317,6 +1325,7 @@ const controlList = {
     ["F", "Use, enter, exit"],
     ["R Click", "Punch"],
     ["G", "Wave"],
+    ["T", "Chat"],
     ["M", "Map"],
     ["Esc", "Pause"],
   ],
@@ -1799,7 +1808,17 @@ async function init() {
     () => active.walls,
     world.fleet,
     struck,
+    (name, text, mine) => talk.add(name, text, mine),
   );
+  talk = chatBox({
+    say: network.say,
+    crowd: network.crowd,
+    notify,
+    stop: () => {
+      keys.clear();
+      clearPads();
+    },
+  });
   $("party").onclick = pause;
   avatar = cast.make(p.appearance, true);
   studioCast = cast;

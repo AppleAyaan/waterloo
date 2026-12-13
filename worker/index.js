@@ -9,6 +9,8 @@ import {
   validSnapshot,
   validDoorRequest,
   validGesture,
+  validChat,
+  cleanChat,
   carOf,
   nearest,
   relayTick,
@@ -231,7 +233,10 @@ export class CampusRoom extends DurableObject {
     const now = Date.now();
     peer.credit = Math.min(20, peer.credit + (now - peer.time) * 0.018) - 1;
     peer.time = now;
-    if (typeof message !== "string" || message.length > 180) {
+    if (
+      typeof message !== "string" ||
+      message.length > (message.startsWith('["chat"') ? 600 : 180)
+    ) {
       ws.close(1008, "Invalid packet");
       return;
     }
@@ -253,6 +258,24 @@ export class CampusRoom extends DurableObject {
         const out = JSON.stringify(["gesture", [peer.id, hand]]);
         for (const [target] of this.watchers(ws, peer)) this.post(target, out);
       }
+      return;
+    }
+    if (validChat(state)) {
+      peer.words = Math.min(5, peer.words + (now - peer.spoke) / 2000);
+      peer.spoke = now;
+      if (peer.words < 1) return;
+      peer.words--;
+      const out = JSON.stringify([
+        "chat",
+        [peer.id, peer.name, cleanChat(state[1])],
+      ]);
+      const crowd = publicKey.test(this.key);
+      for (const [target, other] of this.clients)
+        if (
+          target !== ws &&
+          (!crowd || (peer.state && inSight(peer.state, other.state)))
+        )
+          this.post(target, out);
       return;
     }
     if (validDoorRequest(state, peer.state)) {
@@ -302,5 +325,7 @@ function client(id, state, name) {
     dirty: false,
     credit: 20,
     time: Date.now(),
+    words: 5,
+    spoke: Date.now(),
   };
 }

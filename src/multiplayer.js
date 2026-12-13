@@ -4,6 +4,7 @@ import { dyes } from "./appearance.js";
 import { canvas } from "./build";
 import { human } from "./people";
 import { Player, clamp, delta } from "./motion";
+import { censor, segments } from "./moderation.js";
 import {
   playerName,
   cleanName,
@@ -15,6 +16,7 @@ import {
   states,
   carOf,
   validSnapshot,
+  cleanChat,
 } from "./session";
 
 function nameTag(name) {
@@ -30,7 +32,29 @@ function nameTag(name) {
     g.fillStyle = "white";
     g.font = "800 35px Manrope,sans-serif";
     g.textBaseline = "middle";
-    g.fillText(name, 59, 33, 175);
+    const parts = segments(name).map((part) => ({
+      ...part,
+      width: g.measureText(part.text).width,
+    }));
+    const fit = Math.min(1, 175 / parts.reduce((sum, p) => sum + p.width, 0));
+    g.translate(59, 33);
+    g.scale(fit, 1);
+    let x = 0;
+    for (const part of parts) {
+      if (part.hidden) {
+        const small = document.createElement("canvas");
+        small.width = Math.ceil(part.width / 18);
+        small.height = 4;
+        const s = small.getContext("2d");
+        s.scale(1 / 18, 1 / 18);
+        s.font = g.font;
+        s.fillStyle = "white";
+        s.textBaseline = "middle";
+        s.fillText(part.text, 0, 35);
+        g.drawImage(small, x, -36, small.width * 18, 72);
+      } else g.fillText(part.text, x, 0);
+      x += part.width;
+    }
   });
   map.colorSpace = SRGBColorSpace;
   const label = new Sprite(new SpriteMaterial({ map, depthWrite: false }));
@@ -49,6 +73,7 @@ export function multiplayer(
   walls,
   fleet,
   struck,
+  heard,
 ) {
   const pool = new Map(),
     peers = new Map(),
@@ -81,7 +106,8 @@ export function multiplayer(
       menu.textContent =
         summary +
         (peers.size
-          ? ". Nearby: " + [...peers.values()].map((p) => p.name).join(", ")
+          ? ". Nearby: " +
+            [...peers.values()].map((p) => censor(p.name)).join(", ")
           : "");
   }
   function remove(id) {
@@ -160,6 +186,19 @@ export function multiplayer(
     send(performance.now());
     socket.send(JSON.stringify(["gesture", hand]));
   }
+  function say(text) {
+    text = cleanChat(text);
+    if (
+      !text ||
+      slot < 0 ||
+      socket?.readyState !== 1 ||
+      socket.bufferedAmount > 8192
+    )
+      return false;
+    socket.send(JSON.stringify(["chat", text]));
+    heard(self, text, true);
+    return true;
+  }
   function connect() {
     status = retries ? "Reconnecting…" : "Connecting…";
     refresh();
@@ -188,6 +227,14 @@ export function multiplayer(
           )
         )
           peer.started = performance.now();
+        return;
+      }
+      if (id === "chat") {
+        if (!Array.isArray(data)) return;
+        const [who, name, text] = data;
+        const line = cleanChat(text);
+        if (line && who !== slot)
+          heard(cleanName(name) || playerName(who), line, false);
         return;
       }
       if (id === "open") {
@@ -251,7 +298,7 @@ export function multiplayer(
         const name = peers.get(id)?.name;
         remove(id);
         refresh();
-        if (!crowd() && name) notify(name + " left");
+        if (!crowd() && name) notify(censor(name) + " left");
         return;
       }
       if (!validSnapshot(data)) return;
@@ -266,7 +313,7 @@ export function multiplayer(
         };
         peers.set(id, peer);
         refresh();
-        if (!crowd()) notify(peer.name + " joined");
+        if (!crowd()) notify(censor(peer.name) + " joined");
       } else if (cleanName(time)) peer.name = cleanName(time);
       if (
         peer.zone !== data[0] ||
@@ -499,6 +546,8 @@ export function multiplayer(
     },
     menu,
     send,
+    say,
+    crowd,
     openDoor,
     gesture,
     clock: () => (slot < 0 ? null : (performance.now() + offset) / 1000),

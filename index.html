@@ -46,6 +46,11 @@
             <path d="M8 5v14M16 5v14" style="stroke-width: 4" />
           </svg>
         </button>
+        <button id="talk" aria-label="Chat">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 5h16v11H9l-5 4Z" />
+          </svg>
+        </button>
         <span id="cash">$25.00</span>
       </div>
       <button hidden id="party" aria-label="Room"></button>
@@ -76,6 +81,17 @@
       <output id="speed" hidden></output>
       <button id="run">Run</button>
       <div id="toast" role="status"></div>
+      <div id="chat" class="quiet">
+        <ol aria-live="polite"></ol>
+        <form hidden>
+          <input
+            aria-label="Chat message"
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="send"
+          />
+        </form>
+      </div>
       <div id="ride-action" hidden><kbd>F</kbd><span></span></div>
       <div id="target" hidden></div>
       <a

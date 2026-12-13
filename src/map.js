@@ -1,4 +1,5 @@
 import "./atlas.css";
+import { censor } from "./moderation.js";
 import { parkChart } from "./waterloo-park.js";
 import { parkStops } from "./map-view.js";
 import { openAtlas, atlasLabels } from "./large-map.js";
@@ -142,7 +143,7 @@ export function maps(
     for (const friend of peers.values()) {
       const point = friend.zone === "world" ? friend : byId[friend.zone];
       if (point)
-        marker(point, mini ? "◆" : friend.name, "#57ede2", mini ? 24 : 22);
+        marker(point, mini ? "◆" : censor(friend.name), "#57ede2", mini ? 24 : 22);
     }
     const here = interior || player;
     g.translate(here.x, here.z);

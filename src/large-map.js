@@ -1,3 +1,4 @@
+import { censor } from "./moderation.js";
 import { atlasTiles } from "./atlas-tiles.js";
 import { districts, mapView, mapGestures } from "./map-view.js";
 import { distance, scooters } from "./places.js";
@@ -375,7 +376,7 @@ export function atlasLabels(
     }
   for (const friend of peers.values()) {
     const point = friend.zone === "world" ? friend : byId[friend.zone];
-    if (point) label({ x: point.x, z: point.z }, friend.name, "#76ffe5");
+    if (point) label({ x: point.x, z: point.z }, censor(friend.name), "#76ffe5");
   }
   const [x, z] = screen(here);
   if (onScreen([x, z])) {
