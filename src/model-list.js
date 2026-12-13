@@ -47,6 +47,7 @@ export const models = {
   LesterTowers: [849, 231],
   LindenVillage: [800, 203],
   CPH: [335, 176],
+  HH: [24, 378],
   DWE: [272, 260],
   ION: [316.6, -120.01],
   "ION-Park": [588.44119, 560.86139],

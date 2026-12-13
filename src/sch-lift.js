@@ -1,4 +1,5 @@
 import { Build, textures } from "./build.js";
+import { hageyLevels } from "./hagey-floor.js";
 import { cphLevels } from "./cph-floor.js";
 import { dweLevels } from "./dwe-floor.js";
 import { tcLevels } from "./tatham-floor.js";
@@ -79,6 +80,18 @@ export function installSouthLift(world) {
     z: 307.507,
     levels: schLevels,
     names: ["B1 · Arts tunnel", "1 · W Store", "2 · South Side Marketplace"],
+  });
+}
+
+export function installHageyLift(world) {
+  return installLift(world, {
+    title: "Hagey Hall",
+    label: "HH lift · Hub",
+    x: 18.55,
+    z: 382.298,
+    levels: hageyLevels,
+    names: ["1 · Hub", "2 · Theatre balcony", "3 · Faculty offices"],
+    indicators: ["1", "2", "3"],
   });
 }
 

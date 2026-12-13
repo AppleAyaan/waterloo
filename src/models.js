@@ -350,6 +350,16 @@ export async function loadModels(
           o.material.color.setRGB(2.28, 2.41, 2.73);
         }
         if (name === "Brick") o.material = textures.brick;
+        if (name === "Hagey • clinker") {
+          o.material = textures.brick.clone();
+          o.material.color.setRGB(0.981, 0.781, 0.717);
+          o.material.normalScale.setScalar(0.309);
+        }
+        if (name === "Hagey • stage maple") {
+          o.material = textures.wood.clone();
+          o.material.color.setRGB(0.87, 0.61, 0.48);
+          o.material.normalScale.setScalar(0.124);
+        }
         if (code === "MC" && name === "Brick") {
           o.material = textures.brick.clone();
           o.material.normalScale.setScalar(0.256);

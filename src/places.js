@@ -101,7 +101,7 @@ export const places = [
   ["TC", "William M. Tatham Centre", 108.649, 313.435, Math.PI / 2, "TC · Main doors"],
   ["SCH", "South Campus Hall", 183.097, 322.864, 0, "SCH · Main doors"],
   ["V1", "Village 1", -391, -241.21, 0],
-  ["HH", "Hagey Hall", 17.884, 431.567, -0.039],
+  ["HH", "Hagey Hall", 13.56, 429.529, 0, "HH · Humanities Theatre"],
   ["CIF", "Columbia Icefield", -95, -546.38, 0],
   ["ML", "Modern Languages", -9, 276.22, 0],
   ["EC5", "East Campus 5", 478, -298.43, 0],
@@ -136,6 +136,8 @@ export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
 byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
+byId.HH.walkIn = [13.56, 425.248];
+byId.HH.walkHeight = 2.135;
 byId.CPH.walkIn = [337.806, 213.381];
 byId.CPH.walkHeight = -1.68;
 byId.DWE.walkIn = [194.586, 245.878];
@@ -276,7 +278,7 @@ export function arrival(place, exit = false) {
       EV2: [6.845, -0.15],
       EV3: [8.947, -0.185],
       SCH: [23.46, -0.165],
-      HH: [4.598, -0.068],
+      HH: [12.948, -0.119],
       CPH: [11.734, -0.164],
       DWE: [11.36, -0.078],
       E2: [12.36, -0.085],

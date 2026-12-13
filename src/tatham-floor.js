@@ -29,6 +29,7 @@ export const tcDoors = entries.map(([id, x, z, y, angle, width, use]) => ({
   room: use ? undefined : id,
   internal: use !== "exit",
   single: width < 1.575,
+  hardware: use === "tunnel" ? 0xa83b2a : undefined,
   kind: !use ? "tatham" : use === "fire" ? "link" : undefined,
   // Keep both ranks of open interview doors out of the common aisle.
   swing:

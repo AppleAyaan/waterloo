@@ -117,11 +117,11 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: engineeringRoomDoor(pivot, d), d, opening: 0 });
       continue;
     }
-    const hardware = d.kind === "workshop" ? 0x322b29 : ["AHS", "BMH", "PSE", "E5", "E3", "E6", "RCH", "E2", "DWE", "CPH", "TC"].includes(
+    const hardware = d.hardware ?? (d.kind === "workshop" ? 0x322b29 : ["AHS", "BMH", "PSE", "E5", "E3", "E6", "RCH", "E2", "DWE", "HH", "CPH", "TC"].includes(
       d.building,
     )
       ? 0xaab1aa
-      : 0x383935;
+      : 0x383935);
     const posts = new Build(Infinity);
     const count = d.banks ?? 1;
     const width = d.width / count;

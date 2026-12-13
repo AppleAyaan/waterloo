@@ -4,6 +4,7 @@ import { cooperative, towerGround, housingEnd } from "./phillip-courts.js";
 import { wcriWalks, wcriLots } from "./wcri-floor.js";
 import { iconWalks, iconLots } from "./icon-floor.js";
 import { pineCrown } from "./rock-planting.js";
+import { artsGround, artsGrade, joinArts } from "./arts-grade.js";
 import { environmentCurbs, environmentGrade, environmentCut } from "./environment-grade.js";
 import { environmentGround } from "./environment-ground.js";
 import { rockCourt } from "./rock-court.js";
@@ -487,11 +488,10 @@ export function outdoors(data) {
       pacCut,
       hillCut,
       needlesCut,
-      environmentCut,
       lowerCut,
       ...davisCuts,
       ...lectureCuts,
-      joinWright(joinUniversity(joinPhysics(joinEngineering(scienceCut(eastCut)))), joinSouthPark(southCut)),
+      joinArts(joinWright(joinUniversity(joinPhysics(joinEngineering(scienceCut(eastCut)))), joinSouthPark(southCut)), environmentCut),
       basementCut,
       hallmanCut,
       northCut,
@@ -503,6 +503,7 @@ export function outdoors(data) {
   );
   eastBank(b);
   southGround(b, tx);
+  artsGround(b, tx, data);
   dweGround(b, tx);
   waterlooPark(b, tx, data);
   needlesGround(b, data);
@@ -582,7 +583,7 @@ export function outdoors(data) {
       (x === 454.53 && z === 138.13)
     )
       continue;
-    const grade = southGrade(x,z) ?? physicsGrade(x, z) ?? dweGrade(x, z) ?? e2Grade(x, z) ?? pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
+    const grade = artsGrade(x,z) ?? southGrade(x,z) ?? physicsGrade(x, z) ?? dweGrade(x, z) ?? e2Grade(x, z) ?? pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
     b.pole(x, grade + 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, grade + 5.1, z, 0.53, 0.23, 0xfdf5d4);
     b.pole(x, grade + 5.24, z, 0.71, 0.085, 0x273033);
@@ -680,6 +681,7 @@ export function forest(world, data, models) {
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
           : (soil ?? parkGrade(x, z) ??
+              artsGrade(x, z) ??
               environmentGrade(x, z) ??
               southGrade(x,z) ??
               needlesGrade(x, z) ??

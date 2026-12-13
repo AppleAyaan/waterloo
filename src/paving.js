@@ -1,3 +1,4 @@
+import { artsCuts } from "./arts-grade.js";
 import { phillipX } from "./phillip-grade.js";
 import { cooperative, towerGround, housingJoin, housingEnd } from "./phillip-courts.js";
 import { environmentPavingCuts } from "./environment-grade.js";
@@ -42,6 +43,7 @@ const surveyedCourts = [
   ...gardenCuts,
   needlesCut,
   ...environmentPavingCuts,
+  ...artsCuts,
 ];
 export const gatewayCurbCuts = [
   ...cutPlanes(gatewayCuts).map((inside, i) => ({
