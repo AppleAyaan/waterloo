@@ -166,7 +166,29 @@ export const stairEntries = [
     landingOpening(n, 1, 1, 187.343),
   ]),
 ];
-export const gates = [...foyerGates, ...stairEntries];
+// Sixth is a walk-in slot in the curved front. Ten has a second
+// room behind a west-facing leaf and a step in the corridor wall.
+export const towerStudyDoors = [
+  ...[7, 8, 9].map((n) => [n + "A", n, 57.81, 184.765, 0]),
+  ["10A", 10, 57.766, 184.468, 0],
+  ["10B", 10, 60.821, 186.237, -Math.PI / 2],
+].map(([name, storey, x, z, angle]) => ({
+  building: "LIB",
+  kind: "study",
+  internal: true,
+  single: true,
+  name,
+  storey,
+  x,
+  z,
+  angle,
+  y: levels[storey],
+  width: 0.982,
+  clear: 0.872,
+  swing: -1,
+  hinge: -1,
+}));
+export const gates = [...foyerGates, ...stairEntries, ...towerStudyDoors];
 export const stairRuns = wells.map((w) => {
   const turns = [];
   for (let n = 1; n < w.top; n++) {
@@ -258,7 +280,8 @@ export function libraryLocation(x, z, y) {
   if (k >= 0 && (k !== 2 || n <= 3)) return "DP · Stairs · " + n;
   if (n === 1) {
     if (x > 68.139 && z < 186.42) return "DP · Microforms";
-    if (z > 205.331) return "DP · Special Collections & Archives";
+    if (z > 203.05 && x > 60.19 && x < 66.36)
+      return "DP · Special Collections & Archives";
   }
   if (n === 2) {
     if (x > 67.175 && z > 194.11 && z < 201.78) return "DP · Browsers Café";
@@ -279,6 +302,25 @@ export function libraryLocation(x, z, y) {
     }
     if (x < 49.38 && z < 195.612) return "DP · Government Publications";
   }
+  if (
+    n === 6 &&
+    x > 57.034 &&
+    x < 61.721 &&
+    z > 182.624 &&
+    z < 186.54 &&
+    z < 186.54 - 0.337 * Math.max(0, x - 59.06) ** 2
+  )
+    return "DP · James & Elise Devitt Study Room";
+  if (
+    n >= 7 &&
+    x > 57.034 &&
+    x < 61.721 &&
+    z > 182.624 &&
+    z < (n === 10 ? 185.703 : 184.765)
+  )
+    return "DP · Study room " + n + "A";
+  if (n === 10 && x > 60.821 && x < 65.676 && z > 184.466 && z < 186.776)
+    return "DP · Study room 10B";
   if (n === 7 && x > 67.51 && x < 70.433 && z > 188 && z < 193.865)
     return "DP · Reflection Space";
   return "DP · " + n + " · " + directory[n];

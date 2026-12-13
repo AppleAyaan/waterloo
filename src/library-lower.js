@@ -1,12 +1,7 @@
 import { serviceFront } from "./porter-fixed";
 import { PI } from "./build";
-import {
-  partition,
-  taskLight,
-  closedBay,
-  armchair,
-  studyChair,
-} from "./student-room";
+import { archiveDoors } from "./porter-archives";
+import { partition, taskLight, armchair, studyChair } from "./student-room";
 import { monitor, groupTable } from "./library-stacks";
 import { range } from "./bookcase";
 import { glassLine } from "./library-main";
@@ -165,28 +160,14 @@ export function lower(b, world, h) {
     b.walls.add([x, z], [tx, tz], 0.336, false);
   }
   // Reception only. The public map ends at the two archive doors.
-  wall(58.067, 204.911, 62.947, 204.911);
+  archiveDoors(b, h);
   wall(49.641, 204.911, 49.641, 206.223);
-  wall(49.641, 206.223, 57.971, 206.223);
+  serviceFront(b, h, PI, 206.223, 49.641, 57.971, [[54.217, 0.998]]);
   wall(57.971, 206.223, 57.971, 208.815);
-  wall(57.971, 208.815, 62.098, 208.815);
+  serviceFront(b, h, PI, 208.815, 57.971, 62.098, [[58.621, 1.014]]);
   wall(62.098, 208.815, 62.098, 210.194);
   wall(62.098, 210.194, 66.395, 210.194);
   wall(66.395, 210.194, 66.395, 208.807);
-  wall(64.282, 204.911, 66.386, 204.911);
-  closedBay(b, 62.19, 208.795, 1.348, PI, "", 0x8a623e);
-  closedBay(b, 54.217, 206.223, 0.998, PI, "");
-  b.box(63.532, (2.292 + h) / 2, 204.911, 2.869, h - 2.292, 0.151, ivory);
-  b.sign(
-    63.01,
-    2.585,
-    204.775,
-    4.481,
-    0.427,
-    PI,
-    "Special Collections & Archives",
-    violet,
-  );
   glassLine(b, [61.988, 207.312], [65.412, 207.312], 2.2);
   b.box(64.483, 0.529, 207.323, 3.69, 1.058, 0.698, 0x876043);
   b.box(64.483, 1.082, 207.313, 3.757, 0.074, 0.802, 0xd7c4a3);
@@ -205,7 +186,7 @@ export function lower(b, world, h) {
     for (const z of [
       188.453, 191.734, 195.015, 198.296, 201.577, 204.858, 208.139,
     ])
-      taskLight(b, x, h - 0.117, z, 1.814);
+      taskLight(b, x, h - 0.117, z === 204.858 ? 203.704 : z, 1.814);
   }
   for (const x of [
     39.397, 43.124, 46.851, 50.578, 54.305, 68.451, 72.178, 75.905, 79.632,
@@ -226,8 +207,8 @@ export function lower(b, world, h) {
     },
     {
       building: "LIB",
-      x: 63.602,
-      z: 206.21,
+      x: 63.381,
+      z: 203.988,
       y: levels[1],
       name: "Consult the archives",
     },

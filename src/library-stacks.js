@@ -1,8 +1,9 @@
+import { upperStudies } from "./porter-tower-rooms";
 import { serviceFront } from "./porter-fixed";
 import { PI, textures as t } from "./build";
 import { axes } from "./plan";
 import { range } from "./bookcase";
-import { partition, closedBay, taskLight, armchair } from "./student-room";
+import { partition, taskLight, armchair } from "./student-room";
 import { levels, directory } from "./library-floor";
 const birch = 0xc48d5a,
   linen = 0xe7e5d7,
@@ -64,38 +65,16 @@ function commons(b, n, h) {
     [66.593, 182.347, PI / 2],
   ])
     b.sign(x, 1.55, z, 0.758, 0.228, a, "Washroom", "#3b347c");
-  const z = tenth ? 185.814 : 184.765;
-  partition(b, [57.036, 182.506], [57.036, z], h);
-  if (!tenth) wall(61.713, 184.459, 61.713, z);
-  if (tenth) {
-    wall(61.717, 184.469, 61.717, z);
-    wall(65.676, 184.468, 65.676, 186.776);
-    wall(60.696, z, 61.718, z);
-    wall(61.704, 186.776, 65.677, 186.776);
-    b.line(
-      [61.815, 186.788],
-      [65.604, 186.788],
-      1.637,
-      0.052,
-      1.73,
-      0x9ecac4,
-      t.insideGlass,
-    );
-    closedBay(b, 62.477, 186.776, 1.052, 0, "");
-    b.sign(64.62, 1.513, 186.878, 0.596, 0.266, 0, "10B", "#473776");
-  }
-  wall(57.038, z, 60.789, z);
-  closedBay(b, 58.064, z, 1.089, 0, "");
-  b.sign(59.391, 1.531, z + 0.12, 0.645, 0.253, 0, n + "A", "#433973");
-  if (!tenth) {
-    const xx = n === 6 ? 63.837 : 60.084;
+  upperStudies(b, n, h);
+  if (!tenth && n !== 6) {
+    const xx = 60.084;
     b.box(xx, 0.745, 185.478, 2.963, 0.063, 0.78, birch);
     for (const x of [xx - 0.874, xx, xx + 0.874]) {
       b.box(x, 0.347, 185.404, 0.146, 0.735, 0.723, grey);
       monitor(b, x, 185.259, 0);
     }
     b.walls.add([xx - 1.233, 185.477], [xx + 1.233, 185.477], 0.347, false);
-  } else {
+  } else if (tenth) {
     b.box(66.476, 0.736, 187.166, 1.262, 0.086, 0.837, linen);
     b.box(66.476, 0.34, 187.042, 1.055, 0.671, 0.244, grey);
     monitor(b, 66.476, 186.921);
@@ -229,7 +208,7 @@ export function tower(b, world, n, h) {
   }
   for (const [x, z, w, q] of [
     [52.629, 177.83, 3.641, 2],
-    [49.995, 180.993, 6.276, 4],
+    [49.995, 180.993, n === 6 ? 5.974 : 6.276, 4],
     [67.843, 178.229, 5.841, 1],
     [67.843, 179.611, 6.182, 5],
     [58.717, 188.074, tenth ? 8.4 : 6.923, 5],
@@ -237,7 +216,12 @@ export function tower(b, world, n, h) {
     [58.24, 195.862, 7.449, 6],
     [67.913, 195.818, 5.796, 6],
   ]) {
-    row(b, x, z, w, 1.34, q);
+    if (n === 6 && x === 58.717) {
+      // The short two-shelf bank sits below the eye line to Devitt.
+      range(b, x + w / 2, z, w, 0, 2);
+      b.box(x + w / 2, 0.851, z, w + 0.097, 0.046, 0.653, 0xc4aa51);
+      row(b, x, z + 1.34, w, 1.34, q - 1);
+    } else row(b, x, z, w, 1.34, q);
   }
   b.box(51.329, 1.482, 178.574, 2.141, 2.957, 2.093, 0xc9bfab);
   b.walls.rect(51.329, 178.574, 2.149, 2.104);
@@ -312,13 +296,15 @@ export function tower(b, world, n, h) {
         : "Quiet study",
     "#30416c",
   );
+  const shelfTag = n === 6 ? 0.687 : 1.55;
+  b.box(58.687, shelfTag, 188.074, 0.019, 0.125, 0.526, 0x463e34);
   b.sign(
-    60.21,
-    1.731,
-    187.739,
-    2.32,
-    0.279,
-    PI,
+    58.673,
+    shelfTag,
+    188.074,
+    0.504,
+    0.11,
+    -PI / 2,
     directory[n],
     "#f3ebdb",
     "#2b2821",

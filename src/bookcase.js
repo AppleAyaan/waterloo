@@ -135,7 +135,7 @@ const series = [
   ],
 ];
 let stock;
-function catalogue() {
+export function catalogue() {
   if (stock) return stock;
   const map = canvas(1024, 1024, (g, W) => {
     for (const [r, groups] of series.entries()) {

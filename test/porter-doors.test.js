@@ -8,6 +8,7 @@ import {
   libraryLocation,
   studyRooms,
   stairEntries,
+  towerStudyDoors,
 } from "../src/library-floor.js";
 import { walkBothWays } from "./walk.js";
 
@@ -128,4 +129,44 @@ for (const d of stairEntries) {
       );
     },
   );
+}
+
+test("A visitor can ring the archive bell without entering the closed room", () => {
+  const point = world.actions.find((a) => a.name === "Consult the archives");
+  assert.ok(point.z < 204.911);
+  assert.equal(
+    libraryLocation(point.x, point.z, point.y),
+    "DP · Special Collections & Archives",
+  );
+  for (const x of [63.093, 63.914])
+    through([x, levels[1] + 1.673, 204.42], [0, 0, 1], 0.971, ["pane"]);
+});
+
+test("The James & Elise Devitt Study Room opens onto the west aisle", () => {
+  walkBothWays(
+    world.walls,
+    [
+      [56.493, 187.221],
+      [56.493, 185.018],
+      [58.025, 185.018],
+    ],
+    levels[6],
+    doors,
+  );
+  assert.equal(
+    libraryLocation(58.025, 185.018, levels[6]),
+    "DP · James & Elise Devitt Study Room",
+  );
+  through([59.51, 19.15, 185.35], [0, 0, 1], 2.12, ["pane"]);
+});
+for (const d of towerStudyDoors) {
+  test("DP " + d.name + " is accessible from its own aisle", () => {
+    const at = (v) => [
+      d.x + Math.sin(d.angle) * v,
+      d.z + Math.cos(d.angle) * v,
+      d.y,
+    ];
+    walkBothWays(world.walls, [at(1.384), at(-0.787)], d.y, doors);
+    assert.equal(libraryLocation(...at(-0.787)), "DP · Study room " + d.name);
+  });
 }
