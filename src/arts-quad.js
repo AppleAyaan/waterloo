@@ -1,5 +1,10 @@
 import * as T from "three";
 import { PI, textures as t, canvas } from "./build";
+import { rise } from "./arts-grade.js";
+import { southBanks } from "./south-grade.js";
+import { surveySurface } from "./survey-surface.js";
+import { halves } from "./paving.js";
+import { offsetLine } from "./ring-paving.js";
 import { axes } from "./plan";
 import { bank, stations, tread, quadY, lip, pit } from "./quad-floor";
 const graphite = 0x232326,
@@ -58,7 +63,8 @@ export function libraryGarden(data) {
     [43.825, 267.121, 0, 0.286, 2.418],
     [58.29, 263.154, 1, 0.35, 1.328],
     [78.534, 235.491, 0, 0.315, -0.322],
-    [76.392, 245.36, 0, 0.367, 0.74],
+    // Clear the timber slats of the third uphill table.
+    [74.854, 244.868, 0, 0.367, 0.74],
     [72.708, 254.594, 0, 0.371, 1.36],
     [86.223, 239.491, 1, 0.34, 1.48],
     [82.697, 249.394, 0, 0.358, 1.384],
@@ -259,6 +265,82 @@ function terrace(b) {
     b.walls.rect(55.966, z, 2.348, 0.683, false);
   }
 }
+// The west terrace starts at the lip, but its neighbour tapers to zero
+// along the north edge of the survey. Carry that baseline through the
+// overlays so their north ends meet the flat court without a step.
+const [[west, seam], [join]] = rise.cut;
+const [east] = southBanks;
+const apron = surveySurface(
+  [46.313, west],
+  [
+    [seam, lip, lip],
+    [264.618, lip, lip],
+    [270.63, 1.639, 1.639],
+  ],
+);
+const base = (x) => (x <= west ? lip : (rise.height(x, seam) ?? 0));
+function lift(x, z) {
+  if (z <= seam || x < 46.313) return 0;
+  const bank = x < west ? apron : x < join ? rise : east;
+  return (bank.height(x, z) ?? 0) - base(x);
+}
+
+// Split north/south first, then use each survey's own cell diagonals.
+// UVs are evaluated in the original drawing frame, including on the cut.
+function quadFinish(b, ring, h, material, uv, trim) {
+  const [south, north] = halves(ring, ([, z]) => z - seam);
+  const view = Object.create(b);
+  view.face = (p, m, coords, index) =>
+    b.face(p, m, uv ? coords.map(([x, z]) => uv(x, z)) : coords, index);
+  if (north.length >= 3) view.floor(north, h, material);
+  if (south.length < 3) return;
+  const lower = trim ? halves(south, trim)[0] : south;
+  if (lower.length < 3) return;
+  for (const survey of [apron, rise, east]) {
+    if (
+      lower.every(([x]) => x <= survey.cut[0][0]) ||
+      lower.every(([x]) => x >= survey.cut[1][0])
+    )
+      continue;
+    survey.draw(
+      {
+        face(p, m, coords, index) {
+          view.face(
+            p.map(([x, y, z]) => [x, y - base(x), z]),
+            m,
+            coords,
+            index,
+          );
+        },
+      },
+      lower,
+      material,
+      [],
+      h,
+    );
+  }
+}
+function quadShade(b, x, z, w, d, y, angle) {
+  const frame = axes(x, z, angle);
+  const ring = [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ].map(([u, v]) => frame.point((u * w) / 2, (v * d) / 2));
+  quadFinish(b, ring, y, t.contact, (a, c) => {
+    const [u, v] = frame.local(a, c);
+    return [0.5 + u / w, 0.5 - v / d];
+  });
+}
+function band(b, A, B, w, y, m) {
+  const dx = B[0] - A[0],
+    dz = B[1] - A[1],
+    r = (w * 0.5) / Math.hypot(dx, dz);
+  const at = ([x, z], s) => [x + dz * r * s, z - dx * r * s];
+  quadFinish(b, [at(A, 1), at(B, 1), at(B, -1), at(A, -1)], y, m);
+}
+
 function circuits(b) {
   const yellow = 0xe0b940;
   const rect = (l, n, r, s) => [
@@ -270,19 +352,51 @@ function circuits(b) {
   const paint = t.path.clone();
   paint.color.setRGB(1.121, 2.274, 0.883);
   paint.normalScale.setScalar(0.295);
-  b.floor(rect(54.671, 238.211, 65.659, 248.715), 0.049, paint);
+  quadFinish(b, rect(54.671, 238.211, 65.659, 248.715), 0.049, paint);
   // Trace the pads and mitred runs of the Celebration 2017 diagram.
+  const ink = new T.MeshStandardMaterial({ color: yellow, roughness: 0.88 });
+  const via = new T.MeshStandardMaterial({ color: 0x655e58, roughness: 0.88 });
   function trace(points, y = 0.059, through = true) {
-    const [x, z] = points[0];
-    b.pole(x, y, z, 0.56, 0.009, yellow);
-    b.pole(x, y + 0.005, z, 0.261, 0.006, 0x5e5851);
-    for (let j = 1; j < points.length; j++)
-      b.line(points[j - 1], points[j], y, 0.097, 0.008, yellow);
-    if (through) {
-      const [X, Z] = points.at(-1);
-      b.pole(X, y, Z, 0.562, 0.009, yellow);
-      b.pole(X, y + 0.005, Z, 0.268, 0.006, 0x6a6560);
+    function pad([x, z], inside) {
+      if (x < 46 || z + 0.281 <= seam) {
+        b.pole(x, y, z, 0.56, 0.009, yellow);
+        b.pole(x, y + 0.005, z, 0.261, 0.006, inside);
+        return;
+      }
+      const circle = (r) =>
+        Array.from({ length: 12 }, (_, i) => [
+          x + r * Math.cos((i * PI) / 6),
+          z + r * Math.sin((i * PI) / 6),
+        ]);
+      // A flush insert and two half-rings leave the centre uncovered.
+      const outer = circle(0.281),
+        inner = circle(0.134);
+      for (let j = 0; j < 12; j += 6) {
+        const arc = (ring) =>
+          Array.from({ length: 7 }, (_, i) => ring[(j + i) % 12]);
+        quadFinish(b, [...arc(outer), ...arc(inner).reverse()], y, ink);
+      }
+      quadFinish(b, inner, y, via);
     }
+    pad(points[0], 0x5e5851);
+    for (let j = 1; j < points.length; j++) {
+      const a = points[j - 1],
+        c = points[j];
+      if (Math.max(a[0], c[0]) < 46 || Math.max(a[1], c[1]) <= seam)
+        b.line(a, c, y, 0.097, 0.008, yellow);
+      else {
+        const dx = c[0] - a[0],
+          dz = c[1] - a[1],
+          r = 0.265 / Math.hypot(dx, dz);
+        const start = j === 1 ? [a[0] + dx * r, a[1] + dz * r] : a;
+        const end =
+          through && j === points.length - 1
+            ? [c[0] - dx * r, c[1] - dz * r]
+            : c;
+        band(b, start, end, 0.097, y, ink);
+      }
+    }
+    if (through) pad(points.at(-1), 0x6a6560);
   }
   trace(
     [
@@ -407,6 +521,7 @@ function circuits(b) {
   }
 }
 function lamp(b, x, z, y = 0, h = 4.61) {
+  y += lift(x, z);
   b.pole(x, y + 0.121, z, 0.494, 0.321, 0xbfb9a8);
   b.box(x, y + 0.351, z, 0.317, 0.148, 0.299, graphite);
   b.pole(x, y + h * 0.5, z, 0.113, h, graphite);
@@ -420,7 +535,7 @@ function lamp(b, x, z, y = 0, h = 4.61) {
       0.043,
       graphite,
     );
-  b.walls.add([x, z], [x, z], 0.177);
+  b.walls.between(y - 1.61, y + 1.316).add([x, z], [x, z], 0.177);
 }
 function bench(b, x, z, a) {
   const { point } = axes(x, z, a);
@@ -488,23 +603,52 @@ function paintedWalk(b) {
     a.point(1.045, 18.652),
     a.point(-1.045, 18.652),
   ];
-  b.face(
-    p.map(([x, z]) => [x, 0.052, z]),
-    art,
-    [
-      [0, 1],
-      [1, 1],
-      [1, 0],
-      [0, 0],
-    ],
-    [0, 2, 1, 0, 3, 2],
-  );
+  quadFinish(b, p, 0.052, art, (x, z) => {
+    const [u, v] = a.local(x, z);
+    return [0.5 + u / 2.09, 1 - v / 18.652];
+  });
   // Narrow slatted tables on yellow steel sleds flank the painted surface.
   for (const d of [2.24, 5.68, 9.06, 12.51, 15.902]) {
     for (const s of [-1, 1]) {
+      // Seat rails span two transverse sleds. Fit each sled at its
+      // feet, then pitch the continuous timber slats from one to the other.
+      const feet = [d - 1.142, d + 1.142].map((u) => {
+        const y = (dx) => lift(...a.point(2.337 * s + dx, u));
+        const l = y(-0.884),
+          r = y(0.884);
+        return { mid: (r + l) / 2, slope: (r - l) / 1.768 };
+      });
       const chair = (v, y, len, w, h, c, u = d) => {
         const [x, z] = a.point(v * s, u);
-        b.box(x, y, z, w, h, len, c, a.angle);
+        const [l, r] = feet.map((f) => f.mid + (v - 2.337) * s * f.slope);
+        if (u === d) {
+          const pitch = Math.atan2(l - r, 2.284);
+          b.box(
+            x,
+            y + (l + r) / 2,
+            z,
+            w,
+            h,
+            len / Math.cos(pitch),
+            c,
+            a.angle,
+            pitch,
+          );
+        } else {
+          const roll = w > 1 ? Math.atan(feet[u < d ? 0 : 1].slope) : 0;
+          b.box(
+            x,
+            y + (u < d ? l : r),
+            z,
+            w / Math.cos(roll),
+            h,
+            len,
+            c,
+            a.angle,
+            0,
+            roll,
+          );
+        }
       };
       for (let k = -2; k <= 2; k++)
         chair(2.337 + k * 0.141, 0.808, 3.085, 0.128, 0.058, 0xb19b79);
@@ -525,13 +669,17 @@ function paintedWalk(b) {
             u,
           );
       }
-      b.walls.add(
-        a.point(2.337 * s, d - 1.095),
-        a.point(2.337 * s, d + 1.095),
-        0.896,
-        false,
-      );
-      b.contact(...a.point(2.337 * s, d), 2.893, 4.379, 0.058, a.angle);
+      const [cx, cz] = a.point(2.337 * s, d);
+      const baseY = lift(cx, cz);
+      b.walls
+        .between(baseY - 1.61, baseY + 1.316)
+        .add(
+          a.point(2.337 * s, d - 1.095),
+          a.point(2.337 * s, d + 1.095),
+          0.896,
+          false,
+        );
+      quadShade(b, cx, cz, 2.893, 4.379, 0.058, a.angle);
     }
   }
   for (const [u, v, n] of [
@@ -541,11 +689,13 @@ function paintedWalk(b) {
     const rack = axes(u, v, -0.31);
     for (let i = 0; i < n; i++) {
       const [x, z] = rack.point(0, i * 0.899);
+      const top = lift(x, z) + 0.878;
       for (const k of [-0.421, 0.421]) {
         const [a, h] = rack.point(k, i * 0.899);
-        b.pole(a, 0.452, h, 0.058, 0.846, 0x737474);
+        const foot = lift(a, h) + 0.029;
+        b.pole(a, (foot + top) / 2, h, 0.058, top - foot, 0x737474);
       }
-      b.box(x, 0.878, z, 0.889, 0.064, 0.063, 0x9a9895, -0.31);
+      b.box(x, top, z, 0.889, 0.064, 0.063, 0x9a9895, -0.31);
     }
     b.walls.add(
       rack.point(0, 0.413),
@@ -627,7 +777,7 @@ function parasol(b, x, z, a) {
     );
     b.tube(l, r, 0.041, 0xeab536);
   }
-  b.contact(x, z, 6.985, 6.695, 0.057, a);
+  quadShade(b, x, z, 6.985, 6.695, 0.057, a);
 }
 function welcome(b) {
   // The sign and its concrete foundation are part of the Blender mesh.
@@ -646,7 +796,45 @@ function welcome(b) {
     [89.75, 241.089],
     [95.23, 224.67],
   ];
-  b.floor(tray, 0.044, t.slateTile);
+  // The herringbone path in SouthRing cuts diagonally along the tray.
+  // Its north edge arrives at x=98.23905 on the common z=242 boundary.
+  quadFinish(
+    b,
+    tray,
+    0.044,
+    t.slateTile,
+    undefined,
+    ([x, z]) => (x - 98.23905) * 11.412 - (z - seam) * 20.213,
+  );
+  function edging(a, c, y, w, h, color) {
+    const [x, z] = a,
+      [u, v] = c;
+    const l = lift(x, z),
+      r = lift(u, v),
+      len = Math.hypot(u - x, v - z);
+    const mid = [(x + u) / 2, (z + v) / 2];
+    if ((z - seam) * (v - seam) < 0) {
+      const join = [x + ((u - x) * (seam - z)) / (v - z), seam];
+      edging(a, join, y, w, h, color);
+      edging(join, c, y, w, h, color);
+    } else if (len > 0.18 && Math.abs(lift(...mid) - (l + r) / 2) > 0.002) {
+      edging(a, mid, y, w, h, color);
+      edging(mid, c, y, w, h, color);
+    } else {
+      b.box(
+        mid[0],
+        (l + r) / 2 + y,
+        mid[1],
+        Math.hypot(len, r - l),
+        h,
+        w,
+        color,
+        -Math.atan2(v - z, u - x),
+        0,
+        Math.atan2(r - l, len),
+      );
+    }
+  }
   const curb = [
     [117.431, 248.736],
     [113.77, 248.78],
@@ -657,10 +845,17 @@ function welcome(b) {
     [114.49, 230.24],
   ];
   for (let i = 1; i < curb.length; i++) {
-    b.line(curb[i - 1], curb[i], 0.196, 0.427, 0.382, porcelain);
-    b.line(curb[i - 1], curb[i], 0.406, 0.493, 0.066, 0xf3f0e1);
+    // Each end returns along a planter already edged below.
+    if (i === 3 || i === 4) {
+      edging(curb[i - 1], curb[i], 0.196, 0.427, 0.382, porcelain);
+      edging(curb[i - 1], curb[i], 0.406, 0.493, 0.066, 0xf3f0e1);
+    }
     b.walls.add(curb[i - 1], curb[i], 0.218, false);
   }
+  const fascia = new T.MeshStandardMaterial({
+    color: porcelain,
+    roughness: 0.89,
+  });
   for (const points of [
     [
       [110, 229.88],
@@ -677,9 +872,37 @@ function welcome(b) {
       [111.473, 249.32],
     ],
   ]) {
-    b.floor(points, 0.431, t.line);
-    for (let i = 1; i < points.length; i++)
-      b.line(points[i - 1], points[i], 0.207, 0.247, 0.437, porcelain);
+    // Build the coloured caps inside the concrete rims. The slope runs
+    // across the south tray as well as along its sides.
+    const rim = (d) =>
+      offsetLine([points.at(-1), ...points, points[0]], d).slice(1, -1);
+    const inner = rim(-0.124),
+      outer = rim(0.124);
+    quadFinish(b, inner, 0.431, t.line);
+    for (let i = 0; i < outer.length; i++) {
+      const j = (i + 1) % outer.length;
+      const [x, z] = outer[i],
+        [u, v] = outer[j];
+      quadFinish(b, [outer[i], outer[j], inner[j], inner[i]], 0.431, fascia);
+      const a = lift(x, z),
+        c = lift(u, v),
+        w = Math.hypot(u - x, v - z);
+      b.face(
+        [
+          [x, a + 0.431, z],
+          [u, c + 0.431, v],
+          [u, c - 0.02, v],
+          [x, a - 0.02, z],
+        ],
+        fascia,
+        [
+          [0, 0.431],
+          [w, 0.431],
+          [w, 0],
+          [0, 0],
+        ],
+      );
+    }
   }
   for (const row of [
     [97.14, 234.304, -0.343],
@@ -747,12 +970,10 @@ export function quadSurface(b) {
   );
   b.floor(
     [
-      [110.96, 247.446],
+      // SouthRing owns the rest of the fork to Graduate House.
+      [98.23905, seam],
       [94.562, 239.904],
-      [90.981, 242.091],
-      [123.767, 259.41],
-      [144.82, 269.421],
-      [146.014, 266.794],
+      [90.4981, seam],
     ],
     0.028,
     t.path,
@@ -791,27 +1012,47 @@ export function quadSurface(b) {
     0.023,
     t.path,
   );
+  // Complete the table apron up to the west edge of the Tatham fork.
+  east.draw(
+    b,
+    [
+      [join, seam],
+      [81.0796, seam],
+      [join, 252.2996],
+    ],
+    t.path,
+    [],
+    0.032,
+  );
   const brick = inlaidBrick();
-  const strip = (x, z, u, v, width, y) => {
+  const strip = (x, z, u, v, width, y, join) => {
+    const axis = axes(x, z, -Math.atan2(v - z, u - x));
     const w = Math.hypot(u - x, v - z),
-      a = ((u - x) * width * 0.5) / w,
-      c = ((v - z) * width * 0.5) / w;
-    const pts = [
-      [x - c, y, z + a],
-      [u - c, y, v + a],
-      [u + c, y, v - a],
-      [x + c, y, z - a],
+      r = width / 2;
+    const p = [
+      axis.point(0, r),
+      axis.point(w, r),
+      axis.point(w, -r),
+      axis.point(0, -r),
     ];
-    b.face(pts, brick, [
-      [0, 0],
-      [w, 0],
-      [w, width],
-      [0, width],
-    ]);
+    // The two long brick paths meet the measured widths of the GLB
+    // along the same cross section. Keep the brick courses in metres.
+    if (join) {
+      p[1] = [join[0], seam];
+      p[2] = [join[1], seam];
+    }
+    b.face(
+      p.map(([X, Z]) => [X, y, Z]),
+      brick,
+      p.map(([X, Z]) => {
+        const [a, d] = axis.local(X, Z);
+        return [a, r - d];
+      }),
+    );
   };
   strip(110.293, 185.684, 119.072, 227.549, 5.187, 0.044);
-  strip(118.392, 224.223, 124.584, 259.215, 5.249, 0.047);
-  strip(108.252, 189.058, 86.184, 257.627, 5.603, 0.049);
+  strip(118.392, 224.223, 124.584, 259.215, 5.249, 0.047, [118.2811, 124.362]);
+  strip(108.252, 189.058, 86.184, 257.627, 5.603, 0.049, [88.21365, 93.6509]);
 }
 export function artsQuad(b) {
   terrace(b);
