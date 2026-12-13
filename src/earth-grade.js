@@ -1,3 +1,4 @@
+import { gardenRim } from "./rock-court-grade.js";
 import { driveWest, driveStart, museumLaneGrade } from "./museum-lane-grade.js";
 // The science court falls below the Rock Garden, first to C2, then to
 // the loading doors behind ESC. The service lane has its own survey.
@@ -124,7 +125,7 @@ export function scienceCut(eastCut) {
     [east, south],
     [west, south],
     [west, north],
-    [chemistryX[0], north],
+    ...gardenRim,
   ];
 }
 export const scienceRows = [...chemistryRows.slice(0, -1), ...earthRows];

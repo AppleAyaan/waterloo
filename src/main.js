@@ -36,6 +36,7 @@ import { installPAC } from "./pac-hall";
 import { pacLocation, pacCeiling } from "./pac-entry.js";
 import { plantBanks } from "./creek-planting";
 import { creekTime } from "./build";
+import { installBreak } from "./rock-court.js";
 import { bounce } from "./bounce";
 import { qLocation } from "./quantum-floor";
 import { scienceLocation } from "./science-floor";
@@ -1610,6 +1611,7 @@ async function init() {
   data = campusPlan(geo);
   scene.environment = sky.environment;
   world = outdoors(data);
+  installBreak(world, loader);
   const train = world.track.load(loader).catch((error) => {
     console.error("ION vehicle unavailable", error);
   });
