@@ -117,6 +117,10 @@ export function createCar(model, { length, paint }) {
       object.parent.add(pivot);
       pivot.add(object);
       wheel.pivot = pivot;
+      wheel.rest = pivot.position.clone();
+      wheel.up = new T.Vector3(0, 1 / scale, 0).applyMatrix3(
+        new T.Matrix3().setFromMatrix4(pivot.parent.matrixWorld).invert(),
+      );
     }
     root.add(hull);
     return { hull, wheels };
@@ -130,7 +134,9 @@ export function createCar(model, { length, paint }) {
   const rear = near.wheels.find((wheel) => wheel.code === "RL");
   const wheelbase = front.z - rear.z;
   const radius = front.y;
-  const orientation = new T.Matrix4();
+  const orientation = new T.Matrix4(),
+    body = new T.Matrix4(),
+    tilt = new T.Euler(0, 0, 0, "XZY");
   let last = 0,
     steering = 0;
   // Travel is signed, cumulative, and independent of update frequency.
@@ -144,10 +150,16 @@ export function createCar(model, { length, paint }) {
     travel = 0,
     brake = false,
     reverse = false,
+    rig,
+    pitch = 0,
+    roll: bank = 0,
   }) {
+    if (rig !== api) pitch = bank = 0;
     root.position.set(x, y, z);
     orientation.makeRotationY(angle);
     if (slope) orientation.premultiply(slope);
+    tilt.set(pitch, 0, bank);
+    orientation.multiply(body.makeRotationFromEuler(tilt));
     root.quaternion.setFromRotationMatrix(orientation);
     steer = T.MathUtils.clamp(steer, -maxSteer, maxSteer);
     steering = steeringRotation(steer);
@@ -170,6 +182,12 @@ export function createCar(model, { length, paint }) {
     if (far)
       for (const wheel of far.wheels)
         wheel.pivot.rotation.copy(wheel.near.pivot.rotation);
+    // The body leans on its springs while the tyres stay on the road.
+    for (const wheel of far ? [...near.wheels, ...far.wheels] : near.wheels)
+      wheel.pivot.position
+        .copy(wheel.up)
+        .multiplyScalar(wheel.z * pitch - wheel.x * bank)
+        .add(wheel.rest);
     for (const mat of stops) mat.emissiveIntensity = brake ? 2.35 : 0.06;
     for (const mat of reverseLights) mat.emissiveIntensity = reverse ? 1.43 : 0;
   }
@@ -188,7 +206,7 @@ export function createCar(model, { length, paint }) {
     for (const mat of materials.values()) mat.dispose();
     door?.dispose();
   }
-  return {
+  const api = {
     root,
     cabin,
     door,
@@ -203,4 +221,5 @@ export function createCar(model, { length, paint }) {
     update,
     dispose,
   };
+  return api;
 }
