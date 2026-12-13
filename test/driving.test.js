@@ -8,7 +8,9 @@ import {
   alight,
   clearRoad,
   drive,
+  halfWidth,
   parkCollider,
+  reverseSpeed,
   topSpeed,
 } from "../src/driving.js";
 import { maxSteer } from "../src/car-layout.js";
@@ -48,15 +50,127 @@ test("A driver steers around the rear axle and shifts through rest before revers
   assert.equal(b.velocity, topSpeed);
   advance(b, walls, 90, { x: 1, y: 1 });
   assert.ok(Math.abs(b.steer) < 0.19);
-  advance(b, walls, 133, { y: -1 });
+  advance(b, walls, 150, { y: -1 });
+  assert.ok(b.velocity > 0 && b.brake && !b.reverse);
+  advance(b, walls, 34, { y: -1 });
   assert.equal(b.velocity, 0);
   assert.ok(!b.reverse);
   const start = b.travel;
   advance(b, walls, 80, { y: -1 });
   assert.ok(b.velocity < 0 && b.reverse && b.travel < start);
-  advance(b, walls, 30, { y: -1, brake: true });
+  advance(b, walls, 400, { y: -1 });
+  assert.equal(b.velocity, -reverseSpeed);
+  advance(b, walls, 60, { y: -1, brake: true });
   assert.equal(Math.abs(b.velocity), 0);
   assert.ok(b.brake);
+});
+
+test("Acceleration tapers towards a campus top speed and coasting slows on engine braking", () => {
+  const walls = new Walls();
+  const timing = (step) => {
+    const car = blank();
+    let fifty = 0,
+      t = 0;
+    while (car.velocity < topSpeed && t < 20) {
+      drive(car, { x: 0, y: 1 }, walls, step, flat);
+      t += step;
+      if (!fifty && car.velocity >= 50 / 3.6) fifty = t;
+    }
+    return { fifty, top: t, car };
+  };
+  const { fifty, top, car } = timing(dt);
+  assert.ok(topSpeed * 3.6 >= 60 && topSpeed * 3.6 <= 80);
+  assert.ok(fifty > 2.5 && fifty < 3.5, "0-50 km/h in " + fifty);
+  assert.ok(top > 5 && top < 7, "Top speed in " + top);
+  const slow = timing(1 / 45);
+  assert.ok(
+    Math.abs(slow.top - top) < 0.05 && Math.abs(slow.fifty - fifty) < 0.05,
+  );
+  const coast = { ...car },
+    brake = { ...car };
+  advance(coast, walls, 90, {});
+  advance(brake, walls, 90, { y: -1 });
+  assert.ok(coast.velocity < topSpeed - 1.5 && coast.velocity > topSpeed - 3);
+  assert.ok(brake.velocity < topSpeed - 9.5 && brake.velocity > 0);
+  assert.ok(!coast.brake && brake.brake);
+});
+
+test("Weight transfer pitches the body under braking and rolls it out of a turn", () => {
+  const walls = new Walls(),
+    car = blank();
+  advance(car, walls, 30, { y: 1 });
+  assert.ok(car.pitch < -0.01);
+  advance(car, walls, 300, { y: 1 });
+  advance(car, walls, 30, { y: -1 });
+  assert.ok(car.pitch > 0.02);
+  advance(car, walls, 200, { y: 1 });
+  advance(car, walls, 60, { x: -1, y: 1 });
+  assert.ok(car.angle > 0 && car.roll > 0.02);
+  advance(car, walls, 60, { x: 1, y: 1 });
+  assert.ok(car.roll < -0.02);
+  for (const k of ["pitch", "roll"]) assert.ok(Math.abs(car[k]) < 0.07);
+});
+
+test("Space at speed lets the rear step out and the car recovers when it is released", () => {
+  const walls = new Walls();
+  const turn = (brake) => {
+    const car = { ...blank(), velocity: 15 };
+    let slide = 0;
+    for (let i = 0; i < 60; i++) {
+      drive(car, { x: -1, y: 1, brake }, walls, dt, flat);
+      slide = Math.max(slide, Math.abs(car.slide));
+    }
+    return { car, slide };
+  };
+  const grip = turn(false),
+    skid = turn(true);
+  assert.ok(grip.slide < 0.6);
+  assert.ok(skid.slide > 1.5 && skid.slide < 5);
+  assert.ok(skid.car.angle > grip.car.angle * 1.5);
+  assert.ok(skid.car.velocity < grip.car.velocity - 4);
+  advance(skid.car, walls, 45, { y: 1 });
+  assert.ok(Math.abs(skid.car.slide) < 0.05 && Math.abs(skid.car.spin) < 0.05);
+  const slow = { ...blank(), velocity: 2.5 };
+  advance(slow, walls, 90, { x: -1, brake: true });
+  assert.equal(slow.velocity, 0);
+  assert.ok(Math.abs(slow.slide) < 0.01);
+});
+
+test("A wall hit rebounds, scrapes and loses speed without letting the body through", () => {
+  const cases = [
+    [0, 20],
+    [0.5, 15],
+    [1.2, 15],
+  ].map(([angle, velocity]) => {
+    const walls = new Walls();
+    walls.add([-400, 160], [100, 160]);
+    const car = { ...blank(), z: 152, angle, velocity };
+    let peak = 0,
+      low = Infinity,
+      hit = null;
+    for (let i = 0; i < 180; i++) {
+      const before = car.velocity;
+      drive(car, { x: 0, y: 1 }, walls, dt, flat);
+      if (!hit && car.velocity < before - 1)
+        hit = { before, after: car.velocity, angle: car.angle };
+      assert.ok(clearRoad(car, walls));
+      const reach = 0.5 * car.length - halfWidth;
+      peak = Math.max(peak, car.z + reach * Math.abs(Math.cos(car.angle)));
+      low = Math.min(low, car.velocity);
+    }
+    assert.ok(hit);
+    return { car, peak, low, hit };
+  });
+  for (const { peak } of cases) assert.ok(peak + halfWidth < 160);
+  const [square, steep, glance] = cases;
+  assert.ok(
+    square.hit.after < 0 && square.hit.after > -0.4 * square.hit.before,
+  );
+  assert.ok(square.low < -1 && Math.abs(square.car.angle) < 1e-9);
+  assert.ok(steep.car.angle > 0.7);
+  assert.ok(glance.hit.after > 0.6 * glance.hit.before);
+  assert.ok(glance.hit.after < glance.hit.before - 1);
+  assert.ok(glance.car.angle > 1.45 && glance.car.x > -205);
 });
 
 test("The nose stops before a low rail or step without firing a door contact or spinning the wheels", () => {
