@@ -391,9 +391,10 @@ export function trafficPlan({
         const limit = position - (lead.length + car.length) / 2 - 2.4;
         position = target;
         if (
-          car.served || lead.served ||
+          car.served ||
+          lead.served ||
           Math.abs(car.offset - lead.offset) <
-          (car.width + lead.width) / 2 + 0.3
+            (car.width + lead.width) / 2 + 0.3
         ) {
           position = Math.min(target, limit);
           car.u = mod(position, L);
@@ -484,7 +485,10 @@ export function trafficPlan({
       // Once a bus starts merging out of its bay, reserve the through
       // lane for both its leader and its follower, including on clock join.
       const side = o.served ? 0 : o.offset;
-      if (Math.abs(side - (car.served ? 0 : car.offset)) > (o.width + car.width) / 2 + 0.3)
+      if (
+        Math.abs(side - (car.served ? 0 : car.offset)) >
+        (o.width + car.width) / 2 + 0.3
+      )
         continue;
       const free = gap - (o.length + car.length) / 2 - 2.4;
       take(limit(car, free, o.v), o, false);
@@ -686,7 +690,8 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
       c = Math.cos(pose.angle);
     const dx = target.x - pose.x,
       dz = target.z - pose.z;
-    const along = dx * s + dz * c,
+    const dir = car.v < 0 ? -1 : 1;
+    const along = dir * (dx * s + dz * c),
       across = dx * c - dz * s;
     if (
       Math.abs(across) > car.width / 2 + 0.32 ||
@@ -695,7 +700,8 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
     )
       return;
     if (Math.abs((target.y ?? 0) - (car.y ?? 0)) > 1.6) return;
-    const closing = car.v - ((target.vx ?? 0) * s + (target.vz ?? 0) * c);
+    const closing =
+      Math.abs(car.v) - dir * ((target.vx ?? 0) * s + (target.vz ?? 0) * c);
     if (closing < 1.3) return;
     const now = performance.now();
     if (now - (struck.get(target) ?? -1e9) < 1500) return;
@@ -845,6 +851,16 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
               touch(car, pose, n, false);
         }
       }
+    }
+    for (const car of world.fleet?.cars ?? []) {
+      const v = car.velocity ?? 0;
+      if (!car.driver || Math.abs(v) < 1.3 || !close(car, 12)) continue;
+      const body = { width: 1.82, length: car.length, y: car.y, v };
+      if (car !== p.car && !p.ion && !p.car && !p.down && !p.indoor)
+        touch(body, car, p, true);
+      for (const n of pedestrians)
+        if (!n.down && Math.abs(n.x - car.x) < 6 && Math.abs(n.z - car.z) < 6)
+          touch(body, car, n, false);
     }
     for (const e of events)
       if (e.type === "horn") sound(e.car, e.car.range ?? Infinity);

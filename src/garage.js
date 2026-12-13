@@ -3,7 +3,7 @@ import * as T from "three";
 import { createCar } from "./car-model.js";
 import { maxSteer, seatLayout } from "./car-layout.js";
 import { accessDistance, alight, drive, parkCollider } from "./driving.js";
-import { Player, groundY } from "./motion.js";
+import { Player, clamp, groundY } from "./motion.js";
 import { entryLength, entryPose, entrySpots } from "./car-entry.js";
 import { axlePlane } from "./parking-grade.js";
 
@@ -107,6 +107,7 @@ export function garage(world, material, mobile = false) {
       velocity: 0,
       steer: 0,
       shift: 0,
+      gear: 1,
       brake: true,
       reverse: false,
       seat: new T.Matrix4().makeTranslation(...seatLayout(mesh.layout).cushion),
@@ -149,6 +150,7 @@ export function garage(world, material, mobile = false) {
         z: point.z,
         yaw: entry.start.angle - car.angle,
       };
+      entry.body = bodyBox(mesh);
       entry.start = null;
     }
     entryPose(entry, mesh.door, cushion, pose);
@@ -169,6 +171,23 @@ export function garage(world, material, mobile = false) {
         point: new T.Vector3(dx * c - dz * s, at.y - pose.y, dx * s + dz * c),
       };
     } else p.reach = null;
+  }
+  // The body footprint in the cabin frame, for walking around the car.
+  function bodyBox(mesh) {
+    const box = new T.Box3(),
+      part = new T.Box3(),
+      local = new T.Matrix4();
+    mesh.root.updateWorldMatrix(true, true);
+    inverse.copy(mesh.cabin.matrixWorld).invert();
+    mesh.root.traverse((o) => {
+      if (!o.isMesh || !o.geometry) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      part
+        .copy(o.geometry.boundingBox)
+        .applyMatrix4(local.multiplyMatrices(inverse, o.matrixWorld));
+      box.union(part);
+    });
+    return box.isEmpty() ? null : [box.min.x, box.min.z, box.max.x, box.max.z];
   }
   function sync(car, range = 0) {
     const { mesh, driver: p } = car;
@@ -312,12 +331,19 @@ export function garage(world, material, mobile = false) {
     if (flags & 8 && car.entry?.mode !== "out")
       begin(car, "out", { remote: true });
     const now = performance.now();
-    advance(car, Math.min(0.1, (now - (car.clock ?? now)) / 1000));
+    const gap = Math.min(0.1, (now - (car.clock ?? now)) / 1000);
+    advance(car, gap);
     car.clock = now;
     const changed =
       car.x !== p.x || car.z !== p.z || car.angle !== p.angle || !car.edge;
-    car.travel +=
+    const along =
       (p.x - car.x) * Math.sin(p.angle) + (p.z - car.z) * Math.cos(p.angle);
+    car.travel += along;
+    if (Math.abs(along) > 3) car.velocity = 0;
+    else if (gap > 0)
+      car.velocity +=
+        (clamp(along / gap, -20, 20) - (car.velocity ?? 0)) *
+        Math.min(1, gap * 8);
     car.x = p.x;
     car.y = p.y;
     car.z = p.z;
