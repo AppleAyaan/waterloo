@@ -1,6 +1,7 @@
 import { flight } from "./levels.js";
 import { onPlan } from "./plan.js";
 import {
+  atB,
   ground,
   bridge,
   court,
@@ -54,7 +55,7 @@ turn("G", -79.727, 409.917, 0, -1, 1.404, 3.197, 1.397, [ground, bridge]);
 turn("C", -85.553, 430.283, 0, -1, 1.337, 2.866, 1.247, pasLevels);
 turn("A", -46.558, 466.428, -1, 0, 1.322, 2.818, 1.283, pasLevels);
 const D = Math.SQRT1_2;
-turn("B", -88.294, 466.859, -D, D, 1.197, 2.776, 1.293, pasLevels);
+turn("B", ...atB(1.565, -3.913), -D, D, 1.197, 2.776, 1.293, pasLevels);
 turn("D", -40.566, 420.016, D, -D, 1.273, 2.793, 1.229, pasLevels);
 // The central stair has four lower entrances and two higher returns
 // between the octagonal rooms. Keep the open well clear of the slab.

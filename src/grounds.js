@@ -1,3 +1,6 @@
+import { columbiaWest, columbiaWalks } from "./columbia-west.js";
+import { columbiaStart, columbiaWestGround } from "./columbia-west-grade.js";
+import { columbiaEnd } from "./columbia-ties.js";
 import { lesterPath } from "./lester-road.js";
 import { societyWalks } from "./society-floor.js";
 import { phillipX } from "./phillip-grade.js";
@@ -5,6 +8,7 @@ import { cooperative, towerGround, housingEnd } from "./phillip-courts.js";
 import { wcriWalks, wcriLots } from "./wcri-floor.js";
 import { iconWalks, iconLots } from "./icon-floor.js";
 import { residenceWalks, residenceLots } from "./residence-floor.js";
+import { m3Cut } from "./math-three-plan.js";
 import { pineCrown } from "./rock-planting.js";
 import { nrbGround, nrbGrade } from "./nrb-grade.js";
 import { graduateGround, gradGrade } from "./grad-grade.js";
@@ -93,6 +97,7 @@ export function width(type) {
 // The track bed, trail and bus bays bend at different rates. The
 // northwest–southeast splits are shared with eastGrade and drape().
 function eastBank(b) {
+  bankStrip(b,columbiaWestGround,true);
   bankStrip(b,eastern);
   bankStrip(b,towerGround,true);
   bankStrip(b,cooperative,true);
@@ -102,6 +107,7 @@ function bankStrip(b,eastern,residential=false) {
     const { z: n, points: a } = eastern[j - 1],
       { z: s, points: c } = eastern[j];
     for (let i = 1; i < a.length; i++) {
+      if (!residential && s <= columbiaEnd && a[i-1][0] >= columbiaStart) break;
       if (!residential && s <= housingEnd && a[i-1][0] >= phillipX(n) - .00001) break;
       if (universityOutside((a[i][0]+a[i-1][0])/2, (n+s)/2)) continue;
       if (a[i][0] <= laneCut[1][0] && n >= laneCut[0][1] && s <= laneCut[3][1])
@@ -147,6 +153,7 @@ function road(ribbons, p, t) {
         (t==="footway" && p[0][0]===592.99) ||
         (t==="steps" && (p[0][0]===585.21 || p[0][0]===578.75))) continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
+    if (columbiaWalks(t,p,i)) continue;
     if (healthPath(t, p, i) || northPath(t, p, i)) continue;
     if (wcriWalks(t, p) || iconWalks(t, p) || societyWalks(t, p)) continue;
     if (residenceWalks(t, p)) continue;
@@ -513,6 +520,7 @@ export function outdoors(data) {
       ...davisCuts,
       ...lectureCuts,
       joinArts(joinWright(joinUniversity(joinPhysics(joinEngineering(scienceCut(eastCut)))), joinSouthPark(southCut)), joinLanguages(environmentCut, modernCut), hillCut),
+      m3Cut,
       basementCut,
       hallmanCut,
       villageBank.cut,
@@ -551,6 +559,7 @@ export function outdoors(data) {
   healthGrounds(b, tx);
   northTerrain(b, tx);
   northArc(b, data);
+  columbiaWest(b);
   for (const p of data.lots) {
     if (p[0][0] === 359.29 || p[0][0] === 339.45 || p[0][0] === 149.02) continue;
     if (wcriLots(p) || iconLots(p) || residenceLots(p)) continue;
@@ -583,6 +592,8 @@ export function outdoors(data) {
   uwpTrees(data);
   avenueSigns(b);
   for (const [x, z] of data.benches) {
+    // The three indoor M3 benches are fitted at the atrium datum.
+    if (x > 82 && x < 118 && z > -222 && z < -209) continue;
     if (parkArea(x, z)) continue;
     if (atGateway(x,z) || nrbGrade(x,z)!==undefined) continue;
     // The Rock Garden seats follow the diagonal paths and pergola.
@@ -592,6 +603,7 @@ export function outdoors(data) {
   }
   for (const [x, z] of data.lights) {
     if (x === 614.34 && z === 43.98) continue;
+    if (x === 598.98 && z === -423.8) continue;
     if (nrbGrade(x,z)!==undefined || atGateway(x, z) || terminalLight(x, z) || northLighting(x, z)) continue;
     // Ring Road's crook lamps sit behind the galvanized panels.
     if (

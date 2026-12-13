@@ -5,6 +5,7 @@ import { ev3Location } from "./environment-three-floor.js";
 import { counterService } from "./davis-service.js";
 import { readerAt, tapCard, advanceTap } from "./ion-fare.js";
 import { lotBLocation } from "./lot-b.js";
+import { m3Name, m3Ceiling } from "./math-three-floor.js";
 import { pasName, pasCeiling } from "./pas-floor.js";
 import { modernName, modernCeiling } from "./modern-floor.js";
 import { garage } from "./garage.js";
@@ -1182,6 +1183,9 @@ function view(dt, now) {
     const pasLid = pasCeiling(cam.x, cam.z, p.y);
     if (pasLid !== undefined && pasLid > p.y + 1.2)
       cam.y = Math.min(cam.y, pasLid - 0.12);
+    const m3Lid = m3Ceiling(cam.x, cam.z, p.y);
+    if (m3Lid !== undefined && m3Lid > p.y + 1.2)
+      cam.y = Math.min(cam.y, m3Lid - 0.12);
     const mlLid = modernCeiling(cam.x, cam.z, p.y);
     if (mlLid !== undefined && mlLid > p.y + 1.2)
       cam.y = Math.min(cam.y, mlLid - 0.12);
@@ -1924,5 +1928,5 @@ init().catch((e) => {
 });
 
 function environmentLocation(x, z, y) {
-  return pasName(x, z, y) || modernName(x, z, y) || needlesName(x, z, y) || ev3Location(x, z, y) || ev1Name(x, z, y) || ev2Name(x, z, y);
+  return m3Name(x, z, y) || pasName(x, z, y) || modernName(x, z, y) || needlesName(x, z, y) || ev3Location(x, z, y) || ev1Name(x, z, y) || ev2Name(x, z, y);
 }

@@ -5,6 +5,7 @@ import { environmentSeatNear } from "./environment-seats.js";
 import { gardenSeatNear } from "./rock-seats.js";
 import { pavilionSeatNear } from "./gathering.js";
 import { couttsSeatNear } from "./coutts-floor.js";
+import { m3SeatNear } from "./math-three-seats.js";
 import { pasSeatNear } from "./pas-seats.js";
 import { modernSeatNear } from "./modern-seats.js";
 import { needlesSeatNear } from "./needles-seats.js";
@@ -68,6 +69,7 @@ export function seatNear(p) {
     dweSeatNear(p.x, p.z, p.y) ??
     ev3SeatNear(p.x, p.z, p.y) ??
     pasSeatNear(p.x, p.z, p.y) ??
+    m3SeatNear(p.x, p.z, p.y) ??
     modernSeatNear(p.x, p.z, p.y) ??
     needlesSeatNear(p.x, p.z, p.y) ??
     ev1SeatNear(p.x, p.z, p.y) ??

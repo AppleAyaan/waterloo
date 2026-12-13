@@ -5,6 +5,7 @@ import { residenceLevel } from "./residence-floor.js";
 import { ev1Level } from "./ev1-floor.js";
 import { ev2Level } from "./ev2-floor.js";
 import { ev3Level } from "./environment-three-floor.js";
+import { m3Level } from "./math-three-floor.js";
 import { eastGrade } from "./east-grade.js";
 import { pasLevel } from "./pas-floor.js";
 import { pasGrade } from "./pas-grade.js";
@@ -727,6 +728,8 @@ export function groundY(x, z, height = 0) {
   const wright = dweLevel(x, z, height);
   if (wright !== undefined) return wright;
   // ML passage 002 passes beneath the west approach to Arts Lecture Hall.
+  const m3 = m3Level(x, z, height);
+  if (m3 !== undefined) return m3;
   const modern = modernLevel(x, z, height);
   if (modern !== undefined) return modern;
   const lecture = lectureLevel(x, z, height);

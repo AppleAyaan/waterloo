@@ -1,12 +1,14 @@
-import { firstPlate, ground, bridge, rect } from "./pas-plan.js";
-import { groundPas, pasGrade, pasCut } from "./pas-grade.js";
+import { pasWest } from "./pas-west.js";
+import { ground, bridge, rect } from "./pas-plan.js";
+import { groundPas, pasGrade, pasCut, courtsOutsideB } from "./pas-grade.js";
 import { outsideStair } from "./pas-floor.js";
 import { textures as t } from "./build";
 import { stairEdges } from "./levels.js";
 import { staircase } from "./staircase";
 
 export function pasGround(b, data) {
-  groundPas(b, pasCut, t.grass, [firstPlate], -0.025);
+  groundPas(b, pasCut, t.grass, [courtsOutsideB], -0.025);
+  pasWest(b);
   const slab = (q, h = 0.015, m = t.path) => groundPas(b, q, m, [], h);
   slab(
     [

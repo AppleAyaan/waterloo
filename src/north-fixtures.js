@@ -41,8 +41,7 @@ export function frame(x, z, a) {
     s = Math.sin(a);
   return (r, v = 0) => [x + c * r + s * v, z - s * r + c * v];
 }
-export const post = (b, x, z, r, h = 4.3) => {
-  const y = ground(x, z);
+export const post = (b, x, z, r, h = 4.3, y = ground(x, z)) => {
   b.walls.between(y - 0.32, y + h).add([x, z], [x, z], r, false);
 };
 export function board(b, x, z, a, w, h, draw, res = 256) {
@@ -462,7 +461,7 @@ export function ringLamp(b, x, z, a, y = ground(x, z)) {
   const [cx, cz] = at(2.991);
   b.box(cx, y + 7.591, cz, 0.658, 0.127, 0.29, 0x69736e, a, 0, -0.121);
   b.box(cx, y + 7.516, cz, 0.546, 0.041, 0.223, 0xe1e4dd, a, 0, -0.121);
-  post(b, x, z, 0.185, 8.11);
+  post(b, x, z, 0.185, 8.11, y);
 }
 function lotLights(b) {
   for (const [x, z, a] of [

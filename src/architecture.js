@@ -5,6 +5,7 @@ import { societySite } from "./society-floor.js";
 import { wcri } from "./wcri.js";
 import { wcriSite } from "./wcri-floor.js";
 import { icon } from "./icon.js";
+import { mathematicsThree } from "./math-three.js";
 import { residence } from "./residence.js";
 import { residenceSite } from "./residence-floor.js";
 import { iconSite } from "./icon-floor.js";
@@ -346,6 +347,10 @@ export function architecture(b, data) {
     }
     if (code === "PAS") {
       psychology(b);
+      continue;
+    }
+    if (code === "M3") {
+      mathematicsThree(b);
       continue;
     }
     if (code === "ML") {

@@ -10,10 +10,7 @@ export function room(place, data) {
   const { id } = place;
   const b = new Build(),
     actions = [];
-  const [w, d, h] =
-    {
-      M3: [43, 40, 3.85],
-    }[id] || (place.store ? [8.8, 13.8, 3.66] : [25, 23, 4.4]);
+  const [w, d, h] = place.store ? [8.8, 13.8, 3.66] : [25, 23, 4.4];
   const layout = [];
   const wall = (x, z, W, D, c = plaster, H = h) => {
     layout.push([x, z, W, D]);
@@ -69,31 +66,7 @@ export function room(place, data) {
     for (const s of [-1, 1])
       b.box(x + s * 1.3, 0.61, z, 0.29, 0.39, 1.08, 0x923e38);
   }
-  function block(x, z, W, D, label, c = plaster) {
-    wall(x, z, W, D, c, Math.min(3.68, h));
-    b.box(x, 1.16, z + D / 2 + 0.021, 1.06, 2.32, 0.05, wood);
-    b.box(x, 1.18, z + D / 2 + 0.01, 1.19, 2.41, 0.043, 0x564236);
-    b.box(x, 1.64, z + D / 2 + 0.061, 0.55, 0.72, 0.048, 0x2a3d42);
-    b.box(x + 0.38, 1.08, z + D / 2 + 0.085, 0.16, 0.053, 0.096, 0xb4afa3);
-    b.box(x, 0.18, z + D / 2 + 0.055, 1, 0.29, 0.022, 0x706c62);
-    b.box(x, 0.065, z + D / 2 + 0.03, W, 0.13, 0.06, metal);
-    if (label)
-      b.sign(x, 2.67, z + D / 2 + 0.055, Math.min(W, 3), 0.41, 0, label);
-  }
-  if (id === "M3") {
-    for (const [x, z, W, D, n] of [
-      [-12, -8, 8, 15, 2134],
-      [-4, -8, 7.8, 15, 2101],
-      [3, -4, 6, 7, 2102],
-      [3, -12, 6, 7, 2119],
-      [10, -7, 7.8, 12, 2103],
-    ])
-      block(x, z, W, D, "M3 " + n);
-    for (let i = 0; i < 9; i++)
-      block(-16 + i * 4, -18.6, 3.93, 2.6, "M3 " + (2129 - i * 2));
-    for (let i = 0; i < 4; i++) table(-13 + 7 * i, 8, true);
-    zone("Work on a problem set", 1, 10);
-  } else if (!place.store && !outlets[id]) {
+  if (!place.store && !outlets[id]) {
     for (let z = -11; z < 12; z += 5) {
       for (let s of [-1, 1]) {
         table(4 * s, z);

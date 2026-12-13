@@ -3,10 +3,10 @@ import { textures as t } from "./build";
 const alloy = 0xb4bbbd,
   nosing = 0xd0d1cb,
   stone = 0x737477;
-export function rail(b, a, c, y, end = y) {
+export function rail(b, a, c, y, end = y, joined = false) {
   const length = Math.hypot(a[0] - c[0], a[1] - c[1]);
   const count = Math.ceil(length / 1.31);
-  for (let i = 0; i <= count; i++) {
+  for (let i = joined ? 1 : 0; i <= count; i++) {
     const u = i / count;
     b.pole(
       a[0] + (c[0] - a[0]) * u,
@@ -53,13 +53,13 @@ export function staircase(b, f) {
       x,
       h - lift * 0.5 - 0.052,
       z,
-      step + 0.002,
+      step,
       lift + 0.104,
       width,
       stone,
       angle,
     );
-    const [l, r] = at(u - sign * (step * 0.5 - 0.024), 0);
+    const [l, r] = at(u - sign * (step * 0.5 - 0.021), 0);
     b.box(l, h + 0.004, r, 0.048, 0.011, width + 0.014, nosing, angle);
   }
   if (landing) {
@@ -85,6 +85,6 @@ export function staircase(b, f) {
       Math.atan2(h - y, c - a),
     );
     for (const v of [-width * 0.5, width * 0.5])
-      rail(b, at(a, v), at(c, v), y, h);
+      rail(b, at(a, v), at(c, v), y, h, i > 1);
   }
 }

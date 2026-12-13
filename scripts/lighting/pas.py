@@ -20,3 +20,6 @@ def lights():
     for i in range(3):
         for j in range(3):
             yield -69.172+i*2.685,5.662,443.776+j*2.677,5.51,.133,.929
+    # Recesses of 1126 and 1127 below the west stair tower.
+    for u in (-.629, 3.761):
+        yield -91.1875 + (u-1.718)*.707107, .541, 469.7525 + (u+1.718)*.707107, 2.18, .136, .90

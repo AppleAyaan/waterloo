@@ -7,7 +7,7 @@ import { groundY } from "../src/motion.js";
 import { indexRoutes } from "../scripts/route-geometry.js";
 
 import { pasTurns } from "../src/pas-floor.js";
-import { bridge, ground, pasDoors, pasLevels } from "../src/pas-plan.js";
+import { atB, bridge, ground, pasDoors, pasLevels } from "../src/pas-plan.js";
 const { world, doors } = await offlineWorld({ withBuildings: ["PAS", "EV2"] });
 const fixed = new Group();
 fixed.children.push(
@@ -143,3 +143,25 @@ test("Every portal is on a real floor", () => {
   assert.ok(pasDoors.length > 30);
   for (const d of pasDoors) assert.ok(pasLevels.includes(d.y));
 });
+
+for (const u of [-0.563, 3.704]) {
+  walk("paired exterior stairs from Ring Road " + u, [
+    [-117.846, 476.529],
+    [-113.208, 474.217],
+    [-104.419, 473.903],
+    [-100.45, 475.461],
+    atB(-0.724, 7.938),
+    atB(u, 6.211),
+    atB(u, 5.312),
+    atB(u, 1.789),
+  ]);
+}
+walk("western service approach", [
+  [-121.964, 460.792],
+  [-117.86, 466.242],
+  [-114.817, 461.915],
+  [-113.513, 452.752],
+  [-112.587, 446.914],
+  [-111.103, 444.46],
+  [-107.109, 444.193],
+]);
