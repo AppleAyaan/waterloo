@@ -1,6 +1,7 @@
 import { Matrix4 } from "three";
 import { limeLayout, limeSteer } from "./lime-layout.js";
 import { createLime, parkedRange } from "./lime-model.js";
+import { createBike } from "./bike-model.js";
 import { clamp, damp, delta, groundY } from "./motion.js";
 
 const wheelbase = limeLayout.frontAxle[2] - limeLayout.rearAxle[2];
@@ -8,7 +9,7 @@ const wheelbase = limeLayout.frontAxle[2] - limeLayout.rearAxle[2];
 // Pose the hands and the front assembly from the same sample. Remote riders
 // have positions and headings but no local velocity or controller inputs.
 export function limeMotion(last, p, dt) {
-  const s = last ?? { steer: 0, brake: 0, travel: 0 };
+  const s = last ?? { steer: 0, brake: 0, travel: 0, crank: 0 };
   const rolling = p.state !== "mount" && p.state !== "dismount";
   if (dt > 0) {
     let turn = p.turn || 0;
@@ -20,6 +21,7 @@ export function limeMotion(last, p, dt) {
       // through the whole map or count lateral tyre slip as forward travel.
       if (Math.hypot(p.x - s.x, p.z - s.z) <= 0.15 + dt * 12) {
         s.travel += advance;
+        if (p.state === "ride") s.crank += advance * 1.2;
         turn ||= angle / dt;
       }
     }
@@ -54,7 +56,7 @@ function align(root, x, z, yaw, h, lean) {
 // rig, lazily, when the first scooter actually enters that slot.
 export function limeRigs(scene, root, { lime, phone }, parked, camera) {
   if (!lime) return () => {};
-  let ridden, inverse;
+  let ridden, cycle, cyclePaint, inverse;
   const active = new Map();
   const spare = [];
   const range2 = parkedRange(phone) ** 2;
@@ -90,17 +92,27 @@ export function limeRigs(scene, root, { lime, phone }, parked, camera) {
         : Math.sqrt(d2);
       model.detail(d, phone);
     }
-    if (!drive) {
-      if (ridden) ridden.root.visible = false;
-      return;
+    const pedal = p.board?.kind === "bike";
+    if (cycle && (!drive || !pedal || cyclePaint !== p.board.paint)) {
+      cycle.root.removeFromParent();
+      cycle = null;
     }
-    if (!ridden) {
+    if (ridden && (!drive || pedal)) ridden.root.visible = false;
+    if (!drive) return;
+    if (pedal && !cycle) {
+      cycle = createBike(p.board.paint);
+      if (!cycle) return;
+      cyclePaint = p.board.paint;
+      root.add(cycle.root);
+    }
+    if (!pedal && !ridden) {
       ridden = createLime(lime);
       root.add(ridden.root);
     }
-    const bike = ridden.root;
+    const model = pedal ? cycle : ridden;
+    const bike = model.root;
     bike.visible = true;
-    ridden.update(drive);
+    model.update(drive);
     if (p.state === "mount") {
       // Until the rider reaches it, leave the scooter on its original patch
       // of pavement. Only the avatar turns and advances during the approach.
