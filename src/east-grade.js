@@ -1,3 +1,5 @@
+import { phillipSection } from "./phillip-grade.js";
+import { housingGrade } from "./phillip-courts.js";
 import { alleyGrade, engineeringDatum, plazaDatum } from "./plaza-grade.js";
 export { engineeringDatum, plazaDatum };
 import { laneCut } from "./service-grade.js";
@@ -23,8 +25,8 @@ const E = engineeringDatum,
   A = shopDatum,
   P = plazaDatum;
 const west = 266.62,
-  east = 698.37,
-  north = -397.53,
+  east = 832,
+  north = -490,
   south = 227.54;
 // Tutte Way rises from the accessible landing west of Ring Road.
 // Carry that grade past the western edge of the main survey grid.
@@ -110,7 +112,7 @@ function row(z, approach, bed, bank, edge, lot, market) {
     [edge[0], edge[1]],
     [east, 0],
   ];
-  return { z, points };
+  return z < 130.11 ? phillipSection(points, z) : { z, points };
 }
 // prettier-ignore
 export const transects = extendUniversity([
@@ -118,6 +120,9 @@ export const transects = extendUniversity([
  // The EC2 and EC4 lots sit above the terminal. Fit their high points
  // and aisle gutters to the ground returns. The old terrain drops to
  // zero through this area, causing a full-storey dip under East Campus.
+ row(-430,[[272,0],[278,0],[286,0],[293,0]],[301,319,0],[[324,0],[331,0],[343,0],[391,0],[425,0]],[624,0]),
+ row(-397.53,[[272,0],[278,0],[286,0],[293,0]],[301,319,0],[[324,0],[331,0],[343,0],[391,0],[425,0]],[624,0]),
+ row(-365,[[271.5,.06],[278.7,.21],[285.5,.36],[292,.49]],[297.6,314.8,.55],[[319.8,.43],[330.5,.46],[345.6,1.10],[380.7,1.21],[413.7,1.29]],[618,1.94]),
  row(-328.14,[[271,.12],[279,.42],[284,.73],[291,1.01]],[294,310,1.178],[[315,.92],[321,.98],[328,2.351],[369,2.59],[399,2.76]],[614,4.139],[427,3.31],[460,3.78]),
  row(-288.51,[[271,.26],[279,.88],[286,1.21],[291,1.33]],[292.9,307.3,1.696],[[312,.76],[317,.721],[326,2.216],[369,2.073],[399,2.556]],[627,4.081],[427,2.62],[460,3.364]),
  row(-251.67,[[271,.38],[280,1.02],[288,1.85],[291,1.38]],[293.4,307.1,1.834],[[312,.635],[317,.559],[326,2.129],[369,2.444],[399,2.136]],[611,3.89],[427,2.49],[460,3.218]),
@@ -199,6 +204,10 @@ export function eastGrade(x, z) {
   if (universityOutside(x,z)) return;
   if (x < west && (z < -211.84 || z > -153.76)) return;
   if (z > laneCut[0][1] && z < laneCut[3][1] && x < laneCut[1][0]) return;
+  if (x >= 604 && z <= -35.766) {
+    const ground = housingGrade(x, z);
+    if (ground !== undefined) return ground;
+  }
   const plaza = alleyGrade(x, z);
   if (plaza !== undefined) return plaza;
   const i = band(z);

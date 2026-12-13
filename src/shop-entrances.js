@@ -1,7 +1,6 @@
 import { Build, textures as t } from "./build";
 import { hingedLeaves, pane, rail, vinyl } from "./door-joinery";
 
-const head = 2.461;
 const bearing = 0.025;
 let notice, lazeez, teashop;
 
@@ -81,7 +80,8 @@ function fittings(b, x, side, w) {
 
 export function shopEntrance(pivot, d, glass) {
   const frame = new Build(Infinity);
-  const colour = d.building === "WF" ? 0x504943 : 0x292825;
+  const colour = d.finish ?? (d.building === "WF" ? 0x504943 : 0x292825);
+  const head = d.head ?? 2.461;
   // The pavilion's left mullion projects 111 mm into the cutout.
   const left = d.building === "PH" ? 0.119 : 0.035;
   const right = 0.035;
@@ -112,8 +112,8 @@ export function shopEntrance(pivot, d, glass) {
     const leaf = new Build(Infinity);
     const x = side * (bearing - w / 2);
     const clear = w - 2 * 0.076;
-    const foot = 0.278,
-      top = 2.344,
+    const foot = d.head ? 0.126 : 0.278,
+      top = head - 0.117,
       base = 0.016,
       high = head - 0.006;
     for (const s of [-1, 1])
@@ -131,7 +131,7 @@ export function shopEntrance(pivot, d, glass) {
     rail(leaf, x, (high + top) / 2, 0, clear, high - top, 0.049, colour);
     pane(leaf, x, (top + foot) / 2, 0, clear, top - foot, glass);
     fittings(leaf, x, side, w);
-    placard(leaf, x, d.building, w);
+    if (!d.head || side === 1) placard(leaf, x, d.building, w);
     return leaf.finish();
   });
   for (const [leaf] of leaves) leaf.position.x += shift;

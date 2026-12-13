@@ -1,3 +1,4 @@
+import { wcriLocation } from "./wcri-floor.js";
 import { ev1Name, ev1Ceiling } from "./ev1-floor.js";
 import { ev2Name, ev2Ceiling } from "./ev2-floor.js";
 import { ev3Location } from "./environment-three-floor.js";
@@ -5,6 +6,7 @@ import { counterService } from "./davis-service.js";
 import { readerAt, tapCard, advanceTap } from "./ion-fare.js";
 import { lotBLocation } from "./lot-b.js";
 import { garage } from "./garage.js";
+import { needlesName, needlesCeiling } from "./needles-floor.js";
 import { roadTraffic } from "./traffic.js";
 import { actorLibrary, loadRig } from "./actor-library.js";
 import { loadMoves } from "./moves.js";
@@ -1158,6 +1160,9 @@ function view(dt, now) {
       if (ev3Location(p.x, p.z, p.y)) cam.y = Math.min(cam.y, p.y + 2.52);
       else if (lid !== undefined && lid > p.y + 1.2) cam.y = Math.min(cam.y, lid - 0.12);
     }
+    const nhLid = needlesCeiling(cam.x, cam.z, p.y);
+    if (nhLid !== undefined && nhLid > p.y + 1.2)
+      cam.y = Math.min(cam.y, nhLid - 0.12);
     const stands = arenaHeight(cam.x, cam.z, p.y);
     if (stands > courtLevel + 0.03 && p.y >= courtLevel - 0.21)
       cam.y = Math.max(cam.y, stands + 1.198);
@@ -1343,6 +1348,7 @@ function hud() {
     interior?.interior ||
     world.track.label(p) ||
     byId[shopAt(p.x, p.z)]?.name ||
+    wcriLocation(p.x, p.z) ||
     (movingLift() && "Elevator to " + movingLift().destination) ||
     libraryLocation(p.x, p.z, p.y) ||
     pacLocation(p.x, p.z, p.y) ||
@@ -1868,5 +1874,5 @@ init().catch((e) => {
 });
 
 function environmentLocation(x, z, y) {
-  return ev3Location(x, z, y) || ev1Name(x, z, y) || ev2Name(x, z, y);
+  return needlesName(x, z, y) || ev3Location(x, z, y) || ev1Name(x, z, y) || ev2Name(x, z, y);
 }

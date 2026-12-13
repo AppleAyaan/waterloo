@@ -1,3 +1,5 @@
+import { iconWindows } from "./icon-material.js";
+import { wcriCasements } from "./wcri-material.js";
 import {
   bitmapSize,
   panelSize,
@@ -130,6 +132,8 @@ export function prepare() {
   ]) {
     textures[id] = surface(id, n, scale);
   }
+  textures.wcriCasements = wcriCasements(canvas);
+  textures.iconWindows = iconWindows(canvas);
   const shade = canvas(96, 96, (g) => {
     const ramp = g.createRadialGradient(48, 48, 1, 48, 48, 48);
     ramp.addColorStop(0, "#150f09b8");

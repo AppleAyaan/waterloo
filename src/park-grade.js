@@ -52,9 +52,23 @@ export function parkName(x, z) {
   if (!inWaterlooPark(x, z)) return;
   if (x > 982 && z > 1130 && z < 1192) return "Waterloo Park · Grist Mill";
   if (x > 810 && z > 1091 && z < 1195) return "Perimeter Institute";
+  if (x > 949 && x < 961 && z > 972 && z < 985)
+    return "Waterloo Park · East Gazebo";
+  if (x > 870 && x < 901 && z > 827 && z < 854)
+    return "Waterloo Park · Eby Farmhouse";
+  if (x > 825 && x < 839 && z > 891 && z < 905)
+    return "Waterloo Park · Log Schoolhouse";
+  if (x > 834 && x < 874 && z > 742 && z < 805)
+    return "Waterloo Park · Cookhouses";
+  if (x > 237 && x < 318 && z > 775 && z < 861)
+    return "Waterloo Park · Hilltop";
   if (x > 600 && z > 945 && z < 1188) return "Waterloo Park · Silver Lake";
   if (x > 936 && x < 993 && z > 895 && z < 949)
     return "Waterloo Park · Victorian Gardens";
+  if (x > 443 && x < 467 && z > 902 && z < 953)
+    return "Waterloo Park · Harvest Tables";
+  if (x > 526 && x < 575 && z > 907 && z < 990)
+    return "Waterloo Park · Bauer Lot";
   if (x > 467 && x < 516 && z > 892 && z < 922)
     return "Waterloo Park · Splash pad";
   if (x > 476 && x < 516 && z >= 922 && z < 967)
@@ -183,6 +197,17 @@ function stair(v, y, first, spacing, drop, n) {
 }
 export function parkLevel(x, z) {
   if (z < 550 || x < -127 || x > 1181 || z > 1350) return;
+  if (x > 890 && x < 897 && z > 833 && z < 847) {
+    // The front verandah faces the cricket pitch. Leave one opening
+    // between the returning handrails for the four oak steps.
+    const c = Math.cos(0.142),
+      s = Math.sin(0.142);
+    const u = (x - 882.67) * c - (z - 839.43) * s;
+    const v = (x - 882.67) * s + (z - 839.43) * c;
+    if (u >= 8.9 && u <= 10.807 && v > -2.7 && v < 7.3) return 2.727;
+    if (u > 10.807 && u <= 12.205 && Math.abs(v - 2.23) < 0.887)
+      return 2.022 + 0.149 * Math.min(4, 1 + Math.floor((12.205 - u) / 0.34));
+  }
   if (x > 696 && x < 755 && z > 972 && z < 1074) {
     const table = parkTable(x, z);
     if (table !== undefined) return table;
