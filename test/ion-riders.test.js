@@ -11,6 +11,7 @@ import {
   carFloor,
   doorStations,
   gatherLead,
+  keepOnDeck,
   nextService,
   platformPoint,
   waitingSpots,
@@ -33,7 +34,7 @@ test("Riders use the four marked boarding bands", () => {
     assert.equal(Math.sign(r), direction > 0 ? -1 : 1);
     for (const spot of waitingSpots(direction)) {
       const [s, r] = location(spot.x, spot.z);
-      assert.ok(Math.abs(r) >= 1.15 && Math.abs(r) <= 1.75);
+      assert.ok(Math.abs(r) >= 1.05 && Math.abs(r) <= 1.5);
       assert.ok(s > 7 && s < 40);
     }
   }
@@ -76,5 +77,17 @@ test("Riders gather before the train and step down to the car floor", () => {
       assert.equal(carFloor(...platformPoint(direction, s, 2.95)), deck);
       assert.equal(carFloor(...platformPoint(direction, s, 1.4)), undefined);
     }
+  }
+});
+
+test("A rider who steps aside stays on the deck", () => {
+  for (const direction of [1, -1]) {
+    const [x, z] = platformPoint(direction, 20, 1.2);
+    const p = { x: 0, z: 0 };
+    [p.x, p.z] = platformPoint(direction, 20.3, 2.6);
+    keepOnDeck(p, x, z);
+    const [s, r] = location(p.x, p.z);
+    assert.ok(Math.abs(Math.abs(r) - 1.95) < 1e-9);
+    assert.ok(Math.abs(s - 20.3) < 1e-9);
   }
 });

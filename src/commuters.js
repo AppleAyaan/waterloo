@@ -13,11 +13,12 @@ import {
   gatherLast,
   gatherLead,
   inside,
+  keepOnDeck,
   nextService,
   platformEnds,
   platformPoint,
   trackFacing,
-  waitLane,
+  walkLane,
   waitingSpots,
 } from "./ion-riders.js";
 
@@ -54,7 +55,14 @@ const far = (a, b) => Math.hypot(a[0] - b.x, a[1] - b.z);
 // Walk a polyline at a steady pace, keeping to one side of the path and
 // looking a little ahead through each bend.
 export function journey(points, pace, options = {}) {
-  const { offset = 0, from = 0, rest = false, stop = false, floor } = options;
+  const {
+    offset = 0,
+    from = 0,
+    rest = false,
+    stop = false,
+    floor,
+    keep,
+  } = options;
   const marks = [0];
   for (let i = 1; i < points.length; i++)
     marks.push(
@@ -100,6 +108,7 @@ export function journey(points, pace, options = {}) {
   return {
     h: 0,
     pace,
+    keep,
     length: total,
     get done() {
       return d >= total;
@@ -130,6 +139,7 @@ export function stand(x, z, angle, face) {
   return {
     h: 0,
     pace: 1.2,
+    keep: keepOnDeck,
     done: false,
     step(dt) {
       state.angle += delta(state.angle, face) * Math.min(1, dt * 2.5);
@@ -311,8 +321,8 @@ export function commuters({
     const speed = (1.25 + rand() * 0.3) * n.stature;
     const end = spot.s < islandLength / 2 ? ends[0] : ends[1];
     const platform = [
-      platformPoint(side.direction, end.lane, waitLane),
-      platformPoint(side.direction, spot.s, waitLane),
+      platformPoint(side.direction, end.lane, walkLane),
+      platformPoint(side.direction, spot.s, walkLane),
       [spot.x, spot.z],
     ];
     const onDeck = Math.abs(end.lane - spot.s) + 2 + 5;
@@ -335,7 +345,8 @@ export function commuters({
       slot,
       "rider",
       journey([...route, ...platform], speed, {
-        offset: -0.3,
+        offset: 0,
+        keep: keepOnDeck,
         rest: route.length === 1,
         stop: true,
       }),
@@ -367,15 +378,16 @@ export function commuters({
       : [end.point];
     const route = [
       platformPoint(side.direction, s + (rand() - 0.5) * 0.4, inside),
-      platformPoint(side.direction, s, waitLane - 0.2 + rand() * 0.4),
-      platformPoint(side.direction, end.lane, waitLane),
+      platformPoint(side.direction, s, walkLane - 0.1 + rand() * 0.2),
+      platformPoint(side.direction, end.lane, walkLane),
       ...tail,
     ];
     start(
       slot,
       "rider",
       journey(route, (1.3 + rand() * 0.35) * n.stature, {
-        offset: -0.3,
+        offset: 0,
+        keep: keepOnDeck,
         rest: true,
         floor: carFloor,
       }),

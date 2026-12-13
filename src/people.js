@@ -268,6 +268,7 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     dodge = damp(dodge, aside, 2.6, dt);
     p.x = px + fz * dodge;
     p.z = pz - fx * dodge;
+    lane.keep?.(p, px, pz);
     p.y = at.y ?? groundY(p.x, p.z, lane.h);
     p.speed = wait > 0 ? 0 : at.speed;
     hold.w = damp(

@@ -7,7 +7,7 @@ export const doorsOpen = 2.16,
   doorsWarn = campusDwell - 3.86,
   gatherLead = 62,
   gatherLast = 9,
-  waitLane = 1.45,
+  walkLane = 1.8,
   inside = 2.95;
 
 export const platformSide = (direction) => (direction > 0 ? -1 : 1);
@@ -28,6 +28,15 @@ export function trackFacing(direction) {
 export function carFloor(x, z) {
   const [s, r] = location(x, z);
   return s > 0 && s < length && Math.abs(r) > 2.1 ? deck : undefined;
+}
+
+// Keep anyone who steps aside on the deck clear of the platform edge.
+export function keepOnDeck(p, x, z) {
+  const [s, r] = location(x, z);
+  if (s < 0 || s > length || Math.abs(r) > 2.1) return;
+  const [u, v] = location(p.x, p.z);
+  if (Math.abs(v) <= 1.95) return;
+  [p.x, p.z] = point(u, Math.sign(v) * 1.95);
 }
 
 export function serviceAt(trip) {
@@ -59,11 +68,11 @@ export function waitingSpots(direction) {
   const spots = [];
   for (const s of doorStations)
     for (const [ds, r] of [
-      [-1.6, 1.3],
-      [1.7, 1.55],
-      [-2.5, 1.7],
-      [0.95, 1.2],
-      [2.6, 1.35],
+      [-1.6, 1.15],
+      [1.7, 1.4],
+      [-2.5, 1.3],
+      [0.95, 1.1],
+      [2.6, 1.2],
     ]) {
       const along = s + ds * Math.sign(s - boardingCentre);
       const [x, z] = platformPoint(direction, along, r);
