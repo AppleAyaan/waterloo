@@ -1,3 +1,5 @@
+import { iconMaterial } from "./icon-material.js";
+import { wcriMaterial } from "./wcri-material.js";
 import { visionNames, visionGlass } from "./vision-glass.js";
 import { asset } from "./asset.js";
 import { finishPlaza } from "./plaza-finishes";
@@ -101,6 +103,10 @@ export async function loadModels(
       scene.traverse((o) => {
         if (!o.isMesh) return;
         const name = o.material.name;
+        if (code === "Society145" || code.startsWith("ICON-"))
+          o.material = iconMaterial(name, o.material, textures);
+        if (code.startsWith("WCRI-"))
+          o.material = wcriMaterial(name, o.material, textures);
         if (hasDistant) o.layers.set(2);
         else names.set(o, name);
         if (

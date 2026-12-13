@@ -8,6 +8,11 @@ import { waterSurface, creekTime } from "./water-surface.js";
 const palette = {
   "ball dirt": ["ballast", 3.24, 2.17, 1.68, 0.14],
   "green clay": ["road", 0.79, 1.19, 0.97, 0.19],
+  "ivory block": ["stone", 1.853, 1.786, 1.421, 0.211],
+  "butter brick": ["stone", 2.06, 1.935, 1.414, 0.139],
+  "auburn oak": ["wood", 0.811, 0.572, 0.408, 0.418],
+  "enamel green": ["shingle", 0.128, 1.034, 0.917, 0.322],
+  "smoke shingle": ["shingle", 0.398, 0.728, 0.872, 0.31],
   membrane: ["stone", 0.71, 0.7, 0.67, 0.32],
   "fine cast": ["stone", 1.69, 1.62, 1.47, 0.43],
   aggregate: ["pebbled", 2.69, 2.59, 2.34, 0.26],
@@ -70,7 +75,7 @@ export function finishPark(o, name, t) {
       m.metalness = 0.26;
       m.roughness = 0.63;
     }
-    if (kind === "shake") m.side = T.DoubleSide;
+    if (kind === "shake" || kind === "enamel green") m.side = T.DoubleSide;
   } else if (
     ["balusters", "screen", "nets", "backstop mesh", "diamond mesh"].includes(
       kind,

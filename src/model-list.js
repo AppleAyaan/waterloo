@@ -3,6 +3,18 @@ import { engineeringDatum, stationDatum, plazaDatum } from "./east-grade.js";
 // The GLBs are in metres around local project origins. Apply the same scanned
 // materials as the landscape without copying the images into every model.
 export const models = {
+  Society145: [696, -370],
+  "WCRI-Carver": [663,-78],
+  "WCRI-Kershaw": [663,-110],
+  "WCRI-Clayfield": [738,-94],
+  "WCRI-A1": [663,-155],
+  "WCRI-A2": [644,-170],
+  "WCRI-A3": [630,-200],
+  "WCRI-A4": [645,-218],
+  "WCRI-Fenwick": [698,-194],
+  "ICON-North": [638, -375],
+  "ICON-South": [642, -271],
+  "ICON-Podium": [624, -322],
   Plaza: [443, 52],
   West: [416, 118],
   Court: [529, 94],
@@ -37,6 +49,8 @@ export const models = {
   DWE: [272, 260],
   ION: [316.6, -120.01],
   "ION-Park": [588.44119, 560.86139],
+  EastPicnic: [876, 868],
+  Hilltop: [323, 845],
   WestFields: [112, 790],
   EastDiamonds: [738, 633],
   WestDiamonds: [479, 816],
