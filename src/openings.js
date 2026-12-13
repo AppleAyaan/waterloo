@@ -1,3 +1,5 @@
+import { societyDoors } from "./society-floor.js";
+import { iconDoors } from "./icon-floor.js";
 import { ev1Doors } from "./ev1-floor.js";
 import { ev2Doors } from "./ev2-floor.js";
 import { ev3Doors } from "./environment-three-floor.js";
@@ -35,6 +37,8 @@ import { cornerDoors } from "./pac-corners-floor.js";
 import { arenaGates } from "./pac-court-floor.js";
 import { studentDoors } from "./student-floor.js";
 export const openings = [
+  ...societyDoors,
+  ...iconDoors,
   ...shopDoors,
   ...courtDoors,
   ...couttsDoors,

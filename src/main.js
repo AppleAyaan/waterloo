@@ -1,3 +1,4 @@
+import { wcriLocation } from "./wcri-floor.js";
 import { ev1Name, ev1Ceiling } from "./ev1-floor.js";
 import { ev2Name, ev2Ceiling } from "./ev2-floor.js";
 import { ev3Location } from "./environment-three-floor.js";
@@ -38,6 +39,7 @@ import { installStudent } from "./student-centre";
 import { studentLocation } from "./student-floor.js";
 import { recreation } from "./pac-service";
 import { arenaHeight, courtLevel } from "./pac-court-floor.js";
+import { retailRoom } from "./university-retail.js";
 import { universityLocation } from "./avenue-location.js";
 import { gatheringName } from "./campus-seat.js";
 import { seatNear, takeSeat, leaveSeat, advanceSeat } from "./campus-seat.js";
@@ -1071,6 +1073,7 @@ function view(dt, now) {
     ? Math.max(6.9, zoom + 2.2)
     : interior ||
         shopAt(p.x, p.z) ||
+        retailRoom(p.x, p.z, p.y) ||
         libraryLocation(p.x, p.z, p.y) ||
         pacLocation(p.x, p.z, p.y) ||
         studentLocation(p.x, p.z, p.y) ||
@@ -1131,7 +1134,8 @@ function view(dt, now) {
   );
   if (
     !interior &&
-    (shopAt(p.x, p.z) || shopAt(camera.position.x, camera.position.z))
+    (shopAt(p.x, p.z) || shopAt(camera.position.x, camera.position.z) ||
+      retailRoom(p.x, p.z, p.y))
   )
     camera.position.y = Math.min(camera.position.y, p.y + 2.161);
   if (!interior && (schLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) || tcLocation(p.x, p.z, p.y)))
@@ -1336,6 +1340,7 @@ function hud() {
     interior?.interior ||
     world.track.label(p) ||
     byId[shopAt(p.x, p.z)]?.name ||
+    wcriLocation(p.x, p.z) ||
     (movingLift() && "Elevator to " + movingLift().destination) ||
     libraryLocation(p.x, p.z, p.y) ||
     pacLocation(p.x, p.z, p.y) ||
@@ -1360,6 +1365,7 @@ function hud() {
     engineeringOutside(p.x, p.z) ||
     lotBLocation(p.x, p.z) ||
     gatheringName(p.x, p.z) ||
+    retailRoom(p.x, p.z, p.y) ||
     universityLocation(p.x, p.z) ||
     (mcDoors.some((d) => distance(d, p) < 8) && byId.MC.name) ||
     ((near.store || near.id === "LZ") &&

@@ -1,3 +1,5 @@
+import { phillipX } from "./phillip-grade.js";
+import { cooperative, towerGround, housingJoin, housingEnd } from "./phillip-courts.js";
 import { environmentPavingCuts } from "./environment-grade.js";
 import { gardenCuts } from "./rock-court-grade.js";
 import { alleyCut } from "./plaza-grade.js";
@@ -46,6 +48,7 @@ export const gatewayCurbCuts = [
 // Clip each paving triangle on a surveyed grade break. Keeping the same
 // breaklines in both surfaces prevents the paths vanishing into the hill.
 function halves(ring, offset) {
+  if (!ring.length) return [[], []];
   const a = [],
     b = [];
   let p = ring.at(-1),
@@ -302,6 +305,23 @@ export function drape(b, points, h, m, cut, clipped = false) {
   )) {
     const ring = tri.map((i) => points[i]);
     pieces.length = 0;
+    // The co-op walk and the ICON garage have much denser survey rows
+    // than the street. Split at the back of the sidewalk so those breaks
+    // only subdivide the paving that actually crosses them.
+    if (across && maxX > 604 && minZ < housingEnd) {
+      const [south, north] = halves(ring, p => p[1] - housingEnd);
+      const [court, street] = halves(north, p => p[0] - phillipX(p[1]));
+      if(south.length>=3) sections(south,eastern);
+      if(street.length>=3) sections(street,eastern);
+      if(court.length>=3){
+        const [coop, towers] = halves(court, p => p[1] - housingJoin);
+        if(coop.length>=3) sections(coop,cooperative);
+        if(towers.length>=3) sections(towers,towerGround);
+      }
+    } else sections(ring,eastern);
+    emit(ring);
+  }
+  function sections(ring, eastern) {
     let tail = ring;
     const count = across ? eastern.length : contours.length;
     for (let j = 0; j < count && tail.length >= 3; j++) {
@@ -347,7 +367,6 @@ export function drape(b, points, h, m, cut, clipped = false) {
       patch(row);
     }
     patch(tail);
-    emit(ring);
   }
 }
 

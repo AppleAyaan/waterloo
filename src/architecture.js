@@ -1,3 +1,9 @@
+import { society } from "./society.js";
+import { societySite } from "./society-floor.js";
+import { wcri } from "./wcri.js";
+import { wcriSite } from "./wcri-floor.js";
+import { icon } from "./icon.js";
+import { iconSite } from "./icon-floor.js";
 import { environmentOne } from "./ev1.js";
 import { environmentTwo } from "./ev2.js";
 import { environmentThree } from "./environment-three.js";
@@ -233,9 +239,18 @@ function landmark(b, p) {
   });
 }
 export function architecture(b, data) {
+  wcri(b, data);
+  icon(b, data);
+  society(b);
+  data.trees.push(
+    [704.3, -440.3, 0, 0.332, 2.375],
+    [699.7, -440.2, 0, 0.307, 1.142],
+    [695.2, -440.1, 0, 0.362, 4.948],
+  );
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S") continue;
+    if (wcriSite(name, p) || iconSite(name, p) || societySite(name, p)) continue;
     if (name === "Wilmot Court" || name === "Wellesley Court") continue;
     if (p === courtOutline) {
       courtShops(b, data);

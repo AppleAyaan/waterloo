@@ -1,3 +1,4 @@
+import { universityResidences } from "./university-residences.js";
 import { universityPlace } from "./university-place.js";
 import { avenueWalks } from "./university-walks.js";
 import { avenueMarkings } from "./university-markings.js";
@@ -45,6 +46,7 @@ export function universityRoad(b, p, q) {
   const { slab, curb, paint, dashed } = q;
   universityCarriageway(p);
   universityPlace(b,p);
+  universityResidences(b,p);
   avenueWalks(p);
   avenueMarkings(p);
   // The first survey point on either side is under the pedestrian bridge.
