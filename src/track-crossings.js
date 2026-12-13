@@ -8,21 +8,33 @@ import {
   e5Crossing,
 } from "./east-grade.js";
 import { point } from "./island.js";
+import {
+  universitySites,
+  university,
+  plazaSouth,
+  roadTaper,
+} from "./university-rail.js";
 
 // The crossing is not normal to the track. The saw cuts, tapers and outer
 // edges are square to the walk. Only the flangeways follow the rails.
-export function crossingFrame([x, z, a]) {
+export function crossingFrame([x, z, a, , , , skew = 0]) {
   const c = Math.cos(a),
     s = Math.sin(a);
   return {
-    at: (u, v) => [x + u * c + v * s, z - u * s + v * c],
-    local: (X, Z) => [(X - x) * c - (Z - z) * s, (X - x) * s + (Z - z) * c],
+    at: (u, v) => [
+      x + u * c + (v + skew * u) * s,
+      z - u * s + (v + skew * u) * c,
+    ],
+    local(X, Z) {
+      const u = (X - x) * c - (Z - z) * s;
+      return [u, (X - x) * s + (Z - z) * c - skew * u];
+    },
   };
 }
 
 function railEdge(line, local, v, k) {
   let lo = line.station - 101,
-    hi = line.station + 192;
+    hi = line.park;
   let u;
   for (let i = 0; i < 20; i++) {
     const d = (lo + hi) * 0.5;
@@ -45,16 +57,24 @@ export function crossingDecks(world, lines, t) {
   const red = paving.clone();
   red.color.set(0xb95e53);
   const iron = 0x704d34;
-  for (const site of crossings) {
+  for (const site of [...crossings, ...universitySites]) {
     const [x, z, theta, width, span] = site;
     const { at, local } = crossingFrame(site);
-    const b = world.raised(eastGrade(x, z));
+    const base = eastGrade(x, z) ?? 0;
+    const b = world.raised(base);
     const u = span / 2,
       v = width / 2;
     const slab = (ring, m = paving) => {
       const p = ring.map(([x, z, h]) => {
         const [X, Z] = at(x, z);
-        return [X, h, Z];
+        return [
+          X,
+          h +
+            (universitySites.includes(site)
+              ? (eastGrade(X, Z) ?? 0) - base
+              : 0),
+          Z,
+        ];
       });
       b.face(
         p,
@@ -65,11 +85,12 @@ export function crossingDecks(world, lines, t) {
     };
     const top = 0.132,
       edge = 0.03;
+    const slope = site === university ? roadTaper : bevel;
     const inner = [
-      [-u + bevel, -v + bevel],
-      [u - bevel, -v + bevel],
-      [u - bevel, v - bevel],
-      [-u + bevel, v - bevel],
+      [-u + slope, -v + bevel],
+      [u - slope, -v + bevel],
+      [u - slope, v - bevel],
+      [-u + slope, v - bevel],
     ];
     const outer = [
       [-u, -v],
@@ -102,6 +123,49 @@ export function crossingDecks(world, lines, t) {
           i % 2 ? paving : red,
         );
       }
+    } else if (site === university || site === plazaSouth) {
+      // Cast panels are bounded by the track grooves. The shorter table
+      // drops along the running line. Subdivide it at the change of grade.
+      const seams =
+        site === university
+          ? [
+              -v + bevel,
+              -10.302,
+              -7.896,
+              -4.318,
+              -0.886,
+              1.596,
+              4.837,
+              8.462,
+              10.199,
+              v - bevel,
+            ]
+          : [-v + bevel, 0, v - bevel];
+      const across = [-u + slope, -1.511, 1.439, u - slope];
+      for (let j = 1; j < seams.length; j++) {
+        for (let i = 1; i < across.length; i++) {
+          const l = across[i - 1],
+            r = across[i],
+            n = seams[j - 1],
+            s = seams[j];
+          slab([
+            [l, n, top],
+            [r, n, top],
+            [r, s, top],
+            [l, s, top],
+          ]);
+          if (j > 1)
+            slab(
+              [
+                [l, n - 0.015, top + 0.003],
+                [r, n - 0.015, top + 0.003],
+                [r, n + 0.015, top + 0.003],
+                [l, n + 0.015, top + 0.003],
+              ],
+              groove,
+            );
+        }
+      }
     } else slab(inner.map((p) => [...p, top]));
     for (let j = 0; j < 4; j++) {
       const n = (j + 1) % 4;
@@ -115,7 +179,7 @@ export function crossingDecks(world, lines, t) {
     for (const line of site === rampCrossing ? [lines[0]] : lines) {
       for (const k of [-0.717, 0.717]) {
         let last;
-        const n = site === tutteCrossing ? 5 : 2;
+        const n = site === university ? 11 : site === tutteCrossing ? 5 : 2;
         for (let i = 0; i <= n; i++) {
           const q = ((i / n) * 2 - 1) * v;
           const left = railEdge(line, local, q, k - 0.105),

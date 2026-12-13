@@ -8,6 +8,7 @@ import { northCut, northGrade, northTerrain } from "./north-grade.js";
 import { courtAtHealth, northPath, northLighting, northArc } from "./north-ring.js";
 import { terminalLot, terminalLight } from "./terminal-parking.js";
 import { onRingRoad } from "./ring-road.js";
+import { trailPlanting } from "./laurel-south.js";
 import { trailEntrance } from "./ring-trail";
 import { engineeringHeight } from "./engineering";
 import { eastCut, eastGrade, transects as eastern } from "./east-grade";
@@ -460,6 +461,7 @@ export function outdoors(data) {
       b.box(x - 0.185 + 0.051 * i, 0.045, -110.7, 0.024, 0.005, 0.41, 0x1e2828);
   }
   libraryGarden(data);
+  trailPlanting(data);
   for (const [x, z] of data.benches) {
     // The Rock Garden seats follow the diagonal paths and pergola.
     if (x > 46 && x < 82 && z > -50 && z < 0) continue;

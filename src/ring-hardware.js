@@ -44,14 +44,14 @@ function member(b, metal, a, c, depth, width) {
   }
 }
 
-function grille(b, metal, a, c, count) {
+export function grille(b, metal, a, c, count) {
   const dx = c[0] - a[0],
     dz = c[1] - a[1],
     angle = Math.atan2(dx, dz);
   const point = (k, rise) => {
     const x = a[0] + (dx * k) / count,
       z = a[1] + (dz * k) / count;
-    return [x, eastGrade(x, z) + rise, z];
+    return [x, (eastGrade(x, z) ?? 0) + rise, z];
   };
   for (let j = 0; j <= count; j++) {
     const [x, h, z] = point(j, 0);
@@ -73,15 +73,15 @@ function grille(b, metal, a, c, count) {
   b.walls.between(-0.4, 3.18).add(a, c, 0.042, false);
 }
 
-function trough(b, [x, z], yaw) {
-  const h = eastGrade(x, z);
+export function trough(b, [x, z], yaw) {
+  const h = eastGrade(x, z) ?? 0;
   b.box(x, h + 0.553, z, 0.81, 0.932, 0.651, graphite, yaw);
   b.box(x, h + 1.022, z, 0.714, 0.021, 0.576, 0x523f30, yaw);
   b.walls.add([x, z], [x, z], 0.328);
 }
 
-function lamp(b, m, x, z, a) {
-  const y = eastGrade(x, z),
+export function lamp(b, m, x, z, a) {
+  const y = eastGrade(x, z) ?? 0,
     c = Math.cos(a),
     s = Math.sin(a);
   const p = (u, h, v) => [x + c * u + s * v, y + h, z - s * u + c * v];
