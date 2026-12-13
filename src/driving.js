@@ -124,7 +124,7 @@ function engine(speed, throttle) {
 
 // Integrate the rear axle, then recover the body centre. Turning in
 // reverse swings the nose around the rear wheels.
-function place(car, u, v, yaw, t, walls, sample) {
+function place(car, u, v, yaw, t, walls, sample, feet) {
   const turn = yaw * t;
   const angle = car.angle + turn;
   const mid = car.angle + turn / 2;
@@ -137,10 +137,16 @@ function place(car, u, v, yaw, t, walls, sample) {
     car.z + t * (u * c - v * s) + h * (Math.cos(angle) - Math.cos(car.angle));
   const road = axlePlane(x, z, angle, sample, h, car.y);
   const y = road.height + car.clearance;
+  // A smooth bank moves each tyre in proportion to the distance it rolls.
+  // A tyre that rises or falls faster than that has met a step.
+  const roll = t * (Math.hypot(u, v) + Math.abs(yaw) * 2.5);
+  const step = Math.max(
+    ...road.feet.map((foot, i) => Math.abs(foot - feet[i])),
+  );
   if (
-    road.grade > 0.29 ||
-    road.warp > 0.133 ||
-    Math.abs(y - car.y) > 0.18 ||
+    road.grade > 0.5 ||
+    road.warp > 0.25 ||
+    step > 0.3 + 0.55 * roll ||
     !Number.isFinite(y) ||
     !clearRoad({ x, y, z, angle, length: car.length }, walls)
   )
@@ -238,6 +244,23 @@ export function drive(car, input, walls, dt, sample = groundY) {
       topSpeed,
     );
   car.shift = Math.max(0, car.shift - dt);
+  // Hills pull the car back or let it run on. Rolling resistance holds it
+  // still on a gentle grade, and the brake holds it on any grade.
+  const ground = axlePlane(
+    car.x,
+    car.z,
+    car.angle,
+    sample,
+    car.wheelbase * 0.5,
+    car.y,
+  );
+  const pull = (-6 * ground.forward) / Math.hypot(1, ground.forward);
+  if (!car.brake && (throttle || speed > 0.5 || Math.abs(pull) > 1.2))
+    car.velocity = clamp(
+      car.velocity + pull * dt,
+      -reverseSpeed * 1.5,
+      topSpeed * 1.2,
+    );
   const surge = (car.velocity - start) / dt;
   const turn = Math.tan(car.steer) / car.wheelbase;
   const whip = 1 + 0.8 * car.skid;
@@ -253,7 +276,7 @@ export function drive(car, input, walls, dt, sample = groundY) {
   if (Math.abs(v) < 1e-3) v = 0;
   if (Math.abs(car.spin) < 1e-3) car.spin = 0;
   if (u || v || yaw) {
-    let pose = place(car, u, v, yaw, dt, walls, sample),
+    let pose = place(car, u, v, yaw, dt, walls, sample, ground.feet),
       stuck = null,
       moved = 1;
     if (pose.blocked) {
@@ -263,7 +286,7 @@ export function drive(car, input, walls, dt, sample = groundY) {
       pose = null;
       for (let i = 0; i < 5; i++) {
         const mid = (lo + hi) / 2;
-        const test = place(car, u, v, yaw, dt * mid, walls, sample);
+        const test = place(car, u, v, yaw, dt * mid, walls, sample, ground.feet);
         if (test.blocked) [hi, stuck] = [mid, test];
         else [lo, pose] = [mid, test];
       }

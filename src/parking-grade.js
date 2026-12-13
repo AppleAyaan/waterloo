@@ -32,6 +32,8 @@ export function axlePlane(x, z, a, sample = eastGrade, halfBase = 1.35, y = 0) {
     slope,
     height: (lf + rf + lr + rr) / 4,
     grade: Math.hypot(side, forward),
+    forward,
+    feet: [lf, rf, lr, rr],
     warp: Math.abs(lf + rr - lr - rf) / 4,
   };
 }
