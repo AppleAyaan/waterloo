@@ -21,7 +21,7 @@ import { hPoint, hAngle } from "../src/h-grade.js";
 import { installHGates } from "../src/h-gates.js";
 import { installSeagram, seagramPhase } from "../src/seagram.js";
 import { southTrees } from "../src/south-trees.js";
-import { southBays } from "../src/south-parking.js";
+import { receivingBays, southBays } from "../src/south-parking.js";
 
 const { world, doors } = await offlineWorld({
   withCars: true,
@@ -247,7 +247,7 @@ test("The ticket lanes, cross aisles and exit islands take a full-size SUV", () 
   }
 });
 test("Parked tyres meet the sloping surface at both axles", () => {
-  const bays = southBays().flat();
+  const bays = [...southBays(), ...receivingBays()].flat();
   assert.ok(bays.length >= 70);
   for (const [x, z, a, , , y] of bays) {
     const { height, grade, warp } = axlePlane(x, z, a, southGrade);
@@ -432,8 +432,36 @@ test("Every rise and landing across from Lot H links back into the surveyed grad
   }
 });
 
-test("The Tatham entrance, Hagey turn and PAS spur are clear at both axles", () => {
+test("The service roads from Ring are clear at both axles", () => {
   for (const course of [
+    // SCH receiving loop and the two directions through the DWE court.
+    [
+      [238.72, 325.12],
+      [238.907, 304.47],
+      [239.47, 299.667],
+      [242.319, 297.112],
+      [251.263, 296.082],
+      [256.445, 294.973],
+      [260.312, 291.915],
+      [261.005, 285.821],
+      [259.312, 280.425],
+      [254.613, 277.927],
+      [231.208, 277.394],
+      [226.39, 279.233],
+      [224.119, 282.036],
+      [223.017, 287.342],
+      [224.117, 292.155],
+      [228.535, 295.527],
+      [233.754, 296.788],
+      [237.551, 299.041],
+      [238.3, 304.493],
+    ],
+    [
+      [234.632, 296.889],
+      [221.302, 296.832],
+      [205.482, 296.539],
+      [199.944, 296.128],
+    ],
     [
       [117.92, 407],
       [118.25, 360],

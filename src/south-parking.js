@@ -110,6 +110,32 @@ function vehicle(parking, m, x, z, a, paint) {
   parking[m].push([x, z, a, 0.967, paint, height + 0.032, slope]);
 }
 
+// This lot was surveyed after the Lester and park registrations.
+// Keep a separate batch so saved car IDs keep their existing origins.
+export function receivingBays() {
+  const parking = [[], []];
+  for (const [m, x, z, degrees, paint] of [
+    [0, 237.011, 283.547, 1.131, pearl],
+    [1, 245.036, 283.654, 179.381, blue],
+    [0, 247.541, 283.992, 2.043, silver],
+    [1, 241.354, 289.584, 179.31, smoke],
+    [0, 247.623, 289.731, 181.571, navy],
+    [1, 243.245, 262.602, 97.119, white],
+  ])
+    vehicle(parking, m, x, z, (degrees * Math.PI) / 180, paint);
+  return parking;
+}
+
+export function receivingCycles() {
+  return [
+    [229.576, 287.476, -0.047, 0x721f2c],
+    [231.13, 286.655, Math.PI + 0.042, 0x334459],
+  ].map(([x, z, a, paint]) => {
+    const { slope, height } = axlePlane(x, z, a, southGrade, 0.528);
+    return [x, z, a, 0.954, paint, height + 0.127, slope];
+  });
+}
+
 export function southBays() {
   const parking = [[], []];
   for (const [m, u, v, degrees, paint] of hCars)
