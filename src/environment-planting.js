@@ -16,10 +16,16 @@ export const environmentPines = [
   [-160.011, 365.434, 2, 0.683, 2.79, 4.127],
 ];
 
+// Forest placements use field six for an optional terrain override.
+// Keep the lower branch height in the crown schedule only.
+export function rootedPines(pines) {
+  return pines.map((pine) => pine.slice(0, 5));
+}
+
 // The narrow clay margins mark the canopy line. Keep the trees beside
 // the service façades outside the lamp, exit and canopy projections.
 export const environmentTrees = [
-  ...environmentPines,
+  ...rootedPines(environmentPines),
   [-112.331, 290.742, 1, 0.349, 0.271],
   [-114.44, 299.827, 0, 0.33, 2.133],
   [-117.278, 307.615, 0, 0.316, -0.941],

@@ -8,7 +8,7 @@ import { textures as t } from "./build";
 import { axes } from "./plan.js";
 import { courtSurface, gardenGrade as grade } from "./rock-court-grade.js";
 import { chemistryGrade } from "./chemistry-grade.js";
-import { environmentPines } from "./environment-planting.js";
+import { environmentPines, rootedPines } from "./environment-planting.js";
 import { linkPlanters, wheelStands } from "./rock-court-dressing.js";
 
 // The mature conifers have exposed trunks and short lower stubs. Raise
@@ -38,7 +38,7 @@ const grove = [
   [78.573, -49.199, 0, 0.702, -1.639],
   [79.621, -47.658, 1, 0.682, 0.75],
   [76.451, -46.01, 1, 0.744, -0.314],
-  ...pines,
+  ...rootedPines(pines),
   [80.771, -39.13, 0, 0.697, -1.568],
   [76.796, -38.969, 0, 0.794, 0.464],
   [83.427, -34.368, 1, 0.646, 1.5],

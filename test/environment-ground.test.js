@@ -12,6 +12,7 @@ import {
   ringAt,
   lower,
 } from "../src/environment-grade.js";
+import { environmentPines, environmentTrees } from "../src/environment-planting.js";
 import { environmentSeatNear, greenSeats } from "../src/environment-seats.js";
 const { world, doors } = await offlineWorld({
   withBuildings: ["EV1", "EV2", "EV3"],
@@ -208,6 +209,16 @@ for (const [label, route] of routes) {
     walkBothWays(world.walls, route, base ?? groundY(a, c), doors);
   });
 }
+
+test("Environment pines keep their roots on the slope when the crowns are raised", () => {
+  for (const [x, z, , , , clearance] of environmentPines) {
+    const tree = environmentTrees.find(([u, v]) => x === u && z === v);
+    const grade = environmentGrade(x, z);
+    assert.ok(clearance > 0 && Number.isFinite(grade));
+    assert.equal(tree[5] ?? grade, grade);
+    assert.ok(at(x, grade + 0.19, z, down, 0.28), "ground below " + [x, z]);
+  }
+});
 
 test("The EV2–PAS ramp carries a separate low crossing below the deck", () => {
   for (const x of [-67.68, -65.44, -63.091])
