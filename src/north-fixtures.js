@@ -13,7 +13,7 @@ const uv = [
 ];
 // Horizontal rings, starting with the bottom. The open foot sits
 // below the terrain. The cap is wound upwards.
-function turn(b, m, x, y, z, rings, n = 8) {
+export function turn(b, m, x, y, z, rings, n = 8) {
   let last;
   for (const [h, r] of rings) {
     const row = Array.from({ length: n }, (_, i) => {
@@ -36,16 +36,16 @@ function turn(b, m, x, y, z, rings, n = 8) {
     tri,
   );
 }
-function frame(x, z, a) {
+export function frame(x, z, a) {
   const c = Math.cos(a),
     s = Math.sin(a);
   return (r, v = 0) => [x + c * r + s * v, z - s * r + c * v];
 }
-const post = (b, x, z, r, h = 4.3) => {
+export const post = (b, x, z, r, h = 4.3) => {
   const y = ground(x, z);
   b.walls.between(y - 0.32, y + h).add([x, z], [x, z], r, false);
 };
-function board(b, x, z, a, w, h, draw, res = 256) {
+export function board(b, x, z, a, w, h, draw, res = 256) {
   const y = ground(x, z),
     at = frame(x, z, a);
   for (const s of [-1, 1]) {
@@ -59,7 +59,7 @@ function board(b, x, z, a, w, h, draw, res = 256) {
     .between(y - 0.23, y + 1.98)
     .add(at(0.069 - w * 0.5), at(w * 0.5 - 0.069), 0.067, false);
 }
-function badge(g, x, y, r, color = "#128353") {
+export function badge(g, x, y, r, color = "#128353") {
   g.fillStyle = color;
   g.beginPath();
   g.arc(x, y, r, 0, 2 * PI);
@@ -452,10 +452,10 @@ export function ringLamp(b, x, z, a, y = ground(x, z)) {
     );
   }
   arm(-0.822, 7.36, 0.916, 7.688);
-  arm(0.916, 7.688, 1.885, 7.733);
-  arm(1.885, 7.733, 2.734, 7.663);
+  arm(0.916, 7.688, 1.885, 7.733, 0.052);
+  arm(1.885, 7.733, 2.734, 7.663, 0.048);
   arm(0.011, 7.091, 0.461, 7.466, 0.034);
-  arm(0.461, 7.466, 1.12, 7.681, 0.034);
+  arm(0.461, 7.466, 1.12, 7.681, 0.031);
   arm(0.211, 7.595, 0.492, 7.313, 0.026);
   const [u, v] = at(-0.825);
   b.box(u, y + 7.369, v, 0.109, 0.112, 0.109, metal, a);

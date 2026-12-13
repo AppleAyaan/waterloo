@@ -92,7 +92,11 @@ const stations = (q) =>
           [-16.122, z, lane],
           [c, z, tail],
           [-14.525, z, z <= -358.14 ? 0.62 * tail : 0],
-          [d, z, z <= -358.14 ? 0.36 * tail : 0],
+          // The roadway indents into the south walk for the old bus
+          // stop. The last bank falls before its tapered return, while
+          // Stair D stays up at the original 1816 landing height.
+          [-13.44, z, z <= -362.69 || z > -358.14 ? 0 : 0.499 * tail],
+          [d, z, z <= -362.69 || z > -358.14 ? 0 : 0.36 * tail],
           [r, z, 0],
         ];
       })
@@ -176,6 +180,11 @@ export function healthGrounds(b, t) {
       const n = rows[i - 1],
         s = rows[i];
       for (let j = 1; j < n.length; j++) {
+        if (rows === upper && i <= 2 && j >= 10 && j <= 12) {
+          const ring = [n[j - 1], s[j - 1], s[j], n[j]];
+          b.face(ring.map((p) => up(p, 0.004)), t.court, ring);
+          continue;
+        }
         const paved =
           rows === upper
             ? (j >= 5 && j <= 9 && i <= 4) || (j === 9 && i < upper.length - 1)
