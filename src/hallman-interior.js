@@ -36,18 +36,27 @@ const [one, two, three] = hallmanLevels;
 
 // Render and collide in the same frame. The door pivots live separately
 // in campus coordinates, so the adjacent wings can share a threshold.
-export function hallmanGroup(world, name, center, radius, draw, low, high) {
+export function hallmanGroup(
+  world,
+  name,
+  center,
+  radius,
+  draw,
+  low,
+  high,
+  frame = hFrame,
+) {
   const b = new Build(Infinity);
   const walls = world.walls;
   b.walls = {
-    ...floorWalls(walls, hFrame),
-    between: (lo, hi) => floorWalls(walls.between(lo, hi), hFrame),
+    ...floorWalls(walls, frame),
+    between: (lo, hi) => floorWalls(walls.between(lo, hi), frame),
   };
   draw(b);
   const group = b.finish();
-  const [x, z] = hFrame.point(center[0], center[2]);
+  const [x, z] = frame.point(center[0], center[2]);
   group.position.set(0, 0, -300);
-  group.rotation.y = hFrame.angle;
+  group.rotation.y = frame.angle;
   group.name = name;
   group.userData.center = group.position.clone().set(x, center[1], z);
   group.userData.range = radius;
@@ -89,9 +98,24 @@ function landings(b) {
   const bridge = partitions(b, [], two, 11.349);
   bridge.line(a, e, null);
   bridge.line(c, d, null);
-  bridge.line(d, e, wall);
+
   for (const y of [two, three]) {
-    office(b, 33.517, y, -36.967, (-3 * PI) / 4, "BMH", 1.822);
+    for (const [x, z, h] of [
+      [33.524, -36.936, 2.749],
+      [30.216, -40.814, 2.707],
+    ]) {
+      for (const u of [-0.489, 0.489])
+        b.box(x + u, y + (3.705 + h) / 2, z - u, 0.014, 3.705 - h, 0.014, iron);
+    }
+    sign(
+      b,
+      33.524,
+      y + 2.749,
+      -36.936,
+      (-3 * PI) / 4,
+      "B.C. Matthews Hall",
+      1.779,
+    );
     sign(b, 30.216, y + 2.707, -40.814, PI / 4, "Hallman North", 1.746);
   }
   for (const [x, z] of [
