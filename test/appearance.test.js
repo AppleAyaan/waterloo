@@ -2,7 +2,13 @@ import { createHash } from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
-import { MeshStandardMaterial, Vector3 } from "three";
+import {
+  Frustum,
+  Matrix4,
+  MeshStandardMaterial,
+  PerspectiveCamera,
+  Vector3,
+} from "three";
 import { readFile } from "node:fs/promises";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -441,6 +447,59 @@ async function creatorLibrary() {
   cast.preload();
   return { files, cast };
 }
+
+test("Seats keep hair, glasses and the body visible through pose and detail changes", async () => {
+  const { cast } = await creatorLibrary();
+  const p = new Player();
+  p.place(0, 0, 0);
+  const camera = new PerspectiveCamera(54, 852 / 393, 0.075, 500);
+  camera.position.set(0, 0.873, -1);
+  camera.lookAt(0, 0.43, 0);
+  camera.updateMatrixWorld(true);
+  const frustum = new Frustum().setFromProjectionMatrix(
+    new Matrix4().multiplyMatrices(
+      camera.projectionMatrix,
+      camera.matrixWorldInverse,
+    ),
+  );
+  const v = new Vector3();
+  for (const id of actors.keys()) {
+    const looks = [
+      appearance(id, id, 0),
+      customLook({ ...initial, sex: id % 2, outfit: id, hair: 1, glasses: 1 }),
+    ];
+    for (const look of looks) {
+      const actor = cast.make(look, true);
+      const pose = studentPose(actor, p, () => 0);
+      await setImmediate();
+      for (const [blend, distance] of [
+        [0, 1],
+        [0.5, 1],
+        [1, 1],
+        [1, 40],
+        [0, 40],
+      ]) {
+        actor.detail(distance);
+        p.seated = blend ? { kind: "ion" } : null;
+        p.seatBlend = blend;
+        for (let i = 0; i < 12; i++) pose(1 / 60);
+        actor.scene.updateMatrixWorld(true);
+        for (const mesh of skinned(actor.scene)) {
+          // Populate the standing-pose cache before sitting, then verify the
+          // same low landscape camera actually sees each seated surface.
+          const visible = frustum.intersectsObject(mesh);
+          if (blend === 1) assert.ok(visible, mesh.name);
+          for (let j = 0; j < mesh.geometry.attributes.position.count; j++) {
+            assert.ok(
+              mesh.boundingSphere.containsPoint(mesh.getVertexPosition(j, v)),
+              mesh.name,
+            );
+          }
+        }
+      }
+    }
+  }
+});
 
 test("Changing builds and returning to a look restores the same body, clothes and details as a fresh rig", async () => {
   const { cast } = await creatorLibrary();

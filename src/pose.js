@@ -219,7 +219,11 @@ function remap(keys, time) {
 // Every clip drives the same joints and stays active, including at the
 // loop boundary. All four locomotion clips share a *distance* phase, while
 // the upper body responds independently to changes in speed and heading.
-export function studentPose({ scene: body, animations }, p, floor = groundY) {
+export function studentPose(
+  { scene: body, animations, updateBounds },
+  p,
+  floor = groundY,
+) {
   const mixer = new AnimationMixer(body),
     actions = {},
     bones = {};
@@ -508,6 +512,7 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
       if (p.serve) contacts.serve(p.serve);
     }
     if (p.reach) contacts.hold(p.reach.side, p.reach.point, p.reach.w, 0.7);
+    updateBounds?.(bones);
     return riding;
   };
 }
