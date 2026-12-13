@@ -7,6 +7,7 @@ import { engineeringCuts, e2Limit } from "./e2-grade.js";
 import { physicsCut } from "./physics-grade.js";
 import { avenueCut, gatewayCuts, southBanks, westRingX } from "./south-grade.js";
 import { phoOutline } from "./pho-floor.js";
+import { needlesCut } from "./needles-grade.js";
 import {
   eastGrade,
   eastCut,
@@ -35,6 +36,7 @@ const surveyedCourts = [
   [[258, 227.54], null, [351.944, 242]],
   ...gatewayCuts,
   ...gardenCuts,
+  needlesCut,
   ...environmentPavingCuts,
 ];
 export const gatewayCurbCuts = [
