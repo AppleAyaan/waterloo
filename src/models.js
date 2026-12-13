@@ -11,6 +11,7 @@ import { finishSouthHall } from "./sch-finish.js";
 import { waterSurface } from "./water-surface.js";
 import { printedGlass } from "./engineering-glass";
 import { snackDisplay } from "./snack-display";
+import { apartmentFinish } from "./apartment-finish.js";
 import { glazing } from "./glazing";
 import { prepareSkyline } from "./skyline";
 import { fixedBounds } from "./static-bounds";
@@ -281,6 +282,7 @@ export async function loadModels(
             );
           };
         }
+        if (code === "UniversityPlace" || code === "LesterTowers") apartmentFinish(o, name);
         if (name === "Davis corrugated trim") {
           o.material.onBeforeCompile = (shader) => {
             shader.vertexShader =

@@ -13,6 +13,8 @@ import { courtAtHealth, northPath, northLighting, northArc } from "./north-ring.
 import { terminalLot, terminalLight } from "./terminal-parking.js";
 import { onRingRoad } from "./ring-road.js";
 import { trailPlanting } from "./laurel-south.js";
+import { uwpTrees, uwpCrown } from "./uwp-gardens.js";
+import { uwpLot, uwpPath } from "./university-place.js";
 import { avenueSigns } from "./avenue-signs.js";
 import { avenueFittings } from "./avenue-fittings.js";
 import { trailEntrance } from "./ring-trail";
@@ -104,6 +106,7 @@ function road(ribbons, p, t) {
   for (let i = 1; i < p.length; i++) {
     if (onRingRoad(t, p, i) || pacPath(t, p, i) || parkReplaces(t, p, i))
       continue;
+    if (uwpPath(t, p, i)) continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
     if (healthPath(t, p, i) || northPath(t, p, i)) continue;
     if (
@@ -497,7 +500,7 @@ export function outdoors(data) {
   northTerrain(b, tx);
   northArc(b, data);
   for (const p of data.lots)
-    if (p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(b, p, 0.006, tx.road);
+    if (!uwpLot(p) && p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(b, p, 0.006, tx.road);
   streets(b, data.paths);
   drape(
     b,
@@ -522,6 +525,7 @@ export function outdoors(data) {
   }
   libraryGarden(data);
   trailPlanting(data);
+  uwpTrees(data);
   avenueSigns(b);
   for (const [x, z] of data.benches) {
     if (atGateway(x,z)) continue;
@@ -705,7 +709,7 @@ export function forest(world, data, models) {
       }
       const mesh = new T.InstancedMesh(o.geometry, o.material, list.length);
       list.forEach((m, i) =>
-        mesh.setMatrixAt(i, m.clone().multiply(pineCrown(m, o))),
+        mesh.setMatrixAt(i, m.clone().multiply(uwpCrown(m, o) ?? pineCrown(m, o))),
       );
       mesh.castShadow = true;
       mesh.receiveShadow = true;

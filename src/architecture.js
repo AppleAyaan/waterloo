@@ -230,6 +230,7 @@ export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S") continue;
+    if (name === "Wilmot Court" || name === "Wellesley Court") continue;
     if (p === courtOutline) {
       courtShops(b, data);
       continue;

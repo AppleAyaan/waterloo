@@ -125,10 +125,7 @@ export function universityCarriageway(p) {
     undefined,
     0.015,
   );
-  // Driveways south to UW Place and the entrance beside 131 University.
-  // prettier-ignore
-  p.slab([[599.74,193.16],[622.16,193.21],[622.99,198.94],[614.98,199.5],
-    [608.31,200.83],[602.48,200.1],[599.82,198.1]],undefined,.015);
+  // Entrance beside 131 University.
   // prettier-ignore
   p.slab([[781.52,189.44],[788.63,189.44],[787.45,199],[782.95,199]],undefined,.015);
   northDriveways(p);
@@ -171,8 +168,7 @@ export function avenueReplaces(type, path, i) {
       (u === 490.64 && i <= 5) ||
       u === 480.17 ||
       (u === 691.96 && i <= 3) ||
-      (u === 677.21 && i <= 2) ||
-      (u === 583.99 && v === 315.43 && i >= 14)
+      (u === 677.21 && i <= 2)
     );
   }
   if (type === "cycleway") return x >= 470;

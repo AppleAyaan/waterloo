@@ -31,6 +31,7 @@ import { installStudent } from "./student-centre";
 import { studentLocation } from "./student-floor.js";
 import { recreation } from "./pac-service";
 import { arenaHeight, courtLevel } from "./pac-court-floor.js";
+import { universityLocation } from "./avenue-location.js";
 import { gatheringName } from "./campus-seat.js";
 import { seatNear, takeSeat, leaveSeat, advanceSeat } from "./campus-seat.js";
 import { installPAC } from "./pac-hall";
@@ -1336,6 +1337,7 @@ function hud() {
     engineeringOutside(p.x, p.z) ||
     lotBLocation(p.x, p.z) ||
     gatheringName(p.x, p.z) ||
+    universityLocation(p.x, p.z) ||
     (mcDoors.some((d) => distance(d, p) < 8) && byId.MC.name) ||
     ((near.store || near.id === "LZ") &&
       distance(p, near) > 3.52 &&
