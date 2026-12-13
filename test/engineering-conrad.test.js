@@ -273,7 +273,7 @@ test("Conrad · structural glazing around the team rooms, light well and the Hub
       [(mid + a) / 2, 22.796],
     ]),
     [19.032, 0.009],
-    [25.692, 17.827],
+    [25.692, 22.676],
     [2.802, 15.488],
   ];
   for (const [x, z] of glassSamples) {
@@ -283,6 +283,20 @@ test("Conrad · structural glazing around the team rooms, light well and the Hub
       hit?.object.material.transparent ||
         /glass|glazing|clear/i.test(hit?.object.material.name),
       x + "," + z + " got " + hit?.object.material.name,
+    );
+  }
+});
+
+test("1339 · no floating rail or second row of glass across the double-height bay", () => {
+  for (const h of [0.163, 0.787, 1.642, 2.166]) {
+    const source = point(conrad, 25.692, h, 17.464);
+    const dir = point(conrad, 25.692, h, 22.391).sub(source);
+    assert.equal(
+      !!cast(
+        spaces,
+        new Raycaster(source, dir.clone().normalize(), 0.003, dir.length()),
+      ),
+      false,
     );
   }
 });

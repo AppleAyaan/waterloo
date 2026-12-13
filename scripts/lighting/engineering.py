@@ -27,8 +27,22 @@ def lights():
             yield emitter(u, 7.32, v, 17.62, .152, 1.88)
         for v in [170, 343, 386]:
             yield emitter(u, 3.123, v)
-    for v in [199, 267, 328, 393, 459, 509]:
+    for v in [217, 295, 367, 433, 502]:
         yield emitter(819, 3.102, v)
+    for u in [777, 822, 862, 902, 942, 987]:
+        yield emitter(u, 3.111, 170, 7.226)
+    # Quiet study, the pair of Outreach classrooms and the operable
+    # partition. The strips break either side of the curtain track.
+    def outreach(x, z, power=8.4):
+        return emitter(908-z/.0755468, levels[0]+2.918, 185+x/.07315,
+                       power, .196, 1.309)
+    for z in [-5.683, -2.968, -.436, 2.996]:
+        for x in [1.567, 4.645, 7.786, 10.878, 13.457, 16.179, 19.525, 22.228, 25.305]:
+            if z < 0 or x > 9.485:
+                yield outreach(x, z)
+    for z in [9.944, 12.061, 14.229, 16.684, 18.996, 21.293]:
+        for x in [1.867, 4.921, 7.722]:
+            yield outreach(x, z, 8.083)
     for v in [586, 654]:
         for u in [465, 529, 585, 640, 703, 761, 824, 881, 936, 990]:
             yield emitter(u, 3.044, v, 8.81)

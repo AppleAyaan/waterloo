@@ -44,6 +44,11 @@ import {
   ideasLabel,
   eventTables,
 } from "./engineering-ideas-floor.js";
+import {
+  outreachWalls,
+  outreachDoors,
+  outreachLabel,
+} from "./engineering-outreach-floor.js";
 import { labWalls, labLabel, labDoors } from "./engineering-ground-floor.js";
 export { eventTables };
 const [ground, second] = levels;
@@ -87,6 +92,7 @@ export const e7Doors = [
   courtPair("South court", 579, 1007, south, false, 28),
   courtPair("1416", 531, 963, south, true, 30),
   ...labDoors,
+  ...outreachDoors,
   ...conradDoors,
   ...ideasDoors,
   ...theatreDoors,
@@ -198,14 +204,11 @@ const groundPlan = [
   [601, 1254, 1008, 1254, 1008, 685, 947, 685],
   [436, 102, 507, 102],
   [533, 102, 539, 102],
-  [565, 102, 601, 102, 601, 6, 1008, 6, 1008, 555, 947, 555],
+  [565, 102, 601, 102, 601, 6, 1008, 6, 1008, 155.294],
+  [1008, 184.617, 1008, 555, 947, 555],
   [436, 153, 507, 153],
   [533, 153, 539, 153],
   [565, 153, 1008, 153],
-  [605, 185, 797, 185, 797, 315, 605, 315, 605, 185],
-  [605, 401, 797, 401, 797, 555, 605, 555, 605, 401],
-  [838, 185, 1008, 185],
-  [838, 185, 838, 555, 887, 555],
   [887, 685, 607.4, 685, 607.4, 812],
   [887, 555, 947, 555],
   [887, 685, 908, 685],
@@ -242,6 +245,7 @@ export function e7Walls(walls) {
     line(full, [u - 23, v, u + 23, v], false, 0.391);
   for (const p of groundPlan) line(full, p);
   labWalls(full);
+  outreachWalls(full);
   const obstacle = (wall, l, r, n, b, high = false) =>
     line(wall, [l, n, r, n, r, b, l, b, l, n], high, 0.018);
   for (const a of [
@@ -256,21 +260,13 @@ export function e7Walls(walls) {
     [556, 577, 249, 287],
     [556, 577, 353, 391],
     [546, 565, 457, 492],
-    [455, 471, 650, 699],
-    [533, 550, 654, 698],
   ])
     obstacle(full, ...a);
   for (const [u, v] of [
     [493, 110],
     [493, 174],
-    [605, 191],
-    [605, 310],
-    [605, 429],
-    [605, 550],
     [605, 691],
     [605, 768],
-    [704, 550],
-    [843, 550],
     [493, 691],
   ])
     full.add(station(u, v), station(u, v), 0.341);
@@ -283,7 +279,7 @@ export function e7Walls(walls) {
       line(floor, [436, 44, 605, 44, 605, 153]);
       line(floor, [436, 44, 436, 549]);
       line(floor, [436, 687, 436, 1045, 605, 1045, 605, 1003]);
-      line(floor, [605, 185, 605, 553, 675, 553]);
+      line(floor, [605, 185, 605, 553]);
 
       for (const [u, v] of eventTables)
         floor.add(station(u, v), station(u, v), 1.224, false);
@@ -407,7 +403,7 @@ export function e7Location(x, z, h) {
   }
   if (Math.abs(h - levels[n - 1]) > 0.088) return "E7 · Red stair";
   if (n === 1) {
-    const room = labLabel(u, v);
+    const room = labLabel(u, v) ?? outreachLabel(u, v);
     if (room) return room;
     if (u > 497 && u < 564 && v > 743 && v < 963)
       return "E7 · Engineering C&D · 1416";

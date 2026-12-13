@@ -22,6 +22,7 @@ export function addRoom(world, b, frame, name, x, z, range = 37) {
       o.userData.center = o.getWorldPosition(new T.Vector3());
   });
   world.group.add(g);
+  return g;
 }
 
 const charcoal = 0x28292b,

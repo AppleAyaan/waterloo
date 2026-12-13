@@ -183,11 +183,18 @@ test("The window past the E5 stair core looks into E7 across the full depth of t
 
 test("The E7 courts, linking bridges and east recess have no mirrored backing", () => {
   for (const [u, v, a, b] of [
-    [984, 166, 1017, 166],
+    // 1826 opens at 166. Check the first bay of quiet study glass
+    // clear of the teal vertical blade, then the open door below.
+    [984, 234, 1017, 234],
     [572, 115, 572, 91],
     [564, 993, 564, 1017],
   ])
     view(station(u, v), station(a, b), levels[0]);
+  for (const h of [1.255, 1.648])
+    assert.deepEqual(
+      trace(station(984, 166), station(1017, 166), levels[0] + h),
+      [],
+    );
   for (const n of [2, 3, 4, 5, 6, 7]) {
     const y = levels[n - 1];
     view(station(933, 579), station(1018, 579), y);

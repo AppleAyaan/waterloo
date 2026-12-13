@@ -121,6 +121,7 @@ function chair(b, { x, z, yaw }) {
   b.box(x, 0.43, z, 0.373, 0.029, 0.342, carbon);
   b.contact(x, z, 0.704, 0.79, 0.014);
 }
+export { chair as studioChair, maple, wheels, powerPoint };
 function maple() {
   if (!veneer) {
     const map = canvas(256, 128, (g, w, h) => {

@@ -1,3 +1,4 @@
+import { engineeringOutreach } from "./engineering-outreach";
 import { engineeringGround } from "./engineering-ground";
 import { engineeringIdeas } from "./engineering-ideas";
 import { engineeringConrad } from "./engineering-conrad";
@@ -96,7 +97,7 @@ export function pearlSullivan(b, data) {
   });
   for (const [u, v, y, name] of [
     [572, 311, ground, "Study in the atrium"],
-    [552, 730, ground, "Study in the atrium"],
+    [552, 707, ground, "Study in the atrium"],
     [488, 887, second, "Study in the Event Space"],
     [820, 655, second, "Study at Conrad"],
   ]) {
@@ -105,6 +106,7 @@ export function pearlSullivan(b, data) {
   }
   inlay(b);
   engineeringGround(b);
+  engineeringOutreach(b);
   engineeringIdeas(b);
   engineeringConrad(b);
   engineeringTheatres(b);
@@ -117,7 +119,7 @@ export function pearlSullivan(b, data) {
   }
   // Pale, interrupted lettering across the two outreach rooms.
   panel(
-    604.61,
+    607.419,
     248.2,
     engineeringDatum + 1.947,
     -Math.PI / 2,
@@ -143,7 +145,7 @@ export function pearlSullivan(b, data) {
     1152,
   );
   panel(
-    604.18,
+    605.774,
     475,
     engineeringDatum + 1.383,
     -Math.PI / 2,

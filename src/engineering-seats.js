@@ -5,8 +5,9 @@ import { upperSeats } from "./engineering-upper-floor.js";
 import { conradSeats } from "./engineering-conrad-floor.js";
 import { ideasSeats } from "./engineering-ideas-floor.js";
 import { labSeats } from "./engineering-ground-floor.js";
+import { outreachSeats } from "./engineering-outreach-floor.js";
 const seats = [
-  labSeats,
+  [...labSeats, ...outreachSeats],
   [...conradSeats, ...ideasSeats],
   theatreSeats,
   ...upperSeats,
