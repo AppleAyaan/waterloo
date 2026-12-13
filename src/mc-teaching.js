@@ -458,33 +458,29 @@ function ceiling(b, r) {
   }
 }
 
+// The flat rooms have solid floor plates. Keep the hall and the inside
+// face of each door visible from outside even while the desks are culled.
+export function registerClass(world, r, g) {
+  const [x, z] = r.frame.point(0, 0);
+  const [u, v] = r.frame.point(0, r.depth / 2);
+  const floor = r.y + (world.datum ?? 0);
+  g.name = "MC " + r.number;
+  g.rotation.y = r.frame.angle;
+  g.position.set(x, r.y, z);
+  g.userData.center = new Vector3(u, floor + 1.36, v);
+  g.userData.range = Math.hypot(r.width, r.depth) / 2 + 10;
+  g.userData.eyeMin = floor - 0.31;
+  g.userData.eyeMax = floor + 3.384;
+  for (const mesh of g.children) mesh.castShadow = false;
+  world.group.add(g);
+}
 export function installClassrooms(world) {
-  const rooms = classrooms.map((r) => {
+  for (const r of classrooms) {
     const b = new Build(Infinity);
     b.walls = floorWalls(world.walls.between(r.y - 0.23, r.y + 1.589), r.frame);
     seating(b, r);
     teachingEnd(b, r);
     ceiling(b, r);
-    const g = b.finish();
-    g.name = "MC " + r.number;
-    g.rotation.y = r.frame.angle;
-    const [x, z] = r.frame.point(0, 0);
-    g.position.set(x, r.y, z);
-    world.group.add(g);
-    const [u, v] = r.frame.point(0, r.depth / 2);
-    return {
-      group: g,
-      center: new Vector3(u, r.y, v),
-      y: r.y,
-      radius: Math.hypot(r.width, r.depth) / 2 + 10,
-    };
-  });
-  return (player) => {
-    for (const { group, center, y, radius } of rooms) {
-      group.visible =
-        Math.abs(player.y - y) < 2.85 &&
-        (player.x - center.x) ** 2 + (player.z - center.z) ** 2 <
-          radius * radius;
-    }
-  };
+    registerClass(world, r, b.finish());
+  }
 }

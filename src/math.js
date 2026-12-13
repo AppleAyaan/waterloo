@@ -1,5 +1,6 @@
 import { secondClasses, secondClassFinishes } from "./mc-second-classes";
 import { installClassrooms } from "./mc-teaching";
+import { installLabs, secondLabWalls } from "./mc-labs";
 import { installTheatres } from "./mc-theatres";
 import { corridorTile, officeCeiling } from "./mc-office-fronts";
 import { loungeChairs } from "./comfy";
@@ -214,7 +215,7 @@ function hall(b, walls) {
   room(61.88, 79.54, -125.46, -106.84);
   room(41.46, 43.578, -104.31, -82.493);
   room(43.578, 47.986, -104.31, -79.58);
-  room(47.986, 79.54, -92.791, -79.58);
+  secondLabWalls(b);
   room(59.23, 61.88, -125.46, -115.63);
   // The 2075 open staircase, cantilevered treads, landing and both
   // guards are part of MC.blend. The corridor starts at the inner jamb.
@@ -248,13 +249,7 @@ function hall(b, walls) {
     [76.05, "2042"],
   ])
     label(x, -125.46, Math.PI, n);
-  for (const [x, n] of [
-    [46.64, "2003"],
-    [55.52, "2063"],
-    [71.45, "2061"],
-    [77.44, "2060"],
-  ])
-    label(x, -79.58, 0, n);
+  label(46.64, -79.58, 0, "2003");
   for (const [z, n] of [
     [-123.26, "2029"],
     [-116.91, "2025"],
@@ -453,8 +448,9 @@ export function installMath(world, loadChairs, register) {
   b.walls = world.walls.between(1.122, 4.016);
   hall(b, world.walls);
   const lower = b.finish();
-  const teaching = installClassrooms(world);
+  installClassrooms(world);
   const theatres = installTheatres(world);
+  installLabs(world);
   const span = new Build();
   bridgeAndStairs(span, world.walls);
   const link = span.finish();
@@ -482,7 +478,6 @@ export function installMath(world, loadChairs, register) {
   }
   const update = (player) => {
     const near = Math.hypot(player.x - 60, player.z + 103) < 85;
-    teaching(player);
     theatres(player);
     lower.visible = near;
     upper.visible = near && (player.y > 1.88 || player.z > -73.2);

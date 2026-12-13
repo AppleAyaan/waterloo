@@ -139,12 +139,23 @@ export function study(b) {
   ];
   for (const y of [g, up]) {
     for (const [z, a] of bays) desk(part, 39.914, y, z, 1, a);
+    // 2856/2601–07 sit behind the second-floor writing surface.
+    const wall = y === g ? 34.914 : 36.868;
     for (const z of [-27.473, -23.052, -18.637, -14.222, -9.803]) {
-      part.box(34.937, y + 0.976, z, 0.137, 0.052, 0.925, steel);
+      part.box(wall + 0.023, y + 0.976, z, 0.137, 0.052, 0.925, steel);
       for (const d of [-0.243, 0.018, 0.263]) {
-        part.pole(34.965, y + 1.018, z + d, 0.027, 0.134, white, 0, PI / 2);
         part.pole(
-          34.965,
+          wall + 0.051,
+          y + 1.018,
+          z + d,
+          0.027,
+          0.134,
+          white,
+          0,
+          PI / 2,
+        );
+        part.pole(
+          wall + 0.051,
           y + 1.018,
           z + d + 0.065,
           0.028,
@@ -158,7 +169,7 @@ export function study(b) {
   }
   bank(b, part, 39.914, 2.523, -13.369, 42);
   glassNotes(b, 34.914, 1.67, -18.72);
-  glassNotes(b, 34.914, up + 1.632, -24.273);
+  glassNotes(b, 36.868, up + 1.632, -24.273);
   const standing = new Build(90);
   for (const [x, z, len] of [
     [21.828, -32.778, 3.236],
@@ -181,11 +192,34 @@ export function study(b) {
     standing.contact(x, z, len + 0.657, 1.811, up + 0.017);
     b.walls.between(3.793, 5.131).rect(x, z, len, 0.856, false);
   }
-  for (const x of [
-    19.99, 21.35, 22.71, 24.07, 25.43, 26.79, 28.15, 29.51, 30.87, 32.23,
+  // The gallery boards end before the east lecture entrance and
+  // 2856, which passes behind the offices on the Rock Garden side.
+  for (const [a, c] of [
+    [16.723, 21.486],
+    [22.108, 26.807],
   ]) {
-    standing.box(x, up + 1.871, -29.196, 1.346, 3.647, 0.062, 0xa8bcb6);
-    standing.box(x, up + 0.093, -29.221, 1.356, 0.169, 0.141, 0x575b58);
+    const width = (c - a) / 4;
+    for (let k = 0; k < 4; k++) {
+      const x = a + (k + 0.5) * width;
+      standing.box(
+        x,
+        up + 1.371,
+        -29.153,
+        width - 0.013,
+        2.417,
+        0.062,
+        0xa8bcb6,
+      );
+      standing.box(
+        x,
+        up + 0.091,
+        -29.172,
+        width - 0.005,
+        0.161,
+        0.141,
+        0x575b58,
+      );
+    }
   }
   bank(b, standing, 25.59, 5.169, -32.044, 33);
   pianoGallery(b, desk);

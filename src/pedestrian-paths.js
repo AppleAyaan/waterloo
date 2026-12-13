@@ -1,4 +1,5 @@
 import { point } from "./island.js";
+import { scienceFloors } from "./science-levels.js";
 // Walking lanes, in campus metres. The fifth value disambiguates stacked
 // routes at a bridge, gallery or library. Keep both turnarounds clear of
 // hinges, columns, benches and the space needed to call a lift.
@@ -54,11 +55,12 @@ export const pedestrianPaths = [
   [37.63, -7.48, 1.38, -7.48],
   [38.14, -32.02, 38.14, 7.48, 4.01],
   [-31.31, 58.95, -46.37, 52.21, -0.58],
-  [-15, 51.56, 41.75, 51.56],
-  [25.71, 79, 25.71, 51.75],
-  [-1.46, 44.96, 18.54, 44.96, -3.65],
-  [10.37, 51.57, 37.87, 51.57, 4.01],
-  [33.81, 64.97, -5.69, 64.97, 7.96],
+  // STC main cross-hall, south lobby and the galleries above the atrium.
+  [-7.11, 47.88, 28.9, 47.88, scienceFloors[1]],
+  [21.419, 72.631, 21.419, 47.589, scienceFloors[1]],
+  [18.053, 44.714, 18.053, 51.123, scienceFloors[0]],
+  [25.85, 47.656, 30.425, 47.902, scienceFloors[2]],
+  [30.187, 59.75, -6.671, 59.75, scienceFloors[3]],
   // B2 122, clear of the Ring Road vestibule and the cross-door to 118.
   [-20.77, 27.372, 35.26, 27.372],
   [42.45, 19.093, 63.19, 19.093],

@@ -1,6 +1,8 @@
 import { quantumCourt } from "./quantum-court";
 import { study } from "./quantum-study";
 import { courses, seminar } from "./quantum-lecture";
+import { classrooms } from "./quantum-seminars";
+import { qHalls, qSeminars } from "./quantum-classrooms.js";
 import { Build, textures as t, PI } from "./build";
 import { staircase, rail } from "./staircase";
 import {
@@ -32,12 +34,26 @@ export function quantum(b, data) {
   quantumWalls(b.walls);
   quantumCourt(b, data);
   courses(b);
+  classrooms(b);
   seminar(b);
   institute(b);
   study(b);
-  b.floor(qPlan, g, t.terrazzo, [lowerWell, qAuditorium]);
+  const teachingWing = (i) => {
+    const h = qHalls[i];
+    const carpet = qSeminars
+      .filter((r) => r.y === h.y)
+      .map(({ frame, half, depth }) => {
+        const floor = rect(-half, 0, half, depth).map(([u, v]) =>
+          frame.point(u, v),
+        );
+        b.floor(floor, h.y + 0.006, t.broadloom);
+        return floor;
+      });
+    return [rect(h.left, -28.319, h.right, h.rear), ...carpet];
+  };
+  b.floor(qPlan, g, t.terrazzo, [lowerWell, qAuditorium, ...teachingWing(0)]);
   b.floor(qBasement, conc, t.terrazzo);
-  b.floor(qUpperPlan, up, t.terrazzo, [upperWell]);
+  b.floor(qUpperPlan, up, t.terrazzo, [upperWell, ...teachingWing(1)]);
   const [down, rise] = qStairs;
   staircase(b, down);
   glassStair(b, rise);

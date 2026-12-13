@@ -68,9 +68,9 @@ export const volumes = {
   },
   quantum: { lo: [-56, -5.5, -61], hi: [44, 10.25, 12], size: [219, 39, 159] },
   science: {
-    lo: [-32, -4.4 + scienceDatum, 7],
-    hi: [74.6, 14 + scienceDatum, 98],
-    size: [208, 43, 181],
+    lo: [-32, -6.72 + scienceDatum, 7],
+    hi: [74.6, 23.78 + scienceDatum, 98],
+    size: [183, 54, 161],
     datum: scienceDatum,
   },
 };

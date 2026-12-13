@@ -3,12 +3,20 @@ import { asset } from "./asset.js";
 // A nearby group may sit behind a whole concrete floor. Use the player's
 // focus (feet + 1.36 m), so an orbit cannot pull in a storey of desks.
 // Leave atria and other spaces with long vertical views unrestricted.
-export function inDetailRange({ eyeMin, eyeMax, center, range }, focus) {
-  return (
-    (eyeMin === undefined || focus.y >= eyeMin) &&
-    (eyeMax === undefined || focus.y <= eyeMax) &&
-    center.distanceToSquared(focus) < range * range
-  );
+export function inDetailRange({ eyeMin, eyeMax, views, center, range }, focus) {
+  if (
+    (eyeMin !== undefined && focus.y < eyeMin) ||
+    (eyeMax !== undefined && focus.y > eyeMax) ||
+    center.distanceToSquared(focus) >= range * range
+  )
+    return false;
+  // Only for rooms with known lines of sight. Include the entire approach
+  // on the far side of every open doorway and vision panel.
+  if (!views) return true;
+  const { x, z } = focus;
+  for (const [west, north, east, south] of views)
+    if (x >= west && x <= east && z >= north && z <= south) return true;
+  return false;
 }
 
 // Pick once at startup. Landscape rotation must not switch texture sets or

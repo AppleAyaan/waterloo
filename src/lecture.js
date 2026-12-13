@@ -1,6 +1,7 @@
 import * as T from "three";
 import { Build, textures as t, PI } from "./build";
-import { auditorium, scienceFloors } from "./science-floor.js";
+import { auditorium, theatres, banks, chairStation } from "./teaching-plan.js";
+import { site } from "./site";
 
 // A single bent shell. Stations from the raised lip over the seat pan,
 // through the lumbar curve, to the rounded shoulders of the chair back.
@@ -49,130 +50,199 @@ export function swivelChair() {
   mesh.computeVertexNormals();
   return mesh;
 }
-export function lecture(b) {
-  const [, g, m] = scienceFloors;
-  const { front, back, rows, banks } = auditorium;
-  const pitch = (back - front) / rows,
-    step = (m - g) / (2 * rows);
-  const charcoal = 0x323336,
-    maple = 0xdebb81,
-    facing = 0xc9a36d,
-    metal = 0xabab9f,
-    black = 0x171b22;
-  const floor = (x, z, xx, zz, h) =>
-    b.floor(
-      [
-        [x, z],
-        [xx, z],
-        [xx, zz],
-        [x, zz],
-      ],
-      h,
-      t.broadloom,
-    );
-  floor(-2.107, 68.621, 23.061, 70.274, m + 0.005);
-  floor(-2.094, 54.403, 23.061, 57.045, g + 0.009);
-  const seating = new Build(100);
-  const chair = swivelChair();
-  for (let j = 0; j < rows; j++) {
-    const z = front + pitch * j,
-      y = g + step * (j * 2 + 1);
-    for (const [a, c] of [
-      [3.19, 4.65],
-      [9.69, 11.15],
-      [16.19, 17.65],
-    ]) {
-      for (let s = 0; s < 2; s++) {
-        const rise = y + s * step,
-          edge = z + (s * pitch) / 2;
-        b.box(
-          (a + c) / 2,
-          rise - step * 0.57,
-          edge + pitch / 4,
-          c - a,
-          step * 1.14,
-          pitch / 2,
+
+// Rows are instanced by room to avoid drawing all six auditoria
+// whenever somebody is near a single classroom.
+const charcoal = 0x373937,
+  foot = 0x4f5352,
+  maple = 0xe1c18a,
+  trim = 0x8d8f90;
+const chair = swivelChair();
+function tables(b, room, i) {
+  const { frame, base, rise } = room;
+  const { box } = site(b, frame);
+  const h = base + i * rise;
+  for (const row of banks(room, i)) {
+    const { angle: a, count } = row;
+    const c = Math.cos(a),
+      s = Math.sin(a);
+    let [cx, cz] = chairStation(row, (count - 1) / 2);
+    const span = count * 0.608;
+    function desk(u, y, v, d, t, w, m) {
+      box(cx + c * u + s * v, h + y, cz - s * u + c * v, d, t, w, m, a);
+    }
+    desk(-0.456, 0.755, 0, 0.492, 0.027, span - 0.015, maple);
+    desk(-0.459, 0.722, 0, 0.489, 0.041, span - 0.019, foot);
+    desk(-0.651, 0.571, 0, 0.031, 0.274, span - 0.069, 0xc89b5e);
+    desk(-0.393, 0.275, 0, 0.091, 0.072, span - 0.129, foot);
+    const legs = Math.max(1, Math.round(count / 3));
+    for (let k = 0; k <= legs; k++) {
+      const v = (span - 0.131) * (k / legs - 0.5);
+      desk(-0.438, 0.356, v, 0.128, 0.694, 0.065, trim);
+      desk(-0.45, 0.019, v, 0.256, 0.038, 0.125, 0xaaa99c);
+    }
+    for (let j = 0; j < count; j++) {
+      const [u, v] = chairStation(row, j),
+        [x, z] = frame.point(u, v);
+      b.shape(
+        chair,
+        x,
+        h + 0.448,
+        z,
+        1,
+        1,
+        1,
+        0x5d5d5b,
+        frame.angle + a + PI / 2,
+      );
+      desk(
+        -0.183,
+        0.306,
+        row.sign * (j - (count - 1) / 2) * 0.608,
+        0.441,
+        0.061,
+        0.064,
+        foot,
+      );
+      desk(
+        0.001,
+        0.372,
+        row.sign * (j - (count - 1) / 2) * 0.608,
+        0.091,
+        0.151,
+        0.085,
+        charcoal,
+      );
+    }
+  }
+  // Wheelchair positions in the first row have a clear underside.
+  if (i === 0) {
+    const main = room === auditorium;
+    for (const side of main ? [-1, 1] : [-1]) {
+      const u = (main ? 7.69 : 5.372) - 0.454,
+        v = side * (main ? 5.131 : 2.395);
+      const w = main ? 1.695 : 3.558;
+      box(u, h + 0.804, v, 0.577, 0.053, w, maple);
+      for (const dx of [-1, 1])
+        box(u, h + 0.399, v + dx * (w / 2 - 0.059), 0.337, 0.788, 0.051, trim);
+    }
+  }
+}
+function steps(b, room) {
+  const main = room === auditorium;
+  const { frame, rows, front, pitch, base, rise } = room;
+  const { box, quad, floor } = site(b, frame);
+  for (let i = 1; i < rows; i++) {
+    const start = front + (i - 1) * pitch,
+      top = base + rise * i;
+    for (let j = 0; j < 2; j++) {
+      const edge = start + j * pitch * 0.5,
+        level = top + (j - 1) * rise * 0.5;
+      for (const v of main ? [0] : [-4.903, 4.903]) {
+        const width = main ? 1.234 : 1.274;
+        box(
+          edge + pitch * 0.25,
+          level - 0.123,
+          v,
+          pitch * 0.5,
+          0.238,
+          width,
           charcoal,
         );
-        b.box(
-          (a + c) / 2,
-          rise + 0.004,
-          edge + 0.022,
-          c - a,
-          0.008,
-          0.044,
-          0x938c7e,
+        box(
+          edge + 0.026,
+          level - 0.002,
+          v,
+          0.049,
+          0.011,
+          width - 0.001,
+          0x848481,
         );
-        floor(a, edge + 0.046, c, edge + pitch / 2, rise + 0.003);
-      }
-    }
-    for (const [start, end] of banks) {
-      const x = (start + end) / 2,
-        w = end - start;
-      b.box(x, y - 0.18, z + pitch / 2, w, 0.36, pitch, charcoal);
-      floor(start, z, end, z + pitch, y + 0.004);
-      // The first row keeps a clear place at the end of each outer table.
-      const trimLeft = !j && start < 0,
-        trimRight = !j && end > 20;
-      const leg = (pos) =>
-        seating.box(pos, y + 0.359, z + 0.192, 0.063, 0.733, 0.165, metal);
-      leg(start + 0.059);
-      leg(x);
-      leg(end - 0.059);
-      seating.box(x, y + 0.734, z + 0.194, w - 0.017, 0.061, 0.402, 0x474947);
-      seating.box(x, y + 0.775, z + 0.194, w - 0.014, 0.026, 0.407, maple);
-      seating.box(x, y + 0.564, z + 0.064, w - 0.034, 0.273, 0.038, facing);
-      seating.box(x, y + 0.286, z + 0.214, w - 0.164, 0.094, 0.098, black);
-      for (let i = trimLeft ? 1 : 0; i < (trimRight ? 7 : 8); i++) {
-        const u = start + ((i + 0.5) * w) / 8;
-        seating.shape(chair, u, y + 0.448, z + 0.578, 1, 1, 1, 0x555a61);
-        seating.box(u, y + 0.301, z + 0.401, 0.065, 0.061, 0.393, black);
-        seating.box(u, y + 0.376, z + 0.546, 0.082, 0.117, 0.084, black);
+        floor(
+          quad(edge + 0.052, edge + pitch * 0.5, v - width / 2, v + width / 2),
+          level,
+          t.broadloom,
+        );
+        if (!j) {
+          box(
+            edge + 0.004,
+            level - 0.066,
+            v - width * 0.364,
+            0.014,
+            0.039,
+            0.157,
+            0xbabc9e,
+          );
+          box(
+            edge + 0.004,
+            level - 0.066,
+            v + width * 0.364,
+            0.014,
+            0.039,
+            0.157,
+            0xbabc9e,
+          );
+        }
       }
     }
   }
-  const room = seating.finish();
-  room.userData.center = new T.Vector3(10.42, 3, 63.811);
-  room.userData.range = 29;
-  for (const part of room.children) part.castShadow = false;
-  b.group.add(room);
-  // Black line at the upper door, flush clock, lectern with a wedge
-  // monitor and a gooseneck, and the skirting below the chalkboards.
-  b.box(10.421, 6.629, 70.093, 2.587, 0.176, 0.069, metal);
-  b.pole(12.247, 6.481, 69.858, 0.428, 0.069, 0xe3e1db, 0, PI / 2);
-  b.box(12.245, 6.564, 69.817, 0.012, 0.177, 0.017, charcoal);
-  b.box(12.308, 6.448, 69.815, 0.124, 0.019, 0.013, charcoal, 0, 0, -0.489);
-  for (const [x, z, y, rotation] of [
-    [10.421, 69.94, m, PI],
-    [0.445, 54.534, g, 0],
-    [19.683, 54.534, g, 0],
-  ]) {
-    b.sign(
-      x,
-      y + 2.779,
-      z,
-      0.385,
-      0.158,
-      rotation,
-      "EXIT",
-      "#a52022",
-      "#fff4e8",
-    );
-  }
-  b.sign(12.189, 5.516, 70.414, 0.731, 0.377, 0, "STC 1012");
-  b.box(6.236, g + 0.519, 55.433, 2.286, 1.038, 0.689, 0x936e47);
-  b.box(6.236, g + 1.061, 55.45, 2.438, 0.071, 0.794, charcoal);
-  b.box(6.234, g + 0.544, 55.792, 2.217, 0.883, 0.042, maple);
-  b.box(6.814, g + 1.215, 55.495, 0.113, 0.259, 0.118, charcoal);
-  b.box(6.814, g + 1.415, 55.525, 0.598, 0.342, 0.054, black, 0, 0.265);
-  b.box(6.814, g + 1.411, 55.481, 0.561, 0.303, 0.018, 0x3a434a, 0, 0.265);
-  b.box(6.157, g + 1.108, 55.286, 0.621, 0.032, 0.271, 0x2a2b2c);
-  b.tube(
-    [5.302, g + 1.075, 55.554],
-    [5.441, g + 1.461, 55.369],
-    0.021,
-    charcoal,
+}
+export function podium(b, frame, y, u, v) {
+  const { box, point } = site(b, frame);
+  box(u, y + 0.522, v, 0.821, 1.033, 1.943, 0x595958);
+  box(u + 0.416, y + 0.541, v, 0.031, 0.951, 1.861, 0x777874);
+  box(u, y + 1.062, v, 0.959, 0.057, 2.018, 0xe1e0d3);
+  box(u + 0.09, y + 1.221, v + 0.41, 0.111, 0.274, 0.093, charcoal);
+  const [x, z] = point(u + 0.138, v + 0.41);
+  b.box(
+    x,
+    y + 1.439,
+    z,
+    0.546,
+    0.318,
+    0.059,
+    0x242527,
+    frame.angle + PI / 2,
+    -0.204,
   );
-  b.tube([5.441, g + 1.461, 55.369], [5.516, g + 1.476, 55.244], 0.043, black);
-  b.box(10.151, g + 0.103, 54.441, 15.618, 0.206, 0.079, black);
+  const [sx, sz] = point(u + 0.096, v + 0.41);
+  b.box(
+    sx,
+    y + 1.439,
+    sz,
+    0.519,
+    0.287,
+    0.021,
+    0x495057,
+    frame.angle + PI / 2,
+    -0.204,
+  );
+  box(u - 0.169, y + 1.111, v + 0.318, 0.171, 0.033, 0.48, 0x393936);
+  box(u - 0.162, y + 1.116, v - 0.049, 0.126, 0.047, 0.066, 0x2d2c2d);
+  const p = (x, h, z) => {
+    const [a, c] = point(u + x, v + z);
+    return [a, y + h, c];
+  };
+  b.tube(p(0.262, 1.096, -0.486), p(0.223, 1.489, -0.444), 0.017, charcoal);
+  b.tube(p(0.223, 1.489, -0.444), p(0.046, 1.523, -0.444), 0.036, 0x171819);
+}
+export function lecture(b) {
+  for (const room of theatres) {
+    const batch = new Build(Infinity);
+    for (let i = 0; i < room.rows; i++) tables(batch, room, i);
+    steps(batch, room);
+    const main = room === auditorium;
+    podium(batch, room.frame, room.base, main ? 3.074 : 1.996, main ? 0 : 2.64);
+    const [x, z] = room.frame.point(main ? 14 : 8, 0);
+    const group = batch.finish();
+    group.userData.center = new T.Vector3(x, room.base + 1.843, z);
+    group.userData.range = main ? 33 : 23;
+    // Through the upper doors the whole rake must remain visible.
+    // Stop drawing its fittings once the player is above the ceiling.
+    group.userData.eyeMin = room.base - 0.48;
+    group.userData.eyeMax = room.base + room.rise * (room.rows - 1) + 3.37;
+    group.name = "STC " + room.name + " seating";
+    for (const mesh of group.children) mesh.castShadow = false;
+    b.group.add(group);
+  }
 }

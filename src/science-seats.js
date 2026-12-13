@@ -1,10 +1,12 @@
+import { auditorium, theatres, theatreSeat } from "./teaching-plan.js";
+import { conference, seminars, seminarRows, study1013 } from "./stc-rooms.js";
 import { axes } from "./plan.js";
 import { lecture271 } from "./biology-one-floor.js";
 import { seminar350 } from "./biology-two-floor.js";
 import { biologyFloors } from "./science-levels.js";
 
 const [g, m, h] = biologyFloors;
-const seats = [];
+export const scienceSeats = [];
 
 // Preserve the aisle point and its own tread height when standing up.
 // The end of a curved row sits a little nearer the stage than its centre.
@@ -16,7 +18,7 @@ for (let i = 0; i < rows; i++) {
     const q = side * (4.4895 - 4.4895 / (i > 8 ? 18 : 17));
     const angle = -Math.PI / 2 - 0.0554 * q;
     const x = front + step * i + 0.326 + 0.523 * (1 - (q / 4.49) ** 2);
-    seats.push({
+    scienceSeats.push({
       id: "B1/271/" + i + "/" + side,
       x: x + 0.064 * Math.sin(angle),
       z: center + q + 0.064 * Math.cos(angle),
@@ -41,7 +43,7 @@ for (const [i, [px, pz]] of seminar350.entries()) {
     for (const end of [-1, 1]) {
       const v = side * (0.868 + 0.041 * Math.sin(px * end + pz + side));
       const [x, z] = frame.point(0.633 * end, v);
-      seats.push({
+      scienceSeats.push({
         id: "B2/350/" + i + "/" + side + "/" + end,
         x,
         z,
@@ -53,10 +55,72 @@ for (const [i, [px, pz]] of seminar350.entries()) {
     }
 }
 
+for (const room of theatres) {
+  for (let i = 0; i < room.rows; i++)
+    for (const side of [-1, 1]) {
+      if (room !== auditorium && !i && side < 0) continue;
+      scienceSeats.push(theatreSeat(room, i, side));
+    }
+}
+for (const [i, center] of study1013.x.entries()) {
+  for (const side of [-1, 1])
+    for (const end of [-1, 1]) {
+      const z = study1013.z + side * 0.694;
+      scienceSeats.push({
+        id: "STC/1013/" + i + "/" + side + "/" + end,
+        x: center + end * 0.3965,
+        z,
+        y: study1013.y + 0.467,
+        angle: side > 0 ? Math.PI : 0,
+        approach: [center + end * 1.274, z, study1013.y],
+      });
+    }
+}
+for (const room of seminars) {
+  for (const { u, i, side } of seminarRows(room)) {
+    const [x, z] = room.frame.point(u + 0.486, side * 0.932);
+    scienceSeats.push({
+      id: "STC/" + room.name + "/" + i + "/" + side,
+      x,
+      z,
+      y: room.y + 0.476,
+      angle: room.frame.angle - Math.PI / 2,
+      approach: [...room.frame.point(u + 0.486, side * 0.154), room.y],
+    });
+  }
+}
+for (const s of [-1, 1])
+  for (let i = 0; i < 4; i++) {
+    const x = conference.x + (i - 1.5) * 0.692;
+    scienceSeats.push({
+      id: "STC/2062/" + s + "/" + i,
+      x,
+      z: conference.z + s * 0.87,
+      y: conference.y + 0.476,
+      angle: s > 0 ? Math.PI : 0,
+      approach: [x, conference.z + s * 1.536, conference.y],
+    });
+  }
+
+// Index the approach points so that rows several rooms away need
+// no checks while the player is moving. Include both sides of tile edges.
+const reach = 0.603;
+const grid = new Map();
+const tile = (n) => Math.floor(n / 5);
+for (const seat of scienceSeats) {
+  const [x, z] = seat.approach;
+  for (let i = tile(x - reach); i <= tile(x + reach); i++)
+    for (let j = tile(z - reach); j <= tile(z + reach); j++) {
+      const key = i * 1000 + j;
+      if (!grid.has(key)) grid.set(key, []);
+      grid.get(key).push(seat);
+    }
+}
 export function scienceSeatNear(x, z, y) {
-  if (x < -26.3 || x > 59.9 || z < 14.55 || z > 86.5) return;
+  const seats = grid.get(tile(x) * 1000 + tile(z));
+  if (!seats) return;
   let best,
-    distance = 0.603 ** 2;
+    distance = reach ** 2;
   for (const seat of seats) {
     const [ax, az, feet] = seat.approach;
     if (Math.abs(feet - y) > 0.31) continue;

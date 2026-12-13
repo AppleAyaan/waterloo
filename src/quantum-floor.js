@@ -1,7 +1,15 @@
 import { flight, levelAt, stairEdges } from "./levels.js";
 import { onPlan } from "./plan.js";
 const { PI } = Math;
-export const qLevels = [-3.864, 0.055, 4.01];
+import {
+  qLevels,
+  qHalls,
+  qLectureDoors,
+  hallRise,
+  teachingName,
+  teachingWalls,
+} from "./quantum-classrooms.js";
+export { qLevels };
 const [conc, g, up] = qLevels;
 // Ground-floor survey tied to the corners of the cleanroom, the bottom
 // of 1851 and the western lecture theatre. The line of 1841 is set back
@@ -66,8 +74,8 @@ export const qUpperPlan = [
   [41.097, -35.335],
   [41.097, 8.127],
   [30.925, 8.127],
-  [30.925, -8.615],
-  [2.201, -8.615],
+  [30.925, -6.14],
+  [2.201, -6.14],
   [2.201, -29.104],
   [-0.664, -29.104],
   [-0.664, -34.784],
@@ -108,30 +116,6 @@ export const retractable = flight(
   1.094,
   21,
 );
-// 1502 and 2502 have the same 123 places. In plan the inside line of
-// each tread is curved but the two side aisles climb on a straight line.
-export const qRooms = {
-  left: 16.302,
-  right: 34.641,
-  mid: 25.48,
-  front: -25.684,
-  rear: -19.698,
-  step: 0.18,
-  pitch: 1.064,
-  banks: [
-    [8, 7],
-    [10, 10],
-    [11, 11],
-    [11, 11],
-    [11, 11],
-    [11, 11],
-  ],
-};
-export const teachingArc = (x) =>
-  Math.max(0, 0.592 - 0.00639 * (x - qRooms.mid) ** 2);
-export function rakeZ(x) {
-  return qRooms.front + teachingArc(x);
-}
 // Door arcs on the published QNC first-floor plan. Positive swing
 // opens towards the local front of the frame. The 1801 cross-door
 // opens south into the vestibule, opposite the north exit on that axis.
@@ -147,17 +131,6 @@ const iqcDoors = [
   hinge,
   y: g,
 }));
-const classroomDoors = [g, up].flatMap((y) =>
-  [18.393, 32.604].map((x, i) => ({
-    x,
-    z: -29.033,
-    angle: PI,
-    width: 2.208,
-    y,
-    name: y === g ? "1502" : "2502",
-    hinge: i ? -1 : 1,
-  })),
-);
 export const qDoors = [
   ...[
     // Both pairs open toward Ring Road. Keep the dividing mullion fixed.
@@ -186,13 +159,13 @@ export const qDoors = [
       ? { banks: 2, clear: 3.94, post: 0.124 }
       : { banks: 1, clear: name === "1817" ? 1.882 : 1.929 }),
   })),
-  ...[...iqcDoors, ...classroomDoors].map((d) => ({
+  ...[...iqcDoors, ...qLectureDoors].map((d) => ({
     ...d,
     clear: 0.958,
     kind: "lecture",
     internal: true,
     single: true,
-    swing: 1,
+    swing: d.swing ?? 1,
     banks: 1,
   })),
 ].map((d) => ({ ...d, building: "QNC" }));
@@ -217,13 +190,15 @@ export function qHeight(x, z, y = 0) {
   if (x < -41.902 && z >= -54.19 && z < -38.385 && x > -53.986) {
     return retractable.surface(x + 48.849);
   }
-  const { left, right, front, rear } = qRooms;
-  if (x > left && x < right && z > front && z < rear) {
-    return (
-      (y >= 2.45 ? up : g) +
-      qRooms.step *
-        Math.max(0, Math.min(5, (z - rakeZ(x)) / qRooms.pitch + 0.5))
-    );
+  const hall = qHalls[Number(y > g + 2.38)];
+  if (
+    x > hall.left &&
+    x < hall.right &&
+    z > hall.front - 0.62 &&
+    z < hall.rear &&
+    y > g - 0.35
+  ) {
+    return hall.y + hallRise(hall, x, z);
   }
   if ((y > 1.8 && onPlan(x, z, qUpperPlan)) || onPlan(x, z, qPlan))
     return levelAt(x, z, y, qLevels, qStairs);
@@ -233,8 +208,8 @@ export function qLocation(x, z, y) {
   if (x < -32.051 && z < -38.4 && onPlan(x, z, qPlan))
     return "QNC · IQC seminar room";
   if (y < -1.392 && onPlan(x, z, qBasement)) return "QNC · Lower study gallery";
-  if (x > 16.25 && x < 34.767 && z < -19.692 && z > -29.119)
-    return "QNC · Lecture hall " + (y > 2.38 ? "2502" : "1502");
+  const name = teachingName(x, z, y);
+  if (name) return name;
   if (x > -7.311 && x < 0.086 && z < -37.11 && z > -51.44)
     return "Institute for Quantum Computing";
   if (y > 1.95 && onPlan(x, z, qUpperPlan))
@@ -359,50 +334,8 @@ export function quantumWalls(walls) {
   walls.between(-0.441, 4.92).add([-4.097, -40.5], [-4.097, -44.513], 0.077);
   main.add([2.079, -40.691], [2.079, -40.691], 0.351);
   for (const x of [29.297, 37.117]) main.add([x, -53.359], [x, -53.359], 0.415);
-  // The two numbered teaching rooms share orientation and vestibule
-  // positions. The glass corridors to the east have different return walls.
+  teachingWalls(walls, main, high);
   for (const w of [main, high]) {
-    for (const [i, counts] of qRooms.banks.entries()) {
-      for (const [slot, n] of counts.entries()) {
-        const direction = slot ? 1 : -1;
-        const a = qRooms.mid + direction * (0.572 + (i === 0 ? 0.643 : 0)),
-          r = a + direction * n * 0.675;
-        const z = qRooms.front + (i - 1) * qRooms.pitch + 0.449;
-        // Allow the player to walk between the curved banks at the centre.
-        const desk = walls.between(
-          w === main ? -0.138 : 3.802,
-          w === main ? 2.042 : 6.004,
-        );
-        for (let j = 0; j < 4; j++) {
-          const x =
-              a + direction * 0.323 + ((r - a - direction * 0.646) * j) / 4,
-            u =
-              a +
-              direction * 0.323 +
-              ((r - a - direction * 0.646) * (j + 1)) / 4;
-          desk.add(
-            [x, z + teachingArc(x)],
-            [u, z + teachingArc(u)],
-            0.366,
-            false,
-          );
-        }
-      }
-    }
-    w.poly([
-      [17.291, -29.114],
-      [1.919, -29.114],
-      [1.919, -8.906],
-      [34.861, -8.906],
-      [34.861, -29.114],
-      [33.707, -29.114],
-    ]);
-    bar(w, 19.501, -29.114, 31.496, -29.114);
-    w.poly([
-      [16.257, -29.017],
-      [16.257, -19.672],
-      [34.7, -19.672],
-    ]);
     room(w, -0.044, -6.191, 34.207, 1.734);
     for (const z of [-28.961, -22.82, -16.68, -10.538, -4.397, 1.743])
       w.rect(40.807, z, 0.656, 0.663);
@@ -417,7 +350,8 @@ export function quantumWalls(walls) {
   bar(main, 39.934, 4.957, 41.086, 4.957);
   bar(main, -0.129, -6.15, 1.96, -6.15);
   high.add([-0.667, -29.09], [2.202, -29.09]);
-  high.add([30.955, -8.7], [30.955, 1.738]);
+  high.add([30.955, -6.15], [30.955, 1.738]);
+  high.add([2.213, -6.15], [2.213, -8.877]);
   high.add([30.955, 1.738], [33.056, 1.738]);
   high.poly([
     [37.048, 8.127],

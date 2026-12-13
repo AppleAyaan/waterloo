@@ -22,6 +22,11 @@ def lights():
             yield (55.789-u,5.363,-92.925-v,5.766,.288,.812)
         for u in [-6.082,-3.649,-1.216,1.216,3.649,6.082]:
             yield (71.5065-u,5.363,-92.925-v,5.79,.288,.828)
+    # 2063, 2062 and 2061. Fit the array above the computer islands.
+    for x in [51.964,59.665,67.409]:
+        for u in [-2.417,0,2.417]:
+            for v in [1.418,3.805,6.192,8.579,10.966]:
+                yield (x+u,5.363,-92.791+v,5.746,.285,.819)
     # Recessed wafers on the stepped timber soffit, the landing fittings
     # flanking the two booths, and the separate board wash in each hall.
     for x in [53.975,72.925]:
