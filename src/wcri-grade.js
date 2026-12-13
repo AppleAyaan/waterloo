@@ -55,11 +55,19 @@ const survey = [
 // The two flights at the podium start side by side. Drop the bare earth
 // only under the descending stair, including the landing at the bottom.
 // Retain the survey edge heights and the same station order in every row.
+// The concrete nosing carries the upper walk over the first riser.
+export const landing = {
+  west: 655.257,
+  east: 655.407,
+  north: -193.928,
+  south: -192.606,
+  y: 6.014,
+};
 const cross = [44.028, 44.158, 46.763, 48.655, 48.806];
 const rail = [
   [-194.136, false],
-  [-193.909, true],
-  [-192.603, true],
+  [landing.north, true],
+  [landing.south, true],
   [-192.393, false],
 ];
 const rows = survey.slice();
@@ -84,11 +92,26 @@ export const wcriStations = rows.map(([z, ...row]) => {
         : y,
     ];
   });
+  // Keep the surveyed lawn outside the level stair aprons. These are
+  // the two bracketing stations at the Fenwick garden's south flight,
+  // the first Clayfield door, and the low end of the boardwalk.
+  if (z === -170.04) {
+    knots[9][1] = 6.77;
+    knots[10][1] = 7.09;
+  }
+  if (z === -122.61) knots[18][1] = 10.33;
+  if (z === -98.418) knots[4][1] = 6.31;
   const down = rail.some(([v, k]) => v === z && k);
   const extras = cross.map((off, i) => {
     let y = knots[6][1] + ((knots[7][1] - knots[6][1]) * (off - 41)) / 8;
     if (z >= -194.136 && z <= -190.9) y = 6.003;
-    if (down) y = [6.003, 5.812, 4.076, 4.076, 6.003][i];
+    if (down) {
+      // The garage flight runs true east, independent of Phillip's skew.
+      if (i === 0) return [landing.west, 6.003];
+      if (i === 1) return [landing.east, 5.812];
+      if (i === 2) return [658.122, 4.076];
+      if (i === 3) y = 4.076;
+    }
     return [x + off, y];
   });
   // The terraced timber walk ends against a vertical retaining

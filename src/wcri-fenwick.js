@@ -2,7 +2,7 @@ import { DoubleSide, MeshStandardMaterial, RepeatWrapping } from "three";
 import { canvas, textures as t, PI } from "./build";
 import { drape } from "./paving";
 import { picnic } from "./wcri-court.js";
-import { wcriGrade } from "./wcri-grade.js";
+import { landing } from "./wcri-grade.js";
 import {
   gazebo,
   gardenStairs,
@@ -114,6 +114,20 @@ function lower(b) {
       b.walls.add(q(0), q(1), 0.044);
     }
   }
+  const { west, east, north, south, y } = landing;
+  b.box(
+    (west + east) / 2,
+    y - 0.112,
+    (north + south) / 2,
+    east - west,
+    0.224,
+    south - north,
+    concrete,
+    0,
+    0,
+    0,
+    t.stone,
+  );
   // The high point of the concrete cheek is a separate inclined cap.
   // Do not fill the bottom approach against the neighbouring down stair.
   for (const [z, both] of [

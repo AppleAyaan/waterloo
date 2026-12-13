@@ -48,7 +48,8 @@ import { avenueSigns } from "./avenue-signs.js";
 import { avenueFittings } from "./avenue-fittings.js";
 import { trailEntrance } from "./ring-trail";
 import { engineeringHeight } from "./engineering";
-import { eastCut, eastGrade, transects as eastern } from "./east-grade";
+import { pondLevel } from "./station-pond.js";
+import { eastCut, eastGrade, stationPond, transects as eastern } from "./east-grade";
 import { joinUniversity, universityOutside } from "./university-grade.js";
 import { serviceGrade } from "./service-grade";
 import { laneCut } from "./service-grade";
@@ -102,6 +103,7 @@ export function width(type) {
 function eastBank(b) {
   bankStrip(b,columbiaWestGround,true);
   bankStrip(b,eastern);
+  stationPond.draw(b, tx);
   bankStrip(b,towerGround,true);
   bankStrip(b,cooperative,true);
 }
@@ -115,6 +117,7 @@ function bankStrip(b,eastern,residential=false) {
       if (universityOutside((a[i][0]+a[i-1][0])/2, (n+s)/2)) continue;
       if (a[i][0] <= laneCut[1][0] && n >= laneCut[0][1] && s <= laneCut[3][1])
         continue;
+      if (!residential && i >= 8 && i <= 10 && n >= -166.27 && s <= -109.47) continue;
       // The market survey subdivides the original alley cell. Keep every
       // bank panel inside its opening out of the two-level service lane.
       if (!residential && n >= alleyCut[0][1] && s <= alleyCut[2][1] &&
@@ -578,7 +581,7 @@ export function outdoors(data) {
   universityLane(b, data);
   rockCourt(b, data);
   for (const p of data.water) {
-    b.floor(p, p[0][0] === 324.64 ? -0.971 : 0.002, tx.water);
+    b.floor(p, p[0][0] === 324.64 ? pondLevel : 0.002, tx.water);
     b.walls.poly(p);
   }
   laurel(b, data, shore);

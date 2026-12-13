@@ -1,6 +1,6 @@
 import { flight } from "./levels.js";
 import { onPlan } from "./plan.js";
-import { wcriGrade } from "./wcri-grade.js";
+import { landing, wcriGrade } from "./wcri-grade.js";
 
 export const terrace = 7.391;
 // Three closed wings around the raised landscape. The western stair
@@ -21,7 +21,12 @@ export const podium=[
 ];
 export const gardenStairs = [
   flight([655.636, 6.021, -191.706], [658.012, terrace, -191.706], 1.316, 8),
-  flight([655.407, 6.018, -193.265], [658.122, 4.236, -193.265], 1.295, 10),
+  flight(
+    [landing.east, landing.y, -193.265],
+    [658.122, 4.236, -193.265],
+    1.295,
+    10,
+  ),
   flight(
     [661.365, wcriGrade(661.365, -233.811), -233.811],
     [661.365, terrace, -230.731],
@@ -42,6 +47,13 @@ export const gazebo = Array.from({ length: 8 }, (_, i) => {
 export function podiumLevel(x, z) {
   if (x < 654.38 || x > 713.461 || z < -234.016 || z > -169.776) return;
   if (x < 681.392) {
+    if (
+      x >= landing.west &&
+      x < landing.east &&
+      z >= landing.north &&
+      z <= landing.south
+    )
+      return landing.y;
     for (const step of gardenStairs) {
       const surface = step.tread(x, z);
       if (surface !== undefined) return surface;

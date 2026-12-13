@@ -1,3 +1,4 @@
+import { hFrame } from "./hallman-floor.js";
 import { columbia, exitSouth, passage } from "./health-levels.js";
 
 // Sections across the walk under Hallman South. The inside pair are the
@@ -106,6 +107,12 @@ const stations = (q) =>
         // of the last triangular bank all the way to the gathering path.
         const leftBank = Math.max(-41.034, l + 0.296 * (-30.921 - l));
         const foot = l + 0.73 * (-30.921 - l);
+        // The western wall of the lower L wing retains the raised walk.
+        // Keep its drop inside the wall, clear of the slate in 0608.
+        const basement = z >= -290.01 && z <= -269.49;
+        const wallX =
+          (-21.769 - hFrame.local(0, z)[0]) / Math.cos(hFrame.angle);
+        const curb = basement ? wallX - 0.072 : c;
         return [
           [l, z, 0],
           [leftBank, z, bank],
@@ -113,9 +120,9 @@ const stations = (q) =>
           [-30.921, z, west],
           [-25.84, z, porch ? passage - 0.062 : west],
           [a, z, y],
-          [c, z, y],
+          [curb, z, y],
           [
-            z <= -299.73 ? -18.807 : c + 0.465,
+            basement ? wallX : z <= -299.73 ? -18.807 : c + 0.465,
             z,
             z <= -299.73 ? 0.42 * y : east,
           ],

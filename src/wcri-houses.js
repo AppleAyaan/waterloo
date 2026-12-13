@@ -1,7 +1,7 @@
 import { PI, textures as t } from "./build";
 import { drape } from "./paving";
 import { phillipX } from "./phillip-grade.js";
-import { wcriGrade } from "./wcri-grade.js";
+import { landing, wcriGrade } from "./wcri-grade.js";
 
 // The two L-shaped clusters share corners. Keep the covered ground-floor
 // service wings and the projecting end bays in the collision outlines.
@@ -252,8 +252,8 @@ function walks(b) {
     [643.954, -197.518],
     [646.83, -197.526],
     [647.03, -193.618],
-    [655.407, -193.883],
-    [655.407, -192.394],
+    [landing.west, landing.north],
+    [landing.west, -192.394],
     [655.636, -192.394],
     [655.636, -191.038],
     [646.819, -191.141],
