@@ -1351,6 +1351,7 @@ function frame(now) {
     }
     acc -= fixed;
   }
+  if (p.ion) world.track.sync(p);
   if (!p.ion && !p.car && !p.board && !p.seated) separate(dt);
   health();
   if (p.car) world.fleet.sync(p.car);

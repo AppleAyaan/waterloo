@@ -66,7 +66,7 @@ const pos = new Vector3(),
 // Coordinates are relative to each rigid body, including its pitch. Only the
 // flexible gangway interpolates two frames. Motion of the whole train must
 // never contribute to the passenger's stride or steering.
-function follow(p, step, moving) {
+function place(p) {
   const r = p.ion;
   const { trip, x, z, y } = r;
   const car = section(z);
@@ -86,6 +86,10 @@ function follow(p, step, moving) {
   p.y = pos.y;
   p.base = p.y;
   p.angle = yaw + r.heading;
+}
+
+function follow(p, step, moving) {
+  place(p);
   p.time += step;
   p.speed = Math.min(2.78, moving / step);
   p.change(p.speed < 0.095 ? "idle" : "walk");
@@ -463,6 +467,7 @@ export function passengerActions(trips) {
     label,
     camera,
     leave,
+    sync: (p) => p.ion && place(p),
     fade: (p) => p.ion?.trip.fade || 0,
   };
 }
