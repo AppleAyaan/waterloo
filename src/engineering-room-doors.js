@@ -11,9 +11,159 @@ import {
 const black = 0x252426,
   zinc = 0xa1a09e,
   enamel = 0x393637;
+// The maple doors on the Conrad level sit between silver frames.
+// Keep dark push plates at the exit doors to the big lecture rooms.
+function studyDoor(pivot, d) {
+  const frame = new Build(Infinity);
+  const w = (d.width - d.clear) * 0.5;
+  for (const s of [-1, 1]) {
+    const x = (s * (d.width - w)) / 2;
+    rail(frame, x, 1.064, 0, w, 2.128, 0.179, zinc);
+    frame.box(
+      x - s * (w * 0.5 + 0.005),
+      1.057,
+      -0.019 * d.swing,
+      0.012,
+      2.114,
+      0.024,
+      enamel,
+    );
+  }
+  rail(frame, 0, 2.157, 0, d.width, 0.058, 0.179, zinc);
+  frame.box(0, 0.006, 0, d.clear, 0.008, 0.175, zinc, 0, 0, 0, t.zinc);
+  pivot.add(frame.finish());
+  return hingedLeaves(pivot, d, d, (side, width) => {
+    const b = new Build(Infinity),
+      mid = -side * width * 0.5;
+    b.box(mid, 1.064, 0, width, 2.097, 0.047, 0xcc9965);
+    b.box(mid, 1.057, 0.024, width - 0.024, 2.053, 0.006, 0xd9b185);
+    for (const face of [-1, 1]) {
+      const x = -side * (width - 0.091);
+      b.box(
+        mid,
+        0.1,
+        0.028 * face,
+        width - 0.017,
+        0.154,
+        0.005,
+        zinc,
+        0,
+        0,
+        0,
+        t.zinc,
+      );
+      b.box(x, 1.018, 0.034 * face, 0.063, 0.181, 0.02, zinc, 0, 0, 0, t.zinc);
+      b.box(
+        x,
+        1.028,
+        0.065 * face,
+        0.023,
+        0.037,
+        0.059,
+        0x747675,
+        0,
+        0,
+        0,
+        t.zinc,
+      );
+      b.box(
+        x + side * 0.056,
+        1.028,
+        0.093 * face,
+        0.143,
+        0.027,
+        0.022,
+        zinc,
+        0,
+        0,
+        0,
+        t.zinc,
+      );
+    }
+    hinges(b, side, d.swing, 0.015, 2.105, 0x969794);
+    b.box(mid, 1.607, 0.043, 0.365, 0.128, 0.034, black);
+    b.sign(mid, 1.607, 0.062, 0.352, 0.117, 0, d.name);
+    b.box(-side * 0.183, 2.034, -0.057, 0.258, 0.088, 0.069, 0x716e68);
+    return b.finish();
+  });
+}
+
+// Anodized pairs under glass transoms in the ground-floor spaces.
+// A single large light fills each leaf, unlike the classroom vision slit.
+function glazedPair(pivot, d) {
+  const frame = new Build(Infinity),
+    jamb = (d.width - d.clear) / 2;
+  for (const s of [-1, 1]) {
+    rail(frame, (s * (d.width - jamb)) / 2, 1.061, 0, jamb, 2.122, 0.163, zinc);
+    frame.box(
+      (s * (d.clear - 0.011)) / 2,
+      1.053,
+      -0.035 * d.swing,
+      0.011,
+      2.106,
+      0.022,
+      enamel,
+    );
+  }
+  rail(frame, 0, 2.154, 0, d.width, 0.064, 0.163, zinc);
+  frame.box(0, 0.007, 0, d.clear - 0.012, 0.009, 0.161, zinc, 0, 0, 0, t.zinc);
+  if (d.transom) {
+    for (const s of [-1, 1])
+      rail(
+        frame,
+        (s * (d.width - jamb)) / 2,
+        2.373,
+        0,
+        jamb,
+        0.374,
+        0.164,
+        zinc,
+      );
+    pane(frame, 0, 2.368, 0, d.clear, 0.372, t.insideGlass);
+    rail(frame, 0, 2.548, 0, d.clear, 0.026, 0.157, zinc);
+  }
+  pivot.add(frame.finish());
+  return hingedLeaves(pivot, d, d, (s, w) => {
+    const b = new Build(Infinity),
+      mid = (-s * w) / 2;
+    for (const side of [-1, 1]) {
+      rail(
+        b,
+        mid + (side * (w - 0.071)) / 2,
+        1.061,
+        0,
+        0.071,
+        2.102,
+        0.054,
+        zinc,
+      );
+      b.box(
+        mid + (side * (w - 0.149)) / 2,
+        1.11,
+        0,
+        0.008,
+        1.804,
+        0.027,
+        enamel,
+      );
+    }
+    rail(b, mid, 0.109, 0, w - 0.142, 0.196, 0.055, zinc);
+    rail(b, mid, 2.062, 0, w - 0.142, 0.1, 0.055, zinc);
+    rail(b, mid, 0.989, 0, w - 0.142, 0.097, 0.055, zinc);
+    pane(b, mid, 1.11, 0, w - 0.15, 1.807, t.insideGlass);
+    pull(b, -s * (w - 0.114), 1.097, d.swing, zinc, 0.382);
+    exitBar(b, mid, 0.99, w, s, -d.swing);
+    hinges(b, s, d.swing, 0.015, 2.107, zinc);
+    b.box(-s * 0.157, 2.041, -0.058 * d.swing, 0.262, 0.083, 0.064, 0x737578);
+    return b.finish();
+  });
+}
+
 // Dark metal frames, a long narrow glazed light at the latch and a
 // separate rectangular light below the exit hardware.
 export function engineeringRoomDoor(pivot, d) {
+  if (d.shopfront) return glazedPair(pivot, d);
+  if (d.veneer) return studyDoor(pivot, d);
   const frame = new Build(Infinity),
     jamb = (d.width - d.clear) / 2;
   for (const sign of [-1, 1]) {

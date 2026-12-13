@@ -22,6 +22,7 @@ export function addRoom(world, b, frame, name, x, z, range = 37) {
       o.userData.center = o.getWorldPosition(new T.Vector3());
   });
   world.group.add(g);
+  return g;
 }
 
 const charcoal = 0x28292b,
@@ -108,7 +109,7 @@ function mould() {
   return g;
 }
 const seat = mould();
-export function chair(b, x, y, z, a) {
+export function chair(b, x, y, z, a, loose = false) {
   b.shape(seat, x, y, z, 1, 1, 1, 0xffffff, a, 0, 0, seatMaterial);
   b.box(
     x - 0.163 * Math.sin(a),
@@ -121,17 +122,37 @@ export function chair(b, x, y, z, a) {
     a,
     -0.177,
   );
-  b.box(
-    x + 0.168 * Math.sin(a),
-    y + 0.334,
-    z + 0.168 * Math.cos(a),
-    0.083,
-    0.081,
-    0.586,
-    sole,
-    a,
-    0.13,
-  );
+  if (loose) {
+    for (const side of [-0.181, 0.181]) {
+      const u = x + side * Math.cos(a),
+        v = z - side * Math.sin(a);
+      for (const d of [-0.156, 0.156]) {
+        b.box(
+          u + d * Math.sin(a),
+          y + 0.215,
+          v + d * Math.cos(a),
+          0.029,
+          0.422,
+          0.029,
+          sole,
+          a,
+          d * 0.387,
+        );
+      }
+      b.box(u, y + 0.391, v, 0.032, 0.028, 0.368, sole, a);
+    }
+  } else
+    b.box(
+      x + 0.168 * Math.sin(a),
+      y + 0.334,
+      z + 0.168 * Math.cos(a),
+      0.083,
+      0.081,
+      0.586,
+      sole,
+      a,
+      0.13,
+    );
   b.contact(x, z, 0.664, 0.925, y + 0.006, a);
 }
 function edge(b, pts, y, h, m) {
@@ -154,10 +175,10 @@ export function worktop(b, front, back, y, open = false) {
     edge(b, apron, y + 0.402, 0.35, oak);
   }
 }
-export function leg(b, x, y, z, a) {
+export function leg(b, x, y, z, a, cap = 0.39) {
   b.box(x, y + 0.383, z, 0.093, 0.661, 0.101, sole, a);
   b.box(x, y + 0.044, z, 0.082, 0.081, 0.382, charcoal, a);
-  b.box(x, y + 0.682, z, 0.097, 0.077, 0.39, charcoal, a);
+  b.box(x, y + 0.682, z, 0.097, 0.077, cap, charcoal, a);
 }
 
 export function ceilingTile() {

@@ -61,6 +61,13 @@ try {
       g.doors.step(p, 1 / 90);
     }
     const { outlets } = await import("/src/directory.js");
+    // The walks run inside one frame, so a passing car would never move
+    // out of the way. Take traffic off the road for them.
+    for (const car of g.world.traffic.plan.vehicles)
+      if (car.edge) {
+        g.world.walls.remove(car.edge);
+        car.edge = null;
+      }
     const failures = [];
     let visited = 0,
       counters = 0;

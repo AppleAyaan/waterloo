@@ -402,3 +402,19 @@ test("a rider turns to the deck's heading while walking up to a Lime", () => {
   assert.ok(Math.abs(Math.sin(p.angle - deck.angle)) < 0.01);
   assert.ok(Math.hypot(p.x - deck.x, p.z - deck.z) < 0.01);
 });
+
+test("a jump pressed as the player is knocked down does not fire on getting up", () => {
+  const p = new Player(),
+    walls = new Walls();
+  p.place(0, 0, 0);
+  assert.ok(p.jump());
+  assert.ok(p.hurt(200));
+  const dt = 1 / 90;
+  let jumped = false;
+  for (let t = 0; t < Player.downTime + 1; t += dt) {
+    p.step(dt, { x: 0, y: 0 }, 0, walls, false);
+    jumped ||= p.air;
+  }
+  assert.equal(p.down, 0);
+  assert.equal(jumped, false);
+});

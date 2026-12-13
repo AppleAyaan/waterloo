@@ -8,21 +8,58 @@ The [2019 conference programme, page 6](https://www.csbbcs.org/fileadmin/csbbcs/
 
 [ZAS Architects’ south and atrium photographs](https://www.zasa.com/science-teaching-uwaterloo) show the stepped laboratories, striped spandrel panels, brick stair tower above the service court and the high light over the Dana Porter entrance. Inside, the individual window frames in the blue wall now surround openings to the gallery. Both roof lights, the café edge, the second-floor band, the third-floor return, the bridge elbow and the two sides of the link to Needles Hall have single panes. The [Waterloo reunion guide, page 4](https://uwaterloo.ca/alumni/sites/default/files/uploads/documents/fp3523-reunion-2025-brochure_lr-singles-final-ua.pdf#page=4) shows the student tables along the glass. The [Science tour](https://www.youtube.com/watch?v=eO-3u-PlwLo&t=115s) places the coffee bar beside the glazed exit.
 
-The [campus access guide](https://uwaterloo.ca/accessibility/getting-around/building-accessibility/science-teaching-complex-stc) identifies the two accessible exterior entrances at Ring Road and Dana Porter, the three links to Biology 2 and the upper bridge to Needles Hall. Both exterior vestibules and the separate café exit beside the service court are usable. The far end of the bridge is represented by closed doors. There is no playable Needles Hall interior. Sill heights, inner stairs and the appearance of the closed doors are visual estimates.
+The [campus access guide](https://uwaterloo.ca/accessibility/getting-around/building-accessibility/science-teaching-complex-stc) identifies the two accessible exterior entrances at Ring Road and Dana Porter, the three links to Biology 2 and the upper bridge to Needles Hall. Both exterior vestibules and the separate café exit beside the service court are usable. The far end of the bridge is represented by closed doors. There is no playable Needles Hall interior. Sill heights and the appearance of the closed doors are visual estimates.
+
+### Rooms and circulation
+
+Facilities sheets 054STC B1, MB and 01–05 set the wall lines, stair wells and stepped connection to Biology 2. The public route follows the two separate door banks on Ring Road, the lower gallery, the east stair and the west, east and south return stairs. The midlevel landing occupies only part of the atrium. The enclosed plant area and lifts remain closed. Floor elevations are estimated from stair counts and aligned to the adjoining passages.
+
+The [Waterloo tour of 1012](https://www.youtube.com/watch?v=eO-3u-PlwLo&t=1058s) shows the four screen housings, one lowered screen, the furniture and the rear landing. A [view from the audience](https://www.linkedin.com/posts/jessie-l-moore_sparking-and-sustaining-engagement-for-student-activity-7192323136011345920-AlkG) shows the paired front doors either side of the board. The plan places the west-facing classroom 1019 below the rear of the seating. A separate corridor behind the upper doors leads to level two.
+
+| Lecture hall | Modelled fixed chairs | [Classroom inventory](https://wolczuk.com/room-capacities.pdf#page=1) |
+| --- | ---: | ---: |
+| 0010 | 152 | 153 |
+| 0020 | 152 | 155 |
+| 0040 | 152 | 154 |
+| 0050 | 152 | 155 |
+| 0060 | 149 | 149 |
+| 1012 | 446 | 446 |
+
+The model follows the fixed rows shown in the drawings and leaves the accessible front bays clear. The first three lower halls follow the diagonal building line. The [Timeline of Elements](https://uwaterloo.ca/science-museum-galleries/permanent-exhibits/timeline-elements-mural) runs between 0050 and 0060. In the game, it has original lettering and display objects.
+
+The [Faculty of Science booking guide](https://uwaterloo.ca/science/resources-and-services/bookable-spaces-faculty-science) identifies 1019 and 3014 as 24-seat teaching spaces, 2002 as a 40-seat conference room and 2062 as a ten-seat meeting room. It also identifies the displays, boards and projectors. The [Office of Indigenous Relations](https://uwaterloo.ca/indigenous/news/indigenous-connections-summer-2026-volume-20) describes the temporary student space in 1013. The game places study tables inside the glazed corner. Loose furniture arrangements are estimates.
+
+The lab islands and side counters follow the upper drawings. Rooms 3002, 3018, 3019, 3028, 3029, 3039, 4008, 4009, 4018, 4019, 4028, 4029 and 5002 have individual layouts. The [Science open house](https://uwaterloo.ca/science/news/kid-approved-science-experiments-university-waterloo) identifies rooms 4008 and 4009. [Chemistry](https://uwaterloo.ca/chemistry/about-us/resources-and-services/safety-information) lists 5002. The pale casework, dark counters and ceiling fittings draw on [ZAS photographs](https://www.zasa.com/science-teaching-uwaterloo). Equipment is representative. An open door in the game does not imply public access or a scheduled class in that room.
+
+### Student club hallway
+
+The [Science Society office](https://uwaterloo.ca/science-society/services-resources/frequently-asked-questions) opens onto passage 1819 at STC 1023. The [departmental club directory](https://uwaterloo.ca/science-society/departmental-clubs) places Biology in 1029 and Biochemistry in 1037 on the same side. Across the passage are Materials and Nanosciences in 1028, Science and Business in 1032, Physics in 1036 and Biomedical Science in 1042. The upper gallery and the café service area remain separate. The [university directory](https://lineone.uwaterloo.ca/phone/dept_dir_detail.html) associates 1024 with Starbucks.
+
+The partition lines, door swings, fixed sidelights, recessed east door and column positions follow 054STC 01. [PhysClub](https://uwaterloo.ca/science-society/departmental-clubs/physclub) describes several couches and chairs in 1036 and its publication *Dark Matter*. The posters, directory graphics and journal cover are original artwork. The furniture arrangement, colours and glass heights are estimates. `test/stc-clubs.test.js` checks passage 1819, the seven club doors, their side panes and the seat heights in the exported model.
 
 ## Biology 1
 
-[Facilities](https://uwaterloo.ca/facilities/floor-plans) sheets 007B1 01–03 set the room boundaries. The drawings are registered separately to the two passages either side of 271. The short northern landing serves stairs 185, 297 and 384. The long hall leads to the opposite flight at 192, 299B and 386. The [campus access guide](https://uwaterloo.ca/accessibility/catalogs/building-accessibility/b1-biology-1) locates the elevator, coffee shop and upper links. The east entrance under the bridge and the two upper links stop at the end of the Biology model pending alignment with Earth Sciences. The basement, greenhouse, elevator and enclosed departmental rooms are closed.
+[Facilities](https://uwaterloo.ca/facilities/floor-plans) sheets 007B1 01–03 set the room boundaries. The drawings are registered separately to the two passages either side of 271. The short northern landing serves stairs 185, 297 and 384. The long hall leads to the opposite flight at 192, 299B and 386. The [campus access guide](https://uwaterloo.ca/accessibility/catalogs/building-accessibility/b1-biology-1) locates the elevator, coffee shop and upper links. The east entrance under the bridge and the two upper links stop at the end of the Biology model pending alignment with Earth Sciences. The basement, greenhouse, elevator and staff rooms remain closed.
 
 The theatre has two side entries at the bottom and two short vestibules at the top. The plan shows the curved rows. The [classroom inventory](https://wolczuk.com/room-capacities.pdf#page=1) lists 207 theatre armchairs and a document camera. The row capacities, timber finishes and projection surfaces are estimates. The [Science Society photos](https://uwaterloo.ca/science-society/science-cnd) show the twin coffee machines and thermal carafes along the brick wall of 160, the snack racks, the till beside the blue wall and the dark horizontal band in the glazed vestibule. The [east panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=7QFWCTWVqbN989VbOzwHIQ&heading=226.79&pitch=0&fov=75) shows the recessed 191 doors and pale canopy.
+
+The [Faculty of Science booking guide](https://uwaterloo.ca/science/resources-and-services/bookable-spaces-faculty-science) lists a TV, whiteboard and overhead projector for the 26-seat conference room 266. Gleave’s Library 273 has 12 chairs, a blackboard and a projection screen. All 38 chairs have standing approaches. The shape and arrangement of the tables, bookshelves and chairs are estimates.
+
+Room 370 sits directly above 271. Its double door opens off the return from Biology 2. An open passage reaches the east hall. Archived [EARTH 342](https://uwloo.ca/earth342/) and [CHEM 400](https://uwloo.ca/chem400/) lectures inform the flat classroom with 80 places. The model uses eight pairs of long desks with accessible row ends. The number of laptops and the direction of the desks are estimates.
+
+Historical schedules locate [BIOL 335L](https://uwloo.ca/biol335l/) in B1 169 and B2 351 and [BIOL 240L](https://uwloo.ca/biol240l/) in B1 374 and 378. The windows at 169 and 374 pass through the original brick outer wall into the STC gallery. Room 378 faces the east walk. The conference room looks out across both north and east sides.
 
 ## Biology 2
 
 The [campus guide](https://uwaterloo.ca/accessibility/getting-around/building-accessibility/biology-2-b2) identifies the Ring Road and Mathematics approaches and the second-floor connection to QNC. The [university’s photograph](https://x.com/UWaterloo/status/1227997136664637440) shows the pale window frames, inset transoms and brick returns. Compare the approach from [the study spots tour](https://www.youtube.com/watch?v=aZipmI2ut48&t=28s) with the preserved brick wall seen inside STC in the [ZAS photographs](https://www.zasa.com/science-teaching-uwaterloo).
 
-The 013B2 01–03 plans distinguish the paired Ring Road entrance from the north door at 118. The upper west windows, the north windows at 118, the three stair lights beside 121 and the QNC overpass use single sheets. The two stair cores have continuous return flights and half-landings. The older windows facing STC have a recessed inner layer and shades. Their shade lengths and the study table details are visual estimates. The basement and closed labs remain outside the public route.
+The 013B2 01–03 plans distinguish the paired Ring Road entrance from the north door at 118. The upper west windows, the north windows at 118, the three stair lights beside 121 and the QNC overpass use single sheets. The two stair cores have continuous return flights and half-landings. The older windows facing STC have a recessed inner layer and shades. Their shade lengths and the study table details are visual estimates. The basement remains closed.
 
 [Teaching and Learning Spaces](https://uwaterloo.ca/teaching-learning-spaces/b2-350) documents the change from 70 conventional seats to 48 on castors. The room uses eight groups of two tables with six blue chairs per group, one of several possible configurations. The photograph informs the yellow leaves, teaching station, clocks and whiteboards. The plan sets the opposite three openings toward QNC. Both single doors use the actual returns shown on sheet 03.
+
+The [BIOL 130L archive](https://uwloo.ca/biol130l/) identifies 149, 150, 151 and 355. The plan shows three doors at 149 and two each at 150, 151, 351 and 355. The retained windows of four rooms look into the STC gallery. Those in 150 face the QNC walk. The bench rows, equipment, lighting and other fittings in both Biology buildings are estimates. Past class locations do not establish current use, furnishings or access.
+
+`test/biology-classrooms.test.js` walks all twenty additional doors in both directions, probes the openings through the full wall depth and checks seated returns at the 70 new interaction points. It also checks the exterior panes and the shared STC wall in the exported meshes.
 
 `test/biology-one.test.js` and `test/biology-two.test.js` walk all four stair cores both ways, sample exported treads, check overhead clearance and cross the two teaching spaces from door to door.
 

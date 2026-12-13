@@ -1,3 +1,9 @@
+import {
+  biologyClassDoors,
+  biologyClassName,
+  biologyClassTables,
+  classroomBreaks,
+} from "./biology-classroom-floor.js";
 import { onPlan } from "./plan.js";
 import { flight } from "./levels.js";
 import { biologyFloors } from "./science-levels.js";
@@ -84,6 +90,7 @@ function portal(
   };
 }
 export const biologyDoors = [
+  ...biologyClassDoors.filter((d) => d.building === "B2"),
   portal("122A Ring Road", -25.898, 27.372, -PI / 2, 1.815, g, false, "glass", {
     assist: true,
   }),
@@ -163,6 +170,8 @@ export function biologyTwoName(x, z, y) {
   if (y > (g + m) * 0.5 && onPlan(x, z, quantumBridge))
     return "Biology 2 · Quantum Nano Centre link";
   if (!onPlan(x, z, b2Outline)) return "";
+  const room = biologyClassName(x, z, y);
+  if (room) return room;
   const i = biologyFloors.indexOf(nearest(y));
   for (const w of biologyWells) {
     if (
@@ -186,7 +195,6 @@ export function biologyTwoWalls(walls) {
     [-26.227, 14.574],
     [36.456, 14.574],
     [36.456, 26.118],
-    [-15.079, 26.118],
   ]);
   solid.poly([
     [-26.227, 28.628],
@@ -202,7 +210,6 @@ export function biologyTwoWalls(walls) {
     [48.329, 20.864],
     [39.732, 20.864],
     [39.732, 37.094],
-    [48.329, 37.094],
   ]);
   solid.poly([
     [32.601, 39.911],
@@ -215,6 +222,7 @@ export function biologyTwoWalls(walls) {
     [-22.45, 35.27],
     [-22.45, 29.313],
   ]);
+  biologyClassTables(walls, "B2");
   for (const w of biologyWells) {
     // The centre newel also guards the two landings between flights.
     solid.add(
@@ -237,6 +245,18 @@ export function biologyTwoWalls(walls) {
   }
   for (const [i, y] of biologyFloors.entries()) {
     const band = walls.between(y - 0.87, y + 1.91);
+    classroomBreaks(band, y, "z", 37.094, 37.094, 39.732, 48.329);
+    if (i === 0) {
+      band.add([-15.079, 26.118], [-11.515, 26.118]);
+      classroomBreaks(band, y, "z", 26.118, 25.35, -11.515, 3.109);
+      band.add([3.109, 26.118], [36.456, 26.118]);
+      band.poly([
+        [-11.515, 25.35],
+        [-11.515, 14.811],
+        [3.109, 14.811],
+        [3.109, 25.35],
+      ]);
+    } else band.add([-15.079, 26.118], [36.456, 26.118]);
     if (i < 2) band.add([-26.227, 26.118], [-15.079, 26.118]);
     else {
       band.add([-15.079, 26.118], [-15.079, 14.574]);
@@ -255,7 +275,15 @@ export function biologyTwoWalls(walls) {
     const west = biologyDoors.find((d) => d.name === biologyWells[0].names[i]);
     const east = biologyDoors.find((d) => d.name === biologyWells[1].names[i]);
     band.add([-26.227, 28.637], [west.x - west.width / 2, 28.637]);
-    band.add([west.x + west.width / 2, 28.637], [36.445, 28.637]);
+    band.add([west.x + west.width / 2, 28.637], [-22.45, 28.637]);
+    if (i === 1) band.add([-22.45, 28.637], [36.445, 28.637]);
+    else {
+      classroomBreaks(band, y, "z", 28.637, 29.365, -22.45, 6.895);
+      band.add([6.895, 28.637], [36.445, 28.637]);
+      for (const x of [-22.45, -7.735, 6.895])
+        band.add([x, 29.364], [x, 39.441]);
+      band.add([-22.45, 39.441], [6.895, 39.441]);
+    }
     for (const x of [west.x - west.width / 2, west.x + west.width / 2])
       band.add([x, 28.637], [x, 29.314]);
     band.add([-26.224, 29.314], [west.x - west.width / 2, 29.314]);

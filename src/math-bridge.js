@@ -1,6 +1,7 @@
 import { PI, textures as t } from "./build";
 import {
   westFlight,
+  upperTurn,
   turn,
   third,
   second,
@@ -8,8 +9,9 @@ import {
   linkWalls,
 } from "./math-link";
 import { first } from "./mc-floor";
+import { westLandings } from "./mc-grid";
 import { lowerTurn } from "./math-link";
-import { staircase } from "./staircase";
+import { halfStorey, westTreads } from "./mc-stair";
 
 const handrail = 0xb3aea7,
   dark = 0x353836,
@@ -115,8 +117,66 @@ export function bridgeAndStairs(b, walls) {
       c,
     );
   }
-  for (const f of westFlight) staircase(b, f);
+  for (const f of westFlight) westTreads(b, f);
+  halfStorey(b, lowerTurn, "1.5");
+  halfStorey(b, turn, "2.5");
+  halfStorey(b, upperTurn, "3.5");
   slab(30.39, 32.99, -80.404, -75.383, turn);
+  slab(30.39, 32.99, -80.404, -75.383, upperTurn);
+  const top = westLandings.at(-1).y;
+  partition(30.347, 30.517, -80.394, -75.344, 9.594, top + 3.302);
+  partition(30.481, 35.695, -80.462, -80.253, 9.554, top + 3.302);
+  partition(30.481, 35.693, -75.541, -75.324, 9.554, top + 3.302);
+  partition(35.693, 39.317, -75.409, -75.271, 9.583, top + 3.302);
+  partition(39.301, 39.448, -80.331, -75.294, 9.566, top + 3.302);
+  for (const [i, d] of westLandings.entries()) {
+    const y = d.y;
+    slab(35.71, 39.304, -80.312, -75.282, y);
+    partition(
+      35.695,
+      d.x - d.width / 2,
+      -80.405,
+      -80.253,
+      y - 0.604,
+      y + 3.216,
+    );
+    partition(d.x + d.width / 2, 39.32, -80.405, -80.253, y - 0.604, y + 3.216);
+    partition(
+      d.x - d.width / 2,
+      d.x + d.width / 2,
+      -80.405,
+      -80.253,
+      y + 2.504,
+      y + 3.216,
+    );
+    partition(
+      y === top ? 30.406 : 35.71,
+      39.387,
+      -80.39,
+      -75.288,
+      y + 3.27,
+      y + 3.369,
+    );
+    b.box(
+      30.59,
+      y + 0.461,
+      -77.813,
+      0.106,
+      0.238,
+      2.183,
+      0xffffff,
+      0,
+      0,
+      0,
+      t.lit,
+    );
+    if (i > 0) {
+      const mid = (y + westLandings[i - 1].y) / 2;
+      slab(30.39, 32.99, -80.404, -75.383, mid);
+      halfStorey(b, mid, (i + 3.5).toFixed(1));
+    }
+  }
+
   slab(30.39, 32.99, -80.404, -75.383, lowerTurn);
   slab(35.71, 39.304, -80.312, -75.282, first);
   for (const [l, r] of [
@@ -154,7 +214,7 @@ export function bridgeAndStairs(b, walls) {
   partition(42.22, 42.407, -75.046, -72.88, 8.872, 9.57);
   for (const [y, n, s] of [
     [first, -80.296, -77.84],
-    [third, -77.837, -75.404],
+    [top, -77.837, -75.404],
   ]) {
     partition(35.566, 35.721, n, s, y, y + 1.061, 0x888278);
     b.box(35.645, y + 1.064, (n + s) / 2, 0.194, 0.059, s - n, dark);
@@ -190,6 +250,7 @@ export function bridgeAndStairs(b, walls) {
     [first, -76.573],
     [second, -76.573],
     [third, -79.132],
+    ...westLandings.map((d) => [d.y, -79.132]),
   ]) {
     b.box(39.246, y + 1.566, z, 0.087, 1.083, 0.943, dark);
     b.sign(
@@ -199,7 +260,8 @@ export function bridgeAndStairs(b, walls) {
       0.881,
       1.004,
       -PI / 2,
-      y === third ? "3" : y === first ? "1" : "2",
+      westLandings.find((d) => d.y === y)?.storey ??
+        (y === third ? "3" : y === first ? "1" : "2"),
       "#64324b",
     );
     b.box(
@@ -221,7 +283,7 @@ export function bridgeAndStairs(b, walls) {
   for (const [x, y, z, a, name] of [
     [37.69, 5.309, -75.174, 0, "2068   /   Stairs to MC 3"],
     [37.69, 5.309, -75.536, PI, "MC 2   /   2095     EXIT"],
-    [38.14, 9.101, -75.148, 0, "3080   /   Stairs to MC 2"],
+    [38.14, 9.101, -75.148, 0, "3080   /   Stairs to MC 2 & 4"],
     [38.14, 9.101, -75.44, PI, "QNC   ←       MC 3   →"],
     [38.027, 9.101, -80.485, PI, "3080   /   QNC"],
   ])

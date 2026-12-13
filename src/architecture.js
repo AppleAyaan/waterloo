@@ -1,6 +1,7 @@
 import { courtOutline } from "./court-floor.js";
 import { coutts } from "./coutts.js";
 import { engineeringTwo } from "./e2.js";
+import { physics } from "./physics.js";
 import { courtShops } from "./court-shops";
 import { westOutline } from "./west-plaza-floor.js";
 import { westShops } from "./west-shops";
@@ -247,6 +248,10 @@ export function architecture(b, data) {
     )
       continue;
     if (code === "B1" || code === "B2" || code === "LIB") continue;
+    if (code === "PHY") {
+      physics(b);
+      continue;
+    }
     if (code === "E2") {
       engineeringTwo(b);
       continue;
@@ -278,7 +283,7 @@ export function architecture(b, data) {
       health(b, data);
       continue;
     }
-    if (code === "AHS") continue;
+    if (code === "AHS" || code === "LHI") continue;
     if (code === "E3") {
       // The lower labs have their own wall runs. The overpass outline
       // on the footprint is clear at street level.

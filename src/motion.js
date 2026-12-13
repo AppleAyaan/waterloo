@@ -2,6 +2,7 @@ import { eastGrade } from "./east-grade.js";
 import { couttsLevel } from "./coutts-floor.js";
 import { e2Level } from "./e2-floor.js";
 import { e3Level } from "./e3-floor.js";
+import { physicsLevel } from "./physics-floor.js";
 import { parkBoundary, parkHeight } from "./ion-park.js";
 import { serviceGrade, taxiGrade } from "./service-grade.js";
 import { westGrade } from "./porter-grade.js";
@@ -364,6 +365,7 @@ export class Player {
     if (this.health > 0) return false;
     this.down = Player.downTime;
     this.action = null;
+    this.leap = false;
     this.waving = 0;
     this.vx = this.vz = this.speed = 0;
     this.change("down");
@@ -674,6 +676,8 @@ export class Player {
 export function groundY(x, z, height = 0) {
   const workshops = e3Level(x, z, height);
   if (workshops !== undefined) return workshops;
+  const phy = physicsLevel(x, z, height);
+  if (phy !== undefined) return phy;
   const e2 = e2Level(x, z, height);
   if (e2 !== undefined) return e2;
   const coutts = couttsLevel(x, z, height);
@@ -704,8 +708,8 @@ export function groundY(x, z, height = 0) {
   if (court !== undefined && height < 1.95) return court;
   if (inScienceArea(x, z)) return scienceY(x, z, height);
   if (inFedBounds(x, z)) return fedHeight(x, z);
-  if (x >= -38.2 && x < 54 && z > -358.09 && z < -298.7)
-    return healthHeight(x, z);
+  if (x >= -60.4 && x < 54 && z >= -370.01 && z <= -246.33)
+    return healthHeight(x, z, height);
   if (x >= 28 && x < 87 && z < -56.78 && z > -147)
     return mathHeight(x, z, height);
   const dc = davisSurface(x, z, height);

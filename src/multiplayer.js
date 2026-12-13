@@ -341,7 +341,7 @@ export function multiplayer(
         swing &&
         p.zone === zone() &&
         now - p.started < 950 &&
-        inReach(p, player, walls()) &&
+        inReach(p, player, walls(), 1.3) &&
         startGesture(player, "react", -p.actionSide)
       ) {
         gesture(-2 * p.actionSide);

@@ -1,3 +1,8 @@
+import { engineeringOutreach } from "./engineering-outreach";
+import { engineeringGround } from "./engineering-ground";
+import { engineeringIdeas } from "./engineering-ideas";
+import { engineeringConrad } from "./engineering-conrad";
+import { engineeringUpper } from "./engineering-upper";
 import { engineeringTheatres } from "./engineering-theatres";
 import { engineeringDatum } from "./east-grade.js";
 import * as T from "three";
@@ -92,7 +97,7 @@ export function pearlSullivan(b, data) {
   });
   for (const [u, v, y, name] of [
     [572, 311, ground, "Study in the atrium"],
-    [552, 730, ground, "Study in the atrium"],
+    [552, 707, ground, "Study in the atrium"],
     [488, 887, second, "Study in the Event Space"],
     [820, 655, second, "Study at Conrad"],
   ]) {
@@ -100,7 +105,12 @@ export function pearlSullivan(b, data) {
     b.actions.push({ x, z, y, building: "PSE", name });
   }
   inlay(b);
+  engineeringGround(b);
+  engineeringOutreach(b);
+  engineeringIdeas(b);
+  engineeringConrad(b);
   engineeringTheatres(b);
+  engineeringUpper(b);
   function panel(u, v, y, ang, w, h, draw, res = 512) {
     const [x, z] = station(u, v);
     const mesh = b.panel(x, y, z, w, h, rotation + ang, draw, res);
@@ -109,7 +119,7 @@ export function pearlSullivan(b, data) {
   }
   // Pale, interrupted lettering across the two outreach rooms.
   panel(
-    604.61,
+    607.419,
     248.2,
     engineeringDatum + 1.947,
     -Math.PI / 2,
@@ -135,7 +145,7 @@ export function pearlSullivan(b, data) {
     1152,
   );
   panel(
-    604.18,
+    605.774,
     475,
     engineeringDatum + 1.383,
     -Math.PI / 2,
@@ -166,12 +176,12 @@ export function pearlSullivan(b, data) {
     g.fillText("Engineering C&D", w * 0.5, h * 0.69, w * 0.94);
   });
   panel(
-    794,
+    797.29,
     556.61,
     second + 1.788,
     0,
-    3.976,
-    2.231,
+    2.631,
+    1.502,
     (g, w, h) => {
       g.fillStyle = "#171721";
       g.fillRect(0, 0, w, h);

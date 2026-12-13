@@ -1,5 +1,6 @@
 import { engineeringRoomDoor } from "./engineering-room-doors";
 import { workshopLeaf } from "./workshop-leaf.js";
+import { physicsDoor } from "./physics-doors";
 import { poolEntrance } from "./pac-pool-doors.js";
 import { squashEntrance } from "./pac-squash-doors.js";
 import { galleryDoors } from "./davis-gallery-doors";
@@ -40,11 +41,18 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: mathEntrance(pivot, d), d, opening: 0 });
       continue;
     }
+    if (d.building === "PHY") {
+      frames.push({ pivot, leaves: physicsDoor(pivot, d), d, opening: 0 });
+      continue;
+    }
     if (d.building === "ESC" || d.building === "EIT") {
       frames.push({ pivot, leaves: earthEntrance(pivot, d), d, opening: 0 });
       continue;
     }
-    if (["STC", "B2", "B1", "QNC"].includes(d.building)) {
+    if (
+      ["STC", "B2", "B1", "QNC", "AHS", "LHI"].includes(d.building) ||
+      (d.building === "BMH" && d.kind === "glass")
+    ) {
       frames.push({ pivot, leaves: scienceEntrance(pivot, d), d, opening: 0 });
       continue;
     }

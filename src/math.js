@@ -1,5 +1,9 @@
+import { installFifth } from "./mc-fifth";
+import { installFourth } from "./mc-four";
 import { secondClasses, secondClassFinishes } from "./mc-second-classes";
 import { installClassrooms } from "./mc-teaching";
+import { checker, financeFloor } from "./mc-lab-gallery";
+import { installLabs, secondLabWalls } from "./mc-labs";
 import { installTheatres } from "./mc-theatres";
 import { corridorTile, officeCeiling } from "./mc-office-fronts";
 import { loungeChairs } from "./comfy";
@@ -214,7 +218,7 @@ function hall(b, walls) {
   room(61.88, 79.54, -125.46, -106.84);
   room(41.46, 43.578, -104.31, -82.493);
   room(43.578, 47.986, -104.31, -79.58);
-  room(47.986, 79.54, -92.791, -79.58);
+  secondLabWalls(b);
   room(59.23, 61.88, -125.46, -115.63);
   // The 2075 open staircase, cantilevered treads, landing and both
   // guards are part of MC.blend. The corridor starts at the inner jamb.
@@ -248,13 +252,7 @@ function hall(b, walls) {
     [76.05, "2042"],
   ])
     label(x, -125.46, Math.PI, n);
-  for (const [x, n] of [
-    [46.64, "2003"],
-    [55.52, "2063"],
-    [71.45, "2061"],
-    [77.44, "2060"],
-  ])
-    label(x, -79.58, 0, n);
+  label(46.64, -79.58, 0, "2003");
   for (const [z, n] of [
     [-123.26, "2029"],
     [-116.91, "2025"],
@@ -307,6 +305,9 @@ function lounges(world) {
   const table = (...p) => studyTable(b, layout, ...p);
   const zone = (name, x, z) => actions.push({ name, x, z });
   b.walls = floorWalls(world.walls.between(4.725, 8.772), mcGrid);
+  const warm = t.terrazzo.clone();
+  warm.color.setRGB(2.467, 3.171, 3.263);
+  warm.roughness = 0.311;
   // Cut the floor edge around the 3080 stair, 3081 and the entry to QNC.
   b.floor(
     [
@@ -326,9 +327,16 @@ function lounges(world) {
       [-40.34, 12.24],
     ],
     0,
-    corridorTile(),
+    warm,
+    [checker, financeFloor],
   );
-  b.box(0.7, h + 0.067, 0, 82.11, 0.134, 49.52, 0xf1efe6);
+  // Leave 3080 open above the 11-step flight to 4101.
+  b.box(0.7, h + 0.067, -0.123, 82.11, 0.134, 49.274, 0xf1efe6);
+  for (const [l, r] of [
+    [-40.355, 21.25],
+    [26.298, 41.755],
+  ])
+    b.box((l + r) / 2, h + 0.067, 24.637, r - l, 0.134, 0.246, 0xf1efe6);
   wall(0.685, -24.644, 82.172, 0.171);
   // The outside corner on sheet 03 is stepped. The SLC link doubles
   // back on itself and enters on the west side of 3012A.
@@ -362,7 +370,6 @@ function lounges(world) {
 
   wall(-9.768, 24.687, 58.29, 0.138);
 
-  wall(19.449, 21.605, 0.171, 6.342);
   // Staggered fixtures in the two long galleries, 3084, the west stair
   // and the shop aisles. No lamps above the void at the balcony.
   const lamp = (x, z, a = 0) =>
@@ -371,8 +378,10 @@ function lounges(world) {
     -30.455, -26.19, -21.924, -17.659, -13.394, -9.129, -4.864, -0.6, 3.665,
     7.93, 12.195, 16.46, 20.725,
   ]) {
-    lamp(x, 14.04);
-    lamp(x, -7.142);
+    for (const v of [14.04, -7.142]) {
+      b.box(x, h - 0.021, v, 0.727, 0.042, 0.729, 0xaea99d);
+      b.box(x, h - 0.043, v, 0.657, 0.021, 0.656, 0xffffff, 0, 0, 0, t.lit);
+    }
     if (x > -30 && x < 19) lamp(x, -18.737);
   }
   for (const z of [
@@ -453,8 +462,11 @@ export function installMath(world, loadChairs, register) {
   b.walls = world.walls.between(1.122, 4.016);
   hall(b, world.walls);
   const lower = b.finish();
-  const teaching = installClassrooms(world);
+  installClassrooms(world);
   const theatres = installTheatres(world);
+  installLabs(world);
+  installFourth(world);
+  installFifth(world);
   const span = new Build();
   bridgeAndStairs(span, world.walls);
   const link = span.finish();
@@ -482,7 +494,6 @@ export function installMath(world, loadChairs, register) {
   }
   const update = (player) => {
     const near = Math.hypot(player.x - 60, player.z + 103) < 85;
-    teaching(player);
     theatres(player);
     lower.visible = near;
     upper.visible = near && (player.y > 1.88 || player.z > -73.2);

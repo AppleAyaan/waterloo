@@ -18,7 +18,7 @@ moulded.userData.furnitureLod = chairShell.userData.furnitureLod
   .translate(0, -0.432, 0);
 const shellFinish = new MeshStandardMaterial({ roughness: 0.325 });
 
-function looseTable(b, x, z, w, finish) {
+export function looseTable(b, x, z, w, finish) {
   b.box(x, 0.729, z, w - 0.016, 0.039, 0.593, finish);
   b.box(x, 0.664, z, w - 0.094, 0.09, 0.447, steel);
   for (const side of [-1, 1]) {
@@ -28,7 +28,7 @@ function looseTable(b, x, z, w, finish) {
   }
 }
 
-function fixedTable(b, a, d, z, n) {
+export function fixedTable(b, a, d, z, n) {
   const w = d - a,
     x = (a + d) / 2;
   b.box(x, 0.745, z, w, 0.027, 0.438, 0x99958f);
@@ -76,40 +76,44 @@ function seating(b, r) {
       0.017,
     );
   }
-  for (const { u, v } of roomSeats(r)) {
-    b.shape(
-      moulded,
-      u,
-      0.432,
-      v,
-      1,
-      1,
-      1,
-      r.loose ? 0x323234 : 0x1d1c1e,
-      0,
-      0,
-      0,
-      shellFinish,
-    );
-    if (r.loose) {
-      // Slightly splayed square tube legs on the free-standing chairs.
-      for (const dx of [-0.179, 0.179])
-        for (const s of [-1, 1])
-          b.box(
-            u + dx,
-            0.218,
-            v + s * 0.147,
-            0.026,
-            0.43,
-            0.029,
-            ink,
-            0,
-            -s * 0.12,
-          );
-    } else {
-      b.box(u, 0.294, v - 0.169, 0.068, 0.062, 0.427, ink);
-      b.box(u, 0.37, v - 0.013, 0.083, 0.12, 0.093, steel);
-    }
+  for (const { u, v } of roomSeats(r)) deskChair(b, u, v, r.loose);
+}
+
+export function deskChair(b, u, v, loose, yaw = 0) {
+  b.shape(
+    moulded,
+    u,
+    0.432,
+    v,
+    1,
+    1,
+    1,
+    loose ? 0x323234 : 0x1d1c1e,
+    yaw,
+    0,
+    0,
+    shellFinish,
+  );
+  if (loose) {
+    // Slightly splayed square tube legs on the free-standing chairs.
+    const c = Math.cos(yaw),
+      sn = Math.sin(yaw);
+    for (const dx of [-0.179, 0.179])
+      for (const s of [-1, 1])
+        b.box(
+          u + dx * c + s * 0.147 * sn,
+          0.218,
+          v - dx * sn + s * 0.147 * c,
+          0.026,
+          0.43,
+          0.029,
+          ink,
+          yaw,
+          -s * 0.12,
+        );
+  } else {
+    b.box(u, 0.294, v - 0.169, 0.068, 0.062, 0.427, ink);
+    b.box(u, 0.37, v - 0.013, 0.083, 0.12, 0.093, steel);
   }
 }
 
@@ -137,6 +141,15 @@ function slate(lesson) {
       }
       g.font = "italic 20px Georgia";
       g.fillStyle = "#e1e1d6bc";
+      if (lesson === "induction") {
+        g.fillText("P ( 1 )  :   1  =  1·2 / 2", 38, 41);
+        g.fillText("P ( k + 1 )", 38, 84);
+        g.fillText("S ( k + 1 ) = S ( k ) + ( k + 1 )", 118, 122);
+        g.fillText("=  k ( k + 1 ) / 2  +  ( k + 1 )", 431, 122);
+        g.fillStyle = "#e4cc86d1";
+        g.fillText("=  ( k + 1 ) ( k + 2 ) / 2", 431, 153);
+        return;
+      }
       if (lesson === "basis") {
         g.fillText("T (v + w) = T (v) + T (w)", 51, 45);
         g.fillText("T (cv) = cT (v)", 51, 89);
@@ -301,7 +314,7 @@ export function board(b, x, length, live = false) {
   b.box(x + 0.435, 0.79, 0.159, 0.078, 0.013, 0.014, 0xebe4dc);
 }
 
-function screen(b, x, w, drop) {
+export function screen(b, x, w, drop) {
   b.box(x, 2.697, 0.163, w + 0.177, 0.141, 0.137, 0xdcd9ce);
   if (drop) {
     b.box(x, 2.632 - drop / 2, 0.171, w, drop, 0.022, ink);
@@ -458,33 +471,45 @@ function ceiling(b, r) {
   }
 }
 
+// The flat rooms have solid floor plates. Keep the hall and the inside
+// face of each door visible from outside even while the desks are culled.
+export function registerClass(world, r, g) {
+  const [x, z] = r.frame.point(0, 0);
+  const [u, v] = r.frame.point(0, r.depth / 2);
+  const floor = r.y + (world.datum ?? 0);
+  g.name = "MC " + r.number;
+  g.rotation.y = r.frame.angle;
+  g.position.set(x, r.y, z);
+  g.userData.center = new Vector3(u, floor + 1.36, v);
+  g.userData.range = r.range ?? Math.hypot(r.width, r.depth) / 2 + 10;
+  // A solid perimeter separates the upper rooms across the closed
+  // office banks. Keep the opposite hallway, plus a full door swing on
+  // the far side. The doors to 4059 and 4061 share a landing.
+  if (r.runs) {
+    const [a, c] = r.frame.point(-r.width / 2, 0),
+      [d, e] = r.frame.point(r.width / 2, r.depth);
+    const margin = r.breaks ? 5.69 : 5.15;
+    g.userData.views = [
+      [
+        Math.min(a, d) - margin,
+        Math.min(c, e) - margin,
+        Math.max(a, d) + margin,
+        Math.max(c, e) + margin,
+      ],
+    ];
+  }
+  g.userData.eyeMin = floor - 0.31;
+  g.userData.eyeMax = floor + 3.384;
+  for (const mesh of g.children) mesh.castShadow = false;
+  world.group.add(g);
+}
 export function installClassrooms(world) {
-  const rooms = classrooms.map((r) => {
+  for (const r of classrooms) {
     const b = new Build(Infinity);
     b.walls = floorWalls(world.walls.between(r.y - 0.23, r.y + 1.589), r.frame);
     seating(b, r);
     teachingEnd(b, r);
     ceiling(b, r);
-    const g = b.finish();
-    g.name = "MC " + r.number;
-    g.rotation.y = r.frame.angle;
-    const [x, z] = r.frame.point(0, 0);
-    g.position.set(x, r.y, z);
-    world.group.add(g);
-    const [u, v] = r.frame.point(0, r.depth / 2);
-    return {
-      group: g,
-      center: new Vector3(u, r.y, v),
-      y: r.y,
-      radius: Math.hypot(r.width, r.depth) / 2 + 10,
-    };
-  });
-  return (player) => {
-    for (const { group, center, y, radius } of rooms) {
-      group.visible =
-        Math.abs(player.y - y) < 2.85 &&
-        (player.x - center.x) ** 2 + (player.z - center.z) ** 2 <
-          radius * radius;
-    }
-  };
+    registerClass(world, r, b.finish());
+  }
 }

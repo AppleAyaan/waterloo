@@ -206,8 +206,13 @@ for (const [i, d] of theatreDoors.entries()) {
         e7Location(inside.x, inside.z, inside.y),
         new RegExp(i % 2 ? "3353" : "3343"),
       );
-      for (const y of [levels[1], levels[3]])
-        assert.equal(groundY(inside.x, inside.z, y), y);
+      assert.equal(groundY(inside.x, inside.z, levels[1]), levels[1]);
+      // The fourth floor now has independent risers across these XYs.
+      const offset = [0.133, 0, 0.532, 0.515][i];
+      assert.ok(
+        Math.abs(groundY(inside.x, inside.z, levels[3]) - levels[3] - offset) <
+          0.002,
+      );
     },
   );
 }
@@ -245,7 +250,9 @@ test("54 seats are reachable from their aisle and return there without sliding d
     assert.ok(!world.walls.blocked({ x, z, y }, 0.314), c.id + " aisle");
     assert.equal(groundY(x, z, y), y);
     assert.equal(engineeringSeatNear(x, z, y)?.id, c.id);
-    assert.equal(engineeringSeatNear(x, z, levels[3]), undefined);
+    assert.equal(engineeringSeatNear(x, z, y + 1.7), undefined);
+    assert.notEqual(engineeringSeatNear(x, z, levels[1])?.id, c.id);
+    assert.notEqual(engineeringSeatNear(x, z, levels[3])?.id, c.id);
     const p = new Player();
     p.place(x, z, c.angle, y);
     assert.equal(seatNear(p)?.id, c.id);

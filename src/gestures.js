@@ -99,7 +99,9 @@ export function lockOn(actor, people, range = 2.4) {
       person.down ||
       person.seated ||
       person.board ||
+      person.car ||
       person.state === "down" ||
+      person.state === "drive" ||
       Math.abs(person.y - actor.y) > 0.48
     )
       continue;
@@ -107,12 +109,8 @@ export function lockOn(actor, people, range = 2.4) {
       dz = person.z - actor.z,
       d = Math.hypot(dx, dz);
     if (d > range || d < 0.1) continue;
-    const off = Math.abs(
-      Math.atan2(
-        Math.sin(Math.atan2(dx, dz) - actor.angle),
-        Math.cos(Math.atan2(dx, dz) - actor.angle),
-      ),
-    );
+    const turn = Math.atan2(dx, dz) - actor.angle;
+    const off = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
     if (off > 1.05 || d + off * 1.5 >= score) continue;
     score = d + off * 1.5;
     best = person;

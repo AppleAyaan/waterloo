@@ -116,70 +116,67 @@ const black = 0x191c20,
   silver = 0xb2b9b8;
 export function exhibits(b, y) {
   const lower = b.walls.between(y - 0.4, y + 1.26);
-  const front = 54.491;
-  b.box(17.109, y + 1.717, front, 16.01, 3.322, 0.153, black);
-  b.panel(17.109, y + 1.716, 54.406, 16, 3.3, PI, elements, 3072);
-  for (const [x, text] of [
-    [7.892, "STC 0050"],
-    [26.337, "STC 0060"],
-  ]) {
-    b.sign(x, y + 2.814, 54.337, 1.096, 0.291, PI, text);
-  }
-  // Insets with the sample dishes, voltaic pile and optical bench.
-  for (const [x, n] of [
+  // Sixteen metre Timeline of Elements. The two entry frames leave
+  // 15.4 m of clear plaster once the mullions and reveals are fitted.
+  const along = (x) => 60.353 - (x - 17.109) * 0.944;
+  b.box(27.993, y + 1.717, 60.353, 0.153, 3.322, 15.223, black);
+  b.panel(27.907, y + 1.716, 60.353, 15.205, 3.3, -PI / 2, elements, 3072);
+  for (const [station, n] of [
     [15.085, 3],
     [23.799, 1],
     [12.041, 2],
   ]) {
-    b.box(x, y + 1.222, 54.339, 1.162, 0.796, 0.108, 0xddd9cf);
-    b.box(x, y + 1.046, 54.124, 1.025, 0.051, 0.414, black);
+    const z = along(station);
+    b.box(27.841, y + 1.222, z, 0.108, 0.796, 1.162, 0xddd9cf);
+    b.box(27.627, y + 1.046, z, 0.414, 0.051, 1.025, black);
     b.sign(
-      x,
+      27.772,
       y + 1.501,
-      54.272,
+      z,
       1.044,
       0.144,
-      PI,
+      -PI / 2,
       ["", "VOLTAIC PILE", "SPECTRUM", "ELEMENTS"][n],
       "#e4e1d9",
       "#2a2a2e",
     );
     for (let i = 0; i < n; i++) {
-      const u = x + (i - (n - 1) / 2) * 0.278;
-      b.pole(u, y + 1.105, 54.111, 0.228, 0.062, silver);
+      const v = z + (i - (n - 1) / 2) * 0.278;
+      b.pole(27.661, y + 1.105, v, 0.228, 0.062, silver);
       if (n === 1)
         for (let k = 0; k < 11; k++)
           b.pole(
-            u,
+            27.661,
             y + 1.146 + k * 0.023,
-            54.111,
+            v,
             0.163,
             0.021,
             k % 2 ? silver : 0xb6773a,
           );
       else
         b.pole(
-          u,
+          27.661,
           y + 1.143,
-          54.11,
+          v,
           0.153,
           0.079,
           [0xba7844, 0x5a5454, 0x999d97][i],
         );
     }
-    lower.rect(x, 54.233, 1.162, 0.527, false);
+    lower.rect(27.756, z, 0.527, 1.162, false);
   }
+  lower.add([27.9, 52.727], [27.9, 67.979]);
   // The optics gallery includes a red/green/blue light table, a square
   // infinity mirror and the long illuminated board on the concrete return.
-  b.box(-5.829, y + 1.632, 54.417, 7.517, 3.254, 0.236, black);
-  b.box(-7.279, y + 1.779, 54.241, 1.732, 1.734, 0.194, silver);
+  b.box(-5.829, y + 1.632, 40.483, 7.517, 3.254, 0.236, black);
+  b.box(-7.279, y + 1.779, 40.659, 1.732, 1.734, 0.194, silver);
   b.panel(
     -7.279,
     y + 1.779,
-    54.122,
+    40.778,
     1.617,
     1.617,
-    PI,
+    0,
     (ctx, W, H) => {
       ctx.fillStyle = "#071315";
       ctx.fillRect(0, 0, W, H);
@@ -203,10 +200,10 @@ export function exhibits(b, y) {
     },
     512,
   );
-  b.sign(-7.273, y + 2.884, 54.268, 1.875, 0.216, PI, "INFINITY MIRROR");
-  b.box(-3.976, y + 0.491, 53.919, 2.576, 0.937, 1.018, 0x44444a);
-  b.sign(-3.996, y + 2.887, 54.268, 2.326, 0.221, PI, "MIXING LIGHT");
-  b.panel(-3.972, y + 1.918, 54.266, 1.86, 1.459, PI, (ctx, W, H) => {
+  b.sign(-7.273, y + 2.884, 40.632, 1.875, 0.216, 0, "INFINITY MIRROR");
+  b.box(-3.976, y + 0.491, 40.981, 2.576, 0.937, 1.018, 0x44444a);
+  b.sign(-3.996, y + 2.887, 40.632, 2.326, 0.221, 0, "MIXING LIGHT");
+  b.panel(-3.972, y + 1.918, 40.634, 1.86, 1.459, 0, (ctx, W, H) => {
     ctx.fillStyle = "#171b20";
     ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = "lighter";
@@ -221,20 +218,20 @@ export function exhibits(b, y) {
       ctx.fill();
     }
   });
-  lower.rect(-3.976, 53.919, 2.583, 1.09, false);
+  lower.rect(-3.976, 40.981, 2.583, 1.09, false);
   for (const [x, c] of [
     [-3.267, 0xe13b31],
     [-3.992, 0x169467],
     [-4.694, 0x1b80bb],
   ]) {
-    b.pole(x, y + 0.966, 53.947, 0.609, 0.061, silver);
-    b.pole(x, y + 1.011, 53.947, 0.536, 0.061, c);
+    b.pole(x, y + 0.966, 40.953, 0.609, 0.061, silver);
+    b.pole(x, y + 1.011, 40.953, 0.536, 0.061, c);
   }
-  b.box(37.359, y + 1.769, 43.181, 17.847, 1.993, 0.176, black);
+  b.box(37.359, y + 1.769, 40.416, 17.847, 1.993, 0.176, black);
   b.panel(
     37.357,
     y + 1.764,
-    43.284,
+    40.519,
     17.779,
     1.968,
     0,
@@ -253,11 +250,11 @@ export function exhibits(b, y) {
   );
   // Five study tables in the basement, leaving the central approach open.
   for (const [x, z] of [
-    [-0.035, 52.864],
-    [3.195, 52.878],
-    [35.291, 52.974],
-    [40.057, 52.954],
-    [44.777, 52.933],
+    [1.769, 41.651],
+    [5.031, 41.637],
+    [18.576, 41.772],
+    [21.911, 41.771],
+    [25.131, 41.771],
   ]) {
     b.box(x, y + 0.763, z, 1.905, 0.056, 0.937, 0xdcc5a4);
     for (const d of [-0.718, 0.718]) {
@@ -276,8 +273,8 @@ export function exhibits(b, y) {
   b.actions.push({
     name: "Study in the lower atrium",
     building: "STC",
-    x: 3.23,
-    z: 51.443,
+    x: 5.03,
+    z: 42.684,
     y,
   });
 }

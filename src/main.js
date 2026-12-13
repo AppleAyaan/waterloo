@@ -39,6 +39,7 @@ import { healthLocation } from "./health-floor";
 import { multiplayer } from "./multiplayer";
 import { installDoors } from "./doors";
 import { earthHeadroom, earthLocation } from "./earth-floor";
+import { physicsLocation } from "./physics-floor";
 import { chemistryLabel, inTunnel, wellAt } from "./chemistry-floor";
 import { libraryCamera } from "./davis-view.js";
 import { installDavisLift } from "./davis-lift.js";
@@ -971,11 +972,12 @@ function view(dt, now) {
         studentLocation(p.x, p.z, p.y) ||
         upperLabel(p.x, p.z, p.y) ||
         inMath(p.x, p.z) ||
+        physicsLocation(p.x, p.z, p.y) ||
         earthLocation(p.x, p.z, p.y) ||
         chemistryLabel(p.x, p.z, p.y) ||
         engineeringLocation(p.x, p.z, p.y) ||
         inDavis(p.x, p.z, p.y) ||
-        healthLocation(p.x, p.z) ||
+        healthLocation(p.x, p.z, p.y) ||
         qLocation(p.x, p.z, p.y) ||
         scienceLocation(p.x, p.z, p.y) ||
         fedLocation(p.x, p.z)
@@ -1225,13 +1227,14 @@ function hud() {
     pacLocation(p.x, p.z, p.y) ||
     studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||
+    physicsLocation(p.x, p.z, p.y) ||
     earthLocation(p.x, p.z, p.y) ||
     chemistryLabel(p.x, p.z, p.y) ||
     mathLabel(p.x, p.z, p.y) ||
     qLocation(p.x, p.z, p.y) ||
     scienceLocation(p.x, p.z, p.y) ||
     davisLocation(p.x, p.z, p.y) ||
-    healthLocation(p.x, p.z) ||
+    healthLocation(p.x, p.z, p.y) ||
     fedLocation(p.x, p.z) ||
     engineeringLocation(p.x, p.z, p.y) ||
     engineeringOutside(p.x, p.z) ||
@@ -1653,6 +1656,7 @@ async function init() {
           buildings: data.buildings,
           trips: world.track.trips,
           clock: () => network.clock() ?? Date.now() / 1000,
+          openDoor: (n) => !interior && doors.use(n),
         },
       );
       choosing = null;

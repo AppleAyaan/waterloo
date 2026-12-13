@@ -4,13 +4,13 @@ import { Walls, groundY } from "../src/motion.js";
 import {
   quantumWalls,
   qLevels,
-  qRooms,
   qDoors,
   qStairs,
   westAisles,
   half,
 } from "../src/quantum-floor.js";
 import { scienceWalls } from "../src/science-floor.js";
+import { qHalls } from "../src/quantum-classrooms.js";
 import { walkBothWays } from "./walk.js";
 const [conc, g, up] = qLevels;
 const walls = new Walls();
@@ -74,20 +74,22 @@ test("Each 0101 aisle meets the stage at its lower end", () => {
     ]);
 });
 test("Each teaching room has a continuous centre aisle between its 123 chairs", () => {
-  assert.equal(
-    qRooms.banks.flat().reduce((a, c) => a + c),
-    123,
-  );
-  for (const h of [g, up]) {
-    for (const x of [18.393, 32.604])
+  for (const r of qHalls) {
+    assert.equal(
+      r.banks.flat().reduce((a, c) => a + c),
+      123,
+    );
+    for (const [l, right] of r.entries) {
+      const x = (l + right) / 2;
       both(
         [
           [x, -30.547],
-          [x, -27.51],
-          [25.48, -27.51],
-          [25.48, -20.13, h + 0.9],
+          [x, -26.495],
+          [r.mid, -26.495],
+          [r.mid, -17.88, r.y + 0.9],
         ],
-        h,
+        r.y,
       );
+    }
   }
 });

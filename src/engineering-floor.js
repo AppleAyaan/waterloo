@@ -25,38 +25,78 @@ import {
   theatreLabel,
 } from "./engineering-theatres-floor.js";
 
+import {
+  upperDoors,
+  upperWalls,
+  upperSurface,
+  upperLabel,
+} from "./engineering-upper-floor.js";
+
+import {
+  conradDoors,
+  conradWalls,
+  conradLabel,
+} from "./engineering-conrad-floor.js";
+
+import {
+  ideasDoors,
+  ideasWalls,
+  ideasLabel,
+  eventTables,
+} from "./engineering-ideas-floor.js";
+import {
+  outreachWalls,
+  outreachDoors,
+  outreachLabel,
+} from "./engineering-outreach-floor.js";
+import { labWalls, labLabel, labDoors } from "./engineering-ground-floor.js";
+export { eventTables };
 const [ground, second] = levels;
 const north = Math.PI,
   east = Math.PI / 2,
   south = 0;
-function door(name, u, v, angle, internal = false, span = 26, y = ground) {
+// The tall court banks retain a glazed light over the 2.12 m doors.
+// The door closer and operating rail belong to each individual leaf.
+function courtPair(name, u, v, angle, internal = false, span = 26) {
   const [x, z] = station(u, v);
+  const width = span * (angle === east ? dz : dx);
   return {
     building: "PSE",
     name,
     x,
     z,
-    y,
+    y: ground,
     angle: angle + rotation,
-    width: span * (angle === east ? dz : dx),
+    width,
     internal,
+    clear: width - 0.106,
+    shopfront: true,
+    transom: true,
+    swing: 1,
+    kind: "engineering-room",
+    storey: 1,
   };
 }
 // The booking plans show two pairs at the east vestibule. The published
 // architectural ground plan shows a longer bank than the fitted building.
 export const e7Doors = [
   ...[520, 552].flatMap((u) => [
-    door("North court", u, 102, north),
-    door("North lobby", u, 153, north, true),
+    courtPair("North court", u, 102, north),
+    courtPair("North lobby", u, 153, north, true),
   ]),
   ...[577, 617].flatMap((v) => [
-    door("East walk", 947, v, east),
-    door("East lobby", 887, v, east, true),
+    courtPair("East walk", 947, v, east),
+    courtPair("East lobby", 887, v, east, true),
   ]),
-  door("South walk", 468, 1007, south),
-  door("South lobby", 468, 963, south, true),
-  door("1416", 531, 963, south, true, 30),
+  courtPair("South walk", 468, 1007, south),
+  courtPair("South court", 579, 1007, south, false, 28),
+  courtPair("1416", 531, 963, south, true, 30),
+  ...labDoors,
+  ...outreachDoors,
+  ...conradDoors,
+  ...ideasDoors,
   ...theatreDoors,
+  ...upperDoors,
 ];
 
 // The first flight crosses the donor wall. Level 2 has two parallel flights
@@ -154,29 +194,24 @@ for (let n = 2; n <= 5; n++)
 // Each break in the long walls is a real connection across a lobby,
 // vestibule or office spine, in the same coordinate frame as the model.
 const groundPlan = [
-  [493, 102, 493, 176, 463, 176, 463, 550, 436, 550, 436, 963, 455, 963],
-  [481, 963, 516, 963],
+  [493, 102, 493, 176, 463, 176, 463, 550, 436, 550, 436, 963, 516, 963],
   [546, 963, 564, 963, 564, 743, 436, 743],
   [497, 963, 497, 793, 436, 793],
   [497, 793, 497, 743],
   [436, 963, 436, 1007, 455, 1007],
-  [481, 1007, 601, 1007, 601, 1254, 1008, 1254, 1008, 685, 947, 685],
+  [481, 1007, 565, 1007],
+  [593, 1007, 601, 1007],
+  [601, 1254, 1008, 1254, 1008, 685, 947, 685],
   [436, 102, 507, 102],
   [533, 102, 539, 102],
-  [565, 102, 601, 102, 601, 6, 1008, 6, 1008, 555, 947, 555],
+  [565, 102, 601, 102, 601, 6, 1008, 6, 1008, 155.294],
+  [1008, 184.617, 1008, 555, 947, 555],
   [436, 153, 507, 153],
   [533, 153, 539, 153],
   [565, 153, 1008, 153],
-  [605, 185, 797, 185, 797, 315, 605, 315, 605, 185],
-  [605, 401, 797, 401, 797, 555, 605, 555, 605, 401],
-  [838, 185, 1008, 185],
-  [838, 185, 838, 555, 887, 555],
-  [605, 685, 680, 685, 680, 808, 605, 808, 605, 685],
-  [605, 808, 605, 963, 601, 963, 601, 1007],
-  [908, 685, 908, 830, 680, 830, 680, 808],
-  [908, 685, 947, 685],
+  [887, 685, 607.4, 685, 607.4, 812],
   [887, 555, 947, 555],
-  [887, 685, 947, 685],
+  [887, 685, 908, 685],
   ...[887, 947].flatMap((u) => [
     [u, 555, u, 564],
     [u, 590, u, 604],
@@ -209,6 +244,8 @@ export function e7Walls(walls) {
   ])
     line(full, [u - 23, v, u + 23, v], false, 0.391);
   for (const p of groundPlan) line(full, p);
+  labWalls(full);
+  outreachWalls(full);
   const obstacle = (wall, l, r, n, b, high = false) =>
     line(wall, [l, n, r, n, r, b, l, b, l, n], high, 0.018);
   for (const a of [
@@ -223,22 +260,13 @@ export function e7Walls(walls) {
     [556, 577, 249, 287],
     [556, 577, 353, 391],
     [546, 565, 457, 492],
-    [455, 471, 650, 699],
-    [533, 550, 654, 698],
   ])
     obstacle(full, ...a);
   for (const [u, v] of [
     [493, 110],
     [493, 174],
-    [605, 191],
-    [605, 310],
-    [605, 429],
-    [605, 550],
     [605, 691],
     [605, 768],
-    [605, 887],
-    [704, 550],
-    [843, 550],
     [493, 691],
   ])
     full.add(station(u, v), station(u, v), 0.341);
@@ -251,16 +279,13 @@ export function e7Walls(walls) {
       line(floor, [436, 44, 605, 44, 605, 153]);
       line(floor, [436, 44, 436, 549]);
       line(floor, [436, 687, 436, 1045, 605, 1045, 605, 1003]);
-      line(floor, [605, 185, 605, 553, 675, 553]);
-      line(floor, [605, 685, 605, 969]);
+      line(floor, [605, 185, 605, 553]);
+
       for (const [u, v] of eventTables)
         floor.add(station(u, v), station(u, v), 1.224, false);
       for (const a of [
-        [470, 558, 65, 122],
-        [570, 581, 67, 121],
         [595, 605, 68, 139],
         [436, 443, 72, 107],
-        [688, 732, 533, 552],
         [888, 931, 571, 584],
         [888, 931, 652, 665],
       ])
@@ -278,10 +303,11 @@ export function e7Walls(walls) {
     }
     // The office row gives way to a glazed end gallery on the teaching
     // floors. The north bay opens on 4 and 5, the south bay on 3 through 5.
-    const northEnd = n === 3 || n === 4 ? 6 : 69;
+    const northEnd = n === 1 || n === 3 || n === 4 ? 6 : 69;
     const southEnd = n >= 2 && n <= 4 ? 1254 : 1208;
     for (const u of [704, 803, 899]) {
-      if (northEnd === 6) floor.add(station(u, 15), station(u, 15), 0.361);
+      if (northEnd === 6 && n !== 1)
+        floor.add(station(u, 15), station(u, 15), 0.361);
       if (southEnd === 1254)
         floor.add(station(u, 1245), station(u, 1245), 0.361);
     }
@@ -313,16 +339,17 @@ export function e7Walls(walls) {
       672,
       southEnd,
       672,
-      1003,
-      605,
-      1003,
+      n === 1 ? 1004.91 : 1003,
+      ...(n === 1 ? [] : [605, 1003]),
     ]);
-    if (n === 2) theatreWalls(floor);
+    if (n === 1) conradWalls(floor);
+    else if (n === 2) theatreWalls(floor);
+    else if (n === 3 || n === 4) upperWalls(floor, n + 1);
     else line(floor, [703, 103, 908, 103, 908, 553, 703, 553, 703, 103]);
-    line(floor, [703, 685, 908, 685, 908, 1175, 703, 1175, 703, 685]);
+    const southCore = n === 1 || n === 3 ? 830 : 1175;
+    line(floor, [703, 685, 908, 685, 908, southCore, 703, southCore, 703, 685]);
     if (n === 1) {
-      line(floor, [605, 185, 672, 185, 672, 553]);
-      line(floor, [605, 685, 672, 685, 672, 969, 605, 969]);
+      ideasWalls(floor);
     } else if (n !== 6) {
       line(floor, [605, 185, 638, 185]);
       line(floor, [605, 686, 672, 686, 672, 969, 605, 969]);
@@ -337,14 +364,6 @@ export function e7Walls(walls) {
       0.054,
     );
 }
-// E7 2472 banquet layout. Eight rows of three 60-inch rounds.
-export const eventTables = [716, 757, 798, 839, 880, 921, 962, 1003].flatMap(
-  (v) => [
-    [468, v],
-    [518, v],
-    [568, v],
-  ],
-);
 export function e7Y(u, v, x, z, h) {
   if (u < 436 || u > 1008 || v < 6 || v > 1254) return;
   if (u < 601 && (v < 44 || v > 1045)) return;
@@ -366,6 +385,7 @@ export function e7Y(u, v, x, z, h) {
   }
   const n = Math.max(0, Math.min(6, Math.round((h - ground) / 4.33)));
   if (n === 2) return theatreSurface(u, v) ?? levels[n];
+  if (n === 3 || n === 4) return upperSurface(u, v, n + 1) ?? levels[n];
   return levels[n];
 }
 export function e7Location(x, z, h) {
@@ -377,17 +397,28 @@ export function e7Location(x, z, h) {
     const room = theatreLabel(u, v);
     if (room) return room;
   }
+  if (n === 4 || n === 5) {
+    const hall = upperLabel(u, v, n);
+    if (hall) return hall;
+  }
   if (Math.abs(h - levels[n - 1]) > 0.088) return "E7 · Red stair";
   if (n === 1) {
+    const room = labLabel(u, v) ?? outreachLabel(u, v);
+    if (room) return room;
     if (u > 497 && u < 564 && v > 743 && v < 963)
       return "E7 · Engineering C&D · 1416";
-    if (v >= 963 && u < 605) return "E7 · South lobby";
+    if (v >= 963 && u < 605)
+      return u > 908 - 31.119 / 0.0755468
+        ? "E7 · South lobby · 1851"
+        : "E7 · South lobby · 1853";
     if (v <= 153 && u < 605) return "E7 · North lobby";
     if (u < 605 && v > 401 && v < 553) return "E7 · RoboHub";
     if (u > 887 && v > 555 && v < 685) return "E7 · East lobby";
     return "Pearl Sullivan Engineering · Atrium";
   }
   if (n === 2) {
+    const room = conradLabel(u, v) ?? ideasLabel(u, v);
+    if (room) return room;
     if (u < 605 && v < 153) return "E7 · Pitch Space";
     if (u < 605 && v > 686) return "E7 · Event Space";
     if (u > 605 && v < 686) return "E7 · Conrad School";

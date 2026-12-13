@@ -1,6 +1,8 @@
 import { sitePath } from "./m4-site.js";
 import { couttsGrade, couttsGround } from "./coutts-grade.js";
 import { e2Ground, e2Grade, joinEngineering } from "./e2-grade.js";
+import { physicsYard } from "./physics-court.js";
+import { physicsGround, physicsGrade, joinPhysics } from "./physics-grade.js";
 import { universityLane } from "./plaza-approach";
 import { terminalLot, terminalLight } from "./terminal-parking.js";
 import { onRingRoad } from "./ring-road.js";
@@ -27,6 +29,7 @@ import { qBasement, qAuditorium } from "./quantum-floor.js";
 import { laurel } from "./creek";
 import { isPond, isLake, shoreline, isCreekSpan } from "./creek-floor.js";
 import { apronCut } from "./science-court-floor.js";
+import { healthGrade, healthGrounds, hallmanCut, healthPath } from "./health-grade";
 import { basementCut } from "./science-floor.js";
 import { train } from "./transit";
 import { plazaFloor } from "./set-dressing";
@@ -88,6 +91,7 @@ function road(b, p, t) {
   for (let i = 1; i < p.length; i++) {
     if (onRingRoad(t, p, i) || pacPath(t,p,i) || parkReplaces(t,p,i)) continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
+    if (healthPath(t, p, i)) continue;
     if (
       (t === "cycleway" || t === "footway") &&
       p[i][0] < -75 &&
@@ -323,9 +327,11 @@ function fillet(a, b, w) {
 }
 function bench(b, x, z) {
   const y =
+    physicsGrade(x, z) ??
     e2Grade(x, z) ??
     couttsGrade(x, z) ??
     pacGrade(x, z) ??
+    healthGrade(x, z) ??
     westGrade(x, z) ??
     scienceGrade(x, z) ??
     serviceGrade(x, z) ??
@@ -373,8 +379,9 @@ export function outdoors(data) {
       lowerCut,
       ...davisCuts,
       ...lectureCuts,
-      joinEngineering(scienceCut(eastCut)),
+      joinPhysics(joinEngineering(scienceCut(eastCut))),
       basementCut,
+      hallmanCut,
       apronCut,
       shore,
       qBasement,
@@ -383,6 +390,8 @@ export function outdoors(data) {
   );
   eastBank(b);
   e2Ground(b, tx, data);
+  physicsGround(b, tx);
+  physicsYard(b, data);
   couttsGround(b, tx, data);
   universityLane(b, data);
   for (const p of data.water) {
@@ -393,6 +402,7 @@ export function outdoors(data) {
   northwest(b);
   pacGrounds(b, tx, data);
   gatheringGrounds(b, data);
+  healthGrounds(b, tx);
   for (const p of data.lots)
     if (p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p)) drape(b, p, 0.006, tx.road);
   for (const [t, p] of data.paths) road(b, p, t);
@@ -443,7 +453,7 @@ export function outdoors(data) {
       (x === 454.53 && z === 138.13)
     )
       continue;
-    const grade = pacGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
+    const grade = physicsGrade(x, z) ?? e2Grade(x, z) ?? pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
     b.pole(x, grade + 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, grade + 5.1, z, 0.53, 0.23, 0xfdf5d4);
     b.pole(x, grade + 5.24, z, 0.71, 0.085, 0x273033);
@@ -540,9 +550,11 @@ export function forest(world, data, models) {
         x,
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
-          : (e2Grade(x, z) ??
+          : (physicsGrade(x, z) ??
+              e2Grade(x, z) ??
               couttsGrade(x, z) ??
               pacGrade(x, z) ??
+              healthGrade(x, z) ??
               westGrade(x, z) ??
               scienceGrade(x, z) ??
               serviceGrade(x, z) ??

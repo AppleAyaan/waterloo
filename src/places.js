@@ -11,6 +11,8 @@ import { courtPoint, pacFrame } from "./pac.js";
 import { fed, fedDoors } from "./federation-floor.js";
 import { parkPoint, parkSin, parkCos } from "./ion-park.js";
 import { outlets, storefronts } from "./directory.js";
+import { hallmanCourt, hFrame } from "./hallman-floor.js";
+import { columbia } from "./health-levels.js";
 import { biologyDoors } from "./biology-two-floor.js";
 // Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
 const lazeez = shopFront("LZ");
@@ -33,7 +35,7 @@ export const places = [
   ],
   ["LIB", "Dana Porter Library", 60.071, 208.117, 0, "Dana Porter Library"],
   ["B2", "Biology 2", -25.898, 27.372, -Math.PI / 2, "Biology 2"],
-  ["STC", "Science Teaching Complex", -28.23, 47.954, -Math.PI / 2],
+  ["STC", "Science Teaching Complex", -18.38, 44.606, -Math.PI / 2],
   [
     "ESC",
     "Earth Sciences & Chemistry",
@@ -52,6 +54,7 @@ export const places = [
   ],
   ["E3", "Engineering 3", 304.524, 39.368, Math.PI / 2, "E3 · Ring Road lobby"],
   ["E2", "Engineering 2", 260.955, 164.261, -Math.PI / 2, "E2 · South entrance"],
+  ["PHY", "Physics", 145.039, 133.565, 0, "Physics · Main lobby"],
   ["RCH", "J.R. Coutts Engineering Lecture Hall", couttsDoors[0].x, couttsDoors[0].z, 0, "RCH · Level 3"],
   ["BR", "Engineering 5 Bridge", 323.0, 28.6, 0.34],
   [
@@ -105,9 +108,9 @@ export const places = [
     fedDoors[0].angle,
     "Federation Hall",
   ],
-  ["AHS", "Health Expansion", -22.54, -358.07, Math.PI],
+  ["AHS", "Health Expansion", -23.435, -359.255, Math.PI],
   ["BMH", "B.C. Matthews Hall", 35.591, -302.994, 0.002],
-  ["LHI", "Lyle S. Hallman Institute", -22.9, -271.01, -0.087],
+  ["LHI", "Lyle S. Hallman Institute", hallmanCourt.x, hallmanCourt.z, hallmanCourt.angle],
   ["EV3", "Environment 3", -96, 355.42, 0],
   ["CMH", "Claudette Millar Hall", 533, 371, -Math.PI / 2],
   ["B1", "Biology 1", 71.33, 38.405, Math.PI / 2, "Biology 1"],
@@ -127,6 +130,8 @@ byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
 byId.E2.walkIn = [264.435, 164.232];
 byId.E2.walkHeight = -1.68;
+byId.PHY.walkIn = [145.039, 130.65];
+byId.PHY.walkHeight = -0.25;
 byId.RCH.walkIn = couttsPoint(-3.63, 10.042);
 byId.RCH.walkHeight = couttsFloors[2];
 byId.E6.walkIn = e6Point(386, 244);
@@ -147,10 +152,12 @@ byId.MC.walkIn = [63.45, -76.52];
 byId.QNC.walkIn = [-19.718, -33.112];
 byId.B1.walkIn = [66.471, 38.405];
 byId.B2.walkIn = [-20.772, 27.372];
-byId.STC.walkIn = [-19.031, 47.925];
+byId.STC.walkIn = [-10.719, 44.606];
 byId.DC.walkIn = [233.2, -108.95];
 byId.FED.walkIn = fed.point(25.864, -2.641);
-byId.AHS.walkIn = [-22.54, -354.09];
+byId.AHS.walkIn = [-23.435, -354.09];
+byId.AHS.walkHeight = columbia;
+byId.LHI.walkIn = hFrame.point(30.416, -39.331);
 byId.SLC.walkIn = [-23.67, -111];
 byId.PAC.walkIn = courtPoint(54.791, -30.3385);
 byId.PAC.walkHeight = mainLevel;
@@ -217,9 +224,9 @@ export function arrival(place, exit = false) {
       FED: [21.089, -0.129],
       AHS: [19.1, -0.192],
       BMH: [20.2, -0.121],
-      LHI: [16.22, -0.13, -0.05],
+      LHI: [6.65, -0.14],
       B2: [12.51, -0.164, -1.568],
-      STC: [20.056, -0.153, -1.934],
+      STC: [18.91, -0.126, -1.637],
       ESC: [15.12, -0.15, -1.556],
       EIT: [21.382, -0.247, 3.194],
       MC: [22, -0.106],
@@ -238,6 +245,7 @@ export function arrival(place, exit = false) {
       ION: [15.025, 0.059, -2.994],
       E3: [11.27, -0.205],
       E2: [12.36, -0.085],
+      PHY: [9.86, -0.084],
       RCH: [6.58, -0.077],
       BR: [26, -0.035],
       E5: [26, -0.249],
@@ -266,7 +274,8 @@ export function arrival(place, exit = false) {
     yaw: exit ? a + Math.PI : heading,
     pitch: exit ? 0.095 : elevation,
     // Align the view with the right leaf of 2085 and the stair beyond.
-    x: place.x + Math.sin(a) * d + (place.id === "MC" ? 0.46 : 0),
+    x: place.x + Math.sin(a) * d +
+      (place.id === "MC" ? 0.46 : place.id === "PHY" ? -0.818 : 0),
     z: place.z + Math.cos(a) * d,
   };
 }

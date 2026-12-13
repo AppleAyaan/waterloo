@@ -1,142 +1,126 @@
+import { clubs } from "./stc-clubs.js";
+import { clubPanels } from "./club-posters.js";
+import { biologyClassrooms } from "./biology-classrooms.js";
 import { biologyOneSigns } from "./biology-one";
 import { biologySigns } from "./biology-two";
 import { scienceCourt } from "./science-court";
 import { commons } from "./science-commons";
 import { lecture } from "./lecture";
 import { exhibits } from "./science-exhibits";
+import { teachingRooms } from "./science-labs";
 import { axes } from "./plan.js";
 import { site } from "./site";
 import { textures as t, PI } from "./build";
 import { staircase, rail } from "./staircase";
-import {
-  scienceWalls,
-  scienceStairs,
-  scienceFloors,
-  atriumDecks,
-  well,
-  stcOutline,
-  nhBridge,
-} from "./science-floor.js";
+import { scienceWalls, scienceStairs } from "./science-floor.js";
+import { rails } from "./stc-floors.js";
+import { stcDoors, closedRooms } from "./stc-walls.js";
+import { scienceFloors, scienceDatum } from "./science-levels.js";
 import { outlets } from "./directory";
-
 const [basement, g, m, h] = scienceFloors;
 const silver = 0xafb6b5,
   white = 0xe4e3d9,
   night = 0x162235,
   timber = 0xb68757;
-const rect = (x, z, xx, zz) => [
-  [x, z],
-  [xx, z],
-  [xx, zz],
-  [x, zz],
-];
+
+function label(b, x, y, z, r, w, text, light = false) {
+  const front = (d) => [x + d * Math.sin(r), y, z + d * Math.cos(r)];
+  b.box(...front(0.008), w, 0.326, 0.069, light ? 0xdddcd6 : night, r);
+  b.sign(
+    ...front(0.047),
+    w - 0.031,
+    0.295,
+    r,
+    text,
+    light ? "#263146" : "#f7f7f3",
+    light ? "#dddcd6" : "#162235",
+  );
+}
 export function science(b, data) {
   scienceWalls(b.walls);
   scienceCourt(b, data);
-  const tile = (p, y = g, holes = []) => b.floor(p, y, t.slateTile, holes);
-  const f = (x, z, xx, zz, y) => tile(rect(x, z, xx, zz), y);
-  b.floor(stcOutline, g, t.slateTile, [well]);
-  // The floor below is exposed through the opening. Fill in the underside
-  // around its rim, leaving the full clear run for the descending stair.
-  f(-12.14, 42.938, 48.855, 54.631, basement);
-  for (const [x, z, xx, zz] of [
-    [-12.17, 42.896, -10.43, 54.737],
-    [-10.43, 42.896, 18.041, 43.414],
-    [18.041, 42.896, 48.898, 54.737],
-    [-10.43, 48.888, -3.261, 54.737],
-    [-3.261, 46.32, 18.041, 54.737],
-  ])
-    b.box((x + xx) / 2, g - 0.171, (z + zz) / 2, xx - x, 0.295, zz - z, white);
-  for (const q of scienceStairs) staircase(b, q);
-  for (const [x, z, u, v, y] of [
-    [-10.43, 46.198, -10.43, 48.888, g],
-    [-10.43, 48.888, -3.261, 48.888, g],
-    [-3.261, 48.888, -3.261, 46.32, g],
-    [-3.261, 46.32, 18.041, 46.32, g],
-    [18.041, 46.32, 18.041, 43.208, g],
-    [9.064, 43.137, 9.064, 46.589, m],
-    [11.688, 43.137, 11.688, 46.589, m],
-    [9.064, 48.895, 9.064, 49.704, m],
-    [11.688, 48.895, 11.688, 49.704, m],
-    [20.031, 43.137, 20.031, 46.589, h],
-    [20.031, 48.895, 20.031, 49.704, h],
-    [30.172, 43.137, 30.172, 49.697, m],
-  ])
-    rail(b, [x, z], [u, v], y);
-  for (const [x, y, z, d] of [
-    [-12.921, g, 46.301, 6.185],
-    [-15.096, g, 46.379, 6.367],
-    [-17.225, g, 46.38, 6.348],
-    [-2.131, basement, 48.923, 10.962],
-    [1.743, basement, 48.924, 10.949],
-  ]) {
-    b.box(x, y + 0.006, z, 0.618, 0.013, d, 0xbcbdb8);
-  }
-  for (const y of [m, h]) {
-    tile(
-      [
-        [-18.16, 49.731],
-        [43.238, 49.731],
-        [43.238, 78.031],
-        [50.169, 78.031],
-        [50.169, 85.441],
-        [41.089, 85.441],
-        [41.089, 86.986],
-        [18.955, 86.986],
-        [-18.16, 61.76],
-      ],
-      y,
-      y === m ? [rect(-2.178, 54.239, 23.097, 70.299)] : [],
-    );
-    rail(b, [43.27, 49.728], [43.27, 77.983], y);
-    rail(b, [43.27, 77.983], [49.938, 77.983], y);
-    rail(b, [42.413, 43.19], [42.413, 49.728], y);
-    rail(b, [42.413, 49.728], [43.27, 49.728], y);
-    rail(b, [41.106, 85.425], [47.676, 85.425], y);
-  }
-  for (const deck of atriumDecks) f(...deck);
-  tile(nhBridge, h);
-  biologySigns(b);
   biologyOneSigns(b);
-  // B2's original south exterior is now sheltered inside the atrium.
-  f(-24.02, 40.05, 50.357, 43.045, g);
-  b.box(13.168, 11.846, 41.498, 74.362, 0.456, 2.997, white);
-  b.box(-24.026, 5.879, 41.529, 0.189, 11.842, 3.061, white);
-  for (const y of [m, h]) {
-    f(30.172, 40.05, 42.413, 43.041, y);
-    b.box(36.293, y - 0.173, 41.542, 12.241, 0.319, 2.989, white);
-    rail(b, [30.172, 40.119], [30.172, 43.159], y);
-    rail(b, [42.413, 40.119], [42.413, 43.179], y);
+  biologyClassrooms(b);
+  biologySigns(b);
+  for (const f of scienceStairs) staircase(b, f);
+  for (const [a, q, y] of rails) rail(b, a, q, y);
+  for (const [x, z, r, w] of [
+    [-18.503, 43.406, -PI / 2, 4.079],
+    [43.85, 93.656, 0, 3.641],
+  ]) {
+    label(b, x, g + 2.766, z, r, w, "SCIENCE TEACHING COMPLEX");
   }
-  rail(b, [20.031, 43.068], [30.172, 43.068], h);
-  for (const z of [44.81, 48.96])
-    b.box(-25.948, g + 0.003, z, 0.117, 0.012, 0.127, silver);
-  b.floor(rect(-28.107, 44.06, -24.09, 49.772), g + 0.01, t.broadloom);
-  b.floor(rect(41.31, 90.967, 47.61, 94.146), g + 0.01, t.broadloom);
-
-  // The two entrance plaques sit outboard of the transom mullions.
-  b.box(-28.375, 2.879, 46.92, 0.065, 0.368, 3.912, night);
-  b.sign(
-    -28.413,
-    2.879,
-    46.92,
-    3.866,
-    0.327,
-    -PI / 2,
-    "SCIENCE TEACHING COMPLEX",
-  );
-  b.box(44.571, 2.939, 94.615, 2.941, 0.279, 0.065, night);
-  b.sign(44.571, 2.939, 94.653, 2.895, 0.238, 0, "SCIENCE TEACHING COMPLEX");
-  b.sign(10.367, m + 2.712, 49.513, 1.631, 0.244, PI, "STC   ·   LEVEL 2");
-  b.sign(21.573, h + 2.712, 49.513, 1.631, 0.244, PI, "STC   ·   LEVEL 3");
-  b.sign(33.789, 10.453, 65.583, 2.013, 0.383, PI, "Needles Hall   →");
-  b.pole(33.791, 11.066, 65.581, 0.034, 0.856, silver);
-  b.sign(2.053, 1.814, 54.083, 0.741, 0.405, PI, "STC 1012");
-  b.sign(21.433, 1.767, 54.086, 0.74, 0.41, PI, "STC 1012");
-  const floor = b.walls.between(-0.31, 2.11);
+  const mat = (x, z, w, d) =>
+    b.floor(
+      [
+        [x, z],
+        [x + w, z],
+        [x + w, z + d],
+        [x, z + d],
+      ],
+      g + 0.014,
+      t.broadloom,
+    );
+  mat(-18.251, 41.019, 5.288, 4.779);
+  mat(40.652, 90.946, 6.101, 2.451);
+  label(b, 25.861, m + 2.797, 45.945, PI, 2.226, "STC   ·   LEVEL 2");
+  label(b, 30.411, h + 2.769, 49.98, 0, 1.789, "BIOLOGY 2");
+  label(b, -6.37, h + 2.747, 62.511, PI, 2.441, "NEEDLES HALL");
+  label(b, 34.241, g + 2.732, 46.018, PI, 3.145, "1012   →      1019   →");
+  for (const side of [-1, 1])
+    b.sign(
+      27.319,
+      m + 2.896,
+      60.445 + side * 8.887,
+      0.436,
+      0.211,
+      -PI / 2,
+      "EXIT",
+      "#f6e1d5",
+      "#ab2628",
+    );
+  for (const d of stcDoors) {
+    if (d.kind !== "lecture" && d.name !== "1013") continue;
+    const x = d.x + 0.168 * Math.sin(d.angle),
+      z = d.z + 0.168 * Math.cos(d.angle);
+    const name = d.name.slice(0, 4);
+    const club = clubs.find((c) => c.number === d.name);
+    label(
+      b,
+      x,
+      d.y + 2.743,
+      z,
+      d.angle,
+      club ? 1.449 : 1.037,
+      club ? name + "  ·  " + club.name : "STC   " + name,
+    );
+    if (name === "1012" || name[0] === "0") {
+      b.sign(
+        d.x - 0.164 * Math.sin(d.angle),
+        d.y + 2.747,
+        d.z - 0.164 * Math.cos(d.angle),
+        0.414,
+        0.183,
+        d.angle + PI,
+        "EXIT",
+        "#89342a",
+        "#ffebd8",
+      );
+    }
+  }
+  for (const [name, x, z, y, r] of closedRooms) {
+    const section = site(b, axes(x, z, r));
+    section.box(0, y + 1.113, 0, 1.083, 2.225, 0.068, 0x6d6d6b);
+    section.box(0, y + 1.081, 0.048, 0.957, 2.132, 0.064, 0xc89b65);
+    section.box(0.321, y + 1.062, 0.117, 0.181, 0.026, 0.123, silver);
+    section.box(-0.207, y + 1.511, 0.086, 0.287, 0.861, 0.018, 0x455764);
+    section.sign(0.185, y + 1.561, 0.088, 0.286, 0.122, 0, name);
+  }
   lecture(b);
+  teachingRooms(b);
   commons(b);
-  scienceCoffee(b, floor);
+  clubPanels(b, g);
+  scienceCoffee(b.raised(scienceDatum), b.walls.between(g - 0.31, g + 2.11));
   exhibits(b, basement);
 }
 function scienceCoffee(b, floor) {
@@ -147,15 +131,19 @@ function scienceCoffee(b, floor) {
     building: "STC",
     store,
     name: "Order at " + store.name,
-    x: 23.214,
+    x: 18.843,
     y: g,
-    z: 83.38,
+    z: 76.212,
     face: -PI / 2,
   });
-  b.layout.push([26.294, 83.446, 3.371, 6.504]);
-  floor.rect(26.294, 83.558, 3.474, 6.626);
-  const scene = axes(25.049, 83.378, -PI / 2);
-  const { box, pole, point, sign } = site(b, scene);
+  b.layout.push([21.435, 76.411, 3.371, 5.806]);
+  floor.rect(21.435, 76.405, 3.474, 5.818);
+  const scene = axes(20.311, 76.412, -PI / 2);
+  const work = site(b, scene);
+  const point = (u, v) => scene.point(0.871 * u, v);
+  const box = (u, y, v, w, h, d, ...more) =>
+    work.box(0.871 * u, y, v, 0.871 * w, h, d, ...more);
+  const pole = (u, y, v, ...more) => work.pole(0.871 * u, y, v, ...more);
   const dark = 0x251e1d,
     dry = 0x4e382c,
     chestnut = 0x865f45,
@@ -241,12 +229,13 @@ function scienceCoffee(b, floor) {
     },
     1536,
   );
-  const geo = new label.geometry.constructor(5.765, 0.412, 32, 1);
+  const geo = new label.geometry.constructor(5.019, 0.412, 32, 1);
   label.geometry.dispose();
   label.geometry = geo;
   const loc = geo.getAttribute("position");
-  for (let i = 0; i < loc.count; i++) loc.setZ(i, arc(loc.getX(i)) + 0.069);
-  label.position.set(25.049, 3.195, 83.378);
+  for (let i = 0; i < loc.count; i++)
+    loc.setZ(i, arc(loc.getX(i) / 0.871) + 0.069);
+  label.position.set(20.311, 3.195 + scienceDatum, 76.412);
   const [sx, sz] = point(-3.305, -0.22);
   b.panel(
     sx,
@@ -388,6 +377,6 @@ function scienceCoffee(b, floor) {
     },
     1024,
   );
-  b.contact(24.883, 83.313, 3.18, 9.588, 0.067);
-  b.contact(24.598, 81.089, 2.126, 2.26, 0.069);
+  b.contact(20.145, 76.389, 3.18, 6.92, 0.067);
+  b.contact(19.851, 74.51, 2.126, 2.26, 0.069);
 }

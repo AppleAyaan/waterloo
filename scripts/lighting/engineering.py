@@ -27,20 +27,48 @@ def lights():
             yield emitter(u, 7.32, v, 17.62, .152, 1.88)
         for v in [170, 343, 386]:
             yield emitter(u, 3.123, v)
-    for v in [199, 267, 328, 393, 459, 509]:
+    for v in [217, 295, 367, 433, 502]:
         yield emitter(819, 3.102, v)
+    for u in [777, 822, 862, 902, 942, 987]:
+        yield emitter(u, 3.111, 170, 7.226)
+    # Quiet study, the pair of Outreach classrooms and the operable
+    # partition. The strips break either side of the curtain track.
+    def outreach(x, z, power=8.4):
+        return emitter(908-z/.0755468, levels[0]+2.918, 185+x/.07315,
+                       power, .196, 1.309)
+    for z in [-5.683, -2.968, -.436, 2.996]:
+        for x in [1.567, 4.645, 7.786, 10.878, 13.457, 16.179, 19.525, 22.228, 25.305]:
+            if z < 0 or x > 9.485:
+                yield outreach(x, z)
+    for z in [9.944, 12.061, 14.229, 16.684, 18.996, 21.293]:
+        for x in [1.867, 4.921, 7.722]:
+            yield outreach(x, z, 8.083)
     for v in [586, 654]:
         for u in [465, 529, 585, 640, 703, 761, 824, 881, 936, 990]:
             yield emitter(u, 3.044, v, 8.81)
-    # IDEA Clinic, Coffee and Donuts, outer foyer
+    # Coffee and Donuts, outer foyer
     for v in [705, 757, 812, 879, 932, 986]:
-        for u in [458, 508, 553, 589, 691, 923]:
+        for u in [458, 508, 553, 589]:
             yield emitter(u, 3.105, v, 8.792, .291)
     for v in [783, 841, 889, 947]:
         yield emitter(538, 2.833, v, 6.66, .41)
-    for u in [653, 732, 812, 879]:
-        for v in [871, 936, 1006, 1093]:
-            yield emitter(u, 3.113, v, 9.891, .24, 1.449)
+    # Ground studios. Offsets match the strips between the white service
+    # trays in each bay. The narrower wing continues into the test frames.
+    def studio(x, z, power=9.43):
+        return emitter(908-z/.0755468, levels[0]+2.849, 830+x/.07315,
+                       power, .214, 1.314)
+    for z in [.927, 3.536, 6.326, 9.167, 12.087, 14.767, 17.133]:
+        for x in [1.925, 5.138, 8.562, 12.126, 15.561, 19.164, 23.682, 26.233, 29.221]:
+            yield studio(x, z)
+    for z in [19.107, 21.371]:
+        for x in [.975, 4.379, 7.552, 23.289, 26.206, 29.264]:
+            yield studio(x, z, 8.098)
+    yield studio(11.586, 21.037, 8.027)
+    for x in [-8.195, -4.835, -1.385, 2.097, 5.554, 8.682]:
+        yield studio(x, -1.62, 8.915)
+    for z in [-3.919, -6.147]:
+        for x in [-3.698, -.917, 2.224, 5.341]:
+            yield studio(x, z, 8.262)
     # Upper bridges. The two outer ones admit light from both end walls.
     for y in levels[2:]:
         for v in [165, 648, 988]:
@@ -61,15 +89,52 @@ def lights():
     for v in [579, 659]:
         for u in [486, 552]:
             yield emitter(u, 7.487, v, 8.727)
-    for v in [414, 471, 526]:
-        for u in [784, 855]:
-            yield emitter(u, 7.236, v, 9.898, .411)
+    # The two halves of 2317 and the Hub have four runs. 2324 and
+    # 2328 use shorter fittings that stop before the recessed doors.
+    def conrad(x, z, h=3.02, power=8.6):
+        return emitter(908-z/.0755468, levels[1]+h, 185+x/.07315,
+                       power, .226, 1.272)
+    for z in [1.526, 3.96, 6.397, 8.833]:
+        for x in [1.565, 4.714, 7.751, 10.727, 13.277, 16.09, 19.229, 22.253, 25.309]:
+            if z > 8 and x == 13.277:
+                continue
+            yield conrad(x, z)
+    for x in [-10.99, -7.491, -4.697]:
+        for mid in [2.735, 12.699]:
+            for dz in [-3.047, 0, 3.047]:
+                yield conrad(x, mid+dz, 2.987, 9.1)
+    for z in [1.516, 4.683, 7.763, 10.852, 13.987]:
+        yield conrad(-1.112, z, 2.844, 6.952)
+    for x in [17.388, 20.767, 24.146]:
+        yield conrad(x, 10.568, 2.844, 6.741)
+    for z in [9.916, 13.64]:
+        yield conrad(14.416, z, 2.844, 6.992)
+    for x in [1.943, 5.262]:
+        for z in [11.275, 13.708]:
+            yield conrad(x, z, 2.89)
+    for x in [1.576, 4.521, 7.526, 10.702, 14.058]:
+        for dz in [-1.105, 1.105]:
+            yield conrad(x, 20.375+dz, 2.687, 7.73)
+    # 2409 and the six breakouts across 2849. Keep the glass line
+    # clear for spill from the existing event room and hallway.
+    for z in [1.527, 3.962, 6.4, 8.838, 11.278, 13.716]:
+        for x in [1.474, 4.69, 7.933, 11.176]:
+            yield emitter(908-z/.0755468, levels[1]+3.197, 830+x/.07315,
+                          9.206, .23, 1.366)
+    for x in [-8.864, -5.911, -2.266, 2.114, 5.539, 9.014]:
+        for z in [19.106, 21.314]:
+            yield emitter(908-z/.0755468, levels[1]+2.759, 830+x/.07315,
+                          8.314, .248, 1.256)
     for n,y in enumerate(levels[1:], 2):
         for u in [658 if 2 < n < 7 else 687, 925]:
             for v in [116, 182, 259, 335, 413, 485, 563, 642, 723, 794, 864, 967, 1026, 1103, 1166]:
+                if n == 2 and (v < 165 or (u==687 and 413 <= v <= 554)):
+                    continue
                 yield emitter(687 if u==658 and v>536 else u, y+2.671, v, 8.828)
         for u in [739, 802, 865]:
-            for v in [86, 1190]:
+            for v in [66 if n in [4, 5] else 86, 1239 if n == 4 else 1190]:
+                if n == 2 and v < 165:
+                    continue
                 yield emitter(u, y+2.677, v)
         for u in [627, 697, 762, 825, 888, 946]:
             for v in [579, 655]:
@@ -90,6 +155,21 @@ def lights():
                 yield theatre(32.9175-x if mirror else x, z, 3.333, 8.976)
     for x in [14.878, 17.93]:
         yield theatre(x, 12.961, 3.29, 7.689)
+    # Five lecture halls with paired rear entries. Emit from the
+    # length of each strip, with lower output beneath the rear soffits.
+    for floor, start, centre in [(4, 82.33, 8.61), (4, 317.67, 8.604),
+                                 (4, 830, 8.239),
+                                 (5, 82.33, 8.61), (5, 317.67, 8.604)]:
+        y = levels[floor-1]
+        for z in [1.837, 4.876, 7.923, 10.966, 14.016]:
+            for dx in [-6.715, -3.357, 0, 3.357, 6.715]:
+                yield emitter(908-z/.0755468, y+3.316, start+(centre+dx)/.07315,
+                              8.988 if z < 14 else 8.474, .214, 1.31)
+    for offset in [0, 7.7435]:
+        for z in [1.872, 5.872]:
+            for x in [1.79, 4.835, 7.881, 10.926]:
+                yield emitter(908-(offset+z)/.0755468, levels[3]+3.036,
+                              1055.4+x/.07315, 9.393, .218, 1.399)
     # E5. Long suspended strips above the open Sedra design bays.
     for u in [64, 132, 197, 251]:
         for v in [98, 169, 231, 299, 367, 432, 508]:

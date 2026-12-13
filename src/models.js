@@ -55,6 +55,31 @@ function warningStud() {
   return stud;
 }
 
+// Section through the folded cladding above the Physics–E2 passage.
+// One 74 mm course. Keep the highlights in the normal map so the ribs
+// can resolve to a flat finish in the distance without a line shimmer.
+function physicsSiding() {
+  const profile = [0, 0, 0, 0, 0, 0.12, 0.6, 0.76, 0.18, -0.35, -0.63, -0.21, 0, 0, 0, 0];
+  const bits = new Uint8Array(4 * profile.length);
+  for (const [i, slope] of profile.entries()) {
+    const normal = new T.Vector3(0, slope, 1).normalize();
+    bits.set([128, Math.round(127.5 * (1 + normal.y)), Math.round(127.5 * (1 + normal.z)), 255], 4 * i);
+  }
+  const normalMap = new T.DataTexture(bits, 1, profile.length);
+  normalMap.wrapS = normalMap.wrapT = T.RepeatWrapping;
+  normalMap.minFilter = T.LinearMipmapLinearFilter;
+  normalMap.magFilter = T.LinearFilter;
+  normalMap.generateMipmaps = true;
+  normalMap.repeat.set(1, 20);
+  normalMap.needsUpdate = true;
+  return new T.MeshStandardMaterial({
+    normalMap,
+    color: 0x827870,
+    roughness: 0.473,
+    metalness: 0.365,
+  });
+}
+
 export async function loadModels(
   loader,
   catalog = models,
@@ -334,6 +359,21 @@ export async function loadModels(
           o.material.color.setRGB(1.584, 1.719, 1.91);
         }
         if (name === "Buff masonry") o.material = textures.buff;
+        if (code === "PHY") {
+          if (name === "Buff masonry") {
+            o.material = textures.buff.clone();
+            o.material.normalScale.setScalar(0.37);
+            o.material.color.setRGB(1.19, 1.05, 0.91);
+          } else if (name === "Oiled teak") {
+            o.material = textures.wood.clone();
+            o.material.color.setRGB(0.974, 0.523, 0.295);
+            o.material.normalScale.setScalar(0.13);
+          } else if (name === "Dark grey ribbed metal") {
+            o.material = physicsSiding();
+          } else if (name === "Polished grey terrazzo") {
+            o.material.color.setRGB(0.58, 0.63, 0.68);
+          }
+        }
         if (code === "E3" && name === "Buff masonry") {
           o.material = textures.buff.clone();
           o.material.normalScale.setScalar(0.262);
