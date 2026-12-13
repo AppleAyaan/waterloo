@@ -38,6 +38,10 @@ export const hageyDoors = entries.map(([id, x, z, y, angle, width, use]) => ({
 
 function underpass(x, z, h) {
   if (h >= -0.26) return;
+  // Between the two stair enclosures the asphalt dips below -0.26.
+  // The landing under this walk is at -2.769, well below the pavement.
+  if (x >= 3.423 && x <= 6.898 && z >= 346.466 && z <= 349.447 && h > basement)
+    return;
   if (x >= 47.336 && x <= 50.571 && z <= 322.629) return basement;
   if (x >= 50.571 && z >= 321.36 && z <= 323.95)
     return basement - 0.487 * Math.min(1, Math.max(0, (x - 60) / 18));
