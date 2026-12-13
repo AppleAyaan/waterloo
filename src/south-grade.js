@@ -1,3 +1,4 @@
+import { outline as theatreFloors } from "./hagey-plan.js";
 import { outline as wrightFloors } from "./dwe-plan.js";
 import { outline as tathamFloors } from "./tatham-plan.js";
 import { surveySurface } from "./survey-surface.js";
@@ -190,6 +191,12 @@ export function southGround(b, t) {
   for (const bank of southBanks) {
     const outline = bank === bend ? bank.cut : besideH(bank.cut, bank === lotH);
     if (bank === southBank) wrightCut(bank, outline, b, t);
+    if (bank === lotH) {
+      const floor = theatreFloors[0][1];
+      const west = floor.findIndex(([x,z]) => x === -21.34 && z === 419.305);
+      const east = floor.findIndex(([x,z]) => x === 53.244 && z === 385.671);
+      outline.splice(0, 1, [-9.37,419.305], ...floor.slice(west + 1,east), [53.244,400.36]);
+    }
     const holes =
       bank === southBank
         ? [hall, apron, stopCut, tatham, ...eastStairs.cuts]

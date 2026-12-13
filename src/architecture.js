@@ -4,7 +4,7 @@ import { environmentThree } from "./environment-three.js";
 import { courtOutline } from "./court-floor.js";
 import { coutts } from "./coutts.js";
 import { engineeringTwo } from "./e2.js";
-import { southGrade } from "./south-grade.js";
+import { hagey } from "./hagey.js";
 import { southRing } from "./south-ring.js";
 import { douglasWright } from "./dwe.js";
 import { tatham } from "./tatham.js";
@@ -157,8 +157,6 @@ function landmark(b, p) {
     id === "LZ"
   )
     return;
-  // Keep the theatre doors level with the raised forecourt.
-  if(id==="HH")b=b.raised(southGrade(x,z));
   if (p.interior) {
     b.walls.add(
       [x - 2.1 * c + 0.3 * s, z + 2.1 * s + 0.3 * c],
@@ -201,9 +199,8 @@ function landmark(b, p) {
       );
     }
   }
-  const X = id==="HH" ? 11.637 : x + (id === "DC" ? 20 : 6) * s - 4 * c,
-    Z = id==="HH" ? 432.743 : z + 6 * c + (id === "DC" ? 6.6 : 4) * s;
-  if(id==="HH")b=b.raised(southGrade(X,Z)-b.datum);
+  const X = x + (id === "DC" ? 20 : 6) * s - 4 * c,
+    Z = z + 6 * c + (id === "DC" ? 6.6 : 4) * s;
   b.box(X, 1.52, Z, 1.2, 3.04, 0.22, 0x171819, a);
   b.walls.add([X, Z], [X, Z], 0.46);
   b.panel(X + 0.118 * s, 1.62, Z + 0.118 * c, 1.18, 2.8, a, (g, W, H) => {
@@ -270,6 +267,10 @@ export function architecture(b, data) {
     }
     if (code === "E2") {
       engineeringTwo(b);
+      continue;
+    }
+    if (code === "HH") {
+      hagey(b);
       continue;
     }
     if (code === "DWE") {
@@ -363,7 +364,7 @@ export function architecture(b, data) {
       shell(
         b,
         p,
-        Math.min(+levels || { PAC: 3, HH: 4 }[code] || 2, 19),
+        Math.min(+levels || { PAC: 3 }[code] || 2, 19),
         code,
         material,
         eastGrade(...p[0]) ?? 0,

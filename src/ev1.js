@@ -109,8 +109,13 @@ function stair(b, s) {
   for (const run of s.runs) {
     const w = b.walls.between(run.mid - 1.67, run.mid + 1.67);
     if (east || west) {
-      for (let j = 0; j < landing.length - 1; j++)
-        w.add(landing[j], landing[j + 1], 0.053);
+      for (let j = 0; j < landing.length - 1; j++) {
+        // The lower east landing continues to 024 under the Arts quad.
+        if (east && run === base && j === 3) {
+          w.add(landing[j], [4.352, 343.018], 0.053);
+          w.add([6.201, 343.018], landing[j + 1], 0.053);
+        } else w.add(landing[j], landing[j + 1], 0.053);
+      }
     } else {
       for (const j of [0, 2, 3]) w.add(landing[j], landing[(j + 1) % 4], 0.053);
     }

@@ -284,6 +284,14 @@ export function ev1Level(x, z, y = 0) {
     onPlan(x, z, west)
   )
     return h;
+  if (
+    x >= 4.352 &&
+    x <= 6.201 &&
+    z >= 342.93 &&
+    z <= 343.18 &&
+    y < 1.24
+  )
+    return ev1Stairs[2].runs[0].mid;
   if (z >= 334.226 && onPlan(x, z, east)) return h;
   if (onPlan(x, z, h === one ? low : top)) return h;
 }

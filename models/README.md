@@ -22,7 +22,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | AL | Arts Lecture Hall | Pending |  |
 | NH | Ira G. Needles Hall | Pending |  |
 | ML | Modern Languages | Pending |  |
-| HH | J. G. Hagey Hall of the Humanities | Pending |  |
+| HH | J. G. Hagey Hall of the Humanities | [Blender](HH.blend) | [Arts Hub](https://uwaterloo.ca/arts/news/story-hub) · [Theatre](https://uwaterloo.ca/theatres/humanities-theatre-technical-specifications) |
 | LIB | Dana Porter Library | [Blender](LIB.blend) | [NE](https://earth.google.com/web/@43.46972408,-80.54226519,340a,97d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.46972408,-80.54226519,340a,97d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.46972408,-80.54226519,340a,97d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.46972408,-80.54226519,340a,97d,35y,31h,60t,0r) |
 | SLC | Student Life Centre | [Blender](SLC.blend) | [NE](https://earth.google.com/web/@43.47206074,-80.5451933,340a,312d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47206074,-80.5451933,340a,312d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47206074,-80.5451933,340a,312d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47206074,-80.5451933,340a,312d,35y,31h,60t,0r) |
 | B2 | Biology 2 | [Blender](B2.blend) | [NE](https://earth.google.com/web/@43.4707905,-80.54370414,340a,115d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.4707905,-80.54370414,340a,115d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.4707905,-80.54370414,340a,115d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.4707905,-80.54370414,340a,115d,35y,31h,60t,0r) |
@@ -48,7 +48,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | EV1 | Environment 1 | Pending |  |
 | E5 | Engineering 5 | [Blender](E5.blend) | [NE](https://earth.google.com/web/@43.47288076,-80.54005045,340a,149d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47288076,-80.54005045,340a,149d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47288076,-80.54005045,340a,149d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47288076,-80.54005045,340a,149d,35y,31h,60t,0r) |
 | EC5 | East Campus 5 | Pending |  |
-| TC | Tatham Centre for Co-operative Education and Career Action | Pending |  |
+| TC | Tatham Centre for Co-operative Education and Career Action | [Blender](TC.blend) | [Visitors Centre](https://uwaterloo.ca/future-students/visit-waterloo) |
 | V1 | Student Village 1 Central Complex | Pending |  |
 | LHI | Lyle S. Hallman Institute for Health Promotion | [Blender](LHI.blend) | [NE](https://earth.google.com/web/@43.47306758,-80.54608137,340a,92d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47306758,-80.54608137,340a,92d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47306758,-80.54608137,340a,92d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47306758,-80.54608137,340a,92d,35y,31h,60t,0r) |
 | UWP | UW Place Grand Commons | Pending |  |

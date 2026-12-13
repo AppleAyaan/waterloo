@@ -5,6 +5,7 @@ import { visionFrit } from "./engineering-glass.js";
 // only a faint reflection when looking out. No framebuffer refraction pass.
 const finishes = {
   "EV3 vision": [0x79a2a4, 0.106, 0.519, 1.103],
+  "Hagey vision": [0x95a6a9, 0.121, 0.581, 1.045],
   "Tatham vision": [0x8eaaad, 0.117, 0.504, 1.074],
   "MC south vision": [0x98aaac, 0.116, 0.52, 0.96],
   "Engineering vision": [0x90b6c5, 0.134, 0.48, 1.17],
