@@ -9,7 +9,7 @@ const powder = 0x353c3e,
 // Moulded seat and sprung back from the quiet study photograph. The
 // gap below the slotted back is open. The shell is a folded sheet, and
 // the five cast arms and rollers share one instance per swivel base.
-function swivel() {
+export function swivel(striped = false) {
   const shell = new T.BufferGeometry();
   const pos = [],
     uv = [],
@@ -23,7 +23,10 @@ function swivel() {
           y + (v === 0 ? 0.018 * k * k : 0),
           z - (v ? 0.035 * k * k : 0),
         );
-        uv.push(0.5 + k * 0.5, v);
+        uv.push(
+          0.5 + k * 0.5,
+          striped ? (v ? 0.237 + v * 0.763 : i * 0.041) : v,
+        );
       }
       if (i)
         for (const j of [offset - 3, offset - 2])
@@ -56,7 +59,21 @@ function swivel() {
     map: canvas(96, 96, (g, w, h) => {
       g.fillStyle = "#fff";
       g.fillRect(0, 0, w, h);
-      for (const v of [27, 35, 43, 51, 59]) g.clearRect(16, v, 64, 2.5);
+      if (striped) {
+        // DC 1568 has the same slotted back with a striped cushion and
+        // a charcoal five-star base. Reuse its existing chair mesh.
+        g.fillStyle = "#28292a";
+        g.fillRect(0, 0, w, h);
+        for (const y of [76, 81, 86, 91]) {
+          g.fillStyle = "#a5845e";
+          g.fillRect(0, y, w, 2);
+          g.fillStyle = "#88877e";
+          g.fillRect(0, y + 2, w, 2);
+        }
+        for (const v of [37, 42, 47, 52, 57]) g.clearRect(16, v, 64, 2);
+      } else {
+        for (const v of [27, 35, 43, 51, 59]) g.clearRect(16, v, 64, 2.5);
+      }
     }),
   });
   // Open triangular tubes meet at the central post. Vertex tint keeps
@@ -65,7 +82,7 @@ function swivel() {
     p = [],
     idx = [],
     albedo = [];
-  function strut(a, b, width, depth, finish = 0xb6b5ad) {
+  function strut(a, b, width, depth, finish = striped ? 0x313235 : 0xb6b5ad) {
     const origin = new T.Vector3(...a),
       end = new T.Vector3(...b);
     const axis = end.clone().sub(origin).normalize();
