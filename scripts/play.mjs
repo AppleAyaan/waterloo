@@ -457,9 +457,9 @@ try {
       continue;
     }
     if (place.walkIn && place.store) {
-      if (place.id === "SW" || place.id === "NV") {
+      if (["KH", "SW", "NV"].includes(place.id)) {
         // Follow the aisle toward the offset counter, clear of the first
-        // row of chairs. Walk to the door before turning left.
+        // row of chairs even with a meal boost. Walk in before turning left.
         await page.keyboard.down("w");
         await at(place.name);
         await page.waitForTimeout(1760);
