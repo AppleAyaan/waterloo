@@ -6,6 +6,10 @@ import { waterSurface, creekTime } from "./water-surface.js";
 // Existing scanned materials use metre repeats. The GLBs contain no
 // duplicate texture images, only metres divided by the capture width.
 const palette = {
+  "charcoal rubber": ["pebbled", 0.46, 0.489, 0.559, 0.197],
+  "moss rubber": ["pebbled", 0.427, 1.113, 0.809, 0.196],
+  "sunflower rubber": ["pebbled", 2.918, 1.874, 0.53, 0.166],
+  corn: ["wood", 1.418, 1.22, 0.681, 0.202],
   "artificial grass": ["grass", 0.43, 0.856, 0.858, 0.27],
   "wet apron": ["road", 0.591, 0.691, 0.847, 0.141],
   "buff edging": ["stone", 1.486, 0.972, 0.692, 0.308],
@@ -80,7 +84,11 @@ export function finishPark(o, name, t) {
     m.name = name;
     m.color.setRGB(r, g, b);
     if (m.normalMap) m.normalScale.setScalar(strength);
-    if (["shade cloth", "tensile white", "windscreen"].includes(kind))
+    if (
+      ["shade cloth", "tensile white", "windscreen", "moss rubber"].includes(
+        kind,
+      )
+    )
       m.side = T.DoubleSide;
     if (kind === "tensile white") m.emissive.setHex(0x494b4b);
     if (kind === "wet apron") {
@@ -122,7 +130,19 @@ export function finishPark(o, name, t) {
     o.material.envMap = t.windows.envMap;
     o.material.envMapIntensity = 1.57;
     if (kind.startsWith("thermal ")) glazing(o.material);
-  } else if (["foliage", "wine", "reed", "shrubs"].includes(kind)) {
+  } else if (
+    [
+      "foliage",
+      "wine",
+      "reed",
+      "shrubs",
+      "playground tube",
+      "butterfly black",
+      "monarch orange",
+      "monarch red",
+      "soft white",
+    ].includes(kind)
+  ) {
     o.material.side = T.DoubleSide;
   }
 }
