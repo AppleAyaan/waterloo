@@ -8,6 +8,7 @@ import { laneCycles, museumLaneGrade } from "./museum-lane-grade.js";
 import { physicsBikePoses } from "./physics-court.js";
 import { physicsGrade } from "./physics-grade.js";
 import { southPlanting } from "./south-trees.js";
+import { fieldHouseBays, seagramBays } from "./seagram-parking.js";
 import { bauerBays } from "./bauer-parking.js";
 import { uwpBays } from "./uwp-parking.js";
 import { receivingBays, receivingCycles, southBays } from "./south-parking.js";
@@ -460,6 +461,11 @@ export function dress(world, models) {
   marketBays().forEach((p, i) =>
     vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
   );
+  for (const lot of [seagramBays(), fieldHouseBays()]) {
+    lot.forEach((p, i) =>
+      vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
+    );
+  }
   world.fleet.finish();
   southPlanting(world, models[3], placeCopies);
   placeCopies(world, models[3], marketFoliage(), 1.487);

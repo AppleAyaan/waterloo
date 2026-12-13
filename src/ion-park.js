@@ -71,7 +71,7 @@ export function parkReplaces(type, path, i) {
     (type === "footway" &&
       path[0][0] === 261.91 &&
       path[i - 1][0] >= 441.44 &&
-      path[i][0] <= 671.81) ||
+      path[i][0] <= 869.83) ||
     (type === "cycleway" && path[0][0] === 519.56) ||
     (type === "footway" && path[0][0] === 447.09 && path[i - 1][0] >= 525.17)
   );

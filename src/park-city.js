@@ -8,6 +8,44 @@ import { tileSize } from "./city-plan.js";
 export function parkTile(key, data) {
   const [i, j] = key.split("_").map(Number);
   if (i < -1 || i > 2 || j < 1 || j > 3) return data;
+  if (key === "1_1") {
+    // Granite Club, Seagram lot and the former through strip. Keep the
+    // two north campus drive entrances up to the sidewalk returns.
+    data = trimTile(key, data, {
+      buildings: [[771.3, 492.1]],
+      areas: [
+        [667, 508.9],
+        [613.9, 520.3],
+        [723.3, 496],
+      ],
+      roads: [
+        [439.8, 568.7],
+        [596.2, 517.6],
+        [706, 551.9],
+        [646.3, 522.3],
+        [675.9, 561.8],
+        [725.7, 547.6],
+        [689.8, 555.4],
+        [620.3, 529.3],
+        [761.9, 539.8],
+        [742.2, 544.1],
+        [613.9, 580.5],
+        [748.1, 477.1],
+        [588.3, 517.9],
+        [593.1, 501.4],
+        [659.9, 503.4],
+        [588.9, 520.3],
+        [586.2, 505.4],
+        [648.1, 608.9],
+        [640.8, 563.1],
+      ],
+    });
+    data.r = data.r.map((row) =>
+      row[1] === 2527 && row[2] === 40 && row.at(-2) === 2743
+        ? [...row.slice(0, -2), 2719, 813]
+        : row,
+    );
+  }
   if (key === "2_1") {
     // The old single grandstand, overlapping gym block, pitch,
     // parking lots and service drives under KnightField and FieldHouse.
@@ -20,15 +58,27 @@ export function parkTile(key, data) {
         [897.9, 562.7],
         [841.5, 524.4],
         [991.7, 487.1],
+        [821.5, 470.2],
       ],
       roads: [
         [973.3, 428.6],
         [992.4, 483.2],
         [1017.9, 502.4],
         [829.9, 459.3],
+        [878.5, 448.7],
+        [982.7, 426.7],
+        [813.5, 443.9],
+        [937.1, 436.3],
+        [1069.9, 416],
+        [869.8, 445],
+        [1065.9, 401.4],
+        [1066.5, 403],
       ],
     });
-    data.r = [...data.r, [5, 299, 593, 464, 1137]];
+    // Keep the portion below the tennis courts.
+    data.r = data.r.map((row) =>
+      row[1] === 353 && row[2] === 2974 ? [...row.slice(0, 7), 395, 2500] : row,
+    );
   }
   const X = i * tileSize,
     Z = j * tileSize;

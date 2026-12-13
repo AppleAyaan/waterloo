@@ -246,9 +246,7 @@ function parkPaving(b, t) {
     [-91.65,-23.5,-16.01,-8.32],[-73.07,-23.51,-16.65,-9.41],
     [-45.2,-23.42,-16.49,-9.57],[-35.45,-23.54,-16.51,-8.96],
     [-21.66,-22.1,-14.91,-6.91],[-12.47,-21.38,-13.58,-2.55],
-    [-9.4,-23.707,-13.166,-0.43],[9.4,-21.093,-9.594,0.93],
-    [19.94,-15.11,-6.22,3.37],[32.11,-12.21,-3.21,6.43],
-    [64.42,-4.33,4.82,14.62],[108.06,5.46,15.33,24.56],
+    [-9.4,-23.707,-13.166,-0.43],
   ];
   function side(a, c) {
     const [r, n, m, s] = a,
@@ -280,7 +278,7 @@ function parkPaving(b, t) {
       );
   }
   for (let i = 1; i < lines.length; i++)
-    if (lines[i][0] !== 9.4) side(lines[i - 1], lines[i]);
+    side(lines[i - 1], lines[i]);
   const limits = [-9.4, -5.85, 5.85, 9.4];
   const grooves = [];
   for (const track of [-3.81, 3.81])
@@ -322,10 +320,9 @@ function parkPaving(b, t) {
     quad(a, centre(a) + 5.617, 0, c, centre(c) + 5.617, 0, mat);
     quad(a, 79.06, 85.4, c, 79.06, 85.4, mat);
   }
-  // Only the painted bands on dry land continue to the stop bars.
+  // The eastern stop bar is in SeagramLot. Keep the west return here.
   for (const [r, k] of [
     [-17, 1],
-    [17, -1],
   ]) {
     const a = centre(r) + k * 4.871;
     slab(
@@ -385,24 +382,7 @@ function parkPaving(b, t) {
   slab([[64.63,13.79],[65.5,20.91],[66.604,26.19],[67.63,31.41],[64.65,32.38],[63.18,26.83],[61.78,20.97],[60.92,13.386]],t.path,0.041);
   // prettier-ignore
   slab([[1.582,15.7],[0,12.72],[0,9.4],[-0.9,9.4],[0.45,16.36]],t.path,0.04);
-  // The Seagram lot is separated from the trail by a triangular stand of
-  // trees. Stall banks meet at an angle at the beginning of the service drive.
-  // prettier-ignore
-  slab([[13.08,42.3],[20.99,78.43],[42.74,78.03],[51.54,74.21],[68.92,70.84],[69.58,59.73],[67.63,31.41],[32.56,39.68]],t.road,0.013);
-  // prettier-ignore
-  slab([[8.54,85.01],[10.45,83.45],[14.991,82.902],[19.111,82.5],[42.74,75.195],[68.92,68.604],[81.87,67.176],
-    [91.901,62.772],[96.07,56.27],[102.11,43.54],[106.307,34.405],[108.51,34.77],[105.482,45],
-    [99.617,58.13],[94.991,65.07],[83.13,70.44],[78.42,80.96],[104.93,173.19],[47.85,183.9],[26.67,96.28],
-    [27.581,90.34],[23.658,89.64],[16.336,90.98],[13.916,92.77],[12.32,92.68]],t.road,0.018);
-  // prettier-ignore
-  for(const [s,r,length,n,a] of [[13.8,44.2,5.53,11,.207],[26.05,76.78,5.48,5,1.565],[46.01,46.73,5.37,5,-.013],
-    [67.763,34.4,-5.46,12,-.034],[31.87,92.91,16.72,5,.245],[38.39,115.4,16.57,5,.247]]){
-    for(let k=0;k<=n;k++){
-      const v=2.685*k, u=s+v*Math.sin(a), w=r+v*Math.cos(a);
-      const a0=at(u,w),a1=at(u+length*Math.cos(a),w-length*Math.sin(a));
-      b.line(a0,a1,.029,.092,.004,0xdad6c7);
-    }
-  }
+  // The fork and diagonal spur meet the surveyed SeagramLot apron.
   // Two facing goal frames beside the trail. Their back stays are pitched
   // towards the ends of the playing field.
   for (const [s, r, dir] of [

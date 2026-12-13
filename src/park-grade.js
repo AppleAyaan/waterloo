@@ -1,3 +1,4 @@
+import { seagramName, seagramHeight } from "./seagram-east.js";
 import { parkTable } from "./park-rail.js";
 import land from "./park-land.json" with { type: "json" };
 import { southParkStations } from "./south-grade.js";
@@ -49,6 +50,8 @@ export function inWaterlooPark(x, z) {
   );
 }
 export function parkName(x, z) {
+  const seagram = seagramName(x, z);
+  if (seagram) return seagram;
   if (x > 875 && x < 1051 && z > 487 && z < 644)
     return "University Stadium · Knight-Newbrough Field";
   if (
@@ -215,6 +218,8 @@ const eastPlayWalk = [
   [944.17, 960.743, 939.62, 959.575, -6.445, -6.488],
 ];
 export function parkLevel(x, z) {
+  const drive = seagramHeight(x, z);
+  if (drive !== undefined) return drive;
   if (x > 875 && x < 1052 && z > 535 && z < 643) {
     // Surveyed long axis of Knight-Newbrough Field. Both new
     // grandstands have two 165 mm aisle steps per seating row.
