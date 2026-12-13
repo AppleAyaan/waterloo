@@ -1,6 +1,7 @@
 import { furnish } from "./furnishings";
 import * as T from "three";
-import { PI, textures as t } from "./build";
+import { nestedCups } from "./paper-cups.js";
+import { PI, canvas, textures as t } from "./build";
 import { storefronts, outlets } from "./directory";
 const metal = 0x343335,
   oak = 0xa66e41,
@@ -420,15 +421,8 @@ export function counter(b, s, x, z, w, face = 0, dc = false) {
       box(a, 1.474, -1.744, 0.364, 0.236, 0.057, chrome, t.zinc);
       pole(a, 1.135, -1.675, 0.202, 0.279, 0x473528);
       pole(a, 1.271, -1.675, 0.219, 0.036, accent);
-      for (let k = 0; k < 7; k++)
-        pole(
-          -w * 0.324 + a * 0.32,
-          1.155 + k * 0.047,
-          0.077,
-          0.126,
-          0.101,
-          k % 2 ? ivory : accent,
-        );
+      const [X, Z] = at(-w * 0.324 + j * 0.105, 0.077);
+      nestedCups(b, canvas, X, 1.0925, Z, face + 1.41 + j * 0.33, tim);
     }
   } else if (s.kind === "desk") {
     box(0, 1.58, -2.36, w - 0.43, 2.34, 0.061, 0xded8ca);
