@@ -9,6 +9,9 @@ export function studio({ renderer, avatar, pose, cast }, stage, portraits) {
   const root = pose.root,
     home = root.parent,
     canvas = renderer.domElement;
+  // The campus follow camera can hide the body when backed up to a wall.
+  // The preview has its own camera and always needs the entire rig.
+  pose.avatar.visible = true;
   const sky = new T.HemisphereLight(0xfffaff, 0xe3d7ce, 1.65);
   const key = new T.DirectionalLight(0xfff1db, 2.6);
   const rim = new T.DirectionalLight(0xe4f5ff, 3.6);
@@ -86,8 +89,8 @@ export function studio({ renderer, avatar, pose, cast }, stage, portraits) {
     turn(radians) {
       angle += radians;
     },
-    zoom() {
-      return (close = !close);
+    zoom(value) {
+      close = value;
     },
     dispose() {
       home.add(root);

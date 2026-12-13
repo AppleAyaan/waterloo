@@ -165,6 +165,16 @@ export const scooters = [
   [-44.294, 43.88],
 ].map(([x, z], i) => ({ x, z, angle: 1.9 + i * 2 }));
 
+// Keep the entire starting circle, the camera behind it and the path to
+// the first Lime clear of the bike racks along the Davis Centre walk.
+export function firstArrival(direction = Math.random(), area = Math.random()) {
+  const angle = direction * 2 * Math.PI,
+    radius = 3 * Math.sqrt(area);
+  const x = 264 + Math.sin(angle) * radius,
+    z = -111.15 + Math.cos(angle) * radius;
+  return { x, z, yaw: Math.atan2(x - scooters[0].x, z - scooters[0].z) };
+}
+
 export function arrival(place, exit = false) {
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] =

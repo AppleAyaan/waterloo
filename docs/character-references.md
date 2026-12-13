@@ -41,7 +41,7 @@ The field coat, ringer tee, button-down shirt and sage tee were tailored to the 
 
 Sizes are rounded up. Each glTF has one opaque and one cutout material. The close mesh uses a 2,048² albedo atlas, 512 × 768 hair and brows, a 1,024² normal map and a 512² packed occlusion, roughness and metalness map. The distant skin retains a 512² colour atlas and 128 × 192 hair and brows. Colour textures use sRGB KTX2. The surface maps use linear KTX2. The meshes use meshopt compression.
 
-All eight exports share the same position quantization bounds, joint order and inverse bind matrices. A normalized unsigned byte `_CLOTH` mask marks outerwear on the opaque geometry. It leaves skin, eyes, pants, shoes and the field jacket's inner layer untouched. The button-down shirt and trousers share a continuous mesh, so their mask splits at the UV seam. The separate cutout primitive is never dyed.
+All eight exports share the same position quantization bounds, joint order and inverse bind matrices. A normalized unsigned byte `_CLOTH` mask marks outerwear on the opaque geometry. It leaves skin, eyes, pants, shoes and the field jacket's inner layer untouched. The button-down shirt and trousers share a continuous mesh, so their mask splits at the UV seam. The cutout atlas places the hair in the top two thirds and the brows below. The hair shader keeps the brow colour and alpha mask intact. It uses the median brightness of each source texture to preserve light and dark strands across the six shades.
 
 ## Gestures and seats
 
@@ -53,7 +53,7 @@ The seated postures use `Idle_sitting`, `Action_sit_down` and `Action_stand_up_f
 
 ![The character creator showing the third character wearing the first character’s field jacket](views/character-creator.jpg)
 
-The creator uses the same rig for preview and play. The first 24 appearance IDs preserve each original character and its six fabric choices. Three more blocks of 24 select the other outfits in cyclic order. The room transmits one bounded integer for each of the 96 looks.
+The creator uses the same rig for preview and play. The first 24 appearance IDs preserve each original character and its six fabric choices. Three more blocks of 24 select the other outfits in cyclic order. These 96 combinations keep the original hair colour. Each of the five additional hair colours repeats those 96 combinations. The room transmits one integer from 0 to 575.
 
 Only full models carry all seven animation clips. If the selected character’s full model fails to load, the game borrows another full rig and can display the selected character’s distant mesh while it retries. It saves the selection only when the player presses Play.
 
@@ -61,6 +61,6 @@ For a mixed outfit, the head, eyes, hair and skin texture come from the chosen c
 
 ## Verification
 
-Run `npm run creator` against a running dev server for profile and invite checks. Run `node --test test/actor-contacts.test.js test/appearance.test.js test/student-rig.test.js test/pose.test.js test/motion.test.js test/campus-routes.test.js`. The offline tests use the compressed assets to check pose preservation across detail changes, joint coverage, loop closure, sole placement after skinning, scooter contacts, braking, pivots and campus routes.
+Run `npm run creator` against a running dev server for outfit and hair controls, saved profiles, interrupted downloads and private invites. Run `node --test test/actor-contacts.test.js test/appearance.test.js test/student-rig.test.js test/pose.test.js test/motion.test.js test/campus-routes.test.js`. The offline tests use the compressed assets to check pose preservation across detail changes, joint coverage, loop closure, sole placement after skinning, scooter contacts, braking, pivots and campus routes.
 
 Blender contact sheets were checked from the front, side and rear after decoding the packed game meshes. A separate check sampled twelve phases of the walk on all eight skins. The lowest vertex was between −4 and +14 mm from the floor before inverse kinematics. This sample covers the flat walk cycle. Small errors remain possible during blends or on steps. Ground adaptation samples the walking surface at each ball of the foot and ignores level changes over 19 cm.

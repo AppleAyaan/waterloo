@@ -10,6 +10,31 @@ import { outerwear } from "./appearance.js";
 // skin atlas. Sleeves end at different heights, so keep the arms, hands
 // and collar with the garment but sample them from the wearer's skin map.
 const prepared = new WeakSet();
+// Simplifying the ponytail cap and scalp separately leaves the edges of
+// the coarse triangles crossing each other. Give the cap about 5 mm of
+// clearance, tapering to zero at the tie and nape. Brows share this mesh.
+export function fitPonytail(geometry) {
+  if (prepared.has(geometry)) return;
+  prepared.add(geometry);
+  const { position, uv } = geometry.attributes;
+  for (let i = 0; i < position.count; i++) {
+    if (uv.getY(i) >= 2 / 3) continue;
+    const x = position.getX(i),
+      y = position.getY(i),
+      z = position.getZ(i);
+    const extra =
+      0.072 *
+      MathUtils.smoothstep(y, 0.69, 0.734) *
+      MathUtils.smoothstep(z, -0.155, -0.113);
+    position.setXYZ(
+      i,
+      x * (1 + extra),
+      y + (y - 0.752) * extra,
+      z + (z + 0.012) * extra,
+    );
+  }
+}
+
 export function fitCollar(geometry, style) {
   // Give the rear collar room for the neck when the head turns. Apply
   // once per loaded mesh before any shared views or combinations are made.

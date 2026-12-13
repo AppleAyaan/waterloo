@@ -68,7 +68,15 @@ import { prepare, PI, signs, textures } from "./build";
 import { outdoors, forest } from "./grounds";
 import { human, crowd } from "./people";
 import { Player, delta, clamp, damp } from "./motion";
-import { places, entries, byId, distance, scooters, arrival } from "./places";
+import {
+  places,
+  entries,
+  byId,
+  distance,
+  scooters,
+  arrival,
+  firstArrival,
+} from "./places";
 import { geese } from "./geese";
 import { maps } from "./map";
 import { room } from "./inside";
@@ -1357,7 +1365,7 @@ async function init() {
       $("progress").style.setProperty("--p", ++done * 17 + 12 + "%");
       return o;
     });
-  const spawn = { x: 265, z: -109.05 };
+  const spawn = firstArrival();
   const profile = savedProfile();
   p.appearance = profile.look;
   const [geo, campus, rig, ...trees] = await Promise.all([
@@ -1467,13 +1475,8 @@ async function init() {
     campus.cache?.previewPlace,
   );
   setScene(null);
-  const scatter = Math.random() * PI * 2,
-    reach = 3 * Math.sqrt(Math.random());
-  // Keep the first Lime straight ahead from every multiplayer spawn point.
-  const x = spawn.x + Math.sin(scatter) * reach,
-    z = spawn.z + Math.cos(scatter) * reach;
-  yaw = Math.atan2(x - scooters[0].x, z - scooters[0].z);
-  p.place(x, z, yaw + PI);
+  yaw = spawn.yaw;
+  p.place(spawn.x, spawn.z, yaw + PI);
   active.walls.resolve(p, 0.31);
   controls();
   hud();

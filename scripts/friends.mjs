@@ -29,6 +29,8 @@ try {
       await page.getByLabel("Character 2", { exact: true }).click();
       await page.locator("#outfit").selectOption({ label: "Button-down" });
       await page.getByLabel("Olive", { exact: true }).click();
+      await page.getByRole("button", { name: "Hair colour" }).click();
+      await page.getByRole("button", { name: "Honey" }).click();
     }
     await startGame(page, touch ? "Sam" : "Alex");
     return page;
@@ -85,7 +87,7 @@ try {
         });
         return parts === 3;
       },
-      appearance(1, 2, 5),
+      appearance(1, 2, 5, 3),
       { timeout: 7000 },
     );
   }

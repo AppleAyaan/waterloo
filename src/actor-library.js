@@ -1,20 +1,32 @@
 import { Color, SkinnedMesh } from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
-import { actorId, actors, dyes, fabrics, outfitId } from "./appearance.js";
-import { fitCollar, fitOutfit } from "./wardrobe.js";
+import {
+  actorId,
+  actors,
+  dyes,
+  fabrics,
+  hairColours,
+  hairId,
+  naturalHair,
+  outfitId,
+} from "./appearance.js";
+import { fitCollar, fitOutfit, fitPonytail } from "./wardrobe.js";
 
-// Preserve the lightness of seams, contact shadows and fold highlights
-// from each clothing scan. Never tint eyes, skin, hair, denim or footwear.
 const finishes = new WeakMap();
-function fabric(material, index) {
+function finish(material, index, apply, source) {
   if (!index) return material;
   if (!finishes.has(material)) finishes.set(material, []);
   const swatches = finishes.get(material);
   if (swatches[index]) return swatches[index];
-  // Staff uniform swatches are local to their station. Keep the saved
-  // and networked profile palette independent of any scripted outfits.
-  const dye = new Color(typeof index === "string" ? index : fabrics[index][1]);
   const tinted = material.clone();
+  apply(tinted, index, source);
+  swatches[index] = tinted;
+  return tinted;
+}
+
+// Preserve the lightness of seams, contact shadows and fold highlights.
+function fabric(tinted, index) {
+  const dye = new Color(typeof index === "string" ? index : fabrics[index][1]);
   tinted.customProgramCacheKey = () => "dyed-outerwear";
   tinted.onBeforeCompile = (shader) => {
     shader.uniforms.coatTone = { value: dye };
@@ -34,8 +46,44 @@ function fabric(material, index) {
       diffuseColor.rgb=mix(diffuseColor.rgb,cloth,clamp(clothMask,0.,1.)*.936);`,
       );
   };
-  swatches[index] = tinted;
-  return tinted;
+}
+// The curl mesh uses intersecting, double-sided strips. Light both sides
+// from the crown's ellipsoid instead of exposing dark bands on the backs
+// of strips. Use the shared normalized head space before skinning.
+function curlNormals(shader) {
+  shader.vertexShader = shader.vertexShader.replace(
+    "#include <beginnormal_vertex>",
+    `#include <beginnormal_vertex>
+    if (uv.y < 2.0 / 3.0)
+      objectNormal = normalize((position - vec3(0., .762, -.024)) * vec3(1.47, 1., 1.));`,
+  );
+  shader.fragmentShader = shader.fragmentShader.replace(
+    "#include <normal_fragment_begin>",
+    `#include <normal_fragment_begin>
+    if (vMapUv.y < 2.0 / 3.0) normal *= faceDirection;`,
+  );
+}
+function hair(tinted, index, { median, curls }) {
+  const tint = new Color(hairColours[index][1]);
+  tinted.customProgramCacheKey = () => (curls ? "dyed-curls" : "dyed-hair");
+  tinted.onBeforeCompile = (shader) => {
+    if (curls) curlNormals(shader);
+    shader.uniforms.hairTint = { value: tint };
+    shader.uniforms.hairLight = { value: median };
+    // The lower third of the cutout texture contains only the brows.
+    // Recolour in linear space before lighting and preserve the alpha mask.
+    shader.fragmentShader =
+      "uniform vec3 hairTint;\nuniform float hairLight;\n" +
+      shader.fragmentShader.replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+      if (vMapUv.y < 2.0 / 3.0) {
+        float lightness = dot(vec3(.2126,.7152,.0722), diffuseColor.rgb);
+        float strand = sqrt(max(lightness / hairLight, 0.0));
+        diffuseColor.rgb = hairTint * clamp(strand, .12, 2.3);
+      }`,
+      );
+  };
 }
 function parts(scene) {
   const meshes = [];
@@ -73,6 +121,7 @@ export function actorLibrary(local, original, load, phone = false) {
     register;
   const originals = parts(local.scene);
   const meshCache = new WeakMap();
+  const hairSource = new WeakMap();
   function accept(id, root) {
     const skins = parts(root);
     const joints = originals[0].skeleton.bones;
@@ -83,7 +132,17 @@ export function actorLibrary(local, original, load, phone = false) {
         joints.some((b, i) => bones[i].name !== b.name)
       )
         throw Error("Incompatible actor skeleton " + id);
-      fitCollar(mesh.geometry, id >> 1);
+      if (mesh.geometry.hasAttribute("_cloth")) {
+        fitCollar(mesh.geometry, id >> 1);
+      } else {
+        const hair = naturalHair[id >> 1];
+        hairSource.set(mesh, hair);
+        if (hair.ponytail && id & 1) fitPonytail(mesh.geometry);
+        if (hair.curls) {
+          mesh.material.roughness = 0.82;
+          mesh.material.onBeforeCompile = curlNormals;
+        }
+      }
     }
     ready.set(id, skins);
   }
@@ -149,15 +208,14 @@ export function actorLibrary(local, original, load, phone = false) {
     const parent = cloned[0].parent;
     for (const mesh of cloned) mesh.removeFromParent();
     let current = null,
-      colour,
+      lastStyle,
       high = near,
       views = [];
     function detail(range, style = look) {
-      const value = uniform ?? style % dyes;
       high = range < (phone ? 8 : 14) + (high ? 3 : 0);
       const target = surfaces(style, high);
-      if (target === current && colour === value) return;
-      colour = value;
+      if (target === current && lastStyle === style) return;
+      lastStyle = style;
       current = target;
       // Cache only the bindings for a live rig. Geometry and materials
       // remain shared even when every pedestrian has a different outfit.
@@ -176,9 +234,17 @@ export function actorLibrary(local, original, load, phone = false) {
           mesh.castShadow = mesh.receiveShadow = true;
           cache.set(skeleton, mesh);
         }
-        mesh.material = source.geometry.hasAttribute("_cloth")
-          ? fabric(source.material, value)
-          : source.material;
+        const m = source.material;
+        if (source.geometry.hasAttribute("_cloth"))
+          mesh.material = finish(m, uniform ?? style % dyes, fabric);
+        else if (hairSource.has(source))
+          mesh.material = finish(
+            m,
+            hairId(style),
+            hair,
+            hairSource.get(source),
+          );
+        else mesh.material = m;
         parent.add(mesh);
         return mesh;
       });

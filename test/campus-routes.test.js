@@ -6,7 +6,7 @@ import { indexRoutes } from "../scripts/route-geometry.js";
 import { walks } from "../scripts/walk-routes.js";
 import { openings } from "../src/openings.js";
 import { Player } from "../src/motion.js";
-import { arrival, byId } from "../src/places.js";
+import { arrival, byId, firstArrival, scooters } from "../src/places.js";
 import { walkBothWays } from "./walk.js";
 
 const { world, doors } = await offlineWorld({ withBuildings: ["MC", "SLC"] });
@@ -38,6 +38,29 @@ test("The Davis Library window graphics leave both doors clear", () => {
     for (const v of [-0.65, 0, 0.65])
       for (const h of [0.28, 1.65])
         clear(["DC 01"], [x + v, h, -106.3], [x + v, h, -105.84]);
+});
+test("New players start in full view and can walk straight to the first Lime", () => {
+  for (const area of [0, 0.25, 0.75, 1]) {
+    for (let i = 0; i < 64; i++) {
+      const { x, z, yaw } = firstArrival(i / 64, area);
+      const at = (d) => ({
+        x: x + Math.sin(yaw) * d,
+        z: z + Math.cos(yaw) * d,
+      });
+      for (let d = 0; d < 5.55; d += 0.1)
+        assert.ok(
+          !world.walls.resolve(at(d), 0.18, true),
+          "Camera at " + [x, z, d],
+        );
+      const length = Math.hypot(x - scooters[0].x, z - scooters[0].z);
+      for (let d = 0; d < length - 2; d += 0.1)
+        assert.ok(!world.walls.blocked(at(-d), 0.31), "Walk from " + [x, z, d]);
+      const end = at(-length);
+      assert.ok(
+        Math.hypot(end.x - scooters[0].x, end.z - scooters[0].z) < 0.001,
+      );
+    }
+  }
 });
 test("Map arrival at the Bike Centre leaves the entrance out of reach", () => {
   const a = world.actions.find(

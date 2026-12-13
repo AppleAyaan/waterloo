@@ -107,11 +107,34 @@ body.choosing #hud {
 #start .portraits button:hover {
   filter: brightness(1.12);
 }
+#start .palette {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 3vw, 24px);
+  margin: -6px 0 10px;
+}
+#start .palette button {
+  height: 32px;
+  background: none;
+  border-radius: 0;
+  color: #adb9c1;
+  border-bottom: 2px solid transparent;
+}
+#start .palette button[aria-pressed="true"] {
+  color: white;
+  border-color: var(--gold);
+}
+#start .palette button:hover {
+  color: var(--gold);
+}
+#start .palette output {
+  margin-left: auto;
+}
 #start .swatches button {
   width: min(14%, 48px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--fabric);
+  background: var(--swatch);
   box-shadow: inset 0 0 0 1px #ffffff40;
 }
 #start .swatches button:hover {
@@ -294,6 +317,12 @@ body.choosing #hud {
   #start .outfits + fieldset {
     margin-top: calc(var(--gap) * 0.6);
   }
+  #start .palette {
+    margin: -3px 0 7px;
+  }
+  #start .palette button {
+    height: 25px;
+  }
   #start .actions {
     margin-top: 16px;
   }
@@ -324,6 +353,12 @@ body.choosing #hud {
   }
   #start .actions {
     margin-top: 12px;
+  }
+  #start .palette {
+    margin: -6px 0 6px;
+  }
+  #start .outfits + fieldset {
+    margin-top: 6px;
   }
   #start .outfits {
     grid-template-columns: 1fr 36px minmax(98px, 40%) 36px;

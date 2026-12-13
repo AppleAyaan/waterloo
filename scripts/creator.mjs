@@ -2,7 +2,13 @@
 // Watch the real session requests so this check works against built assets.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { actors, appearance, fabrics, outerwear } from "../src/appearance.js";
+import {
+  actors,
+  appearance,
+  fabrics,
+  hairColours,
+  outerwear,
+} from "../src/appearance.js";
 
 const browser = await chromium.launch({
   channel: process.env.CHROME_CHANNEL || "chrome",
@@ -39,6 +45,27 @@ try {
     .locator(".portraits canvas:visible")
     .nth(actors.length - 1)
     .waitFor();
+  // A hidden avatar paints just the pale studio backdrop into every tile.
+  const portraits = await page
+    .locator(".portraits canvas")
+    .evaluateAll((tiles) =>
+      tiles.map((tile) => {
+        const pixels = tile
+          .getContext("2d")
+          .getImageData(0, 0, tile.width, tile.height).data;
+        let dark = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (pixels[i + 3] && pixels[i] + pixels[i + 1] + pixels[i + 2] < 360)
+            dark++;
+        }
+        return dark > tile.width * tile.height * 0.01;
+      }),
+    );
+  assert.deepEqual(
+    portraits,
+    actors.map(() => true),
+    "Empty character portrait",
+  );
   const current = () =>
     page.locator(".portraits [aria-pressed=true]").getAttribute("aria-label");
   const before = await current();
@@ -77,6 +104,16 @@ try {
   await button("Character 3").tap();
   await outfit.selectOption({ label: "Field jacket" });
   await button("Denim").tap();
+  await button("Hair colour").tap();
+  assert.equal(await button("Close-up").getAttribute("aria-pressed"), "true");
+  for (const [label] of hairColours) {
+    await button(label).tap();
+    assert.equal(await button(label).getAttribute("aria-pressed"), "true");
+  }
+  await button("Copper").tap();
+  await button("Outfit colour").tap();
+  assert.equal(await button("Close-up").getAttribute("aria-pressed"), "false");
+  assert.equal(await button("Denim").getAttribute("aria-pressed"), "true");
   assert.deepEqual(sessions, []);
   await play.tap();
   await page
@@ -86,7 +123,7 @@ try {
   assert.equal(sessions.length, 1);
   assert.equal(sessions[0].get("name"), "Zoë Park");
   assert.equal(sessions[0].get("room"), room);
-  const look = appearance(2, 0, 4);
+  const look = appearance(2, 0, 4, 2);
   assert.equal(
     await page.evaluate(() => Number(localStorage.getItem("playerLook"))),
     look,
@@ -114,6 +151,8 @@ try {
   assert.equal(await current(), "Character 3");
   assert.equal(await outfit.inputValue(), "Field jacket");
   assert.equal(await button("Denim").getAttribute("aria-pressed"), "true");
+  await button("Hair colour").tap();
+  assert.equal(await button("Copper").getAttribute("aria-pressed"), "true");
   assert.equal(sessions.length, 1);
   assert.deepEqual(errors, []);
   console.log(

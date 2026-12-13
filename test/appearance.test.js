@@ -11,6 +11,8 @@ import {
   outfitId,
   actors,
   dyes,
+  hairColours,
+  hairId,
   outerwear,
   randomLook,
   crowdLooks,
@@ -23,22 +25,29 @@ import { groundY, Player } from "../src/motion.js";
 import { studentPose } from "../src/pose.js";
 import { pedestrianPaths } from "../src/pedestrian-paths.js";
 import { offlineWorld } from "../scripts/offline-world.mjs";
-test("Every outfit and dye round trips and the original profile IDs keep their clothes", () => {
+test("Every outfit, dye and hair colour round trips without changing existing profiles", () => {
   const ids = new Set();
   for (const i of actors.keys()) {
     for (const j of outerwear.keys()) {
       for (let dye = 0; dye < dyes; dye++) {
-        const look = appearance(i, j, dye);
-        assert.ok(validLook(look));
-        assert.equal(actorId(look), i);
-        assert.equal(outfitId(look), j);
-        assert.equal(look % dyes, dye);
-        if (i === j) assert.equal(look, i * 6 + dye);
-        ids.add(look);
+        for (const hair of hairColours.keys()) {
+          const look = appearance(i, j, dye, hair);
+          assert.ok(validLook(look));
+          assert.equal(actorId(look), i);
+          assert.equal(outfitId(look), j);
+          assert.equal(look % dyes, dye);
+          assert.equal(hairId(look), hair);
+          if (!hair) {
+            assert.equal(look, appearance(i, j, dye));
+            assert.equal(look, ((j - i + 4) % 4) * 24 + i * 6 + dye);
+          }
+          ids.add(look);
+        }
       }
     }
   }
-  assert.equal(ids.size, 96);
+  assert.equal(ids.size, 576);
+  assert.equal(ids.size, lookCount);
 });
 test("Shuffle changes actor, travel keeps the look, and the room cannot pick an external asset", () => {
   const p = new Player();
@@ -293,6 +302,16 @@ test("Every mixed outfit keeps the wearer's skin, hair and eyes with a closed ne
         assert.equal(reused.material, face.material);
         assert.equal(dyed.geometry, clothes.geometry);
         assert.notEqual(dyed.material, outfit.material);
+        const shirt = dyed.material,
+          originalHair = hair.material;
+        body.detail(range, appearance(i, j, 1, 3));
+        const [sameFace, sameShirt, newHair] = meshes(body.scene);
+        assert.equal(sameFace.material, face.material);
+        assert.equal(sameShirt.material, shirt);
+        assert.notEqual(newHair.material, originalHair);
+        assert.equal(newHair.geometry, hair.geometry);
+        body.detail(range, style);
+        assert.equal(hair.material, originalHair);
       }
     }
 });
