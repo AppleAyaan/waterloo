@@ -20,6 +20,7 @@ import { e2Ground, e2Grade, joinEngineering } from "./e2-grade.js";
 import { physicsYard } from "./physics-court.js";
 import { physicsGround, physicsGrade, joinPhysics } from "./physics-grade.js";
 import { universityLane } from "./plaza-approach";
+import { villageBank } from "./west-ring-grade.js";
 import { northCut, northGrade, northTerrain } from "./north-grade.js";
 import { courtAtHealth, northPath, northLighting, northArc } from "./north-ring.js";
 import { terminalLot, terminalLight } from "./terminal-parking.js";
@@ -494,6 +495,7 @@ export function outdoors(data) {
       joinWright(joinUniversity(joinPhysics(joinEngineering(scienceCut(eastCut)))), joinSouthPark(southCut)),
       basementCut,
       hallmanCut,
+      villageBank.cut,
       northCut,
       apronCut,
       shore,

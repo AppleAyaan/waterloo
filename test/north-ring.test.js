@@ -610,3 +610,64 @@ test("The Laurel fork, diagonal crosswalk, inner sidewalk, COM and gate openings
   ])
     check(x, z, m);
 });
+
+test("From the SLC and PAC crossing to the Village road both traffic lanes stay on the curved asphalt", () => {
+  const road = ringRoad(),
+    start = road.locate(-74.34, -43.7).s,
+    end = road.locate(-221.88, -293.87).s;
+  assert.ok(end - start > 306 && end - start < 316);
+  for (let s = start + 0.46; s < end - 0.03; s += 1.64) {
+    const { x, z, tx, tz } = road.point(s);
+    for (const side of [-1, 1]) {
+      const d = laneOffset * side,
+        e = (laneOffset + 1.175) * side;
+      drive(x + tz * d, z - tx * d, Math.atan2(tx, tz));
+      check(x + tz * e, z - tx * e);
+    }
+  }
+});
+
+test("The Village berm, PAC crossing, SLC landing and Strauss Lake bridge connect in both directions", () => {
+  for (const route of [
+    [
+      [-232.5, -289.43],
+      [-233.92, -282.65],
+      [-243.23, -282.85],
+      [-243.39, -237],
+      [-243.48, -222.54],
+      [-236.17, -202.21],
+      [-215.78, -178.1],
+    ],
+    [
+      [-207.51, -170.1],
+      [-194.36, -153.81],
+      [-189.38, -158.74],
+      [-185.17, -163.1],
+      [-176.74, -159.74],
+      [-170.69, -154.88],
+    ],
+    [
+      [-98.58, -37.17],
+      [-99.39, -45.19],
+      [-98.66, -56.11],
+      [-93.91, -63.66],
+      [-89.64, -67.64],
+      [-83.05, -74.24],
+    ],
+    [
+      [-198.25, -179.36],
+      [-192.9, -182.54],
+      [-182.71, -187.6],
+      [-167.13, -196.9],
+    ],
+  ])
+    walkBothWays(world.walls, route, groundY(...route[0]));
+  assert.ok(groundY(-243.38, -237) > 0.77);
+  assert.ok(groundY(-240.03, -199.53) < -0.126);
+  check(-232.14, -288.63);
+  check(-238.5, -282.41, "court");
+  check(-243.38, -237.136, "path");
+  check(-189.38, -158.74);
+  check(-98.44, -51.31, "path");
+  check(-86.04, -71.29, "court");
+});
