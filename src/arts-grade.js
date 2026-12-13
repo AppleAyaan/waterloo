@@ -268,5 +268,5 @@ export function artsGround(b, t, data) {
     [-17.661, 428.149, 7.118, 0.199],
     [-13.431, 432.732, 5.376, 0.343],
   ])
-    data.trees.push([x, z, 1, size, angle]);
+    data.trees.push([x, z, 1, size / 10, angle]);
 }
