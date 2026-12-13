@@ -10,13 +10,25 @@ def lights():
         for z in [189.352, 192.268]:
             yield 55.146, y + 1.967, z, 5.188, .536, .693
         if n >= 5:
-            ceiling = (levels[n + 1] if n < 9 else 34.564) - .307
-            for x in [50.149, 55.719, 60.458, 65.047, 70.061, 75.298]:
-                for z in [176.267, 180.304, 184.341, 187.395, 190.099, 192.776, 195.166, 197.85, 200.516, 203.166]:
-                    if x < 56.42 and 187.5 < z < 194 or 69.62 < x < 74.724 and 186 < z < 194 or 56 < x < 67.7 and 177 < z < 185: continue
-                    yield x, ceiling - .239, z, 8.624, .171, 1.28
-            for z in [189.2, 192.236, 195.165, 199.06, 203.131]:
-                yield 57.398, ceiling - .257, z, 5.162, .203, .866
+            # Paired tile fixtures with their centres on the visible grid.
+            ceiling = y + (2.926 if n == 5 else 2.659)
+            def slot(i,j,power):
+                return i*.6096, ceiling-.173, j*.6096, power, .205, 1.156
+            for j in [286.5,335.5]:
+                for i in range(79,125,3): yield slot(i,j,5.834)
+            for i in [77.5,126.5]:
+                for j in range(288,334,3): yield slot(i,j,5.834)
+            for j in [289.5,332.5]:
+                for i in range(82,122,3): yield slot(i,j,4.715)
+            for i in [80.5,123.5]:
+                for j in range(291,331,3): yield slot(i,j,4.715)
+            for x in [55.719,60.458,65.047,70.061]:
+                for z in [180.304,184.341,187.395,190.099,192.776,195.166,197.85,200.516]:
+                    if x<56.42 and 187.5<z<194 or x>69.62 and 186<z<194 or 56<x<67.7 and z<185: continue
+                    if n==9 and x==60.458 and z==187.395: continue
+                    yield slot(round(x/.6096),int(z/.6096)+.5,8.411)
+            for z in [189.2,192.236,195.165,199.06,201.652]:
+                yield slot(94.5,round(z/.6096),5.971)
             if n == 5:
                 # Devitt's pendant sits under the dropped ceiling.
                 yield 59.532, y + 2.495, 183.819, 8.895, .234, 1.326

@@ -1,6 +1,7 @@
 // Dana Porter 03. The Library's room photographs show one arrangement of
 // loose tables. Chairs, collisions and the reachable aisles share this plan.
 import { levels } from "./library-floor.js";
+import { readingSeatNear } from "./porter-reading.js";
 import { studySeatNear } from "./porter-studies.js";
 import { axes } from "./plan.js";
 
@@ -152,7 +153,8 @@ for (const [x, z, a, ax, az] of [
 export const porterSeats = seats;
 const aisleSeats = seats.filter((s) => s.approach);
 export function porterSeatNear(x, z, y) {
-  if (y >= levels[6] - 0.4) return studySeatNear(x, z, y);
+  if (y >= levels[6] - 0.4)
+    return studySeatNear(x, z, y) ?? readingSeatNear(x, z, y);
   if (x < 67 || x > 86.4 || z < 165 || z > 201 || Math.abs(y - floor) > 0.41)
     return;
   let best,

@@ -5,6 +5,7 @@ import { offlineWorld } from "../scripts/offline-world.mjs";
 import { indexRoutes } from "../scripts/route-geometry.js";
 import { levels, journalDoors, libraryLocation } from "../src/library-floor.js";
 import { porterSeats, porterSeatNear } from "../src/porter-classes.js";
+import { reading } from "../src/porter-reading.js";
 import { roomSeats } from "../src/porter-studies.js";
 import { seatNear } from "../src/campus-seat.js";
 import { walkBothWays } from "./walk.js";
@@ -266,4 +267,66 @@ for (const [name, n, count, aisle] of [
       walkBothWays(walls, [...aisle, target.approach], y, doors);
     },
   );
+}
+
+// Floor guides distinguish opposing desks from single carrels. Each chair
+// has space for a reader. Only the aisle positions offer sit and stand.
+for (const [n, singles, groups, chairs] of [
+  [6, 53, 13, 110],
+  [7, 97, 0, 97],
+  [8, 97, 0, 97],
+  [9, 93, 0, 100],
+  [10, 15, 29, 131],
+]) {
+  test("The window places and aisle seats on DP " + n + " stay clear", () => {
+    const { desks, seats } = reading[n - 6];
+    assert.equal(desks.filter((d) => d.type === "carrel").length, singles);
+    assert.equal(desks.filter((d) => d.type === "group").length, groups);
+    assert.equal(seats.length, chairs);
+    const set = ["LIB", "LIB Plate " + n, "LIB Stacks " + n].map((k) =>
+      world.group.getObjectByName(k),
+    );
+    const up = new Vector3(0, 1, 0);
+    for (const s of seats) {
+      const eye = new Vector3(s.x, s.y + 0.014, s.z);
+      assert.ok(
+        !cast(set, new Raycaster(eye, up, 0.001, 1.214)),
+        s.id + " seat",
+      );
+      const gaze = new Vector3(Math.sin(s.angle), 0, Math.cos(s.angle));
+      assert.ok(
+        !cast(
+          set,
+          new Raycaster(eye.addScaledVector(up, 0.065), gaze, 0.08, 0.418),
+        ),
+        s.id + " knees",
+      );
+      if (!s.approach) continue;
+      const [x, z, y] = s.approach;
+      assert.equal(walls.blocked({ x, y, z }, 0.319), false, s.id + " aisle");
+      assert.equal(seatNear({ x, z, y }), s);
+      assert.ok(
+        !cast(
+          set,
+          new Raycaster(new Vector3(x, y + 0.017, z), up, 0.001, 1.851),
+        ),
+        s.id + " exit",
+      );
+    }
+    const station = seats.find(
+      (s) => s.z > 204.8 && Math.abs(s.x - 69.697) < 0.001,
+    );
+    const [x, z, y] = station.approach;
+    walkBothWays(
+      walls,
+      [
+        [57.455, 189.353],
+        [57.355, 202.95],
+        [x, 203.084],
+        [x, z],
+      ],
+      y,
+      doors,
+    );
+  });
 }

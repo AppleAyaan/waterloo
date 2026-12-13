@@ -1,10 +1,12 @@
+import { convectors, strips } from "./porter-reading-lights";
+import { furnishWindows } from "./porter-furniture";
 import { LatheGeometry, Vector2 } from "three";
 import { upperStudies } from "./porter-tower-rooms";
 import { serviceFront } from "./porter-fixed";
 import { PI, textures as t } from "./build";
 import { axes } from "./plan";
 import { range } from "./bookcase";
-import { partition, taskLight, armchair, studyChair } from "./student-room";
+import { partition, taskLight, studyChair } from "./student-room";
 import { levels, directory, reflectionDoor } from "./library-floor";
 const birch = 0xc48d5a,
   linen = 0xe7e5d7,
@@ -228,46 +230,12 @@ export function groupTable(b, x, z, a, seat = 0x364250) {
   b.walls.add(point(-0.221, 0), point(0.221, 0), 0.813, false);
   b.contact(x, z, 3.061, 2.951, 0.017, a);
 }
-function southCarrels(b) {
-  // Only the south side of 10 still has single carrels.
-  for (let k = 0; k < 17; k++)
-    carrel(b, 48.402 + k * 1.736, 204.625, PI, 0xc0a480);
-}
 export function tower(b, world, n, h) {
   // The limestone returns, paint and recessed sash belong to the LIB shell.
   // Below the lights the convector cabinet projects to the study desks.
   commons(b, n, h);
   const tenth = n === 10;
-  const blinds = [
-    [0.18, 0.18, 0.42, 0.34, 0.26, 0.14, 0.17, 0.16, 0.36, 0.43, 0.31, 0.29],
-    [0.23, 0.25, 0.21, 0.15, 0.26, 0.28, 0.31, 0.13, 0.16, 0.18, 0.21, 0.12],
-    [0.36, 0.28, 0.14, 0.21, 0.29, 0.37, 0.26, 0.26, 0.41, 0.13, 0.14, 0.19],
-    [0.12, 0.17, 0.18, 0.29, 0.33, 0.37, 0.35, 0.14, 0.19, 0.22, 0.31, 0.24],
-  ];
-  for (const [face, a] of [0, PI, -PI / 2, PI / 2].entries()) {
-    const { point } = axes(62.16, 189.62, a);
-    const piece = (u, y, v, w, H, d, c) => {
-      const [x, z] = point(u, v);
-      b.box(x, y, z, w, H, d, c, a);
-    };
-    piece(0, 0.053, 15.865, 31.55, 0.106, 0.157, 0x827c70);
-    piece(0, 0.369, 15.844, 31.55, 0.532, 0.219, 0xe5e5d7);
-    piece(0, 0.653, 15.828, 31.47, 0.047, 0.262, 0xd0cbbd);
-    piece(0, 0.668, 15.825, 31.4, 0.023, 0.092, 0x6d6762);
-    piece(0, 2.498, 15.942, 31.849, 0.123, 0.132, 0xded9cb);
-    for (const [j, drop] of blinds[face].entries()) {
-      const u = (j - 5.5) * 2.7432;
-      piece(u, 0.677, 15.829, 0.024, 0.013, 0.212, 0x9f968b);
-      // The group floor has part-lowered blinds in the window reveals.
-      if (tenth) {
-        for (const x of [u - 0.6858, u + 0.6858]) {
-          piece(x, 2.439 - drop / 2, 16.012, 0.427, drop, 0.012, 0xd8cebd);
-          piece(x, 2.437 - drop, 16.01, 0.431, 0.021, 0.021, 0x847b6f);
-        }
-      }
-    }
-    b.walls.add(point(-15.749, 15.789), point(15.749, 15.789), 0.059, false);
-  }
+  convectors(b, n);
   for (const [x, z, w, q] of [
     [52.629, 177.83, 3.641, 2],
     [49.995, 180.993, n === 6 ? 5.974 : 6.276, 4],
@@ -287,63 +255,8 @@ export function tower(b, world, n, h) {
   }
   b.box(51.329, 1.482, 178.574, 2.141, 2.957, 2.093, 0xc9bfab);
   b.walls.rect(51.329, 178.574, 2.149, 2.104);
-  southCarrels(b);
-  if (tenth) {
-    for (let j = 0; j < 9; j++)
-      groupTable(b, 50.346 + j * 2.915, 175.53, PI / 2, 0x7c394b);
-    for (let j = 0; j < 10; j++)
-      for (const x of [47.968, 76.352])
-        groupTable(b, x, 176.484 + j * 2.87, 0, 0x7c394b);
-  } else if (n === 6) {
-    for (const x of [49.443, 61.927, 74.832])
-      for (const d of [-1.087, 0, 1.087]) carrel(b, x + d * 1.137, 174.585, 0);
-    for (const x of [54.302, 57.441, 66.972, 70.491])
-      groupTable(b, x, 175.44, PI / 2);
-    for (const x of [48.096, 76.214])
-      for (const z of [179.741, 182.551, 197.107, 200.038])
-        groupTable(b, x, z, 0);
-    for (const z of [185.293, 186.698, 191.389, 192.842, 194.278])
-      carrel(b, 77.208, z, -PI / 2);
-    // Four chairs hug the windows and three back onto the well.
-    // Preserve the break in the row at the level-six side door.
-    for (const z of [187.284, 189.961, 191.106, 193.115]) {
-      armchair(b, 47.432, z, PI / 2, 0x4e626b);
-      b.walls.rect(47.432, z, 0.761, 0.764, false);
-    }
-    for (const z of [188.31, 189.551, 192.515]) {
-      armchair(b, 49.066, z, -PI / 2, 0x6e4946);
-      b.walls.rect(49.066, z, 0.768, 0.772, false);
-    }
-  } else {
-    for (let j = 0; j < 14; j++) carrel(b, 48.991 + 2.011 * j, 174.611, 0);
-    for (let k = 0; k < 13; k++) {
-      const z = 176.951 + k * 2.097;
-      if (n !== 9 || z < 186.378 || z > 193.253) carrel(b, 47.116, z, PI / 2);
-      carrel(b, 77.184, z, -PI / 2);
-    }
-    if (n === 9) {
-      for (let k = 0; k < 4; k++) {
-        const z = 188.152 + k * 1.093;
-        armchair(b, 47.197, z, PI / 2, 0x515451);
-        armchair(b, 49.001, z, -PI / 2, 0x3b5b75);
-        b.walls.add([47.116, z], [49.127, z], 0.386, false);
-      }
-    }
-  }
-  for (const x of [50.149, 55.719, 60.458, 65.047, 70.061, 75.298]) {
-    for (const z of [
-      176.267, 180.304, 184.341, 187.395, 190.099, 192.776, 195.166, 197.85,
-      200.516, 203.166,
-    ]) {
-      if (
-        (x < 56.42 && z > 187.5 && z < 194) ||
-        (x > 69.62 && x < 74.724 && z > 186 && z < 194) ||
-        (x > 56 && x < 67.7 && z > 177 && z < 185)
-      )
-        continue;
-      taskLight(b, x, h - 0.097, z, 2.272);
-    }
-  }
+  furnishWindows(b, n);
+  strips(b, n, h);
   b.sign(
     56.468,
     2.497,
@@ -358,8 +271,6 @@ export function tower(b, world, n, h) {
         : "Quiet study",
     "#30416c",
   );
-  for (const z of [189.2, 192.236, 195.165, 199.06, 203.131])
-    taskLight(b, 57.398, h - 0.097, z, 1.693, PI / 2);
   const shelfTag = n === 6 ? 0.687 : 1.55;
   b.box(58.687, shelfTag, 188.074, 0.019, 0.125, 0.526, 0x463e34);
   b.sign(

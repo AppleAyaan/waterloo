@@ -180,6 +180,16 @@ function road(b, p, t) {
       dz = v - z,
       len = Math.hypot(dx, dz);
     if (len < 0.08) continue;
+    // E5 forecourt. The north branch has a curved mouth at the cycle
+    // pad. The south branch splits around the bank, below and above.
+    if (
+      (t === "footway" &&
+        ((p[0][0] === 362.52 && p[0][1] === -32.34) ||
+          (p[0][0] === 348.76 && p[0][1] === -32.13 &&
+            (i === 1 || p[1][0] === 357.46)))) ||
+      (t === "steps" && p[0][0] === 350.88 && p[0][1] === -32.17)
+    )
+      continue;
     if (
       Math.abs(mz + 31.66) < 1.3 &&
       mx > 295 &&

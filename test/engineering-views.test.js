@@ -244,9 +244,9 @@ test("Woodbridge atrium, upper gallery windows, piano return and E6 bridge", () 
 
 test("E5 retaining cuts close the stair cheek and the south end of the turf bank", () => {
   for (const [x, a, b, height] of [
-    [353, -39, -38.4, 2.51],
-    [355.5, -39, -36.5, 3.86],
-    [361.9, -39, -36.5, 5.76],
+    [353, -37.91, -37.12, 2.51],
+    [356.3, -37.021, -35.08, 3.86],
+    [361.9, -37.14, -35.083, 5.76],
     [358.1, 18.7, 16.8, 2.44],
     [359.8, 18.7, 16.8, 3.51],
   ]) {

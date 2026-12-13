@@ -43,7 +43,10 @@ export function installLibrary(world) {
   for (let n = 1; n <= 10; n++) {
     const y = levels[n],
       next = levels[n + 1] ?? 34.564;
-    const h = n === 3 ? 3.356 : next - y - 0.307;
+    // The acoustic tile follows the head of the windows over the
+    // individual desks. The red canopy on 06 sits under a higher grid.
+    const h =
+      n === 3 ? 3.356 : n === 6 ? 2.926 : n >= 7 ? 2.659 : next - y - 0.307;
     const layer = walls.between(y - 1.456, next - 1.46);
     make(
       "Plate " + n,

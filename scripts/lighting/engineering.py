@@ -220,14 +220,37 @@ def lights():
     for u in [64, 132, 197, 251]:
         for v in [98, 169, 231, 299, 367, 432, 508]:
             yield emitter(u, 7.02, v, 18.521, .163, 1.574)
-    for u in [51, 83, 131, 188, 248, 311, 361, 416]:
+    for u in [131, 188, 248, 311, 361]:
         for v in [575, 654]:
             yield emitter(u, 7.248, v, 9.447, .276, 1.239)
-    for v in [710, 768, 835, 909, 976, 1028]:
-        yield emitter(352, 7.229, v)
-    for v in [745, 799, 871, 948]:
-        for u in [78, 156, 222, 297]:
-            yield emitter(u, 7.231, v, 8.93, .242)
+    for u in [43.1, 82.86]:
+        for v in [562.4, 596.2, 630.4, 665.2]:
+            yield emitter(u, 7.239, v, 4.796, .257, 1.053)
+    for v in [571, 618, 665]:
+        yield emitter(414, 7.283, v, 8.15, .261, 1.12)
+    # South corridor and Commons. Their suspended pendants run along
+    # the X direction on sheet 02, where the old bays used cross strips.
+    def commons(x, z, power=8.41, h=2.822):
+        return emitter(436-z/.0755468, levels[1]+h, 687+x/.07315,
+                       power, .268, 1.255)
+    for z in [13.471, 16.844, 20.09, 23.61, 26.137, 28.483]:
+        for x in [9.46, 13.05, 16.63, 20.215]:
+            yield commons(x, z)
+    for z in [8.682, 11.522]:
+        for x in [16.394, 20.454]:
+            yield commons(x, z)
+    for z in [1.724, 3.922]:
+        for x in [2.657, 7.024, 10.515, 21.824, 24.66, 27.98]:
+            yield commons(x, z, 7.5 if x == 2.657 else 5.31)
+    for x in [2.67, 6.604, 10.511, 14.449, 18.372, 22.289, 26.201]:
+        yield commons(x, 6.384, 8.46)
+    for z in [24.078, 27.841]:
+        yield commons(5.99, z, 8.24)
+        yield commons(2.12, z, 7.39)
+    yield commons(9.994, 9.997)
+    for z in [16.82, 19.8, 22.478, 25.711, 28.458]:
+        for x in [24.845, 28.11]:
+            yield commons(x, z, 8.81, 3.13)
     # E5 level 3. Fixtures split around the two deep transverse beams.
     # Bring the diffuse centre below each projector case and the tile.
     def mme(x, z, power=8.31):

@@ -61,7 +61,7 @@ export const places = [
   [
     "E5",
     "Engineering 5",
-    ...station(68, 591),
+    ...station(67.38, 619.76),
     -Math.PI / 2 + rotation,
     "E5 · Design Centre overlook",
   ],
@@ -137,7 +137,7 @@ byId.RCH.walkIn = couttsPoint(-3.63, 10.042);
 byId.RCH.walkHeight = couttsFloors[2];
 byId.E6.walkIn = e6Point(386, 244);
 byId.E6.walkHeight = e6Levels[0];
-byId.E5.walkIn = station(144, 591);
+byId.E5.walkIn = station(144, 619.76);
 byId.E5.walkHeight = levels[1];
 byId.PSE.walkIn = station(552, 208);
 byId.PSE.walkHeight = levels[0];

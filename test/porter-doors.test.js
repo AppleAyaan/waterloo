@@ -10,6 +10,8 @@ import {
   stairEntries,
   towerStudyDoors,
 } from "../src/library-floor.js";
+import { reading } from "../src/porter-reading.js";
+import { axes } from "../src/plan.js";
 import { walkBothWays } from "./walk.js";
 
 const { world, doors, textures } = await offlineWorld({
@@ -217,4 +219,32 @@ test("Room 702's door opens from the seventh floor cross-aisle", () => {
     assert.ok(
       world.walls.blocked({ x: 68.706, y: levels[n], z: 188.169 }, 0.18),
     );
+});
+
+// Actual seated eye to a window on each elevation. Include the desk side
+// cheeks, runners, room walls and shelving in the ray.
+test("A seated reader can see the campus on all four sides of each public tower floor", () => {
+  for (const [n, chairs] of [
+    [6, [12, 104, 38, 82]],
+    [7, [12, 82, 40, 84]],
+    [8, [12, 82, 40, 84]],
+    [9, [12, 74, 40, 76]],
+    [10, [11, 89, 33, 86]],
+  ]) {
+    for (const [i, index] of chairs.entries()) {
+      const seat = reading[n - 6].seats[index];
+      assert.ok(seat.approach);
+      const { point, local } = axes(62.16, 189.62, (i * Math.PI) / 2);
+      const [u] = local(seat.x, seat.z);
+      const [x, z] = point((Math.floor(u / 1.3716) + 0.5) * 1.3716, 16.13);
+      const direction = new Vector3(x - seat.x, 0, z - seat.z);
+      const distance = direction.length();
+      through(
+        [seat.x, levels[n] + 1.239, seat.z],
+        direction.normalize().toArray(),
+        distance + 0.57,
+        ["Porter clear lights"],
+      );
+    }
+  }
 });

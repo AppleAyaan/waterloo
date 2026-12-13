@@ -1,3 +1,4 @@
+import { designGear } from "./design-gear";
 import { designTeaching } from "./design-teach";
 import { drape } from "./paving";
 import { landing } from "./laurel-trail.js";
@@ -18,6 +19,8 @@ import {
   rise,
   returnRise,
   flights,
+  stairCount,
+  atFlight,
   north,
   south,
   stairs,
@@ -295,6 +298,7 @@ export function skywalk(world) {
 const steel = 0x737b7e;
 export function engineeringWest(world, data) {
   designTeaching(world);
+  designGear(world);
   const b = world.raised(engineeringDatum);
   const center = (north + south) / 2,
     width = south - north;
@@ -356,70 +360,95 @@ export function engineeringWest(world, data) {
     panel(back[0], front[0]);
     panel(front.at(-1), back.at(-1));
   }
-  function rail(line) {
+  function rail(line, sharedStart = false) {
     for (let i = 1; i < line.length; i++) {
       const [x, y, z] = line[i - 1],
         [u, k, v] = line[i];
       b.tube([x, y + 0.97, z], [u, k + 0.97, v], 0.056, steel);
       const count = Math.ceil(Math.hypot(u - x, v - z) / 1.66);
-      for (let j = i === 1 ? 0 : 1; j <= count; j++) {
+      for (let j = i === 1 && !sharedStart ? 0 : 1; j <= count; j++) {
         const r = j / count;
         b.pole(
           x + r * (u - x),
-          y + (k - y) * r + 0.461,
+          y + (k - y) * r + 0.452,
           z + (v - z) * r,
           0.049,
-          1.055,
+          1.073,
           steel,
         );
       }
       b.walls.between(-0.65, 4.72).add([x, z], [u, v], 0.037, false);
     }
   }
-  const tread = (from, to, z, w, h) => {
-    b.box((from + to) / 2, h / 2, z, to - from, h, w, concrete);
-    b.box(from + 0.039, h + 0.005, z, 0.05, 0.012, w - 0.09, 0x81796e);
-  };
-  for (const [a, c] of flights)
-    for (let j = 0; j < 12; j++) {
-      const x = a + j * 0.35;
-      tread(x, x + 0.35, center, width, stairs(x + 0.35));
+  // The two stair runs follow the slight skew visible in the survey.
+  // Draw just the exposed concrete treads and risers, centred on the
+  // smooth walking profile. The landing meets the cant of the porch.
+  const stairX = flights.flat();
+  const [toe, low, high, crest] = stairX;
+  const landingEdge = (z) => 365.119 + (z + 32.37) * 0.022806;
+  function tread(a, c, h, edge = false) {
+    const back = edge ? landingEdge : (z) => atFlight(c, z);
+    surface(
+      [atFlight(a, north), h, north],
+      [atFlight(a, south), h, south],
+      [back(south), h, south],
+      [back(north), h, north],
+      t.pebbled,
+    );
+  }
+  for (const [i, [a, c]] of flights.entries()) {
+    const going = (c - a) / stairCount,
+      dy = rise / (2 * stairCount);
+    if (i) tread(a, a + 0.5 * going, rise / 2);
+    for (let j = 0; j < stairCount; j++) {
+      const x = a + (j + 0.5) * going,
+        h = (i * stairCount + j + 1) * dy;
+      const front = [atFlight(x, north), north],
+        end = [atFlight(x, south), south];
+      b.wall(front, end, h - dy, dy, t.pebbled);
+      tread(x, Math.min(c, x + going), h);
+      b.box(
+        atFlight(x + 0.043, center),
+        h + 0.002,
+        center,
+        0.048,
+        0.009,
+        width - 0.074,
+        0x827c75,
+        0.024695,
+      );
     }
-  tread(355.08, 357.16, center, width, rise / 2);
-  tread(361.36, 365.25, center, width, rise);
-  const xs = [350.88, 355.08, 357.16, 361.36];
-  // Two levels of cast concrete enclose the bed beside the first flight.
-  // The diagonal path passes the outside of the planter at ground level.
-  const bed = -38.61;
+  }
+  tread(low, high, rise / 2);
+  tread(crest, 0, rise, true);
+  // Higher planter wall on the north and a low concrete cheek in the
+  // south cut. The lower walk turns at the foot, directly by the turf.
+  const bed = -37.29;
+  const planter = [
+    [toe, 0.84],
+    [352.068, 0.84],
+    [low, 2.477],
+  ];
   retaining(
-    [
-      [350.88, 0.884, north],
-      [352.07, 0.884, north],
-      [355.08, 2.439, north],
-      [357.16, 2.439, north],
-      [361.36, 4.981, north],
-      [365.16, 4.981, north],
-    ],
+    [...planter, [high, 2.477], [crest, 4.987], [365.157, 4.987]].map(
+      ([x, h]) => [atFlight(x, north), h, north],
+    ),
     0,
-    -0.247,
+    -0.231,
   );
   retaining(
-    [
-      [350.88, 0.884, bed],
-      [352.07, 0.884, bed],
-      [355.08, 2.439, bed],
-    ],
+    planter.map(([x, h]) => [atFlight(x, bed), h, bed]),
     0,
-    -0.247,
+    -0.231,
   );
   for (const [x, h, dx] of [
-    [350.88, 0.884, 0.225],
-    [355.08, 2.439, -0.225],
+    [toe, 0.84, 0.212],
+    [low, 2.477, -0.212],
   ]) {
     retaining(
       [
-        [x, h, bed - 0.012],
-        [x, h, north - 0.235],
+        [atFlight(x, bed), h, bed],
+        [atFlight(x, north), h, north - 0.231],
       ],
       dx,
       0,
@@ -427,22 +456,19 @@ export function engineeringWest(world, data) {
   }
   b.floor(
     [
-      [350.88, bed],
-      [355.08, bed],
-      [355.08, north],
-      [350.88, north],
+      [atFlight(toe, bed), bed],
+      [atFlight(low, bed), bed],
+      [atFlight(low, north), north],
+      [atFlight(toe, north), north],
     ],
-    0.789,
+    0.776,
     t.humus,
   );
-  retaining(
-    xs.map((x) => [x, stairs(x), south]),
-    0,
-    0.206,
-    0.211,
-  );
-  for (const z of [north + 0.138, -33.664, -29.864, south + 0.015]) {
-    rail(xs.map((x) => [x, stairs(x), z]));
+  const sideLine = (z) =>
+    stairX.map((x) => [atFlight(x, z), stairs(atFlight(x, z), z), z]);
+  retaining(sideLine(south), 0, 0.183, 0.243);
+  for (const z of [north + 0.142, -33.057, -30.246, south]) {
+    rail(sideLine(z));
   }
   // Bike hoops run along the crossing, below the planter and west of
   // the diagonal walk. The pad is level across each pair of wheels.
@@ -484,23 +510,37 @@ export function engineeringWest(world, data) {
       .between(y - 0.16, y + 1.07)
       .add([x, -38.24], [x, -37.49], 0.035, false);
   }
-  for (const x of [351.08, 352.1, 353.12, 354.14, 355.16]) {
-    for (const z of [-27.28, -26.52]) b.pole(x, 0.436, z, 0.051, 0.81, steel);
-    b.tube([x, 0.84, -27.28], [x, 0.84, -26.52], 0.053, steel);
-    b.walls.between(-0.64, 1.17).add([x, -27.28], [x, -26.52], 0.043, false);
-  }
+  // No hoops on this side. The three uplights stand in the bed.
   const [head, tail] = landing(e5Crossing, 1);
+  const lip = toe + (low - toe) / (2 * stairCount);
   drape(
     world,
     [
       head,
-      [347.65, -36.74],
-      [350.88, -36.74],
-      [350.88, -27.94],
-      [347.65, -27.94],
+      [347.219, north],
+      [atFlight(lip, north), north],
+      [atFlight(lip, south), south],
+      [bank[0][6], south],
+      [347.65, south],
       tail,
     ],
     0.038,
+    t.path,
+  );
+  // The path around the north side of the landing. At the north
+  // end these are the two corners perpendicular to the diagonal.
+  drape(
+    world,
+    [
+      [347.219, north],
+      [347.122, -38.91],
+      [346.896874, -39.84253],
+      [348.697655, -38.181298],
+      [349.593, -37.302],
+      [349.963, -36.033],
+      [350.509, north],
+    ],
+    0.023,
     t.path,
   );
   // The planted verge outside the concrete cheek. The two square-edged
@@ -553,12 +593,41 @@ export function engineeringWest(world, data) {
     0.072,
   );
   retaining(
-    sections.map((s) => s[3]),
+    sections.slice(1).map((s) => s[3]),
     0.174,
     0,
     0.078,
   );
-  rail(sections.slice(0, -1).map((s) => s[2]));
+  rail(
+    sections.slice(0, -1).map((s) => s[2]),
+    true,
+  );
+  // A second low rail along the lower walk. Stop short of the turn
+  // where the two paths come level again under the bridge.
+  rail(sections.slice(2, 11).map((s) => s[1]));
+  for (const [x, z] of [
+    [351.51, -26.416],
+    [356.918, -26.392],
+    [362.454, -26.37],
+  ]) {
+    const y =
+      engineeringHeight(x, z, rise + engineeringDatum) - engineeringDatum;
+    b.box(x, y - 0.034, z, 0.33, 0.24, 0.373, concrete);
+    b.box(x, y + 0.079, z, 0.256, 0.153, 0.202, graphite, 0.013, -0.336);
+    b.box(
+      x,
+      y + 0.144,
+      z - 0.041,
+      0.218,
+      0.028,
+      0.163,
+      ivory,
+      0.013,
+      -0.336,
+      0,
+      t.sidelight,
+    );
+  }
 
   // Keep the landing closed across the full end of the bank. The only
   // opening is the stair continuing south under the E3 link.
