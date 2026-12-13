@@ -1,5 +1,6 @@
 import { alleyCut } from "./plaza-grade.js";
 import { engineeringCuts, e2Limit } from "./e2-grade.js";
+import { physicsCut } from "./physics-grade.js";
 import { phoOutline } from "./pho-floor.js";
 import {
   eastGrade,
@@ -18,6 +19,8 @@ import {
   earthX,
   scienceGrade,
 } from "./earth-grade.js";
+
+const surveyedCourts = [...engineeringCuts, physicsCut];
 // Clip each paving triangle on a surveyed grade break. Keeping the same
 // breaklines in both surfaces prevents the paths vanishing into the hill.
 function halves(ring, offset) {
@@ -158,7 +161,7 @@ export function drape(b, points, h, m, cut, clipped = false) {
     maxX = Math.max(...points.map((p) => p[0]));
   const minZ = Math.min(...points.map((p) => p[1])),
     maxZ = Math.max(...points.map((p) => p[1]));
-  for (const cut of engineeringCuts) {
+  for (const cut of surveyedCourts) {
     if (
       maxX > cut[0][0] + 1e-7 &&
       minX < cut[2][0] - 1e-7 &&

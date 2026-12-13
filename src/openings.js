@@ -1,6 +1,7 @@
 import { courtDoors } from "./court-floor.js";
 import { couttsDoors } from "./coutts-floor.js";
 import { e2Doors } from "./e2-floor.js";
+import { physicsDoors } from "./physics-plan.js";
 import { westDoors, atmDoor } from "./west-plaza-floor.js";
 import { phoDoors } from "./pho-floor.js";
 import { shopDoors } from "./plaza-floor.js";
@@ -31,6 +32,7 @@ export const openings = [
   ...courtDoors,
   ...couttsDoors,
   ...e2Doors,
+  ...physicsDoors,
   ...westDoors,
   atmDoor,
   ...phoDoors,

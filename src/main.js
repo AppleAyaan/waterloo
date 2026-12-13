@@ -39,6 +39,7 @@ import { healthLocation } from "./health-floor";
 import { multiplayer } from "./multiplayer";
 import { installDoors } from "./doors";
 import { earthHeadroom, earthLocation } from "./earth-floor";
+import { physicsLocation } from "./physics-floor";
 import { chemistryLabel, inTunnel, wellAt } from "./chemistry-floor";
 import { libraryCamera } from "./davis-view.js";
 import { installDavisLift } from "./davis-lift.js";
@@ -971,6 +972,7 @@ function view(dt, now) {
         studentLocation(p.x, p.z, p.y) ||
         upperLabel(p.x, p.z, p.y) ||
         inMath(p.x, p.z) ||
+        physicsLocation(p.x, p.z, p.y) ||
         earthLocation(p.x, p.z, p.y) ||
         chemistryLabel(p.x, p.z, p.y) ||
         engineeringLocation(p.x, p.z, p.y) ||
@@ -1225,6 +1227,7 @@ function hud() {
     pacLocation(p.x, p.z, p.y) ||
     studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||
+    physicsLocation(p.x, p.z, p.y) ||
     earthLocation(p.x, p.z, p.y) ||
     chemistryLabel(p.x, p.z, p.y) ||
     mathLabel(p.x, p.z, p.y) ||

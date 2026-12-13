@@ -1,3 +1,5 @@
+import { physicsBikePoses } from "./physics-court.js";
+import { physicsGrade } from "./physics-grade.js";
 import { terminalBays } from "./terminal-parking.js";
 import { lotBCars } from "./lot-b.js";
 import { bodyPaint, carFinish } from "./car-model.js";
@@ -267,6 +269,29 @@ export function dress(world, models) {
   ]) {
     bikes.push([x, z, dir, 0.969, c, engineeringDatum + 0.041]);
   }
+  for(const [x,z,a,scale,paint,y,normal] of physicsBikePoses()){
+    const slope=new T.Matrix4().makeRotationFromQuaternion(
+      new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),normal)
+    );
+    bikes.push([x,z,a,scale,paint,y,slope]);
+  }
+  const garden=placeCopies(world,models[3],[
+    [112.51,138.217,-1.04,.981],
+    [112.71,139.623,.93,1.13],
+    [114.472,142.09,1.472,.789],
+    [116.052,143.439,1.287,.926],
+    [117.911,143.16,-.614,.619],
+    [118.822,141.064,-.742,.969],
+    [119.09,139.209,.198,.829],
+    [120.974,138.331,-.021,.77],
+    [124.012,139.113,.017,1.249],
+    [126.586,139.827,.916,1.102],
+    [132.228,140.277,-.182,1.218],
+    [134.267,140.131,-.884,1.083],
+    [135.638,139.654,.041,.736],
+    [136.309,138.845,-.471,.84]
+  ].map(([x,z,a,w])=>[x,z,a,w,null,physicsGrade(x,z)-.114]),2.712,"x",.75);
+  garden.userData.range=92;
   const racks = new Map();
   for (const pose of bikes) {
     const key = Math.round(pose[0] / 85) + "," + Math.round(pose[1] / 85);

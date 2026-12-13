@@ -17,7 +17,8 @@ export function roomPlates(b, x, y, z, doors, width = 0.562, height = 0.208) {
       const start = positions.length / 3;
       const a = door.angle,
         dx = Math.cos(a) * side,
-        dz = -Math.sin(a) * side;
+        dz = -Math.sin(a) * side,
+        offset = door.plateOffset ?? 0.152;
       for (const [u, v] of [
         [0, 0],
         [1, 0],
@@ -26,9 +27,9 @@ export function roomPlates(b, x, y, z, doors, width = 0.562, height = 0.208) {
       ]) {
         const d = (u - 0.5) * width;
         positions.push(
-          door.x - x + dx * d - dz * 0.152,
-          door.y - y + 2.728 + (v - 0.5) * height,
-          door.z - z + dz * d + dx * 0.152,
+          door.x - x + dx * d - dz * offset,
+          door.y - y + (door.plateHeight ?? 2.728) + (v - 0.5) * height,
+          door.z - z + dz * d + dx * offset,
         );
         uv.push((c + u) / cols, 1 - (r + 1 - v) / rows);
       }

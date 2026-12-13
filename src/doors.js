@@ -1,4 +1,5 @@
 import { engineeringRoomDoor } from "./engineering-room-doors";
+import { physicsDoor } from "./physics-doors";
 import { poolEntrance } from "./pac-pool-doors.js";
 import { squashEntrance } from "./pac-squash-doors.js";
 import { galleryDoors } from "./davis-gallery-doors";
@@ -37,6 +38,10 @@ export function installDoors(world) {
     pivot.rotation.y = d.angle;
     if (!d.building || d.building === "MC") {
       frames.push({ pivot, leaves: mathEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "PHY") {
+      frames.push({ pivot, leaves: physicsDoor(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "ESC" || d.building === "EIT") {

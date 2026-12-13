@@ -5,6 +5,7 @@ import { phoOutline } from "./pho-floor.js";
 import { rowOutline } from "./plaza-floor.js";
 import { stcOutline } from "./stc-floors.js";
 import { b2Outline } from "./biology-two-floor.js";
+import { physicsOutline } from "./physics-plan.js";
 // Surveyed polygons include the roofs of several links between buildings.
 // Trim their elevated lobes once, so render geometry, map and collision agree.
 export function groundPlan(code, outline) {
@@ -34,6 +35,7 @@ export function groundPlan(code, outline) {
   if (code === "MC") return p.map(([x, z]) => [x, z > -58.8 ? -58.54 : z]);
   // The link is also a separate, unlabelled roof polygon.
   if (!code && p.some(([x, z]) => x === 263.87 && z === 226.58)) return [];
+  if (code === "PHY") return physicsOutline;
   if (code === "E2") {
     // Both the service lane and the 102 m cross-path run below links.
     return p.filter(([x, z]) => x > 197 && (z >= 103 || x < 280));

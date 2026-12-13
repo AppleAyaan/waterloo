@@ -91,6 +91,11 @@ try {
   }
   // Share the fixture locations with the actual ceiling geometry.
   const emitters = [];
+  if (name === "physics") {
+    const { physicsLights } = await import("../../src/physics-lighting.js");
+    for (const [x, y, z, w, d, flux] of physicsLights)
+      emitters.push([x, y - 0.144, z, flux, 0.24, 0.63 + Math.max(w, d) * 0.29]);
+  }
   if (name==="student" || name==="pac"){
     const { gymLights }=await import("../../src/fitness-frame.js");
     const { courtPoint }=await import("../../src/pac.js");

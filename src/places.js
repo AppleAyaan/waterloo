@@ -53,6 +53,7 @@ export const places = [
   ],
   ["E3", "Engineering 3", 304.524, 39.368, Math.PI / 2, "E3 · Ring Road lobby"],
   ["E2", "Engineering 2", 260.955, 164.261, -Math.PI / 2, "E2 · South entrance"],
+  ["PHY", "Physics", 145.039, 133.565, 0, "Physics · Main lobby"],
   ["RCH", "J.R. Coutts Engineering Lecture Hall", couttsDoors[0].x, couttsDoors[0].z, 0, "RCH · Level 3"],
   ["BR", "Engineering 5 Bridge", 323.0, 28.6, 0.34],
   [
@@ -128,6 +129,8 @@ byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
 byId.E2.walkIn = [264.435, 164.232];
 byId.E2.walkHeight = -1.68;
+byId.PHY.walkIn = [145.039, 130.65];
+byId.PHY.walkHeight = -0.25;
 byId.RCH.walkIn = couttsPoint(-3.63, 10.042);
 byId.RCH.walkHeight = couttsFloors[2];
 byId.E6.walkIn = e6Point(386, 244);
@@ -240,6 +243,7 @@ export function arrival(place, exit = false) {
       ION: [15.025, 0.059, -2.994],
       E3: [11.27, -0.205],
       E2: [12.36, -0.085],
+      PHY: [9.86, -0.084],
       RCH: [6.58, -0.077],
       BR: [26, -0.035],
       E5: [26, -0.249],
@@ -268,7 +272,8 @@ export function arrival(place, exit = false) {
     yaw: exit ? a + Math.PI : heading,
     pitch: exit ? 0.095 : elevation,
     // Align the view with the right leaf of 2085 and the stair beyond.
-    x: place.x + Math.sin(a) * d + (place.id === "MC" ? 0.46 : 0),
+    x: place.x + Math.sin(a) * d +
+      (place.id === "MC" ? 0.46 : place.id === "PHY" ? -0.818 : 0),
     z: place.z + Math.cos(a) * d,
   };
 }

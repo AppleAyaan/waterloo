@@ -5,7 +5,7 @@ import { surveySurface } from "./survey-surface.js";
 // NRCan bare-earth returns at the two Engineering courts. A metre-wide
 // shoulder at the brickwork holds the first floor below the Physics walk.
 // The toe of the ramp is the same point on both drawings.
-// Joint samples for the future Physics walk, currently flush at zero.
+// Joint samples on the east face of Physics and the bike court below.
 // [northing in game Z, relative ground level]
 export const physicsLine = [
   [110.31, 0],
@@ -82,6 +82,13 @@ const linkRows = [
   [161.7,0,-.03,-.03,.02,.11,.09,-2.1,-2.27,-2.3,-2.17,-1.99,-1.945,-1.765,-1.756,-1.883,-1.91,-1.96,-1.89,-1.76,-1.85,-1.71,0],
   [162.6,...mainX.slice(0,13).map(grade),-1.73,-1.81,-1.91,-1.94,-1.865,-1.74,-1.86,-1.73,0],
 ];
+for (const row of linkRows) {
+  const i = physicsLine.findIndex(([z]) => z >= row[0]);
+  if (i > 0) {
+    const [a, u] = physicsLine[i - 1], [b, v] = physicsLine[i];
+    row[1] = u + ((v - u) * (row[0] - a)) / (b - a);
+  }
+}
 const link = surveySurface(mainX, linkRows);
 export const westStations = linkRows.map(([z]) => z);
 
