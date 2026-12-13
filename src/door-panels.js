@@ -312,7 +312,7 @@ export function fullLight(side, w, high, p) {
   const height = head - top - sill - foot;
   const centre = sill + foot + height / 2;
   b.shape(seal, x, centre, 0, daylight, height, 1, 0x393b39, 0, 0, 0, rubber);
-  pane(b, x, centre, 0, daylight - 0.014, height - 0.014, glass);
+  pane(b, x, centre, 0, daylight * 0.968, height * 0.988, glass);
   if (p.label) pane(b, x, 1.471, 0.008, 0.166, 0.207, cautionLabel());
   return b;
 }
