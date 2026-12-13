@@ -75,7 +75,7 @@ function outside(b) {
   }
   for (const f of nhStairs) {
     if (!f.outer) continue;
-    staircase(b, f);
+    staircase(b, f, 0.009);
     stairEdges(b.walls, f, false);
     const [x, z] = f.at(0, 0);
     if (z < 109 || Math.abs(z - 145.428) < 0.02) {

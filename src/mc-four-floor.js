@@ -123,7 +123,8 @@ export const steppedFourth = [
     rise: 0.096,
     lights: [
       [-4.262, -1.421, 1.421, 4.262],
-      [1.374, 3.975, 6.576, 9.177, 11.778, 14.379],
+      // Keep the full rear fixture housings in front of the raised door head.
+      [1.374, 3.975, 6.576, 9.177, 11.778, 14.181],
     ],
   },
   {

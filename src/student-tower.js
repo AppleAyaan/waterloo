@@ -37,10 +37,10 @@ function pairedFlights(b, f) {
       const top = y + (i + 1) * rise;
       b.box(
         x,
-        top - rise / 2 - 0.03,
+        top - rise / 2 - 0.045,
         v,
         step,
-        rise + 0.06,
+        rise + 0.03,
         1.098,
         riser,
         0,
@@ -48,7 +48,8 @@ function pairedFlights(b, f) {
         0,
         t.stone,
       );
-      b.box(x, top - 0.014, v, step, 0.032, 1.106, 0x8d8a80);
+      // The topping overhangs the lip and keys into the next riser.
+      b.box(x, top - 0.014, v, step + 0.014, 0.032, 1.106, 0x8d8a80);
       b.box(
         x - sign * (step / 2 - 0.019),
         top - 0.01,

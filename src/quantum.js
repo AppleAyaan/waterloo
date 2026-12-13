@@ -186,7 +186,7 @@ function institute(b) {
     incline(0, -0.146, width, 0.274, oak);
     for (const side of [-1, 1]) {
       incline(side * 0.884, 0.392, 0.108, 1.371, 0x834526);
-      incline(side * 0.827, 0.92, 0.037, 0.051, 0xffffff, t.lit);
+      incline(side * 0.822, 0.92, 0.033, 0.051, 0xffffff, t.lit);
       incline(side * 0.806, 0.972, 0.078, 0.066, 0xb98655);
     }
   }

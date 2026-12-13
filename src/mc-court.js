@@ -146,7 +146,7 @@ function sculpture(b) {
       );
     }
     b.box(7.291, 0.017, centre + side * 4.355, 0.23, 0.162, 8.29, anodised);
-    b.box(7.292, 0.409, centre + side * 0.22, 0.079, 0.664, 0.038, mullion);
+    b.box(7.292, 0.409, centre + side * 0.22, 0.096, 0.664, 0.038, mullion);
     b.box(7.292, 1.496, centre + side * 8.446, 0.085, 2.931, 0.051, mullion);
   }
   b.box(7.29, 0.098, centre, 0.349, 0.248, 0.383, anodised);

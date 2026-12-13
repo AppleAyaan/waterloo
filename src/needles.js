@@ -17,7 +17,7 @@ export function needlesHall(b) {
   }
   for (const f of nhStairs) {
     if (f.outer) continue;
-    staircase(b, f);
+    staircase(b, f, f.low === 0.191 ? 0.009 : 0);
     stairEdges(b.walls, f, false);
     if (f.low === 0.191) {
       const [x, z] = f.at(f.run / 2, 0);

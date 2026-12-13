@@ -111,6 +111,9 @@ export function corridorTile() {
 export function officeFronts(b, spans, level, top, style = {}) {
   const face = b.raised(level);
   const eggshell = plaster();
+  // The measured lines are the partition ends. The lining and rubber
+  // base wrap over the returns, still behind the door casing.
+  const finish = 0.017;
   const tag = numberSheet([
     ...new Set(
       spans.flatMap(([, , , , , openings]) =>
@@ -122,7 +125,7 @@ export function officeFronts(b, spans, level, top, style = {}) {
     const alongX = Math.abs(Math.sin(a)) < 0.5;
     const p = (u) => (alongX ? [u, z] : [x, u]);
     const direction = alongX ? Math.cos(a) : -Math.sin(a);
-    const span = (u, v, min, max, c, off = 0) => {
+    const span = (u, v, min, max, c, off = finish) => {
       if (v <= u) return;
       const edge = (at) => {
         const [xx, zz] = p(at);
@@ -138,7 +141,7 @@ export function officeFronts(b, spans, level, top, style = {}) {
     };
     const strip = (u, v) => {
       span(u, v, 0.109, top - level, eggshell);
-      span(u, v, -0.008, 0.11, rubber, 0.011);
+      span(u, v, -0.008, 0.11, rubber, finish + 0.006);
     };
     let current = lo;
     for (const [u, room, hinge, kind] of openings) {

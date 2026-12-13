@@ -36,7 +36,7 @@ function retain(b, a, c, y, h = y) {
 }
 function devices(b) {
   for (const f of modernSteps) {
-    staircase(b, f);
+    staircase(b, f, 0.009);
     stairEdges(b.walls, f, false);
     for (const s of [-0.5, 0.5])
       retain(b, f.at(0, f.width * s), f.at(f.run, f.width * s), f.low, f.high);

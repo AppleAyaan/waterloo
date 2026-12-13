@@ -39,8 +39,10 @@ export function rail(b, a, c, y, end = y, joined = false) {
   ])
     b.tube([a[0], y + h, a[1]], [c[0], end + h, c[1]], d, alloy);
 }
-export function staircase(b, f) {
+export function staircase(b, f, overhang = 0) {
   const { steps, landing, start, angle, width, at, surface, run } = f;
+  // On retained runs the stair projects just beyond the concrete cheek.
+  const tread = width + 2 * overhang;
   const step = (run - landing) / steps;
   const sign = surface(run) > surface(0) ? 1 : -1;
   const lift = (f.high - f.low) / steps;
@@ -55,16 +57,16 @@ export function staircase(b, f) {
       z,
       step,
       lift + 0.104,
-      width,
+      tread,
       stone,
       angle,
     );
     const [l, r] = at(u - sign * (step * 0.5 - 0.021), 0);
-    b.box(l, h + 0.004, r, 0.048, 0.011, width + 0.014, nosing, angle);
+    b.box(l, h + 0.004, r, 0.048, 0.011, tread + 0.014, nosing, angle);
   }
   if (landing) {
     const [x, z] = at(start + landing / 2, 0);
-    b.box(x, surface(start) - 0.119, z, landing, 0.238, width, stone, angle);
+    b.box(x, surface(start) - 0.119, z, landing, 0.238, tread, stone, angle);
   }
   for (let i = 1; i < cuts.length; i++) {
     const a = cuts[i - 1],

@@ -109,6 +109,19 @@ function shell(b, p, levels, code, material, base = 0) {
       w = Math.hypot(dx, dz);
     if (w < 0.06) continue;
     const angle = -Math.atan2(dz, dx);
+    // Carry the sill and coping past the corner so their ends sit
+    // inside the perpendicular trim instead of on the masonry face.
+    const trim = (y, depth, height, colour) =>
+      b.box(
+        (a[0] + c[0]) / 2,
+        y,
+        (a[1] + c[1]) / 2,
+        w + 0.024,
+        height,
+        depth,
+        colour,
+        angle,
+      );
     if (full && w > 3) {
       pane(b, a, c, base, h, levels * 2, code);
     } else {
@@ -131,7 +144,7 @@ function shell(b, p, levels, code, material, base = 0) {
             0,
             tx.windows,
           );
-          b.line(a, c, y - 1, 0.31, 0.12, cream);
+          trim(y - 1, 0.31, 0.12, cream);
         }
         for (let k = 1; k < n; k++)
           b.box(
@@ -146,7 +159,7 @@ function shell(b, p, levels, code, material, base = 0) {
           );
       }
     }
-    b.line(a, c, base + h, 0.36, 0.34, steel);
+    trim(base + h, 0.36, 0.34, steel);
   }
 }
 function landmark(b, p) {
