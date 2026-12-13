@@ -1,8 +1,11 @@
 import { axes, floorWalls } from "./plan.js";
 
+import { qLevels } from "./quantum-levels.js";
+import { labSeatNear } from "./quantum-lab-floor.js";
+export { qLevels };
+
 // 050QNC 01 and 02. The risers bend between the straight side aisles.
 // The second floor gives up the eastern strip to corridor 2856 and 2601–07.
-export const qLevels = [-3.864, 0.055, 4.01];
 const [, g, up] = qLevels;
 const banks = [
   [8, 7],
@@ -170,7 +173,7 @@ export const qTeachingBlocks = [
   [2, 28.58, 31.29, -28.511, -28.319],
   [2, 12.677, 12.944, -28.319, -17.174],
   [2, 31.29, 31.469, -29.382, -17.174],
-  [2, 4.788, 31.469, -17.174, -8.84],
+  [2, 27.461, 31.469, -17.174, -8.84],
   [2, 33.072, 36.749, -29.382, -8.84],
 ];
 export function teachingName(x, z, y) {
@@ -285,6 +288,8 @@ export function seminarSeats(room) {
 
 const ends = new Map();
 export function quantumSeatNear(x, z, y) {
+  if (z > -17.152 && z < 8.12 && x > 0 && x < 35 && Math.abs(y - up) < 0.232)
+    return labSeatNear(x, z, y);
   if (
     x < 4.7 ||
     x > 34.7 ||

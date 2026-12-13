@@ -1,3 +1,4 @@
+import { qLabDoors, labEdges, labLocation } from "./quantum-lab-floor.js";
 import { flight, levelAt, stairEdges } from "./levels.js";
 import { onPlan } from "./plan.js";
 const { PI } = Math;
@@ -73,9 +74,9 @@ export const qUpperPlan = [
   [37.389, -35.335],
   [41.097, -35.335],
   [41.097, 8.127],
-  [30.925, 8.127],
-  [30.925, -6.14],
-  [2.201, -6.14],
+  [0.129, 8.127],
+  [0.129, -6.406],
+  [2.201, -6.406],
   [2.201, -29.104],
   [-0.664, -29.104],
   [-0.664, -34.784],
@@ -159,9 +160,9 @@ export const qDoors = [
       ? { banks: 2, clear: 3.94, post: 0.124 }
       : { banks: 1, clear: name === "1817" ? 1.882 : 1.929 }),
   })),
-  ...[...iqcDoors, ...qLectureDoors].map((d) => ({
+  ...[...iqcDoors, ...qLectureDoors, ...qLabDoors].map((d) => ({
     ...d,
-    clear: 0.958,
+    clear: d.clear ?? 0.958,
     kind: "lecture",
     internal: true,
     single: true,
@@ -208,6 +209,8 @@ export function qLocation(x, z, y) {
   if (x < -32.051 && z < -38.4 && onPlan(x, z, qPlan))
     return "QNC · IQC seminar room";
   if (y < -1.392 && onPlan(x, z, qBasement)) return "QNC · Lower study gallery";
+  const lab = labLocation(x, z, y);
+  if (lab) return "QNC · " + lab;
   const name = teachingName(x, z, y);
   if (name) return name;
   if (x > -7.311 && x < 0.086 && z < -37.11 && z > -51.44)
@@ -336,29 +339,15 @@ export function quantumWalls(walls) {
   for (const x of [29.297, 37.117]) main.add([x, -53.359], [x, -53.359], 0.415);
   teachingWalls(walls, main, high);
   for (const w of [main, high]) {
-    room(w, -0.044, -6.191, 34.207, 1.734);
     for (const z of [-28.961, -22.82, -16.68, -10.538, -4.397, 1.743])
       w.rect(40.807, z, 0.656, 0.663);
   }
-  main.poly([
-    [33.996, 1.714],
-    [37.187, 1.714],
-    [37.187, 7.942],
-  ]);
+  labEdges(main, high);
   // Inner sidelights at the B2 vestibule. The overpass runs above.
   bar(main, 37.162, 4.957, 37.752, 4.957);
   bar(main, 39.934, 4.957, 41.086, 4.957);
-  bar(main, -0.129, -6.15, 1.96, -6.15);
   high.add([-0.667, -29.09], [2.202, -29.09]);
-  high.add([30.955, -6.15], [30.955, 1.738]);
-  high.add([2.213, -6.15], [2.213, -8.877]);
-  high.add([30.955, 1.738], [33.056, 1.738]);
-  high.poly([
-    [37.048, 8.127],
-    [36.656, 8.127],
-    [36.656, 1.746],
-    [32.981, 1.746],
-  ]);
+  high.add([2.213, -6.408], [2.213, -8.877]);
   high.poly([
     [39.261, 8.127],
     [41.095, 8.127],
