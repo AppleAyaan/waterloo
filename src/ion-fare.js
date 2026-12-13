@@ -1,3 +1,5 @@
+import { smoothstep } from "./ease.js";
+import { delta } from "./motion.js";
 import { point, cos, sin, heightAt } from "./island.js";
 import { parkPoint, parkSin, parkCos, parkRise } from "./ion-park.js";
 
@@ -48,9 +50,8 @@ export const allReaders = [...readers, ...parkReaders];
 
 export const tapDuration = 0.94,
   contactTime = 0.536;
-const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 export const tapWeight = (t) =>
-  ease((t - 0.215) / 0.306) * ease((tapDuration - t) / 0.305);
+  smoothstep((t - 0.215) / 0.306) * smoothstep((tapDuration - t) / 0.305);
 
 export function readerAt(p, stops = allReaders) {
   if (
@@ -103,7 +104,7 @@ export function beginReach(p, reader) {
     angle: p.angle,
     dx: reader.x + nx * dist - nz * side - p.x,
     dz: reader.z + nz * dist + nx * side - p.z,
-    da: Math.atan2(Math.sin(angle - p.angle), Math.cos(angle - p.angle)),
+    da: delta(p.angle, angle),
     t: 0,
     span: 0,
   };
@@ -112,14 +113,8 @@ export function beginReach(p, reader) {
   // Follow the aisle on long approaches, then square up for contact.
   if (Math.hypot(a.dx, a.dz) > 1.38 && reader.machine) {
     const heading = Math.atan2(a.dx, a.dz);
-    a.inward = Math.atan2(
-      Math.sin(heading - p.angle),
-      Math.cos(heading - p.angle),
-    );
-    a.outward = Math.atan2(
-      Math.sin(angle - heading),
-      Math.cos(angle - heading),
-    );
+    a.inward = delta(p.angle, heading);
+    a.outward = delta(heading, angle);
     a.span = Math.max(a.span * 1.24, 0.65);
   }
   p.waving = p.turn = p.lean = p.speed = p.vx = p.vz = 0;
@@ -137,7 +132,7 @@ export function advanceTap(p, dt, ground, accept) {
     x = p.x,
     z = p.z;
   a.t += dt;
-  const after = ease(a.t / a.span);
+  const after = smoothstep(a.t / a.span);
   p.x = a.x + after * a.dx;
   p.z = a.z + after * a.dz;
   if (!a.reader.machine) {
@@ -157,8 +152,8 @@ export function advanceTap(p, dt, ground, accept) {
     a.inward === undefined
       ? a.angle + a.da * after
       : a.angle +
-        a.inward * ease(a.t / 0.29) +
-        a.outward * ease(1 + (a.t - a.span) / 0.326);
+        a.inward * smoothstep(a.t / 0.29) +
+        a.outward * smoothstep(1 + (a.t - a.span) / 0.326);
   p.time += dt;
   const moved = Math.hypot(p.x - x, p.z - z);
   p.speed = moved / dt;

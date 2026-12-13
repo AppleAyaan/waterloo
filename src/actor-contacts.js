@@ -3,6 +3,7 @@ import { tapPhase, tapWeight } from "./ion-fare.js";
 import { Matrix4, Quaternion, Vector3 } from "three";
 import { limeGrip, limeLayout } from "./lime-layout.js";
 import { maxSteer, seatLayout, steeringRotation } from "./car-layout.js";
+import { smoothstep } from "./ease.js";
 
 const up = new Vector3(0, 1, 0);
 const across = new Vector3(1, 0, 0);
@@ -13,7 +14,6 @@ const restingGrip = [
   0, 0.195, 0.405, 0.1, 0.385, 0.53, 1.21, 0.13, 0.62, 0.94, 0.285, 0.93,
 ];
 const squeeze = [0.28, -0.11, 0.295, 0.39, 0.015, 0.335];
-const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 function contactLimb(bones, side) {
   const limb = (n) => bones[n + (side > 0 ? "_L" : "_R")];
@@ -244,11 +244,13 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     const t = p.ride;
     const approach =
       p.state === "mount" && p.mountWalk > 0
-        ? ease((p.time - p.mountWalk + 0.19) / 0.19)
+        ? smoothstep((p.time - p.mountWalk + 0.19) / 0.19)
         : 1;
     if (!t && !approach) return;
     const { steer, brake } = drive;
-    const hand = ease((t + (p.state === "mount" ? approach * 0.15 : 0)) / 0.68);
+    const hand = smoothstep(
+      (t + (p.state === "mount" ? approach * 0.15 : 0)) / 0.68,
+    );
     const leaving = p.state === "dismount";
     // Anchor the pavement end of each step before shifting the pelvis.
     for (const leg of limbs) leg.foot.getWorldPosition(leg.sole);
@@ -268,7 +270,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
 
     for (const leg of limbs) {
       const lead = leg.side > 0;
-      const w = ease((t - (lead !== leaving ? 0 : 0.5)) * 2);
+      const w = smoothstep((t - (lead !== leaving ? 0 : 0.5)) * 2);
       // Stagger the shoes on the 160 mm mat. The rear toes point out,
       // clearing the front heel, with both soles level on the deck.
       target.set(

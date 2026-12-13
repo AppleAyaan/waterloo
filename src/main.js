@@ -1292,7 +1292,7 @@ function frame(now) {
   acc += dt;
   const down = (a, b) => +(keys.has(a) || keys.has(b));
   if (stopping && !p.car && !p.board) stopping = null;
-  if (stopping && p.speed < (p.car ? 0.45 : 1.5)) stopping();
+  if (stopping) stopping();
   if (p.speed < 0.1) keys.delete("autoBrake");
   const input = {
     x: stick.x + down("KeyD", "ArrowRight") - down("KeyA", "ArrowLeft"),
