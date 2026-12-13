@@ -2,7 +2,8 @@ import { pineCrown } from "./rock-planting.js";
 import { rockCourt } from "./rock-court.js";
 import { sitePath } from "./m4-site.js";
 import { southTrees } from "./south-trees.js";
-import { atGateway, southCut, southGrade, southGround } from "./south-grade.js";
+import { atGateway, southGrade, southGround } from "./south-grade.js";
+import { dweGrade, dweGround, joinWright } from "./dwe-grade.js";
 import { couttsGrade, couttsGround } from "./coutts-grade.js";
 import { e2Ground, e2Grade, joinEngineering } from "./e2-grade.js";
 import { physicsYard } from "./physics-court.js";
@@ -411,7 +412,7 @@ function bench(b, x, z) {
   const y =
     southGrade(x, z) ??
     physicsGrade(x, z) ??
-    e2Grade(x, z) ??
+    dweGrade(x, z) ?? e2Grade(x, z) ??
     couttsGrade(x, z) ??
     pacGrade(x, z) ??
     healthGrade(x, z) ??
@@ -459,11 +460,10 @@ export function outdoors(data) {
       ...studentCuts,
       pacCut,
       hillCut,
-      southCut,
       lowerCut,
       ...davisCuts,
       ...lectureCuts,
-      joinPhysics(joinEngineering(scienceCut(eastCut))),
+      joinWright(joinPhysics(joinEngineering(scienceCut(eastCut)))),
       basementCut,
       hallmanCut,
       northCut,
@@ -475,6 +475,7 @@ export function outdoors(data) {
   );
   eastBank(b);
   southGround(b, tx);
+  dweGround(b, tx);
   e2Ground(b, tx, data);
   physicsGround(b, tx);
   physicsYard(b, data);
@@ -545,7 +546,7 @@ export function outdoors(data) {
       (x === 454.53 && z === 138.13)
     )
       continue;
-    const grade = southGrade(x,z) ?? physicsGrade(x, z) ?? e2Grade(x, z) ?? pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
+    const grade = southGrade(x,z) ?? physicsGrade(x, z) ?? dweGrade(x, z) ?? e2Grade(x, z) ?? pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
     b.pole(x, grade + 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, grade + 5.1, z, 0.53, 0.23, 0xfdf5d4);
     b.pole(x, grade + 5.24, z, 0.71, 0.085, 0x273033);
@@ -643,7 +644,7 @@ export function forest(world, data, models) {
           ? engineeringHeight(x, z)
           : (southGrade(x,z) ??
               physicsGrade(x, z) ??
-              e2Grade(x, z) ??
+              dweGrade(x, z) ?? e2Grade(x, z) ??
               couttsGrade(x, z) ??
               pacGrade(x, z) ??
               northGrade(x, z) ??

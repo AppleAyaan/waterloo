@@ -4,6 +4,7 @@ import { couttsSeatNear } from "./coutts-floor.js";
 import { e2SeatNear } from "./e2-floor.js";
 import { e3SeatNear } from "./e3-floor.js";
 import { southBench } from "./south-benches.js";
+import { dweSeatNear } from "./dwe-floor.js";
 import { tcSeatNear } from "./tatham-floor.js";
 import { schSeatNear } from "./sch-floor.js";
 import { physicsSeatNear } from "./physics-teaching.js";
@@ -47,6 +48,7 @@ export function seatNear(p) {
     engineeringSeatNear(p.x, p.z, p.y) ??
     couttsSeatNear(p.x, p.z, p.y) ??
     e3SeatNear(p.x, p.z, p.y) ??
+    dweSeatNear(p.x, p.z, p.y) ??
     tcSeatNear(p.x, p.z, p.y) ??
     schSeatNear(p.x, p.z, p.y) ??
     southBench(p.x,p.z,p.y) ??

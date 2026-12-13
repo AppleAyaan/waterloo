@@ -2,6 +2,8 @@ import { eastGrade } from "./east-grade.js";
 import { couttsLevel } from "./coutts-floor.js";
 import { e2Level } from "./e2-floor.js";
 import { e3Level } from "./e3-floor.js";
+import { dweLevel } from "./dwe-floor.js";
+import { dweGrade } from "./dwe-grade.js";
 import { tcLevel } from "./tatham-floor.js";
 import { schLevel } from "./sch-floor.js";
 import { southGrade } from "./south-grade.js";
@@ -678,6 +680,8 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  const wright = dweLevel(x, z, height);
+  if (wright !== undefined) return wright;
   const tatham = tcLevel(x, z, height);
   if (tatham !== undefined) return tatham;
   const south = schLevel(x, z, height);
@@ -690,6 +694,8 @@ export function groundY(x, z, height = 0) {
   if (phy !== undefined) return phy;
   const e2 = e2Level(x, z, height);
   if (e2 !== undefined) return e2;
+  const forecourt = dweGrade(x, z);
+  if (forecourt !== undefined) return forecourt;
   const coutts = couttsLevel(x, z, height);
   if (coutts !== undefined) return coutts;
   const earth = earthLevel(x, z, height);

@@ -736,6 +736,11 @@ export async function loadModels(
           o.material.emissive.set(0x345371);
         }
         if (code === "Gathering") gatheringFinish(o, name, textures);
+        if (code === "DWE" && name === "Wright vision") {
+          o.material = textures.atrium.clone();
+          o.material.opacity = 0.447;
+          o.material.color.set(0x8799a1);
+        }
         if (code === "E2") finishE2(o, name, textures);
         if (code === "TC") finishTatham(o, name, textures);
         if (code === "SCH") finishSouthHall(o, name, textures);
@@ -762,6 +767,7 @@ export async function loadModels(
           "Viridian insulating units",
           "Skylight frit",
           "Engineering skylight",
+          "Wright vision",
         ].includes(name);
         if (southRoad && (name.startsWith("Gateway • ") || name==="Shelter vision")) o.castShadow=false;
         if ((code === "ION" || code === "ION-Park") && name === "Heated glazing") o.castShadow = false;

@@ -1,3 +1,4 @@
+import { outline as wrightFloors } from "./dwe-plan.js";
 import { outline as tathamFloors } from "./tatham-plan.js";
 import { surveySurface } from "./survey-surface.js";
 import { hageyBank } from "./hagey-bank.js";
@@ -120,6 +121,21 @@ export function atGateway(x, z) {
   );
 }
 
+// DWE crosses the north edge twice. The short recess between its two
+// wings leaves a separate paved court at the 1401 entrance.
+function wrightCut(bank, ring, b, t) {
+  const north = bank.cut[0][1];
+  const floor = wrightFloors[0][1];
+  for (let i = 1; i < floor.length; i++) {
+    if (floor[i][1] <= north || floor[i - 1][1] > north) continue;
+    const edge = [[floor[i][0], north]];
+    while (floor[i][1] > north) edge.push(floor[i++]);
+    edge.push([floor[i][0], north]);
+    if (edge[0][0] > edge.at(-1)[0]) bank.draw(b, edge, t.path);
+    else ring.splice(1, 0, ...edge);
+  }
+}
+
 export function southGround(b, t) {
   // Leave turf above the TC basement's buried rooms. The stair openings
   // are all within the outline of the ground floor.
@@ -173,6 +189,7 @@ export function southGround(b, t) {
   ];
   for (const bank of southBanks) {
     const outline = bank === bend ? bank.cut : besideH(bank.cut, bank === lotH);
+    if (bank === southBank) wrightCut(bank, outline, b, t);
     const holes =
       bank === southBank
         ? [hall, apron, stopCut, tatham, ...eastStairs.cuts]

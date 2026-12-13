@@ -107,7 +107,7 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: engineeringRoomDoor(pivot, d), d, opening: 0 });
       continue;
     }
-    const hardware = d.kind === "workshop" ? 0x322b29 : ["AHS", "BMH", "PSE", "E5", "E3", "E6", "RCH", "E2", "TC"].includes(
+    const hardware = d.kind === "workshop" ? 0x322b29 : ["AHS", "BMH", "PSE", "E5", "E3", "E6", "RCH", "E2", "DWE", "TC"].includes(
       d.building,
     )
       ? 0xaab1aa
