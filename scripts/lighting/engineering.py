@@ -61,15 +61,42 @@ def lights():
     for v in [579, 659]:
         for u in [486, 552]:
             yield emitter(u, 7.487, v, 8.727)
-    for v in [414, 471, 526]:
-        for u in [784, 855]:
-            yield emitter(u, 7.236, v, 9.898, .411)
+    # The two halves of 2317 and the Hub have four runs. 2324 and
+    # 2328 use shorter fittings that stop before the recessed doors.
+    def conrad(x, z, h=3.02, power=8.6):
+        return emitter(908-z/.0755468, levels[1]+h, 185+x/.07315,
+                       power, .226, 1.272)
+    for z in [1.526, 3.96, 6.397, 8.833]:
+        for x in [1.565, 4.714, 7.751, 10.727, 13.277, 16.09, 19.229, 22.253, 25.309]:
+            if z > 8 and x == 13.277:
+                continue
+            yield conrad(x, z)
+    for x in [-10.99, -7.491, -4.697]:
+        for mid in [2.735, 12.699]:
+            for dz in [-3.047, 0, 3.047]:
+                yield conrad(x, mid+dz, 2.987, 9.1)
+    for z in [1.516, 4.683, 7.763, 10.852, 13.987]:
+        yield conrad(-1.112, z, 2.844, 6.952)
+    for x in [17.388, 20.767, 24.146]:
+        yield conrad(x, 10.568, 2.844, 6.741)
+    for z in [9.916, 13.64]:
+        yield conrad(14.416, z, 2.844, 6.992)
+    for x in [1.943, 5.262]:
+        for z in [11.275, 13.708]:
+            yield conrad(x, z, 2.89)
+    for x in [1.576, 4.521, 7.526, 10.702, 14.058]:
+        for dz in [-1.105, 1.105]:
+            yield conrad(x, 20.375+dz, 2.687, 7.73)
     for n,y in enumerate(levels[1:], 2):
         for u in [658 if 2 < n < 7 else 687, 925]:
             for v in [116, 182, 259, 335, 413, 485, 563, 642, 723, 794, 864, 967, 1026, 1103, 1166]:
+                if n == 2 and (v < 165 or (u==687 and 413 <= v <= 554)):
+                    continue
                 yield emitter(687 if u==658 and v>536 else u, y+2.671, v, 8.828)
         for u in [739, 802, 865]:
             for v in [66 if n in [4, 5] else 86, 1239 if n == 4 else 1190]:
+                if n == 2 and v < 165:
+                    continue
                 yield emitter(u, y+2.677, v)
         for u in [627, 697, 762, 825, 888, 946]:
             for v in [579, 655]:

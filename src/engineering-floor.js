@@ -32,6 +32,12 @@ import {
   upperLabel,
 } from "./engineering-upper-floor.js";
 
+import {
+  conradDoors,
+  conradWalls,
+  conradLabel,
+} from "./engineering-conrad-floor.js";
+
 const [ground, second] = levels;
 const north = Math.PI,
   east = Math.PI / 2,
@@ -63,6 +69,7 @@ export const e7Doors = [
   door("South walk", 468, 1007, south),
   door("South lobby", 468, 963, south, true),
   door("1416", 531, 963, south, true, 30),
+  ...conradDoors,
   ...theatreDoors,
   ...upperDoors,
 ];
@@ -264,11 +271,8 @@ export function e7Walls(walls) {
       for (const [u, v] of eventTables)
         floor.add(station(u, v), station(u, v), 1.224, false);
       for (const a of [
-        [470, 558, 65, 122],
-        [570, 581, 67, 121],
         [595, 605, 68, 139],
         [436, 443, 72, 107],
-        [688, 732, 533, 552],
         [888, 931, 571, 584],
         [888, 931, 652, 665],
       ])
@@ -286,10 +290,11 @@ export function e7Walls(walls) {
     }
     // The office row gives way to a glazed end gallery on the teaching
     // floors. The north bay opens on 4 and 5, the south bay on 3 through 5.
-    const northEnd = n === 3 || n === 4 ? 6 : 69;
+    const northEnd = n === 1 || n === 3 || n === 4 ? 6 : 69;
     const southEnd = n >= 2 && n <= 4 ? 1254 : 1208;
     for (const u of [704, 803, 899]) {
-      if (northEnd === 6) floor.add(station(u, 15), station(u, 15), 0.361);
+      if (northEnd === 6 && n !== 1)
+        floor.add(station(u, 15), station(u, 15), 0.361);
       if (southEnd === 1254)
         floor.add(station(u, 1245), station(u, 1245), 0.361);
     }
@@ -325,13 +330,13 @@ export function e7Walls(walls) {
       605,
       1003,
     ]);
-    if (n === 2) theatreWalls(floor);
+    if (n === 1) conradWalls(floor);
+    else if (n === 2) theatreWalls(floor);
     else if (n === 3 || n === 4) upperWalls(floor, n + 1);
     else line(floor, [703, 103, 908, 103, 908, 553, 703, 553, 703, 103]);
     const southCore = n === 3 ? 830 : 1175;
     line(floor, [703, 685, 908, 685, 908, southCore, 703, southCore, 703, 685]);
     if (n === 1) {
-      line(floor, [605, 185, 672, 185, 672, 553]);
       line(floor, [605, 685, 672, 685, 672, 969, 605, 969]);
     } else if (n !== 6) {
       line(floor, [605, 185, 638, 185]);
@@ -403,6 +408,8 @@ export function e7Location(x, z, h) {
     return "Pearl Sullivan Engineering · Atrium";
   }
   if (n === 2) {
+    const room = conradLabel(u, v);
+    if (room) return room;
     if (u < 605 && v < 153) return "E7 · Pitch Space";
     if (u < 605 && v > 686) return "E7 · Event Space";
     if (u > 605 && v < 686) return "E7 · Conrad School";

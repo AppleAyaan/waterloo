@@ -250,7 +250,8 @@ test("54 seats are reachable from their aisle and return there without sliding d
     assert.ok(!world.walls.blocked({ x, z, y }, 0.314), c.id + " aisle");
     assert.equal(groundY(x, z, y), y);
     assert.equal(engineeringSeatNear(x, z, y)?.id, c.id);
-    assert.equal(engineeringSeatNear(x, z, levels[1]), undefined);
+    assert.equal(engineeringSeatNear(x, z, y + 1.7), undefined);
+    assert.notEqual(engineeringSeatNear(x, z, levels[1])?.id, c.id);
     assert.notEqual(engineeringSeatNear(x, z, levels[3])?.id, c.id);
     const p = new Player();
     p.place(x, z, c.angle, y);

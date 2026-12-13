@@ -1,3 +1,4 @@
+import { engineeringConrad } from "./engineering-conrad";
 import { engineeringUpper } from "./engineering-upper";
 import { engineeringTheatres } from "./engineering-theatres";
 import { engineeringDatum } from "./east-grade.js";
@@ -101,6 +102,7 @@ export function pearlSullivan(b, data) {
     b.actions.push({ x, z, y, building: "PSE", name });
   }
   inlay(b);
+  engineeringConrad(b);
   engineeringTheatres(b);
   engineeringUpper(b);
   function panel(u, v, y, ang, w, h, draw, res = 512) {
@@ -168,12 +170,12 @@ export function pearlSullivan(b, data) {
     g.fillText("Engineering C&D", w * 0.5, h * 0.69, w * 0.94);
   });
   panel(
-    794,
+    797.29,
     556.61,
     second + 1.788,
     0,
-    3.976,
-    2.231,
+    2.631,
+    1.502,
     (g, w, h) => {
       g.fillStyle = "#171721";
       g.fillRect(0, 0, w, h);
