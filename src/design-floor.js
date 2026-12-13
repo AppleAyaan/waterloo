@@ -1,3 +1,4 @@
+import { gearDoors, gearWalls, gearLabel } from "./design-gear-floor.js";
 import { mmeDoors, mmeWalls, mmeLabel } from "./design-teach-floor.js";
 import { drawing, station, levels, rotation } from "./engineering-floor.js";
 import { flight, stairEdges } from "./levels.js";
@@ -26,6 +27,7 @@ export const e5Doors = [
     pair("West lobby", 98, v, true),
   ]),
   ...jointGates.map((v) => pair("Pitch and Event", 389, v, true, true)),
+  ...gearDoors,
   ...mmeDoors,
 ];
 
@@ -50,6 +52,8 @@ export const blackStairs = levels
 export function e5Y(u, v, x, z, h) {
   if (u < 35 || u >= 436 || v < -66 || v > 1097 || h < levels[0] + 1.941)
     return;
+  // Over workbays 1102 and 1103 there is no floor at level 2.
+  if (v > 1009.296 && u < 231.414 && h < lobby + 1.94) return;
   if (v > 609 && v < 635 && u >= 172 && u <= 300) {
     for (const f of blackStairs) {
       const y = f.sample(x, z, h);
@@ -98,11 +102,8 @@ export function e5Walls(walls) {
     second,
     [98, 547, 235, 547, 235, 70, 268, 70, 268, 547, 389, 547, 389, 549],
   );
-  line(second, [68, 668, 98, 668, 98, 687, 337, 687, 337, 1003, 35, 1003]);
-  line(second, [337, 1003, 337, 1045, 366, 1045, 366, 687, 389, 687]);
-  line(second, [35, 668, 35, 1003]);
-  // The southwest computer lab has separate doors off the lobby.
-  line(second, [98, 687, 35, 687]);
+  line(second, [68, 668, 98, 668, 98, 687]);
+  gearWalls(second);
   line(second, [173, 609, 254, 609, 254, 635, 173, 635], false);
   for (const u of [138, 333]) post(second, u, 648);
   for (const v of [73, 149, 230, 310, 390, 470, 546]) post(second, 235, v);
@@ -186,6 +187,7 @@ export function e5Location(x, z, y) {
   if (Math.abs(y - levels[n - 1]) > 0.092) return "E5 · Black stair";
   if (n === 2) {
     if (v < 547) return "E5 · Sedra Student Design Centre";
+    if (v >= 687) return gearLabel(u, v);
     if (u < 98) return "E5 · West vestibule";
     if (u > 389) return "E5 – E7 · Level 2";
     return "E5 · Design Centre overlook";

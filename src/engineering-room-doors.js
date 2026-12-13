@@ -245,7 +245,26 @@ function mmeDoor(pivot, d) {
 
 // Dark metal frames, a long narrow glazed light at the latch and a
 // separate rectangular light below the exit hardware.
+// Magna Commons has patch fittings on clear glass instead of stiles.
+// The silver manifestation aligns with the fixed side lights in E5.
+function commonsPair(pivot, d) {
+  return hingedLeaves(pivot, d, d, (s, w) => {
+    const b = new Build(Infinity),
+      mid = -s * w * 0.5;
+    pane(b, mid, 1.079, 0, w - 0.004, 2.067, t.insideGlass);
+    rail(b, mid, 0.066, 0, w, 0.104, 0.048, zinc);
+    for (const x of [-s * 0.071, -s * (w - 0.061)])
+      rail(b, x, 2.067, 0, 0.119, 0.086, 0.044, zinc);
+    b.box(mid, 1.295, 0, w - 0.006, 0.052, 0.016, 0xc7c6c2);
+    const x = -s * (w - 0.089);
+    for (const side of [-1, 1]) pull(b, x, 1.039, side, zinc, 0.414);
+    for (const h of [0.84, 1.238]) b.box(x, h, 0, 0.044, 0.042, 0.056, zinc);
+    rail(b, -s * (w - 0.045), 1.012, 0, 0.067, 0.107, 0.037, zinc);
+    return b.finish();
+  });
+}
 export function engineeringRoomDoor(pivot, d) {
+  if (d.commons) return commonsPair(pivot, d);
   if (d.mme) return mmeDoor(pivot, d);
   if (d.shopfront) return glazedPair(pivot, d);
   if (d.veneer) return studyDoor(pivot, d);

@@ -70,18 +70,21 @@ function stackingChair() {
   return g;
 }
 const formed = stackingChair();
-function chair(b, { x, z, yaw }, y = 0) {
+export function stackingSeat(b, { x, z, yaw }, y = 0) {
   b.shape(formed, x, y, z, 1, 1, 1, 0xffffff, yaw, 0, 0, shell);
-  // Two bent tubes sit under the upturned edges of the seat.
-  const facing = Math.sign(yaw);
+  const c = Math.cos(yaw),
+    s = Math.sin(yaw);
+  // Two bent tubes under the shell, on the same local axes as its seat.
   for (const a of [-0.187, 0.187]) {
-    b.box(x, y + 0.454, z + a, 0.343, 0.031, 0.029, 0xffffff, 0, 0, 0, chrome);
-    for (const r of [-1, 1]) {
+    const u = x + c * a,
+      v = z - s * a;
+    b.box(u, y + 0.454, v, 0.029, 0.031, 0.343, 0xffffff, yaw, 0, 0, chrome);
+    for (const r of [-1, 1])
       b.shape(
         leg,
-        x + facing * r * 0.168,
+        u + s * r * 0.168,
         y + 0.229,
-        z + a,
+        v + c * r * 0.168,
         1,
         0.466,
         1,
@@ -91,7 +94,6 @@ function chair(b, { x, z, yaw }, y = 0) {
         0,
         chrome,
       );
-    }
   }
   b.contact(x, z, 0.594, 0.714, y + 0.005, yaw);
 }
@@ -144,7 +146,7 @@ function tables(b, room) {
       desk(b, x, left + length / 2, length - 0.009);
       left += length;
     }
-    for (const seat of chairs) chair(b, seat);
+    for (const seat of chairs) stackingSeat(b, seat);
   }
 }
 
@@ -408,7 +410,7 @@ function study(b) {
       b.box(x, 0.374, z + i * (w / 2 - 0.215), 0.072, 0.666, 0.082, grey);
       b.box(x, 0.049, z + i * (w / 2 - 0.215), 0.872, 0.063, 0.07, steel);
     }
-    for (const c of chairs) chair(b, c, 0.014);
+    for (const c of chairs) stackingSeat(b, c, 0.014);
   }
   b.box(-8.436, 0.785, 19.955, 0.151, 0.027, 0.17, black);
   b.box(-8.436, 0.799, 19.972, 0.118, 0.009, 0.112, enamel);

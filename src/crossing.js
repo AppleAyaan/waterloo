@@ -1,3 +1,4 @@
+import { designGear } from "./design-gear";
 import { designTeaching } from "./design-teach";
 import { drape } from "./paving";
 import { landing } from "./laurel-trail.js";
@@ -295,6 +296,7 @@ export function skywalk(world) {
 const steel = 0x737b7e;
 export function engineeringWest(world, data) {
   designTeaching(world);
+  designGear(world);
   const b = world.raised(engineeringDatum);
   const center = (north + south) / 2,
     width = south - north;

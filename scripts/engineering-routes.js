@@ -184,7 +184,14 @@ export const engineeringRoutes = [
   ],
   [
     "E5 upper lobby to computer wing",
-    walk([466, 661, l2], [401, 661], [379, 661], [351, 677], [351, 1021, l2]),
+    walk(
+      [466, 661, l2],
+      [401, 661],
+      [379, 661],
+      [345, 678],
+      [345, 724],
+      [345, 1017, l2],
+    ),
   ],
   [
     "E5 black stairs 02 – 06",
