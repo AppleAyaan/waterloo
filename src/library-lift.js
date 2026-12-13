@@ -154,7 +154,7 @@ export function libraryLift(world) {
     const from = closestFloor(p.y);
     const slot = p.z < 190.835 ? 0 : 1;
     const z = liftSlots[slot];
-    open("Dana Porter · Elevator");
+    open("Dana Porter elevator");
     for (const n of publicFloors.slice().reverse()) {
       if (n === from) continue;
       button("<b>" + n + "</b> &nbsp; " + directory[n], () => {

@@ -3,6 +3,7 @@ import { northGrade } from "./north-grade.js";
 import { ringPaving } from "./ring-paving.js";
 import { northernTrim } from "./north-trim.js";
 import { visitorLots } from "./north-parking.js";
+import { gateway, gatewayPath, gatewayLight } from "./north-gateway.js";
 import { healthFrontage } from "./north-fixtures.js";
 
 // Match the ends of the obsolete map traces. The short street at
@@ -35,8 +36,9 @@ const walks = new Set([
 ]);
 export function northPath(type, p, i) {
   const [x, z] = p[0];
+  if (z < -338 && gatewayPath(type, p, i)) return true;
   if (z > -272 || x < -237 || x > 0) return false;
-  if (type === "unclassified") return x === -178.77 && z === -353.71 && i <= 7;
+  if (type === "unclassified") return x === -178.77 && z === -353.71;
   if (type === "service") {
     if (x === -214.97 && z === -308.81) return i >= 2;
     return drives.has(x + "," + z);
@@ -46,7 +48,7 @@ export function northPath(type, p, i) {
   if (x === -220.77 && z === -279.17) return i >= 2 && i <= 6;
   if (x === -206.41 && z === -275.77) return true;
   if (x === -212.79 && z === -298.98) return i >= 3;
-  if (x === -218.61 && z === -287.74) return i >= 12 && i <= 23;
+  if (x === -218.61 && z === -287.74) return i >= 12;
   return walks.has(x + "," + z);
 }
 export function courtAtHealth(p) {
@@ -59,7 +61,9 @@ export function courtAtHealth(p) {
   );
 }
 export const northLighting = (x, z) =>
-  (x === -30.89 && z === -383.93) || (x === -53.67 && z === -383.7);
+  gatewayLight(x, z) ||
+  (x === -30.89 && z === -383.93) ||
+  (x === -53.67 && z === -383.7);
 
 // Read each row from the residences toward the campus. Outer curb,
 // yellow centre line, inner curb and the back of the paver sidewalk.
@@ -330,7 +334,6 @@ function towardHealth(p, j) {
       [-53.714, -379.794],
       [-30.846, -379.552],
       [-21.053, -379.436],
-      [-13.728651, -377.528844],
     ],
     c = [
       [-76.738, -375.475],
@@ -338,7 +341,6 @@ function towardHealth(p, j) {
       [-53.714, -375.308],
       [-30.846, -375.054],
       [-21.053, -374.926],
-      [-13.769946, -374.029085],
     ],
     r = [
       j.right,
@@ -346,7 +348,6 @@ function towardHealth(p, j) {
       [-53.714, -370.987],
       [-30.846, -370.887],
       [-21.053, -370.775],
-      [-13.811241, -370.529329],
     ];
   band(l, c);
   band(c, r);
@@ -356,7 +357,7 @@ function towardHealth(p, j) {
   // The surveyed forecourt for the Columbia doors starts at -370.01.
   // Keep its separate rise intact, with a narrow level strip at the road.
   slab(
-    [...r, [-13.769, -370.01], [-60.4, -370.01], [-60.4, -368.24], j.east],
+    [...r, [-21.053, -370.01], [-60.4, -370.01], [-60.4, -368.24], j.east],
     t.court,
     0.034,
   );
@@ -366,7 +367,7 @@ export function northArc(b, data) {
   const p = northernTrim(b, ringPaving(b, northGrade));
   fedApproach(b, p);
   const j = lotJunction(p);
-  towardHealth(p, j);
+  gateway(b, data, p, towardHealth(p, j));
   visitorLots(b, northernTrim(b, p, true), j);
   healthFrontage(b, data, p);
 }

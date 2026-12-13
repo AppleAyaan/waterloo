@@ -66,7 +66,7 @@ const pos = new Vector3(),
 // Coordinates are relative to each rigid body, including its pitch. Only the
 // flexible gangway interpolates two frames. Motion of the whole train must
 // never contribute to the passenger's stride or steering.
-function follow(p, step, moving) {
+function place(p) {
   const r = p.ion;
   const { trip, x, z, y } = r;
   const car = section(z);
@@ -86,6 +86,10 @@ function follow(p, step, moving) {
   p.y = pos.y;
   p.base = p.y;
   p.angle = yaw + r.heading;
+}
+
+function follow(p, step, moving) {
+  place(p);
   p.time += step;
   p.speed = Math.min(2.78, moving / step);
   p.change(p.speed < 0.095 ? "idle" : "walk");
@@ -410,10 +414,8 @@ export function passengerActions(trips) {
       );
       if (trip) {
         board(p, trip, at);
-        if (!p.ion.validated)
-          notify?.("No tap recorded · Use the blue reader before boarding");
-        else if (trip.direction < 0 === (at.stop === "uw"))
-          notify?.("Next stop off map · Returns on the opposite track");
+        if (trip.direction < 0 === (at.stop === "uw"))
+          notify?.("This train returns on the opposite track");
         return;
       }
     }
@@ -430,15 +432,15 @@ export function passengerActions(trips) {
     if (p.ion) {
       const { trip: t } = p.ion;
       if (t.stop)
-        return stops[t.stop].name + (t.warning ? " · Doors closing" : "");
+        return t.warning ? "Doors closing" : stops[t.stop].name;
       if (t.direction > 0) {
-        if (t.phase < 0) return "Next · University of Waterloo";
-        if (t.phase < t.parkTime) return "Next · Laurier–Waterloo Park";
-        return "Off map · Returning to Waterloo Park";
+        if (t.phase < 0) return "Next stop University of Waterloo";
+        if (t.phase < t.parkTime) return "Next stop Laurier–Waterloo Park";
+        return "Returning to Waterloo Park";
       }
-      if (t.phase > t.parkTime) return "Next · Laurier–Waterloo Park";
-      if (t.phase > 0) return "Next · University of Waterloo";
-      return "Off map · Returning to campus";
+      if (t.phase > t.parkTime) return "Next stop Laurier–Waterloo Park";
+      if (t.phase > 0) return "Next stop University of Waterloo";
+      return "Returning to campus";
     }
     const at = platform(p);
     if (!at) return;
@@ -449,14 +451,14 @@ export function passengerActions(trips) {
       if (t.direction !== at.direction) continue;
       if (t.stop === at.stop) {
         if (t.accepting)
-          return "To " + t.destination + " · Walk through open doors";
-        if (t.seconds < 5) return "To " + t.destination + " · Doors closing";
-        return "To " + t.destination + " · Arriving";
+          return "Board now to " + t.destination;
+        if (t.seconds < 5) return "Doors closing";
+        return "Train to " + t.destination + " arriving";
       }
       wait = Math.min(wait, t.until(at.stop));
       name = t.destination;
     }
-    return "To " + name + " · " + Math.ceil(wait) + " s";
+    return "Train to " + name + " in " + Math.ceil(wait) + " s";
   }
   return {
     prompt,
@@ -465,6 +467,7 @@ export function passengerActions(trips) {
     label,
     camera,
     leave,
+    sync: (p) => p.ion && place(p),
     fade: (p) => p.ion?.trip.fade || 0,
   };
 }

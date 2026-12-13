@@ -144,6 +144,7 @@ let touchRun = false,
   timer,
   lastStep = 0;
 function notify(msg) {
+  msg = msg.replaceAll(" · ", " ");
   clearTimeout(timer);
   $("toast").textContent = msg;
   $("toast").style.opacity = 1;
@@ -288,6 +289,7 @@ function close() {
   keys.clear();
 }
 function open(title = "") {
+  title = title.replaceAll(" · ", " ");
   keys.clear();
   clearPads();
   orbit = null;
@@ -396,9 +398,7 @@ function order(store) {
   open(store.name);
   panel.insertAdjacentHTML(
     "beforeend",
-    "<p>" +
-      store.subtitle +
-      " &nbsp; · &nbsp; $" +
+    "<p>$" +
       money.toFixed(2) +
       " in your wallet</p>",
   );
@@ -480,7 +480,7 @@ function acceptPass(reader) {
   if (reader.pac) {
     if (athletics.accept(reader)) {
       tone(962, 0.158, 0.043);
-      notify("WatCard accepted · PAC");
+      notify("WatCard accepted");
     }
     return;
   }
@@ -602,7 +602,7 @@ function proximity() {
         if (p.board) tone(760, 0.22);
       });
   }
-  const label = action?.name || "";
+  const label = action?.name?.replaceAll(" · ", " ") || "";
   const inTransit = ride || (validator && !validator.pac && !p.ion);
   const prompt = $("ride-action");
   prompt.hidden = !(inTransit && label);
@@ -1138,6 +1138,7 @@ let place = "",
   placeTimer;
 const placeSeen = new Map();
 function announce(text) {
+  text = text.replaceAll(" · ", " ");
   const now = performance.now();
   if (text !== place) {
     place = text;
@@ -1350,6 +1351,7 @@ function frame(now) {
     }
     acc -= fixed;
   }
+  if (p.ion) world.track.sync(p);
   if (!p.ion && !p.car && !p.board && !p.seated) separate(dt);
   health();
   if (p.car) world.fleet.sync(p.car);

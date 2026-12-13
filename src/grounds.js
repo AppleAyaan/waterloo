@@ -21,7 +21,9 @@ import { parkReplaces } from "./ion-park.js";
 import { pacGrade, pacGrounds,pacCut,pacPath,pacLot } from "./pac-grounds.js";
 import { gatheringGrounds, gatheringPath } from "./gathering.js";
 import { northwest } from "./porter-landscape";
-import { drape, gradeFace, roadLine } from "./paving";
+import { drape, gradeFace } from "./paving";
+import { ringPaving } from "./ring-paving.js";
+import { joinStreets, strip } from "./street-joins.js";
 import { scienceGrade, scienceCut } from "./earth-grade";
 import { libraryGarden } from "./arts-quad";
 import { cuts as studentCuts, union } from "./student-floor";
@@ -87,12 +89,13 @@ function eastBank(b) {
     }
   }
 }
-function road(b, p, t) {
+function road(ribbons, p, t) {
   const w = width(t),
-    m = w >= 5 && t !== "pedestrian" ? tx.road : tx.path;
+    asphalt = w >= 5 && t !== "pedestrian";
   const segments = [];
   for (let i = 1; i < p.length; i++) {
-    if (onRingRoad(t, p, i) || pacPath(t,p,i) || parkReplaces(t,p,i)) continue;
+    if (onRingRoad(t, p, i) || pacPath(t, p, i) || parkReplaces(t, p, i))
+      continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
     if (healthPath(t, p, i) || northPath(t, p, i)) continue;
     if (
@@ -120,17 +123,36 @@ function road(b, p, t) {
       (t === "service" &&
         (p[0][0] === 129.3 || (p[0][0] === 130.16 && i <= 3))) ||
       ((t === "steps" || t === "footway") &&
-        mx > 139 && mx < 143 && mz > -20.67 && mz < 39.01)
-    ) continue;
+        mx > 139 &&
+        mx < 143 &&
+        mz > -20.67 &&
+        mz < 39.01)
+    )
+      continue;
     // Surveyed EIT loading drive, from the Davis junction to the Physics apron.
-    if (t === "service" && ((p[0][0] === 243.86 && i>=10) ||
-        (p[0][0] === 202.38 && p[0][1] === 22.87))) continue;
-    if (t === "footway" && (p[0][0] === 197.87 || p[0][0] === 198.16 ||
-        (p[0][0] === 171.54 && p[0][1] === -16.75))) continue;
+    if (
+      t === "service" &&
+      ((p[0][0] === 243.86 && i >= 10) ||
+        (p[0][0] === 202.38 && p[0][1] === 22.87))
+    )
+      continue;
+    if (
+      t === "footway" &&
+      (p[0][0] === 197.87 ||
+        p[0][0] === 198.16 ||
+        (p[0][0] === 171.54 && p[0][1] === -16.75))
+    )
+      continue;
     // The court from Physics Walk continues through the EIT underpass.
     // The old links run through the ramp parapet and double the paving.
-    if ((t === "footway" || t === "steps") && mx > 131 && mx < 147 &&
-        mz > 55 && mz < 74) continue;
+    if (
+      (t === "footway" || t === "steps") &&
+      mx > 131 &&
+      mx < 147 &&
+      mz > 55 &&
+      mz < 74
+    )
+      continue;
     // The E3 service drive has two zebra crossings with level cutouts.
     if (t === "footway" && mx > 316 && mx < 327 && mz > 29 && mz < 33) continue;
     // These paths have individual landings around C2. Skip the map
@@ -201,7 +223,8 @@ function road(b, p, t) {
     if (
       (t === "footway" &&
         ((p[0][0] === 362.52 && p[0][1] === -32.34) ||
-          (p[0][0] === 348.76 && p[0][1] === -32.13 &&
+          (p[0][0] === 348.76 &&
+            p[0][1] === -32.13 &&
             (i === 1 || p[1][0] === 357.46)))) ||
       (t === "steps" && p[0][0] === 350.88 && p[0][1] === -32.17)
     )
@@ -253,7 +276,6 @@ function road(b, p, t) {
         !(t === "unclassified" && mz > 21 && mz < 102 && mx < -49 && mx > -71),
     };
   }
-  const h = m === tx.road ? 0.012 : 0.023;
   const corners = [];
   const last = p.length - 1,
     loop = last > 2 && p[0][0] === p[last][0] && p[0][1] === p[last][1];
@@ -263,34 +285,22 @@ function road(b, p, t) {
       corners[k] = fillet(segments[k], segments[next], w);
   }
   if (loop) corners[0] = corners[last];
-  const side = ([dx, dz]) => [-dz * w * 0.5, dx * w * 0.5];
+  // The two edge vertices have to agree even for a bend too shallow or
+  // too short to admit a fillet. A longitudinal overlap leaves two curbs.
+  function tangent(seg, other) {
+    if (!other || !seg.exact || !other.exact) return;
+    const d = seg.dir,
+      o = other.dir;
+    const scale = 1 + d[0] * o[0] + d[1] * o[1];
+    // A tight bend with very short chords would fold the inside edge over
+    // itself. In that case trim the overlapping ends at their intersection.
+    const shift = w * 0.5 * Math.abs(d[0] * o[1] - o[0] * d[1]);
+    if (scale < 0.94 || shift > 0.46 * scale * Math.min(seg.len, other.len))
+      return;
+    return [(d[0] + o[0]) / scale, (d[1] + o[1]) / scale];
+  }
   function piece(s, a, da, c, dc) {
-    const na = side(da),
-      nc = side(dc);
-    drape(
-      b,
-      [
-        [a[0] + na[0], a[1] + na[1]],
-        [c[0] + nc[0], c[1] + nc[1]],
-        [c[0] - nc[0], c[1] - nc[1]],
-        [a[0] - na[0], a[1] - na[1]],
-      ],
-      h,
-      m,
-      s.cut,
-    );
-    if (!s.lines) return;
-    roadLine(b, a, c, 0.022, 0.09, 0.014, 0xdba94e);
-    for (const k of [1, -1])
-      roadLine(
-        b,
-        [a[0] - k * na[0], a[1] - k * na[1]],
-        [c[0] - k * nc[0], c[1] - k * nc[1]],
-        0.038,
-        0.18,
-        0.085,
-        0xa8a7a1,
-      );
+    ribbons.push(strip(a, c, da, dc, w, s.lines, asphalt, s.cut));
   }
   for (let i = 1; i < p.length; i++) {
     const s = segments[i];
@@ -298,13 +308,22 @@ function road(b, p, t) {
     const [dx, dz] = s.dir,
       lead = corners[i - 1],
       tail = corners[i];
+    const previous =
+      segments[i - 1] ?? (loop && i === 1 ? segments[last] : null);
+    const next = segments[i + 1] ?? (loop && i === last ? segments[1] : null);
+    const before = !lead && tangent(s, previous);
+    const after = !tail && tangent(s, next);
     const a = lead
       ? lead.end
-      : [s.from[0] - dx * w * 0.11, s.from[1] - dz * w * 0.11];
+      : before || s.lines
+        ? s.from
+        : [s.from[0] - dx * w * 0.11, s.from[1] - dz * w * 0.11];
     const c = tail
       ? tail.start
-      : [s.to[0] + dx * w * 0.11, s.to[1] + dz * w * 0.11];
-    piece(s, a, s.dir, c, s.dir);
+      : after || s.lines
+        ? s.to
+        : [s.to[0] + dx * w * 0.11, s.to[1] + dz * w * 0.11];
+    piece(s, a, before || s.dir, c, after || s.dir);
     if (tail)
       for (let j = 1; j < tail.points.length; j++)
         piece(
@@ -330,7 +349,9 @@ function fillet(a, b, w) {
   );
   if (d / half < w * 0.55) return null;
   const [px, pz] = a.to;
-  const n = Math.max(1, Math.ceil(angle / 0.1));
+  // Bound the deviation of the outside arc from its chords to 22 mm.
+  const spacing = 2 * Math.acos(1 - 0.022 / (d / half + w / 2));
+  const n = Math.max(1, Math.ceil(angle / spacing));
   const points = [],
     dirs = [];
   const start = [px - ax * d, pz - az * d],
@@ -355,6 +376,31 @@ function fillet(a, b, w) {
   }
   return { start, end, points, dirs };
 }
+export function streetPlan(paths) {
+  const ribbons = [];
+  for (const [t, p] of paths) road(ribbons, p, t);
+  return ribbons;
+}
+
+function streets(b, paths) {
+  const finish = ringPaving(
+    b,
+    (x, z) =>
+      eastGrade(x, z) ??
+      northGrade(x, z) ??
+      scienceGrade(x, z) ??
+      westGrade(x, z) ??
+      0,
+  );
+  joinStreets(streetPlan(paths), {
+    surface(p, asphalt, cut) {
+      drape(b, p, asphalt ? 0.012 : 0.023, asphalt ? tx.road : tx.path, cut);
+    },
+    curb: (edge) => finish.curb(edge, 1),
+    paint: (edge) => finish.stripe(edge, 0.09, finish.yellow, 0.021),
+  });
+}
+
 function bench(b, x, z) {
   const y =
     physicsGrade(x, z) ??
@@ -438,7 +484,7 @@ export function outdoors(data) {
   northArc(b, data);
   for (const p of data.lots)
     if (p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(b, p, 0.006, tx.road);
-  for (const [t, p] of data.paths) road(b, p, t);
+  streets(b, data.paths);
   drape(
     b,
     [

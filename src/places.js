@@ -53,17 +53,17 @@ export const places = [
     Math.PI,
     "Earth Sciences Museum",
   ],
-  ["E3", "Engineering 3", 304.524, 39.368, Math.PI / 2, "E3 · Ring Road lobby"],
-  ["E2", "Engineering 2", 260.955, 164.261, -Math.PI / 2, "E2 · South entrance"],
-  ["PHY", "Physics", 145.039, 133.565, 0, "Physics · Main lobby"],
-  ["RCH", "J.R. Coutts Engineering Lecture Hall", couttsDoors[0].x, couttsDoors[0].z, 0, "RCH · Level 3"],
+  ["E3", "Engineering 3", 304.524, 39.368, Math.PI / 2, "E3 Ring Road lobby"],
+  ["E2", "Engineering 2", 260.955, 164.261, -Math.PI / 2, "E2 south entrance"],
+  ["PHY", "Physics", 145.039, 133.565, 0, "Physics main lobby"],
+  ["RCH", "J.R. Coutts Engineering Lecture Hall", couttsDoors[0].x, couttsDoors[0].z, 0, "RCH level 3"],
   ["BR", "Engineering 5 Bridge", 323.0, 28.6, 0.34],
   [
     "E5",
     "Engineering 5",
     ...station(67.38, 619.76),
     -Math.PI / 2 + rotation,
-    "E5 · Design Centre overlook",
+    "E5 Design Centre overlook",
   ],
   [
     "PSE",
@@ -78,7 +78,7 @@ export const places = [
     e6Doors[0].x,
     e6Doors[0].z,
     e6Doors[0].angle,
-    "E6 · Woodbridge Group Atrium",
+    "E6 Woodbridge Group Atrium",
   ],
   ["ION", "University of Waterloo Station", 312.94, -137.96, -2.994],
   [
@@ -122,7 +122,7 @@ export const places = [
   x,
   z,
   angle,
-  interior: interior || (outlets[id] ? name + " · Shops" : undefined),
+  interior: interior || (outlets[id] ? name + " shops" : undefined),
 }));
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
@@ -169,8 +169,8 @@ byId.SLCB = {
   id: "SLCB",
   walkIn: union.point(-12.88, 20.877),
   walkHeight: flex,
-  name: "Student Life Centre · Lower level",
-  interior: "SLC · Lower level",
+  name: "Student Life Centre lower level",
+  interior: "SLC lower level",
 };
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export const scooters = [

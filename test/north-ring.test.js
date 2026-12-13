@@ -9,7 +9,10 @@ import { fed } from "../src/federation-floor.js";
 import { offlineWorld } from "../scripts/offline-world.mjs";
 import { walkBothWays } from "./walk.js";
 
-const { world, textures } = await offlineWorld({ withCars: true });
+const { world, textures, doors } = await offlineWorld({
+  withCars: true,
+  withBuildings: ["LHI", "AHS", "BMH"],
+});
 world.group.updateMatrixWorld(true);
 const surfaces = [textures.road, textures.path, textures.court];
 const paved = world.group.children.filter(
@@ -173,4 +176,99 @@ test("M, R and Club cars clear the paint and share the crossfall under all four 
       }
     }
   }
+});
+test("Both Health tee mouths have uninterrupted wheel tracks and no surviving curb or yellow line across a turn", () => {
+  const curb = world.group.children.filter(
+    (m) =>
+      m.isMesh &&
+      !m.isInstancedMesh &&
+      (m.material === textures.stone ||
+        m.material.color?.getHex() === 0xd5a546),
+  );
+  assert.ok(curb.length > 0);
+  const road = ringRoad();
+  const start = road.locate(-20.74, -374.89).s,
+    end = road.locate(61.688, -374.173).s;
+  assert.ok(end - start > 80 && end - start < 84);
+  for (let u = start + 0.133; u < end; u += 0.854) {
+    const { x, z, tx, tz } = road.point(u);
+    for (const side of [-1, 1]) {
+      const d = laneOffset * side;
+      drive(x + d * tz, z - d * tx, Math.atan2(tx, tz));
+      const e = (laneOffset + 1.182) * side;
+      check(x + e * tz, z - e * tx);
+    }
+  }
+  for (const x of [2.115, 3.079, 5.08, 6.52, 19.37, 22.43, 24.11, 26.778]) {
+    for (let z = -372.016; z > -389.765; z -= 0.203) {
+      check(x, z);
+      assert.equal(
+        ray.intersectObjects(curb, false).length,
+        0,
+        "curb or centre stripe at " + x + ", " + z,
+      );
+    }
+  }
+});
+test("All five Hagey lanes and both directions of Columbia connect across the divided junction", () => {
+  for (let z = -387.733; z > -443; z -= 1.085) {
+    for (const x of [3.021, 6.337, 20.275, 23.417, 26.734])
+      drive(x, z, x < 10 ? 0 : Math.PI);
+  }
+  for (let x = -45.3; x < 59.03; x += 1.213) {
+    drive(x, -449.118, Math.PI / 2);
+    drive(x, -463.497, -Math.PI / 2);
+  }
+  for (const [x, z, a] of [
+    [3.212, -384.967, -0.135],
+    [2.775, -382.542, -0.346],
+    [0.59, -379.725, -0.912],
+    [-2.449, -377.773, -1.304],
+    [-6.569, -377.34, -1.541],
+    [6.722, -384.786, 0.115],
+    [7.262, -380.386, 0.437],
+    [10.759, -375.861, 0.945],
+    [14.607, -373.581, 1.358],
+    [19.364, -372.326, 1.559],
+    [26.827, -384.349, Math.PI],
+    [28.849, -379.635, 2.32],
+    [33.277, -377.069, 1.828],
+  ])
+    drive(x, z, a);
+});
+test("Columbia walks through the Health forecourt to 1801 and the 1816 landing are smooth in both directions", () => {
+  for (const route of [
+    [
+      [-8.568, -438.671],
+      [-8.442, -422.872],
+      [-8.798, -403.579],
+      [-9.196, -380.235],
+      [-11.064, -369.246],
+      [-16.219, -368.717],
+      [-17.294, -362.918],
+      [-17.395, -352.221, 1.071],
+      [-17.288, -348.27, 1.031],
+    ],
+    [
+      [38.725, -438.782],
+      [38.372, -390.259],
+      [38.638, -380.711],
+      [38.368, -365.453],
+      [35.107, -358.348],
+      [34.689, -345.749],
+      [34.609, -343.146, 0],
+      [32.626, -341.009, 0],
+    ],
+  ])
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  for (const [x, z, want] of [
+    [-8.405, -392.357, "court"],
+    [38.718, -395.242, "court"],
+    [-17.42, -368.714, "court"],
+    [38.223, -365.611, "court"],
+    [34.788, -357.607, "court"],
+    [-12.814, -442.19, "path"],
+    [41.024, -441.561, "path"],
+  ])
+    check(x, z, want);
 });
