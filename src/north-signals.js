@@ -26,6 +26,7 @@ const states = [
   "RRGRRRSS",
   "RRGRRRS ",
   "RRARRRSS",
+  "RRRARRSS", // Phillip has a one second interval after the west left arrow.
 ];
 function stage(t) {
   if (t < 8.1) return 0;
@@ -163,26 +164,26 @@ function numbers(g, w, h) {
 // One material for every face at the junction and one small strip of
 // numerals per walking direction. Only the UV offset changes. No redraw
 // of the signs or per-lamp update on the main loop.
-function signalFaces(b) {
+function signalFaces(b, location = "Columbia", period = 110, step = stage, remaining = countdown) {
   function sheet(w, h, draw, offset) {
     const map = canvas(w, h, draw);
     const m = new MeshBasicMaterial({
       map,
       toneMapped: false,
-      name: "Columbia • " + draw.name,
+      name: location + " • " + draw.name,
     });
     m.onBeforeRender = () => {
-      map.offset.x = offset((Date.now() % 110000) * 0.001);
+      map.offset.x = offset((Date.now() % (period * 1000)) * 0.001);
     };
     return m;
   }
-  const phases = sheet(W, H, paint, (t) => stage(t) / states.length);
+  const phases = sheet(W, H, paint, (t) => step(t) / states.length);
   const digits = [1, -1].map((s) =>
     sheet(
       25 * pixel,
       pixel,
       numbers,
-      (t) => Math.max(0, s * countdown(t)) / 25,
+      (t) => Math.max(0, s * remaining(t)) / 25,
     ),
   );
   const uv = (y, n, w = W, h = H) => [
@@ -333,11 +334,10 @@ function motor(b, f, dir, at, end, left = false) {
     left,
   );
 }
-function pedestrian(b, f, dir, at, to) {
+function pedestrian(b, f, dir, at, to, y = 3.142) {
   const [x, z] = to,
     a = [-PI / 2, PI / 2, 0, PI][dir];
-  const p = frame(x, z, a),
-    y = 3.142;
+  const p = frame(x, z, a);
   arm(b, [at[0], y + 0.486, at[1]], [x, y + 0.486, z], 0.047);
   b.box(x, y + 0.414, z, 0.063, 0.132, 0.063, silver);
   b.box(x, y, z, 0.372, 0.789, 0.221, 0xc98428, a);
@@ -478,6 +478,16 @@ function streetHardware(b, sw, se) {
     },
     76,
   );
+}
+
+// The two Columbia intersections use the same Region signal hardware.
+// Their offsets, cycle lengths and pedestrian clearances are independent.
+export function signalSet(b, location, period, step, remaining) {
+  const f = signalFaces(b, location, period, step, remaining);
+  return {
+    motor: (dir, at, end, left) => motor(b, f, dir, at, end, left),
+    pedestrian: (dir, at, to, y) => pedestrian(b, f, dir, at, to, y),
+  };
 }
 
 export function columbiaSignals(b) {

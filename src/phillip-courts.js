@@ -1,4 +1,4 @@
-import { lesterHousing, lesterLot } from "./lester-grade.js";
+import { lesterNorth, lesterHousing, lesterLot } from "./lester-grade.js";
 import {
   residenceStations,
   residenceCourtStations,
@@ -49,7 +49,11 @@ const cross = left.points.map(([x, y], i) => {
 });
 cross[0] = [phillipX(-430), phillipGrade(-430)];
 original.splice(south, 0, { z: -430, points: cross });
-export const towerGround = original.map((row) => lesterHousing(row, true));
+// Keep Society's registration controls. Columbia owns the complete
+// northern surface up to the shared Lester and Phillip section.
+const towerRows = original.map((row) => lesterHousing(row, true));
+export const columbiaTowers = towerRows.filter(r => r.z < lesterNorth);
+export const towerGround = towerRows.filter(r => r.z >= lesterNorth);
 
 // Elora faces Phillip at grade. The lobby on the other side opens onto
 // the raised courtyard, over the backs of the commercial suites. Hold
@@ -112,7 +116,7 @@ export const cooperative = [
 ].map((row) => lesterHousing(row, false));
 
 export function housingGrade(x, z) {
-  if (z > housingEnd || z < -490 || x < phillipX(z) || x > 975) return;
+  if (z > housingEnd || z < lesterNorth || x < phillipX(z) || x > 975) return;
   const rows = z < housingJoin ? towerGround : cooperative;
   let lo = 0,
     hi = rows.length - 1;

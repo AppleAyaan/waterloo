@@ -5,6 +5,7 @@ import { residenceDoors } from "./residence-floor.js";
 import { ev1Doors } from "./ev1-floor.js";
 import { ev2Doors } from "./ev2-floor.js";
 import { ev3Doors } from "./environment-three-floor.js";
+import { m3Doors } from "./math-three-plan.js";
 import { cornerDoors as cornerShopDoors } from "./corner-floor.js";
 import { marketDoors } from "./market-floor.js";
 import { courtDoors } from "./court-floor.js";
@@ -92,6 +93,7 @@ export const openings = [
   ...baseDoors,
   ...dcDoors,
   ...pasDoors,
+  ...m3Doors,
   ...modernDoors,
   ...needlesDoors,
   ...ev1Doors,

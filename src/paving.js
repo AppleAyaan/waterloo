@@ -1,6 +1,8 @@
 import { nrbCuts } from "./nrb-grade.js";
 import { artsCuts } from "./arts-grade.js";
 import { phillipX } from "./phillip-grade.js";
+import { columbiaStart, columbiaWestGround } from "./columbia-west-grade.js";
+import { columbiaEnd } from "./columbia-ties.js";
 import { cooperative, towerGround, housingJoin, housingEnd } from "./phillip-courts.js";
 import { environmentPavingCuts } from "./environment-grade.js";
 import { gardenCuts } from "./rock-court-grade.js";
@@ -348,6 +350,19 @@ export function drape(b, points, h, m, cut, clipped = false) {
     }
     for (const [poly, uv, index] of pieces) gradeFace(b, poly, m, uv, index);
   }
+  // A convex road panel intersected with a triangle remains convex.
+  // Clip it once against each surveyed cell. Splitting first creates a
+  // redundant diagonal across every marking, curb ramp and lane.
+  if (across && minX >= columbiaStart && maxZ <= columbiaEnd && points.length === 4) {
+    const [a,b0,c,d] = points;
+    const turns = [faceArea(a,b0,c), faceArea(b0,c,d), faceArea(c,d,a), faceArea(d,a,b0)];
+    if (turns.every(t => t > 0) || turns.every(t => t < 0)) {
+      const panel = turns[0] > 0 ? points : [a,d,c,b0];
+      sections(panel, columbiaWestGround);
+      for (const [poly, uv, index] of pieces) gradeFace(b, poly, m, uv, index);
+      return;
+    }
+  }
   for (const tri of ShapeUtils.triangulateShape(
     points.map(([x, z]) => new Vector2(x, z)),
     [],
@@ -357,8 +372,20 @@ export function drape(b, points, h, m, cut, clipped = false) {
     // The co-op walk and the ICON garage have much denser survey rows
     // than the street. Split at the back of the sidewalk so those breaks
     // only subdivide the paving that actually crosses them.
+    let rest = ring;
+    if (across && maxX > columbiaStart && minZ < columbiaEnd) {
+      const [lower, upper] = halves(ring, p => p[1] - columbiaEnd);
+      const [street, west] = halves(upper, p => p[0] - columbiaStart);
+      if (street.length >= 3) sections(street, columbiaWestGround);
+      if (west.length >= 3) sections(west, eastern);
+      rest = lower;
+    }
+    if (rest.length < 3) {
+      emit(ring);
+      continue;
+    }
     if (across && maxX > 604 && minZ < housingEnd) {
-      const [south, north] = halves(ring, p => p[1] - housingEnd);
+      const [south, north] = halves(rest, p => p[1] - housingEnd);
       const [court, street] = halves(north, p => p[0] - phillipX(p[1]));
       if(south.length>=3) sections(south,eastern);
       if(street.length>=3) sections(street,eastern);
@@ -367,7 +394,7 @@ export function drape(b, points, h, m, cut, clipped = false) {
         if(coop.length>=3) sections(coop,cooperative);
         if(towers.length>=3) sections(towers,towerGround);
       }
-    } else sections(ring,eastern);
+    } else sections(rest,eastern);
     emit(ring);
   }
   function sections(ring, eastern) {

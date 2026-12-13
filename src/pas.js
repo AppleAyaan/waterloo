@@ -113,26 +113,20 @@ function stairwells(b) {
       const f = s.flight;
       staircase(b, f);
       stairEdges(b.walls, f, false);
-      for (const d of [-0.5, 0.5]) {
-        const a = f.at(0, f.width * d),
-          c = f.at(f.run, f.width * d);
-        const p = (a, y) => [a[0], y, a[1]];
-        b.tube(p(a, f.low + 0.902), p(c, f.high + 0.902), 0.061, 0xd19842);
-        b.face(
-          [
-            p(a, f.low - 0.074),
-            p(c, f.high - 0.074),
-            p(c, f.high + 0.786),
-            p(a, f.low + 0.786),
-          ],
-          t.stone,
-          [
-            [0, 0],
-            [2, 0],
-            [2, 1],
-            [0, 1],
-          ],
-        );
+      // The glass guard is part of the flight. Mount the wood rail
+      // on the aisle side, clear of the panels and their uprights.
+      for (const side of [-1, 1]) {
+        const v = (f.width / 2) * side;
+        const p = (u, offset) => {
+          const [x, z] = f.at(u, v - side * offset);
+          return [x, f.surface(u) + 0.902, z];
+        };
+        b.tube(p(0, 0.067), p(f.run, 0.067), 0.051, 0xd19842);
+        const bays = Math.ceil(f.run / 1.31);
+        for (let j = 0; j <= bays; j++) {
+          const u = (j * f.run) / bays;
+          b.tube(p(u, 0), p(u, 0.067), 0.019, 0x83898c);
+        }
       }
     } else stepGuard(b, s.at(1.453, -0.598), s.at(1.453, 0.598), stairHalf);
     for (let i = 1; i < s.path.length; i++)
@@ -248,7 +242,7 @@ function lower(b, w) {
   z(444.72, -101.346, -89.421);
   x(-89.431, 444.727, 460.916);
   line([-89.431, 460.916], [-86.775, 463.532]);
-  line([-86.55, 468.854], [-82.331, 473.072]);
+  line([-86.413, 468.991], [-82.331, 473.072]);
   sign(b, -54.644, ground + 2.272, 455.394, W, "Lecture rooms   →", 1.709);
 }
 function lectureFloor(b, w) {
@@ -335,7 +329,7 @@ function lectureFloor(b, w) {
   z(434.002, -91.274, -86.985);
   z(434.028, -98.918, -93.123);
   line([-89.428, 460.023], [-86.011, 463.433]);
-  line([-88.131, 467.891], [-77.931, 478.191]);
+  line([-86.707, 469.33], [-77.931, 478.191]);
   for (let i = 0; i < 4; i++)
     office(b, -43.146, bridge, 425.531 + i * 2.37, A, String(2231 + i * 2));
 }

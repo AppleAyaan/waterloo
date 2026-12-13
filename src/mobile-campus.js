@@ -174,6 +174,7 @@ export async function loadCampus(loader, spawn, mobile, player = spawn) {
       if (
         map?.isCanvasTexture &&
         map.image &&
+        !map.userData.sharedCampus &&
         !sharedImages.has(map.source) &&
         !images.has(map.source)
       ) {

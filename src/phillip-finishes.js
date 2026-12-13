@@ -75,10 +75,14 @@ export function phillipFinish(o, name) {
     if (!sashes) {
       sashes = suiteLights();
       sashes.flipY = false;
+      // The towers stream independently, but every suite uses this atlas.
+      sashes.userData.sharedCampus = true;
     }
     o.material.color.set(0xffffff);
     o.material.map = sashes;
-    o.material.envMapIntensity = 0.85;
+    o.material.envMapIntensity = 0.92;
+    o.material.metalness = 0.21;
+    o.material.roughness = 0.26;
   } else if (name === "Copper elm soffit") {
     const m = textures.wood.clone();
     m.color.setRGB(1.34, 0.793, 0.535);

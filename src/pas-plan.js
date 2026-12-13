@@ -27,6 +27,12 @@ const southeast = [
   [-33.085, 419.835],
   [-38.179, 424.929],
 ];
+// Stair B is square to the diagonal face. The first sheet gives two
+// 1.57 m open stairs, with the lobby doors in the recess between cheeks.
+export const atB = (u, v) => [
+  -91.1875 + (u - v) * Math.SQRT1_2,
+  469.7525 + (u + v) * Math.SQRT1_2,
+];
 const forecourt = [
   [-38.179, 464.817],
   [-34.35, 464.817],
@@ -36,6 +42,16 @@ const forecourt = [
   [-29.028, 471.224],
   [-29.028, 482.098],
   [-78.842, 482.098],
+  atB(4.739, 0),
+  atB(4.739, 1.134),
+  atB(2.918, 1.134),
+  atB(2.918, 3.807),
+  atB(2.303, 4.41),
+  atB(0.827, 4.41),
+  atB(0.213, 3.807),
+  atB(0.213, 1.134),
+  atB(-1.608, 1.134),
+  atB(-1.608, 0),
   [-101.501, 459.439],
 ];
 export const firstPlate = [
@@ -88,23 +104,20 @@ const oldNorth = [
   [-43.818, 416.603],
   ...southeast,
 ];
-// Offset the outer faces around the projecting B stair.
-function stairB(start, end) {
-  const [x, z] = start,
-    [u, v] = end,
-    t = (378.565 - x - z) / (u + v - x - z);
-  const a = x + (u - x) * t,
-    c = z + (v - z) * t;
+// Each successive floor steps farther back. All four sets of angled
+// jambs are aligned on the same axis in the Facilities drawings.
+function stairB(start, tip) {
+  const back = (start[1] - start[0] - 560.94) * Math.SQRT1_2;
   return [
-    [a + 1.272, c + 1.272],
-    [-89.591, 471.573],
-    [-90.228, 471.682],
-    [-92.596, 469.314],
-    [-92.493, 468.668],
-    [a - 1.272, c - 1.272],
+    atB(2.918, back),
+    atB(2.918, tip - 0.603),
+    atB(2.303, tip),
+    atB(0.827, tip),
+    atB(0.213, tip - 0.603),
+    atB(0.213, back),
   ];
 }
-const block = [
+const block = (tip) => [
   [-38.179, 459.321],
   [-40.21, 461.453],
   [-45.128, 461.453],
@@ -116,7 +129,7 @@ const block = [
   [-49.883, 475.871],
   [-49.883, 478.36],
   [-78.654, 478.36],
-  ...stairB([-78.654, 478.36], [-98.438, 458.576]),
+  ...stairB([-78.654, 478.36], tip),
   [-98.438, 458.576],
 ];
 
@@ -133,7 +146,7 @@ export const secondPlate = [
   ...oldNorth.slice(2),
   ...deckTip,
   [-78.691, 480.596],
-  ...stairB([-78.691, 480.596], [-99.928, 459.359]),
+  ...stairB([-78.691, 480.596], 2.992),
   [-99.928, 459.359],
   [-99.928, 419.038],
   [-96.155, 419.038],
@@ -152,7 +165,7 @@ export const secondPlate = [
 ];
 export const thirdPlate = [
   ...oldNorth,
-  ...block,
+  ...block(1.531),
   [-98.438, 423.058],
   [-91.353, 423.058],
   [-91.353, 424.873],
@@ -164,7 +177,7 @@ export const thirdPlate = [
 ];
 export const fourthPlate = [
   ...oldNorth,
-  ...block,
+  ...block(0.714),
   [-98.438, 424.534],
   [-96.039, 424.534],
   [-96.039, 422.561],

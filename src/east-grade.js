@@ -1,3 +1,5 @@
+import { joinPhillip, columbiaEnd } from "./columbia-ties.js";
+import { columbiaWestGrade, columbiaStart } from "./columbia-west-grade.js";
 import { lesterApproach } from "./lester-grade.js";
 import { marketSurvey } from "./market-grade.js";
 import { phillipSection } from "./phillip-grade.js";
@@ -188,7 +190,7 @@ export const transects = extendUniversity([
  row(205.66,[[301,0],[323,0],[355,0],[379,0]],[409.38,431.85,0],[[434.31,-.14],[438,.04],[458,.22],[486,0],[514,0]],[643,0]),
  row(211.843,[[301,0],[323,0],[355,0],[379,0]],[412.05,435.1,0],[[437.81,0],[443,.017],[462,.096],[492,0],[524,0]],[643,0]),
  row(south,[[301,0],[320,0],[360,0],[392,0]],[423,442,0],[[445,0],[451,0],[478,0],[505,0],[536,0]],[643,0]),
-]).map(row=>lesterApproach(row,housingGrade));
+]).map(row=>joinPhillip(lesterApproach(row,housingGrade)));
 
 function band(z) {
   let low = 0,
@@ -203,6 +205,7 @@ function band(z) {
 
 export function eastGrade(x, z) {
   if (x < tutteWest || x > universityEdge[0] || z < north || z > universityEdge[1]) return;
+  if (z <= columbiaEnd && x >= columbiaStart) return columbiaWestGrade(x,z);
   if (universityOutside(x,z)) return;
   if (x < west && (z < -211.84 || z > -153.76)) return;
   if (z > laneCut[0][1] && z < laneCut[3][1] && x < laneCut[1][0]) return;

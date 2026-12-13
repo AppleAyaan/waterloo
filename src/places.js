@@ -26,7 +26,7 @@ export const places = [
   ["DC", "Davis Centre", 237.4, -108.95, Math.PI / 2, "Davis Centre Library"],
   ["MC", "Mathematics & Computer", 63.45, -58.46, 0, "MC third floor"],
   ["C2", "Chemistry 2", 144.617, -86.731, Math.PI, "Chemistry 2"],
-  ["M3", "Mathematics 3", 94, -196.6, 0, "M3 second floor"],
+  ["M3", "Mathematics 3", 90.715, -198.388, 0, "Bruce White Atrium"],
   ["SLC", "Student Life Centre", -23.67, -106.5, 0, "Student Life Centre"],
   ["PAC", "Physical Activities Complex", pac.x, pac.z, pac.angle, "PAC East"],
   [
@@ -159,6 +159,8 @@ byId.TC.walkIn = [104.39, 313.435];
 byId.TC.walkHeight = 1.602;
 byId.PAS.walkIn = [-66.33, 369.016];
 byId.PAS.walkHeight = 2.4;
+byId.M3.walkIn = [90.715, -203.632];
+byId.M3.walkHeight = 0.592;
 byId.ML.walkIn = [-1.305, 243.499];
 byId.ML.walkHeight = 1.016;
 byId.NH.walkIn = [-36.223, 145.428];
@@ -357,7 +359,7 @@ export function arrival(place, exit = false) {
       PSE: [18.2, -0.231],
       SLC: [18, -0.172, 0.317],
       PAC: [11.53, -0.121],
-      M3: [38, -0.204, -0.882],
+      M3: [18.913, -0.184, -0.181],
       LZ: [13.316, -0.085],
       PH: [13.188, -0.132, 0.795 + 0.212],
       BM: [12.617, -0.135, 0.795 - 0.297],

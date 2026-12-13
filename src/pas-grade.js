@@ -1,4 +1,4 @@
-import { ground as g, bridge as b, firstPlate, rect } from "./pas-plan.js";
+import { ground as g, bridge as b, firstPlate, rect, atB } from "./pas-plan.js";
 import { surveySurface } from "./survey-surface.js";
 import { onPlan } from "./plan.js";
 
@@ -44,19 +44,53 @@ const rows=[
  [461,-1.267,-.57,.296,1.03,g,g,g,g,g,g,g,g,g,-1.833,-1.853,-1.795,-1.73],
  [465,-1.4,-.59,.292,1.367,.524,g,g,g,g,g,g,g,g,g,g,-1.51,-1.451],
  [466.919,-1.468,-.68,.166,1.449,.22,g,g,g,g,g,g,g,g,g,g,-1.393,-1.32],
- [472.358,-1.663,-1.223,-.34,.697,g,g,g,g,g,g,g,g,g,g,g,-1.44,-1.31],
- [478.861,-1.895,-1.738,-1.149,-.558,.706,1.872,1.943,1.804,g,g,g,g,g,g,g,-.08,.05],
+ [472.358,-1.663,-1.109,-.676,.187,.296,g,g,g,g,g,g,g,g,g,g,-1.44,-1.31],
+ [478.861,-1.895,-1.649,-1.149,-.585,.787,1.872,1.943,1.804,g,g,g,g,g,g,g,-.08,.05],
  [483.115,-1.9,-1.872,-1.498,-.923,.16,.996,1.197,1.109,-.76,-1.113,-1.084,-.762,-.496,-.133,.222,.393,.62],
  [486.431,-1.9,-1.883,-1.718,-1.2,-.296,.303,.462,.343,-.912,-1.162,-1.146,-.889,-.566,.406,.406,.406,.58],
  [487.88,-1.9,-1.903,-1.808,-1.302,-.4,.127,.213,.147,-.96,-1.18,-1.199,-.917,-.67,.388,.403,.409,.56],
  [491,-1.9,-1.9,-1.9,-1.6,-1,-.3,-.199,-.1,-1.1,-1.123077,-1.2,-1.0965,-1.0421625,-.993,-.620625,-.372375,0]
 ];
 const yard = surveySurface(xs, rows);
+// Two exterior stairs reach the locked 1126 and 1127 exits. The internal
+// switchbacks use the same axis one level above the court.
+const [u0, v0] = atB(4.739, 1.134);
+const insert = firstPlate.findIndex(([x, z]) => x === u0 && z === v0);
+export const courtsOutsideB = [
+  ...firstPlate.slice(0, insert + 1),
+  atB(4.739, 7.46),
+  atB(-1.608, 7.46),
+  ...firstPlate.slice(insert + 7),
+];
+export const pairB = [
+  [-1.35, 0.213],
+  [2.918, 4.491],
+];
+export const bLow = 2.697,
+  bHigh = 4.976,
+  bTop = 0.259;
+export function terraceB(u, v) {
+  const p = Math.min(1, Math.max(0, (v - bHigh) / (7.46 - bHigh)));
+  return bTop + p * (yard.height(...atB(u, 7.46)) - bTop);
+}
+function stairGrade(x, z) {
+  const u = (x + z - 378.565) * Math.SQRT1_2,
+    v = (z - x - 560.94) * Math.SQRT1_2;
+  if (u < -1.608 || u > 4.739 || v < 1.134 || v > 7.46) return;
+  if (v >= bHigh) return terraceB(u, v);
+  if (u > 0.213 && u < 2.918) return bTop;
+  return g + Math.max(0, (v - bLow) / (bHigh - bLow)) * (bTop - g);
+}
+
 export const groundPas = yard.draw;
 export function pasGrade(x, z, h = 0) {
   if (z < 364.65 || z > 491 || x < -115 || x > -26 || !onPlan(x, z, pasCut))
     return;
   if (z <= 365.29 && x >= -68.433 && x <= -62.24 && h > 0.58) return;
   if (onPlan(x, z, firstPlate)) return;
+  if (z > 463 && z < 482 && x < -84 && x > -101) {
+    const h = stairGrade(x, z);
+    if (h !== undefined) return h;
+  }
   return yard.height(x, z);
 }
