@@ -24,7 +24,7 @@ Access remains limited to public levels. The two intervening stair landings have
 
 ## Verification
 
-The window tests check each of the 144 podium openings and each of the 480 tower windows on public floors at seated and standing heights. The door tests check stair access and the closed staff boundaries. The lighting capture uses 669 sources across the building. A visual pass checked the half-landings, reading rooms, teaching lab, exterior returns, views from upper study desks and the view back across Arts Quad.
+The window tests check each of the 144 podium openings and each of the 480 tower windows on public floors at seated and standing heights. The door tests check stair access and the closed staff boundaries. The lighting capture uses 1,138 sources across the building. A visual pass checked the half-landings, reading rooms, teaching lab, exterior returns, views from upper study desks and the view back across Arts Quad.
 
 ## Public study rooms
 
@@ -42,3 +42,21 @@ The 06–10 floor drawings give the wall faces and breaks. The [library's sixth-
 The [library's study guide](https://uwaterloo.ca/lib/services/study-spaces-and-lockers) describes 702 as a carpeted reflection room with mats, chairs and cushions. The [campus guide](https://uwaterloo.ca/equity-diversity-inclusion-anti-racism/resources/multi-faith-spaces) independently identifies it. The two similar bays on 08 and 09 stay closed.
 
 Room capacities, wall openings and the 702 furnishings are supported by these references. The precise desk placements, colours, glass heights and the hinge hands where a drawing omits the swing are estimates. Each bookable room has a walk test from the aisle to a usable end chair and back. Other checks cover knee and head clearance, the glazed corner, the reflection room and its landing.
+
+## Reading areas by the windows
+
+The [Libraries' study zones](https://uwaterloo.ca/lib/services/study-zones-dana-porter-library) match the different furniture arrangements on the individual floor maps. The [Arts tour from 2:30 to 2:38](https://www.youtube.com/watch?v=-V939W33q2g&t=150s) shows the teal and red chairs and the individual desks. [A second tour from 6:34 to 6:43](https://www.youtube.com/watch?v=KYdsh_6TfaU&t=394s) passes a carrel from inside and outside before turning along a row of tables. The [Libraries' photograph](https://uwaterloo.ca/lib/news/free-open-access-publishing-offered-through-libraries) gives another view of the side cheeks, raised shelf, modesty panel and frame.
+
+The curved sides, veneer, laminate, edge band, raceway, lead and shelf follow those views. Along the walls the two rows of fluorescent fittings sit within the 24-inch grid. Each convector has a sloping, slotted cover below a vertical light. The visible construction is modelled to photographic proportions. The suspended ceilings at 2.659 m in the upper reading rooms and 2.926 m over the sixth-floor canopy are estimates from the window and furniture heights. The public maps are diagrams. These counts describe the model and include the end chairs where the map shows a short table.
+
+| Floor | Single study desks | Tables | Window chairs | Reachable sit actions |
+| --- | ---: | ---: | ---: | ---: |
+| 06 | 53 | 13 | 110 | 84 |
+| 07 | 97 | 0 | 97 | 55 |
+| 08 | 97 | 0 | 97 | 55 |
+| 09 | 93 | 0 | 100 | 62 |
+| 10 | 15 | 29 | 131 | 73 |
+
+All 535 places have knee and head clearance checks. The 329 actions face open aisles, including the accessible sides of paired carrels. A walk from the lift and back reaches a window desk on each floor. The window checks start beyond the privacy panels at seated height. An additional 20 rays begin at actual chairs and cross all four elevations of each floor.
+
+The library selects furniture detail separately on each side of a reading floor. Across the five stack groups the detailed geometry increased from 146,908 to 158,582 triangles and the distant geometry fell from 135,286 to 85,464. The groups have 181 meshes in total, previously 113. These are offline geometry counts across all five floors. Only the nearby floor groups are active.

@@ -53,15 +53,18 @@ test("Dana Porter keeps all four slot elevations clear above the desks, with one
       const { point } = axes(62.16, 189.62, a);
       for (let k = -12; k <= 11; k++) {
         const bay = (k + 0.5) * 1.3716;
-        const [x, z] = point(bay, 15.116);
         const [u, v] = point(bay, 16.75);
-        for (const height of [1.239, 1.654])
+        // The side returns of the quiet-study desks project above a
+        // seated eye. Start those reveal tests just outside the privacy panel.
+        for (const height of [1.239, 1.654]) {
+          const [x, z] = point(bay, height === 1.239 ? 15.821 : 15.116);
           through(
             set,
             [x, h + height, z],
             [u, h + height, v],
             ["Porter clear lights"],
           );
+        }
       }
     }
   }

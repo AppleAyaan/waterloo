@@ -20,7 +20,16 @@ const chalk = 0xebe7d9,
 export const liftHole = rect(54.064, 187.962, 56.283, 193.687);
 const tile = new T.MeshStandardMaterial({ color: 0xdcd9cf, roughness: 0.814 });
 tile.onBeforeCompile = acousticTile;
-let vinyl, timber;
+let vinyl, timber, polished;
+function readingFloor() {
+  if (!polished) {
+    polished = speckled().clone();
+    polished.color.setRGB(4.41, 4.279, 4.01);
+    polished.normalScale.setScalar(0.037);
+    polished.roughness = 0.314;
+  }
+  return polished;
+}
 function greyOak() {
   if (!timber) {
     timber = t.wood.clone();
@@ -60,7 +69,14 @@ export function plate(b, n, height) {
     if (n <= w.top) groundHoles.push(gap);
     if (n < w.top) ceilingHoles.push(gap);
   }
-  const flooring = n === 2 ? greyOak() : n === 1 ? t.broadloom : speckled();
+  const flooring =
+    n === 2
+      ? greyOak()
+      : n === 1
+        ? t.broadloom
+        : n >= 6
+          ? readingFloor()
+          : speckled();
   if (n === 2) {
     const plan = rect(40.868, 168.329, 83.451, 210.911);
     // The terrace extends under the centre arch to the first doors.
