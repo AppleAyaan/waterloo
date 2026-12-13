@@ -13,7 +13,7 @@ import { shopAt } from "../src/plaza-floor.js";
 import { byId } from "../src/places.js";
 import { universityTile } from "../src/university-city.js";
 
-const { world, doors } = await offlineWorld({ withBuildings: ["CampusCourt"] });
+const { world, doors, textures } = await offlineWorld({ withBuildings: ["CampusCourt"] });
 world.group.updateMatrixWorld(true);
 const building = world.group.getObjectByName("CampusCourt");
 const walls = new Walls();
@@ -88,4 +88,23 @@ test("The city tile leaves the market clear and keeps the next shop", () => {
     [8, 3481, 1398, 3628, 1398, 3624, 1555],
   ]);
   assert.equal(old.b.length, 2);
+});
+
+test("The west accessible ramp meets the tilted parking aisle across its full width", () => {
+  for (const z of [127.66, 128.5, 129.34]) {
+    for (const x of [638.975, 639.72, 640.47]) {
+      const ray = new Raycaster(
+        new Vector3(x, 7, z),
+        new Vector3(0, -1, 0),
+        0,
+        0.8,
+      );
+      ray.layers.enableAll();
+      const hits = ray.intersectObjects(world.group.children, false);
+      const h = hits.find((hit) => hit.object.material === textures.path);
+      const road = hits.find((hit) => hit.object.material === textures.road);
+      assert.ok(Math.abs(h?.point.y - groundY(x, z)) < 0.0001, [x, z].join());
+      assert.ok(h.point.y > road?.point.y + 0.01, [x, z].join());
+    }
+  }
 });

@@ -594,7 +594,7 @@ export function outdoors(data) {
   laurel(b, data, shore);
   northwest(b);
   pacGrounds(b, tx, data);
-  gatheringGrounds(b, data);
+  gatheringGrounds(b, data, groundShade);
   healthGrounds(b, tx);
   northTerrain(b, tx);
   northArc(b, data);

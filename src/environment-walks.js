@@ -1,6 +1,6 @@
 import { textures as t } from "./build";
 import { offsetLine } from "./ring-paving";
-import { environmentCut, site, ringAt, lower } from "./environment-grade";
+import { environmentCut, site, ringAt, lower, spurStairs } from "./environment-grade";
 import { westEdge, eastEdge, ringRoad } from "./environment-ring";
 
 // The outline follows the lowest occupied storey. It includes the
@@ -590,8 +590,8 @@ function northFront(b) {
   hard(
     b,
     [
-      [-19.923, 277],
-      [-16.528, 277],
+      [-19.923, 281],
+      [-16.528, 281],
       [-16.528, 285.531],
       [-19.923, 285.531],
     ],
@@ -652,8 +652,8 @@ function ecology(b) {
     [
       [-22.225, 345.421],
       [-19.301, 345.47],
-      [-19.301, 350],
-      [-22.225, 350],
+      [-19.301, 346.64],
+      [-22.225, 346.64],
     ],
     t.path,
     0.013,
@@ -717,6 +717,14 @@ function ecology(b) {
   );
 }
 
+// Cut from the outside landing toward the court, following the same
+// four corners as the treads. Walk the south flight in reverse.
+function stairNotch({ at, width, run }, south) {
+  const side = (south ? -width : width) / 2;
+  const start = south ? run : 0, end = run - start;
+  return [at(start, side), at(end, side), at(end, -side), at(start, -side)];
+}
+
 export function environmentWalks(b) {
   // One continuous outer cut in the old lawn. Keep the asphalt and
   // building footprints out of the two separate banks completely.
@@ -725,7 +733,16 @@ export function environmentWalks(b) {
   site.draw(b, [nw, ...westEdge, ...sw], t.grass, [], -0.018);
   site.draw(
     b,
-    [...edge, ...eastEdge.slice().reverse()],
+    [
+      // Notch the two open ends at the exact limits of the stair treads.
+      // The walk resumes at the bottom landing on each side.
+      ...edge.slice(0, 4),
+      ...stairNotch(spurStairs[0], false),
+      ...edge.slice(4, 6),
+      ...stairNotch(spurStairs[1], true),
+      ...edge.slice(6),
+      ...eastEdge.slice().reverse(),
+    ],
     t.grass,
     [halls, tower, [[3.423,349.447],[6.898,349.447],[6.898,349.999],[3.423,349.999]]],
     -0.018,

@@ -135,9 +135,21 @@ const eastRows=[
  [360.36,-1.04,-.88,-.79,-.63,-.4,-.14,-.03,0,0,0,0,0,0,0,0,0,0,0],
  [364.65,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
 ];
+// The ML–EV1 roof is at -0.194. The old span between the light well
+// and the quad cut across its western edge and exposed it on both lawns.
+// Keep cover along that wall without raising the sunken windows at x=-3.
+const wall = 1.52;
+const column = eastX.indexOf(3.5);
 const east = surveySurface(
-  eastX,
-  eastRows.map(([z, ...h]) => [z, west.height(-67.5, z), ...h]),
+  [...eastX.slice(0, column), wall, ...eastX.slice(column)],
+  eastRows.map(([z, ...h]) => {
+    const row = [west.height(-67.5, z), ...h];
+    const left = row[column - 1], right = row[column];
+    const f = (wall - eastX[column - 1]) / (eastX[column] - eastX[column - 1]);
+    const cover = z >= 281 && z <= 305.976 ? -0.13 : -Infinity;
+    row.splice(column, 1, Math.max(cover, left + f * (right - left)), Math.max(cover, right));
+    return [z, ...row];
+  }),
 );
 export const site = {
   height(x, z) {

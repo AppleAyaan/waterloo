@@ -387,3 +387,105 @@ test("Terminal cars rest on asphalt clear of stall dividers", () => {
       }
   }
 });
+
+const finishes = [];
+world.group.traverse((o) => {
+  if (
+    o.isMesh &&
+    !o.isInstancedMesh &&
+    [...materials, t.grass, t.contact].includes(o.material)
+  )
+    finishes.push(o);
+});
+function surfaceHits(x, z, high = 3) {
+  const ray = new Raycaster(
+    new Vector3(x, high, z),
+    new Vector3(0, -1, 0),
+    0,
+    7,
+  );
+  ray.layers.enableAll();
+  return ray.intersectObjects(finishes, false);
+}
+
+test("The LHI walk, PAC approaches and Club forecourt stay above the bank", () => {
+  for (const [x, z, material, gap] of [
+    ...[221, 232, 248, 256, 265, 270].map((x) => [
+      x,
+      -440.382 + 0.0082 * (x - 219.45),
+      t.path,
+      0.041,
+    ]),
+    [-175.3, -203.3, t.path, 0.023],
+    [-118.7, -271.3, t.path, 0.023],
+    [-73.4, -283, t.path, 0.023],
+    [-174.2, -193.8, t.road, 0.014],
+    [-202, -266.3, t.herring, 0.05],
+    [-206, -268.65, t.herring, 0.05],
+  ]) {
+    const hits = surfaceHits(x, z);
+    const lawn = hits.find((h) => h.object.material === t.grass);
+    assert.ok(hits[0]?.object.material === material, [x, z].join());
+    assert.ok(
+      Math.abs(hits[0].point.y - lawn?.point.y - gap) < 0.0001,
+      [x, z].join(),
+    );
+  }
+});
+
+test("A canopy, benches and a rotated bicycle keep a single continuous shade on each slope", () => {
+  for (const [x, z, ground, clearance] of [
+    [150.072, -102.84, t.grass, 0.067],
+    [97.31, -123.94, t.grass, 0.067],
+    [-145.97, -161.35, t.path, 0.041],
+    [49.88, 122.93, t.grass, 0.069],
+    [180.196, 158.287, t.path, 0.047],
+    [373.44, 217.09, t.grass, 0.041],
+  ]) {
+    for (const dx of [-0.3, 0, 0.3]) {
+      const hits = surfaceHits(x + dx, z + dx);
+      const terrain = hits.find((h) => h.object.material === ground);
+      const shade = hits.find(
+        (h) =>
+          h.object.material === t.contact &&
+          (dx || Math.hypot(h.uv.x - 0.5, h.uv.y - 0.5) < 0.0001),
+      );
+      assert.ok(
+        Math.abs(shade?.point.y - terrain?.point.y - clearance) < 0.0001,
+        [x, z, dx].join(),
+      );
+    }
+  }
+});
+
+test("The E2 basins, Science lawn and Modern Languages ramp replace the surfaces behind them", () => {
+  for (const [x, z] of [
+    [256.32, 160.1],
+    [257.01, 171.4],
+    [258.05, 170.3],
+  ]) {
+    const hits = surfaceHits(x, z);
+    assert.ok(hits.some((h) => h.object.material === t.stone));
+    assert.ok(!hits.some((h) => h.object.material === t.path));
+  }
+  assert.ok(surfaceHits(256.08, 164)[0]?.object.material === t.path);
+  const lawn = surfaceHits(-41.8, 47.69);
+  assert.ok(lawn[0]?.object.material === t.grass);
+  assert.ok(lawn.every((h) => h.object.material !== t.road));
+  for (const z of [227.52, 228.3, 232.1]) {
+    const hits = surfaceHits(9.3, z);
+    assert.ok(hits[0]?.object.material === t.path);
+    assert.ok(Math.abs(hits[0].point.y - groundY(9.3, z)) < 0.016);
+  }
+});
+
+test("The lawn covers the roof of the ML passage all the way to EV1", () => {
+  for (const z of [281.4, 283.22, 285, 302.7, 303, 305.7]) {
+    for (const x of [1.92, 2.87, 3.71]) {
+      const lawn = surfaceHits(x, z).find(
+        (hit) => hit.object.material === t.grass,
+      );
+      assert.ok(lawn?.point.y > -0.194 + 0.03, [x, z].join());
+    }
+  }
+});

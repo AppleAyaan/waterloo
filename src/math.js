@@ -47,7 +47,8 @@ export function math(b) {
   for (const [x, z, w, d] of [
     [63.44, -58.45, 8.2, 4.52],
     [35.65, -145.11, 8.203, 5.488],
-    [28.84, -81.41, 13, 16],
+    // End the outside shadow at the wall of the open west stair.
+    [27.65, -81.41, 10.62, 16],
     [31, -71.38, 11, 8],
     [89, -80.37, 9, 13],
   ])

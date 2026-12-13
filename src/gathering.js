@@ -1,4 +1,3 @@
-import { groundShade } from "./ground-shade.js";
 import { axes, floorWalls } from "./plan.js";
 
 // Skén:nen Tsi Nón:we Tewaya’taróroks. The frame follows the two entrances,
@@ -42,7 +41,7 @@ export function gatheringPath(p, i) {
   );
 }
 
-export function gatheringGrounds(b, data) {
+export function gatheringGrounds(b, data, shade) {
   // Register individual posts, including the taller one beside the east
   // entrance. Between each pair the path is open in both directions.
   const posts = floorWalls(b.walls.between(-0.3, 4.69), frame);
@@ -110,7 +109,7 @@ export function gatheringGrounds(b, data) {
   ]) {
     const p = frame.point(u, v);
     data.trees.push([...p, species, size, angle]);
-    if (p[1] < -235) groundShade(b, ...p, 10.22 * size, 10.37 * size);
+    if (shade && p[1] < -235) shade(b, ...p, 10.22 * size, 10.37 * size);
     else b.contact(...p, 10.22 * size, 10.37 * size);
   }
 }
