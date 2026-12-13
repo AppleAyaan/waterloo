@@ -1,47 +1,99 @@
 import * as T from "three";
 import { PI, textures as t } from "./build";
 
-// A turned lever, its shank and return. Cross-sections follow the
-// bend. Both hands use the same casting, rotated about its spindle.
-function latchSet() {
+// The rose and its lever are one casting in the renderer. A half-turn
+// around the spindle gives the other hand without negative-scale normals.
+function latchSet(far) {
   const points = [],
     indices = [];
-  const profile = [
-    [0, 0, 0],
-    [0, 0.048, 0],
-    [0.008, 0.058, PI / 4],
-    [0.018, 0.064, PI / 2],
-    [0.102, 0.064, PI / 2],
-    [0.116, 0.058, 0.75 * PI],
-    [0.122, 0.047, PI],
-    [0.122, 0.034, PI],
-  ];
-  for (const [i, [x, z, a]] of profile.entries()) {
-    for (let j = 0; j < 5; j++) {
-      const angle = (2 * PI * j) / 5;
-      const r = 0.012 * Math.cos(angle);
-      points.push(
-        x + r * Math.cos(a),
-        0.013 * Math.sin(angle),
-        z - r * Math.sin(a),
-      );
-      if (i) {
-        const p = (i - 1) * 5 + j,
-          q = (i - 1) * 5 + ((j + 1) % 5);
-        indices.push(p, q, p + 5, q, q + 5, p + 5);
+  const n = far ? 3 : 5;
+  function ring(i, x, y, z) {
+    const j = (points.length / 3) % n;
+    points.push(x, y, z);
+    if (!i) return;
+    const a = (i - 1) * n + j,
+      b = (i - 1) * n + ((j + 1) % n);
+    indices.push(a, b, a + n, b, b + n, a + n);
+  }
+  if (far) {
+    // At 10–14 metres the bar is only a few pixels across. Keep its
+    // projection off the door, its horizontal run and its turned end.
+    const section = [
+      [-0.009, -0.012],
+      [0.011, 0],
+      [-0.009, 0.012],
+    ];
+    for (const [r, y] of section) ring(0, r, y, 0.006);
+    for (const [r, y] of section) ring(1, r, y, 0.064 - r);
+    for (const [r, y] of section) ring(2, 0.122 - r, y, 0.064 - r);
+    for (const [r, y] of section) ring(3, 0.122 - r, y, 0.034);
+  } else {
+    const profile = [
+      [0, 0, 0],
+      [0, 0.048, 0],
+      [0.008, 0.058, PI / 4],
+      [0.018, 0.064, PI / 2],
+      [0.102, 0.064, PI / 2],
+      [0.116, 0.058, 0.75 * PI],
+      [0.122, 0.047, PI],
+      [0.122, 0.034, PI],
+    ];
+    for (const [i, [x, z, a]] of profile.entries()) {
+      for (let j = 0; j < n; j++) {
+        const angle = (2 * PI * j) / n,
+          r = 0.012 * Math.cos(angle);
+        ring(
+          i,
+          x + r * Math.cos(a),
+          0.013 * Math.sin(angle),
+          z - r * Math.sin(a),
+        );
       }
     }
   }
+  // Duplicate the cut end so the rolled edge retains its own normals.
+  const end = points.length / 3;
+  points.push(...points.slice(-3 * n));
+  for (let i = 1; i < n - 1; i++) indices.push(end, end + i, end + i + 1);
+
+  // The rear face of the rose is buried in the door. The distant
+  // profile keeps the front disc flush with the shank.
+  const sides = far ? 6 : 9;
+  function disc(z) {
+    const first = points.length / 3;
+    for (let j = 0; j < sides; j++) {
+      const angle = (2 * PI * j) / sides;
+      points.push(
+        0.035 * Math.sin(angle),
+        -(far ? 0.0328 : 0.035) * Math.cos(angle),
+        z,
+      );
+    }
+    return first;
+  }
+  if (!far) {
+    const base = disc(-0.006);
+    disc(0.006);
+    for (let j = 0; j < sides; j++) {
+      const a = base + j,
+        b = base + ((j + 1) % sides);
+      indices.push(a, b, a + sides, b, b + sides, a + sides);
+    }
+  }
+  const front = disc(0.006);
+  for (let i = 1; i < sides - 1; i++)
+    indices.push(front, front + i, front + i + 1);
+
   const g = new T.BufferGeometry();
+  g.name = far ? "Office lever distant" : "Office lever";
   g.setAttribute("position", new T.Float32BufferAttribute(points, 3));
   g.setIndex(indices);
   g.computeVertexNormals();
   return g;
 }
-const leverMesh = latchSet();
-const rose = new T.CylinderGeometry(0.035, 0.035, 0.012, 9);
+const leverMesh = latchSet(false);
+leverMesh.userData.furnitureLod = latchSet(true);
 export function handle(b, x, y, z, angle, hand, metal = 0xb8b4ab) {
-  b.shape(rose, x, y, z, 1, 1, 1, metal, angle, PI / 2, 0, t.zinc);
   b.shape(
     leverMesh,
     x,
