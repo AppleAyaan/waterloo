@@ -303,8 +303,7 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
       );
       arm(
         side,
-        tuck * (run * (side > 0 ? -0.55 : 0.75) + (1 - run) * 0.5) +
-          push * 0.9,
+        tuck * (run * (side > 0 ? -0.55 : 0.75) + (1 - run) * 0.5) + push * 0.9,
         (0.08 + 0.3 * drop) * w,
       );
     }
