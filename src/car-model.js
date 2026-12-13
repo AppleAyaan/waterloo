@@ -126,7 +126,7 @@ export function createCar(model, { length, paint }) {
     return { hull, wheels };
   }
   const near = assembly(model.scene);
-  const door = interior ? cutDoor(near.hull, layout) : null;
+  const door = interior ? cutDoor(near.hull, layout, cabin) : null;
   const far = model.scenes?.[1] && assembly(model.scenes[1]);
   root.add(cabin);
   if (far) far.hull.visible = false;
