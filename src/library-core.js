@@ -78,8 +78,18 @@ export function plate(b, n, height) {
   // and keeps the sun from leaking into the level below when it is culled.
   b.floor(lid, height + 0.083, tile, ceilingHoles);
   if (n === 3) {
-    for (const x of [41.825, 50.747, 59.645, 68.486, 77.372, 84.968])
-      b.box(x, height - 0.12, 189.61, 0.233, 0.235, 48.072, 0xb2aaa1);
+    // Stop the beams at the same edges as the ceiling around each stair.
+    for (const x of [41.825, 50.747, 59.645, 68.486, 77.372, 84.968]) {
+      const beam = (a, z) =>
+        b.box(x, height - 0.12, (a + z) / 2, 0.233, 0.235, z - a, 0xb2aaa1);
+      const hole = ceilingHoles.find(
+        ([[l], [r]]) => x + 0.233 / 2 > l && x - 0.233 / 2 < r,
+      );
+      if (hole) {
+        beam(165.574, hole[0][1]);
+        beam(hole[2][1], 213.646);
+      } else beam(165.574, 213.646);
+    }
   }
   if (n !== 2) {
     b.walls.rect(

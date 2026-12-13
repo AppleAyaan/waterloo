@@ -1,11 +1,59 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { Raycaster, Vector3 } from "three";
 import { offlineWorld } from "../scripts/offline-world.mjs";
+import { indexRoutes } from "../scripts/route-geometry.js";
 import { walks } from "../scripts/walk-routes.js";
 import { openings } from "../src/openings.js";
+import { Player } from "../src/motion.js";
+import { arrival, byId } from "../src/places.js";
 import { walkBothWays } from "./walk.js";
 
-const { world, doors } = await offlineWorld();
+const { world, doors } = await offlineWorld({ withBuildings: ["MC", "SLC"] });
+const cast = indexRoutes(world.group);
+function clear(groups, start, end) {
+  const objects = groups.map((name) => world.group.getObjectByName(name));
+  assert.ok(objects.every(Boolean), groups.join(", "));
+  const from = new Vector3(...start);
+  const delta = new Vector3(...end).sub(from);
+  const length = delta.length();
+  const hit = cast(objects, new Raycaster(from, delta.normalize(), 0, length));
+  assert.ok(!hit, groups.join(" / ") + " blocked at " + hit?.point.toArray());
+}
+
+test("The fully loaded MC stair wall stays below the turn from 3012A onto the skywalk", () => {
+  for (const y of [6.58, 7.94, 8.96]) {
+    for (const x of [34.5, 36.298, 38.1])
+      clear(["MC", "SLC"], [x, y, -141.4], [x, y, -146.98]);
+    if (y < 8.9)
+      for (const z of [-142.45, -141.84, -141.2])
+        clear(["MC", "SLC"], [39.45, y, z], [36.298, y, z]);
+  }
+});
+test("The third-floor ceiling beams end at the Dana Porter stairwell", () => {
+  clear(["LIB Plate 3"], [50.747, 8.6, 190.587], [50.747, 9.12, 190.587]);
+});
+test("The Davis Library window graphics leave both doors clear", () => {
+  for (const x of [218.436, 223.438])
+    for (const v of [-0.65, 0, 0.65])
+      for (const h of [0.28, 1.65])
+        clear(["DC 01"], [x + v, h, -106.3], [x + v, h, -105.84]);
+});
+test("Map arrival at the Bike Centre leaves the entrance out of reach", () => {
+  const a = world.actions.find(
+    (a) => a.building === "SLCB" && a.store?.name === "Bike Centre",
+  );
+  const p = new Player();
+  p.place(
+    a.x + Math.sin(a.face) * 1.32,
+    a.z + Math.cos(a.face) * 1.32,
+    a.face + Math.PI,
+    a.y,
+  );
+  assert.ok(!world.walls.resolve(p, 0.31));
+  assert.ok(!doors.nearby(p));
+});
+
 test("every manual doorway is reachable from each side at the correct elevation", () => {
   for (const d of openings) {
     if (d.kind === "slide") continue;
@@ -31,9 +79,6 @@ for (const [name, route] of walks)
     for (let i = 0; i < 9 * 90; i++) doors.step(null, 1 / 90);
     walkBothWays(world.walls, route, route[0][2], doors);
   });
-
-import { Player } from "../src/motion.js";
-import { arrival, byId } from "../src/places.js";
 
 for (const run of [false, true])
   test(

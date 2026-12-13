@@ -124,8 +124,6 @@ function libraryGraphics() {
       g.arc(x, y, 0.333, 0, 2 * PI);
       g.stroke();
     }
-    g.clearRect(-0.003, 1.089, 2.049, 2.27);
-    g.clearRect(5, 1.089, 2.05, 2.27);
   });
 }
 
@@ -151,25 +149,45 @@ function entry(b) {
     227.518, 228.52, 229.331,
   ])
     b.box(x, 1.796, -106.05, 0.065, 3.496, 0.118, frame);
-  for (const x of [218.436, 223.438]) {
-    pane(b, x, 2.908, -106.046, 2.046, 1.269, glass, 0xb9c9d3, PI);
+  // Cut the doorways out of the vinyl itself so the light bake and the
+  // walking rays see the openings too. The sheet faces the main hall (-Z).
+  const sheet = new T.Shape();
+  const width = 2.046,
+    transom = 1.269,
+    lintel = 1 - transom / 3.496;
+  sheet.moveTo(0, 0);
+  for (const x of [223.438, 218.436]) {
+    const u = (r - x - width / 2) / (r - l);
+    const v = u + width / (r - l);
+    sheet.lineTo(u, 0);
+    sheet.lineTo(u, lintel);
+    sheet.lineTo(v, lintel);
+    sheet.lineTo(v, 0);
+    pane(b, x, 2.908, -106.046, width, transom, glass, 0xb9c9d3, PI);
     for (const h of [2.437, 3.522])
-      b.box(x, h, -106.05, 2.046, 0.059, 0.121, frame);
+      b.box(x, h, -106.05, width, 0.059, 0.121, frame);
     b.box(x, 2.913, -106.05, 0.065, 1.282, 0.118, frame);
     for (const side of [-1, 1])
       b.box(x + side * 0.986, 2.916, -106.05, 0.074, 1.287, 0.123, frame);
   }
   b.box((r + l) / 2, 3.706, -106.051, r - l, 0.331, 0.176, 0xc1b8a1);
-  pane(
-    b,
+  sheet.lineTo(1, 0);
+  sheet.lineTo(1, 1);
+  sheet.lineTo(0, 1);
+  sheet.closePath();
+  b.shape(
+    new T.ShapeGeometry(sheet).translate(-0.5, -0.5, 0),
     (r + l) / 2,
     1.796,
     -106.062,
     r - l,
     3.496,
-    libraryGraphics(),
+    1,
     0xffffff,
     PI,
+    0,
+    0,
+    libraryGraphics(),
   );
   b.box(
     218.436,

@@ -495,7 +495,8 @@ export function lowerLane(b, world) {
   }
   b.walls.rect(-2.141, -36.178, 2.596, 0.542, false);
   const add = service(b, world, "SLCB");
-  add(0, -16.021, 23.706, -east);
+  // Leave the arriving customer beyond the reach of the entrance closer.
+  add(0, -16.021, 23.706, -east, 0, 0.85);
   add(1, -13.899, 5.206, east);
   add(2, -7.964, 9.887, -east);
   add(3, -1.134, -0.304, PI);
