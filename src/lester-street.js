@@ -1,3 +1,4 @@
+import { lindenRow, walnutRow } from "./lester-parking.js";
 import { textures as t } from "./build.js";
 import { planWalls } from "./plan-walk.js";
 import { stairEdges } from "./levels.js";
@@ -45,6 +46,9 @@ const signs = [
   ["upper",795.9114,12.096,208.8889,6.433,0.717,3.3493],
   ["prices",796.3428,11.034,210.9359,6.305,0.847,3.3493],
   ["foodie",799.6743,10.929,209.6942,2.216,2.217,1.7785],
+  ["sushi",801.8833,11.093,210.6227,0.961,1.192,3.3493],
+  ["bowl",803.3148,11.093,210.321,0.961,1.192,3.3493],
+  ["teaart",804.7464,11.093,210.0193,0.961,1.192,3.3493],
 ];
 
 const counters = {
@@ -163,21 +167,63 @@ function lettering(g, w, h, key) {
       text(row, 0.336 + i * 0.111, 0.048, ivory, 0.839);
     }
   } else if (key === "prices") {
-    rect("#352c28");
-    for (const [i, s] of ["CLASSICS", "SPECIALS", "DRINKS"].entries()) {
+    rect("#342c28");
+    for (const [i, [title, ...options]] of [
+      ["CLASSICS", "House special", "Original", "Vegetarian", "Spicy"],
+      ["SPECIALS", "Lunch combo", "Dinner special", "Family combo", "Take out"],
+      ["DRINKS", "Oolong tea", "Green tea", "Soft drinks", "Water"],
+    ].entries()) {
       const x = (i + 0.5) / 3;
-      text(s, 0.162, 0.195, ivory, 0.276, x);
-      for (let j = 0; j < 4; j++) {
-        rect(
-          "#ebdbc1",
-          x - 0.143,
-          0.34 + j * 0.17,
-          0.131 + ((j + i) % 3) * 0.028,
-          0.034,
+      text(title, 0.163, 0.173, ivory, 0.262, x);
+      rect("#f5b564", x - 0.135, 0.282, 0.27, 0.014);
+      for (const [j, label] of options.entries())
+        text(label, 0.388 + j * 0.165, 0.131, "#e4dac9", 0.268, x, "500");
+    }
+  } else if (key === "sushi" || key === "bowl" || key === "teaart") {
+    const tea = key === "teaart",
+      roll = key === "sushi";
+    rect(tea ? "#dfa537" : roll ? "#18463e" : "#ab3028");
+    disc(0.5, 0.568, 0.41, "#f8e2b9");
+    if (tea) {
+      rect("#b47545", 0.329, 0.362, 0.343, 0.427);
+      rect("#f8e7c3", 0.289, 0.362, 0.423, 0.049);
+      rect("#221817", 0.475, 0.245, 0.048, 0.121);
+      for (let i = 0; i < 6; i++)
+        disc(
+          0.376 + 0.112 * (i % 3),
+          0.685 + 0.068 * Math.floor(i / 3),
+          0.038,
+          "#352119",
         );
-        rect("#efac67", x + 0.097, 0.34 + j * 0.17, 0.042, 0.034);
+    } else if (roll) {
+      for (const [x, y] of [
+        [0.371, 0.462],
+        [0.594, 0.539],
+        [0.417, 0.663],
+        [0.659, 0.714],
+      ]) {
+        disc(x, y, 0.127, "#202c26");
+        disc(x, y, 0.093, "#fffaf2");
+        disc(x, y, 0.041, "#f47c4f");
+      }
+    } else {
+      disc(0.5, 0.566, 0.346, "#ab6932");
+      for (let i = 0; i < 6; i++) {
+        disc(
+          0.34 + (i % 3) * 0.157,
+          0.437 + 0.231 * Math.floor(i / 3),
+          0.088,
+          i % 2 ? "#8eb15a" : "#ffd490",
+        );
       }
     }
+    text(
+      tea ? "MILK TEA" : roll ? "MAKI ROLLS" : "RICE BOWLS",
+      0.119,
+      0.096,
+      ivory,
+      0.85,
+    );
   } else if (key.startsWith("floor")) {
     rect("#121419");
     text(key.slice(-1), 0.515, 0.923, "#f6b66d");
@@ -232,38 +278,42 @@ export function lesterStreet(b, p) {
     ],
     -1,
   );
-  for (let i = 0; i <= 26; i++) {
-    const z = 201.32 + i * 2.71;
-    const x = 777.133 + 0.221 * (z - 201.32);
-    p.line([x, z], [x + 5.363, z - 1.161], 0.082, p.white, 0.034);
-  }
-  p.line([790.32, 229.284], [799.233, 269.674], 0.088, p.white, 0.034);
+  for (let i = 0; i <= 26; i++)
+    p.line(lindenRow(i, 0), lindenRow(i, 1), 0.082, p.white, 0.034);
+  p.line(lindenRow(10, 1), lindenRow(25, 1), 0.088, p.white, 0.034);
+  // The city road and both walks continue south of the signal. Match
+  // the seven-metre section and lower the edge at the two car entrances.
+  // prettier-ignore
+  p.curb([[822.81,220.55],[831.92,254.091],[832.944,257.772,.04],
+    [834.51,263.951,.044],[835.198,266.3],[837.49,276.744]],-1);
+  p.curb(
+    [
+      [845.06, 276.276],
+      [840.963, 259.29],
+      [830.18, 219.03],
+    ],
+    1,
+  );
   // West porch at 202, the two walk-ups and the lower gravel drives.
   pad([
     e(20.736, -10.45),
     e(24.254, -10.45),
-    e(25.991, -5.172),
+    e(24.992, -5.172),
     e(23.931, -3.718),
-    e(20.853, -4.069),
+    e(19.903, -4.069),
   ]);
   pad(
     [v(-0.014, 0.053), v(-0.014, 45.256), v(-1.614, 45.256), v(-1.608, 0.053)],
     0.038,
   );
   // prettier-ignore
-  p.slab([[832.26,210.28],[852.37,209.04],[856.9,204.98],[867.01,205.04],
+  p.slab([[828.216,210.25],[852.37,209.04],[856.9,204.98],[867.01,205.04],
       [870.81,212.54],[875.11,213.09],[889.73,274.29],[874.694,278.243],
       [872.094,267.431],v(20.935,45.456),v(20.93,.013),v(-.04,.017),
-      [838.894,221.189],[835.598,222.488]],t.road,.014);
+      [838.894,221.189],[835.598,222.488],[829.828,217.918]],t.road,.014);
   // Lone row on the fence line leaves a full aisle between the cars and the east wall.
   for (let i = 0; i <= 17; i++)
-    p.line(
-      v(27.323, 0.3 + 2.728 * i),
-      v(32.819, 0.3 + 2.728 * i),
-      0.085,
-      p.white,
-      0.034,
-    );
+    p.line(walnutRow(i, 0), walnutRow(i, 1), 0.085, p.white, 0.034);
   p.curb(
     [
       [875.11, 213.09],

@@ -1,3 +1,4 @@
+import { lesterBays } from "./lester-parking.js";
 import { phillipBays } from "./phillip-bays.js";
 import { environmentBikes, environmentShrubs } from "./environment-planting.js";
 import { courtBikePoses, courtShrubs } from "./rock-court-dressing.js";
@@ -445,6 +446,9 @@ export function dress(world, models) {
     vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
   );
   bauerBays().forEach((p, i) =>
+    vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
+  );
+  lesterBays().forEach((p, i) =>
     vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
   );
   world.fleet.finish();

@@ -69,9 +69,9 @@ function walnutFloor(x, z) {
   if (u >= 18.964 && u <= 26.486 && v >= -4.163 && v <= 0) return 3.51;
   if (u >= 21.309 && u <= 24.135 && v >= -5.164 && v < -4.163)
     return 3.51 + (0.493 * (v + 4.163)) / 1.001;
-  if (u >= 26.234 && Math.hypot(u - 26.234, v + 2.318) <= 3.065) return 3.51;
-  if (u >= 24.286 && u <= 26.246 && v >= -5.376 && v <= -3.99)
-    return 3.51 + (0.259 * (u - 26.246)) / 1.96;
+  if (u <= 19.214 && Math.hypot(u - 19.214, v + 2.318) <= 3.065) return 3.51;
+  if (u >= 19.202 && u <= 21.162 && v >= -5.376 && v <= -3.99)
+    return 3.51 - (0.271 * (u - 19.202)) / 1.96;
 }
 
 // Shared local coordinates with UniversityResidences.blend. The apartment
