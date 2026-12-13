@@ -190,8 +190,11 @@ function frontWall(b, r) {
 
 export function courses(b) {
   const chair = swivelChair();
+  // The full swivel shell faces -Z, while the moulded chair used
+  // at distance faces +Z. Keep both aligned with the writing surface.
   chair.userData.furnitureLod = chairShell.userData.furnitureLod
     .clone()
+    .rotateY(PI)
     .translate(0, -0.443, 0);
   for (const r of qHalls) {
     const detail = new Build(90);

@@ -54,7 +54,7 @@ export function hallRise(room, x, z) {
   return room.step * Math.max(0, Math.min(5, climb));
 }
 
-// The two rooms on 01 face the narrow shared 1506A service room. The
+// The two rooms on 1853 face the narrow shared 1506A service room. The
 // movable desks are laid out in pairs of banks. The 02 room is shorter,
 // with a front corner return and its main leaf at the back of the right bank.
 // v runs towards the back of the room, u along the front wall.
@@ -101,6 +101,23 @@ export const qSeminars = [
     lectern: [-1.942, 1.067],
     entry: [10.794, 12.104],
   },
+  {
+    // Seminar and exhibition room opposite the bottom of the stair.
+    // Four pairs of desks per row leave the central aisle open.
+    name: "1501",
+    y: g,
+    frame: axes(10.444, -19.901, Math.PI),
+    half: 5.592,
+    depth: 8.41,
+    rows: [2.075, 3.272, 4.469, 5.666, 6.863],
+    banks: [
+      [-3.883, -0.589],
+      [0.589, 3.883],
+    ],
+    chairsPerBank: 4,
+    lectern: [2.593, 0.974],
+    entry: [4.852, 6.175],
+  },
 ];
 const north = -28.415,
   south = -8.929;
@@ -119,7 +136,7 @@ export const qLectureDoors = [
     r.entries.map((s, i) => leaf(r, s, true, i ? -1 : 1)),
   ),
   ...qSeminars.map((r) =>
-    leaf(r, r.entry, r.y === up, r.name === "1507" ? -1 : 1),
+    leaf(r, r.entry, r.frame.angle === Math.PI, r.name === "1507" ? -1 : 1),
   ),
 ];
 
@@ -129,7 +146,9 @@ export const qLectureDoors = [
 export const qTeachingBlocks = [
   // [storey, west, east, north, south]
   [1, 1.919, 4.852, -29.139, -8.865],
-  [1, 4.852, 16.29, -28.511, -16.46],
+  [1, 6.175, 16.036, -28.511, -28.311],
+  [1, 16.036, 16.29, -28.511, -16.46],
+  [1, 4.852, 16.036, -19.901, -16.46],
   [1, 16.29, 34.637, -17.199, -16.46],
   [1, 34.637, 34.795, -29.139, -8.865],
   [1, 17.804, 21.227, -16.46, -8.858],
@@ -234,11 +253,12 @@ export function hallSeats(room) {
 }
 
 export function seminarSeats(room) {
-  const out = [];
+  const out = [],
+    count = room.chairsPerBank ?? 3;
   for (const [i, v] of room.rows.entries())
     for (const [bank, [a, b]] of room.banks.entries()) {
-      const span = (b - a) / 3;
-      for (let k = 0; k < 3; k++) {
+      const span = (b - a) / count;
+      for (let k = 0; k < count; k++) {
         const u = a + span * (k + 0.5);
         const [x, z] = room.frame.point(u, v + 0.48);
         const seat = {
@@ -248,7 +268,7 @@ export function seminarSeats(room) {
           y: room.y + 0.451,
           angle: room.frame.angle + Math.PI,
         };
-        if (k !== 1) {
+        if (k === 0 || k === count - 1) {
           // The south aisle pinches between the column faces and
           // the end legs. Its centre switches banks across 1506A.
           const aisle =

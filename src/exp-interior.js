@@ -503,7 +503,7 @@ function cafeAndGallery(b) {
   south.z(-306.86, -25.533, -19.032, "glass", 0.105);
   south.x(-19.032, -306.86, -304.243, "glass", 0.105);
   south.line([-19.032, -304.243], [-14.869, -304.118]);
-  south.line([-7.391, -309.821], [-10.681, -312.85], null);
+
   south.x(-25.316, -319.477, -316.347);
   const outside = partitions(b, expDoors, exitSouth, 3.543);
   outside.z(-299.727, -25.482, -19.021, null);
@@ -536,7 +536,7 @@ function cafeAndGallery(b) {
   upper.z(-314.044, -36.893, -27.589);
   upper.z(-319.433, -36.873, -27.603);
   upper.x(-36.699, -319.416, -314.041, null);
-  upper.line([-10.213, -307.521], [-7.746, -310.002]);
+  upper.line([-10.213, -307.521], [-7.746, -310.002], "glass");
   upper.line([-7.746, -310.002], [-10.665, -312.843], null);
   upper.line([-10.665, -312.843], [-18.313, -319.951], null);
   upper.x(-25.311, -325.507, -319.416, null, 0.093);
@@ -565,7 +565,7 @@ function cafeAndGallery(b) {
     stepGuard(b, a, c, gallery, gallery, true);
     b.line(a, c, gallery - 0.139, 0.133, 0.352, plaster);
   }
-  office(b, -9.076, gallery, -308.946, (-3 * PI) / 4, "BMH", 1.845);
+  sign(b, -9.062, gallery + 2.602, -309.094, (-3 * PI) / 4, "2834B", 0.716);
   for (let i = 0; i < 5; i++) {
     const x = -17.492 + i * 1.398,
       z = -317.925 + i * 1.302;

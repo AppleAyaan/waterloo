@@ -44,12 +44,18 @@ test("Health exterior doors meet real walkways and interior frontages", () => {
   for (const [x, z] of [
     [-22.381, -280],
     [19.03, -333],
-    [40, -329],
+    [28, -336.4],
     [31.27, -298.77],
+    [43, -345.5],
+    [8, -332.12],
+  ])
+    assert.equal(healthLocation(x, z), "");
+  for (const [x, z] of [
+    [40, -329],
     [48, -341],
     [8, -312.12],
   ])
-    assert.equal(healthLocation(x, z), "");
+    assert.match(healthLocation(x, z), /Matthews Hall/);
 });
 
 test("AHS 1689 matches the 344 places in the inventory, including four chair-free stations", () => {

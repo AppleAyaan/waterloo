@@ -12,6 +12,7 @@ import { fed, fedDoors } from "./federation-floor.js";
 import { parkPoint, parkSin, parkCos } from "./ion-park.js";
 import { outlets, storefronts } from "./directory.js";
 import { hallmanCourt, hFrame } from "./hallman-floor.js";
+import { matthewsOpenings } from "./matthews-floor.js";
 import { columbia } from "./health-levels.js";
 import { biologyDoors } from "./biology-two-floor.js";
 // Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
@@ -109,7 +110,7 @@ export const places = [
     "Federation Hall",
   ],
   ["AHS", "Health Expansion", -23.435, -359.255, Math.PI],
-  ["BMH", "B.C. Matthews Hall", 35.591, -302.994, 0.002],
+  ["BMH", "B.C. Matthews Hall", matthewsOpenings[0].x, matthewsOpenings[0].z, matthewsOpenings[0].angle],
   ["LHI", "Lyle S. Hallman Institute", hallmanCourt.x, hallmanCourt.z, hallmanCourt.angle],
   ["EV3", "Environment 3", -96, 355.42, 0],
   ["CMH", "Claudette Millar Hall", 533, 371, -Math.PI / 2],

@@ -24,4 +24,21 @@ Access remains limited to public levels. The two intervening stair landings have
 
 ## Verification
 
-The window tests check each of the 144 podium openings and each of the 480 tower windows on public floors at seated and standing heights. The door tests check stair access and the closed staff boundaries. The lighting capture uses 666 sources across the building. A visual pass checked the half-landings, reading rooms, teaching lab, exterior returns, views from upper study desks and the view back across Arts Quad.
+The window tests check each of the 144 podium openings and each of the 480 tower windows on public floors at seated and standing heights. The door tests check stair access and the closed staff boundaries. The lighting capture uses 669 sources across the building. A visual pass checked the half-landings, reading rooms, teaching lab, exterior returns, views from upper study desks and the view back across Arts Quad.
+
+## Public study rooms
+
+The 06–10 floor drawings give the wall faces and breaks. The [library's sixth-floor directory](https://clickable-floor-plans.lib.uwaterloo.ca/maps/dana-porter/dp-floor-6) and the [Arts tour at 2:19](https://www.youtube.com/watch?v=-V939W33q2g&t=139s) identify 608 as the Devitt room. The waist-high shelves, bowed window, black uprights, sign, downlights, whiteboard, clock and screen were checked against this view. The west entry is an opening under the soffit. The public [07](https://clickable-floor-plans.lib.uwaterloo.ca/maps/dana-porter/dp-floor-7), [08](https://clickable-floor-plans.lib.uwaterloo.ca/maps/dana-porter/dp-floor-8) and [09](https://clickable-floor-plans.lib.uwaterloo.ca/maps/dana-porter/dp-floor-9) maps show the group room to the west of the washroom return. On the [tenth floor](https://clickable-floor-plans.lib.uwaterloo.ca/maps/dana-porter/dp-floor-10), the first door cuts diagonally across the corner. The second opens from the west. The 10 drawing shows a short glazed section separating the two rooms and the longer south screen.
+
+| Plan | Room and booking link | Seats |
+| --- | --- | ---: |
+| 608 | [6A](https://libcal.uwaterloo.ca/seat/26671) | 6 |
+| 708 | [7A](https://libcal.uwaterloo.ca/seat/26672) | 4 |
+| 808 | [8A](https://libcal.uwaterloo.ca/seat/26673) | 4 |
+| 908 | [9A](https://libcal.uwaterloo.ca/seat/26674) | 4 |
+| 1008 | [10A](https://libcal.uwaterloo.ca/seat/26675) | 4 |
+| 1016 | [10B](https://libcal.uwaterloo.ca/seat/26676) | 6 |
+
+The [library's study guide](https://uwaterloo.ca/lib/services/study-spaces-and-lockers) describes 702 as a carpeted reflection room with mats, chairs and cushions. The [campus guide](https://uwaterloo.ca/equity-diversity-inclusion-anti-racism/resources/multi-faith-spaces) independently identifies it. The two similar bays on 08 and 09 stay closed.
+
+Room capacities, wall openings and the 702 furnishings are supported by these references. The precise desk placements, colours, glass heights and the hinge hands where a drawing omits the swing are estimates. Each bookable room has a walk test from the aisle to a usable end chair and back. Other checks cover knee and head clearance, the glazed corner, the reflection room and its landing.

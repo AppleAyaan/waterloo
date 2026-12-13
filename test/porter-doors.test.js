@@ -191,3 +191,30 @@ test("The two intervening office levels keep their stair landings passable and d
     doors,
   );
 });
+
+test("The two 10B glass elevations and the short light into 10A have one pane each", () => {
+  const y = levels[10] + 1.481;
+  for (const x of [60.683, 61.425, 62.37, 63.38, 64.558])
+    through([x, y, 187.382], [0, 0, -1], 0.665, ["pane"]);
+  through([65.54, y, 186.334], [-1, 0, 0], 0.61, ["pane"]);
+  through([59.126, y, 185.543], [0, 0, -1], 0.58, ["pane"]);
+});
+test("Room 702's door opens from the seventh floor cross-aisle", () => {
+  const y = levels[7];
+  walkBothWays(
+    world.walls,
+    [
+      [68.706, 187.168],
+      [68.706, 188.169],
+      [68.706, 189.725],
+      [69.175, 190.676],
+    ],
+    y,
+    doors,
+  );
+  assert.equal(libraryLocation(68.706, 189.725, y), "DP · Reflection Space");
+  for (const n of [8, 9])
+    assert.ok(
+      world.walls.blocked({ x: 68.706, y: levels[n], z: 188.169 }, 0.18),
+    );
+});
