@@ -1,26 +1,50 @@
 import { point, cos, sin, heightAt } from "./island.js";
+import { parkPoint, parkSin, parkCos, parkRise } from "./ion-park.js";
 
 // The two stainless readers face arriving pedestrians. The central
 // machines are back to back, staggered along the length of the platform.
-export const readers = [
-  [6.196, -1],
-  [70.871, 1],
-  [28.032, -1, true],
-  [30.424, 1, true],
-].map(([s, side, machine = false]) => {
-  const [x, z] = point(
-    s + (machine ? 0 : 0.007 * side),
-    machine ? 0.413 * side : 0,
-  );
-  return {
-    machine,
-    x,
-    z,
-    y: heightAt(s) + (machine ? 1.364 : 1.078),
-    nx: (machine ? cos : sin) * side,
-    nz: (machine ? -sin : cos) * side,
-  };
-});
+function devices(stations, point, heightAt, sin, cos) {
+  return stations.map(([s, side, machine = false]) => {
+    const [x, z] = point(
+      s + (machine ? 0 : 0.007 * side),
+      machine ? 0.413 * side : 0,
+    );
+    return {
+      machine,
+      x,
+      z,
+      y: heightAt(s) + (machine ? 1.364 : 1.078),
+      nx: (machine ? cos : sin) * side,
+      nz: (machine ? -sin : cos) * side,
+    };
+  });
+}
+export const readers = devices(
+  [
+    [6.196, -1],
+    [70.871, 1],
+    [28.032, -1, true],
+    [30.424, 1, true],
+  ],
+  point,
+  heightAt,
+  sin,
+  cos,
+);
+
+export const parkReaders = devices(
+  [
+    [5.41, -1],
+    [70.81, 1],
+    [27.512, -1, true],
+    [29.904, 1, true],
+  ],
+  parkPoint,
+  parkRise,
+  parkSin,
+  parkCos,
+);
+export const allReaders = [...readers, ...parkReaders];
 
 export const tapDuration = 0.94,
   contactTime = 0.536;
@@ -28,8 +52,16 @@ const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 export const tapWeight = (t) =>
   ease((t - 0.215) / 0.306) * ease((tapDuration - t) / 0.305);
 
-export function readerAt(p, stops = readers) {
-  if (p.seated || p.board || p.car || p.action || p.tap || p.speed > 3.3)
+export function readerAt(p, stops = allReaders) {
+  if (
+    p.ion ||
+    p.seated ||
+    p.board ||
+    p.car ||
+    p.action ||
+    p.tap ||
+    p.speed > 3.3
+  )
     return;
   let closest,
     min = 1.44 ** 2;

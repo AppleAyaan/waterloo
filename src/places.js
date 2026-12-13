@@ -8,6 +8,7 @@ import { ground as libraryDeck } from "./library-floor.js";
 import { union, mainLevel, flex, studentDoors } from "./student-floor.js";
 import { courtPoint, pacFrame } from "./pac.js";
 import { fed, fedDoors } from "./federation-floor.js";
+import { parkPoint, parkSin, parkCos } from "./ion-park.js";
 import { outlets, storefronts } from "./directory.js";
 // Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
 const lazeez = shopFront("LZ");
@@ -71,6 +72,12 @@ export const places = [
     "E6 · Woodbridge Group Atrium",
   ],
   ["ION", "University of Waterloo Station", 312.94, -137.96, -2.994],
+  [
+    "LWP",
+    "Laurier–Waterloo Park Station",
+    ...parkPoint(12.05, -0.91),
+    Math.atan2(-parkSin, -parkCos),
+  ],
   [
     "LZ",
     "Lazeez Shawarma",

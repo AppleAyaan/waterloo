@@ -4,7 +4,13 @@ import { readFileSync } from "node:fs";
 import { Group, Vector3 } from "three";
 import { offlineWorld } from "../scripts/offline-world.mjs";
 import { groundY } from "../src/motion.js";
-import { railLine, articulated, displacement, wheelbase } from "../src/rail.js";
+import {
+  railLine,
+  articulated,
+  displacement,
+  halfLength,
+} from "../src/rail.js";
+import { headway } from "../src/ion.js";
 import { armTravel, crossingTimes } from "../src/track-gates.js";
 import { crossingFrame } from "../src/track-crossings.js";
 import {
@@ -107,7 +113,7 @@ test("the shared train clock closes gates over both ends of each moving consist"
     let seen = 0;
     for (let i = -2100; i <= 2100; i++) {
       const t = i / 60;
-      const axles = solve(line.station + wheelbase * 2.5 + displacement(t));
+      const axles = solve(line.station + halfLength + displacement(t));
       const [head, tail] = [axles[0], axles.at(-1)].map(
         (p) => local(p.x, p.z)[1],
       );
@@ -148,7 +154,7 @@ test("all four walk surfaces meet the paths, raised gates clear them and lowered
       }
     }
     const [first, last] = crossingTimes(site, lines[0]);
-    const clock = 172 + (first + last) / 2;
+    const clock = headway + (first + last) / 2;
     world.track(0, outside, () => {}, clock);
     const approach = site[4] / 2 - 0.771;
     if (site !== rampCrossing) {

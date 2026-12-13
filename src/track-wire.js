@@ -1,5 +1,6 @@
 import { point, sin, cos } from "./island.js";
 import { eastGrade, stationDatum } from "./east-grade.js";
+import { parkPoint, parkSin, parkCos, parkDeck } from "./ion-park.js";
 
 // Centre posts and spans from the 2018 point cloud. The two island posts
 // rise through the deck. Adjacent ones stand between the running lines,
@@ -18,6 +19,9 @@ const posts = [
   [377.8, 106.2, 7.55],
   [398.57, 153.73, 7.49],
   [422.48, 202.27, 7.13],
+  [...parkPoint(-28.96), 7.48],
+  [...parkPoint(6.64), 7.91, "park"],
+  [...parkPoint(69.63), 7.32, "park"],
 ];
 
 function distanceAt(line, z) {
@@ -60,15 +64,20 @@ export function overhead(b, lines) {
         lines[1].sample(distanceAt(lines[1], z)).x) /
       2;
     x = Math.min(centre + 0.55, Math.max(centre - 0.55, x));
-    const foot = platform ? stationDatum + 0.48 : (eastGrade(x, z) ?? 0);
+    const foot =
+      platform === "park"
+        ? parkDeck
+        : platform
+          ? stationDatum + 0.48
+          : (eastGrade(x, z) ?? 0);
     const top = h + (eastGrade(x, z) ?? 0);
     // The beam is normal to the track even on the curve. The opposing
     // heads terminate over different points on the two running lines.
     const at = distanceAt(lines[1], z);
     const axis = lines[1].sample(at + 1).sub(lines[1].sample(at - 1));
     const scale = Math.hypot(axis.x, axis.z);
-    const ux = platform ? cos : axis.z / scale,
-      uz = platform ? -sin : -axis.x / scale;
+    const ux = platform === "park" ? parkCos : platform ? cos : axis.z / scale,
+      uz = platform === "park" ? -parkSin : platform ? -sin : -axis.x / scale;
     const anchor = (r, y) => [x + ux * r, y, z + uz * r];
     const anchors = lines.map((line, i) => {
       const d = distanceAt(line, z + uz * (i === 0 ? -3.4 : 3.4));
@@ -100,7 +109,7 @@ export function overhead(b, lines) {
     east = lines[1];
   for (let d = 0; d < east.length; d += 39) {
     const p = east.sample(d);
-    if (p.z > -338 && p.z < 226) continue;
+    if ((p.z > -338 && p.z < 226) || (p.z > 490 && p.z < 600)) continue;
     const q = west.sample(distanceAt(west, p.z));
     add((p.x + q.x) / 2, p.z, 7.31);
   }

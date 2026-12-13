@@ -6,6 +6,7 @@ import {
   MeshStandardMaterial,
 } from "three";
 import { location } from "./island.js";
+import { parkCentre } from "./ion-park.js";
 import { crossingRise } from "./east-grade.js";
 
 // The car solver and both edges of the rail head use the same arc-length
@@ -76,6 +77,16 @@ export function freightOffset(s) {
   return -0.39 * t * (2 - t);
 }
 
+// At Seagram the additional pair is already clear of the passenger
+// running line before the road, and merges beyond the south crossing.
+function freightAt(s, park) {
+  if (park) {
+    const t = Math.max(0, Math.min(1, (s + 39) / 13, (99 - s) / 13));
+    return -0.39 * t * (2 - t);
+  }
+  return freightOffset(s);
+}
+
 function stationAt(line, s) {
   let lo = line.station - 82,
     hi = line.station + 102;
@@ -124,13 +135,19 @@ export function trackBed(b, line, west) {
       p,
       x,
       z,
-      s: location(p.x, p.z)[0],
+      s:
+        d > line.park - 164
+          ? d - line.park + parkCentre
+          : location(p.x, p.z)[0],
+      park: d > line.park - 164,
       at: (r, y) => [p.x + x * r, p.y + y, p.z + z * r],
     };
   }
   const steps = trackSpans(line);
   const breaks = [-11.5, -9, -6, -3, 0.5, 2.1, 76.8, 82, 85.5, 88.5, 91.5, 94];
   for (const s of breaks) steps.push(stationAt(line, s));
+  for (const s of [-39, -36, -33, -30, -26, 0, 79.06, 86, 89, 92, 95, 99])
+    steps.push(line.park - parkCentre + s);
   steps.sort((a, b) => a - b);
 
   let a = section(steps[0]);
@@ -153,7 +170,7 @@ export function trackBed(b, line, west) {
     }
     const shape = a.p.z > -210 && a.p.z < 188 ? profile : simple;
     const s = (a.s + c.s) / 2;
-    const deflect = west && freightOffset(s) !== 0;
+    const deflect = west && a.park === c.park && freightAt(s, a.park) !== 0;
     for (const k of [-0.717, 0.717]) {
       for (let i = 1; i < shape.length; i++) {
         const [l, h, color] = shape[i - 1],
@@ -161,8 +178,8 @@ export function trackBed(b, line, west) {
         strip(k + l, h, k + r, y, color);
       }
       if (deflect) {
-        const l = k + freightOffset(a.s),
-          r = k + freightOffset(c.s);
+        const l = k + freightAt(a.s, a.park),
+          r = k + freightAt(c.s, c.park);
         // A switch blade tapers into the side of the running rail.
         // Slightly lower, weathered freight stock never shares a top face.
         strip(l - 0.035, 0.077, l - 0.035, 0.15, oxide, r - 0.035, r - 0.035);
@@ -171,7 +188,10 @@ export function trackBed(b, line, west) {
       }
     }
     // Dark ribbed infill at each platform, flush except for the flangeways.
-    if (s > 2.1 && s < 76.8) {
+    if (
+      a.park === c.park &&
+      (a.park ? s > 0 && s < 79.06 : s > 2.1 && s < 76.8)
+    ) {
       const tracks = west ? [-1.107, -0.717, 0.327, 0.717] : [-0.717, 0.717];
       const pads = [
         -1.486,
@@ -190,26 +210,56 @@ export function trackBed(b, line, west) {
     a = c;
   }
   finish();
+}
 
-  // Keep transverse edges horizontal and tilt the narrow dimension to
-  // follow the grade. Avoid drawing sleepers underneath the inset slabs.
-  for (let d = 0; d < line.length; d += 0.6) {
-    const p = line.sample(d);
-    if (p.z < -211 || p.z > 177 || crossingRise(p.x, p.z) > 0.09) continue;
-    const { x, z, s } = section(d);
-    const v = line.sample(d + 0.3).sub(line.sample(d - 0.3));
-    const extra = west ? freightOffset(s) : 0;
-    b.box(
-      p.x + (x * extra) / 2,
-      p.y + 0.043,
-      p.z + (z * extra) / 2,
-      2.53 - extra,
-      0.077,
-      0.22,
-      0xaa9f88,
-      -Math.atan2(z, x),
-      -Math.atan2(v.y, Math.hypot(v.x, v.z)),
-    );
+// Far ties expose only the concrete crown. Close to the stations the two
+// bevels sink into the gravel. No bottoms or end caps are visible from the
+// train, and no ties are drawn beneath the crossing tables or infill.
+export function trackTies(b, lines, stone) {
+  const m = stone.clone();
+  m.color.set(0xb1abaa);
+  for (const [side, line] of lines.entries()) {
+    for (let d = 0; d < line.length; d += 0.61) {
+      const p = line.sample(d);
+      const park = d > line.park - 164;
+      const s = park ? d - line.park + parkCentre : location(p.x, p.z)[0];
+      if (
+        park
+          ? s > -23.9 && s < 85.4
+          : (s > 2.1 && s < 76.8) || crossingRise(p.x, p.z) > 0.09
+      )
+        continue;
+      const v = line
+        .sample(d + 0.305)
+        .sub(line.sample(d - 0.305))
+        .normalize();
+      const w = 1 / Math.hypot(v.x, v.z);
+      const left = -1.258 + (side ? 0 : freightAt(s, park));
+      const close = park ? s > -84 && s < 144 : p.z > -211 && p.z < 177;
+      const tiePoint = (r, t, y) => [
+        p.x + v.z * w * r + v.x * t,
+        p.y + y + v.y * t,
+        p.z - v.x * w * r + v.z * t,
+      ];
+      const crown = (start, end, h0, h1) => {
+        const q = [
+          tiePoint(left, start, h0),
+          tiePoint(left, end, h1),
+          tiePoint(1.258, end, h1),
+          tiePoint(1.258, start, h0),
+        ];
+        b.face(
+          q,
+          m,
+          q.map(([x, , z]) => [x, z]),
+        );
+      };
+      crown(-0.097, 0.097, 0.074, 0.074);
+      if (close) {
+        crown(-0.126, -0.097, 0.013, 0.074);
+        crown(0.097, 0.126, 0.074, 0.013);
+      }
+    }
   }
 }
 

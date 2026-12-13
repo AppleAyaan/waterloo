@@ -1,4 +1,5 @@
 import { eastGrade } from "./east-grade.js";
+import { parkBoundary, parkHeight } from "./ion-park.js";
 import { serviceGrade, taxiGrade } from "./service-grade.js";
 import { westGrade } from "./porter-grade.js";
 import { quadY } from "./quad-floor.js";
@@ -413,7 +414,8 @@ export class Player {
       this.change("dismount");
     }
   }
-  bounds() {
+  bounds(radius = 0.31) {
+    if (this.x > 484 && this.z > 333 && parkBoundary(this, radius)) return;
     const east = clamp((2 * this.x + this.z) / Math.sqrt(5), -677, 673);
     const south = clamp((-this.x + 2 * this.z) / Math.sqrt(5), -646, 650);
     this.x = (2 * east - south) / Math.sqrt(5);
@@ -641,7 +643,7 @@ export class Player {
         const px = this.x,
           pz = this.z;
         keepOutside(this);
-        this.bounds();
+        this.bounds(radius);
         this.bounce(px, pz, 0);
       }
     } else if (this.vault) {
@@ -657,7 +659,7 @@ export class Player {
       }
     } else walls.resolve(this, radius);
     this.y = height;
-    if (!inside && !this.board) this.bounds();
+    if (!inside && !this.board) this.bounds(radius);
     // Roll over small changes of grade and curbs without a vertical snap.
     if (this.air) {
       this.vy -= 18 * dt;
@@ -730,6 +732,10 @@ export function groundY(x, z, height = 0) {
   if (x > 305 && x < 329 && z < -79 && z > -161) {
     const island = stationHeight(x, z);
     if (island !== undefined) return island;
+  }
+  if (x > 530 && z > 480) {
+    const platform = parkHeight(x, z);
+    if (platform !== undefined) return platform;
   }
   if (x > 249.343) return engineeringHeight(x, z, height);
   return eastGrade(x, z) ?? 0;

@@ -10,6 +10,7 @@ import { laneCut } from "./service-grade";
 import { distanceBatches } from "./detail";
 import { fixedBounds } from "./static-bounds";
 import { hillCut, westGrade } from "./porter-grade";
+import { parkReplaces } from "./ion-park.js";
 import { pacGrade, pacGrounds,pacCut,pacPath,pacLot } from "./pac-grounds.js";
 import { gatheringGrounds, gatheringPath } from "./gathering.js";
 import { northwest } from "./porter-landscape";
@@ -82,7 +83,7 @@ function road(b, p, t) {
     m = w >= 5 && t !== "pedestrian" ? tx.road : tx.path;
   const segments = [];
   for (let i = 1; i < p.length; i++) {
-    if (onRingRoad(t, p, i) || pacPath(t,p,i)) continue;
+    if (onRingRoad(t, p, i) || pacPath(t,p,i) || parkReplaces(t,p,i)) continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
     if (
       (t === "cycleway" || t === "footway") &&

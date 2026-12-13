@@ -18,7 +18,8 @@ import {
   plazaCrossing,
 } from "./east-grade.js";
 import { crossingFrame } from "./track-crossings.js";
-import { displacement, wheelbase } from "./rail.js";
+import { displacement, halfLength, parkDwell } from "./rail.js";
+import { parkCrossings, parkHeight } from "./ion-park.js";
 
 const halfTurn = Math.PI;
 const beamFinish = new MeshStandardMaterial({
@@ -105,32 +106,38 @@ function beam(length) {
 // Use the train's continuous local timetable. Invert the displacement
 // once for each end, so joining multiplayer mid-pass produces the right
 // phase, including the stop between the two platform crossings.
-function timeAt(d) {
+function timeAt(d, dwell) {
   let a = -74,
     c = 96;
   for (let i = 0; i < 20; i++) {
     const t = (a + c) / 2;
-    if (displacement(t) < d) a = t;
+    if (displacement(t, dwell) < d) a = t;
     else c = t;
   }
   return (a + c) / 2;
 }
 export function crossingTimes(site, line) {
   const { local } = crossingFrame(site);
+  const park = site[5] === "park",
+    stop = park ? line.park : line.station,
+    dwell = park ? parkDwell : undefined;
   function edge(v) {
-    let a = line.station - 90,
-      c = line.station + 200;
+    let a = stop - 90,
+      c = stop + 200;
     for (let i = 0; i < 20; i++) {
       const d = (a + c) / 2,
         p = line.sample(d);
       if (local(p.x, p.z)[1] < v) a = d;
       else c = d;
     }
-    return (a + c) * 0.5 - line.station;
+    return (a + c) * 0.5 - stop;
   }
-  const half = wheelbase * 2.5;
+  const half = halfLength;
   const reach = site[3] * 0.5 + 1;
-  return [timeAt(edge(-reach) - half), timeAt(edge(reach) + half)];
+  return [
+    timeAt(edge(-reach) - half, dwell),
+    timeAt(edge(reach) + half, dwell),
+  ];
 }
 export function armTravel(t, [first, last]) {
   const k = Math.max(
@@ -173,12 +180,36 @@ const sites = [
       [3.61, 1.854, 0],
     ],
   ],
+  [
+    parkCrossings[0],
+    [
+      [-8.27, 6.694, 6.488],
+      [8.21, -6.694, 6.488],
+    ],
+  ],
+  [
+    parkCrossings[1],
+    [
+      [-6.91, 3.241, 0],
+      [6.91, -3.241, 0],
+    ],
+  ],
 ];
-export function trackGates(world, line) {
+export function trackGates(world, line, east) {
   const updates = [];
   for (const [site, spec] of sites) {
     const [x, z, a] = site;
     const times = crossingTimes(site, line);
+    const park = site[5] === "park";
+    const baseOf = park ? parkHeight : eastGrade;
+    // The short ramp walk touches the west running line only. On the
+    // other crossings the same arms also protect northbound arrivals.
+    const reverse =
+      east && site !== rampCrossing
+        ? crossingTimes(site, east)
+            .reverse()
+            .map((t) => -t)
+        : null;
     const { at, local } = crossingFrame(site);
     const lights = [0, 1].map(() => new MeshBasicMaterial({ color: 0x51101a }));
     const arms = [];
@@ -187,14 +218,14 @@ export function trackGates(world, line) {
     assembly.name = "ION crossing";
     assembly.userData.center = assembly.position;
     assembly.userData.range = 178;
-    assembly.position.set(x, eastGrade(x, z), z);
+    assembly.position.set(x, baseOf(x, z) ?? 0, z);
     assembly.rotation.y = a;
     if (arm) world.group.add(assembly);
     for (const [u, v, length] of spec) {
       const side = Math.sign(u),
         dir = -Math.sign(v);
       const [X, Z] = at(u, v);
-      const base = eastGrade(X, Z);
+      const base = baseOf(X, Z) ?? 0;
       const b = world.raised(base);
       const box = (r, y, q, w, h, d, color, rx = 0) => {
         const [px, pz] = at(u + r, v + q);
@@ -301,8 +332,12 @@ export function trackGates(world, line) {
     let previous = -1,
       blink = -1,
       exiting = false;
-    updates.push((elapsed, player) => {
-      const active = elapsed >= times[0] - 9.3 && elapsed < times[1] + 5.4;
+    updates.push((uwSouth, player, uwNorth, parkSouth, parkNorth) => {
+      const elapsed = park ? parkSouth : uwSouth;
+      const north = park ? parkNorth : uwNorth;
+      const active =
+        (elapsed >= times[0] - 9.3 && elapsed < times[1] + 5.4) ||
+        (reverse && north >= reverse[0] - 9.3 && north < reverse[1] + 5.4);
       const phase = active ? Math.floor(elapsed * 2.24) & 1 : -2;
       if (phase !== blink) {
         lights.forEach((m, i) => {
@@ -312,7 +347,10 @@ export function trackGates(world, line) {
         blink = phase;
       }
       if (!arms.length) return;
-      const drop = armTravel(elapsed, times);
+      const drop = Math.max(
+        armTravel(elapsed, times),
+        reverse ? armTravel(north, reverse) : 0,
+      );
       // Latch an exit while the player straddles a closed arm. Restoring
       // collision before the entire body clears pushes them back inside.
       if (!player || drop < 0.12) exiting = false;
@@ -341,7 +379,14 @@ export function trackGates(world, line) {
       previous = drop;
     });
   }
-  return (elapsed, player) => {
-    for (const update of updates) update(elapsed, player);
+  return (
+    elapsed,
+    player,
+    north = Infinity,
+    parkSouth = Infinity,
+    parkNorth = Infinity,
+  ) => {
+    for (const update of updates)
+      update(elapsed, player, north, parkSouth, parkNorth);
   };
 }

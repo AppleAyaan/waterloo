@@ -1,10 +1,11 @@
 import { lotB } from "./lot-b.js";
 import { point, length as islandLength } from "./island.js";
+import { parkPoint, parkLength } from "./ion-park.js";
 import { mobileGraphics } from "./render-budget.js";
 import { outlets } from "./directory";
 import { byId, places, scooters, distance } from "./places";
 import { width } from "./grounds";
-export function maps(data, player, go, close, notify, peers, actions, preview) {
+export function maps(data, player, go, close, notify, peers, actions, preview, tracks) {
   const directory = [
     ...places,
     ...[...places, byId.SLCB].flatMap((host) =>
@@ -44,9 +45,18 @@ export function maps(data, player, go, close, notify, peers, actions, preview) {
     line(p, width(t) > 4 ? "#65716d" : "#3f4d49", width(t) * 0.81),
   );
   line(lotB, "#53605d");
-  data.rail.forEach((p) => line(p, "#75c6df", 2));
-  line([point(-14, -3.81), point(islandLength + 12, -3.81)], "#75c6df", 2);
+  // Reuse the exact two splines that guide the bogies, including both
+  // fitted station approaches. No second railway on the minimap.
+  for (const rail of tracks) {
+    const path = [];
+    for (let s = 0; s < rail.length; s += 5) {
+      const { x, z } = rail.sample(s);
+      path.push([x, z]);
+    }
+    line(path, "#75c6df", 2);
+  }
   line([point(0), point(islandLength)], "#f8d671", 4.45);
+  line([parkPoint(0), parkPoint(parkLength)], "#f8d671", 4.45);
   data.buildings.forEach(([id, , , , p]) =>
     line(p, id ? "#808884" : "#515d5c"),
   );
@@ -182,10 +192,11 @@ export function maps(data, player, go, close, notify, peers, actions, preview) {
     const c = panel.querySelector("canvas"),
       list = panel.querySelector("#list"),
       pin = panel.querySelector("#pin");
+    const atlas = { x: 40, z: -12, scale: 0.934 };
     function select(p, request = true) {
       selected = p;
       if (request) preview?.(p);
-      draw(c.getContext("2d"), 40, -55, 1, 0, false, interior);
+      draw(c.getContext("2d"), atlas.x, atlas.z, atlas.scale, 0, false, interior);
       Array.from(list.children).forEach((el, i) =>
         el.classList.toggle("selected", directory[i] === p),
       );
@@ -222,8 +233,8 @@ export function maps(data, player, go, close, notify, peers, actions, preview) {
     c.onclick = (e) => {
       const r = c.getBoundingClientRect(),
         pos = {
-          x: ((e.clientX - r.left) * 1340) / r.width - 630,
-          z: ((e.clientY - r.top) * 1200) / r.height - 655,
+          x: atlas.x + ((e.clientX - r.left) / r.width - 0.5) * c.width / atlas.scale,
+          z: atlas.z + ((e.clientY - r.top) / r.height - 0.5) * c.height / atlas.scale,
         };
       search.value = "";
       search.oninput();
