@@ -16,8 +16,8 @@ const lotH = surveySurface(
   sections.filter(([z]) => z >= 400.36).map((row) => row.slice(0, joint + 2)),
 );
 export const westRingX = xStations[0];
-// Northern Waterloo Park edge. Expose the measured row rather than the
-// temporary taper beyond the line where the two grounds meet.
+// Shared edge at Lot A. Match the bank triangles on both sides of
+// this line, including the measured breakpoints behind the creek.
 const parkRow = sections.find(([z]) => z === 635);
 export const southParkStations = xStations.map((x, i) => [x, parkRow[i + 1]]);
 export const westRingStations = sections

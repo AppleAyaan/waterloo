@@ -1,5 +1,6 @@
 import { point, sin, cos } from "./island.js";
 import { eastGrade, stationDatum } from "./east-grade.js";
+import { lakeRailY } from "./park-rail.js";
 import { parkPoint, parkSin, parkCos, parkDeck } from "./ion-park.js";
 
 // Centre posts and spans from the 2018 point cloud. The two island posts
@@ -64,13 +65,14 @@ export function overhead(b, lines) {
         lines[1].sample(distanceAt(lines[1], z)).x) /
       2;
     x = Math.min(centre + 0.55, Math.max(centre - 0.55, x));
+    const ground = lakeRailY(z) ?? eastGrade(x, z) ?? 0;
     const foot =
       platform === "park"
         ? parkDeck
         : platform
           ? stationDatum + 0.48
-          : (eastGrade(x, z) ?? 0);
-    const top = h + (eastGrade(x, z) ?? 0);
+          : ground;
+    const top = h + ground;
     // The beam is normal to the track even on the curve. The opposing
     // heads terminate over different points on the two running lines.
     const at = distanceAt(lines[1], z);

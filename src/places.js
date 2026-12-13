@@ -81,6 +81,8 @@ export const places = [
     "E6 Woodbridge Group Atrium",
   ],
   ["ION", "University of Waterloo Station", 312.94, -137.96, -2.994],
+  ["WP", "Waterloo Park West", 263.71, 696.66, -3.016],
+  ["SL", "Waterloo Park · Silver Lake", 890.81, 970.43, -3.014],
   [
     "LWP",
     "Laurier–Waterloo Park Station",
@@ -113,7 +115,9 @@ export const places = [
   ["AHS", "Health Expansion", -23.435, -359.255, Math.PI],
   ["BMH", "B.C. Matthews Hall", matthewsOpenings[0].x, matthewsOpenings[0].z, matthewsOpenings[0].angle],
   ["LHI", "Lyle S. Hallman Institute", hallmanCourt.x, hallmanCourt.z, hallmanCourt.angle],
-  ["EV3", "Environment 3", -96, 355.42, 0],
+  ["EV1", "Environment 1", -20.619, 304.953, Math.PI, "EV1 · Arts entrance"],
+  ["EV2", "Environment 2", -119.545, 331.357, -Math.PI / 2, "EV2 · Ring Road"],
+  ["EV3", "Environment 3", -105.887, 303.364, -Math.PI / 2, "EV3 · Atrium"],
   ["CMH", "Claudette Millar Hall", 533, 371, -Math.PI / 2],
   ["B1", "Biology 1", 71.33, 38.405, Math.PI / 2, "Biology 1"],
   ["CPH", "Carl Pollock Hall", 337.32, 113.64, 2.48],
@@ -132,6 +136,12 @@ byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
 byId.TC.walkIn = [104.39, 313.435];
 byId.TC.walkHeight = 1.602;
+byId.EV1.walkIn = [-20.619, 309.93];
+byId.EV1.walkHeight = 1.246;
+byId.EV2.walkIn = [-113.339, 331.112];
+byId.EV2.walkHeight = -2.769;
+byId.EV3.walkIn = [-101.5, 303.36];
+byId.EV3.walkHeight = -2.769;
 byId.SCH.walkIn = [183.097, 320.193];
 byId.SCH.walkHeight = 1.02;
 byId.E2.walkIn = [264.435, 164.232];
@@ -218,6 +228,8 @@ export function arrival(place, exit = false) {
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] =
     {
+      WP: [14.1, -0.088],
+      SL: [14.3, -0.134],
       DC: [22, -0.09],
       XI: [4.941, -0.054, -1.28],
       DS: [13.617, -0.094, 0.19],
@@ -251,6 +263,9 @@ export function arrival(place, exit = false) {
       ION: [15.025, 0.059, -2.994],
       E3: [11.27, -0.205],
       TC: [17.432, -0.168],
+      EV1: [11.705, -0.16],
+      EV2: [6.845, -0.15],
+      EV3: [8.947, -0.185],
       SCH: [23.46, -0.165],
       HH: [4.598, -0.068],
       E2: [12.36, -0.085],

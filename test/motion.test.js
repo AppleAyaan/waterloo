@@ -3,6 +3,7 @@ import { cityExtent } from "../src/city-extent.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { inWaterlooPark, parkLevel } from "../src/park-grade.js";
 import { places, scooters, arrival } from "../src/places.js";
 import { Player, Walls } from "../src/motion.js";
 import { parkLocation, parkLength } from "../src/ion-park.js";
@@ -247,6 +248,11 @@ test("all doors, spawns and exits are in the walkable region", () => {
       player.place(x, z, 0);
       player.bounds();
       assert.ok(Math.hypot(player.x - x, player.z - z) < 1e-6, place.id);
+      if (place.id === "WP" || place.id === "SL") {
+        assert.ok(inWaterlooPark(x, z));
+        assert.ok(Number.isFinite(parkLevel(x, z)));
+        continue;
+      }
       if (place.id === "LWP") {
         const [along, side] = parkLocation(x, z);
         assert.ok(along >= 0 && along <= parkLength && Math.abs(side) < 2);

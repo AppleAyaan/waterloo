@@ -7,6 +7,7 @@ import {
   plazaCrossing,
   e5Crossing,
 } from "./east-grade.js";
+import { lakeCrossings, lakeRailY } from "./park-rail.js";
 import { point } from "./island.js";
 import {
   universitySites,
@@ -34,7 +35,7 @@ export function crossingFrame([x, z, a, , , , skew = 0]) {
 
 function railEdge(line, local, v, k) {
   let lo = line.station - 101,
-    hi = line.park;
+    hi = line.length;
   let u;
   for (let i = 0; i < 20; i++) {
     const d = (lo + hi) * 0.5;
@@ -57,10 +58,10 @@ export function crossingDecks(world, lines, t) {
   const red = paving.clone();
   red.color.set(0xb95e53);
   const iron = 0x704d34;
-  for (const site of [...crossings, ...universitySites]) {
+  for (const site of [...crossings, ...universitySites, ...lakeCrossings]) {
     const [x, z, theta, width, span] = site;
     const { at, local } = crossingFrame(site);
-    const base = eastGrade(x, z) ?? 0;
+    const base = lakeRailY(z) ?? eastGrade(x, z) ?? 0;
     const b = world.raised(base);
     const u = span / 2,
       v = width / 2;
@@ -193,7 +194,7 @@ export function crossingDecks(world, lines, t) {
         }
       }
     }
-    if (site === e5Crossing || site === plazaCrossing) {
+    if (site === e5Crossing || site === plazaCrossing || lakeCrossings.includes(site)) {
       for (const s of [-1, 1]) {
         const [x, z] = at(s * (u - 0.862), 0);
         b.box(x, 0.139, z, 0.588, 0.008, width - 0.949, 0x8d604a, theta);

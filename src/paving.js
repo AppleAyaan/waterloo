@@ -1,3 +1,4 @@
+import { environmentPavingCuts } from "./environment-grade.js";
 import { gardenCuts } from "./rock-court-grade.js";
 import { alleyCut } from "./plaza-grade.js";
 import { engineeringCuts, e2Limit } from "./e2-grade.js";
@@ -24,7 +25,7 @@ import {
   scienceGrade,
 } from "./earth-grade.js";
 
-const surveyedCourts = [...engineeringCuts, physicsCut, ...gatewayCuts, ...gardenCuts];
+const surveyedCourts = [...engineeringCuts, physicsCut, ...gatewayCuts, ...gardenCuts, ...environmentPavingCuts];
 export const gatewayCurbCuts = [
   ...cutPlanes(gatewayCuts).map((inside, i) => ({
     inside,

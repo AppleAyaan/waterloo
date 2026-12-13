@@ -1,3 +1,6 @@
+import { ev1Name, ev1Ceiling } from "./ev1-floor.js";
+import { ev2Name, ev2Ceiling } from "./ev2-floor.js";
+import { ev3Location } from "./environment-three-floor.js";
 import { counterService } from "./davis-service.js";
 import { readerAt, tapCard, advanceTap } from "./ion-fare.js";
 import { lotBLocation } from "./lot-b.js";
@@ -13,6 +16,7 @@ import { inDetailRange, mobileGraphics, surfaceScale } from "./render-budget.js"
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
 import { city } from "./city.js";
+import { parkName } from "./park-grade.js";
 import { onCampus } from "./city-plan.js";
 import { shopAt } from "./plaza-floor.js";
 import { engineeringCeiling, engineeringLocation, engineeringOutside } from "./engineering";
@@ -20,6 +24,8 @@ import { tcLocation } from "./tatham-floor.js";
 import { schLocation } from "./sch-floor.js";
 import { furnitureDetail } from "./detail";
 import { trackOcclusion } from "./occlusion";
+import { freeze } from "./freeze.js";
+import { stillShadows } from "./still-shadows.js";
 import { installLibrary } from "./library";
 import {
   libraryLocation,
@@ -145,7 +151,9 @@ let yaw,
   myName = "",
   signedIn = null,
   studioCast,
-  respawning = false;
+  respawning = false,
+  sweep = 0,
+  stillLight;
 const accountLoad = loadAccount();
 const store = accountSaver((saved) => {
   if (saved.money < money - 0.001) {
@@ -264,6 +272,7 @@ function setScene(inside) {
   active.group.visible = true;
   scene.background = inside ? new T.Color(0xc2cace) : sky.background;
   scene.fog.density = inside ? 0 : 0.0021;
+  stillLight?.refresh();
   hemi.intensity = inside ? 2.5 : 0.2;
   sun.intensity = inside ? 1.45 : 5.6;
   scene.environmentIntensity = inside ? 0.45 : 0.55;
@@ -1066,6 +1075,7 @@ function view(dt, now) {
         physicsLocation(p.x, p.z, p.y) ||
         earthLocation(p.x, p.z, p.y) ||
         chemistryLabel(p.x, p.z, p.y) ||
+        environmentLocation(p.x, p.z, p.y) ||
         tcLocation(p.x, p.z, p.y) ||
         schLocation(p.x, p.z, p.y) ||
         engineeringLocation(p.x, p.z, p.y) ||
@@ -1131,6 +1141,11 @@ function view(dt, now) {
   }
   if (!interior) {
     const cam = camera.position;
+    if (p.x >= -124 && p.x <= 13 && p.z >= 283 && p.z <= 361) {
+      const lid = ev1Ceiling(cam.x, cam.z, p.y) ?? ev2Ceiling(cam.x, cam.z, p.y);
+      if (ev3Location(p.x, p.z, p.y)) cam.y = Math.min(cam.y, p.y + 2.52);
+      else if (lid !== undefined && lid > p.y + 1.2) cam.y = Math.min(cam.y, lid - 0.12);
+    }
     const stands = arenaHeight(cam.x, cam.z, p.y);
     if (stands > courtLevel + 0.03 && p.y >= courtLevel - 0.21)
       cam.y = Math.max(cam.y, stands + 1.198);
@@ -1331,9 +1346,11 @@ function hud() {
     healthLocation(p.x, p.z, p.y) ||
     fedLocation(p.x, p.z) ||
     engineeringLocation(p.x, p.z, p.y) ||
+    environmentLocation(p.x, p.z, p.y) ||
     tcLocation(p.x, p.z, p.y) ||
     schLocation(p.x, p.z, p.y) ||
     southLocation(p.x,p.z) ||
+    parkName(p.x, p.z) ||
     engineeringOutside(p.x, p.z) ||
     lotBLocation(p.x, p.z) ||
     gatheringName(p.x, p.z) ||
@@ -1491,7 +1508,10 @@ function frame(now) {
     world.sight(mobileGraphics, focus);
   }
   signs.begin(camera.position);
+  stillLight?.before(now, p.x, p.z);
   renderFrame(scene);
+  stillLight?.after();
+  if (++sweep % 120 === 1 && freeze(scene).settled) stillLight?.refresh();
   uploads?.finish();
   signs.finish(renderer.initTexture);
   if (!import.meta.env.DEV) return;
@@ -1552,6 +1572,7 @@ async function init() {
   sun.shadow.radius = 2.15;
   sun.shadow.bias = -0.00015;
   scene.add(hemi, sun, sun.target);
+  if (!mobileGraphics) stillLight = stillShadows(scene, sun);
   if (!mobileGraphics) {
     farSun = new T.DirectionalLight(0xffffff, 0);
     farSun.castShadow = true;
@@ -1829,3 +1850,7 @@ init().catch((e) => {
   $("loading").querySelector("p").textContent =
     "Could not load campus. Check WebGL 2 and refresh.";
 });
+
+function environmentLocation(x, z, y) {
+  return ev3Location(x, z, y) || ev1Name(x, z, y) || ev2Name(x, z, y);
+}

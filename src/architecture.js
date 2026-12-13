@@ -1,3 +1,6 @@
+import { environmentOne } from "./ev1.js";
+import { environmentTwo } from "./ev2.js";
+import { environmentThree } from "./environment-three.js";
 import { courtOutline } from "./court-floor.js";
 import { coutts } from "./coutts.js";
 import { engineeringTwo } from "./e2.js";
@@ -44,7 +47,7 @@ import { places } from "./places";
 const steel = 0x41494c,
   white = 0xd5d4ca,
   cream = 0xb8b1a1;
-const glass = ["E5", "PSE", "STC", "SLC", "EIT", "EV3", "AHS", "EC5"];
+const glass = ["E5", "PSE", "STC", "SLC", "EIT", "AHS", "EC5"];
 function pane(b, a, c, base, h, num, code) {
   const [x, z] = a,
     [u, v] = c,
@@ -147,6 +150,8 @@ function landmark(b, p) {
     id === "BR" ||
     id === "QNC" ||
     p.store ||
+    id === "WP" ||
+    id === "SL" ||
     id === "ION" ||
     id === "LZ"
   )
@@ -247,11 +252,12 @@ export function architecture(b, data) {
       northShops(b);
       continue;
     }
-    // The DC bus shelter and the small service cabinet on Laurel Trail
-    // are both tagged as buildings. Their open sides matter on foot.
+    // Old bus stops and the small service cabinet on Laurel Trail are
+    // tagged as buildings. Their open sides matter on foot.
     if (
       !code &&
       ((p[0][0] === 283.45 && p[0][1] === -66.94) ||
+        (p[0][0] === -201.4 && p[0][1] === -310.88) ||
         (p[0][0] === 320.69 && p[0][1] === -45.46) ||
         (p[0][0] === 153.63 && p[0][1] === 371.29))
     )
@@ -286,6 +292,18 @@ export function architecture(b, data) {
     }
     if (code === "FED") {
       federation(b, data);
+      continue;
+    }
+    if (code === "EV1") {
+      environmentOne(b);
+      continue;
+    }
+    if (code === "EV2") {
+      environmentTwo(b);
+      continue;
+    }
+    if (code === "EV3") {
+      environmentThree(b);
       continue;
     }
     if (code === "BMH") {

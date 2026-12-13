@@ -19,6 +19,9 @@ export const models = {
   E2: [258, 160],
   E3: [264, 48],
   SCH: [183, 310],
+  EV1: [-26, 320],
+  EV2: [-94, 330],
+  EV3: [-91, 317],
   TC: [99.4, 301],
   // Two pages of the same SouthRing.blend, sharing a local origin to
   // keep the mobile mesh quantization below four millimetres.
@@ -31,6 +34,11 @@ export const models = {
   DWE: [272, 260],
   ION: [316.6, -120.01],
   "ION-Park": [588.44119, 560.86139],
+  GristMill: [1026, 1171],
+  ParkBoardwalk: [882, 1117],
+  ParkSpans: [684, 983],
+  ParkCreek: [339, 701],
+  SilverLake: [888, 961],
   E5: [379, -40],
   E6: [484, -4],
   PSE: [416, -33],
