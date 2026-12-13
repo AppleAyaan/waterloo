@@ -157,3 +157,30 @@ for (const run of [false, true])
       assert.deepEqual(used, ["2085", "2085 inner", "2085 inner", "2085"]);
     },
   );
+
+test("The covered walk reaches each restaurant counter through its manual door", () => {
+  // Include the map perimeters as well as the detailed shop walls. An old
+  // roof outline blocked the player before they could reach the handle.
+  for (const id of ["AK", "CLK", "SP", "RF"]) {
+    const place = byId[id];
+    const start = arrival(place);
+    const till = world.actions.find((a) => a.shop && a.building === id);
+    assert.equal(till.store, place.store);
+    const at = (d) => [
+      place.x + Math.sin(place.angle) * d,
+      place.z + Math.cos(place.angle) * d,
+    ];
+    const route = [
+      [start.x, start.z],
+      at(1.1),
+      [place.x, place.z, place.walkHeight],
+      place.walkIn,
+      [
+        till.x + Math.sin(till.face) * 1.32,
+        till.z + Math.cos(till.face) * 1.32,
+        till.y,
+      ],
+    ];
+    walkBothWays(world.walls, route, 0, doors);
+  }
+});
