@@ -29,6 +29,10 @@ export function gatewayPath(type, p, i) {
   return type === "footway" && walks.has(x + "," + z);
 }
 export const gatewayLight = (x, z) =>
+  (x === -11.07 && z === -456.38) ||
+  (x === 43.37 && z === -454.11) ||
+  (x === -1.24 && z === -481.15) ||
+  (x === 27.49 && z === -481.03) ||
   (x === 14.52 && z === -406.78) ||
   (x === 32.15 && z === -385.09) ||
   (x === 54.18 && z === -383.42) ||
