@@ -1,4 +1,5 @@
 import { smoothstep } from "./ease.js";
+import { delta } from "./motion.js";
 import { point, cos, sin, heightAt } from "./island.js";
 import { parkPoint, parkSin, parkCos, parkRise } from "./ion-park.js";
 
@@ -103,7 +104,7 @@ export function beginReach(p, reader) {
     angle: p.angle,
     dx: reader.x + nx * dist - nz * side - p.x,
     dz: reader.z + nz * dist + nx * side - p.z,
-    da: Math.atan2(Math.sin(angle - p.angle), Math.cos(angle - p.angle)),
+    da: delta(p.angle, angle),
     t: 0,
     span: 0,
   };
@@ -112,14 +113,8 @@ export function beginReach(p, reader) {
   // Follow the aisle on long approaches, then square up for contact.
   if (Math.hypot(a.dx, a.dz) > 1.38 && reader.machine) {
     const heading = Math.atan2(a.dx, a.dz);
-    a.inward = Math.atan2(
-      Math.sin(heading - p.angle),
-      Math.cos(heading - p.angle),
-    );
-    a.outward = Math.atan2(
-      Math.sin(angle - heading),
-      Math.cos(angle - heading),
-    );
+    a.inward = delta(p.angle, heading);
+    a.outward = delta(heading, angle);
     a.span = Math.max(a.span * 1.24, 0.65);
   }
   p.waving = p.turn = p.lean = p.speed = p.vx = p.vz = 0;
