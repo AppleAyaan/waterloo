@@ -1,3 +1,5 @@
+import { parkChart } from "./waterloo-park.js";
+import { inWaterlooPark } from "./park-grade.js";
 import { lotB } from "./lot-b.js";
 import { point, length as islandLength } from "./island.js";
 import { parkPoint, parkLength } from "./ion-park.js";
@@ -61,6 +63,7 @@ export function maps(data, player, go, close, notify, peers, actions, preview, t
   data.buildings.forEach(([id, , , , p]) =>
     line(p, id ? "#808884" : "#515d5c"),
   );
+  const drawPark = parkChart(mobileGraphics, tracks);
   const radar = document.querySelector("#radar").getContext("2d");
   let target = null,
     selected;
@@ -76,6 +79,7 @@ export function maps(data, player, go, close, notify, peers, actions, preview, t
       if (tile.chart)
         g.drawImage(tile.chart, ...tile.origin, tileSize, tileSize);
     g.drawImage(cache, -900, -900, 1800, 1800);
+    drawPark(g);
     function marker(p, label, color, size) {
       g.save();
       g.translate(p.x, p.z);
@@ -196,9 +200,12 @@ export function maps(data, player, go, close, notify, peers, actions, preview, t
     const c = panel.querySelector("canvas"),
       list = panel.querySelector("#list"),
       pin = panel.querySelector("#pin");
-    const atlas = { x: 40, z: -12, scale: 0.934 };
+    const campus = { x: 40, z: -12, scale: 0.934 };
+    const park = { x: 522, z: 796, scale: 0.951 };
+    let atlas = campus;
     function select(p, request = true) {
       selected = p;
+      atlas = p.id === "WP" || p.id === "SL" ? park : campus;
       if (request) preview?.(p);
       draw(c.getContext("2d"), atlas.x, atlas.z, atlas.scale, 0, false, interior);
       Array.from(list.children).forEach((el, i) =>
@@ -233,7 +240,7 @@ export function maps(data, player, go, close, notify, peers, actions, preview, t
       pin.disabled = panel.querySelector("#travel").disabled = !first;
       if (first) select(first);
     };
-    select(target || places[0], false);
+    select(target || (inWaterlooPark(player.x, player.z) ? byId.WP : places[0]), false);
     c.onclick = (e) => {
       const r = c.getBoundingClientRect(),
         pos = {

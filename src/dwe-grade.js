@@ -1,7 +1,7 @@
 import { courtBase } from "./coutts-grade.js";
 import { e2Grade } from "./e2-grade.js";
 import { eastGrade } from "./east-grade.js";
-import { southCut, southGrade } from "./south-grade.js";
+import { southGrade } from "./south-grade.js";
 import { xStations } from "./south-stations.js";
 import { surveySurface } from "./survey-surface.js";
 
@@ -54,7 +54,7 @@ export function dweGrade(x, z) {
 
 // One cut through all three adjacent surfaces keeps the flat default
 // turf from being visible through any part of the sunken passage.
-export function joinWright(ring) {
+export function joinWright(ring, southCut) {
   return ring.flatMap(([x, z]) => {
     if (x === 258 && z === 227.54)
       return [[396, z], ...southCut.slice(1), southCut[0], [157, 242]];

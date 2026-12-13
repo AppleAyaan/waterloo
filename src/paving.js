@@ -1,3 +1,4 @@
+import { environmentPavingCuts } from "./environment-grade.js";
 import { gardenCuts } from "./rock-court-grade.js";
 import { alleyCut } from "./plaza-grade.js";
 import { engineeringCuts, e2Limit } from "./e2-grade.js";
@@ -10,6 +11,7 @@ import {
   tutteWest,
   transects as eastern,
 } from "./east-grade.js";
+import { universityEdge } from "./university-grade.js";
 import { northRows, northX, northGrade, northSector } from "./north-grade.js";
 import { ShapeUtils, Vector2 } from "three";
 import {
@@ -31,6 +33,7 @@ const surveyedCourts = [
   [[258, 227.54], null, [351.944, 242]],
   ...gatewayCuts,
   ...gardenCuts,
+  ...environmentPavingCuts,
 ];
 export const gatewayCurbCuts = [
   ...cutPlanes(gatewayCuts).map((inside, i) => ({
@@ -178,9 +181,9 @@ export function drape(b, points, h, m, cut, clipped = false) {
       ([x, z]) =>
         x > eastCut[0][0] || (x > tutteWest && z > -211.84 && z < -153.76),
     ) &&
-    points.some(([x]) => x < eastCut[2][0]) &&
+    points.some(([x]) => x < universityEdge[0]) &&
     points.some(([, z]) => z > eastCut[0][1]) &&
-    points.some(([, z]) => z < eastCut[2][1]);
+    points.some(([, z]) => z < universityEdge[1]);
   const ring = points.some(([x,z]) => northSector(x,z));
   const contours = ring ? northRows : chemistry ? scienceRows : porterRows;
   const transects = ring ? northX : chemistry ? earthX : porterX;
@@ -353,8 +356,8 @@ export function drape(b, points, h, m, cut, clipped = false) {
 export function roadLine(b, a, c, y, w, h, colour) {
   if (
     Math.max(a[0], c[0]) < eastCut[0][0] ||
-    Math.min(a[0], c[0]) > eastCut[2][0] ||
-    Math.min(a[1], c[1]) > eastCut[2][1] ||
+    Math.min(a[0], c[0]) > universityEdge[0] ||
+    Math.min(a[1], c[1]) > universityEdge[1] ||
     Math.max(a[1], c[1]) < eastCut[0][1]
   ) {
     b.line(a, c, y, w, h, colour);

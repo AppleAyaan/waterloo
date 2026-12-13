@@ -430,3 +430,80 @@ test("Both Columbia shelters sit level, keep a clear aisle and join the crossing
     [28.327, -470.353],
   ]);
 });
+
+test("2518 has two shelter openings, a flush centre pad and a clear boarding shoulder", async () => {
+  const { clubPoint: point } = await import("../src/north-boarding.js");
+  for (const [u, v] of [
+    [-3.719, 10.115],
+    [-4.748, 11.677],
+    [-5.527, 10.92],
+    [-0.597, 10.223],
+  ]) {
+    const [x, z] = point(u, v);
+    assert.ok(
+      world.walls.blocked({ x, z, y: groundY(x, z) }, 0.118),
+      "missing obstruction at " + u + "," + v,
+    );
+  }
+  for (let u = -12.12; u < 0.12; u += 0.337) {
+    const [x, z] = point(u, 5.18);
+    for (const r of [-1.22, 1.22]) check(...point(u, 5.18 + r));
+    assert.ok(
+      !world.walls.blocked({ x, z, y: groundY(x, z) }, 1.27),
+      "shoulder " + u,
+    );
+    const p = point(u, 8.174);
+    const y = check(...p, "path");
+    assert.ok(
+      Math.abs(y - 0.111) < 0.001 &&
+        Math.abs(y - groundY(...p) - 0.034) < 0.002,
+    );
+  }
+  for (const [u, v] of [
+    [-2.711, 10.861],
+    [-4.995, 10.877],
+    [-3.514, 9.934],
+  ]) {
+    const p = point(u, v);
+    assert.ok(Math.abs(check(...p, "path") - 0.111) < 0.001);
+  }
+  walkBothWays(world.walls, [
+    point(-1.25, 5.171),
+    point(-1.25, 8.407),
+    point(-2.711, 9.418),
+    point(-2.711, 10.87),
+    point(-4.995, 10.883),
+    point(-4.995, 8.451),
+    point(-16.275, 8.831),
+    point(-18.421, 9.645),
+    [-205.54, -300.82],
+    [-209.423, -297.024],
+  ]);
+  walkBothWays(
+    world.walls,
+    [
+      point(-10.5, 8.49),
+      point(1.124, 8.1),
+      point(8.411, 7.11),
+      point(15.21, 8.019),
+      point(24.37, 10.981),
+      [-174.927, -348.617],
+    ],
+    0.077,
+  );
+});
+test("Both wheel tracks on Ring Road between the club corner and Federation remain clear of the stop", () => {
+  const road = ringRoad(),
+    start = road.locate(-221.88, -293.87).s,
+    end = road.locate(-178.77, -353.71).s;
+  assert.ok(end - start > 70 && end - start < 80);
+  for (let u = start + 0.96; u < end; u += 0.911) {
+    const { x, z, tx, tz } = road.point(u);
+    for (const side of [-1, 1]) {
+      const d = laneOffset * side;
+      drive(x + d * tz, z - d * tx, Math.atan2(tx, tz));
+      const e = (laneOffset + 1.175) * side;
+      check(x + e * tz, z - e * tx);
+    }
+  }
+});

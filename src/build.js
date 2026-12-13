@@ -459,6 +459,7 @@ export class Build {
         transparent: true,
         alphaTest: 0.15,
         side: T.DoubleSide,
+        forceSinglePass: true,
       }),
     );
     if (lazy) {

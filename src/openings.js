@@ -1,3 +1,6 @@
+import { ev1Doors } from "./ev1-floor.js";
+import { ev2Doors } from "./ev2-floor.js";
+import { ev3Doors } from "./environment-three-floor.js";
 import { courtDoors } from "./court-floor.js";
 import { couttsDoors } from "./coutts-floor.js";
 import { e2Doors } from "./e2-floor.js";
@@ -63,6 +66,9 @@ export const openings = [
   ...linkDoors,
   ...baseDoors,
   ...dcDoors,
+  ...ev1Doors,
+  ...ev2Doors,
+  ...ev3Doors,
   ...healthDoors,
   ...fedDoors,
   ...scienceDoors,

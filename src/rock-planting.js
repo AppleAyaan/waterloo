@@ -8,6 +8,7 @@ import { textures as t } from "./build";
 import { axes } from "./plan.js";
 import { courtSurface, gardenGrade as grade } from "./rock-court-grade.js";
 import { chemistryGrade } from "./chemistry-grade.js";
+import { environmentPines } from "./environment-planting.js";
 import { linkPlanters, wheelStands } from "./rock-court-dressing.js";
 
 // The mature conifers have exposed trunks and short lower stubs. Raise
@@ -18,9 +19,10 @@ const pines = [
   [81.237, -43.885, 2, 0.576, 0.617, 4.766],
   [82.921, -41.187, 2, 0.582, 1.883, 4.018],
 ];
+const crowns = [...pines, ...environmentPines];
 export function pineCrown(m, mesh) {
   if (mesh.material.name !== "spruce_needles_lod2") return mesh.matrixWorld;
-  const tree = pines.find(
+  const tree = crowns.find(
     ([x, z]) => x === m.elements[12] && z === m.elements[14],
   );
   if (!tree) return mesh.matrixWorld;

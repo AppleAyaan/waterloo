@@ -2,6 +2,7 @@ import { alleyGrade, engineeringDatum, plazaDatum } from "./plaza-grade.js";
 export { engineeringDatum, plazaDatum };
 import { laneCut } from "./service-grade.js";
 import { universityRise } from "./university-rail.js";
+import { extendUniversity, universityEdge, universityOutside } from "./university-grade.js";
 // Cross sections from NRCan's one metre model. Relative to the main hall
 // at Davis. At the platform the returns include canopy, rails, and fencing.
 // Keep the running lines on one track bed, then drop into the swale.
@@ -112,7 +113,7 @@ function row(z, approach, bed, bank, edge, lot, market) {
   return { z, points };
 }
 // prettier-ignore
-export const transects = [
+export const transects = extendUniversity([
  row(north,[[272,0],[278,0],[286,0],[293,0]],[301,319,0],[[324,0],[331,0],[343,0],[391,0],[425,0]],[624,0]),
  // The EC2 and EC4 lots sit above the terminal. Fit their high points
  // and aisle gutters to the ground returns. The old terrain drops to
@@ -180,7 +181,7 @@ export const transects = [
  row(205.66,[[301,0],[323,0],[355,0],[379,0]],[409.38,431.85,0],[[434.31,-.14],[438,.04],[458,.22],[486,0],[514,0]],[643,0]),
  row(211.843,[[301,0],[323,0],[355,0],[379,0]],[412.05,435.1,0],[[437.81,0],[443,.017],[462,.096],[492,0],[524,0]],[643,0]),
  row(south,[[301,0],[320,0],[360,0],[392,0]],[423,442,0],[[445,0],[451,0],[478,0],[505,0],[536,0]],[643,0]),
-];
+]);
 
 function band(z) {
   let low = 0,
@@ -194,7 +195,8 @@ function band(z) {
 }
 
 export function eastGrade(x, z) {
-  if (x < tutteWest || x > east || z < north || z > south) return;
+  if (x < tutteWest || x > universityEdge[0] || z < north || z > universityEdge[1]) return;
+  if (universityOutside(x,z)) return;
   if (x < west && (z < -211.84 || z > -153.76)) return;
   if (z > laneCut[0][1] && z < laneCut[3][1] && x < laneCut[1][0]) return;
   const plaza = alleyGrade(x, z);

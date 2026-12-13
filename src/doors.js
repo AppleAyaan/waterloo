@@ -1,3 +1,5 @@
+import { ev1Vestibule } from "./ev1.js";
+import { ev3Entrance } from "./environment-three-doors.js";
 import { engineeringRoomDoor } from "./engineering-room-doors";
 import { interviewLeaf } from "./tatham.js";
 import { workshopLeaf } from "./workshop-leaf.js";
@@ -50,7 +52,15 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: earthEntrance(pivot, d), d, opening: 0 });
       continue;
     }
-    if (["STC", "B2", "B1", "QNC", "AHS", "LHI", "BMH"].includes(d.building)) {
+    if (d.building === "EV3") {
+      frames.push({ pivot, leaves: ev3Entrance(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "EV1" && d.vestibule) {
+      frames.push({ pivot, leaves: ev1Vestibule(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (["EV1", "EV2", "STC", "B2", "B1", "QNC", "AHS", "LHI", "BMH"].includes(d.building)) {
       frames.push({ pivot, leaves: scienceEntrance(pivot, d), d, opening: 0 });
       continue;
     }

@@ -1,8 +1,12 @@
 import { pineCrown } from "./rock-planting.js";
+import { environmentCurbs, environmentGrade, environmentCut } from "./environment-grade.js";
+import { environmentGround } from "./environment-ground.js";
 import { rockCourt } from "./rock-court.js";
 import { sitePath } from "./m4-site.js";
+import { parkArea, parkGrade, joinSouthPark } from "./park-grade.js";
+import { waterlooPark } from "./waterloo-park.js";
 import { southTrees } from "./south-trees.js";
-import { atGateway, southGrade, southGround } from "./south-grade.js";
+import { atGateway, southCut, southGrade, southGround } from "./south-grade.js";
 import { dweGrade, dweGround, joinWright } from "./dwe-grade.js";
 import { couttsGrade, couttsGround } from "./coutts-grade.js";
 import { e2Ground, e2Grade, joinEngineering } from "./e2-grade.js";
@@ -14,9 +18,14 @@ import { courtAtHealth, northPath, northLighting, northArc } from "./north-ring.
 import { terminalLot, terminalLight } from "./terminal-parking.js";
 import { onRingRoad } from "./ring-road.js";
 import { trailPlanting } from "./laurel-south.js";
+import { uwpTrees, uwpCrown } from "./uwp-gardens.js";
+import { uwpLot, uwpPath } from "./university-place.js";
+import { avenueSigns } from "./avenue-signs.js";
+import { avenueFittings } from "./avenue-fittings.js";
 import { trailEntrance } from "./ring-trail";
 import { engineeringHeight } from "./engineering";
 import { eastCut, eastGrade, transects as eastern } from "./east-grade";
+import { joinUniversity, universityOutside } from "./university-grade.js";
 import { serviceGrade } from "./service-grade";
 import { laneCut } from "./service-grade";
 import { distanceBatches } from "./detail";
@@ -68,6 +77,7 @@ function eastBank(b) {
     const { z: n, points: a } = eastern[j - 1],
       { z: s, points: c } = eastern[j];
     for (let i = 1; i < a.length; i++) {
+      if (universityOutside((a[i][0]+a[i-1][0])/2, (n+s)/2)) continue;
       if (a[i][0] <= laneCut[1][0] && n >= laneCut[0][1] && s <= laneCut[3][1])
         continue;
       if (i === 11 && n >= 26.02 && s <= 39.64) continue;
@@ -101,6 +111,7 @@ function road(ribbons, p, t) {
   for (let i = 1; i < p.length; i++) {
     if (onRingRoad(t, p, i) || pacPath(t, p, i) || parkReplaces(t, p, i))
       continue;
+    if (uwpPath(t, p, i)) continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
     if (healthPath(t, p, i) || northPath(t, p, i)) continue;
     if (
@@ -112,6 +123,7 @@ function road(ribbons, p, t) {
     // D-lot has its own crowned drive, two sidewalks and a recessed
     // parking entrance. A road strip at zero height would cover its steps.
     const [mx, mz] = [(p[i - 1][0] + p[i][0]) / 2, (p[i - 1][1] + p[i][1]) / 2];
+    if ((t === "path" || t === "footway" || t === "service") && parkArea(mx, mz)) continue;
     const drive = t === "service" || t === "footway";
     if (
       t === "service" &&
@@ -403,7 +415,7 @@ function streets(b, paths) {
     surface(p, asphalt, cut) {
       drape(b, p, asphalt ? 0.012 : 0.023, asphalt ? tx.road : tx.path, cut);
     },
-    curb: (edge) => finish.curb(edge, 1),
+    curb: (edge) => environmentCurbs(edge, finish),
     paint: (edge) => finish.stripe(edge, 0.09, finish.yellow, 0.021),
   });
 }
@@ -460,10 +472,11 @@ export function outdoors(data) {
       ...studentCuts,
       pacCut,
       hillCut,
+      environmentCut,
       lowerCut,
       ...davisCuts,
       ...lectureCuts,
-      joinWright(joinPhysics(joinEngineering(scienceCut(eastCut)))),
+      joinWright(joinUniversity(joinPhysics(joinEngineering(scienceCut(eastCut)))), joinSouthPark(southCut)),
       basementCut,
       hallmanCut,
       northCut,
@@ -476,6 +489,8 @@ export function outdoors(data) {
   eastBank(b);
   southGround(b, tx);
   dweGround(b, tx);
+  waterlooPark(b, tx, data);
+  environmentGround(b, data);
   e2Ground(b, tx, data);
   physicsGround(b, tx);
   physicsYard(b, data);
@@ -494,7 +509,7 @@ export function outdoors(data) {
   northTerrain(b, tx);
   northArc(b, data);
   for (const p of data.lots)
-    if (p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(b, p, 0.006, tx.road);
+    if (!uwpLot(p) && p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(b, p, 0.006, tx.road);
   streets(b, data.paths);
   drape(
     b,
@@ -519,7 +534,10 @@ export function outdoors(data) {
   }
   libraryGarden(data);
   trailPlanting(data);
+  uwpTrees(data);
+  avenueSigns(b);
   for (const [x, z] of data.benches) {
+    if (parkArea(x, z)) continue;
     if (atGateway(x,z)) continue;
     // The Rock Garden seats follow the diagonal paths and pergola.
     if (x > 46 && x < 82 && z > -50 && z < 0) continue;
@@ -618,6 +636,7 @@ export function outdoors(data) {
     group,
     walls: b.walls,
     track,
+    avenueSignals: avenueFittings,
     visibility,
     actions: b.actions,
     layout: b.layout,
@@ -642,7 +661,9 @@ export function forest(world, data, models) {
         x,
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
-          : (southGrade(x,z) ??
+          : (parkGrade(x, z) ??
+              environmentGrade(x, z) ??
+              southGrade(x,z) ??
               physicsGrade(x, z) ??
               dweGrade(x, z) ?? e2Grade(x, z) ??
               couttsGrade(x, z) ??
@@ -700,7 +721,7 @@ export function forest(world, data, models) {
       }
       const mesh = new T.InstancedMesh(o.geometry, o.material, list.length);
       list.forEach((m, i) =>
-        mesh.setMatrixAt(i, m.clone().multiply(pineCrown(m, o))),
+        mesh.setMatrixAt(i, m.clone().multiply(uwpCrown(m, o) ?? pineCrown(m, o))),
       );
       mesh.castShadow = true;
       mesh.receiveShadow = true;

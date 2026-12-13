@@ -10,7 +10,14 @@ import { signals, pedestrians } from "./seagram-heads.js";
 
 // One draw for all lit lenses. Select an index range when a signal
 // changes so the geometry and the bulbs stay in place on the GPU.
-function optics() {
+const campusPoint = (x, z) => [x, z];
+function optics({
+  name,
+  signals,
+  pedestrians,
+  point = campusPoint,
+  angle = 0,
+}) {
   const points = [],
     rgb = [],
     indices = [],
@@ -25,8 +32,8 @@ function optics() {
     hand: [],
   }));
   function face([u, v, y, d], depth) {
-    const [x, z] = hPoint(u, v);
-    const a = hAngle + d * Math.PI * 0.5;
+    const [x, z] = point(u, v);
+    const a = angle + d * Math.PI * 0.5;
     const c = Math.cos(a),
       s = Math.sin(a);
     return (target, tint, shape) => {
@@ -130,7 +137,7 @@ function optics() {
     geometry,
     new MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
   );
-  lens.name = "University & Seagram • signal faces";
+  lens.name = name + " • signal faces";
   return { lens, phases };
 }
 
@@ -147,8 +154,8 @@ export function seagramPhase(seconds) {
   if (t < 78) return 8;
   return 4;
 }
-export function installSeagram(world) {
-  const { lens, phases } = optics();
+export function installSignalHeads(world, layout) {
+  const { lens, phases } = optics(layout);
   world.group.add(lens);
   let current = -1;
   const { center } = lens.geometry.boundingSphere;
@@ -156,9 +163,29 @@ export function installSeagram(world) {
     lens.visible =
       Math.abs(p.x - center.x) < 255 && Math.abs(p.z - center.z) < 255;
     if (!lens.visible) return;
-    const next = seagramPhase(clock ?? performance.now() / 1000);
+    const next = seagramPhase(
+      (clock ?? performance.now() / 1000) + (layout.offset ?? 0),
+    );
     if (next === current) return;
     current = next;
     lens.geometry.setDrawRange(...phases[current]);
+  };
+}
+
+// Separate batches allow each intersection to set its own draw range and
+// remain invisible when the player is several blocks away.
+export function installSeagram(world) {
+  const seagram = {
+    name: "University & Seagram",
+    signals,
+    pedestrians,
+    point: hPoint,
+    angle: hAngle,
+  };
+  const updates = [seagram, ...(world.avenueSignals ?? [])].map((layout) =>
+    installSignalHeads(world, layout),
+  );
+  return (p, clock) => {
+    for (const update of updates) update(p, clock);
   };
 }

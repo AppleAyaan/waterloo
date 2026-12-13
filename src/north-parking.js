@@ -599,12 +599,4 @@ export function visitorLots(b, p, j) {
   lotR(p, j);
   lotM(p, j);
   clubLoop(b, p);
-  // Transition to the present five-metre approach from west Ring Road.
-  // The wider apron ends on the sawcut between the last two corners.
-  p.slab([
-    [-209.764626, -302.353042],
-    [-206.99897, -306.518513],
-    [-202.61, -307.674],
-    [-206.96, -300.02],
-  ]);
 }

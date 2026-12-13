@@ -5,12 +5,14 @@ import { graphiteFloor } from "./woodbridge-finish";
 import { gatheringFinish } from "./gathering-finish";
 import { workshopVinyl } from "./workshop-vinyl";
 import { finishE2 } from "./e2-finish.js";
+import { finishPark } from "./park-finish.js";
 import { finishSouthRing } from "./south-finish.js";
 import { finishTatham } from "./tatham.js";
 import { finishSouthHall } from "./sch-finish.js";
 import { waterSurface } from "./water-surface.js";
 import { printedGlass } from "./engineering-glass";
 import { snackDisplay } from "./snack-display";
+import { apartmentFinish } from "./apartment-finish.js";
 import { glazing } from "./glazing";
 import { prepareSkyline } from "./skyline";
 import { fixedBounds } from "./static-bounds";
@@ -281,6 +283,7 @@ export async function loadModels(
             );
           };
         }
+        if (code === "UniversityPlace" || code === "LesterTowers") apartmentFinish(o, name);
         if (name === "Davis corrugated trim") {
           o.material.onBeforeCompile = (shader) => {
             shader.vertexShader =
@@ -744,8 +747,10 @@ export async function loadModels(
         if (code === "E2") finishE2(o, name, textures);
         if (code === "TC") finishTatham(o, name, textures);
         if (code === "SCH") finishSouthHall(o, name, textures);
-        const southRoad = code === "SouthRing" || code === "LotH";
+        const southRoad = code === "SouthRing" || code === "LotH" ||
+          code === "PhillipJunction" || code === "LesterJunction";
         if (southRoad) finishSouthRing(o, name, textures);
+        if (name.startsWith("Park • ")) finishPark(o, name, textures);
         if (
           code === "Plaza" ||
           code === "PH" ||

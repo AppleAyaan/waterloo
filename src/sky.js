@@ -77,25 +77,28 @@ export function installAtmosphere() {
 #ifdef USE_FOG
  float fogDistance=length(vFogWorld);
  vec3 fogDir=vFogWorld/max(fogDistance,1e-4);
- float fogRise=vFogWorld.y;
- float fogLow=exp(-.022*max(cameraPosition.y,-20.));
- float fogMean=abs(fogRise)>.05?(fogLow-exp(-.022*max(cameraPosition.y+fogRise,-20.)))/(.022*fogRise):fogLow;
- float fogFactor=1.-exp(-fogDensity*max(fogDistance-18.,0.)*min(fogMean,2.));
- fogFactor=max(fogFactor,smoothstep(300.,412.,fogDistance))*step(1e-6,fogDensity);
+ float fogFactor=smoothstep(370.,416.,fogDistance)*step(1e-6,fogDensity);
  vec3 fogSky=atmosphere(normalize(vec3(fogDir.x,max(fogDir.y,0.)*.35,fogDir.z)));
  gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*fogSky,fogFactor);
 #endif
 `;
   C.lights_fragment_begin = C.lights_fragment_begin.replace(
     `directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;`,
-    `#if NUM_DIR_LIGHT_SHADOWS == 2 && UNROLLED_LOOP_INDEX == 0
+    `#if NUM_DIR_LIGHT_SHADOWS >= 2 && UNROLLED_LOOP_INDEX == 0
 		if ( directLight.visible && receiveShadow ) {
-			vec2 nearEdge = min( vDirectionalShadowCoord[ 0 ].xy, 1.0 - vDirectionalShadowCoord[ 0 ].xy );
+			vec2 liveEdge = min( vDirectionalShadowCoord[ 0 ].xy, 1.0 - vDirectionalShadowCoord[ 0 ].xy );
+			float liveShadow = min( liveEdge.x, liveEdge.y ) > 0.0 ? getShadow( directionalShadowMap[ 0 ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ 0 ] ) : 1.0;
+			vec2 nearEdge = min( vDirectionalShadowCoord[ 1 ].xy, 1.0 - vDirectionalShadowCoord[ 1 ].xy );
 			float nearWeight = smoothstep( 0.0, 0.07, min( nearEdge.x, nearEdge.y ) );
-			float nearShadow = nearWeight > 0.0 ? getShadow( directionalShadowMap[ 0 ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ 0 ] ) : 1.0;
-			float farShadow = nearWeight < 1.0 ? getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, directionalLightShadows[ 1 ].shadowIntensity, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ) : 1.0;
-			directLight.color *= mix( farShadow, nearShadow, nearWeight );
+			float nearShadow = nearWeight > 0.0 ? getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, directionalLightShadows[ 1 ].shadowIntensity, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ) : 1.0;
+			#if NUM_DIR_LIGHT_SHADOWS == 3
+			float farShadow = nearWeight < 1.0 ? getShadow( directionalShadowMap[ 2 ], directionalLightShadows[ 2 ].shadowMapSize, directionalLightShadows[ 2 ].shadowIntensity, directionalLightShadows[ 2 ].shadowBias, directionalLightShadows[ 2 ].shadowRadius, vDirectionalShadowCoord[ 2 ] ) : 1.0;
+			#else
+			float farShadow = 1.0;
+			#endif
+			directLight.color *= min( liveShadow, mix( farShadow, nearShadow, nearWeight ) );
 		}
+		#elif NUM_DIR_LIGHT_SHADOWS >= 2
 		#else
 		directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;
 		#endif`,

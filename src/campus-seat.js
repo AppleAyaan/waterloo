@@ -1,3 +1,7 @@
+import { ev1SeatNear } from "./ev1-floor.js";
+import { ev2SeatNear } from "./ev2-floor.js";
+import { ev3SeatNear } from "./environment-three-floor.js";
+import { environmentSeatNear } from "./environment-seats.js";
 import { gardenSeatNear } from "./rock-seats.js";
 import { pavilionSeatNear } from "./gathering.js";
 import { couttsSeatNear } from "./coutts-floor.js";
@@ -49,6 +53,10 @@ export function seatNear(p) {
     couttsSeatNear(p.x, p.z, p.y) ??
     e3SeatNear(p.x, p.z, p.y) ??
     dweSeatNear(p.x, p.z, p.y) ??
+    ev3SeatNear(p.x, p.z, p.y) ??
+    ev1SeatNear(p.x, p.z, p.y) ??
+    ev2SeatNear(p.x, p.z, p.y) ??
+    environmentSeatNear(p.x, p.z, p.y) ??
     tcSeatNear(p.x, p.z, p.y) ??
     schSeatNear(p.x, p.z, p.y) ??
     southBench(p.x,p.z,p.y) ??

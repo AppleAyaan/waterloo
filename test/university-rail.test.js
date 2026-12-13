@@ -264,3 +264,50 @@ test("The booms protect the entire rendered train on both routes across the cloc
   }
   for (const trips of visits.values()) assert.equal(trips.size, 4);
 });
+
+test("The Nova bus clears both curves from the ION deck to Lester and can pull alongside the UW Place stops", () => {
+  // Measured outside lane centres, with the pull-ins against each bus platform.
+  // prettier-ignore
+  const routes = [
+    [[462.4,217],[477,210.1],[492,202],[510,194.8],[528,188.51],[544,184.6],
+     [558,182.86],[578,181.65],[596,181.57],[625,181.56],[635,181.67],
+     [643,182.67],[650,183.38],[660,183.39],[667,182.55],[680,181.67],
+     [720,181.8],[765,181.96],[812,182],[858,182.1],[910,182.2]],
+    [[910,171.92],[856,171.9],[808,171.86],[750,171.05],[705,169.61],
+     [688,168.31],[673,167.78],[659,167.56],[641,168.39],[611,168.52],
+     [591,168.69],[568,169.45],[545,171.3],[517,177.82],[492,187.64],
+     [470,196.74],[457,203.6]],
+  ];
+  const front = 12.19 / 2 - 2.6;
+  for (const route of routes) {
+    let rear;
+    for (let i = 1; i < route.length; i++) {
+      const [x, z] = route[i - 1],
+        dx = route[i][0] - x,
+        dz = route[i][1] - z;
+      const length = Math.hypot(dx, dz);
+      rear ??= [x - (6.198 * dx) / length, z - (6.198 * dz) / length];
+      for (let d = 0; d < length; d += 0.6) {
+        const u = x + (d * dx) / length,
+          v = z + (d * dz) / length;
+        const a = Math.atan2(v - rear[1], u - rear[0]);
+        const at = (s, w) => [
+          u + s * Math.cos(a) - w * Math.sin(a),
+          v + s * Math.sin(a) + w * Math.cos(a),
+        ];
+        rear = at(-6.198, 0);
+        for (const side of [-1, 1]) {
+          for (const [s, w] of [
+            [2.6, 1.575],
+            [-front, 1.295],
+            [-front - 6.095, 1.295],
+            [2.93, 0.84],
+          ]) {
+            const corner = at(s, side * w);
+            assert.ok(!blocked(corner, 0.08), "Bus clearance at " + corner);
+          }
+        }
+      }
+    }
+  }
+});

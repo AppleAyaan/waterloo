@@ -1,0 +1,21 @@
+// Keep the retail label on the plaza side of the road. The long bend
+// past Wilmot puts the sidewalk much farther south at the west end.
+export function universityLocation(x, z) {
+  if (x < 465 || x > 913 || z < 161 || z > 325) return;
+  const centre =
+    x < 512
+      ? 175.6 + (0.41 * (512 - x) + 8.64)
+      : 175.6 + 0.00177 * Math.max(0, 582 - x) ** 2;
+  if (Math.abs(z - centre) < 11.9) {
+    if (Math.abs(x - 611) < 13)
+      return "University Avenue West & Phillip Street";
+    if (Math.abs(x - 817) < 12) return "University Avenue West & Lester Street";
+    return "University Avenue West";
+  }
+  if (z < centre || x > 676) return;
+  if (z > 315) return "UW Place";
+  if (x < 484 + 0.46 * (z - 217)) return "UW Place";
+  const aisle = 576 + 0.19 * (z - 213);
+  if (Math.abs(aisle - x) < 5 || z < 201) return "UW Place";
+  return x < aisle ? "Wilmot Court" : "Wellesley Court";
+}

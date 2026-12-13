@@ -1,6 +1,7 @@
 import { eastGrade } from "./east-grade.js";
 import { fitTrack, location, boardingCentre } from "./island.js";
 import { CatmullRomCurve3, Vector3 } from "three";
+import { lakeApproach, lakeRailY } from "./park-rail.js";
 import { fitParkTrack, parkLocation, parkCentre } from "./ion-park.js";
 import { ionLengths } from "./ion-model.js";
 
@@ -23,6 +24,7 @@ export function railLine(ways, offset) {
   const points = ways
     .flat()
     .filter(([, z]) => z > -930 && z < 900)
+    .concat(lakeApproach)
     .sort((a, b) => a[1] - b[1])
     .filter(([, z], i, a) => !i || z - a[i - 1][1] > 0.05)
     .map(([x, z]) => new Vector3(x, 0, z));
@@ -39,7 +41,7 @@ export function railLine(ways, offset) {
     pt.z -= v.x * offset;
     fitTrack(pt, offset < 0);
     fitParkTrack(pt, offset < 0);
-    pt.y = eastGrade(pt.x, pt.z) ?? 0;
+    pt.y = lakeRailY(pt.z) ?? eastGrade(pt.x, pt.z) ?? 0;
     distance.push(i ? distance[i - 1] + pt.distanceTo(table[i - 1]) : 0);
     table.push(pt);
   }

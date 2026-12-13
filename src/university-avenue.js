@@ -1,3 +1,7 @@
+import { universityPlace } from "./university-place.js";
+import { avenueWalks } from "./university-walks.js";
+import { avenueMarkings } from "./university-markings.js";
+import { avenueJoint as joint, universityCarriageway } from "./university-east.js";
 import { textures as t } from "./build.js";
 import { railPoint as at, railYaw } from "./university-rail.js";
 
@@ -8,17 +12,14 @@ const north=[
  [-74.455,68.438],[-58.09,63.704],[-42.555,59.001],[-27.74,54.676],
  [-26.801,54.348,.048],[-18.269,51.941,.05],[-17.797,51.852],[-13.376,50.613],[-8.259,49.139],[-6.429,48.664,.044],
  [7.317,45.328,.045],[9.311,44.925],[14.641,43.812],[22.826,42.333],
- [31.516,41.27],[35.177,41.2,.051],[37.718,41.35,.048],[39.846,42.14,.046],
- [41.563,43.523,.046],[42.846,45.262],[43.545,47.357]
+ joint.north
 ];
 // prettier-ignore
 const south=[
  [-67.859,92.325],[-51.381,87.168],[-32.012,80.544],[-20.89,76.476],
  [-20.379,76.283,.051],[-12.225,73.574,.046],[-11.746,73.415],
  [-8.172,72.433],[-6.352,71.862,.047],[7.222,68.386,.044],
- [10.698,67.492],[18.449,65.846],[23.386,64.974],[31.123,64.41],
- [35.316,63.978,.051],[38.118,63.724,.044],[39.784,63.295,.044],
- [41.29,62.452,.049],[42.781,60.874],[44.429,58.321]
+ [10.698,67.492],[18.449,65.846],[23.386,64.974],joint.south
 ];
 // End caps at the signals, separate from the pedestrian refuge. No curb
 // crosses the forks from the zebra to the cycle stencils.
@@ -34,15 +35,18 @@ const islandA=[
 // prettier-ignore
 const islandB=[
  [5.305,57.116],[5.362,56.694],[5.635,56.302],[6.135,56.088],[9.328,55.274],
- [15.517,53.947],[21.911,52.873],[30.141,51.845],[34.933,51.66],[38.771,51.952],
- [40.128,52.174],[40.618,52.534],[40.64,52.818],[40.357,53.112],[38.56,53.47],
- [33.927,53.92],[28.081,54.316],[23.865,54.719],[17.255,55.74],[10.54,57.165],
+ [15.517,53.947],[21.911,52.873],[26.211,52.331],[27.527,52.45],
+ [28.049,52.624],[28.312,52.967],[28.391,53.329],[28.241,53.786],
+ [27.802,54.084],[26.841,54.343],[23.865,54.719],[17.255,55.74],[10.54,57.165],
  [6.692,58.114],[6.055,58.144],[5.626,57.891],[5.364,57.457],[5.305,57.116]
 ];
 
 export function universityRoad(b, p, q) {
   const { slab, curb, paint, dashed } = q;
-  // End the painted road at the joint across the old secondary way.
+  universityCarriageway(p);
+  universityPlace(b,p);
+  avenueWalks(p);
+  avenueMarkings(p);
   // The first survey point on either side is under the pedestrian bridge.
   slab(
     [...north, ...south.slice().reverse(), islandA.at(-1), islandA[0]],
@@ -129,19 +133,15 @@ export function universityRoad(b, p, q) {
     t.stone,
     0.054,
   );
-  // Spurs to the north crosswalk and to the shops. The far east hook of
-  // the walk meets the old walk from the first drive at s40.69.
+  // The walk from the shops follows the bend to the plaza entrance.
   slab(
     [
       [6.768, 42.286],
       [12.783, 40.821],
       [20.863, 39.537],
       [30.631, 38.711],
-      [38.498, 38.18],
-      [46.93, 39.467],
-      [47.019, 41.9],
-      [40.33, 40.93],
-      [35.337, 40.78],
+      joint.walkN,
+      joint.edgeN,
       [27.413, 41.637],
       [16.915, 43.124],
       [7.022, 45.394],
@@ -176,9 +176,8 @@ export function universityRoad(b, p, q) {
       [6.838, 68.203],
       [18.396, 65.787],
       [23.52, 65.018],
-      [31.413, 64.411],
-      [38.951, 63.83],
-      [39.28, 67.437],
+      joint.edgeS,
+      joint.walkS,
       [27.405, 68.089],
       [17.769, 68.723],
       [8.493, 70.606],
@@ -186,36 +185,6 @@ export function universityRoad(b, p, q) {
     ],
     t.path,
     0.042,
-  );
-  // Bring the painted bike lanes onto the two separate cycle paths
-  // before the carriageways narrow at the east end of the median.
-  slab(
-    [
-      [34.356, 41.29],
-      [40.527, 41.162],
-      [47.108, 41.577],
-      [53.543, 41.816],
-      [53.659, 45.302],
-      [45.959, 45.006],
-      [41.583, 44.673],
-      [37.417, 44.018],
-    ],
-    t.path,
-    0.021,
-  );
-  slab(
-    [
-      [35.017, 61.933],
-      [38.578, 60.915],
-      [43.778, 60.242],
-      [50.607, 59.821],
-      [50.557, 63.338],
-      [43.579, 63.448],
-      [37.873, 63.752],
-      [35.156, 64.011],
-    ],
-    t.path,
-    0.021,
   );
   // Westbound and eastbound lane breaks stop at the crossing panels.
   dashed(
@@ -342,7 +311,7 @@ export function universityRoad(b, p, q) {
       [6.317, 58.639],
       [15.389, 56.473],
       [28.577, 54.656],
-      [38.451, 53.991],
+      [28.243, 54.371],
     ],
     0.109,
     p.yellow,
@@ -352,7 +321,7 @@ export function universityRoad(b, p, q) {
       [7.108, 55.498],
       [15.097, 53.659],
       [27.989, 51.791],
-      [36.688, 51.357],
+      [28.031, 51.986],
     ],
     0.103,
     p.yellow,

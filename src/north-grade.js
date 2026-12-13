@@ -1,3 +1,4 @@
+import { clubLandingY } from "./north-boarding.js";
 // Relative to the local landing at Federation Hall. Along the road the
 // LiDAR datum tapers to the one used by the Health Expansion at Lot M.
 // See docs/north-ring.md for the measured stations and offsets.
@@ -87,6 +88,9 @@ export function northSector(x, z) {
   );
 }
 export function northGrade(x, z) {
+  return (x < -187 ? clubLandingY(x, z) : undefined) ?? northStreetGrade(x, z);
+}
+export function northStreetGrade(x, z) {
   // Last eight metres of the west approach before the LiDAR grid.
   // Retain the shallow crown where the two sections meet. The Fed Hall
   // ramp has a separate surface and stays outside this transition.
