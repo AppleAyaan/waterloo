@@ -1,5 +1,6 @@
 import { secondClasses, secondClassFinishes } from "./mc-second-classes";
 import { installClassrooms } from "./mc-teaching";
+import { checker } from "./mc-lab-gallery";
 import { installLabs, secondLabWalls } from "./mc-labs";
 import { installTheatres } from "./mc-theatres";
 import { corridorTile, officeCeiling } from "./mc-office-fronts";
@@ -321,7 +322,8 @@ function lounges(world) {
       [-40.34, 12.24],
     ],
     0,
-    corridorTile(),
+    t.terrazzo,
+    [checker],
   );
   b.box(0.7, h + 0.067, 0, 82.11, 0.134, 49.52, 0xf1efe6);
   wall(0.685, -24.644, 82.172, 0.171);
@@ -366,8 +368,10 @@ function lounges(world) {
     -30.455, -26.19, -21.924, -17.659, -13.394, -9.129, -4.864, -0.6, 3.665,
     7.93, 12.195, 16.46, 20.725,
   ]) {
-    lamp(x, 14.04);
-    lamp(x, -7.142);
+    for (const v of [14.04, -7.142]) {
+      b.box(x, h - 0.021, v, 0.727, 0.042, 0.729, 0xaea99d);
+      b.box(x, h - 0.043, v, 0.657, 0.021, 0.656, 0xffffff, 0, 0, 0, t.lit);
+    }
     if (x > -30 && x < 19) lamp(x, -18.737);
   }
   for (const z of [

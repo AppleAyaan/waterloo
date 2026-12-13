@@ -1,12 +1,9 @@
 import { flight, stairEdges } from "./levels.js";
 import { first } from "./mc-floor.js";
-import { axes } from "./plan.js";
-
-// MC 03 is drawn with the Rock Garden to the right. 3084B and the turn
-// into the link are tied to the stair-core corner at (35.71, -75.28).
-export const mcGrid = axes(60.38, -101.58, -Math.PI / 2);
+import { mcGrid, third } from "./mc-grid.js";
+import { classAt } from "./mc-classrooms.js";
+export { mcGrid, third };
 export const second = 2.52,
-  third = 6.34,
   turn = (second + third) / 2;
 export const lowerTurn = (first + second) / 2;
 export const westFlight = [
@@ -185,8 +182,10 @@ export function upperLabel(x, z, y) {
   if (y > 5.81 && onPorch(x, z)) return "MC · Comfy Lounge balcony";
   if (y > 3.48 && inLink(x, z)) return "Math link · MC 3 / QNC 2";
 
-  if (y > 5.81 && x >= 26.08 && x <= 86 && z >= -147.5 && z <= -58.56)
-    return "MC third floor";
+  if (y > 5.81 && x >= 26.08 && x <= 86 && z >= -147.5 && z <= -58.56) {
+    const room = classAt(x, z, y);
+    return room ? "MC " + room.number : "MC third floor";
+  }
   return "";
 }
 export function linkWalls(walls) {

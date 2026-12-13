@@ -1,3 +1,4 @@
+import { mcRoom, third } from "./mc-grid.js";
 import { axes } from "./plan.js";
 
 // The two faces of an island share a power spine. +v faces the exit in
@@ -62,6 +63,93 @@ export const secondLabs = [
     ],
   },
 ];
+
+// MC 03. u increases toward the Rock Garden, v toward SLC. The same
+// aperture has opposite hands on opposite sides of these rooms. Keep the
+// interconnecting leaf at the end of the three internal windows.
+const south = 11.959,
+  north = -5.199,
+  back = Math.PI;
+export const centralLabs = [
+  {
+    number: "3022",
+    y: third,
+    frame: mcRoom(-10.816, -5.118),
+    width: 11.73,
+    depth: 8.417,
+    computer: "nettop",
+    lamps: [
+      [-4.4, -1.46, 1.46, 4.4],
+      [1.43, 4.212, 6.994],
+    ],
+    desks: [...twin(-4.012, 4.106, 2.326, 8), ...twin(-3.509, 3.614, 6.077, 7)],
+    portals: [
+      ["3086 A", -15.511, north, back, 1.008, 1],
+      ["3086 B", -5.5355, north, back, 1.007, -1],
+    ],
+  },
+  {
+    number: "3027",
+    y: third,
+    frame: mcRoom(1.646, -5.118),
+    width: 11.73,
+    depth: 8.417,
+    computer: "mini",
+    lamps: [
+      [-4.4, -1.46, 1.46, 4.4],
+      [1.43, 4.212, 6.994],
+    ],
+    desks: [...twin(-3.982, 4.19, 2.312, 8), ...twin(-3.982, 4.19, 5.926, 8)],
+    portals: [
+      ["3086 A", -3.6265, north, back, 1.023, 1],
+      ["3086 B", 6.349, north, back, 1.024, -1],
+    ],
+  },
+  {
+    number: "3005",
+    y: third,
+    frame: mcRoom(1.646, 3.461),
+    width: 11.73,
+    depth: 8.417,
+    computer: "iMac",
+    lamps: [
+      [-4.4, -1.46, 1.46, 4.4],
+      [1.43, 4.212, 6.994],
+    ],
+    desks: [...twin(-3.986, 4.059, 2.439, 8), ...twin(-3.986, 4.059, 6.053, 8)],
+    portals: [
+      ["3085 A", -3.6265, south, 0, 1.023, -1],
+      ["3085 B", 6.349, south, 0, 1.024, 1],
+      ["3027", -3.5535, 3.38, back, 1.007, 1],
+    ],
+  },
+  {
+    number: "3003",
+    y: third,
+    frame: mcRoom(13.5385, -5.118),
+    width: 11.731,
+    depth: 16.996,
+    computer: "iMac",
+    lamps: [
+      [-4.4, -1.46, 1.46, 4.4],
+      [1.549, 4.189, 6.829, 10.18, 12.82, 15.46],
+    ],
+    desks: [
+      ...twin(-4.156, 4.039, 2.492, 8),
+      ...twin(-4.156, 4.039, 6.377, 8),
+      [-4.208, 4.208, 10.127, 8, -1],
+      [-4.208, 4.208, 10.783, 9, 1],
+      ...twin(-4.156, 4.039, 14.391, 8),
+    ],
+    portals: [
+      ["3086 A", 8.25, north, back, 1.024, 1],
+      ["3086 B", 18.0875, north, back, 1.007, -1],
+      ["3085 A", 8.25, south, 0, 1.024, -1],
+      ["3085 B", 18.0875, south, 0, 1.007, 1],
+    ],
+  },
+];
+export const labs = [...secondLabs, ...centralLabs];
 
 export function labSeats(room) {
   const positions = [];

@@ -8,6 +8,7 @@ import {
   firstTeachingDoors,
   secondTeachingDoors,
   secondLabDoors,
+  thirdLabDoors,
 } from "./mc-classrooms.js";
 export { first };
 export const gardenStair = flight(
@@ -67,6 +68,7 @@ export const baseDoors = [
   ...firstTeachingDoors,
   ...secondTeachingDoors,
   ...secondLabDoors,
+  ...thirdLabDoors,
   ...rakedDoors,
   {
     name: "1104",
