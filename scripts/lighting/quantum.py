@@ -28,6 +28,10 @@ def lights():
                 yield (mid+dx,y-.015,z,4.421 if z<-25 else 3.251,.314,.939)
         for x in [3.877,8.312,12.873,17.309,21.865,26.14,30.335,33.421]:
             yield (x,y,-7.459,5.402,.241,.844)
+    # 1501 has the wider front wall opposite its entrance.
+    for u in [-3.201,-1.038,1.038,3.201]:
+        for v in [1.455,4.191,6.927]:
+            yield (10.444+u,3.491,-19.901-v,5.94,.249,.908)
     # Desk banks in 1506 and 1507 face the shared AV closet.
     for u in [-2.211,0,2.211]:
         for v in [1.73,4.848,7.966,11.084]:

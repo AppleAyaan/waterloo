@@ -4,6 +4,7 @@ The [first-floor plan](../references/facilities/QNC/050QNC_01FLR.pdf) and [secon
 
 | Room | Places | Approach | Aisle seats with standing room |
 | --- | ---: | --- | ---: |
+| 1501 | 40 modelled | Single door by the atrium stair, faces south | 20 |
 | 1502 | 123 | Two leaves from 1843, board at the front | 24 |
 | 1506 | 48 | South door from 1853, faces east | 32 |
 | 1507 | 48 | South door from 1853, faces west | 32 |
@@ -14,10 +15,12 @@ The upper theatre centreline sits 3.347 m west of the lower one. Corridor 2856 p
 
 The shared AV room lies between 1506 and 1507. Each teaching wall has a small storage door beside the board and a separate door to the equipment room. The projecting columns reduce the south aisle to about 70 cm at its narrowest points. The [GEOG 481 course outline](https://uwaterloo.ca/geography-environmental-management/sites/default/files/uploads/documents/geog_481_plan_481_outline_winter_2023.pdf) independently confirms teaching in 1506.
 
-The Facilities sheets do not specify a permanent table configuration in the three flat classrooms. The two banks of movable tables are a playable arrangement at the listed capacity. Equipment positions, colours, acoustic treatments, the exact heights of the risers, the luminaires and door joinery are estimates. The [campus classroom standards](https://uwaterloo.ca/teaching-learning-spaces/university-waterloo-classroom-standards) inform the fittings. Closed equipment and office leaves have reveals and levers but no interior interaction.
+The [WIN directions](https://uwaterloo.ca/institute-nanotechnology/contact-us) place 1501 beside the stairs. The [QIC 710 lecture schedule](https://www.math.uwaterloo.ca/~jyard/qic710/F17/Qic710Lec4-2017.pdf#page=2) and a [WIN seminar notice](https://uwaterloo.ca/institute-nanotechnology/sites/default/files/uploads/documents/doug_dykaar-industry_seminar_notice.pdf) confirm teaching and seminar use. The plans show a wide, flat space with two small storage areas at the east end. Its five rows of wheeled two-person desks, south teaching wall and forty seats are estimates. No capacity for 1501 appears in the cited campus inventory.
+
+The Facilities sheets do not specify permanent table arrangements in the four flat classrooms. Rooms 1506, 1507 and 2501 have two movable banks at the published capacities. Equipment positions, colours, acoustic treatments, the exact heights of the risers, the luminaires and door joinery are estimates. The [campus classroom standards](https://uwaterloo.ca/teaching-learning-spaces/university-waterloo-classroom-standards) inform the fittings. Closed equipment and office leaves have reveals and levers but no interior interaction.
 
 ## Checks
 
-Run `node --test test/quantum*.test.js test/science-entrances.test.js test/science-windows.test.js test/render-budget.test.js`. Tests walk the seven teaching entrances, return to the atrium, traverse the south and east passages and exercise the 140 sit and stand positions. They cast rays to all 384 chair pans and from seated eye height to the middle of the teaching walls.
+Run `node --test test/quantum*.test.js test/science-entrances.test.js test/science-windows.test.js test/render-budget.test.js`. Tests walk the eight teaching entrances, return to the atrium, traverse the south and east passages and exercise the 160 sit and stand positions. They cast rays to all 424 chair pans and from seated eye height to the middle of the teaching walls.
 
-Near each room only furniture visible from that storey and approach is admitted. The checks keep both sides of the doors populated. At the centre of 1502 the five furniture groups total 88,970 triangles at full detail before visibility limits. Only 21,696 of those triangles belong to the visible theatre group. This is a mesh count, independent of the renderer's later distance and frustum decisions.
+Near each room only furniture visible from that storey and approach is admitted. The checks keep both sides of the doors populated. At the centre of each classroom, the other rooms’ furniture groups remain hidden. The chair checks also verify that the backrest is behind the student in both the full and distant meshes.

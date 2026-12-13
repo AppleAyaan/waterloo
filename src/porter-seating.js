@@ -274,8 +274,8 @@ const finish = new MeshStandardMaterial({
   roughness: 0.47,
 });
 
-export function seating(b) {
-  for (const { x, z, form, angle: a, colour } of porterSeats) {
+export function seating(b, seats = porterSeats) {
+  for (const { x, z, form, angle: a, colour } of seats) {
     const unit = (g, c = 0xffffff, mat = finish) =>
       b.shape(g, x, 0, z, 1, 1, 1, c, a, 0, 0, mat);
     if (form === "lounge") unit(leather, colour);

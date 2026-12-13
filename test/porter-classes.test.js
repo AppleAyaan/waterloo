@@ -5,6 +5,7 @@ import { offlineWorld } from "../scripts/offline-world.mjs";
 import { indexRoutes } from "../scripts/route-geometry.js";
 import { levels, journalDoors, libraryLocation } from "../src/library-floor.js";
 import { porterSeats, porterSeatNear } from "../src/porter-classes.js";
+import { roomSeats } from "../src/porter-studies.js";
 import { seatNear } from "../src/campus-seat.js";
 import { walkBothWays } from "./walk.js";
 
@@ -174,6 +175,95 @@ for (const [number, total, label, approach] of [
           ?.number,
         number,
       );
+    },
+  );
+}
+
+// Library booking counts. The six rooms are linked to the public aisle
+// individually, including both doors around the glazed corner of 10B.
+for (const [name, n, count, aisle] of [
+  [
+    "6A",
+    6,
+    6,
+    [
+      [56.322, 186.133],
+      [56.344, 184.622],
+      [58.05, 184.622],
+    ],
+  ],
+  ...[7, 8, 9].map((n) => [
+    n + "A",
+    n,
+    4,
+    [
+      [57.489, 186.38],
+      [57.489, 184.106],
+      [57.852, 183.366],
+    ],
+  ]),
+  [
+    "10A",
+    10,
+    4,
+    [
+      [56.47, 185.654],
+      [57.373, 184.703],
+      [58.226, 183.946],
+    ],
+  ],
+  [
+    "10B",
+    10,
+    6,
+    [
+      [59.036, 186.41],
+      [60.135, 186.419],
+      [61.257, 186.414],
+    ],
+  ],
+]) {
+  test(
+    "DP " + name + " has its booked capacity and a reachable aisle seat",
+    () => {
+      const y = levels[n];
+      const seats = roomSeats.filter((s) => s.number === name);
+      assert.equal(seats.length, count);
+      const label =
+        name === "6A"
+          ? "James & Elise Devitt Study Room"
+          : "Study room " + name;
+      const set = ["LIB Plate " + n, "LIB Stacks " + n].map((k) =>
+        world.group.getObjectByName(k),
+      );
+      settle(8, null);
+      for (const s of seats) {
+        assert.equal(libraryLocation(s.x, s.z, y), "DP · " + label, s.id);
+        const o = new Vector3(s.x, s.y + 0.02, s.z);
+        const knee = new Vector3(Math.sin(s.angle), 0, Math.cos(s.angle));
+        assert.ok(
+          !cast(set, new Raycaster(o, new Vector3(0, 1, 0), 0.001, 1.207)),
+          s.id + " clear seat",
+        );
+        assert.ok(
+          !cast(
+            set,
+            new Raycaster(o.add(new Vector3(0, 0.057, 0)), knee, 0.102, 0.43),
+          ),
+          s.id + " knee room",
+        );
+        if (s.approach) {
+          const [x, z] = s.approach;
+          assert.equal(
+            walls.blocked({ x, y, z }, 0.315),
+            false,
+            s.id + " exit",
+          );
+          assert.equal(seatNear({ x, y, z }), s);
+        }
+      }
+      const target = seats.findLast((s) => s.approach);
+      walkBothWays(walls, [...aisle, target.approach], y, doors);
     },
   );
 }

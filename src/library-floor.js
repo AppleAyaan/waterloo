@@ -168,13 +168,13 @@ export const stairEntries = [
     landingOpening(n, 1, 1, 187.343),
   ]),
 ];
-// Sixth is a walk-in slot in the curved front. Ten has a second
-// room behind a west-facing leaf and a step in the corridor wall.
+// The doors are in the plan orientation. 10A crosses a diagonal return,
+// 10B opens through the west leg of the corner window wall.
 export const towerStudyDoors = [
-  ...[7, 8, 9].map((n) => [n + "A", n, 57.81, 184.765, 0]),
-  ["10A", 10, 57.766, 184.468, 0],
-  ["10B", 10, 60.821, 186.237, -Math.PI / 2],
-].map(([name, storey, x, z, angle]) => ({
+  ...[7, 8, 9].map((n) => [n + "A", n, 57.489, 184.106, 0, 1.016, -1]),
+  ["10A", 10, 57.373, 184.703, -Math.PI / 4, 0.94, 1],
+  ["10B", 10, 60.135, 186.419, -Math.PI / 2, 1.016, 1],
+].map(([name, storey, x, z, angle, width, hinge]) => ({
   building: "LIB",
   kind: "study",
   internal: true,
@@ -185,11 +185,28 @@ export const towerStudyDoors = [
   z,
   angle,
   y: levels[storey],
-  width: 0.982,
-  clear: 0.872,
+  width,
+  clear: width - 0.11,
   swing: -1,
-  hinge: -1,
+  hinge,
 }));
+
+export const reflectionDoor = {
+  name: "702",
+  building: "LIB",
+  kind: "study",
+  internal: true,
+  single: true,
+  storey: 7,
+  x: 68.706,
+  z: 188.169,
+  y: levels[7],
+  angle: Math.PI,
+  width: 1.016,
+  clear: 0.906,
+  swing: -1,
+  hinge: 1,
+};
 // LIB 03, east side. The 323 leaves both turn back over the sidelights.
 // The short diagonal into 328 is separate from the adjacent 329 entrance.
 export const journalDoors = [
@@ -244,6 +261,7 @@ export const gates = [
   ...stairEntries,
   ...journalDoors,
   ...towerStudyDoors,
+  reflectionDoor,
 ];
 export const stairRuns = wells.map((w) => {
   const turns = [];
@@ -360,26 +378,40 @@ export function libraryLocation(x, z, y) {
     }
     if (x < 49.38 && z < 195.612) return "DP · Government Publications";
   }
+  // The 10B door faces west. The glass return runs between it and 10A.
+  if (
+    n === 10 &&
+    x > 60.135 &&
+    x < 65.217 &&
+    z > 184.106 &&
+    z < 187.035 &&
+    (x > 61.107 || z > 185.211)
+  )
+    return "DP · Study room 10B";
+  if (
+    n === 10 &&
+    x > 56.902 &&
+    x < 61.107 &&
+    z > 182.15 &&
+    z < Math.min(185.211, 184.703 + x - 57.373)
+  )
+    return "DP · Study room 10A";
   if (
     n === 6 &&
-    x > 57.034 &&
-    x < 61.721 &&
-    z > 182.624 &&
-    z < 186.54 &&
-    z < 186.54 - 0.337 * Math.max(0, x - 59.06) ** 2
+    x > 56.902 &&
+    x < 61.068 &&
+    z > 182.223 &&
+    z <
+      Math.min(
+        186.545,
+        185.76 + (x - 57.09) * 0.352,
+        186.545 - 0.528 * Math.max(0, x - 59.645) ** 2,
+      )
   )
     return "DP · James & Elise Devitt Study Room";
-  if (
-    n >= 7 &&
-    x > 57.034 &&
-    x < 61.721 &&
-    z > 182.624 &&
-    z < (n === 10 ? 185.703 : 184.765)
-  )
+  if (n >= 7 && n < 10 && x > 56.902 && x < 61.107 && z > 182.15 && z < 184.106)
     return "DP · Study room " + n + "A";
-  if (n === 10 && x > 60.821 && x < 65.676 && z > 184.466 && z < 186.776)
-    return "DP · Study room 10B";
-  if (n === 7 && x > 67.51 && x < 70.433 && z > 188 && z < 193.865)
+  if (n === 7 && x > 67.969 && x < 70.45 && z > 188.169 && z < 194.018)
     return "DP · Reflection Space";
   return "DP · " + n + " · " + directory[n];
 }

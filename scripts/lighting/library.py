@@ -19,11 +19,15 @@ def lights():
                 yield 57.398, ceiling - .257, z, 5.162, .203, .866
             if n == 5:
                 # Devitt's pendant sits under the dropped ceiling.
-                yield 60.019, y + 2.495, 184.13, 8.895, .234, 1.326
+                yield 59.532, y + 2.495, 183.819, 8.895, .234, 1.326
             else:
-                yield 60.271, ceiling - .231, 183.747, 8.895, .234, 1.326
+                yield (59.586 if n == 9 else 59.623), ceiling - .231, (183.644 if n == 9 else 183.129), 8.895, .234, 1.326
             if n == 9:
-                yield 64.148, ceiling - .231, 185.643, 7.538, .212, 1.087
+                yield 63.481, ceiling - .231, 185.625, 7.538, .212, 1.087
+                yield 68.298, ceiling - .269, 189.187, 5.131, .19, .968
+            if n == 6:
+                for z in [189.683, 192.334]:
+                    yield 69.236, ceiling - .232, z, 6.874, .211, 1.115
     # Main floor linear coves and recessed downlights.
     for z in [179.87, 183.52, 187.15, 190.78, 194.41, 198.04, 201.67, 205.3, 208.93]:
         for x in [58.394, 62.166, 65.941]:
