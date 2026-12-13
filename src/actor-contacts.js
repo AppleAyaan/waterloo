@@ -312,7 +312,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
   function sit(p, blend) {
     const driver = p.seated === "driver";
     const layout = driver
-      ? seatLayout(p.carLayout === "suv" ? "suv" : "sedan")
+      ? (seatLayout(p.carLayout) ?? seatLayout("sedan"))
       : null;
     const angle = driver ? steeringRotation((p.steer || 0) * maxSteer) : 0;
     if (layout) cushion.fromArray(layout.cushion);

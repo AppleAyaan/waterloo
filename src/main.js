@@ -1708,6 +1708,9 @@ async function init() {
   pose = human(scene, avatar, p, scooters, camera);
   wash = bounce(scene);
   cast.bind(wash.register);
+  traffic.loadBuses(loader, cast).catch((error) => {
+    console.error("GRT vehicle unavailable", error);
+  });
   recreationStaff = recreation(world, loader, cast, wash.register);
   coffee = counterService({
     world,
