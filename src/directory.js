@@ -731,14 +731,21 @@ const gear = retail(
 );
 const slc = [
   tim,
-  retail(
-    "Flock Stop",
-    "e5af2e",
-    "17191e",
-    "Granola bar",
-    "Soda",
-    "Convenience",
-  ),
+  {
+    ...retail(
+      "Flock Stop",
+      "e5af2e",
+      "17191e",
+      "Granola bar",
+      "Soda",
+      "Convenience",
+    ),
+    menu: [
+      { title: "Granola bar", cost: 4 },
+      { title: "Soda", cost: 2.5 },
+      { title: "Bread for the geese", cost: 3, bread: 8 },
+    ],
+  },
   desk("W Print", "231f20", "ffd24c", "Self-serve printing"),
   tea(
     "Jugo Juice",

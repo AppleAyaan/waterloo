@@ -349,7 +349,8 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
       leap = damp(leap, p.state === "jump" ? 1 : 0, 16, dt);
       if (leap < 0.5) plant(dt, phase, stance, walk, turn, pivot);
       if (leap > 0.001) limbs(0.8 * leap, 1.25 * leap, 0.5 * leap, 0.12 * leap);
-      if (p.action === "punch" || p.action === "react") contacts.gesture(p);
+      if (p.action === "punch" || p.action === "react" || p.action === "toss")
+        contacts.gesture(p);
       if (p.tap) contacts.tap(p);
       if (p.serve) contacts.serve(p.serve);
       contacts.afterSample(dt);

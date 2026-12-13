@@ -1,6 +1,7 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { delta, damp } from "./motion";
+import { delta, damp, groundY } from "./motion";
+import { gestureTiming } from "./gesture-timing.js";
 import { rand } from "./build";
 
 // Dimensions are in metres. Bake the feather patches into shared, vertex-coloured meshes.
@@ -66,8 +67,16 @@ function goose() {
   }
   return bird;
 }
+function loaf() {
+  return pieces([
+    [0xc98d4c, 0, 0.022, 0, 0.05, 0.024, 0.042],
+    [0xf1dcb0, 0.012, 0.034, 0.004, 0.036, 0.016, 0.03],
+  ]);
+}
 export function geese(world, sound) {
   const template = goose(),
+    bread = loaf(),
+    crumbs = [],
     birds = [];
   for (const [x, z] of [
     [261, -111.7],
@@ -90,9 +99,41 @@ export function geese(world, sound) {
     o.rotation.y = rand() * 6.28;
     o.scale.setScalar(0.82 + rand() * 0.21);
     world.group.add(o);
-    birds.push({ x, z, o, phase: rand() * 12, step: 0, wait: 0 });
+    birds.push({
+      x,
+      z,
+      o,
+      phase: rand() * 12,
+      step: 0,
+      wait: 0,
+      fed: 0,
+      eat: 0,
+    });
   }
-  return (dt, p) => {
+  const drop = (crumb) => {
+    crumb.gone = true;
+    world.group.remove(crumb.o);
+    crumbs.splice(crumbs.indexOf(crumb), 1);
+  };
+  const update = (dt, p) => {
+    for (let i = crumbs.length - 1; i >= 0; i--) {
+      const c = crumbs[i],
+        { o, from, to } = c;
+      c.time += dt;
+      o.visible = c.time > 0;
+      if (c.time > 0.5) {
+        o.position.set(...to);
+        if ((c.life -= dt) <= 0 && !c.taken) drop(c);
+      } else if (c.time > 0) {
+        const u = c.time / 0.5;
+        o.position.set(
+          from[0] + (to[0] - from[0]) * u,
+          from[1] + (to[1] - from[1]) * u + Math.sin(u * Math.PI) * 0.45,
+          from[2] + (to[2] - from[2]) * u,
+        );
+        o.rotation.set(u * 7, u * 3, 0);
+      }
+    }
     for (const bird of birds) {
       const { o, x, z } = bird,
         dx = o.position.x - p.x,
@@ -102,38 +143,113 @@ export function geese(world, sound) {
       if (!o.visible) continue;
       const [body, left, right] = o.children,
         neck = body.children[0];
-      const alarm = d < 2.6 || (p.waving > 0 && d < 6);
       const t = (bird.phase += dt);
       bird.wait -= dt;
+      bird.fed = Math.max(0, bird.fed - dt);
+      if (bird.crumb?.gone || (bird.crumb?.taken && bird.crumb.taken !== bird))
+        bird.crumb = null;
+      if (!bird.crumb && !bird.eat) {
+        let best = 16;
+        for (const c of crumbs) {
+          const r = Math.hypot(c.x - o.position.x, c.z - o.position.z);
+          if (c.time > 0.5 && !c.taken && r < best) {
+            best = r;
+            bird.crumb = c;
+          }
+        }
+      }
+      const alarm =
+        !bird.fed && !bird.crumb && (d < 2.6 || (p.waving > 0 && d < 6));
       if (alarm && bird.wait <= 0) {
         bird.wait = 4 + rand() * 2;
         sound(285 + rand() * 40, 0.24, 0.025, "sawtooth");
       }
       const toHome = Math.hypot(o.position.x - x, o.position.z - z);
-      const facing = alarm
-        ? Math.atan2(dx, dz)
-        : toHome > 1.7
-          ? Math.atan2(x - o.position.x, z - o.position.z)
-          : t * 0.58;
+      let facing = alarm
+          ? Math.atan2(dx, dz)
+          : toHome > 1.7
+            ? Math.atan2(x - o.position.x, z - o.position.z)
+            : t * 0.58,
+        v = alarm ? 1.39 : Math.sin(t * 0.83) > 0.14 ? 0.37 : 0,
+        peck = null;
+      if (bird.eat > 0) {
+        facing = o.rotation.y;
+        v = 0;
+        peck = 1.85 + Math.sin(t * 17) * 0.3;
+        if ((bird.eat -= dt) <= 0) {
+          bird.eat = 0;
+          if (bird.crumb) drop(bird.crumb);
+          bird.crumb = null;
+          bird.fed = 30;
+          sound(300 + rand() * 30, 0.16, 0.03, "square");
+        }
+      } else if (bird.crumb) {
+        const cx = bird.crumb.x - o.position.x,
+          cz = bird.crumb.z - o.position.z,
+          r = Math.hypot(cx, cz);
+        facing = Math.atan2(cx, cz);
+        v = r > 4 ? 1.5 : Math.min(1.1, r * 2);
+        peck = 0.45;
+        if (r < 0.3) {
+          bird.crumb.taken = bird;
+          bird.eat = 1.3;
+        }
+      } else if (bird.fed) {
+        facing = Math.atan2(-dx, -dz);
+        v = d > 1.8 ? Math.min(1.6, (d - 1.4) * 1.2) : 0;
+        if (bird.wait <= 0 && d < 8) {
+          bird.wait = 6 + rand() * 5;
+          sound(320 + rand() * 30, 0.12, 0.02, "square");
+        }
+      }
       o.rotation.y += delta(o.rotation.y, facing) * (1 - Math.exp(-dt * 4));
-      const v = alarm ? 1.39 : Math.sin(t * 0.83) > 0.14 ? 0.37 : 0;
       o.position.x += Math.sin(o.rotation.y) * v * dt;
       o.position.z += Math.cos(o.rotation.y) * v * dt;
       world.walls.resolve(o.position, 0.2);
+      o.position.y = groundY(o.position.x, o.position.z, o.position.y + 0.3);
       bird.step += v * dt * 13;
       left.rotation.x = Math.sin(bird.step) * Math.min(0.69, v);
       right.rotation.x = -left.rotation.x;
       body.rotation.z = left.rotation.x * 0.14;
       neck.rotation.x = damp(
         neck.rotation.x,
-        alarm
-          ? -0.21
-          : Math.sin(t * 0.83) < -0.43
-            ? 1.98
-            : 0.2 + Math.cos(bird.step) * 0.08,
-        6,
+        peck ??
+          (alarm
+            ? -0.21
+            : !bird.fed && Math.sin(t * 0.83) < -0.43
+              ? 1.98
+              : 0.2 + Math.cos(bird.step) * 0.08),
+        peck ? 12 : 6,
         dt,
       );
     }
   };
+  update.near = (p) =>
+    birds.some(
+      (b) => Math.hypot(b.o.position.x - p.x, b.o.position.z - p.z) < 8,
+    );
+  update.toss = (p) => {
+    const o = bread.clone(),
+      a = p.angle + (rand() - 0.5) * 0.3,
+      reach = 2 + rand() * 0.8,
+      tx = p.x + Math.sin(a) * reach,
+      tz = p.z + Math.cos(a) * reach;
+    o.visible = false;
+    world.group.add(o);
+    crumbs.push({
+      o,
+      x: tx,
+      z: tz,
+      from: [
+        p.x + Math.sin(p.angle) * 0.4,
+        p.y + 1.15,
+        p.z + Math.cos(p.angle) * 0.4,
+      ],
+      to: [tx, groundY(tx, tz, p.y + 0.3) + 0.01, tz],
+      time: -gestureTiming.toss.contact,
+      life: 30,
+    });
+  };
+  update.fed = () => birds.filter((b) => b.fed > 0).length;
+  return update;
 }

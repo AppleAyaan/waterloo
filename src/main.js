@@ -364,7 +364,7 @@ function order(store) {
       money.toFixed(2) +
       " in your wallet</p>",
   );
-  for (const { title, cost } of store.menu)
+  for (const { title, cost, bread } of store.menu)
     button(title + " <b>$" + cost.toFixed(2) + "</b>", () => {
       close();
       if (money < cost) {
@@ -374,10 +374,13 @@ function order(store) {
       money -= cost;
       $("cash").textContent = "$" + money.toFixed(2);
       if (store.kind !== "retail") p.boost = 60;
+      if (bread) p.bread = (p.bread || 0) + bread;
       notify(
-        store.kind === "retail"
-          ? "Bought " + title
-          : title + " · 60s sprint boost",
+        bread
+          ? "Bread · " + p.bread + " pieces · press E near geese"
+          : store.kind === "retail"
+            ? "Bought " + title
+            : title + " · 60s sprint boost",
       );
       tone(820, 0.24);
     });
@@ -465,6 +468,8 @@ function proximity() {
         }
         study(interior.id, zone.name);
       });
+  } else if (p.bread && !p.car && flock?.near(p)) {
+    offer("Feed geese · " + p.bread + " left", feed);
   } else if (doors.nearby(p)) {
     offer("Open door", () => {
       const key = doors.use(p);
@@ -625,6 +630,12 @@ function health() {
   shownHealth = value;
   $("health").style.setProperty("--hp", value / 100);
   $("health").classList.toggle("low", value < 30);
+}
+function feed() {
+  if (p.action || p.air || !p.bread || !startGesture(p, "toss", 1)) return;
+  p.bread--;
+  flock.toss(p);
+  network?.gesture(3);
 }
 function punch() {
   if (
@@ -1043,8 +1054,10 @@ function frame(now) {
     else if (p.tap) advanceTap(p, fixed, groundY, acceptPass);
     else if (p.car) world.fleet.step(p, input, fixed);
     else p.step(fixed, input, yaw, active.walls, !!interior);
+    const swing = p.action === "punch";
     if (
       tickGesture(p, fixed) &&
+      swing &&
       !interior &&
       touchNearest(p, world.group.pedestrians, world.walls)
     )
@@ -1342,6 +1355,7 @@ async function init() {
   if (import.meta.env.DEV)
     window.debugGame = {
       Raycaster: T.Raycaster,
+      flock,
       p,
       travel,
       enter,

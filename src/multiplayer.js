@@ -151,7 +151,7 @@ export function multiplayer(
           !paused() &&
           startGesture(
             peer,
-            Math.abs(hand) === 2 ? "react" : "punch",
+            ["punch", "react", "toss"][Math.abs(hand) - 1],
             Math.sign(hand),
             0.11,
           )
@@ -282,8 +282,10 @@ export function multiplayer(
       p.vx = Math.sin(p.angle) * p.speed;
       p.vz = Math.cos(p.angle) * p.speed;
       p.y = (a.data[9] ?? 0) * (1 - t) + (b.data[9] ?? 0) * t;
+      const swing = p.action === "punch";
       if (
         tickGesture(p, dt) &&
+        swing &&
         p.zone === zone() &&
         now - p.started < 950 &&
         inReach(p, player, walls()) &&

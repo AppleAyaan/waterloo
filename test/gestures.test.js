@@ -69,11 +69,11 @@ test("Only the nearest visible person reacts, on the correct side", () => {
 test("Animation events cannot select another participant, a floor or an arbitrary animation", () => {
   const p = new Player(),
     s = snapshot(p, "world");
-  for (const side of [-2, -1, 1, 2])
+  for (const side of [-3, -2, -1, 1, 2, 3])
     assert.ok(validGesture(["gesture", side], s));
   for (const args of [
     ["gesture", 1, 4],
-    ["gesture", 3],
+    ["gesture", 4],
     ["gesture", "1"],
     ["gesture", 0],
     ["gesture", -1.1],

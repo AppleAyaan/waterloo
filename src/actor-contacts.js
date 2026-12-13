@@ -32,6 +32,16 @@ const recoil = [
   [.573, -.01,  .005, .012, .022,-.018, -.254,.915, .09,.23,.951,.11,0,.1],
   [gestureTiming.react.duration,0,0,0,0,0,-.23,.86,.04,.22,.86,.06,0,0],
 ];
+// prettier-ignore
+const toss = [
+  [0,     0,     0,    0,    0,     0,    -.23,.86, .06,.22,.87, .05,0,0],
+  [.12, -.02,  -.01, .1,  -.12,  .02,  -.25,.78,-.12,.22,.86, .04,0,.62],
+  [.24, -.035,  .01, .13, -.05,  .01,  -.19,.92, .2, .21,.87, .06,0,.62],
+  [gestureTiming.toss.contact, -.025,.03,.07,.1,-.01, -.12,1.18,.5,.21,.88,.08,0,.08],
+  [.5,  -.012,  .02, .04,  .08, -.01,  -.14,1.2, .46,.22,.87, .07,0,0],
+  [.66, -.004,  .005,.015, .02,  0,    -.2, 1.0, .2, .22,.87, .06,0,0],
+  [gestureTiming.toss.duration,0,0,0,0,0,-.23,.86,.06,.22,.87,.05,0,0],
+];
 
 function curve(keys, time, out) {
   let i = 0;
@@ -238,7 +248,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
 
   function gesture(p) {
     const hit = p.action === "react";
-    const motion = hit ? recoil : strike;
+    const motion = hit ? recoil : p.action === "toss" ? toss : strike;
     const time = p.actionTime;
     const duration = motion[motion.length - 1][0];
     if (!(time > 0 && time < duration)) return;
@@ -266,7 +276,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     );
     rotate(
       bones.neck,
-      pitch * (hit ? -0.17 : -0.6),
+      pitch * (hit ? -0.17 : p.action === "toss" ? -0.3 : -0.6),
       -mirror * yaw * 0.75,
       -mirror * roll * 0.48,
     );
@@ -376,7 +386,9 @@ export function actorContacts(bones, { aim, reach }, rotate) {
   // start/end keys already ease into locomotion and need no extra blend.
   function beforeSample(p) {
     const action =
-      p.action === "punch" || p.action === "react" ? p.action : null;
+      p.action === "punch" || p.action === "react" || p.action === "toss"
+        ? p.action
+        : null;
     if (p.board || p.seated) {
       lastAction = null;
       interrupted = null;
