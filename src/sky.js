@@ -77,11 +77,7 @@ export function installAtmosphere() {
 #ifdef USE_FOG
  float fogDistance=length(vFogWorld);
  vec3 fogDir=vFogWorld/max(fogDistance,1e-4);
- float fogRise=vFogWorld.y;
- float fogLow=exp(-.022*max(cameraPosition.y,-20.));
- float fogMean=abs(fogRise)>.05?(fogLow-exp(-.022*max(cameraPosition.y+fogRise,-20.)))/(.022*fogRise):fogLow;
- float fogFactor=1.-exp(-fogDensity*max(fogDistance-18.,0.)*min(fogMean,2.));
- fogFactor=max(fogFactor,smoothstep(300.,412.,fogDistance))*step(1e-6,fogDensity);
+ float fogFactor=smoothstep(370.,416.,fogDistance)*step(1e-6,fogDensity);
  vec3 fogSky=atmosphere(normalize(vec3(fogDir.x,max(fogDir.y,0.)*.35,fogDir.z)));
  gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor*fogSky,fogFactor);
 #endif
