@@ -4,6 +4,7 @@ import { cooperative, towerGround, housingEnd } from "./phillip-courts.js";
 import { wcriWalks, wcriLots } from "./wcri-floor.js";
 import { iconWalks, iconLots } from "./icon-floor.js";
 import { pineCrown } from "./rock-planting.js";
+import { nrbGround, nrbGrade } from "./nrb-grade.js";
 import { graduateGround, gradGrade } from "./grad-grade.js";
 import { artsGround, artsGrade, joinArts } from "./arts-grade.js";
 import { environmentCurbs, environmentGrade, environmentCut } from "./environment-grade.js";
@@ -48,7 +49,7 @@ import { parkReplaces } from "./ion-park.js";
 import { pacGrade, pacGrounds,pacCut,pacPath,pacLot } from "./pac-grounds.js";
 import { gatheringGrounds, gatheringPath } from "./gathering.js";
 import { northwest } from "./porter-landscape";
-import { drape, gatewayCurbCuts, gradeFace } from "./paving";
+import { drape, gatewayCurbCuts, gradeFace, outsideResidence } from "./paving";
 import { ringGrade } from "./ring-grade.js";
 import { ringPaving } from "./ring-paving.js";
 import { joinStreets, strip } from "./street-joins.js";
@@ -485,7 +486,8 @@ export function outdoors(data) {
   data.water = data.water.filter((p) => !isPond(p) && !isLake(p));
   b.actions = [];
   b.layout = [];
-  b.floor(
+  const lawn = outsideResidence(b);
+  lawn.floor(
     [
       [-1400, -1400],
       [1400, -1400],
@@ -512,8 +514,9 @@ export function outdoors(data) {
       qAuditorium,
     ],
   );
-  eastBank(b);
-  southGround(b, tx);
+  eastBank(lawn);
+  southGround(lawn, tx);
+  nrbGround(b, tx, data);
   artsGround(b, tx, data);
   dweGround(b, tx);
   waterlooPark(b, tx, data);
@@ -540,9 +543,9 @@ export function outdoors(data) {
   northArc(b, data);
   for (const p of data.lots) {
     if (wcriLots(p) || iconLots(p)) continue;
-    if (!uwpLot(p) && p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(b, p, 0.006, tx.road);
+    if (!uwpLot(p) && p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(lawn, p, 0.006, tx.road);
   }
-  streets(b, data.paths);
+  streets(lawn, data.paths);
   drape(
     b,
     [
@@ -570,14 +573,14 @@ export function outdoors(data) {
   avenueSigns(b);
   for (const [x, z] of data.benches) {
     if (parkArea(x, z)) continue;
-    if (atGateway(x,z)) continue;
+    if (atGateway(x,z) || nrbGrade(x,z)!==undefined) continue;
     // The Rock Garden seats follow the diagonal paths and pergola.
     if (x > 46 && x < 82 && z > -50 && z < 0) continue;
     if (x === 134.76 && z === 63.89) continue; // Physics Walk alcove at EIT
     bench(b, x, z);
   }
   for (const [x, z] of data.lights) {
-    if (atGateway(x, z) || terminalLight(x, z) || northLighting(x, z)) continue;
+    if (nrbGrade(x,z)!==undefined || atGateway(x, z) || terminalLight(x, z) || northLighting(x, z)) continue;
     // Ring Road's crook lamps sit behind the galvanized panels.
     if (
       (x === 295.01 && z === -104.05) ||

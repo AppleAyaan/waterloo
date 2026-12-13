@@ -1,4 +1,6 @@
 import { Build, textures } from "./build.js";
+import { nrbFrame } from "./nrb-frame.js";
+import { nrbLevels } from "./nrb-floor.js";
 import { lectureLevels } from "./lecture-floor.js";
 import { hageyLevels } from "./hagey-floor.js";
 import { cphLevels } from "./cph-floor.js";
@@ -84,6 +86,18 @@ export function installSouthLift(world) {
   });
 }
 
+export function installNrbLift(world) {
+  const [x,z] = nrbFrame.point(58.105,-3.184);
+  return installLift(world,{
+    title:"New Residence Building",
+    label:"NRB lift 3 · Lobby",
+    x,z,angle:nrbFrame.angle,
+    levels:nrbLevels,
+    names:["1 · Reception and games room","2 · CPH bridge and study lounges"],
+    indicators:["1","2"]
+  });
+}
+
 export function installLectureLift(world) {
   return installLift(world, {
     title: "Arts Lecture Hall",
@@ -153,7 +167,7 @@ export function installTathamLift(world) {
 // SCH opens east with a deep jamb to the south. The TC doors open
 // north and telescope to the west. Reflect the cabin and landing
 // leaves together and keep the floor indicator legible on both.
-function installLift(world, { title, label, x, z, levels, names, north, south, indicators = codes }) {
+function installLift(world, { title, label, x, z, levels, names, north, south, angle=0, indicators = codes }) {
   const b = new Build(Infinity);
   const slides = levels.map((y, i) => {
     b.panel(
@@ -189,6 +203,7 @@ function installLift(world, { title, label, x, z, levels, names, north, south, i
     assembly.rotation.y = Math.PI / 2;
     assembly.scale.z = -1;
   } else if (south) assembly.rotation.y = -Math.PI / 2;
+  assembly.rotation.y += angle;
   assembly.add(car.mesh);
   assembly.position.set(x, 0, z);
   assembly.userData.range = 44;
@@ -198,8 +213,12 @@ function installLift(world, { title, label, x, z, levels, names, north, south, i
   function floor(p) {
     return levels.findIndex((h) => Math.abs(p.y - h) < 0.095);
   }
-  const along = (p) => (north ? z - p.z : south ? p.z - z : p.x - x);
-  const across = (p) => (north || south ? x - p.x : p.z - z);
+  // The Lot A shaft follows University Avenue. Keep the passenger,
+  // camera and call-button bounds in the same frame as the car.
+  const c = Math.cos(assembly.rotation.y), sine = Math.sin(assembly.rotation.y);
+  const mirror = north ? -1 : 1;
+  const along = p => (p.x-x)*c-(p.z-z)*sine;
+  const across = p => mirror*((p.x-x)*sine+(p.z-z)*c);
   function at(p) {
     return (
       !ride &&
@@ -251,13 +270,8 @@ function installLift(world, { title, label, x, z, levels, names, north, south, i
     car.mesh.visible = true;
     car.mesh.position.y = a.y;
     car.slide(a.door);
-    if (north) {
-      a.heading = -Math.PI / 2 - a.heading;
-      walkPassenger(p, dt, x - a.v, z - a.u, a);
-    } else if (south) {
-      a.heading -= Math.PI / 2;
-      walkPassenger(p, dt, x - a.v, z + a.u, a);
-    } else walkPassenger(p, dt, x + a.u, z + a.v, a);
+    a.heading = north ? -Math.PI / 2 - a.heading : assembly.rotation.y+a.heading;
+    walkPassenger(p, dt, x+a.u*c+mirror*a.v*sine, z-a.u*sine+mirror*a.v*c, a);
     s.camera = a;
     if (time >= s.path.duration) cancel();
   }
