@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { Box3 } from "three";
 import { offlineWorld } from "../scripts/offline-world.mjs";
 import { cphLevels, cphLocation } from "../src/cph-floor.js";
 import { byId } from "../src/places.js";
@@ -44,12 +45,26 @@ test("POETS is reachable over the student foyer ramp and the lounge steps", () =
   ]);
 });
 
-test("All E2 corridors and DWE 03 connect over the open forecourt", () => {
-  for (const y of [one, two, three])
+test("Interior lighting and fixtures stay inside the CPH wings", () => {
+  const bounds = new Box3().setFromObject(
+    world.group.getObjectByName("CPH"),
+    true,
+  );
+  assert.ok(bounds.min.x > 303 && bounds.max.x < 368);
+  assert.ok(bounds.min.z > 108 && bounds.max.z < 236);
+});
+
+test("All E2 and DWE corridors connect with CPH", () => {
+  for (const y of [one, two, three]) {
     route([
       [315.485, 145.169, y],
       [318.419, 145.169, y],
     ]);
+    route([
+      [342.764, 233.51, y],
+      [342.764, 234.958, y],
+    ]);
+  }
   route([
     [342.764, 216.223, three],
     [342.764, 237.986, three],
