@@ -43,12 +43,12 @@ export function artsGrade(x, z) {
 // Environment 1 prevents a shared hole edge through the basement stair.
 export function joinArts(ring, environment, quad) {
   const south = quad.findIndex(([x, z]) => x === 12 && z === 270.63);
-  const at = environment.findIndex(([x, z]) => x === -26 && z === 364.65);
+  const at = environment.findIndex(([x, z]) => x === -165 && z === 389);
   const end = environment.findIndex(([x, z]) => x === 20 && z === 277);
   return ring.flatMap(([x, z]) => {
-    if (x === -9.37 && z === 446.34)
+    if (x === -169 && z === 389)
       return [
-        [-26, 446.34],
+        [x, z],
         ...environment.slice(at),
         ...environment.slice(0, end + 1),
         [20, 270.63],

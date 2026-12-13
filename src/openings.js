@@ -7,6 +7,7 @@ import { cornerDoors as cornerShopDoors } from "./corner-floor.js";
 import { marketDoors } from "./market-floor.js";
 import { courtDoors } from "./court-floor.js";
 import { couttsDoors } from "./coutts-floor.js";
+import { pasDoors } from "./pas-floor.js";
 import { modernDoors } from "./modern-floor.js";
 import { e2Doors } from "./e2-floor.js";
 import { e3Doors } from "./e3-floor.js";
@@ -84,6 +85,7 @@ export const openings = [
   ...linkDoors,
   ...baseDoors,
   ...dcDoors,
+  ...pasDoors,
   ...modernDoors,
   ...needlesDoors,
   ...ev1Doors,

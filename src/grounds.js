@@ -6,6 +6,8 @@ import { iconWalks, iconLots } from "./icon-floor.js";
 import { pineCrown } from "./rock-planting.js";
 import { graduateGround, gradGrade } from "./grad-grade.js";
 import { artsGround, artsGrade, joinArts } from "./arts-grade.js";
+import { pasGround } from "./pas-ground.js";
+import { pasGrade } from "./pas-grade.js";
 import { environmentCurbs, environmentGrade, environmentCut } from "./environment-grade.js";
 import { modernGround } from "./modern-ground.js";
 import { modernGrade, modernCut } from "./modern-grade.js";
@@ -517,6 +519,7 @@ export function outdoors(data) {
   artsGround(b, tx, data);
   dweGround(b, tx);
   waterlooPark(b, tx, data);
+  pasGround(b, data);
   modernGround(b, data);
   needlesGround(b, data);
   environmentGround(b, data);
@@ -698,6 +701,7 @@ export function forest(world, data, models) {
               artsGrade(x, z) ??
               environmentGrade(x, z) ??
               southGrade(x,z) ??
+              pasGrade(x, z) ??
               modernGrade(x, z) ??
               needlesGrade(x, z) ??
               physicsGrade(x, z) ??
