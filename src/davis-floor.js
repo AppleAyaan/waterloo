@@ -1,3 +1,4 @@
+import { meetingDoors, meetingLabel } from "./davis-seminar-floor.js";
 import {
   rotundaDoors,
   rotundaLabel,
@@ -58,6 +59,7 @@ export const quietRooms = [
 }));
 export const dcDoors = [
   ...quietRooms,
+  ...meetingDoors,
   ...southDoors(decks),
   ...windLobbies,
   ...lectureDoors,
@@ -131,6 +133,8 @@ export function davisLocation(x, z, y = 0) {
       : "Davis Centre · Second floor";
   }
   if (x < 195.075 && z < -143.74) return "Davis Centre · Food court";
+  const meeting = meetingLabel(x, z);
+  if (meeting) return meeting;
   if (z > -95.08 && z < -92.236) {
     const room = quietRooms.find((d) => x >= d.left && x < d.right);
     if (room) return "Davis Centre Library · " + room.name;

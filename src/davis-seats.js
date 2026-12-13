@@ -1,3 +1,4 @@
+import { meetingSeatNear } from "./davis-seminar-floor.js";
 import {
   fanPoint,
   degree,
@@ -86,6 +87,7 @@ function bankEnds() {
 }
 export const davisSeats = bankEnds();
 export function davisSeatNear(x, z, y) {
+  if (z > -48) return meetingSeatNear(x, z, y);
   if (y > 0.336 || y < -2.411 || x < 175 || x > 257 || z < -145 || z > -115)
     return;
   let nearest,
