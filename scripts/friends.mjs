@@ -26,6 +26,8 @@ try {
     await page
       .locator("#loading")
       .waitFor({ state: "detached", timeout: 35000 });
+    await page.locator("#player-name").fill(touch ? "Sam" : "Alex");
+    await page.locator("#start .gold").click();
     return page;
   }
   const a = await load(url, false);

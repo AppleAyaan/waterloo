@@ -4,6 +4,8 @@ import {
   publicKey,
   roomCapacity,
   inSight,
+  cleanName,
+  playerName,
   validSnapshot,
   validDoorRequest,
   validGesture,
@@ -29,11 +31,12 @@ export class CampusRoom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     for (const ws of ctx.getWebSockets()) {
-      const { id, state, key } = ws.deserializeAttachment();
+      const { id, state, key, name } = ws.deserializeAttachment();
       this.key = key;
       this.clients.set(ws, {
         id,
         state,
+        name,
         known: new Set(),
         credit: 20,
         time: Date.now(),
@@ -61,7 +64,8 @@ export class CampusRoom extends DurableObject {
     for (const target of this.clients.keys()) this.post(target, message);
   }
   fetch(request) {
-    this.key = new URL(request.url).searchParams.get("room");
+    const url = new URL(request.url);
+    this.key = url.searchParams.get("room");
     const pair = new WebSocketPair(),
       ws = pair[1];
     const used = new Set(Array.from(this.clients.values(), (c) => c.id));
@@ -72,16 +76,18 @@ export class CampusRoom extends DurableObject {
       ws.close(4001, "Room full");
       return new Response(null, { status: 101, webSocket: pair[0] });
     }
+    const name = cleanName(url.searchParams.get("name")) || playerName(id);
     this.ctx.acceptWebSocket(ws);
-    ws.serializeAttachment({ id, state: null, key: this.key });
+    ws.serializeAttachment({ id, state: null, key: this.key, name });
     this.clients.set(ws, {
       id,
       state: null,
+      name,
       known: new Set(),
       credit: 20,
       time: Date.now(),
     });
-    ws.send(JSON.stringify(["hello", id, Date.now()]));
+    ws.send(JSON.stringify(["hello", id, Date.now(), name]));
     this.census();
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
@@ -92,13 +98,14 @@ export class CampusRoom extends DurableObject {
   }
   update(source, peer) {
     const message = JSON.stringify([peer.id, peer.state]);
+    const introduction = JSON.stringify([peer.id, peer.state, peer.name]);
     for (const [target, other] of this.clients) {
       if (target === source || !other.state) continue;
       if (this.near(peer, other)) {
-        this.post(target, message);
+        this.post(target, other.known.has(peer.id) ? message : introduction);
         other.known.add(peer.id);
         if (!peer.known.has(other.id)) {
-          this.post(source, [other.id, other.state]);
+          this.post(source, [other.id, other.state, other.name]);
           peer.known.add(other.id);
         }
       } else {
@@ -145,7 +152,12 @@ export class CampusRoom extends DurableObject {
       return;
     }
     peer.state = state;
-    ws.serializeAttachment({ id: peer.id, state, key: this.key });
+    ws.serializeAttachment({
+      id: peer.id,
+      state,
+      key: this.key,
+      name: peer.name,
+    });
     this.update(ws, peer);
   }
   webSocketClose(ws) {
