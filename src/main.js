@@ -55,6 +55,8 @@ import "./style.css";
 import { film, installGrade } from "./film";
 import { groundY } from "./motion";
 import {
+  closeIn,
+  lockOn,
   shoveNearest,
   startGesture,
   tickGesture,
@@ -730,6 +732,16 @@ function punch() {
     !startGesture(p, "punch", nextHand)
   )
     return;
+  const zone = interior?.id || "world";
+  const target = lockOn(p, [
+    ...(interior
+      ? []
+      : world.group.pedestrians.filter((n) => n.object?.visible)),
+    ...[...network.peers.values()].filter(
+      (o) => o.zone === zone && o.pose?.root.visible,
+    ),
+  ]);
+  if (target) closeIn(p, target);
   network?.gesture(nextHand);
   nextHand *= -1;
 }
@@ -994,7 +1006,8 @@ function view(dt, now) {
   if (!interior) {
     const cam = camera.position;
     const stands = arenaHeight(cam.x, cam.z, p.y);
-    if (stands > courtLevel+.03 && p.y >= courtLevel-.21) cam.y = Math.max(cam.y, stands + 1.198);
+    if (stands > courtLevel + 0.03 && p.y >= courtLevel - 0.21)
+      cam.y = Math.max(cam.y, stands + 1.198);
     const roof = pacCeiling(cam.x, cam.z, p.y);
     if (roof !== undefined)
       camera.position.y = Math.min(camera.position.y, roof);

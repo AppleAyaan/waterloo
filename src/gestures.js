@@ -28,7 +28,7 @@ export function tickGesture(p, dt) {
 }
 // Only a person on the same floor, directly in front and visible through
 // the current collision layout can react. A closed moving leaf counts.
-export function inReach(actor, target, walls) {
+export function inReach(actor, target, walls, reach = 1.124) {
   if (
     !target ||
     target.seated ||
@@ -41,7 +41,7 @@ export function inReach(actor, target, walls) {
   const dx = target.x - actor.x,
     dz = target.z - actor.z;
   const d2 = dx * dx + dz * dz;
-  if (d2 > 1.124 ** 2 || d2 < 0.09 ** 2) return false;
+  if (d2 > reach ** 2 || d2 < 0.09 ** 2) return false;
   const si = Math.sin(actor.angle),
     co = Math.cos(actor.angle);
   const front = si * dx + co * dz;
@@ -66,7 +66,7 @@ export function touchNearest(actor, people, walls) {
     if (
       !person.object?.visible ||
       person.action === "react" ||
-      !inReach(actor, person, walls)
+      !inReach(actor, person, walls, 1.3)
     )
       continue;
     const dist = (actor.x - person.x) ** 2 + (actor.z - person.z) ** 2;
@@ -76,6 +76,46 @@ export function touchNearest(actor, people, walls) {
     }
   }
   return !!target?.react(-actor.actionSide, 25, actor);
+}
+// Like GTA's melee lock-on: the person a punch is meant for, the nearest
+// one in a forward cone, weighted toward the middle of it.
+export function lockOn(actor, people, range = 2.4) {
+  let best = null,
+    score = Infinity;
+  for (const person of people) {
+    if (
+      person.down ||
+      person.seated ||
+      person.board ||
+      person.state === "down" ||
+      Math.abs(person.y - actor.y) > 0.48
+    )
+      continue;
+    const dx = person.x - actor.x,
+      dz = person.z - actor.z,
+      d = Math.hypot(dx, dz);
+    if (d > range || d < 0.1) continue;
+    const off = Math.abs(
+      Math.atan2(
+        Math.sin(Math.atan2(dx, dz) - actor.angle),
+        Math.cos(Math.atan2(dx, dz) - actor.angle),
+      ),
+    );
+    if (off > 1.05 || d + off * 1.5 >= score) continue;
+    score = d + off * 1.5;
+    best = person;
+  }
+  return best;
+}
+// Turn to face the target and step in to striking distance.
+export function closeIn(actor, target) {
+  const dx = target.x - actor.x,
+    dz = target.z - actor.z,
+    d = Math.hypot(dx, dz);
+  actor.angle = Math.atan2(dx, dz);
+  const gap = Math.min(1.4, Math.max(0, d - 0.78));
+  actor.pushX = (dx / d) * gap * 7;
+  actor.pushZ = (dz / d) * gap * 7;
 }
 // The person a shove or shoulder meets: the nearest one directly ahead.
 export function shoveNearest(actor, people, walls, strength, deliberate) {
