@@ -1,5 +1,13 @@
-import { combinations, initial, pack, unpack, swatches } from "./traits.js";
-// The room protocol carries an integer, never a client-supplied asset URL.
+import {
+  combinations,
+  initial,
+  pack,
+  unpack,
+  swatches,
+  profileIndex,
+  validProfile,
+} from "./traits.js";
+// The room protocol carries a bounded preset or a validated selection code.
 // Add matching full and distant filenames together. Each model supplies
 // one face and one fitted outfit in the same order.
 export const actors = [
@@ -37,25 +45,33 @@ export const dyes = fabrics.length;
 // select a different outfit relative to the same actor, without migrating saves.
 const block = actors.length * dyes,
   outfits = block * outerwear.length;
-// All existing looks retain natural hair. Each new shade repeats the full
-// actor/outfit palette, still encoded in a single bounded room value.
+// Preserve the original preset and v1 numeric ranges.
 export const presetCount = outfits * hairColours.length;
 export const lookCount = presetCount + combinations;
 export const validLook = (n) =>
-  Number.isSafeInteger(n) && n >= 0 && n < lookCount;
-export const customLook = (traits) => presetCount + pack(traits);
+  (Number.isSafeInteger(n) && n >= 0 && n < lookCount) || validProfile(n);
+export const isCustom = (look) =>
+  typeof look === "string" || look >= presetCount;
+export function customLook(traits) {
+  const value = pack(traits);
+  return typeof value === "string" ? value : presetCount + value;
+}
 export function actorId(look) {
+  if (typeof look === "string") return profileIndex(look, "sex");
   if (look < presetCount) return Math.floor((look % block) / dyes);
   // Each sex uses one base atlas. Sculpting a new face keeps skin
   // colour consistent and requires no additional download.
   return (look - presetCount) % 2;
 }
-export const outfitId = (look) =>
-  look < presetCount
+export function outfitId(look) {
+  if (typeof look === "string") return profileIndex(look, "outfit");
+  return look < presetCount
     ? (actorId(look) + Math.floor(look / block)) % outerwear.length
     : Math.floor((look - presetCount) / 6) % outerwear.length;
+}
 export const hairId = (look) => Math.floor(look / outfits);
 export function traitsOf(look) {
+  if (typeof look === "string") return unpack(look);
   if (look >= presetCount) return unpack(look - presetCount);
   const id = actorId(look);
   return {
@@ -97,7 +113,7 @@ export function savedProfile() {
     name = localStorage.getItem("playerName") ?? "";
     look = localStorage.getItem("playerLook");
   } catch {}
-  look = look === null ? NaN : Number(look);
+  if (look !== null && /^\d+$/.test(look)) look = Number(look);
   return { name, look: validLook(look) ? look : customLook(initial) };
 }
 export function saveProfile(name, look) {

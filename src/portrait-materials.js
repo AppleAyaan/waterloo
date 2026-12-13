@@ -1,60 +1,56 @@
 import { Color } from "three";
 import { swatches } from "./traits.js";
+import { skin, makeup } from "./face-detail.js";
 
-// MakeHuman HM08 atlas coordinates, shared by all of the skin maps.
-// Work in linear light. Keep each texture's pores, highlights and folds.
-const skin = `
-  uniform vec3 skinTint, lipTint, hairTint;
-  uniform float facialHair, complexion;
-  float grain(vec2 p) {
-    vec3 a = fract(p.xyx*vec3(.1031,.1030,.0973));
-    a += dot(a,a.yzx+33.33);
-    return fract((a.x+a.y)*a.z);
-  }
-`;
-const makeup = `
-  vec3 skin = diffuseColor.rgb * skinTint;
-  vec2 f = (vMapUv.yx-vec2(.2584,.453))*1000.;
-  if(abs(f.x)<47. && f.y>-49. && f.y<42.) {
-    float x=abs(f.x);
-    float lipWidth = 1.-smoothstep(8.,10.1,x);
-    float bow=1.25*exp(-.22*(x-3.)*(x-3.));
-    float edge=1.-smoothstep(.8,1.05,length(vec2(x/10.,(f.y+bow)/(f.y<0.?6.9:8.5))));
-    if(lipTint.r>0.) {
-      float tone=dot(skin,vec3(.3,.5,.2));
-      skin=mix(skin,lipTint*clamp(.35+tone*2.2,.1,1.4),edge*.87);
-    }
-    if(complexion==1.) {
-      vec2 cell=f*1.24;
-      vec2 offset=vec2(grain(floor(cell)),grain(floor(cell)+37.));
-      float d=length(fract(cell)-.12-.76*offset);
-      float band=(1.-smoothstep(3.,9.,abs(f.y+19.)))*(1.-smoothstep(18.,30.,x));
-      skin*=1.-band*(1.-smoothstep(.12,.31,d))*step(.43,grain(floor(cell)+.2))*.58;
-    }
-    if(complexion==2.)skin*=.15+.85*smoothstep(.54,.84,length(f-vec2(-14.6,-6.1)));
-    if(facialHair>0.) {
-      float side=smoothstep(13.,26.,x);
-      float alongJaw=smoothstep(8.-side*14.,13.-side*14.,f.y);
-      float upper=lipWidth*smoothstep(-11.,-8.,f.y)*(1.-smoothstep(-6.,-1.,f.y));
-      float sides=smoothstep(7.,10.,x)*(1.-smoothstep(9.,12.,x))*smoothstep(-9.,-3.,f.y)*(1.-smoothstep(8.,15.,f.y));
-      float mask=max(upper,alongJaw);
-      if(facialHair==2.)mask=upper;
-      if(facialHair==3.) {
-        float chin=length(vec2(x/11.,(f.y-14.)/14.));
-        mask=max(upper,max(sides,alongJaw*(1.-smoothstep(.7,1.1,chin))));
-      }
-      mask*= (1.-edge)*(1.-smoothstep(25.,34.,f.y))*(1.-smoothstep(31.,39.,x));
-      float fuzz=grain(floor(f*5.));
-      float density=facialHair==1.?.45:.94;
-      skin=mix(skin,hairTint*(.42+fuzz*.92),mask*density*(.6+.4*fuzz));
-    }
-  }
-  diffuseColor.rgb=skin;
-`;
-
+// Use the fitted bind coordinates for fabric and dye patterns. This keeps
+// stripes continuous across UV seams, and attached to the moving sleeves.
 const clothing = `
-  uniform vec3 shirtTint, pantsTint, shoeTint, fabricScale;
+  uniform vec3 shirtTint, pantsTint, shoeTint, fabricScale, patternTint;
+  uniform float pattern;
   varying float cloth;
+  float stripes(float x,float width) {
+    float edge=abs(fract(x+.5)-.5);
+    float aa=clamp(fwidth(x)*.58,.009,.28);
+    return 1.-smoothstep(width-aa,width+aa,edge);
+  }
+  // Fade only repeating prints to their average coverage as each repeat
+  // approaches a pixel. A single stripe or colour block stays local.
+  float printSample(float fine, float pixels, float mean) {
+    return mix(fine,mean,smoothstep(.34,1.,pixels));
+  }
+  float weave(vec3 p){
+    vec2 a=vec2(p.x+.42*p.z,p.y-.322);
+    if(pattern==1.)return printSample(stripes(a.y*12.,.20),fwidth(a.y)*12.,.4);
+    if(pattern==2.) {
+      float h=abs(a.y);
+      float edge=clamp(fwidth(a.y)*.5,.002,.012);
+      return max(1.-smoothstep(.03-edge,.03+edge,h),
+                 1.-smoothstep(.004-edge,.004+edge,abs(h-.044)));
+    }
+    if(pattern==3.){
+      vec2 q=a*10.5;
+      float block=.42*(stripes(q.x,.21)+stripes(q.y,.21));
+      float line=.92*max(stripes(q.x+.5,.032),stripes(q.y+.5,.032));
+      return printSample(max(block,line),length(fwidth(q)),.44);
+    }
+    if(pattern==4.){
+      vec2 q=vec2(a.x*9.,a.y*7.3);
+      vec2 d=vec2(q.x+q.y,q.x-q.y);
+      float argyle=stripes(d.x*.5,.25)*stripes(d.y*.5,.25);
+      float line=.56*max(stripes(d.x+.5,.021),stripes(d.y+.5,.021));
+      return printSample(max(argyle,line),length(fwidth(q)),.29);
+    }
+    if(pattern==5.){
+      vec2 q=a*18.;
+      float footprint=length(fwidth(q));
+      q.x+=.5*mod(floor(q.y),2.);
+      float spot=1.-smoothstep(.121,.198,length(fract(q)-.5));
+      return printSample(spot,footprint,.08);
+    }
+    if(pattern==6.)return smoothstep(.039,.043,a.y-.21*a.x);
+    if(pattern==7.)return 1.-smoothstep(.035,.48,p.y);
+    return printSample(stripes(a.x*36.,.068),fwidth(a.x)*36.,.136);
+  }
 `;
 const dye = `
   vec3 tint=vec3(0.);
@@ -62,42 +58,80 @@ const dye = `
   if(cloth>.05){tint=shirtTint;mask=cloth;contrast=fabricScale.x;}
   else if(vMapUv.y<.5 && vMapUv.x>.5){tint=shoeTint;contrast=fabricScale.z;}
   else if(vMapUv.y>.5 && vMapUv.x<.75){tint=pantsTint;contrast=fabricScale.y;}
-  if(tint.r>0.){
+  if(tint.r>0. || (pattern>0. && cloth>.05)){
     float lightness=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
     float fold=clamp(lightness*contrast,.04,2.1);
     if(vMapUv.y<.5)fold=sqrt(fold);
-    diffuseColor.rgb=mix(diffuseColor.rgb,tint*fold,mask*.975);
+    vec3 base=tint.r>0.?tint*fold:diffuseColor.rgb;
+    if(pattern>0. && cloth>.05) {
+      base=mix(base,patternTint*fold,weave(fittedPoint));
+    }
+    diffuseColor.rgb=mix(diffuseColor.rgb,base,mask*.975);
   }
 `;
 const trim = `
-  uniform vec3 hairTint, irisTint, frameTint, skinTone;
+  uniform vec3 hairTint, tipTint, irisTint, rightIris, frameTint, skinTone, hatTint, metalTint;
+  uniform float hairDye, lowTip, headwearStyle, hatHeight;
   varying float region;
 `;
 const colour = `
   float level=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
   if(region<.5) {
-    diffuseColor.rgb=hairTint*clamp(level*3.1,.1,2.45);
+    float coverage=0.;
+    vec3 p=fittedPoint;
+    if(hairDye==1.)coverage=1.-smoothstep(lowTip,.824,p.y+.013*sin(216.*p.x));
+    if(hairDye==2.)coverage=smoothstep(-.004,.004,p.x);
+    if(hairDye==3.) {
+      float arc=atan(p.x,p.z+.012);
+      float strand=sin(9.*arc+5.7*p.y+.12*sin(121.*arc));
+      coverage=smoothstep(.38,.82,strand);
+    }
+    if(hairDye==4.)coverage=smoothstep(.735,.858,p.y+.016*sin(p.x*387.));
+    diffuseColor.rgb=mix(hairTint,tipTint,coverage)*clamp(level*3.1,.1,2.45);
   } else if(region<1.5) {
-    // Recolour the two irises in their own atlas tile, preserving
-    // their radial texture, dark limbal ring and sclera.
+    // The right and left eyes share an atlas. Use the side of the head
+    // to select the iris, preserving catchlights, the pupil and sclera.
     vec2 uv=vMapUv*4.-2.;
     vec2 p=(uv-(uv.x>uv.y?vec2(.705,.298):vec2(.294,.700)))/.116;
     float radius=length(p);
-    vec3 iris=irisTint*clamp(level*3.5,.24,1.2);
+    vec3 iris=(fittedPoint.x<0.?rightIris:irisTint)*clamp(level*3.5,.24,1.2);
     iris=mix(vec3(.004,.003,.005),iris,smoothstep(.36,.45,radius));
     iris*=1.-.78*smoothstep(.77,.97,radius);
     vec3 white=diffuseColor.rgb;
     diffuseColor.rgb=mix(iris,white,smoothstep(.99,1.09,radius));
-    // Shade the upper iris under the eyelid and add a small catchlight.
     diffuseColor.rgb*=.51+.48*smoothstep(-.66,.6,p.y);
     diffuseColor.rgb+=1.12*(1.-smoothstep(.075,.19,length(p-vec2(-.31,-.37))));
   } else if(region<2.5) {
     vec3 brow=mix(vec3(.038,.02,.016),hairTint*.55,.63)*clamp(level*3.,.45,1.45);
     diffuseColor.rgb=mix(skinTone*.64,brow,.56+.44*diffuseColor.a);
+  } else if(region<3.5){
+    diffuseColor=vec4(frameTint,1.);
+  } else if(region<4.5) {
+    float y=fittedPoint.y-hatHeight+.025;
+    float sheen=.5+.5*smoothstep(-.017,.014,y);
+    float glint=1.-smoothstep(.0005,.01,abs(fittedPoint.x+.72*y-.011));
+    diffuseColor=vec4(vec3(.014,.033,.057)*sheen+.055*glint,1.);
+  } else if(region<5.5){
+    vec3 p=fittedPoint;
+    float angle=atan(p.x,p.z);
+    float h=p.y-hatHeight-.013*cos(angle);
+    float seam=0.;
+    if(headwearStyle==3.) {
+      seam=.33*smoothstep(.25,.97,cos(angle*78.))+.37*(1.-smoothstep(.001,.003,abs(h-.035)));
+    }else if(headwearStyle==4.){
+      seam=.37*(1.-smoothstep(.001,.003,abs(h-.019)));
+    }else if(headwearStyle<3.){
+      seam=.48*(1.-smoothstep(.001,.005,abs(h-.006)));
+      seam+=.32*smoothstep(.998,1.,cos(6.*angle))*smoothstep(.006,.013,h);
+    }
+    diffuseColor=vec4(hatTint*(1.-seam),1.);
+  } else if(region<6.5) {
+    diffuseColor=vec4(.014,.016,.023,1.);
   } else {
-    diffuseColor=vec4(region<3.5?frameTint:vec3(.012,.024,.041),1.);
+    diffuseColor=vec4(metalTint,1.);
   }
 `;
+
 function surface(
   mesh,
   key,
@@ -108,14 +142,14 @@ function surface(
   varying = "",
 ) {
   const m = (mesh.material = mesh.material.clone());
-  // GLTFLoader enables flat shading for the compressed parts. Their
-  // smooth normals are calculated on the final sculpt in portrait.js.
   m.flatShading = false;
   m.customProgramCacheKey = () => "portrait-" + key;
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
+    const point = attribute ? "varying vec3 fittedPoint;\n" : "";
     if (attribute) {
       shader.vertexShader =
+        point +
         "attribute float " +
         attribute +
         "; varying float " +
@@ -123,10 +157,15 @@ function surface(
         ";\n" +
         shader.vertexShader.replace(
           "#include <begin_vertex>",
-          "#include <begin_vertex>\n" + varying + "=" + attribute + ";",
+          "#include <begin_vertex>\n fittedPoint = position; " +
+            varying +
+            "=" +
+            attribute +
+            ";",
         );
     }
     shader.fragmentShader =
+      point +
       header +
       shader.fragmentShader.replace(
         "#include <map_fragment>",
@@ -142,10 +181,15 @@ function surface(
         position.x*1.47, max(position.y-.762,-.023), position.z+.024
       ));`,
       );
-      shader.fragmentShader = shader.fragmentShader.replace(
-        "#include <normal_fragment_begin>",
-        "#include <normal_fragment_begin>\nif(region<.5)normal*=faceDirection;",
-      );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          "#include <normal_fragment_begin>",
+          "#include <normal_fragment_begin>\nif(region<.5)normal*=faceDirection;",
+        )
+        .replace(
+          "#include <roughnessmap_fragment>",
+          "#include <roughnessmap_fragment>\n if(region>6.5 || (region>2.5 && region<4.5)) roughnessFactor=.27;",
+        );
     }
   };
 }
@@ -158,44 +202,76 @@ const lightness = [
   [3.28, 15.4, 8.3],
   [2.33, 17.5, 60],
 ];
+const palette = {
+  skinTone: "skin",
+  hairTint: "shade",
+  tipTint: "tips",
+  irisTint: "iris",
+  lipTint: "lipColour",
+  shadowTint: "shadow",
+  hatTint: "hatColour",
+  shirtTint: "fabric",
+  patternTint: "accent",
+  pantsTint: "pants",
+  shoeTint: "shoes",
+};
+const selectors = {
+  facialHair: "beard",
+  complexion: "complexion",
+  liner: "liner",
+  ink: "ink",
+  scar: "scar",
+  hairDye: "dye",
+  pattern: "pattern",
+  headwearStyle: "hat",
+};
+const frames = [
+  0, 0x8b795f, 0x17191d, 0x713c24, 0x211e20, 0x651d38, 0xb58b43, 0x252125,
+  0x897579,
+];
+const cheeks = [0, 0xff714b, 0xf33861, 0xac1f51, 0xb0431b];
+
 export function finishes([body, outfit, hair], actor) {
   const uniforms = {};
   for (const key of [
-    "skinTone",
+    ...Object.keys(palette),
     "skinTint",
-    "hairTint",
-    "irisTint",
-    "lipTint",
     "frameTint",
-    "shirtTint",
-    "pantsTint",
-    "shoeTint",
+    "metalTint",
+    "blushTint",
+    "rightIris",
   ])
     uniforms[key] = { value: new Color() };
-  uniforms.facialHair = { value: 0 };
-  uniforms.fabricScale = { value: null };
-  uniforms.complexion = { value: 0 };
+  for (const key of [
+    ...Object.keys(selectors),
+    "hatHeight",
+    "lowTip",
+    "fabricScale",
+  ])
+    uniforms[key] = { value: 0 };
   surface(body, "face", uniforms, skin, makeup);
   surface(outfit, "outfit", uniforms, clothing, dye, "_cloth", "cloth");
   surface(hair, "details", uniforms, trim, colour, "_region", "region");
   const inverse = new Color(midtones[actor]);
   inverse.setRGB(1 / inverse.r, 1 / inverse.g, 1 / inverse.b);
   return (t) => {
-    function set(key, trait) {
-      return uniforms[key].value.set(swatches[trait][t[trait]][1] ?? 0);
-    }
-    uniforms.skinTint.value.copy(set("skinTone", "skin")).multiply(inverse);
+    // Always set every uniform, including disabled treatments. Selecting
+    // an earlier style must give the same result on an already fitted rig.
+    for (const [key, trait] of Object.entries(palette))
+      uniforms[key].value.set(swatches[trait][t[trait]][1] ?? 0);
+    for (const [key, trait] of Object.entries(selectors))
+      uniforms[key].value = t[trait];
+    uniforms.skinTint.value.copy(uniforms.skinTone.value).multiply(inverse);
     uniforms.fabricScale.value = lightness[t.outfit];
-    set("hairTint", "shade");
-    set("irisTint", "iris");
-    set("lipTint", "lipColour");
-    set("shirtTint", "fabric");
-    set("pantsTint", "pants");
-    set("shoeTint", "shoes");
-    uniforms.frameTint.value.set(
-      [0, 0x8b795f, 0x17191d, 0x713c24, 0x211e20][t.glasses],
+    uniforms.rightIris.value.set(
+      swatches.iris[t.otherEye ? t.otherEye - 1 : t.iris][1],
     );
-    uniforms.facialHair.value = t.beard;
-    uniforms.complexion.value = t.complexion;
+    uniforms.blushTint.value.set(cheeks[t.blush]);
+    const metal = swatches.metal[t.metal][1];
+    uniforms.frameTint.value.set(metal ?? frames[t.glasses]);
+    uniforms.metalTint.value.set(metal ?? 0xc8cbd0);
+    uniforms.hatHeight.value =
+      (t.sex ? 0.764 : 0.771) + (t.hat === 4 ? 0.014 : 0);
+    uniforms.lowTip.value = [5, 8, 9, 12, 13].includes(t.hair) ? 0.53 : 0.733;
   };
 }

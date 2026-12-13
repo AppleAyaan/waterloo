@@ -85,9 +85,8 @@ export function validSnapshot(s) {
     Array.isArray(s) &&
     (s.length === 9 ||
       ((s.length === 10 ||
-        (s.length === 11 && validLook(s[10])) ||
+        s.length === 11 ||
         (s.length === 14 &&
-          validLook(s[10]) &&
           Number.isInteger(s[11]) &&
           s[11] >= 0 &&
           s[11] < 1000 &&
@@ -99,7 +98,8 @@ export function validSnapshot(s) {
         s[9] <= 98)) &&
     typeof s[0] === "string" &&
     /^[A-Za-z0-9_-]{1,20}$/.test(s[0]) &&
-    s.slice(1).every(Number.isFinite) &&
+    (s.length < 11 || validLook(s[10])) &&
+    s.every((value, i) => i === 0 || i === 10 || Number.isFinite(value)) &&
     Math.abs(s[1]) <= 970 &&
     Math.abs(s[2]) <= 970 &&
     Math.abs(s[3]) <= 6.284 &&

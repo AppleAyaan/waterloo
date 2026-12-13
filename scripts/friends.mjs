@@ -32,15 +32,22 @@ try {
       const tab = (name) =>
         page.getByRole("tab", { name, exact: true }).click();
       await choose("Female");
-      await page.locator("#face").selectOption({ label: "02" });
+      await page.locator("#face").selectOption({ label: "05" });
+      await choose("Skin tone 14");
+      await choose("Adjust build");
+      await page.locator("#shoulders").selectOption({ label: "Wide" });
       await tab("Hair");
       await page.locator("#hair").selectOption({ label: "Braid" });
       await page.locator("#brow").selectOption({ label: "02" });
-      await page.locator("#glasses").selectOption({ label: "Round" });
       await choose("Honey");
+      await tab("Gear");
+      await page.locator("#glasses").selectOption({ label: "Round" });
+      await page.locator("#hat").selectOption({ label: "Beanie" });
+      await page.locator("#earrings").selectOption({ label: "Large hoops" });
       await tab("Outfit");
       await page.locator("#outfit").selectOption({ label: "Button-down" });
       await choose("Olive");
+      await page.locator("#pattern").selectOption({ label: "Plaid" });
     }
     await startGame(page, touch ? "Sam" : "Alex");
     return page;
@@ -96,7 +103,9 @@ try {
         peer.pose.avatar.traverse((o) => {
           if (o.isSkinnedMesh) {
             parts++;
-            if (o.geometry.hasAttribute("_region")) custom = true;
+            const regions = o.geometry.getAttribute("_region")?.array;
+            if (regions)
+              custom = [3, 5, 7].every((region) => regions.includes(region));
           }
         });
         return parts === 3 && custom;
@@ -104,13 +113,18 @@ try {
       customLook({
         ...initial,
         sex: 1,
-        face: 1,
+        face: 4,
+        skin: 13,
+        shoulders: 3,
         hair: 9,
         brow: 1,
         glasses: 1,
+        hat: 3,
+        earrings: 3,
         shade: 4,
         outfit: 2,
         fabric: 5,
+        pattern: 3,
       }),
       { timeout: 7000 },
     );

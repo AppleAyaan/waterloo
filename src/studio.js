@@ -7,6 +7,14 @@ export function studio({ renderer, avatar, pose }, stage) {
     camera = new T.PerspectiveCamera(31, 1, 0.035, 14);
   const root = pose.root,
     home = root.parent;
+  // The same relaxed stance leaves room to see the waist and sleeves on
+  // every build. The pose sampler restores the rig before each new frame.
+  const arms = ["upperarm_L", "upperarm_R"].map((name) =>
+    pose.avatar.getObjectByName(name),
+  );
+  const axis = new T.Vector3(),
+    parent = new T.Quaternion(),
+    turn = new T.Quaternion();
   pose.avatar.visible = true;
   const sky = new T.HemisphereLight(0xf1f6ff, 0xe3cbbd, 1.1);
   const key = new T.DirectionalLight(0xfff0e3, 1.75);
@@ -37,11 +45,22 @@ export function studio({ renderer, avatar, pose }, stage) {
     [1.73, 1.412, 1.17],
     [0.84, 1.61, 0.625],
   ];
-  function draw(dt, look) {
+  function draw(dt, look, ready) {
     pose(dt);
     root.position.set(0, 0, 0);
+    root.rotation.y = 0;
+    for (const [i, arm] of arms.entries()) {
+      arm.parent.getWorldQuaternion(parent).invert();
+      axis.set(0, 0, 1).applyQuaternion(parent);
+      arm.quaternion.premultiply(
+        turn.setFromAxisAngle(axis, i ? -0.116 : 0.116),
+      );
+    }
     root.rotation.y = angle;
     avatar.detail(0, look);
+    // Keep requesting the chosen assets, but never show another body
+    // underneath the loading message while a selection is in flight.
+    pose.avatar.visible = ready;
     const rect = stage.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const aspect = rect.width / rect.height;
@@ -68,14 +87,16 @@ export function studio({ renderer, avatar, pose }, stage) {
     turn(radians) {
       angle += radians;
     },
-    zoom(value) {
+    zoom(value, instant) {
       target = value;
+      if (instant) dist = height = undefined;
     },
     reset() {
       angle = 0.13;
     },
     dispose() {
       home.add(root);
+      pose.avatar.visible = true;
       pose(0);
       background.dispose();
     },

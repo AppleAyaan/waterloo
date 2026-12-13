@@ -8,7 +8,7 @@ import {
   hairId,
   naturalHair,
   outfitId,
-  presetCount,
+  isCustom,
   traitsOf,
 } from "./appearance.js";
 import { fitCollar, fitOutfit, fitPonytail } from "./wardrobe.js";
@@ -222,7 +222,7 @@ export function actorLibrary(local, original, load, phone = false, portrait) {
       views = [];
     function detail(range, style = look) {
       high = range < (phone ? 8 : 14) + (high ? 3 : 0);
-      const custom = style >= presetCount;
+      const custom = isCustom(style);
       if (custom && portrait) wardrobe ??= dress(portrait);
       const target = surfaces(style, high, custom && wardrobe);
       if (target === current && lastStyle === style) return;

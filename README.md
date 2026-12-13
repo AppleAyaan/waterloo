@@ -25,9 +25,11 @@ Use **W** to accelerate, **A/D** to steer and **Space** to brake. Hold **S** to 
 
 ## People
 
-Open **Body** in the [character creator](docs/character-references.md#character-creator) to choose **Male** or **Female**, a build, a face preset, a face shape, a skin tone and a complexion. **Face** brings the camera closer for eyes, nose, jaw and lips. In **Hair**, choose a cut, colour, brows, facial hair and eyewear. **Outfit** shows the full character with any of the four MakeHuman outfits and separate colours for the top, trousers and shoes. Every style is available with either sex.
+Open **Body** in the [character creator](docs/character-references.md#character-creator) to choose **Male** or **Female**, a build, face preset, face shape, skin tone and complexion. Select **Edit** beside Build to adjust shoulders, chest, arms, waist, hips and legs. **Reset build** or choosing another build clears these six adjustments. Changing outfits keeps them.
 
-Use the arrows to cycle through options or select the current value to open a list. Drag the character to rotate, or use the turn and zoom controls. Randomize keeps your selected sex. Reset restores the appearance you started with. **Play** saves the profile in this browser so you can edit it next time.
+Use **Face** for facial features and individual eye colours. **Hair** includes cuts, two-colour dyes, brows and facial hair. **Details** adds makeup, face art and scars. **Gear** has hats, headphones, eyewear and jewellery. In **Outfit**, mix shirt patterns with separate colours for your top, trousers and shoes. Every style is available with either sex.
+
+Use the arrows to cycle through options or select the current value to open a list. Drag the character to rotate, or use the turn and zoom controls. Hold the split-screen button to compare with your starting appearance. Randomize keeps your selected sex. Reset restores your starting appearance. **Play** saves the profile in this browser so you can edit it next time.
 
 Other players see your display name and customized character. Names can be up to 16 characters and may include letters, numbers, spaces, periods, underscores, apostrophes and hyphens. The game waits for you to press Play before it connects, including when you open a private invite.
 

@@ -10,7 +10,7 @@ body.choosing #hud {
   --rule: #394145;
   --paper: #141a1d;
   --unit: clamp(43px, 6.4dvh, 62px);
-  --gap: clamp(10px, 2.1dvh, 23px);
+  --gap: clamp(10px, 2dvh, 22px);
   font-size: clamp(14px, 1.17vw, 17px);
 }
 #start button {
@@ -93,9 +93,14 @@ body.choosing #hud {
   border: 1px solid #ffffff3d;
   background: #121b1db3;
 }
-#start .stage button:hover:enabled {
+#start .stage button:hover:enabled,
+#start .stage button[aria-pressed="true"] {
   background: var(--gold);
   color: #121719;
+}
+#start .word.comparing {
+  display: block;
+  color: var(--gold);
 }
 #start .stage span {
   position: absolute;
@@ -135,10 +140,12 @@ body.choosing #hud {
 }
 #start .tabs button {
   flex: 1;
+  flex-direction: column;
+  min-width: 0;
   color: var(--muted);
   font-size: 0.92em;
   height: var(--unit);
-  gap: 7px;
+  gap: 3px;
   border-radius: 0;
   background: none;
   margin-bottom: -1px;
@@ -202,6 +209,44 @@ body.choosing #hud {
   width: 61%;
   height: calc(var(--unit) * 0.79);
   gap: 5px;
+}
+#start .editing > :not(#fit) {
+  display: none;
+}
+#start .trait > span,
+#start .fit-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#start .fit-controls {
+  min-height: calc(var(--unit) * 1.1);
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+}
+#start .fit-controls button,
+#start [data-action="adjust"] {
+  gap: 5px;
+  padding-inline: 8px;
+  height: calc(var(--unit) * 0.77);
+  color: var(--muted);
+  font-size: 0.92em;
+  outline-offset: -2px;
+}
+#start [data-action="adjust"] {
+  background: transparent;
+  border: 1px solid var(--rule);
+}
+#start .fit-controls button:hover:enabled,
+#start [data-action="adjust"]:is(.adjusted, :hover) {
+  background: #ffd33818;
+  color: var(--gold);
+  border-color: currentColor;
+}
+#start .fit-controls svg,
+#start [data-action="adjust"] svg {
+  width: 16px;
+  height: 16px;
 }
 #start .sex button {
   height: 100%;
@@ -269,6 +314,14 @@ body.choosing #hud {
   height: clamp(32px, 4.5dvh, 44px);
   background-color: var(--tone);
   border: 1px solid #ffffff32;
+}
+#start [data-trait="shadow"][data-index="0"] {
+  background: linear-gradient(
+    135deg,
+    transparent 47%,
+    #abb6b9 48% 52%,
+    transparent 53%
+  );
 }
 #start .samples button:hover {
   outline: 1px solid white;
@@ -345,19 +398,37 @@ body.choosing #hud {
   padding: 4px 8px;
 }
 
-@media (max-height: 735px) and (orientation: landscape) {
+/* Keep the palettes together when a second hair or fabric colour is active. */
+#start :is([data-section="hair"], [data-section="outfit"]) .colour {
+  padding-block: calc(var(--gap) * 0.34);
+}
+#start :is([data-section="hair"], [data-section="outfit"]) .samples {
+  margin-top: 3px;
+  gap: 6px;
+}
+#start [data-section="hair"] .samples button {
+  height: clamp(27px, 4dvh, 41px);
+}
+#start [data-section="outfit"] .samples button {
+  height: clamp(26px, 3.5dvh, 42px);
+}
+@media (max-height: 860px) and (orientation: landscape) {
   #start {
-    --gap: 10px;
-    --unit: 41px;
+    --gap: clamp(10px, 5dvh - 26px, 16px);
+    --unit: clamp(41px, 7dvh - 9px, 51px);
   }
   #start .settings {
-    padding-block: 18px;
+    padding-block: clamp(18px, 10dvh - 54px, 32px);
   }
   #start h2 {
-    font-size: 32px;
+    font-size: clamp(32px, 10dvh - 40px, 46px);
   }
   #start .samples {
     margin-top: 5px;
+  }
+  #start .tabs svg {
+    width: 15px;
+    height: 15px;
   }
 }
 @media (max-width: 860px) and (orientation: landscape) {
@@ -378,9 +449,9 @@ body.choosing #hud {
     /* Keep all six rows in view on a 375 × 667 phone. Reserve room
        for the preview and its turn controls before scrolling the fields. */
     grid-template-rows: minmax(0, 1fr) clamp(
-        min(465px, 100dvh - 218px),
-        58dvh,
-        535px
+        min(497px, 100dvh - 206px),
+        60dvh,
+        555px
       );
     --unit: clamp(37px, 4.75dvh, 51px);
     --gap: 10px;
@@ -426,9 +497,25 @@ body.choosing #hud {
   }
   #start .tabs svg {
     width: 17px;
+    height: 16px;
   }
   #start .stepper button {
     width: 33px;
+  }
+  #start [data-section="outfit"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+  #start [data-section="outfit"] > * {
+    grid-column: span 2;
+  }
+  #start .trait-page :is([data-field="pants"], [data-field="shoes"]) {
+    grid-column: span 1;
+    border-bottom: none;
+  }
+  #start :is([data-field="pants"], [data-field="shoes"]) .samples {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 @media (max-width: 860px), (max-height: 590px) {
@@ -518,6 +605,10 @@ body.choosing #hud {
   #start .stepper button {
     width: 26px;
   }
+  #start [data-action="adjust"] {
+    gap: 3px;
+    padding-inline: 5px;
+  }
   #start .tabs svg {
     display: none;
   }
@@ -537,5 +628,16 @@ body.choosing #hud {
   #start .turntable i {
     height: 1px;
     width: 24px;
+  }
+}
+@media (max-width: 860px) and (orientation: portrait) and (max-height: 760px) {
+  #start .trait-page .samples {
+    margin-top: 2px;
+  }
+  #start .trait-page .samples button {
+    height: 26px;
+  }
+  #start .trait-page .colour {
+    padding-block: 3px;
   }
 }

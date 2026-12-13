@@ -51,28 +51,45 @@ The seated postures use `Idle_sitting`, `Action_sit_down` and `Action_stand_up_f
 
 ## Character creator
 
-![The Body tab with Female selected, a lean build, freckles and a denim button-down](views/character-creator.jpg)
+![The Body tab with a female character and two rows of unlabelled skin swatches](views/character-creator.jpg)
 
 The preview and the character on campus share a skeleton and the same renderer. The editor borrows the player while the world is paused. Pressing **Play** puts that rig back in the scene, saves the profile in the browser and joins the room. A private invite follows the same sequence.
 
 | Tab | Options |
 | --- | --- |
-| Body | Male or Female, four builds, three face presets per sex, five face shapes, ten skin tones and three complexions |
-| Face | Five eye shapes, eight eye colours, six noses, five jaw shapes, four lip shapes and six lip colours |
-| Hair | Ten hair meshes and a shaved option, fourteen colours, twelve brows, five facial hair options and five eyewear options |
-| Outfit | Field jacket, ringer tee, button-down or crew tee, with ten top colours, six trouser colours and four shoe colours |
+| Body | Male or Female, six builds, six face presets per sex, five face shapes, twenty skin swatches and six complexions |
+| Body → Edit | Five settings each for shoulders, chest, arms, waist, hips and legs |
+| Face | Five eye shapes, ten eye colours, an optional right-eye override, six noses, five jaws and four lip shapes |
+| Hair | Seventeen styles including shaved, twenty colours, five dye styles, ten secondary colours, twelve brows and eight facial hair options |
+| Details | Five eyeliner styles, ten eye shadow options, five blush options, ten lip colours, seven face art options and five scar options |
+| Gear | Six headwear options, ten headwear colours, nine eyewear options, six earring styles, six piercings and ten accessory finishes |
+| Outfit | Four MakeHuman outfits, twenty top colours, nine fabric patterns and ten choices each for pattern colour, trousers and shoes |
 
-![Close view of the Hair tab with curls, stubble and round glasses](views/character-hair.jpg)
+**Edit** beside Build opens the proportion controls. Each adjustment starts at **Default**, relative to that build. **Reset build** or switching builds clears all six adjustments together. Changing sex or clothing keeps the selected build and its adjustments. Hold the split-screen button to see the character you started with at the same camera angle and zoom. Release it to return to the current selections. The circular arrow restores the complete starting appearance.
 
-The first 576 appearance IDs remain readable. The creator converts those original actor, clothing and hair combinations into editable settings. [The trait table](../src/traits.js) encodes the settings as digits of a single safe integer, starting at 576. Order and option counts are part of the save and room format. Give future changes a new range to keep old profiles readable. The room validates the value before relaying it. Both ends choose assets from the same local list.
+![Full-body view of the build adjustments](views/character-build.jpg)
+
+The secondary colour appears when a dye style or fabric pattern uses it. Headwear and accessory colours appear after you choose a matching item. The skin palette uses numbered screen-reader labels with no visible names or tooltips.
+
+![A close view of the Hair tab and two-colour hairstyle](views/character-hair.jpg)
+
+![Headwear, glasses and jewellery in the Gear tab](views/character-gear.jpg)
+
+### Saved profiles and rooms
+
+The first 576 appearance IDs remain readable. The creator converts those original actor, clothing and hair combinations into editable settings. [The trait table](../src/traits.js) preserves the original numeric encoding for all looks that fit the first editor. New options use `v2.` followed by 42 lowercase base-36 digits, one per control in a fixed order. The room checks the version, length and every selection against its allowed range before relaying the profile. The code selects local assets. Keep existing indices and the numeric radices stable when adding options.
 
 ### Mesh fitting
 
-[The portrait builder](../scripts/characters/build.mjs) uses the MPFB HM08 adult mesh and MakeHuman targets for the six head bases and 20 feature variations. It fits the System Assets hair, high-poly eyes and eyebrows to each base using their MakeClothes vertex weights. It packs the cutouts into one KTX2 atlas. [Eyewear](../src/eyewear.js) is generated from the selected rim and lens shape. MakeHuman asset sources and licences are listed under [Rig and mesh](#rig-and-mesh).
+[The portrait builder](../scripts/characters/build.mjs) uses the MPFB HM08 adult mesh and MakeHuman targets for the six head bases and 20 feature variations. It fits the System Assets hair, high-poly eyes and eyebrows to each base using their MakeClothes vertex weights. It packs the cutouts into one KTX2 atlas. The first three faces for each sex use those original bases. The remaining three blend pairs of bases with matching weights on the hair, eyes and brows. MakeHuman asset sources and licences are listed under [Rig and mesh](#rig-and-mesh).
+
+[Gear](../src/gear.js) shapes six additional cuts from the existing hair meshes, tucks hair under hats and places jewellery on the sculpted head using HM08 UV coordinates. [Eyewear](../src/eyewear.js) generates rims, bridges, temples and tinted lenses. These pieces need no additional model downloads. The most detailed combination of headwear, eyewear, earrings and a piercing adds 4,632 triangles up close or 1,268 at a distance.
 
 The resulting [portrait.glb](../public/portrait.glb) is 1,964,972 bytes. The library contains 59,961 triangles across all choices and both detail levels. A single character uses one head with 8,660 triangles up close or 1,310 at a distance. The game selects just the active parts, applies the sculpt offsets and binds them to the head, neck and chest. It draws three skinned surfaces for a custom character. Those surfaces cover the skin, the clothes and the head details. Changing colours updates uniforms. Changing hair or eyewear keeps the fitted body and clothes.
 
 The outfit supplies the sleeve length, exposed arms, trousers and shoes. The opaque atlas reserves its upper left for skin. [The fitter](../src/wardrobe.js) cuts the neck at normalized mesh heights 0.589 and 0.613, interpolates joint weights and stitches the rings in angular order. Keep these planes, atlas regions and the shared skeleton aligned when re-exporting the close and distant models. The two resolutions use the same live pose, including when a full model finishes downloading during play.
+
+[Body fitting](../src/physique.js) starts from the source meshes on every change to proportions. Skin and fabric share a continuous fit, with the cuffs, ankles and neck seam held in place. The preview moves the arms slightly away from the sides to keep the waist visible. While the selected body or outfit is unavailable the preview hides the previous model and disables Play.
 
 Only full models carry all seven animation clips. If a full model is missing, the player can borrow a compatible rig and use the distant surfaces. If the portrait library fails to load, the creator still supports sex, outfit and top colour. **Retry** restores all controls after the library loads.
 
@@ -90,6 +107,6 @@ node --test test/appearance.test.js
 
 ## Verification
 
-Run `npm run creator` against the dev server for the editor, profile, private invite and interrupted downloads. Run `npm run friends` to check a customized player from a second browser. The offline tests in `npm test` exercise every head and garment pairing in motion at both detail levels. They also check the feature targets, colour uniforms, independent player materials, older IDs, pose preservation, joint coverage, foot placement, scooter contacts and campus routes.
+Run `npm run creator` against the dev server for the editor, build resets, comparison, profile, private invite and delayed or interrupted downloads. Run `npm run friends` to check a customized player from a second browser. The offline tests in `npm test` compare restored builds against fresh rigs at both detail levels and exercise every head and garment pairing in motion. They also check feature targets, colour uniforms, accessory geometry, independent player materials, older IDs, pose preservation, joint coverage, foot placement, scooter contacts and campus routes.
 
 Blender contact sheets were checked from the front, side and rear after decoding the packed game meshes. A separate check sampled twelve phases of the walk on all eight skins. The lowest vertex was between −4 and +14 mm from the floor before inverse kinematics. This sample covers the flat walk cycle. Small errors remain possible during blends or on steps. Ground adaptation samples the walking surface at each ball of the foot and ignores level changes over 19 cm.

@@ -23,8 +23,16 @@ import {
   customLook,
   traitsOf,
 } from "../src/appearance.js";
-import { choices, initial, shuffle, swatches } from "../src/traits.js";
+import {
+  choices,
+  initial,
+  shuffle,
+  standardFit,
+  swatches,
+} from "../src/traits.js";
 import { actorLibrary, loadRig } from "../src/actor-library.js";
+import { headwear, jewellery } from "../src/gear.js";
+import { eyewear } from "../src/eyewear.js";
 import { snapshot, validSnapshot } from "../src/session.js";
 import { groundY, Player } from "../src/motion.js";
 import { studentPose } from "../src/pose.js";
@@ -61,12 +69,18 @@ test("Every outfit, dye and hair colour round trips without changing existing pr
   assert.equal(ids.size, 576);
   assert.equal(ids.size, presetCount);
 });
-test("Editable features round trip independently in a safe room integer", () => {
-  assert.ok(Number.isSafeInteger(lookCount));
+test("New options round trip independently and original looks keep their numeric IDs", () => {
+  assert.equal(lookCount, 4598415360000576);
+  assert.equal(customLook(initial), 65577600576);
+  assert.equal(customLook(traitsOf(lookCount - 1)), lookCount - 1);
   const max = Object.fromEntries(
     Object.entries(choices).map(([key, a]) => [key, a.length - 1]),
   );
-  assert.equal(customLook(max), lookCount - 1);
+  assert.equal(
+    customLook(max),
+    "v2.153544453bg785a444645558jj99j9999999444444",
+  );
+  assert.deepEqual(Object.keys(max).sort(), Object.keys(initial).sort());
   for (const base of [initial, max]) {
     for (const [key, values] of Object.entries(choices)) {
       for (const i of values.keys()) {
@@ -83,8 +97,47 @@ test("Editable features round trip independently in a safe room integer", () => 
         );
       }
     }
-    assert.equal(shuffle(base).sex, base.sex);
+    const shuffled = shuffle(base);
+    assert.equal(shuffled.sex, base.sex);
+    for (const [key, value] of Object.entries(standardFit))
+      assert.equal(shuffled[key], value);
   }
+});
+test("Only the appearance field can carry a checked profile code, including while driving", () => {
+  const look = customLook({ ...initial, sex: 1, hair: 16, pattern: 8 });
+  const state = snapshot(
+    {
+      ...new Player(),
+      appearance: look,
+      state: "drive",
+      car: { id: 999, brake: true },
+      steer: -1,
+      x: -969.999,
+      z: -969.999,
+      y: 97.999,
+      speed: 13.999,
+    },
+    "a".repeat(20),
+  );
+  assert.ok(validSnapshot(state));
+  assert.ok(JSON.stringify(state).length <= 180);
+  for (const key of [
+    look.slice(1),
+    look + "0",
+    look.slice(0, -1),
+    look.toUpperCase(),
+    "v2.2" + look.slice(4),
+    "v2.1?" + look.slice(5),
+    look.slice(0, -1) + "z",
+    String(customLook(initial)),
+    "v3." + look.slice(3),
+    {},
+  ]) {
+    assert.equal(validLook(key), false);
+    assert.equal(validSnapshot(state.with(10, key)), false);
+  }
+  for (let i = 0; i < state.length; i++)
+    if (i !== 10) assert.equal(validSnapshot(state.with(i, look)), false);
 });
 test("Shuffle changes actor, travel keeps the look, and the room cannot pick an external asset", () => {
   const p = new Player();
@@ -361,7 +414,20 @@ function skinned(root) {
   return result;
 }
 
-test("All six sculpted heads fit every outfit at both resolutions while animating", async () => {
+function appearanceDigest(actor) {
+  return skinned(actor.scene).map(({ geometry, material }) => {
+    const hash = createHash("sha256");
+    hash.update(geometry.index.array);
+    for (const key of Object.keys(geometry.attributes).sort())
+      hash.update(geometry.attributes[key].array);
+    const shader = { uniforms: {}, vertexShader: "", fragmentShader: "" };
+    material.onBeforeCompile(shader);
+    hash.update(JSON.stringify(shader.uniforms));
+    return hash.digest("hex");
+  });
+}
+
+async function creatorLibrary() {
   const files = new Map();
   for (const name of [...actors.flat(), "portrait"])
     files.set(name, await rig(name));
@@ -373,6 +439,189 @@ test("All six sculpted heads fit every outfit at both resolutions while animatin
     files.get("portrait").scene,
   );
   cast.preload();
+  return { files, cast };
+}
+
+test("Changing builds and returning to a look restores the same body, clothes and details as a fresh rig", async () => {
+  const { cast } = await creatorLibrary();
+  const preview = cast.make(customLook(initial), true);
+  for (const outfit of outerwear.keys())
+    preview.detail(0, customLook({ ...initial, outfit }));
+  await setImmediate();
+  const full = Object.fromEntries(
+    Object.entries(choices).map(([key, values]) => [key, values.length - 1]),
+  );
+  for (const sex of choices.sex.keys()) {
+    for (const outfit of outerwear.keys()) {
+      const builds = new Set();
+      for (const build of choices.build.keys()) {
+        const look = customLook({ ...initial, sex, outfit, build });
+        const fresh = cast.make(look, true);
+        for (const range of [0, 40]) {
+          fresh.detail(range, look);
+          const expected = appearanceDigest(fresh);
+          if (range === 0) builds.add(expected[1]);
+          for (const previous of [
+            { ...full, sex, outfit, build: (build + 1) % choices.build.length },
+            { ...full, sex: 1 - sex, outfit: (outfit + 1) % outerwear.length },
+          ]) {
+            preview.detail(range, customLook(previous));
+            preview.detail(range, look);
+            assert.deepEqual(
+              appearanceDigest(preview),
+              expected,
+              JSON.stringify({ sex, outfit, build, range }),
+            );
+          }
+        }
+      }
+      assert.equal(builds.size, choices.build.length);
+    }
+  }
+});
+
+test("Narrow garment folds keep their orientation through extreme changes in proportions", async () => {
+  const { files, cast } = await creatorLibrary();
+  const preview = cast.make(customLook(initial), true);
+  const a = new Vector3(),
+    u = new Vector3(),
+    v = new Vector3();
+  const before = new Vector3(),
+    after = new Vector3();
+  function normal(target, points, index, i) {
+    a.fromBufferAttribute(points, index[i]);
+    u.fromBufferAttribute(points, index[i + 1]).sub(a);
+    v.fromBufferAttribute(points, index[i + 2]).sub(a);
+    return target.crossVectors(u, v);
+  }
+  for (const [outfit, build, shoulders, chest, waist, hips] of [
+    [0, 4, 0, 0, 4, 4],
+    [1, 1, 0, 0, 0, 0],
+    [2, 4, 4, 0, 4, 0],
+    [2, 1, 0, 4, 0, 4],
+    [3, 2, 4, 4, 4, 4],
+  ]) {
+    for (const sex of choices.sex.keys()) {
+      const look = customLook({
+        ...initial,
+        sex,
+        outfit,
+        build,
+        shoulders,
+        chest,
+        waist,
+        hips,
+      });
+      preview.detail(0, look);
+      await setImmediate();
+      for (const [lod, range] of [0, 40].entries()) {
+        preview.detail(range, look);
+        const target = skinned(preview.scene)[1].geometry;
+        const source = skinned(files.get(actors[outfit][lod]).scene).find((m) =>
+          m.geometry.hasAttribute("_cloth"),
+        ).geometry;
+        const index = target.index.array;
+        for (let i = 0; i < index.length; i += 3) {
+          normal(before, source.attributes.position, index, i);
+          normal(after, target.attributes.position, index, i);
+          assert.ok(
+            before.dot(after) >= 0,
+            [outfit, build, sex, lod, i].join("/"),
+          );
+        }
+      }
+    }
+  }
+});
+
+test("Each body adjustment changes the worn garment at all five stops and preserves the head, wrists and feet", async () => {
+  const source = await rig("student"),
+    kit = await rig("portrait");
+  const cast = actorLibrary(source, 0, () => source, false, kit.scene);
+  const base = customLook(initial);
+  const actor = cast.make(base, true);
+  const original = appearanceDigest(actor);
+  const [skin, coat] = skinned(actor.scene);
+  const anchors = [];
+  for (const [part, mesh] of [skin, coat].entries()) {
+    const p = mesh.geometry.attributes.position;
+    for (const i of new Set(mesh.geometry.index.array)) {
+      if (p.getY(i) > 0.59 || p.getY(i) < -0.85 || Math.abs(p.getX(i)) > 0.59)
+        anchors.push([part, i, new Vector3().fromBufferAttribute(p, i)]);
+    }
+  }
+  const point = new Vector3();
+  for (const key of Object.keys(standardFit)) {
+    const variants = new Set();
+    for (const i of choices[key].keys()) {
+      actor.detail(0, customLook({ ...initial, [key]: i }));
+      const meshes = skinned(actor.scene);
+      const suit = meshes[1].geometry;
+      const values = new Float32Array(suit.index.count * 3);
+      for (const [n, index] of suit.index.array.entries())
+        point
+          .fromBufferAttribute(suit.attributes.position, index)
+          .toArray(values, n * 3);
+      for (const [part, index, expected] of anchors) {
+        point.fromBufferAttribute(
+          meshes[part].geometry.attributes.position,
+          index,
+        );
+        assert.ok(point.equals(expected), key);
+      }
+      variants.add(createHash("sha256").update(values).digest("hex"));
+    }
+    assert.equal(variants.size, choices[key].length, key);
+    actor.detail(0, base);
+    assert.deepEqual(appearanceDigest(actor), original);
+  }
+});
+
+test("Headwear, frames and jewellery are closed and face outwards at both detail levels", async () => {
+  const kit = (await rig("portrait")).scene;
+  function check(g) {
+    const { position } = g.attributes,
+      { array } = g.index;
+    const a = new Vector3(),
+      b = new Vector3(),
+      c = new Vector3();
+    const edges = new Set();
+    let volume = 0;
+    for (let i = 0; i < array.length; i += 3) {
+      a.fromBufferAttribute(position, array[i]);
+      b.fromBufferAttribute(position, array[i + 1]).sub(a);
+      c.fromBufferAttribute(position, array[i + 2]).sub(a);
+      const cross = b.cross(c);
+      assert.ok(cross.lengthSq() > 1e-26);
+      volume += a.dot(cross);
+      for (let j = 0; j < 3; j++) {
+        const u = array[i + j],
+          v = array[i + ((j + 1) % 3)];
+        if (!edges.delete(v * position.count + u)) {
+          const id = u * position.count + v;
+          assert.ok(!edges.has(id));
+          edges.add(id);
+        }
+      }
+    }
+    assert.equal(edges.size, 0);
+    assert.ok(volume > 0);
+  }
+  for (const low of [true, false]) {
+    const face = kit.getObjectByName(low ? "low_face" : "face").geometry;
+    for (const sex of choices.sex.keys()) {
+      for (const hat of choices.hat.keys()) headwear({ sex, hat }, low, check);
+      for (const glasses of choices.glasses.keys())
+        if (glasses) check(eyewear({ sex, glasses }, low)[0]);
+    }
+    for (const key of ["earrings", "piercing"])
+      for (const id of choices[key].keys())
+        jewellery(face, { ...initial, [key]: id }, low, check);
+  }
+});
+
+test("All twelve sculpted heads fit every outfit at both resolutions while animating", async () => {
+  const { cast } = await creatorLibrary();
   const person = new Player();
   person.place(0, 0, 0);
   const actor = cast.make(customLook(initial), true);
@@ -396,6 +645,9 @@ test("All six sculpted heads fit every outfit at both resolutions while animatin
           "hair",
           "brow",
           "glasses",
+          "hat",
+          "earrings",
+          "piercing",
         ])
           t[key] = index % choices[key].length;
         const look = customLook(t);
@@ -414,7 +666,10 @@ test("All six sculpted heads fit every outfit at both resolutions while animatin
               1,
               2,
               ...(t.glasses ? [3] : []),
-              ...(t.glasses === 4 ? [4] : []),
+              ...([4, 6, 7].includes(t.glasses) ? [4] : []),
+              ...(t.hat ? [5] : []),
+              ...(t.hat === 5 ? [6] : []),
+              ...(t.earrings || t.piercing ? [7] : []),
             ],
           );
           assert.ok(clothes.geometry.hasAttribute("_cloth"));
@@ -488,6 +743,18 @@ test("Each face target changes the mesh, dyes preserve geometry and players stay
     shoes: 2,
     beard: 4,
     complexion: 1,
+    dye: 2,
+    tips: 9,
+    shadow: 6,
+    liner: 2,
+    otherEye: 6,
+    blush: 3,
+    scar: 2,
+    ink: 4,
+    pattern: 3,
+    accent: 2,
+    hatColour: 2,
+    metal: 3,
   };
   a.detail(0, customLook(t));
   const changed = skinned(a.scene);
@@ -507,12 +774,23 @@ test("Each face target changes the mesh, dyes preserve geometry and players stay
   assert.ok(!copy.equals(uniforms.skinTint.value));
   assert.equal(uniforms.facialHair.value, 4);
   assert.equal(uniforms.complexion.value, 1);
+  assert.equal(uniforms.hairDye.value, 2);
+  assert.equal(uniforms.pattern.value, 3);
+  assert.equal(
+    "#" + uniforms.rightIris.value.getHexString(),
+    swatches.iris[5][1],
+  );
   for (const [uniform, key] of Object.entries({
     skinTone: "skin",
     irisTint: "iris",
     hairTint: "shade",
+    tipTint: "tips",
     lipTint: "lipColour",
+    hatTint: "hatColour",
+    shadowTint: "shadow",
+    metalTint: "metal",
     shirtTint: "fabric",
+    patternTint: "accent",
     pantsTint: "pants",
     shoeTint: "shoes",
   }))

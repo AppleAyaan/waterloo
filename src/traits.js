@@ -1,5 +1,5 @@
-// Option order and lengths define the saved profile and the integer sent
-// to a room. Keep the v1 table stable when introducing another format.
+// Keep palette indices stable when adding choices. The portrait uses the
+// original MakeHuman mesh name for each cut, with fitted variants at the end.
 export const cuts = [
   ["Brush back", "short01"],
   ["Short crop", "short02"],
@@ -12,8 +12,39 @@ export const cuts = [
   ["Long", "long01"],
   ["Braid", "braid01"],
   ["Shaved", null],
+  ["High top", "afro01"],
+  ["Shoulder length", "bob01"],
+  ["High ponytail", "ponytail01"],
+  ["Side sweep", "short03"],
+  ["Long bob", "bob02"],
+  ["Short curls", "afro01"],
+];
+const accents = [
+  ["Ivory", "#fbf2df"],
+  ["Ink", "#191c26"],
+  ["Stone", "#9da7b7"],
+  ["Gold", "#eab436"],
+  ["Orange", "#e46b2c"],
+  ["Red", "#bc283b"],
+  ["Blush", "#e899bd"],
+  ["Violet", "#8851b9"],
+  ["Blue", "#3856cc"],
+  ["Teal", "#238686"],
+];
+const iris = [
+  ["Dark brown", "#503022"],
+  ["Amber", "#a76a31"],
+  ["Hazel", "#8b772e"],
+  ["Green", "#568258"],
+  ["Sea glass", "#509895"],
+  ["Blue", "#4279aa"],
+  ["Grey", "#889399"],
+  ["Violet", "#9175bb"],
+  ["Ice", "#b4d2e5"],
+  ["Auburn", "#763429"],
 ];
 export const swatches = {
+  // Both rows run from light to dark. Labels are for screen readers only.
   skin: [
     "#f3d3bd",
     "#e7b999",
@@ -25,6 +56,16 @@ export const swatches = {
     "#643822",
     "#4d2d22",
     "#3b251f",
+    "#ffe2d5",
+    "#f1bfb2",
+    "#dba798",
+    "#bf8879",
+    "#a46c60",
+    "#89574d",
+    "#704239",
+    "#58352d",
+    "#442b29",
+    "#2d1e1f",
   ].map((hex, i) => [`Skin tone ${i + 1}`, hex]),
   shade: [
     ["Black", "#151217"],
@@ -41,17 +82,14 @@ export const swatches = {
     ["Violet", "#7246a0"],
     ["Cobalt", "#284c99"],
     ["Teal", "#227575"],
+    ["Mint", "#6abea2"],
+    ["Forest", "#255438"],
+    ["Tangerine", "#db6926"],
+    ["Scarlet", "#be2028"],
+    ["Lilac", "#b09bd5"],
+    ["Sky", "#74b2da"],
   ],
-  iris: [
-    ["Dark brown", "#503022"],
-    ["Amber", "#a76a31"],
-    ["Hazel", "#8b772e"],
-    ["Green", "#568258"],
-    ["Sea glass", "#509895"],
-    ["Blue", "#4279aa"],
-    ["Grey", "#889399"],
-    ["Violet", "#9175bb"],
-  ],
+  iris,
   lipColour: [
     ["Natural", null],
     ["Nude rose", "#b86d63"],
@@ -59,6 +97,10 @@ export const swatches = {
     ["Crimson", "#ab1e30"],
     ["Berry", "#742344"],
     ["Dark plum", "#381932"],
+    ["Mauve", "#a45873"],
+    ["Fuchsia", "#c82c78"],
+    ["Cocoa", "#6e3730"],
+    ["Onyx", "#231e26"],
   ],
   fabric: [
     ["Original", null],
@@ -71,6 +113,16 @@ export const swatches = {
     ["Wine", "#842739"],
     ["Pine", "#1f635a"],
     ["Ivory", "#d7d0bf"],
+    ["Ink", "#16191f"],
+    ["Navy", "#1d2e51"],
+    ["Royal blue", "#244ca4"],
+    ["Sky", "#69a5c7"],
+    ["Seafoam", "#58a698"],
+    ["Fern", "#568453"],
+    ["Saffron", "#d97827"],
+    ["Scarlet", "#ae2332"],
+    ["Rose", "#ce8298"],
+    ["Lilac", "#927cb1"],
   ],
   pants: [
     ["Original", null],
@@ -79,19 +131,83 @@ export const swatches = {
     ["Indigo", "#2c3f68"],
     ["Washed blue", "#708299"],
     ["Khaki", "#665e44"],
+    ["White", "#d6d4cc"],
+    ["Slate", "#4b515a"],
+    ["Moss", "#414d33"],
+    ["Oxblood", "#652736"],
   ],
   shoes: [
     ["Original", null],
     ["Black", "#27262a"],
     ["White", "#f4efe4"],
     ["Brick", "#8c3830"],
+    ["Tan", "#ae8259"],
+    ["Gold", "#deaa30"],
+    ["Rose", "#cb759b"],
+    ["Lilac", "#8564b4"],
+    ["Cobalt", "#305dc0"],
+    ["Jade", "#217469"],
   ],
+  tips: accents,
+  shadow: [
+    ["None", null],
+    ["Smoke", "#201d26"],
+    ["Mocha", "#663930"],
+    ["Bronze", "#aa5d32"],
+    ["Rose", "#b73d65"],
+    ["Plum", "#5a2546"],
+    ["Lilac", "#9169cb"],
+    ["Cobalt", "#1d4ba5"],
+    ["Turquoise", "#147876"],
+    ["Emerald", "#124728"],
+  ],
+  hatColour: [
+    ["Black", "#191b21"],
+    ["Cream", "#e4daca"],
+    ["Grey", "#707680"],
+    ["Navy", "#243352"],
+    ["Blue", "#2957b6"],
+    ["Pine", "#1d5b4c"],
+    ["Gold", "#edb727"],
+    ["Red", "#b32434"],
+    ["Pink", "#d082a8"],
+    ["Plum", "#623577"],
+  ],
+  metal: [
+    ["Original", null],
+    ["Silver", "#a9b4bd"],
+    ["Gold", "#ce9744"],
+    ["Rose gold", "#c78772"],
+    ["Graphite", "#26262c"],
+    ["Ruby", "#922336"],
+    ["Amethyst", "#8058a3"],
+    ["Sapphire", "#294d95"],
+    ["Emerald", "#126856"],
+    ["Pearl", "#e9dfce"],
+  ],
+  accent: accents,
+};
+const width = ["Very narrow", "Narrow", "Default", "Wide", "Very wide"];
+const size = ["Very slim", "Slim", "Default", "Full", "Very full"];
+export const standardFit = {
+  shoulders: 2,
+  chest: 2,
+  arms: 2,
+  waist: 2,
+  hips: 2,
+  legs: 2,
 };
 export const choices = {
   sex: ["Male", "Female"],
-  face: ["01", "02", "03"],
+  face: ["01", "02", "03", "04", "05", "06"],
   outfit: ["Field jacket", "Ringer tee", "Button-down", "Crew tee"],
-  build: ["Regular", "Lean", "Athletic", "Broad"],
+  build: ["Regular", "Lean", "Athletic", "Broad", "Stocky", "Tapered"],
+  shoulders: width,
+  chest: size,
+  arms: size,
+  waist: width,
+  hips: width,
+  legs: size,
   shape: ["Natural", "Oval", "Round", "Square", "Diamond"],
   jaw: ["Natural", "Tapered", "Square", "Defined", "Short"],
   eyes: ["Natural", "Open", "Narrow", "Upturned", "Downturned"],
@@ -99,58 +215,222 @@ export const choices = {
   lips: ["Natural", "Wide", "Full", "Thin"],
   brow: Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0")),
   hair: cuts.map(([label]) => label),
-  beard: ["None", "Stubble", "Moustache", "Goatee", "Short beard"],
-  glasses: ["None", "Round", "Rectangular", "Tortoise", "Sunglasses"],
-  complexion: ["Clear", "Freckles", "Beauty mark"],
+  beard: [
+    "None",
+    "Stubble",
+    "Moustache",
+    "Goatee",
+    "Short beard",
+    "Chin strap",
+    "Soul patch",
+    "Sideburns",
+  ],
+  glasses: [
+    "None",
+    "Round",
+    "Rectangular",
+    "Tortoise",
+    "Sunglasses",
+    "Cat-eye",
+    "Aviators",
+    "Round shades",
+    "Octagonal",
+  ],
+  complexion: [
+    "Clear",
+    "Freckles",
+    "Beauty mark",
+    "Heavy freckles",
+    "Moles",
+    "Rosy cheeks",
+  ],
+  otherEye: ["Match", ...iris.map(([name]) => name)],
+  dye: ["Solid", "Ombré", "Split", "Streaks", "Frosted"],
+  liner: ["None", "Fine", "Winged", "Smoky", "Double wing"],
+  blush: ["None", "Peach", "Rose", "Berry", "Terracotta"],
+  ink: [
+    "None",
+    "Stars",
+    "Heart",
+    "Lightning",
+    "Racing stripes",
+    "Circuit",
+    "Crescent",
+  ],
+  scar: ["None", "Brow", "Cheek", "Nose bridge", "Lip"],
+  hat: [
+    "None",
+    "Ball cap",
+    "Backwards cap",
+    "Beanie",
+    "Bucket hat",
+    "Headphones",
+  ],
+  earrings: [
+    "None",
+    "Studs",
+    "Small hoops",
+    "Large hoops",
+    "Drops",
+    "Double hoops",
+  ],
+  piercing: [
+    "None",
+    "Nose stud",
+    "Nose ring",
+    "Septum",
+    "Snake bites",
+    "Brow bar",
+  ],
+  pattern: [
+    "Solid",
+    "Stripes",
+    "Varsity",
+    "Plaid",
+    "Argyle",
+    "Polka dots",
+    "Two-tone",
+    "Gradient",
+    "Pinstripes",
+  ],
   ...Object.fromEntries(
     Object.entries(swatches).map(([k, v]) => [k, v.map(([name]) => name)]),
   ),
 };
-const fields = Object.keys(choices);
-export const combinations = fields.reduce(
-  (n, key) => n * choices[key].length,
-  1,
-);
+
+// The order on the wire is independent of the layout of the editor and its palettes.
+const fields = [
+  "sex",
+  "face",
+  "outfit",
+  "build",
+  "shape",
+  "jaw",
+  "eyes",
+  "nose",
+  "lips",
+  "brow",
+  "hair",
+  "beard",
+  "glasses",
+  "complexion",
+  "otherEye",
+  "dye",
+  "liner",
+  "blush",
+  "ink",
+  "scar",
+  "hat",
+  "earrings",
+  "piercing",
+  "pattern",
+  "skin",
+  "shade",
+  "iris",
+  "lipColour",
+  "fabric",
+  "pants",
+  "shoes",
+  "tips",
+  "shadow",
+  "hatColour",
+  "metal",
+  "accent",
+  "shoulders",
+  "chest",
+  "arms",
+  "waist",
+  "hips",
+  "legs",
+];
 export const initial = {
-  sex: 0,
-  face: 0,
-  outfit: 0,
-  build: 0,
-  shape: 0,
-  jaw: 0,
-  eyes: 0,
-  nose: 0,
-  lips: 0,
-  brow: 0,
-  hair: 0,
-  beard: 0,
-  glasses: 0,
-  complexion: 0,
+  ...Object.fromEntries(fields.map((key) => [key, 0])),
+  ...standardFit,
   skin: 3,
   shade: 2,
-  iris: 0,
-  lipColour: 0,
-  fabric: 0,
-  pants: 0,
-  shoes: 0,
 };
 
+// These radices are the exact order and sizes of the first editor. Older
+// browsers can still see characters that only use the original options.
+const original = {
+  sex: 2,
+  face: 3,
+  outfit: 4,
+  build: 4,
+  shape: 5,
+  jaw: 5,
+  eyes: 5,
+  nose: 6,
+  lips: 4,
+  brow: 12,
+  hair: 11,
+  beard: 5,
+  glasses: 5,
+  complexion: 3,
+  skin: 10,
+  shade: 14,
+  iris: 8,
+  lipColour: 6,
+  fabric: 10,
+  pants: 6,
+  shoes: 4,
+};
+const legacy = Object.keys(original);
+export const combinations = Object.values(original).reduce((a, b) => a * b, 1);
+
+// A v2 profile uses a single base-36 digit per selector, so additions never
+// change the meaning of another field or risk rounding off a saved value.
+// Keep the field order stable. Only canonical, in-range digits are accepted.
+const prefix = "v2.";
+const alphabet = "0123456789abcdefghijklmnopqrstuvwxyz";
+export function validProfile(value) {
+  if (
+    typeof value !== "string" ||
+    value.length !== fields.length + prefix.length ||
+    !value.startsWith(prefix)
+  )
+    return false;
+  for (let i = 0; i < fields.length; i++) {
+    const n = alphabet.indexOf(value[i + prefix.length]);
+    if (n < 0 || n >= choices[fields[i]].length) return false;
+  }
+  return true;
+}
+export function profileIndex(value, key) {
+  return alphabet.indexOf(value[prefix.length + fields.indexOf(key)]);
+}
+
 export function pack(traits) {
-  let value = 0;
-  for (let i = fields.length - 1; i >= 0; i--) {
-    const key = fields[i],
-      options = choices[key].length,
-      n = traits[key];
-    if (!Number.isInteger(n) || n < 0 || n >= options)
+  let extended = false;
+  for (const key of fields) {
+    const n = traits[key];
+    if (
+      !Number.isInteger(n) ||
+      n < 0 ||
+      n >= choices[key].length ||
+      n >= alphabet.length
+    )
       throw Error("Unknown " + key);
-    value = value * options + n;
+    if (key in original ? n >= original[key] : n !== initial[key])
+      extended = true;
+  }
+  if (extended)
+    return prefix + fields.map((key) => alphabet[traits[key]]).join("");
+  let value = 0;
+  for (let i = legacy.length - 1; i >= 0; i--) {
+    const key = legacy[i];
+    value = value * original[key] + traits[key];
   }
   return value;
 }
 export function unpack(value) {
-  const result = {};
-  for (const key of fields) {
-    const count = choices[key].length;
+  if (typeof value === "string")
+    return Object.fromEntries(
+      fields.map((key, i) => [key, alphabet.indexOf(value[prefix.length + i])]),
+    );
+  const result = { ...initial };
+  for (const key of legacy) {
+    const count = original[key];
     result[key] = value % count;
     value = Math.floor(value / count);
   }
@@ -161,9 +441,10 @@ export function shuffle(traits, random = Math.random) {
   for (const key of fields)
     next[key] = Math.floor(random() * choices[key].length);
   next.sex = traits.sex;
+  Object.assign(next, standardFit);
   if (next.face === traits.face)
     next.face = (traits.face + 1) % choices.face.length;
-  // Make a useful starting point more common than a full set of accessories.
+  // Prefer a few coordinated details over a full set of accessories.
   for (const key of [
     "glasses",
     "complexion",
@@ -171,8 +452,18 @@ export function shuffle(traits, random = Math.random) {
     "beard",
     "pants",
     "shoes",
+    "dye",
+    "hat",
+    "earrings",
+    "piercing",
+    "liner",
+    "shadow",
+    "blush",
+    "pattern",
   ])
-    if (random() < 0.65) next[key] = 0;
+    if (random() < 0.64) next[key] = 0;
+  for (const key of ["otherEye", "ink", "scar"])
+    if (random() < 0.82) next[key] = 0;
   if (next.sex === 1) next.beard = 0;
   return next;
 }

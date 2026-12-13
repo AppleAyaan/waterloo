@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { appearance, customLook } from "../src/appearance.js";
-import { choices, initial, swatches } from "../src/traits.js";
+import { choices, initial, standardFit, swatches } from "../src/traits.js";
 
 const browser = await chromium.launch({
   channel: process.env.CHROME_CHANNEL || "chrome",
@@ -19,6 +19,10 @@ try {
   const sessions = [],
     errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (message) => {
+    if (/Shader Error|GL_INVALID|CONTEXT_LOST_WEBGL/.test(message.text()))
+      errors.push(message.text());
+  });
   page.on("websocket", (s) => {
     const target = new URL(s.url());
     if (target.pathname === "/session") sessions.push(target.searchParams);
@@ -26,6 +30,16 @@ try {
   const url = new URL(process.env.URL || "http://127.0.0.1:5173/");
   const room = crypto.randomUUID().replaceAll("-", "");
   url.hash = "room=" + room;
+  // Hold both resolutions of the second body until the user switches back.
+  const model = /\/(?:walker|player)-2\.glb(?:\?.*)?$/;
+  let release;
+  const delayed = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route(model, async (route) => {
+    await delayed;
+    await route.continue();
+  });
   await page.goto(url.href);
   const button = (name) => page.getByRole("button", { name, exact: true });
   const name = page.getByLabel("Display name");
@@ -50,6 +64,7 @@ try {
         ]),
       );
   const play = button("Play");
+  const compare = button("Hold to compare with original");
   await name.waitFor({ timeout: 55000 });
   assert.ok(await play.isDisabled());
   await name.fill("<bad>");
@@ -90,9 +105,26 @@ try {
         ),
     );
   assert.deepEqual(await readProfile(), initial);
+  assert.ok(await compare.isDisabled());
   assert.ok((await frame()) > 70, "empty preview");
   await button("Female").tap();
   assert.equal((await readProfile()).sex, 1);
+  await page.locator(".stage [role=status]").waitFor();
+  assert.ok(await play.isDisabled());
+  assert.equal(
+    await frame(),
+    0,
+    "the previous body is still being rendered while loading",
+  );
+  await button("Male").tap();
+  assert.ok((await frame()) > 70, "returning to the loaded body failed");
+  const arrived = page.waitForResponse(model);
+  release();
+  await arrived;
+  await page.unroute(model);
+  assert.deepEqual(await readProfile(), initial);
+  await button("Female").tap();
+  await page.locator("#start button[type=submit]:enabled").waitFor();
   await button("Randomize character").tap();
   const random = await readProfile();
   assert.equal(random.sex, 1);
@@ -118,7 +150,14 @@ try {
     const r = await play.boundingBox();
     assert.ok(r.y + r.height <= height + 1, "Play is clipped at " + width);
     if (width === 375) {
-      for (const name of ["Face", "Hair", "Outfit", "Body"]) {
+      for (const name of [
+        "Face",
+        "Hair",
+        "Details",
+        "Gear",
+        "Outfit",
+        "Body",
+      ]) {
         await tab(name).tap();
         assert.ok(
           await page
@@ -127,9 +166,27 @@ try {
           name + " options should fit at " + width,
         );
       }
+      await button("Adjust build").tap();
+      assert.ok(await button("Reset build").isDisabled());
+      assert.ok(
+        await page
+          .locator("#start .fields")
+          .evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+      );
+      await option("waist", 0);
+      await option("arms", 4);
+      await button("Reset build").tap();
+      assert.deepEqual(await readProfile(), initial);
+      await option("shoulders", 4);
+      await option("hips", 3);
+      await button("Back to body").tap();
+      await button("Next build").tap();
+      assert.deepEqual(await readProfile(), { ...initial, build: 1 });
+      await button("Previous build").tap();
+      assert.deepEqual(await readProfile(), initial);
     }
     if (width === 320) {
-      await tab("Face").tap();
+      await tab("Body").tap();
       const pane = page.locator("#start .fields");
       const { x, y, height: h } = await pane.boundingBox();
       const swipe = (type, dy) =>
@@ -141,44 +198,77 @@ try {
       await swipe("touchStart", 0);
       for (let i = 1; i <= 7; i++) await swipe("touchMove", i * 20);
       await swipe("touchEnd");
-      await page.waitForFunction(
-        () => document.querySelector("#start .fields").scrollTop > 60,
-      );
+      await page.waitForFunction(() => {
+        const el = document.querySelector("#start .fields");
+        return (
+          el.scrollTop > 0 &&
+          el.scrollTop + el.clientHeight >= el.scrollHeight - 1
+        );
+      });
       await tab("Body").tap();
     }
   }
   const expected = {
     ...initial,
     sex: 1,
-    face: 2,
-    build: 2,
+    face: 4,
+    build: 5,
+    shoulders: 3,
+    chest: 1,
+    arms: 3,
+    waist: 1,
+    hips: 3,
+    legs: 4,
     shape: 2,
-    skin: 5,
-    complexion: 1,
+    skin: 15,
+    complexion: 3,
     eyes: 3,
     iris: 4,
+    otherEye: 2,
     nose: 2,
     jaw: 3,
     lips: 2,
-    lipColour: 2,
-    hair: 5,
-    shade: 3,
+    lipColour: 7,
+    hair: 16,
+    shade: 15,
+    dye: 2,
+    tips: 8,
     brow: 4,
-    glasses: 1,
     beard: 0,
+    liner: 1,
+    shadow: 2,
+    blush: 3,
+    ink: 1,
+    scar: 1,
+    hat: 3,
+    hatColour: 6,
+    glasses: 6,
+    earrings: 3,
+    piercing: 2,
+    metal: 1,
     outfit: 0,
-    fabric: 4,
+    fabric: 14,
+    pattern: 3,
+    accent: 0,
     pants: 3,
-    shoes: 2,
+    shoes: 8,
   };
   const panels = {
     Body: ["face", "build", "shape", "skin", "complexion"],
-    Face: ["eyes", "iris", "nose", "jaw", "lips", "lipColour"],
-    Hair: ["hair", "shade", "brow", "glasses", "beard"],
-    Outfit: ["outfit", "fabric", "pants", "shoes"],
+    Build: Object.keys(standardFit),
+    Face: ["eyes", "iris", "otherEye", "nose", "jaw", "lips"],
+    Hair: ["hair", "shade", "dye", "tips", "brow", "beard"],
+    Details: ["liner", "shadow", "blush", "lipColour", "ink", "scar"],
+    Gear: ["hat", "hatColour", "glasses", "earrings", "piercing", "metal"],
+    Outfit: ["outfit", "fabric", "pattern", "accent", "pants", "shoes"],
   };
+  assert.deepEqual(
+    ["sex", ...Object.values(panels).flat()].sort(),
+    Object.keys(choices).sort(),
+  );
   for (const [label, keys] of Object.entries(panels)) {
-    await tab(label).tap();
+    if (label === "Build") await button("Adjust build").tap();
+    else await tab(label).tap();
     for (const key of keys) {
       if (swatches[key]) {
         for (const i of swatches[key].keys()) {
@@ -223,6 +313,25 @@ try {
   await button("Female").tap();
   await page.locator("#start button[type=submit]:enabled").waitFor();
   assert.ok((await frame()) > 70, "missing custom preview");
+  await compare.focus();
+  await page.keyboard.down("Space");
+  assert.equal(await compare.getAttribute("aria-pressed"), "true");
+  assert.ok(await play.isDisabled());
+  assert.ok((await frame()) > 70, "missing original while comparing");
+  await page.keyboard.up("Space");
+  assert.equal(await compare.getAttribute("aria-pressed"), "false");
+  const position = await compare.boundingBox();
+  await page.mouse.move(
+    position.x + position.width / 2,
+    position.y + position.height / 2,
+  );
+  await page.mouse.down();
+  assert.equal(await compare.getAttribute("aria-pressed"), "true");
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+  assert.equal(await compare.getAttribute("aria-pressed"), "false");
+  assert.deepEqual(await readProfile(), expected);
+  assert.ok(await play.isEnabled());
   assert.deepEqual(sessions, []);
   await play.tap();
   await page
@@ -234,8 +343,8 @@ try {
   assert.equal(sessions[0].get("room"), room);
   const look = customLook(expected);
   assert.equal(
-    await page.evaluate(() => Number(localStorage.getItem("playerLook"))),
-    look,
+    await page.evaluate(() => localStorage.getItem("playerLook")),
+    String(look),
   );
   if (await page.evaluate(() => !!window.debugGame)) {
     assert.equal(await page.evaluate(() => debugGame.p.appearance), look);
@@ -258,6 +367,13 @@ try {
   await page.locator("#start button[type=submit]:enabled").waitFor();
   assert.equal(await name.inputValue(), "Zoë Park");
   assert.deepEqual(await readProfile(), expected);
+  await button("Adjust build").tap();
+  await button("Reset build").tap();
+  assert.deepEqual(await readProfile(), { ...expected, ...standardFit });
+  await button("Reset appearance").tap();
+  assert.deepEqual(await readProfile(), expected);
+  await select("hips").press("Escape");
+  assert.ok(await button("Adjust build").isVisible());
   assert.equal(sessions.length, 1);
   // Failure to fetch the extra parts should still leave a usable creator.
   await page.route("**/portrait.glb*", (route) => route.abort("failed"), {
@@ -308,7 +424,7 @@ try {
   );
   assert.deepEqual(errors, []);
   console.log(
-    "21 appearance controls, rotation, zoom, name validation, private join, save, model fallback and retry passed",
+    `${Object.keys(choices).length} appearance controls, delayed body changes, build reset, compare, rotation, zoom, name validation, private join, save, model fallback and retry passed`,
   );
 } finally {
   await browser.close();

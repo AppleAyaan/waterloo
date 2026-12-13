@@ -1,13 +1,17 @@
 import { customLook, traitsOf, outerwear } from "./appearance.js";
-import { choices, initial, shuffle, swatches } from "./traits.js";
+import { choices, initial, shuffle, standardFit, swatches } from "./traits.js";
 import { cleanName } from "./session.js";
 import { studio } from "./studio.js";
 import "./start.css";
 
 const paths = {
+  compare:
+    "M12 2v20M8 4H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M3 12l5-5m-5 10 5-5m-3 8 3-3",
   shuffle:
     "M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3.5m4-5C15 8 16 6 18 6h3m-3-3 3 3-3 3",
   reset: "M4 10a8.5 8.5 0 1 1 .7 6M4 4v6h6",
+  adjust:
+    "M3 6h4m4 0h10M3 12h10m4 0h4M3 18h5m4 0h9M7 4h4v4H7zM13 10h4v4h-4zM8 16h4v4H8z",
   next: "m9 5 7 7-7 7",
   prev: "m15 5-7 7 7 7",
   arrow: "M3 12h18m-7-7 7 7-7 7",
@@ -19,6 +23,9 @@ const paths = {
   body: "M15.5 6a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M5 21l-1-5c0-2 3-3.5 6-4h4c3 .5 6 2 6 4l-1 5M8 17v4m8-4v4",
   face: "M7 3H3v4m14-4h4v4M3 17v4h4m14-4v4h-4M8 10v1m8-1v1M9 15q3 3 6 0",
   hair: "M10 18a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0m11 0a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M9 15.5 20 3M4 3l11 12.5",
+  details:
+    "M10 3c1 6 2 8 8 9-6 1-7 3-8 9-1-6-2-8-8-9 6-1 7-3 8-9Zm9 0v5m-2.5-2.5h5M19 17v4m-2-2h4",
+  gear: "M10 14a4.25 4.25 0 1 1-8.5 0 4.25 4.25 0 1 1 8.5 0Zm12.5 0a4.25 4.25 0 1 1-8.5 0 4.25 4.25 0 1 1 8.5 0ZM10 14q2-2 4 0M2 12l3-7h2m15 7-3-7h-2",
   outfit: "m8 3-6 3 2 6 3-1v10h10V11l3 1 2-6-6-3a4 4 0 0 1-8 0",
 };
 const icon = (name) =>
@@ -27,32 +34,56 @@ const action = (id, label, symbol = id) =>
   `<button type="button" data-action="${id}" title="${label}" aria-label="${label}">${icon(symbol)}</button>`;
 const sections = [
   ["Body", 1, ["sex", "build", "face", "shape", "skin", "complexion"]],
-  ["Face", 2, ["eyes", "iris", "nose", "jaw", "lips", "lipColour"]],
-  ["Hair", 2, ["hair", "shade", "brow", "beard", "glasses"]],
-  ["Outfit", 0, ["outfit", "fabric", "pants", "shoes"]],
+  ["Face", 2, ["eyes", "iris", "otherEye", "nose", "jaw", "lips"]],
+  ["Hair", 2, ["hair", "shade", "dye", "tips", "brow", "beard"]],
+  ["Details", 2, ["liner", "shadow", "blush", "lipColour", "ink", "scar"]],
+  ["Gear", 2, ["hat", "hatColour", "glasses", "earrings", "piercing", "metal"]],
+  ["Outfit", 0, ["outfit", "fabric", "pattern", "accent", "pants", "shoes"]],
 ];
 const labels = {
   build: "Build",
+  shoulders: "Shoulders",
+  chest: "Chest",
+  arms: "Arms",
+  waist: "Waist",
+  hips: "Hips",
+  legs: "Legs",
   face: "Face preset",
   shape: "Face shape",
   skin: "Skin tone",
   complexion: "Complexion",
   eyes: "Eye shape",
   iris: "Eye colour",
+  otherEye: "Right eye",
   nose: "Nose",
   jaw: "Jaw",
   lips: "Lips",
   lipColour: "Lip colour",
   hair: "Hairstyle",
   shade: "Hair colour",
+  dye: "Dye style",
+  tips: "Second colour",
   brow: "Eyebrows",
   beard: "Facial hair",
+  liner: "Eyeliner",
+  shadow: "Eye shadow",
+  blush: "Blush",
+  ink: "Face art",
+  scar: "Scar",
+  hat: "Headwear",
+  hatColour: "Headwear colour",
   glasses: "Eyewear",
+  earrings: "Earrings",
+  piercing: "Piercing",
+  metal: "Accessory colour",
   outfit: "Outfit",
   fabric: "Top colour",
-  pants: "Trouser colour",
-  shoes: "Shoe colour",
+  pattern: "Pattern",
+  accent: "Pattern colour",
+  pants: "Trousers",
+  shoes: "Shoes",
 };
+const buildFields = Object.keys(standardFit);
 
 function field(key) {
   const label = labels[key],
@@ -61,18 +92,22 @@ function field(key) {
     return `<div class="trait sex" role="group" aria-label="Sex"><span>Sex</span>
     <div>${list.map((name, i) => `<button type="button" data-trait="sex" data-index="${i}">${name}</button>`).join("")}</div></div>`;
   if (swatches[key]) {
-    const cols = list.length > 10 ? 7 : list.length;
+    const cols = Math.min(10, list.length);
     const showNames = key !== "skin";
     const output = showNames ? `<output id="${key}-name"></output>` : "";
     const buttons = swatches[key].map(([name, hex], i) => {
       const title = showNames ? ` title="${name}"` : "";
       return `<button type="button" data-trait="${key}" data-index="${i}" aria-label="${name}"${title} style="--tone:${hex || "var(--original)"}">${icon("check")}</button>`;
     });
-    return `<div class="colour" role="group" aria-label="${label}"><div>${label}${output}</div>
+    return `<div class="colour" data-field="${key}" role="group" aria-label="${label}"><div>${label}${output}</div>
     <div class="samples" style="--cols:${cols}">${buttons.join("")}</div></div>`;
   }
+  const edit =
+    key === "build"
+      ? `<button type="button" data-action="adjust" aria-label="Adjust build" aria-controls="fit" title="Adjust build">${icon("adjust")}<span>Edit</span></button>`
+      : "";
   return `<div class="trait">
-   <label for="${key}">${label}</label>
+   <span><label for="${key}">${label}</label>${edit}</span>
    <div class="stepper">
      ${action("prev", "Previous " + label.toLowerCase())}
      <select id="${key}">${list.map((name, i) => `<option value="${i}">${name}</option>`).join("")}</select>
@@ -81,13 +116,29 @@ function field(key) {
  </div>`;
 }
 
+function panel([name, , fields], i) {
+  const fit =
+    i === 0
+      ? `
+    <div id="fit" role="group" aria-label="Body proportions" hidden>
+      <div class="fit-controls">
+        <button type="button" data-action="back" aria-label="Back to body">${icon("prev")}Body</button>
+        <strong></strong>
+        <button type="button" data-action="clear">${icon("reset")}Reset build</button>
+      </div>
+      ${buildFields.map(field).join("")}
+    </div>`
+      : "";
+  return `<div class="trait-page" data-section="${name.toLowerCase()}" role="tabpanel" id="page-${i}" aria-labelledby="tab-${i}" hidden>${fields.map(field).join("")}${fit}</div>`;
+}
+
 export function startScreen({ name, look }, game, done) {
   const form = document.createElement("form");
   form.id = "start";
   form.innerHTML = `
    <div class="stage">
      <div class="word">University of Waterloo</div>
-     <div class="tools">${action("reset", "Reset appearance")}${action("shuffle", "Randomize character")}</div>
+     <div class="tools">${action("compare", "Hold to compare with original")}${action("reset", "Reset appearance")}${action("shuffle", "Randomize character")}</div>
      <div class="turntable">
        ${action("left", "Rotate left")}${action("right", "Rotate right")}
        <i></i>${action("wider", "Zoom out")}${action("closer", "Zoom in")}
@@ -103,7 +154,7 @@ export function startScreen({ name, look }, game, done) {
       )
       .join("")}</div>
     <div class="fields">
-      ${sections.map(([, , fields], i) => `<div class="trait-page" role="tabpanel" id="page-${i}" aria-labelledby="tab-${i}" hidden>${fields.map(field).join("")}</div>`).join("")}
+      ${sections.map(panel).join("")}
     </div>
     <div class="join">
       <div class="pack" hidden>Some character options couldn’t load. <button type="button">Retry</button></div>
@@ -124,11 +175,18 @@ export function startScreen({ name, look }, game, done) {
     warning = find(".pack");
   const tabs = all("[role=tab]"),
     panels = all("[role=tabpanel]");
+  const tool = (id) => find('[data-action="' + id + '"]');
+  const fit = find("#fit");
+  const compare = tool("compare"),
+    word = find(".word"),
+    title = word.textContent;
   const preview = studio(game, stage);
   const original = traitsOf(look);
+  const before = customLook(original);
   const startingLook = look === customLook(initial);
   const edited = new Set();
   let current = { ...original },
+    comparing = false,
     wait = 0,
     level = 1;
   input.value = name;
@@ -151,6 +209,7 @@ export function startScreen({ name, look }, game, done) {
     try {
       await game.cast.retryPortrait();
       availableFields();
+      update();
     } catch {
       b.textContent = "Try again";
     } finally {
@@ -164,40 +223,89 @@ export function startScreen({ name, look }, game, done) {
       invalid && input.value
         ? "Use letters, numbers, spaces or . _ ' -"
         : "Visible to other players";
-    play.disabled = invalid || !loading.hidden;
+    compare.disabled = !loading.hidden || look === before;
+    play.disabled = invalid || !loading.hidden || comparing;
   }
+  // Preview the saved settings on the same rig, at the current turn and
+  // zoom. Comparing never changes the controls or what Play will save.
+  function compareOriginal(active) {
+    if (active && (compare.disabled || !game.cast.available(before))) return;
+    comparing = active;
+    compare.setAttribute("aria-pressed", active);
+    word.textContent = active ? "Original" : title;
+    word.classList.toggle("comparing", active);
+    validate();
+  }
+  compare.onpointerdown = (e) => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    compare.setPointerCapture(e.pointerId);
+    compareOriginal(true);
+  };
+  const endComparison = () => {
+    if (comparing) compareOriginal(false);
+  };
+  compare.onlostpointercapture = compare.onblur = endComparison;
+  window.addEventListener("blur", endComparison);
+  compare.onkeydown = compare.onkeyup = (e) => {
+    if (e.key !== " " && e.key !== "Enter") return;
+    e.preventDefault();
+    compareOriginal(e.type === "keydown");
+  };
   function update() {
     look = customLook(current);
+    const adjusted = buildFields.some(
+      (key) => current[key] !== standardFit[key],
+    );
+    find("#fit strong").textContent = choices.build[current.build];
+    tool("clear").disabled = !adjusted;
+    tool("adjust").classList.toggle("adjusted", adjusted);
+    tool("adjust").querySelector("span").textContent = adjusted
+      ? "Edited"
+      : "Edit";
     for (const el of all("select")) el.selectedIndex = current[el.id];
     for (const el of all("[data-trait]"))
       el.setAttribute(
         "aria-pressed",
         Number(el.dataset.index) === current[el.dataset.trait],
       );
+    const colours = {
+      fabric: outerwear[current.outfit].colour,
+      pants: "#38425a",
+      shoes: "#d5d1c2",
+      lipColour: "#b1766a",
+      metal: "#95989b",
+    };
     for (const [key, palette] of Object.entries(swatches)) {
       const value = current[key];
       const output = find("#" + key + "-name");
       if (output) output.textContent = palette[value][0];
-      const colours = {
-        fabric: outerwear[current.outfit].colour,
-        pants: "#38425a",
-        shoes: "#d5d1c2",
-        lipColour: "#b1766a",
-      };
       find('[data-trait="' + key + '"]').style.setProperty(
         "--original",
         colours[key] ?? "transparent",
       );
     }
+    if (game.cast.detailed) {
+      const { hair, dye, hat, glasses, earrings, piercing, pattern } = current;
+      find("#dye").closest(".trait").hidden = hair === 10;
+      for (const [key, needed] of Object.entries({
+        tips: hair !== 10 && dye,
+        hatColour: hat,
+        metal: glasses || earrings || piercing,
+        accent: pattern,
+      }))
+        find('[data-field="' + key + '"]').hidden = !needed;
+    }
     loading.hidden = game.cast.available(look);
     wait = 0;
     loading.textContent = "Loading character…";
-    validate();
+    compareOriginal(false);
   }
   for (const el of all("[data-trait]")) {
     el.onclick = () => {
       const { trait, index } = el.dataset;
       current[trait] = Number(index);
+      if (trait === "fabric" || trait === "accent") zoom(1);
+      if (trait === "pants" || trait === "shoes") zoom(0);
       // Only apply starter styles on a new profile. Keep an explicitly
       // chosen cut or brow when switching between bodies.
       if (trait === "sex" && startingLook) {
@@ -213,7 +321,12 @@ export function startScreen({ name, look }, game, done) {
       edited.add(select.id);
       current[select.id] =
         (select.selectedIndex + select.length + step) % select.length;
-      if (select.id === "build") zoom(0);
+      if (select.id === "build") {
+        Object.assign(current, standardFit);
+        zoom(0, true);
+      }
+      if (select.id === "pattern") zoom(1);
+      if (select.id === "outfit") zoom(0);
       if (["face", "shape", "complexion"].includes(select.id)) zoom(2);
       update();
     };
@@ -221,20 +334,44 @@ export function startScreen({ name, look }, game, done) {
     select.previousElementSibling.onclick = () => change(-1);
     select.nextElementSibling.onclick = () => change(1);
   }
-  const tool = (id) => find('[data-action="' + id + '"]');
-  function zoom(target) {
+  function editFit(open) {
+    fit.hidden = !open;
+    panels[0].classList.toggle("editing", open);
+    find(".fields").scrollTop = 0;
+  }
+  tool("adjust").onclick = () => {
+    editFit(true);
+    zoom(0, true);
+    tool("back").focus({ preventScroll: true });
+  };
+  tool("back").onclick = () => {
+    editFit(false);
+    tool("adjust").focus({ preventScroll: true });
+  };
+  tool("clear").onclick = () => {
+    Object.assign(current, standardFit);
+    update();
+  };
+  fit.onkeydown = (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      tool("back").click();
+    }
+  };
+  function zoom(target, instant = false) {
     level = Math.max(0, Math.min(2, target));
-    preview.zoom(level);
+    preview.zoom(level, instant);
     tool("wider").disabled = level === 0;
     tool("closer").disabled = level === 2;
   }
   function show(index) {
+    editFit(false);
     tabs.forEach((tab, i) => {
       tab.setAttribute("aria-selected", i === index);
       tab.tabIndex = i === index ? 0 : -1;
       panels[i].hidden = i !== index;
     });
-    find(".fields").scrollTop = 0;
     zoom(sections[index][1]);
   }
   tabs.forEach((tab, i) => {
@@ -290,6 +427,7 @@ export function startScreen({ name, look }, game, done) {
     e.preventDefault();
     const chosen = cleanName(input.value);
     if (!chosen || play.disabled) return;
+    window.removeEventListener("blur", endComparison);
     game.avatar.detail(0, look);
     preview.dispose();
     form.remove();
@@ -312,6 +450,6 @@ export function startScreen({ name, look }, game, done) {
           loading.textContent = "Still loading. Try a different outfit or sex.";
       }
     }
-    preview.draw(dt, look);
+    preview.draw(comparing ? 0 : dt, comparing ? before : look, loading.hidden);
   };
 }
