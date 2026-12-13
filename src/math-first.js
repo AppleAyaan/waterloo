@@ -1,3 +1,4 @@
+import { firstClassFinishes, firstClasses } from "./mc-first-classes";
 import {
   officeCeiling,
   corridorTile,
@@ -54,7 +55,7 @@ export function firstFloor(b, walls) {
     box(l, r, n, s, f - 0.06, top, material);
     box(l - 0.015, r + 0.015, n - 0.015, s + 0.015, f, f + 0.115, hw);
   }
-  const floor = (l, r, n, s, y = f, m = corridorTile()) =>
+  const floor = (l, r, n, s, y = f, m = corridorTile(), holes) =>
     b.floor(
       [
         [l, n],
@@ -64,6 +65,7 @@ export function firstFloor(b, walls) {
       ],
       y,
       m,
+      holes,
     );
   function light(x, z, a = 0) {
     b.box(x, 2.258, z, 1.811, 0.112, 0.337, 0x78746b, a);
@@ -72,7 +74,15 @@ export function firstFloor(b, walls) {
   // Corridor at the front of the building, 1103 and 1095 return
   // to opposite ends of 1108. Keep a short lobby outside 1091.
   // 1103 narrows to a pair of brown doors before the drop to C2.
-  floor(35.793, 82.589, -141.814, -74.129);
+  floor(
+    35.793,
+    82.589,
+    -141.814,
+    -74.129,
+    f,
+    corridorTile(),
+    firstClassFinishes,
+  );
   floor(82.589, 83.68, -141.814, -85.719);
   floor(82.589, 83.68, -83.595, -74.129);
   floor(39.478, 46.52, -74.131, -71.168);
@@ -104,8 +114,14 @@ export function firstFloor(b, walls) {
   block(35.768, 38.91, -135.489, -82.621, 2.453, panel, "e");
   block(35.709, 35.886, -82.714, -80.338);
   block(41.434, 79.545, -133.647, -128.549, 2.453, panel, "ns");
-  block(41.434, 79.545, -125.97, -106.872, 2.453, panel, "wns");
-  block(41.434, 79.538, -104.316, -79.621, 2.453, panel, "wens");
+  // Stop the cores on the blind side of 1056 and 1085. Their open
+  // corridor ends have full-depth jamb returns in firstClasses().
+  block(54.361, 79.545, -125.97, -106.872, 2.453, panel, "ns");
+  block(41.434, 54.361, -115.555, -106.872, 2.453, panel, "ws");
+  block(41.434, 79.538, -104.316, -92.936, 2.453, panel, "wen");
+  block(41.434, 54.478, -92.936, -79.621, 2.453, panel, "ws");
+  block(72.667, 79.538, -92.936, -79.621, 2.453, panel, "es");
+  firstClasses(b, g);
   block(82.141, 84.257, -135.489, -85.719, 2.453, panel, "w");
   block(82.141, 84.257, -83.595, -74.152, 2.453, panel, "w");
   box(82.125, 82.324, -85.719, -83.595, f + 2.558, 2.449, panel);
@@ -116,9 +132,12 @@ export function firstFloor(b, walls) {
   box(76.266, 76.43, -106.872, -104.316, f + 2.459, 2.446, panel);
   block(39.286, 39.523, -79.84, -71.13);
   block(39.523, 42.766, -71.285, -71.096, 2.453, panel, "n");
-  block(46.462, 61.445, -74.191, -65.219, 2.44, panel, "n");
-  block(46.75, 61.445, -65.219, -58.851, 2.421);
-  block(65.451, 82.14, -74.191, -58.851, 2.44);
+  // Keep the 1088 return up to the rear aisle. Beneath the two
+  // descending lecture halls the full-height blocks would emerge
+  // through the platforms and close both lower vestibule doors.
+  block(46.462, 61.445, -74.191, -69.821, 2.44, panel, "n");
+  block(46.462, 46.757, -69.821, -65.219, 2.417);
+  block(65.451, 82.14, -74.191, -69.821, 2.44);
   officeFronts(b, firstOffices, f, 2.327);
   for (const z of [
     -134.568, -127.459, -121.811, -116.164, -110.515, -104.867, -99.219,
@@ -181,8 +200,8 @@ export function firstFloor(b, walls) {
   box(63.425, 63.517, -74.188, -68.384, f - 0.033, 2.514, panel);
   g.add([63.459, -74.172], [65.499, -74.172]);
   g.add([63.452, -74.27], [63.452, -68.375]);
-  g.add([61.421, -74.151], [61.421, -58.503]);
-  g.add([65.452, -74.151], [65.452, -58.503]);
+  g.add([61.421, -74.151], [61.421, -62.408]);
+  g.add([65.452, -74.151], [65.452, -62.373]);
   main.add([61.422, -74.151], [61.422, -62.531]);
   main.add([65.459, -74.151], [65.459, -62.531]);
   walls.between(-1.744, 3.211).add([63.433, -62.436], [63.433, -70.273], 0.055);

@@ -3,11 +3,12 @@ import { couttsSeatNear } from "./coutts-floor.js";
 import { e2SeatNear } from "./e2-floor.js";
 import { arenaSeatNear } from "./pac-court-floor.js";
 import { poolSeatNear } from "./pac-pool-floor.js";
+import { scienceSeatNear } from "./science-seats.js";
+import { mcSeatNear } from "./mc-classrooms.js";
+import { davisSeatNear } from "./davis-seats.js";
 import { delta } from "./motion.js";
+import { lerp, smoothstep } from "./ease.js";
 
-function blend(f) {
-  return f <= 0 ? 0 : f >= 1 ? 1 : f * f * (3 - 2 * f);
-}
 export function seatNear(p) {
   if (
     p.indoor ||
@@ -26,6 +27,9 @@ export function seatNear(p) {
     pavilionSeatNear(p.x, p.z, p.y) ??
     arenaSeatNear(p.x, p.z, p.y) ??
     poolSeatNear(p.x, p.z, p.y) ??
+    scienceSeatNear(p.x, p.z, p.y) ??
+    mcSeatNear(p.x, p.z, p.y) ??
+    davisSeatNear(p.x, p.z, p.y) ??
     couttsSeatNear(p.x, p.z, p.y) ??
     e2SeatNear(p.x, p.z, p.y)
   );
@@ -67,13 +71,14 @@ export function advanceSeat(p, dt, input) {
     1,
     Math.max(0, seat.t + dt * (leaving ? -1.54 : 1.16)),
   ));
-  const slide = blend((phase - 0.123) / 0.733);
+  const slide = smoothstep((phase - 0.123) / 0.733);
   p.time += dt;
-  p.x = origin[0] + (target.x - origin[0]) * slide;
-  p.z = origin[1] + (target.z - origin[1]) * slide;
-  p.angle = seat.angle + delta(seat.angle, target.angle) * blend(phase / 0.673);
-  p.seatBlend = blend((phase - 0.37) / 0.63);
-  p.y = origin[2] + (target.y - origin[2]) * p.seatBlend;
+  p.x = lerp(origin[0], target.x, slide);
+  p.z = lerp(origin[1], target.z, slide);
+  p.angle =
+    seat.angle + delta(seat.angle, target.angle) * smoothstep(phase / 0.673);
+  p.seatBlend = smoothstep((phase - 0.37) / 0.63);
+  p.y = lerp(origin[2], target.y, p.seatBlend);
   if (phase === 0 && leaving) p.seated = null;
 }
 

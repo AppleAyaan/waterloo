@@ -1,4 +1,5 @@
 import { beginReach, contactTime, tapPhase } from "./ion-fare.js";
+import { smoothstep } from "./ease.js";
 
 // Coordinate the register, the in-world sales point and map arrival.
 // Negative Z faces the public concourse. The pick-up surface and small
@@ -125,10 +126,7 @@ export function coffeeTill(store) {
 // Grip point relative to the grounded player's feet. During contact the
 // hand and the prop use this exact same curve. Lift clear of the stone,
 // lead with the elbow, bring lid (or straw) to the lips and lower it.
-const blend = (a, b, t) => {
-  const x = Math.min(1, Math.max(0, (t - a) / (b - a)));
-  return x * x * (3 - 2 * x);
-};
+const blend = (a, b, t) => smoothstep((t - a) / (b - a));
 export function holdOrder(time, target) {
   const lift = blend(contactTime, 0.924, time);
   const sip = target.drink

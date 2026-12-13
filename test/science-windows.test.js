@@ -71,11 +71,14 @@ test("STC commons, clerestories and both sides of the Needles Hall link", () => 
 });
 
 test("Biology 2 has windows above Ring Road and the Quantum Nano Centre bridge", () => {
-  for (const z of [27.21, 27.77, 28.881, 29.357]) {
+  for (const z of [26.574, 27.086, 27.694, 28.214]) {
     for (const y of [5.68, 9.64]) view("B2", -25.78, y, z, -29, z);
   }
   for (const x of [37.501, 38.087, 38.648])
-    view("B2", x, 9.56, 22.076, x, 18.43);
+    view("B2", x, 1.674, 19.408, x, 16.24);
+  for (const y of [1.67, 5.615, 9.58])
+    for (const z of [31.594, 33.089, 34.586])
+      view("B2", 36.011, y, z, 37.588, z);
   for (const side of [34.1, 42.1])
     view("B2", 38.127, 5.717, 13.283, side, 13.283);
 });

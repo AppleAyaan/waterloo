@@ -8,10 +8,32 @@ import {
 } from "../src/campus-seat.js";
 import { Player, Walls } from "../src/motion.js";
 import { gatheringGrounds } from "../src/gathering.js";
+import { davisSeats } from "../src/davis-seats.js";
+import { classrooms, roomSeats } from "../src/mc-classrooms.js";
 
 const walls = new Walls();
 gatheringGrounds({ walls, contact() {} }, { trees: [] });
 const still = { x: 0, y: 0 };
+
+test("MC and Davis aisle seats can be used through the campus interaction", () => {
+  const p = new Player();
+  const mc = classrooms.flatMap(roomSeats).filter((s) => s.approach);
+  assert.ok(mc.length && davisSeats.length);
+  for (const seat of [...mc, ...davisSeats]) {
+    const [x, z, y] = seat.approach;
+    p.place(x, z, seat.angle + Math.PI, y);
+    assert.ok(takeSeat(p), seat.id);
+    assert.equal(p.seated.target.id, seat.id);
+    for (let i = 0; i < 55; i++) advanceSeat(p, 1 / 60, still);
+    assert.equal(p.seatBlend, 1);
+    assert.ok(Math.abs(p.y - seat.y) < 1e-8, seat.id);
+    // Ordinary movement should stand the player back in the same aisle.
+    for (let i = 0; i < 48 && p.seated; i++)
+      advanceSeat(p, 1 / 60, { x: 0, y: 1 });
+    assert.equal(p.seated, null);
+    assert.deepEqual([p.x, p.z, p.y], seat.approach);
+  }
+});
 
 test("Both curved benches at each of the four tables return to a clear approach", () => {
   const p = new Player();

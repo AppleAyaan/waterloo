@@ -127,6 +127,15 @@ export function garage(world, material, mobile = false) {
     });
     active.add(car);
   }
+  // Getting in or out runs as a timed entry on the car, only for cars with
+  // a cut door. A local driver getting in starts from a world position that
+  // is moved into the cabin frame at the first sync. The length, which
+  // includes that walk, is known from then on.
+  function begin(car, mode, fields) {
+    if (!car.mesh.door) return false;
+    car.entry = { mode, t: 0, ...fields };
+    return true;
+  }
   // Pose the driver through an entry or exit: their root is held in the
   // car's frame, the door swings and one hand can follow a door point.
   function choreograph(car, p) {
@@ -187,6 +196,8 @@ export function garage(world, material, mobile = false) {
       p.stride =
         (p.stride + (dt * p.gaitSpeed) / Player.strideLength(p.gaitSpeed)) % 1;
     if (entry.length === undefined || entry.t < entry.length) return;
+    // In ends seated. Out ends on foot beside the door, or for a remote
+    // driver holds there until their next packet parks the car.
     if (entry.mode === "in") car.entry = null;
     else if (entry.remote) entry.t = entry.length;
     else {
@@ -262,7 +273,7 @@ export function garage(world, material, mobile = false) {
       return false;
     const start = { x: p.x, z: p.z, angle: p.angle };
     take(car, p);
-    if (car.mesh.door) car.entry = { mode: "in", t: 0, start };
+    begin(car, "in", { start });
     follow(p, car);
     // The sitting pose has its own continuous blend. Older rooms only
     // know the base on-foot and scooter cycles and reject unknown codes.
@@ -275,10 +286,7 @@ export function garage(world, material, mobile = false) {
     if (p.car.entry && !travel) return false;
     if (!travel && p.speed > 0.45) return false;
     const end = !travel && p.car.mesh.door && exitSpot(p.car);
-    if (end) {
-      p.car.entry = { mode: "out", t: 0, end };
-      return true;
-    }
+    if (end) return begin(p.car, "out", { end });
     const spot = alight(p.car, walls);
     if (!spot && !travel) return false;
     park(p.car);
@@ -299,11 +307,10 @@ export function garage(world, material, mobile = false) {
     if (!car || (car.driver && car.driver !== p)) return false;
     if (!car.driver) {
       take(car, p);
-      if (flags & 4 && car.mesh.door)
-        car.entry = { mode: "in", t: 0, remote: true };
+      if (flags & 4) begin(car, "in", { remote: true });
     }
-    if (flags & 8 && car.entry?.mode !== "out" && car.mesh.door)
-      car.entry = { mode: "out", t: 0, remote: true };
+    if (flags & 8 && car.entry?.mode !== "out")
+      begin(car, "out", { remote: true });
     const now = performance.now();
     advance(car, Math.min(0.1, (now - (car.clock ?? now)) / 1000));
     car.clock = now;

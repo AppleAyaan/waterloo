@@ -4,7 +4,7 @@ import { test } from "node:test";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { createCar } from "../src/car-model.js";
+import { carFinish, createCar } from "../src/car-model.js";
 import { doorOutlines } from "../src/car-door.js";
 import { maxSteer, seatLayout, steeringRotation } from "../src/car-layout.js";
 
@@ -250,3 +250,12 @@ for (const [name, length, nearLimit, farLimit] of [
     },
   );
 }
+
+test("body paint shows the car's own colour, not a baked livery", () => {
+  const source = new T.MeshStandardMaterial({ map: new T.Texture() });
+  source.name = "paint_body";
+  const mat = carFinish(source, 0xc7cfce);
+  assert.equal(mat.map, null);
+  assert.equal(mat.color.getHex(), 0xc7cfce);
+  assert.ok(source.map);
+});

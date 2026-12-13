@@ -1,3 +1,5 @@
+import { biologyOneSigns } from "./biology-one";
+import { biologySigns } from "./biology-two";
 import { scienceCourt } from "./science-court";
 import { commons } from "./science-commons";
 import { lecture } from "./lecture";
@@ -14,7 +16,6 @@ import {
   well,
   stcOutline,
   nhBridge,
-  quantumBridge,
 } from "./science-floor.js";
 import { outlets } from "./directory";
 
@@ -95,20 +96,24 @@ export function science(b, data) {
   }
   for (const deck of atriumDecks) f(...deck);
   tile(nhBridge, h);
-  tile(quantumBridge, m);
-  for (const y of [g, m, h]) {
-    f(-28.203, 26.703, 36.19, 30.223, y);
-    f(36.19, 19.66, 39.994, 43.045, y);
-    f(39.994, 37.27, 48.43, 40.987, y);
+  biologySigns(b);
+  biologyOneSigns(b);
+  // B2's original south exterior is now sheltered inside the atrium.
+  f(-24.02, 40.05, 50.357, 43.045, g);
+  b.box(13.168, 11.846, 41.498, 74.362, 0.456, 2.997, white);
+  b.box(-24.026, 5.879, 41.529, 0.189, 11.842, 3.061, white);
+  for (const y of [m, h]) {
+    f(30.172, 40.05, 42.413, 43.041, y);
+    b.box(36.293, y - 0.173, 41.542, 12.241, 0.319, 2.989, white);
+    rail(b, [30.172, 40.119], [30.172, 43.159], y);
+    rail(b, [42.413, 40.119], [42.413, 43.179], y);
   }
-  // Horizontal lines in the recessed doorway and dim under-stair soffit
-  // are visible from the lower gallery.
-  b.box(36.238, 2.01, 18.279, 0.231, 4.02, 3.118, 0xa5846b);
+  rail(b, [20.031, 43.068], [30.172, 43.068], h);
   for (const z of [44.81, 48.96])
     b.box(-25.948, g + 0.003, z, 0.117, 0.012, 0.127, silver);
   b.floor(rect(-28.107, 44.06, -24.09, 49.772), g + 0.01, t.broadloom);
   b.floor(rect(41.31, 90.967, 47.61, 94.146), g + 0.01, t.broadloom);
-  b.sign(-27.634, 2.851, 28.386, 2.089, 0.315, -PI / 2, "BIOLOGY 2");
+
   // The two entrance plaques sit outboard of the transom mullions.
   b.box(-28.375, 2.879, 46.92, 0.065, 0.368, 3.912, night);
   b.sign(
@@ -122,11 +127,6 @@ export function science(b, data) {
   );
   b.box(44.571, 2.939, 94.615, 2.941, 0.279, 0.065, night);
   b.sign(44.571, 2.939, 94.653, 2.895, 0.238, 0, "SCIENCE TEACHING COMPLEX");
-  for (const y of scienceFloors.slice(1)) {
-    b.sign(38.122, y + 2.851, 43.102, 1.821, 0.327, 0, "BIOLOGY 2   ↑");
-    b.sign(38.122, y + 2.851, 42.716, 1.831, 0.327, PI, "STC   ↑");
-  }
-  b.sign(38.144, 2.85, 19.599, 1.865, 0.347, PI, "BIOLOGY 2");
   b.sign(10.367, m + 2.712, 49.513, 1.631, 0.244, PI, "STC   ·   LEVEL 2");
   b.sign(21.573, h + 2.712, 49.513, 1.631, 0.244, PI, "STC   ·   LEVEL 3");
   b.sign(33.789, 10.453, 65.583, 2.013, 0.383, PI, "Needles Hall   →");

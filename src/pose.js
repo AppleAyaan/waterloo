@@ -9,6 +9,7 @@ import { actorContacts } from "./actor-contacts.js";
 import { limeMotion } from "./lime-rider.js";
 import { gestureTiming } from "./gesture-timing.js";
 import { Player, clamp, damp, delta, groundY } from "./motion.js";
+import { smoothstep } from "./ease.js";
 
 // The mixer only writes tracks that changed since its previous sample. Restore
 // its last output before sampling, never the bind pose. Only the additive
@@ -309,10 +310,6 @@ export function studentPose(
     landDepth = 0,
     guardTime = 0,
     guard = 0;
-  const smooth = (x) => {
-    const u = clamp(x, 0, 1);
-    return u * u * (3 - 2 * u);
-  };
   function cue(name, time, weight) {
     if (weight > 0.001) want.set(name, { time, weight });
   }
@@ -352,16 +349,16 @@ export function studentPose(
       cue(
         "jump_land",
         0.06 + landTime,
-        landDepth * (1 - smooth((landTime - 0.3) / 0.5)) * (1 - walk),
+        landDepth * (1 - smoothstep((landTime - 0.3) / 0.5)) * (1 - walk),
       );
     const make = gestureMoves[p.action];
     let amount = 0;
     if (p.action === "shove") {
       const time = p.actionTime,
         reach = t.shove.contact;
-      const release = 1 - smooth((time - reach - 0.1) / 0.24);
-      const thrust = smooth((time - reach * 0.4) / (reach * 0.6)) * release;
-      const wind = smooth(time / (reach * 0.4)) * (1 - thrust) * release;
+      const release = 1 - smoothstep((time - reach - 0.1) / 0.24);
+      const thrust = smoothstep((time - reach * 0.4) / (reach * 0.6)) * release;
+      const wind = smoothstep(time / (reach * 0.4)) * (1 - thrust) * release;
       cue("guard_upper", 0.87, wind);
       cue("push_upper", 0.25, thrust * 0.85);
       amount = Math.max(wind, thrust);
@@ -369,7 +366,7 @@ export function studentPose(
       const [name, keys] = make(p.actionSide);
       const duration = keys[keys.length - 2],
         time = p.actionTime;
-      amount = smooth(Math.min(time / 0.08, (duration - time) / 0.18));
+      amount = smoothstep(Math.min(time / 0.08, (duration - time) / 0.18));
       gesture(name, remap(keys, time), amount);
     }
     gesture("guard", 0.87, guard * (1 - amount));

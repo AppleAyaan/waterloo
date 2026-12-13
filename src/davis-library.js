@@ -1,3 +1,4 @@
+import { seminarRoom } from "./davis-seminar";
 import { studyBooths } from "./davis-booths";
 import { readingWindows } from "./davis-reading";
 import { libraryChair } from "./davis-study-areas";
@@ -332,12 +333,16 @@ function readers(b) {
           chair(198.736 + k * 1.105, z + stride * 0.5, (k * PI) / 2);
     }
     for (let x of [195.247, 201.874]) {
-      b.box(x, 0.81, (l + r) * 0.5, 0.771, 0.092, r - l, 0xca833f);
-      b.walls.rect(x, (l + r) * 0.5, 1.16, r - l, false);
-      for (let j = 0; j < count; j++)
+      // Stop the western carrel before the 1826B doorway.
+      const short = x < 198 && l === -51.82;
+      const end = short ? -47.978 : r;
+      const places = count - Number(short);
+      b.box(x, 0.81, (l + end) * 0.5, 0.771, 0.092, end - l, 0xca833f);
+      b.walls.rect(x, (l + end) * 0.5, 1.16, end - l, false);
+      for (let j = 0; j < places; j++)
         chair(
           x + (x > 198 ? -0.625 : 0.625),
-          l + (j + 0.5) * stride,
+          l + ((j + 0.5) * (end - l)) / places,
           x > 198 ? -PI / 2 : PI / 2,
         );
     }
@@ -409,7 +414,7 @@ export function readingRoom(b, actions) {
     b.box((l + r) / 2, 3.92, (n + s) / 2, r - l, 0.117, s - n, 0xc4bcb1);
     for (let x = l + 1.988; x < r - 1; x += 4.22)
       for (let z = n + 2; z < s - 0.7; z += 4.1)
-        if (x < 239 || z > -95.07)
+        if ((x < 239 || z > -95.07) && !(x < 190.3 && z > -47.61))
           b.box(x, 3.845, z, 1.991, 0.058, 0.276, 0xfefaf0, 0, 0, 0, t.lit);
   }
   // Staff offices, circulation, seminar rooms and the quiet study wing.
@@ -418,7 +423,6 @@ export function readingRoom(b, actions) {
     [183.245, 187.74, -101.697, -72.87],
     [183.28, 194.06, -72.88, -63.78],
     [183.221, 194.09, -63.78, -52.68],
-    [183.251, 194.12, -52.68, -35.89],
     [204.162, 216.291, -82.768, -79.086],
     [239.38, 245.36, -90.29, -82.04],
     [245.36, 249.81, -92.206, -82.04],
@@ -437,10 +441,10 @@ export function readingRoom(b, actions) {
     w.rect((l + r) / 2, (n + s) / 2, r - l, s - n);
   }
   studyBooths(b, actions);
+  seminarRoom(b);
   for (const [x, z, id] of [
     [194.08, -85.14, "1554"],
     [194.106, -58.46, "Circulation Services"],
-    [194.136, -44.57, "Study rooms"],
   ]) {
     b.box(x, 1.363, z, 0.124, 2.583, 1.105, oak);
     b.sign(x + 0.08, 2.913, z, 0.108 * id.length + 0.356, 0.312, PI / 2, id);

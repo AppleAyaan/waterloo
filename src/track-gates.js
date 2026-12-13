@@ -20,6 +20,7 @@ import {
 import { crossingFrame } from "./track-crossings.js";
 import { displacement, halfLength, parkDwell } from "./rail.js";
 import { parkCrossings, parkHeight } from "./ion-park.js";
+import { smoothstep } from "./ease.js";
 
 const halfTurn = Math.PI;
 const beamFinish = new MeshStandardMaterial({
@@ -140,11 +141,7 @@ export function crossingTimes(site, line) {
   ];
 }
 export function armTravel(t, [first, last]) {
-  const k = Math.max(
-    0,
-    Math.min(1, (t - first + 7.5) / 4, (last + 5.2 - t) / 4),
-  );
-  return k * k * (3 - 2 * k);
+  return smoothstep(Math.min((t - first + 7.5) / 4, (last + 5.2 - t) / 4));
 }
 
 // Side and orientation vary by crossing. Seen from Ring Road, the west

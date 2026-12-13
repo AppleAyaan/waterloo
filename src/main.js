@@ -2,6 +2,7 @@ import { counterService } from "./davis-service.js";
 import { readerAt, tapCard, advanceTap } from "./ion-fare.js";
 import { lotBLocation } from "./lot-b.js";
 import { garage } from "./garage.js";
+import { roadTraffic } from "./traffic.js";
 import { actorLibrary, loadRig } from "./actor-library.js";
 import { loadMoves } from "./moves.js";
 import { savedProfile, saveProfile } from "./appearance.js";
@@ -55,6 +56,8 @@ import "./style.css";
 import { film, installGrade } from "./film";
 import { groundY } from "./motion";
 import {
+  closeIn,
+  lockOn,
   shoveNearest,
   startGesture,
   tickGesture,
@@ -114,6 +117,7 @@ let network,
   sky,
   pose,
   walkers,
+  traffic,
   flock;
 let yaw,
   pitch = 0.022,
@@ -715,6 +719,13 @@ function struck(knocked) {
   if (knocked) notify("Knocked down");
   if (!interior) walkers?.alarm(p.x, p.z, 10);
 }
+function hitByVehicle(from, speed, side) {
+  if (interior || p.ion || p.seated || p.board || p.car || p.tap || p.down)
+    return;
+  if (startGesture(p, "react", side)) network?.gesture(2 * side);
+  p.knock(from.x, from.z, 1.6 + speed * 0.45);
+  struck(p.hurt(speed > 4.5 ? 100 : 10 + speed * 8));
+}
 function hitByPedestrian(side, from) {
   if (interior || p.ion || p.seated || p.board || p.car || p.tap || p.down) return;
   if (startGesture(p, "react", side)) network?.gesture(2 * side);
@@ -745,6 +756,16 @@ function punch() {
     !startGesture(p, "punch", nextHand)
   )
     return;
+  const zone = interior?.id || "world";
+  const target = lockOn(p, [
+    ...(interior
+      ? []
+      : world.group.pedestrians.filter((n) => n.object?.visible)),
+    ...[...network.peers.values()].filter(
+      (o) => o.zone === zone && o.pose?.root.visible,
+    ),
+  ]);
+  if (target) closeIn(p, target);
   network?.gesture(nextHand);
   nextHand *= -1;
 }
@@ -1014,7 +1035,8 @@ function view(dt, now) {
   if (!interior) {
     const cam = camera.position;
     const stands = arenaHeight(cam.x, cam.z, p.y);
-    if (stands > courtLevel+.03 && p.y >= courtLevel-.21) cam.y = Math.max(cam.y, stands + 1.198);
+    if (stands > courtLevel + 0.03 && p.y >= courtLevel - 0.21)
+      cam.y = Math.max(cam.y, stands + 1.198);
     const roof = pacCeiling(cam.x, cam.z, p.y);
     if (roof !== undefined)
       camera.position.y = Math.min(camera.position.y, roof);
@@ -1275,7 +1297,7 @@ function frame(now) {
   acc += dt;
   const down = (a, b) => +(keys.has(a) || keys.has(b));
   if (stopping && !p.car && !p.board) stopping = null;
-  if (stopping && p.speed < (p.car ? 0.45 : 1.5)) stopping();
+  if (stopping) stopping();
   if (p.speed < 0.1) keys.delete("autoBrake");
   const input = {
     x: stick.x + down("KeyD", "ArrowRight") - down("KeyA", "ArrowLeft"),
@@ -1285,6 +1307,7 @@ function frame(now) {
   };
   // Evaluate the train once before stepping the passenger in its local frame.
   if (!interior) world.track(dt, p, tone, network.clock());
+  if (!interior) traffic(dt, p, network.clock(), network.peers);
   while (acc >= fixed) {
     if (!interior) {
       doors.step(p, fixed, network.peers);
@@ -1480,6 +1503,12 @@ async function init() {
     console.error("ION vehicle unavailable", error);
   });
   world.fleet = garage(world, textures.contact, mobileGraphics);
+  world.traffic = traffic = roadTraffic(world, {
+    mobile: mobileGraphics,
+    tone,
+    hit: hitByVehicle,
+    alarm: (x, z) => walkers?.alarm(x, z, 12),
+  });
   mathHall = installMath(
     world,
     () => loader.loadAsync(asset("/art/comfy-chair.glb")),
@@ -1505,7 +1534,12 @@ async function init() {
       loader.loadAsync(asset("/art/" + id + ".glb")),
     ),
   );
-  furniture.then((models) => dress(world, models)).catch(console.error);
+  furniture
+    .then((models) => {
+      dress(world, models);
+      traffic.models(models[1], models[2]);
+    })
+    .catch(console.error);
   Promise.all([
     furniture,
     ...[
@@ -1571,7 +1605,7 @@ async function init() {
     travel,
     close,
     notify,
-    network.peers,
+    network.everyone,
     world.actions,
     campus.cache?.previewPlace,
     world.track.lines,

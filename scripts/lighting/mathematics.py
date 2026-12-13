@@ -1,5 +1,37 @@
 """Southern circulation and third-floor fittings registered to MC 01–03."""
 def lights():
+    # Recessed 2 by 4 troffers in the two older teaching bays. Centres
+    # follow firstClasses in src/mc-classrooms.js, at the lower ceiling.
+    for x in [-4.25,-1.42,1.42,4.25]:
+        for v in [1.549,3.935,6.324,8.715]:
+            yield (47.8615-x,1.529,-115.66-v,5.922,.279,.831)
+    for x in [-7.019,-4.204,-1.402,1.402,4.204,7.019]:
+        for v in [1.406,3.784,6.162,8.54,10.918]:
+            yield (63.5725+x,1.529,-92.788+v,5.948,.298,.817)
+    # The three transverse 96-place classrooms and 2017 / 2054 behind
+    # the two banks of columns on 2073. See secondClasses for their frames.
+    for u in [-4.25,-1.42,1.42,4.25]:
+        for v in [1.515,3.912,6.309,8.706,11.103]:
+            yield (54.204-v,5.363,-135.5615+u,5.954,.279,.841)
+        for v in [1.385,3.782,6.179,8.576,10.973]:
+            yield (54.375+v,5.363,-135.5615-u,5.922,.279,.841)
+        for v in [1.487,3.884,6.281,8.678,11.075]:
+            yield (66.83+v,5.363,-135.5615-u,5.946,.279,.841)
+    for v in [1.764,4.184,6.604,9.024]:
+        for u in [-5.94,-3.564,-1.188,1.188,3.564,5.94]:
+            yield (55.789-u,5.363,-92.925-v,5.766,.288,.812)
+        for u in [-6.082,-3.649,-1.216,1.216,3.649,6.082]:
+            yield (71.5065-u,5.363,-92.925-v,5.79,.288,.828)
+    # Recessed wafers on the stepped timber soffit, the landing fittings
+    # flanking the two booths, and the separate board wash in each hall.
+    for x in [53.975,72.925]:
+        for z,y in [(-68.62,5.232),(-66.411,5.033),(-64.145,4.829)]:
+            for u in [-5.37,-2.698,0,2.698,5.37]:
+                yield (x+u,y,z,6.482,.421,.916)
+        for u in [-5.037,4.96]:
+            yield (x+u,5.376,-72.091,9.123,.293,.961)
+        for u in [-4.71,-1.57,1.57,4.71]:
+            yield (x+u,5.46,-60.485,20.294,.294,1.117)
     # 1103, 1095 and 1108
     for z in [-134.568,-127.459,-121.811,-116.164,-110.515,-104.867,-99.219,-93.571,-87.923,-82.275]:
         for x in [40.175,80.847]:

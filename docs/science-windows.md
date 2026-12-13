@@ -10,11 +10,21 @@ The [2019 conference programme, page 6](https://www.csbbcs.org/fileadmin/csbbcs/
 
 The [campus access guide](https://uwaterloo.ca/accessibility/getting-around/building-accessibility/science-teaching-complex-stc) identifies the two accessible exterior entrances at Ring Road and Dana Porter, the three links to Biology 2 and the upper bridge to Needles Hall. Both exterior vestibules and the separate café exit beside the service court are usable. The far end of the bridge is represented by closed doors. There is no playable Needles Hall interior. Sill heights, inner stairs and the appearance of the closed doors are visual estimates.
 
+## Biology 1
+
+[Facilities](https://uwaterloo.ca/facilities/floor-plans) sheets 007B1 01–03 set the room boundaries. The drawings are registered separately to the two passages either side of 271. The short northern landing serves stairs 185, 297 and 384. The long hall leads to the opposite flight at 192, 299B and 386. The [campus access guide](https://uwaterloo.ca/accessibility/catalogs/building-accessibility/b1-biology-1) locates the elevator, coffee shop and upper links. The east entrance under the bridge and the two upper links stop at the end of the Biology model pending alignment with Earth Sciences. The basement, greenhouse, elevator and enclosed departmental rooms are closed.
+
+The theatre has two side entries at the bottom and two short vestibules at the top. The plan shows the curved rows. The [classroom inventory](https://wolczuk.com/room-capacities.pdf#page=1) lists 207 theatre armchairs and a document camera. The row capacities, timber finishes and projection surfaces are estimates. The [Science Society photos](https://uwaterloo.ca/science-society/science-cnd) show the twin coffee machines and thermal carafes along the brick wall of 160, the snack racks, the till beside the blue wall and the dark horizontal band in the glazed vestibule. The [east panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=7QFWCTWVqbN989VbOzwHIQ&heading=226.79&pitch=0&fov=75) shows the recessed 191 doors and pale canopy.
+
 ## Biology 2
 
 The [campus guide](https://uwaterloo.ca/accessibility/getting-around/building-accessibility/biology-2-b2) identifies the Ring Road and Mathematics approaches and the second-floor connection to QNC. The [university’s photograph](https://x.com/UWaterloo/status/1227997136664637440) shows the pale window frames, inset transoms and brick returns. Compare the approach from [the study spots tour](https://www.youtube.com/watch?v=aZipmI2ut48&t=28s) with the preserved brick wall seen inside STC in the [ZAS photographs](https://www.zasa.com/science-teaching-uwaterloo).
 
-The two upper corridors now look through paired sashes over Ring Road. The north light looks over the roof of the QNC link, with views from both sides of the bridge below. The older windows facing STC have a recessed inner layer and shades. Their exact positions and shade lengths are estimates. The laboratories behind them remain closed.
+The 013B2 01–03 plans distinguish the paired Ring Road entrance from the north door at 118. The upper west windows, the north windows at 118, the three stair lights beside 121 and the QNC overpass use single sheets. The two stair cores have continuous return flights and half-landings. The older windows facing STC have a recessed inner layer and shades. Their shade lengths and the study table details are visual estimates. The basement and closed labs remain outside the public route.
+
+[Teaching and Learning Spaces](https://uwaterloo.ca/teaching-learning-spaces/b2-350) documents the change from 70 conventional seats to 48 on castors. The room uses eight groups of two tables with six blue chairs per group, one of several possible configurations. The photograph informs the yellow leaves, teaching station, clocks and whiteboards. The plan sets the opposite three openings toward QNC. Both single doors use the actual returns shown on sheet 03.
+
+`test/biology-one.test.js` and `test/biology-two.test.js` walk all four stair cores both ways, sample exported treads, check overhead clearance and cross the two teaching spaces from door to door.
 
 ## Quantum Nano Centre
 

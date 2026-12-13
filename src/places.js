@@ -11,9 +11,11 @@ import { courtPoint, pacFrame } from "./pac.js";
 import { fed, fedDoors } from "./federation-floor.js";
 import { parkPoint, parkSin, parkCos } from "./ion-park.js";
 import { outlets, storefronts } from "./directory.js";
+import { biologyDoors } from "./biology-two-floor.js";
 // Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
 const lazeez = shopFront("LZ");
 const pac = studentDoors.find((door) => door.name === "PAC");
+const bioNorth = biologyDoors.find((door) => door.name === "118");
 export const places = [
   ["DC", "Davis Centre", 237.4, -108.95, Math.PI / 2, "Davis Centre Library"],
   ["MC", "Mathematics & Computer", 63.45, -58.46, 0, "MC third floor"],
@@ -30,7 +32,7 @@ export const places = [
     "Quantum Nano Centre",
   ],
   ["LIB", "Dana Porter Library", 60.071, 208.117, 0, "Dana Porter Library"],
-  ["B2", "Biology 2", -27.79, 28.362, -Math.PI / 2, "Biology 2"],
+  ["B2", "Biology 2", -25.898, 27.372, -Math.PI / 2, "Biology 2"],
   ["STC", "Science Teaching Complex", -28.23, 47.954, -Math.PI / 2],
   [
     "ESC",
@@ -108,7 +110,7 @@ export const places = [
   ["LHI", "Lyle S. Hallman Institute", -22.9, -271.01, -0.087],
   ["EV3", "Environment 3", -96, 355.42, 0],
   ["CMH", "Claudette Millar Hall", 533, 371, -Math.PI / 2],
-  ["B1", "Biology 1", 66.41, 88.58, Math.PI / 2],
+  ["B1", "Biology 1", 71.33, 38.405, Math.PI / 2, "Biology 1"],
   ["CPH", "Carl Pollock Hall", 337.32, 113.64, 2.48],
 ].map(([id, name, x, z, angle, interior]) => ({
   id,
@@ -143,7 +145,8 @@ byId.EIT.walkIn = [171.22, -8.137];
 byId.EIT.walkHeight = -1.865;
 byId.MC.walkIn = [63.45, -76.52];
 byId.QNC.walkIn = [-19.718, -33.112];
-byId.B2.walkIn = [-24.317, 28.372];
+byId.B1.walkIn = [66.471, 38.405];
+byId.B2.walkIn = [-20.772, 27.372];
 byId.STC.walkIn = [-19.031, 47.925];
 byId.DC.walkIn = [233.2, -108.95];
 byId.FED.walkIn = fed.point(25.864, -2.641);
@@ -190,6 +193,15 @@ export function firstArrival(direction = Math.random(), area = Math.random()) {
 }
 
 export function arrival(place, exit = false) {
+  // Approach Biology 1 through the northern cross-hall. Its east
+  // vestibule faces the unfinished connection to Earth Sciences.
+  if (place.id === "B1")
+    return {
+      x: bioNorth.x,
+      z: bioNorth.z - (exit ? 2.2 : 4.995),
+      yaw: exit ? 0 : Math.PI,
+      pitch: exit ? 0.095 : -0.076,
+    };
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] =
     {
@@ -206,7 +218,6 @@ export function arrival(place, exit = false) {
       AHS: [19.1, -0.192],
       BMH: [20.2, -0.121],
       LHI: [16.22, -0.13, -0.05],
-      B1: [16, -0.143, 1.017],
       B2: [12.51, -0.164, -1.568],
       STC: [20.056, -0.153, -1.934],
       ESC: [15.12, -0.15, -1.556],

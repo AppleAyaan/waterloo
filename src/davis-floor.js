@@ -1,3 +1,10 @@
+import { meetingDoors, meetingLabel } from "./davis-seminar-floor.js";
+import {
+  rotundaDoors,
+  rotundaLabel,
+  rotundaSurface,
+  rotundaWalls,
+} from "./davis-rotunda-floor.js";
 import {
   lectureSurface,
   lectureWalls,
@@ -52,9 +59,11 @@ export const quietRooms = [
 }));
 export const dcDoors = [
   ...quietRooms,
+  ...meetingDoors,
   ...southDoors(decks),
   ...windLobbies,
   ...lectureDoors,
+  ...rotundaDoors,
   studyRoomDoor,
   // The two glazed ends on Tutte Way each have one outward
   // swinging leaf in a wider glass wall.
@@ -124,13 +133,17 @@ export function davisLocation(x, z, y = 0) {
       : "Davis Centre · Second floor";
   }
   if (x < 195.075 && z < -143.74) return "Davis Centre · Food court";
+  const meeting = meetingLabel(x, z);
+  if (meeting) return meeting;
   if (z > -95.08 && z < -92.236) {
     const room = quietRooms.find((d) => x >= d.left && x < d.right);
     if (room) return "Davis Centre Library · " + room.name;
   }
   if ((z >= -106.045 && x >= 202.3 && x <= 230.7) || z >= -101.97)
     return "Davis Centre Library";
-  if (z < -115.6)
+  const hall = rotundaLabel(x, z);
+  if (hall) return hall;
+  if (lectureSurface(x, z) !== undefined)
     return x < 216.3 ? "Davis Centre · DC 1351" : "Davis Centre · DC 1350";
   return "Davis Centre · Main hall";
 }
@@ -154,6 +167,7 @@ export function davisSurface(x, z, y = 0) {
   if (!inDavis(x, z)) return;
   return (
     lectureSurface(x, z) ??
+    rotundaSurface(x, z, y) ??
     lowerSurface(x, z, y) ??
     levelAt(x, z, y, decks, openFlights)
   );
@@ -162,6 +176,7 @@ export function davisWalls(walls) {
   annex.walls(walls);
   lowerWalls(walls);
   lectureWalls(walls);
+  rotundaWalls(walls);
   const entry = walls.between(-0.83, 2.211);
   for (const { x, z, angle, vestibule } of windLobbies) {
     const s = Math.sign(angle);

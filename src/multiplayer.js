@@ -51,7 +51,8 @@ export function multiplayer(
   struck,
 ) {
   const pool = new Map(),
-    peers = new Map();
+    peers = new Map(),
+    far = new Map();
   const badge = document.getElementById("party");
   let room = "",
     socket,
@@ -112,6 +113,7 @@ export function multiplayer(
     socket = null;
     old?.close(1000);
     for (const id of peers.keys()) remove(id);
+    far.clear();
     slot = -1;
     last = "";
     next = 0;
@@ -201,6 +203,24 @@ export function multiplayer(
       if (id === "count") {
         count = data;
         refresh();
+        return;
+      }
+      if (id === "where") {
+        far.clear();
+        if (Array.isArray(data))
+          for (const [who, zone, x, z, name] of data)
+            if (
+              who !== slot &&
+              typeof zone === "string" &&
+              isFinite(x) &&
+              isFinite(z)
+            )
+              far.set(who, {
+                name: cleanName(name) || playerName(who),
+                zone,
+                x,
+                z,
+              });
         return;
       }
       if (id === "gone") {
@@ -451,6 +471,12 @@ export function multiplayer(
     join,
     tick,
     peers,
+    everyone: {
+      *values() {
+        yield* peers.values();
+        for (const [id, other] of far) if (!peers.has(id)) yield other;
+      },
+    },
     menu,
     send,
     openDoor,

@@ -149,14 +149,10 @@ export function commons(b) {
     b.contact(x, z - 0.217, 3.995, 2.69, m + 0.013);
     b.walls.between(3.68, 5.62).rect(x, z - 0.473, 2.989, 1.842, false);
   }
-  const b2 = furnitureCluster(b, 38.122, m, 31.29, -PI / 2);
-  for (const d of [-8.713, -5.131, -1.023, 1.497, 4.601, 9.438])
-    b2.pair(d, 0.987);
-  b2.finish();
   b.actions.push(
     {
-      x: 38.594,
-      z: 32.628,
+      x: 38.005,
+      z: 32.53,
       y: m,
       building: "B2",
       name: "Study in the Biology corridor",
@@ -169,32 +165,11 @@ export function commons(b) {
       name: "Study in the student commons",
     },
   );
-  // The lab noticeboards occupy the three large aluminium cases.
-  for (const y of [g, m, h]) {
-    posting(b, -12.927, y + 1.53, 26.975, 0, "Biology");
-    posting(b, 13.84, y + 1.53, 29.916, PI, "Science");
-    posting(b, 29.846, y + 1.53, 26.975, 0, "Department of Biology");
-    b.sign(
-      38.124,
-      y + 2.68,
-      27.026,
-      0.99,
-      0.219,
-      0,
-      y === m ? "QNC   ↑" : "BIOLOGY 2",
-    );
-    b.box(38.124, y + 3.189, 26.999, 0.081, 0.869, 0.033, rail);
-  }
-  b.sign(
-    37.97,
-    7.088,
-    36.031,
-    3.251,
-    0.236,
-    PI,
-    "Science Teaching Complex     ↑",
-  );
-  b.sign(37.97, 7.088, 36.25, 3.251, 0.236, 0, "Quantum Nano Centre     ↑");
+  // Notice cases near the lecture room and study tables.
+  posting(b, -1.492, g + 1.549, 26.158, 0, "Biology");
+  posting(b, 16.268, m + 1.549, 26.158, 0, "Science");
+  posting(b, 1.012, h + 1.549, 26.158, 0, "Department of Biology");
+  posting(b, 39.699, m + 1.688, 31.674, -PI / 2, "Department of Biology");
   // Noticeboard across from the club doors, paired water stations,
   // the projecting print kiosk and sorted bins under the blue wall.
   for (const [z, name] of [

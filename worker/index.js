@@ -29,6 +29,8 @@ export default {
 export class CampusRoom extends DurableObject {
   clients = new Map();
   key = "";
+  listed = 0;
+  waiting = false;
   constructor(ctx, env) {
     super(ctx, env);
     for (const ws of ctx.getWebSockets()) {
@@ -63,6 +65,35 @@ export class CampusRoom extends DurableObject {
   census() {
     const message = JSON.stringify(["count", this.clients.size]);
     for (const target of this.clients.keys()) this.post(target, message);
+  }
+  // Public rooms only relay nearby players. Everyone still gets a coarse
+  // list of where the rest are, for the map.
+  roster(now) {
+    if (!publicKey.test(this.key)) return;
+    if (now - this.listed < 2000) {
+      if (!this.waiting) {
+        this.waiting = true;
+        this.ctx.storage.setAlarm(this.listed + 2000);
+      }
+      return;
+    }
+    this.listed = now;
+    const list = [];
+    for (const { id, state, name } of this.clients.values())
+      if (state)
+        list.push([
+          id,
+          state[0],
+          Math.round(state[1]),
+          Math.round(state[2]),
+          name,
+        ]);
+    const message = JSON.stringify(["where", list]);
+    for (const target of this.clients.keys()) this.post(target, message);
+  }
+  alarm() {
+    this.waiting = false;
+    this.roster(Date.now());
   }
   // Where drivers left cars in this room, for everyone and for late joiners.
   park(state) {
@@ -171,6 +202,7 @@ export class CampusRoom extends DurableObject {
       name: peer.name,
     });
     this.update(ws, peer);
+    this.roster(now);
   }
   webSocketClose(ws) {
     const peer = this.clients.get(ws);
