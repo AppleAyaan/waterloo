@@ -4,12 +4,38 @@ import {
   Uint8BufferAttribute,
   MathUtils,
 } from "three";
+import { deepCloneAttribute } from "three/addons/utils/BufferGeometryUtils.js";
 import { outerwear } from "./appearance.js";
 
 // All eight MakeHuman exports share the same rig, quantization frame and
 // skin atlas. Sleeves end at different heights, so keep the arms, hands
 // and collar with the garment but sample them from the wearer's skin map.
 const prepared = new WeakSet();
+// Simplifying the ponytail cap and scalp separately leaves the edges of
+// the coarse triangles crossing each other. Give the cap about 5 mm of
+// clearance, tapering to zero at the tie and nape. Brows share this mesh.
+export function fitPonytail(geometry) {
+  if (prepared.has(geometry)) return;
+  prepared.add(geometry);
+  const { position, uv } = geometry.attributes;
+  for (let i = 0; i < position.count; i++) {
+    if (uv.getY(i) >= 2 / 3) continue;
+    const x = position.getX(i),
+      y = position.getY(i),
+      z = position.getZ(i);
+    const extra =
+      0.072 *
+      MathUtils.smoothstep(y, 0.69, 0.734) *
+      MathUtils.smoothstep(z, -0.155, -0.113);
+    position.setXYZ(
+      i,
+      x * (1 + extra),
+      y + (y - 0.752) * extra,
+      z + (z + 0.012) * extra,
+    );
+  }
+}
+
 export function fitCollar(geometry, style) {
   // Give the rear collar room for the neck when the head turns. Apply
   // once per loaded mesh before any shared views or combinations are made.
@@ -117,7 +143,7 @@ function skin(g, head, vertices, triangles) {
   return { ring, clothing };
 }
 
-export function fitOutfit(person, outfit, style) {
+export function fitOutfit(person, outfit, style, portrait) {
   const opaque = (mesh) => mesh.geometry.hasAttribute("_cloth");
   const face = person.find(opaque),
     body = outfit.find(opaque);
@@ -129,7 +155,12 @@ export function fitOutfit(person, outfit, style) {
     skinWeight: [],
   };
   const triangles = [];
-  const { ring: top } = skin(face.geometry, true, vertices, triangles);
+  const { ring: top } = skin(
+    portrait ?? face.geometry,
+    true,
+    vertices,
+    triangles,
+  );
   const { ring: bottom, clothing } = skin(
     body.geometry,
     false,
@@ -165,10 +196,17 @@ export function fitOutfit(person, outfit, style) {
   }
   wearer.geometry.setIndex(triangles);
   clothes.geometry = new BufferGeometry();
-  for (const [name, attr] of Object.entries(body.geometry.attributes))
-    clothes.geometry.setAttribute(name, attr);
+  // A custom outfit is disposed on the next fit. Give it independent
+  // buffers so a refit can't evict a shared pedestrian's attributes.
+  for (const [name, attr] of Object.entries(body.geometry.attributes)) {
+    if (portrait && name === "normal") continue;
+    clothes.geometry.setAttribute(
+      name,
+      portrait && name !== "position" ? deepCloneAttribute(attr) : attr,
+    );
+  }
   clothes.geometry.setIndex(clothing);
-  if (outerwear[style].fitted) {
+  if (!portrait && outerwear[style].fitted) {
     // Straighten the fitted ringer tee over the other three frames.
     const p = body.geometry.attributes.position;
     const xyz = new Float32Array(p.count * 3);
@@ -196,5 +234,6 @@ export function fitOutfit(person, outfit, style) {
     clothes.geometry.deleteAttribute("normal");
     clothes.geometry.computeVertexNormals();
   }
+  if (portrait) return [wearer, clothes];
   return [wearer, clothes, ...person.filter((mesh) => !opaque(mesh))];
 }

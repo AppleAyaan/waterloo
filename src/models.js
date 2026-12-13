@@ -10,6 +10,7 @@ import { glazing } from "./glazing";
 import { prepareSkyline } from "./skyline";
 import { fixedBounds } from "./static-bounds";
 import { visiblePages } from "./visible-pages.js";
+import { siteSheathing } from "./m4-site.js";
 import { acousticTile } from "./acoustic";
 import * as T from "three";
 import { textures } from "./build";
@@ -90,6 +91,7 @@ export async function loadModels(
           o.material.color.setRGB(...tint);
           o.material.side = T.FrontSide;
         }
+        if (name === "GlasRoc sheathing") o.material.map = siteSheathing();
         if (name === "Glacial splitface block") {
           o.material = textures.quartz.clone();
           o.material.normalScale.setScalar(0.68);

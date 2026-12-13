@@ -1,84 +1,66 @@
 import * as T from "three";
-import { dyes } from "./appearance.js";
 
-// Borrow the player's rig and WebGL context. No second renderer, duplicate
-// character downloads or campus simulation while the player is choosing.
-export function studio({ renderer, avatar, pose, cast }, stage, portraits) {
+// Borrow the player's rig and WebGL context. The world stays paused until
+// the player submits the form and the same skeleton returns to campus.
+export function studio({ renderer, avatar, pose }, stage) {
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(34, 1, 0.1, 12);
+    camera = new T.PerspectiveCamera(31, 1, 0.035, 14);
   const root = pose.root,
-    home = root.parent,
-    canvas = renderer.domElement;
-  const sky = new T.HemisphereLight(0xfffaff, 0xe3d7ce, 1.65);
-  const key = new T.DirectionalLight(0xfff1db, 2.6);
-  const rim = new T.DirectionalLight(0xe4f5ff, 3.6);
-  key.position.set(-3, 4, 4);
-  rim.position.set(2, 3, -3);
-  scene.add(sky, key, rim, root);
+    home = root.parent;
+  pose.avatar.visible = true;
+  const sky = new T.HemisphereLight(0xf1f6ff, 0xe3cbbd, 1.1);
+  const key = new T.DirectionalLight(0xfff0e3, 1.75);
+  const rim = new T.DirectionalLight(0xe6f5ff, 2.15);
+  const edge = new T.DirectionalLight(0xffd48c, 1.34);
+  key.position.set(3, 3, 4);
+  rim.position.set(-3, 2, -3);
+  edge.position.set(2, 0.7, -3);
+  scene.add(sky, key, rim, edge, root);
   const paper = document.createElement("canvas");
-  paper.width = paper.height = 512;
+  paper.width = paper.height = 768;
   const ctx = paper.getContext("2d");
-  const glow = ctx.createRadialGradient(245, 198, 12, 245, 198, 370);
-  glow.addColorStop(0, "#f7f4e9");
-  glow.addColorStop(1, "#b4bcb9");
+  const glow = ctx.createRadialGradient(367, 347, 8, 367, 382, 530);
+  glow.addColorStop(0, "#a8ac9e");
+  glow.addColorStop(0.58, "#636d6a");
+  glow.addColorStop(1, "#303c3d");
   ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillRect(0, 0, 768, 768);
   const background = new T.CanvasTexture(paper);
   background.colorSpace = T.SRGBColorSpace;
   scene.background = background;
-  let angle = -0.18,
-    close = false;
-  function frame(distance, height, aspect) {
-    camera.aspect = aspect;
-    camera.updateProjectionMatrix();
-    camera.position.set(0, height + 0.13, distance);
-    camera.lookAt(0, height, 0);
-    renderer.render(scene, camera);
-  }
+  let target = 1,
+    angle = 0.13,
+    dist,
+    height;
+  const views = [
+    [4.46, 0.84, 1.66],
+    [1.73, 1.412, 1.17],
+    [0.84, 1.61, 0.625],
+  ];
   function draw(dt, look) {
     pose(dt);
     root.position.set(0, 0, 0);
-    root.rotation.y = 0;
-    // Capture each headshot once from the already preloaded crowd meshes.
-    for (const [i, portrait] of portraits.entries()) {
-      if (portrait.hidden && cast.available(i * dyes)) {
-        avatar.detail(100, i * dyes);
-        const size = portrait.width,
-          logical = size / renderer.getPixelRatio();
-        renderer.setViewport(0, 0, logical, logical);
-        frame(0.87, 1.56, 1);
-        portrait
-          .getContext("2d")
-          .drawImage(
-            canvas,
-            0,
-            canvas.height - size,
-            size,
-            size,
-            0,
-            0,
-            size,
-            size,
-          );
-        portrait.hidden = false;
-      }
-    }
-    avatar.detail(0, look);
     root.rotation.y = angle;
+    avatar.detail(0, look);
     const rect = stage.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
+    const aspect = rect.width / rect.height;
+    const [d, h, w] = views[target];
+    const distance = Math.max(d, w / aspect);
+    const tween = 1 - Math.exp(-18 * dt);
+    dist = T.MathUtils.lerp(dist ?? distance, distance, tween);
+    height = T.MathUtils.lerp(height ?? h, h, tween);
+    camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+    camera.position.set(0, height + 0.045 * dist, dist);
+    camera.lookAt(0, height, 0);
     renderer.setViewport(
       rect.left,
       innerHeight - rect.bottom,
       rect.width,
       rect.height,
     );
-    const aspect = rect.width / rect.height;
-    frame(
-      close ? Math.max(1.95, 1.35 / aspect) : Math.max(3.86, 1.65 / aspect),
-      close ? 1.32 : 0.85,
-      aspect,
-    );
+    renderer.render(scene, camera);
     renderer.setViewport(0, 0, innerWidth, innerHeight);
   }
   return {
@@ -86,8 +68,11 @@ export function studio({ renderer, avatar, pose, cast }, stage, portraits) {
     turn(radians) {
       angle += radians;
     },
-    zoom() {
-      return (close = !close);
+    zoom(value) {
+      target = value;
+    },
+    reset() {
+      angle = 0.13;
     },
     dispose() {
       home.add(root);

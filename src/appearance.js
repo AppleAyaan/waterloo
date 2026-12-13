@@ -1,3 +1,4 @@
+import { combinations, initial, pack, unpack, swatches } from "./traits.js";
 // The room protocol carries an integer, never a client-supplied asset URL.
 // Add matching full and distant filenames together. Each model supplies
 // one face and one fitted outfit in the same order.
@@ -14,25 +15,64 @@ export const outerwear = [
   { name: "Button-down", colour: "#d4b98b", collar: 0.012 },
   { name: "Crew tee", colour: "#bcbea4", collar: 0.014, lift: 0.011 },
 ];
-export const fabrics = [
-  ["Original", null],
-  ["Chestnut", "#693e32"],
-  ["Sand", "#a39a82"],
-  ["Charcoal", "#343640"],
-  ["Denim", "#465879"],
-  ["Olive", "#656240"],
+export const fabrics = swatches.fabric.slice(0, 6);
+export const hairColours = [
+  ["Natural", null],
+  ["Espresso", "#251918"],
+  ["Copper", "#944528"],
+  ["Honey", "#bc9059"],
+  ["Silver", "#989896"],
+  ["Plum", "#63334e"],
+];
+// Swatch and median linear brightness of the hair on each MakeHuman atlas.
+// The dark curls and the lighter ponytail need different dye strengths.
+export const naturalHair = [
+  { colour: "#2a211e", median: 0.0167 },
+  { colour: "#5e3627", median: 0.0497, ponytail: true },
+  { colour: "#100e0e", median: 0.0023, curls: true },
+  { colour: "#353536", median: 0.0357 },
 ];
 export const dyes = fabrics.length;
 // The first 24 IDs keep the original fitted outfits. Additional blocks
 // select a different outfit relative to the same actor, without migrating saves.
-const block = actors.length * dyes;
-export const lookCount = block * outerwear.length;
-export const validLook = (n) => Number.isInteger(n) && n >= 0 && n < lookCount;
-export const actorId = (look) => Math.floor((look % block) / dyes);
+const block = actors.length * dyes,
+  outfits = block * outerwear.length;
+// All existing looks retain natural hair. Each new shade repeats the full
+// actor/outfit palette, still encoded in a single bounded room value.
+export const presetCount = outfits * hairColours.length;
+export const lookCount = presetCount + combinations;
+export const validLook = (n) =>
+  Number.isSafeInteger(n) && n >= 0 && n < lookCount;
+export const customLook = (traits) => presetCount + pack(traits);
+export function actorId(look) {
+  if (look < presetCount) return Math.floor((look % block) / dyes);
+  // Each sex uses one base atlas. Sculpting a new face keeps skin
+  // colour consistent and requires no additional download.
+  return (look - presetCount) % 2;
+}
 export const outfitId = (look) =>
-  (actorId(look) + Math.floor(look / block)) % outerwear.length;
-export function appearance(actor, outfit, dye) {
+  look < presetCount
+    ? (actorId(look) + Math.floor(look / block)) % outerwear.length
+    : Math.floor((look - presetCount) / 6) % outerwear.length;
+export const hairId = (look) => Math.floor(look / outfits);
+export function traitsOf(look) {
+  if (look >= presetCount) return unpack(look - presetCount);
+  const id = actorId(look);
+  return {
+    ...initial,
+    sex: Number(id === 1),
+    face: [0, 1, 2, 1][id],
+    hair: [0, 5, 4, 1][id],
+    skin: [1, 2, 8, 2][id],
+    brow: [1, 3, 7, 2][id],
+    shade: [null, 1, 3, 4, 6, 10][hairId(look)] ?? [1, 2, 0, 0][id],
+    outfit: outfitId(look),
+    fabric: look % dyes,
+  };
+}
+export function appearance(actor, outfit, dye, hair = 0) {
   return (
+    hair * outfits +
     ((outfit - actor + outerwear.length) % outerwear.length) * block +
     actor * dyes +
     dye
@@ -46,6 +86,7 @@ export function randomLook(previous = -1, random = Math.random) {
     id,
     Math.floor(random() * outerwear.length),
     Math.floor(random() * dyes),
+    avoid ? Math.floor(random() * hairColours.length) : 0,
   );
 }
 
@@ -57,7 +98,7 @@ export function savedProfile() {
     look = localStorage.getItem("playerLook");
   } catch {}
   look = look === null ? NaN : Number(look);
-  return { name, look: validLook(look) ? look : randomLook() };
+  return { name, look: validLook(look) ? look : customLook(initial) };
 }
 export function saveProfile(name, look) {
   try {

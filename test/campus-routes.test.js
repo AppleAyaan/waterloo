@@ -6,7 +6,8 @@ import { indexRoutes } from "../scripts/route-geometry.js";
 import { walks } from "../scripts/walk-routes.js";
 import { openings } from "../src/openings.js";
 import { Player } from "../src/motion.js";
-import { arrival, byId } from "../src/places.js";
+import { arrival, byId, firstArrival, scooters } from "../src/places.js";
+import { studentLocation } from "../src/student-floor.js";
 import { walkBothWays } from "./walk.js";
 
 const { world, doors } = await offlineWorld({ withBuildings: ["MC", "SLC"] });
@@ -38,6 +39,29 @@ test("The Davis Library window graphics leave both doors clear", () => {
     for (const v of [-0.65, 0, 0.65])
       for (const h of [0.28, 1.65])
         clear(["DC 01"], [x + v, h, -106.3], [x + v, h, -105.84]);
+});
+test("New players start in full view and can walk straight to the first Lime", () => {
+  for (const area of [0, 0.25, 0.75, 1]) {
+    for (let i = 0; i < 64; i++) {
+      const { x, z, yaw } = firstArrival(i / 64, area);
+      const at = (d) => ({
+        x: x + Math.sin(yaw) * d,
+        z: z + Math.cos(yaw) * d,
+      });
+      for (let d = 0; d < 5.55; d += 0.1)
+        assert.ok(
+          !world.walls.resolve(at(d), 0.18, true),
+          "Camera at " + [x, z, d],
+        );
+      const length = Math.hypot(x - scooters[0].x, z - scooters[0].z);
+      for (let d = 0; d < length - 2; d += 0.1)
+        assert.ok(!world.walls.blocked(at(-d), 0.31), "Walk from " + [x, z, d]);
+      const end = at(-length);
+      assert.ok(
+        Math.hypot(end.x - scooters[0].x, end.z - scooters[0].z) < 0.001,
+      );
+    }
+  }
 });
 test("Map arrival at the Bike Centre leaves the entrance out of reach", () => {
   const a = world.actions.find(
@@ -79,6 +103,24 @@ for (const [name, route] of walks)
     for (let i = 0; i < 9 * 90; i++) doors.step(null, 1 / 90);
     walkBothWays(world.walls, route, route[0][2], doors);
   });
+
+test("Walking straight from PAC fast travel crosses a single pair of SLC doors", () => {
+  const { x, z, yaw } = arrival(byId.PAC);
+  const p = new Player();
+  p.place(x, z, yaw + Math.PI);
+  for (let i = 0; i < 9 * 90; i++) doors.step(null, 1 / 90);
+  let opened = false;
+  for (let i = 0; i < 8 * 90; i++) {
+    if (!opened && doors.nearby(p)) {
+      assert.ok(doors.use(p));
+      opened = true;
+    }
+    doors.step(p, 1 / 90);
+    p.step(1 / 90, { x: 0, y: 1, run: false }, yaw, world.walls, false);
+  }
+  assert.ok(opened);
+  assert.equal(studentLocation(p.x, p.z, p.y), "SLC · PAC expansion");
+});
 
 for (const run of [false, true])
   test(

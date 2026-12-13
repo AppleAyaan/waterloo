@@ -2,11 +2,25 @@ import { textures as t } from "./build";
 import { drape } from "./paving";
 import { exhibitArt } from "./earth-exhibits";
 import { earthX, earthRows, earthGrade as grade } from "./earth-grade";
+import { galleryFloors } from "./earth-floor";
+import { outlets } from "./directory";
 
 export function scienceCourt(b) {
   escSigns(b);
   museumSigns(b);
   exhibitArt(b);
+  // The café is now part of the walkable museum. Face the coffee till
+  // from the east aisle, above the Dino Room on the floor below.
+  const store = outlets.EIT[0];
+  b.actions.push({
+    building: "EIT",
+    store,
+    name: "Order at " + store.name,
+    x: 153.92,
+    y: galleryFloors[1],
+    z: 9.795,
+    face: Math.PI / 2,
+  });
   for (let j = 1; j < earthRows.length; j++) {
     const n = earthRows[j - 1][0],
       s = earthRows[j][0];

@@ -69,7 +69,15 @@ import { prepare, PI, signs, textures } from "./build";
 import { outdoors, forest } from "./grounds";
 import { human, crowd } from "./people";
 import { Player, delta, clamp, damp } from "./motion";
-import { places, entries, byId, distance, scooters, arrival } from "./places";
+import {
+  places,
+  entries,
+  byId,
+  distance,
+  scooters,
+  arrival,
+  firstArrival,
+} from "./places";
 import { geese } from "./geese";
 import { maps } from "./map";
 import { room } from "./inside";
@@ -1034,6 +1042,9 @@ function announce(text) {
   const now = performance.now();
   if (text !== place) {
     place = text;
+    // Location and announcement have different lifetimes. A return
+    // trip can reach the same room before the toast cooldown expires.
+    $("location").dataset.current = text;
     if (now - (placeSeen.get(text) ?? -Infinity) > 30000) {
       $("location").textContent = text;
       $("location").classList.add("show");
@@ -1355,19 +1366,24 @@ async function init() {
   let done = 0;
   const load = (name) =>
     loader.loadAsync(asset("/" + name + ".glb")).then((o) => {
-      $("progress").style.setProperty("--p", ++done * 17 + 12 + "%");
+      const progress = Math.min(100, ++done * 14 + 12);
+      $("progress").style.setProperty("--p", progress + "%");
       return o;
     });
-  const spawn = { x: 265, z: -109.05 };
+  const spawn = firstArrival();
   const profile = savedProfile();
   p.appearance = profile.look;
-  const [geo, campus, rig, moves, ...trees] = await Promise.all([
+  const [geo, campus, rig, moves, portrait, ...trees] = await Promise.all([
     fetch(asset("/campus.json")).then((r) => r.json()),
     window.DecompressionStream
       ? loadCampus(loader, spawn, mobileGraphics, p)
       : loadModels(loader).then((buildings) => ({ buildings })),
     loadRig(p.appearance, load),
     loadMoves(asset("/anim/moves.json")),
+    load("portrait").catch((error) => {
+      console.warn("Using basic characters until portraits load", error);
+      return null;
+    }),
     ...["sugar-maple", "silver-birch", "norway-spruce", "art/Willow"].map(load),
     document.fonts.ready,
   ]);
@@ -1420,6 +1436,7 @@ async function init() {
     rig.id,
     (id) => loader.loadAsync(asset("/" + id + ".glb")),
     mobileGraphics,
+    portrait?.scene,
   );
   network = multiplayer(
     scene,
@@ -1470,13 +1487,8 @@ async function init() {
     campus.cache?.previewPlace,
   );
   setScene(null);
-  const scatter = Math.random() * PI * 2,
-    reach = 3 * Math.sqrt(Math.random());
-  // Keep the first Lime straight ahead from every multiplayer spawn point.
-  const x = spawn.x + Math.sin(scatter) * reach,
-    z = spawn.z + Math.cos(scatter) * reach;
-  yaw = Math.atan2(x - scooters[0].x, z - scooters[0].z);
-  p.place(x, z, yaw + PI);
+  yaw = spawn.yaw;
+  p.place(spawn.x, spawn.z, yaw + PI);
   active.walls.resolve(p, 0.31);
   controls();
   hud();

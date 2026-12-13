@@ -28,6 +28,12 @@ async function session(mobile = false) {
 try {
   const page = await session();
   const key = (k) => page.keyboard.press(k);
+  const at = (label) =>
+    page.waitForFunction(
+      (label) => document.querySelector("#location").dataset.current === label,
+      label,
+      { timeout: 16000 },
+    );
   await openDoors(page);
   const walkTo = async (label) => {
     if (label === "Enter") await page.keyboard.down("Shift");
@@ -63,7 +69,8 @@ try {
   await page.keyboard.up("Space");
   await key("e");
   await page.waitForTimeout(720);
-  assert.match(await page.locator("#keys").innerText(), /Move/);
+  assert.ok(await page.locator("#speed").evaluate((speed) => speed.hidden));
+  assert.equal(await page.locator("#run").textContent(), "Run");
   console.log("Ride, brake and park passed");
   for (const place of places.filter(
     (p) =>
@@ -152,6 +159,26 @@ try {
       );
       continue;
     }
+    if (place.id === "PAC") {
+      await page.keyboard.down("w");
+      try {
+        await page
+          .locator("#location")
+          .filter({ hasText: "PAC expansion" })
+          .waitFor({ timeout: 15000 });
+      } finally {
+        await page.keyboard.up("w");
+      }
+      await key("m");
+      await page.locator("#searchMap").fill("Jugo Juice");
+      await page.locator("#travel").click();
+      await page
+        .locator("#action")
+        .filter({ hasText: "Order at Jugo Juice" })
+        .waitFor({ timeout: 4000 });
+      console.log("Walked into the PAC expansion and reached Jugo Juice");
+      continue;
+    }
     if (place.id === "QNC") {
       await page.keyboard.down("Shift");
       await page.keyboard.down("w");
@@ -221,11 +248,16 @@ try {
     if (place.id === "FED") {
       await page.keyboard.down("Shift");
       await page.keyboard.down("w");
-      await page
-        .locator("#location")
-        .filter({ hasText: "Federation Hall · Entrance" })
-        .waitFor({ timeout: 16000 });
-      await page.waitForTimeout(607);
+      // Detect the threshold in the frame it changes. Locator polling can
+      // carry a sprint past the inner door before the left turn.
+      await page.waitForFunction(
+        () =>
+          document.querySelector("#location").textContent ===
+          "Federation Hall · Entrance",
+        null,
+        { timeout: 16000, polling: "raf" },
+      );
+      await page.waitForTimeout(530);
       await page.keyboard.up("w");
       // From the first glass vestibule turn left to the sloping lobby.
       await page.waitForTimeout(260);
@@ -336,17 +368,43 @@ try {
       );
       continue;
     }
-    if (place.id === "C2") {
+    if (place.id === "EIT") {
+      // The museum and café are on campus, with no separate Enter prompt.
+      await key("m");
+      await page.locator("#searchMap").fill("CEIT Café");
+      await page.locator("#travel").click();
+      await page
+        .locator("#location")
+        .filter({ hasText: "EIT · CEIT Café" })
+        .waitFor({ timeout: 5000 });
+      await page
+        .locator("#action")
+        .filter({ hasText: "Order at CEIT Café" })
+        .waitFor({ timeout: 5000 });
+      await key("e");
+      await page
+        .locator("dialog button")
+        .filter({ hasText: "Mocha" })
+        .waitFor();
+      await page.getByText("Leave", { exact: true }).click();
+      console.log("Reached the café counter above the museum");
+      continue;
+    }
+    if (place.id === "C2" || place.id === "ESC") {
+      const firstFloor =
+        place.id === "C2"
+          ? "Chemistry 2 · First floor"
+          : "Earth Sciences & Chemistry · Floor 1";
       await page.keyboard.down("w");
       try {
         await page
           .locator("#location")
-          .filter({ hasText: "Chemistry 2 · First floor" })
+          .filter({ hasText: firstFloor })
           .waitFor({ timeout: 15000 });
       } finally {
         await page.keyboard.up("w");
       }
-      console.log("Walked through the recessed north entrance of Chemistry 2");
+      console.log("Walked into", firstFloor);
       continue;
     }
     if (place.id === "DC") {
@@ -385,7 +443,7 @@ try {
       );
       await page.keyboard.down("s");
       await page.keyboard.down("Shift");
-      await reach("#location", place.name);
+      await at(place.name);
       await page.keyboard.up("s");
       await page.keyboard.up("Shift");
       await key("m");
@@ -399,6 +457,17 @@ try {
       continue;
     }
     if (place.walkIn && place.store) {
+      if (["KH", "SW", "NV"].includes(place.id)) {
+        // Follow the aisle toward the offset counter, clear of the first
+        // row of chairs even with a meal boost. Walk in before turning left.
+        await page.keyboard.down("w");
+        await at(place.name);
+        await page.waitForTimeout(1760);
+        await page.mouse.move(620, 400);
+        await page.mouse.down();
+        await page.mouse.move(580, 400);
+        await page.mouse.up();
+      }
       await page.keyboard.down("Shift");
       try {
         await walkTo(
@@ -411,13 +480,7 @@ try {
       } finally {
         await page.keyboard.up("Shift");
       }
-      assert.equal(
-        await page
-          .locator("#location")
-          .innerText()
-          .then((t) => t.toLowerCase()),
-        place.name.toLowerCase(),
-      );
+      await at(place.name);
       await page.getByText("Leave", { exact: true }).click();
       console.log("Walk-in service at", place.name);
       continue;
@@ -439,11 +502,7 @@ try {
       continue;
     }
     await walkTo("Enter");
-    await page.waitForFunction(
-      (label) => document.querySelector("#location").textContent === label,
-      place.interior,
-      { timeout: 4000 },
-    );
+    await at(place.interior);
     console.log("Entered", place.interior);
     {
       await page.keyboard.down("s");
@@ -453,11 +512,7 @@ try {
         .waitFor({ timeout: 5000 });
       await page.keyboard.up("s");
       await key("e");
-      await page.waitForFunction(
-        (label) => document.querySelector("#location").textContent === label,
-        place.name,
-        { timeout: 4000 },
-      );
+      await at(place.name);
     }
   }
   await page.close();

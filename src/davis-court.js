@@ -1,8 +1,9 @@
+import { m4Site } from "./m4-site.js";
 import { serviceLane } from "./davis-lane";
 import { drape } from "./paving";
 import { chemistryGrade } from "./chemistry-grade";
 import { textures as t } from "./build";
-// The Davis service lane, two bicycle courts and pre-construction west walk.
+// The Davis service lane, two bicycle courts and the approach to the math quad.
 export function davisCourt(b, data) {
   const concrete = 0xb7b5a9,
     lane = 0xd4ad5a,
@@ -19,20 +20,31 @@ export function davisCourt(b, data) {
       h,
       m,
     );
-  path(169.64, 172.39, -137.55, -115.06, 0.033);
+  m4Site(b);
+  // Leave the public walk along DC 1351. The old diagonal through the
+  // middle of the quad now terminates at the service gate.
   drape(
     b,
     [
-      [140.11, -137.22],
-      [146.43, -137.22],
-      [173.77, -111.91],
-      [171.75, -106.088],
-      [167.698, -108.21],
+      [169.19, -136.08708],
+      [171.88, -136.06],
+      [172.39, -136.38],
+      [172.26, -119.92],
+      [195.06, -117.99],
+      [195.08, -101.95],
+      [183.03, -101.96],
+      [175.695, -101.465],
+      [175.695, -99.184],
+      [169.12, -99.184],
+      [169.12, -104.83],
+      [167.19, -105.97],
+      [166.22, -110.19],
+      [168.43, -114.12],
+      [169.19, -119.5],
     ],
-    0.032,
-    t.path,
+    0.033,
+    t.court,
   );
-  path(169.12, 175.695, -109.742, -99.184, 0.031);
 
   for (const [x, z] of [
     [164.34, -77.513],
@@ -43,8 +55,8 @@ export function davisCourt(b, data) {
     [157.17, -103.88],
     [153.482, -106.118],
     [150.072, -102.84],
-    [139.8, -111.03],
-    [129.63, -113.387],
+    [139.38, -102.61],
+    [132.87, -102.99],
     [245.82, -163.89],
   ]) {
     data.trees.push(
@@ -62,9 +74,10 @@ export function davisCourt(b, data) {
     [169.58, -107.42],
     [170.117, -106.46],
   ]) {
-    b.pole(x, 0.326, z, 0.855, 0.615, concrete);
-    b.pole(x, 0.637, z, 0.993, 0.107, 0xafa897);
-    b.pole(x, 0.718, z, 0.92, 0.177, 0x526337);
+    const planter = b.raised(chemistryGrade(x, z) ?? 0);
+    planter.pole(x, 0.326, z, 0.855, 0.615, concrete);
+    planter.pole(x, 0.637, z, 0.993, 0.107, 0xafa897);
+    planter.pole(x, 0.718, z, 0.92, 0.177, 0x526337);
     for (const [u, v, h, c] of [
       [0.349, 0.241, 0.29, 0xc31c42],
       [-0.346, 0.246, 0.197, 0xf7ead9],
@@ -74,15 +87,14 @@ export function davisCourt(b, data) {
       [-0.427, -0.141, 0.135, 0xb22b5d],
       [-0.064, 0.437, 0.189, 0xf1e6ca],
     ]) {
-      b.pole(x + u, 0.75, z + v, 0.32, h + 0.07, 0x475f34);
-      b.pole(x + u, 0.801 + h * 0.5, z + v, 0.209, 0.114, c);
+      planter.pole(x + u, 0.75, z + v, 0.32, h + 0.07, 0x475f34);
+      planter.pole(x + u, 0.801 + h * 0.5, z + v, 0.209, 0.114, c);
     }
     b.walls.add([x, z], [x, z], 0.49, false);
-    b.contact(x, z, 1.76, 1.913);
+    planter.contact(x, z, 1.76, 1.913);
   }
   serviceLane(b);
   // Tutte Way parking bays end on either side of an accessible landing.
-  path(154.139, 162.64, -178.061, -176.661, 0.014, t.road);
   drape(
     b,
     [
@@ -94,7 +106,19 @@ export function davisCourt(b, data) {
     0.014,
     t.road,
   );
-  path(173.14, 230.614, -176.726, -171.23, 0.017, t.road);
+  drape(
+    b,
+    [
+      [188.29, -176.651],
+      [230.614, -176.642],
+      [230.614, -171.23],
+      [196.79, -171.23],
+      [196.79, -175.31],
+      [188.29, -176.4],
+    ],
+    0.017,
+    t.road,
+  );
   b.floor(
     [
       [230.62, -176.696],
@@ -150,11 +174,12 @@ export function davisCourt(b, data) {
     b.walls.add([l, z], [r, v], 0.702, false);
     for (let x = l; x <= r; x += 1.372) {
       const a = z + ((v - z) * (x - l)) / (r - l);
-      b.contact(x, a, 2.189, 2.616, 0.043);
+      const stand = b.raised(chemistryGrade(x, a) ?? 0);
+      stand.contact(x, a, 2.189, 2.616, 0.043);
       if (l !== 243.184) {
         for (const c of [a - 0.363, a + 0.363])
-          b.pole(x, 0.449, c, 0.047, 0.839, aluminium);
-        b.box(x, 0.848, a, 0.053, 0.054, 0.79, aluminium);
+          stand.pole(x, 0.449, c, 0.047, 0.839, aluminium);
+        stand.box(x, 0.848, a, 0.053, 0.054, 0.79, aluminium);
       }
     }
   }

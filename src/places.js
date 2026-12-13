@@ -165,6 +165,16 @@ export const scooters = [
   [-44.294, 43.88],
 ].map(([x, z], i) => ({ x, z, angle: 1.9 + i * 2 }));
 
+// Keep the entire starting circle, the camera behind it and the path to
+// the first Lime clear of the bike racks along the Davis Centre walk.
+export function firstArrival(direction = Math.random(), area = Math.random()) {
+  const angle = direction * 2 * Math.PI,
+    radius = 3 * Math.sqrt(area);
+  const x = 264 + Math.sin(angle) * radius,
+    z = -111.15 + Math.cos(angle) * radius;
+  return { x, z, yaw: Math.atan2(x - scooters[0].x, z - scooters[0].z) };
+}
+
 export function arrival(place, exit = false) {
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] =
@@ -222,8 +232,11 @@ export function arrival(place, exit = false) {
           : 4.6
       : approach,
     a = exit ? place.angle : angle;
+  // PAC has two pairs of outer doors. Aim at an openable pair instead
+  // of sending a player who walks straight ahead into the centre post.
+  const heading = place.id === "PAC" ? a - Math.atan2(pac.width / 4, d) : a;
   return {
-    yaw: exit ? a + Math.PI : a,
+    yaw: exit ? a + Math.PI : heading,
     pitch: exit ? 0.095 : elevation,
     // Align the view with the right leaf of 2085 and the stair beyond.
     x: place.x + Math.sin(a) * d + (place.id === "MC" ? 0.46 : 0),

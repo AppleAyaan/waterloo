@@ -41,7 +41,7 @@ The field coat, ringer tee, button-down shirt and sage tee were tailored to the 
 
 Sizes are rounded up. Each glTF has one opaque and one cutout material. The close mesh uses a 2,048² albedo atlas, 512 × 768 hair and brows, a 1,024² normal map and a 512² packed occlusion, roughness and metalness map. The distant skin retains a 512² colour atlas and 128 × 192 hair and brows. Colour textures use sRGB KTX2. The surface maps use linear KTX2. The meshes use meshopt compression.
 
-All eight exports share the same position quantization bounds, joint order and inverse bind matrices. A normalized unsigned byte `_CLOTH` mask marks outerwear on the opaque geometry. It leaves skin, eyes, pants, shoes and the field jacket's inner layer untouched. The button-down shirt and trousers share a continuous mesh, so their mask splits at the UV seam. The separate cutout primitive is never dyed.
+All eight exports share the same position quantization bounds, joint order and inverse bind matrices. A normalized unsigned byte `_CLOTH` mask marks outerwear on the opaque geometry. It leaves skin, eyes, pants, shoes and the field jacket's inner layer untouched. The button-down shirt and trousers share a continuous mesh, so their mask splits at the UV seam. The cutout atlas places the hair in the top two thirds and the brows below. The hair shader keeps the brow colour and alpha mask intact. It uses the median brightness of each source texture to preserve light and dark strands across the six shades.
 
 ## Gestures and seats
 
@@ -49,18 +49,47 @@ All eight exports share the same position quantization bounds, joint order and i
 
 The seated postures use `Idle_sitting`, `Action_sit_down` and `Action_stand_up_from_sitting` from the same pack for the hip drop, forward lean and hand placement. The seat origin is the cushion surface directly beneath the hips. The train cushion is 445 mm above its floor. The driver uses the live [vehicle layout](../src/car-layout.js), including pedal, wheel centre, grip radius and axis. Both palm frames turn with the rim. The reference steering torus has a 175 mm centre radius and a 17 mm section radius. A contact sheet in Blender checked the hand silhouettes at centre, left and right lock. The solver constrains the palm and wrist. Small intersections between individual fingertips and the rim are still possible.
 
-## Outfit fitting
+## Character creator
 
-![The character creator showing the third character wearing the first character’s field jacket](views/character-creator.jpg)
+![The Body tab with Female selected, a lean build, freckles and a denim button-down](views/character-creator.jpg)
 
-The creator uses the same rig for preview and play. The first 24 appearance IDs preserve each original character and its six fabric choices. Three more blocks of 24 select the other outfits in cyclic order. The room transmits one bounded integer for each of the 96 looks.
+The preview and the character on campus share a skeleton and the same renderer. The editor borrows the player while the world is paused. Pressing **Play** puts that rig back in the scene, saves the profile in the browser and joins the room. A private invite follows the same sequence.
 
-Only full models carry all seven animation clips. If the selected character’s full model fails to load, the game borrows another full rig and can display the selected character’s distant mesh while it retries. It saves the selection only when the player presses Play.
+| Tab | Options |
+| --- | --- |
+| Body | Male or Female, four builds, three face presets per sex, five face shapes, ten skin tones and three complexions |
+| Face | Five eye shapes, eight eye colours, six noses, five jaw shapes, four lip shapes and six lip colours |
+| Hair | Ten hair meshes and a shaved option, fourteen colours, twelve brows, five facial hair options and five eyewear options |
+| Outfit | Field jacket, ringer tee, button-down or crew tee, with ten top colours, six trouser colours and four shoe colours |
 
-For a mixed outfit, the head, eyes, hair and skin texture come from the chosen character. The outfit supplies the sleeve length, exposed arms, jeans and shoes. The opaque atlas reserves the upper left for skin. The neck is closed on both sides of the join at normalized mesh heights 0.589 and 0.613. The fitter interpolates joint weights there and stitches the two rings in angular order. Keep those planes, atlas regions and the shared skeleton aligned when re-exporting the close and distant models. The library reuses each fitted mesh across colours and players.
+![Close view of the Hair tab with curls, stubble and round glasses](views/character-hair.jpg)
+
+The first 576 appearance IDs remain readable. The creator converts those original actor, clothing and hair combinations into editable settings. [The trait table](../src/traits.js) encodes the settings as digits of a single safe integer, starting at 576. Order and option counts are part of the save and room format. Give future changes a new range to keep old profiles readable. The room validates the value before relaying it. Both ends choose assets from the same local list.
+
+### Mesh fitting
+
+[The portrait builder](../scripts/characters/build.mjs) uses the MPFB HM08 adult mesh and MakeHuman targets for the six head bases and 20 feature variations. It fits the System Assets hair, high-poly eyes and eyebrows to each base using their MakeClothes vertex weights. It packs the cutouts into one KTX2 atlas. [Eyewear](../src/eyewear.js) is generated from the selected rim and lens shape. MakeHuman asset sources and licences are listed under [Rig and mesh](#rig-and-mesh).
+
+The resulting [portrait.glb](../public/portrait.glb) is 1,964,972 bytes. The library contains 59,961 triangles across all choices and both detail levels. A single character uses one head with 8,660 triangles up close or 1,310 at a distance. The game selects just the active parts, applies the sculpt offsets and binds them to the head, neck and chest. It draws three skinned surfaces for a custom character. Those surfaces cover the skin, the clothes and the head details. Changing colours updates uniforms. Changing hair or eyewear keeps the fitted body and clothes.
+
+The outfit supplies the sleeve length, exposed arms, trousers and shoes. The opaque atlas reserves its upper left for skin. [The fitter](../src/wardrobe.js) cuts the neck at normalized mesh heights 0.589 and 0.613, interpolates joint weights and stitches the rings in angular order. Keep these planes, atlas regions and the shared skeleton aligned when re-exporting the close and distant models. The two resolutions use the same live pose, including when a full model finishes downloading during play.
+
+Only full models carry all seven animation clips. If a full model is missing, the player can borrow a compatible rig and use the distant surfaces. If the portrait library fails to load, the creator still supports sex, outfit and top colour. **Retry** restores all controls after the library loads.
+
+### Rebuilding the portrait library
+
+The checked-in asset works with the ordinary game install. To regenerate it, use MPFB 2.0.18, the MakeHuman System Assets pack and Basis Universal 1.16.3. Set `MPFB_DATA` to the extension directory containing `3dobjs/base.obj` and `targets`. Set `MH_ASSETS` to the unpacked directory containing `hair`, `eyebrows` and `eyes`. Set `BASISU` to the compressor executable if it is not on the path. Run the following from the repository root.
+
+```sh
+npm install --no-save --no-package-lock --prefix scripts/characters \
+  @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 \
+  meshoptimizer@1.3.0 sharp@0.35.6
+node scripts/characters/build.mjs
+node --test test/appearance.test.js
+```
 
 ## Verification
 
-Run `npm run creator` against a running dev server for profile and invite checks. Run `node --test test/actor-contacts.test.js test/appearance.test.js test/student-rig.test.js test/pose.test.js test/motion.test.js test/campus-routes.test.js`. The offline tests use the compressed assets to check pose preservation across detail changes, joint coverage, loop closure, sole placement after skinning, scooter contacts, braking, pivots and campus routes.
+Run `npm run creator` against the dev server for the editor, profile, private invite and interrupted downloads. Run `npm run friends` to check a customized player from a second browser. The offline tests in `npm test` exercise every head and garment pairing in motion at both detail levels. They also check the feature targets, colour uniforms, independent player materials, older IDs, pose preservation, joint coverage, foot placement, scooter contacts and campus routes.
 
 Blender contact sheets were checked from the front, side and rear after decoding the packed game meshes. A separate check sampled twelve phases of the walk on all eight skins. The lowest vertex was between −4 and +14 mm from the floor before inverse kinematics. This sample covers the flat walk cycle. Small errors remain possible during blends or on steps. Ground adaptation samples the walking surface at each ball of the foot and ignores level changes over 19 cm.
