@@ -2,6 +2,7 @@ import { eastGrade } from "./east-grade.js";
 import { couttsLevel } from "./coutts-floor.js";
 import { e2Level } from "./e2-floor.js";
 import { e3Level } from "./e3-floor.js";
+import { tcLevel } from "./tatham-floor.js";
 import { schLevel } from "./sch-floor.js";
 import { southGrade } from "./south-grade.js";
 import { physicsLevel } from "./physics-floor.js";
@@ -25,6 +26,7 @@ import { stationHeight } from "./island.js";
 import { engineeringHeight } from "./engineering.js";
 import { earthLevel } from "./earth-floor.js";
 import { chemistryY } from "./chemistry-floor.js";
+import { gardenGrade } from "./rock-court-grade.js";
 import { davisSurface } from "./davis-floor.js";
 import { keepOutside } from "./openings.js";
 import { mathUpperHeight } from "./math-link.js";
@@ -676,6 +678,8 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  const tatham = tcLevel(x, z, height);
+  if (tatham !== undefined) return tatham;
   const south = schLevel(x, z, height);
   if (south !== undefined) return south;
   const slope = southGrade(x, z);
@@ -690,6 +694,18 @@ export function groundY(x, z, height = 0) {
   if (coutts !== undefined) return coutts;
   const earth = earthLevel(x, z, height);
   if (earth !== undefined) return earth;
+  // The court wraps around the projecting base of MC. Keep its upper
+  // levels independent from the cycle stands under the overhang.
+  if (
+    x >= 65.546 &&
+    x < 85.621 &&
+    z < -25.529 &&
+    height < 1.14 &&
+    (z > -58.54 || (z > -74.141 && x > 84.298))
+  ) {
+    const court = gardenGrade(x, z);
+    if (court !== undefined) return court;
+  }
   const chem = chemistryY(x, z, height);
   if (chem !== undefined) return chem;
   const arts = quadY(x, z);

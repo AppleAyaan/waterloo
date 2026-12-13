@@ -1,5 +1,6 @@
 import { createCar } from "./car-model.js";
-import { createBus } from "./bus-model.js";
+import { createBus, lfs } from "./bus-model.js";
+import { asset } from "./asset.js";
 import { axlePlane } from "./parking-grade.js";
 import { groundY } from "./motion.js";
 
@@ -12,7 +13,7 @@ const centre=[[276.83,-248.82],[277.379,-230.184],[277.59,-213.11],[277.58,-192.
 export const crossings=[[277.64,-187.51,2.4],[278.72,-172.45,2.4],[302.2,-31.4,3],[306.5,-16.2,2.5],[320.3,30,3.6],[382.071,177.643,1.83],[387.942,230.094,1.94],[216.73,345.21,2],[177.91,363.14,2],[106.42,430.44,2],[41.03,492.7,2],[10.22,522.16,2.5],[-120.8,477.5,2],[-141.5,366.6,2],[-118.8,281.6,2],[-114.5,269.7,2],[-89.9,199,2],[-61.3,66.8,2],[-58.4,45.8,2],[-54.7,10.5,2],[-65.4,-32.9,2],[-71,-40.1,2],[-188.9,-158.8,2],[-226.8,-279.9,2],[-178.8,-353.7,2],[-144.8,-370,2],[-9.6,-374,2],[39.7,-374.2,2],[63.3,-374.2,2],[109.4,-374.4,2],[117.3,-374.3,2],[249.7,-356.8,2]];
 // The Davis Centre stop: bus centre beside the shelter, with the bay
 // taper inside the painted BUS ONLY lane.
-export const busStop = [288.6, -68.6];
+export const busStop = [288.27, -68.53];
 
 export const laneOffset = 1.85;
 export const roadHalf = 4.2;
@@ -166,7 +167,7 @@ function lane(road, dir) {
 
 // Speeds and a timetable for one kind of vehicle in one lane. Every
 // client reads the same position from the shared clock.
-function timetable(track, { cruise, accel, stop, dwell = 0, bay }) {
+function timetable(track, { cruise, accel, stops = [], dwell = 0, bay }) {
   const { road } = track,
     { n, ds } = road;
   const v = new Float64Array(n);
@@ -178,19 +179,22 @@ function timetable(track, { cruise, accel, stop, dwell = 0, bay }) {
     );
     if (bay && bay(u) > 0.05) v[j] = Math.min(v[j], 6.5);
   }
-  const at = stop === undefined ? -1 : Math.round(stop / ds) % n;
-  if (at >= 0) v[at] = 0;
+  const stopsAt = new Map();
+  for (const stop of stops) {
+    const at = Math.round(stop.u / ds) % n;
+    stopsAt.set(at, stop);
+    v[at] = 0;
+  }
   for (let pass = 0; pass < 2; pass++) {
     for (let j = n - 1; j >= 0; j--)
       v[j] = Math.min(v[j], Math.sqrt(v[(j + 1) % n] ** 2 + 2 * 1.2 * ds));
     for (let j = 0; j < n; j++)
       v[j] = Math.min(v[j], Math.sqrt(v[mod(j - 1, n)] ** 2 + 2 * accel * ds));
   }
-  if (at >= 0) v[at] = 0;
   const arrive = new Float64Array(n + 1),
     leave = new Float64Array(n);
   for (let j = 0; j < n; j++) {
-    leave[j] = arrive[j] + (j === at ? dwell : 0);
+    leave[j] = arrive[j] + (stopsAt.has(j) ? dwell : 0);
     arrive[j + 1] = leave[j] + (2 * ds) / Math.max(0.2, v[j] + v[(j + 1) % n]);
   }
   const lap = arrive[n];
@@ -205,9 +209,17 @@ function timetable(track, { cruise, accel, stop, dwell = 0, bay }) {
       else hi = mid;
     }
     const base = laps * road.length;
-    if (r < leave[lo]) return { u: base + lo * ds, v: 0 };
+    if (r < leave[lo])
+      return { u: base + stopsAt.get(lo).u, v: 0, waiting: r - arrive[lo] };
     const span = arrive[lo + 1] - leave[lo];
-    return { u: base + (lo + (r - leave[lo]) / span) * ds, v: ds / span };
+    // A bay falls between the metre samples. Both adjoining intervals
+    // must meet the same doorway, including a join just after departure.
+    const start = stopsAt.get(lo)?.u ?? lo * ds;
+    const end = stopsAt.get(lo + 1)?.u ?? (lo + 1) * ds;
+    return {
+      u: base + start + ((end - start) * (r - leave[lo])) / span,
+      v: (end - start) / span,
+    };
   }
   const speed = (u) => {
     const f = mod(u, road.length) / ds,
@@ -228,13 +240,9 @@ const kinds = {
     height: 1.6,
   },
   bus: {
-    width: 2.55,
-    length: 12.2,
+    ...lfs,
     cruise: 10.5,
     accel: 0.9,
-    front: 3.65,
-    rear: -2.95,
-    height: 3.2,
   },
 };
 
@@ -247,20 +255,45 @@ export function trafficPlan({
   const L = road.length;
   const ahead = lane(road, 1),
     back = lane(road, -1);
-  const stop = road.locate(...busStop);
-  const stopU = ahead.param(stop.s);
-  const depth = stop.lat - laneOffset;
+  // Body centres at the curbs, not the GTFS flag or the shelter roof.
+  // The four stations describe the lead-in, level boarding area and return
+  // measured along the direction of travel. The steering axle enters first.
+  const stops = [];
+  function berth(id, point, [enter, level, leave, end]) {
+    const site = road.locate(...point);
+    if (!site) return;
+    stops.push({
+      id,
+      u: ahead.param(site.s),
+      depth: site.lat - laneOffset,
+      enter,
+      level,
+      leave,
+      end,
+    });
+  }
+  berth(1123, busStop, [-40, -20, 9, 24]);
+  berth(2515, [158.175, 373.9], [-28, -4, 4, 20.7]);
+  berth(2519, [4.07, -368.455], [-20, -2.94, 11, 42]);
+  const stopU = stops[0]?.u;
   const bay = (u) => {
-    const d = signed(u - stopU, L);
-    if (d < -40 || d > 24) return 0;
-    if (d < -20) return depth * smooth((d + 40) / 20);
-    if (d < 9) return depth;
-    return depth * smooth((24 - d) / 15);
+    for (const stop of stops) {
+      const d = signed(u - stop.u, L);
+      if (d < stop.enter || d > stop.end) continue;
+      const { depth, level, enter, leave, end } = stop;
+      if (d < level) return depth * smooth((d - enter) / (level - enter));
+      if (d > leave) return depth * smooth((end - d) / (end - leave));
+      return depth;
+    }
+    return 0;
   };
+  function nearby(u) {
+    return stops.find((stop) => Math.abs(signed(stop.u - u, L)) < 150);
+  }
   ahead.bay = bay;
   const carTable = timetable(ahead, kinds.car);
   const backTable = timetable(back, kinds.car);
-  const busTable = timetable(ahead, { ...kinds.bus, stop: stopU, dwell, bay });
+  const busTable = timetable(ahead, { ...kinds.bus, stops, dwell, bay });
   const lanes = [ahead, back];
   for (const track of lanes)
     track.crossings = crossings
@@ -314,9 +347,13 @@ export function trafficPlan({
     car.u = mod(s.u, L);
     car.v = s.v;
     car.offset = car.kind === "bus" ? bay(car.u) : 0;
-    const past = mod(car.u - stopU, L);
-    car.served = car.kind === "bus" && past > 0.5 && past < 60;
-    car.dwell = 0;
+    if (car.kind !== "bus") return;
+    const berth = nearby(car.u);
+    const past = berth && signed(car.u - berth.u, L);
+    car.served = past >= 0 && past < 60 && s.waiting === undefined;
+    car.dwell = s.waiting ?? 0;
+    car.hold = dwell;
+    car.open = 0;
   }
   // Cars and buses have different lap times. At join time their two
   // timetable samples can coincide. Start in the widest gap, then work
@@ -341,16 +378,26 @@ export function trafficPlan({
           first = i;
         }
       }
-      let lead = queue[first], position = lead.u;
+      let lead = queue[first],
+        position = lead.u;
       for (let k = 1; k < count; k++) {
         const car = queue[mod(first - k, count)];
         const target = car.u - (k > first ? L : 0);
         const limit = position - (lead.length + car.length) / 2 - 2.4;
         position = target;
-        if (Math.abs(car.offset - lead.offset) < (car.width + lead.width) / 2 + 0.3) {
+        if (
+          Math.abs(car.offset - lead.offset) <
+          (car.width + lead.width) / 2 + 0.3
+        ) {
           position = Math.min(target, limit);
           car.u = mod(position, L);
-          if (car.kind === "bus") car.offset = bay(car.u);
+          if (car.kind === "bus") {
+            car.offset = bay(car.u);
+            if (position < target) {
+              car.dwell = 0;
+              car.served = false;
+            }
+          }
           car.v = Math.min(
             car.v,
             Math.sqrt(lead.v ** 2 + 2 * comfort * (limit - position)),
@@ -371,7 +418,11 @@ export function trafficPlan({
       dz = f.z - r.z,
       l = Math.hypot(dx, dz) || 1;
     const angle = Math.atan2(dx, dz);
-    const turn = Math.atan2(f.fx, f.fz);
+    // The front tyres follow the bend of the pull-out, even on a
+    // straight road. A positive lane offset points to the vehicle's right.
+    const axle = car.u + car.front;
+    const turn =
+      Math.atan2(f.fx, f.fz) - Math.atan(off(axle + 0.5) - off(axle - 0.5));
     return {
       x: r.x - (dx / l) * car.rear,
       z: r.z - (dz / l) * car.rear,
@@ -436,7 +487,15 @@ export function trafficPlan({
         lat = dir * o.lat,
         vlat = dir * o.vlat;
       if (along < -car.length / 2 || along > look) continue;
-      const half = car.width / 2 + o.r + 0.35;
+      // Someone standing on the platform just outside a closed door
+      // isn't in the lane. Keep the extra buffer for a person stepping in.
+      const atPlatform =
+        car.kind === "bus" &&
+        car.offset > 1 &&
+        lat > centreLat &&
+        o.still &&
+        !o.car;
+      const half = car.width / 2 + o.r + (atPlatform ? 0 : 0.35);
       const reach = clamp(
         (along - car.length / 2) / Math.max(car.v, 2),
         0,
@@ -468,9 +527,10 @@ export function trafficPlan({
       }
     }
     if (car.kind === "bus" && !car.served) {
-      const gap = signed(stopU - car.u, L);
+      const berth = nearby(car.u);
+      const gap = berth && signed(berth.u - car.u, L);
       if (gap > -0.6 && gap < 140)
-        take(limit(car, Math.max(0, gap)), null, false);
+        take(car.dwell > 0 ? 0 : limit(car, Math.max(0, gap)), null, false);
     }
     return { safe, blocker, urgent };
   }
@@ -504,11 +564,11 @@ export function trafficPlan({
       const top = remote ? 1.7 * here + 1 : 1.2 * here + 0.6;
       const goal = clamp(s.v + 0.3 * e, 0.6 * here, top);
       const view = watch(car, vehicles, near(car) ? seen : []);
-      return { goal, ...view };
+      return { goal, waiting: s.waiting, ...view };
     });
     for (let i = 0; i < vehicles.length; i++) {
       const car = vehicles[i],
-        { goal, safe, blocker, urgent } = plans[i];
+        { goal, waiting, safe, blocker, urgent } = plans[i];
       const before = car.v,
         target = Math.min(goal, safe);
       if (target >= car.v) car.v = Math.min(target, car.v + car.accel * dt);
@@ -522,15 +582,39 @@ export function trafficPlan({
       car.travel += car.v * dt;
       car.offset = car.kind === "bus" ? bay(car.u) : 0;
       if (car.kind === "bus") {
-        const gap = signed(car.u - stopU, L);
+        const berth = nearby(car.u);
+        const gap = berth && signed(car.u - berth.u, L);
         if (!car.served && Math.abs(gap) < 0.7 && car.v < 0.2) {
+          car.v = 0;
+          // Hold to the clock when on time. Recover a delay by trimming
+          // the wait, never by skipping the opening and closing cycle.
+          if (!car.dwell)
+            car.hold = Math.max(dwell * 0.6, dwell - (waiting ?? 0));
           car.dwell += dt;
-          if (car.dwell > dwell * 0.6 && clearBehind(car)) {
+          // Set the parking brake, hold the entrance, then let the leaves
+          // settle against the seals before releasing the brake. Waiting for
+          // a traffic gap after that must never restart the opening cycle.
+          const release = car.hold;
+          const phase = clamp(
+            Math.min(
+              (car.dwell - 0.32) / 1.12,
+              (release - 0.32 - car.dwell) / 1.28,
+            ),
+            0,
+            1,
+          );
+          car.open = smooth(phase);
+          if (car.dwell >= release && clearBehind(car)) {
             car.served = true;
             car.dwell = 0;
-            events.push({ car, type: "depart" });
+            events.push({ car, type: "depart", stop: berth.id });
           }
-        } else if (car.served && gap > 60) car.served = false;
+        } else {
+          car.dwell = 0;
+          car.open = 0;
+          if (car.served && (!berth || gap > 60 || gap < -1))
+            car.served = false;
+        }
       }
       if (blocker?.player && car.v < 0.4) {
         car.wait += dt;
@@ -547,6 +631,7 @@ export function trafficPlan({
     lanes,
     vehicles,
     stopU,
+    stops,
     bay,
     step,
     pose,
@@ -565,12 +650,20 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
   const show = mobile ? 95 : 150,
     sense = 130,
     solid = 70;
-  for (const car of vehicles)
-    if (car.kind === "bus") {
-      car.mesh = createBus();
-      car.mesh.root.visible = false;
-      world.group.add(car.mesh.root);
-    }
+  // Only one transfer and one set of decoded materials, even when
+  // several buses are scheduled. As with traffic cars, invisible vehicles
+  // only exist in the timetable until the art has arrived.
+  let buses;
+  update.loadBuses = (loader, cast) =>
+    (buses ??= loader.loadAsync(asset("/art/GRT-LFS.glb")).then(({ scene }) => {
+      let n = 0;
+      for (const car of vehicles)
+        if (car.kind === "bus") {
+          car.mesh = createBus(scene, n++ % 2, cast);
+          car.mesh.root.visible = false;
+          world.group.add(car.mesh.root);
+        }
+    }));
   const struck = new WeakMap();
   const people = [];
   function sound(car, d) {
@@ -689,21 +782,25 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         car.edge = null;
       }
       if (!seen) continue;
+      // The front overhang is shorter than the engine overhang. Sample the
+      // actual axle midpoint, then bring the datum back to the body centre.
+      const mid = (car.front + car.rear) / 2;
       const ground = axlePlane(
-        pose.x,
-        pose.z,
+        pose.x + Math.sin(pose.angle) * mid,
+        pose.z + Math.cos(pose.angle) * mid,
         pose.angle,
         groundY,
         (car.front - car.rear) / 2,
         car.y ?? p.y,
       );
-      car.y = ground.height + 0.02;
+      car.y = ground.height - mid * ground.forward + 0.02;
       Object.assign(car, {
         x: pose.x,
         z: pose.z,
         angle: pose.angle,
         slope: ground.slope,
       });
+      car.mesh.detail?.(d, mobile);
       car.mesh.update({
         x: pose.x,
         y: car.y,
@@ -713,8 +810,8 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         steer: pose.steer,
         travel: car.travel,
         brake: car.brake,
+        open: car.open,
       });
-      car.mesh.detail?.(d, mobile);
       if (d < solid) {
         const r = car.width / 2,
           end = car.length / 2 - r,

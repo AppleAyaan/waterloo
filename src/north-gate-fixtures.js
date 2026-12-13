@@ -82,9 +82,9 @@ function direction(g, w, h) {
     g.fillText(lot, w * 0.719, y + h * 0.188);
   }
 }
-function keepRight(b, x, z, a) {
+export function keepRight(b, x, z, a) {
   const at = frame(x, z, a),
-    y = northGrade(x, z);
+    y = northGrade(x, z) ?? 0;
   b.box(x, y + 0.97, z, 0.041, 1.94, 0.051, 0x949592, a);
   const [f, g] = at(0, 0.031);
   b.box(f, y + 1.654, g, 0.451, 0.697, 0.016, 0x878c89, a);
@@ -210,7 +210,7 @@ function speed(b, p) {
   const x = -18.476,
     z = -380.196,
     a = PI * 0.5 + 0.006,
-    y = northGrade(x, z);
+    y = northGrade(x, z) ?? 0;
   p.slab(
     [
       [-19.51, -379.722],

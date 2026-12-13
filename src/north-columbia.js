@@ -1,3 +1,5 @@
+import { columbiaShelters } from "./north-shelters.js";
+import { columbiaSignals } from "./north-signals.js";
 import { textures as t } from "./build.js";
 import { interpolate } from "./ring-paving.js";
 
@@ -231,8 +233,8 @@ function walksAtCrossing(p) {
     ],
     [
       [-121.894864, -440.721928],
-      [-83.583, -440.997],
-      [-27.88, -440.785],
+      [-83.583, -441.17],
+      [-27.88, -441.17],
     ],
     t.path,
     0.034,
@@ -240,20 +242,20 @@ function walksAtCrossing(p) {
   pad([
     [-27.872, -442.996],
     [-27.843, -445.161],
-    [-19.77, -445.051],
-    [-19.716, -442.938],
-    [-13.812, -442.88],
+    [-14.071, -444.984],
+    [-14.059, -442.829],
+    [-13.748, -442.823],
     [-13.418, -444.976],
     ...left.slice(0, 5).reverse(),
     [-3.884, -440.198],
     [-6.917, -440.201],
     [-9.839, -440.201],
     [-13.194, -440.719],
-    [-16.089, -440.734],
-    [-16.121, -438.704],
-    [-22.319, -438.718],
-    [-22.31, -440.758],
-    [-27.88, -440.785],
+    [-14.139, -440.594],
+    [-14.148, -438.286],
+    [-20.976, -438.323],
+    [-20.994, -440.652],
+    [-27.88, -441.17],
   ]);
   pad([
     [33.677, -440.189],
@@ -320,10 +322,10 @@ function walksAtCrossing(p) {
     [36.009, -473.086],
     [38.464, -470.924],
     [42.361, -470.525],
-    [53.069, -470.444],
-    [53.242, -472.874],
-    [60.917, -472.806],
-    [60.96, -470.39],
+    [60.292, -470.378],
+    [60.316, -471.962],
+    [67.799, -471.887],
+    [67.781, -470.314],
     [128.261379, -469.439408],
     [128.219699, -466.989762],
     [66.741, -467.683],
@@ -337,19 +339,134 @@ function walksAtCrossing(p) {
     [26.561, -479.592],
   ]);
 }
-function paint(p, arrow) {
+// Crop the bicycle from the same sheet used at Laurel Trail. The long
+// side of the stencil points in the direction of travel.
+function cycleSigns(b, p, green) {
+  function bike(x, z, u, v) {
+    const xyz = (a, c) => [x + u * a - v * c, 0.035, z + v * a + u * c];
+    b.face(
+      [
+        xyz(-0.903, -0.465),
+        xyz(-0.903, 0.465),
+        xyz(0.903, 0.465),
+        xyz(0.903, -0.465),
+      ],
+      p.stencil,
+      [
+        [0.55, 0.244],
+        [0.55, 0.022],
+        [0.949, 0.022],
+        [0.949, 0.244],
+      ],
+    );
+    p.slab(
+      [
+        [-0.638, -0.08],
+        [0.079, -0.08],
+        [0.079, -0.296],
+        [0.572, 0],
+        [0.079, 0.296],
+        [0.079, 0.08],
+        [-0.638, 0.08],
+      ].map(([a, c]) => [
+        x + u * (a + 1.619) - v * c,
+        z + v * (a + 1.619) + u * c,
+      ]),
+      p.white,
+      0.033,
+    );
+  }
+  bike(-1.323, -445.359, 1, 0);
+  bike(29.496, -465.768, -1, 0);
+  bike(-4.479, -449.138, 0, 1);
+  bike(34.806, -461.891, 0, -1);
+  // The green waiting boxes are separate from the walkers' lines.
+  // On the west corner a small return arrow bends east out of the box.
+  p.slab(
+    [
+      [-5.788, -446.218],
+      [-5.32, -446.611],
+      [-3.521, -446.607],
+      [-3.507, -446.201],
+    ],
+    green,
+    0.023,
+  );
+  p.slab(
+    [
+      [-5.813, -444.612],
+      [-3.212, -444.589],
+      [-3.209, -443.546],
+      [-5.832, -443.553],
+    ],
+    green,
+    0.023,
+  );
+  p.line([-5.808, -446.225], [-5.826, -443.538], 0.079, p.white, 0.029);
+  p.line([-5.783, -443.544], [-3.181, -443.541], 0.079, p.white, 0.029);
+  p.slab(
+    [
+      [-4.974, -444.999],
+      [-4.739, -444.994],
+      [-4.708, -444.745],
+      [-4.589, -444.614],
+      [-4.371, -444.575],
+      [-4.368, -444.791],
+      [-3.915, -444.442],
+      [-4.364, -444.148],
+      [-4.371, -444.349],
+      [-4.686, -444.389],
+      [-4.899, -444.558],
+    ],
+    p.white,
+    0.034,
+  );
+  p.slab(
+    [
+      [33.964, -446.401],
+      [35.584, -446.397],
+      [35.593, -445.079],
+      [36.688, -445.053],
+      [36.691, -443.653],
+      [33.975, -443.681],
+    ],
+    green,
+    0.023,
+  );
+  p.line([35.571, -446.397], [35.59, -445.069], 0.089, p.white, 0.031);
+  p.line([36.665, -445.139], [36.669, -443.622], 0.083, p.white, 0.031);
+  p.slab(
+    [
+      [35.956, -444.669],
+      [36.149, -444.666],
+      [36.157, -444.309],
+      [36.055, -444.113],
+      [35.863, -444.039],
+      [35.722, -444.035],
+      [35.721, -443.858],
+      [35.27, -444.143],
+      [35.725, -444.419],
+      [35.728, -444.269],
+      [35.898, -444.307],
+    ],
+    p.white,
+    0.034,
+  );
+}
+function paint(b, p, arrow) {
   const { line, slab } = p;
   const green = p.white.clone();
   green.color.set(0x79a973);
   // Full-height green pavement panels continue the one-way cycling
   // lanes through all four sides of the signalized crossing.
-  function cycle(a, b, c, d, n) {
+  function cycle(a, b, c, d, n, turnBox = false) {
     slab([a, b, d, c], green, 0.023);
     for (const [start, end] of [
       [a, b],
       [c, d],
     ])
-      for (let k = 0; k < n; k++)
+      for (let k = 0; k < n; k++) {
+        if (k === 0 && start === c && turnBox) continue;
         line(
           interpolate(start, end, k / n),
           interpolate(start, end, (k + 0.558) / n),
@@ -357,6 +474,7 @@ function paint(p, arrow) {
           p.white,
           0.028,
         );
+      }
   }
   cycle(
     [-5.32, -464.843],
@@ -385,7 +503,9 @@ function paint(p, arrow) {
     [-5.813, -444.612],
     [30.253, -444.295],
     19,
+    true,
   );
+  cycleSigns(b, p, green);
   for (const [a, c] of [
     [
       [-8.713, -465.669],
@@ -448,5 +568,7 @@ function paint(p, arrow) {
 export function columbia(b, p, entrance, arrow) {
   street(b, p, entrance);
   walksAtCrossing(p);
-  paint(p, arrow);
+  paint(b, p, arrow);
+  columbiaSignals(b);
+  columbiaShelters(b);
 }

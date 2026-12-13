@@ -96,9 +96,10 @@ function intervals(a, c, others, paint) {
     // A branch often ends precisely on the other centre line. Include
     // that boundary in the paint gap, without breaking straight joins.
     const transverse =
+      paint &&
       Math.abs(other.da[0] * (c[1] - a[1]) - other.da[1] * (c[0] - a[0])) >
       length * 0.28;
-    const extra = paint && transverse ? 0.05 : 0;
+    const extra = transverse ? 0.05 : 0;
     // At an oblique T one half of the through stripe immediately leaves
     // the end plane of the branch. Project half of its mouth onto that
     // plane so both halves end at the same setback from the corner.
@@ -212,7 +213,7 @@ function connect(edges, draw) {
   for (const edge of edges) sweep(edge);
 }
 
-export function joinStreets(ribbons, { surface, curb, paint }) {
+export function joinStreets(ribbons, { surface, curb, paint, curbCuts = [] }) {
   const grid = new Map(),
     edges = [],
     stripes = [];
@@ -251,10 +252,6 @@ export function joinStreets(ribbons, { surface, curb, paint }) {
     for (const piece of pieces) surface(piece, r.asphalt, r.cut);
     if (!r.lines || !pieces.length) continue;
     const [a, b, c, d] = r.p;
-    edges.push(
-      ...intervals(a, b, near, false),
-      ...intervals(c, d, near, false),
-    );
     const cross = [];
     for (const q of near) {
       if (!q.lines) continue;
@@ -262,6 +259,14 @@ export function joinStreets(ribbons, { surface, curb, paint }) {
       if (sine > 0.28 || q.rank < r.rank) cross.push(q);
     }
     stripes.push(...intervals(r.a, r.c, cross, true));
+    // Surface and stripe polygons are clipped when draped. Cut the curb
+    // centre lines here, before pairing their ends for the corner returns.
+    for (const cut of curbCuts)
+      if (overlaps(r.bounds, cut.bounds)) near.add(cut);
+    edges.push(
+      ...intervals(a, b, near, false),
+      ...intervals(c, d, near, false),
+    );
   }
   connect(stripes, paint);
   returns(edges, surface, curb);

@@ -1,5 +1,6 @@
 import { surveySurface } from "./survey-surface.js";
 import { hStations } from "./h-stations.js";
+import { stopStations } from "./sch-stop.js";
 
 // H runs at an angle to the rest of the site. Its short cross sections
 // pick up the two stair banks and the high berm beside University Avenue.
@@ -19,6 +20,8 @@ export function hPosition(x, z) {
 export function southLocation(x, z) {
   if (x < -9.37 || x > 300.11 || z < 319 || z > 592) return;
   const [u, v] = hPosition(x, z);
+  if (u > 41 && u < 66.6 && v > -11.55 && v < -6.25)
+    return "Ring Road / South Campus Hall · 2515";
   if (u > 42.37 && u < 59.52 && v > 57.22 && v < 62.53)
     return "University Ave. / University of Waterloo · 2676";
   if (u > 115.2 && u < 153.27 && v > 88.282 && v < 94.723)
@@ -43,14 +46,24 @@ export function southLocation(x, z) {
 }
 
 const strips = hStations.map(([us, rows]) => surveySurface(us, rows));
+const terrace = stopStations.map(([us, rows]) => surveySurface(us, rows));
+const [[lo, top], [hi]] = terrace[1].cut;
+const bottom = terrace[2].cut[2][1];
+export const stopCut = [
+  hPoint(lo, top),
+  hPoint(hi, top),
+  hPoint(hi, bottom),
+  hPoint(lo, bottom),
+];
 const [[left, north], [right]] = strips[1].cut;
 const south = strips[2].cut[2][1];
 export function hGrade(x, z) {
   const u = (x - 123.82) * cos - (z - 413.4) * sin;
   if (u < left || u > right) return;
   const v = (x - 123.82) * sin + (z - 413.4) * cos;
-  if (v < north || v > south) return;
-  for (const strip of strips) {
+  if (v > south) return;
+  if (v < north && (v < top || v > bottom || u < lo || u > hi)) return;
+  for (const strip of v < north ? terrace : strips) {
     const y = strip.height(u, v);
     if (y !== undefined) return y;
   }
@@ -84,7 +97,7 @@ export function besideH([nw, ne, se, sw], west) {
 }
 
 export function hGround(b, grass) {
-  for (const [stations, rows] of hStations) {
+  for (const [stations, rows] of [...hStations, ...stopStations]) {
     const points = [],
       uv = [],
       faces = [];
