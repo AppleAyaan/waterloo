@@ -74,7 +74,122 @@ export const firstTeachingDoors = [
   classDoor(firstClasses[1], "east", 68.0005, -80.424, 0, 2.009),
 ];
 
-export const classrooms = firstClasses;
+// MC 02. The visible corridor finish is 40 mm above the 2.52 m stair datum.
+// The three 2076 rooms share transverse walls. The inner pair across
+// 2073 has bearing piers on the rear wall as well as the teaching wall.
+export const second = 2.56;
+export const secondClasses = [
+  {
+    number: "2034",
+    y: second,
+    frame: axes(54.204, -135.5615, -Math.PI / 2),
+    width: 12.303,
+    depth: 12.591,
+    rows: [2.639, 3.695, 4.751, 5.807, 6.863, 7.919, 8.975, 10.031],
+    banks: [
+      [-4.376, -0.286, 6],
+      [0.936, 5.026, 6],
+    ],
+    chair: 0.435,
+    loose: true,
+    camera: true,
+    lights: [
+      [-4.25, -1.42, 1.42, 4.25],
+      [1.515, 3.912, 6.309, 8.706, 11.103],
+    ],
+  },
+  {
+    number: "2035",
+    y: second,
+    frame: axes(54.375, -135.5615, Math.PI / 2),
+    width: 12.303,
+    depth: 12.301,
+    rows: [2.532, 3.579, 4.626, 5.673, 6.72, 7.767, 8.814, 9.861],
+    banks: [
+      [-5.062, -0.946, 6],
+      [0.282, 4.398, 6],
+    ],
+    chair: 0.427,
+    loose: true,
+    lights: [
+      [-4.25, -1.42, 1.42, 4.25],
+      [1.385, 3.782, 6.179, 8.576, 10.973],
+    ],
+  },
+  {
+    number: "2038",
+    y: second,
+    frame: axes(66.83, -135.5615, Math.PI / 2),
+    width: 12.303,
+    depth: 12.506,
+    rows: [2.719, 3.766, 4.813, 5.86, 6.907, 7.954, 9.001, 10.048],
+    banks: [
+      [-5.035, -0.907, 6],
+      [0.273, 4.401, 6],
+    ],
+    chair: 0.432,
+    loose: true,
+    camera: true,
+    lights: [
+      [-4.25, -1.42, 1.42, 4.25],
+      [1.487, 3.884, 6.281, 8.678, 11.075],
+    ],
+  },
+  {
+    number: "2017",
+    y: second,
+    frame: axes(55.789, -92.925, Math.PI),
+    width: 15.3,
+    depth: 11.192,
+    rows: [2.357, 3.281, 4.205, 5.129, 6.053, 6.977, 7.901, 8.825],
+    banks: [
+      [-6.202, -3.154, 4],
+      [-1.906, 1.906, 5],
+      [3.154, 6.202, 4],
+    ],
+    chair: 0.425,
+    loose: true,
+    lights: [
+      [-5.94, -3.564, -1.188, 1.188, 3.564, 5.94],
+      [1.764, 4.184, 6.604, 9.024],
+    ],
+  },
+  {
+    number: "2054",
+    y: second,
+    frame: axes(71.5065, -92.925, Math.PI),
+    width: 15.863,
+    depth: 11.192,
+    rows: [2.428, 3.337, 4.246, 5.155, 6.064, 6.973, 7.882, 8.791],
+    banks: [
+      [-6.34, -3.292, 4],
+      [-2.035, 2.035, 5],
+      [3.292, 6.34, 4],
+    ],
+    chair: 0.426,
+    loose: true,
+    camera: true,
+    lights: [
+      [-6.082, -3.649, -1.216, 1.216, 3.649, 6.082],
+      [1.764, 4.184, 6.604, 9.024],
+    ],
+  },
+];
+
+const [n34, n35, n38, c17, c54] = secondClasses;
+export const secondTeachingDoors = [
+  classDoor(n34, "west", 46.878, -129.328, 0, 1.056, 1),
+  classDoor(n34, "east", 53.1055, -129.328, 0, 1.073, 1),
+  classDoor(n35, "west", 55.4735, -129.328, 0, 1.073, -1),
+  classDoor(n35, "east", 65.569, -129.328, 0, 1.056, 1),
+  classDoor(n38, "west", 67.937, -129.328, 0, 1.056, -1),
+  classDoor(n38, "east", 78.0235, -129.328, 0, 1.057, 1),
+  classDoor(c17, "west", 49.0845, -103.707, Math.PI, 1.073, 1),
+  classDoor(c17, "east", 59.546, -103.767, Math.PI, 1.074, -1),
+  classDoor(c54, "west", 65.143, -103.767, Math.PI, 1.056, 1),
+  classDoor(c54, "east", 75.5275, -103.707, Math.PI, 1.073, -1),
+];
+export const classrooms = [...firstClasses, ...secondClasses];
 
 export function classAt(x, z, y) {
   if (x < 19 || x > 99 || z < -151 || z > -54) return;

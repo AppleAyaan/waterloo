@@ -20,3 +20,23 @@ The capacity sheet predates both the [current classroom improvements index](http
 The [SPARCS 2025 visit](https://www.youtube.com/watch?v=Li-5vBUzVLo&t=39s) shows charcoal movable tables, dark chairs, a flat board, a drop screen and equipment on the teaching console. The [MC portion of a campus tour](https://www.youtube.com/watch?v=KYdsh_6TfaU&t=277s) shows continuous grey writing surfaces with a dark lip, black pivoting chairs, perforated ceiling tiles, recessed rectangular fittings, square air diffusers, speakers and grey absorbers. These are building-level finish references. Neither shot identifies a room number.
 
 The [UW classroom standards](https://uwaterloo.ca/teaching-learning-spaces/university-waterloo-classroom-standards) informed table widths, board clearance, aisle access and sightlines. Room orientation, finish colours, ceiling height, exact fixtures, row spacing, arrangement of the two clear work positions and the two aisle patterns remain interpretations. The board diagrams are original. The drawing does not fix loose furniture individually. Tests in `test/mc-teaching.test.js` check the door openings, headroom, collision paths, chair pans, board visibility and the return to the aisle from each usable end seat.
+
+## MC 02, flat classrooms
+
+The north corridor reaches 2034, 2035 and 2038 by six independent doors between 2076A–F. The two leaves in 2034 have the same hand. The other two rooms have opposite hinges at their ends. The outer two recesses include narrow display cases. Along 2073, four more single doors reach 2017 and 2054. The middle pair sits in shallow recesses set back a different distance from the outer doors. Both board walls have bearing piers. Board tracks and screens fit between them.
+
+The privately supplied 017 MC 02 drawing establishes the partition faces, cases, perimeter recesses, column returns and ten swing arcs. I aligned the sheet with the existing 2073 and 2076 corridors, the stair landings and the outer shell. Room widths and door hands follow the individual spans in that registration.
+
+| Room | Places | Evidence of use |
+| --- | ---: | --- |
+| 2034 | 96 | [July 2026 group review](https://mathnews.uwaterloo.ca/wp-content/uploads/2026/07/mathNEWS-161-4.pdf#page=36), [UW engineering program](https://uwaterloo.ca/engineering/sites/default/files/uploads/documents/c004331_first_lego_program-proof3.pdf#page=6) |
+| 2035 | 96 | [Fall 2026 CS 449 lectures](https://cs.uwaterloo.ca/~mbrehmer/449-f26/) |
+| 2038 | 96 | [Course timetable](https://uwaterloo.ca/software-engineering/sites/default/files/uploads/files/1aclassschedule.pdf), [student accounts](https://mathnews.uwaterloo.ca/wp-content/uploads/2025/04/mathNEWS-157-6.pdf#page=6) |
+| 2017 | 104 | [CS 449 studio](https://cs.uwaterloo.ca/~mbrehmer/449-f26/), [seat location described by a student](https://mathnews.uwaterloo.ca/wp-content/uploads/2025/09/mathNEWS-159-1.pdf#page=4) |
+| 2054 | 104 | [CS 449 studio](https://cs.uwaterloo.ca/~mbrehmer/449-f26/), [2025 CEMC program](https://cemc.uwaterloo.ca/sites/default/files/documents/2025/2025_Summer_Conference_Brochure.pdf) |
+
+All five entries on the [2018 seating schedule](https://wolczuk.com/room-capacities.pdf) list loose tables and chairs. The sheet marks document cameras in 2034, 2038 and 2054. These counts and equipment marks predate the latest round of AV changes and may have changed. The university's room-by-room AV viewer requires a separate sign-in.
+
+The [CEMC student workshop photos](https://cemc.uwaterloo.ca/workshops/student-workshops) show a teaching bay with cream worktops, dark chairs, a low suspended ceiling, a flat board, a drop screen and a preview monitor. The [faculty film at 5m04s](https://www.youtube.com/watch?v=MdxYAg8QEA8&t=304s) shows the corridor floor, contrasting skirting and painted frames. These are finish references from comparable spaces. The exact front wall in each room, table groupings, finishes, AV mounting points, absorbers, case contents and lamp positions are reconstructions. The chalk diagrams are original.
+
+`test/mc-teaching.test.js` walks all ten thresholds in both directions. Each desk bank has a tested approach from an aisle. For the wide rooms the sightline probes aim at the middle working board between the piers. There are 192 aisle seats with tested stand-up positions on this floor.
