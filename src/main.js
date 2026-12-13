@@ -121,6 +121,7 @@ let yaw,
   cameraDistance = zoom,
   px = 1,
   action = null,
+  shownAction,
   money = 25;
 const keys = new Set(),
   stick = { x: 0, y: 0 },
@@ -585,10 +586,8 @@ function proximity() {
       });
   }
   const label = action?.name || "";
-  if ($("action").dataset.text !== label) {
-    $("action").dataset.text = label;
-    $("action").hidden = !label;
-    $("action").innerHTML = "<kbd>F</kbd>" + label;
+  if (shownAction !== label) {
+    shownAction = label;
     const verb = label.split(" ")[0];
     const use = $("use");
     use.disabled = !!p.tap || (!!p.board && (!label || verb === "Brake"));
@@ -738,7 +737,6 @@ function controls() {
   $("sound").onclick = sound;
   $("pause").onclick = pause;
   $("mini").onclick = showMap;
-  $("action").onclick = interact;
   $("strike").onpointerdown = (e) => {
     e.preventDefault();
     punch();

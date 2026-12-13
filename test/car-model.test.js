@@ -5,6 +5,7 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { createCar } from "../src/car-model.js";
+import { doorOutlines } from "../src/car-door.js";
 import { maxSteer, seatLayout, steeringRotation } from "../src/car-layout.js";
 
 // Decode every packed vertex and index. Texture transcodes are device-specific,
@@ -219,4 +220,33 @@ for (const [name, length, nearLimit, farLimit] of [
     car.dispose();
     other.dispose();
   });
+  test(
+    name + " · the cabin's door trim swings open with the driver's door",
+    () => {
+      const car = createCar(model, { length, paint: 0x39485e });
+      const shell = car.cabin.getObjectByName("shell_cabin");
+      const outline = doorOutlines[car.layout];
+      car.root.updateMatrixWorld(true);
+      const frame = new T.Matrix4()
+        .copy(car.cabin.matrixWorld)
+        .invert()
+        .multiply(shell.matrixWorld);
+      const rear = outline.at(-1)[0] + 0.05,
+        front = outline[0][0] - 0.05;
+      const position = shell.geometry.attributes.position;
+      const v = new T.Vector3();
+      let left = 0;
+      for (let i = 0; i < position.count; i++) {
+        v.fromBufferAttribute(position, i).applyMatrix4(frame);
+        if (v.x > 0.68 && v.z > rear && v.z < front && v.y > 0.5 && v.y < 0.95)
+          left++;
+      }
+      assert.equal(left, 0);
+      const trim = car.door.pivot.children.filter(
+        (panel) => panel.material.name === shell.material.name,
+      );
+      assert.ok(trim.length > 0);
+      car.dispose();
+    },
+  );
 }

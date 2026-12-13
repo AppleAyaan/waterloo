@@ -2,7 +2,7 @@ import * as T from "three";
 
 // Driver's door outline in the glTF scene frame, seen from +X: front
 // seam, sill, belt, the window frame along the A-pillar and the B-pillar.
-// [z, y] corners, front to rear, convex.
+// [z, y] corners, front to rear. The belt meets the A-pillar in a notch.
 export const doorOutlines = {
   sedan: [
     [0.91, 0.33],
@@ -21,9 +21,15 @@ export const doorOutlines = {
     [-0.48, 0.45],
   ],
 };
-const inboard = 0.55;
-
-function planes(outline) {
+function convex(outline, inboard) {
+  const [front, top, notch] = outline;
+  const base = [notch[0], front[1]];
+  return [
+    [front, top, notch, base],
+    [base, ...outline.slice(2)],
+  ].map((piece) => planes(piece, inboard));
+}
+function planes(outline, inboard) {
   let cz = 0,
     cy = 0;
   for (const [z, y] of outline) {
@@ -89,19 +95,32 @@ function split(geometry, matrix, cuts) {
   if (offset === null) return null;
   const body = [],
     door = [];
+  const ab = new T.Vector3(),
+    ac = new T.Vector3();
   const emit = (list, poly) => {
-    for (let i = 1; i + 1 < poly.length; i++)
-      list.push(poly[0], poly[i], poly[i + 1]);
+    for (let i = 1; i + 1 < poly.length; i++) {
+      const [a, b, c] = [poly[0], poly[i], poly[i + 1]];
+      ab.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+      ac.set(c[0] - a[0], c[1] - a[1], c[2] - a[2]);
+      if (ab.cross(ac).lengthSq() > 1e-14) list.push(a, b, c);
+    }
   };
   for (let i = 0; i < count; i += 3) {
-    let rest = [verts[i], verts[i + 1], verts[i + 2]];
-    for (const plane of cuts) {
-      const outside = clip(rest, plane, -1);
-      if (outside.length >= 3) emit(body, outside);
-      rest = clip(rest, plane, 1);
-      if (rest.length < 3) break;
+    let pieces = [[verts[i], verts[i + 1], verts[i + 2]]];
+    for (const region of cuts) {
+      const left = [];
+      for (let rest of pieces) {
+        for (const plane of region) {
+          const outside = clip(rest, plane, -1);
+          if (outside.length >= 3) left.push(outside);
+          rest = clip(rest, plane, 1);
+          if (rest.length < 3) break;
+        }
+        if (rest.length >= 3) emit(door, rest);
+      }
+      pieces = left;
     }
-    if (rest.length >= 3) emit(door, rest);
+    for (const piece of pieces) emit(body, piece);
   }
   if (!door.length) return null;
   const build = (list, back) => {
@@ -127,22 +146,32 @@ function split(geometry, matrix, cuts) {
 const cache = new WeakMap();
 // Cut the driver's door out of a vehicle hull once per model and hang it
 // from its front seam. The returned door swings outward with `open`.
-export function cutDoor(hull, layout) {
+export function cutDoor(hull, layout, cabin) {
   const outline = doorOutlines[layout];
   if (!outline) return null;
   hull.updateMatrixWorld(true);
+  cabin?.updateMatrixWorld(true);
   const toHull = new T.Matrix4().copy(hull.matrixWorld).invert();
-  const cuts = planes(outline);
+  const fromCabin = new T.Matrix4().copy(hull.matrix).invert();
   const meshes = [];
+  const outer = convex(outline, 0.55),
+    inner = convex(outline, 0.62);
   hull.traverse((o) => {
-    if (o.isMesh && !/^wheel_/.test(o.parent?.name ?? "")) meshes.push(o);
+    if (o.isMesh && !/^wheel_/.test(o.parent?.name ?? ""))
+      meshes.push([o, outer]);
+  });
+  cabin?.traverse((o) => {
+    if (o.isMesh && o.name === "shell_cabin") meshes.push([o, inner]);
   });
   const pivot = new T.Group();
   pivot.name = "driver_door";
   const panels = [];
   let hingeX = 0;
-  for (const mesh of meshes) {
-    const matrix = new T.Matrix4().multiplyMatrices(toHull, mesh.matrixWorld);
+  for (const [mesh, cuts] of meshes) {
+    const matrix = new T.Matrix4().multiplyMatrices(
+      cuts === inner ? fromCabin : toHull,
+      mesh.matrixWorld,
+    );
     if (!cache.has(mesh.geometry))
       cache.set(mesh.geometry, split(mesh.geometry, matrix, cuts));
     const parts = cache.get(mesh.geometry);
@@ -154,6 +183,7 @@ export function cutDoor(hull, layout) {
     panel.castShadow = mesh.castShadow;
     panel.receiveShadow = mesh.receiveShadow;
     panels.push(panel);
+    if (cuts === inner) continue;
     const p = parts.door.attributes.position;
     for (let i = 0; i < p.count; i++)
       if (p.getZ(i) > outline[0][0] - 0.12)
