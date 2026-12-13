@@ -341,8 +341,9 @@ function forecourt(b, data) {
     t.path,
     0.041,
   );
+  const pavement = ringPaving(b.raised(-engineeringDatum));
   paintLotB(b, data, {
-    pavement: ringPaving(b.raised(-engineeringDatum)),
+    pavement,
     road: t.road,
     path: t.path,
     access,
@@ -374,7 +375,7 @@ function forecourt(b, data) {
     t.court,
     0.04,
   );
-  slab(
+  pavement.slab(
     [
       [449.413, 17.846],
       [460.596, 17.714],
@@ -385,8 +386,8 @@ function forecourt(b, data) {
       [473.958, 22.898],
       [500.122, 22.657],
       [513.585, 21.983],
-      [514.368, 26.048],
-      [449.557, 26.048],
+      [514.368, 26.02],
+      [449.557, 26.02],
     ],
     t.road,
     0.028,

@@ -69,7 +69,7 @@ export const gatewayCurbCuts = [
 ];
 // Clip each paving triangle on a surveyed grade break. Keeping the same
 // breaklines in both surfaces prevents the paths vanishing into the hill.
-function halves(ring, offset) {
+export function halves(ring, offset) {
   if (!ring.length) return [[], []];
   const a = [],
     b = [];

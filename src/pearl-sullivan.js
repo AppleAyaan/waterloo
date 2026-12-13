@@ -1,3 +1,5 @@
+import { plazaSlab, plazaShade } from "./plaza-paving.js";
+import { drape, roadLine } from "./paving.js";
 import { engineeringFaculty } from "./engineering-faculty";
 import { engineeringOutreach } from "./engineering-outreach";
 import { engineeringGround } from "./engineering-ground";
@@ -221,14 +223,35 @@ export function pearlSullivan(b, data) {
 // Exterior walks follow the expansion joints, inset beds and two parallel
 // paver strips in the aerial. Keep the road open between E7 and E6.
 function engineeringCourts(b, data) {
-  const rect = (u, r, v, s, h, finish) =>
-    b.floor(
-      [station(u, v), station(r, v), station(r, s), station(u, s)],
+  const world = b.raised(-engineeringDatum);
+  const rect = (u, r, v, s, h, finish) => {
+    const p = [station(u, v), station(r, v), station(r, s), station(u, s)];
+    if (s < 1400) return b.floor(p, h, finish);
+    // The broad walk ends at the surveyed bank, where the concrete
+    // continues uphill. Carry just the inlay strips and bed up the slope.
+    if (finish === textures.path) drape(world, p, h, finish);
+    else plazaSlab(world, p, h, finish);
+  };
+  const filler = new T.MeshStandardMaterial({
+    color: 0x928575,
+    roughness: 0.93,
+  });
+  const joint = (u, v, a, c, h = 0.038) => {
+    const A = station(u, v),
+      B = station(a, c);
+    if (c < 1400) return b.line(A, B, h, 0.024, 0.004, 0x928575);
+    // Follow the paving across the bank even for the 24 mm expansion joints.
+    const dx = B[0] - A[0],
+      dz = B[1] - A[1];
+    const d = 0.012 / Math.hypot(dx, dz);
+    const offset = ([x, z], s) => [x + s * dz * d, z - s * dx * d];
+    plazaSlab(
+      world,
+      [offset(A, 1), offset(B, 1), offset(B, -1), offset(A, -1)],
       h,
-      finish,
+      filler,
     );
-  const joint = (u, v, a, c, h = 0.038) =>
-    b.line(station(u, v), station(a, c), h, 0.024, 0.004, 0x928575);
+  };
   rect(435, 1008, -283, 6, 0.032, textures.path);
   rect(436, 601, 6, 102, 0.033, textures.path);
   rect(1008, 1032, -283, 1254, 0.033, textures.court);
@@ -263,7 +286,8 @@ function engineeringCourts(b, data) {
       [station(r, s), station(u, s)],
       [station(u, s), station(u, v)],
     ])
-      b.line(a, d, 0.102, 0.183, 0.203, 0xc4bbaa);
+      if (v > 1400) roadLine(world, a, d, 0.102, 0.183, 0.203, 0xc4bbaa);
+      else b.line(a, d, 0.102, 0.183, 0.203, 0xc4bbaa);
   }
   for (const [u, v, k, s, a] of [
     [634, -49, 2, 0.483, 0.431],
@@ -282,7 +306,8 @@ function engineeringCourts(b, data) {
   ]) {
     const [x, z] = station(u, v);
     data.trees.push([x, z, k, s, a]);
-    b.contact(x, z, s * 4.56, s * 3.742, 0.079);
+    if (v > 1400) plazaShade(world, x, z, s * 4.56, s * 3.742, 0.079);
+    else b.contact(x, z, s * 4.56, s * 3.742, 0.079);
   }
   for (const v of [-241, -231])
     b.walls.add(station(607, v), station(900, v), 0.21, false);

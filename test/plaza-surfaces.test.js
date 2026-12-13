@@ -103,3 +103,23 @@ test("Farah Foods drink labels replace the covered section of each bottle and ca
     }
   }
 });
+
+test("Plaza paving follows the bank and the alley has no second terrain layer", () => {
+  const surfaces = [...terrain];
+  world.group.traverse((o) => {
+    if (o.material === textures.path) surfaces.push(o);
+  });
+  for (const [x, z, material, lift] of [
+    [407.7, 28.3, textures.path, 0.025],
+    [484.6, 26.6, textures.road, 0.025],
+    [549.7, 28, textures.path, 0.025],
+    [508.2, 23.5, textures.road, 0.028],
+    [483.4, 44.3, textures.road, 0.031],
+  ]) {
+    const y = eastGrade(x, z);
+    const finish = hits(surfaces, [x, y + 1.5, z], [x, y - 1.5, z]);
+    assert.equal(finish[0]?.object.material === material, true, [x, z].join());
+    assert.ok(Math.abs(finish[0].point.y - y - lift) < 0.0001);
+    if (z > 26.02 && z < 39.64) assert.equal(finish.length, 1);
+  }
+});

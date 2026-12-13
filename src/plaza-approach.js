@@ -1,3 +1,6 @@
+import { drawing } from "./engineering-axes.js";
+import { plazaSlab, plazaFace } from "./plaza-paving.js";
+import { drape, halves } from "./paving.js";
 import { MeshStandardMaterial } from "three";
 const whiteLine = new MeshStandardMaterial({
   color: 0xece9de,
@@ -45,14 +48,55 @@ function walk(b) {
       r = sections[i],
       a = l[2][0],
       c = r[2][0];
-    const span = (k, m, h) => deck(b, [l[k], r[k], r[k + 1], l[k + 1]], m, h);
-    // The campus walk and roadway fall towards one another opposite E7.
-    span(0, a > 509 ? t.grass : t.road, 0.021);
-    span(1, t.path, 0.029);
+    // One finish level across this panel keeps the path flush with the
+    // concrete forecourt, the verge and the low end of each service bay.
+    const panel = (k) => [l[k], r[k], r[k + 1], l[k + 1]];
+    const level = 0.025;
+    const span = (k, m) => deck(b, panel(k), m, level);
+    // Cut both triangles at the surveyed east edge of E7's concrete.
+    const edge = ([x, , z]) => drawing(x, z)[0] - 1008;
+    const court = panel(0);
+    if (court.every((p) => edge(p) <= 0)) span(0, t.path);
+    else if (court.every((p) => edge(p) >= 0))
+      span(0, a > 509 ? t.grass : t.road);
+    else {
+      for (const i of [1, 2]) {
+        const [road, path] = halves([court[0], court[i], court[i + 1]], edge);
+        plazaFace(b, road, level, t.road);
+        plazaFace(b, path, level, t.path);
+      }
+    }
+    span(1, t.path);
     const towardsLab = a >= start && c <= end;
     if (!towardsLab)
-      span(3, a >= 469.452 && a < 488.22 ? t.streambed : t.grass, 0.023);
-    span(4, a >= 488.22 ? t.grass : t.road, 0.025);
+      span(3, a >= 469.452 && a < 488.22 ? t.streambed : t.grass);
+    span(4, a >= 488.22 ? t.grass : t.road);
+    // The surrounding terrain finishes 18 mm below its survey grade.
+    // Close the visible edges down to that terrain, including both returns.
+    function lip([x, y, z], [u, v, w]) {
+      const len = Math.hypot(u - x, w - z);
+      b.face(
+        [
+          [x, y + level, z],
+          [u, v + level, w],
+          [u, v - 0.018, w],
+          [x, y - 0.018, z],
+        ],
+        t.pebbled,
+        [
+          [0, level],
+          [len, level],
+          [len, -0.018],
+          [0, -0.018],
+        ],
+      );
+    }
+    lip(l[0], r[0]);
+    lip(r[5], l[5]);
+    for (const k of [0, 1, 3, 4]) {
+      if (i === 1) lip(l[k + 1], l[k]);
+      if (i === sections.length - 1) lip(r[k], r[k + 1]);
+    }
     if (a < 417.825 || c > 545.155 || towardsLab) continue;
     const [, loA, z0] = l[2],
       [, loB, z1] = r[2],
@@ -470,24 +514,26 @@ function pavement(b) {
     P + 0.033,
     t.road,
   );
-  b.floor(
+  plazaSlab(
+    b,
     [
       [487.887, 32.922],
       [489.838, 32.696],
       [490.716, 39.678],
       [487.34, 39.692],
     ],
-    P + 0.036,
+    0.036,
     t.road,
   );
-  b.floor(
+  drape(
+    b,
     [
       [481.19, 39.64],
       [484.458, 39.64],
       [484.174, 53.378],
       [481.358, 54.016],
     ],
-    P + 0.031,
+    0.031,
     t.road,
   );
   const grate = (x, z) => {

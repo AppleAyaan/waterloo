@@ -136,8 +136,7 @@ export function avenueMarkings(p) {
   );
   dash(
     [
-      [547.21, 178.37],
-      [558.02, 176.94],
+      [558.36, 176.93],
       [563.72, 176.75],
     ],
     1.56,
@@ -156,7 +155,7 @@ export function avenueMarkings(p) {
   );
   for (const [x, z, a] of [
     [474.97, 203.4, 2.08],
-    [559.9, 175.49, 1.64],
+    [561.81, 175.32, 1.64],
     [585.61, 175.26, east],
     [632.49, 174.94, west],
     [648.33, 175, west],
@@ -171,7 +170,7 @@ export function avenueMarkings(p) {
   // Diagonal, elongated X marks just ahead of the ION crossing.
   for (const [x, z, r, w] of [
     [556.12, 171.54, 2.81, 1.12],
-    [556.39, 174.57, 2.85, 1.11],
+    [556.03, 175.38, 2.85, 0.94],
     [556.14, 168.79, 1.45, 0.41],
   ])
     for (const d of [-1, 1])

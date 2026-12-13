@@ -32,6 +32,7 @@ import { couttsGrade, couttsGround } from "./coutts-grade.js";
 import { e2Ground, e2Grade, joinEngineering } from "./e2-grade.js";
 import { physicsYard } from "./physics-court.js";
 import { physicsGround, physicsGrade, joinPhysics } from "./physics-grade.js";
+import { alleyCut } from "./plaza-grade.js";
 import { universityLane } from "./plaza-approach";
 import { joinLanguages } from "./quad-ring-grade.js";
 import { villageBank } from "./west-ring-grade.js";
@@ -112,7 +113,10 @@ function bankStrip(b,eastern,residential=false) {
       if (universityOutside((a[i][0]+a[i-1][0])/2, (n+s)/2)) continue;
       if (a[i][0] <= laneCut[1][0] && n >= laneCut[0][1] && s <= laneCut[3][1])
         continue;
-      if (!residential && i === 11 && n >= 26.02 && s <= 39.64) continue;
+      // The market survey subdivides the original alley cell. Keep every
+      // bank panel inside its opening out of the two-level service lane.
+      if (!residential && n >= alleyCut[0][1] && s <= alleyCut[2][1] &&
+          a[i-1][0] >= alleyCut[0][0] && a[i][0] <= alleyCut[2][0]) continue;
       const p = [
         [a[i - 1], n],
         [a[i], n],

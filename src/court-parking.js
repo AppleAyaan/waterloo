@@ -1,3 +1,4 @@
+import { plazaShade } from "./plaza-paving.js";
 import { roadLine, drape } from "./paving";
 import { parkOnSlope } from "./parking-grade.js";
 import { textures as tx } from "./build";
@@ -227,7 +228,7 @@ export function courtPaving(b, data, panel) {
     data.trees.push(tree);
   }
   for (const [x, z, , s] of planted)
-    b.contact(x, z, 5 * s, 4.67 * s, eastGrade(x, z) + 0.056);
+    plazaShade(b, x, z, 5 * s, 4.67 * s, 0.056);
   for (const [x, z] of [
     [505.684, 75.527],
     [537.22, 75.252],
