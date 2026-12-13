@@ -24,6 +24,29 @@ export const well = [
   [-3.261, 48.888],
   [-10.43, 48.888],
 ];
+// These are the only upper slabs inside the atrium. The long hall
+// behind them and the stairs share the same edges with the render mesh.
+export const atriumDecks = [
+  [9.064, 43.114, 11.688, 49.731, second],
+  [30.172, 43.041, 42.413, 49.731, second],
+  [20.031, 43.041, 42.413, 49.731, third],
+];
+
+function atriumSupport(x, z, h) {
+  // A stair can be directly above the player. Only consider treads
+  // they can step onto, and keep the basement under the stair open.
+  const limit = h + 0.15;
+  let support = ground;
+  if (x >= -12.14 && x <= 48.855 && (h < -1.79 || onPlan(x, z, well)))
+    support = basement;
+  for (const [a, b, c, d, y] of atriumDecks)
+    if (y <= limit && x >= a && x <= c && z >= b && z <= d) support = y;
+  for (const flight of scienceStairs) {
+    const y = flight.tread(x, z);
+    if (y !== undefined && y <= limit && y > support) support = y;
+  }
+  return support;
+}
 export const stcOutline = [
   [-28.228, 43.045],
   [50.287, 43.045],
@@ -132,6 +155,8 @@ export function inScienceArea(x, z) {
   return x >= -28.35 && x <= 50.42 && z >= 8.042 && z < 96.24;
 }
 export function scienceY(x, z, h) {
+  if (z >= 43.045 && z < 49.731 && x >= -28.228 && x <= 50.287)
+    return atriumSupport(x, z, h);
   if (inTheatre(x, z, h)) {
     const { front, back } = auditorium;
     return (
@@ -281,7 +306,9 @@ export function scienceWalls(walls) {
   main.add([5.106, 46.519], [5.106, 48.939], 0.041);
   lower.add([-6.337, 43.748], [-6.337, 46.221], 0.031);
   lower.add([-6.31, 46.244], [-2.318, 46.244], 0.045, false);
-  for (const flight of scienceStairs) stairEdges(walls, flight);
+  // The glass returns guard a full-storey drop into the lower atrium.
+  // Never treat a stair handrail here as a jumpable fence.
+  for (const flight of scienceStairs) stairEdges(walls, flight, false);
   // Mezzanine footprints. The stair guards are registered only within
   // their own storey, so players can walk below each landing.
   mid.poly([

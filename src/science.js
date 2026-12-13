@@ -10,6 +10,7 @@ import {
   scienceWalls,
   scienceStairs,
   scienceFloors,
+  atriumDecks,
   well,
   stcOutline,
   nhBridge,
@@ -86,14 +87,13 @@ export function science(b, data) {
       y,
       y === m ? [rect(-2.178, 54.239, 23.097, 70.299)] : [],
     );
-    f(y === m ? 30.172 : 20.031, 43.041, 42.413, 49.731, y);
     rail(b, [43.27, 49.728], [43.27, 77.983], y);
     rail(b, [43.27, 77.983], [49.938, 77.983], y);
     rail(b, [42.413, 43.19], [42.413, 49.728], y);
     rail(b, [42.413, 49.728], [43.27, 49.728], y);
     rail(b, [41.106, 85.425], [47.676, 85.425], y);
   }
-  f(9.064, 43.114, 11.688, 49.731, m);
+  for (const deck of atriumDecks) f(...deck);
   tile(nhBridge, h);
   tile(quantumBridge, m);
   for (const y of [g, m, h]) {
