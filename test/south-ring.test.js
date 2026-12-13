@@ -9,7 +9,11 @@ import { advanceSeat, leaveSeat, takeSeat } from "../src/campus-seat.js";
 import { platformPoint } from "../src/south-benches.js";
 import { Player, groundY } from "../src/motion.js";
 import { axlePlane } from "../src/parking-grade.js";
-import { southBanks, southGrade } from "../src/south-grade.js";
+import {
+  southBanks,
+  southGrade,
+  southParkStations,
+} from "../src/south-grade.js";
 import { hageyStations } from "../src/hagey-stations.js";
 import { hStations } from "../src/h-stations.js";
 import { hPoint, hAngle } from "../src/h-grade.js";
@@ -37,6 +41,27 @@ function walk(route) {
   walkBothWays(world.walls, path, path[0][2]);
   check(path);
 }
+
+test("The five Tatham aprons have a continuous bed for the 23 mm paving", () => {
+  for (const [x, z, u, v] of [
+    [110.6, 311.87, 110.6, 315],
+    [90.04, 293.12, 92.5, 293.12],
+    [90.982, 319.06, 90.982, 320.77],
+    [90.982, 338.27, 90.982, 339.97],
+    [96.81, 254.388, 98.53, 254.388],
+  ]) {
+    for (let j = 0; j <= 12; j++) {
+      const y = southGrade(x + ((u - x) * j) / 12, z + ((v - z) * j) / 12);
+      assert.ok(Math.abs(y + 0.023 - 1.553) < 0.001);
+    }
+  }
+});
+
+test("The Lot A survey reaches the park at every shared sample", () => {
+  for (const [x, y] of southParkStations)
+    assert.ok(Math.abs(southGrade(x, 635) - y) < 0.001);
+  assert.ok(Math.abs(southGrade(254.5, 635) + 6.629) < 0.01);
+});
 
 test("The rotated lot joins Ring and University without a step in the original survey", () => {
   const [us, north] = hStations[1];

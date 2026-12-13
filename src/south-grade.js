@@ -15,6 +15,10 @@ const lotH = surveySurface(
   sections.filter(([z]) => z >= 400.36).map((row) => row.slice(0, joint + 2)),
 );
 export const westRingX = xStations[0];
+// Northern Waterloo Park edge. Expose the measured row rather than the
+// temporary taper beyond the line where the two grounds meet.
+const parkRow = sections.find(([z]) => z === 635);
+export const southParkStations = xStations.map((x, i) => [x, parkRow[i + 1]]);
 export const westRingStations = sections
   .filter(([z]) => z >= 446.34)
   .map(([z, h]) => [z, h]);
@@ -64,7 +68,7 @@ function lowerCourt(x, z) {
   return fraction * low + (1 - fraction) * southBank.height(x, z);
 }
 export function southGrade(x, z) {
-  if (z < 256.08 || x > 396) return;
+  if (z < sections[0][0] || x > 396) return;
   if (x >= 171.72 && x <= 185.91 && z >= 341.48 && z <= 357.41) {
     const walk = lowerCourt(x, z);
     if (walk !== undefined) return walk;
