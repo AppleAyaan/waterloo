@@ -17,10 +17,14 @@ try {
   page.on("crash", () => errors.push("Page crashed"));
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("request", (r) => requests.push(new URL(r.url()).pathname));
-  let attempts = 0;
-  await page.route("**/art/Plaza.glb*", (r) =>
-    ++attempts === 1 ? r.abort("failed") : r.continue(),
-  );
+  // A failed worker fetch immediately falls back to a second fetch on
+  // the main thread. Interrupt the entire first load, including fallback.
+  let offline = true,
+    attempts = 0;
+  await page.route("**/art/Plaza.glb*", (r) => {
+    attempts++;
+    return offline ? r.abort("failed") : r.continue();
+  });
   await page.goto(process.env.URL || "http://127.0.0.1:5173/");
   await startGame(page);
   await page.waitForFunction(() => !!window.debugGame);
@@ -65,13 +69,19 @@ try {
   assert(!requests.includes("/art/Plaza.glb"));
   const initial = await buffers();
   assert(initial < 80, "unexpected resident geometry at Davis Centre");
+  const retry = page.waitForEvent("console", (m) =>
+    m.text().includes("Showing distant mesh pending retry for Plaza"),
+  );
   await travel("LZ");
+  await retry;
   await visible("West");
-  assert.equal(attempts, 1);
   await visible("Plaza", false);
+  const failed = attempts;
+  assert.ok(failed > 0);
+  offline = false;
   console.log("Plaza visible through an interrupted full-detail download");
   await visible("Plaza");
-  assert.equal(attempts, 2);
+  assert.equal(attempts, failed + 1);
   console.log("Full detail returned on retry");
   assert(
     !requests.includes("/art/PSE.glb"),
