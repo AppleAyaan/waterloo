@@ -101,7 +101,7 @@ export function installGrade() {
  c*=mix(vec3(.94,.99,1.06),vec3(1.05,1.,.92),smoothstep(0.,.55,l));
  vec3 e=sqrt(c);
  e=mix(e,e*e*(3.-2.*e),.66);
- return e*e;
+ return pow(e*e,vec3(1.07));
 }`,
   );
 }

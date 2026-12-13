@@ -8,7 +8,7 @@ import { physicsGrade } from "./physics-grade.js";
 import { southPlanting } from "./south-trees.js";
 import { bauerBays } from "./bauer-parking.js";
 import { uwpBays } from "./uwp-parking.js";
-import { southBays } from "./south-parking.js";
+import { receivingBays, receivingCycles, southBays } from "./south-parking.js";
 import { northBays } from "./north-bays.js";
 import { terminalBays } from "./terminal-parking.js";
 import { lotBCars } from "./lot-b.js";
@@ -270,6 +270,7 @@ export function dress(world, models) {
     bikes.push([x, z, a, 0.937, c, engineeringHeight(x, z) + 0.056]);
   for (const [x, z, dir, size, paint] of laneCycles)
     bikes.push([x, z, dir, size, paint, museumLaneGrade(x, z) + 0.033]);
+  bikes.push(...receivingCycles());
   // Single cycle leaning against the middle hoop in the E3 loading court.
   bikes.push([318.498, 57.191, PI * 0.521, 0.991, 0x262b2d, 1.131]);
   // The small rack between the four spaces beside E7 and the service gate.
@@ -449,6 +450,9 @@ export function dress(world, models) {
     vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
   );
   lesterBays().forEach((p, i) =>
+    vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
+  );
+  receivingBays().forEach((p, i) =>
     vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
   );
   world.fleet.finish();

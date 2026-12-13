@@ -37,7 +37,8 @@ function boundary(b, i, w) {
   if (!i) {
     x(-59.355, 305.854, 334.37, null, 0.138);
     x(10.816, 305.847, 334.351, null, 0.138);
-    z(305.995, -59.435, 10.939, null, 0.138);
+    z(305.995, -59.435, 1.866, null, 0.138);
+    z(305.995, 3.766, 10.939, null, 0.138);
     z(334.234, -59.441, 10.955, null, 0.138);
   } else {
     x(11.717, 304.953, 335.36, null, 0.125);
@@ -177,8 +178,7 @@ function first(b, w) {
     [116, 330.116],
     [117, 333.347],
   ]);
-  // Fixed closure at the 149 tunnel take-off, just beyond the 109 return.
-  z(306.131, 1.814, 3.784, 0xc3c1b5, 0.071);
+  // The ML tunnel owns the pair under the 149 lintel.
   sign(b, 2.806, one + 2.358, 306.196, S, "149", 0.587);
 }
 

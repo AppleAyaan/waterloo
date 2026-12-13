@@ -117,6 +117,7 @@ export const places = [
   ["AHS", "Health Expansion", -23.435, -359.255, Math.PI],
   ["BMH", "B.C. Matthews Hall", matthewsOpenings[0].x, matthewsOpenings[0].z, matthewsOpenings[0].angle],
   ["LHI", "Lyle S. Hallman Institute", hallmanCourt.x, hallmanCourt.z, hallmanCourt.angle],
+  ["ML", "Modern Languages", 2.512, 243.499, Math.PI / 2, "ML · Theatre of the Arts"],
   ["NH", "Ira G. Needles Hall", -42.165, 145.428, -Math.PI / 2, "NH · The Centre"],
   ["EV1", "Environment 1", -20.619, 304.953, Math.PI, "EV1 · Arts entrance"],
   ["EV2", "Environment 2", -119.545, 331.357, -Math.PI / 2, "EV2 · Ring Road"],
@@ -147,6 +148,8 @@ byId.DWE.walkIn = [194.586, 245.878];
 byId.DWE.walkHeight = 2.03;
 byId.TC.walkIn = [104.39, 313.435];
 byId.TC.walkHeight = 1.602;
+byId.ML.walkIn = [-1.305, 243.499];
+byId.ML.walkHeight = 1.016;
 byId.NH.walkIn = [-36.223, 145.428];
 byId.NH.walkHeight = 1.677;
 byId.EV1.walkIn = [-20.619, 309.93];
@@ -276,6 +279,7 @@ export function arrival(place, exit = false) {
       ION: [15.025, 0.059, -2.994],
       E3: [11.27, -0.205],
       TC: [17.432, -0.168],
+      ML: [8.898, -0.156],
       NH: [16.232, -0.144],
       EV1: [11.705, -0.16],
       EV2: [6.845, -0.15],

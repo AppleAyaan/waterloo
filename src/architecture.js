@@ -5,6 +5,7 @@ import { wcriSite } from "./wcri-floor.js";
 import { icon } from "./icon.js";
 import { iconSite } from "./icon-floor.js";
 import { environmentOne } from "./ev1.js";
+import { modernLanguages } from "./modern.js";
 import { environmentTwo } from "./ev2.js";
 import { environmentThree } from "./environment-three.js";
 import { courtOutline } from "./court-floor.js";
@@ -324,6 +325,10 @@ export function architecture(b, data) {
     }
     if (code === "FED") {
       federation(b, data);
+      continue;
+    }
+    if (code === "ML") {
+      modernLanguages(b);
       continue;
     }
     if (code === "NH") {

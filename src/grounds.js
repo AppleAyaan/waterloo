@@ -6,6 +6,8 @@ import { iconWalks, iconLots } from "./icon-floor.js";
 import { pineCrown } from "./rock-planting.js";
 import { artsGround, artsGrade, joinArts } from "./arts-grade.js";
 import { environmentCurbs, environmentGrade, environmentCut } from "./environment-grade.js";
+import { modernGround } from "./modern-ground.js";
+import { modernGrade, modernCut } from "./modern-grade.js";
 import { environmentGround } from "./environment-ground.js";
 import { rockCourt } from "./rock-court.js";
 import { sitePath } from "./m4-site.js";
@@ -487,6 +489,7 @@ export function outdoors(data) {
     [
       ...studentCuts,
       pacCut,
+      modernCut,
       needlesCut,
       lowerCut,
       ...davisCuts,
@@ -507,6 +510,7 @@ export function outdoors(data) {
   artsGround(b, tx, data);
   dweGround(b, tx);
   waterlooPark(b, tx, data);
+  modernGround(b, data);
   needlesGround(b, data);
   environmentGround(b, data);
   e2Ground(b, tx, data);
@@ -685,6 +689,7 @@ export function forest(world, data, models) {
               artsGrade(x, z) ??
               environmentGrade(x, z) ??
               southGrade(x,z) ??
+              modernGrade(x, z) ??
               needlesGrade(x, z) ??
               physicsGrade(x, z) ??
               dweGrade(x, z) ?? e2Grade(x, z) ??

@@ -5,6 +5,7 @@ import { ev3Location } from "./environment-three-floor.js";
 import { counterService } from "./davis-service.js";
 import { readerAt, tapCard, advanceTap } from "./ion-fare.js";
 import { lotBLocation } from "./lot-b.js";
+import { modernName, modernCeiling } from "./modern-floor.js";
 import { garage } from "./garage.js";
 import { needlesName, needlesCeiling } from "./needles-floor.js";
 import { roadTraffic } from "./traffic.js";
@@ -30,8 +31,6 @@ import { tcLocation } from "./tatham-floor.js";
 import { schLocation } from "./sch-floor.js";
 import { furnitureDetail } from "./detail";
 import { trackOcclusion } from "./occlusion";
-import { freeze } from "./freeze.js";
-import { stillShadows } from "./still-shadows.js";
 import { installLibrary } from "./library";
 import {
   libraryLocation,
@@ -162,9 +161,7 @@ let yaw,
   myName = "",
   signedIn = null,
   studioCast,
-  respawning = false,
-  sweep = 0,
-  stillLight;
+  respawning = false;
 const accountLoad = loadAccount();
 const store = accountSaver((saved) => {
   if (saved.money < money - 0.001) {
@@ -287,7 +284,6 @@ function setScene(inside) {
   active.group.visible = true;
   scene.background = inside ? new T.Color(0xc2cace) : sky.background;
   scene.fog.density = inside ? 0 : 0.0021;
-  stillLight?.refresh();
   hemi.intensity = inside ? 2.5 : 0.2;
   sun.intensity = inside ? 1.45 : 5.6;
   scene.environmentIntensity = inside ? 0.45 : 0.55;
@@ -1166,6 +1162,9 @@ function view(dt, now) {
       if (ev3Location(p.x, p.z, p.y)) cam.y = Math.min(cam.y, p.y + 2.52);
       else if (lid !== undefined && lid > p.y + 1.2) cam.y = Math.min(cam.y, lid - 0.12);
     }
+    const mlLid = modernCeiling(cam.x, cam.z, p.y);
+    if (mlLid !== undefined && mlLid > p.y + 1.2)
+      cam.y = Math.min(cam.y, mlLid - 0.12);
     const nhLid = needlesCeiling(cam.x, cam.z, p.y);
     if (nhLid !== undefined && nhLid > p.y + 1.2)
       cam.y = Math.min(cam.y, nhLid - 0.12);
@@ -1534,10 +1533,7 @@ function frame(now) {
     world.sight(mobileGraphics, focus);
   }
   signs.begin(camera.position);
-  stillLight?.before(now, p.x, p.z);
   renderFrame(scene);
-  stillLight?.after();
-  if (++sweep % 120 === 1 && freeze(scene).settled) stillLight?.refresh();
   uploads?.finish();
   signs.finish(renderer.initTexture);
   if (!import.meta.env.DEV) return;
@@ -1598,7 +1594,6 @@ async function init() {
   sun.shadow.radius = 2.15;
   sun.shadow.bias = -0.00015;
   scene.add(hemi, sun, sun.target);
-  if (!mobileGraphics) stillLight = stillShadows(scene, sun);
   if (!mobileGraphics) {
     farSun = new T.DirectionalLight(0xffffff, 0);
     farSun.castShadow = true;
@@ -1882,5 +1877,5 @@ init().catch((e) => {
 });
 
 function environmentLocation(x, z, y) {
-  return needlesName(x, z, y) || ev3Location(x, z, y) || ev1Name(x, z, y) || ev2Name(x, z, y);
+  return modernName(x, z, y) || needlesName(x, z, y) || ev3Location(x, z, y) || ev1Name(x, z, y) || ev2Name(x, z, y);
 }

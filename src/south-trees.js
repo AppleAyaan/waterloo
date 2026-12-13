@@ -149,6 +149,20 @@ const theatre = [
   [-4.278, 496.382, 15.915, 0, 1.631],
   [-8.454, 505.446, 9.516, 1, -2.663],
 ];
+// Behind South Campus Hall the crowns straddle the service road.
+const receiving = [
+  [215.352, 265.526, 8.834, 0, 1.761],
+  [238.992, 269.772, 11.277, 1, 0.352],
+  [244.546, 269.901, 12.806, 0, -1.276],
+  [253.934, 271.368, 10.448, 0, 2.617],
+  [204.639, 276.481, 15.71, 0, 0.386],
+  [211.748, 277.406, 7.022, 1, -1.861],
+  [224.348, 308.202, 14.937, 0, 2.135],
+  [257.378, 310.266, 14.496, 0, -0.316],
+  [224.701, 317.492, 16.356, 0, -1.191],
+  [226.385, 323.362, 15.818, 0, 0.641],
+  [220.608, 329.197, 17.938, 0, 2.131],
+];
 const heights = [17.872, 17.222, 20.272];
 export function southTrees(data) {
   data.trees = data.trees.filter(
@@ -157,7 +171,7 @@ export function southTrees(data) {
   );
   for (const [u, v, h, species, yaw] of [...bank, ...avenue])
     data.trees.push([...hPoint(u, v), species, h / heights[species], yaw]);
-  for (const [x, z, h, species, yaw] of theatre)
+  for (const [x, z, h, species, yaw] of [...theatre, ...receiving])
     data.trees.push([x, z, species, h / heights[species], yaw]);
 }
 
@@ -275,11 +289,31 @@ const shelterRow = [
   [62.347, -12.266, 1.787, -1.348],
   [63.478, -12.169, 1.631, 0.29],
 ];
+// Keep the bridge piers and paved top of the delivery ramp exposed.
+const receivingBank = [
+  [218.31, 291.411, 1.43, 1.288],
+  [218.345, 289.767, 1.779, -1.334],
+  [217.612, 287.832, 2.074, 0.471],
+  [218.563, 286.63, 1.231, 0.23],
+  [218.336, 285.409, 1.63, -1.452],
+  [216.722, 284.893, 2.637, 1.221],
+  [218.702, 283.575, 1.577, -0.856],
+  [217.616, 282.613, 2.126, 1.771],
+  [219.139, 281.327, 1.475, 2.237],
+  [217.585, 280.451, 1.852, 0.242],
+  [220.233, 279.997, 1.69, -0.324],
+  [216.056, 279.678, 2.37, 0.828],
+  [221.452, 278.855, 1.293, -1.643],
+  [217.046, 290.081, 2.171, 0.358],
+  [215.284, 288.928, 2.726, -1.678],
+  [216.268, 286.972, 1.862, 0.137],
+].map(([x, z, w, yaw]) => [...hPosition(x, z), w, yaw]);
 export function southPlanting(world, model, place) {
   for (const [bed, scale] of [
     [plantings, 0.81],
     [beds, 0.56],
     [shelterRow, 0.675],
+    [receivingBank, 0.826],
   ]) {
     const poses = bed.map(([u, v, w, yaw]) => {
       const [x, z] = hPoint(u, v);
