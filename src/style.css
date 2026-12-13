@@ -361,9 +361,30 @@ footer button {
 }
 .pad,
 #strike,
+#jump,
 #use,
 #speed {
   display: none;
+}
+#health {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -13px;
+  height: 5px;
+  border-radius: 3px;
+  background: #101a20cc;
+  overflow: hidden;
+  pointer-events: none;
+}
+#health i {
+  display: block;
+  height: 100%;
+  width: calc(var(--hp, 1) * 100%);
+  background: #74d283;
+}
+#health.low i {
+  background: #e4573f;
 }
 html,
 body {
@@ -443,6 +464,7 @@ body {
   #stick,
   #look,
   #strike,
+  #jump,
   #run,
   #use {
     position: absolute;
@@ -487,6 +509,7 @@ body {
     height: 52%;
   }
   #strike,
+  #jump,
   #run,
   #use {
     right: calc(var(--right) + var(--inset) + var(--diam) + 12px);
@@ -499,11 +522,15 @@ body {
   #use {
     bottom: calc(var(--bottom) + var(--key) + 10px);
   }
+  #jump {
+    bottom: calc(var(--bottom) + 2 * var(--key) + 20px);
+  }
   #strike {
     right: calc(var(--right) + var(--inset) + (var(--diam) - var(--key)) / 2);
     bottom: calc(var(--bottom) + var(--diam) + 10px);
   }
   #strike:active,
+  #jump:active,
   #use.available,
   #run[aria-pressed="true"],
   #run.pressed {

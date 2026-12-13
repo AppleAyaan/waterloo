@@ -47,6 +47,8 @@ export const states = [
   "brake",
   "coast",
   "dismount",
+  "jump",
+  "down",
 ];
 const round = (x) => Math.round(x * 1000) / 1000;
 export function snapshot(p, zone) {
@@ -56,7 +58,7 @@ export function snapshot(p, zone) {
     round(p.z),
     round(p.angle % (Math.PI * 2)),
     states.indexOf(p.state),
-    round(p.speed),
+    round(Math.min(p.speed, 14)),
     round(p.ride),
     round(p.lean),
     p.waving > 0 ? 1 : 0,

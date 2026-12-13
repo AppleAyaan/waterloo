@@ -1,5 +1,5 @@
 import { tapPhase, tapWeight } from "./ion-fare.js";
-import { Player, delta, groundY } from "./motion.js";
+import { Player, damp, delta, groundY } from "./motion.js";
 import { crowdLooks } from "./appearance.js";
 import { pedestrianPaths } from "./pedestrian-paths.js";
 import { gestureTiming } from "./gesture-timing.js";
@@ -149,23 +149,50 @@ function pedestrian([x, z, u, v, h = 0], look) {
   const pause = 1.23 + rand() * 3.43;
   const period = duration + pause;
   let clock = rand() * period * 2,
-    wait = 0;
+    wait = 0,
+    dodge = 0,
+    greet = 0,
+    facing = 0,
+    bumped = 0;
   const p = new Player();
   p.appearance = look;
-  p.react = (side = 1) => {
-    if (p.action) return false;
+  p.react = (side = 1, damage = 0) => {
+    if (p.action || p.down) return false;
+    if (damage && p.hurt(damage)) {
+      wait = Player.downTime + 1.2;
+      return true;
+    }
     p.action = "react";
     p.actionSide = side;
     p.actionTime = 0;
-    wait = gestureTiming.react.duration + 0.907;
+    wait = gestureTiming.react.duration + (damage ? 1.6 : 0.907);
     return true;
   };
-  p.move = (dt) => {
+  p.greet = () => {
+    if (p.down || p.action || greet) return false;
+    greet = 2.6;
+    wait = Math.max(wait, 2.9);
+    return true;
+  };
+  p.bump = (side) => {
+    if (bumped > 0 || !p.react(side)) return false;
+    bumped = 1.5;
+    return true;
+  };
+  p.move = (dt, player) => {
+    p.recover(dt);
+    bumped = Math.max(0, bumped - dt);
+    if (p.down) {
+      p.time += dt;
+      p.speed = 0;
+      return;
+    }
     if (p.action) {
       p.actionTime += dt;
       if (p.actionTime >= gestureTiming[p.action].duration) p.action = null;
     }
     wait = Math.max(0, wait - dt);
+    greet = Math.max(0, greet - dt);
     if (wait === 0) clock = (clock + dt) % (2 * period);
     const back = clock >= period,
       time = clock % period;
@@ -182,8 +209,31 @@ function pedestrian([x, z, u, v, h = 0], look) {
       duration + pause * 0.95,
     );
     p.angle = heading + (Number(back) + reverse) * PI;
-    p.x = x + (u - x) * (distance / length);
-    p.z = z + (v - z) * (distance / length);
+    const px = x + (u - x) * (distance / length),
+      pz = z + (v - z) * (distance / length);
+    const fx = Math.sin(p.angle),
+      fz = Math.cos(p.angle);
+    let aside = 0;
+    if (player && Math.abs(player.y - p.y) < 0.9) {
+      const rx = player.x - px,
+        rz = player.z - pz;
+      const ahead = rx * fx + rz * fz,
+        lateral = rx * fz - rz * fx;
+      const close = Math.hypot(rx, rz) < 1.2 && player.speed < 0.5;
+      if (close) aside = dodge;
+      else if (ahead > -0.4 && ahead < 2.4 && Math.abs(lateral - dodge) < 0.8) {
+        aside = lateral > 0 ? -0.8 : 0.8;
+      }
+      if (ahead > -0.2 && ahead < 0.9 && Math.abs(lateral - dodge) < 0.5)
+        wait = Math.max(wait, 0.35);
+      facing = damp(facing, greet ? 1 : 0, 5, dt);
+      if (facing > 0.001)
+        p.angle += delta(p.angle, Math.atan2(rx, rz)) * facing;
+      if (greet && facing > 0.6) p.waving = Math.max(p.waving, 0.3);
+    }
+    dodge = damp(dodge, aside, 2.6, dt);
+    p.x = px + fz * dodge;
+    p.z = pz - fx * dodge;
     p.y = groundY(p.x, p.z, h);
     p.speed = wait > 0 ? 0 : pace * Math.min(1, tail / ease);
     p.change(p.speed < 0.05 ? "idle" : "walk");
@@ -241,7 +291,7 @@ export function crowd(world, library, player, phone) {
   return (dt, p) => {
     nearby.length = 0;
     for (const n of people) {
-      n.move(dt);
+      n.move(dt, p);
       const d = Math.hypot(n.x - p.x, n.z - p.z, n.y - p.y);
       n.range = d;
       if (d < (phone ? 10 : 17)) nearby.push(n);

@@ -6,7 +6,8 @@ export function startGesture(p, kind, side, delay = 0) {
   if (
     p.seated ||
     p.board ||
-    (kind === "punch" && p.action) ||
+    p.down ||
+    (kind === "punch" && (p.action || p.air)) ||
     p.action === "react"
   )
     return false;
@@ -32,6 +33,8 @@ export function inReach(actor, target, walls) {
     !target ||
     target.seated ||
     target.board ||
+    target.down ||
+    target.state === "down" ||
     Math.abs(target.y - actor.y) > 0.48
   )
     return false;
@@ -72,5 +75,5 @@ export function touchNearest(actor, people, walls) {
       target = person;
     }
   }
-  return !!target?.react(-actor.actionSide);
+  return !!target?.react(-actor.actionSide, 25);
 }

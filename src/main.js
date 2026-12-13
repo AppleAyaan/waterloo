@@ -276,8 +276,8 @@ function pause() {
   panel.insertAdjacentHTML(
     "beforeend",
     touchUI.matches
-      ? "<p>Steer with your left thumb and look around with your right. Tap Run to toggle sprinting. Tap the gold button to interact. Punch works at arm’s length.</p><p>On a Lime, push forward to accelerate. Hold Brake to stop, then tap Park.</p><p>Stand beside a car and tap Drive. Pull back to reverse. Hold Brake to stop, then tap Exit.</p>"
-      : "<p>WASD or arrows to move. Hold Shift to run. Drag to look around and scroll to zoom. Press E to interact, F to wave or Q to punch.</p><p>On a scooter, steer with A and D. Hold W to accelerate and S or Space to brake. Stop to park.</p><p>Press E beside a car to drive. Hold W to accelerate or S to reverse, steer with A and D. Brake with Space and press E to get out.</p>",
+      ? "<p>Steer with your left thumb and look around with your right. Tap Run to toggle sprinting. Tap the gold button to interact. Punch works at arm’s length. Four punches knock a person down.</p><p>On a Lime, push forward to accelerate. Hold Brake to stop, then tap Park.</p><p>Stand beside a car and tap Drive. Pull back to reverse. Hold Brake to stop, then tap Exit.</p>"
+      : "<p>WASD or arrows to move. Hold Shift to run. Drag to look around and scroll to zoom. Press Space to jump, E to interact, F to wave or Q to punch.</p><p>On a scooter, steer with A and D. Hold W to accelerate and S or Space to brake. Stop to park.</p><p>Press E beside a car to drive. Hold W to accelerate or S to reverse, steer with A and D. Brake with Space and press E to get out.</p>",
   );
   button("Resume", close, true);
   button(touchUI.matches ? "Campus map" : "Campus map <b>M</b>", showMap);
@@ -575,6 +575,62 @@ function choose(profile) {
     },
   );
 }
+function wave() {
+  if (p.seated || p.board || p.down) return;
+  p.waving = 3.5;
+  if (interior) return;
+  let best = null,
+    score = 7;
+  for (const n of world.group.pedestrians) {
+    const dx = n.x - p.x,
+      dz = n.z - p.z,
+      d = Math.hypot(dx, dz);
+    const facing = (dx * Math.sin(p.angle) + dz * Math.cos(p.angle)) / (d || 1);
+    if (d < score && facing > 0.3 && Math.abs(n.y - p.y) < 1) {
+      best = n;
+      score = d;
+    }
+  }
+  best?.greet();
+}
+function jump() {
+  if (p.tap || davisLift.moving || libraryHall.lift.moving) return;
+  if (p.jump()) tone(200, 0.08, 0.03, "triangle");
+}
+function separate() {
+  const push = (o, r) => {
+    if (Math.abs(o.y - p.y) > 0.9) return 0;
+    const dx = p.x - o.x,
+      dz = p.z - o.z,
+      d = Math.hypot(dx, dz);
+    if (d >= r || d < 1e-4) return 0;
+    p.x = o.x + (dx / d) * r;
+    p.z = o.z + (dz / d) * r;
+    return Math.sign(dx * Math.cos(o.angle) - dz * Math.sin(o.angle)) || 1;
+  };
+  let touched = false;
+  if (!interior)
+    for (const n of world.group.pedestrians) {
+      if (n.range > 2 || n.down || !n.object?.visible) continue;
+      const side = push(n, 0.52);
+      if (side && p.speed > 3 && n.bump(side))
+        tone(150, 0.09, 0.04, "triangle");
+      touched ||= !!side;
+    }
+  const zone = interior?.id || "world";
+  for (const peer of network.peers.values())
+    if (peer.zone === zone && peer.pose?.root.visible && peer.state !== "down")
+      touched = !!push(peer, 0.55) || touched;
+  if (touched) active.walls.resolve(p, 0.31);
+}
+let shownHealth = -1;
+function health() {
+  const value = Math.ceil(p.health);
+  if (value === shownHealth) return;
+  shownHealth = value;
+  $("health").style.setProperty("--hp", value / 100);
+  $("health").classList.toggle("low", value < 30);
+}
 function punch() {
   if (
     panel.open ||
@@ -595,6 +651,10 @@ function controls() {
   $("strike").onpointerdown = (e) => {
     e.preventDefault();
     punch();
+  };
+  $("jump").onpointerdown = (e) => {
+    e.preventDefault();
+    jump();
   };
   panel.oncancel = (e) => {
     e.preventDefault();
@@ -625,7 +685,11 @@ function controls() {
         punch();
         break;
       case "KeyF":
-        if (!p.seated) p.waving = 3.5;
+        wave();
+        break;
+      case "Space":
+        e.preventDefault();
+        if (!p.board && !p.car && !p.seated) jump();
         break;
     }
   });
@@ -694,7 +758,7 @@ function controls() {
       touchRun = false;
       run.setAttribute("aria-pressed", "false");
       interact();
-    } else if (!p.board && !p.seated) p.waving = 3.5;
+    } else wave();
   };
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
@@ -912,8 +976,9 @@ function hud() {
       ? "<span><kbd>W</kbd> Accelerate</span><span><kbd>A D</kbd> Steer</span><span><kbd>Space</kbd> Brake</span><b>" +
         Math.round(p.speed * 3.6) +
         " km/h</b>"
-      : "<span><kbd>W A S D</kbd> Move</span><span><kbd>Shift</kbd> Run</span><span><kbd>Drag</kbd> Look</span><span><kbd>E</kbd> Interact</span>";
+      : "<span><kbd>W A S D</kbd> Move</span><span><kbd>Shift</kbd> Run</span><span><kbd>Space</kbd> Jump</span><span><kbd>Q</kbd> Punch</span><span><kbd>E</kbd> Interact</span>";
   if ($("keys").innerHTML !== hint) $("keys").innerHTML = hint;
+  $("jump").hidden = !!(p.board || p.car || p.seated);
   $("strike").hidden = !!(
     p.board ||
     p.seated ||
@@ -982,6 +1047,8 @@ function frame(now) {
       tone(114, 0.097, 0.048, "triangle");
     acc -= fixed;
   }
+  if (!p.car && !p.board && !p.seated) separate();
+  health();
   if (p.car) world.fleet.sync(p.car);
   if (
     !p.board &&
@@ -1189,6 +1256,10 @@ async function init() {
     doors.use,
     () => active.walls,
     world.fleet,
+    (knocked) => {
+      tone(knocked ? 70 : 120, knocked ? 0.35 : 0.12, 0.06, "triangle");
+      if (knocked) notify("Knocked down");
+    },
   );
   $("party").onclick = pause;
   avatar = cast.make(p.appearance, true);

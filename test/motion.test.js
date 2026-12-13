@@ -145,3 +145,41 @@ test("M4 has no remaining building, waypoint or footprint", () => {
   assert.ok(!data.buildings.some((b) => b[0] === "M4" || b[1] === "M4"));
   assert.ok(!blocked(139, -120));
 });
+test("a jump rises about three quarters of a metre and lands on the ground", () => {
+  const { p, advance } = session();
+  const floor = p.y;
+  assert.ok(p.jump());
+  assert.equal(p.jump(), false);
+  let top = floor;
+  for (let i = 0; i < 90 && p.air; i++) {
+    advance(1 / 90, {});
+    top = Math.max(top, p.y);
+  }
+  assert.equal(p.air, false);
+  assert.ok(top - floor > 0.6 && top - floor < 0.9);
+  assert.ok(Math.abs(p.y - floor) < 0.05);
+  assert.notEqual(p.state, "jump");
+});
+test("four hits knock a player down until they stand at full health", () => {
+  const { p, advance } = session();
+  for (let i = 0; i < 3; i++) assert.equal(p.hurt(25), false);
+  assert.equal(p.health, 25);
+  assert.equal(p.hurt(25), true);
+  assert.equal(p.state, "down");
+  assert.equal(p.jump(), false);
+  const x = p.x;
+  advance(1, { y: 1, run: true });
+  assert.equal(p.x, x);
+  advance(Player.downTime, {});
+  assert.equal(p.down, 0);
+  assert.equal(p.health, 100);
+  assert.notEqual(p.state, "down");
+});
+test("health returns after five quiet seconds", () => {
+  const { p, advance } = session();
+  p.hurt(50);
+  advance(4, {});
+  assert.equal(p.health, 50);
+  advance(3, {});
+  assert.ok(p.health > 60);
+});

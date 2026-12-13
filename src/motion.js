@@ -35,11 +35,18 @@ export class Walls {
   // Index the entire travel of a moving panel once. All touched cells
   // reference the same segment so the camera and feet see the same edge.
   add(a, b, r = 0, high = true, travel = 0) {
-    const [x, z] = a, [u, v] = b;
+    const [x, z] = a,
+      [u, v] = b;
     const margin = 1 + r + travel;
     const edge = {
-      x, z, dx: u - x, dz: v - z, r, high,
-      lowY: this.lowY, highY: this.highY,
+      x,
+      z,
+      dx: u - x,
+      dz: v - z,
+      r,
+      high,
+      lowY: this.lowY,
+      highY: this.highY,
     };
     for (
       let i = Math.floor((Math.min(x, u) - margin) / 10);
@@ -61,11 +68,19 @@ export class Walls {
   // from every original cell before handing its pose to a moving driver.
   remove(edge) {
     const { x, z, dx, dz, r } = edge;
-    const u = x + dx, v = z + dz, margin = 1 + r;
-    for (let i = Math.floor((Math.min(x, u) - margin) / 10);
-      i <= Math.floor((Math.max(x, u) + margin) / 10); i++) {
-      for (let j = Math.floor((Math.min(z, v) - margin) / 10);
-        j <= Math.floor((Math.max(z, v) + margin) / 10); j++) {
+    const u = x + dx,
+      v = z + dz,
+      margin = 1 + r;
+    for (
+      let i = Math.floor((Math.min(x, u) - margin) / 10);
+      i <= Math.floor((Math.max(x, u) + margin) / 10);
+      i++
+    ) {
+      for (
+        let j = Math.floor((Math.min(z, v) - margin) / 10);
+        j <= Math.floor((Math.max(z, v) + margin) / 10);
+        j++
+      ) {
         const key = i * 10000 + j;
         const cell = this.cells.get(key);
         const at = cell?.indexOf(edge) ?? -1;
@@ -99,7 +114,8 @@ export class Walls {
     if (!nearby) return false;
     let hit = false;
     for (const s of nearby) {
-      if (s === skip || (camera && (!s.high || (p.overCars && s.vehicle)))) continue;
+      if (s === skip || (camera && (!s.high || (p.overCars && s.vehicle))))
+        continue;
       const foot = p.y ?? 0;
       if (foot < s.lowY || foot > s.highY) continue;
       const t = clamp(
@@ -123,6 +139,7 @@ export class Walls {
   }
 }
 export class Player {
+  static downTime = 4.6;
   // Cycles are retimed to start at left heel strike. The distances below
   // are one complete stride in metres, including both footfalls.
   static gait(speed) {
@@ -151,6 +168,12 @@ export class Player {
   turn = 0;
   lean = 0;
   boost = 0;
+  vy = 0;
+  air = false;
+  base = 0;
+  health = 100;
+  down = 0;
+  calm = 0;
   change(state) {
     if (this.state !== state) {
       this.state = state;
@@ -179,9 +202,52 @@ export class Player {
       lean: 0,
     });
     this.waving = 0;
-    this.action=null;
-    this.actionTime=0;
+    this.action = null;
+    this.actionTime = 0;
+    this.vy = 0;
+    this.air = false;
+    this.down = 0;
     this.change("idle");
+  }
+  jump() {
+    if (
+      this.air ||
+      this.board ||
+      this.car ||
+      this.seated ||
+      this.down ||
+      this.action
+    )
+      return false;
+    this.air = true;
+    this.vy = 5.2;
+    this.base = this.y;
+    this.change("jump");
+    return true;
+  }
+  hurt(amount) {
+    if (this.down) return false;
+    this.calm = 0;
+    this.health = Math.max(0, this.health - amount);
+    if (this.health > 0) return false;
+    this.down = Player.downTime;
+    this.action = null;
+    this.waving = 0;
+    this.vx = this.vz = this.speed = 0;
+    this.change("down");
+    return true;
+  }
+  recover(dt) {
+    if (this.down) {
+      this.down = Math.max(0, this.down - dt);
+      if (!this.down) {
+        this.health = 100;
+        this.change("idle");
+      }
+      return;
+    }
+    this.calm += dt;
+    if (this.calm > 5) this.health = Math.min(100, this.health + 10 * dt);
   }
   mount(board) {
     if (this.board || this.speed > 3) return;
@@ -200,7 +266,12 @@ export class Player {
   step(dt, input, cam, walls, inside) {
     this.time += dt;
     this.boost = Math.max(0, this.boost - dt);
-    const { x, y, run, brake } = input;
+    this.recover(dt);
+    if (this.down) {
+      this.vx = this.vz = this.speed = 0;
+      if (!this.air) return;
+    }
+    const { x, y, run, brake } = this.down ? { x: 0, y: 0 } : input;
     const a = this.x,
       b = this.z;
     if (this.board) {
@@ -284,7 +355,10 @@ export class Player {
     }
     this.x += this.vx * dt;
     this.z += this.vz * dt;
+    const height = this.y;
+    if (this.air) this.y = this.base;
     walls.resolve(this, this.board ? 0.44 : 0.31);
+    this.y = height;
     if (this.board && !inside) keepOutside(this);
     if (!inside) {
       const east = clamp((2 * this.x + this.z) / Math.sqrt(5), -677, 673);
@@ -293,15 +367,31 @@ export class Player {
       this.z = (east + 2 * south) / Math.sqrt(5);
     }
     // Roll over small changes of grade and curbs without a vertical snap.
-    const floor = inside ? 0 : groundY(this.x, this.z, this.y);
-    const rise = floor - this.y;
-    this.y =
-      !inside && Math.abs(rise) < 0.2
-        ? this.y + clamp(rise, -4.8 * dt, 4.8 * dt)
-        : floor;
+    if (this.air) {
+      this.vy -= 18 * dt;
+      this.y += this.vy * dt;
+      const floor = inside ? 0 : groundY(this.x, this.z, this.base + 0.3);
+      if (this.vy < 0 && this.y <= floor) {
+        this.y = floor;
+        this.air = false;
+        this.vy = 0;
+      }
+    } else {
+      const floor = inside ? 0 : groundY(this.x, this.z, this.y);
+      const rise = floor - this.y;
+      this.y =
+        !inside && Math.abs(rise) < 0.2
+          ? this.y + clamp(rise, -4.8 * dt, 4.8 * dt)
+          : floor;
+    }
     const speed = Math.hypot(this.x - a, this.z - b) / dt;
     if (this.board) {
       if (speed < this.speed * 0.35) this.speed = speed;
+    } else if (this.down) {
+      this.speed = 0;
+    } else if (this.air) {
+      this.speed = speed;
+      this.change("jump");
     } else {
       this.speed = speed;
       this.change(speed < 0.09 ? "idle" : speed > 3 ? "run" : "walk");

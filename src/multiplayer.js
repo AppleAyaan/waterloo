@@ -46,6 +46,8 @@ export function multiplayer(
   notify,
   useDoor,
   walls,
+  fleet,
+  struck,
 ) {
   const pool = new Map(),
     peers = new Map();
@@ -107,7 +109,9 @@ export function multiplayer(
     if (paused()) {
       state[5] = 0;
       state[8] = 0;
-      state[4] = player.board ? states.indexOf("coast") : 0;
+      state[4] = states.indexOf(
+        player.board ? "coast" : player.down ? "down" : "idle",
+      );
     }
     const message = JSON.stringify(state);
     if (message === last) return;
@@ -218,7 +222,7 @@ export function multiplayer(
         peer.z = data[2];
       }
       peer.last = now;
-      peer.board = data[4] >= 3;
+      peer.board = data[4] >= 3 && data[4] <= 7;
       peer.samples.push({ at: now, data });
       if (peer.samples.length > 6) peer.samples.shift();
     };
@@ -284,10 +288,11 @@ export function multiplayer(
         startGesture(player, "react", -p.actionSide)
       ) {
         gesture(-2 * p.actionSide);
+        struck?.(player.hurt(25));
       }
       const range = Math.hypot(player.x - x, player.z - z, player.y - p.y);
       // Remote rigs are allocated on first sight and reused by room slot.
-      if (p.zone !== zone() || range > 78 || range < 0.57) {
+      if (p.zone !== zone() || range > 78) {
         if (p.pose) p.pose.root.visible = false;
         continue;
       }
@@ -317,11 +322,13 @@ export function multiplayer(
       other.angle = p.angle;
       const packet = t > 0.5 ? b.data : a.data;
       other.change(states[packet[4]]);
+      p.state = other.state;
       other.time += dt;
       other.speed = p.speed;
       other.ride = blend(6);
       other.lean = blend(7);
-      other.board = packet[4] >= 3 ? { x, z, angle: other.angle } : null;
+      other.board =
+        packet[4] >= 3 && packet[4] <= 7 ? { x, z, angle: other.angle } : null;
       other.action = p.action;
       other.actionSide = p.actionSide;
       other.actionTime = p.actionTime;

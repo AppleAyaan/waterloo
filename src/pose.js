@@ -241,12 +241,30 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
     turn = 0,
     pitch = 0,
     pivot = 0,
-    settle = 0;
+    settle = 0,
+    leap = 0;
+  function limbs(thigh, calf, arm, spine) {
+    for (const side of ["_L", "_R"]) {
+      const s = side === "_L" ? 1 : -1;
+      rotate(bones["thigh" + side], -thigh, 0, 0);
+      rotate(bones["calf" + side], calf, 0, 0);
+      rotate(bones["upperarm" + side], 0, 0, arm * s);
+    }
+    rotate(bones.spine, spine, 0, 0);
+  }
+  function fallen(t) {
+    const rise = Player.downTime - 1.1;
+    if (t < 0.5) return [(t / 0.5) ** 2, 0];
+    if (t < rise) return [1, 0];
+    const u = Math.min(1, (t - rise) / 1.1);
+    return [1 - u * u * (3 - 2 * u), Math.sin(Math.PI * u)];
+  }
   return (dt) => {
     body.position.set(0, 0, 0);
     body.rotation.set(0, 0, 0);
     const sit = p.seated ? clamp(p.seatBlend ?? 1, 0, 1) : 0;
-    const speed = p.board || sit ? 0 : p.speed;
+    const knocked = p.state === "down";
+    const speed = p.board || sit || knocked ? 0 : p.speed;
     const standing = p.state === "idle";
     walk = damp(walk, clamp(speed / 1.1, 0, 1), 17, dt);
     gait = damp(gait, Player.gait(speed), 14, dt);
@@ -321,8 +339,16 @@ export function studentPose({ scene: body, animations }, p, floor = groundY) {
       body.position.y = (0.107 - 0.032 * brake) * t;
       body.position.z = (-0.087 - 0.023 * brake) * t;
       grip(t, brake);
+    } else if (knocked) {
+      const [lie, sitUp] = fallen(p.time);
+      limbs(1.25 * sitUp, 1.9 * sitUp, 0.35 + 0.6 * lie, 0.95 * sitUp);
+      body.rotation.x = -lie * Math.PI * 0.5;
+      body.position.y = 0.13 * lie;
+      body.position.z = -0.25 * lie;
     } else {
-      plant(dt, phase, stance, walk, turn, pivot);
+      leap = damp(leap, p.state === "jump" ? 1 : 0, 16, dt);
+      if (leap < 0.5) plant(dt, phase, stance, walk, turn, pivot);
+      if (leap > 0.001) limbs(0.8 * leap, 1.25 * leap, 0.5 * leap, 0.12 * leap);
       if (p.action === "punch" || p.action === "react") contacts.gesture(p);
       if (p.tap) contacts.tap(p);
       contacts.afterSample(dt);
