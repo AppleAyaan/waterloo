@@ -27,7 +27,7 @@ async function field(name, { size }) {
 const declarations = `
   uniform highp sampler3D roomA, roomB;
   uniform vec3 minA,sizeA,minB,sizeB;
-  uniform float weightA,weightB;
+  uniform float weightA,weightB,bounceGain;
   vec4 sampleRoom(highp sampler3D grid, vec3 origin, vec3 extent, float weight, vec3 point, vec3 dir) {
     if(weight<=0.)return vec4(0.);
     vec3 offset=point-origin;
@@ -49,12 +49,12 @@ const shading = `
    vec4 b=sampleRoom(roomB,minB,sizeB,weightB,worldPoint,dir);
    vec3 light=(a.rgb*a.a+b.rgb*b.a)/max(a.a+b.a,.00001);
    float blend=1.-(1.-a.a)*(1.-b.a);
-   reflectedLight.indirectDiffuse*=mix(vec3(1.),light,blend);
-   reflectedLight.indirectSpecular*=mix(1.,min(1.14,light.g),blend);
+   reflectedLight.indirectDiffuse*=mix(vec3(1.),light*bounceGain,blend);
+   reflectedLight.indirectSpecular*=mix(1.,min(1.14,light.g)*bounceGain,blend);
  }
 `;
 export function bounce(scene) {
-  const uniforms = {};
+  const uniforms = { bounceGain: { value: 1 } };
   const slots = ["A", "B"].map((id) => {
     const grid = { value: null },
       lo = { value: new T.Vector3() },
@@ -113,6 +113,7 @@ export function bounce(scene) {
       });
   }
   const update = (p, inside, dt) => {
+    uniforms.bounceGain.value = 1 / Math.max(0.05, scene.environmentIntensity);
     if (!window.DecompressionStream) return;
     let closest = null,
       second = null;

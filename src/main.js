@@ -250,8 +250,9 @@ function setScene(inside) {
   scene.background = inside ? new T.Color(0xc2cace) : sky.background;
   scene.fog.density = inside ? 0 : 0.0021;
   hemi.intensity = inside ? 2.5 : 0.2;
-  sun.intensity = inside ? 1.45 : 4.4;
-  scene.environmentIntensity = inside ? 0.45 : 1;
+  sun.intensity = inside ? 1.45 : 5.6;
+  scene.environmentIntensity = inside ? 0.45 : 0.55;
+  renderer.toneMappingExposure = inside ? 1.6 : 1.5;
   cameraDistance = inside ? 2.3 : zoom;
 }
 function travel(place, exit = false) {
@@ -1503,9 +1504,9 @@ async function init() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.toneMapping = T.CustomToneMapping;
-  renderer.toneMappingExposure = 1.6;
+  renderer.toneMappingExposure = 1.5;
   hemi = new T.HemisphereLight(0xb6d2ff, 0x8a7a66, 0.2);
-  sun = new T.DirectionalLight(0xffd49d, 4.4);
+  sun = new T.DirectionalLight(0xffd49d, 5.6);
   camera.layers.enable(2);
   sun.shadow.camera.layers.enable(1);
   sun.castShadow = true;
