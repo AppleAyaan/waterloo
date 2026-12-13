@@ -1,3 +1,4 @@
+import { mmeSeats } from "./design-teach-floor.js";
 import { theatreSeats, third } from "./engineering-theatres-floor.js";
 
 import { upperSeats } from "./engineering-upper-floor.js";
@@ -10,14 +11,14 @@ import { facultySeats } from "./engineering-faculty-floor.js";
 const seats = [
   [...labSeats, ...outreachSeats],
   [...conradSeats, ...ideasSeats],
-  theatreSeats,
+  [...theatreSeats, ...mmeSeats],
   ...upperSeats,
   [],
   facultySeats,
 ].map((a) => a.filter((c) => c.approach));
 
 export function engineeringSeatNear(x, z, y) {
-  if (x < 393 || x > 438 || z < -78 || z > 16) return;
+  if (x < 363 || x > 438 || z < -83 || z > 16) return;
   const row = Math.round((y - third.level) / 4.37) + 2;
   if (!seats[row]) return;
   let nearest = 0.407 ** 2,

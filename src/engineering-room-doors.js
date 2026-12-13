@@ -159,9 +159,94 @@ function glazedPair(pivot, d) {
   });
 }
 
+// The MME halls in E5 have solid charcoal leaves, silver exit bars,
+// surface closers and a small paper notice inside the room.
+function mmeDoor(pivot, d) {
+  const frame = new Build(Infinity),
+    jamb = (d.width - d.clear) / 2;
+  const s = d.swing;
+  for (const side of [-1, 1]) {
+    rail(
+      frame,
+      (side * (d.width - jamb)) / 2,
+      1.061,
+      0,
+      jamb,
+      2.122,
+      0.164,
+      enamel,
+    );
+    frame.box(
+      (side * (d.clear - 0.011)) / 2,
+      1.054,
+      -s * 0.031,
+      0.011,
+      2.108,
+      0.023,
+      black,
+    );
+  }
+  rail(frame, 0, 2.154, 0, d.width, 0.064, 0.164, enamel);
+  frame.box(0, 0.005, 0, d.clear - 0.018, 0.009, 0.161, zinc, 0, 0, 0, t.zinc);
+  frame.box(0, 2.357, s * 0.086, 0.499, 0.184, 0.044, black);
+  frame.sign(0, 2.357, s * 0.109, 0.473, 0.151, s === 1 ? 0 : Math.PI, d.name);
+  frame.box(0, 2.343, -s * 0.133, 0.347, 0.168, 0.122, 0x4b4141);
+  frame.sign(
+    0,
+    2.343,
+    -s * 0.196,
+    0.326,
+    0.151,
+    s === 1 ? Math.PI : 0,
+    "EXIT",
+    "#ae3030",
+  );
+  pivot.add(frame.finish());
+  return hingedLeaves(pivot, d, d, (side, width) => {
+    const b = new Build(Infinity),
+      mid = -side * width * 0.5;
+    b.box(mid, 1.062, 0, width, 2.099, 0.046, 0x444345, 0, 0, 0, t.painted);
+    b.box(mid, 1.443, -s * 0.026, 0.217, 0.281, 0.004, 0xe7e2d7);
+    b.box(mid, 1.531, -s * 0.029, 0.153, 0.016, 0.004, 0x665d55);
+    for (const face of [-1, 1])
+      b.box(
+        mid,
+        0.121,
+        face * 0.026,
+        width - 0.019,
+        0.191,
+        0.005,
+        zinc,
+        0,
+        0,
+        0,
+        t.zinc,
+      );
+    b.box(-side * 0.177, 2.031, -s * 0.052, 0.267, 0.079, 0.061, 0x747371);
+    b.box(
+      -side * 0.251,
+      2.094,
+      -s * 0.082,
+      0.244,
+      0.025,
+      0.028,
+      zinc,
+      side * 0.084,
+      0,
+      0,
+      t.zinc,
+    );
+    exitBar(b, mid, 1.013, width, side, -s);
+    pull(b, -side * (width - 0.083), 1.057, s, zinc, 0.384);
+    hinges(b, side, s, 0.017, 2.106, zinc);
+    return b.finish();
+  });
+}
+
 // Dark metal frames, a long narrow glazed light at the latch and a
 // separate rectangular light below the exit hardware.
 export function engineeringRoomDoor(pivot, d) {
+  if (d.mme) return mmeDoor(pivot, d);
   if (d.shopfront) return glazedPair(pivot, d);
   if (d.veneer) return studyDoor(pivot, d);
   const frame = new Build(Infinity),

@@ -210,6 +210,20 @@ def lights():
     for v in [745, 799, 871, 948]:
         for u in [78, 156, 222, 297]:
             yield emitter(u, 7.231, v, 8.93, .242)
+    # E5 level 3. Fixtures split around the two deep transverse beams.
+    # Bring the diffuse centre below each projector case and the tile.
+    def mme(x, z, power=8.31):
+        return emitter(337-z/.0755468, levels[2]+2.827, 793+x/.07315,
+                       power, .236, 1.246)
+    for x in [1.404, 3.327, 5.224, 8.071, 9.983,
+              12.904, 14.82, 16.742, 18.652, 20.062]:
+        for z in [2.39, 5.521, 8.705, 11.904, 15.102]:
+            yield mme(x, z, 7.786 if x in [1.404, 20.062] else 8.112)
+    for x in [-24.418, -21.878, -19.337]:
+        for z in [2.118, 5.422]:
+            yield mme(x, z, 9.186)
+    for x in [-7.284, -3.912]:
+        yield mme(x, 20.364, 6.388)
     # LED markers under the folded stair and the illuminated treads.
     for y in levels[1:5]:
         for u, offset in [(157, .18), (195, 1.11), (237, 2.19),
@@ -226,14 +240,15 @@ def lights():
                 for u in [54, 91]:
                     yield emitter(u, y+2.708, v, 8.438, .244)
         for v in [168, 986]:
-            for u in [188, 261, 322, 389, 421]:
+            for u in ([389, 421] if v == 986 and n == 3 else [188, 261, 322, 389, 421]):
                 yield emitter(u, y+2.79, v, 7.263, .266)
         for v in [43, 114, 179, 244, 319, 388, 451, 514]:
             yield emitter(214 if n == 6 else 120, y+2.76, v)
             yield emitter(351, y+2.753, v)
         for v in [713, 774, 844, 913, 973, 1038]:
             yield emitter(76 if n == 3 else 120, y+2.799, v)
-            yield emitter(352, y+2.779, v)
+            if n != 3 or v < 1003:
+                yield emitter(352, y+2.779, v)
     # E7 – E6 link. The three sections of ceiling follow the skew in plan.
     for x,z in [(437.18,-31.533),(439.22,-31.594),(441.45,-31.631),
                 (443.4,-31.695),(445.73,-31.74),(448.91,-31.583),

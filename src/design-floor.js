@@ -1,3 +1,4 @@
+import { mmeDoors, mmeWalls, mmeLabel } from "./design-teach-floor.js";
 import { drawing, station, levels, rotation } from "./engineering-floor.js";
 import { flight, stairEdges } from "./levels.js";
 
@@ -25,6 +26,7 @@ export const e5Doors = [
     pair("West lobby", 98, v, true),
   ]),
   ...jointGates.map((v) => pair("Pitch and Event", 389, v, true, true)),
+  ...mmeDoors,
 ];
 
 // All four black stairs rise to the east. Walk around the well to
@@ -131,38 +133,13 @@ export function e5Walls(walls) {
       wall(366, -66, 366, -20, 135, -20, 135, 153, 337, 153, 337, 42);
       for (const u of [139, 235, 333]) post(floor, u, -57);
       wall(35, 185, 107, 185, 107, 552, 35, 552);
-      wall(135, 185, 337, 185, 337, 549, 135, 549, 135, 185);
       if (level === 3) {
-        // The third-floor lobby has a wide south passage to the bridge.
-        wall(
-          107,
-          1097,
-          107,
-          793,
-          135,
-          793,
-          135,
-          687,
-          337,
-          687,
-          337,
-          1003,
-          366,
-          1003,
-        );
-        for (const [a, b] of [
-          [705, 742],
-          [794, 829],
-          [844, 875],
-          [906, 949],
-          [962, 998],
-          [1015, 1058],
-        ]) {
-          barrier(floor, 39, 52, a, b);
-        }
-        wall(70, 691, 98, 691);
+        // Mechanical and Mechatronics. The north classroom pair opens into
+        // its own recess in 3809. The narrower part of 3812 runs past E3.
+        wall(337, 437, 337, 185, 135, 185, 135, 549, 236, 549);
+        wall(135, 793, 135, 687, 337, 687, 337, 793);
+        mmeWalls(floor);
         post(floor, 46, 635);
-        for (const v of [767, 887, 1087]) post(floor, 46, v);
         for (const r of [
           [46, 98, 554, 569],
           [44, 58, 571, 613],
@@ -171,15 +148,22 @@ export function e5Walls(walls) {
         ])
           barrier(floor, ...r);
       } else {
+        wall(135, 185, 337, 185, 337, 549, 135, 549, 135, 185);
         wall(35, 552, 107, 552, 107, 1040, 366, 1040, 366, 1003);
         wall(135, 687, 337, 687, 337, 1009, 135, 1009, 135, 687);
       }
     }
     // Glass edges and portals between the black stair and the lift core.
-    line(floor, [136, 608, 136, 548, 336, 548, 336, 608], false);
+    if (level === 3)
+      line(
+        floor,
+        [136, 608, 136, 548, 236, 548, 236, 554.73, 336, 554.73, 336, 608],
+        false,
+      );
+    else line(floor, [136, 608, 136, 548, 336, 548, 336, 608], false);
     line(floor, [136, 636, 136, 649, 336, 649, 336, 636], false);
     for (const u of [138, 333]) {
-      post(floor, u, 548);
+      post(floor, u, level === 3 && u === 333 ? 554.73 : 548);
       post(floor, u, 648);
     }
     for (const v of [609, 635]) {
@@ -205,6 +189,10 @@ export function e5Location(x, z, y) {
     if (u < 98) return "E5 · West vestibule";
     if (u > 389) return "E5 – E7 · Level 2";
     return "E5 · Design Centre overlook";
+  }
+  if (n === 3) {
+    const room = mmeLabel(u, v);
+    if (room) return room;
   }
   if (n === 3 && u < 112)
     return v > 691

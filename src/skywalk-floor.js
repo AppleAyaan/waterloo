@@ -46,6 +46,7 @@ export const skyDoors = [
     return {
       building: "E5",
       name: "South passage",
+      swing: 1,
       x,
       y: deck,
       z,
