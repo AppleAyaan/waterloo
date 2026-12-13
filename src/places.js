@@ -377,6 +377,11 @@ export function arrival(place, exit = false) {
       CPH: [11.734, -0.164],
       DWE: [11.36, -0.078],
       E2: [12.36, -0.085],
+      HOO: [2.14, 0], HEY: [2.13, 0], HYG: [2.21, 0], TAH: [2.09, 0],
+      // Stop inside the two long planters along the Blair arcade.
+      "blair-myungga": [2.03, 0],
+      "blair-ups": [2.03, 0],
+      "blair-ken": [2.03, 0],
       PHY: [9.86, -0.084],
       RCH: [6.58, -0.077],
       BR: [26, -0.035],

@@ -618,6 +618,34 @@ shopUnit(
   "society-starbucks",
   cafe("Starbucks", "00543b", "ffffff", "Caffè latte", "Society 145"),
 );
+// Elora House, 250 Phillip. Unit letters run north from the driveway.
+shopUnit("HOO", dine("Hooland Café & Bistro", "5b201a", "f7ead0",
+  "Hong Kong French toast", "Baked pork chop rice", "Hong Kong café"));
+shopUnit("HEY", shop("HEYTEA", "coffee", "f3f1ea", "181816", [
+  ["Grape Boom", 8.5],
+  ["Strawberry Boom", 8],
+  ["Very Mango Pomelo", 8.5],
+  ["Jasmine Green Tea", 5.5],
+], "Fresh fruit tea"));
+shopUnit("HYG", shop("Hi Yogurt", "coffee", "257775", "faf7ee", [
+  ["Purple Rice Yogurt", 7.5], ["Mango Yogurt", 8], ["Strawberry Yogurt", 8],
+], "Yogurt drinks"));
+shopUnit("TAH", dine("Tahini’s", "26272a", "f2efe5",
+  "Chicken shawarma", "Falafel wrap", "Mediterranean"));
+
+// Blair House, 256 Phillip Street.
+shopUnit(
+  "blair-myungga",
+  dine("MyungGA Korean Restaurant", "28252a", "fffdf4", "Fried chicken", "Bibimbap", "Korean cooking"),
+);
+shopUnit(
+  "blair-ups",
+  retail("The UPS Store #499", "50321d", "ffbc32", "Envelope", "Packing box", "Packing and shipping"),
+);
+shopUnit(
+  "blair-ken",
+  dine("Ken Sushi House", "191a1b", "faf8ed", "Salmon roll", "Avocado roll", "Sushi"),
+);
 // ICON 330, north to south along Phillip.
 shopUnit(
   "icon-ohime",

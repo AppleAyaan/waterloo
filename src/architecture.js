@@ -1,8 +1,12 @@
+import { eloraHouse } from "./elora.js";
+import { residenceTrees } from "./residence-planting.js";
 import { society } from "./society.js";
 import { societySite } from "./society-floor.js";
 import { wcri } from "./wcri.js";
 import { wcriSite } from "./wcri-floor.js";
 import { icon } from "./icon.js";
+import { residence } from "./residence.js";
+import { residenceSite } from "./residence-floor.js";
 import { iconSite } from "./icon-floor.js";
 import { environmentOne } from "./ev1.js";
 import { psychology } from "./pas.js";
@@ -244,6 +248,9 @@ export function architecture(b, data) {
   wcri(b, data);
   icon(b, data);
   society(b);
+  residence(b);
+  eloraHouse(b);
+  data.trees.push(...residenceTrees);
   data.trees.push(
     [704.3, -440.3, 0, 0.332, 2.375],
     [699.7, -440.2, 0, 0.307, 1.142],
@@ -253,6 +260,7 @@ export function architecture(b, data) {
     const p = footprint;
     if (!p.length || code === "DC-S") continue;
     if (wcriSite(name, p) || iconSite(name, p) || societySite(name, p)) continue;
+    if (name === "Elora House" || residenceSite(name, p)) continue;
     if (name === "Wilmot Court" || name === "Wellesley Court") continue;
     if (p === courtOutline) {
       courtShops(b, data);

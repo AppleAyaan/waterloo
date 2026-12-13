@@ -1,3 +1,4 @@
+import { residenceShrubs } from "./residence-planting.js";
 import { marketFoliage } from "./market-floor.js";
 import { marketBays } from "./market-parking.js";
 import { lesterBays } from "./lester-parking.js";
@@ -295,6 +296,7 @@ export function dress(world, models) {
     const bed = placeCopies(world, models[3], plot, 2.72, "x", 0.824);
     bed.userData.range = 96;
   }
+  placeCopies(world, models[3], residenceShrubs, 1.49, "z", 1.21);
   const grove = placeCopies(world, models[3], courtShrubs(), 2.72, "x", 0.82);
   grove.userData.range = 92;
   const garden=placeCopies(world,models[3],[

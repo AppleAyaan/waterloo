@@ -1,6 +1,7 @@
 import { societyLevel } from "./society-floor.js";
 import { iconLevel } from "./icon-floor.js";
 import { wcriLevel } from "./wcri-floor.js";
+import { residenceLevel } from "./residence-floor.js";
 import { ev1Level } from "./ev1-floor.js";
 import { ev2Level } from "./ev2-floor.js";
 import { ev3Level } from "./environment-three-floor.js";
@@ -811,7 +812,7 @@ export function groundY(x, z, height = 0) {
     if (shop !== undefined) return shop;
   }
   if (x >= 600) {
-    const floor = societyLevel(x, z) ?? iconLevel(x, z) ?? wcriLevel(x, z);
+    const floor = residenceLevel(x, z) ?? societyLevel(x, z) ?? iconLevel(x, z) ?? wcriLevel(x, z);
     if (floor !== undefined) return floor;
   }
   if (x > 249.343) return engineeringHeight(x, z, height);

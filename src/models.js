@@ -2,6 +2,7 @@ import { iconMaterial } from "./icon-material.js";
 import { wcriMaterial } from "./wcri-material.js";
 import { visionNames, visionGlass } from "./vision-glass.js";
 import { asset } from "./asset.js";
+import { phillipFinish } from "./phillip-finishes.js";
 import { finishPlaza } from "./plaza-finishes";
 import { graphiteFloor } from "./woodbridge-finish";
 import { gatheringFinish } from "./gathering-finish";
@@ -105,6 +106,8 @@ export async function loadModels(
         const name = o.material.name;
         if (code === "Society145" || code.startsWith("ICON-"))
           o.material = iconMaterial(name, o.material, textures);
+        if (code === "Elora" || code === "Blair" || code === "Fergus" || code === "Hespeler")
+          phillipFinish(o, name);
         if (code.startsWith("WCRI-"))
           o.material = wcriMaterial(name, o.material, textures);
         if (hasDistant) o.layers.set(2);
