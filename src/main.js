@@ -37,6 +37,7 @@ import { inMath, mcDoors, mathLabel } from "./mc-floor";
 import { loadModels } from "./models";
 import { loadCampus } from "./mobile-campus";
 import { sunDirection, shadowGrid } from "./daylight.js";
+import { installAtmosphere, skyMaps } from "./sky.js";
 import { campusPlan } from "./footprints";
 import { dress } from "./set-dressing";
 import "./style.css";
@@ -82,6 +83,8 @@ let network,
   interior = null,
   hemi,
   sun,
+  farSun,
+  sky,
   pose,
   walkers,
   flock;
@@ -183,10 +186,11 @@ function setScene(inside) {
     });
   world.group.visible = !inside;
   active.group.visible = true;
-  scene.background = inside ? new T.Color(0xc2cace) : new T.Color(0x89b9e4);
-  hemi.intensity = inside ? 2.5 : 1.34;
-  sun.intensity = inside ? 1.45 : 4.1;
-  scene.environmentIntensity = inside ? 0.45 : 0.69;
+  scene.background = inside ? new T.Color(0xc2cace) : sky.background;
+  scene.fog.density = inside ? 0 : 0.0021;
+  hemi.intensity = inside ? 2.5 : 0.2;
+  sun.intensity = inside ? 1.45 : 4.4;
+  scene.environmentIntensity = inside ? 0.45 : 1;
   cameraDistance = inside ? 2.3 : zoom;
 }
 function travel(place, exit = false) {
@@ -813,6 +817,19 @@ function view(dt, now) {
   aim.addScaledVector(lightX, Math.round(along / step) * step - along);
   aim.addScaledVector(lightY, Math.round(up / step) * step - up);
   sun.position.copy(aim).add(sunOffset);
+  if (!farSun) return;
+  const far = farSun.target.position;
+  if (Math.hypot(far.x - p.x, far.z - p.z) > 36 || now > farSun.due) {
+    const pitch = (2 * farSun.shadow.camera.right) / farSun.shadow.mapSize.x;
+    far.set(p.x, p.y, p.z);
+    const along = far.dot(lightX),
+      up = far.dot(lightY);
+    far.addScaledVector(lightX, Math.round(along / pitch) * pitch - along);
+    far.addScaledVector(lightY, Math.round(up / pitch) * pitch - up);
+    farSun.position.copy(far).addScaledVector(sunOffset, 5);
+    farSun.shadow.needsUpdate = true;
+    farSun.due = now + 4000;
+  }
 }
 function hud() {
   map.tick(yaw, interior, active);
@@ -987,7 +1004,8 @@ async function init() {
     powerPreference: "high-performance",
   });
   scene = new T.Scene();
-  scene.fog = new T.FogExp2(0xe6d8c7, 0.0055);
+  installAtmosphere();
+  scene.fog = new T.FogExp2(0xffffff, 0.0021);
   camera = new T.PerspectiveCamera(54, 1, 0.16, 420);
   resize();
   addEventListener("resize", resize);
@@ -995,8 +1013,8 @@ async function init() {
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
-  hemi = new T.HemisphereLight(0xb6d2ff, 0xdab69a, 1.34);
-  sun = new T.DirectionalLight(0xffd49d, 4.1);
+  hemi = new T.HemisphereLight(0xb6d2ff, 0x8a7a66, 0.2);
+  sun = new T.DirectionalLight(0xffd49d, 4.4);
   camera.layers.enable(2);
   sun.shadow.camera.layers.enable(1);
   sun.castShadow = true;
@@ -1015,6 +1033,29 @@ async function init() {
   sun.shadow.radius = 2.15;
   sun.shadow.bias = -0.00015;
   scene.add(hemi, sun, sun.target);
+  if (!mobileGraphics) {
+    farSun = new T.DirectionalLight(0xffffff, 0);
+    farSun.castShadow = true;
+    farSun.shadow.autoUpdate = false;
+    farSun.shadow.camera.layers.set(1);
+    Object.assign(farSun.shadow.camera, {
+      left: -170,
+      right: 170,
+      top: 170,
+      bottom: -170,
+      near: 120,
+      far: 560,
+    });
+    farSun.shadow.camera.updateProjectionMatrix();
+    farSun.shadow.mapSize.set(2048, 2048);
+    farSun.shadow.bias = -0.0004;
+    farSun.shadow.normalBias = 0.09;
+    farSun.shadow.radius = 1.6;
+    farSun.due = 0;
+    farSun.target.position.set(1e5, 0, 0);
+    scene.add(farSun, farSun.target);
+  }
+  sky = skyMaps(renderer, mobileGraphics);
   const ktx = new KTX2Loader().setWorkerLimit(2).detectSupport(renderer);
   const loader = new GLTFLoader()
     .setKTX2Loader(ktx)
@@ -1046,10 +1087,7 @@ async function init() {
     document.fonts.ready,
   ]);
   data = campusPlan(geo);
-  // One small reflection source for all materials. The sky itself is a
-  // solid clear colour, so it needs no cube conversion or HDR framebuffer.
-  scene.environment = textures.glass.envMap;
-  scene.environmentRotation.y = -0.29;
+  scene.environment = sky.environment;
   world = outdoors(data);
   world.fleet = garage(world, textures.contact, mobileGraphics);
   mathHall = installMath(

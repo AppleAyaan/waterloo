@@ -38,7 +38,7 @@ vec3 viewPoint(vec2 uv) {
 }
 float rand(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 float visibility(vec3 pos, vec3 n){
- float radius=clamp(-pos.z*.047,.25,1.65);
+ float radius=clamp(-pos.z*.06,.3,2.6);
  vec2 stepSize=vec2(pixel.x/pixel.y,1.)*radius/(-pos.z*invProj[1][1]*2.);
  float seed=rand(gl_FragCoord.xy)*6.283;
  vec2 delta=vec2(cos(seed),sin(seed));
@@ -50,24 +50,26 @@ float visibility(vec3 pos, vec3 n){
   occ+=max(dot(n,q)/(dist+.001)-.085,0.)*(1.-smoothstep(.03,radius,dist));
   delta=mat2(-.73737,.67549,-.67549,-.73737)*delta;
  }
- return 1.-min(.57,occ*.208)*smoothstep(-85.,-6.,pos.z);
+ return 1.-min(.72,occ*.27)*smoothstep(-130.,-6.,pos.z);
 }
 void main(){
  vec3 p=viewPoint(st);
  vec3 n=cross(dFdx(p),dFdy(p));
  n*=inversesqrt(max(dot(n,n),1.e-20));
  vec3 rgb=texture2D(image,st).rgb;
- if(p.z > -85.)rgb*=visibility(p,n);
+ if(p.z > -130.)rgb*=visibility(p,n);
  rgb+=min(texture2D(halation,st).rgb,vec3(3.8))*.108;
  float l=dot(rgb,vec3(.2126,.7152,.0722));
- rgb=mix(rgb,vec3(l),.065);
- rgb*=mix(vec3(.90,.986,1.065),vec3(1.055,1.007,.953),smoothstep(.03,.86,l));
+ rgb=mix(vec3(l),rgb,1.08);
+ rgb*=mix(vec3(.88,.97,1.08),vec3(1.07,1.,.92),smoothstep(.02,.9,l));
  vec2 q=st-.5;
- rgb*=1.-.41*dot(q,q);
+ rgb*=1.-.32*dot(q,q);
  gl_FragColor=vec4(rgb,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
- gl_FragColor.rgb=clamp(gl_FragColor.rgb*1.055-.026+(rand(gl_FragCoord.xy.yx)-.5)*.009,0.,1.);
+ vec3 g=clamp(gl_FragColor.rgb,0.,1.);
+ g=mix(g,g*g*(3.-2.*g),.38);
+ gl_FragColor.rgb=clamp(g+(rand(gl_FragCoord.xy.yx)-.5)*.009,0.,1.);
 }`;
 export function film(renderer, camera, mobile) {
   function withPrecompile(render, target) {
