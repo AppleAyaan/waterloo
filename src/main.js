@@ -10,6 +10,8 @@ import { startScreen } from "./start.js";
 import { inDetailRange, mobileGraphics, surfaceScale } from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
+import { city } from "./city.js";
+import { onCampus } from "./city-plan.js";
 import { shopAt } from "./plaza-floor.js";
 import { engineeringCeiling, engineeringLocation, engineeringOutside } from "./engineering";
 import { furnitureDetail } from "./detail";
@@ -222,6 +224,7 @@ function setScene(inside) {
       if (o.isMesh && o.geometry?.type === "BoxGeometry") o.castShadow = false;
     });
   world.group.visible = !inside;
+  if (world.city) world.city.root.visible = !inside;
   active.group.visible = true;
   scene.background = inside ? new T.Color(0xc2cace) : sky.background;
   scene.fog.density = inside ? 0 : 0.0021;
@@ -1244,7 +1247,11 @@ function hud() {
     ((near.store || near.id === "LZ") &&
       distance(p, near) > 3.52 &&
       "University Shops Plaza") ||
-    (distance(near, p) < 72 ? near.name : "University of Waterloo");
+    (distance(near, p) < 72
+      ? near.name
+      : onCampus(p.x, p.z)
+        ? "University of Waterloo"
+        : "Waterloo");
   announce(text);
   if (p.car) help("car");
   else if (p.board) help("board");
@@ -1311,6 +1318,7 @@ function frame(now) {
   // Evaluate the train once before stepping the passenger in its local frame.
   if (!interior) world.track(dt, p, tone, network.clock());
   if (!interior) traffic(dt, p, network.clock(), network.peers);
+  if (!interior) world.city.update(p.x, p.z);
   while (acc >= fixed) {
     if (!interior) {
       doors.step(p, fixed, network.peers);
@@ -1506,6 +1514,7 @@ async function init() {
     console.error("ION vehicle unavailable", error);
   });
   world.fleet = garage(world, textures.contact, mobileGraphics);
+  world.city = city(scene, world.walls, { mobile: mobileGraphics });
   world.traffic = traffic = roadTraffic(world, {
     mobile: mobileGraphics,
     tone,
@@ -1612,6 +1621,7 @@ async function init() {
     world.actions,
     campus.cache?.previewPlace,
     world.track.lines,
+    world.city,
   );
   setScene(null);
   yaw = spawn.yaw;

@@ -2,6 +2,7 @@ import { maxSteer } from "./car-layout.js";
 import { clamp, damp, groundY } from "./motion.js";
 import { axlePlane } from "./parking-grade.js";
 import { keepOutside } from "./openings.js";
+import { cityExtent } from "./city-extent.js";
 
 // Forward is local +Z, driver is on local +X. The tyre angle is in
 // radians. Travel is signed and only accumulates accepted movement.
@@ -37,13 +38,12 @@ export function clearRoad(car, walls, skip) {
   // and the straight side of the body. Keep within the 1 m cell padding.
   for (let i = -2; i <= 2; i++) {
     const probe = carPoint(car, 0, (i * end) / 2);
-    const east = (2 * probe.x + probe.z) / Math.sqrt(5);
-    const south = (-probe.x + 2 * probe.z) / Math.sqrt(5);
+    const [x0, z0, x1, z1] = cityExtent;
     if (
-      east < -676 ||
-      east > 672 ||
-      south < -645 ||
-      south > 649 ||
+      probe.x < x0 + halfWidth ||
+      probe.x > x1 - halfWidth ||
+      probe.z < z0 + halfWidth ||
+      probe.z > z1 - halfWidth ||
       walls.blocked(probe, halfWidth, skip)
     )
       return false;

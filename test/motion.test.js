@@ -1,4 +1,5 @@
 import { groundPlan } from "../src/footprints.js";
+import { cityExtent } from "../src/city-extent.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -417,4 +418,14 @@ test("a jump pressed as the player is knocked down does not fire on getting up",
   }
   assert.equal(p.down, 0);
   assert.equal(jumped, false);
+});
+test("a player walks out past the campus into the city and stops at its edge", () => {
+  const { p, advance } = session();
+  p.place(700, 300, Math.PI);
+  advance(4, { y: 1 });
+  assert.ok(p.x > 700 + 5 || Math.hypot(p.x - 700, p.z - 300) > 5);
+  p.place(cityExtent[2] - 1, 0, 0);
+  p.x = cityExtent[2] + 20;
+  p.bounds();
+  assert.ok(p.x <= cityExtent[2]);
 });

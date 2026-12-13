@@ -3,7 +3,8 @@ import { couttsLevel } from "./coutts-floor.js";
 import { e2Level } from "./e2-floor.js";
 import { e3Level } from "./e3-floor.js";
 import { physicsLevel } from "./physics-floor.js";
-import { parkBoundary, parkHeight } from "./ion-park.js";
+import { parkHeight } from "./ion-park.js";
+import { cityExtent } from "./city-extent.js";
 import { serviceGrade, taxiGrade } from "./service-grade.js";
 import { westGrade } from "./porter-grade.js";
 import { quadY } from "./quad-floor.js";
@@ -403,11 +404,9 @@ export class Player {
     }
   }
   bounds(radius = 0.31) {
-    if (this.x > 484 && this.z > 333 && parkBoundary(this, radius)) return;
-    const east = clamp((2 * this.x + this.z) / Math.sqrt(5), -677, 673);
-    const south = clamp((-this.x + 2 * this.z) / Math.sqrt(5), -646, 650);
-    this.x = (2 * east - south) / Math.sqrt(5);
-    this.z = (east + 2 * south) / Math.sqrt(5);
+    const [x0, z0, x1, z1] = cityExtent;
+    this.x = clamp(this.x, x0 + radius, x1 - radius);
+    this.z = clamp(this.z, z0 + radius, z1 - radius);
   }
   grade(fx, fz) {
     const ahead = groundY(this.x + fx * 0.6, this.z + fz * 0.6, this.y),

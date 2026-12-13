@@ -1,4 +1,5 @@
 import { validLook } from "./appearance.js";
+import { cityExtent } from "./city-extent.js";
 // A private room is addressed by an unlisted 128-bit invite. The public room
 // is split into numbered shards. The server assigns the slot. Players choose
 // a display name: letters, digits, spaces and . _ ' - only. No chat or accounts.
@@ -117,8 +118,10 @@ export function validSnapshot(s) {
     /^[A-Za-z0-9_-]{1,20}$/.test(s[0]) &&
     (s.length < 11 || validLook(s[10])) &&
     s.every((value, i) => i === 0 || i === 10 || Number.isFinite(value)) &&
-    Math.abs(s[1]) <= 970 &&
-    Math.abs(s[2]) <= 970 &&
+    s[1] >= cityExtent[0] - 50 &&
+    s[1] <= cityExtent[2] + 50 &&
+    s[2] >= cityExtent[1] - 50 &&
+    s[2] <= cityExtent[3] + 50 &&
     Math.abs(s[3]) <= 6.284 &&
     Number.isInteger(s[4]) &&
     !!states[s[4]] &&

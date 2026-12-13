@@ -198,6 +198,16 @@ curl -fL 'https://api.openstreetmap.org/api/0.6/map?bbox=-80.5535,43.464,-80.535
 python3 scripts/map.py
 ```
 
+The city around campus is cut into tiles in public/city from the Geofabrik Ontario extract. Features whose centre is on campus are left to the modelled campus.
+
+```sh
+curl -fL https://download.geofabrik.de/north-america/canada/ontario-latest.osm.pbf -o .refs/ontario.osm.pbf
+osmium extract -s complete_ways -b -80.625,43.415,-80.465,43.535 .refs/ontario.osm.pbf -o .refs/waterloo.osm.pbf
+osmium tags-filter .refs/waterloo.osm.pbf nwr/building nwr/highway nwr/natural nwr/landuse nwr/leisure nwr/amenity=parking nwr/waterway nwr/railway nwr/water -o .refs/filtered.osm.pbf
+osmium export .refs/filtered.osm.pbf -f geojsonseq -o .refs/city.geojsonseq
+node scripts/city.mjs .refs/city.geojsonseq
+```
+
 ## Walk-through entrances
 
 Walk into MC from the Rock Garden through 2085. The left ramp descends to the first floor and the stair on your right leads to the second. Turn left on the second floor and go through 2093 to the covered landing. Take the west stair at 2068 up to 3080. Turn right for the sloping bridge into QNC or left for the Comfy Lounge and Math C&D. You can also reach the first floor from the bike racks through the sunken doorway at 1109. Several other buildings still use interaction prompts. See [interior sources](public/credits.md#mc-interior-study).
