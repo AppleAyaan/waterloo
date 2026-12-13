@@ -34,6 +34,7 @@ export const models = {
   DWE: [272, 260],
   ION: [316.6, -120.01],
   "ION-Park": [588.44119, 560.86139],
+  Perimeter: [899, 1147],
   GristMill: [1026, 1171],
   ParkBoardwalk: [882, 1117],
   ParkSpans: [684, 983],
