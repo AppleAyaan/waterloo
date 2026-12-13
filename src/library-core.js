@@ -1,9 +1,18 @@
+import { serviceFront } from "./porter-fixed";
 import * as T from "three";
 import { PI, textures as t } from "./build";
 import { rectangle as rect } from "./student-market";
-import { partition, closedBay, taskLight } from "./student-room";
+import { taskLight } from "./student-room";
 import { acousticTile } from "./acoustic";
-import { wells, stairRuns, levels, directory, portico } from "./library-floor";
+import {
+  wells,
+  stairRuns,
+  stairEntries,
+  landingFront,
+  levels,
+  directory,
+  portico,
+} from "./library-floor";
 const chalk = 0xebe7d9,
   grey = 0x888881,
   base = 0x4a4341;
@@ -150,7 +159,7 @@ export function returns(b, w, index, n) {
 export function registerStaircase(walls, w) {
   const all = walls.between(levels[1] - 0.83, levels[w.top] + 1.8);
   for (const s of [-1, 1]) {
-    all.add([w.x + s * 2.064, w.front], [w.x + s * 2.064, w.end], 0.078);
+    all.add([w.x + s * 2.064, w.start], [w.x + s * 2.064, w.end], 0.078);
   }
   all.add([w.x - 2.058, w.end], [w.x + 2.058, w.end], 0.079);
   all.add([w.x, w.start + 0.096], [w.x, w.turn - 0.038], 0.079);
@@ -164,92 +173,63 @@ export function registerStaircase(walls, w) {
 }
 function shaftWalls(b, n, H, w, index) {
   const x = w.x,
-    end = w.end;
+    front = landingFront(n, index);
   const floorH = n === w.top ? H : levels[n + 1] - levels[n];
-  for (const s of [-1, 1]) {
-    const u = x + 2.078 * s;
-    b.line([u, w.front], [u, end], floorH / 2, 0.136, floorH, chalk);
-    b.box(u, 0.068, (w.front + end) / 2, 0.15, 0.136, end - w.front, base);
-    b.box(u + s * 0.077, 1.127, w.front + 0.67, 0.047, 2.277, 1.22, 0x625842);
-  }
-  b.box(x, floorH / 2, end, 4.244, floorH, 0.162, chalk);
-  // The front wall is under the landing. Stop it inside the slab so its
-  // end grain never shares the carpet plane one level above. The side
-  // and back walls continue uninterrupted alongside the open well.
   const lintel = n === w.top ? H : floorH - 0.036;
-  if (n === 4 || n === 5) {
-    partition(b, [x - 2.062, w.front], [x + 2.062, w.front], lintel, chalk);
-    closedBay(b, x, w.front, 1.924, 0, "", grey);
-    b.sign(x, 1.698, w.front + 0.23, 1.06, 0.258, 0, "STAFF ONLY", "#514387");
-  } else {
-    for (const s of [-1, 1])
-      partition(
-        b,
-        [x + s * 1.211, w.front],
-        [x + s * 2.074, w.front],
-        lintel,
-        chalk,
-      );
-    b.box(
-      x,
-      (lintel + 2.341) / 2,
-      w.front,
-      2.425,
-      lintel - 2.341,
-      0.154,
-      chalk,
-    );
-    for (const s of [-1, 1]) {
-      b.box(x + s * 1.211, 1.168, w.front, 0.082, 2.336, 0.229, grey);
-      b.box(
-        x + s * 1.526,
-        1.145,
-        w.front + 0.49,
-        0.096,
-        2.29,
-        1.137,
-        0x927552,
-        s * 0.554,
-      );
-      b.box(
-        x + s * 1.646,
-        1.357,
-        w.front + 0.807,
-        0.038,
-        0.901,
-        0.205,
-        0x454645,
-        s * 0.554,
-      );
-      b.box(
-        x + s * 1.423,
-        0.986,
-        w.front + 0.564,
-        0.063,
-        0.072,
-        0.829,
-        0xbab3a5,
-        s * 0.554,
-      );
-      b.walls.add(
-        [x + s * 1.211, w.front],
-        [x + s * 1.841, w.front + 0.969],
-        0.048,
-      );
+  const openings = stairEntries.filter(
+    (d) => d.well === index && d.storey === n,
+  );
+  // A jamb gap cuts the actual wall and the skirting. The shaft guards
+  // start beyond these openings, alongside the steps.
+  function segment(side, a, c) {
+    if (c - a < 0.001) return;
+    const u = x + side * 2.078;
+    const ends = (v) => (side ? [u, v] : [v, front]);
+    const width = side ? 0.136 : 0.146;
+    const h = side ? floorH : lintel;
+    b.line(ends(a), ends(c), h / 2, width, h, chalk);
+    b.line(ends(a), ends(c), 0.068, width + 0.014, 0.136, base);
+    if (side) c = Math.min(c, w.start);
+    if (c > a) b.walls.add(ends(a), ends(c), width / 2);
+  }
+  function close(side, a, c) {
+    const d = openings.find((e) => e.side === side);
+    if (!d) {
+      segment(side, a, c);
+      return;
     }
-    b.box(x, 2.337, w.front, 2.496, 0.077, 0.217, grey);
-    b.sign(
-      x,
-      2.574,
-      w.front - 0.115,
-      1.514,
-      0.305,
-      PI,
-      "STAIRS " + "   /   " + n,
-      "#3e3982",
+    const p = side ? d.z : d.x;
+    segment(side, a, p - d.width * 0.5);
+    segment(side, p + d.width * 0.5, c);
+    const rise = lintel - 2.18;
+    b.box(
+      d.x,
+      2.18 + rise / 2,
+      d.z,
+      d.width,
+      rise,
+      side ? 0.136 : 0.146,
+      chalk,
+      d.angle,
     );
-    b.sign(x, 2.09, w.front + 0.168, 1.155, 0.209, 0, "FLOOR  " + n, "#3e3982");
-    b.box(x, 2.069, w.front + 0.147, 1.164, 0.22, 0.039, 0x464077);
+  }
+  for (const s of [-1, 1]) close(s, front + 0.073, w.end - 0.081);
+  b.box(x, floorH / 2, w.end, 4.292, floorH, 0.162, chalk);
+  if (n !== 2 || index !== 2) {
+    if (n === 4 || n === 5) {
+      serviceFront(b, lintel, 0, front, x - 2.146, x + 2.146, [
+        [x - 0.481, 0.962, -1],
+        [x + 0.481, 0.962, 1],
+      ]);
+      b.sign(x, 1.698, front + 0.23, 1.06, 0.258, 0, "STAFF ONLY", "#514387");
+    } else {
+      close(0, x - 2.146, x + 2.146);
+      const signY = index === 2 && n === 3 ? 2.414 : 1.695;
+      b.box(x, signY, front + 0.095, 0.794, 0.211, 0.034, 0x464077);
+      b.sign(x, signY, front + 0.116, 0.765, 0.183, 0, "FLOOR " + n, "#3e3982");
+    }
+  } else {
+    b.box(x, lintel - 0.154, front, 4.292, 0.308, 0.149, chalk);
   }
   if (n === 1 || n === w.top) {
     b.box(
@@ -270,11 +250,6 @@ function shaftWalls(b, n, H, w, index) {
       0.185,
       grey,
     );
-  }
-  if (n === 3 && index === 2) {
-    b.box(x - 1.819, 1.345, w.front + 0.376, 0.281, 0.492, 0.638, 0x2c3340);
-    b.box(x - 1.701, 1.348, w.front + 0.367, 0.097, 0.388, 0.247, 0xacaca3);
-    b.box(x - 1.561, 1.324, w.front + 0.522, 0.105, 0.466, 0.112, 0x272121);
   }
   taskLight(b, x, Math.min(2.916, H - 0.085), w.start - 0.681);
 }

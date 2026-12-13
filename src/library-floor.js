@@ -40,7 +40,7 @@ export const studyRooms = [
   ["3E", 41.592, 188.779, 191.43, 190.774],
   ["3F", 41.592, 191.43, 194.11, 193.525],
 ];
-export const gates = [
+const foyerGates = [
   ...[60.34, 63.98].flatMap((x) =>
     [208.117, 205.371].map((z) => ({
       building: "LIB",
@@ -57,6 +57,7 @@ export const gates = [
   ...studyRooms.map(([name, x, , , z]) => ({
     building: "LIB",
     kind: "study",
+    storey: 3,
     name,
     x,
     z,
@@ -120,6 +121,52 @@ export const wells = [
     top: 3,
   },
 ];
+// Each landing in the guide has its own enclosure. The main floor has
+// inward pairs on the lobby side. Elsewhere the two slots open separately
+// on opposite sides of the landing. The short front stair changes its
+// entrance on all three floors and is open to the main floor.
+export function landingFront(n, k) {
+  if (k === 2) return n === 1 ? 201.634 : wells[k].front;
+  if (n === 2) return k === 0 ? 185.278 : 185.311;
+  return n === 1 ? 186.656 : 186.689;
+}
+function landingOpening(n, k, side, z, pair = false) {
+  const w = wells[k];
+  return {
+    building: "LIB",
+    kind: "stairs",
+    internal: true,
+    storey: n,
+    well: k,
+    side,
+    y: levels[n],
+    x: side ? w.x + side * 2.078 : 67.898,
+    z,
+    angle: side ? (side * Math.PI) / 2 : Math.PI,
+    swing: -1,
+    hinge: side || 1,
+    single: !pair,
+    width: pair ? 1.944 : 1.017,
+    clear: pair ? 1.83 : 0.905,
+  };
+}
+export const stairEntries = [
+  landingOpening(1, 0, -1, 187.315),
+  landingOpening(1, 0, 1, 187.315),
+  landingOpening(1, 1, -1, 187.315),
+  landingOpening(1, 1, 1, 187.315),
+  landingOpening(1, 2, -1, 202.789, true),
+  landingOpening(2, 0, 1, 186.657, true),
+  landingOpening(2, 1, -1, 186.657, true),
+  landingOpening(3, 2, 0, 202.278, true),
+  ...[3, 6, 7, 8, 9, 10].flatMap((n) => [
+    landingOpening(n, 0, -1, 187.343),
+    landingOpening(n, 0, 1, 187.343),
+    landingOpening(n, 1, -1, 187.343),
+    landingOpening(n, 1, 1, 187.343),
+  ]),
+];
+export const gates = [...foyerGates, ...stairEntries];
 export const stairRuns = wells.map((w) => {
   const turns = [];
   for (let n = 1; n < w.top; n++) {
@@ -205,7 +252,9 @@ export function libraryLocation(x, z, y) {
   const n = closestFloor(y);
   if (n === 2 && (x < 40.94 || x > 83.38 || z < 168.4 || z > 210.84)) return;
   if (n === 2 && x > 57.976 && x < 66.344 && z > 208.117) return;
-  const k = inWell(x, z);
+  const k = wells.findIndex(
+    (w, i) => Math.abs(x - w.x) < 2.078 && z >= landingFront(n, i) && z < w.end,
+  );
   if (k >= 0 && (k !== 2 || n <= 3)) return "DP · Stairs · " + n;
   if (n === 1) {
     if (x > 68.139 && z < 186.42) return "DP · Microforms";

@@ -1,3 +1,4 @@
+import { serviceFront } from "./porter-fixed";
 import { PI, textures as t } from "./build";
 import { axes } from "./plan";
 import { range } from "./bookcase";
@@ -53,13 +54,11 @@ function commons(b, n, h) {
   const wall = (x, z, u, v) => partition(b, [x, z], [u, v], h);
   const tenth = n === 10;
   wall(57.034, 177.669, 66.396, 177.669);
-  wall(57.034, 177.669, 57.034, 182.624);
-  wall(66.396, 177.669, 66.396, 184.466);
+  serviceFront(b, h, -PI / 2, 57.034, 177.669, 182.624, [[181.719, 1.046]]);
+  serviceFront(b, h, PI / 2, 66.396, 177.669, 184.466, [[183.417, 1.047]]);
   wall(61.721, 180.138, 61.721, 184.466);
   wall(57.034, 182.624, 61.721, 182.624);
   wall(61.721, 184.466, 66.396, 184.466);
-  closedBay(b, 57.034, 181.719, 1.046, -PI / 2, "", 0xb29e89);
-  closedBay(b, 66.396, 183.417, 1.047, PI / 2, "", 0xb29e89);
   for (const [x, z, a] of [
     [56.838, 180.668, -PI / 2],
     [66.593, 182.347, PI / 2],
@@ -247,7 +246,7 @@ export function tower(b, world, n, h) {
     for (let j = 0; j < 9; j++)
       groupTable(b, 50.346 + j * 2.915, 175.53, PI / 2, 0x7c394b);
     for (let j = 0; j < 10; j++)
-      for (const x of [48.14, 76.203])
+      for (const x of [47.968, 76.352])
         groupTable(b, x, 176.484 + j * 2.87, 0, 0x7c394b);
   } else if (n === 6) {
     for (const x of [49.443, 61.927, 74.832])
@@ -259,10 +258,15 @@ export function tower(b, world, n, h) {
         groupTable(b, x, z, 0);
     for (const z of [185.293, 186.698, 191.389, 192.842, 194.278])
       carrel(b, 77.208, z, -PI / 2);
-    for (const z of [187.491, 188.951, 191.517, 192.959]) {
+    // Four chairs hug the windows and three back onto the well.
+    // Preserve the break in the row at the level-six side door.
+    for (const z of [187.284, 189.961, 191.106, 193.115]) {
       armchair(b, 47.432, z, PI / 2, 0x4e626b);
-      armchair(b, 48.926, z, -PI / 2, 0x6e4946);
-      b.walls.add([47.22, z], [49.118, z], 0.316, false);
+      b.walls.rect(47.432, z, 0.761, 0.764, false);
+    }
+    for (const z of [188.31, 189.551, 192.515]) {
+      armchair(b, 49.066, z, -PI / 2, 0x6e4946);
+      b.walls.rect(49.066, z, 0.768, 0.772, false);
     }
   } else {
     for (let j = 0; j < 14; j++) carrel(b, 48.991 + 2.011 * j, 174.611, 0);

@@ -1,9 +1,9 @@
+import { serviceFront } from "./porter-fixed";
 import { westernStudies } from "./porter-study";
 import { PI, textures as t } from "./build";
 import { axes } from "./plan";
 import {
   partition,
-  closedBay,
   taskLight,
   armchair,
   desk,
@@ -297,10 +297,12 @@ function sims(b, h) {
 }
 function geospatial(b, h) {
   const wall = (x, z, u, v) => partition(b, [x, z], [u, v], h);
-  wall(74.822, 169.003, 86.34, 169.003);
+  serviceFront(b, h, 0, 169.003, 74.822, 86.34, [
+    [76.429, 0.945],
+    [80.791, 0.945],
+    [84.936, 0.945],
+  ]);
   for (const x of [78.666, 83.328]) wall(x, 165.473, x, 168.998);
-  for (const x of [76.429, 80.791, 84.936])
-    closedBay(b, x, 169.006, 0.945, 0, "");
   wall(74.82, 177.172, 74.82, 180.57);
   wall(74.82, 180.57, 75.531, 181.439);
   wall(76.32, 182.419, 76.532, 182.712);
@@ -376,16 +378,14 @@ function studyHub(b, h) {
   wall(49.535, 177.161, 49.535, 179.253);
   wall(49.535, 179.253, 51.784, 179.253);
   wall(51.784, 179.253, 51.784, 177.164);
-  wall(55.279, 177.173, 55.279, 184.078);
+  serviceFront(b, h, -PI / 2, 55.279, 177.173, 184.078, [[181.433, 1.047]]);
   wall(55.279, 184.078, 56.315, 184.078);
   wall(56.315, 184.078, 56.315, 185.74);
   wall(56.315, 185.74, 58.177, 185.74);
   wall(58.177, 185.74, 58.177, 184.066);
-  wall(58.177, 184.066, 66.297, 184.066);
+  serviceFront(b, h, 0, 184.066, 58.177, 66.297, [[65.314, 0.947]]);
   wall(66.297, 184.066, 66.297, 177.175);
   for (const x of [63.524, 64.679]) carrel(b, x, 184.572, 0);
-  closedBay(b, 55.279, 181.433, 1.047, -PI / 2, "");
-  closedBay(b, 65.314, 184.066, 0.947, 0, "");
   for (const [x, z, a] of [
     [55.126, 180.331, -PI / 2],
     [64.351, 184.219, 0],

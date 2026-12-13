@@ -7,6 +7,7 @@ import {
   levels,
   libraryLocation,
   studyRooms,
+  stairEntries,
 } from "../src/library-floor.js";
 import { walkBothWays } from "./walk.js";
 
@@ -103,3 +104,28 @@ test("DP sensors open one sliding bank at a time as shown in the Arts tour", () 
   check(60.07, 208.117, ["pane"]);
   check(60.07, 205.371, ["pane"]);
 });
+
+for (const d of stairEntries) {
+  test(
+    "DP stair " +
+      d.well +
+      " / " +
+      d.storey +
+      " / " +
+      d.side +
+      " has a two-way landing",
+    () => {
+      const x = Math.sin(d.angle),
+        z = Math.cos(d.angle);
+      const at = (v) => [d.x + v * x, d.z + v * z, d.y];
+      // On ten the public study tables flank both exterior sides.
+      const outer = d.well === 0 ? d.side === -1 : d.side === 1;
+      walkBothWays(
+        world.walls,
+        [at(outer && d.storey === 10 ? 0.426 : 1.009), at(-1.122)],
+        d.y,
+        doors,
+      );
+    },
+  );
+}

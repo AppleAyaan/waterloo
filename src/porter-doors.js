@@ -1,6 +1,6 @@
 import { Build, PI, textures as t } from "./build";
 import { hingedLeaves, rail, hinges, pane, vinyl } from "./door-joinery";
-import { insetFrame, maple } from "./door-panels";
+import { insetFrame, maple, flushPanel, panelSection } from "./door-panels";
 import { handle } from "./interior-jambs";
 
 const satin = 0xc5c4bf,
@@ -195,10 +195,37 @@ function terrace(pivot, d) {
   return leaves;
 }
 
+const stairLight = panelSection(0.556, 0.742, 0.527, 0.887);
 function panel(side, w, d) {
   const b = new Build(Infinity);
   const x = (-side * w) / 2;
-  b.box(x, 1.051, 0, w, 2.074, 0.047, 0x85412f, 0, 0, 0, maple());
+  if (d.kind === "stairs") {
+    flushPanel(
+      b,
+      side,
+      w,
+      0.014,
+      2.088,
+      stairLight,
+      0xb68155,
+      maple(),
+      0x70655d,
+    );
+    for (const s of [-1, 1])
+      b.box(
+        x,
+        0.11,
+        s * 0.026,
+        w - 0.018,
+        0.171,
+        0.009,
+        0x97938a,
+        0,
+        0,
+        0,
+        t.zinc,
+      );
+  } else b.box(x, 1.051, 0, w, 2.074, 0.047, 0x85412f, 0, 0, 0, maple());
   const spindle = -side * (w - 0.071);
   for (const f of [-1, 1])
     handle(b, spindle, 0.982, 0.029 * f, f === 1 ? 0 : PI, side * f);
