@@ -108,10 +108,11 @@ test("E3 red stair splits at Davis and returns to two distinct doorways", () => 
     const [x, z] = stair.at(1.24, 0),
       y = stair.surface(1.24);
     assert.ok(Math.abs(groundY(x, z, y) - y) < 1e-9);
-    assert.equal(
-      groundY(landing.east - 0.27, 16.53, towerY[1 - i]),
-      towerY[1 - i],
-    );
+    const level = towerY[1 - i];
+    const door = workshopDoors.find((d) => d.x === landing.east && d.y === level);
+    assert.ok(door && door.z > landing.divider && door.z < landing.south);
+    for (const x of [landing.east - 0.27, landing.east + 0.27])
+      assert.equal(groundY(x, door.z, level), level);
   }
   const x = landing.upper + 0.68,
     z = landing.divider;

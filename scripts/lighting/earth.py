@@ -48,7 +48,15 @@ def lights():
     for x in [176.211, 179.816, 183.627, 187.432, 191.325]:
         yield x, 8.197, 20.364, 8.392, .415, 1.299
     for i in range(6):
-        yield 196.307 + i*3.477, 8.221, 13.892, 8.147, .268, 1.169
+        yield 196.307 + i*3.477, 8.221, 11.832, 8.147, .268, 1.169
+    # Recessed lamps under the office wing and the wedge lights between
+    # the lower windows. Leave the daylight under the bridge unlit.
+    for z in [23.081, 32.882, 39.453, 44.657]:
+        yield 195.621, 4.883, z, 5.249, .29, 1.23
+    for x, y, z in [(194.17, 1.595, -10.128), (194.48, 1.29, 23.445),
+                    (194.48, 1.29, 26.465), (194.17, 1.881, 35.543),
+                    (194.17, 1.881, 39.957)]:
+        yield x, y, z, 3.712, .436, .861
     for x in [138.283, 141.754]:
         for z in [44.754, 48.688, 52.837]:
             yield x, 4.646, z, 3.922, .293, 1.015

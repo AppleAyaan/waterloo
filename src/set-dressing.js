@@ -1,9 +1,10 @@
+import { laneCycles, museumLaneGrade } from "./museum-lane-grade.js";
 import { physicsBikePoses } from "./physics-court.js";
 import { physicsGrade } from "./physics-grade.js";
 import { terminalBays } from "./terminal-parking.js";
 import { lotBCars } from "./lot-b.js";
 import { bodyPaint, carFinish } from "./car-model.js";
-import { parkOnSlope } from "./parking-grade.js";
+import { axlePlane, parkOnSlope } from "./parking-grade.js";
 import { parkCourt } from "./court-parking";
 import { parkWest } from "./west-parking";
 import { north } from "./plaza-floor";
@@ -260,6 +261,8 @@ export function dress(world, models) {
     [354.97, -26.91, 3.219, 0x343439],
   ])
     bikes.push([x, z, a, 0.937, c, engineeringHeight(x, z) + 0.056]);
+  for (const [x, z, dir, size, paint] of laneCycles)
+    bikes.push([x, z, dir, size, paint, museumLaneGrade(x, z) + 0.033]);
   // Single cycle leaning against the middle hoop in the E3 loading court.
   bikes.push([318.498, 57.191, PI * 0.521, 0.991, 0x262b2d, 1.131]);
   // The small rack between the four spaces beside E7 and the service gate.
@@ -409,6 +412,14 @@ export function dress(world, models) {
   terminalBays().forEach((p, i) =>
     vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
   );
+  const serviceBays = [
+    [207.11, -2.48, 0.017, 0xe5e6e0],
+    [207.213, 7.239, PI - 0.031, 0xbfc7cb],
+  ].map(([x, z, a, paint]) => {
+    const { slope, height } = axlePlane(x, z, a, museumLaneGrade);
+    return [x, z, a, 0.986, paint, height + 0.033, slope];
+  });
+  vehicles(world, models[2], serviceBays, 4.76);
   world.fleet.finish();
 
   // Low clipped hedge against the stones. Its roots follow the slope

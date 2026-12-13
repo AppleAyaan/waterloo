@@ -1,3 +1,5 @@
+import { driveWest, driveStart } from "./museum-lane-grade.js";
+import { museumLane } from "./museum-lane.js";
 import { arcadePlanting } from "./earth-flowers.js";
 import { passagePaving } from "./earth-underpass.js";
 import { textures as t } from "./build";
@@ -29,7 +31,8 @@ export function scienceCourt(b) {
     for (let i = 1; i < earthX.length; i++) {
       const l = earthX[i - 1],
         r = earthX[i];
-      if (grade(r, n) === undefined) continue;
+      if (grade(r, n) === undefined || (l >= driveWest && n >= driveStart))
+        continue;
       const quad = [
         [l, n],
         [r, n],
@@ -68,6 +71,7 @@ export function scienceCourt(b) {
       diffuseColor.rgb = vec3(.138,.139,.133) + .719*mix(vec3(value),diffuseColor.rgb,.209);`,
     );
   };
+  museumLane(b, interlock);
   arcadePlanting(b);
   passagePaving(b, interlock);
   // Tie the broad triangular forecourt to both surveyed edges of the
@@ -125,8 +129,39 @@ export function scienceCourt(b) {
   apron(175.313, 183.098, -17.115, -14.22, t.herring);
   apron(84.593, 96.783, -15.315, -9.517);
   apron(79.368, 95.417, 29.606, 47.134);
-  apron(123.094, 129.417, -15.161, -8.394);
-  apron(126.111, 133.517, -36.991, -19.68, t.road, 0.009);
+  // Between ESC and the Chemistry yard the drive flares into two
+  // parking pockets. Trace the grass island around the foot of the stair
+  // in the same polygon as the turn so the road has no overlapping strips.
+  // prettier-ignore
+  drape(b, [
+    [127.633,-36.906],[132.063,-37.089],[134.779,-35.072],
+    [134.967,-28.31],[135.487,-26.778],[136.686,-25.471],
+    [138.092,-24.936],[142.316,-24.841],[148.115,-24.652],
+    [171.65,-24.63],[171.65,-17.13],[148.037,-17.078],
+    [142.249,-17.004],[140.517,-16.921],[139.659,-16.806],[138.377,-16.633],
+    [136.724,-15.729],[135.461,-14.658],[135.309,-14.051],
+    [135.564,-13.295],[136.238,-12.901],[139.699,-12.854],
+    [139.931,8.788],[137.282,8.751],[134.008,8.737],
+    [133.188,11.093],[132.621,13.904],[132.582,18.417],
+    [125.213,18.438],[125.176,-8.394],[129.417,-8.394],
+    [129.417,-15.161],[125.313,-15.161],[125.155,-29.061],
+    [125.276,-34.839],
+  ], 0.019, t.road);
+  apron(123.094, 129.417, -15.161, -8.394, t.court, 0.019);
+  drape(
+    b,
+    [
+      [139.659, -16.806],
+      [140.517, -16.921],
+      [142.249, -17.004],
+      [142.163, -12.852],
+      [142.434, 8.788],
+      [139.931, 8.788],
+      [139.699, -12.854],
+    ],
+    0.019,
+    interlock,
+  );
 }
 
 function signPair(b, x, y, z, a, w, front, back) {
@@ -273,7 +308,7 @@ function museumSigns(b) {
     b,
     214.786,
     6.743,
-    13.903,
+    11.843,
     -side,
     1.79,
     "DAVIS CENTRE   •   02",

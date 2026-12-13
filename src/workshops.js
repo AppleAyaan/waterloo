@@ -131,7 +131,7 @@ export function workshops(b) {
   b.sign(
     257.889,
     8.694,
-    16.414,
+    14.954,
     0.395,
     0.18,
     PI / 2,

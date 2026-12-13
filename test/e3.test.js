@@ -308,8 +308,8 @@ test("2121C opens off the machine shop hall into the diffraction and SEM rooms",
 
 test("Level 03 links Davis, the Fred Church labs and the E5 landing", () => {
   route([
-    [256.632, 16.414, high],
-    [260.131, 16.414, high],
+    [256.632, 14.954, high],
+    [260.131, 14.954, high],
     [260.131, 14.872, high],
     [267.746, 14.872, high],
     [267.746, 39.731, high],
@@ -501,4 +501,37 @@ test("Level 04 crosses 4151 from the west stairs to the seminar room and 4155", 
     [293.839, 7.023, top],
     [294.732, 7.023, top],
   ]);
+});
+
+test("E3 west service stair meets a recessed steel panel beneath the high shop windows", () => {
+  world.group.updateMatrixWorld(true);
+  const workshop = world.group.getObjectByName("E3");
+  const scan = (z, y) => {
+    const ray = new Raycaster(
+      new Vector3(205.913, y, z),
+      new Vector3(1, 0, 0),
+      0.001,
+      0.776,
+    );
+    ray.layers.enableAll();
+    return ray.intersectObject(workshop, true);
+  };
+  for (const [z, y, finish, x] of [
+    [32.503, 2.063, "Buff masonry", 206.334],
+    [32.687, 2.014, "Anodized bronze", 206.38],
+    [33.2, 0.812, "Aluminium", 206.277],
+    [33.119, 1.032, "Shop steel", 206.449],
+    [33.298, 2.306, "Shop steel", 206.449],
+    [34.328, 3.543, "Blackened steel", 206.048],
+  ]) {
+    const [hit] = scan(z, y);
+    assert.equal(hit?.object.userData.surface, finish);
+    assert.ok(Math.abs(hit.point.x - x) < 0.004);
+  }
+  for (const z of [26.519, 32.841, 35.647, 41.033, 43.8]) {
+    const hits = scan(z, 4.533);
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].object.userData.surface, "Porter clear lights");
+    assert.ok(hits[0].object.material.transparent);
+  }
 });

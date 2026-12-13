@@ -111,6 +111,19 @@ function road(b, p, t) {
     )
       continue;
     if (sitePath(t, p, i)) continue;
+    // The two service roads share a turning apron. The walk from its
+    // inside corner continues up the modelled stair to the green roof.
+    if (
+      (t === "service" &&
+        (p[0][0] === 129.3 || (p[0][0] === 130.16 && i <= 3))) ||
+      ((t === "steps" || t === "footway") &&
+        mx > 139 && mx < 143 && mz > -20.67 && mz < 39.01)
+    ) continue;
+    // Surveyed EIT loading drive, from the Davis junction to the Physics apron.
+    if (t === "service" && ((p[0][0] === 243.86 && i>=10) ||
+        (p[0][0] === 202.38 && p[0][1] === 22.87))) continue;
+    if (t === "footway" && (p[0][0] === 197.87 || p[0][0] === 198.16 ||
+        (p[0][0] === 171.54 && p[0][1] === -16.75))) continue;
     // The court from Physics Walk continues through the EIT underpass.
     // The old links run through the ramp parapet and double the paving.
     if ((t === "footway" || t === "steps") && mx > 131 && mx < 147 &&

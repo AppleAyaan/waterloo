@@ -359,6 +359,30 @@ export async function loadModels(
           o.material.color.setRGB(1.584, 1.719, 1.91);
         }
         if (name === "Buff masonry") o.material = textures.buff;
+        if (name === "EIT service brick") {
+          o.material = textures.buff.clone();
+          o.material.normalScale.setScalar(.196);
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <map_fragment>",
+              `#include <map_fragment>
+              float value = dot(diffuseColor.rgb,vec3(.426,.404,.17));
+              diffuseColor.rgb = vec3(.271,.194,.132)+.764*mix(vec3(value),diffuseColor.rgb,.599);`,
+            );
+          };
+        }
+        if (name === "Mature cast wall" || name === "Sawn tread") {
+          o.material = textures.stone.clone();
+          o.material.normalScale.setScalar(.273);
+          o.material.color.setRGB(1.436,1.413,1.405);
+        }
+        if (name === "Oxidised channel steel" || name === "Weathering scale") {
+          const paint = o.material.color;
+          o.material = textures.pebbled.clone();
+          o.material.normalScale.setScalar(.174);
+          o.material.metalness=.337;
+          o.material.color.copy(paint).multiplyScalar(2.701);
+        }
         if (name === "EIT ivory face brick") {
           o.material = textures.buff.clone();
           o.material.normalScale.setScalar(0.19);
@@ -371,7 +395,7 @@ export async function loadModels(
               diffuseColor.rgb = vec3(.338,.312,.304)+.761*mix(vec3(shade),brick,.139);`,
             );
           };
-        } else if (name === "EIT pale precast") {
+        } else if (name === "EIT pale precast" || name === "EIT cantilever soffit") {
           o.material = textures.pebbled.clone();
           o.material.normalScale.setScalar(0.053);
           o.material.aoMapIntensity = .195;

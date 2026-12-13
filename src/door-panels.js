@@ -153,16 +153,17 @@ export function insetFrame(b, d, p) {
   const jamb = Math.min(0.069, extra);
   const fixed = extra - jamb;
   const face = d.swing ?? 1;
+  const sill = 0.012;
   for (const s of [-1, 1]) {
     const x = (s * (clear + jamb)) / 2;
     rail(b, x, high / 2, 0, jamb, high, 0.139, colour);
     if (d.swing)
       b.box(
         (s * (clear - 0.014)) / 2,
-        high / 2,
+        (high + sill) / 2,
         -face * 0.043,
         0.014,
-        high,
+        high - sill,
         0.035,
         0x484744,
       );
@@ -219,7 +220,7 @@ export function insetFrame(b, d, p) {
   }
   const head = 0.085;
   b.box(0, high + head / 2, 0, width, head, 0.147, colour, 0, 0, 0, t.zinc);
-  b.box(0, 0.006, 0, clear, 0.012, 0.155, silver, 0, 0, 0, t.zinc);
+  b.box(0, sill / 2, 0, clear, sill, 0.155, silver, 0, 0, 0, t.zinc);
   const rise = crown - high - head;
   if (rise > 0.003) {
     const y = crown - rise / 2;

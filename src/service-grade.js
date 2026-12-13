@@ -1,3 +1,4 @@
+import { driveStart, driveWest, museumLaneGrade } from "./museum-lane-grade.js";
 // NRCan DTM, metres relative to the central entrance at DC. The road
 // falls below the doors and rises again at the northeast corner of E3.
 // Each section follows the change of bearing under 2835. Stations
@@ -7,11 +8,19 @@ const stations = [
   // x, centre of drive, asphalt, upper edge of north bank, toes of south wall
   [183.098, -21.115, -1.868, -0.808, -1.868],
   [190.34, -21.23, -1.663, -0.574, -1.587],
+  [193.751, -21.301, -1.529, -0.436, -1.368],
   [195.24, -21.324, -1.461, -0.364, -1.374],
+  [196.605, -21.348, -1.477, -0.35, -1.362],
   [197.27, -21.361, -1.506, -0.342, -1.398],
+  [198.163, -21.377, -1.498, -0.33, -1.356],
   [198.603, -21.393, -1.504, -0.32, -1.382],
+  [198.758, -21.395, -1.5, -0.32, -1.382],
   [201.47, -21.44, -1.472, -0.251, -1.342],
   [204.72, -21.499, -1.456, -0.311, -1.244],
+  [210.522, -21.59, -1.435, -0.406, -1.377],
+  [210.683, -21.596, -1.432, -0.41, -1.38],
+  [211.174, -21.604, -1.433, -0.42, -1.34],
+  [211.911, -21.617, -1.431, -0.428, -1.333],
   [212.992, -21.639, -1.434, -0.447, -1.348],
   [215.245, -21.68, -1.487, -0.511, -1.384],
   [216.418, -21.701, -1.507, -0.523, -1.114],
@@ -19,7 +28,9 @@ const stations = [
   [224.409, -21.849, -1.628, -0.552, -1.103],
   [230.117, -21.958, -1.664, -0.711, -1.176],
   [233.595, -22.001, -1.632, -0.69, -1.146],
+  [236.823, -22.078, -1.56, -0.701, -1.032],
   [237.931, -22.104, -1.537, -0.706, -1.031],
+  [239.038, -22.122, -1.514, -0.712, -1.001],
   [243.935, -22.183, -1.456, -0.769, -0.805],
   [247.417, -22.257, -1.368, -0.538, -0.767],
   [249.389, -22.31, -1.314, -0.436, -0.761],
@@ -49,34 +60,69 @@ export const laneCut = [
 // The west end opens onto the low forecourt of the Earth Sciences
 // Museum. Both adjoining surveys share the same edge samples.
 export const laneRim = (x) =>
-  -1.868 * Math.max(0, (215.245 - x) / (215.245 - west));
+  x >= driveWest
+    ? (museumLaneGrade(x, driveStart) ?? 0)
+    : -1.868 + (0.7 * (x - west)) / (driveWest - west);
 export const laneWest = (z) =>
   -1.868 * Math.max(0, Math.min(1, (z - north) / (-27.739 - north)));
 
+// South curb tangent and the two returns into the EIT loading lane.
+const returns = new Map([
+  [195.24, -17.527],
+  [196.605, -17.263],
+  [197.27, -16.862],
+  [198.163, -15.863],
+  [198.603, -14.465],
+  [198.758, -14.438],
+  [210.522, -14.429],
+  [210.683, -14.473],
+  [211.174, -16.144],
+  [211.911, -17.161],
+  [212.992, -17.822],
+]);
 export const sections = stations.map(([x, z, y, bank, ret]) => {
   const loading = x >= 257.513 && x <= 265.011;
   const drop = x >= 215.245 && x <= 249.389;
   const berm = x > west && x < east;
   const sidewalk = y + (berm ? 0.095 : 0);
-  return {
-    x,
-    row: [
-      [north, 0],
-      [-32.192, bank],
-      [z - 6.624, berm ? y + 0.188 : 0],
-      [z - 6.353, sidewalk],
-      [z - 3.863, sidewalk],
-      [z - 3.745, y],
-      [z, y],
-      [z + 3.745, y],
-      [z + 3.871, sidewalk],
-      [z + 5.938, sidewalk],
-      [z + 6.019, drop || loading ? sidewalk : ret * 0.44 + sidewalk * 0.56],
-      [z + 6.252, loading ? sidewalk + 0.016 : ret],
-      [z + 8.428, loading ? ret - 0.046 : ret * 0.596],
-      [south, loading ? taxiLevel - 0.023 : laneRim(x)],
-    ].map(([v, height]) => [v, x === west ? laneWest(v) : height]),
-  };
+  const row = [
+    [north, 0],
+    [-32.192, bank],
+    [z - 6.624, berm ? y + 0.188 : 0],
+    [z - 6.353, sidewalk],
+    [z - 3.863, sidewalk],
+    [z - 3.745, y],
+    [z, y],
+    [z + 3.745, y],
+    [z + 3.871, sidewalk],
+    [z + 5.938, sidewalk],
+    [z + 6.019, drop || loading ? sidewalk : ret * 0.44 + sidewalk * 0.56],
+    [z + 6.252, loading ? sidewalk + 0.016 : ret],
+    [z + 8.428, loading ? ret - 0.046 : ret * 0.596],
+    [south, loading ? taxiLevel - 0.023 : laneRim(x)],
+  ].map(([v, height]) => [v, x === west ? laneWest(v) : height]);
+  const lip = returns.get(x);
+  if (lip !== undefined) {
+    const road = x >= 198.758 && x <= 210.522;
+    const y0 = y + (lip - z - 3.745) * 0.027;
+    const y1 = y0 + (road ? 0 : 0.102);
+    row[8] = [lip, y0];
+    row[9] = [lip + 0.135, y1];
+    for (let j = 1; j < 4; j++) {
+      row[9 + j] = [
+        lip + 0.135 + ((south - lip - 0.135) * j) / 4,
+        y1 + ((laneRim(x) - y1) * j) / 4,
+      ];
+    }
+  } else if (x < 215.245 && x !== west) {
+    row[12][1] = (ret + laneRim(x)) * 0.5;
+  }
+  // The top of the bank levels off before the metal sill at 1811.
+  if (x >= 216.418 && x <= 249.389) {
+    const entry = x >= 236.823 && x <= 239.038;
+    row[12] = [entry ? -13.538 : -12.377, 0];
+  }
+  return { x, row };
 });
 export function serviceGrade(x, z) {
   if (x < west || x > east || z < north || z > south) return;

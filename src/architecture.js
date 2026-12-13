@@ -290,7 +290,7 @@ export function architecture(b, data) {
       const layer = b.walls.between(-1.96, 2.163);
       workshops(b);
       const taxi = p.findIndex(([x, z]) => x === 260.62 && z === -10.1);
-      const west = p.findIndex(([x, z]) => x === 257.71 && z === 20.25);
+      const west = p.findIndex(([x, z]) => x === 257.71 && z === 18.19);
       layer.poly([...p.slice(west, taxi), [257.914, -9.867]]);
       layer.poly([[263.392, -9.867], ...p.slice(taxi + 1, taxi + 4)]);
       continue;

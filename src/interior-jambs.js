@@ -151,10 +151,10 @@ export function roomFront(b, x, z, angle, opts = {}) {
     );
     box(
       (side * (width - 0.098)) / 2,
-      top / 2,
+      (top + 0.004) / 2,
       0.004,
       0.011,
-      top,
+      top - 0.004,
       0.019,
       frame,
       t.painted,

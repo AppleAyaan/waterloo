@@ -1,3 +1,4 @@
+import { loadingGrade } from "./museum-lane-grade.js";
 import { coveredLevel } from "./earth-underpass.js";
 import { flight } from "./levels.js";
 import { chemistryLevels } from "./chemistry-floor.js";
@@ -54,7 +55,7 @@ export const earthDoors = [
   frame(eit,"Upper concourse",146.512,48.228,middle,0,1.954,"glass",true),
   frame(eit,"Courtyard overlook",130.329,40.307,high,pi/2,2.091,"link",true),
   frame(eit,"3033 crossing",193.812,20.39,high,pi/2,2.104,"link",true),
-  frame(eit,"Davis bridge",215.809,13.903,4.23,pi/2,2.04,"link",true),
+  frame(eit,"Davis bridge",215.809,11.843,4.23,pi/2,2.04,"link",true),
 ];
 
 const within = (x, z, l, r, n, s) => x >= l && x <= r && z >= n && z <= s;
@@ -116,8 +117,8 @@ export const yardStairs = flight(
   1.048,
 );
 const bridge = flight(
-  [195.319, high, 13.903],
-  [214.578, 4.23, 13.903],
+  [195.319, high, 11.843],
+  [214.578, 4.23, 11.843],
   2.643,
   26,
 );
@@ -141,8 +142,8 @@ function chemistryLanding(x, z, y) {
   return storey(y);
 }
 function museumLanding(x, z, y) {
-  if (within(x, z, 193.812, 197.351, 15.245, 21.786) && y > 2.907) return high;
-  if (x >= 193.812 && x < 215.865 && z >= 12.481 && z <= 15.317 && y > 2.907)
+  if (within(x, z, 193.812, 197.351, 13.185, 21.786) && y > 2.907) return high;
+  if (x >= 193.812 && x < 215.865 && z >= 10.421 && z <= 13.257 && y > 2.907)
     return bridge.surface(x - 195.319);
   if (within(x, z, 123.155, 154.871, 37.593, 43.16)) return storey(y);
   if (
@@ -165,7 +166,7 @@ function museumLanding(x, z, y) {
     return fossilSteps.surface(162.262 - x);
   if (
     within(x, z, 142.553, 193.812, -11.717, 45.255) ||
-    within(x, z, 193.812, 197.387, 22.59, 45.255)
+    within(x, z, 193.812, 194.119, 20.343, 34.764)
   ) {
     for (const stair of mineralStairs) {
       const h = stair.sample(x, z, y);
@@ -212,7 +213,7 @@ export function earthLevel(x, z, y = 0) {
     return storey(y);
   if (x < 74.288 || x > 215.865 || z < -38.208 || z > 71.117) return;
   if (escFloor(x, z)) return chemistryLanding(x, z, y);
-  return terrace(x, z, y) ?? museumLanding(x, z, y) ?? earthGrade(x, z);
+  return loadingGrade(x,z) ?? terrace(x, z, y) ?? museumLanding(x, z, y) ?? earthGrade(x, z);
 }
 export function earthLocation(x, z, y = 0) {
   if (y > 0.561 && within(x, z, 72.308, 95.35, 38.072, 41.852))
