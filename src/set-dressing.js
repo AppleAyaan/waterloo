@@ -389,7 +389,8 @@ export function dress(world, models) {
   // Lot B. The west row faces E6 and the south row backs onto the fence.
   const lot = [[], []];
   for (const [m, x, z, a, paint] of lotBCars) {
-    lot[m].push([x, z, a, 0.984, paint, engineeringDatum + 0.026]);
+    const { slope, height } = axlePlane(x, z, a);
+    lot[m].push([x, z, a, 0.984, paint, height + 0.026, slope]);
   }
   for (let i = 0; i < 2; i++)
     vehicles(world, models[i + 1], lot[i], 4.59 + 0.163 * i);

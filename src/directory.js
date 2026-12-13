@@ -1,7 +1,6 @@
 import { shopFront } from "./plaza-floor.js";
 // Placements in metres, measured at the frontage. Angles point out of the
 // doorway. Names follow the plaza survey snapshot. Prices are game values.
-const half = Math.PI / 2;
 function shop(name, kind, paint, ink, menu, subtitle = "") {
   return {
     name,
@@ -100,18 +99,6 @@ const pub = (n, c, d, a, b, s) =>
     s,
   );
 const plaza = [];
-function bay(id, x, z, angle, width, store) {
-  plaza.push({
-    id,
-    x,
-    z,
-    angle,
-    width,
-    name: store.name,
-    interior: store.name,
-    store,
-  });
-}
 function shopUnit(id, store) {
   plaza.push({
     id,
@@ -289,7 +276,6 @@ shopUnit(
     "Indo-Chinese",
   ),
 );
-const south = Math.PI;
 shopUnit(
   "CC",
   dine(
@@ -512,7 +498,7 @@ shopUnit(
 );
 shopUnit(
   "FV",
-  desk("The Friendly Vapour", "2b3035", "6dd7d3", "Storefront"),
+  desk("The Friendly Vapor", "2b3035", "6dd7d3", "Storefront"),
 );
 shopUnit(
   "FW",
@@ -536,12 +522,8 @@ shopUnit(
     "Irish pub",
   ),
 );
-bay(
+shopUnit(
   "AK",
-  540.26,
-  122.5,
-  -half,
-  7.53,
   dine(
     "Aunty's Kitchen",
     "282a2d",
@@ -551,12 +533,19 @@ bay(
     "Pakistani grill",
   ),
 );
-bay(
+shopUnit(
+  "CLK",
+  dine(
+    "Cluck Clucks",
+    "d7462a",
+    "ffebd3",
+    "Chicken and waffles",
+    "Chicken tenders",
+    "Chicken & waffles",
+  ),
+);
+shopUnit(
   "SP",
-  540.32,
-  131.89,
-  -half,
-  11.16,
   dine(
     "Shawerma Plus",
     "7d211d",
@@ -566,12 +555,8 @@ bay(
     "Mediterranean cuisine",
   ),
 );
-bay(
+shopUnit(
   "RF",
-  540.4,
-  146.53,
-  -half,
-  17.81,
   dine(
     "Rooster's Fried Chicken",
     "ab331c",
@@ -581,14 +566,10 @@ bay(
     "Fried chicken",
   ),
 );
-bay(
+shopUnit(
   "TZ",
-  576,
-  143.24,
-  south,
-  6.39,
   dine(
-    "Tandoori Zaoka",
+    "Tandoori Zaika",
     "48242c",
     "fbaa54",
     "Tandoori paneer",
@@ -596,20 +577,12 @@ bay(
     "Tandoori kitchen",
   ),
 );
-bay(
+shopUnit(
   "UV",
-  582.6,
-  143.28,
-  south,
-  6.7,
   desk("University Vision Centre", "143e56", "dddcd7", "Eyewear"),
 );
-bay(
+shopUnit(
   "PPS",
-  589.8,
-  143.35,
-  south,
-  7.38,
   retail(
     "Popeye's Supplements",
     "171c21",

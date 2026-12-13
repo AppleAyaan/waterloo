@@ -1,3 +1,4 @@
+import { cornerFront } from "./corner-floor.js";
 import { marketFront } from "./market-floor.js";
 import { courtRegisters } from "./court-floor.js";
 import { couttsDoors, couttsPoint, couttsFloors } from "./coutts-floor.js";
@@ -301,7 +302,7 @@ export function arrival(place, exit = false) {
       E6: [17.106, -0.14],
       QNC: [24.741, -0.221, -1.477],
     }[place.id] ||
-    (courtRegisters[place.id] || marketFront(place.id)
+    (courtRegisters[place.id] || marketFront(place.id) || cornerFront(place.id)
       ? [12.402, -0.127]
       : place.angle === strip.angle
         ? [11.763, -0.108]

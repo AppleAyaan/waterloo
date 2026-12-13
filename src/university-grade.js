@@ -52,6 +52,10 @@ const driveway = new Map([
 export const universityStations = sections.map(([z, ...h]) => ({
   z,
   points: x.map((u, i) => {
+    // The loading side of 160 is about 1.5 m below the lot at 158.
+    // Place the break in the planted bank between their two aprons.
+    if (z < 160.38 && u === 555) return [563.93, z===154.092?4.366:4.321];
+    if (z < 160.38 && u === 565) return [567.226, z===130.11?5.883:5.799];
     if (u >= 602 && u <= 618.047 && z < 160.38) {
       const curb = 615 + 0.019 * z;
       return [curb - [16.1, 10, 5, 2.9, 0][i - 12], h[i]];

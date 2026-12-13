@@ -34,7 +34,6 @@ import {
   eastGrade,
   shopDatum,
   engineeringDatum,
-  plazaDatum,
 } from "./east-grade.js";
 import { perimeter as studentPerimeter } from "./student-floor.js";
 import { chemistry } from "./chemistry";
@@ -48,7 +47,7 @@ import { mathPerimeter } from "./mc-floor";
 import { pearlSullivan } from "./pearl-sullivan";
 import { engineeringWalls } from "./engineering";
 import { models } from "./models";
-import { arcades, plazaShell } from "./retail";
+import { plazaShell } from "./retail";
 import { skywalk, engineeringWest } from "./crossing";
 import { slc } from "./landmarks";
 import { math } from "./math";
@@ -463,6 +462,5 @@ export function architecture(b, data) {
           -Math.atan2(c[1] - a[1], c[0] - a[0]),
         );
     }
-  arcades(b.raised(plazaDatum));
   places.forEach((p) => landmark(b, p));
 }

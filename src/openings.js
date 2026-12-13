@@ -3,6 +3,7 @@ import { iconDoors } from "./icon-floor.js";
 import { ev1Doors } from "./ev1-floor.js";
 import { ev2Doors } from "./ev2-floor.js";
 import { ev3Doors } from "./environment-three-floor.js";
+import { cornerDoors as cornerShopDoors } from "./corner-floor.js";
 import { marketDoors } from "./market-floor.js";
 import { courtDoors } from "./court-floor.js";
 import { couttsDoors } from "./coutts-floor.js";
@@ -49,6 +50,7 @@ export const openings = [
   ...shopDoors,
   ...courtDoors,
   ...marketDoors,
+  ...cornerShopDoors,
   ...couttsDoors,
   ...e2Doors,
   ...e3Doors,

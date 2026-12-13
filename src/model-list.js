@@ -49,6 +49,7 @@ export const models = {
   LindenVillage: [800, 203],
   MarketRow: [531, 47],
   MollyBlooms: [583, 46],
+  SouthShops: [569, 138],
   CPH: [335, 176],
   GH: [158, 237],
   AL: [53, 290],

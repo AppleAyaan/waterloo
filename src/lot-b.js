@@ -1,3 +1,4 @@
+import { eastGrade, engineeringDatum } from "./east-grade.js";
 // Engineering 6, Phillip Street side. Survey coordinates in campus metres.
 // The west bank runs with the building. The middle two spines and eastern
 // return rotate slightly away from the facade.
@@ -114,9 +115,14 @@ export function removeLotBOverlays(geo) {
 export function paintLotB(
   b,
   data,
-  { road, path, mark, access, edge, paint, yellow, post },
+  { road, path, pavement, access, edge, paint, yellow, post },
 ) {
-  b.floor(lotB, 0.022, road);
+  // The south bays climb towards the public path and Phillip. Carry the
+  // paint over the same grade triangles as the tyre contacts.
+  pavement.slab(lotB, road, 0.022);
+  const mark = (a, c, width, colour) =>
+    pavement.line(a, c, width, colour===yellow ? pavement.yellow : pavement.white, .051);
+  const support = (x, z) => b.raised(eastGrade(x,z) - engineeringDatum);
   // Keep the flared corners of the zebra crossing and the east refuge.
   b.floor(
     [
@@ -135,7 +141,7 @@ export function paintLotB(
     mark([x, -33.085], [x + 0.086, -29.374], 0.339, 0xe0be77);
   edge(lotB.slice(3, 11));
   edge(lotB.slice(19, 29));
-  edge(lotB.slice(29, 36));
+  pavement.curb(lotB.slice(29, 36), 1, .115);
   // Four plug bays, a reserved pair beside the access aisle, and
   // a third reserved bay at the north end of the first parking spine.
   for (const z of [
@@ -147,11 +153,12 @@ export function paintLotB(
   }
   for (const z of [5.112, 7.905, 10.696, 13.482]) {
     const x = 512.174 + 0.031 * (z - 5);
-    b.box(x, 0.046, z, 1.198, 0.009, 1.219, 0x62775e, 0.023);
-    b.box(x - 0.037, 0.059, z, 0.446, 0.007, 0.432, paint, 0.023);
-    b.line([x - 0.51, z], [x - 0.254, z], 0.059, 0.079, 0.007, paint);
+    const pad = support(x,z);
+    pad.box(x, 0.046, z, 1.198, 0.009, 1.219, 0x62775e, 0.023);
+    pad.box(x - 0.037, 0.059, z, 0.446, 0.007, 0.432, paint, 0.023);
+    pad.line([x - 0.51, z], [x - 0.254, z], 0.059, 0.079, 0.007, paint);
     for (const d of [-0.127, 0.127])
-      b.box(x + 0.301, 0.059, z + d, 0.268, 0.007, 0.066, paint);
+      pad.box(x + 0.301, 0.059, z + d, 0.268, 0.007, 0.066, paint);
   }
   access(513.601, -23.753, 0);
   access(518.04, -23.899, 0);
@@ -262,13 +269,14 @@ export function paintLotB(
     [524.909, 13.17],
     [541.738, 12.503],
   ]) {
-    b.pole(x, 0.461, z, 0.652, 0.883, 0xa49782);
-    b.pole(x, 4.343, z, 0.132, 7.149, post);
+    const pad = support(x,z);
+    pad.pole(x, 0.461, z, 0.652, 0.883, 0xa49782);
+    pad.pole(x, 4.343, z, 0.132, 7.149, post);
     for (const s of [-1, 1]) {
-      b.box(x + s * 0.435, 7.97, z, 0.756, 0.161, 0.387, 0x323437, 0.028);
-      b.box(x + s * 0.51, 7.883, z, 0.357, 0.022, 0.29, 0xdcd4ba, 0.028);
+      pad.box(x + s * 0.435, 7.97, z, 0.756, 0.161, 0.387, 0x323437, 0.028);
+      pad.box(x + s * 0.51, 7.883, z, 0.357, 0.022, 0.29, 0xdcd4ba, 0.028);
     }
-    b.walls.between(-0.2, 1.75).add([x, z], [x, z], 0.326);
+    pad.walls.between(-0.2, 1.75).add([x, z], [x, z], 0.326);
   }
   data.trees.push(
     [533.379, -32.163, 0, 0.599, 1.375],
