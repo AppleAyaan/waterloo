@@ -892,13 +892,18 @@ function resize() {
 const sunOffset = new T.Vector3(...sunDirection);
 const lightX = new T.Vector3(sunOffset.z, 0, -sunOffset.x).normalize();
 const lightY = sunOffset.clone().cross(lightX).normalize();
+let shiftX = 0,
+  shiftZ = 0;
 function view(dt, now) {
   // While walking up to a car door or climbing in, follow the person, not
   // the car. Swing behind the car once they are mostly seated.
   const boarding = p.car?.entry && p.seatFrame && p.seatBlend < 0.6;
   const driving = !!p.car && !boarding;
-  const fx = boarding ? p.seatFrame.elements[12] : p.x,
-    fz = boarding ? p.seatFrame.elements[14] : p.z;
+  const rate = 1 - Math.exp(-6 * dt);
+  shiftX += ((boarding ? p.seatFrame.elements[12] - p.x : 0) - shiftX) * rate;
+  shiftZ += ((boarding ? p.seatFrame.elements[14] - p.z : 0) - shiftZ) * rate;
+  const fx = p.x + shiftX,
+    fz = p.z + shiftZ;
   if ((p.board || driving) && now - lastDrag > 1250 && orbit === null) {
     yaw += delta(yaw, p.angle + PI) * (1 - Math.exp(-(driving ? 5.8 : 4) * dt));
     if (driving) pitch = damp(pitch, 0.302, 4.5, dt);

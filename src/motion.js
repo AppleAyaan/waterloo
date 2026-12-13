@@ -377,7 +377,7 @@ export class Player {
   mount(board) {
     if (this.board || this.speed > 3) return;
     this.board = board;
-    this.mountStart = { x: this.x, z: this.z };
+    this.mountStart = { x: this.x, z: this.z, angle: this.angle };
     this.mountWalk = clamp(
       Math.hypot(board.x - this.x, board.z - this.z) / 1.5,
       0.2,
@@ -440,6 +440,10 @@ export class Player {
           const k = ease(this.time / walk);
           this.x = this.mountStart.x * (1 - k) + this.board.x * k;
           this.z = this.mountStart.z * (1 - k) + this.board.z * k;
+          this.angle =
+            this.mountStart.angle +
+            delta(this.mountStart.angle, this.board.angle) *
+              ease(this.time / (walk + 0.15));
           walls.resolve(this, 0.44);
           const gait =
             this.time < walk

@@ -81,8 +81,7 @@ function split(geometry, matrix, cuts) {
       } else if (name === "normal") {
         v.fromBufferAttribute(a, i).applyMatrix3(normalMatrix).normalize();
         row.push(v.x, v.y, v.z);
-      } else
-        for (let c = 0; c < sizes[k]; c++) row.push(a.array[i * sizes[k] + c]);
+      } else for (let c = 0; c < sizes[k]; c++) row.push(a.getComponent(i, c));
     });
     verts.push(row);
   }
@@ -113,14 +112,7 @@ function split(geometry, matrix, cuts) {
       list.forEach((row, r) => {
         for (let c = 0; c < sizes[k]; c++) data[r * sizes[k] + c] = row[at + c];
       });
-      g.setAttribute(
-        name,
-        new T.BufferAttribute(
-          data,
-          sizes[k],
-          source.attributes[name].normalized,
-        ),
-      );
+      g.setAttribute(name, new T.BufferAttribute(data, sizes[k]));
     });
     if (back) {
       g.applyMatrix4(back);
