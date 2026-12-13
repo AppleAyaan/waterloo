@@ -3,6 +3,7 @@ import { couttsLevel } from "./coutts-floor.js";
 import { e2Level } from "./e2-floor.js";
 import { e3Level } from "./e3-floor.js";
 import { schLevel } from "./sch-floor.js";
+import { parkLevel } from "./park-grade.js";
 import { southGrade } from "./south-grade.js";
 import { physicsLevel } from "./physics-floor.js";
 import { parkHeight } from "./ion-park.js";
@@ -732,6 +733,8 @@ export function groundY(x, z, height = 0) {
     const platform = parkHeight(x, z);
     if (platform !== undefined) return platform;
   }
+  const park = parkLevel(x, z);
+  if (park !== undefined) return park;
   if (x > 249.343) return engineeringHeight(x, z, height);
   return eastGrade(x, z) ?? 0;
 }

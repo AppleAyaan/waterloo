@@ -81,6 +81,8 @@ export const places = [
     "E6 Woodbridge Group Atrium",
   ],
   ["ION", "University of Waterloo Station", 312.94, -137.96, -2.994],
+  ["WP", "Waterloo Park West", 263.71, 696.66, -3.016],
+  ["SL", "Waterloo Park · Silver Lake", 890.81, 970.43, -3.014],
   [
     "LWP",
     "Laurier–Waterloo Park Station",
@@ -215,6 +217,8 @@ export function arrival(place, exit = false) {
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] =
     {
+      WP: [14.1, -0.088],
+      SL: [14.3, -0.134],
       DC: [22, -0.09],
       XI: [4.941, -0.054, -1.28],
       DS: [13.617, -0.094, 0.19],

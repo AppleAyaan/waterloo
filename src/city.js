@@ -3,6 +3,12 @@ import { asset } from "./asset.js";
 import { canvas, textures } from "./build.js";
 import { tileSize, roadWidths } from "./city-plan.js";
 import { cityExtent } from "./city-extent.js";
+import { parkTile } from "./park-city.js";
+import { parkArea, parkGrade } from "./park-grade.js";
+
+function tileHeight(x, z) {
+  return z >= 550 ? parkGrade(x, z) ?? 0 : 0;
+}
 
 // Low-detail OpenStreetMap blocks, streets and land cover for the city
 // around campus. Tiles load around the player and leave when far away.
@@ -180,20 +186,22 @@ function blocks(list, origin, seed) {
       ring.length === 4 && h <= 9.5 && lengths[0] * lengths[1] < 420;
     const long = gable && lengths[0] >= lengths[1] ? 0 : 1;
     const rise = gable ? Math.min(3.2, 0.3 * lengths[(long + 1) % 4]) : 0;
-    const eave = Math.max(2.6, h - rise);
+
     const cx = ring.reduce((a, p) => a + p[0], 0) / ring.length,
       cz = ring.reduce((a, p) => a + p[1], 0) / ring.length;
+    const eave = tileHeight(cx, cz) + Math.max(2.6, h - rise);
+    const foot = -0.2 + Math.min(0, ...ring.map(([x, z]) => tileHeight(x, z)));
     const windows = h > 4;
     sides.forEach(([[x0, z0], [x1, z1]], i) => {
       const w = lengths[i];
       const out = [z1 - z0, 0, x0 - x1];
       const u1 = windows ? Math.max(1, Math.round(w / bay)) : 0.06,
-        v0 = windows ? -0.2 / storey : 0.94,
+        v0 = windows ? foot / storey : 0.94,
         v1 = windows ? eave / storey : 0.96;
-      const A = [x0, -0.2, z0], B = [x1, -0.2, z1], C = [x1, eave, z1], D = [x0, eave, z0];
+      const A = [x0, foot, z0], B = [x1, foot, z1], C = [x1, eave, z1], D = [x0, eave, z0];
       tri(A, B, C, wall, out, [[0, v0], [u1, v0], [u1, v1]]);
       tri(A, C, D, wall, out, [[0, v0], [u1, v1], [0, v1]]);
-      edges.push([x0, z0, x1, z1]);
+      edges.push([x0, z0, x1, z1, 0.04, foot]);
     });
     if (gable) {
       const roof = roofTones[(r >>> 8) % roofTones.length];
@@ -327,6 +335,7 @@ function trees(data, origin, seed, limit) {
   const plant = (x, z, size) => {
     const k = at(x, z);
     if (k < 0 || busy[k] || spots.length >= limit) return;
+    if (parkArea(x, z)) return;
     busy[k] = 1;
     spots.push([x, z, size]);
   };
@@ -375,13 +384,13 @@ function trees(data, origin, seed, limit) {
     q = new T.Quaternion(),
     c = new T.Color();
   spots.forEach(([x, z, size], i) => {
-    const h = 8 * size,
+    const y = tileHeight(x, z), h = 8 * size,
       r = 1.75 * size;
     q.setFromAxisAngle(new T.Vector3(0, 1, 0), random() * 6.28);
-    m.compose(new T.Vector3(x, h * 0.64, z), q, new T.Vector3(r, h * 0.36, r));
+    m.compose(new T.Vector3(x, y + h * 0.64, z), q, new T.Vector3(r, h * 0.36, r));
     crowns.setMatrixAt(i, m);
     crowns.setColorAt(i, c.setHex(leafTones[Math.floor(random() * leafTones.length)]));
-    m.compose(new T.Vector3(x, 0, z), q, new T.Vector3(size * 0.8, h * 0.5, size * 0.8));
+    m.compose(new T.Vector3(x, y, z), q, new T.Vector3(size * 0.8, h * 0.5, size * 0.8));
     trunks.setMatrixAt(i, m);
   });
   for (const mesh of [crowns, trunks]) {
@@ -494,15 +503,15 @@ export function city(scene, walls, { mobile = false } = {}) {
       tiles.delete(key);
     }
   }
-  function settle([tile, data]) {
+  function settle([tile, raw]) {
+    const data = parkTile(tile.key, raw);
     const { group, edges } = build(tile.key, data, mobile ? 400 : 1400);
     tile.group = group;
     tile.origin = tile.key.split("_").map((n) => +n * tileSize);
     tile.chart = chart(data, tile.origin, mobile ? 256 : 512);
     root.add(group);
-    const solid = walls.between(-0.2, 300);
-    tile.edges = edges.map(([x0, z0, x1, z1, r = 0.04]) =>
-      solid.add([x0, z0], [x1, z1], r),
+    tile.edges = edges.map(([x0, z0, x1, z1, r = 0.04, foot = -0.2]) =>
+      walls.between(foot, 300).add([x0, z0], [x1, z1], r),
     );
   }
   function drop(tile) {

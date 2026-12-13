@@ -21,7 +21,7 @@ export function train(b, data) {
   overhead(b, lines);
   crossingDecks(b, lines, t);
   parkTrees(data.trees);
-  const pads = station(b.raised(stationDatum), b);
+  const pads = station(b.raised(stationDatum), b, lines);
   const gates = trackGates(b, line, lines[1]);
   const service = ionService(lines, b.group);
   const westPark = parkTime(line),
