@@ -513,8 +513,10 @@ try {
     .filter({ hasText: "University of Waterloo Station" })
     .tap();
   await touch.locator("#travel").tap();
+  // Travel lands on the Fairway side. The live platform announcement
+  // cycles through the countdown, arrival and open-door states.
   await touch.waitForFunction(() =>
-    document.querySelector("#location").textContent.includes("Station"),
+    document.querySelector("#location").dataset.current?.startsWith("To Fairway · "),
   );
   await touch.locator("#pause").tap();
   assert.ok(await touch.locator("dialog").isVisible());
