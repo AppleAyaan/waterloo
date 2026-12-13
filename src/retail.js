@@ -18,7 +18,13 @@ const base = (s) =>
       : paint(s);
 const coffee = (s) => ["tim", "tea", "coffee"].includes(s.kind);
 
-const names = new Set(storefronts.map((o) => o.name));
+// Keep the two former map spellings so their original footprints are
+// suppressed when the shop directory uses the photographed names.
+const names = new Set([
+  ...storefronts.map((o) => o.name),
+  "Tandoori Zaoka",
+  "The Friendly Vapour",
+]);
 export function plazaShell(name, p) {
   return p[0][0] > 375 && names.has(name);
 }
@@ -107,175 +113,6 @@ function lettering(g, w, h, s) {
         ink,
         0.82 * w,
       );
-  }
-}
-// Corner arcades. Face each window and lease line towards the pedestrian aisle.
-export function arcades(b) {
-  for (const {
-    store: s,
-    id,
-    x,
-    z,
-    width: w,
-    angle: a,
-    walkIn,
-  } of storefronts) {
-    if (walkIn) continue;
-    const c = Math.cos(a),
-      r = Math.sin(a);
-    const at = (u, d) => [x + c * u + r * d, z - r * u + c * d];
-    const box = (u, y, d, W, H, D, col, m) => {
-      const [X, Z] = at(u, d);
-      b.box(X, y, Z, W, H, D, col, a, 0, 0, m);
-    };
-    const north = z < 55,
-      slats = x > 539 && z > 118 && x < 550;
-    const half = w / 2,
-      extent = Math.min(9, w + 2);
-    const dark = slats ? 0x373739 : 0x775741;
-    const door = north ? -w * 0.196 : w * 0.16;
-    const [X, Z] = at(0, 1.091);
-    box(0, 3.59, 0.24, w + 0.012, 1.41, 1.37, dark);
-    box(0, 4.36, 0.16, w + 0.034, 0.155, 1.65, slats ? metal : 0x43362e);
-    box(0, 2.91, 0.33, w + 0.013, 0.105, 1.44, metal);
-    box(0, 4.16, -extent / 2, w, 0.32, extent, 0x67584c);
-    if (slats)
-      for (let i = 0; i < 9; i++)
-        box(
-          0,
-          3.02 + i * 0.145,
-          0.931,
-          w,
-          0.032,
-          0.043,
-          slats ? 0x5f6061 : 0x635248,
-        );
-    if (!north && !slats) {
-      b.face(
-        [
-          [...at(-half, 1.02)],
-          [...at(half, 1.02)],
-          at(half, -4.5),
-          at(-half, -4.5),
-        ].map(([u, v], i) => [u, i < 2 ? 4.41 : 5.49, v]),
-        t.shingle,
-        [
-          [0, 0],
-          [w, 0],
-          [w, 5.6],
-          [0, 5.6],
-        ],
-      );
-      box(0, 4.73, -5.15, w, 1.34, 1.33, dark);
-    }
-    // Recesses are real geometry, including the display, ceiling and back wall.
-    box(0, 1.63, -4.38, w, 3.26, 0.19, base(s));
-    box(0, 1.02, -3.15, w * 0.84, 0.98, 0.84, 0x79543a);
-    box(0, 1.51, -3.15, w * 0.86, 0.081, 0.91, ivory);
-    box(0, 2.94, -2, w, 0.19, 4.11, 0xafa294);
-    for (const k of [-1, 1]) {
-      box(k * (half - 0.068), 1.51, -2.03, 0.13, 3.01, 4.45, dark);
-      box(k * (half - 0.16), 1.5, 0.13, 0.24, 3, 0.66, 0xa88a67);
-      for (let y = 0.4; y < 2.88; y += 0.33)
-        box(k * (half - 0.16), y, 0.463, 0.24, 0.015, 0.016, 0x74614b);
-    }
-    for (let i = -1; i <= 1; i++) {
-      box(i * w * 0.26, 2.07, -4.26, w * 0.216, 0.65, 0.06, 0x171616);
-      box(i * w * 0.26, 2.26, -4.215, w * 0.18, 0.069, 0.018, ivory, t.lit);
-      box(i * w * 0.267, 2.56, -1.31, 0.024, 0.64, 0.026, metal);
-      b.pole(
-        ...[at(i * w * 0.267, -1.31)[0], 2.22, at(i * w * 0.267, -1.31)[1]],
-        0.28,
-        0.153,
-        paint(s),
-      );
-      box(i * w * 0.267, 2.13, -1.31, 0.215, 0.036, 0.213, ivory, t.lit);
-    }
-    for (const [lo, hi] of [
-      [-half + 0.23, door - 0.76],
-      [door + 0.76, half - 0.23],
-    ]) {
-      const n = Math.max(1, Math.round((hi - lo) / 1.35)),
-        step = (hi - lo) / n;
-      for (let i = 0; i < n; i++) {
-        const u = lo + (i + 0.5) * step;
-        b.wall(
-          at(u - step * 0.5, 0),
-          at(u + step * 0.5, 0),
-          0.21,
-          2.63,
-          t.atrium,
-        );
-        box(u - step / 2, 1.49, 0.042, 0.065, 2.84, 0.12, metal);
-        box(u, 2.41, 0.039, step, 0.045, 0.09, metal);
-        box(u, 0.154, 0.01, step, 0.309, 0.13, metal);
-      }
-    }
-    box(door, 1.46, 0.04, 1.565, 2.91, 0.12, metal);
-    box(door, 1.38, 0.115, 1.37, 2.51, 0.055, 0x958776, t.glass);
-    box(door + 0.54, 1.17, 0.208, 0.048, 0.64, 0.067, chrome, t.zinc);
-    box(door, 0.175, 0.167, 1.37, 0.2, 0.063, chrome, t.zinc);
-    const width = Math.min(w - 0.65, 8.03);
-    box(0, 3.62, 0.99, width + 0.08, 1.11, 0.128, metal);
-    b.panel(
-      X,
-      3.62,
-      Z,
-      width,
-      1.052,
-      a,
-      (g, W, H) => lettering(g, W, H, s),
-      768,
-    );
-    const [U, V] = at(-Math.sign(door) * w * 0.25, 0.094);
-    b.panel(
-      U,
-      1.44,
-      V,
-      Math.min(1.08, w * 0.21),
-      1.21,
-      a,
-      (g, W, H) => {
-        g.fillStyle = s.paint;
-        g.fillRect(0, 0, W, H);
-        g.fillStyle = s.ink;
-        g.textAlign = "center";
-        g.font = "900 41px Arial";
-        g.fillText(s.menu[0]?.title || s.subtitle, W / 2, 62, W - 18);
-        g.fillRect(28, 89, W - 56, 4);
-        g.font = "bold 43px Arial";
-        g.fillText(s.menu.length ? "OPEN" : "WELCOME", W / 2, H * 0.68, W - 18);
-        g.font = "18px Arial";
-        g.fillText("UNIVERSITY PLAZA", W / 2, H * 0.88);
-      },
-      256,
-    );
-    b.floor(
-      [at(-half, 0.1), at(half, 0.1), at(half, 2.68), at(-half, 2.68)],
-      0.033,
-      t.path,
-    );
-    b.walls.add(at(-half, 0.2), at(half, 0.2));
-  }
-  // Back and party walls of the two corner blocks.
-  for (const p of [
-    [
-      [540.55, 155.5],
-      [563.18, 155.44],
-      [563, 126.23],
-      [557.4, 126.24],
-      [557.4, 118.64],
-      [540.37, 118.69],
-    ],
-    [
-      [572.72, 143.35],
-      [572.72, 153.06],
-      [593.48, 153.24],
-      [593.53, 143.53],
-    ],
-  ]) {
-    for (let j = 1; j < p.length; j++) b.wall(p[j - 1], p[j], 0, 4.28, t.brick);
-    b.floor(p, 4.28, t.stone);
   }
 }
 // Counter components use shop-local metres. All counters are approachable on +Z.

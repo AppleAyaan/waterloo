@@ -787,6 +787,7 @@ export async function loadModels(
         if (
           code === "Plaza" ||
           code === "MarketRow" ||
+          code === "SouthShops" ||
           code === "MollyBlooms" ||
           code === "PH" ||
           code === "West" ||

@@ -127,10 +127,16 @@ function road(ribbons, p, t) {
   const w = width(t),
     asphalt = w >= 5 && t !== "pedestrian";
   const segments = [];
+  if (t === "service" && p[0][0] === 610.13 && p[0][1] === 130.22)
+    p = [p[0],p[1],[595.34,130.616]];
   for (let i = 1; i < p.length; i++) {
     if (onRingRoad(t, p, i) || pacPath(t, p, i) || parkReplaces(t, p, i))
       continue;
     if (uwpPath(t, p, i)) continue;
+    // Replace the walks behind 158 University, including both south stairs.
+    if ((t==="footway" && p[0][0]===601.39 && i>1) ||
+        (t==="footway" && p[0][0]===592.99) ||
+        (t==="steps" && (p[0][0]===585.21 || p[0][0]===578.75))) continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
     if (healthPath(t, p, i) || northPath(t, p, i)) continue;
     if (wcriWalks(t, p) || iconWalks(t, p) || societyWalks(t, p)) continue;

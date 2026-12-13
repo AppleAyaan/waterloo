@@ -1,3 +1,4 @@
+import { ringPaving } from "./ring-paving.js";
 import { paintLotB } from "./lot-b.js";
 import { FrontSide, MeshStandardMaterial } from "three";
 import {
@@ -341,9 +342,9 @@ function forecourt(b, data) {
     0.041,
   );
   paintLotB(b, data, {
+    pavement: ringPaving(b.raised(-engineeringDatum)),
     road: t.road,
     path: t.path,
-    mark,
     access,
     edge,
     paint,
