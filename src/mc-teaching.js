@@ -274,7 +274,7 @@ function slate(lesson) {
   }
   return chalk.get(lesson);
 }
-function board(b, x, length, live = false) {
+export function board(b, x, length, live = false) {
   b.box(x, 1.502, 0.051, length, 1.493, 0.089, 0xaba99f);
   if (live) {
     const l = x - length / 2 + 0.029,
@@ -317,7 +317,7 @@ function screen(b, x, w, drop) {
 
 // The metal console has a recessed equipment cabinet, a preview monitor
 // tilted toward the instructor and a separate folding document camera.
-function consoleDesk(b, x, z, camera = true) {
+export function consoleDesk(b, x, z, camera = true) {
   b.walls.rect(x, z, 1.717, 0.643, false);
   b.box(x, 0.056, z, 1.483, 0.112, 0.528, steel);
   b.box(x, 0.538, z, 1.574, 0.891, 0.583, 0x777771);

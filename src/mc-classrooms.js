@@ -1,3 +1,4 @@
+import { theatreAt, theatreSeats } from "./mc-raked-floor.js";
 import { axes } from "./plan.js";
 
 // MC 01. Page X increases toward the Rock Garden. The two room fronts
@@ -193,6 +194,8 @@ export const classrooms = [...firstClasses, ...secondClasses];
 
 export function classAt(x, z, y) {
   if (x < 19 || x > 99 || z < -151 || z > -54) return;
+  const theatre = theatreAt(x, z, y);
+  if (theatre) return theatre;
   for (const room of classrooms) {
     if (Math.abs(y - room.y) > 0.58) continue;
     const [u, v] = room.frame.local(x, z);
@@ -201,6 +204,7 @@ export function classAt(x, z, y) {
 }
 
 export function roomSeats(room) {
+  if (room.tiered) return theatreSeats(room);
   const seats = [];
   for (const [r, v] of room.rows.entries()) {
     for (const [i, [a, b, n]] of room.banks.entries()) {
@@ -243,9 +247,9 @@ export function mcSeatNear(x, z, y) {
   for (const seat of (room.ends ??= roomSeats(room).filter(
     (s) => s.approach,
   ))) {
-    const [u, v] = seat.approach,
+    const [u, v, landing] = seat.approach,
       d = (u - x) ** 2 + (v - z) ** 2;
-    if (d < closest) {
+    if (Math.abs(y - landing) < 0.57 && d < closest) {
       match = seat;
       closest = d;
     }

@@ -1,6 +1,7 @@
 // MC 02, aligned to the door centres in the exterior mesh. +Z points to the
 // Rock Garden. A continuous walking surface follows the stair nosings.
 import { flight } from "./levels.js";
+import { rakedDoors, theatreAt, steppedGrade } from "./mc-raked-floor.js";
 import {
   classAt,
   first,
@@ -36,11 +37,13 @@ export const lowerCut = [
   [85.494, -83.564],
   [83.712, -83.564],
   [83.712, -74.158],
-  [65.465, -74.158],
-  [65.465, -61.059],
-  [61.429, -61.059],
-  [61.429, -74.158],
-  [46.524, -74.158],
+  [80.299, -74.158],
+  [80.299, -59.098],
+  [65.465, -59.098],
+  [65.465, -60.743],
+  [61.429, -60.743],
+  [61.429, -59.098],
+  [46.524, -59.098],
   [46.524, -56.795],
   [42.713, -56.795],
   [42.713, -71.168],
@@ -62,6 +65,7 @@ const southEntrance = {
 export const baseDoors = [
   ...firstTeachingDoors,
   ...secondTeachingDoors,
+  ...rakedDoors,
   {
     name: "1104",
     building: "MC",
@@ -192,6 +196,7 @@ export function inMath(x, z) {
   );
 }
 export function mathHeight(x, z, y = 0) {
+  if (theatreAt(x, z, y)) return steppedGrade(z);
   if (x >= 28.742 && x < 35.59 && z >= -75.234 && z <= -65.312)
     return Math.min(1, (x - 28.748) / 4.725) * 2.52;
   if (x > 42.669 && x < 46.551 && z > -74.179 && z <= -56.802 && y < 1.337)
