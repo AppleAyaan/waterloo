@@ -1,3 +1,4 @@
+import { quadRoad, quadPath } from "./quad-ring.js";
 import { westRoad, westPath } from "./west-ring.js";
 import {
   permitsPath,
@@ -44,6 +45,7 @@ const walks = new Set([
 ]);
 export function northPath(type, p, i) {
   const [x, z] = p[0];
+  if (x < 15 && quadPath(type, p, i)) return true;
   if (x < 0 && westPath(type, p, i)) return true;
   if (type === "unclassified" && x === -54.69 && z === 10.51) return i >= 32;
   if (type === "platform" && x === -195.67 && z === -327.36) return true;
@@ -392,4 +394,5 @@ export function northArc(b, data) {
   healthFrontage(b, data, p);
   permitApproach(b, p, data);
   westRoad(b);
+  quadRoad(b);
 }

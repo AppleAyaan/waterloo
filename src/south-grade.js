@@ -1,4 +1,5 @@
 import { outline as theatreFloors } from "./hagey-plan.js";
+import { mlBank } from "./quad-ring-grade.js";
 import { villageBank } from "./west-ring-grade.js";
 import { outline as wrightFloors } from "./dwe-plan.js";
 import { outline as tathamFloors } from "./tatham-plan.js";
@@ -32,7 +33,7 @@ const bend = surveySurface(
   [-59.37, -39.5, -21.5, westRingX],
   westRingStations.map(([z, h]) => [z, 0, h * 0.51, h * 0.91, h]),
 );
-export const southBanks = [southBank, lotH, bend, villageBank];
+export const southBanks = [southBank, lotH, bend, villageBank, mlBank];
 export const southCut = [
   ...southBank.cut.slice(0, 3),
   bend.cut[3],
@@ -72,6 +73,7 @@ function lowerCourt(x, z) {
   return fraction * low + (1 - fraction) * southBank.height(x, z);
 }
 export function southGrade(x, z) {
+  if (x <= -67.5 && z >= 189 && z <= 241) return mlBank.height(x, z);
   if (z < -178 && x < -198) return villageBank.height(x, z);
   if (z < sections[0][0] || x > 396) return;
   if (x >= 171.72 && x <= 185.91 && z >= 341.48 && z <= 357.41) {
@@ -196,7 +198,7 @@ export function southGround(b, t) {
   ];
   for (const bank of southBanks) {
     const outline =
-      bank === bend || bank === villageBank
+      bank === bend || bank === villageBank || bank === mlBank
         ? bank.cut
         : besideH(bank.cut, bank === lotH);
     if (bank === southBank) wrightCut(bank, outline, b, t);

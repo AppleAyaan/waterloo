@@ -1,7 +1,7 @@
 // Surface tools for the Davis lay-by, the three-way crossing to E5 and
 // William Tutte Way. Coordinates and kerb drops are in the campus frame.
 import { canvas, PI, textures as t } from "./build.js";
-import { eastGrade } from "./east-grade.js";
+import { ringGrade } from "./ring-grade.js";
 import { drape } from "./paving.js";
 
 export function interpolate(a, c, u) {
@@ -119,7 +119,7 @@ function markings() {
   roadTiles = m;
   return m;
 }
-export function ringPaving(b, ground = eastGrade) {
+export function ringPaving(b, ground = ringGrade) {
   function paint(c) {
     const m = t.painted.clone();
     m.color.set(c);

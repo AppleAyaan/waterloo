@@ -1,6 +1,6 @@
 import { textures as t } from "./build.js";
 import { railPoint as at, railYaw } from "./university-rail.js";
-import { eastGrade } from "./east-grade.js";
+import { ringGrade } from "./ring-grade.js";
 import { grille, lamp, trough } from "./ring-hardware.js";
 import { zebra } from "./tutte-junction.js";
 
@@ -350,14 +350,14 @@ function bendFixtures(b) {
     [-43.688, 36.861],
   ]) {
     const [x, z] = at(r, s);
-    const y = eastGrade(x, z) ?? 0;
+    const y = ringGrade(x, z) ?? 0;
     b.pole(x, y + 0.524, z, 0.147, 1.062, 0x222625);
     for (const h of [0.132, 0.203, 0.91, 0.982])
       b.pole(x, y + h, z, 0.181, 0.039, 0x474645);
     b.walls.add([x, z], [x, z], 0.097);
   }
   const [x, z] = at(-28.714, 32.268);
-  const y = eastGrade(x, z) ?? 0;
+  const y = ringGrade(x, z) ?? 0;
   b.pole(x, y + 0.421, z, 0.252, 0.859, 0xb63629);
   b.pole(x, y + 0.774, z, 0.324, 0.166, 0xa91e22);
   b.pole(x, y + 0.868, z, 0.242, 0.146, 0xd23f33);
@@ -372,7 +372,7 @@ function bendFixtures(b) {
   ]) {
     const [x, z] = at(r, s),
       angle = railYaw + theta;
-    const y = eastGrade(x, z) ?? 0;
+    const y = ringGrade(x, z) ?? 0;
     b.pole(x, y + 1.38, z, 0.064, 2.783, 0x8c9089);
     b.walls.add([x, z], [x, z], 0.056);
     b.box(x, y + 2.242, z, 0.58, 0.881, 0.049, 0x888982, angle);
