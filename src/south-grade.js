@@ -1,6 +1,7 @@
+import { outline as tathamFloors } from "./tatham-plan.js";
 import { surveySurface } from "./survey-surface.js";
 import { hageyBank } from "./hagey-bank.js";
-import { besideH, hGrade, hGround } from "./h-grade.js";
+import { besideH, hGrade, hGround, stopCut } from "./h-grade.js";
 import { xStations, sections } from "./south-stations.js";
 
 // Keep the Hagey side separate, so the flat triangles north of the
@@ -15,6 +16,10 @@ const lotH = surveySurface(
   sections.filter(([z]) => z >= 400.36).map((row) => row.slice(0, joint + 2)),
 );
 export const westRingX = xStations[0];
+// Northern Waterloo Park edge. Expose the measured row rather than the
+// temporary taper beyond the line where the two grounds meet.
+const parkRow = sections.find(([z]) => z === 635);
+export const southParkStations = xStations.map((x, i) => [x, parkRow[i + 1]]);
 export const westRingStations = sections
   .filter(([z]) => z >= 446.34)
   .map(([z, h]) => [z, h]);
@@ -64,7 +69,7 @@ function lowerCourt(x, z) {
   return fraction * low + (1 - fraction) * southBank.height(x, z);
 }
 export function southGrade(x, z) {
-  if (z < 256.08 || x > 396) return;
+  if (z < sections[0][0] || x > 396) return;
   if (x >= 171.72 && x <= 185.91 && z >= 341.48 && z <= 357.41) {
     const walk = lowerCourt(x, z);
     if (walk !== undefined) return walk;
@@ -74,7 +79,7 @@ export function southGrade(x, z) {
     if (y !== undefined) return y;
   }
   return (
-    (z >= 360 && z <= 580 && x >= 0 && x <= 225 ? hGrade(x, z) : undefined) ??
+    (z >= 349 && z <= 580 && x >= 0 && x <= 225 ? hGrade(x, z) : undefined) ??
     southBank.height(x, z) ??
     lotH.height(x, z) ??
     bend.height(x, z)
@@ -85,7 +90,8 @@ export function southGrade(x, z) {
 // own outlines. Keep the old map lines up to the edges beyond the junctions.
 export const gatewayCuts = [
   [107.36, 256.08, 260.47, 437.34],
-  [77.64, 355.72, 107.36, 400.36],
+  [77.64, 242, 107.36, 400.36],
+  [107.36, 242, 126.815, 256.08],
   [260.47, 358.995, 285.053, 437.34],
   [285.053, 358.995, 300.11, 390.25],
 ].map(([x, z, u, v]) => [
@@ -105,7 +111,7 @@ export const avenueCut = [
   ([x, z]) => 656 - 0.925 * x - z,
 ];
 export function atGateway(x, z) {
-  if (z < 256.08 || z > 592 || x < westRingX || x > 300.11) return false;
+  if (z < 242 || z > 592 || x < westRingX || x > 300.11) return false;
   return (
     (x <= 260.47 && z >= 400.36 && z + 0.925 * x <= 656) ||
     gatewayCuts.some(
@@ -115,6 +121,9 @@ export function atGateway(x, z) {
 }
 
 export function southGround(b, t) {
+  // Leave turf above the TC basement's buried rooms. The stair openings
+  // are all within the outline of the ground floor.
+  const tatham = tathamFloors[1][1].slice(0, -1);
   // Do not lay the hillside through the lower storey or through the
   // raised flats behind the milky north lights. The Arts tunnel has
   // its own ceiling under the turf on the west.
@@ -166,7 +175,7 @@ export function southGround(b, t) {
     const outline = bank === bend ? bank.cut : besideH(bank.cut, bank === lotH);
     const holes =
       bank === southBank
-        ? [hall, apron, ...eastStairs.cuts]
+        ? [hall, apron, stopCut, tatham, ...eastStairs.cuts]
         : bank === lotH
           ? westStairs.cuts
           : [];

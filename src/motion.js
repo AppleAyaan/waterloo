@@ -2,6 +2,7 @@ import { eastGrade } from "./east-grade.js";
 import { couttsLevel } from "./coutts-floor.js";
 import { e2Level } from "./e2-floor.js";
 import { e3Level } from "./e3-floor.js";
+import { tcLevel } from "./tatham-floor.js";
 import { schLevel } from "./sch-floor.js";
 import { southGrade } from "./south-grade.js";
 import { physicsLevel } from "./physics-floor.js";
@@ -677,6 +678,8 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  const tatham = tcLevel(x, z, height);
+  if (tatham !== undefined) return tatham;
   const south = schLevel(x, z, height);
   if (south !== undefined) return south;
   const slope = southGrade(x, z);
