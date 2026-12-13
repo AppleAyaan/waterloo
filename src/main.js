@@ -1,3 +1,4 @@
+import { wcriLocation } from "./wcri-floor.js";
 import { ev1Name, ev1Ceiling } from "./ev1-floor.js";
 import { ev2Name, ev2Ceiling } from "./ev2-floor.js";
 import { ev3Location } from "./environment-three-floor.js";
@@ -5,6 +6,7 @@ import { counterService } from "./davis-service.js";
 import { readerAt, tapCard, advanceTap } from "./ion-fare.js";
 import { lotBLocation } from "./lot-b.js";
 import { garage } from "./garage.js";
+import { needlesName, needlesCeiling } from "./needles-floor.js";
 import { roadTraffic } from "./traffic.js";
 import { actorLibrary, loadRig } from "./actor-library.js";
 import { loadMoves } from "./moves.js";
@@ -21,6 +23,7 @@ import { onCampus } from "./city-plan.js";
 import { shopAt } from "./plaza-floor.js";
 import { engineeringCeiling, engineeringLocation, engineeringOutside } from "./engineering";
 import { hageyLocation } from "./hagey-floor.js";
+import { cphLocation } from "./cph-floor.js";
 import { dweLocation } from "./dwe-floor.js";
 import { tcLocation } from "./tatham-floor.js";
 import { schLocation } from "./sch-floor.js";
@@ -39,6 +42,7 @@ import { installStudent } from "./student-centre";
 import { studentLocation } from "./student-floor.js";
 import { recreation } from "./pac-service";
 import { arenaHeight, courtLevel } from "./pac-court-floor.js";
+import { retailRoom } from "./university-retail.js";
 import { universityLocation } from "./avenue-location.js";
 import { gatheringName } from "./campus-seat.js";
 import { seatNear, takeSeat, leaveSeat, advanceSeat } from "./campus-seat.js";
@@ -61,7 +65,7 @@ import { libraryCamera } from "./davis-view.js";
 import { southLocation } from "./h-grade.js";
 import { installSeagram } from "./seagram.js";
 import { installHGates } from "./h-gates.js";
-import { installSouthLift, installTathamLift, installWrightLift, installHageyLift } from "./sch-lift.js";
+import { installSouthLift, installTathamLift, installWrightLift, installPollockLift, installHageyLift } from "./sch-lift.js";
 import { installDavisLift } from "./davis-lift.js";
 import { inDavis, davisLocation } from "./davis-floor";
 import { installMath } from "./math";
@@ -119,6 +123,7 @@ let network,
   tathamLift,
   wrightLift,
   hageyLift,
+  pollockLift,
   coffee,
   studentHall,
   athletics,
@@ -218,6 +223,7 @@ function sound() {
 }
 function movingLift() {
   if (hageyLift?.moving) return hageyLift;
+  if (pollockLift?.moving) return pollockLift;
   if (wrightLift?.moving) return wrightLift;
   if (tathamLift?.moving) return tathamLift;
   if (southLift?.moving) return southLift;
@@ -614,8 +620,8 @@ function proximity() {
     // The lift owns the transition until the passenger clears the threshold.
   } else if (!interior && davisLift?.at(p)) {
     offer("Elevator to " + davisLift.at(p), () => davisLift.call(p, tone));
-  } else if (!interior && (southLift?.at(p) || tathamLift?.at(p) || wrightLift?.at(p) || hageyLift?.at(p) || libraryHall?.lift.at(p))) {
-    const lift = southLift.at(p) ? southLift : tathamLift.at(p) ? tathamLift : wrightLift.at(p) ? wrightLift : hageyLift.at(p) ? hageyLift : libraryHall.lift;
+  } else if (!interior && (southLift?.at(p) || tathamLift?.at(p) || wrightLift?.at(p) || pollockLift?.at(p) || hageyLift?.at(p) || libraryHall?.lift.at(p))) {
+    const lift = southLift.at(p) ? southLift : tathamLift.at(p) ? tathamLift : wrightLift.at(p) ? wrightLift : pollockLift.at(p) ? pollockLift : hageyLift.at(p) ? hageyLift : libraryHall.lift;
     offer("Use elevator", () => lift.call(p, open, button, close, tone));
   } else if (p.board) {
     if (p.state !== "mount" && p.state !== "dismount")
@@ -662,6 +668,7 @@ function proximity() {
           continue;
         if (zone.balance && (dist > 1.85 || !inVestibule(p.x, p.z))) continue;
         if (zone.shop && shopAt(p.x, p.z) !== zone.building) continue;
+        if (zone.building === "CPH" && zone.room && cphLocation(p.x, p.z, p.y) !== zone.room) continue;
         if (zone.building === "DWE" && zone.room && dweLocation(p.x, p.z, p.y) !== zone.room) continue;
         if (zone.building === "TC") {
           if (zone.room && tcLocation(p.x, p.z, p.y) !== zone.room) continue;
@@ -1074,6 +1081,7 @@ function view(dt, now) {
     ? Math.max(6.9, zoom + 2.2)
     : interior ||
         shopAt(p.x, p.z) ||
+        retailRoom(p.x, p.z, p.y) ||
         libraryLocation(p.x, p.z, p.y) ||
         pacLocation(p.x, p.z, p.y) ||
         studentLocation(p.x, p.z, p.y) ||
@@ -1134,7 +1142,8 @@ function view(dt, now) {
   );
   if (
     !interior &&
-    (shopAt(p.x, p.z) || shopAt(camera.position.x, camera.position.z))
+    (shopAt(p.x, p.z) || shopAt(camera.position.x, camera.position.z) ||
+      retailRoom(p.x, p.z, p.y))
   )
     camera.position.y = Math.min(camera.position.y, p.y + 2.161);
   if (!interior && (schLocation(p.x, p.z, p.y) || hageyLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) || tcLocation(p.x, p.z, p.y)))
@@ -1154,6 +1163,9 @@ function view(dt, now) {
       if (ev3Location(p.x, p.z, p.y)) cam.y = Math.min(cam.y, p.y + 2.52);
       else if (lid !== undefined && lid > p.y + 1.2) cam.y = Math.min(cam.y, lid - 0.12);
     }
+    const nhLid = needlesCeiling(cam.x, cam.z, p.y);
+    if (nhLid !== undefined && nhLid > p.y + 1.2)
+      cam.y = Math.min(cam.y, nhLid - 0.12);
     const stands = arenaHeight(cam.x, cam.z, p.y);
     if (stands > courtLevel + 0.03 && p.y >= courtLevel - 0.21)
       cam.y = Math.max(cam.y, stands + 1.198);
@@ -1339,6 +1351,7 @@ function hud() {
     interior?.interior ||
     world.track.label(p) ||
     byId[shopAt(p.x, p.z)]?.name ||
+    wcriLocation(p.x, p.z) ||
     (movingLift() && "Elevator to " + movingLift().destination) ||
     libraryLocation(p.x, p.z, p.y) ||
     pacLocation(p.x, p.z, p.y) ||
@@ -1363,6 +1376,7 @@ function hud() {
     engineeringOutside(p.x, p.z) ||
     lotBLocation(p.x, p.z) ||
     gatheringName(p.x, p.z) ||
+    retailRoom(p.x, p.z, p.y) ||
     universityLocation(p.x, p.z) ||
     (mcDoors.some((d) => distance(d, p) < 8) && byId.MC.name) ||
     ((near.store || near.id === "LZ") &&
@@ -1677,6 +1691,7 @@ async function init() {
   tathamLift = installTathamLift(world);
   wrightLift = installWrightLift(world);
   hageyLift = installHageyLift(world);
+  pollockLift = installPollockLift(world);
   world.hGates = installHGates(world);
   world.seagram = installSeagram(world);
   studentHall = installStudent(world);
@@ -1863,5 +1878,5 @@ init().catch((e) => {
 });
 
 function environmentLocation(x, z, y) {
-  return ev3Location(x, z, y) || ev1Name(x, z, y) || ev2Name(x, z, y);
+  return needlesName(x, z, y) || ev3Location(x, z, y) || ev1Name(x, z, y) || ev2Name(x, z, y);
 }

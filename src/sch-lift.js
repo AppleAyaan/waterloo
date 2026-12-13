@@ -1,5 +1,6 @@
 import { Build, textures } from "./build.js";
 import { hageyLevels } from "./hagey-floor.js";
+import { cphLevels } from "./cph-floor.js";
 import { dweLevels } from "./dwe-floor.js";
 import { tcLevels } from "./tatham-floor.js";
 import { schLevels } from "./sch-floor.js";
@@ -94,6 +95,19 @@ export function installHageyLift(world) {
   });
 }
 
+export function installPollockLift(world) {
+  return installLift(world, {
+    title: "Carl A. Pollock Hall",
+    label: "CPH lift · Central corridor",
+    x: 338.92,
+    z: 165.203,
+    levels: cphLevels,
+    south: true,
+    names: ["1 · Multimedia and CnD", "2 · Engineering offices", "3 · Civil classrooms and DWE", "4 · Management Sciences"],
+    indicators: ["1", "2", "3", "4"],
+  });
+}
+
 export function installWrightLift(world) {
   return installLift(world, {
     title: "Douglas Wright Engineering",
@@ -127,7 +141,7 @@ export function installTathamLift(world) {
 // SCH opens east with a deep jamb to the south. The TC doors open
 // north and telescope to the west. Reflect the cabin and landing
 // leaves together and keep the floor indicator legible on both.
-function installLift(world, { title, label, x, z, levels, names, north, indicators = codes }) {
+function installLift(world, { title, label, x, z, levels, names, north, south, indicators = codes }) {
   const b = new Build(Infinity);
   const slides = levels.map((y, i) => {
     b.panel(
@@ -162,7 +176,7 @@ function installLift(world, { title, label, x, z, levels, names, north, indicato
   if (north) {
     assembly.rotation.y = Math.PI / 2;
     assembly.scale.z = -1;
-  }
+  } else if (south) assembly.rotation.y = -Math.PI / 2;
   assembly.add(car.mesh);
   assembly.position.set(x, 0, z);
   assembly.userData.range = 44;
@@ -172,8 +186,8 @@ function installLift(world, { title, label, x, z, levels, names, north, indicato
   function floor(p) {
     return levels.findIndex((h) => Math.abs(p.y - h) < 0.095);
   }
-  const along = (p) => (north ? z - p.z : p.x - x);
-  const across = (p) => (north ? x - p.x : p.z - z);
+  const along = (p) => (north ? z - p.z : south ? p.z - z : p.x - x);
+  const across = (p) => (north || south ? x - p.x : p.z - z);
   function at(p) {
     return (
       !ride &&
@@ -228,6 +242,9 @@ function installLift(world, { title, label, x, z, levels, names, north, indicato
     if (north) {
       a.heading = -Math.PI / 2 - a.heading;
       walkPassenger(p, dt, x - a.v, z - a.u, a);
+    } else if (south) {
+      a.heading -= Math.PI / 2;
+      walkPassenger(p, dt, x - a.v, z + a.u, a);
     } else walkPassenger(p, dt, x + a.u, z + a.v, a);
     s.camera = a;
     if (time >= s.path.duration) cancel();

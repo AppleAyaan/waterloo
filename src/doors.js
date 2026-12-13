@@ -60,7 +60,7 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: ev1Vestibule(pivot, d), d, opening: 0 });
       continue;
     }
-    if (["EV1", "EV2", "STC", "B2", "B1", "QNC", "AHS", "LHI", "BMH"].includes(d.building)) {
+    if (["NH", "EV1", "EV2", "STC", "B2", "B1", "QNC", "AHS", "LHI", "BMH"].includes(d.building)) {
       frames.push({ pivot, leaves: scienceEntrance(pivot, d), d, opening: 0 });
       continue;
     }
@@ -117,7 +117,7 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: engineeringRoomDoor(pivot, d), d, opening: 0 });
       continue;
     }
-    const hardware = d.hardware ?? (d.kind === "workshop" ? 0x322b29 : ["AHS", "BMH", "PSE", "E5", "E3", "E6", "RCH", "E2", "DWE", "HH", "TC"].includes(
+    const hardware = d.hardware ?? (d.kind === "workshop" ? 0x322b29 : ["AHS", "BMH", "PSE", "E5", "E3", "E6", "RCH", "E2", "DWE", "HH", "CPH", "TC"].includes(
       d.building,
     )
       ? 0xaab1aa

@@ -15,7 +15,7 @@ export function engineeringTwo(b) {
   }));
   const plaques = [
     ...e2Doors.filter((d) => d.room),
-    ...staticPlates.filter((d) => d.room !== "CPH"),
+    ...staticPlates,
   ];
   roomPlates(
     b,

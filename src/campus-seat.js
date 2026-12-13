@@ -5,10 +5,12 @@ import { environmentSeatNear } from "./environment-seats.js";
 import { gardenSeatNear } from "./rock-seats.js";
 import { pavilionSeatNear } from "./gathering.js";
 import { couttsSeatNear } from "./coutts-floor.js";
+import { needlesSeatNear } from "./needles-seats.js";
 import { e2SeatNear } from "./e2-floor.js";
 import { e3SeatNear } from "./e3-floor.js";
 import { southBench } from "./south-benches.js";
 import { hageySeatNear } from "./hagey-floor.js";
+import { cphSeatNear } from "./cph-floor.js";
 import { dweSeatNear } from "./dwe-floor.js";
 import { tcSeatNear } from "./tatham-floor.js";
 import { schSeatNear } from "./sch-floor.js";
@@ -54,8 +56,10 @@ export function seatNear(p) {
     couttsSeatNear(p.x, p.z, p.y) ??
     e3SeatNear(p.x, p.z, p.y) ??
     hageySeatNear(p.x, p.z, p.y) ??
+    cphSeatNear(p.x, p.z, p.y) ??
     dweSeatNear(p.x, p.z, p.y) ??
     ev3SeatNear(p.x, p.z, p.y) ??
+    needlesSeatNear(p.x, p.z, p.y) ??
     ev1SeatNear(p.x, p.z, p.y) ??
     ev2SeatNear(p.x, p.z, p.y) ??
     environmentSeatNear(p.x, p.z, p.y) ??

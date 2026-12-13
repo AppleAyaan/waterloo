@@ -1,3 +1,9 @@
+import { society } from "./society.js";
+import { societySite } from "./society-floor.js";
+import { wcri } from "./wcri.js";
+import { wcriSite } from "./wcri-floor.js";
+import { icon } from "./icon.js";
+import { iconSite } from "./icon-floor.js";
 import { environmentOne } from "./ev1.js";
 import { environmentTwo } from "./ev2.js";
 import { environmentThree } from "./environment-three.js";
@@ -5,7 +11,9 @@ import { courtOutline } from "./court-floor.js";
 import { coutts } from "./coutts.js";
 import { engineeringTwo } from "./e2.js";
 import { hagey } from "./hagey.js";
+import { needlesHall } from "./needles.js";
 import { southRing } from "./south-ring.js";
+import { pollock } from "./cph.js";
 import { douglasWright } from "./dwe.js";
 import { tatham } from "./tatham.js";
 import { southCampusHall } from "./sch.js";
@@ -230,9 +238,18 @@ function landmark(b, p) {
   });
 }
 export function architecture(b, data) {
+  wcri(b, data);
+  icon(b, data);
+  society(b);
+  data.trees.push(
+    [704.3, -440.3, 0, 0.332, 2.375],
+    [699.7, -440.2, 0, 0.307, 1.142],
+    [695.2, -440.1, 0, 0.362, 4.948],
+  );
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S") continue;
+    if (wcriSite(name, p) || iconSite(name, p) || societySite(name, p)) continue;
     if (name === "Wilmot Court" || name === "Wellesley Court") continue;
     if (p === courtOutline) {
       courtShops(b, data);
@@ -273,6 +290,10 @@ export function architecture(b, data) {
       hagey(b);
       continue;
     }
+    if (code === "CPH") {
+      pollock(b);
+      continue;
+    }
     if (code === "DWE") {
       douglasWright(b);
       continue;
@@ -298,6 +319,10 @@ export function architecture(b, data) {
     }
     if (code === "FED") {
       federation(b, data);
+      continue;
+    }
+    if (code === "NH") {
+      needlesHall(b);
       continue;
     }
     if (code === "EV1") {
@@ -370,30 +395,6 @@ export function architecture(b, data) {
         eastGrade(...p[0]) ?? 0,
       );
   }
-  b.walls.poly([
-    [344, 230.48],
-    [351.55, 230.48],
-    [354.8, 231.05],
-    [356.26, 231.78],
-    [357.74, 233.1],
-    [358.38, 235.99],
-    [345.14, 236.08],
-    [344, 230.48],
-  ]);
-  for (const x of [328.79, 343.44])
-    for (const z of [211.6, 232.1]) b.walls.rect(x, z, 0.56, 0.73);
-  b.floor(
-    [
-      [313, 218],
-      [326, 209],
-      [339, 210],
-      [357, 219],
-      [352, 233.84],
-      [324, 233.84],
-    ],
-    0.029,
-    tx.pavers,
-  );
   b.floor(
     [
       [304.54, 35.13],

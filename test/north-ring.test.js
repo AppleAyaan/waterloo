@@ -507,3 +507,106 @@ test("Both wheel tracks on Ring Road between the club corner and Federation rema
     }
   }
 });
+test("Both lanes from the Club and Health to the bend at General Services keep all wheels on the surveyed roadway", () => {
+  const road = ringRoad(),
+    start = road.locate(63.31, -374.24).s;
+  assert.ok(road.length - start > 295 && road.length - start < 320);
+  for (let s = start + 0.2; s < road.length; s += 2.59) {
+    const { x, z, tx, tz } = road.point(s);
+    for (const k of [-1, 1]) {
+      const d = k * laneOffset,
+        edge = k * (laneOffset + 1.175);
+      drive(x + d * tz, z - d * tx, Math.atan2(tx, tz));
+      check(x + edge * tz, z - edge * tx);
+    }
+  }
+});
+test("Lot N and L readers clear both lanes. The south parking row and COM loading docks stay open to cars", () => {
+  for (const [x, z0, z1] of [
+    [93.138, -412.11, -381.02],
+    [97.075, -412.25, -381.02],
+    [199.95, -367.25, -346.34],
+    [204.073, -367.25, -346.34],
+    [91.473, -364.251, -324.32],
+    [94.432, -364.251, -324.32],
+  ]) {
+    for (let z = z0; z < z1; z += 2.241) drive(x, z, 0);
+  }
+  for (const [x, z] of [
+    [79.384, -395.832],
+    [173.086, -415.579],
+    [232.08, -394.24],
+    [199.82, -394.81],
+    [180.51, -352.16],
+    [152.81, -333.91],
+    [167.55, -316.17],
+    [251.21, -305.36],
+    [225.579, -305.14],
+    [252.784, -248.541],
+  ])
+    drive(x, z, Math.PI / 2);
+  assert.ok(groundY(156, -420) - groundY(156, -374) > 0.662);
+  assert.ok(groundY(156, -374) - groundY(156, -317) > 0.639);
+});
+test("The Laurel fork, diagonal crosswalk, inner sidewalk, COM and gate openings are walkable in both directions", () => {
+  for (const route of [
+    [
+      [66.02, -365.738],
+      [69.981, -366.07],
+      [77.868, -368.763],
+      [89.821, -366.427],
+      [103.412, -366.247],
+      [178.362, -365.786],
+      [199.182, -366.077],
+      [208.398, -365.766],
+      [221.184, -363.573],
+      [235.601, -357.726],
+      [244.436, -351.596],
+      [254.771, -339.732],
+      [261.76, -326.187],
+      [266.127, -314.687],
+      [266.698, -293.485],
+      [266.723, -276.511],
+      [267.722, -251.578],
+      [267.921, -242.207],
+      [268.134, -219.886],
+    ],
+    [
+      [206.991, -322.31],
+      [220.77, -322.893],
+      [244.054, -350.997],
+      [249.696, -358.09],
+      [260.28, -371.827],
+      [276.088, -391.381],
+      [289.69, -407.216],
+      [290.994, -401.723],
+      [293.358, -365.264],
+      [289.711, -319.775],
+      [287.913, -265.544],
+      [288.567, -235.038],
+    ],
+    [
+      [116.63, -386.957],
+      [117.085, -379.266],
+      [117.134, -374.606],
+      [109.243, -371.531],
+      [108.946, -359.884],
+      [108.978, -354.363],
+    ],
+  ])
+    walkBothWays(world.walls, route, groundY(...route[0]));
+  for (const [x, z, m] of [
+    [109.023, -368.818, "court"],
+    [117.357, -383.251, "court"],
+    [200.072, -373.059, "road"],
+    [203.689, -373.297, "road"],
+    [217.558, -323.085, "road"],
+    [249.697, -358.026, "road"],
+    [261.651, -372.319, "road"],
+    [272.308, -305.623, "road"],
+    [254.962, -305.018, "road"],
+    [266.293, -274.046, "court"],
+    [269.437, -249.33, "road"],
+  ])
+    check(x, z, m);
+});

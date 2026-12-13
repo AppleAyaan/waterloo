@@ -1,3 +1,8 @@
+import { societyWalks } from "./society-floor.js";
+import { phillipX } from "./phillip-grade.js";
+import { cooperative, towerGround, housingEnd } from "./phillip-courts.js";
+import { wcriWalks, wcriLots } from "./wcri-floor.js";
+import { iconWalks, iconLots } from "./icon-floor.js";
 import { pineCrown } from "./rock-planting.js";
 import { artsGround, artsGrade, joinArts } from "./arts-grade.js";
 import { environmentCurbs, environmentGrade, environmentCut } from "./environment-grade.js";
@@ -6,6 +11,8 @@ import { rockCourt } from "./rock-court.js";
 import { sitePath } from "./m4-site.js";
 import { parkArea, parkGrade, joinSouthPark } from "./park-grade.js";
 import { waterlooPark } from "./waterloo-park.js";
+import { needlesGround } from "./needles-ground.js";
+import { needlesGrade, needlesCut } from "./needles-grade.js";
 import { southTrees } from "./south-trees.js";
 import { atGateway, southCut, southGrade, southGround } from "./south-grade.js";
 import { dweGrade, dweGround, joinWright } from "./dwe-grade.js";
@@ -74,21 +81,27 @@ export function width(type) {
 // The track bed, trail and bus bays bend at different rates. The
 // northwest–southeast splits are shared with eastGrade and drape().
 function eastBank(b) {
+  bankStrip(b,eastern);
+  bankStrip(b,towerGround,true);
+  bankStrip(b,cooperative,true);
+}
+function bankStrip(b,eastern,residential=false) {
   for (let j = 1; j < eastern.length; j++) {
     const { z: n, points: a } = eastern[j - 1],
       { z: s, points: c } = eastern[j];
     for (let i = 1; i < a.length; i++) {
+      if (!residential && s <= housingEnd && a[i-1][0] >= phillipX(n) - .00001) break;
       if (universityOutside((a[i][0]+a[i-1][0])/2, (n+s)/2)) continue;
       if (a[i][0] <= laneCut[1][0] && n >= laneCut[0][1] && s <= laneCut[3][1])
         continue;
-      if (i === 11 && n >= 26.02 && s <= 39.64) continue;
+      if (!residential && i === 11 && n >= 26.02 && s <= 39.64) continue;
       const p = [
         [a[i - 1], n],
         [a[i], n],
         [c[i], s],
         [c[i - 1], s],
       ].map(([[x, y], z]) => [x, y - 0.018, z]);
-      const bank = i > 6 && i <= 11 && s >= -161.08 && s <= -42.18;
+      const bank = !residential && i > 6 && i <= 11 && s >= -161.08 && s <= -42.18;
       const finish = bank
         ? i === 9 && s < -80
           ? tx.streambed
@@ -115,6 +128,7 @@ function road(ribbons, p, t) {
     if (uwpPath(t, p, i)) continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
     if (healthPath(t, p, i) || northPath(t, p, i)) continue;
+    if (wcriWalks(t, p) || iconWalks(t, p) || societyWalks(t, p)) continue;
     if (
       (t === "cycleway" || t === "footway") &&
       p[i][0] < -75 &&
@@ -473,6 +487,7 @@ export function outdoors(data) {
       ...studentCuts,
       pacCut,
       hillCut,
+      needlesCut,
       lowerCut,
       ...davisCuts,
       ...lectureCuts,
@@ -491,6 +506,7 @@ export function outdoors(data) {
   artsGround(b, tx, data);
   dweGround(b, tx);
   waterlooPark(b, tx, data);
+  needlesGround(b, data);
   environmentGround(b, data);
   e2Ground(b, tx, data);
   physicsGround(b, tx);
@@ -509,8 +525,10 @@ export function outdoors(data) {
   healthGrounds(b, tx);
   northTerrain(b, tx);
   northArc(b, data);
-  for (const p of data.lots)
+  for (const p of data.lots) {
+    if (wcriLots(p) || iconLots(p)) continue;
     if (!uwpLot(p) && p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(b, p, 0.006, tx.road);
+  }
   streets(b, data.paths);
   drape(
     b,
@@ -646,7 +664,7 @@ export function outdoors(data) {
 export function forest(world, data, models) {
   const groups = new Map();
   const trees = data.trees;
-  for (const [x, z, species, size, angle] of trees) {
+  for (const [x, z, species, size, angle, soil] of trees) {
     if (x === 9.95 && z === -148.89) continue;
     const k =
       Math.floor(x / 70) +
@@ -662,10 +680,11 @@ export function forest(world, data, models) {
         x,
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
-          : (parkGrade(x, z) ??
+          : (soil ?? parkGrade(x, z) ??
               artsGrade(x, z) ??
               environmentGrade(x, z) ??
               southGrade(x,z) ??
+              needlesGrade(x, z) ??
               physicsGrade(x, z) ??
               dweGrade(x, z) ?? e2Grade(x, z) ??
               couttsGrade(x, z) ??

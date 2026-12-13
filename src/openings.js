@@ -1,3 +1,5 @@
+import { societyDoors } from "./society-floor.js";
+import { iconDoors } from "./icon-floor.js";
 import { ev1Doors } from "./ev1-floor.js";
 import { ev2Doors } from "./ev2-floor.js";
 import { ev3Doors } from "./environment-three-floor.js";
@@ -6,6 +8,8 @@ import { couttsDoors } from "./coutts-floor.js";
 import { e2Doors } from "./e2-floor.js";
 import { e3Doors } from "./e3-floor.js";
 import { hageyDoors } from "./hagey-floor.js";
+import { cphDoors } from "./cph-floor.js";
+import { needlesDoors } from "./needles-floor.js";
 import { dweDoors } from "./dwe-floor.js";
 import { tcDoors } from "./tatham-floor.js";
 import { schDoors } from "./sch-floor.js";
@@ -36,6 +40,8 @@ import { cornerDoors } from "./pac-corners-floor.js";
 import { arenaGates } from "./pac-court-floor.js";
 import { studentDoors } from "./student-floor.js";
 export const openings = [
+  ...societyDoors,
+  ...iconDoors,
   ...shopDoors,
   ...courtDoors,
   ...couttsDoors,
@@ -44,7 +50,8 @@ export const openings = [
   ...schDoors,
   ...tcDoors,
   ...hageyDoors,
-  ...dweDoors.filter((d) => !d.name.startsWith("DWE CPH ")),
+  ...dweDoors,
+  ...cphDoors,
   ...physicsDoors,
   ...westDoors,
   atmDoor,
@@ -68,6 +75,7 @@ export const openings = [
   ...linkDoors,
   ...baseDoors,
   ...dcDoors,
+  ...needlesDoors,
   ...ev1Doors,
   ...ev2Doors,
   ...ev3Doors,

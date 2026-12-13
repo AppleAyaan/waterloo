@@ -186,9 +186,6 @@ export const entries = [
 // Fixed office fronts with number plates facing the public passage.
 // prettier-ignore
 export const offices = [
-  ["CPH",316.444,145.169,-1.68,1.5708],
-  ["CPH",316.444,145.169,2.03,1.5708],
-  ["CPH",316.444,145.169,5.74,1.5708],
   [1757,254.55,107.537,-1.68,0],
   [1912,257.183,114.689,-1.68,0],
   [1906,258.236,117.228,-1.68,1.5708],
