@@ -3,6 +3,7 @@ import { readerAt, tapCard, advanceTap } from "./ion-fare.js";
 import { lotBLocation } from "./lot-b.js";
 import { garage } from "./garage.js";
 import { actorLibrary, loadRig } from "./actor-library.js";
+import { loadMoves } from "./moves.js";
 import { savedProfile, saveProfile } from "./appearance.js";
 import { startScreen } from "./start.js";
 import { mobileGraphics, surfaceScale } from "./render-budget.js";
@@ -1372,12 +1373,13 @@ async function init() {
   const spawn = firstArrival();
   const profile = savedProfile();
   p.appearance = profile.look;
-  const [geo, campus, rig, portrait, ...trees] = await Promise.all([
+  const [geo, campus, rig, moves, portrait, ...trees] = await Promise.all([
     fetch(asset("/campus.json")).then((r) => r.json()),
     window.DecompressionStream
       ? loadCampus(loader, spawn, mobileGraphics, p)
       : loadModels(loader).then((buildings) => ({ buildings })),
     loadRig(p.appearance, load),
+    loadMoves(asset("/anim/moves.json")),
     load("portrait").catch((error) => {
       console.warn("Using basic characters until portraits load", error);
       return null;
@@ -1385,6 +1387,7 @@ async function init() {
     ...["sugar-maple", "silver-birch", "norway-spruce", "art/Willow"].map(load),
     document.fonts.ready,
   ]);
+  rig.model.animations.push(...Object.values(moves));
   data = campusPlan(geo);
   scene.environment = sky.environment;
   world = outdoors(data);
