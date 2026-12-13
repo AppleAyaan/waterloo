@@ -14,6 +14,8 @@ import { couttsLevel } from "./coutts-floor.js";
 import { e2Level } from "./e2-floor.js";
 import { e3Level } from "./e3-floor.js";
 import { artsGrade } from "./arts-grade.js";
+import { nrbLevel } from "./nrb-floor.js";
+import { nrbGrade } from "./nrb-grade.js";
 import { gradLevel } from "./grad-floor.js";
 import { gradGrade } from "./grad-grade.js";
 import { lectureLevel } from "./lecture-floor.js";
@@ -735,6 +737,8 @@ export function groundY(x, z, height = 0) {
   if (tatham !== undefined) return tatham;
   const south = schLevel(x, z, height);
   if (south !== undefined) return south;
+  const nrb = nrbLevel(x, z, height) ?? nrbGrade(x,z);
+  if (nrb !== undefined) return nrb;
   const grad = gradLevel(x, z, height) ?? gradGrade(x, z);
   if (grad !== undefined) return grad;
   const slope = artsGrade(x, z) ?? southGrade(x, z);

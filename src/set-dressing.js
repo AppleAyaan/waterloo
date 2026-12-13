@@ -9,6 +9,7 @@ import { courtBikePoses, courtShrubs } from "./rock-court-dressing.js";
 import { laneCycles, museumLaneGrade } from "./museum-lane-grade.js";
 import { physicsBikePoses } from "./physics-court.js";
 import { physicsGrade } from "./physics-grade.js";
+import { driveBrush } from "./seagram-west.js";
 import { southPlanting } from "./south-trees.js";
 import { campusLotBays, fieldHouseBays, seagramBays } from "./seagram-parking.js";
 import { bauerBays } from "./bauer-parking.js";
@@ -482,6 +483,7 @@ export function dress(world, models) {
   }
   world.fleet.finish();
   southPlanting(world, models[3], placeCopies);
+  driveBrush(world, models[3], placeCopies);
   placeCopies(world, models[3], marketFoliage(), 1.487);
 
   // Low clipped hedge against the stones. Its roots follow the slope

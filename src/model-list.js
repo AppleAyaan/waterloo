@@ -58,6 +58,7 @@ export const models = {
   SouthShops: [569, 138],
   CPH: [335, 176],
   GH: [158, 237],
+  NRB: [433, 321],
   AL: [53, 290],
   HH: [24, 378],
   DWE: [272, 260],
