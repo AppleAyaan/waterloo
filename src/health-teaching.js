@@ -65,9 +65,18 @@ export function mobileChair(b, { x, z, angle: a, y }, colour = 0xbabbb9) {
       b.box(px, h + 0.024, pz, 0.044, 0.046, 0.058, 0x404345, a);
     }
 }
-export function foldingTable(b, x, y, z, w, d, a = 0) {
-  b.box(x, y + 0.746, z, w, 0.031, d, 0xe2e1db, a);
-  b.box(x, y + 0.717, z, w - 0.009, 0.031, d - 0.007, 0xaaa9a7, a);
+export function foldingTable(b, x, y, z, w, d, a = 0, finish = 0xe2e1db) {
+  b.box(x, y + 0.746, z, w, 0.031, d, finish, a);
+  b.box(
+    x,
+    y + 0.717,
+    z,
+    w - 0.009,
+    0.031,
+    d - 0.007,
+    finish === 0xe2e1db ? 0xaaa9a7 : 0x373635,
+    a,
+  );
   for (const s of [-1, 1]) {
     const u = s * (w / 2 - 0.154);
     const px = x + u * Math.cos(a),

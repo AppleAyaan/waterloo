@@ -70,3 +70,41 @@ def lights():
             if x < -54 and z > -329 and k >= 2:
                 continue
             yield x, 4.151+4.365*k, z, 4.164, .143, .821
+
+    # LHN. The room and light centres share the rotation of the piers.
+    from math import cos, sin
+    c = cos(.02705)
+    s = sin(.02705)
+    def at(u, y, v, power, radius=.86):
+        return (u*c + v*s, y, -300 - u*s + v*c, power, .11, radius)
+    for i, y in enumerate([.045,3.789,7.533]):
+        ceiling = y + 3.094
+        v = -52.53 if i == 1 else -51.33
+        for j in range(7):
+            yield at(-11.45+j*4.652,ceiling,v,5.83)
+        if i==2:
+            for u in [-10.158,-5.619,.217,5.396,10.662,15.31]:
+                yield at(u,ceiling,-45.846,6.04)
+                yield at(u,ceiling,-48.936,5.51)
+        else:
+            for u in ([-2.35,1.606,5.568,9.582] if i==1 else [-6.184,-2.963,1.316,4.764]):
+                yield at(u,ceiling,-45.476,4.256)
+        for z in (-50.784,-48.51,-46.236,-43.713):
+            yield at(21.047,ceiling,z,4.261)
+        for u,v in [(25.808,-48.709),(26.66,-45.361),(27.643,-42.667),(30.563,-39.697),(32.749,-38.108)]:
+            yield at(u,ceiling,v,5.675,1.178)
+        for u,v in [(21.441,-53.392),(-11.702,-49.972),(-12.857,-46.826)]:
+            yield at(u,ceiling,v,6.51)
+        if i<2:
+            for u,v in [(-13.417,-41.251),(20.768,-58.463)]:
+                yield at(u,ceiling+1.673,v,6.926)
+            for u in [14.845,17.237]:
+                for v in ([-49.685,-46.94,-44.194,-41.841] if i else [-48.654,-46.074,-43.511]):
+                    yield at(u,y+2.889,v,5.521)
+        else:
+            yield at(-11.371,y+2.916,-54.199,7.292)
+        if i!=1:
+            for u in (20.84,23.274):
+                for v in ([-45.487,-43.457,-41.294] if i else [-42.556,-40.514]):
+                    yield at(u,y+2.947,v,4.014)
+    yield at(-14.963,3.755,-48.373,3.687)

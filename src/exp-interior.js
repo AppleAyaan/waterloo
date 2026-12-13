@@ -381,7 +381,7 @@ function promenade(b) {
   for (const f of [...northRamp, foyerRamp]) ramp(b, f);
   plate(b, rect(-20.722, -18.3, -348.469, -346.704), hallmanLanding, [], 0.21);
   stepGuard(b, [-20.723, -348.469], [-20.723, -346.704], hallmanLanding);
-  sign(b, -18.371, hallmanLanding + 2.533, -347.47, W, "1816   •   LHI", 1.101);
+
   // Divide only the broad approaches. The landing remains the full width
   // of the stair for wheelchair and pedestrian circulation.
   for (const [f, offsets] of [
@@ -397,7 +397,8 @@ function promenade(b) {
   first.x(-25.785, -359.255, -358.023, null);
   first.x(-18.319, -359.255, -352.061, null);
   const a = partitions(b, expDoors, one, two);
-  a.x(-18.319, -352.071, -319.956, null, 0.135);
+  a.x(-18.319, -352.071, -348.01, null, 0.135);
+  a.x(-18.319, -346.924, -319.956, null, 0.135);
   a.line([-18.319, -319.956], [-10.674, -312.839], null, 0.152);
   a.layer.add([-25.588, -359.227], [-25.594, -357.917]);
   for (const z of [-328.326, -325.984]) {

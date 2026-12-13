@@ -25,6 +25,21 @@ There are 60 usable aisle seats in 1689, six at the row ends in 1686 and 18 arou
 
 Local heights are relative to the pavement at Lot M. Survey samples, the plan stairs and the [underpass view](https://www.google.com/maps/@?api=1&map_action=pano&pano=2E7Lac8bpxBx0rhgee2Arg&heading=307.63) place the Columbia doors near +1.30 m, the main foyer at +0.67 m, the café at +0.05 m, the south threshold near −0.90 m and the base of the walk under 1653 near −2.92 m. The indoor heights are estimates. At the south end the game brings the walk back up to the existing path to PAC over a shorter distance than the measured slope. This keeps the PAC and Gathering Place routes connected. The ground mesh and the walking surface share triangle edges at each change of grade.
 
-The main floor currently reaches Matthews Hall. The upper Matthews door and the internal entrances to Hallman at 1816 and 1601 remain closed in this stage. The real [Hallman connections](https://uwaterloo.ca/accessibility/getting-around/building-accessibility/lyle-s-hallman-institute-health-promotion-lhi) extend farther.
+## Hallman North
 
-The offline tests in [health.test.js](../test/health.test.js) walk the routes in both directions, cast rays above and below each approach, verify the four-storey glazing, check the chair return points and cross the outdoor grade seams.
+The Hallman map pin faces the garden doors into 1801. The other doors of the same vestibule open toward Columbia Street. Head northwest for the seminar rooms, or take the corridor behind 1703 to reach Stair D. The upper end of the EXP ramp joins the west vestibule at 1816. Six risers between 1816 and 1814 take up the difference in floor heights.
+
+I aligned the three BMH drawings on the elevator core, the corner of the garden and both stairs. The second floor projects beyond the others on both long façades. The stair windows and both ends of the overhang have clear openings, with separate framing and spandrels. The local main levels are approximately +0.045 m, +3.789 m and +7.533 m. The short rise at the entrance to 3701 and the 1816 landing height are estimates.
+
+The [Faculty room inventory](https://uwaterloo.ca/health/faculty-staff/room-booking-procedures) and [meeting room photographs](https://uwaterloo.ca/health/faculty-health-bookable-meeting-room-pictures) distinguish the bookable spaces.
+
+| Room | Places | Tables | Fittings |
+| --- | ---: | ---: | --- |
+| 1701 | 10 | 4 | Joined maple desktops, dark divider, AV cart and credenza under the window |
+| 1703 | 24 | 8 | U of dark folding tables, board and projector, spare stackable chairs |
+| 2703 | 30 | 10 | Extended U, side door between tables, roller blinds and ceiling-mounted projector |
+| 3725 | 6 | 1 | Small meeting table, a glazed entrance and a window along one side |
+
+The [Indigenous Gathering Space](https://uwaterloo.ca/health/about/indigenous-initiatives/indigenous-teachings-and-resources) is in 3701. The movable circle of seats is an estimate. The layout of the nearby work tables is also approximate. Staff offices and the elevator are closed. The main corridor into Matthews Hall and the connection through 1816 are open. Hallman South and the upper Matthews Hall links are outside this stage.
+
+The offline tests in [health.test.js](../test/health.test.js) and [hallman.test.js](../test/hallman.test.js) walk both ways, sample floors and headroom, inspect the glass from inside, check chair return points and cross the outdoor grade seams.

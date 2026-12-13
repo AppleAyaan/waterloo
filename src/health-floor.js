@@ -1,3 +1,9 @@
+import {
+  hFrame,
+  northOpenings,
+  northLevel,
+  northLocation,
+} from "./hallman-floor.js";
 import { expDoors, expLevel, expLocation } from "./exp-floor.js";
 import { healthGrade } from "./health-grade.js";
 import { onPlan } from "./plan.js";
@@ -8,7 +14,7 @@ const north = [
   [35.449, -307.609],
   [48.803, -322.154],
   [33.94, -335.533],
-  [31.487, -341.413],
+  [31.122, -336.096],
 ];
 const south = [
   [-14.862, -304.035],
@@ -31,33 +37,35 @@ export const healthHall = [
   ...east.slice().reverse(),
   ...south.slice().reverse(),
 ];
-const { PI } = Math;
 
 export const healthDoors = [
   ...expDoors,
-  ...[
-    [35.591, -302.994, 0.002, 2.355],
-    [32.658, -340.959, 2.389, 2.478],
-  ].map(([x, z, angle, width]) => ({
-    x,
-    z,
-    angle,
-    width,
+  ...northOpenings,
+  {
+    x: 35.591,
+    z: -302.994,
+    angle: 0.002,
+    width: 2.355,
     y: 0.045,
     building: "BMH",
-  })),
+  },
 ];
 export function healthHeight(x, z, y = 0) {
   const exp = expLevel(x, z, y);
   if (exp !== undefined) return exp;
+  if (z < -334 && x < 35) {
+    const yLHN = northLevel(...hFrame.local(x, z), y);
+    if (yLHN !== undefined) return yLHN;
+  }
   if (x > -15 && z > -342.34 && z < -300 && onPlan(x, z, healthHall))
     return 0.045;
   return healthGrade(x, z) ?? 0;
 }
 export function healthLocation(x, z, y = 0) {
-  if (x < -60 || x > 54 || z < -360 || z > -298.7) return "";
+  if (x < -60 || x > 54 || z < -363.67 || z > -298.7) return "";
   return (
     expLocation(x, z, y) ||
+    (z < -334 && x < 35 ? northLocation(...hFrame.local(x, z), y) : "") ||
     (onPlan(x, z, healthHall) ? "B.C. Matthews Hall · Main floor" : "")
   );
 }

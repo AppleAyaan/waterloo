@@ -48,7 +48,10 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: earthEntrance(pivot, d), d, opening: 0 });
       continue;
     }
-    if (["STC", "B2", "B1", "QNC", "AHS"].includes(d.building)) {
+    if (
+      ["STC", "B2", "B1", "QNC", "AHS", "LHI"].includes(d.building) ||
+      (d.building === "BMH" && d.kind === "glass")
+    ) {
       frames.push({ pivot, leaves: scienceEntrance(pivot, d), d, opening: 0 });
       continue;
     }

@@ -32,12 +32,40 @@ const north = [
   [-355.46, -60.4, -31.83, -15.32, -10.49, -7.54, 0.789],
   [-352.34, -60.4, -31.83, -15.32, -10.49, -7.54, 0.376],
   [-350.19, -60.4, -31.83, -15.32, -10.49, -7.54, 0],
+  [-348.967, -60.4, -31.83, -15.32, -10.49, -7.54, 0],
+  [-348.701, -60.4, -31.83, -15.32, -10.49, -7.54, 0],
 ];
 const stations = (q) =>
   q === north
     ? q.map(([z, l, a, c, d, r, y]) => {
         // Hide the high edge under the north wall's footprint. The two
         // exposed banks continue down past the building's corners.
+        // The walk along the east edge of EXP returns to the flush
+        // 1816 threshold. Keep the steep crossfall under the stair wall.
+        const lane =
+          z <= -359
+            ? y
+            : z <= -358
+              ? 1.236
+              : z <= -357
+                ? 1.231
+                : z <= -355
+                  ? 1.148
+                  : z <= -352
+                    ? 1.073
+                    : z <= -348.9
+                      ? 1.031
+                      : 0;
+        const tail =
+          z <= -359
+            ? y
+            : z <= -358
+              ? 0.71
+              : z <= -357
+                ? 0.63
+                : z <= -355
+                  ? 0.35
+                  : 0;
         const below = z > -358 ? Math.max(0, y - 0.759) : y;
         return [
           [l, z, 0],
@@ -47,8 +75,12 @@ const stations = (q) =>
           [a, z, below],
           [-25.494, z, below],
           [-25.206, z, y],
-          [c, z, y],
-          [d, z, 0.36 * y],
+          [-18.404, z, y],
+          [-18.284, z, lane],
+          [-16.122, z, lane],
+          [c, z, tail],
+          [-14.525, z, z <= -358.14 ? 0.62 * tail : 0],
+          [d, z, z <= -358.14 ? 0.36 * tail : 0],
           [r, z, 0],
         ];
       })
@@ -98,7 +130,7 @@ function onTriangle(p, q, r, x, z) {
 
 export function healthGrade(x, z) {
   if (x < -60.4 || x > -7.54 || z < -370.01 || z > -261.19) return;
-  const rows = z < -350.189 ? upper : lower;
+  const rows = z < -348.7 ? upper : lower;
   if (rows === lower && (x < -26.22 || x > -12.32 || z < -307.24)) return;
   for (let i = 1; i < rows.length; i++) {
     const n = rows[i - 1],
@@ -120,7 +152,10 @@ export function healthGrounds(b, t) {
       const n = rows[i - 1],
         s = rows[i];
       for (let j = 1; j < n.length; j++) {
-        const paved = rows === upper ? j >= 5 && j <= 7 && i <= 4 : j === 2;
+        const paved =
+          rows === upper
+            ? (j >= 5 && j <= 9 && i <= 4) || (j === 9 && i < upper.length - 1)
+            : j === 2;
         const apron =
           (rows === upper && i === 4 && j >= 6) || (rows === lower && i <= 3);
         const ring = [n[j - 1], s[j - 1], s[j], n[j]];
@@ -130,7 +165,16 @@ export function healthGrounds(b, t) {
           ring,
         );
         if (!paved || apron) continue;
-        const k = rows === upper ? (j === 7 ? 7 : j === 6 ? 1 : 5) : 5;
+        const k =
+          rows === upper
+            ? j === 7
+              ? 5
+              : j === 6 || j === 8
+                ? 1
+                : j === 9
+                  ? 2
+                  : 5
+            : 5;
         for (let m = 0; m < k; m++) {
           const p = up(n[j - 1], 0.006),
             q = up(n[j], 0.006);
