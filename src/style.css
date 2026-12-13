@@ -591,6 +591,7 @@ body {
     position: absolute;
     right: var(--right);
     top: calc(var(--top) + 49px);
+    bottom: auto;
     font-size: 12px;
     padding: 4px 9px;
     border-radius: 5px;
