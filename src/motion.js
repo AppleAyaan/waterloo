@@ -25,6 +25,14 @@ import { mathHeight } from "./mc-floor.js";
 export const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const delta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+const cell = (x, z) => Math.floor(x / 10) * 10000 + Math.floor(z / 10);
+function eachCell(x, z, u, v, margin, visit) {
+  const i1 = Math.floor((Math.max(x, u) + margin) / 10),
+    j0 = Math.floor((Math.min(z, v) - margin) / 10),
+    j1 = Math.floor((Math.max(z, v) + margin) / 10);
+  for (let i = Math.floor((Math.min(x, u) - margin) / 10); i <= i1; i++)
+    for (let j = j0; j <= j1; j++) visit(i * 10000 + j);
+}
 export class Walls {
   cells = new Map();
   lowY = -Infinity;
@@ -52,47 +60,23 @@ export class Walls {
       lowY: this.lowY,
       highY: this.highY,
     };
-    for (
-      let i = Math.floor((Math.min(x, u) - margin) / 10);
-      i <= Math.floor((Math.max(x, u) + margin) / 10);
-      i++
-    )
-      for (
-        let j = Math.floor((Math.min(z, v) - margin) / 10);
-        j <= Math.floor((Math.max(z, v) + margin) / 10);
-        j++
-      ) {
-        const key = i * 10000 + j;
-        if (!this.cells.has(key)) this.cells.set(key, []);
-        this.cells.get(key).push(edge);
-      }
+    eachCell(x, z, u, v, margin, (key) => {
+      if (!this.cells.has(key)) this.cells.set(key, []);
+      this.cells.get(key).push(edge);
+    });
     return edge;
   }
   // Fixed edges keep their compact representation. Unindex a parked car
   // from every original cell before handing its pose to a moving driver.
   remove(edge) {
     const { x, z, dx, dz, r } = edge;
-    const u = x + dx,
-      v = z + dz,
-      margin = 1 + r;
-    for (
-      let i = Math.floor((Math.min(x, u) - margin) / 10);
-      i <= Math.floor((Math.max(x, u) + margin) / 10);
-      i++
-    ) {
-      for (
-        let j = Math.floor((Math.min(z, v) - margin) / 10);
-        j <= Math.floor((Math.max(z, v) + margin) / 10);
-        j++
-      ) {
-        const key = i * 10000 + j;
-        const cell = this.cells.get(key);
-        const at = cell?.indexOf(edge) ?? -1;
-        if (at < 0) continue;
-        cell.splice(at, 1);
-        if (!cell.length) this.cells.delete(key);
-      }
-    }
+    eachCell(x, z, x + dx, z + dz, 1 + r, (key) => {
+      const edges = this.cells.get(key);
+      const at = edges?.indexOf(edge) ?? -1;
+      if (at < 0) return;
+      edges.splice(at, 1);
+      if (!edges.length) this.cells.delete(key);
+    });
   }
   poly(p) {
     for (let i = 1; i < p.length; i++) this.add(p[i - 1], p[i]);
@@ -117,9 +101,7 @@ export class Walls {
       [x, z],
       [u, v],
     ])
-      for (const s of this.cells.get(
-        Math.floor(cx / 10) * 10000 + Math.floor(cz / 10),
-      ) ?? []) {
+      for (const s of this.cells.get(cell(cx, cz)) ?? []) {
         if (seen.has(s) || s.high || s.vehicle || y < s.lowY || y > s.highY)
           continue;
         seen.add(s);
@@ -140,9 +122,7 @@ export class Walls {
     return this.resolve(p, r, false, true, skip);
   }
   resolve(p, r, camera = false, query = false, skip) {
-    const nearby = this.cells.get(
-      Math.floor(p.x / 10) * 10000 + Math.floor(p.z / 10),
-    );
+    const nearby = this.cells.get(cell(p.x, p.z));
     if (!nearby) return false;
     let hit = false;
     for (const s of nearby) {
