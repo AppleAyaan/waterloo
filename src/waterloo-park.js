@@ -1,3 +1,4 @@
+import { driveTrees, driveWest } from "./seagram-west.js";
 import * as T from "three";
 import { parkTrees } from "./park-trees.js";
 import { planWalls } from "./plan-walk.js";
@@ -131,9 +132,10 @@ function banks(walls) {
 }
 
 export function waterlooPark(b, t, data) {
-  data.trees = data.trees.filter(([x, z]) => !parkArea(x, z));
-  data.lights = data.lights.filter(([x, z]) => !parkArea(x, z));
+  data.trees = data.trees.filter(([x, z]) => !parkArea(x, z) && !driveWest(x,z));
+  data.lights = data.lights.filter(([x, z]) => !parkArea(x, z) && !driveWest(x,z));
   parkTrees(data);
+  driveTrees(data);
   drawTerrain(b, t);
   banks(b.walls);
   planWalls(b.walls, parkWalls);

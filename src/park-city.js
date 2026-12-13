@@ -14,6 +14,7 @@ export function parkTile(key, data) {
     data = trimTile(key, data, {
       buildings: [[771.3, 492.1]],
       areas: [
+        [541.2, 515.7],
         [667, 508.9],
         [613.9, 520.3],
         [723.3, 496],

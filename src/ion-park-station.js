@@ -214,9 +214,7 @@ function parkPaving(b, t) {
     return m;
   };
   const yellow = weathered(0xe9bd53),
-    paint = weathered(0xe6e6db),
-    rubber = weathered(0x33302e),
-    green = weathered(0x6a9c74);
+    rubber = weathered(0x33302e);
   const slab = (points, material, y = 0.028) =>
     b.floor(
       points.map(([s, r]) => at(s, r)),
@@ -240,45 +238,7 @@ function parkPaving(b, t) {
       [0, 1, 2, 0, 2, 3],
     );
   }
-  // prettier-ignore
-  const lines = [
-    [-138.27,-23.46,-15.83,-8.10],[-114.88,-23.47,-15.99,-7.84],
-    [-91.65,-23.5,-16.01,-8.32],[-73.07,-23.51,-16.65,-9.41],
-    [-45.2,-23.42,-16.49,-9.57],[-35.45,-23.54,-16.51,-8.96],
-    [-21.66,-22.1,-14.91,-6.91],[-12.47,-21.38,-13.58,-2.55],
-    [-9.4,-23.707,-13.166,-0.43],
-  ];
-  function side(a, c) {
-    const [r, n, m, s] = a,
-      [v, o, w, e] = c;
-    if (r >= -138.27)
-      quad(r, n - 1.212, n + 1.212, v, o - 1.212, o + 1.212, t.path);
-    quad(
-      r,
-      Math.max(m - 5.617, n + 1.212),
-      Math.min(m + 5.617, s - 1.744),
-      v,
-      Math.max(w - 5.617, o + 1.212),
-      Math.min(w + 5.617, e - 1.744),
-      t.road,
-    );
-    if (r >= -138.27)
-      quad(r, s - 1.744, s + 1.744, v, e - 1.744, e + 1.744, t.path);
-    quad(r, m - 0.06, m + 0.06, v, w - 0.06, w + 0.06, yellow, 0.012);
-    for (const k of [-4.11, 4.11])
-      quad(
-        r,
-        m + k - 0.058,
-        m + k + 0.058,
-        v,
-        w + k - 0.058,
-        w + k + 0.058,
-        paint,
-        0.012,
-      );
-  }
-  for (let i = 1; i < lines.length; i++)
-    side(lines[i - 1], lines[i]);
+  // SeagramBend and SeagramLot meet these slabs at the two abutments.
   const limits = [-9.4, -5.85, 5.85, 9.4];
   const grooves = [];
   for (const track of [-3.81, 3.81])
@@ -319,33 +279,6 @@ function parkPaving(b, t) {
     );
     quad(a, centre(a) + 5.617, 0, c, centre(c) + 5.617, 0, mat);
     quad(a, 79.06, 85.4, c, 79.06, 85.4, mat);
-  }
-  // The eastern stop bar is in SeagramLot. Keep the west return here.
-  for (const [r, k] of [
-    [-17, 1],
-  ]) {
-    const a = centre(r) + k * 4.871;
-    slab(
-      [
-        [a - 0.714, r],
-        [a + 0.714, r],
-        [a + 0.714 + k * 1.52, r + k * 8],
-        [a - 0.714 + k * 1.52, r + k * 8],
-      ],
-      green,
-      0.045,
-    );
-    const edge = centre(r);
-    slab(
-      [
-        [edge, r],
-        [edge + 0.39 * k, r + 0.12 * k],
-        [edge + 5.67 * k, r + 1.12 * k],
-        [edge + 5.55 * k, r + 0.76 * k],
-      ],
-      paint,
-      0.052,
-    );
   }
   // The trail to University joins the corner of the Lot A walk. One
   // polygon carries the Y junction through to the crossing's north walk.
