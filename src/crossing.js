@@ -1,5 +1,11 @@
 import { drape } from "./paving";
-import { eastGrade, engineeringDatum, shopDatum } from "./east-grade.js";
+import { landing } from "./laurel-trail.js";
+import {
+  eastGrade,
+  engineeringDatum,
+  shopDatum,
+  e5Crossing,
+} from "./east-grade.js";
 import { columns } from "./skywalk-floor.js";
 import { PI, textures as t } from "./build";
 import {
@@ -481,15 +487,16 @@ export function engineeringWest(world, data) {
     b.tube([x, 0.84, -27.28], [x, 0.84, -26.52], 0.053, steel);
     b.walls.between(-0.64, 1.17).add([x, -27.28], [x, -26.52], 0.043, false);
   }
+  const [head, tail] = landing(e5Crossing, 1);
   drape(
     world,
     [
-      [338.15, -35.3],
+      head,
       [347.65, -36.74],
       [350.88, -36.74],
       [350.88, -27.94],
       [347.65, -27.94],
-      [338.15, -29.057],
+      tail,
     ],
     0.038,
     t.path,

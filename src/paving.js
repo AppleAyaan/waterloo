@@ -1,6 +1,11 @@
 import { alleyCut } from "./plaza-grade.js";
 import { phoOutline } from "./pho-floor.js";
-import { eastGrade, eastCut, transects as eastern } from "./east-grade.js";
+import {
+  eastGrade,
+  eastCut,
+  tutteWest,
+  transects as eastern,
+} from "./east-grade.js";
 import { ShapeUtils, Vector2 } from "three";
 import {
   contours as porterRows,
@@ -120,7 +125,10 @@ export function drape(b, points, h, m, cut, clipped = false) {
     ([x, z]) => x >= 85 && x < 184 && z >= -142 && z <= -22,
   );
   const across =
-    points.some(([x, z]) => x > eastCut[0][0]) &&
+    points.some(
+      ([x, z]) =>
+        x > eastCut[0][0] || (x > tutteWest && z > -211.84 && z < -153.76),
+    ) &&
     points.some(([x]) => x < eastCut[2][0]) &&
     points.some(([, z]) => z > eastCut[0][1]) &&
     points.some(([, z]) => z < eastCut[2][1]);

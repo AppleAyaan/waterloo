@@ -2,6 +2,7 @@ import { eastGrade } from "./east-grade.js";
 import * as T from "three";
 import { canvas, PI, textures as t } from "./build";
 import { point, sin, cos } from "./island.js";
+import { busPlatforms } from "./bus-platforms.js";
 import { readers } from "./ion-fare.js";
 const metal = 0x737d82;
 export function station(b, world) {
@@ -169,7 +170,7 @@ export function station(b, world) {
     b.walls.add([x, -81.17], [x, -81.96], 0.036, false);
   }
   approach(b, world);
-  terminal(b);
+  busPlatforms(world);
   return farePads(b);
 }
 
@@ -239,86 +240,6 @@ function farePads(b) {
     },
   };
 }
-function terminal(b) {
-  const a = 0.0236;
-  b.floor(
-    [
-      [329.09, -195.05],
-      [411.79, -196.85],
-      [411.96, -190.03],
-      [329.27, -188.22],
-    ],
-    0.045,
-    t.path,
-  );
-  b.floor(
-    [
-      [350.47, -173.63],
-      [412.98, -175.16],
-      [413.18, -167.99],
-      [350.67, -166.45],
-    ],
-    0.045,
-    t.path,
-  );
-  b.floor(
-    [
-      [319.58, -187.96],
-      [421, -190.41],
-      [421, -175.11],
-      [334, -173.24],
-    ],
-    0.019,
-    t.road,
-  );
-  // Two northern roof runs separated by a skylight gap, one on the south.
-  for (const [x, z, w, n, side] of [
-    [329.42, -190.97, 40.27, 5, 1],
-    [371.39, -191.98, 40.25, 5, 1],
-    [351, -170.52, 61.16, 8, -1],
-  ]) {
-    const p = (u, r) => [
-      x + u * Math.cos(a) + r * Math.sin(a),
-      z - u * Math.sin(a) + r * Math.cos(a),
-    ];
-    const part = (u, y, r, W, H, D, col, m) => {
-      const [dx, dz] = p(u, r);
-      b.box(dx, y, dz, W, H, D, col, a, 0, 0, m);
-    };
-    part(w / 2, 3.96, 0, w, 0.29, 4.84, 0xcbced0, t.zinc);
-    part(w / 2, 3.78, 0, w - 0.08, 0.096, 4.79, 0xe5a72e);
-    for (let j = 0; j < n; j++) {
-      const u = ((j + 0.5) * w) / n;
-      part(u, 1.89, 0, 0.48, 3.78, 1.26, 0xd1d0cf, t.zinc);
-      part(u, 3.68, 0, 0.36, 0.14, 4.72, 0xc9cbcb);
-      part(u, 3.68, side * 1.61, 5.79, 0.046, 0.124, 0xfdf5ec, t.lit);
-      b.walls.add(p(u, -0.61), p(u, 0.61), 0.23);
-      if (j % 3 !== 1) continue;
-      b.wall(
-        p(u - 3, -side * 0.82),
-        p(u + 3, -side * 0.82),
-        0.12,
-        2.71,
-        t.atrium,
-      );
-      part(u, 3.27, -side * 0.82, 6.18, 0.89, 0.33, 0xadb2b5);
-      for (const d of [-2.94, 2.94])
-        part(u + d, 1.53, -side * 0.82, 0.16, 2.92, 1.16, 0xb2b6b7);
-      b.walls.add(p(u - 3, -side * 0.82), p(u + 3, -side * 0.82), 0.27);
-      const [dx, dz] = p(u, side * 0.91);
-      b.sign(
-        dx,
-        3.24,
-        dz,
-        2.28,
-        0.48,
-        a + (side < 0 ? PI : 0),
-        side === 1 ? "Platform  3" : "Platform  4",
-      );
-    }
-  }
-}
-
 function approach(b, world) {
   const grid = canvas(64, 64, (g) => {
     g.strokeStyle = "#2e3234";

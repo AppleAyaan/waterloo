@@ -82,7 +82,18 @@ export function davisCourt(b, data) {
   }
   serviceLane(b);
   // Tutte Way parking bays end on either side of an accessible landing.
-  path(154.139, 261.539, -179.86, -176.661, 0.014, t.road);
+  path(154.139, 162.64, -178.061, -176.661, 0.014, t.road);
+  drape(
+    b,
+    [
+      [162.64, -183.061],
+      [230.614, -182.919],
+      [230.614, -176.642],
+      [162.64, -176.661],
+    ],
+    0.014,
+    t.road,
+  );
   path(173.14, 230.614, -176.726, -171.23, 0.017, t.road);
   b.floor(
     [

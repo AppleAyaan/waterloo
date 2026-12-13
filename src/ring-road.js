@@ -1,5 +1,8 @@
 import { textures as t } from "./build.js";
 import { atZ, ringPaving } from "./ring-paving.js";
+import { tutteJunction } from "./tutte-junction.js";
+import { terminalRoad } from "./terminal-road.js";
+import { laurelTrail } from "./laurel-trail.js";
 import { avenueHardware } from "./ring-hardware.js";
 
 // Replace just the measured paths. An end point is safer than a bounding
@@ -19,14 +22,82 @@ const davisWalks = new Set([
   "295.67,-28.8",
   "311.99,-31.6",
   "297.28,-31.27",
+  "274.54,-171.87",
+  "260.51,-174.32",
+  "282.46,-187.39",
+  "269.76,-175.55",
+  "268.67,-183.82",
+  "308.92,-173.68",
+  "322.39,-81.13",
+  "363.2,35.33",
+  "234.13,-157.54",
+  "267.43,-196",
+  "251.44,-184",
+  "332.24,-203.99",
+  "348.73,-172.43",
+  "445.96,-179.47",
+  "422.23,-195.44",
+  "445.24,-195.51",
+  "445.8,-187.15",
+  "422.83,-179.06",
+  "422.57,-186.26",
+]);
+const trailBranches = new Set([
+  "293.89,-184.28",
+  "285.91,-183.84",
+  "292.28,-195.44",
+  "286.4,-174.82",
+  "331.71,29.48",
+  "296.45,-163.74",
+  "284.09,-172.79",
+  "438.17,-171.21",
+  "437.84,-195.31",
+  "430.05,-170.8",
+  "430.48,-195.48",
+  "590.36,-194.14",
+]);
+const busApproach = new Set([
+  "277.96,-179.38",
+  "286.15,-179.57",
+  "334.74,-180.76",
+  "375.06,-181.75",
+  "406.48,-182.53",
+  "458.89,-183.81",
+  "495.45,-184.71",
+  "514.76,-185.18",
+  "541.21,-185.82",
+  "590.55,-187.03",
+  "433.77,-212.43",
 ]);
 export function onRingRoad(type, p, i) {
   const [x, z] = p[i - 1];
   if (type === "unclassified")
-    return x >= 278.7 && x <= 321.92 && z >= -172.27 && z <= 34.29;
-  if (type === "service") return x === 297.08 && z === -21.96;
+    return x >= 276.83 && x <= 321.92 && z >= -248.82 && z <= 34.29;
+  if (type === "service")
+    return (
+      (x === 297.08 && z === -21.96) ||
+      (p[0][0] === 230.65 && x >= 176.36) ||
+      (p[0][0] === 435.33 && z < -159.46) ||
+      busApproach.has(p[0].join(","))
+    );
+  if (type === "cycleway") {
+    if ((x === 288.51 && z === -234.78) || (x === 335.26 && z === 38.04))
+      return true;
+
+    return trailBranches.has(p[0].join(","));
+  }
+  if (type === "path")
+    return (
+      (p[0][0] === 52.74 && z >= -217.02) ||
+      (x === 425.5 && z === -195.45) ||
+      (x === 590.86 && z === -175.56) ||
+      (x === 589.88 && z === -199.42) ||
+      (x === 590.86 && z === -174.64) ||
+      (x === 589.7 && z === -208.49)
+    );
   if (type === "platform") return x === 284.37 && z === -59.4;
   if (type !== "footway") return false;
+  if (p[0][0] === 270.15 && p[0][1] === -185.04 && x > 230.49) return true;
   if ((x === 260.61 && z === -15.54) || (x === 298.5 && z === -14.63))
     return true;
   if ((x === 272.17 && z === -147.79) || (x === 269.94 && z === -172.97))
@@ -137,28 +208,9 @@ const eastCorner = [
 export function ringRoad(b) {
   const p = ringPaving(b);
   const { slab, band, curb, stripe, line, yellow } = p;
-  // Match the beginning of the lay-by to the southern corner of
-  // William Tutte Way. The western turn and the eastern bank curve
-  // at different rates.
-  slab([
-    [275.078, -172.187],
-    [282.19, -172.924],
-    [284.23, -170.31],
-    east[0],
-    west[0],
-    [273.047, -168.348],
-  ]);
-  slab(
-    [
-      walk[0],
-      west[0],
-      [273.047, -168.348],
-      [274.352, -171.5],
-      [269.84, -172.469],
-    ],
-    t.court,
-    0.036,
-  );
+  tutteJunction(b, p, west[0], east[0], walk[0]);
+  laurelTrail(p);
+  terminalRoad(p);
   band(west, middle);
   band(middle, east);
   band(walk, west, t.court, 0.036);
