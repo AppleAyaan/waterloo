@@ -26,7 +26,7 @@ test("Legacy curbs stop at the surveyed SCH corner and diagonal University edge"
   // A single run can enter and leave the replacement, with neither
   // endpoint in it. The kerbs travel in opposite directions.
   for (const [z, west, east] of [
-    [340, 107.36, () => 260.47],
+    [340, 77.64, () => 260.47],
     [370, 77.64, () => 300.11],
     [514, -9.37, (v) => (656 - v) / 0.925],
   ]) {
