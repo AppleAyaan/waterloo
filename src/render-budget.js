@@ -1,5 +1,16 @@
 import { asset } from "./asset.js";
 
+// A nearby group may sit behind a whole concrete floor. Use the player's
+// focus (feet + 1.36 m), so an orbit cannot pull in a storey of desks.
+// Leave atria and other spaces with long vertical views unrestricted.
+export function inDetailRange({ eyeMin, eyeMax, center, range }, focus) {
+  return (
+    (eyeMin === undefined || focus.y >= eyeMin) &&
+    (eyeMax === undefined || focus.y <= eyeMax) &&
+    center.distanceToSquared(focus) < range * range
+  );
+}
+
 // Pick once at startup. Landscape rotation must not switch texture sets or
 // allocate a second set of render targets while the old ones are still live.
 export const mobileGraphics =

@@ -1,8 +1,26 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CanvasTexture } from "three";
+import { CanvasTexture, Vector3 } from "three";
 import { readdirSync, existsSync } from "node:fs";
-import { panelCache, materialPath, bitmapSize } from "../src/render-budget.js";
+import {
+  inDetailRange,
+  panelCache,
+  materialPath,
+  bitmapSize,
+} from "../src/render-budget.js";
+
+test("Range-limited furniture can share a footprint across closed storeys", () => {
+  const hall = { center: new Vector3(2, 1.5, 1), range: 23 };
+  const floor = { ...hall, eyeMin: 0, eyeMax: 3.76 };
+  for (const y of [0, 1.36, 2.26, 3.76])
+    assert.ok(inDetailRange(floor, new Vector3(0, y, 0)));
+  for (const y of [-2.604, 5.37]) {
+    const eye = new Vector3(0, y, 0);
+    assert.equal(inDetailRange(floor, eye), false);
+    assert.ok(inDetailRange(hall, eye));
+  }
+  assert.equal(inDetailRange(floor, new Vector3(25, 1.5, 1)), false);
+});
 
 test("Every material has a separate phone texture with the same logical path", () => {
   const files = readdirSync("public", { recursive: true }).filter(

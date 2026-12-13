@@ -74,6 +74,22 @@ def lights():
         for u in [627, 697, 762, 825, 888, 946]:
             for v in [579, 655]:
                 yield emitter(u, y+2.747, v, 8.928, .26)
+    # E7 3343 and 3353. Sample the five recessed LED runs over each
+    # audience plus the separate strip above their shared landing.
+    def theatre(x, z, h, power):
+        return emitter(908-z/.0755468, levels[2]+h, 103+x/.07315,
+                       power, .213, 1.352)
+    for mirror in (False, True):
+        for z in [1.837, 4.876, 7.923, 10.966, 14.016]:
+            stations = [4.456, 7.923, 11.39, 14.632]
+            if z > 2:
+                stations.insert(0, 1.445)
+            if z > 13:
+                stations = [1.72, 4.524, 7.102, 9.822]
+            for x in stations:
+                yield theatre(32.9175-x if mirror else x, z, 3.333, 8.976)
+    for x in [14.878, 17.93]:
+        yield theatre(x, 12.961, 3.29, 7.689)
     # E5. Long suspended strips above the open Sedra design bays.
     for u in [64, 132, 197, 251]:
         for v in [98, 169, 231, 299, 367, 432, 508]:

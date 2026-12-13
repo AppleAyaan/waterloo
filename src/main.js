@@ -7,7 +7,7 @@ import { actorLibrary, loadRig } from "./actor-library.js";
 import { loadMoves } from "./moves.js";
 import { savedProfile, saveProfile } from "./appearance.js";
 import { startScreen } from "./start.js";
-import { mobileGraphics, surfaceScale } from "./render-budget.js";
+import { inDetailRange, mobileGraphics, surfaceScale } from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
 import { shopAt } from "./plaza-floor.js";
@@ -1277,8 +1277,7 @@ function refreshVisibility() {
   for (const group of world.details) group(focus, mobileGraphics);
   for (const o of world.group.children)
     if (o.userData.range && !o.userData.perInstance) {
-      o.visible =
-        o.userData.center.distanceToSquared(focus) < o.userData.range ** 2;
+      o.visible = inDetailRange(o.userData, focus);
     }
 }
 function frame(now) {

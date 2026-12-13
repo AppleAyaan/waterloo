@@ -6,6 +6,7 @@ import { poolSeatNear } from "./pac-pool-floor.js";
 import { scienceSeatNear } from "./science-seats.js";
 import { mcSeatNear } from "./mc-classrooms.js";
 import { davisSeatNear } from "./davis-seats.js";
+import { engineeringSeatNear } from "./engineering-seats.js";
 import { delta } from "./motion.js";
 import { lerp, smoothstep } from "./ease.js";
 
@@ -30,6 +31,7 @@ export function seatNear(p) {
     scienceSeatNear(p.x, p.z, p.y) ??
     mcSeatNear(p.x, p.z, p.y) ??
     davisSeatNear(p.x, p.z, p.y) ??
+    engineeringSeatNear(p.x, p.z, p.y) ??
     couttsSeatNear(p.x, p.z, p.y) ??
     e2SeatNear(p.x, p.z, p.y)
   );

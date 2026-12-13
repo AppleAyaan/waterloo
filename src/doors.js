@@ -1,3 +1,4 @@
+import { engineeringRoomDoor } from "./engineering-room-doors";
 import { poolEntrance } from "./pac-pool-doors.js";
 import { squashEntrance } from "./pac-squash-doors.js";
 import { galleryDoors } from "./davis-gallery-doors";
@@ -93,6 +94,10 @@ export function installDoors(world) {
     }
     if (d.building === "LIB") {
       frames.push({ pivot, leaves: porterDoors(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.kind === "engineering-room") {
+      frames.push({ pivot, leaves: engineeringRoomDoor(pivot, d), d, opening: 0 });
       continue;
     }
     const hardware = ["AHS", "BMH", "PSE", "E5", "E3", "E6", "RCH", "E2"].includes(
