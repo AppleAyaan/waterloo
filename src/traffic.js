@@ -19,6 +19,7 @@ export const busStop = [288.27, -68.53];
 
 export const laneOffset = 1.85;
 export const roadHalf = 4.2;
+export const stuckLimit = 30;
 const lateral = 1.4,
   slowest = 4.2,
   comfort = 2.6,
@@ -322,6 +323,8 @@ export function trafficPlan({
       offset: 0,
       travel: 0,
       wait: 0,
+      stuck: 0,
+      gone: false,
       dwell: 0,
       served: false,
       brake: false,
@@ -479,7 +482,7 @@ export function trafficPlan({
       }
     };
     for (const o of others) {
-      if (o === car || o.lane !== track) continue;
+      if (o === car || o.gone || o.lane !== track) continue;
       const gap = mod(o.u - car.u, L);
       if (gap > look + 20 || gap <= 0) continue;
       // Once a bus starts merging out of its bay, reserve the through
@@ -548,7 +551,8 @@ export function trafficPlan({
   }
   function clearBehind(bus) {
     for (const o of vehicles) {
-      if (o === bus || o.lane !== bus.lane || o.offset > 1.5) continue;
+      if (o === bus || o.gone || o.lane !== bus.lane || o.offset > 1.5)
+        continue;
       const d = signed(o.u - bus.u, L);
       if (d > -24 && d < 9) return false;
     }
@@ -560,12 +564,21 @@ export function trafficPlan({
     obstacles = [],
     near = () => true,
     far = () => false,
+    unseen = () => true,
   ) {
     const seen = survey(obstacles);
     const events = [];
     if (vehicles.length && !vehicles[0].started) startFleet(clock);
     const plans = vehicles.map((car) => {
       const s = car.table.sample(clock + car.phase);
+      if (car.gone) {
+        if (unseen(car, s.u)) {
+          settle(car, clock);
+          car.gone = false;
+          car.stuck = 0;
+        }
+        return null;
+      }
       let e = signed(s.u - car.u, L);
       const remote = far(car, s.u);
       if (remote === "snap" && Math.abs(e) > 40) {
@@ -579,6 +592,7 @@ export function trafficPlan({
       return { goal, waiting: s.waiting, ...view };
     });
     for (let i = 0; i < vehicles.length; i++) {
+      if (!plans[i]) continue;
       const car = vehicles[i],
         { goal, waiting, safe, blocker, urgent } = plans[i];
       const before = car.v,
@@ -635,6 +649,13 @@ export function trafficPlan({
           events.push({ car, type: "horn", for: blocker });
         }
       } else car.wait = 0;
+      car.stuck = car.v < 0.3 && !car.dwell ? car.stuck + dt : 0;
+      if (car.stuck > stuckLimit) {
+        car.gone = true;
+        car.v = 0;
+        car.brake = false;
+        events.push({ car, type: "gone" });
+      }
     }
     return events;
   }
@@ -784,12 +805,16 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         const at = car.lane.at(u);
         return Math.hypot(at.x - p.x, at.z - p.z) > show + 20 ? "snap" : true;
       },
+      (car, u) => {
+        const at = car.lane.at(u);
+        return Math.hypot(at.x - p.x, at.z - p.z) > show + 20;
+      },
     );
     for (const car of vehicles) {
       const pose = plan.pose(car);
       const d = Math.hypot(pose.x - p.x, pose.z - p.z);
       car.range = d;
-      const seen = d < show && !!car.mesh;
+      const seen = d < show && !!car.mesh && !car.gone;
       if (car.mesh) car.mesh.root.visible = seen;
       if (car.edge) {
         world.walls.remove(car.edge);
