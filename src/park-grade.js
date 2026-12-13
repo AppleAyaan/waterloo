@@ -1,0 +1,199 @@
+import { parkTable } from "./park-rail.js";
+import land from "./park-land.json" with { type: "json" };
+import { southParkStations } from "./south-grade.js";
+
+// X, Z in centimetres and height in millimetres. Vertices run in 24 m
+// squares. Each integer is a difference from the same column on the
+// preceding row. Indices restart at zero for each surface. See the notes
+// on editing the survey in docs/waterloo-park.md.
+function unpack(rows, ArrayType) {
+  const values = new ArrayType(rows.length);
+  for (let i = 0; i < rows.length; i++)
+    values[i] = rows[i] + (i < 3 ? 0 : values[i - 3]);
+  return values;
+}
+export const parkBoundary = land.boundary;
+export function joinSouthPark(cut) {
+  // Keep a single hole in the campus lawn. Earcut cannot reliably
+  // triangulate two holes sharing a 405 metre edge behind Lot A.
+  return [
+    ...cut.slice(0, 3),
+    ...parkBoundary.slice(2),
+    parkBoundary[0],
+    ...cut.slice(3),
+  ];
+}
+
+function contains(loop, x, z) {
+  let inside = false;
+  for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+    const [a, b] = loop[i],
+      [u, v] = loop[j];
+    if (b > z !== v > z && x < a + ((z - b) * (u - a)) / (v - b))
+      inside = !inside;
+  }
+  return inside;
+}
+export function parkArea(x, z) {
+  return (
+    z >= 550 &&
+    x >= -127 &&
+    x <= 1181 &&
+    z <= 1350 &&
+    contains(parkBoundary, x, z)
+  );
+}
+export function inWaterlooPark(x, z) {
+  return (
+    z >= 550 && x >= -118 && x <= 1119 && z <= 1311 && contains(land.core, x, z)
+  );
+}
+export function parkName(x, z) {
+  if (!inWaterlooPark(x, z)) return;
+  if (x > 982 && z > 1130 && z < 1192) return "Waterloo Park · Grist Mill";
+  if (x > 810 && z > 1091 && z < 1195) return "Perimeter Institute";
+  if (x > 600 && z > 945 && z < 1188) return "Waterloo Park · Silver Lake";
+  if (x > 936 && x < 993 && z > 895 && z < 949)
+    return "Waterloo Park · Victorian Gardens";
+  if (x > 462 && x < 523 && z > 890 && z < 965)
+    return "Waterloo Park · Splash pad";
+  if (x > 511 && x < 575 && z > 877 && z < 914)
+    return "Waterloo Park · Skatepark";
+  if (x > 466 && x < 760 && z < 960 && x > 0.24 * z + 421 && x < 0.24 * z + 505)
+    return "Waterloo Park · Laurel Trail";
+  return x > 0.24 * z + 471 ? "Waterloo Park East" : "Waterloo Park West";
+}
+
+function tieRow(x) {
+  let i = 1;
+  while (southParkStations[i][0] < x) i++;
+  const [a, b] = southParkStations[i - 1],
+    [u, v] = southParkStations[i];
+  return b + ((v - b) * (x - a)) / (u - a);
+}
+
+const cell = 16;
+const key = (x, z) => 128 * Math.floor(x / cell) + Math.floor(z / cell);
+let terrain;
+export function parkTerrain() {
+  if (terrain) return terrain;
+  const vertices = unpack(land.points, Int32Array);
+  const points = new Array(vertices.length / 3);
+  for (let i = 0; i < vertices.length; i += 3) {
+    const x = vertices[i] / 100,
+      z = vertices[i + 1] / 100;
+    points[i / 3] = [
+      x,
+      z,
+      z === 635 && x >= -9.37 && x <= 396 ? tieRow(x) : vertices[i + 2] / 1000,
+    ];
+  }
+  const cells = new Map(),
+    faces = {};
+  for (const [kind, indices] of Object.entries(land.faces)) {
+    const row = unpack(indices, Uint16Array);
+    faces[kind] = row;
+    for (let j = 0; j < row.length; j += 3) {
+      const i = row[j],
+        k = row[j + 1],
+        m = row[j + 2];
+      const [a, b] = points[i],
+        [x, z] = points[k],
+        [u, v] = points[m];
+      const left = Math.floor(Math.min(a, x, u) / cell),
+        right = Math.floor(Math.max(a, x, u) / cell);
+      const top = Math.floor(Math.min(b, z, v) / cell),
+        bottom = Math.floor(Math.max(b, z, v) / cell);
+      for (let s = left; s <= right; s++)
+        for (let t = top; t <= bottom; t++) {
+          const id = s * 128 + t;
+          let list = cells.get(id);
+          if (!list) cells.set(id, (list = []));
+          list.push(i, k, m);
+        }
+    }
+  }
+  return (terrain = { points, cells, faces });
+}
+// One triangulation for all pavement, water and fields. Use the exact
+// same planes for walkers, wheels, posts and the streamed city margins.
+export function parkGrade(x, z) {
+  if (z < 550 || x < -127 || x > 1181 || z > 1350) return;
+  const { cells, points } = parkTerrain();
+  const row = cells.get(key(x, z));
+  if (!row) return;
+  for (let j = 0; j < row.length; j += 3) {
+    const [a, b, h] = points[row[j]],
+      [u, v, y] = points[row[j + 1]],
+      [s, t, w] = points[row[j + 2]];
+    const d = (u - a) * (t - b) - (v - b) * (s - a);
+    const p = (x - a) * (t - b) - (z - b) * (s - a);
+    if (p < -1e-7 || p > d + 1e-7) continue;
+    const q = (u - a) * (z - b) - (x - a) * (v - b);
+    if (q >= -1e-7 && p + q <= d + 1e-7)
+      return h + ((y - h) * p + (w - h) * q) / d;
+  }
+}
+
+export const parkBridges = [
+  // [abutments, clear outside width, deck level]
+  [[260.3, 670.16], [262.91, 690.56], 2.47, -6.035],
+  [[400.94, 706.89], [416.23, 696.32], 2.34, -7.907],
+  [[589.84, 922.33], [615.27, 926.44], 2.46, -8.244],
+  [[735.47, 1009.42], [748.63, 1043.95], 4.53, -7.915],
+  [[741.78, 1007.01], [754.94, 1041.54], 4.31, -7.915],
+  [[997.29, 1170.93], [1033.98, 1172.13], 3.43, -8.101],
+];
+// prettier-ignore
+export const boardwalks = [
+ [[761.21,1058.05],[769.25,1052.46],[782.06,1046.46],[795.23,1047.03],[807.6,1049.72],[813.12,1056.42],[818.12,1057.72],[832.51,1054.26],[837.6,1055.63],[849.92,1061.53],[858.79,1070.18],[862.79,1086.55]],
+ [[919.32,1099.65],[928.21,1095.61],[934.46,1096.04],[943.41,1098.7],[950.07,1101.86],[953.06,1107.57],[953.51,1113.02],[957.34,1117.53],[966.32,1121.52],[974.06,1130.36],[978.96,1141.21],[975.25,1152.78]]
+];
+export const boardwalkY = -8.136,
+  boardwalkWidth = 2.19;
+function onDeck(x, z, [a, b], [u, v], r) {
+  const dx = u - a,
+    dz = v - b;
+  const t = Math.max(
+    0,
+    Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz)),
+  );
+  return (x - a - t * dx) ** 2 + (z - b - t * dz) ** 2 <= r * r;
+}
+function stair(v, y, first, spacing, drop, n) {
+  for (let i = 0; i < 3; i++) {
+    const d = v - first - i * spacing;
+    if (d >= 0) y -= (Math.min(n, 1 + Math.floor((d * n) / 1.41)) * drop) / n;
+  }
+  return y + 0.009;
+}
+export function parkLevel(x, z) {
+  if (z < 550 || x < -127 || x > 1181 || z > 1350) return;
+  if (x > 696 && x < 755 && z > 972 && z < 1074) {
+    const table = parkTable(x, z);
+    if (table !== undefined) return table;
+  }
+  if (x >= 882 && x <= 900 && z >= 946 && z < 996) {
+    // The survey beneath the cascades is cut down for the stair nosings.
+    const a = Math.atan2(4.75, 36.8);
+    const u = (x - 889.77) * Math.cos(a) - (z - 970.1) * Math.sin(a);
+    const v = (x - 889.77) * Math.sin(a) + (z - 970.1) * Math.cos(a);
+    if (Math.abs(u) < 5.48 && v >= 4.6 && v <= 23.94)
+      return stair(v, -6.908, 6.78, 5.2, 0.615, 4);
+    if (Math.abs(u) < 2.64 && v >= -22.3 && v <= -5.35)
+      return stair(v, -6.164, -18.15, 4.78, 0.248, 2);
+  }
+  if (x >= 257 && x <= 1040 && z > 664 && z < 1176) {
+    for (const [a, b, w, y] of parkBridges) {
+      if (x < Math.min(a[0], b[0]) - w || x > Math.max(a[0], b[0]) + w)
+        continue;
+      if (onDeck(x, z, a, b, w / 2)) return y;
+    }
+    if (x >= 759 && x <= 981 && z >= 1045 && z <= 1154)
+      for (const walk of boardwalks)
+        for (let i = 1; i < walk.length; i++)
+          if (onDeck(x, z, walk[i - 1], walk[i], boardwalkWidth / 2))
+            return boardwalkY;
+  }
+  return parkGrade(x, z);
+}

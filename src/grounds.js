@@ -1,6 +1,8 @@
 import { pineCrown } from "./rock-planting.js";
 import { rockCourt } from "./rock-court.js";
 import { sitePath } from "./m4-site.js";
+import { parkArea, parkGrade, joinSouthPark } from "./park-grade.js";
+import { waterlooPark } from "./waterloo-park.js";
 import { southTrees } from "./south-trees.js";
 import { atGateway, southCut, southGrade, southGround } from "./south-grade.js";
 import { couttsGrade, couttsGround } from "./coutts-grade.js";
@@ -115,6 +117,7 @@ function road(ribbons, p, t) {
     // D-lot has its own crowned drive, two sidewalks and a recessed
     // parking entrance. A road strip at zero height would cover its steps.
     const [mx, mz] = [(p[i - 1][0] + p[i][0]) / 2, (p[i - 1][1] + p[i][1]) / 2];
+    if ((t === "path" || t === "footway" || t === "service") && parkArea(mx, mz)) continue;
     const drive = t === "service" || t === "footway";
     if (
       t === "service" &&
@@ -463,7 +466,7 @@ export function outdoors(data) {
       ...studentCuts,
       pacCut,
       hillCut,
-      southCut,
+      joinSouthPark(southCut),
       lowerCut,
       ...davisCuts,
       ...lectureCuts,
@@ -479,6 +482,7 @@ export function outdoors(data) {
   );
   eastBank(b);
   southGround(b, tx);
+  waterlooPark(b, tx, data);
   e2Ground(b, tx, data);
   physicsGround(b, tx);
   physicsYard(b, data);
@@ -524,6 +528,7 @@ export function outdoors(data) {
   trailPlanting(data);
   avenueSigns(b);
   for (const [x, z] of data.benches) {
+    if (parkArea(x, z)) continue;
     if (atGateway(x,z)) continue;
     // The Rock Garden seats follow the diagonal paths and pergola.
     if (x > 46 && x < 82 && z > -50 && z < 0) continue;
@@ -647,7 +652,8 @@ export function forest(world, data, models) {
         x,
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
-          : (southGrade(x,z) ??
+          : (parkGrade(x, z) ??
+              southGrade(x,z) ??
               physicsGrade(x, z) ??
               e2Grade(x, z) ??
               couttsGrade(x, z) ??

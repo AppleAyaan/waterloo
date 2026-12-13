@@ -5,6 +5,7 @@ import { point, sin, cos } from "./island.js";
 import { busPlatforms } from "./bus-platforms.js";
 import { allReaders } from "./ion-fare.js";
 import { parkScenery } from "./ion-park-station.js";
+import { parkFences } from "./park-corridor.js";
 import { railFences } from "./university-rail.js";
 const metal = 0x737d82;
 function routeDiagram(side, index) {
@@ -46,7 +47,7 @@ function routeDiagram(side, index) {
   };
 }
 
-export function station(b, world) {
+export function station(b, world, lines) {
   const angle = -Math.atan2(cos, sin);
   // The anchor wall is visible from both sides. Each wayfinding blade
   // identifies the direction of the adjacent running line.
@@ -175,7 +176,7 @@ export function station(b, world) {
     b.tube([x, 0.88, -81.17], [x, 0.88, -81.96], 0.054, metal);
     b.walls.add([x, -81.17], [x, -81.96], 0.036, false);
   }
-  approach(b, world);
+  approach(b, world, lines);
   busPlatforms(world);
   return farePads(b);
 }
@@ -246,7 +247,7 @@ function farePads(b) {
     },
   };
 }
-function approach(b, world) {
+function approach(b, world, lines) {
   const grid = canvas(64, 64, (g) => {
     g.strokeStyle = "#2e3234";
     g.lineWidth = 2.6;
@@ -266,6 +267,7 @@ function approach(b, world) {
     depthWrite: false,
   });
   parkScenery(world, t, mesh, routeDiagram);
+  parkFences(world, lines, mesh);
   // Mesh fence between the track and the stormwater pond, with the path
   // through the west fence at the southern end of the platform.
   for (const [start, end, lateral] of [
