@@ -44,38 +44,49 @@ import {
   ideasLabel,
   eventTables,
 } from "./engineering-ideas-floor.js";
+import { labWalls, labLabel, labDoors } from "./engineering-ground-floor.js";
 export { eventTables };
 const [ground, second] = levels;
 const north = Math.PI,
   east = Math.PI / 2,
   south = 0;
-function door(name, u, v, angle, internal = false, span = 26, y = ground) {
+// The tall court banks retain a glazed light over the 2.12 m doors.
+// The door closer and operating rail belong to each individual leaf.
+function courtPair(name, u, v, angle, internal = false, span = 26) {
   const [x, z] = station(u, v);
+  const width = span * (angle === east ? dz : dx);
   return {
     building: "PSE",
     name,
     x,
     z,
-    y,
+    y: ground,
     angle: angle + rotation,
-    width: span * (angle === east ? dz : dx),
+    width,
     internal,
+    clear: width - 0.106,
+    shopfront: true,
+    transom: true,
+    swing: 1,
+    kind: "engineering-room",
+    storey: 1,
   };
 }
 // The booking plans show two pairs at the east vestibule. The published
 // architectural ground plan shows a longer bank than the fitted building.
 export const e7Doors = [
   ...[520, 552].flatMap((u) => [
-    door("North court", u, 102, north),
-    door("North lobby", u, 153, north, true),
+    courtPair("North court", u, 102, north),
+    courtPair("North lobby", u, 153, north, true),
   ]),
   ...[577, 617].flatMap((v) => [
-    door("East walk", 947, v, east),
-    door("East lobby", 887, v, east, true),
+    courtPair("East walk", 947, v, east),
+    courtPair("East lobby", 887, v, east, true),
   ]),
-  door("South walk", 468, 1007, south),
-  door("South lobby", 468, 963, south, true),
-  door("1416", 531, 963, south, true, 30),
+  courtPair("South walk", 468, 1007, south),
+  courtPair("South court", 579, 1007, south, false, 28),
+  courtPair("1416", 531, 963, south, true, 30),
+  ...labDoors,
   ...conradDoors,
   ...ideasDoors,
   ...theatreDoors,
@@ -177,13 +188,14 @@ for (let n = 2; n <= 5; n++)
 // Each break in the long walls is a real connection across a lobby,
 // vestibule or office spine, in the same coordinate frame as the model.
 const groundPlan = [
-  [493, 102, 493, 176, 463, 176, 463, 550, 436, 550, 436, 963, 455, 963],
-  [481, 963, 516, 963],
+  [493, 102, 493, 176, 463, 176, 463, 550, 436, 550, 436, 963, 516, 963],
   [546, 963, 564, 963, 564, 743, 436, 743],
   [497, 963, 497, 793, 436, 793],
   [497, 793, 497, 743],
   [436, 963, 436, 1007, 455, 1007],
-  [481, 1007, 601, 1007, 601, 1254, 1008, 1254, 1008, 685, 947, 685],
+  [481, 1007, 565, 1007],
+  [593, 1007, 601, 1007],
+  [601, 1254, 1008, 1254, 1008, 685, 947, 685],
   [436, 102, 507, 102],
   [533, 102, 539, 102],
   [565, 102, 601, 102, 601, 6, 1008, 6, 1008, 555, 947, 555],
@@ -194,12 +206,9 @@ const groundPlan = [
   [605, 401, 797, 401, 797, 555, 605, 555, 605, 401],
   [838, 185, 1008, 185],
   [838, 185, 838, 555, 887, 555],
-  [605, 685, 680, 685, 680, 808, 605, 808, 605, 685],
-  [605, 808, 605, 963, 601, 963, 601, 1007],
-  [908, 685, 908, 830, 680, 830, 680, 808],
-  [908, 685, 947, 685],
+  [887, 685, 607.4, 685, 607.4, 812],
   [887, 555, 947, 555],
-  [887, 685, 947, 685],
+  [887, 685, 908, 685],
   ...[887, 947].flatMap((u) => [
     [u, 555, u, 564],
     [u, 590, u, 604],
@@ -232,6 +241,7 @@ export function e7Walls(walls) {
   ])
     line(full, [u - 23, v, u + 23, v], false, 0.391);
   for (const p of groundPlan) line(full, p);
+  labWalls(full);
   const obstacle = (wall, l, r, n, b, high = false) =>
     line(wall, [l, n, r, n, r, b, l, b, l, n], high, 0.018);
   for (const a of [
@@ -259,7 +269,6 @@ export function e7Walls(walls) {
     [605, 550],
     [605, 691],
     [605, 768],
-    [605, 887],
     [704, 550],
     [843, 550],
     [493, 691],
@@ -398,9 +407,14 @@ export function e7Location(x, z, h) {
   }
   if (Math.abs(h - levels[n - 1]) > 0.088) return "E7 · Red stair";
   if (n === 1) {
+    const room = labLabel(u, v);
+    if (room) return room;
     if (u > 497 && u < 564 && v > 743 && v < 963)
       return "E7 · Engineering C&D · 1416";
-    if (v >= 963 && u < 605) return "E7 · South lobby";
+    if (v >= 963 && u < 605)
+      return u > 908 - 31.119 / 0.0755468
+        ? "E7 · South lobby · 1851"
+        : "E7 · South lobby · 1853";
     if (v <= 153 && u < 605) return "E7 · North lobby";
     if (u < 605 && v > 401 && v < 553) return "E7 · RoboHub";
     if (u > 887 && v > 555 && v < 685) return "E7 · East lobby";

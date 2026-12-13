@@ -173,7 +173,16 @@ function hall(b) {
   wallClock(b, 13.799, 2.637, 0.114, 0);
   wallClock(b, 17.154, 2.604, 9.541, pi);
   studyTables(b, [lecture, hub]);
-  b.sign(27.032, 3.04, 4.874, 1.535, 0.173, pi / 2, "CONRAD HUB   2357");
+  b.panel(26.954, 1.327, 4.86, 4.03, 0.249, pi / 2, (g, w, h) => {
+    g.fillStyle = "#e5e8e75f";
+    g.fillRect(0, 0, w, h);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = "#f4f6f3b5";
+    g.font = "bold " + h * 0.787 + "px Arial";
+    for (const column of [0.165, 0.5, 0.835])
+      g.fillText("Conrad", w * column, h * 0.52, w * 0.213);
+  });
   // A resettable room gets the factory extrusion and edge seals on
   // both faces of the stacked partition pocket between the doors.
   b.box(14.437, 1.502, 8.514, 2.478, 2.951, 0.046, 0xbbafa0);

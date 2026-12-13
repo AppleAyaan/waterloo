@@ -1,3 +1,4 @@
+import { engineeringGround } from "./engineering-ground";
 import { engineeringIdeas } from "./engineering-ideas";
 import { engineeringConrad } from "./engineering-conrad";
 import { engineeringUpper } from "./engineering-upper";
@@ -103,6 +104,7 @@ export function pearlSullivan(b, data) {
     b.actions.push({ x, z, y, building: "PSE", name });
   }
   inlay(b);
+  engineeringGround(b);
   engineeringIdeas(b);
   engineeringConrad(b);
   engineeringTheatres(b);

@@ -4,16 +4,18 @@ import { upperSeats } from "./engineering-upper-floor.js";
 
 import { conradSeats } from "./engineering-conrad-floor.js";
 import { ideasSeats } from "./engineering-ideas-floor.js";
+import { labSeats } from "./engineering-ground-floor.js";
 const seats = [
+  labSeats,
   [...conradSeats, ...ideasSeats],
   theatreSeats,
   ...upperSeats,
 ].map((a) => a.filter((c) => c.approach));
 
 export function engineeringSeatNear(x, z, y) {
-  if (x < 393 || x > 434 || z < -78 || z > 14) return;
-  const row = Math.round((y - third.level) / 4.37) + 1;
-  if (row < 0 || row > 3) return;
+  if (x < 393 || x > 438 || z < -78 || z > 16) return;
+  const row = Math.round((y - third.level) / 4.37) + 2;
+  if (row < 0 || row > 4) return;
   let nearest = 0.407 ** 2,
     seat;
   for (const chair of seats[row]) {

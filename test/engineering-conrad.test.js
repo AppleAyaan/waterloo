@@ -91,13 +91,13 @@ walk("2317 · east passage to the door shared by the Hub", conrad, [
   [14.447, 9.044],
 ]);
 walk(
-  "2357 · from the lecture room through the open return facing the blue well",
+  "2357 · from the lecture room to the glazing facing the blue well",
   conrad,
   [
     [14.429, 9.044],
     [16.432, 9.044],
     [16.432, 4.87],
-    [29.521, 4.87],
+    [26.255, 4.87],
   ],
 );
 walk("2357 · the other door leads to the east passage", conrad, [
@@ -284,5 +284,23 @@ test("Conrad · structural glazing around the team rooms, light well and the Hub
         /glass|glazing|clear/i.test(hit?.object.material.name),
       x + "," + z + " got " + hit?.object.material.name,
     );
+  }
+});
+
+test("2357 · three clear lights facing the blue well stay closed to pedestrians", () => {
+  for (const z of [3.445, 4.859, 6.139]) {
+    const a = point(conrad, 26.28, 1.67, z);
+    const end = point(conrad, 27.72, 1.67, z);
+    const hit = cast(
+      spaces,
+      new Raycaster(a, end.sub(a).normalize(), 0.003, 1.44),
+    );
+    assert.ok(
+      hit?.object.material.transparent ||
+        /glass|glazing|clear/i.test(hit?.object.material.name),
+      hit?.object.material.name,
+    );
+    const [x, v] = conrad.at(26.94, z);
+    assert.ok(world.walls.blocked({ x, z: v, y: conrad.level }, 0.314));
   }
 });

@@ -189,7 +189,7 @@ export function conradWalls(floor) {
   for (const x of [-12.447, -5.308])
     for (const z of [0.266, 15.062]) box(x, z, 0.703, 0.674);
   // The hub doors meet inside the 2824 alcove. Its opposite wall
-  // opens directly onto the light well with the floating blue ceiling.
+  // looks through three panes onto the light well with the blue ceiling.
   run([
     [10.032, 0.541],
     [9.59, 0.541],
@@ -211,10 +211,6 @@ export function conradWalls(floor) {
     [17.585, 0.541],
     [17.585, 0],
     [26.94, 0],
-    [26.94, 2.792],
-  ]);
-  run([
-    [26.94, 6.929],
     [26.94, 9.678],
     [15.704, 9.678],
     [15.704, 9.591],

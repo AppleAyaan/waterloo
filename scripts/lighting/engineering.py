@@ -32,15 +32,29 @@ def lights():
     for v in [586, 654]:
         for u in [465, 529, 585, 640, 703, 761, 824, 881, 936, 990]:
             yield emitter(u, 3.044, v, 8.81)
-    # IDEA Clinic, Coffee and Donuts, outer foyer
+    # Coffee and Donuts, outer foyer
     for v in [705, 757, 812, 879, 932, 986]:
-        for u in [458, 508, 553, 589, 691, 923]:
+        for u in [458, 508, 553, 589]:
             yield emitter(u, 3.105, v, 8.792, .291)
     for v in [783, 841, 889, 947]:
         yield emitter(538, 2.833, v, 6.66, .41)
-    for u in [653, 732, 812, 879]:
-        for v in [871, 936, 1006, 1093]:
-            yield emitter(u, 3.113, v, 9.891, .24, 1.449)
+    # Ground studios. Offsets match the strips between the white service
+    # trays in each bay. The narrower wing continues into the test frames.
+    def studio(x, z, power=9.43):
+        return emitter(908-z/.0755468, levels[0]+2.849, 830+x/.07315,
+                       power, .214, 1.314)
+    for z in [.927, 3.536, 6.326, 9.167, 12.087, 14.767, 17.133]:
+        for x in [1.925, 5.138, 8.562, 12.126, 15.561, 19.164, 23.682, 26.233, 29.221]:
+            yield studio(x, z)
+    for z in [19.107, 21.371]:
+        for x in [.975, 4.379, 7.552, 23.289, 26.206, 29.264]:
+            yield studio(x, z, 8.098)
+    yield studio(11.586, 21.037, 8.027)
+    for x in [-8.195, -4.835, -1.385, 2.097, 5.554, 8.682]:
+        yield studio(x, -1.62, 8.915)
+    for z in [-3.919, -6.147]:
+        for x in [-3.698, -.917, 2.224, 5.341]:
+            yield studio(x, z, 8.262)
     # Upper bridges. The two outer ones admit light from both end walls.
     for y in levels[2:]:
         for v in [165, 648, 988]:
