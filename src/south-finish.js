@@ -73,6 +73,7 @@ const ground = {
   walk: ["path", 1.64, 1.789, 1.967, 0.451],
   formwork: ["pebbled", 2.46, 2.559, 3.028, 0.375],
   stone: ["pebbled", 2.974, 2.851, 2.871, 0.379],
+  quarried: ["stone", 2.738, 2.782, 3.072, 0.356],
   split: ["stone", 1.731, 1.662, 1.842, 0.294],
   square: ["herring", 4.74, 5.23, 6.49, 0.351],
   gneiss: ["streambed", 1.104, 1.098, 1.08, 0.63],

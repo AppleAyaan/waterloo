@@ -1,6 +1,6 @@
 import { surveySurface } from "./survey-surface.js";
 import { hageyBank } from "./hagey-bank.js";
-import { besideH, hGrade, hGround } from "./h-grade.js";
+import { besideH, hGrade, hGround, stopCut } from "./h-grade.js";
 import { xStations, sections } from "./south-stations.js";
 
 // Keep the Hagey side separate, so the flat triangles north of the
@@ -78,7 +78,7 @@ export function southGrade(x, z) {
     if (y !== undefined) return y;
   }
   return (
-    (z >= 360 && z <= 580 && x >= 0 && x <= 225 ? hGrade(x, z) : undefined) ??
+    (z >= 349 && z <= 580 && x >= 0 && x <= 225 ? hGrade(x, z) : undefined) ??
     southBank.height(x, z) ??
     lotH.height(x, z) ??
     bend.height(x, z)
@@ -89,7 +89,8 @@ export function southGrade(x, z) {
 // own outlines. Keep the old map lines up to the edges beyond the junctions.
 export const gatewayCuts = [
   [107.36, 256.08, 260.47, 437.34],
-  [77.64, 355.72, 107.36, 400.36],
+  [77.64, 242, 107.36, 400.36],
+  [107.36, 242, 126.815, 256.08],
   [260.47, 358.995, 285.053, 437.34],
   [285.053, 358.995, 300.11, 390.25],
 ].map(([x, z, u, v]) => [
@@ -109,7 +110,7 @@ export const avenueCut = [
   ([x, z]) => 656 - 0.925 * x - z,
 ];
 export function atGateway(x, z) {
-  if (z < 256.08 || z > 592 || x < westRingX || x > 300.11) return false;
+  if (z < 242 || z > 592 || x < westRingX || x > 300.11) return false;
   return (
     (x <= 260.47 && z >= 400.36 && z + 0.925 * x <= 656) ||
     gatewayCuts.some(
@@ -170,7 +171,7 @@ export function southGround(b, t) {
     const outline = bank === bend ? bank.cut : besideH(bank.cut, bank === lotH);
     const holes =
       bank === southBank
-        ? [hall, apron, ...eastStairs.cuts]
+        ? [hall, apron, stopCut, ...eastStairs.cuts]
         : bank === lotH
           ? westStairs.cuts
           : [];

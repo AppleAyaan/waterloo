@@ -16,6 +16,7 @@ import {
 } from "../src/south-grade.js";
 import { hageyStations } from "../src/hagey-stations.js";
 import { hStations } from "../src/h-stations.js";
+import { stopStations } from "../src/sch-stop.js";
 import { hPoint, hAngle } from "../src/h-grade.js";
 import { installHGates } from "../src/h-gates.js";
 import { installSeagram, seagramPhase } from "../src/seagram.js";
@@ -63,40 +64,102 @@ test("The Lot A survey reaches the park at every shared sample", () => {
   assert.ok(Math.abs(southGrade(254.5, 635) + 6.629) < 0.01);
 });
 
-test("The rotated lot joins Ring and University without a step in the original survey", () => {
-  const [us, north] = hStations[1];
-  const lo = us[0],
-    hi = us.at(-1);
-  const top = north[0][0],
-    bottom = hStations[2][1].at(-1)[0];
-  for (const [a, b] of [
-    [
-      [lo, top],
-      [hi, top],
-    ],
-    [
-      [lo, bottom],
-      [hi, bottom],
-    ],
-    [
-      [lo, top],
-      [lo, bottom],
-    ],
-    [
-      [hi, top],
-      [hi, bottom],
-    ],
-  ]) {
-    for (let k = 0; k <= 1400; k++) {
-      const [x, z] = hPoint(
-        a[0] + ((b[0] - a[0]) * k) / 1400,
-        a[1] + ((b[1] - a[1]) * k) / 1400,
-      );
-      const before = southBanks[0].height(x, z) ?? southBanks[1].height(x, z);
-      assert.ok(Math.abs(southGrade(x, z) - before) < 0.001);
+for (const [name, stations] of [
+  ["Lot H", hStations],
+  ["Route 30 platform", stopStations],
+]) {
+  test(name + " joins Ring without a step in the original survey", () => {
+    const [us, north] = stations[1];
+    const lo = us[0],
+      hi = us.at(-1);
+    const top = north[0][0],
+      bottom = stations[2][1].at(-1)[0];
+    for (const [a, b] of [
+      [
+        [lo, top],
+        [hi, top],
+      ],
+      [
+        [lo, bottom],
+        [hi, bottom],
+      ],
+      [
+        [lo, top],
+        [lo, bottom],
+      ],
+      [
+        [hi, top],
+        [hi, bottom],
+      ],
+    ]) {
+      for (let k = 0; k <= 1400; k++) {
+        const [x, z] = hPoint(
+          a[0] + ((b[0] - a[0]) * k) / 1400,
+          a[1] + ((b[1] - a[1]) * k) / 1400,
+        );
+        const before = southBanks[0].height(x, z) ?? southBanks[1].height(x, z);
+        assert.ok(Math.abs(southGrade(x, z) - before) < 0.001);
+      }
     }
+  });
+}
+
+test("Both seats in 2515 leave the glass and centre of the boarding pad clear", () => {
+  for (const [i, a] of [0.189, 0.977].entries()) {
+    const [x, z] = hPoint(52.449 + a, -9.723);
+    const p = new Player();
+    p.place(x, z, 0, groundY(x, z));
+    assert.ok(!world.walls.blocked(p, 0.291));
+    assert.ok(takeSeat(p));
+    assert.equal(p.seated.target.id, "GRT/2515/" + i);
+    for (let k = 0; k < 110; k++) advanceSeat(p, 1 / 90, { x: 0, y: 0 });
+    assert.ok(Math.abs(p.y + 2.351) < 0.001);
+    leaveSeat(p);
+    for (let k = 0; k < 110 && p.seated; k++)
+      advanceSeat(p, 1 / 90, { x: 0, y: 0 });
+    assert.equal(p.seated, null);
+    assert.ok(Math.hypot(x - p.x, z - p.z) < 0.002);
   }
+  walk([
+    [51.358, -10.551],
+    [51.35, -8.241],
+    [47.4, -8.191],
+    [47.4, -6.662],
+  ]);
+  walk([
+    [47.4, -6.662],
+    [47.4, -8.26],
+    [65.122, -8.353],
+    [72.847, -5.911],
+    [73.748, -3.567],
+  ]);
+  const [x, z] = hPoint(52.16, -4.832);
+  assert.ok(Math.abs(groundY(x, z) + 2.978) < 0.001);
 });
+
+test("The long path from SCH turns back uphill to the Tatham lot", () => {
+  walk([
+    [72.216, -6.19],
+    [69.163, -10.891],
+    [64.182, -13.613],
+    [57.499, -14.94],
+    [45.995, -15.22],
+    [37.375, -15.343],
+    [33.681, -15.969],
+    [30.953, -17.633],
+    [28.958, -20.125],
+    [27.74, -23.788],
+    [27.622, -26.614],
+    [28.327, -30.406],
+    [30.659, -33.679],
+    [33.846, -35.534],
+    [37.972, -36.416],
+    [45.08, -36.432],
+    [48.002, -37.121],
+    [57.919, -37.174],
+  ]);
+});
+
 test("The three short flights at H have solid treads and clear approaches between handrails", () => {
   for (const u of [-114.474, -113.148, -24.852, -23.489])
     walk([

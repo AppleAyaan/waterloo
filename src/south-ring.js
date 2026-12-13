@@ -149,6 +149,16 @@ export function southRing(b) {
   );
   avenueStop(b);
   avenueStop(b, true);
+  stopFlag(
+    b,
+    [46.814, -9.739],
+    Math.PI / 2,
+    "2515",
+    "30",
+    "Ring Rd. / SCH",
+    2.61,
+  );
+  restrictionPlate(b, [40.986, -9.197], -0.084, 2.217);
   for (const [u, v] of [
     [-3.101, 14.172],
     [0.995, 14.369],
@@ -168,14 +178,11 @@ export function southRing(b) {
   panelH(b, -161.369, 8.076, 1.294, 0.941, 2.267, Math.PI, visitor, 288, 0.073);
 }
 
-function avenueStop(b, east = false) {
-  const side = (east ? -1 : 1) * Math.PI * 0.5;
-  const flag = east ? [149.792, 89.148] : [42.914, 61.467];
-  const restriction = east ? [117.452, 88.529] : [44.211, 61.768];
+function stopFlag(b, flag, side, id, routes, street, height) {
   panelH(
     b,
     ...flag,
-    2.622,
+    height,
     0.485,
     0.916,
     side,
@@ -185,19 +192,28 @@ function avenueStop(b, east = false) {
       g.fillStyle = "#195680";
       g.fillRect(0, 0, 0.485, 0.281);
       letters(g, "GRT", 0.239, 0.13, 0.16, 0.319, "#ecf0f1");
-      letters(g, east ? "1090" : "2676", 0.243, 0.429, 0.149, 0.34);
-      letters(g, "12   29   202", 0.242, 0.609, 0.062, 0.389);
-      letters(g, "University Ave.", 0.242, 0.77, 0.047, 0.353);
+      letters(g, id, 0.243, 0.429, 0.149, 0.34);
+      letters(
+        g,
+        routes,
+        0.242,
+        0.609,
+        0.077,
+        routes.length < 3 ? 0.102 : 0.389,
+      );
+      letters(g, street, 0.242, 0.77, 0.047, 0.353);
       g.fillStyle = "#3e7c91";
       g.fillRect(0, 0.825, 0.485, 0.093);
     },
     192,
     0.048,
   );
+}
+function restrictionPlate(b, restriction, side, height) {
   panelH(
     b,
     ...restriction,
-    2.521,
+    height,
     0.368,
     0.679,
     side,
@@ -221,7 +237,21 @@ function avenueStop(b, east = false) {
     164,
     0.048,
   );
-
+}
+function avenueStop(b, east = false) {
+  const side = (east ? -1 : 1) * Math.PI * 0.5;
+  const flag = east ? [149.792, 89.148] : [42.914, 61.467];
+  const restriction = east ? [117.452, 88.529] : [44.211, 61.768];
+  stopFlag(
+    b,
+    flag,
+    side,
+    east ? "1090" : "2676",
+    "12   29   202",
+    "University Ave.",
+    2.622,
+  );
+  restrictionPlate(b, restriction, side, 2.521);
   for (const [i, [t, w]] of [
     [-2.814, 0.763],
     [2.38, 0.804],
