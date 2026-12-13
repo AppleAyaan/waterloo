@@ -49,6 +49,7 @@ const surveyedCourts = [
   needlesCut,
   ...environmentPavingCuts,
   ...artsCuts,
+  [[128.4, 208.8], null, [176, 264.11]],
 ];
 export const gatewayCurbCuts = [
   ...cutPlanes(gatewayCuts).map((inside, i) => ({

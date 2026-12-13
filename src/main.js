@@ -23,6 +23,7 @@ import { parkName } from "./park-grade.js";
 import { onCampus } from "./city-plan.js";
 import { shopAt } from "./plaza-floor.js";
 import { engineeringCeiling, engineeringLocation, engineeringOutside } from "./engineering";
+import { gradLocation } from "./grad-floor.js";
 import { lectureLocation } from "./lecture-floor.js";
 import { hageyLocation } from "./hagey-floor.js";
 import { cphLocation } from "./cph-floor.js";
@@ -1090,7 +1091,7 @@ function view(dt, now) {
         earthLocation(p.x, p.z, p.y) ||
         chemistryLabel(p.x, p.z, p.y) ||
         environmentLocation(p.x, p.z, p.y) ||
-        lectureLocation(p.x, p.z, p.y) || hageyLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) ||
+        gradLocation(p.x, p.z, p.y) || lectureLocation(p.x, p.z, p.y) || hageyLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) ||
         tcLocation(p.x, p.z, p.y) ||
         schLocation(p.x, p.z, p.y) ||
         engineeringLocation(p.x, p.z, p.y) ||
@@ -1145,7 +1146,7 @@ function view(dt, now) {
       retailRoom(p.x, p.z, p.y))
   )
     camera.position.y = Math.min(camera.position.y, p.y + 2.161);
-  if (!interior && (schLocation(p.x, p.z, p.y) || lectureLocation(p.x, p.z, p.y) || hageyLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) || tcLocation(p.x, p.z, p.y)))
+  if (!interior && (schLocation(p.x, p.z, p.y) || gradLocation(p.x, p.z, p.y) || lectureLocation(p.x, p.z, p.y) || hageyLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) || tcLocation(p.x, p.z, p.y)))
     camera.position.y = Math.min(camera.position.y, p.y + 2.387);
   if (!interior && engineeringLocation(p.x, p.z, p.y)) {
     const cam = camera.position;
@@ -1369,7 +1370,7 @@ function hud() {
     fedLocation(p.x, p.z) ||
     engineeringLocation(p.x, p.z, p.y) ||
     environmentLocation(p.x, p.z, p.y) ||
-    lectureLocation(p.x, p.z, p.y) || hageyLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) ||
+    gradLocation(p.x, p.z, p.y) || lectureLocation(p.x, p.z, p.y) || hageyLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) ||
     tcLocation(p.x, p.z, p.y) ||
     schLocation(p.x, p.z, p.y) ||
     southLocation(p.x,p.z) ||

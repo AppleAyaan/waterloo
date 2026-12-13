@@ -1,3 +1,4 @@
+import { stairHoles } from "./grad-paths.js";
 import { outline as theatreFloors } from "./hagey-plan.js";
 import { mlBank } from "./quad-ring-grade.js";
 import { villageBank } from "./west-ring-grade.js";
@@ -201,7 +202,11 @@ export function southGround(b, t) {
       bank === bend || bank === villageBank || bank === mlBank
         ? bank.cut
         : besideH(bank.cut, bank === lotH);
-    if (bank === southBank) wrightCut(bank, outline, b, t);
+    if (bank === southBank) {
+      wrightCut(bank, outline, b, t);
+      // Northern edge joins the Graduate House terrain at the old farm walk.
+      outline.splice(1, 0, [128.4, 242], [128.4, 264.11], [176, 264.11], [176, 242]);
+    }
     if (bank === lotH) {
       const floor = theatreFloors[0][1];
       const west = floor.findIndex(([x, z]) => x === -21.34 && z === 419.305);
@@ -216,7 +221,7 @@ export function southGround(b, t) {
     }
     const holes =
       bank === southBank
-        ? [hall, apron, stopCut, tatham, ...eastStairs.cuts]
+        ? [hall, apron, stopCut, tatham, ...stairHoles.map(([ring])=>ring), ...eastStairs.cuts]
         : bank === lotH
           ? westStairs.cuts
           : [];

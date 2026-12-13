@@ -9,6 +9,7 @@ import { couttsDoors } from "./coutts-floor.js";
 import { modernDoors } from "./modern-floor.js";
 import { e2Doors } from "./e2-floor.js";
 import { e3Doors } from "./e3-floor.js";
+import { gradDoors } from "./grad-floor.js";
 import { lectureDoors } from "./lecture-floor.js";
 import { hageyDoors } from "./hagey-floor.js";
 import { cphDoors } from "./cph-floor.js";
@@ -53,6 +54,7 @@ export const openings = [
   ...e3Doors,
   ...schDoors,
   ...tcDoors,
+  ...gradDoors,
   ...lectureDoors,
   ...hageyDoors,
   ...dweDoors,

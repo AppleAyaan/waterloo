@@ -861,6 +861,9 @@ export const outlets = {
       "Village 1",
     ),
   ],
+  GH: [
+    cafe("Graduate House", "315448", "f9e5bd", "Burger", "Graduate House"),
+  ],
   AL: [
     cafe("ASU Tuck Shop", "202b33", "efaa51", "Snacks", "Arts Lecture Hall"),
   ],

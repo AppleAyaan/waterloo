@@ -164,6 +164,19 @@ export async function loadModels(
             o.material.roughness = 0.434;
           }
         }
+        if (code === "GH" && (name === "Graduate • cedar" || name === "Graduate • exposed timber" || name === "Graduate • amber wood" || name === "Graduate • stained oak" || name === "Graduate • bar top")) {
+          const wood = textures.wood.clone();
+          wood.color.copy(o.material.color).multiplyScalar(3.86);
+          wood.normalScale.setScalar(0.129);
+          o.material = wood;
+        }
+        if (code === "GH" && (name === "Graduate • sawn stone" || name === "Graduate • white limewash" || name === "Graduate • red shingle")) {
+          const lime = name === "Graduate • white limewash";
+          const stone = (lime ? textures.pebbled : textures.stone).clone();
+          stone.color.copy(o.material.color).multiplyScalar(lime ? 4.62 : 2.1);
+          stone.normalScale.setScalar(lime ? 0.092 : 0.142);
+          o.material = stone;
+        }
         if (name === "Walnut veneer") {
           o.material = textures.wood.clone();
           o.material.color.setRGB(0.793, 0.715, 0.583);
