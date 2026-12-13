@@ -93,12 +93,12 @@ uniform sampler2D image,depth;
 uniform vec2 sun;
 float rand(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 void main(){
- vec2 step=(sun-st)/40.;
- vec2 uv=st+step*rand(gl_FragCoord.xy);
+ vec2 rayStep=(sun-st)/40.;
+ vec2 uv=st+rayStep*rand(gl_FragCoord.xy);
  vec3 sum=vec3(0.);
  float decay=1.;
  for(int i=0;i<40;i++){
-  uv+=step;
+  uv+=rayStep;
   vec2 c=clamp(uv,0.,1.);
   float z=texture2D(depth,c).r;
   #ifdef USE_REVERSED_DEPTH_BUFFER
