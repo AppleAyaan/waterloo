@@ -86,10 +86,10 @@ function parts() {
     geometry: mergeGeometries(list),
     material: materials[name],
   }));
-  const tyre = new T.CylinderGeometry(radius, radius, 0.3, 14).rotateZ(
+  const tyre = new T.CylinderGeometry(radius, radius, 0.3, 28).rotateZ(
     Math.PI / 2,
   );
-  const hub = new T.CylinderGeometry(0.27, 0.27, 0.32, 8).rotateZ(Math.PI / 2);
+  const hub = new T.CylinderGeometry(0.27, 0.27, 0.32, 18).rotateZ(Math.PI / 2);
   shared = {
     meshes,
     tyre,
