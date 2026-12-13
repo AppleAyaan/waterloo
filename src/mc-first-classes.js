@@ -97,7 +97,11 @@ export function firstClasses(b, walls) {
   room.box(63.621, 1.071, -80.126, 1.094, 1.98, 0.034, 0x918d86);
   walls.rect(63.621, -79.891, 1.211, 0.447);
 
-  for (const d of firstTeachingDoors) {
+  classroomHeads(room, firstTeachingDoors, top, paint);
+}
+
+export function classroomHeads(room, doors, top, paint) {
+  for (const d of doors) {
     const cap = top - 2.266;
     const a = d.angle,
       s = Math.cos(a);

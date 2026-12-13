@@ -1,5 +1,6 @@
+import { secondClasses, secondClassFinishes } from "./mc-second-classes";
 import { installClassrooms } from "./mc-teaching";
-import { corridorTile } from "./mc-office-fronts";
+import { corridorTile, officeCeiling } from "./mc-office-fronts";
 import { loungeChairs } from "./comfy";
 import { firstFloor } from "./math-first";
 import { thirdFloor } from "./math-third";
@@ -63,7 +64,7 @@ function hall(b, walls) {
     b.walls.rect(x, z, w, d);
     b.box(x, 2.625, z, w + 0.04, 0.21, d + 0.04, hardware);
   }
-  function slab(l, r, n, s, y = level) {
+  function slab(l, r, n, s, y = level, holes = []) {
     b.floor(
       [
         [l, n],
@@ -72,8 +73,24 @@ function hall(b, walls) {
         [l, s],
       ],
       y + 0.04,
-      t.tile,
+      corridorTile(),
+      holes,
     );
+    // The classroom corridor grid returns to the head of the tall
+    // office wall on either side of the straight 2076 and 2073 runs.
+    if (holes.length)
+      b.floor(
+        [
+          [l, n],
+          [r, n],
+          [r, s],
+          [l, s],
+        ],
+        head - 0.078,
+        officeCeiling(),
+        [],
+        true,
+      );
     const cap = (a, c, t, d) =>
       b.box((a + c) / 2, head, (t + d) / 2, c - a, 0.135, d - t, 0xeee8d9);
     if (l < 42.31 && r > 46.21 && n < -70.595 && s > -65.637) {
@@ -201,19 +218,18 @@ function hall(b, walls) {
   ])
     label(x, -74.15, Math.PI, n);
   // 2072, 2098, 2076 and 2073 form the east/west and north/south circulation.
-  slab(35.59, 85.39, -141.91, -80.358);
+  slab(35.59, 85.39, -141.91, -80.358, level, secondClassFinishes);
   slab(39.304, 85.39, -80.358, -79.58);
   room(35.59, 38.91, -141.91, -82.464);
   room(35.51, 35.672, -82.463, -80.321);
   downlight(37.593, -81.269);
   room(82.11, 85.39, -141.91, -79.58);
-  room(41.46, 79.54, -141.91, -128.64);
+  secondClasses(b);
   room(41.46, 59.23, -125.46, -106.84);
   room(61.88, 79.54, -125.46, -106.84);
   room(41.46, 43.578, -104.31, -82.493);
-  room(43.578, 59.23, -104.31, -79.58);
-  room(61.88, 79.54, -104.31, -79.58);
-  room(59.23, 61.88, -91.53, -79.58);
+  room(43.578, 47.986, -104.31, -79.58);
+  room(47.986, 79.54, -92.791, -79.58);
   room(59.23, 61.88, -125.46, -115.63);
   // The 2075 open staircase, cantilevered treads, landing and both
   // guards are part of MC.blend. The corridor starts at the inner jamb.
@@ -240,12 +256,6 @@ function hall(b, walls) {
     downlight(x, -127.1);
     downlight(x, -105.584);
   }
-  for (const [x, n] of [
-    [44.32, "2034"],
-    [56.49, "2035"],
-    [71.12, "2038"],
-  ])
-    label(x, -128.64, 0, n);
   for (const [x, n] of [
     [47.63, "2036"],
     [55.13, "2036A"],

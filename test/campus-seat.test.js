@@ -9,7 +9,7 @@ import {
 import { Player, Walls } from "../src/motion.js";
 import { gatheringGrounds } from "../src/gathering.js";
 import { davisSeats } from "../src/davis-seats.js";
-import { firstClasses, roomSeats } from "../src/mc-classrooms.js";
+import { classrooms, roomSeats } from "../src/mc-classrooms.js";
 
 const walls = new Walls();
 gatheringGrounds({ walls, contact() {} }, { trees: [] });
@@ -17,7 +17,7 @@ const still = { x: 0, y: 0 };
 
 test("MC and Davis aisle seats can be used through the campus interaction", () => {
   const p = new Player();
-  const mc = firstClasses.flatMap(roomSeats).filter((s) => s.approach);
+  const mc = classrooms.flatMap(roomSeats).filter((s) => s.approach);
   assert.ok(mc.length && davisSeats.length);
   for (const seat of [...mc, ...davisSeats]) {
     const [x, z, y] = seat.approach;

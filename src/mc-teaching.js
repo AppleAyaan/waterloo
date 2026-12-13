@@ -18,8 +18,8 @@ moulded.userData.furnitureLod = chairShell.userData.furnitureLod
   .translate(0, -0.432, 0);
 const shellFinish = new MeshStandardMaterial({ roughness: 0.325 });
 
-function looseTable(b, x, z, w) {
-  b.box(x, 0.729, z, w - 0.016, 0.039, 0.593, 0x585658);
+function looseTable(b, x, z, w, finish) {
+  b.box(x, 0.729, z, w - 0.016, 0.039, 0.593, finish);
   b.box(x, 0.664, z, w - 0.094, 0.09, 0.447, steel);
   for (const side of [-1, 1]) {
     const u = x + side * (w / 2 - 0.081);
@@ -49,8 +49,18 @@ function seating(b, r) {
       w = d - a;
     for (const z of r.rows) {
       if (r.loose) {
-        for (let i = 0; i < n; i += 2)
-          looseTable(b, a + ((i + 1) * w) / n, z, (2 * w) / n);
+        // A five-seat run in the centre is two doubles and a single,
+        // with the narrow table against the outer aisle.
+        for (let i = 0; i < n; i += 2) {
+          const places = Math.min(n - i, 2);
+          looseTable(
+            b,
+            a + ((i + places / 2) * w) / n,
+            z,
+            (places * w) / n,
+            r.number === "1056" ? 0x585658 : 0xc9c2aa,
+          );
+        }
       } else fixedTable(b, a, d, z, n);
     }
     // These continuous banks are too narrow to walk between. The cross
@@ -127,6 +137,74 @@ function slate(lesson) {
       }
       g.font = "italic 20px Georgia";
       g.fillStyle = "#e1e1d6bc";
+      if (lesson === "basis") {
+        g.fillText("T (v + w) = T (v) + T (w)", 51, 45);
+        g.fillText("T (cv) = cT (v)", 51, 89);
+        g.fillText("B = { (1, 2), (3, 1) }", 51, 139);
+        g.strokeStyle = "#d1d3cf9f";
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.moveTo(392, 137);
+        g.lineTo(723, 137);
+        g.moveTo(453, 158);
+        g.lineTo(453, 14);
+        g.stroke();
+        g.strokeStyle = "#f5d370d3";
+        for (const [x, y] of [
+          [491, 61],
+          [567, 99],
+        ]) {
+          const a = Math.atan2(y - 137, x - 453);
+          g.beginPath();
+          g.moveTo(453, 137);
+          g.lineTo(x, y);
+          for (const side of [-0.39, 0.39]) {
+            g.moveTo(x, y);
+            g.lineTo(x - 11 * Math.cos(a + side), y - 11 * Math.sin(a + side));
+          }
+          g.stroke();
+        }
+        g.setLineDash([4, 5]);
+        g.beginPath();
+        g.moveTo(491, 61);
+        g.lineTo(605, 23);
+        g.lineTo(567, 99);
+        g.stroke();
+        g.fillText("v + w", 620, 35);
+        return;
+      }
+      if (lesson === "flows") {
+        g.font = "italic 22px Georgia";
+        g.fillText("User flow", 44, 49);
+        g.fillText("Where does a new", 43, 101);
+        g.fillText("student start?", 45, 135);
+        g.font = "18px Georgia";
+        g.strokeStyle = "#d1d3cfa2";
+        g.textAlign = "center";
+        g.lineWidth = 1.8;
+        for (const [name, x, y] of [
+          ["Browse", 316, 92],
+          ["Filter", 471, 50],
+          ["Search", 471, 134],
+          ["Details", 635, 92],
+        ]) {
+          g.strokeRect(x - 56, y - 22, 112, 44);
+          g.fillText(name, x, y + 6);
+        }
+        for (const y of [50, 134]) {
+          g.beginPath();
+          g.moveTo(372, 92);
+          g.lineTo(394, 92);
+          g.lineTo(394, y);
+          g.lineTo(415, y);
+          g.moveTo(527, y);
+          g.lineTo(552, y);
+          g.lineTo(552, 92);
+          g.lineTo(579, 92);
+          g.stroke();
+        }
+        return;
+      }
       if (lesson === "heap") {
         // The room is used for data structures. This worked example
         // and the calculus sketch in 1056 are original board dressing.
@@ -239,7 +317,7 @@ function screen(b, x, w, drop) {
 
 // The metal console has a recessed equipment cabinet, a preview monitor
 // tilted toward the instructor and a separate folding document camera.
-function consoleDesk(b, x, z) {
+function consoleDesk(b, x, z, camera = true) {
   b.walls.rect(x, z, 1.717, 0.643, false);
   b.box(x, 0.056, z, 1.483, 0.112, 0.528, steel);
   b.box(x, 0.538, z, 1.574, 0.891, 0.583, 0x777771);
@@ -251,6 +329,8 @@ function consoleDesk(b, x, z) {
   b.box(x - 0.375, 1.202, z - 0.067, 0.066, 0.342, 0.039, steel);
   b.box(x - 0.375, 1.329, z - 0.075, 0.582, 0.353, 0.052, ink, 0, 0.186);
   b.box(x - 0.375, 1.335, z - 0.103, 0.545, 0.302, 0.009, 0x2c3941, 0, 0.186);
+  b.contact(x, z, 2.388, 1.234, 0.021);
+  if (!camera) return;
   b.box(x + 0.412, 1.059, z - 0.016, 0.46, 0.075, 0.329, offwhite);
   b.box(x + 0.612, 1.255, z + 0.104, 0.056, 0.39, 0.058, offwhite);
   b.box(
@@ -266,7 +346,6 @@ function consoleDesk(b, x, z) {
     0.087,
   );
   b.box(x + 0.401, 1.417, z + 0.034, 0.048, 0.048, 0.051, ink);
-  b.contact(x, z, 2.388, 1.234, 0.021);
 }
 
 function teachingEnd(b, r) {
@@ -275,7 +354,7 @@ function teachingEnd(b, r) {
     board(b, 2.996, 4.211);
     screen(b, 3.126, 3.178, 1.856);
     consoleDesk(b, -2.812, 1.079);
-  } else {
+  } else if (r.number === "1085") {
     board(b, -4.871, 4.857);
     board(b, 0, 4.86, "heap");
     board(b, 4.871, 4.857);
@@ -287,6 +366,35 @@ function teachingEnd(b, r) {
     for (const x of [-2.407, -1.031])
       b.box(x, 0.364, 1.314, 0.067, 0.728, 0.579, steel);
     b.walls.rect(-1.719, 1.327, 1.528, 0.704, false);
+  } else if (r.number === "2017") {
+    // The three board widths follow the unequal openings between piers
+    // at the front of 2017. The neighboring room reverses this sequence.
+    board(b, -6.387, 1.958);
+    board(b, -1.627, 5.163, "flows");
+    board(b, 4.588, 5.217);
+    screen(b, 4.316, 3.47, 1.885);
+    consoleDesk(b, -0.401, 1.304, r.camera);
+  } else if (r.number === "2054") {
+    board(b, -4.741, 5.079);
+    board(b, 1.602, 5.261, "heap");
+    board(b, 6.492, 2.448);
+    screen(b, -4.632, 3.48, 0);
+    consoleDesk(b, 0.194, 1.329, r.camera);
+  } else if (r.number === "2034") {
+    board(b, -2.25, 5.418, "basis");
+    board(b, 2.838, 4.731);
+    screen(b, 2.741, 3.55, 0);
+    consoleDesk(b, -2.765, 1.4, r.camera);
+  } else if (r.number === "2035") {
+    board(b, -2.727, 4.765);
+    board(b, 2.409, 5.462, "flows");
+    screen(b, -2.785, 3.612, 1.974);
+    consoleDesk(b, 2.847, 1.361, r.camera);
+  } else if (r.number === "2038") {
+    board(b, -2.541, 5.28, "calculus");
+    board(b, 2.658, 5.079);
+    screen(b, 2.721, 3.384, 0.959);
+    consoleDesk(b, -2.787, 1.463, r.camera);
   }
 }
 
@@ -320,16 +428,25 @@ function ceiling(b, r) {
   // Felt absorbers, interrupted by the columns and high wall speakers.
   for (const side of [-1, 1]) {
     const x = (edge - 0.044) * side;
-    const panels = r.loose
-      ? [2.26, 4.631, 7, 9.215]
-      : [1.815, 4.212, 6.61, 9.007];
+    const panels =
+      r.number === "2034"
+        ? side === -1
+          ? [2.26, 4.201, 8.055, 10.412]
+          : [2.877, 5.112, 9.415, 11.397]
+        : r.number === "2035" || r.number === "2038"
+          ? side === -1
+            ? [2.771, 4.71, 7.745, 9.624]
+            : [2.26, 4.201, 8.055, 10.412]
+          : r.loose
+            ? [2.26, 4.631, 7, 9.215]
+            : [1.815, 4.212, 6.61, 9.007];
     for (const z of panels) {
       b.box(x, 2.019, z, 0.076, 1.139, 1.782, 0xa8a499);
     }
     b.box(
       x - 0.104 * side,
       2.577,
-      0.934,
+      r.number.startsWith("203") ? 1.731 : 0.934,
       0.282,
       0.342,
       0.218,
