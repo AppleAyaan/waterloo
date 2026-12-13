@@ -1,3 +1,6 @@
+import { lectureApron, quadY } from "./quad-floor.js";
+import { outline as lecture } from "./lecture-plan.js";
+import { sections } from "./south-stations.js";
 import { columns, rows } from "./arts-stations.js";
 import { outline } from "./hagey-plan.js";
 import { southGrade } from "./south-grade.js";
@@ -21,20 +24,25 @@ const surface = surveySurface(
 );
 
 export const artsCuts = [
-  [[20, 310.17], null, [77.64, 350]],
+  [[20, 270.63], null, [77.64, 350]],
+  [[57.89, 242], null, [77.64, 270.63]],
   [[-26, 350], null, [77.64, 400.36]],
   [[-26, 400.36], null, [-9.37, 446.34]],
 ];
 
 export function artsGrade(x, z) {
-  if (z < 310.17 || z > 446.34 || x < -26 || x > 77.64) return;
+  if (z < 242 || z > 446.34 || x < -26 || x > 77.64) return;
+  if (z < 270.63)
+    return rise.height(x, z) ?? (z >= 264.618 ? quadY(x, z) : undefined);
+  if (z < 310.17) return court.height(x, z);
   if ((z < 350 && x < 20) || (z > 400.36 && x > -9.37)) return;
   return surface.height(x, z);
 }
 
 // One continuous opening in the campus lawn. Following the edge of
 // Environment 1 prevents a shared hole edge through the basement stair.
-export function joinArts(ring, environment) {
+export function joinArts(ring, environment, quad) {
+  const south = quad.findIndex(([x, z]) => x === 12 && z === 270.63);
   const at = environment.findIndex(([x, z]) => x === -26 && z === 364.65);
   const end = environment.findIndex(([x, z]) => x === 20 && z === 277);
   return ring.flatMap(([x, z]) => {
@@ -43,8 +51,10 @@ export function joinArts(ring, environment) {
         [-26, 446.34],
         ...environment.slice(at),
         ...environment.slice(0, end + 1),
-        [20, 310.17],
-        [77.64, 310.17],
+        [20, 270.63],
+        ...quad.slice(south),
+        ...quad.slice(0, south - 1),
+        [57.89, 242],
       ];
     if (z === 400.36 && (x === -9.37 || x === 77.64)) return [];
     return [[x, z]];
@@ -257,7 +267,10 @@ export function artsGround(b, t, data) {
       .between(y - 0.49, y + 0.581)
       .add([60.614, z], [63.062, z], 0.947, false);
   }
-  data.trees = data.trees.filter(([x, z]) => artsGrade(x, z) === undefined);
+  drawLectureCourt(b, t);
+  data.trees = data.trees.filter(
+    ([x, z]) => z < 270.63 || artsGrade(x, z) === undefined,
+  );
   for (const [x, z, size, angle] of [
     [29.789, 330.622, 6.13, 0.46],
     [29.873, 338.618, 6.44, 0.15],
@@ -269,4 +282,98 @@ export function artsGround(b, t, data) {
     [-13.431, 432.732, 5.376, 0.343],
   ])
     data.trees.push([x, z, 1, size / 10, angle]);
+}
+
+// The quad has a low west court, a stepped centre and a high promenade.
+// Use the same outer edge for both the apron mesh and the walking surface.
+const eastRows = sections.map(([z]) => z).filter((z) => z >= 242 && z < 310.17);
+const rise = surveySurface(
+  [57.89, 63.02, 68.477, 73.462, 77.64],
+  [...eastRows.filter((z) => z < 270.63), 264.618, 270.63]
+    .sort((a, b) => a - b)
+    .map((z) => {
+      const edge = southGrade(77.64, z),
+        h = quadY(57.89, z);
+      return [
+        z,
+        h,
+        h * 0.84 + edge * 0.16,
+        h * 0.46 + edge * 0.54,
+        h * 0.123 + edge * 0.877,
+        edge,
+      ];
+    }),
+);
+const stations = [
+  ...new Set([
+    ...columns.filter((x) => x >= 20),
+    30.82,
+    31.685,
+    33.209,
+    46.313,
+    48.656,
+    53.528,
+    57.89,
+    63.02,
+    68.477,
+    73.462,
+  ]),
+].sort((a, b) => a - b);
+const court = surveySurface(
+  stations,
+  [
+    270.63,
+    ...eastRows.filter((z) => z > 270.63),
+    273.187,
+    283.594,
+    297.507,
+    307.914,
+    308.868,
+    310.17,
+  ]
+    .sort((a, b) => a - b)
+    .map((z) => [
+      z,
+      ...stations.map((x) => {
+        if (z === 310.17) return surface.height(x, z);
+        if (x === 77.64) return southGrade(x, z);
+        if (z === 270.63)
+          return x <= 57.89 ? lectureApron(x) : rise.height(x, z);
+        if (x === 20) return 0;
+        if (x < 25) return z < 298 ? 0.417 : 0.452;
+        if (x < 30) return z < 282 ? 0.461 : 0.535;
+        if (x < 35) return z < 282 ? 0.698 : z < 299 ? 0.772 : 0.838;
+        if (x < 46) return 0.816 + 0.061 * (x - 35);
+        if (x <= 56.04) return 1.639;
+        if (x <= 62) return 1.748;
+        return z < 286 ? 1.856 : 1.806;
+      }),
+    ]),
+);
+function drawLectureCourt(b, t) {
+  rise.draw(b, rise.cut, t.path);
+  court.draw(b, court.cut, t.grass, [lecture[1][1]], -0.018);
+  function walk(x, z, u, v, finish = t.path) {
+    court.draw(
+      b,
+      [
+        [x, z],
+        [u, z],
+        [u, v],
+        [x, v],
+      ],
+      finish,
+      [],
+      0.018,
+    );
+  }
+  walk(21.937, 270.63, 25.168, 310.17, t.pavers);
+  walk(25.168, 286.823, 33.209, 294.216);
+  walk(30.882, 283.594, 33.209, 286.823);
+  walk(30.882, 294.216, 33.209, 297.507);
+  walk(47.322, 270.63, 54.017, 272.233);
+  walk(48.656, 272.233, 53.528, 273.187);
+  walk(48.656, 307.914, 53.528, 308.868);
+  walk(47.322, 308.868, 54.017, 310.17);
+  walk(74.799, 270.63, 77.64, 310.17);
 }

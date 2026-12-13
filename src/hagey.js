@@ -5,9 +5,6 @@ import { roomPlates } from "./room-plates.js";
 
 export function hagey(b) {
   hageyWalls(b.walls);
-  // Temporary return at the south limit of the AL basement sheet.
-  b.box(48.954, -0.321, 310.213, 3.235, 2.773, 0.069, 0xbe5d36);
-  b.walls.between(-2.274, 0.734).add([47.336, 310.17], [50.571, 310.17], 0.072);
   const [store] = outlets.HH;
   b.actions.push({
     building: "HH",

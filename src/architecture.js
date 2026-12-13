@@ -11,6 +11,7 @@ import { environmentThree } from "./environment-three.js";
 import { courtOutline } from "./court-floor.js";
 import { coutts } from "./coutts.js";
 import { engineeringTwo } from "./e2.js";
+import { artsLecture } from "./arts-lecture.js";
 import { hagey } from "./hagey.js";
 import { needlesHall } from "./needles.js";
 import { southRing } from "./south-ring.js";
@@ -285,6 +286,10 @@ export function architecture(b, data) {
     }
     if (code === "E2") {
       engineeringTwo(b);
+      continue;
+    }
+    if (code === "AL") {
+      artsLecture(b);
       continue;
     }
     if (code === "HH") {

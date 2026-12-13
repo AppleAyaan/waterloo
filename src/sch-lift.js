@@ -1,4 +1,5 @@
 import { Build, textures } from "./build.js";
+import { lectureLevels } from "./lecture-floor.js";
 import { hageyLevels } from "./hagey-floor.js";
 import { cphLevels } from "./cph-floor.js";
 import { dweLevels } from "./dwe-floor.js";
@@ -80,6 +81,17 @@ export function installSouthLift(world) {
     z: 307.507,
     levels: schLevels,
     names: ["B1 · Arts tunnel", "1 · W Store", "2 · South Side Marketplace"],
+  });
+}
+
+export function installLectureLift(world) {
+  return installLift(world, {
+    title: "Arts Lecture Hall",
+    label: "AL lift · Lobby",
+    x: 45.137,
+    z: 292.792,
+    levels: lectureLevels,
+    names: ["B1 · Lower lecture rows and tunnels", "1 · ASU Tuck Shop", "2 · AL 208–211"],
   });
 }
 

@@ -19,7 +19,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | STJ | St. Jerome's University | Pending |  |
 | UC | University Club | Pending |  |
 | STJ | St. Jerome's University | Pending |  |
-| AL | Arts Lecture Hall | Pending |  |
+| AL | Arts Lecture Hall | [Blender](AL.blend) | [Common areas](https://uwaterloo.ca/arts-computing/facilities-and-labs/common-areas) · [Arts Student Union](https://uwaterloo.ca/arts-student-union/about) |
 | NH | Ira G. Needles Hall | Pending |  |
 | ML | Modern Languages | Pending |  |
 | HH | J. G. Hagey Hall of the Humanities | [Blender](HH.blend) | [Arts Hub](https://uwaterloo.ca/arts/news/story-hub) · [Theatre](https://uwaterloo.ca/theatres/humanities-theatre-technical-specifications) |

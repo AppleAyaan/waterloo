@@ -50,6 +50,7 @@ export const models = {
   MarketRow: [531, 47],
   MollyBlooms: [583, 46],
   CPH: [335, 176],
+  AL: [53, 290],
   HH: [24, 378],
   DWE: [272, 260],
   ION: [316.6, -120.01],

@@ -58,6 +58,10 @@ function profile(z) {
   const u = t(z, left[0], right[0]);
   return left.map((a, i) => a + (right[i] - a) * u);
 }
+// The upper apron runs flush with the north vestibule of Arts Lecture.
+export function lectureApron(x) {
+  return 1.639 * t(x, 30.82, 46.313);
+}
 export function quadY(x, z) {
   if (x < 12 || x > 57.89 || z < 216 || z > 270.63) return;
   let level = pit;
@@ -70,7 +74,8 @@ export function quadY(x, z) {
     const [, a, b, c, w] = profile(z);
     const n =
       3 * (t(x, a, a + 3 * w) + t(x, b, b + 3 * w) + t(x, c, c + 3 * w));
-    level = tread(n) * (1 - t(z, 264.618, 270.63));
+    const end = t(z, 264.618, 270.63);
+    level = tread(n) * (1 - end) + lectureApron(x) * end;
   }
   return level * t(x, 12, 21.5);
 }
