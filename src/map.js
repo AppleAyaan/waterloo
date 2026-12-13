@@ -1,5 +1,7 @@
+import "./atlas.css";
 import { parkChart } from "./waterloo-park.js";
-import { inWaterlooPark } from "./park-grade.js";
+import { parkStops } from "./map-view.js";
+import { openAtlas, atlasLabels } from "./large-map.js";
 import { lotB } from "./lot-b.js";
 import { point, length as islandLength } from "./island.js";
 import { parkPoint, parkLength } from "./ion-park.js";
@@ -8,9 +10,21 @@ import { outlets } from "./directory";
 import { byId, places, scooters, distance } from "./places";
 import { width } from "./grounds";
 import { tileSize } from "./city-plan.js";
-export function maps(data, player, go, close, notify, peers, actions, preview, tracks, city) {
+export function maps(
+  data,
+  player,
+  go,
+  close,
+  notify,
+  peers,
+  actions,
+  preview,
+  tracks,
+  city,
+) {
   const directory = [
     ...places,
+    ...parkStops,
     ...[...places, byId.SLCB].flatMap((host) =>
       (outlets[host.id] || []).map((store, counter) => ({
         ...host,
@@ -67,7 +81,7 @@ export function maps(data, player, go, close, notify, peers, actions, preview, t
   const radar = document.querySelector("#radar").getContext("2d");
   let target = null,
     selected;
-  function draw(g, x, z, scale, angle, mini, interior) {
+  function draw(g, x, z, scale, angle, mini, interior, atlas) {
     const { width: w, height: h } = g.canvas;
     g.clearRect(0, 0, w, h);
     g.save();
@@ -75,12 +89,31 @@ export function maps(data, player, go, close, notify, peers, actions, preview, t
     g.rotate(angle);
     g.scale(scale, scale);
     g.translate(-x, -z);
-    for (const tile of city?.tiles.values() ?? [])
-      if (tile.chart)
-        g.drawImage(tile.chart, ...tile.origin, tileSize, tileSize);
+    if (atlas) atlas.drawTiles(g, atlas.view);
+    else
+      for (const tile of city?.tiles.values() ?? [])
+        if (tile.chart)
+          g.drawImage(tile.chart, ...tile.origin, tileSize, tileSize);
     g.drawImage(cache, -900, -900, 1800, 1800);
     drawPark(g);
+    if (atlas) {
+      atlasLabels(
+        g,
+        atlas,
+        directory,
+        selected,
+        target,
+        player,
+        peers,
+        byId,
+        interior || player,
+      );
+      g.restore();
+      return;
+    }
+    const radius = Math.hypot(w, h) / (2 * scale) + 25;
     function marker(p, label, color, size) {
+      if (Math.abs(p.x - x) > radius || Math.abs(p.z - z) > radius) return;
       g.save();
       g.translate(p.x, p.z);
       g.rotate(-angle);
@@ -99,12 +132,13 @@ export function maps(data, player, go, close, notify, peers, actions, preview, t
       if ((!p.store && !p.host) || p === selected || p === target)
         marker(
           p,
-          p.id,
-          p === target || (!mini && p === selected) ? "#ffd137" : "#fff",
+          p.id.length > 7 ? "◆" : p.id,
+          p === target ? "#ffd137" : "#fff",
           mini ? 23 : 24,
         );
     for (const s of scooters)
       if (s !== player.board) marker(s, "●", "#a6ed45", mini ? 22 : 16);
+    if (target?.pin) marker(target, "◆", "#ffd137", 24);
     for (const friend of peers.values()) {
       const point = friend.zone === "world" ? friend : byId[friend.zone];
       if (point)
@@ -180,7 +214,7 @@ export function maps(data, player, go, close, notify, peers, actions, preview, t
       el.textContent =
         "↑↗→↘↓↙←↖"[(Math.round((angle * 4) / Math.PI) + 8000) % 8] +
         "   " +
-        target.id +
+        (target.id.length > 7 ? target.name : target.id) +
         "   " +
         Math.round(distance(target, player)) +
         " m" +
@@ -192,77 +226,27 @@ export function maps(data, player, go, close, notify, peers, actions, preview, t
     }
   }
   function open(panel, interior) {
-    panel.className = "map";
-    panel.insertAdjacentHTML(
-      "beforeend",
-      '<h2>Campus map</h2><input id="searchMap" type="search" placeholder="Find a building or shop" aria-label="Find a building or shop"><div class="atlas"><canvas id="large" width="1340" height="1200"></canvas><div id="list"></div></div><footer><button id="pin"></button><button id="travel" class="gold">Fast travel</button></footer>',
-    );
-    const c = panel.querySelector("canvas"),
-      list = panel.querySelector("#list"),
-      pin = panel.querySelector("#pin");
-    const campus = { x: 40, z: -12, scale: 0.934 };
-    const park = { x: 522, z: 796, scale: 0.951 };
-    let atlas = campus;
-    function select(p, request = true) {
-      selected = p;
-      atlas = p.id === "WP" || p.id === "SL" ? park : campus;
-      if (request) preview?.(p);
-      draw(c.getContext("2d"), atlas.x, atlas.z, atlas.scale, 0, false, interior);
-      Array.from(list.children).forEach((el, i) =>
-        el.classList.toggle("selected", directory[i] === p),
-      );
-      pin.textContent =
-        target === p ? "Clear waypoint" : "Set waypoint at " + p.id;
-    }
-    for (const p of directory) {
-      const el = document.createElement("button");
-      el.innerHTML = p.name + "<b>" + (p.store ? "Plaza" : p.id) + "</b>";
-      el.onclick = () => select(p);
-      list.append(el);
-    }
-    const search = panel.querySelector("#searchMap");
-    search.oninput = () => {
-      const q = search.value.toLowerCase().trim();
-      let first;
-      Array.from(list.children).forEach((el, i) => {
-        const item = directory[i];
-        const terms = (
-          item.name +
-          " " +
-          item.id +
-          " " +
-          (item.host?.name || "")
-        ).toLowerCase();
-        el.hidden = !q.split(/\s+/).every((word) => terms.includes(word));
-        if (!el.hidden) first ??= item;
-      });
-      list.scrollTop = 0;
-      pin.disabled = panel.querySelector("#travel").disabled = !first;
-      if (first) select(first);
-    };
-    select(target || (inWaterlooPark(player.x, player.z) ? byId.WP : places[0]), false);
-    c.onclick = (e) => {
-      const r = c.getBoundingClientRect(),
-        pos = {
-          x: atlas.x + ((e.clientX - r.left) / r.width - 0.5) * c.width / atlas.scale,
-          z: atlas.z + ((e.clientY - r.top) / r.height - 0.5) * c.height / atlas.scale,
-        };
-      search.value = "";
-      search.oninput();
-      select(
-        places.reduce((a, b) => (distance(pos, a) < distance(pos, b) ? a : b)),
-      );
-      list.querySelector(".selected").scrollIntoView({ block: "nearest" });
-    };
-    pin.onclick = () => {
-      target = target === selected ? null : selected;
-      close();
-    };
-    panel.querySelector("#travel").onclick = () => {
-      target = null;
-      go(selected);
-      close();
-    };
+    openAtlas(panel, {
+      draw,
+      directory,
+      player,
+      interior,
+      target,
+      city,
+      select(p, request) {
+        selected = p;
+        if (request) preview?.(p);
+      },
+      pin(p) {
+        target = target === p ? null : p;
+        close();
+      },
+      travel(p) {
+        target = null;
+        go(p);
+        close();
+      },
+    });
   }
   return { tick, open };
 }

@@ -1,0 +1,154 @@
+import { cityExtent } from "./city-extent.js";
+
+// Trail-side arrivals and the point to look at. These are outdoor
+// destinations, with no door or interior to add to the proximity menu.
+// prettier-ignore
+export const parkStops = [
+  ["EBY","Eby Farm playground",752.7,885.6,752,876],
+  ["VIC","Victorian Gardens",968.9,951.5,970,927],
+  ["TEN","Waterloo Tennis Club",852,652,851.7,648],
+  ["STA","University Stadium",892.6,528.2,893,536],
+  ["SK8","Waterloo Park skatepark",514.9,943,495,941],
+  ["D1","West baseball diamonds",433.3,891,427.6,875.1],
+  ["D3","East baseball diamonds",703,703,695,688.8],
+  ["HT","Hilltop Pavilion",267.9,873,253,850],
+  ["PI","Perimeter Institute",896.9,1206.4,899,1174],
+  ["CRI","Cricket field",927.3,733.5,993,775],
+  ["SH","Waterloo Park schoolhouse",834.9,917.1,832,898],
+  ["WPF","Waterloo Park west fields",136,738,98,738],
+  ["BKT","Basketball courts",532,905.8,545,896],
+  ["FARM","Eby Farmhouse",875,856.7,883,841],
+  ["MILL","Grist Mill",979,1151,992,1158],
+  ["GAZ","West gazebo",175,879,164,876],
+  ["SPL","Splash pad",500,922.8,495,910],
+].map(([id, name, x, z, u, v]) => ({
+  id, name, x, z, angle: Math.atan2(x-u, z-v), parkStop: true,
+}));
+
+// A frame has a centre and the width and height to fit, in metres.
+// The overview links the Waterloo Park and campus approaches without
+// forcing the map back to one of two fixed screen positions.
+export const districts = {
+  Campus: [48, -28, 1210, 1170],
+  Plaza: [529, 103, 410, 313],
+  Park: [572, 867, 1180, 908],
+  Area: [231, 306, 2150, 2140],
+};
+
+export function mapView(width, height) {
+  const view = { width, height, x: 0, z: 0, scale: 1 };
+  const [l, n, r, s] = cityExtent;
+  const bound = (v, a, b) => Math.max(a, Math.min(v, b));
+  function limit() {
+    const dx = Math.min(width / (2 * view.scale), (r - l) / 2);
+    const dz = Math.min(height / (2 * view.scale), (s - n) / 2);
+    view.x = bound(view.x, l + dx, r - dx);
+    view.z = bound(view.z, n + dz, s - dz);
+  }
+  function fit(x, z, w, h) {
+    view.x = x;
+    view.z = z;
+    view.scale = Math.min(width / w, height / h);
+    limit();
+  }
+  function at(u, v) {
+    return {
+      x: view.x + (u - width / 2) / view.scale,
+      z: view.z + (v - height / 2) / view.scale,
+    };
+  }
+  function move(point, u, v, scale = view.scale) {
+    view.scale = bound(
+      scale,
+      Math.min(width / (r - l), height / (s - n)),
+      Math.min(width, height) / 56,
+    );
+    view.x = point.x - (u - width / 2) / view.scale;
+    view.z = point.z - (v - height / 2) / view.scale;
+    limit();
+  }
+  function zoom(k, u = width / 2, v = height / 2) {
+    move(at(u, v), u, v, view.scale * k);
+  }
+  return Object.assign(view, { fit, at, move, zoom });
+}
+
+// Pointer positions are CSS pixels. Hold the same map point under the
+// cursor on a wheel zoom, or under the midpoint on a two-finger zoom.
+export function mapGestures(canvas, view, refresh, pick) {
+  const fingers = new Map();
+  const local = (e) => {
+    const box = canvas.getBoundingClientRect();
+    return [e.clientX - box.left, e.clientY - box.top];
+  };
+  const span = () => {
+    const [a, b] = fingers.values();
+    return b
+      ? [
+          (a[0] + b[0]) / 2,
+          (a[1] + b[1]) / 2,
+          Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])),
+        ]
+      : [...a, 1];
+  };
+  let from, point, initial, drag;
+  function anchor() {
+    from = span();
+    point = view.at(...from);
+    initial = view.scale;
+  }
+  canvas.onpointerdown = (e) => {
+    if (e.button !== 0 || fingers.size >= 2) return;
+    canvas.setPointerCapture(e.pointerId);
+    fingers.set(e.pointerId, local(e));
+    drag = fingers.size > 1;
+    anchor();
+  };
+  canvas.onpointermove = (e) => {
+    if (!fingers.has(e.pointerId)) return;
+    fingers.set(e.pointerId, local(e));
+    const [u, v, d] = span();
+    if (!drag && Math.hypot(u - from[0], v - from[1]) < 5) return;
+    drag = true;
+    view.move(point, u, v, (initial * d) / from[2]);
+    refresh();
+  };
+  canvas.onpointerup =
+    canvas.onpointercancel =
+    canvas.onlostpointercapture =
+      (e) => {
+        if (!fingers.delete(e.pointerId)) return;
+        if (fingers.size) anchor();
+        else if (!drag && e.type === "pointerup") pick(...local(e));
+      };
+  canvas.onwheel = (e) => {
+    e.preventDefault();
+    const delta =
+      e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? view.height : 1);
+    view.zoom(
+      Math.exp(-Math.max(-0.6, Math.min(0.6, delta * 0.0028))),
+      ...local(e),
+    );
+    refresh();
+  };
+  canvas.onkeydown = (e) => {
+    const arrows = {
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+    };
+    if (arrows[e.key]) {
+      const [x, z] = arrows[e.key];
+      view.move(
+        view,
+        view.width * (0.5 - 0.16 * x),
+        view.height * (0.5 - 0.16 * z),
+      );
+    } else if (e.key === "+" || e.key === "=") view.zoom(1.6);
+    else if (e.key === "-") view.zoom(1 / 1.6);
+    else return;
+    e.preventDefault();
+    refresh();
+  };
+}

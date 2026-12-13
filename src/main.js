@@ -919,7 +919,7 @@ function controls() {
   addEventListener("keydown", (e) => {
     if (e.repeat || choosing) return;
     if (panel.open) {
-      if (e.code === "KeyM") close();
+      if (e.code === "KeyM" && e.target.tagName !== "INPUT") close();
       return;
     }
     keys.add(e.code);

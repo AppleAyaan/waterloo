@@ -521,7 +521,7 @@ export function city(scene, walls, { mobile = false } = {}) {
   let known = null,
     version = "",
     last = null;
-  fetch(asset("/city/index.json"))
+  const ready = fetch(asset("/city/index.json"))
     .then((r) => r.json())
     .then((index) => {
       version = index.v;
@@ -598,5 +598,16 @@ export function city(scene, walls, { mobile = false } = {}) {
       if (gap(i, j) > reach.drop * scale) drop(tile);
     }
   }
-  return { root, update, tiles };
+  // The map can look across town without creating distant meshes, trees,
+  // and collision bodies. Keep the 3D stream centred on the player.
+  async function chartAt(key) {
+    await ready;
+    if (!known.has(key)) return;
+    const tile = tiles.get(key);
+    if (tile?.chart) return tile.chart;
+    const raw = await (await fetch(`/city/t/${key}.json?v=${version}`)).json();
+    const origin = key.split("_").map((n) => +n * tileSize);
+    return chart(parkTile(key, raw), origin, mobile ? 256 : 512);
+  }
+  return { root, update, tiles, chartAt };
 }

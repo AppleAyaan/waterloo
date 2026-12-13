@@ -321,6 +321,8 @@ export function firstArrival(direction = Math.random(), area = Math.random()) {
 }
 
 export function arrival(place, exit = false) {
+  if (place.parkStop)
+    return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.13 };
   // Approach Biology 1 through the northern cross-hall. Its east
   // vestibule faces the unfinished connection to Earth Sciences.
   if (place.id === "B1")
