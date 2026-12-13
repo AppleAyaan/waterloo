@@ -3,6 +3,37 @@ import { parkGrade } from "./park-grade.js";
 // Reuse the photographed campus ground cover on the lake. The rill pots
 // rise with the three stairs, so roots there use the cedar rim height.
 export function lakeBeds(set, reed, sedge, flowers, brush) {
+  // The Seagram entrance has three clipped beds between the sign
+  // and the field house. The shrubs sit behind the low granite kerb.
+  const island = ([u, v, a, size]) => [
+    978.935 + 0.982862 * u + 0.18434 * v,
+    444.55 - 0.18434 * u + 0.982862 * v,
+    a,
+    size,
+    0.117,
+  ];
+  // prettier-ignore
+  set(brush, 2.69, [
+    [.04,2.02,.21,.94],[-.29,4.24,-.97,.92],[.28,7.43,1.04,.93],
+    [-.22,9.39,.47,1.04],[.39,11.61,-.18,1.06],[-.31,13.93,2.21,.98],
+    [.24,16.71,.44,.92],[.13,18.58,-1.01,1.1],[-.16,20.65,1.77,1.09],
+    [.18,22.43,-.68,.81],
+  ].map(island), 84);
+  // prettier-ignore
+  set(flowers, 1.61, [
+    [.56,.68,.84,.92],[-.48,1.16,-.48,1.08],[-.51,5.75,1.2,.93],
+    [.64,5.37,-2.88,.91],[.21,14.79,.81,1],[-.51,15.51,-1.18,.98],
+    [.65,21.47,.41,1.02],[-.48,22.77,.45,1.16],[.19,23.78,-1.2,.92],
+  ].map(island), 72, [1.51,1.27,1.07]);
+  // prettier-ignore
+  set(sedge, 1.82, [
+    [968.13,488.46,.12,.91],[969.58,488.57,-1.17,.89],
+    [971.06,488.41,1.64,1.05],[973.1,488.62,2.17,.91],
+    [974.49,488.44,-.27,.95],[975.76,488.32,.91,.99],
+    [977.17,488.28,-1.22,1.06],[978.52,488.47,.21,.91],
+    [979.93,488.46,.82,1.02],[981.18,488.35,.14,.97],
+    [982.52,488.33,.61,1.11],[983.8,488.28,-.97,.96],
+  ], 68);
   const grass = [],
     beds = [];
   const t = Math.atan2(4.75, 36.8),

@@ -1,4 +1,5 @@
 import { parkArea, parkBoundary, inWaterlooPark } from "./park-grade.js";
+import { trimTile } from "./city-overlap.js";
 import { tileSize } from "./city-plan.js";
 
 // The apron has a second row of blocks beyond the park. Keep the
@@ -7,6 +8,28 @@ import { tileSize } from "./city-plan.js";
 export function parkTile(key, data) {
   const [i, j] = key.split("_").map(Number);
   if (i < -1 || i > 2 || j < 1 || j > 3) return data;
+  if (key === "2_1") {
+    // The old single grandstand, overlapping gym block, pitch,
+    // parking lots and service drives under KnightField and FieldHouse.
+    data = trimTile(key, data, {
+      buildings: [
+        [961.3, 513.6],
+        [1014.7, 513.4],
+      ],
+      areas: [
+        [897.9, 562.7],
+        [841.5, 524.4],
+        [991.7, 487.1],
+      ],
+      roads: [
+        [973.3, 428.6],
+        [992.4, 483.2],
+        [1017.9, 502.4],
+        [829.9, 459.3],
+      ],
+    });
+    data.r = [...data.r, [5, 299, 593, 464, 1137]];
+  }
   const X = i * tileSize,
     Z = j * tileSize;
   function unpack(row) {

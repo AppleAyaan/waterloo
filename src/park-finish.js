@@ -6,6 +6,12 @@ import { waterSurface, creekTime } from "./water-surface.js";
 // Existing scanned materials use metre repeats. The GLBs contain no
 // duplicate texture images, only metres divided by the capture width.
 const palette = {
+  "stadium turf": ["grass", 0.182, 1.064, 1.228, 0.105],
+  endzone: ["pebbled", 0.67, 0.156, 1.19, 0.077],
+  "smooth parge": ["pebbled", 2.28, 2.41, 2.65, 0.168],
+  "arena apron": ["road", 0.884, 0.871, 0.911, 0.213],
+  blacktop: ["road", 0.797, 0.802, 0.816, 0.146],
+  "copper brown": ["brick", 0.934, 0.722, 0.71, 0.236],
   "charcoal rubber": ["pebbled", 0.46, 0.489, 0.559, 0.197],
   "moss rubber": ["pebbled", 0.427, 1.113, 0.809, 0.196],
   "sunflower rubber": ["pebbled", 2.918, 1.874, 0.53, 0.166],
