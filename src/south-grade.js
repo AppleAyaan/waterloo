@@ -1,4 +1,5 @@
 import { outline as theatreFloors } from "./hagey-plan.js";
+import { villageBank } from "./west-ring-grade.js";
 import { outline as wrightFloors } from "./dwe-plan.js";
 import { outline as tathamFloors } from "./tatham-plan.js";
 import { surveySurface } from "./survey-surface.js";
@@ -31,7 +32,7 @@ const bend = surveySurface(
   [-59.37, -39.5, -21.5, westRingX],
   westRingStations.map(([z, h]) => [z, 0, h * 0.51, h * 0.91, h]),
 );
-export const southBanks = [southBank, lotH, bend];
+export const southBanks = [southBank, lotH, bend, villageBank];
 export const southCut = [
   ...southBank.cut.slice(0, 3),
   bend.cut[3],
@@ -71,6 +72,7 @@ function lowerCourt(x, z) {
   return fraction * low + (1 - fraction) * southBank.height(x, z);
 }
 export function southGrade(x, z) {
+  if (z < -178 && x < -198) return villageBank.height(x, z);
   if (z < sections[0][0] || x > 396) return;
   if (x >= 171.72 && x <= 185.91 && z >= 341.48 && z <= 357.41) {
     const walk = lowerCourt(x, z);
@@ -192,13 +194,22 @@ export function southGround(b, t) {
     [151.406, 292.37],
   ];
   for (const bank of southBanks) {
-    const outline = bank === bend ? bank.cut : besideH(bank.cut, bank === lotH);
+    const outline =
+      bank === bend || bank === villageBank
+        ? bank.cut
+        : besideH(bank.cut, bank === lotH);
     if (bank === southBank) wrightCut(bank, outline, b, t);
     if (bank === lotH) {
       const floor = theatreFloors[0][1];
-      const west = floor.findIndex(([x,z]) => x === -21.34 && z === 419.305);
-      const east = floor.findIndex(([x,z]) => x === 53.244 && z === 385.671);
-      outline.splice(0, 1, [-9.37,419.305], ...floor.slice(west + 1,east), [53.244,400.36]);
+      const west = floor.findIndex(([x, z]) => x === -21.34 && z === 419.305);
+      const east = floor.findIndex(([x, z]) => x === 53.244 && z === 385.671);
+      outline.splice(
+        0,
+        1,
+        [-9.37, 419.305],
+        ...floor.slice(west + 1, east),
+        [53.244, 400.36],
+      );
     }
     const holes =
       bank === southBank
