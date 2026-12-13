@@ -1,3 +1,4 @@
+import { groveContact } from "./rock-planting.js";
 import { textures as t } from "./build";
 
 // Local coordinates along and across the wisteria walk. The long campus
@@ -149,13 +150,13 @@ function footprint(b, x, z, w, d, h, a) {
   b.walls
     .between(-0.19, h - 0.038)
     .add([x - dx, z - dz], [x + dx, z + dz], d * 0.485, h > 1.15);
-  b.contact(x, z, w * 1.61, d * 1.88, 0.038, a);
+  groveContact(b, x, z, w * 1.61, d * 1.88, 0.038, a);
 }
 
 export function rockGarden(b, data) {
   data.trees.push(...gardenTrees);
   for (const [x, z, , size] of gardenTrees)
-    b.contact(x, z, size * 6, size * 5.7, 0.012);
+    groveContact(b, x, z, size * 6, size * 5.7, 0.012);
   for (const rock of specimens) footprint(b, ...rock);
   for (const [x, z, a] of seats) {
     footprint(b, x, z, 2.05, 0.747, 0.94, a);

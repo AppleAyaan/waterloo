@@ -24,6 +24,7 @@ function earth(b) {
     for (let i = 1; i < chemistryX.length; i++) {
       const l = chemistryX[i - 1],
         r = chemistryX[i];
+      if (l < 98.041 && a[0] >= -81.795) continue; // MC court has its own survey.
       // This is the one well where the basement flight breaks through the first floor.
       const n = l === 113.332 && a[0] === -88.158 ? -88.009 : d[0];
       const edge =
@@ -283,7 +284,6 @@ function earth(b) {
   );
   patch(106.378, 110.762, -48.62, -46.932, t.court, 0.032);
   patch(107.135, 110.043, -39.606, -38.133, t.court, 0.033);
-  patch(86.557, 90.89, -50.548, -45.294, t.ballast, 0.028);
 }
 
 function rail(b, x, y, z, u, h, v, col = aluminium, count = 4) {
@@ -409,7 +409,6 @@ function furnishings(b, data) {
     [112.319, -39.124, 0, 5],
     [100.937, -47.652, 0, 4],
     [164.337, -54.992, -1.524, 7],
-    [88.075, -49.948, -1.579, 5],
   ]) {
     const at = (k, r) => [
       x + k * Math.cos(axis) + r * Math.sin(axis),

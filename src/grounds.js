@@ -1,3 +1,5 @@
+import { pineCrown } from "./rock-planting.js";
+import { rockCourt } from "./rock-court.js";
 import { sitePath } from "./m4-site.js";
 import { southTrees } from "./south-trees.js";
 import { atGateway, southCut, southGrade, southGround } from "./south-grade.js";
@@ -477,6 +479,7 @@ export function outdoors(data) {
   physicsYard(b, data);
   couttsGround(b, tx, data);
   universityLane(b, data);
+  rockCourt(b, data);
   for (const p of data.water) {
     b.floor(p, p[0][0] === 324.64 ? -0.971 : 0.002, tx.water);
     b.walls.poly(p);
@@ -568,8 +571,6 @@ export function outdoors(data) {
     [201.26, -166.67],
     [111.78, -115.49],
     [48.382, -45.931, 0, 0.706, 0.73],
-    [78, -49],
-    [80, -42],
     // The two Ring Road trees sit in the verge beyond the SLC windows.
     [-100.172, -88.281],
     [-87.925, -75.931],
@@ -697,7 +698,7 @@ export function forest(world, data, models) {
       }
       const mesh = new T.InstancedMesh(o.geometry, o.material, list.length);
       list.forEach((m, i) =>
-        mesh.setMatrixAt(i, m.clone().multiply(o.matrixWorld)),
+        mesh.setMatrixAt(i, m.clone().multiply(pineCrown(m, o))),
       );
       mesh.castShadow = true;
       mesh.receiveShadow = true;

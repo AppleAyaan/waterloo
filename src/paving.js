@@ -1,3 +1,4 @@
+import { gardenCuts } from "./rock-court-grade.js";
 import { alleyCut } from "./plaza-grade.js";
 import { engineeringCuts, e2Limit } from "./e2-grade.js";
 import { physicsCut } from "./physics-grade.js";
@@ -22,7 +23,7 @@ import {
   scienceGrade,
 } from "./earth-grade.js";
 
-const surveyedCourts = [...engineeringCuts, physicsCut, ...gatewayCuts];
+const surveyedCourts = [...engineeringCuts, physicsCut, ...gatewayCuts, ...gardenCuts];
 // Clip each paving triangle on a surveyed grade break. Keeping the same
 // breaklines in both surfaces prevents the paths vanishing into the hill.
 function halves(ring, offset) {
