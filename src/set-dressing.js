@@ -1,3 +1,4 @@
+import { lesterCars, cornerCars } from "./lester-parallel.js";
 import { residenceShrubs } from "./residence-planting.js";
 import { marketFoliage } from "./market-floor.js";
 import { marketBays } from "./market-parking.js";
@@ -464,7 +465,9 @@ export function dress(world, models) {
   marketBays().forEach((p, i) =>
     vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
   );
-  for (const lot of [seagramBays(), fieldHouseBays(), campusLotBays()]) {
+  for (const lot of [
+    seagramBays(), fieldHouseBays(), campusLotBays(), lesterCars(), cornerCars(),
+  ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
     );
