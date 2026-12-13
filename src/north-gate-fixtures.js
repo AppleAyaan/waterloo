@@ -1,3 +1,4 @@
+import { gatewayGardens } from "./north-gardens.js";
 import { canvas, PI, textures as t } from "./build.js";
 import { northGrade } from "./north-grade.js";
 import {
@@ -122,17 +123,134 @@ function keepRight(b, x, z, a) {
   );
   post(b, x, z, 0.035, 2.022);
 }
+// Exposed aggregate bins have a narrow toe, clipped corners and a
+// recessed planting shelf. Keep clear of both doors of the 30.
+const planters = [
+  [-4.421, -366.384],
+  [5.119, -366.309],
+  [14.064, -366.215],
+];
+function bin(b, x, z) {
+  const at = frame(x, z, -0.006);
+  // The clockwise rim as seen from the pavement, starting at the
+  // western end of the long face. The inside edge returns to the soil.
+  function ring(w, d, c, h) {
+    return [
+      [-w + c, -d],
+      [w - c, -d],
+      [w, -d + c],
+      [w, d - c],
+      [w - c, d],
+      [-w + c, d],
+      [-w, d - c],
+      [-w, -d + c],
+    ].map(([u, v]) => {
+      const [r, s] = at(u, v);
+      return [r, h, s];
+    });
+  }
+  const lower = ring(0.599, 0.389, 0.025, 0.071);
+  const outer = ring(0.641, 0.424, 0.028, 0.647);
+  const inner = ring(0.58, 0.363, 0.021, 0.647);
+  const soil = ring(0.579, 0.362, 0.021, 0.609);
+  b.box(x, 0.06, z, 1.09, 0.069, 0.702, 0x514941, -0.006);
+  function strip(inside, outside) {
+    for (let i = 0; i < 8; i++) {
+      const j = (i + 1) % 8;
+      const face = [inside[i], outside[i], outside[j], inside[j]];
+      b.face(
+        face,
+        t.pebbled,
+        face.map(([u, h, v]) => [u + v * 0.71, h + u * 0.19 - v * 0.412]),
+      );
+    }
+  }
+  strip(lower, outer);
+  strip(outer, inner);
+  strip(inner, soil);
+  b.floor(
+    soil.map(([a, , c]) => [a, c]),
+    0.609,
+    t.humus,
+  );
+  b.contact(x, z, 1.76, 1.237, 0.042, -0.006);
+  b.walls.between(-0.053, 0.684).rect(x, z, 1.276, 0.842, false);
+}
+function matthewsStop(b) {
+  // The Hallman stop has a small placard on a timber stake instead of
+  // the broad blue platform flags at University of Waterloo station.
+  const x = 12.949,
+    z = -365.955,
+    a = PI + 0.016;
+  b.box(x, 1.527, z, 0.092, 3.078, 0.084, 0xa68257, a);
+  b.box(x, 2.074, z - 0.048, 0.314, 0.486, 0.016, 0x999c98, a);
+  b.panel(
+    x,
+    2.074,
+    z - 0.064,
+    0.309,
+    0.479,
+    a,
+    (g, w, h) => {
+      g.fillStyle = "#efeee6";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "#384f67";
+      g.textAlign = "center";
+      g.font = "bold 20px Arial";
+      g.fillText("BUS", w / 2, 35);
+      g.fillText("STOP", w / 2, 56);
+      g.font = "bold 12px Arial";
+      g.fillText("30   2519", w / 2, h - 12);
+    },
+    64,
+  );
+  post(b, x, z, 0.063, 3.06);
+}
+function speed(b, p) {
+  const x = -18.476,
+    z = -380.196,
+    a = PI * 0.5 + 0.006,
+    y = northGrade(x, z);
+  p.slab(
+    [
+      [-19.51, -379.722],
+      [-19.504, -380.719],
+      [-17.303, -380.715],
+      [-17.309, -379.73],
+    ],
+    t.path,
+    0.028,
+  );
+  b.box(x, y + 1.23, z, 0.054, 2.45, 0.053, 0x949892, a);
+  b.box(x + 0.032, y + 2.115, z, 0.599, 0.845, 0.025, 0x797d79, a);
+  b.panel(
+    x + 0.051,
+    y + 2.115,
+    z,
+    0.59,
+    0.839,
+    a,
+    (g, w, h) => {
+      g.fillStyle = "#efeee6";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "#151719";
+      g.textAlign = "center";
+      g.font = "bold 14px Arial";
+      g.fillText("MAXIMUM", w * 0.5, 17);
+      g.font = "bold 72px Arial";
+      g.fillText("40", w * 0.5, 84, w - 7);
+      g.fillRect(0, h - 29, w, 29);
+      g.fillStyle = "#efeee6";
+      g.font = "bold 23px Arial";
+      g.fillText("km/h", w * 0.5, h - 7);
+    },
+    88,
+  );
+  post(b, x, z, 0.047, 2.519);
+}
 function forecourt(b) {
   board(b, 9.31, -362.055, PI + 0.026, 2.267, 1.042, direction);
-  for (const [x, z] of [
-    [-4.421, -366.384],
-    [5.119, -366.309],
-    [14.064, -366.215],
-  ]) {
-    b.box(x, 0.327, z, 1.282, 0.609, 0.848, t.pebbled, -0.006);
-    b.box(x, 0.638, z, 1.174, 0.026, 0.74, t.humus, -0.006);
-    b.walls.rect(x, z, 1.276, 0.842, false);
-  }
+  for (const [x, z] of planters) bin(b, x, z);
   // Concrete bench feet carry a timber seat and two pitched back rails.
   for (const [x, z] of [
     [-3.907, -362.908],
@@ -140,7 +258,7 @@ function forecourt(b) {
     [15.206, -363.471],
   ]) {
     for (const s of [-0.628, 0.628]) {
-      b.box(x + s, 0.213, z, 0.132, 0.426, 0.401, t.stone);
+      b.box(x + s, 0.213, z, 0.132, 0.426, 0.401, 0xa19c8c);
       b.box(x + s, 0.581, z + 0.201, 0.068, 0.611, 0.053, 0x434946, 0, 0.127);
     }
     b.box(x, 0.458, z, 1.924, 0.072, 0.432, 0x8e8166);
@@ -181,5 +299,8 @@ export function gatewayDetails(b, data, p) {
   ringLamp(b, 32.157, -385.09, -1.487);
   ringLamp(b, 54.181, -383.428, -1.55);
   forecourt(b);
+  matthewsStop(b);
+  speed(b, p);
+  gatewayGardens(b, p);
   avenues(data);
 }
