@@ -769,7 +769,7 @@ export function groundY(x, z, height = 0) {
   }
   const park = parkLevel(x, z);
   if (park !== undefined) return park;
-  if (x > 746 && z >= 187 && z < 224) {
+  if (x > 746 && x < 854 && z >= 187 && z < 256) {
     const shop = retailLevel(x, z, height);
     if (shop !== undefined) return shop;
   }

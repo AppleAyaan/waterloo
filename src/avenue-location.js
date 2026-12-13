@@ -14,6 +14,13 @@ export function universityLocation(x, z) {
   }
   if (z < centre) return;
   if (x > 676) {
+    if (x > 778 && z < 276) {
+      const axis = 817.32 + 0.217 * (z - 177);
+      if (Math.abs(x - axis) < 7) return "Lester Street";
+      if (x < axis && z < 265) return "Linden Village";
+      if (x > axis && x < 885 && z > 218) return "Walnut Village";
+      if (x > axis && z < 212) return "University Avenue West";
+    }
     if (x < 704 && z < 247) return "139 University Avenue West";
     if (x < 773 && z >= 241 && z < 294) return "Avenue Apartments";
     if (x > 742 && x < 778 && z < 235) return "131 University Avenue West";

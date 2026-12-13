@@ -372,6 +372,7 @@ function trees(data, origin, seed, limit) {
     // The avenue has individual tree pits along the measured curbs.
     if (x > 642 && x < 1022 && z > 147 && z < 212) return;
     if (x > 675 && x < 785 && z >= 212 && z < 294) return;
+    if (x >= 785 && x < 916 && z >= 212 && z < 278) return;
     if (parkArea(x, z)) return;
     busy[k] = 1;
     spots.push([x, z, size]);

@@ -31,6 +31,8 @@ export const models = {
   LesterJunction: [785, 182],
   UniversityPlace: [579, 253],
   UniversityResidences: [727, 236],
+  LesterTowers: [849, 231],
+  LindenVillage: [800, 203],
   CPH: [335, 176],
   DWE: [272, 260],
   ION: [316.6, -120.01],
