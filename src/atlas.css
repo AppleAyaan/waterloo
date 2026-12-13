@@ -29,7 +29,6 @@ dialog.map {
 }
 .map #list .selected {
   background: #fff2bc18;
-  box-shadow: inset 3px 0 0 var(--gold);
 }
 .map #list b {
   font-family: "Barlow Condensed", sans-serif;
@@ -61,8 +60,7 @@ dialog.map {
   outline-offset: -2px;
 }
 .map-sheet nav,
-.map-zoom,
-.map #findLime {
+.map-zoom {
   position: absolute;
   display: flex;
   background: var(--map-glass);
@@ -108,22 +106,6 @@ dialog.map {
 .map-zoom svg {
   width: 19px;
   height: 19px;
-}
-.map #findLime {
-  bottom: 12px;
-  left: 12px;
-  padding: 0 13px;
-  gap: 8px;
-}
-.map #findLime:hover {
-  background: #1e332e;
-}
-.map #findLime::before {
-  content: "";
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #aaf172;
 }
 .map-scale {
   position: absolute;
@@ -197,11 +179,6 @@ dialog.map {
     width: 32px;
     min-height: 32px;
     font-size: 20px;
-  }
-  .map #findLime {
-    left: 7px;
-    bottom: 7px;
-    padding: 0 9px;
   }
   .map .map-zoom svg {
     width: 17px;

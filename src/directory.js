@@ -671,6 +671,24 @@ shopUnit(
   "icon-optical",
   desk("Premier Optical", "161619", "f4f4f4", "Eyewear & eye exams"),
 );
+// Campus Court, 150 / 140 University Ave W. Menu prices are game values.
+shopUnit("nova",dine("Pizza Nova","358856","fff2cf","Pepperoni slice","Veggie pizza","Pizza by the slice"));
+shopUnit("ac8",desk("Accommod8u","673466","ffffff","Student rentals"));
+shopUnit("brown",dine("Brown Donkatsu","231e1a","efdfaf","Brown katsu","Cheese katsu","Korean pork cutlets"));
+shopUnit("bingsu",tea("The Bingsu Cafe","ede5d5","573d31","Mango bingsu","Red bean bingsu","Shaved ice"));
+shopUnit("campusmart",retail("Campus Convenience","243d72","fef6e2","Chips","Cold drink","Convenience store"));
+shopUnit("bk150",dine("Burger King","ae2420","fff0df","Whopper","Fries","Flame grilled"));
+shopUnit("live150",retail("Live Switchboard","f4efd6","252322","Shipping box","Milk tea","Worldwide shipping and café"));
+shopUnit("ipho",dine("iPhở","f0eee7","343333","Beef phở","Spring rolls","Vietnamese cuisine"));
+shopUnit("gols",dine("Gol’s Lanzhou Noodle","b72d22","fff1d8","Lanzhou beef noodles","Cucumber salad","Hand-pulled noodles"));
+shopUnit("asakusa",dine("Asakusa","f0ece4","2e2b2b","Karaage","Bento","Japanese kitchen"));
+shopUnit("mizu",dine("Mizu","e59249","321e16","Braised chicken rice","Cumin beef","Braised chicken rice"));
+shopUnit("kabob",dine("Kabob Shack","15171a","91be76","Chicken kabob","Bolani","Afghan kitchen"));
+shopUnit("yehouse",tea("Ye House","f2f0e9","312820","Pork dumplings","Fruit tea","Wonton and dumplings"));
+shopUnit("mels",dine("Mel’s Diner","a72a28","fff7dd","All-day breakfast","Pancakes","Classic diner"));
+shopUnit("onnuri",dine("Onnuri","ebcb50","171719","Bibimbap","Bulgogi","Korean fusion"));
+shopUnit("momoya",dine("Momoya","211e21","fff0e6","Salmon roll","Miso soup","Japanese kitchen"));
+shopUnit("central",retail("Waterloo Central Supermarket","2a6591","fffeee","Mango","Instant ramen","Groceries and food court"));
 export const storefronts = plaza;
 const tim = shop(
   "Tim Hortons",

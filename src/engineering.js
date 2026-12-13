@@ -1,3 +1,4 @@
+import { courtSlab } from "./campus-court-floor.js";
 import { cornerSurface } from "./corner-floor.js";
 import { marketSurface } from "./market-floor.js";
 import { courtSurface } from "./court-floor.js";
@@ -88,7 +89,7 @@ export function engineeringHeight(x, z, height = 0) {
     const y = u >= 436 ? e7Y(u, v, x, z, height) : e5Y(u, v, x, z, height);
     if (y !== undefined) return y;
   }
-  const shop = cornerSurface(x,z) ?? marketSurface(x, z) ?? phoSurface(x, z) ?? westSurface(x, z) ?? courtSurface(x, z);
+  const shop = courtSlab(x, z) ?? cornerSurface(x,z) ?? marketSurface(x, z) ?? phoSurface(x, z) ?? westSurface(x, z) ?? courtSurface(x, z);
   if (shop !== undefined) return shop;
   const base = (eastGrade(x, z) ?? 0) + crossingRise(x, z);
   if (

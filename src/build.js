@@ -293,6 +293,29 @@ void main() {`,
   });
   textures.water.userData.scale = 6;
   textures.water.onBeforeCompile = ripples;
+  // Exactly coplanar layers resolve to the finished surface: slabs and
+  // grass under paving, paving under tile and floor, glass over walls.
+  for (const [rank, ids] of [
+    [1, ["road"]],
+    [2, ["path"]],
+    [3, ["pebbled"]],
+    [4, ["pavers", "bridgePaving"]],
+    [5, ["herring"]],
+    [6, ["slateTile"]],
+    [7, ["tile"]],
+    [8, ["quartz"]],
+    [9, ["marble"]],
+    [10, ["terrazzo"]],
+    [11, ["wood", "railtop"]],
+    [12, ["broadloom"]],
+    [13, ["glass", "windows", "atrium", "insideGlass"]],
+  ])
+    for (const id of ids)
+      Object.assign(textures[id], {
+        polygonOffset: true,
+        polygonOffsetFactor: 0,
+        polygonOffsetUnits: -rank,
+      });
 }
 export class Build {
   group = new T.Group();
