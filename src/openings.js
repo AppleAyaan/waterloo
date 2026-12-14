@@ -1,3 +1,4 @@
+import { schlegelDoors } from "./schlegel-building.js";
 import { petersDoors } from "./peters-building.js";
 import { king192Doors } from "./king-192.js";
 import { brickerDoors } from "./bricker-academic.js";
@@ -103,6 +104,7 @@ export const openings = [
   ...ksrDoors,
   ...wllDoors,
   ...fnccDoors,
+  ...schlegelDoors,
   ...petersDoors,
   ...king192Doors,
   ...brickerDoors,

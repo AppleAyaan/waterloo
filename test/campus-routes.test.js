@@ -4,6 +4,7 @@ import { science } from "../src/laurier-science.js";
 import { king248, king248Approach as branch } from "../src/king-248.js";
 import { king247 } from "../src/king-247.js";
 import { kingUniversity } from "../src/king-university.js";
+import { schlegel } from "../src/schlegel-building.js";
 import { peters } from "../src/peters-building.js";
 import { king192 } from "../src/king-192.js";
 import { king232 } from "../src/king-232.js";
@@ -395,6 +396,40 @@ test("Phil’s has a continuous basement route below the stepped shop walk", () 
   }
   assert.match(laurierName(...phils.point(-12, 0)), /Dance floor/);
   assert.match(laurierName(...phils.point(23, 7)), /King Street/);
+});
+
+test("Schlegel connects Peters, Service Laurier and seven classrooms around the sunken atrium", () => {
+  const { x, z } = arrival(byId.WSB);
+  const path = (...points) => points.map(([u, v, y]) => [...schlegel.point(u, v), y]);
+  const entrance = [[x, z], byId.WSB.walkIn, ...path([5.579, -10.814, 0.163])];
+  const main = [...entrance, ...path([5.579, -4.421, 0.163])];
+  const along = path([5.579, 9.724], [3.229, 9.724]);
+  const centre = (half, y) => path([3.229, 2.873, half], [3.229, -3.763, y]);
+  const two = [...main, ...along, ...centre(2.3935, 4.624)];
+  const three = [...two, ...path([5.579, -3.763]), ...along, ...centre(6.7075, 8.791)];
+  const east = path([6.037, -3.763], [6.037, 0.6875], [9.071, 0.6875], [9.071, 5.159]);
+  const west = path([-8.284, -3.763], [-8.284, -5.332], [-11.131, -5.332], [-11.131, -0.619]);
+  const south = path([-7.8165, 9.724], [-7.8165, 12.905], [-1.123, 12.905]);
+  for (const route of [
+    [...entrance, ...path([5.579, -14.937], [4.415, -16.976, 0.163]),
+      [...peters.point(22.938, 5.639), 0.163], [...peters.point(17.093, 5.639), 0.163]],
+    [...main, ...path([-1.371, -4.421], [-1.371, -9.753, 0.163])],
+    [...main, ...path([-2.841, -4.421], [-2.841, 2.997, -0.299], [-2.841, 9.724, 0.163])],
+    [...main, ...west, ...path([-19.55, -0.619, 0.59])],
+    [...main, ...path([-8.284, -4.421], [-8.284, 7.167], [-11.131, 7.167],
+      [-11.131, 9.883], [-19.487, 9.883, 0.507])],
+    [...main, ...along, ...south, ...path([-1.123, 21.81, 0.756])],
+    [...main, ...east, ...path([17.091, 5.159, 0.673])],
+    [...two, ...west, ...path([-19.55, -0.619, 5.051])],
+    [...two, ...east, ...path([17.091, 5.159, 5.051])],
+    [...three, ...path([5.579, -3.763]), ...along, ...south, ...path([-1.123, 21.81, 8.803])],
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
+  assert.match(laurierName(...schlegel.point(-1.371, -9.753)), /SB102/);
+  assert.match(laurierName(...schlegel.point(-2.841, 2.997)), /Arts Atrium/);
+  assert.match(laurierName(...schlegel.point(17.091, 5.159), 5.051), /SB204/);
 });
 
 test("Peters links the Welcome Centre, seven classrooms and three exterior entrances", () => {

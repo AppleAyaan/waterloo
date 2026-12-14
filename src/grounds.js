@@ -1,3 +1,5 @@
+import { schlegel, schlegelCut } from "./schlegel-building.js";
+import { layers as schlegelWalls } from "./schlegel-building-walls.js";
 import { peters } from "./peters-building.js";
 import { layers as petersWalls } from "./peters-building-walls.js";
 import { king192 } from "./king-192.js";
@@ -691,6 +693,7 @@ export function outdoors(data) {
       qAuditorium,
       wllGardenCut,
       brickerCut,
+      schlegelCut,
     ],
   );
   collegeGround(lawn, tx.grass);
@@ -712,6 +715,7 @@ export function outdoors(data) {
   planWalls(b.walls, ksrWalls, ksr.point);
   planWalls(b.walls, wllWalls, wll.point);
   planWalls(b.walls, fnccWalls, fncc.point);
+  planWalls(b.walls, schlegelWalls, schlegel.point);
   planWalls(b.walls, petersWalls, peters.point);
   planWalls(b.walls, king192Walls, king192.point);
   planWalls(b.walls, alumniWalls, alumni.point);
