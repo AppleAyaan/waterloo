@@ -2,7 +2,6 @@ import { columbiaFinish } from "./columbia-finishes.js";
 import { finishResurrection } from "./resurrection-finish.js";
 import { lesterPanel } from "./lester-panels.js";
 import { facilitiesFinish } from "./facilities-finish.js";
-import { collegePanel } from "./college-panel.js";
 import { kingFinish } from "./mkv-finish.js";
 import { villageFinish } from "./village-finish.js";
 import { iconMaterial } from "./icon-material.js";
@@ -35,6 +34,8 @@ import { visiblePages } from "./visible-pages.js";
 import { siteSheathing } from "./m4-site.js";
 import { acousticTile } from "./acoustic";
 import * as T from "three";
+import { collegePanel } from "./college-panel.js";
+import { finishRenison } from "./ren-finish.js";
 import { textures } from "./build";
 
 import { models, baseOf } from "./model-list.js";
@@ -371,7 +372,6 @@ export async function loadModels(
           name === "Millar dining tiles"
         )
           apartmentFinish(o, name);
-        if (name === "College • fixed lights") collegePanel(o.material);
         if (name === "King • joinery") kingFinish(o.material);
         if (name === "Village bays") villageFinish(o.material);
         if (name === "Davis corrugated trim") {
@@ -834,6 +834,8 @@ export async function loadModels(
         if (name === "Engineering • monitor") {
           o.material.emissive.set(0x345371);
         }
+        if (name === "College • fixed lights") collegePanel(o.material);
+        if (code === "REN") finishRenison(o, name, textures);
         if (code === "Gathering") gatheringFinish(o, name, textures);
         if (code === "EC5") {
           if (name === "East 5 limestone precast") {

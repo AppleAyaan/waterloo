@@ -1,4 +1,5 @@
 import { aluminiumEntrance } from "./aluminium-entrance.js";
+import { renisonDoor } from "./ren-door.js";
 import { echDoor } from "./ech-door.js";
 import { ercServiceLeaf } from "./erc.js";
 import { ev1Vestibule } from "./ev1.js";
@@ -49,6 +50,10 @@ export function installDoors(world) {
     }
     if (!d.building || d.building === "MC") {
       frames.push({ pivot, leaves: mathEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "REN") {
+      frames.push({ pivot, leaves: renisonDoor(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "ECH") {
