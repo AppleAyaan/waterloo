@@ -1,3 +1,4 @@
+import { phillipTrees } from "./phillip-fittings.js";
 import { phillipReplaces } from "./phillip-profile.js";
 import { columbiaWest, columbiaWalks } from "./columbia-west.js";
 import { columbiaStart, columbiaWestGround } from "./columbia-west-grade.js";
@@ -675,6 +676,7 @@ export function outdoors(data) {
   }
   libraryGarden(data);
   trailPlanting(data);
+  phillipTrees(data);
   uwpTrees(data);
   avenueSigns(b);
   for (const [x, z] of data.benches) {

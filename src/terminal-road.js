@@ -1,4 +1,5 @@
 import { textures as t } from "./build.js";
+import { offsetLine } from "./ring-paving.js";
 import { atDeck, zebra } from "./tutte-junction.js";
 
 // These two offset platforms and the cross at the car parks are surveyed
@@ -327,23 +328,28 @@ export function terminalRoad(p) {
     n1,
     [456.334, -193.715],
   ]);
-  platform([...s2.slice(0, 2), [561.081, -171.287], s1, [456.798, -172.553]]);
+  // Follow the back of the dropped curb through the turns. A straight
+  // chord across the southern kink put paving over the gutter by the bay.
+  const northPad = offsetLine(n2, 0.15);
+  const southPad = offsetLine(s2, -0.15);
+  platform([s2[0], southPad[1], [561.081, -171.287], s1, [456.798, -172.553]]);
   platform([
     [543.098, -196.226],
     [543.183, -200.026],
     [588.073, -201.042],
     [588.522, -196.514],
-    [590.144, -193.224],
-    [588.711, -191.936],
-    [586.396, -190.927],
+    northPad[7],
+    northPad[6],
+    northPad[5],
+    northPad[4],
     [579.476, -190.705],
     [579.348, -197.111],
   ]);
   platform([
     [588.073, -201.042],
     [591.602, -201.111],
-    [591.811, -195.533],
-    [590.144, -193.224],
+    northPad[8],
+    northPad[7],
     [588.522, -196.514],
   ]);
   slab(
@@ -357,13 +363,14 @@ export function terminalRoad(p) {
     0.021,
   );
   platform([
-    [558.797, -178.23],
-    [564.088, -179.267],
+    southPad[1],
+    southPad[2],
+    [564.088, -179.107],
     [564.293, -175.987],
     [585.767, -176.501],
-    [588.489, -179.494],
-    [589.621, -178.361],
-    [591.867, -175.914],
+    southPad[6],
+    southPad[7],
+    southPad[8],
     [593.233, -170.063],
     [590.03, -169.524],
     [586.838, -172.779],

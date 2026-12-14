@@ -4,7 +4,7 @@
 import { textures as t } from "./build.js";
 import { laneArrow } from "./north-gateway.js";
 import { phillipX } from "./phillip-grade.js";
-import { phillipProfile, phillipAt } from "./phillip-profile.js";
+import { phillipProfile, phillipAt, phillipApron } from "./phillip-profile.js";
 import { phillipFurniture } from "./phillip-fittings.js";
 
 const north = -397.53,
@@ -109,6 +109,21 @@ function westTrail(p) {
       0.021,
     );
   }
+  // Worn shortcut at the north car park. Follow the bend around the trees.
+  p.slab(
+    [
+      [575.56, -341.18],
+      [578.32, -344.28],
+      [581.94, -346.3],
+      [phillipAt(-349.38)[0], -349.38],
+      [phillipAt(-347.97)[0], -347.97],
+      [582.52, -345.63],
+      [578.91, -343.64],
+      [575.94, -340.61],
+    ],
+    t.path,
+    0.02,
+  );
   // Shelter landing and pedestrian throat from the Columbia intersection.
   p.slab(
     [
@@ -181,8 +196,62 @@ function westTrail(p) {
 }
 
 function westDrives(p) {
-  // ECH loading street has a long triangular widening into two exit
-  // lanes. Keep the stop bar behind the asphalt trail.
+  // Under Engineering 6's bridge, between the ECH loading doors and
+  // the west stair. Join the existing apron on its actual edge, including
+  // the recess on the north side of the vestibule.
+  const bridgeN = [
+    [451.009, -41.93],
+    [459.93, -42.27],
+    [461.1, -43.39],
+    [474.33, -43.71],
+    [490.21, -44.11],
+    [503.64, -44.53],
+    [519.71, -44.87],
+  ];
+  const bridgeS = [
+    [451.019, -33.24],
+    [459.03, -33.37],
+    [464.92, -33.44],
+    [469.1, -33.73],
+    [486.67, -34.21],
+    [498.83, -35.18],
+    [507.22, -36.29],
+    [519.96, -36.66],
+  ];
+  p.slab([...bridgeN, ...bridgeS.toReversed()], t.road, 0.014);
+  p.curb(bridgeN, 1);
+  p.curb(bridgeS, -1);
+  p.slab(
+    [
+      [459.03, -33.37],
+      [462.11, -33.41],
+      [462.29, -31.65],
+      [459.14, -31.62],
+    ],
+    t.path,
+    0.031,
+  );
+  p.slab(
+    [
+      [467.4, -32.17],
+      [467.36, -33.22],
+      [469.14, -33.34],
+      [470.08, -32.16],
+    ],
+    t.path,
+    0.033,
+  );
+  p.line([462.83, -41.57], [473.43, -41.83], 0.112);
+  for (const v of [463.07, 464.73, 466.49, 468.18, 469.9, 471.61, 473.31]) {
+    const z = -41.57 - (v - 462.83) * 0.024;
+    p.line([v, z - 0.05], [v - 0.91, z - 1.31], 0.103);
+  }
+  p.line([503.47, -42.32], [521.8, -42.81], 0.109);
+  for (const v of [507.72, 510.57, 513.14, 515.98, 518.63, 521.16]) {
+    const z = -42.32 - (v - 503.47) * 0.0267;
+    p.line([v, z - 0.07], [v - 1.71, z - 1.65], 0.105);
+  }
+  // ECH loading street widens into two exit lanes before the trail.
   const hallN = [
     [578.829, -130.6],
     [581.16, -131.91],
@@ -271,13 +340,7 @@ function westDrives(p) {
     [shawermaN, shawermaS],
     [cornerN, cornerS],
   ]) {
-    const z0 = l.at(-1)[1],
-      z1 = r.at(-1)[1];
-    p.slab(
-      [...l, ...section(z0, z1).slice(1, -1).map(w), ...r.toReversed()],
-      t.road,
-      0.014,
-    );
+    phillipApron(p, l, r);
     // Keep the trail flush through each throat. Lower the last few
     // inches of curb where a return reaches the walking surface.
     for (const [ramp, side] of [
@@ -285,14 +348,34 @@ function westDrives(p) {
       [r, -1],
     ]) {
       const curb = ramp
-        .slice(0, -1)
+        .slice(ramp === lotS ? 1 : 0, -1)
         .filter(([x, z]) => x < phillipAt(z)[0] - 0.28);
       if (curb.length > 1) {
         const last = curb.length - 1;
         curb[last] = [...curb[last], 0.043];
         if (ramp === lotN) {
           p.curb([curb[0], [536.75, -45.59, 0.045]], side);
-          p.curb([[540.25, -45.69, 0.045], ...curb.slice(2)], side);
+          // Break on the gallery bank to keep the gutter just above
+          // the asphalt on either side of the grade change.
+          p.curb(
+            [
+              [540.25, -45.69, 0.045],
+              [543.51, -45.79],
+              [545.12, -45.85],
+              [546.48, -45.9],
+              [549.22, -46.0],
+              [552.47, -46.14],
+              [555.2, -46.24],
+              curb[2],
+              [559.75, -46.21],
+              [561.33, -46.09],
+              [562.82, -45.97],
+              [564.3, -45.85],
+              [567.23, -45.62],
+              ...curb.slice(3),
+            ],
+            side,
+          );
         } else p.curb(curb, side);
       }
     }
@@ -309,11 +392,11 @@ function westDrives(p) {
     0.028,
   );
   p.line([588.53, -127.88], [588.84, -120.39], 0.442);
-  p.line([577.58, -127.7], [588.34, -127.88], 0.117, p.yellow);
+  p.line([579.13, -127.73], [588.34, -127.88], 0.117, p.yellow);
   p.line([590.72, -40.97], [590.98, -33.81], 0.444);
   p.line([567.34, -40.45], [590.5, -40.96], 0.117, p.yellow);
   for (const [x, z, n] of [
-    [577.48, -124.39, 8],
+    [581.21, -124.48, 4],
     [570.93, -37.94, 10],
   ])
     for (let i = 0; i < n; i++)
@@ -443,7 +526,7 @@ function paint(p) {
     [
       [601.18, -188.63],
       [601.81, -161.55],
-      [602.91, -145.03],
+      [602.86, -145.91],
     ],
     [
       [611.34, 108.98],
@@ -467,11 +550,11 @@ function paint(p) {
     [597.22, -248.22, -1],
     [599.89, -180.27, -1],
     [600.74, -165.53, -1],
-    [602.09, -144.37, 1],
+    [601.58, -143.9, 1],
     [602.83, -117.79, -1],
-    [604.92, -60.35, 1],
+    [604.24, -60.35, 1],
     [605.69, -28.5, -1],
-    [609.18, 85.13, 1],
+    [608.86, 85.13, 1],
     [609.31, 91.66, -1],
     [610.51, 134.22, 1],
   ])

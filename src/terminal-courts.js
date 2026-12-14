@@ -1,3 +1,4 @@
+import { phillipApron } from "./phillip-profile.js";
 import { textures as t } from "./build.js";
 import { zebra } from "./tutte-junction.js";
 
@@ -883,7 +884,7 @@ function centralDrive(p, q, ec) {
     ...median.slice(3).reverse(),
   ]);
   slab([outlets.at(-1), ...east.slice(0, 15), n2.at(-1), n2[0]]);
-  slab([...east.slice(14), ...lower]);
+  phillipApron(p,east.slice(14),lower.toReversed());
   // The connector ends at the existing north lot. Its last strip
   // follows the edge of that slab as far as the EC5 loading entrance.
   slab([outlets[4], outlets[5], outlets[6], outlets[7]]);

@@ -93,7 +93,7 @@ function refuges(b, p) {
         64,
       );
     }
-    const [, , l, u] = phillipAt(z);
+    const [, trailRight, l, u] = phillipAt(z);
     for (const [curb, dir, width] of [
       [l, -1, west],
       [u, 1, east],
@@ -103,7 +103,7 @@ function refuges(b, p) {
         rect(
           d + 0.21 * dir,
           -width / 2 - 0.53,
-          d + 1.46 * dir,
+          d + (dir > 0 ? 1.46 : -Math.max(1.46, l - trailRight + 0.38)),
           width / 2 + 0.53,
         ),
         t.stone,
@@ -297,4 +297,41 @@ export function phillipFurniture(b, p) {
   refuges(b, p);
   overhead(b);
   stops(b, p);
+}
+
+// West verge crowns from the spring orthophoto. Heights from the older
+// canopy returns are reduced at the drive mouths that were widened.
+// Use the three instanced species from the campus forest.
+export function phillipTrees(data) {
+  data.trees.push(
+    [580.31, -356.19, 2, 0.425, 1.66],
+    [581.33, -338.5, 1, 0.52, 1.03],
+    [580.64, -329.15, 2, 0.514, 2.05],
+    [580.64, -322.08, 2, 0.526, -1.14],
+    [578.52, -316.6, 2, 0.492, -2.41],
+    [582.95, -257.02, 1, 0.502, 1.54],
+    [579.63, -251.6, 2, 0.407, -1.4],
+    [583.28, -245, 0, 0.539, 2.19],
+    [581.24, -240, 2, 0.432, 0.56],
+    [585.4, -229.78, 1, 0.466, 1.02],
+    [581.72, -218, 2, 0.534, -0.26],
+    [580.87, -211.9, 2, 0.541, 2.46],
+    [579.4, -161, 2, 0.61, -1.44],
+    [583.68, -151.36, 0, 0.57, 1.18],
+    [587.16, -56.83, 1, 0.528, 1.25],
+    // Lot B access bank, above the accessible stalls and their ramp.
+    [566.32, -30.04, 2, 0.372, 0.42],
+    [571.26, -32.38, 2, 0.399, -1.08],
+    [573.69, -26.97, 2, 0.337, 1.49],
+    [578.57, -29.75, 2, 0.542, -0.85],
+    [589.66, -29.24, 0, 0.525, -1.65],
+    [569.11, -16.48, 1, 0.582, 0.75],
+    [571.69, 1.76, 0, 0.702, 2.02],
+    [585.91, 5.36, 2, 0.443, 1.3],
+    [582.15, 8.07, 2, 0.412, 2.1],
+    [584.79, 12.37, 2, 0.473, -0.61],
+    [595.88, 38.48, 1, 0.323, 1.24],
+    [596.01, 45.68, 1, 0.34, -0.23],
+    [595.86, 74.29, 1, 0.289, 0.43],
+  );
 }

@@ -63,6 +63,45 @@ export function phillipAt(z) {
   return row.slice(1).map((x, k) => x + (next[k + 1] - x) * f);
 }
 
+// Cut each driveway at both edges of the asphalt trail. The flares
+// can have several corners within the trail, and the gutter follows a
+// different line. Both pieces use the same bend points as the trail.
+export function phillipApron(p, north, south) {
+  function cut(ramp, k) {
+    const gap = ([x, z]) => x - phillipAt(z)[k];
+    const i = ramp.findIndex((q) => gap(q) > 0);
+    const [, z] = ramp[i - 1],
+      [, v] = ramp[i];
+    const f = gap(ramp[i - 1]) / (gap(ramp[i - 1]) - gap(ramp[i]));
+    const at = z + (v - z) * f;
+    return { i, point: [phillipAt(at)[k], at] };
+  }
+  function bends(a, b, k) {
+    return phillipProfile
+      .filter(([z]) => z > a && z < b)
+      .map((row) => [row[k + 1], row[0]]);
+  }
+  const left = cut(north, 0),
+    right = cut(south, 0);
+  p.slab([
+    ...north.slice(0, left.i),
+    left.point,
+    ...bends(left.point[1], right.point[1], 0),
+    right.point,
+    ...south.slice(0, right.i).reverse(),
+  ]);
+  const a = cut(north, 1),
+    c = cut(south, 1);
+  p.slab([
+    a.point,
+    ...north.slice(a.i),
+    ...bends(north.at(-1)[1], south.at(-1)[1], 2),
+    ...south.slice(c.i).reverse(),
+    c.point,
+    ...bends(a.point[1], c.point[1], 1).reverse(),
+  ]);
+}
+
 // Rear bank control heights at the actual driveways. The 2018 scan
 // predates the GRT terminal. Its platform is held level across the throat.
 // z, x at heel, heel height, crest immediately behind the trail, crown.
@@ -84,9 +123,9 @@ const grade = [
 ];
 
 // Reuse the spare, formerly compressed parking samples in the east mesh.
-// Do not change any stations on the EC or ECH buildings, nor any of the
-// housing mesh from the east sidewalk onwards. Render and physics use this
-// same triangulation, including across the drop to the terminal.
+// Keep the residential side fixed from the east sidewalk onwards. The
+// mesh and collision surface share the rise to the ECH upper threshold
+// and the bank down to the bus terminal.
 export function profilePhillip(row) {
   const { z, points } = row;
   if (z <= -397.53 || z >= 130.11) return row;
@@ -134,6 +173,31 @@ export function profilePhillip(row) {
         points[k] = [543.71 + (heel - 543.71) * f, 2.195 + (base - 2.195) * f];
       }
     }
+    // The crest is above the cars in Lot B. Preserve the level zebra
+    // and accessible aisle, then break behind the last bank of stalls.
+    if (z >= -27.781 && z <= -10.231) {
+      const levels = {
+        [-27.781]: [2.22, 2.35, 2.62, 3.59, 4.62],
+        [-21.02]: [2.2, 2.34, 2.66, 3.02, 3.71],
+        [-13.61]: [2.22, 2.43, 2.68, 2.98, 3.48],
+        [-10.231]: [2.24, 2.45, 2.7, 2.98, 3.48],
+      }[z];
+      points.splice(
+        13,
+        11,
+        [534.82, 2.195],
+        [537.1, 2.195],
+        [542, levels[0]],
+        [546, (levels[0] + levels[1]) / 2],
+        [550, levels[1]],
+        [553, levels[1] + 0.04],
+        [556, (levels[1] + 0.04 + levels[2]) * 0.5],
+        [559, levels[2]],
+        [563, levels[3]],
+        [567, (levels[3] + levels[4]) * 0.5],
+        [572, levels[4]],
+      );
+    }
     points[24] = [heel, base];
     points[25] = [path - 1.22, track + (z >= -27.781 ? 0.24 : 0.04)];
     points[26] = [path, track];
@@ -175,8 +239,11 @@ export function phillipReplaces(type, line, i) {
   const [x, z] = line[0];
   if (type === "tertiary") return mainStreet.has(x);
   if (type === "path")
-    return x === 579.48 || x === 590.86 || (x === 363.2 && i >= 14);
+    return (
+      x === 585.67 || x === 579.48 || x === 590.86 || (x === 363.2 && i >= 14)
+    );
   if (type === "footway") {
+    if (x === 462.31 && z === 31.42) return i === 3;
     if (x === 623.4 && z === 162.64) return line.at(-1)[1] < 0;
     if (
       (x === 575.04 && z === -95.98) ||
@@ -191,6 +258,8 @@ export function phillipReplaces(type, line, i) {
   }
   if (type === "steps") return x === 579.28 && z === -120.47;
   if (type !== "service") return false;
+  if (x === 595.16 && z === -320.78) return true; // ICON ramp
+  if (x === 529.33 && z === -38.87) return true;
   if (x === 604.11 && z === -41) return line[1][0] < x || i <= 2;
   if (x === 441.73 && z === -122.17) return i > 3;
   if (x === 445.57 && z === -277.72) return i >= 11;
