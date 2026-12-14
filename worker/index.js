@@ -303,13 +303,8 @@ export class CampusRoom extends DurableObject {
         "chat",
         [peer.id, peer.name, cleanChat(state[1])],
       ]);
-      const crowd = publicKey.test(this.key);
-      for (const [target, other] of this.clients)
-        if (
-          target !== ws &&
-          (!crowd || (peer.state && inSight(peer.state, other.state)))
-        )
-          this.post(target, out);
+      for (const target of this.clients.keys())
+        if (target !== ws) this.post(target, out);
       return;
     }
     if (validSteal(state, peer.state)) {

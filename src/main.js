@@ -1894,7 +1894,6 @@ async function init() {
   );
   talk = chatBox({
     say: network.say,
-    crowd: network.crowd,
     notify,
     stop: () => {
       keys.clear();
