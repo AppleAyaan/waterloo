@@ -1,3 +1,4 @@
+import { eastCampusFour } from "./ec4.js";
 import { eastCampusHall } from "./ech.js";
 import { campusCourt } from "./campus-court";
 import { eloraHouse } from "./elora.js";
@@ -312,6 +313,10 @@ export function architecture(b, data) {
     )
       continue;
     if (code === "B1" || code === "B2" || code === "LIB") continue;
+    if (code === "EC4") {
+      eastCampusFour(b, data);
+      continue;
+    }
     if (code === "ECH") {
       eastCampusHall(b, data);
       continue;

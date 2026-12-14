@@ -167,6 +167,20 @@ export async function loadModels(
             o.material.roughness = 0.434;
           }
         }
+        if (code === "EC4") {
+          if (name === "EC4 white cast piers" || name === "EC4 fluted spandrels") {
+            o.material = textures.pebbled.clone();
+            const white = name === "EC4 white cast piers";
+            if (white) o.material.color.setRGB(3.662, 3.478, 3.241);
+            else o.material.color.setRGB(1.612, 1.269, 1.042);
+            o.material.normalScale.setScalar(white ? 0.151 : 0.281);
+          } else if (name === "EC4 bronze insulating") {
+            o.material = textures.atrium.clone();
+            o.material.color.set(0x41302a);
+            o.material.opacity = 0.825;
+            o.material.envMapIntensity = 0.942;
+          } else if (name === "Carpet tiles") o.material = textures.broadloom;
+        }
         if (code === "NRB" && name.startsWith("Residence • ")) {
           const label = name.slice(12);
           const timber = label === "ash" || label === "laminated birch";
