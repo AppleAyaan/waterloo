@@ -23,6 +23,7 @@ import { campusLotBays, fieldHouseBays, seagramBays } from "./seagram-parking.js
 import { kingBays, kingBikes, kingShrubs } from "./king-street.js";
 import { bauerBays } from "./bauer-parking.js";
 import { uptownBays } from "./uptown-parking.js";
+import { towerShrubs } from "./uwp-planting.js";
 import { courtBays, uwpBays } from "./uwp-parking.js";
 import { receivingBays, receivingCycles, southBays } from "./south-parking.js";
 import { northBays } from "./north-bays.js";
@@ -551,6 +552,7 @@ export function dress(world, models) {
   placeCopies(world, hazel, kingShrubs(), 1.78).userData.range = 92;
   placeCopies(world, hazel, [...plazaShrubs(), ...columbiaShrubs()], 1.61);
   placeCopies(world, hazel, ec5Planting(), 1.45);
+  towerShrubs(world, hazel, placeCopies);
 
   // Low clipped hedge against the stones. Its roots follow the slope
   // under the bike terrace, so the two ends sit at different heights.
