@@ -1,0 +1,123 @@
+import { axes, onPlan } from "./plan.js";
+import { flight, stairEdges } from "./levels.js";
+import { planWalls } from "./plan-walk.js";
+import { plan as grebel } from "./cgr-plan.js";
+import { layers as grebelWalls } from "./cgr-walls.js";
+
+// The affiliate colleges face the creek at different angles. Keep each
+// entrance, sign, stair and collision chain in its own drawing coordinates.
+function hall(code, plan, layers, bounds, hardware) {
+  const frame = axes(...plan.datum);
+  const { point, door } = frame;
+  const xyz = ([u, y, v]) => {
+    const [x, z] = point(u, v);
+    return [x, y, z];
+  };
+  const slopes = plan.climbs.map(([a, b, w, n]) =>
+    flight(xyz(a), xyz(b), w, n),
+  );
+  const doors = plan.doors.map(([u, v, a, w, y, internal]) => ({
+    ...door(code, u, v, a, w, y, !!internal),
+    hardware,
+  }));
+  const [w, n, e, s] = bounds;
+  function at(x, z, h, label) {
+    if (x < w || z < n || x > e || z > s) return;
+    for (const slope of slopes) {
+      const y = slope.tread(x, z);
+      if (y === undefined || (slope.steps && Math.abs(y - h) > 0.71)) continue;
+      if (!label) return y;
+      if (slope.steps) return code + " · Stairs";
+      return;
+    }
+    const [u, v] = frame.local(x, z);
+    // The gallery passes above the campus entrance at Grebel.
+    let best = Infinity,
+      value;
+    for (const [name, y, polygon] of plan.floors) {
+      const d = Math.abs(h - y);
+      if (d >= best || !onPlan(u, v, polygon)) continue;
+      value = label ? (name ? code + " · " + name : undefined) : y;
+      best = d;
+    }
+    return value;
+  }
+  function build(b) {
+    planWalls(b.walls, layers, point);
+    for (const slope of slopes) if (slope.steps) stairEdges(b.walls, slope);
+    for (const [u, y, v, w, h, a, text, bg, fg] of plan.signs) {
+      const [x, z] = point(u, v);
+      const lines = text.split("|");
+      b.panel(
+        x,
+        y,
+        z,
+        w,
+        h,
+        a + frame.angle,
+        (g, W, H) => {
+          g.fillStyle = bg;
+          g.fillRect(0, 0, W, H);
+          g.textAlign = "center";
+          g.textBaseline = "middle";
+          g.font = "bold " + (H * 0.51) / lines.length + "px Arial";
+          g.fillStyle = fg;
+          lines.forEach((line, i) =>
+            g.fillText(
+              line,
+              W * 0.5,
+              (H * (i + 0.5)) / lines.length,
+              W * 0.924,
+            ),
+          );
+        },
+        512,
+      );
+    }
+  }
+  return { frame, doors, build, at };
+}
+export const cgr = hall(
+  "CGR",
+  grebel,
+  grebelWalls,
+  [-354, 320, -247, 470],
+  0xcfd0cd,
+);
+const sites = [cgr];
+export const collegeDoors = sites.flatMap((h) => h.doors);
+export function collegeHalls(b, data) {
+  // Individual crowns in the Westmount grove, terrace garden and the
+  // wooded rise from Laurel Lake. The forest uses the same ground samples.
+  for (const [u, v, kind, size, angle] of [
+    [-18.91, 9.461, 0, 1.092, 0.925],
+    [-21.708, 22.241, 1, 0.832, 1.224],
+    [-15.434, 27.445, 0, 0.814, 2.081],
+    [-20.951, 41.335, 1, 0.794, 3.418],
+    [-7.541, 47.88, 0, 0.38, 2.14],
+    [-18.174, 58.298, 1, 0.551, 4.821],
+    [-22.321, 68.758, 0, 0.606, 5.249],
+    [-22.546, 109.748, 1, 0.532, 0.892],
+    [31.628, 2.42, 0, 1.054, 3.636],
+    [24.996, 13.549, 1, 0.754, 1.481],
+    [41.017, 43.074, 0, 0.648, 0.484],
+    [51.904, 47.803, 0, 0.988, 5.094],
+    [57.516, 81.313, 0, 0.937, 5.931],
+    [46.732, 100.74, 0, 1.184, 1.93],
+    [40.166, 89.476, 1, 0.583, 4.52],
+    [35.752, 97.381, 1, 0.701, 1.551],
+    [52.593, 116.376, 0, 0.974, 3.685],
+    [47.009, 135.259, 1, 0.79, 2.921],
+    [10.504, 118.533, 0, 0.38, 0.042],
+    [-15.719, 135.966, 1, 0.29, 4.787],
+  ])
+    data.trees.push([...cgr.frame.point(u, v), kind, size, angle]);
+  for (const hall of sites) hall.build(b);
+}
+export function collegeLevel(x, z, h = 0, label = false) {
+  if (x > -120 || x < -430 || z < -37 || z > 489) return;
+  for (const hall of sites) {
+    const val = hall.at(x, z, h, label);
+    if (val !== undefined) return val;
+  }
+}

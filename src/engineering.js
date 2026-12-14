@@ -1,3 +1,4 @@
+import { collegeLevel } from "./college-halls.js";
 import { courtSlab } from "./campus-court-floor.js";
 import { cornerSurface } from "./corner-floor.js";
 import { marketSurface } from "./market-floor.js";
@@ -140,6 +141,7 @@ function westWalk(x, z, rest) {
 
 export function engineeringLocation(x, z, h) {
   return (
+    collegeLevel(x, z, h, true) ||
     e3Location(x, z, h) ||
     cphLocation(x, z, h) ||
     e2Location(x, z, h) ||

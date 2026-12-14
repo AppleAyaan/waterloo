@@ -1,3 +1,5 @@
+import { collegeGrade } from "./college-grade.js";
+import { collegeX, collegeRows } from "./college-survey.js";
 import { echCuts } from "./ech-frame.js";
 import { pacVerges } from "./pac-grounds.js";
 import { nrbCuts } from "./nrb-grade.js";
@@ -321,9 +323,12 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
     points.some(([, z]) => z > eastCut[0][1]) &&
     points.some(([, z]) => z < universityEdge[1]);
   const ring = points.some(([x,z]) => northSector(x,z));
-  const contours = ring ? northRows : chemistry ? scienceRows : porterRows;
-  const transects = ring ? northX : chemistry ? earthX : porterX;
-  const grade = across ? eastGrade : ring ? northGrade : chemistry ? scienceGrade : westGrade;
+  const colleges = !ring && !across && !chemistry &&
+    points.some(([x]) => x < collegeX.at(-1)) && points.some(([x]) => x > collegeX[0]) &&
+    points.some(([,z]) => z < collegeRows.at(-1)[0]) && points.some(([,z]) => z > collegeRows[0][0]);
+  const contours = colleges ? collegeRows : ring ? northRows : chemistry ? scienceRows : porterRows;
+  const transects = colleges ? collegeX : ring ? northX : chemistry ? earthX : porterX;
+  const grade = colleges ? collegeGrade : across ? eastGrade : ring ? northGrade : chemistry ? scienceGrade : westGrade;
   const east = transects.at(-1),
     west = transects[0],
     north = contours[0][0],
