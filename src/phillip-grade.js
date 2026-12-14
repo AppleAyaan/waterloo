@@ -43,7 +43,9 @@ export const eloraFloor = 5.56;
 // on every row so that the pavement cutter, bank and walk mesh share edges.
 export function phillipSection(points, z) {
   const edge = points.pop();
-  const x = phillipX(z);
+  // Columbia owns the northern extension. Keep the unused street
+  // stations east of the last aisle, even on the flat boundary.
+  const x = phillipX(Math.max(-490, z));
   const cut = points.findIndex(([u]) => u > 589.32);
   if (cut !== -1) {
     const [lx, ly] = points[cut - 1];

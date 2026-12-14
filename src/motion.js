@@ -1,3 +1,4 @@
+import { columbiaInterior } from "./columbia-rooms.js";
 import { ec2Level } from "./ec2-floor.js";
 import { ec4Level } from "./ec4-floor.js";
 import { millarLevel } from "./cmh-floor.js";
@@ -941,6 +942,7 @@ export function groundY(x, z, height = 0) {
   }
   if (x >= 600) {
     const floor =
+      columbiaInterior(x, z, true) ??
       residenceLevel(x, z) ??
       societyLevel(x, z) ??
       iconLevel(x, z) ??

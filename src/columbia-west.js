@@ -1,3 +1,4 @@
+import { columbiaCourts } from "./columbia-courts.js";
 import { textures as t } from "./build.js";
 import { ringPaving, interpolate, offsetLine } from "./ring-paving.js";
 import { drape } from "./paving.js";
@@ -21,6 +22,7 @@ export function columbiaWalks(type, line, i) {
     if (x === 492 && z === -449.13) return i === 1;
     if (x === 715.94 || x === 682.17) return i === 1;
     if (x === 610.08 && z === -413.77) return i === 1 || i === 8;
+    if (x === 656.21 && z === -427.12) return i === 1;
     return z < -397.53 && (x === 592.38 || (x >= 615 && x <= 644));
   }
   if (type !== "footway") return false;
@@ -491,6 +493,7 @@ export function columbiaWest(b) {
   roads(b, p);
   phillipStreet(b, p);
   access(p);
+  columbiaCourts(b, p);
   markings(p);
   crossrides(b, p);
   columbiaFurniture(b);

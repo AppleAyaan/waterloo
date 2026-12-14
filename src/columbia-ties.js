@@ -2,6 +2,7 @@
 // The narrow sections are dropped crossings, cycle buffers and gutters.
 import { lesterNorth as columbiaEnd } from "./lester-grade.js";
 export { columbiaEnd };
+export const columbiaNorth = -648;
 // prettier-ignore
 export const phillipTie = [
   [425,0],[524.5,4.08],[548,3.76],[565,3.93],[574.25,3.92],
