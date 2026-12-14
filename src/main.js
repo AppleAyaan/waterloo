@@ -1856,7 +1856,10 @@ async function init() {
     sessionStorage.removeItem("guestMoney");
     if (saved.profile) {
       if (saved.profile.name) profile.name = saved.profile.name;
-      if (saved.profile.look !== null) profile.look = saved.profile.look;
+      if (saved.profile.look !== null) {
+        profile.look = saved.profile.look;
+        profile.fresh = false;
+      }
       money = saved.profile.money;
     } else if (Number.isFinite(guest) && guest > 0) money = guest;
     $("cash").textContent = "$" + money.toFixed(2);
