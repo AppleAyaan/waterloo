@@ -9,6 +9,7 @@
     "build": "vite build",
     "test": "node --test",
     "inventory": "node scripts/asset-inventory.mjs",
+    "overlaps": "node scripts/overlaps.mjs --baseline scripts/overlaps-baseline.json",
     "deploy": "cf deploy",
     "play": "node scripts/play.mjs",
     "mobile": "node scripts/mobile.mjs",
