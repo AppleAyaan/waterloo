@@ -45,7 +45,36 @@ export function finishUptown(o, name, textures) {
   const kind = name.slice("Mall • ".length);
   const m = o.material;
   const erb = kind === "Erb vision" || kind === "Erb lettering";
-  if (kind === "Atrium rooflights") {
+  if (kind === "library vision") {
+    const pane = (o.material = textures.atrium.clone());
+    pane.name = name;
+    pane.color.set(0x49626a);
+    pane.opacity = 0.33;
+    pane.side = DoubleSide;
+    pane.depthWrite = false;
+    pane.roughness = 0.136;
+    pane.envMapIntensity = 0.76;
+  } else if (
+    ["books", "library print", "rubble stone", "library film"].includes(kind)
+  ) {
+    m.map = m.emissiveMap = shopfronts("WPL-details");
+    m.color.setScalar(1);
+    m.emissive.setScalar(kind === "rubble stone" ? 0.08 : 0.34);
+    if (kind === "library film") {
+      m.transparent = true;
+      m.depthWrite = false;
+      m.side = DoubleSide;
+    }
+  } else if (kind === "strip lights") {
+    m.emissive.set(0xfff4da);
+    m.emissiveIntensity = 1.28;
+    m.side = DoubleSide;
+  } else if (kind === "library slate carpet") {
+    const carpet = (o.material = textures.broadloom.clone());
+    carpet.name = name;
+    carpet.color.set(0x908f89);
+    carpet.emissive.set(0x252528);
+  } else if (kind === "Atrium rooflights") {
     m.envMap = textures.windows.envMap;
     m.envMapIntensity = 0.83;
     m.side = DoubleSide;

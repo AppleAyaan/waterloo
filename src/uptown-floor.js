@@ -1,3 +1,5 @@
+import { floorSurvey } from "./uptown-survey.js";
+import { libraryLevel, libraryName } from "./uptown-library.js";
 import { axes, onPlan } from "./plan.js";
 import {
   site,
@@ -35,7 +37,11 @@ function north(x, z) {
 }
 
 export function inUptown(x, z) {
-  return inside(x, z) !== undefined || north(x, z);
+  return (
+    (z < 1353 && libraryLevel(x, z, 0) !== undefined) ||
+    inside(x, z) !== undefined ||
+    north(x, z)
+  );
 }
 
 // The first edge of each driveway is the back of the Erb sidewalk.
@@ -73,47 +79,13 @@ function northLevel(x, z) {
   return sidewalk;
 }
 
-// Index the rendered triangles in eight-metre squares. Use an inclusive
-// barycentric test on both sides of a shared edge to avoid a dip between
-// treads and preserve the cross-slope on the outside of the curved walk.
-const cells = new Map();
-const cell = (v) => Math.floor(v / 8);
-for (const [i, j, k] of triangles) {
-  const [a, b, h] = vertices[i],
-    [c, d, y] = vertices[j],
-    [e, f, z] = vertices[k];
-  const det = (c - a) * (f - b) - (d - b) * (e - a);
-  const slope = [
-    a,
-    b,
-    h,
-    (f - b) / det,
-    (a - e) / det,
-    (b - d) / det,
-    (c - a) / det,
-    y - h,
-    z - h,
-  ];
-  for (let u = cell(Math.min(a, c, e)); u <= cell(Math.max(a, c, e)); u++)
-    for (let v = cell(Math.min(b, d, f)); v <= cell(Math.max(b, d, f)); v++) {
-      const key = u * 32 + v;
-      if (!cells.has(key)) cells.set(key, []);
-      cells.get(key).push(slope);
-    }
-}
+const terrace = floorSurvey(vertices, triangles);
 
-function terrace(s, d) {
-  const bucket = cells.get(cell(s) * 32 + cell(d));
-  if (!bucket) return;
-  for (const [a, b, h, xx, xz, zx, zz, dh, dy] of bucket) {
-    const u = (s - a) * xx + (d - b) * xz;
-    const v = (s - a) * zx + (d - b) * zz;
-    if (u >= -1e-6 && v >= -1e-6 && u + v <= 1.000001)
-      return h + u * dh + v * dy;
+export function uptownLevel(x, z, height = 0) {
+  if (z < 1353) {
+    const level = libraryLevel(x, z, height);
+    if (level !== undefined || z < 1337) return level;
   }
-}
-
-export function uptownLevel(x, z) {
   const local = inside(x, z);
   if (!local) return northLevel(x, z);
   const [s, d] = local;
@@ -138,6 +110,10 @@ export function uptownLevel(x, z) {
 }
 
 export function uptownName(x, z) {
+  if (z < 1353) {
+    const name = libraryName(x, z);
+    if (name || z < 1337) return name;
+  }
   const local = inside(x, z);
   if (!local)
     return north(x, z) ? "Waterloo Town Square · North Lot" : undefined;
