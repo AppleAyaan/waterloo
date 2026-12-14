@@ -1,6 +1,7 @@
 import { ec4Frame, ec4Levels } from "./ec4-frame.js";
 import { millar, millarDoors, millarFloor } from "./cmh-floor.js";
 import { cgr } from "./college-halls.js";
+import { serviceNames } from "./campus-services-plan.js";
 import { echPoint, echFrame } from "./ech-frame.js";
 import { ec1Point, ec1Frame } from "./ec1-frame.js";
 import { nrbFrame } from "./nrb-frame.js";
@@ -31,6 +32,9 @@ export const places = [
   ["DC", "Davis Centre", 237.4, -108.95, Math.PI / 2, "Davis Centre Library"],
   ["MC", "Mathematics & Computer", 63.45, -58.46, 0, "MC third floor"],
   ["C2", "Chemistry 2", 144.617, -86.731, Math.PI, "Chemistry 2"],
+  ["GSC", serviceNames.GSC, 226.72, -196.935, Math.PI / 2],
+  ["CSB", serviceNames.CSB, 180.134, -259.57, 0],
+  ["COM", serviceNames.COM, 264.95, -274.31, Math.PI / 2],
   ["ERC", "Energy Research Centre", 88.2617, -258.8137, 0, "ERC · South entrance"],
   ["M3", "Mathematics 3", 90.715, -198.388, 0, "Bruce White Atrium"],
   ["SLC", "Student Life Centre", -23.67, -106.5, 0, "Student Life Centre"],
@@ -409,6 +413,9 @@ export function arrival(place, exit = false) {
       EC2: [12.84, -0.192],
       EC4: [11.98, -0.16],
       ECH: [5.71, -0.097],
+      GSC: [6.85, -0.098],
+      CSB: [14.72, -0.241, 0.623],
+      COM: [5.17, -0.094],
       ERC: [4.288, -0.196],
       EC1: [6.52, -0.126],
       CGR: [9.9, -0.16],

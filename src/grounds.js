@@ -1,4 +1,5 @@
 import { collegeCut, collegeGrade, collegeGround } from "./college-grade.js";
+import { servicePath } from "./campus-services-plan.js";
 import { phillipTrees } from "./phillip-fittings.js";
 import { phillipReplaces } from "./phillip-profile.js";
 import { columbiaWest, columbiaWalks } from "./columbia-west.js";
@@ -156,7 +157,7 @@ function road(ribbons, p, t) {
       (p[0][0] === 528.56 && p[0][1] === -383.81))) p = p.slice(1);
   if (p[0][0] > 755) p = lesterPath(t, p);
   if (p.length < 2) return;
-  if (ercWalk(t, p)) return;
+  if (ercWalk(t, p) || servicePath(t, p)) return;
   const w = width(t),
     asphalt = w >= 5 && t !== "pedestrian";
   const segments = [];
