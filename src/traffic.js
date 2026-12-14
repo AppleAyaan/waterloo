@@ -7,6 +7,7 @@ import { axlePlane } from "./parking-grade.js";
 import { groundY } from "./motion.js";
 import { bridgeLevel } from "./university-bridge.js";
 import { accessDistance } from "./driving.js";
+import { busActions } from "./bus-ride.js";
 
 // Ring Road centre line, in driving order with Davis on the right. The
 // Tutte junction, Davis, E3 and south Ring follow the painted centre stripe.
@@ -749,7 +750,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
     people.length = 0;
     const close = (o, r = sense + 20) =>
       Math.abs(o.x - p.x) < r && Math.abs(o.z - p.z) < r;
-    if (!p.ion && !p.car && !p.indoor && !onOverpass(p))
+    if (!p.ion && !p.bus && !p.car && !p.indoor && !onOverpass(p))
       people.push({
         x: p.x,
         z: p.z,
@@ -776,7 +777,8 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         peer.zone === "world" &&
         !peer.car &&
         close(peer) &&
-        !onOverpass(peer)
+        !onOverpass(peer) &&
+        !ride.riding(peer)
       )
         people.push({
           x: peer.x,
@@ -879,7 +881,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
           );
         car.edge.vehicle = true;
         if (car.v > 1.3) {
-          if (!p.ion && !p.car && !p.down && !p.indoor)
+          if (!p.ion && !p.bus && !p.car && !p.down && !p.indoor)
             touch(car, pose, p, true);
           for (const n of pedestrians)
             if (
@@ -895,7 +897,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
       const v = car.velocity ?? 0;
       if (!car.driver || Math.abs(v) < 1.3 || !close(car, 12)) continue;
       const body = { width: 1.82, length: car.length, y: car.y, v };
-      if (car !== p.car && !p.ion && !p.car && !p.down && !p.indoor)
+      if (car !== p.car && !p.ion && !p.bus && !p.car && !p.down && !p.indoor)
         touch(body, car, p, true);
       for (const n of pedestrians)
         if (!n.down && Math.abs(n.x - car.x) < 6 && Math.abs(n.z - car.z) < 6)
@@ -929,6 +931,8 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
     car.edge = null;
   };
   update.plan = plan;
+  const ride = busActions(plan);
+  Object.assign(update, ride);
   update.models = (sedan, suv) => {
     let i = 0;
     for (const car of vehicles) {
