@@ -12,6 +12,8 @@ import {
   validChat,
   cleanChat,
   carReturn,
+  validSteal,
+  canSteal,
   carOf,
   nearest,
   relayTick,
@@ -284,6 +286,14 @@ export class CampusRoom extends DurableObject {
           (!crowd || (peer.state && inSight(peer.state, other.state)))
         )
           this.post(target, out);
+      return;
+    }
+    if (validSteal(state, peer.state)) {
+      if (now - (peer.stole ?? 0) < 1000) return;
+      peer.stole = now;
+      for (const [target, other] of this.clients)
+        if (other !== peer && canSteal(peer.state, other.state, state[1]))
+          this.post(target, ["stolen", [peer.id, state[1]]]);
       return;
     }
     if (validDoorRequest(state, peer.state)) {

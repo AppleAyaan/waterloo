@@ -187,3 +187,29 @@ export function validGesture(event, state) {
     state[6] === 0
   );
 }
+
+// A player on foot asks to take the car another player is sitting in.
+// The server finds the driver and checks they are both at the car.
+export function validSteal(event, state) {
+  return (
+    Array.isArray(event) &&
+    event.length === 2 &&
+    event[0] === "steal" &&
+    Number.isInteger(event[1]) &&
+    event[1] >= 0 &&
+    event[1] < 1000 &&
+    validSnapshot(state) &&
+    carOf(state) < 0 &&
+    state[4] < 3 &&
+    state[6] === 0
+  );
+}
+export function canSteal(thief, driver, car) {
+  return (
+    validSnapshot(driver) &&
+    carOf(driver) === car &&
+    driver[0] === thief[0] &&
+    driver[5] < 3 &&
+    Math.hypot(driver[1] - thief[1], driver[2] - thief[2]) < 7
+  );
+}

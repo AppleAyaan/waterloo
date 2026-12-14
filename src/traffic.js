@@ -5,6 +5,7 @@ import { createBus, lfs } from "./bus-model.js";
 import { asset } from "./asset.js";
 import { axlePlane } from "./parking-grade.js";
 import { groundY } from "./motion.js";
+import { accessDistance } from "./driving.js";
 
 // Ring Road centre line, in driving order with Davis on the right. The
 // Tutte junction, Davis, E3 and south Ring follow the painted centre stripe.
@@ -892,15 +893,39 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
     return events;
   }
   plan.lane = (car) => car.lane.at(car.u, car.offset);
+  update.parked = (p, walls) => {
+    let best = null,
+      distance = Infinity;
+    for (const car of vehicles) {
+      if (car.kind !== "car" || car.gone || !car.mesh?.root.visible) continue;
+      if (car.v > 2) continue;
+      const d = accessDistance(p, car, walls);
+      if (d < distance) {
+        best = car;
+        distance = d;
+      }
+    }
+    return best;
+  };
+  update.take = (car) => {
+    car.gone = true;
+    car.v = 0;
+    car.stuck = 0;
+    car.mesh.root.visible = false;
+    if (car.edge) world.walls.remove(car.edge);
+    car.edge = null;
+  };
   update.plan = plan;
   update.models = (sedan, suv) => {
     let i = 0;
     for (const car of vehicles) {
       if (car.kind !== "car") continue;
       const model = car.length > 4.7 ? suv : sedan;
+      car.paint = paints[i % paints.length];
+      car.label = car.length > 4.7 ? "SUV" : "sedan";
       car.mesh = createCar(
         { scene: model.scene, scenes: [model.scene, model.scenes?.[1]] },
-        { length: car.length, paint: paints[i % paints.length] },
+        { length: car.length, paint: car.paint },
       );
       car.mesh.root.visible = false;
       world.group.add(car.mesh.root);

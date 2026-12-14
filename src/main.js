@@ -18,6 +18,7 @@ import { accountSaver, loadAccount, signInUrl } from "./account.js";
 import { moveLength } from "./pose.js";
 import { startScreen } from "./start.js";
 import { chatBox } from "./chat.js";
+import { censor } from "./moderation.js";
 import { inDetailRange, mobileGraphics, surfaceScale } from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
@@ -706,6 +707,32 @@ function proximity() {
           return notify("Connecting to the server");
         network.flush?.();
         if (!world.fleet.enter(p, car)) return;
+        clearPads();
+        lastDrag = -Infinity;
+        network.flush?.();
+        tone(154, 0.2, 0.032, "triangle");
+      });
+    const parked = !action && !interior && traffic?.parked(p, active.walls);
+    if (parked)
+      offer("Steal " + parked.label, () => {
+        if (network.ready?.() === false)
+          return notify("Connecting to the server");
+        network.flush?.();
+        traffic.take(parked);
+        if (!world.fleet.hijack(p, parked)) {
+          parked.gone = false;
+          return;
+        }
+        clearPads();
+        lastDrag = -Infinity;
+        network.flush?.();
+        tone(154, 0.2, 0.032, "triangle");
+      });
+    const taken = !action && !interior && world.fleet.held(p);
+    if (taken)
+      offer("Steal " + taken.label, () => {
+        network.steal(taken.id);
+        if (!world.fleet.snatch(p, taken)) return;
         clearPads();
         lastDrag = -Infinity;
         network.flush?.();
@@ -1810,6 +1837,13 @@ async function init() {
     world.fleet,
     struck,
     (name, text, mine) => talk.add(name, text, mine),
+    (name, id) => {
+      if (p.car?.id !== id) return;
+      world.fleet.leave(p, true);
+      clearPads();
+      network.flush?.();
+      notify(censor(name) + " stole your car");
+    },
   );
   talk = chatBox({
     say: network.say,
