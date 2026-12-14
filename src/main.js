@@ -1504,16 +1504,23 @@ function revealAll(fn) {
   }
 }
 function compileAll() {
-  if (precompile) revealAll(() => precompile(scene)?.catch?.(() => {}));
+  let done;
+  if (precompile) revealAll(() => (done = precompile(scene)));
+  return Promise.resolve(done).catch(() => {});
 }
 const primer = new T.WebGLRenderTarget(16, 16);
 function primeShadows() {
   revealAll(() => {
-    const previous = renderer.getRenderTarget();
+    const previous = renderer.getRenderTarget(),
+      { near, far } = camera;
+    camera.near = 0.001;
+    camera.far = 0.002;
+    camera.updateProjectionMatrix();
     if (farSun) farSun.shadow.needsUpdate = true;
     renderer.setRenderTarget(primer);
     renderer.render(scene, camera);
     renderer.setRenderTarget(previous);
+    Object.assign(camera, { near, far }).updateProjectionMatrix();
     if (farSun) farSun.shadow.needsUpdate = true;
   });
 }
@@ -1974,8 +1981,7 @@ async function init() {
   setTimeout(() => $("loading").remove(), 400);
   last = performance.now();
   requestAnimationFrame(frame);
-  setTimeout(compileAll, 300);
-  setTimeout(primeShadows, precompile ? 1500 : 400);
+  setTimeout(() => compileAll().then(primeShadows), 300);
   choosing = startScreen(
     profile,
     { renderer, cast, avatar, pose },
