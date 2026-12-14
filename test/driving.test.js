@@ -374,3 +374,39 @@ test("Reverse is a gear: it shows only after a stop, and a car rolling back on a
   advance(flat, walls, 4, { y: -1 });
   assert.ok(flat.velocity > 0 && !flat.reverse && flat.brake);
 });
+
+test("A car opens the Davis sliding doors, drives in and backs out", async () => {
+  const {
+    world: { walls },
+    doors,
+  } = await offlineWorld();
+  const { groundY } = await import("../src/motion.js");
+  for (const [x, z, angle, throttle] of [
+    [250, -108.95, -Math.PI / 2, 0.6],
+    [270, -108.95, -Math.PI / 2, 1],
+    [191, -108.64, Math.PI / 2, 0.3],
+  ]) {
+    const car = { ...blank(), x, z, y: groundY(x, z, 0) + 0.026, angle };
+    const p = { seated: "driver", car };
+    const run = (n, y) => {
+      for (let i = 0; i < n; i++) {
+        Object.assign(p, {
+          x: car.x,
+          y: car.y,
+          z: car.z,
+          vx: Math.sin(car.angle) * car.velocity,
+          vz: Math.cos(car.angle) * car.velocity,
+        });
+        doors.step(p, dt);
+        drive(car, { x: 0, y }, walls, dt, groundY);
+      }
+    };
+    run(270, throttle);
+    run(450, 0);
+    const depth = (car.x - (x > 200 ? 235 : 197.48)) * Math.sin(angle);
+    assert.ok(depth > 4, `${x}: ${car.x}`);
+    run(900, -1);
+    const out = (car.x - (x > 200 ? 237.416 : 195.065)) * Math.sin(angle);
+    assert.ok(out < -2.4, `${x}: ${car.x}`);
+  }
+});

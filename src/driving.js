@@ -1,7 +1,6 @@
 import { maxSteer } from "./car-layout.js";
 import { clamp, damp, groundY } from "./motion.js";
 import { axlePlane } from "./parking-grade.js";
-import { keepOutside } from "./openings.js";
 import { cityExtent } from "./city-extent.js";
 
 // Forward is local +Z, driver is on local +X. The tyre angle is in
@@ -47,11 +46,6 @@ export function clearRoad(car, walls, skip) {
       walls.blocked(probe, halfWidth, skip)
     )
       return false;
-    if (i === -2 || i === 2) {
-      const { x, z } = probe;
-      keepOutside(probe);
-      if (probe.x !== x || probe.z !== z) return false;
-    }
   }
   return true;
 }
