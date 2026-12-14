@@ -75,6 +75,7 @@ export function multiplayer(
   struck,
   heard,
   robbed,
+  noticed,
 ) {
   const pool = new Map(),
     peers = new Map(),
@@ -93,6 +94,64 @@ export function multiplayer(
     self = "",
     status = "";
   const crowd = () => publicKey.test(room);
+  // Joins are grouped for a moment. A leave waits so a quick reconnect
+  // shows nothing at all.
+  const arriving = [],
+    leaving = new Map();
+  let soon, later;
+  function tell(names, verb) {
+    if (!names.length) return;
+    const shown = names.map(censor);
+    noticed(
+      (shown.length === 1
+        ? shown[0]
+        : shown.length === 2
+          ? shown[0] + " and " + shown[1]
+          : shown.length + " people") +
+        " " +
+        verb,
+    );
+  }
+  function arrived(name) {
+    if (leaving.delete(name)) return;
+    arriving.push(name);
+    soon ??= setTimeout(() => {
+      soon = undefined;
+      tell(arriving.splice(0), "joined");
+    }, 2000);
+  }
+  function departed(name) {
+    const i = arriving.indexOf(name);
+    if (i >= 0) return void arriving.splice(i, 1);
+    leaving.set(name, performance.now() + 10000);
+    settle();
+  }
+  function settle() {
+    if (later || !leaving.size) return;
+    const due = Math.min(...leaving.values()) - performance.now();
+    later = setTimeout(
+      () => {
+        later = undefined;
+        const cut = performance.now() + 1500,
+          gone = [];
+        for (const [name, at] of leaving)
+          if (at <= cut) {
+            gone.push(name);
+            leaving.delete(name);
+          }
+        tell(gone, "left");
+        settle();
+      },
+      Math.max(0, due),
+    );
+  }
+  function forget() {
+    clearTimeout(soon);
+    clearTimeout(later);
+    soon = later = undefined;
+    arriving.length = 0;
+    leaving.clear();
+  }
   function refresh() {
     const summary =
       slot < 0
@@ -141,6 +200,7 @@ export function multiplayer(
     old?.close(1000);
     for (const id of peers.keys()) remove(id);
     far.clear();
+    forget();
     slot = -1;
     last = "";
     next = 0;
@@ -244,6 +304,14 @@ export function multiplayer(
           heard(cleanName(name) || playerName(who), line, false);
         return;
       }
+      if (id === "joined" || id === "left") {
+        if (!Array.isArray(data)) return;
+        const [who, name] = data,
+          clean = cleanName(name) || playerName(who);
+        if (who !== slot && clean !== self)
+          (id === "joined" ? arrived : departed)(clean);
+        return;
+      }
       if (id === "stolen") {
         if (!Array.isArray(data)) return;
         const [who, car] = data;
@@ -308,10 +376,8 @@ export function multiplayer(
       )
         return;
       if (!data) {
-        const name = peers.get(id)?.name;
         remove(id);
         refresh();
-        if (!crowd() && name) notify(censor(name) + " left");
         return;
       }
       if (!validSnapshot(data)) return;
@@ -326,7 +392,6 @@ export function multiplayer(
         };
         peers.set(id, peer);
         refresh();
-        if (!crowd()) notify(censor(peer.name) + " joined");
       } else if (cleanName(time)) peer.name = cleanName(time);
       if (
         peer.zone !== data[0] ||

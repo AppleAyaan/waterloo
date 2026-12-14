@@ -2001,6 +2001,7 @@ async function init() {
       network.flush?.();
       notify(censor(name) + " stole your car");
     },
+    (text) => talk.event(text),
   );
   talk = chatBox({
     say: network.say,

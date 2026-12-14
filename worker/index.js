@@ -255,6 +255,11 @@ export class CampusRoom extends DurableObject {
     const message = JSON.stringify(["count", this.clients.size]);
     for (const target of this.clients.keys()) this.post(target, message);
   }
+  announce(source, kind, peer) {
+    const message = JSON.stringify([kind, [peer.id, peer.name]]);
+    for (const target of this.clients.keys())
+      if (target !== source) this.post(target, message);
+  }
   // Public rooms only relay nearby players. Everyone still gets a coarse
   // list of where the rest are, for the map.
   roster(now) {
@@ -361,6 +366,7 @@ export class CampusRoom extends DurableObject {
     ws.serializeAttachment({ id, state: null, key: this.key, name, admin });
     this.clients.set(ws, client(id, null, name, admin));
     this.note("join", { id, name });
+    this.announce(ws, "joined", { id, name });
     ws.send(JSON.stringify(["hello", id, Date.now(), name]));
     const parked = [];
     for (const [key, packet] of await this.ctx.storage.list({
@@ -569,6 +575,7 @@ export class CampusRoom extends DurableObject {
       this.post(target, message);
     }
     this.clients.delete(ws);
+    this.announce(ws, "left", peer);
     if (carOf(peer.state) >= 0) this.park(peer.state);
     if (!this.clients.size) this.ctx.storage.deleteAll();
     else this.schedule();
