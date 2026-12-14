@@ -230,9 +230,10 @@ test("hills slow the Lime going up and speed it up going down", () => {
     advance(2);
     return [pushed, p.speed];
   };
+  // The EC5 forecourt is level. Start both runs on the same 26 m incline.
   const up = ride(440, -392, 0),
     flat = ride(0, 0, Math.PI),
-    down = ride(440, -342, Math.PI);
+    down = ride(440, -366, Math.PI);
   assert.ok(up[0] < flat[0] - 0.5 && down[0] > flat[0] + 0.5);
   assert.ok(up[1] < flat[1] - 1 && down[1] > flat[1] + 1);
   assert.ok(down[1] > down[0] - 0.3);
