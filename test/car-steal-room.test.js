@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canSteal, validSteal } from "../src/session.js";
+import { canSteal, validSnapshot, validSteal } from "../src/session.js";
+import bays from "../src/parking-bays.json" with { type: "json" };
 
 const foot = ["world", 10, 10, 0, 0, 0, 0, 0, 0, 0, 0];
 const driving = (x, speed) => [
@@ -23,8 +24,22 @@ const driving = (x, speed) => [
 test("Only a player on foot can ask to steal a car", () => {
   assert.ok(validSteal(["steal", 42], foot));
   assert.ok(!validSteal(["steal", 42], driving(10, 0)));
-  assert.ok(!validSteal(["steal", 1000], foot));
   assert.ok(!validSteal(["steal", "42"], foot));
+});
+
+test("Driving and transfers cover the whole registered fleet", () => {
+  const driver = driving(12, 0);
+  for (const id of [0, bays.length - 1]) {
+    driver[11] = id;
+    assert.ok(validSnapshot(driver));
+    assert.ok(validSteal(["steal", id], foot));
+    assert.ok(canSteal(foot, driver, id));
+  }
+  for (const id of [-1, 0.5, bays.length]) {
+    driver[11] = id;
+    assert.ok(!validSnapshot(driver));
+    assert.ok(!validSteal(["steal", id], foot));
+  }
 });
 
 test("The driver must be beside the thief, in that car and nearly stopped", () => {
