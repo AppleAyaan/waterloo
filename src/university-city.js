@@ -4,6 +4,8 @@ import { trimTile } from "./city-overlap.js";
 // before generating the street trees or building collision edges.
 // prettier-ignore
 const roads = [
+  // Walks in the gardens at Waterloo and Woolwich.
+  [708.1,377.3],[784.2,385.6],[774.8,384.3],
   // The old east sidewalk crossed nine curb cuts on the wrong alignment.
   [825.2,165.1],[815.9,125.2],[816.4,140.6],[814,62.7],[813.3,39.9],[764.6,135.1],
   // Plaza walk, Lester corner and both cycle lanes.
@@ -31,6 +33,15 @@ const tie = new Map([
 ]);
 
 export function universityTile(key, data) {
+  if (key === "1_1")
+    return trimTile(key, data, {
+      buildings: [[582.2, 405.7], [709.9, 396.1]],
+      roads: [
+        [625.5, 411], [617.3, 443.2], [652.7, 404, r => r[0] === 7],
+        [714.3, 402.1], [726.9, 417.8], [752.1, 415.7], [617.3, 413.2],
+        [718.6, 427.9],
+      ],
+    });
   if (key === "2_-1") {
     // Keep Hickory Street beyond the new stop line and corner radii.
     // Local units are decimetres from x800,z−400.
