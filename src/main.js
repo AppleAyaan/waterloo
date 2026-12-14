@@ -1886,7 +1886,8 @@ async function init() {
     console.error("ION vehicle unavailable", error);
   });
   world.fleet = garage(world, textures.contact, mobileGraphics);
-  world.city = city(scene, world.walls, { mobile: mobileGraphics });
+  world.city = city(scene, world.walls, { mobile: mobileGraphics, trees });
+  (world.details ??= []).push(world.city.detail);
   world.traffic = traffic = roadTraffic(world, {
     mobile: mobileGraphics,
     tone,
