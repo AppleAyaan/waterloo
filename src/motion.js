@@ -792,7 +792,7 @@ export class Player {
       const floor = inside ? 0 : groundY(this.x, this.z, this.y);
       const rise = floor - this.y;
       this.y =
-        !inside && Math.abs(rise) < 0.2
+        !inside && Math.abs(rise) < 0.35
           ? this.y + clamp(rise, -4.8 * dt, 4.8 * dt)
           : floor;
     }

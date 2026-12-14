@@ -224,14 +224,14 @@ export function parkLevel(x, z) {
   if (drive !== undefined) return drive;
   if (x > 875 && x < 1052 && z > 535 && z < 643) {
     // Surveyed long axis of Knight-Newbrough Field. Both new
-    // grandstands have two 165 mm aisle steps per seating row.
+    // grandstands rise 330 mm for each 780 mm seating row.
     const dx = x - 956.065,
       dz = z - 588.07,
       u = 0.9999775551 * dx - 0.0066999499 * dz,
       v = 0.0066999499 * dx + 0.9999775551 * dz;
     const d = Math.abs(v) - (v < 0 ? 41.29 : 43.89);
     if (Math.abs(u) <= (v < 0 ? 55.55 : 35.77) && d >= 0 && d < 8.7)
-      return 0.2 + 0.165 * Math.max(0, Math.ceil((d - 0.9) / 0.39));
+      return d < 0.9 ? 0.2 : 0.53 + 0.33 * Math.floor((d - 0.9) / 0.78);
     if (Math.abs(u) < 72.2 && v > -37.77 && v < 38.91) return 0.039;
     if (Math.abs(u) < 78.5 && Math.abs(v) < 42) return 0.013;
   }
