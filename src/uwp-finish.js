@@ -8,6 +8,30 @@ export function finishUWPlace(mesh, name, textures) {
     mesh.material = textures.broadloom.clone();
     mesh.material.color.set(name.endsWith("carpet") ? 0xe2dacb : 0x9b9083);
   }
+  if (
+    name === "UW Place • laundry terrazzo" ||
+    name === "UW Place • kitchen tile"
+  ) {
+    mesh.material = textures.terrazzo.clone();
+    const kitchen = name.endsWith("tile");
+    mesh.material.color.setRGB(
+      ...(kitchen ? [0.41, 0.536, 0.702] : [1.574, 2.12, 2.824]),
+    );
+    mesh.material.roughness = 0.429;
+    // Emphasise the existing eight joints on the stone texture at walking distance.
+    mesh.material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+          vec2 grid = vMapUv * 8.;
+          vec2 edge = abs(fract(grid + .5) - .5);
+          vec2 pixel = fwidth(grid);
+          vec2 seam = (1. - smoothstep(vec2(.002), vec2(.012) + pixel, edge))
+                    * (1. - smoothstep(vec2(.012), vec2(.089), pixel));
+          diffuseColor.rgb *= 1. - .29 * max(seam.x, seam.y);`,
+      );
+    };
+  }
   if (name === "Maple brown tile") {
     mesh.material = textures.terrazzo.clone();
     mesh.material.color.setRGB(0.939, 0.536, 0.378);
@@ -158,14 +182,20 @@ function draw(g) {
     "#737875",
   ].entries()) {
     const stair = i === 2;
-    tile([384, 512, 768, 896][i], 512, 128, 256, grey, () => {
+    const height = i === 1 ? 186 : 256;
+    tile([384, 512, 768, 896][i], 512, 128, height, grey, () => {
+      g.scale(1, height / 256);
       fill(bg, 8, 9, 112, 240);
       fill(steel, 8, 227, 112, 20);
-      if (stair || i === 1) {
-        fill(steel, 24, 41, 42, 80);
-        fill(wash("#79919b", "#304047"), 28, 45, 34, 72);
+      if (i === 1) {
+        fill(black, 33, 51, 62, 46);
+        fill(gold, 33, 51, 62, 4);
+        label("WC", 50, 68, 18, 28);
+        label("All-gender", 39, 86, 10, 51);
       }
       if (stair) {
+        fill(steel, 24, 41, 42, 80);
+        fill(wash("#79919b", "#304047"), 28, 45, 34, 72);
         fill("#223c32", 8, 142, 110, 16);
         fill(steel, 7, 142, 111, 9);
         label("STAIR", 74, 93, 10, 39);
@@ -179,15 +209,47 @@ function draw(g) {
       }
     });
   }
-  tile(640, 512, 128, 256, white, () => {
-    fill("#454a4a", 5, 6, 118, 39);
-    fill("#789996", 21, 15, 43, 13);
-    for (let i = 0; i < 4; i++) disc(steel, 77 + 11 * i, 20, 3.1);
-    g.scale(1, 1.43);
-    disc(steel, 64, 95, 47);
-    disc(grey, 64, 95, 42);
-    disc(wash("#63858d", "#283339"), 64, 95, 37);
-    fill(steel, 100, 84, 6, 29);
+  tile(512, 698, 128, 70, "#252931", () => {
+    g.strokeStyle = "#d5d7d1";
+    g.lineWidth = 1.45;
+    g.beginPath();
+    for (let x = -80; x <= 224; x += 30) {
+      g.moveTo(x, 0);
+      g.lineTo(x + 70, 70);
+      g.moveTo(x, 0);
+      g.lineTo(x - 70, 70);
+    }
+    g.stroke();
+  });
+  // Flush square dryer doors. The handle, sloped control panel and top
+  // loader lids have independent profiles in the model.
+  tile(640, 512, 128, 171, "#deded7", () => {
+    fill(wash("#eeede6", "#cdcec8"), 4, 4, 120, 163);
+    fill("#8d938f", 4, 13, 120, 2);
+    fill(white, 9, 16, 109, 114);
+    fill("#787c7a", 10, 17, 106, 111);
+    fill("#bcbeba", 11, 19, 104, 109);
+    fill(wash("#f4f3ec", "#deded7"), 13, 19, 100, 105);
+    fill("#a6a9a2", 3, 142, 122, 2);
+    for (const y of [38, 93]) {
+      fill(grey, 8, y, 6, 17);
+      fill(steel, 9, y, 3, 16);
+    }
+    label("DRYER", 83, 154, 8, 33, grey);
+  });
+  tile(640, 683, 128, 85, "#a7a9a6", () => {
+    for (let i = 0; i < 3; i++) {
+      const x = 5 + i * 40;
+      fill(white, x, 5, 38, 75);
+      fill(i === 0 ? "#045f8c" : grey, x, 6, 38, 9);
+      fill(i === 1 ? gold : "#78aabf", x, 15, 38, 3);
+      for (let k = 0; k < 3; k++) {
+        const y = 21 + k * 19;
+        fill("#216b8a", x + 3, y, 11, 11);
+        label(String(k + 1), x + 6, y + 6, 8, 8);
+        for (let j = 0; j < 3; j++) fill(grey, x + 16, y + j * 4, 17, 1.7);
+      }
+    }
   });
   tile(0, 768, 256, 128, "#48453f", () => {
     for (let i = 0; i < 12; i++) {
@@ -257,10 +319,45 @@ function draw(g) {
     for (const [row, title] of ["Beck Hall", "Eby Hall", "CMH"].entries())
       label(title, 58, 25 + row * 32, 22, 169);
   });
-  tile(768, 896, 256, 128, grey, () => {
-    fill("#64918e", 19, 15, 72, 38);
-    fill("#e6dfcb", 20, 71, 178, 10);
-    fill("#a65543", 20, 88, 156, 7);
-    for (let i = 0; i < 5; i++) disc(white, 117 + i * 25, 40, 11);
+  tile(768, 896, 256, 64, "#e5e6de", () => {
+    fill("#404345", 4, 7, 248, 50);
+    fill("#1d2022", 7, 11, 145, 43);
+    fill("#384f49", 13, 14, 57, 21);
+    label("1:00", 22, 26, 16, 47, "#b7dfb4");
+    fill("#9b9a8d", 14, 41, 124, 2);
+    for (let i = 0; i < 5; i++) {
+      const x = 80 + i * 13;
+      disc(steel, x, 26, 4.7);
+      disc(i === 1 ? "#a5e1ae" : grey, x, 17, 1.8);
+      fill(white, x - 4, 46, 9, 2.5);
+    }
+    fill(steel, 163, 11, 82, 42);
+    fill(grey, 168, 14, 66, 34);
+    fill(black, 176, 29, 48, 7);
+    fill(white, 179, 25, 42, 4);
+    disc("#b6ec98", 240, 24, 3);
+  });
+  tile(768, 960, 256, 64, black, () => {
+    for (const [i, title] of ["Containers", "Paper", "Garbage"].entries()) {
+      const x = i * 85;
+      fill(["#286c9b", "#38836b", "#323838"][i], x + 1, 1, 83, 62);
+      if (i === 0) {
+        fill(white, x + 25, 17, 14, 21);
+        fill(white, x + 29, 8, 6, 10);
+        fill(white, x + 44, 14, 13, 24);
+        fill(steel, x + 44, 17, 13, 2);
+      } else if (i === 1) {
+        fill(steel, x + 27, 14, 23, 26);
+        fill(white, x + 32, 9, 23, 27);
+        for (let j = 0; j < 4; j++) fill(grey, x + 36, 14 + 5 * j, 15, 2);
+      } else {
+        fill(white, x + 32, 18, 22, 21);
+        fill(white, x + 29, 13, 28, 3);
+        fill(white, x + 38, 9, 9, 5);
+        for (let j = 0; j < 3; j++) fill(grey, x + 36 + 6 * j, 21, 2, 15);
+      }
+      g.textAlign = "center";
+      label(title, x + 42, 51, 12, 76);
+    }
   });
 }
