@@ -1,3 +1,4 @@
+import { clinicApproach } from "./hs-site.js";
 import { stjLot, stjPath } from "./stj-site.js";
 import { collegeCut, collegeGrade, collegeGround } from "./college-grade.js";
 import { servicePath } from "./campus-services-plan.js";
@@ -157,6 +158,7 @@ function road(ribbons, p, t) {
   if (t === "footway" && ((p[0][0] === 521.58 && p[0][1] === -376.92) ||
       (p[0][0] === 528.56 && p[0][1] === -383.81))) p = p.slice(1);
   if (p[0][0] > 755) p = lesterPath(t, p);
+  else if (p[0][0] < -120 && p[0][0] > -200) p = clinicApproach(t, p);
   if (p.length < 2) return;
   if (stjPath(t, p)) return;
   if (ercWalk(t, p) || servicePath(t, p)) return;

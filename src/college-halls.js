@@ -1,6 +1,9 @@
 import { stjTrees } from "./stj-site.js";
 import { plan as jerome } from "./stj-plan.js";
 import { layers as jeromeWalls } from "./stj-walls.js";
+import { clinicTrees } from "./hs-site.js";
+import { plan as clinic } from "./hs-plan.js";
+import { layers as clinicWalls } from "./hs-walls.js";
 import { axes, onPlan } from "./plan.js";
 import { flight, stairEdges } from "./levels.js";
 import { planWalls } from "./plan-walk.js";
@@ -94,7 +97,18 @@ export const stj = hall(
   [-313, -4, -130, 201],
   0x484548,
 );
-const sites = [cgr, stj];
+export const hs = hall(
+  "HS",
+  clinic,
+  clinicWalls,
+  [-217, -65, -142, 9],
+  0xdddcd5,
+);
+for (const d of hs.doors) {
+  d.kind = "slide";
+  d.vestibule = 0;
+}
+const sites = [cgr, stj, hs];
 export const collegeDoors = sites.flatMap((h) => h.doors);
 export function collegeHalls(b, data) {
   // Individual crowns in the Westmount grove, terrace garden and the
@@ -122,11 +136,12 @@ export function collegeHalls(b, data) {
     [-15.719, 135.966, 1, 0.29, 4.787],
   ])
     data.trees.push([...cgr.frame.point(u, v), kind, size, angle]);
+  clinicTrees(b, data);
   stjTrees(data, stj.frame);
   for (const hall of sites) hall.build(b);
 }
 export function collegeLevel(x, z, h = 0, label = false) {
-  if (x > -120 || x < -430 || z < -37 || z > 489) return;
+  if (x > -120 || x < -430 || z < -65 || z > 489) return;
   for (const hall of sites) {
     const val = hall.at(x, z, h, label);
     if (val !== undefined) return val;

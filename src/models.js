@@ -1,5 +1,6 @@
 import { stjFinish } from "./stj-finish.js";
 import { collegePanel } from "./college-panel.js";
+import { clinicFinish } from "./hs-finish.js";
 import { facilitiesFinish } from "./facilities-finish.js";
 import { iconMaterial } from "./icon-material.js";
 import { wcriMaterial } from "./wcri-material.js";
@@ -109,6 +110,7 @@ export async function loadModels(
         const name = o.material.name;
         if (name === "College • fixed lights") collegePanel(o.material);
         if (code === "STJ") stjFinish(o, name, textures);
+        if (code === "HS") clinicFinish(o, name, textures);
         if (code === "GSC" || code === "CSB" || code === "COM")
           facilitiesFinish(o, name);
         if (code === "Society145" || code.startsWith("ICON-"))

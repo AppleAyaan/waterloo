@@ -1,4 +1,5 @@
 import { stjBays, stjCycles, stjShrubs } from "./stj-bays.js";
+import { clinicCycles, clinicShrubs } from "./hs-site.js";
 import { ec5Planting } from "./ec5-court.js";
 import { foodCourtBays } from "./campus-court-lot";
 import { plazaBays, plazaShrubs } from "./plaza-lot.js";
@@ -367,6 +368,7 @@ export function dress(world, models) {
   ].map(([x,z,a,w])=>[x,z,a,w,null,physicsGrade(x,z)-.114]),2.712,"x",.75);
   garden.userData.range=92;
   bikes.push(...stjCycles());
+  bikes.push(...clinicCycles());
   const racks = new Map();
   for (const pose of bikes) {
     const key = Math.round(pose[0] / 85) + "," + Math.round(pose[1] / 85);
@@ -537,6 +539,7 @@ export function dress(world, models) {
   const hazel = clippedHazel(models[3]);
   placeCopies(world, hazel, plazaShrubs(), 1.61);
   placeCopies(world, hazel, stjShrubs(), 1.417);
+  placeCopies(world, hazel, clinicShrubs(), 1.319);
   placeCopies(world, hazel, ec5Planting(), 1.45);
 
   // Low clipped hedge against the stones. Its roots follow the slope
