@@ -111,6 +111,8 @@ export const models = {
   KingErb: [1293, 1417],
   KingWillis: [1240, 1586],
   WordsWorth: [1231, 1608],
+  KingWilliam: [1209, 1686],
+  PilotCoffee: [1217, 1653],
   KingSquare: [1285, 1500],
   SilverLake: [888, 961],
   E5: [379, -40],

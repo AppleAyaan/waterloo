@@ -14,6 +14,9 @@ const scans = {
   slate: ["shingle", 7.25, 21.5, 29.3, 0.27],
 };
 const palette = {
+  "charcoal brick": "brick",
+  "china clay": "kerb",
+  "smoked tile": "road",
   "book carpet": "kerb",
   "book oak": "kerb",
   "book maple": "kerb",
@@ -105,6 +108,7 @@ export function finishKing(o, code, name, textures) {
   }
   if (
     key === "book glass" ||
+    key === "cafe glass" ||
     key === "milk glass" ||
     key === "seed glass" ||
     key === "dining glass" ||

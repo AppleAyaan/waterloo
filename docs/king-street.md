@@ -36,6 +36,16 @@ Continue south along the east sidewalk. At [80 King Street South](https://www.go
 
 Choose WWB or walk into the recessed [entrance at 96 King Street South](https://www.google.com/maps/@?api=1&map_action=pano&pano=0xGJtIImI6V74WMr4QQntQ&heading=78&pitch=14). Pass the wrap counter on the left, then follow the aisle beyond the [new releases table](https://s10.localdatacdn.com/on/waterloo/6860581/original/Y98qyiOGGr.jpg) to find the [children’s reading nook](https://s8.localdatacdn.com/on/waterloo/6860581/original/Ed8Vfql3n1.jpg). The raised tree, hanging signs, soft toys, window display and [category labels](https://s10.localdatacdn.com/on/waterloo/6860581/original/c1LiX4m8Cl.jpg) are original interpretations of photographs. The floor layout is approximate. Book titles, covers and artwork are fictional. The [bookseller’s own photos](https://words-worth-books.squarespace.com/about) show the shop and its history.
 
+### From 108 King to William
+
+Look south past [Midnight Snack and Bardot](https://www.google.com/maps/@?api=1&map_action=pano&pano=BYiIz-PzDTfEbfbpzO6jFg&heading=78&pitch=14). The two-storey wall steps back between the piers and a line of dentils caps each bay. The [black shopfront at 120](https://www.google.com/maps/@?api=1&map_action=pano&pano=TyUWu_AYTwHJBboq4THu2w&heading=78&pitch=14) gives way to the [cream cornice over the three restaurants at 130](https://www.google.com/maps/@?api=1&map_action=pano&pano=YysTLtAm3NQ5mu9TA0xxew&heading=78&pitch=14). The upper windows and shop positions were checked against the city aerial and the [Uptown Waterloo directory](https://uptownwaterloobia.com/business-directory-search-results/).
+
+Follow the [six bays along King](https://www.google.com/maps/@?api=1&map_action=pano&pano=V0i8qxbh4lLMqavy6euoaw&heading=78&pitch=14) to the [angled tower on the corner](https://www.google.com/maps/@?api=1&map_action=pano&pano=19KJno8DAiNCcdMou7vzng&heading=355&pitch=15). The [office driveway](https://www.google.com/maps/@?api=1&map_action=pano&pano=0HZ_ZToqfnRm7hKwgkEpDg&heading=306&pitch=14) leads behind 150 King. Continue on William to see the old carriage opening of the [Coach House](https://www.google.com/maps/@?api=1&map_action=pano&pano=BqrQ4Cd06muRirRHdP_48Q&heading=316&pitch=13) between the parking court and Waterloo City Centre. The offices, clinic and restaurants are closed. The side aisle and parked cars are accessible.
+
+### Pilot Coffee Roasters
+
+Choose PCR or open the single glass door under the yellow paper plane at 114 King. The [shop’s own page](https://pilotcoffeeroasters.com/pages/uptown-waterloo-cafe) shows the tall black lettering, white track lights, rounded counter and metal worktop. The grinder labels and espresso taps follow the [Explore Waterloo Region photograph](https://explorewaterloo.ca/listing/pilot-coffee-roasters/). The [pastry display and counter menu](https://restaurantguru.com/Pilot-Coffee-Roasters-Waterloo) informed the layout at the far end of the bar. The furniture, shelf positions and menu artwork are approximate. Orders and food service are decorative.
+
 ## Survey and construction
 
 The street frame is rotated 15 degrees from the game grid. Its origin is near the centre of King and Willis. The [City of Waterloo orthophoto](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44) and [Google Earth oblique view](https://earth.google.com/web/@43.46341363,-80.52228309,332a,300d,35y,65h,44t,0r/data=CgRCAggBQgIIAA) helped register the outlines against the existing city map. Roof shoulders, tower heights and setbacks were compared with projections of [Natural Resources Canada’s Lake Erie 2018 point cloud](https://canelevation-lidar-point-clouds.s3.ca-central-1.amazonaws.com/pointclouds_nuagespoints/ON/Lake_Erie_2018/1km175380481202018LLAKEERIE.copc.laz). Street crossfalls are simplified to match the station and road. The sidewalk is at 0.16 m and the road at 0.025 m in the game.
@@ -51,5 +61,7 @@ Open the Blender files in material preview to see the local lettering and glass 
 | `models/KingErb.blend` | 23,455 | 367 KiB | 305 KiB | 99 KiB |
 | `models/OntarioSeed.blend` | 15,622 | 236 KiB | 517 KiB | 13 KiB |
 | `models/KingSquare.blend` | 42,022 | 608 KiB | 203 KiB | 211 KiB |
-| `models/KingWillis.blend` | 22,352 | 323 KiB | 329 KiB | 87 KiB |
+| `models/KingWillis.blend` | 22,354 | 323 KiB | 329 KiB | 87 KiB |
 | `models/WordsWorth.blend` | 11,962 | 189 KiB | 538 KiB | 23 KiB |
+| `models/KingWilliam.blend` | 23,922 | 338 KiB | 301 KiB | 97 KiB |
+| `models/PilotCoffee.blend` | 12,588 | 159 KiB | 146 KiB | 6 KiB |
