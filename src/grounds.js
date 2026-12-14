@@ -1,3 +1,5 @@
+import { bricker, brickerCut } from "./bricker-academic.js";
+import { layers as brickerWalls } from "./bricker-academic-walls.js";
 import { science } from "./laurier-science.js";
 import { layers as scienceWalls } from "./laurier-science-walls.js";
 import { king248 } from "./king-248.js";
@@ -682,6 +684,7 @@ export function outdoors(data) {
       qBasement,
       qAuditorium,
       wllGardenCut,
+      brickerCut,
     ],
   );
   collegeGround(lawn, tx.grass);
@@ -703,6 +706,7 @@ export function outdoors(data) {
   planWalls(b.walls, ksrWalls, ksr.point);
   planWalls(b.walls, wllWalls, wll.point);
   planWalls(b.walls, fnccWalls, fncc.point);
+  planWalls(b.walls, brickerWalls, bricker.point);
   planWalls(b.walls, scienceWalls, science.point);
   planWalls(b.walls, king248Walls, king248.point);
   planWalls(b.walls, king247Walls, king247.point);

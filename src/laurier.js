@@ -1,3 +1,4 @@
+import { brickerLevel, brickerName } from "./bricker-academic.js";
 import { scienceLevel, scienceName } from "./laurier-science.js";
 import { king248Level, king248Name } from "./king-248.js";
 import { king247Level, king247Name } from "./king-247.js";
@@ -13,6 +14,7 @@ import { axes } from "./plan.js";
 const sites = [
   ["LAZ", lazLevel, lazName],
   ["FNCC", fnccLevel, fnccName],
+  ["WBA", brickerLevel, brickerName],
   ["WSC", scienceLevel, scienceName],
   ["K248", king248Level, king248Name],
   ["K247", king247Level, king247Name],

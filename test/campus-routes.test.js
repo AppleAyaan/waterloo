@@ -1,3 +1,4 @@
+import { bricker } from "../src/bricker-academic.js";
 import { science } from "../src/laurier-science.js";
 import { king248, king248Approach as branch } from "../src/king-248.js";
 import { king247 } from "../src/king-247.js";
@@ -508,6 +509,47 @@ test("Laurier Science links Bricker, the north walk and all three raked theatres
     );
     assert.ok(laurierName(...aisle.at(-1)).includes(name));
     routes.push([...(side === 1 ? south : north), ...aisle]);
+  }
+  for (const route of routes) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
+});
+
+test("Bricker Academic connects its lowered entrances, lecture wing, classrooms and lab", () => {
+  const { x, z } = arrival(byId.WBA);
+  const path = (...points) => points.map(([u, v, y]) => [...bricker.point(u, v), y]);
+  const entry = [[x, z], byId.WBA.walkIn, ...path([2.464, -1.323, -0.493])];
+  const routes = [
+    [...entry, ...path([2.464, -15.11], [2.464, -22.23, 0.067])],
+    path([0.094, 20.638], [0.094, 12.93, -0.493], [2.464, 12.93]),
+    path([4.823, 20.638], [4.823, 12.93, -0.493], [2.464, 12.93]),
+  ];
+  for (const [name, cx, cz, a, side] of [
+    ["BA101", -21.324, 4.366, 0.078, -1],
+    ["BA102", -20.461, -5.08, 0.242, 1],
+  ]) {
+    const at = (d, v, y) => [
+      cx - d * Math.cos(a) - v * Math.sin(a),
+      cz - d * Math.sin(a) + v * Math.cos(a), y,
+    ];
+    const aisle = path(
+      at(1.118, side * 3.109), at(3.327, side * 3.109), at(3.327, 0, -0.493),
+      at(9.016, 0, 0.162), at(14.868, 0, 0.948),
+    );
+    assert.ok(laurierName(...aisle.at(-1)).includes(name));
+    routes.push([...entry, ...path([-17.938, -1.323]), ...aisle]);
+  }
+  for (const [name, u, v, end] of [
+    ["BA110", 9.651, -9.1205, 19.614], ["BA111", 9.651, 6.4275, 19.614],
+    ["BA112", 21.687, -9.1205, 29.347], ["BA113", 21.687, 6.4275, 31.438],
+  ]) {
+    const aisle = path(
+      [u, -1.323], [u, v > 0 ? 2.64 : -5.266], [u + 1.026, v > 0 ? 2.64 : -5.266],
+      [u + 1.026, v], [end, v, -0.493],
+    );
+    assert.ok(laurierName(...aisle.at(-1)).includes(name));
+    routes.push([...entry, ...aisle]);
   }
   for (const route of routes) {
     for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
