@@ -1,3 +1,4 @@
+import { phillipApron } from "./phillip-profile.js";
 import { textures as t } from "./build.js";
 import { zebra } from "./tutte-junction.js";
 
@@ -861,10 +862,8 @@ function centralDrive(p, q, ec) {
     [584.42, -274.386],
     [586.819, -275.082],
     [589.483, -277.482],
-    [592.431, -280.538],
   ];
   const lower = [
-    [592.982, -256.823],
     [590.781, -260.236],
     [588.818, -261.937],
     [586.365, -263.013],
@@ -885,7 +884,7 @@ function centralDrive(p, q, ec) {
     ...median.slice(3).reverse(),
   ]);
   slab([outlets.at(-1), ...east.slice(0, 15), n2.at(-1), n2[0]]);
-  slab([...east.slice(14), ...lower]);
+  phillipApron(p,east.slice(14),lower.toReversed());
   // The connector ends at the existing north lot. Its last strip
   // follows the edge of that slab as far as the EC5 loading entrance.
   slab([outlets[4], outlets[5], outlets[6], outlets[7]]);
@@ -897,7 +896,7 @@ function centralDrive(p, q, ec) {
   curb(outlets.slice(7), 1);
   curb(east.slice(10, 19), 1);
   curb(east.slice(19), 1);
-  curb(lower.slice(0, 6), 1);
+  curb(lower.slice(0, 5), 1);
   // This crossing is nearly perpendicular to the curve. Its stripes
   // and stop bar follow the actual tangents on the two curb lines.
   zebra(

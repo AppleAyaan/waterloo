@@ -134,7 +134,7 @@ function phillipSignals(b) {
 
 // Narrow dark ribbons keep the overhead span legible at eye level. A
 // shallow sag between the secured ends preserves the pole sightline.
-function utilities(b, { ne, east, west }) {
+export function utilitySpan(b) {
   const cable = t.painted.clone();
   cable.color.set(0x27282a);
   cable.side = DoubleSide;
@@ -165,6 +165,11 @@ function utilities(b, { ne, east, west }) {
       last = pair;
     }
   }
+  return span;
+}
+
+function utilities(b, { ne, east, west }) {
+  const span = utilitySpan(b);
   const pole = (x, z) => shaft(b, x, z, 12.74, true);
   const north = [
     pole(521.95, -460.31),
@@ -328,46 +333,50 @@ function westShelter(b) {
   footprint(b, x, bin, 0.258, 0.88);
 }
 
+export function transitFlag(b, x, z, heading, stop, route) {
+  const y = grade(x, z);
+  const at = frame(x, z, heading),
+    [u, v] = at(0, 0.197);
+  b.box(u, y + 2.421, v, 0.331, 0.731, 0.025, 0xc3c7bd, heading);
+  const [r, s] = at(0, 0.214);
+  b.panel(
+    r,
+    y + 2.421,
+    s,
+    0.314,
+    0.707,
+    heading,
+    (g, w, h) => {
+      g.scale(w / 96, h / 216);
+      g.fillStyle = "#f4f4ed";
+      g.fillRect(0, 0, 96, 216);
+      g.fillStyle = "#163c81";
+      g.fillRect(0, 0, 96, 51);
+      g.fillRect(0, 171, 96, 45);
+      g.fillStyle = "#f7fafc";
+      g.textAlign = "center";
+      g.font = "italic 900 33px Arial";
+      g.fillText("GRT", 47, 37, 84);
+      g.font = "bold 29px Arial";
+      g.fillText(stop, 48, 203, 88);
+      g.fillStyle = "#192134";
+      g.font = "bold 48px Arial";
+      if (Array.isArray(route)) {
+        g.font = "bold 30px Arial";
+        route.forEach((number, i) => g.fillText(number, 48, 82 + i * 31, 81));
+      } else g.fillText(route, 48, 111);
+      g.fillStyle = "#237bb0";
+      g.fillRect(8, 153, 80, 2);
+    },
+    72,
+  );
+}
+
 function markers(b) {
-  function flag(x, z, heading, stop, route) {
-    const y = grade(x, z);
-    const at = frame(x, z, heading),
-      [u, v] = at(0, 0.197);
-    b.box(u, y + 2.421, v, 0.331, 0.731, 0.025, 0xc3c7bd, heading);
-    const [r, s] = at(0, 0.214);
-    b.panel(
-      r,
-      y + 2.421,
-      s,
-      0.314,
-      0.707,
-      heading,
-      (g, w, h) => {
-        g.scale(w / 96, h / 216);
-        g.fillStyle = "#f4f4ed";
-        g.fillRect(0, 0, 96, 216);
-        g.fillStyle = "#163c81";
-        g.fillRect(0, 0, 96, 51);
-        g.fillRect(0, 171, 96, 45);
-        g.fillStyle = "#f7fafc";
-        g.textAlign = "center";
-        g.font = "italic 900 33px Arial";
-        g.fillText("GRT", 47, 37, 84);
-        g.font = "bold 29px Arial";
-        g.fillText(stop, 48, 203, 88);
-        g.fillStyle = "#192134";
-        g.font = "bold 48px Arial";
-        g.fillText(route, 48, 111);
-        g.fillStyle = "#237bb0";
-        g.fillRect(8, 153, 80, 2);
-      },
-      72,
-    );
-  }
   // The eastbound Lester flag is strapped to the wooden service pole.
-  flag(825.74, -434.41, -1.718, "2522", "31");
-  flag(822.49, -454.67, 1.262, "2514", "31");
-  flag(521.95, -460.31, 1.314, "1093", "9");
+  transitFlag(b, 825.74, -434.41, -1.718, "2522", "31");
+  transitFlag(b, 822.49, -454.67, 1.262, "2514", "31");
+  transitFlag(b, 521.95, -460.31, 1.314, "1093", "9");
   const sx = 574.16,
     sz = -429.35,
     sy = grade(sx, sz),

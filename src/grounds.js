@@ -1,3 +1,5 @@
+import { phillipTrees } from "./phillip-fittings.js";
+import { phillipReplaces } from "./phillip-profile.js";
 import { columbiaWest, columbiaWalks } from "./columbia-west.js";
 import { columbiaStart, columbiaWestGround } from "./columbia-west-grade.js";
 import { columbiaEnd } from "./columbia-ties.js";
@@ -154,8 +156,6 @@ function road(ribbons, p, t) {
   // End the south path at the new landing, outside the last stall.
   if (t === "footway" && p[0][0] === 530.1 && p[0][1] === 148.48)
     p = [[536.91, 160.38], p[1]];
-  if (t === "service" && p[0][0] === 610.13 && p[0][1] === 130.22)
-    p = [p[0],p[1],[595.34,130.616]];
   for (let i = 1; i < p.length; i++) {
     if (onRingRoad(t, p, i) || pacPath(t, p, i) || parkReplaces(t, p, i))
       continue;
@@ -180,7 +180,7 @@ function road(ribbons, p, t) {
         (t==="footway" && p[0][0]===592.99) ||
         (t==="steps" && (p[0][0]===585.21 || p[0][0]===578.75))) continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
-    if (columbiaWalks(t,p,i)) continue;
+    if (columbiaWalks(t,p,i) || phillipReplaces(t,p,i)) continue;
     if (healthPath(t, p, i) || northPath(t, p, i)) continue;
     if (wcriWalks(t, p) || iconWalks(t, p) || societyWalks(t, p)) continue;
     if (residenceWalks(t, p)) continue;
@@ -189,9 +189,8 @@ function road(ribbons, p, t) {
         (p[0][0] === 691.84 || p[0][0] === 632.57 || p[0][0] === 673.3 ||
          p[0][0] === 691.79 || p[0][0] === 626.09 || p[0][0] === 695.64 ||
          p[0][0] === 664.81 || p[0][0] === 688.03 || p[0][0] === 618.27 ||
-         (p[0][0] === 608.27 && p[0][1] === 88.48 && i > 1) ||
+         (p[0][0] === 608.27 && p[0][1] === 88.48) ||
          (p[0][0] === 691.96 && p[i][1] < 161))) continue;
-    if (t === "footway" && p[0][0] === 623.4 && p[0][1] === 162.64 && i === 9) continue;
     if (
       (t === "cycleway" || t === "footway") &&
       p[i][0] < -75 &&
@@ -677,6 +676,7 @@ export function outdoors(data) {
   }
   libraryGarden(data);
   trailPlanting(data);
+  phillipTrees(data);
   uwpTrees(data);
   avenueSigns(b);
   for (const [x, z] of data.benches) {
@@ -690,7 +690,8 @@ export function outdoors(data) {
     bench(b, x, z);
   }
   for (const [x, z] of data.lights) {
-    if (x === 614.34 && z === 43.98) continue;
+    // East-side lamps are on the surveyed utility line along Phillip.
+    if (z >= -389 && z <= 148 && Math.abs(x-613-.033*z) < 1.21) continue;
     if (x === 598.98 && z === -423.8) continue;
     if (nrbGrade(x,z)!==undefined || atGateway(x, z) || terminalLight(x, z) || northLighting(x, z)) continue;
     // Ring Road's crook lamps sit behind the galvanized panels.

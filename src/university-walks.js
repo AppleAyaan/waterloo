@@ -14,26 +14,6 @@ export function avenueWalks(p) {
     );
   const pad = (pts, y = 0.042, m = t.path) => p.slab(pts, m, y);
 
-  // Two short ties to the existing walks on Phillip.
-  p.stripe(
-    [
-      [601.39, 139.16],
-      [602.19, 147.624],
-    ],
-    2.24,
-    t.path,
-    0.041,
-  );
-  p.stripe(
-    [
-      [618.27, 131.19],
-      [616.5, 147.624],
-    ],
-    2.34,
-    t.path,
-    0.04,
-  );
-
   // West entrance, both sides of the driveway. The short worn path
   // crossing the grass leads back to the crossing at the shops.
   // prettier-ignore
