@@ -360,7 +360,11 @@ export async function loadModels(
         )
           apartmentFinish(o, name);
         if (name === "King • joinery") kingFinish(o.material);
-        if (code === "UWPTowers" || code === "UWPCourts")
+        if (
+          code === "UWPTowers" ||
+          code === "UWPCourts" ||
+          code === "UniversityPlace"
+        )
           finishUWPlace(o, name, textures);
         if (name === "Village bays") villageFinish(o.material);
         if (name === "Davis corrugated trim") {

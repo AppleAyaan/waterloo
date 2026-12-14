@@ -125,6 +125,20 @@ function draw(g) {
   g.fillStyle = "#91989a";
   g.fill();
   band(dark, 768, 422, 256, 90);
-  label("UW Place", 782, 447, 17, 152, gold);
-  label("←  The Market", 782, 481, 23, 206);
+  for (const [i, text] of [
+    "Wilmot Ct.",
+    "University Ave. W.",
+    "CMH, Eby Hall",
+    "Beck Hall",
+    "Wellesley Ct.",
+  ].entries()) {
+    const y = 434 + i * 16;
+    if (i === 0 || i === 2) label(i ? "→" : "↑", 775, y, 19, 32, gold);
+    g.font = "bold 14px Arial";
+    g.save();
+    g.translate(819, y);
+    g.scale(1.68, 1);
+    g.fillText(text, 0, 0, 112);
+    g.restore();
+  }
 }

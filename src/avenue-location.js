@@ -1,3 +1,4 @@
+import { courtArrivals } from "./uwp-court-floor.js";
 import { phillipAt } from "./phillip-profile.js";
 import { lesterAxis, lesterNorth } from "./lester-grade.js";
 // Keep the retail label on the plaza side of the road. The long bend
@@ -39,6 +40,13 @@ export function universityLocation(x, z) {
     if (x < 773 && z >= 241 && z < 294) return "Avenue Apartments";
     if (x > 742 && x < 778 && z < 235) return "131 University Avenue West";
     return;
+  }
+  // The four entrance codes also identify the ramps outside the lobbies.
+  if (z > 208) {
+    const entrance = courtArrivals.find(
+      (place) => (place.x - x) ** 2 + (place.z - z) ** 2 < 10 ** 2,
+    );
+    if (entrance) return entrance.name;
   }
   if (z > 315) return "UW Place";
   if (x < 484 + 0.46 * (z - 217)) return "UW Place";

@@ -1,11 +1,15 @@
 import { axes } from "./plan.js";
 import { roomSeats } from "./room-seats.js";
 import { towerFrame } from "./uwp-floor.js";
+import * as north from "./uwp-walls.js";
 import * as south from "./south-courts-walls.js";
 
 // The courtyard wings turn by quarter turns. The public plans and seat
 // rows have already been rotated onto the long axis of Grand Commons.
-const pairs = [["UWPCourts", south, 565, 366, 794, 484]];
+const pairs = [
+  ["UWPCourts", south, 565, 366, 794, 484],
+  ["UniversityPlace", north, 481, 193, 679, 325],
+];
 const doors = [];
 const access = [];
 for (const [building, plan, x0, z0, x1, z1] of pairs) {
@@ -23,6 +27,7 @@ for (const [building, plan, x0, z0, x1, z1] of pairs) {
         : {
             kind: "aluminium",
             hardware: 0xb8b8b1,
+            hinge: name.startsWith("Wilmot Court") ? 1 : -1,
             clear: width - 0.132,
           };
     doors.push({

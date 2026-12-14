@@ -188,35 +188,6 @@ export function universityPlace(b, p) {
       372,
     );
   }
-  // The short residence plaques sit just inside the canopy edge.
-  for (const [x, y, z, a, name] of [
-    [552.515, 5.4616, 218.6198, 3.3512, "Wilmot Court"],
-    [526.3128, 2.0472, 305.9819, 0.2097, "Wilmot Court"],
-    [597.2701, 6.1859, 221.429, 3.3512, "Wellesley Court"],
-    [657.2826, 4.3117, 289.2197, 0.2097, "Wellesley Court"],
-  ])
-    b.panel(
-      x + 0.038 * Math.sin(a),
-      y,
-      z + 0.038 * Math.cos(a),
-      0.566,
-      0.52,
-      a,
-      (g, w, h) => {
-        g.fillStyle = "#292e3a";
-        g.fillRect(0, 0, w, h);
-        g.fillStyle = "#e5c151";
-        g.fillRect(0, 0, w, 0.086 * h);
-        g.textAlign = "left";
-        g.fillStyle = "#f1f0e9";
-        g.font = "bold 28px Arial";
-        g.fillText("UW PLACE", 9, h * 0.32, w * 0.82);
-        g.font = "bold 34px Arial";
-        g.fillText(name.split(" ")[0], 9, h * 0.67, w * 0.89);
-        g.fillText("Court", 9, h * 0.87, w * 0.82);
-      },
-      182,
-    );
   const road = (points, h = 0.015) => p.slab(points, t.road, h);
   const walk = (edge, w = 2.19, h = 0.039) => p.stripe(edge, w, t.path, h);
   const apron = (points, h = 0.045) => p.slab(points, t.path, h);
@@ -302,18 +273,26 @@ export function universityPlace(b, p) {
   p.line([474.83, 222.38], [477.94, 228.73], 0.141, p.white, 0.039);
   p.line([472.27, 221.48], [474.06, 220.56], 0.48, p.yellow, 0.056);
   p.line([476.92, 231.36], [478.83, 230.39], 0.49, p.yellow, 0.056);
-  // Front court walks reach the two actual brick entrances.
+  // The entrance slabs and ramps share elevation probes with the halls.
+  // These walks link their lower edges to the crossings and parking bays.
   // prettier-ignore
   walk([[543.58,204.27],[545.63,215.1],[549.34,217.04],[554.82,215.97],
    [570.91,213.19]],2.39);
-  // prettier-ignore
-  apron([[545.34,216.93],[559.01,214.08],[559.45,217.44],[545.7,220.38]]);
   walk(
     [
-      [554.83, 215.79],
-      [555.41, 218.39],
+      [548.23, 207.56],
+      [548.62, 210.76],
+      [545.72, 214.48],
+      [546.34, 217.79],
     ],
-    2.893,
+    2.721,
+  );
+  walk(
+    [
+      [552.27, 212.77],
+      [553.63, 218.17],
+    ],
+    2.621,
   );
   // prettier-ignore
   apron([[590.12,220.01],[599.9,217.82],[601.58,218.92],[605.14,218.03],
@@ -322,8 +301,8 @@ export function universityPlace(b, p) {
     [
       [601.99, 205.04],
       [601.59, 215.55],
-      [598.64, 219.2],
-      [594.17, 221.09],
+      [595.51, 216.84],
+      [596.48, 221.11],
     ],
     2.21,
   );
@@ -381,8 +360,10 @@ export function universityPlace(b, p) {
   );
   walk(
     [
-      [520.52, 306.95],
-      [523.91, 306.13],
+      [526.49, 320.42],
+      [525.54, 315.41],
+      [524.74, 311.67],
+      [523.71, 306.76],
     ],
     2.875,
   );
@@ -397,10 +378,27 @@ export function universityPlace(b, p) {
   );
   walk(
     [
-      [665.87, 287.26],
-      [654.61, 289.83],
-      [650.89, 290.72],
+      [666.11, 288.48],
+      [661.38, 289.57],
     ],
     2.53,
+  );
+  walk(
+    [
+      [665.59, 301.14],
+      [661.74, 300.14],
+      [659.29, 295.09],
+      [657.97, 289.06],
+    ],
+    2.692,
+  );
+  // Return steps below the two windows on the inner Wellesley wing.
+  walk(
+    [
+      [594.15, 265.67],
+      [597.49, 264.93],
+      [599.45, 264.79],
+    ],
+    2.089,
   );
 }

@@ -5,7 +5,7 @@ import { offlineWorld } from "../scripts/offline-world.mjs";
 import { indexRoutes } from "../scripts/route-geometry.js";
 import { walks } from "../scripts/walk-routes.js";
 import { openings } from "../src/openings.js";
-import { Player } from "../src/motion.js";
+import { groundY, Player } from "../src/motion.js";
 import { arrival, byId, firstArrival, scooters } from "../src/places.js";
 import { studentLocation } from "../src/student-floor.js";
 import { walkBothWays } from "./walk.js";
@@ -184,3 +184,37 @@ test("The covered walk reaches each restaurant counter through its manual door",
     walkBothWays(world.walls, route, 0, doors);
   }
 });
+
+for (const id of ["WAN", "WAS", "WON", "WOS", "WIN", "WIS", "WEN", "WES"]) {
+  test(
+    "UW Place · " + id + " arrival through the vestibule to a shared room",
+    () => {
+      const place = byId[id];
+      const start = arrival(place);
+      const outer = openings.find((door) => door.court === id);
+      const room = openings.find(
+        (door) =>
+          door.name?.startsWith(place.name + " · ") &&
+          / · (Laundry|Lounge)$/.test(door.name),
+      );
+      assert.ok(outer && room);
+      // Turn clear of the inside leaf before crossing to the shared room.
+      const [x, z] = place.walkIn;
+      const along = (room.x - x) * room.nx + (room.z - z) * room.nz + 0.719;
+      for (let i = 0; i < 9 * 90; i++) doors.step(null, 1 / 90);
+      walkBothWays(
+        world.walls,
+        [
+          [start.x, start.z],
+          [outer.x, outer.z, outer.y],
+          place.walkIn,
+          [x + along * room.nx, z + along * room.nz],
+          [room.x + 0.719 * room.nx, room.z + 0.719 * room.nz],
+          [room.x - 1.944 * room.nx, room.z - 1.944 * room.nz, room.y],
+        ],
+        groundY(start.x, start.z),
+        doors,
+      );
+    },
+  );
+}
