@@ -1,3 +1,5 @@
+import { layers as sanctuaryWalls } from "./king-sanctuary-walls.js";
+import { layers as churchWalls } from "./king-church-walls.js";
 import { layers as coffeeWalls } from "./king-coffee-walls.js";
 import { layers as williamWalls } from "./king-william-walls.js";
 import { layers as booksWalls } from "./king-books-walls.js";
@@ -17,10 +19,12 @@ export function kingStreet(walls, data) {
   planWalls(walls, willisWalls);
   planWalls(walls, williamWalls);
   planWalls(walls, coffeeWalls);
+  planWalls(walls, churchWalls);
+  planWalls(walls, sanctuaryWalls);
   planWalls(walls, booksWalls);
   planWalls(walls, pizzaWalls);
   planWalls(walls, seedWalls);
-  // King maples, then the two trees in the strip at the Regina exit.
+  // Street maples, the Regina exit and the mature trees on the church lawn.
   for (const [u, v, species, scale, base = 0.16] of [
     [-6.847, -130.416, 0, 0.271, 2.211],
     [-6.217, -138.821, 0, 0.327, 2.147],
@@ -46,6 +50,21 @@ export function kingStreet(walls, data) {
     [23.681, 193.138, 0, 0.262, 1.483],
     [91.1, -37.26, 0, 0.364],
     [91.39, -29.48, 0, 0.321],
+    [-22.89, 195.97, 0, 0.452],
+    [-26.765, 201.223, 0, 0.439],
+    [-25.946, 218.042, 0, 0.47],
+    [-18.919, 202.056, 0, 0.493],
+    [-19.238, 211.842, 0, 0.456],
+    [-16.516, 197.059, 0, 0.429],
+    [-56.491, 218.38, 0, 0.387],
+    [-59.764, 213.155, 1, 0.523],
+    [-68.395, 214.382, 0, 0.409],
+    [-52.761, 201.876, 0, 0.317],
+    [-43.648, 243.594, 0, 0.417],
+    [-56.833, 256.032, 0, 0.398],
+    [-67.739, 267.623, 0, 0.284],
+    [-99.447, 230.619, 0, 0.362],
+    [-98.411, 240.282, 0, 0.332],
   ]) {
     data.trees.push([
       ...king.point(u, v),
@@ -61,13 +80,16 @@ export function kingStreet(walls, data) {
 export function kingShrubs() {
   // prettier-ignore
   return [
+    [-34.97,238.34,1.23],[-42.71,239.96,1.55],[-53.611,252.061,.79],
+    [-20.04,223.08,1.42],[-55.29,209.48,1.47],[-30.67,222.98,1.21],
+    [-26.28,194.44,.964],[-29.506,195.114,1.418],[-55.862,217.938,1.551],
     [15.7, -38.3], [16.29, -37.32], [14.68, -36.25], [16.03, -35.31],
     [13.88, -34.69], [15.5, -33.84], [16.65, -31.1], [15.98, -29.70],
     [14.34, -29.3], [15.12, -28.71], [16.04, -27.75], [16.36, -26.64],
     [88.52,-61.7,1.62],[88.73,-59.8,1.98],[89.42,-36.85],[89.17,-34.82],
     [88.71,-66.67,1.61],[89.92,-59.16,1.65],[90.04,-60.55,1.44],
   ].map(([u,v,k=1],i)=>[
-    ...king.point(u,v), i * 2.513, k*(1.07+Math.sin(i*1.47)*0.147), null, u < 18 ? 0.324 : 0.16,
+    ...king.point(u,v), i * 2.513, k*(1.07+Math.sin(i*1.47)*0.147), null, u >= 0 && u < 18 ? 0.324 : 0.16,
   ]);
 }
 
@@ -181,6 +203,36 @@ export function williamBays() {
       0.98,
       paint,
       0.192,
+    ]);
+  }
+  return parking;
+}
+
+// The aisles beside Caroline and the parish hall meet the northern lot
+// at different angles. The first coordinate is a stripe centre in each row.
+export function churchBays() {
+  const parking = [[], []];
+  const a = (40.353 * Math.PI) / 180;
+  const rows = [
+    [-95.161, 212.468, 0.3491, 2.752],
+    [-83.023, 224.397, a, 2.767],
+    [-96.077, 229.552, 0.341 - Math.PI / 2, 2.766],
+  ];
+  // prettier-ignore
+  const bays=[
+    [0,0,0,0x413e3d],[0,2,0,0x24282d],[0,4,1,0x2d2d33],[0,5,0,0xc1c6cd],
+    [0,7,0,0x393a3c],[0,9,1,0xb94243],[0,10,0,0xf3f2f0],
+    [1,0,0,0x252d46],[1,1,0,0xf3efee],[1,2,1,0xc7ced2],[1,4,0,0x8d2a26],
+    [2,0,0,0xc4c7c3],[2,4,0,0x363843],[2,5,1,0xe4e4df],
+  ];
+  for (const [row, i, body, paint] of bays) {
+    const [x, z, yaw, d] = rows[row];
+    parking[body].push([
+      ...king.point(x + d * i * Math.cos(yaw), z - d * i * Math.sin(yaw)),
+      king.angle + yaw + (i % 3 === 1 ? Math.PI : 0),
+      0.982,
+      paint,
+      0.057,
     ]);
   }
   return parking;

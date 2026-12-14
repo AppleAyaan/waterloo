@@ -4,6 +4,7 @@ import { materialPath } from "./render-budget.js";
 // The GLBs carry the target diffuse colours. Compensate for the mean
 // albedo of each shared scan while preserving its mortar and surface wear.
 const scans = {
+  timber: ["wood", 4.598, 8.487, 17.976, 0.17],
   buff: ["buff", 2.25, 3.13, 4.94, 0.24],
   clay: ["clay", 3.18, 5.88, 9.19, 0.28],
   brick: ["brick", 5.71, 8.83, 10.52, 0.21],
@@ -14,6 +15,21 @@ const scans = {
   slate: ["shingle", 7.25, 21.5, 29.3, 0.27],
 };
 const palette = {
+  "chancel walnut": "timber",
+  "cedar beams": "timber",
+  "inlaid hardwood": "timber",
+  "golden oak": "timber",
+  "pew ends": "timber",
+  "wine carpet": "kerb",
+  "parchment carpet": "kerb",
+  travertine: "stone",
+  "pale sandstone": "kerb",
+  "rustic lime": "kerb",
+  "flint trim": "stone",
+  "sanctuary tile": "slate",
+  "pearl stone": "stone",
+  "cedar mulch": "road",
+  "crushed stone": "kerb",
   "charcoal brick": "brick",
   "china clay": "kerb",
   "smoked tile": "road",
@@ -71,7 +87,27 @@ const palette = {
   mulch: "road",
 };
 const shopfronts = new Map();
-let perennials, glass;
+let perennials, glass, wire;
+
+// One square metre of the nursery enclosure, a galvanized diamond weave.
+function meshWire() {
+  const n = 128;
+  const pixels = new Uint8Array(n * n * 4);
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const p = 4 * (j * n + i);
+      pixels[p] = pixels[p + 1] = pixels[p + 2] = 255;
+      pixels[p + 3] = (i + j) % 16 < 2 || (i - j + n) % 16 < 2 ? 235 : 0;
+    }
+  }
+  const map = new T.DataTexture(pixels, n, n);
+  map.wrapS = map.wrapT = T.RepeatWrapping;
+  map.magFilter = T.LinearFilter;
+  map.minFilter = T.LinearMipmapLinearFilter;
+  map.generateMipmaps = true;
+  map.needsUpdate = true;
+  return map;
+}
 
 // The white dots fade out just above the seats. Repeat one 2.48 m
 // section on both sides of the glass at the two matching bus stops.
@@ -101,12 +137,29 @@ function shelterDots() {
 }
 export function finishKing(o, code, name, textures) {
   const key = name.slice(7);
+  if (key === "parish lawn") {
+    o.material = textures.grass;
+    return;
+  }
+  if (key === "garden mesh") {
+    o.material.map = wire ??= meshWire();
+    o.material.side = T.DoubleSide;
+    o.material.transparent = true;
+    o.material.depthWrite = false;
+    return;
+  }
+  if (code === "Sanctuary" && (key === "cream shade" || key === "plaster")) {
+    o.material.emissive.set(0xffddac);
+    o.material.emissiveIntensity = key === "plaster" ? 0.17 : 0.59;
+    return;
+  }
   if (key === "lamp" || key === "strip lamp") {
     o.material.emissive.set(0xffdeb1);
     o.material.emissiveIntensity = 0.47;
     return;
   }
   if (
+    key === "dress glass" ||
     key === "book glass" ||
     key === "cafe glass" ||
     key === "milk glass" ||
@@ -162,6 +215,11 @@ export function finishKing(o, code, name, textures) {
       shopfronts.set(code, map);
     }
     o.material.map = shopfronts.get(code);
+    if (code === "Sanctuary") {
+      o.material.emissiveMap = o.material.map;
+      o.material.emissive.set(0xfff5ed);
+      o.material.emissiveIntensity = 0.46;
+    }
     o.material.color.set(0xffffff);
     return;
   }
@@ -173,6 +231,12 @@ export function finishKing(o, code, name, textures) {
   finish.name = name;
   finish.color.setRGB(paint.r * r, paint.g * g, paint.b * b);
   finish.normalScale.setScalar(n);
+  if (code === "Sanctuary") {
+    // Timber and carpet receive a warm indirect contribution under the roof.
+    finish.emissive.copy(finish.color);
+    finish.emissiveMap = finish.map;
+    finish.emissiveIntensity = surface === "wood" ? 0.39 : 0.26;
+  }
   finish.side = T.FrontSide;
   o.material = finish;
 }

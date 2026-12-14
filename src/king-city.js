@@ -5,8 +5,20 @@ import { trimTile } from "./city-overlap.js";
 export function kingTile(key, data) {
   if (key === "2_4")
     return trimTile(key, data, {
-      buildings: [[1212.2, 1697.5]], // 150 King
-      roads: [[1187, 1724.6]], // corner walk
+      buildings: [
+        [1212.2, 1697.5], // 150 King
+        [1099.7, 1725], // First United and the parish hall
+        [1079.2, 1761.4], // 20 William
+      ],
+      areas: [[1076.9, 1715.2]], // church parking
+      roads: [
+        [1187, 1724.6], // corner walk
+        [1179.2, 1714],
+        [1168.8, 1711.3],
+        [1164.7, 1739.2], // church walks
+        [1063.1, 1717.8],
+        [1081, 1716.8], // parking aisles
+      ],
     });
   if (key === "2_3") return trimTile(key, data, { roads: [[1196.5, 1430.4]] });
   if (key === "3_4")
