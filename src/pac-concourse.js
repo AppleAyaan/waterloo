@@ -91,7 +91,7 @@ function kiosk(b, tile) {
     [0, 2.203],
     [3.744, width],
   ]) {
-    run(a, c, 0.043, 0.684, 0.072, 1.037, chalk);
+    run(a, c, 0.043, 0.684, 0.117, 1.037, chalk);
     run(a, c, 0.057, 0.621, 0.054, 0.116, 0x969492, t.zinc);
     run(a, c, 0, 0.745, 1.037, 1.069, 0xe6e0d9, t.painted);
   }
@@ -144,9 +144,9 @@ function kiosk(b, tile) {
   run(0, 3.818, 2.287, 2.944, 0.927, 0.971, 0xddd8cd);
   b.walls.rect(u - 1.514, v, 3.049, width);
   // Side jamb, counter fascia, shutter channel and rolled edge.
-  run(width, width + 0.252, -0.3, 3.089, 0.053, 3.782, chalk);
+  run(width + 0.012, width + 0.252, -0.3, 3.089, 0.053, 3.782, chalk);
   run(0, width, -0.285, 3, 2.965, 3.815, chalk);
-  run(0, width, -0.174, 0.068, 2.808, 2.977, 0xb0aaa0, t.zinc);
+  run(0.008, width - 0.008, -0.174, 0.068, 2.808, 2.977, 0xb0aaa0, t.zinc);
   run(0.03, width - 0.03, -0.193, -0.158, 2.794, 2.842, 0x636159, t.zinc);
   b.walls.add(
     [u - 3, v - width / 2 - 0.125],

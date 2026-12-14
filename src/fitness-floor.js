@@ -1,10 +1,16 @@
 import { flight } from "./levels.js";
-import { courtLevel } from "./pac-court-floor.js";
+import { courtLevel, galleryLevel } from "./pac-court-floor.js";
 import { upperEast } from "./pac-east-floor.js";
 import { onPlan } from "./plan.js";
 import { pacFrame } from "./pac.js";
 
 export const middle = courtLevel, weights = courtLevel-.608, cardio = upperEast;
+// 3007 spans the former lounge ledge. Both returns are open to the
+// gallery, so the edge of the floor follows the offset jambs at each end.
+export const warriorZone=[
+ [23.96,-17.692],[26.177,-17.692],[26.177,-17.42],[35.444,-17.42],
+ [35.444,18.46],[26.417,18.46],[26.417,17.8],[23.96,17.8]
+];
 export const spine=36.192;
 export const atrium=[31.188,35.775,-4.412,12.299];
 
@@ -54,7 +60,8 @@ export const fitnessDoors=[
 ];
 
 export function fitnessLevel(u,v,y) {
-  if (u<23.94 || u>53.233 || v>21.1 || v< -17.5) return;
+  if (u<23.94 || u>53.233 || v>21.1 || v< -17.692) return;
+  if(y>=2.317 && onPlan(u,v,warriorZone)) return galleryLevel;
   const flight=mainStair.sample(u,v,y);
   if(flight!==undefined) return flight;
   if(y>-.876){
@@ -74,6 +81,7 @@ export function fitnessLevel(u,v,y) {
 export function fitnessName(u,v,y) {
   const h=fitnessLevel(u,v,y);
   if(h===undefined)return "";
+  if(h===galleryLevel)return "PAC · Warrior Zone";
   if(h<middle-.07)return "PAC · Free weights";
   if(h>cardio-.17)return u>spine?"PAC · Cardio":"PAC · Upper fitness";
   return "PAC · Fitness Centre";

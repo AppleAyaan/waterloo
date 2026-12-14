@@ -1,3 +1,4 @@
+import { galleryLevel } from "./pac-court-floor.js";
 import { middle, weights, cardio } from "./fitness-floor.js";
 
 // Set out from the black wall at the back of the weight room. A station
@@ -55,12 +56,15 @@ for(const [u,y,v,a] of [
   [47.79,weights,19.386,back],
   [29.277,middle,-15.973,0],
   [33.75,cardio,17.816,back],
+  [29.96,galleryLevel,-5.83,west],
 ]) {
   const at=groupAt(u,y,v,a);
   at("DumbbellsLight",0,0,0,0,2.42,.734);
   at("DumbbellsHeavy",2.513,0,0,0,2.42,.734);
 }
 for(const [u,y,v,a,type] of [
+  [29.235,galleryLevel,-.831,-.717,"InclineBench"],
+  [27.87,galleryLevel,-13.583,.164,"FlatBench"],
   [39.119,weights,-6.217,.172,"FlatBench"],
   [40.795,weights,-6.276,.093,"InclineBench"],
   [39.025,weights,-1.242,west,"FlatBench"],
@@ -96,6 +100,10 @@ const sizes = {
 function row(part,u,angle,stations) {
   for(const v of stations) place(aerobic,part,u,cardio,v,angle,...sizes[part]);
 }
+// The manual treadmills in the Warrior Zone face the glass above
+// the home bench. Leave a clear path between them and the free weights.
+for (const v of [-8.05,-6.63,-5.21,-3.79])
+  place(aerobic,"SDrive",25.47,galleryLevel,v,east,...sizes.SDrive);
 // Frames facing the SLC windows and their staggered boarding space.
 // The central strip below the four skylights stays clear.
 row("Treadmill",46.87,west,[-8.391,-7.149,-5.907,-4.665,-3.423,-.672,.57,1.812,3.054,4.296,6.862,8.104,9.346,10.588]);

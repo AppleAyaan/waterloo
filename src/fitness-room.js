@@ -4,6 +4,7 @@ import { floorWalls } from "./plan.js";
 import { pacFrame } from "./pac.js";
 import { stairs,balustrade,guard } from "./pac-stairs.js";
 import { gymColumns, gymLights } from "./fitness-frame.js";
+import { galleryLevel } from "./pac-court-floor.js";
 import { strength,aerobic } from "./fitness-kit.js";
 import { middle, weights, cardio, hall, mezzanine, mainStair, downSteps, lower,stairLip,wheelchair,atrium } from "./fitness-floor.js";
 
@@ -13,7 +14,7 @@ function rectangle(left,right,low,high) {
   return [[left,low],[right,low],[right,high],[left,high]];
 }
 const opening=rectangle(...atrium);
-function rubber(light) {
+export function fitnessFlooring(light) {
   const base=t.pebbled.clone();
   base.side=FrontSide;
   base.color.setRGB(...(light?[3.757,3.662,3.271]:[1.792,1.741,1.576]));
@@ -25,7 +26,7 @@ function rubber(light) {
   return base;
 }
 
-function tiles() {
+export function fitnessTiles() {
   // Painted running bond. Shallow joints in one repeat in place of
   // coplanar strokes on each course of the block walls.
   const map=canvas(256,256,(g,w,h)=>{
@@ -120,7 +121,7 @@ function enclosure(b,walls,m) {
 // extension has a smooth light cove and a separate suspended grid below.
 function buildingFrame(b,walls,m) {
   const cover=new MeshStandardMaterial({color:0xe7e6e2,roughness:.803});
-  const dark=rubber(false),light=rubber(true);
+  const dark=fitnessFlooring(false),light=fitnessFlooring(true);
   b.floor(hall,middle,dark);
   b.floor(lower,weights,dark);
   b.floor(mezzanine,cardio,light,[opening]);
@@ -220,6 +221,21 @@ function buildingFrame(b,walls,m) {
   }
 }
 function fittings(b,walls){
+ // The east glass is already bounded by the court. Two short returns
+ // join its ends to 3803/3809 without closing the gallery entrances.
+ const zone=floorWalls(walls.between(galleryLevel-.29,7.34),pacFrame);
+ zone.add([23.96,-17.69],[23.96,-16.86],.047);
+ zone.add([23.96,17.46],[23.96,17.8],.047);
+ zone.add([26.177,-17.35],[35.33,-17.35],.089);
+ zone.add([26.417,18.39],[35.33,18.39],.089);
+ zone.add([35.34,-17.34],[35.34,18.39],.089);
+ for(const [x,z,w,d] of [
+   [24.32,-15.26,.415,1.735],[24.32,15.857,.415,1.735],
+   [29.82,-9.82,1.01,4.16],[34.78,8.34,.92,2.65],[31.28,17.45,2.02,1.12],
+ ]) {
+   zone.rect(x,z,w,d,false);
+   b.contact(x,z,w+.94,d+.783,galleryLevel+.006);
+ }
  const layer=(y)=>floorWalls(walls.between(y-.189,y+.738),pacFrame);
  for(const q of [...aerobic,...strength]){
    const {u,v,y,width,depth,angle,part}=q;
@@ -235,7 +251,7 @@ function fittings(b,walls){
  }
 }
 export function fitnessRoom(b,walls){
-  const m=tiles();
+  const m=fitnessTiles();
   enclosure(b,walls,m);
   buildingFrame(b,walls,m);
   fittings(b,walls);

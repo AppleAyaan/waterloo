@@ -1,24 +1,109 @@
 import {
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   Color,
   Group,
   InstancedMesh,
+  Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
-  PlaneGeometry,
   RingGeometry,
 } from "three";
-import { textures as t } from "./build";
+import { canvas, textures as t } from "./build";
 import { cabinets, gateReader, lanes, laneU, playing } from "./pac-entry.js";
 import { pacFrame } from "./pac.js";
 import { beginReach } from "./ion-fare.js";
 
-const steel = 0xbcbdb7,
-  ink = 0x202125,
-  gold = 0xffcc0d;
-const available = new Color(0x46cfe6),
-  passed = new Color(0x23ffc2);
+const steel = 0xb4b1a9,
+  ink = 0x171618,
+  gold = 0xffc900;
+const available = new Color(0x15f29c),
+  passed = new Color(0x4da2ff);
+
+// Each leaf carries part of the frosted sweep below the black head.
+// The glass and vinyl share the same moving plane.
+function etched() {
+  const m = t.insideGlass.clone();
+  m.color.set(0xffffff);
+  m.opacity = 0.77;
+  m.map = canvas(256, 320, (g, w, h) => {
+    g.fillStyle = "rgba(169,206,205,.26)";
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = "rgba(68,114,111,.72)";
+    g.fillRect(0, 0, 1.6, h);
+    g.fillRect(w / 2 - 2, 0, 4, h);
+    g.fillRect(w - 1.6, 0, 1.6, h);
+    g.fillRect(0, h - 1.75, w, 1.75);
+    g.fillStyle = "rgba(245,246,240,.62)";
+    g.fill(new Path2D("M29 236 Q60 213 41 172 C9 82 134 49 222 109 L203 130 C144 87 50 111 59 167 C64 197 68 218 29 236Z"));
+    g.fill(new Path2D("M70 208 C79 187 47 133 116 120 Q91 137 100 175 Q104 200 70 208Z"));
+    g.fill(new Path2D("M94 214 Q111 196 109 169 C104 140 159 101 194 158 L166 158 L171 165 L195 171 L211 233 Q96 206 122 149 Q116 190 156 205 Q112 202 94 214Z"));
+  });
+  return m;
+}
+
+// A single dynamic buffer lets the two leaves sample opposite halves
+// of one continuous etch. Only the moving pairs need vertex updates.
+function hingedGlass(group, count) {
+  const geometry = new BufferGeometry();
+  const position = new BufferAttribute(new Float32Array(count * 12), 3);
+  const normal = new BufferAttribute(new Float32Array(count * 12), 3);
+  const uv = new BufferAttribute(new Float32Array(count * 8), 2);
+  const indices = [];
+  for (let i = 0; i < count; i++) {
+    const k = i * 4;
+    indices.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    uv.setXY(k, 1 - i % 2, 0);
+    uv.setXY(k + 1, 0.5, 0);
+    uv.setXY(k + 2, 0.5, 1);
+    uv.setXY(k + 3, 1 - i % 2, 1);
+  }
+  geometry.setAttribute("position", position);
+  geometry.setAttribute("normal", normal);
+  geometry.setAttribute("uv", uv);
+  geometry.setIndex(indices);
+  const mesh = new Mesh(geometry, etched());
+  mesh.frustumCulled = false;
+  group.add(mesh);
+  return (i, v, du, dv, width) => {
+    const k = i * 4;
+    const low = playing + 0.143;
+    const high = playing + 1.09;
+    position.setXYZ(k, laneU, low, v);
+    position.setXYZ(k + 1, laneU + du, low, v + dv);
+    position.setXYZ(k + 2, laneU + du, high, v + dv);
+    position.setXYZ(k + 3, laneU, high, v);
+    for (let j = k; j < k + 4; j++) normal.setXYZ(j, -dv / width, 0, du / width);
+    position.needsUpdate = normal.needsUpdate = true;
+  };
+}
+
+function insert() {
+  return new MeshStandardMaterial({
+    metalness: 0.23,
+    roughness: 0.28,
+    map: canvas(176, 64, (g, w, h) => {
+      g.fillStyle = "#18191a";
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = "#d7dbdb";
+      g.lineWidth = 2.2;
+      for (let i = 0; i < 3; i++) {
+        g.beginPath();
+        g.arc(43, 31, 7 + 5 * i, -1.1, 1.1);
+        g.stroke();
+      }
+      g.fillStyle = "#d7dbdb";
+      g.fillRect(26, 22, 15, 19);
+      g.strokeStyle = "#514f4b";
+      g.beginPath();
+      g.moveTo(98, 0);
+      g.lineTo(94, 64);
+      g.stroke();
+    }),
+  });
+}
 
 // Two pivoting panes per lane, with the head and safety stripe bonded to
 // the glass. Reuse the same three draw calls for all of the entrances.
@@ -33,14 +118,15 @@ export function turnstiles(b, walls) {
     group.add(mesh);
     return mesh;
   };
-  const glass = batch(new PlaneGeometry(), t.insideGlass);
+  const glass = hingedGlass(group, count);
+  const sensor = insert();
   const stripes = batch(
     box,
-    new MeshStandardMaterial({ roughness: 0.341 }),
+    new MeshStandardMaterial({ roughness: 0.223, metalness: 0.12 }),
     2 * count,
   );
   const halos = batch(
-    new RingGeometry(0.04, 0.054, 20),
+    new RingGeometry(0.044, 0.061, 18),
     new MeshBasicMaterial(),
     count,
   );
@@ -79,7 +165,17 @@ export function turnstiles(b, walls) {
     for (const sign of [-1, 1]) {
       const u = laneU + sign * 0.61;
       b.pole(u, playing + 0.51, v, 0.126, 1.017, steel, 0, 0, 0, t.zinc);
-      b.pole(u, playing + 1.021, v, 0.121, 0.029, ink);
+      b.pole(u, playing + 1.021, v, 0.126, 0.029, ink);
+      b.pole(u, playing + 0.985, v, 0.132, 0.023, 0x8a8884, 0, 0, 0, t.zinc);
+      // Set the sloped reader insert just proud of the steel. The two
+      // sides face opposite ways along the bank.
+      for (const side of [-1, 1]) {
+        const point = (d, h) => [u - sign * d, playing + h, v + side * 0.0635];
+        const p = [point(0, 0.894), point(0.261, 0.894), point(0.369, 1.007), point(0, 1.007)];
+        const uv = [[0,0],[0.71,0],[1,1],[0,1]];
+        if (side === sign) { p.reverse(); uv.reverse(); }
+        b.face(p, sensor, uv);
+      }
     }
     b.box(
       laneU,
@@ -94,7 +190,8 @@ export function turnstiles(b, walls) {
       0,
       t.zinc,
     );
-    b.box(laneU, playing + 1.022, v, 1.22, 0.017, 0.108, ink);
+    b.box(laneU, playing + 1.023, v, 1.218, 0.021, 0.127, ink);
+    b.box(laneU, playing + 1.034, v, 1.133, 0.008, 0.118, steel, 0, 0, 0, t.zinc);
     b.box(
       laneU,
       playing + 0.498,
@@ -129,23 +226,19 @@ export function turnstiles(b, walls) {
       const [x, z] = pacFrame.point(laneU + du, v + dv);
       edge.dx = x - edge.x;
       edge.dz = z - edge.z;
-      m.position.set(laneU + du / 2, playing + 0.509, v + dv / 2);
+      glass(index, v, du, dv, width);
+      m.position.set(laneU + du / 2, playing + 1.179, v + dv / 2);
       m.rotation.set(0, Math.atan2(-dv, du), 0);
-      m.scale.set(width, 0.724, 1);
-      m.updateMatrix();
-      glass.setMatrixAt(index, m.matrix);
-      m.position.y = playing + 0.916;
-      m.scale.set(width, 0.133, 0.016);
+      m.scale.set(width, 0.177, 0.014);
       m.updateMatrix();
       stripes.setMatrixAt(index, m.matrix);
-      m.position.y = playing + 0.84;
-      m.scale.set(width, 0.021, 0.017);
+      m.position.y = playing + 1.076;
+      m.scale.set(width, 0.029, 0.016);
       m.updateMatrix();
       stripes.setMatrixAt(index + count, m.matrix);
       halos.setColorAt(index, gate.hold > 0 ? passed : available);
     }
-    glass.instanceMatrix.needsUpdate =
-      stripes.instanceMatrix.needsUpdate = true;
+    stripes.instanceMatrix.needsUpdate = true;
     halos.instanceColor.needsUpdate = true;
   }
   for (const gate of gates) pose(gate);
