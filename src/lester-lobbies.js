@@ -1,3 +1,4 @@
+import { hickoryRooms, lesterSteps } from "./lester-parcels.js";
 import { axes } from "./plan.js";
 import { eastGrade } from "./east-grade.js";
 
@@ -12,13 +13,26 @@ const entries=[
  ["The LINQ",825.4986,20.5595,10.624,5.176,2.318,1.958,7.401,5.368,1.722],
 ];
 
-export const lesterLobbies = entries.map(
-  ([name, x, z, y, w, u, width, d, length, r]) => {
-    const frame = axes(x, z, -1.536106);
+export const lesterLandings = lesterSteps.map(
+  ([x, z, a, w, length, y, steps, run]) => ({
+    frame: axes(x, z, a),
+    apron: axes(x, z, a + Math.PI),
+    r: w / 2,
+    length,
+    y,
+    steps,
+    run,
+  }),
+);
+
+export const lesterLobbies = [...entries, ...hickoryRooms].map(
+  ([name, x, z, y, w, u, width, d, length, r, angle = -1.536106]) => {
+    const frame = axes(x, z, angle);
     const door = {
       ...frame.door(name, u, 0, 0, width, y),
       kind: "shop",
       head: 2.207,
+      single: width < 1.5,
       finish: 0x74787a,
     };
     const apron = axes(door.x, door.z, frame.angle + Math.PI);
@@ -32,7 +46,22 @@ export const lesterLobbies = entries.map(
   },
 );
 export function lesterInterior(x, z, level = false) {
-  if (x < 819 || x > 838 || z < 4 || z > 103) return;
+  if (x < 778 || x > 866 || z < -305 || z > 103) return;
+  if (level && (x < 800 || x > 850)) {
+    for (const p of lesterLandings) {
+      const [u, v] = p.frame.local(x, z);
+      if (v < 0 || v > p.length || Math.abs(u) > p.r) continue;
+      if (!p.steps) {
+        const toe = eastGrade(...p.frame.point(u, p.length)) + 0.053;
+        return p.y + ((toe - p.y) * v) / p.length;
+      }
+      // Interpolate across the noses so the avatar can climb the rendered
+      // treads without a full riser of camera motion in one frame.
+      const toe = eastGrade(...p.frame.point(u, p.length));
+      return toe + (p.y - toe) * Math.min(1, (p.length - v) / p.run);
+    }
+  }
+  if (x < 811 || x > 838) return;
   for (const room of lesterLobbies) {
     const [u, v] = room.frame.local(x, z);
     if (u < 0 || u > room.w || v < -room.d) continue;

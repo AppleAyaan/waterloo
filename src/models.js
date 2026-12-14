@@ -1,3 +1,4 @@
+import { lesterPanel } from "./lester-panels.js";
 import { facilitiesFinish } from "./facilities-finish.js";
 import { iconMaterial } from "./icon-material.js";
 import { wcriMaterial } from "./wcri-material.js";
@@ -113,6 +114,7 @@ export async function loadModels(
           phillipFinish(o, name);
         if (code.startsWith("WCRI-"))
           o.material = wcriMaterial(name, o.material, textures);
+        if (name.startsWith("Lester ")) lesterPanel(o, name);
         if (hasDistant) o.layers.set(2);
         else names.set(o, name);
         if (
