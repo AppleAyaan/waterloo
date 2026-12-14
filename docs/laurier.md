@@ -213,3 +213,11 @@ Search **Bhimas** for the King Street patio. Walk through the screen opening and
 The [2018 point cloud](https://canelevation-lidar-point-clouds.s3.ca-central-1.amazonaws.com/pointclouds_nuagespoints/ON/Lake_Erie_2018/1km175380481302018LLAKEERIE.copc.laz) and [Earth view](https://earth.google.com/web/@43.47744741,-80.52499632,332a,56d,35y,49h,60t,0r/data=CgRCAggBQgIIAA) establish the 25 by 12 metre shell, roof and covered parking. The [street elevation](https://www.google.com/maps/@?api=1&map_action=pano&pano=loz8qUvjZ86ztyZ2hy7u0Q&heading=78.63&pitch=4) and [driveway](https://www.google.com/maps/@?api=1&map_action=pano&pano=DX_BXsDFaZFKmQVTydEuhA&heading=49.92&pitch=3) show the pergola, gallery, metal and timber screens and shop signs. The upper face of the street board comes from a [rectified photograph](https://www.google.com/maps/@43.4774546,-80.524885,3a,75y,90t/data=!3m5!1e2!3m3!1sCIHM0ogKEICAgIDEzOC7hAE!2e10!3e12). The [restaurant](https://www.bhimaswarung.com/) and [upstairs shop](https://vipvape.ca/pages/vape-store-waterloo) supplied the lettering references.
 
 The [360° kitchen footage](https://www.youtube.com/watch?v=K_Pp_HILgDQ&t=7s) shows the tile, metal pass, timber, bar shelves and hanging glasses. The interior dimensions, 54 places across the patio and dining room, stair turn and shop layout are estimates.
+
+## Checking cladding and pavement
+
+Run `node scripts/check-faces.mjs --near WBA WSC` to check the packed Bricker and Science exports. Omit the codes for the full building list. Set `DETAIL_STATS=1` for material pairs and sample bounds in model coordinates.
+
+The check projects triangles onto their dominant plane and measures the area they share. It reports same-facing triangles with different finishes overlapping by at least 0.015 m², within 0.2 mm across the intersection. The `--near` flag extends the depth tolerance to 1.9 mm to catch surfaces brought close together by packing. Transparent glazing, leaf cards and intentional relief need separate inspection. A pair count measures potential depth conflicts, not the number of visible glitches.
+
+Keep a single outer finish at each slab edge. Cut back the backing faces inside the cladding footprint and keep shared vertices at diagonal joints so both sides snap to the same position during export.
