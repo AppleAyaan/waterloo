@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { Raycaster, Vector3 } from "three";
+import { seagramPoint } from "../src/seagram-east.js";
+import { courtBays, courtRows } from "../src/uwp-parking.js";
 import { offlineWorld } from "../scripts/offline-world.mjs";
 import {
   garden,
@@ -22,7 +25,14 @@ import { modelClearance } from "./model-clearance.js";
 import { walkBothWays } from "./walk.js";
 
 const { world, doors } = await offlineWorld({
-  withBuildings: ["UWPCourts", "UWPTowers", "CMH"],
+  withBuildings: [
+    "UWPCourts",
+    "UWPTowers",
+    "CMH",
+    "UniversityPlace",
+    "SeagramLot",
+    "GraniteClub",
+  ],
 });
 const { waterloo, woolwich } = await import("../src/south-courts.js");
 
@@ -33,11 +43,9 @@ test("UW Place retains city map data and removes the old streamed blocks", () =>
   assert.equal(tile.b.length, count - 2);
   assert.equal(source.b.length, count);
   assert.ok(
-    tile.r.some(([kind, x, z]) => kind === 5 && x === 2527 && z === 40),
+    source.r.some(([kind, x, z]) => kind === 5 && x === 2527 && z === 40),
   );
-  assert.ok(
-    !tile.r.some(([kind, x, z]) => kind === 7 && x === 2527 && z === 40),
-  );
+  assert.ok(!tile.r.some(([, x, z]) => x === 2527 && z === 40));
 });
 
 for (const [name, frame, outside, threshold, inside] of [
@@ -45,14 +53,14 @@ for (const [name, frame, outside, threshold, inside] of [
     "Waterloo North",
     waterloo,
     [-19.38, -41],
-    [-19.38, -38.45],
-    [-19.38, -37.9],
+    [-19.38, -38.83],
+    [-19.38, -38.4],
   ],
-  ["Waterloo South", waterloo, [23, 42], [23, 39.5], [23, 38.94]],
-  ["Woolwich North", woolwich, [44, -21.31], [39.94, -21.31], [39.36, -21.31]],
-  ["Woolwich South", woolwich, [-31, 33], [-31, 30.3], [-31, 29.73]],
+  ["Waterloo South", waterloo, [23, 42], [23, 39.87], [23, 39.44]],
+  ["Woolwich North", woolwich, [44, -21.31], [40.3, -21.31], [39.87, -21.31]],
+  ["Woolwich South", woolwich, [-31, 33], [-31, 30.67], [-31, 30.24]],
 ]) {
-  test(name + " has a recessed door at the approach", () => {
+  test(name + " has a closed entry flush with its approach", () => {
     walkBothWays(world.walls, [frame(...outside), frame(...threshold)]);
     const [x, z] = frame(...inside);
     assert.ok(world.walls.blocked({ x, z, y: 0 }, 0.26));
@@ -136,4 +144,101 @@ test("CMH shortcuts arrive at the public lobby and The Market", () => {
     z = market.z + 1.32 * Math.cos(market.face);
   assert.equal(millarLocation(x, z, market.y), "CMH · The Market");
   assert.ok(!world.walls.blocked({ x, z, y: market.y }, 0.33));
+});
+
+test("The three UW Place drives meet Seagram with continuous asphalt", () => {
+  world.group.updateMatrixWorld(true);
+  const ray = new Raycaster();
+  ray.layers.enableAll();
+  const down = new Vector3(0, -1, 0);
+  for (const [u, seams] of [
+    [0, [-4.13, -13.75]],
+    [73.15, [-10.716, -9.18, -8.23, -24.641]],
+    [222.3, [-9.224, -8.328, -17.683]],
+  ])
+    for (const v of seams)
+      for (const du of [-1.3, 0, 1.3]) {
+        const [x, z] = seagramPoint(u + du, v);
+        ray.set(new Vector3(x, 1.25, z), down);
+        const hits = ray.intersectObjects(world.group.children, true);
+        assert.ok(
+          hits.some(({ object, face, point }) => {
+            const m = Array.isArray(object.material)
+              ? object.material[face.materialIndex]
+              : object.material;
+            return point.y > 0 && m.map?.name?.includes("asphalt_02");
+          }),
+          `No pavement at ${x}, ${z}`,
+        );
+      }
+});
+
+test("UW Place uses a sparse set of cars on the occupied rows", () => {
+  const count = Object.values(courtRows).reduce((sum, row) => sum + row[4], 0);
+  assert.equal(count, 299);
+  const cars = courtBays().flat();
+  assert.equal(cars.length, 48);
+  assert.equal(new Set(cars.map(([x, z]) => x + "," + z)).size, cars.length);
+});
+
+test("Residence windows and decorative doors are opaque and flush with the wall", () => {
+  world.group.updateMatrixWorld(true);
+  const ray = new Raycaster();
+  ray.layers.enableAll();
+  const a = 0.20965;
+  const fronts = [
+    [555.1686, 218.1656, 4.9, a + Math.PI],
+    [523.6593, 306.4361, 1.45, a],
+    [594.6615, 222.0945, 5.57, a + Math.PI],
+    [654.629, 289.6739, 3.65, a],
+    [...waterloo(-19.38, -38.4), 1.26, a + Math.PI],
+    [...waterloo(23, 39.44), 1.26, a],
+    [...woolwich(39.87, -21.31), 1.26, a + Math.PI / 2],
+    [...woolwich(-31.05, 30.24), 1.26, a],
+  ];
+  const sample = (x, z, y, angle, u, finish) => {
+    const s = Math.sin(angle),
+      c = Math.cos(angle);
+    ray.set(
+      new Vector3(x + 0.38 * s + u * c, y, z + 0.38 * c - u * s),
+      new Vector3(-s, 0, -c),
+    );
+    const hit = ray.intersectObjects(world.group.children, true)[0];
+    assert.ok(
+      hit && Math.abs(hit.distance - 0.38) < 0.004,
+      `Missing or offset facade at ${x}, ${y}, ${z}`,
+    );
+    const material = hit.object.material;
+    assert.ok(!material.transparent);
+    if (finish) assert.equal(material.name, finish);
+  };
+  for (const [x, z, y, angle] of fronts) {
+    for (const u of [-1.72, -0.73, 0, 0.73, 1.72])
+      sample(
+        x,
+        z,
+        y,
+        angle,
+        u,
+        Math.abs(u) < 1.5 ? "Residence enamel" : undefined,
+      );
+  }
+  for (const [x, z, y, angle, finish] of [
+    [...waterloo(2.825, -49.53), 2.82, a + Math.PI, "Apartment sash"],
+    [...towerFrame.point(-0.094, -12.917), 4.88, a + Math.PI, "Apartment sash"],
+    [
+      ...millar.point(-0.07, -33.48),
+      7.42,
+      millar.angle + Math.PI,
+      "Millar high sash",
+    ],
+    [
+      508 + 1.22 * Math.cos(a) - 1.37 * Math.sin(a),
+      224 - 1.22 * Math.sin(a) - 1.37 * Math.cos(a),
+      5.15,
+      a + Math.PI,
+      "Apartment sash",
+    ],
+  ])
+    sample(x, z, y, angle, 0, finish);
 });

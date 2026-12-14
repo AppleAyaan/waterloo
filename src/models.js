@@ -348,6 +348,7 @@ export async function loadModels(
         if (
           name === "Court siding" ||
           name === "Apartment sash" ||
+          name === "Residence enamel" ||
           name === "Millar high sash" ||
           name === "Millar dining tiles"
         )
