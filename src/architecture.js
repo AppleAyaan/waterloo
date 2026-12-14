@@ -1,5 +1,6 @@
 import { eastCampusTwo } from "./ec2.js";
 import { eastCampusFour } from "./ec4.js";
+import { lakeVillage } from "./clv-centre.js";
 import { collegeHalls } from "./college-halls.js";
 import { eastCampusHall } from "./ech.js";
 import { eastCampusOne } from "./ec1.js";
@@ -270,6 +271,7 @@ function landmark(b, p) {
   });
 }
 export function architecture(b, data) {
+  lakeVillage(b, data);
   collegeHalls(b, data);
   campusServices(b);
   wcri(b, data);

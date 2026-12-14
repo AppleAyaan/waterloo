@@ -2,6 +2,8 @@ import { ec2Level } from "./ec2-floor.js";
 import { ec4Level } from "./ec4-floor.js";
 import { millarLevel } from "./cmh-floor.js";
 import { towerLevel } from "./uwp-floor.js";
+import { lakeLevel } from "./clv-centre.js";
+import { lakeGrade } from "./clv-grade.js";
 import { collegeLevel } from "./college-halls.js";
 import { collegeGrade } from "./college-grade.js";
 import { echLevel } from "./ech-floor.js";
@@ -800,6 +802,10 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  if (x <= -1000 && z <= -400) {
+    const village = lakeLevel(x, z) ?? lakeGrade(x, z);
+    if (village !== undefined) return village;
+  }
   const pas = pasLevel(x, z, height) ?? pasGrade(x, z, height);
   if (pas !== undefined) return pas;
   const eastCampus = ec5Level(x, z, height);

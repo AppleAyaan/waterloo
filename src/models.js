@@ -25,6 +25,7 @@ import { siteSheathing } from "./m4-site.js";
 import { acousticTile } from "./acoustic";
 import * as T from "three";
 import { collegePanel } from "./college-panel.js";
+import { finishLakeVillage } from "./clv-finish.js";
 import { finishRenison } from "./ren-finish.js";
 import { textures } from "./build";
 
@@ -833,6 +834,7 @@ export async function loadModels(
           o.material.emissive.set(0x345371);
         }
         if (name === "College • fixed lights") collegePanel(o.material);
+        if (code === "CLV") finishLakeVillage(o, name, textures);
         if (code === "REN") finishRenison(o, name, textures);
         if (code === "Gathering") gatheringFinish(o, name, textures);
         if (code === "EC5") {
