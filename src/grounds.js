@@ -1,3 +1,5 @@
+import { macdonald } from "./macdonald-house.js";
+import { layers as macdonaldWalls } from "./macdonald-house-walls.js";
 import { theatre } from "./theatre-auditorium.js";
 import { layers as theatreWalls } from "./theatre-auditorium-walls.js";
 import { mortys } from "./mortys-pub.js";
@@ -724,6 +726,7 @@ export function outdoors(data) {
   planWalls(b.walls, ksrWalls, ksr.point);
   planWalls(b.walls, wllWalls, wll.point);
   planWalls(b.walls, fnccWalls, fncc.point);
+  planWalls(b.walls, macdonaldWalls, macdonald.point);
   planWalls(b.walls, theatreWalls, theatre.point);
   planWalls(b.walls, mortysWalls, mortys.point);
   planWalls(b.walls, quadWalls, quad.point);

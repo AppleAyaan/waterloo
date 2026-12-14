@@ -4,9 +4,8 @@ import { texture } from "./build.js";
 // The operator sticker is one printed image bonded to each face of the
 // active glass leaf. The batcher tracks labels relative to the moving hinge.
 let sticker, wordmark, entry;
-export function laurierLeaf(leaf, width, side, glass) {
+export function laurierLeaf(leaf, width, side, glass, metal = 0xb2b3ad, solidBase = false) {
   const x = (-side * width) / 2;
-  const metal = 0xb2b3ad;
   const field = width - 0.092;
   for (const edge of [-1, 1])
     leaf.box(
@@ -27,7 +26,11 @@ export function laurierLeaf(leaf, width, side, glass) {
   for (const [low, high] of [
     [0.258, 0.986],
     [1.062, 2.348],
-  ])
+  ]) {
+    if (solidBase && low < 1) {
+      leaf.box(x, (low + high) / 2, 0, field, high - low, 0.058, metal);
+      continue;
+    }
     leaf.box(
       x,
       (low + high) / 2,
@@ -41,6 +44,7 @@ export function laurierLeaf(leaf, width, side, glass) {
       0,
       glass,
     );
+  }
   for (const sign of [-1, 1]) {
     for (const end of [-1, 1])
       leaf.box(
@@ -128,6 +132,30 @@ export function mortysHours(group, centre) {
     hours.name = "Morty’s Pub · hours";
   }
   stick(group, centre, hours, 1.559);
+}
+
+// The outer pair is half glazed. The notice is rectified from Laurier’s
+// entrance tour. Only the inner pair has the automatic operator sticker.
+let residenceNotice;
+export function macdonaldNotice(group, centre) {
+  if (!residenceNotice) {
+    const material = new MeshStandardMaterial({
+      map: texture("art/WMD-notice"),
+      roughness: 0.6,
+    });
+    residenceNotice = new Mesh(new PlaneGeometry(0.266, 0.406), material);
+    residenceNotice.name = "Macdonald House · entrance notice";
+  }
+  stick(group, centre, residenceNotice, 1.622);
+}
+
+export function macdonaldRoom(leaf, width) {
+  leaf.box(width / 2, 1.233, 0, width - 0.005, 2.441, 0.078, 0xc9a371);
+  for (const face of [-1, 1]) {
+    leaf.box(width - 0.101, 1.061, face * 0.051, 0.077, 0.221, 0.031, 0xa6a49a);
+    leaf.box(width - 0.101, 1.044, face * 0.087, 0.041, 0.043, 0.063, 0x535255);
+    leaf.box(width - 0.158, 1.044, face * 0.117, 0.157, 0.036, 0.034, 0x6e6966);
+  }
 }
 
 function stick(group, centre, print, y) {

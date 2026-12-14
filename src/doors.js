@@ -1,5 +1,14 @@
 import { isLaurier } from "./laurier.js";
-import { laurierDecal, laurierLeaf, libraryWordmark, mortysHours, mortysLeaf, philsEntry } from "./laurier-door.js";
+import {
+  laurierDecal,
+  laurierLeaf,
+  libraryWordmark,
+  macdonaldNotice,
+  macdonaldRoom,
+  mortysHours,
+  mortysLeaf,
+  philsEntry,
+} from "./laurier-door.js";
 import { aluminiumEntrance } from "./aluminium-entrance.js";
 import { lakeDoor } from "./clv-door.js";
 import { renisonDoor } from "./ren-door.js";
@@ -190,6 +199,9 @@ export function installDoors(world) {
         const laurier = isLaurier(d.building);
         if (d.building === "K272") {
           mortysLeaf(leaf, w, side, shopGlass);
+        } else if (d.building === "WMD") {
+          if (d.single) macdonaldRoom(leaf, w);
+          else laurierLeaf(leaf, w, side, shopGlass, d.hardware, !d.internal);
         } else if (laurier) {
           const clear = ["WLL", "FNCC", "PHIL", "K232", "K247", "K248", "WSC", "WBA", "K192", "WPE", "WSB", "WDH", "WTA"].includes(d.building);
           laurierLeaf(leaf, w, side, clear ? shopGlass : t.atrium);
@@ -360,6 +372,8 @@ export function installDoors(world) {
         const group = leaf.finish();
         if (d.building === "K272") {
           if (side === 1) mortysHours(group, x);
+        } else if (d.building === "WMD" && !d.internal) {
+          if (side === 1) macdonaldNotice(group, x);
         } else if (d.building === "PHIL") philsEntry(group, x);
         else if (laurier && side === 1 && bank === count - 1)
           laurierDecal(group, x);

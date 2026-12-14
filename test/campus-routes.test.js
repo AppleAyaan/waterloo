@@ -1,3 +1,4 @@
+import { macdonald } from "../src/macdonald-house.js";
 import { theatre } from "../src/theatre-auditorium.js";
 import { mortys } from "../src/mortys-pub.js";
 import { quad } from "../src/laurier-quad.js";
@@ -760,4 +761,30 @@ test("Theatre Auditorium connects the music box office, Midcampus steps, rake an
   }
   assert.match(laurierName(...theatre.point(0.721, 8.039)), /Stage/);
   assert.match(laurierName(...music.point(5.335, -25.43)), /Lobby/);
+});
+
+test("Macdonald House connects the Quad to laundry, shared lounges and doubles on both floors", () => {
+  const { x, z } = arrival(byId.WMD);
+  const path = (...points) => points.map(([u, v, y]) => [...macdonald.point(u, v), y]);
+  const hall = [[x, z], byId.WMD.walkIn, ...path([-1.548, 0, 0.174])];
+  const first = [...hall, ...path([-1.548, 2.741], [8.463, 2.741, 3.414])];
+  const second = [...first, ...path([8.463, 4.918], [-1.548, 4.918, 6.438])];
+  const routes = [
+    [...hall, ...path([-7.85, 0], [-7.85, -4.535, 0.174])],
+    [...hall, ...path([-13.448, 0], [-13.448, -6.167, 0.174])],
+    [...hall, ...path([-6.954, 0], [-6.954, 8.741], [-4.445, 8.741], [-4.445, 13.452, 0.174])],
+  ];
+  for (const [start, u, y] of [[first, 8.463, 3.414], [second, -1.548, 6.438]]) {
+    const landing = [...start, ...path([u, 0, y])];
+    for (const room of [-5.568, -1.548, 2.472])
+      routes.push([...landing, ...path([room, 0, y], [room, -4.39, y])]);
+    routes.push([...landing, ...path([-6.954, 0], [-6.954, 8.573, y])]);
+  }
+  for (const route of routes) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
+  const bed = macdonald.point(-5.568, -3.697);
+  assert.match(laurierName(...bed, 6.438), /Double room/);
+  assert.match(laurierName(...bed, 0.174), /Study/);
 });
