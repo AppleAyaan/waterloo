@@ -2,6 +2,7 @@ import { columbiaFinish } from "./columbia-finishes.js";
 import { finishResurrection } from "./resurrection-finish.js";
 import { lesterPanel } from "./lester-panels.js";
 import { facilitiesFinish } from "./facilities-finish.js";
+import { collegePanel } from "./college-panel.js";
 import { kingFinish } from "./mkv-finish.js";
 import { villageFinish } from "./village-finish.js";
 import { iconMaterial } from "./icon-material.js";
@@ -370,6 +371,7 @@ export async function loadModels(
           name === "Millar dining tiles"
         )
           apartmentFinish(o, name);
+        if (name === "College • fixed lights") collegePanel(o.material);
         if (name === "King • joinery") kingFinish(o.material);
         if (name === "Village bays") villageFinish(o.material);
         if (name === "Davis corrugated trim") {
