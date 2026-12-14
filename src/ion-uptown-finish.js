@@ -1,0 +1,42 @@
+import { DoubleSide, RepeatWrapping } from "three";
+import { canvas, texture } from "./build.js";
+
+let graphics, frit;
+function canopy() {
+  const map = canvas(128, 128, (g) => {
+    g.fillStyle = "#777";
+    g.fillRect(0, 0, 128, 128);
+    g.fillStyle = "white";
+    // The canopy sheets have a dithered field of small square frits.
+    for (let i = 0; i < 16; i++)
+      for (let j = 0; j < 16; j++)
+        if ((i * i * 5 + j * 7 + 2 * i * j) % 13 < 6)
+          g.fillRect(i * 8 + 1, j * 8 + 1, 3, 3);
+  });
+  map.wrapS = map.wrapT = RepeatWrapping;
+  return map;
+}
+
+export function finishIon(mesh, name, textures) {
+  const m = mesh.material;
+  if (name === "ION • ballast") {
+    mesh.material = textures.ballast;
+    mesh.castShadow = false;
+  } else if (name === "ION • wayfinding") {
+    m.map = graphics ??= texture("art/ion-wayfinding");
+    // The atlas uses the GLB UV origin at the upper-left corner.
+    m.map.flipY = false;
+    m.color.set(0xffffff);
+    m.roughness = 0.334;
+  } else if (name === "Heated glazing" || name === "ION • canopy frit") {
+    const roof = name === "ION • canopy frit";
+    m.transparent = true;
+    m.depthWrite = false;
+    m.side = DoubleSide;
+    m.forceSinglePass = true;
+    m.opacity = roof ? 0.67 : 0.225;
+    if (roof) m.alphaMap = frit ??= canopy();
+    m.envMapIntensity = 0.807;
+    mesh.castShadow = false;
+  }
+}

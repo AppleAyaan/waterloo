@@ -1,3 +1,5 @@
+import { platformHeight } from "../src/ion-uptown.js";
+import { streetHeight } from "../src/ion-uptown-city.js";
 import { levels, station } from "../src/engineering-axes.js";
 import { kingGrade } from "../src/king-floor.js";
 import { villageGrade } from "../src/village-grade.js";
@@ -253,6 +255,10 @@ test("all doors, spawns and exits are in the walkable region", () => {
       player.place(x, z, 0);
       player.bounds();
       assert.ok(Math.hypot(player.x - x, player.z - z) < 1e-6, place.id);
+      if (place.id === "WWS" || place.id === "ION-WPS") {
+        assert.ok(Number.isFinite(platformHeight(x, z) ?? streetHeight(x, z)), place.id);
+        continue;
+      }
       if (place.id === "KPK" || place.id === "OSC") {
         assert.ok(Number.isFinite(kingGrade(x, z)), place.id);
         continue;

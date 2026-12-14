@@ -46,6 +46,8 @@ import { parkLevel } from "./park-grade.js";
 import { environmentGrade } from "./environment-grade.js";
 import { southGrade } from "./south-grade.js";
 import { physicsLevel } from "./physics-floor.js";
+import { streetHeight } from "./ion-uptown-city.js";
+import { platformHeight } from "./ion-uptown.js";
 import { parkHeight } from "./ion-park.js";
 import { retailLevel } from "./university-retail.js";
 import { cityExtent } from "./city-extent.js";
@@ -930,6 +932,10 @@ export function groundY(x, z, height = 0) {
   if (x > 530 && z > 480) {
     const platform = parkHeight(x, z);
     if (platform !== undefined) return platform;
+  }
+  if (x > 954 && z > 1283) {
+    const level = platformHeight(x, z) ?? streetHeight(x, z);
+    if (level !== undefined) return level;
   }
   const king = kingGrade(x, z, height);
   if (king !== undefined) return king;

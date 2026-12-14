@@ -1,4 +1,5 @@
 import { revFrame } from "./village-floor.js";
+import { square, willis } from "./ion-uptown.js";
 import { ec4Frame, ec4Levels } from "./ec4-frame.js";
 import { millar, millarDoors, millarFloor } from "./cmh-floor.js";
 import { cgr, resurrection } from "./college-halls.js";
@@ -96,6 +97,8 @@ export const places = [
     "E6 Woodbridge Group Atrium",
   ],
   ["ION", "University of Waterloo Station", 312.94, -137.96, -2.994],
+  ["WWS", "Willis Way Station", ...willis.point(11.48, -0.968), Math.atan2(-willis.dx, -willis.dz)],
+  ["ION-WPS", "Waterloo Public Square Station", ...square.point(65.75, 0.968), Math.atan2(square.dx, square.dz)],
   ["WP", "Waterloo Park West", 263.71, 696.66, -3.016],
   ["SL", "Waterloo Park · Silver Lake", 890.81, 970.43, -3.014],
   [
@@ -373,6 +376,8 @@ export function firstArrival(direction = Math.random(), area = Math.random()) {
 }
 
 export function arrival(place, exit = false) {
+  if (place.id === "WWS" || place.id === "ION-WPS")
+    return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.09 };
   if (place.parkStop)
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.13 };
   // Approach Biology 1 through the northern cross-hall. Its east

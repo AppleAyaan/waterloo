@@ -17,6 +17,7 @@ import { workshopVinyl } from "./workshop-vinyl";
 import { finishMath } from "./mc-envelope.js";
 import { finishE2 } from "./e2-finish.js";
 import { finishKing } from "./king-finish.js";
+import { finishIon } from "./ion-uptown-finish.js";
 import { finishPark } from "./park-finish.js";
 import { finishSouthRing } from "./south-finish.js";
 import { finishTatham } from "./tatham.js";
@@ -870,7 +871,8 @@ export async function loadModels(
         if (code === "TC") finishTatham(o, name, textures);
         if (code === "SCH") finishSouthHall(o, name, textures);
         const southRoad = code === "SouthRing" || code === "LotH" ||
-          code === "PhillipJunction" || code === "LesterJunction";
+          code === "PhillipJunction" || code === "LesterJunction" ||
+          code === "KingStreet" || code === "Caroline" || code === "WaterlooSpur";
         if (southRoad) finishSouthRing(o, name, textures);
         if (name.startsWith("King • ")) finishKing(o, code, name, textures);
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
@@ -904,6 +906,8 @@ export async function loadModels(
           "Engineering skylight",
           "Wright vision",
         ].includes(name);
+        if (code === "ION-Willis" || code === "ION-Square" || name.startsWith("ION • "))
+          finishIon(o, name, textures);
         if (southRoad && (name.startsWith("Gateway • ") || name==="Shelter vision")) o.castShadow=false;
         if ((code === "ION" || code === "ION-Park") && name === "Heated glazing") o.castShadow = false;
         o.receiveShadow = true;

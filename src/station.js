@@ -3,6 +3,7 @@ import * as T from "three";
 import { canvas, PI, textures as t } from "./build";
 import { point, sin, cos } from "./island.js";
 import { busPlatforms } from "./bus-platforms.js";
+import { uptownWalls } from "./ion-uptown-walls.js";
 import { allReaders } from "./ion-fare.js";
 import { parkScenery } from "./ion-park-station.js";
 import { parkFences } from "./park-corridor.js";
@@ -178,6 +179,7 @@ export function station(b, world, lines, paths = []) {
     b.walls.add([x, -81.17], [x, -81.96], 0.036, false);
   }
   approach(b, world, lines, paths);
+  uptownWalls(world);
   busPlatforms(world);
   return farePads(b);
 }
