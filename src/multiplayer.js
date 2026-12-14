@@ -74,6 +74,7 @@ export function multiplayer(
   fleet,
   struck,
   heard,
+  robbed,
 ) {
   const pool = new Map(),
     peers = new Map(),
@@ -199,6 +200,12 @@ export function multiplayer(
     heard(self, text, true);
     return true;
   }
+  function steal(car) {
+    if (slot < 0 || socket?.readyState !== 1) return;
+    next = 0;
+    send(performance.now());
+    socket.send(JSON.stringify(["steal", car]));
+  }
   function connect() {
     status = retries ? "Reconnecting…" : "Connecting…";
     refresh();
@@ -235,6 +242,12 @@ export function multiplayer(
         const line = cleanChat(text);
         if (line && who !== slot)
           heard(cleanName(name) || playerName(who), line, false);
+        return;
+      }
+      if (id === "stolen") {
+        if (!Array.isArray(data)) return;
+        const [who, car] = data;
+        robbed(peers.get(who)?.name || playerName(who), car);
         return;
       }
       if (id === "open") {
@@ -548,6 +561,7 @@ export function multiplayer(
     send,
     say,
     crowd,
+    steal,
     openDoor,
     gesture,
     clock: () => (slot < 0 ? null : (performance.now() + offset) / 1000),
