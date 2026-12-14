@@ -1623,6 +1623,7 @@ function refreshVisibility() {
 }
 function frame(now) {
   requestAnimationFrame(frame);
+  if (now - last < 11) return;
   const dt = Math.min(0.1, (now - last) * 0.001);
   last = now;
   if (panel.open || document.hidden || choosing) hitch?.pause();
@@ -1771,7 +1772,7 @@ function frame(now) {
 async function init() {
   renderer = new T.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: mobileGraphics,
     // Keep the depth interval usable across the parking aisles. Three
     // falls back to the conventional projection without EXT_clip_control.
     reversedDepthBuffer: !mobileGraphics,
