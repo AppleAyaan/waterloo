@@ -288,10 +288,8 @@ function sceneIndex(list) {
   return { list, tree: bvh(boxes, list.length) };
 }
 
-function castRay({ list, tree }, origin, dir, far = Infinity) {
-  let best = far,
-    hitUnit = null,
-    hitTri = -1;
+function walkRay({ list, tree }, origin, dir, far, onHit) {
+  let best = far;
   const inv = dir.map((v) => 1 / v);
   const stack = tree.root ? [tree.root] : [];
   while (stack.length) {
@@ -335,27 +333,48 @@ function castRay({ list, tree }, origin, dir, far = Infinity) {
           )
             continue;
           const hit = rayTriangle(tris, t * 9, o, d);
-          if (hit < best) {
-            best = hit;
-            hitUnit = unit;
-            hitTri = t;
-          }
+          if (hit < best) best = onHit(hit, unit, t, best);
         }
       }
     }
   }
-  if (!hitUnit) return null;
-  const p = hitUnit.data.tris.subarray(hitTri * 9, hitTri * 9 + 9);
+}
+
+function describeHit(t, unit, tri) {
+  const p = unit.data.tris.subarray(tri * 9, tri * 9 + 9);
   const v = [0, 3, 6].map((i) =>
-    new Vector3(p[i], p[i + 1], p[i + 2]).applyMatrix4(hitUnit.matrix),
+    new Vector3(p[i], p[i + 1], p[i + 2]).applyMatrix4(unit.matrix),
   );
   const front = new Vector3()
     .crossVectors(v[1].clone().sub(v[0]), v[2].clone().sub(v[0]))
     .normalize();
-  const material =
-    hitUnit.materials[hitUnit.data.group[hitTri]] ?? hitUnit.materials[0];
-  if (hitUnit.flip !== (material.side === BackSide)) front.negate();
-  return { t: best, front, material };
+  const material = unit.materials[unit.data.group[tri]] ?? unit.materials[0];
+  if (unit.flip !== (material.side === BackSide)) front.negate();
+  return { t, front, material, unit };
+}
+
+function castRay(index, origin, dir, far = Infinity) {
+  let found = null;
+  walkRay(index, origin, dir, far, (t, unit, tri) => {
+    found = [t, unit, tri];
+    return t;
+  });
+  return found && describeHit(...found);
+}
+
+export function sceneRays(root, settings = {}) {
+  const index = sceneIndex(units(root, { ...defaults, ...settings }));
+  return {
+    first: (origin, dir, far) => castRay(index, origin, dir, far),
+    all(origin, dir, far = Infinity) {
+      const hits = [];
+      walkRay(index, origin, dir, far, (t, unit, tri, best) => {
+        hits.push(describeHit(t, unit, tri));
+        return best;
+      });
+      return hits.sort((p, q) => p.t - q.t);
+    },
+  };
 }
 
 function cone(n) {
