@@ -1,3 +1,4 @@
+import { laz } from "./laurier.js";
 import { courtArrivals } from "./uwp-court-floor.js";
 import { towerFrame, towerFloor, towerDoors } from "./uwp-floor.js";
 import { revFrame } from "./village-floor.js";
@@ -181,6 +182,7 @@ export const places = [
   ["WWB", "Words Worth Books", bookDoor.x, bookDoor.z, bookDoor.angle, "Words Worth · King Street"],
   ["FAM", "Famoso Neapolitan Pizzeria", pizzaDoors[0].x, pizzaDoors[0].z, pizzaDoors[0].angle, "Famoso · King Street"],
   ["OSC", "Ontario Seed Home Hardware", seedDoor.x, seedDoor.z, seedDoor.angle, "Ontario Seed · King Street"],
+  ["LAZ", "Lazaridis Hall", ...laz.point(-11.31, 33.32), laz.angle, "Wilfrid Laurier University · 64 University Avenue West"],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
@@ -195,6 +197,9 @@ places.push(...storefronts);
 places.push(...courtArrivals);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
+byId.LAZ.aliases = "WLU Wilfrid Laurier University LH1001 LH1009 LH1010 LH1011";
+byId.LAZ.walkIn = laz.point(-11.31, 28.6);
+byId.LAZ.walkHeight = 0.08;
 byId.MKV.walkIn = [-558.13, -300.986];
 byId.MKV.walkHeight = -0.574;
 byId.V1.walkIn = [-443.48, -272.35];
@@ -485,6 +490,7 @@ export function arrival(place, exit = false) {
       WWB: [3.916, -0.143],
       FAM: [3.376, -0.15],
       OSC: [5.332, -0.155],
+      LAZ: [10.15, -0.135],
       KPK: [5.3, -0.17],
       WP: [14.1, -0.088],
       WPL: [9.22, -0.095],

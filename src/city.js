@@ -1,3 +1,5 @@
+import { laurierLevel } from "./laurier.js";
+import { trimTile } from "./city-overlap.js";
 import { villageGrade } from "./village-grade.js";
 import { villageTile } from "./village-city.js";
 import { surveyLimit } from "./university-grade.js";
@@ -385,6 +387,7 @@ function trees(data, origin, seed, limit) {
     if (x >= 785 && x < 916 && z >= 212 && z < 278) return;
     if (streetHeight(x, z) !== undefined) return;
     if (inUptown(x, z)) return;
+    if (laurierLevel(x, z) !== undefined) return;
     if (parkArea(x, z) || seagramPlanting(x, z) || villagePlanting(x, z)) return;
     if (villageGrade(x, z) !== undefined) return;
     if (kingGrade(x, z) !== undefined) return;
@@ -455,6 +458,8 @@ function build(key, raw, limit, models) {
   data = westmountTile(key, data);
   data = lakeTile(key, data);
   data = villageTile(key, data);
+  // Keep the map footprint, but use the surveyed LAZ walls and doorways in 3D.
+  if (key === "3_0") data = trimTile(key, data, { buildings: [[1298, 85]] });
   data = kingTile(key, data);
   data = uptownTile(key, data);
   data = townSquareTile(key, data);

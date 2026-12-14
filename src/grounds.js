@@ -1,3 +1,6 @@
+import { planWalls } from "./plan-walk.js";
+import { laz } from "./laurier.js";
+import { layers as lazWalls } from "./laurier-walls.js";
 import { lionsCurbCuts } from "./lions-aprons.js";
 import { westmountTrees } from "./westmount-trees.js";
 import { westmountFixtures } from "./westmount-fixtures.js";
@@ -671,6 +674,7 @@ export function outdoors(data) {
   dweGround(b, tx);
   waterlooPark(b, tx, data);
   kingStreet(b.walls, data);
+  planWalls(b.walls, lazWalls, laz.point);
   pasGround(b, data);
   modernGround(b, data);
   needlesGround(b, data);

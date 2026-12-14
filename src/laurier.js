@@ -1,0 +1,47 @@
+import { axes } from "./plan.js";
+
+export const laz = axes(1252, 118, 0.018);
+export const lazDoors = [
+  { ...laz.door("LAZ", -12.45, 33.32, 0, 4.56, 0.08), banks: 2 },
+  { ...laz.door("LAZ", -12.45, -25.95, Math.PI, 4.56, 0.08), banks: 2 },
+  laz.door("LAZ", 37.62, 33.32, 0, 2.38, 0.08),
+  laz.door("LAZ", 51.46, -11.58, Math.PI / 2, 2.32, 0.08),
+].map((door) => ({ ...door, hardware: 0xa8aba6 }));
+
+function local(x, z) {
+  if (x < 1202 || x > 1309 || z < 83 || z > 166) return;
+  const [u, v] = laz.local(x, z);
+  if (u >= -48 && u <= 55 && v >= -33.1 && v <= 45.95) return [u, v];
+}
+
+function auditorium(u, v) {
+  return ((u + 29.48) / 15.98) ** 2 + ((v - 4.48) / 21.13) ** 2 < 1;
+}
+
+export function laurierLevel(x, z) {
+  const p = local(x, z);
+  if (!p) return;
+  const [u, v] = p;
+  if (auditorium(u, v)) {
+    if (u < -39.14 && v > -1.73 && v < 10.69) return 0.414;
+    const dx = u + 44,
+      dz = v - 4.48;
+    const row = Math.floor((Math.hypot(dx, dz) - 10.75) / 1.515);
+    if (row >= 0 && row < 10 && Math.abs(Math.atan2(dz, dx)) < 0.62)
+      return 0.084 + 0.119 * (row + 1);
+    return 0.084;
+  }
+  return u > -44 && u < 51.65 && v > -29 && v < 33.58 ? 0.08 : 0.058;
+}
+
+export function laurierName(x, z) {
+  const p = local(x, z);
+  if (!p) return "";
+  const [u, v] = p;
+  if (auditorium(u, v)) return "Lazaridis Hall · LH1001";
+  if (v > -28.7 && v < -13.4 && u >= -3.86 && u < 51.46)
+    return "Lazaridis Hall · LH" + (1009 + Math.floor((u + 3.86) / 18.44));
+  if (u > -17 && u < 37 && v > -13.4 && v < 20.32)
+    return "Lazaridis Hall · Atrium";
+  return "Lazaridis Hall";
+}

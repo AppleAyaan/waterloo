@@ -1,3 +1,4 @@
+import { lazDoors } from "./laurier.js";
 import { columbiaEntries } from "./columbia-rooms.js";
 import { bookDoor, churchDoors, coffeeDoor, parkadeDoor, pizzaDoors, seedDoor } from "./king-floor.js";
 import { cifDoors } from "./cif-floor.js";
@@ -83,6 +84,7 @@ export const openings = [
   bookDoor,
   coffeeDoor,
   ...churchDoors,
+  ...lazDoors,
   ...arcadeDoors,
   ...residenceDoors,
   ...shopDoors,

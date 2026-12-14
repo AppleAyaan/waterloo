@@ -1,3 +1,4 @@
+import { laz, laurierName } from "../src/laurier.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Raycaster, Vector3 } from "three";
@@ -220,3 +221,24 @@ for (const id of ["WAN", "WAS", "WON", "WOS", "WIN", "WIS", "WEN", "WES"]) {
     },
   );
 }
+
+test("Lazaridis Hall public entrances, atrium and lecture room aisles connect", () => {
+  const { x, z } = arrival(byId.LAZ);
+  const front = [[x, z], byId.LAZ.walkIn, laz.point(-11.31, 13)];
+  const path = (...points) => points.map(([u, v]) => laz.point(u, v));
+  for (const route of [
+    [...front, ...path([-11.31, -20], [-11.31, -31])],
+    [...front, ...path([-11.31, 12], [-16.99, 12.35])],
+    [...front, ...path([-11.31, -11.59], [54, -11.59])],
+    path([37.62, 41], [37.62, 18.79], [-11.31, 18.79]),
+    ...[0, 1, 2].map((i) => {
+      const u = -1.26 + i * 18.44;
+      return path([u, -11], [u, -16.76]);
+    }),
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
+  assert.match(laurierName(...laz.point(-16.99, 12.35)), /LH1001/);
+  assert.match(laurierName(...laz.point(12, -4)), /Atrium/);
+});

@@ -1,3 +1,4 @@
+import { laurierName } from "./laurier.js";
 import { cifLocation, cifCeiling, cifCameraFloor, inCif } from "./cif-floor.js";
 import { uwpCourtRoom } from "./uwp-court-floor.js";
 import { optLocation, optCeiling, optCameraFloor } from "./opt-floor.js";
@@ -873,7 +874,9 @@ function separate(dt) {
     const dx = p.x - o.x,
       dz = p.z - o.z,
       d = Math.hypot(dx, dz);
-    if (d >= r || d < 1e-4) return 0;
+    // Peer positions arrive rounded to millimetres. At the same spawn both
+    // clients would push in the same direction on every packet.
+    if (d >= r || d < 0.001) return 0;
     p.x = o.x + (dx / d) * r;
     p.z = o.z + (dz / d) * r;
     return Math.sign(dx * Math.cos(o.angle) - dz * Math.sin(o.angle)) || 1;
@@ -1540,6 +1543,7 @@ function hud() {
     planLocation(p) ||
     serviceLocation(p.x, p.z) ||
     southLocation(p.x,p.z) ||
+    laurierName(p.x, p.z) ||
     kingName(p.x, p.z, p.y) ||
     uptownName(p.x, p.z) ||
     parkName(p.x, p.z) ||
