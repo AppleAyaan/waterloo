@@ -78,6 +78,41 @@ function loaf() {
     [0xf1dcb0, 0.012, 0.034, 0.004, 0.036, 0.016, 0.03],
   ]);
 }
+// A small bar that floats over a goose once it is angry or hurt. Both
+// sprites face the camera, and the fill keeps its left edge on the
+// track by moving its centre as it shrinks.
+const BAR = 0.46;
+function healthBar() {
+  const bar = new T.Group(),
+    look = (color) =>
+      new T.SpriteMaterial({
+        color,
+        depthTest: false,
+        depthWrite: false,
+        fog: false,
+        toneMapped: false,
+      }),
+    track = new T.Sprite(look(0x111111)),
+    fill = new T.Sprite(look(0x5fd068));
+  track.scale.set(BAR + 0.04, 0.085, 1);
+  fill.scale.set(BAR, 0.05, 1);
+  track.renderOrder = 10;
+  fill.renderOrder = 11;
+  bar.add(track, fill);
+  bar.position.y = 0.95;
+  bar.visible = false;
+  bar.show = (health) => {
+    fill.visible = health > 0;
+    if (!fill.visible) return;
+    fill.scale.x = BAR * health;
+    fill.center.x = 0.5 / health;
+    fill.material.color.setHex(
+      health > 0.6 ? 0x5fd068 : health > 0.3 ? 0xf2b33d : 0xe0483e,
+    );
+  };
+  return bar;
+}
+
 // How far from its patch a goose defends, and how fast it charges. A
 // walking player gets caught; a running one can just about escape.
 const TERRITORY = 9,
@@ -94,8 +129,18 @@ export function geese(world, sound, options = {}) {
   // goose warns, then charges and brings its neighbours with it.
   const temper = (bird, p, d, dt, busy) => {
     bird.moodTime -= dt;
-    if (bird.moodTime <= 0 && (bird.mood === "gloat" || bird.mood === "flee"))
+    bird.sinceHit += dt;
+    if (bird.mood === "down" && bird.moodTime <= 0) {
+      // Back on its feet, and off home to recover.
+      bird.mood = "flee";
+      bird.moodTime = 2.5;
+    } else if (
+      bird.moodTime <= 0 &&
+      (bird.mood === "gloat" || bird.mood === "flee")
+    )
       bird.mood = "calm";
+    if (bird.mood === "calm" && bird.sinceHit > 8)
+      bird.health = Math.min(1, bird.health + dt * 0.04);
     const exposed = !busy && options.exposed?.(p) !== false && !bird.cool,
       patch = Math.hypot(p.x - bird.x, p.z - bird.z);
     if (bird.mood === "charge") {
@@ -106,7 +151,8 @@ export function geese(world, sound, options = {}) {
       }
       return;
     }
-    if (bird.mood === "gloat" || bird.mood === "flee") return;
+    if (bird.mood === "gloat" || bird.mood === "flee" || bird.mood === "down")
+      return;
     if (exposed && patch < TERRITORY)
       bird.anger +=
         dt *
@@ -172,7 +218,11 @@ export function geese(world, sound, options = {}) {
       anger: 0,
       cool: 0,
       spread: 0,
+      health: 1,
+      sinceHit: 99,
+      bar: healthBar(),
     });
+    o.add(birds.at(-1).bar);
   }
   const drop = (crumb) => {
     crumb.gone = true;
@@ -264,6 +314,9 @@ export function geese(world, sound, options = {}) {
       } else if (bird.mood === "gloat") {
         facing = at + Math.PI;
         v = 0;
+      } else if (bird.mood === "down") {
+        facing = o.rotation.y;
+        v = 0;
       } else if (bird.mood === "flee") {
         facing = at;
         v = 3.4;
@@ -307,7 +360,19 @@ export function geese(world, sound, options = {}) {
       bird.step += Math.min(v, 2.2) * dt * 13;
       left.rotation.x = Math.sin(bird.step) * Math.min(0.69, v);
       right.rotation.x = -left.rotation.x;
-      body.rotation.z = left.rotation.x * 0.14;
+      // A beaten goose tips onto its side until it recovers.
+      body.rotation.z = damp(
+        body.rotation.z,
+        bird.mood === "down" ? 1.35 : left.rotation.x * 0.14,
+        bird.mood === "down" ? 10 : 30,
+        dt,
+      );
+      body.position.y = damp(
+        body.position.y,
+        bird.mood === "down" ? 0.16 : 0.297,
+        10,
+        dt,
+      );
       const angry =
         bird.mood === "warn" || bird.mood === "charge" || bird.mood === "gloat";
       // Half open when warning, beating while charging, held high to gloat.
@@ -337,6 +402,14 @@ export function geese(world, sound, options = {}) {
         peck ? 12 : 6,
         dt,
       );
+      const hurt = bird.health < 0.999;
+      bird.bar.visible =
+        d < 22 &&
+        (hurt ||
+          bird.mood === "warn" ||
+          bird.mood === "charge" ||
+          bird.mood === "gloat");
+      if (bird.bar.visible) bird.bar.show(bird.health);
     }
   };
   update.near = (p) =>
@@ -366,26 +439,41 @@ export function geese(world, sound, options = {}) {
     });
   };
   update.fed = () => birds.filter((b) => b.fed > 0).length;
-  // A swing at a goose in front of you sends it running.
-  update.scare = (p) => {
-    let scared = false;
+  // A punch hurts the goose in front of you. A hurt goose staggers
+  // back and comes straight at you again; a third hit knocks it over.
+  update.hit = (p) => {
+    let best = null,
+      near = 2.4;
     for (const bird of birds) {
+      if (bird.mood === "down") continue;
       const dx = bird.o.position.x - p.x,
         dz = bird.o.position.z - p.z,
         d = Math.hypot(dx, dz);
       if (
-        d > 2.4 ||
-        (dx * Math.sin(p.angle) + dz * Math.cos(p.angle)) / d < 0.3
-      )
-        continue;
-      bird.mood = "flee";
-      bird.moodTime = 1.8;
-      bird.anger = 0;
-      bird.cool = 12;
-      scared = true;
+        d < near &&
+        (dx * Math.sin(p.angle) + dz * Math.cos(p.angle)) / d > 0.3
+      ) {
+        near = d;
+        best = bird;
+      }
     }
-    if (scared) sound(420 + rand() * 40, 0.1, 0.04, "square");
-    return scared;
+    if (!best) return null;
+    best.health = Math.max(0, best.health - 0.34);
+    best.sinceHit = 0;
+    if (best.health <= 0) {
+      best.mood = "down";
+      best.moodTime = 4;
+      best.anger = 0;
+      best.cool = 20;
+      sound(180, 0.5, 0.05, "square");
+      return "down";
+    }
+    best.mood = "flee";
+    best.moodTime = 0.6;
+    best.anger = 1.3;
+    best.cool = 0;
+    sound(420 + rand() * 40, 0.1, 0.04, "square");
+    return "hit";
   };
   update.angry = () => birds.some((b) => b.mood === "charge");
   return update;

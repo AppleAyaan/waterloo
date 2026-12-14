@@ -139,6 +139,7 @@ import {
   firstArrival,
 } from "./places";
 import { geese } from "./geese";
+import { gestureTiming } from "./gesture-timing.js";
 import { maps } from "./map";
 import { room } from "./inside";
 
@@ -985,7 +986,10 @@ function punch() {
     ),
   ]);
   if (target) closeIn(p, target);
-  else if (!interior) flock.scare(p);
+  else if (!interior)
+    setTimeout(() => {
+      if (flock.hit(p) === "down") notify("Goose down");
+    }, gestureTiming.punch.contact * 1000);
   network?.gesture(nextHand);
   nextHand *= -1;
 }
