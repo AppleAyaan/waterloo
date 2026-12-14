@@ -1,3 +1,4 @@
+import { columbiaBays, columbiaShrubs } from "./columbia-courts.js";
 import { ec5Planting } from "./ec5-court.js";
 import { foodCourtBays } from "./campus-court-lot";
 import { plazaBays, plazaShrubs } from "./plaza-lot.js";
@@ -522,7 +523,7 @@ export function dress(world, models) {
   );
   for (const lot of [
     seagramBays(), fieldHouseBays(), campusLotBays(), lesterCars(), cornerCars(), foodCourtBays(), plazaBays(),
-    courtBays(),
+    courtBays(), columbiaBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
@@ -533,7 +534,7 @@ export function dress(world, models) {
   driveBrush(world, models[3], placeCopies);
   placeCopies(world, models[3], marketFoliage(), 1.487);
   const hazel = clippedHazel(models[3]);
-  placeCopies(world, hazel, plazaShrubs(), 1.61);
+  placeCopies(world, hazel, [...plazaShrubs(), ...columbiaShrubs()], 1.61);
   placeCopies(world, hazel, ec5Planting(), 1.45);
 
   // Low clipped hedge against the stones. Its roots follow the slope

@@ -1,6 +1,6 @@
 import { profilePhillip } from "./phillip-profile.js";
 import { stationBasin } from "./station-pond.js";
-import { joinPhillip, columbiaEnd } from "./columbia-ties.js";
+import { joinPhillip, columbiaEnd, columbiaNorth } from "./columbia-ties.js";
 import { columbiaWestGrade, columbiaStart } from "./columbia-west-grade.js";
 import { lesterApproach } from "./lester-grade.js";
 import { marketSurvey } from "./market-grade.js";
@@ -32,7 +32,7 @@ const E = engineeringDatum,
   P = plazaDatum;
 const west = 266.62,
   east = 832,
-  north = -490,
+  north = columbiaNorth,
   south = 227.54;
 // Tutte Way rises from the accessible landing west of Ring Road.
 // Carry that grade past the western edge of the main survey grid.

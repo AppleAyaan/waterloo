@@ -1,3 +1,4 @@
+import { columbiaSite, columbiaTrees } from "./columbia-courts.js";
 import { eastCampusTwo } from "./ec2.js";
 import { eastCampusFour } from "./ec4.js";
 import { collegeHalls } from "./college-halls.js";
@@ -279,7 +280,7 @@ export function architecture(b, data) {
   newResidence(b);
   eloraHouse(b);
   campusCourt(b);
-  data.trees.push(...residenceTrees);
+  data.trees.push(...residenceTrees, ...columbiaTrees);
   data.trees.push(
     [704.3, -440.3, 0, 0.332, 2.375],
     [699.7, -440.2, 0, 0.307, 1.142],
@@ -291,6 +292,7 @@ export function architecture(b, data) {
     if (name === "Conrad Grebel University College") continue;
     // The two construction footprints include the former bridge envelope.
     if (p[0][0] === 399.47 || p[0][0] === 458.44) continue;
+    if (columbiaSite(p[0])) continue;
     if (wcriSite(name, p) || iconSite(name, p) || societySite(name, p)) continue;
     if (!code && p[0][0] >= 630 && p[0][0] <= 728 &&
         p[0][1] >= 97.5 && p[0][1] <= 156) continue;

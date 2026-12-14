@@ -1,3 +1,4 @@
+import { columbiaInterior } from "./columbia-rooms.js";
 import { lesterInterior } from "./lester-lobbies.js";
 import { flight } from "./levels.js";
 import { axes } from "./plan.js";
@@ -89,6 +90,7 @@ export function retailLevel(x, z, h) {
   }
 }
 export function retailRoom(x, z, h) {
+  if (z < -390) return columbiaInterior(x, z);
   if(z<103)return lesterInterior(x,z);
   if (x >= 785 && x <= 817 && z >= 189 && z < 215) {
     const [u, v] = linden.local(x, z);

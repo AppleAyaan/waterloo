@@ -1,3 +1,4 @@
+import { columbiaFinish } from "./columbia-finishes.js";
 import { facilitiesFinish } from "./facilities-finish.js";
 import { iconMaterial } from "./icon-material.js";
 import { wcriMaterial } from "./wcri-material.js";
@@ -105,6 +106,7 @@ export async function loadModels(
       scene.traverse((o) => {
         if (!o.isMesh) return;
         const name = o.material.name;
+        if (code.startsWith("Columbia")) columbiaFinish(o, name);
         if (code === "GSC" || code === "CSB" || code === "COM")
           facilitiesFinish(o, name);
         if (code === "Society145" || code.startsWith("ICON-"))

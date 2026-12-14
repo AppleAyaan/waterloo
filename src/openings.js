@@ -1,3 +1,4 @@
+import { columbiaEntries } from "./columbia-rooms.js";
 import { ec2Doors } from "./ec2-floor.js";
 import { ec4Doors } from "./ec4-frame.js";
 import { millarDoors } from "./cmh-floor.js";
@@ -69,6 +70,7 @@ export const openings = [
   ...arcadeDoors,
   ...residenceDoors,
   ...shopDoors,
+  ...columbiaEntries.map(({ door }) => door),
   ...courtDoors,
   ...marketDoors,
   ...cornerShopDoors,
