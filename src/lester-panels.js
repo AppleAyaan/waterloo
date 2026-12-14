@@ -1,5 +1,6 @@
 import { DoubleSide, RepeatWrapping } from "three";
 import { canvas } from "./build.js";
+import { courtSheet } from "./lester-court-finish.js";
 
 // The 192 × 128 cells span one storey. The same surface runs across
 // the structural bays and around the sides. Ground-level reveals use
@@ -700,12 +701,28 @@ function entries() {
   return image;
 }
 
-function masonry(finish, mottled = false) {
+function masonry(finish, mottled = false, ashlar = false) {
   const map = canvas(192, 192, (g) => {
     const { rect, courses } = paint(g);
     const [base, mortar] = finish ?? ["#fff", "#c8c7c5"];
     rect(0, 0, 192, 192, base);
-    courses(192, 192, finish ? 8 : 16, mortar, 6);
+    if (ashlar) {
+      for (let j = 0; j < 16; j++) {
+        const w = j % 3 === 1 ? 48 : 32;
+        for (let x = (j % 2 ? -0.5 : 0) * w; x < 192; x += w) {
+          const shade = ((x / w) * 2 + 12 + j * 11) % 7;
+          rect(
+            x,
+            12 * j,
+            w,
+            12,
+            shade < 2 ? "#493c3424" : shade < 5 ? "#fffdf6a3" : "#82776427",
+          );
+          rect(x, 12 * j, 0.86, 12, mortar);
+          rect(x, 12 * j, w, 0.85, mortar);
+        }
+      }
+    } else courses(192, 192, finish ? 8 : 16, mortar, 6);
     if (mottled) {
       // 262 has scattered dark stretchers mixed with the buff brick.
       for (let j = 0; j < 24; j++) {
@@ -823,7 +840,7 @@ function leafClusters() {
 }
 
 let wall, entry, stone, blind, siding, shingles, leaves;
-let tile, granite, boulder, seam;
+let tile, granite, boulder, seam, court, ashlar;
 export function lesterPanel(mesh, name) {
   const m = mesh.material;
   if (name.startsWith("Lester elevations")) {
@@ -837,6 +854,15 @@ export function lesterPanel(mesh, name) {
     if (name === "Lester window graphics") m.side = DoubleSide;
     m.map = entry ??= entries();
     m.color.set(0xffffff);
+  } else if (
+    name === "Lester • court lettering" ||
+    name === "Lester • court glazing"
+  ) {
+    m.map = court ??= courtSheet();
+    m.color.set(0xffffff);
+    if (name === "Lester • court lettering") m.side = DoubleSide;
+  } else if (name === "Lester • light ashlar") {
+    m.map = ashlar ??= masonry(["#fcf9f1", "#b2a894"], false, true);
   } else if (name in brickRows) {
     const i = brickRows[name];
     m.map = masonryMaps[i] ??=
