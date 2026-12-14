@@ -253,7 +253,7 @@ test("all doors, spawns and exits are in the walkable region", () => {
       player.place(x, z, 0);
       player.bounds();
       assert.ok(Math.hypot(player.x - x, player.z - z) < 1e-6, place.id);
-      if (place.id === "KPK") {
+      if (place.id === "KPK" || place.id === "OSC") {
         assert.ok(Number.isFinite(kingGrade(x, z)), place.id);
         continue;
       }

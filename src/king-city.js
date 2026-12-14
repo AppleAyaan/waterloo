@@ -6,6 +6,15 @@ export function kingTile(key, data) {
   if (key !== "3_3") return data;
   return trimTile(key, data, {
     buildings: [
+      [1318.9, 1381.4], // Commercial Block, 2–10 King Street South
+      [1316.9, 1388.6],
+      [1315.1, 1395.3],
+      [1313.2, 1402.2],
+      [1310.8, 1410.9], // Central Block
+      [1306.5, 1426.5], // 22 King
+      [1303.1, 1439.3],
+      [1300.8, 1447.4],
+      [1298.8, 1454.8], // Letter Block
       [1290.1, 1468.1], // Harmony
       [1281, 1472.7], // McCabe's
       [1304.7, 1481], // Button Factory

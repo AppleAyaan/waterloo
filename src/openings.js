@@ -1,5 +1,5 @@
 import { columbiaEntries } from "./columbia-rooms.js";
-import { parkadeDoor } from "./king-floor.js";
+import { parkadeDoor, seedDoor } from "./king-floor.js";
 import { ec2Doors } from "./ec2-floor.js";
 import { ec4Doors } from "./ec4-frame.js";
 import { millarDoors } from "./cmh-floor.js";
@@ -70,6 +70,7 @@ export const openings = [
   ...eloraDoors,
   ...campusCourtDoors,
   parkadeDoor,
+  seedDoor,
   ...arcadeDoors,
   ...residenceDoors,
   ...shopDoors,
