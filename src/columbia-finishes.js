@@ -34,6 +34,8 @@ function clapboard() {
   });
   profile.wrapT = RepeatWrapping;
   profile.wrapS = RepeatWrapping;
+  // Houses on separate blocks stream in and out independently.
+  profile.userData.sharedCampus = true;
   return profile;
 }
 const atlases = new Map();
@@ -82,7 +84,8 @@ export function columbiaFinish(mesh, name, code) {
     if (code === "ColumbiaOffices") key = "fronts";
     if (name === "Columbia • print") {
       if (code === "ColumbiaAlbert") key = "albert";
-      if (code === "ColumbiaCrossing") key = "crossing";
+      if (code === "ColumbiaCrossing" || code === "ColumbiaBatavia")
+        key = "crossing";
     }
     if (!atlases.has(key)) {
       const atlas = texture("art/Columbia-" + key);

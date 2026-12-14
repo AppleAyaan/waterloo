@@ -68,6 +68,14 @@ export function columbiaTile(key, data) {
   // that used to climb straight through the commercial block.
   data = trimTile(key, data, {
     buildings: [
+      [867.7, -424.7],
+      [882.4, -424.4],
+      [892, -425.5],
+      [935.3, -422.1],
+      [941.8, -411.7],
+      [983.9, -428.8],
+      [996.3, -411.2],
+      [955.9, -425.6],
       [996.7, -488.2],
       [947.9, -483.4],
       [933.5, -476.7],
