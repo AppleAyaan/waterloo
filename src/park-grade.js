@@ -17,11 +17,13 @@ export const parkBoundary = land.boundary;
 export function joinSouthPark(cut) {
   // Keep a single hole in the campus lawn. Earcut cannot reliably
   // triangulate two holes sharing a 405 metre edge behind Lot A.
+  const [x, z] = parkBoundary[1];
+  const seam = cut.findIndex(([a, b]) => a === x && b === z) + 1;
   return [
-    ...cut.slice(0, 3),
+    ...cut.slice(0, seam),
     ...parkBoundary.slice(2),
     parkBoundary[0],
-    ...cut.slice(3),
+    ...cut.slice(seam),
   ];
 }
 

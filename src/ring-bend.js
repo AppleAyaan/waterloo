@@ -341,6 +341,9 @@ function bendFixtures(b) {
     [-17.109, -13.952, 3.14],
     [-19.923, 10.49, 2.884],
     [-32.91, 36.279, 2.531],
+    // Opposite sides of the overpass, set behind the Ring Road curb.
+    [-52.738, 57.327, 1.904],
+    [-74.751, 64.935, 1.904],
   ]) {
     lamp(b, metal, ...at(r, s), railYaw + yaw);
   }

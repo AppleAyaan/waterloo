@@ -8,7 +8,7 @@ import { outline as tathamFloors } from "./tatham-plan.js";
 import { surveySurface } from "./survey-surface.js";
 import { hageyBank } from "./hagey-bank.js";
 import { besideH, hGrade, hGround, stopCut } from "./h-grade.js";
-import { xStations, sections } from "./south-stations.js";
+import { xStations, sections, overpassRows } from "./south-stations.js";
 
 // Keep the Hagey side separate, so the flat triangles north of the
 // service drive cannot cover the neighbouring Arts and Environment work.
@@ -16,6 +16,12 @@ const joint = xStations.indexOf(77.64);
 const southBank = surveySurface(
   xStations.slice(joint),
   sections.map(([z, ...row]) => [z, ...row.slice(joint)]),
+);
+// Extend just this reach past x396. The median under the University
+// bridge used to return to zero, losing two metres of traffic clearance.
+const shoulder = surveySurface(
+  [396, 408, 417, 424],
+  overpassRows.map(([z, a, b]) => [z, southBank.height(396, z), a, b, 0]),
 );
 const lotH = surveySurface(
   xStations.slice(0, joint + 1),
@@ -30,10 +36,12 @@ export const westRingStations = sections
   .filter(([z]) => z >= 446.34)
   .map(([z, h]) => [z, h]);
 const [pasWest, pasSouth, pasDrive] = bendBanks(westRingX, westRingStations);
-export const southBanks = [southBank, lotH, pasWest, pasSouth, pasDrive, villageBank, mlBank];
+export const southBanks = [southBank, lotH, pasWest, pasSouth, pasDrive, villageBank, mlBank, shoulder];
 // Continue round the outside of PAS to the Environment edge in joinArts.
 export const southCut = [
-  ...southBank.cut.slice(0, 3),
+  ...southBank.cut.slice(0, 2),
+  ...shoulder.cut.slice(1),
+  southBank.cut[2],
   pasSouth.cut[3],
   pasSouth.cut[0],
   pasWest.cut[3],
@@ -74,7 +82,8 @@ function lowerCourt(x, z) {
 export function southGrade(x, z) {
   if (x <= -67.5 && z >= 189 && z <= 241) return mlBank.height(x, z);
   if (z < -178 && x < -198) return villageBank.height(x, z);
-  if (z < sections[0][0] || x > 396) return;
+  if (z < sections[0][0]) return;
+  if (x > 396) return shoulder.height(x, z);
   if (x >= 171.72 && x <= 185.91 && z >= 341.48 && z <= 357.41) {
     const walk = lowerCourt(x, z);
     if (walk !== undefined) return walk;

@@ -4,10 +4,11 @@ import { nrbFrame } from "./nrb-frame.js";
 import { southGrade } from "./south-grade.js";
 
 const { local, point } = nrbFrame;
+const outer = (x, z) => southGrade(...point(x, z)) ?? 0;
 // Grades in the rotated Lot A frame. Stations follow the University
 // sidewalk (u) and perpendicular crosswalks (v) in metres.
 // prettier-ignore
-export const nrbWest=[[245,-2.69],[252,-2.65],[263,-2.42],[270,-2.26],[276,-2.07],[282,-1.95],[286,-1.9],[295.65,-1.9],[302,0]];
+export const nrbWest=[[245,-2.69],[252,-2.65],[263,-2.42],[270,-2.26],[276,-2.07],[282,-1.95],[286,-1.9],[295.65,-1.9],[302,outer(0,-13.75)]];
 // prettier-ignore
 export const nrbSouth=[[97.5,-2.69],[104,-3.2],[112,-3.16],[118,-2.88],[125,-2.35],[131,-1.6],[137,-.79],[143,0]];
 function interpolate(rows, x) {
@@ -18,11 +19,10 @@ function interpolate(rows, x) {
   }
   return rows.at(-1)[1];
 }
-// Temporary returns to the pre-bridge street and drive.
-const feather = true;
-const west = feather ? -4 : 0,
-  south = feather ? 48.25 : 43.25;
-const outer = (x, z) => southGrade(...point(x, z)) ?? 0;
+// The survey stops on the avenue's south walk. The outer four metres
+// meet the height of the divided carriageway at each break in the bank.
+const west = -4,
+  south = 48.25;
 function survey(x, z) {
   if (x < 0 || z > 43.25) return outer(x, z);
   if (x === 0) return interpolate(nrbWest, 288.25 - z);
@@ -39,8 +39,8 @@ function survey(x, z) {
   if (z < -7.4 && x <= 64.208)
     return interpolate(
       [
-        [-13.75, 0],
-        [-11.53, -1.18],
+        [-13.75, outer(x, -13.75)],
+        [-11.53, Math.min(-1.18, outer(x, -13.75))],
         [-9.93, -1.85],
         [-7.4, -1.901],
       ],
@@ -105,41 +105,19 @@ const strips = [
     [108.5, 18.25],
     [90.5, 18.25],
   ],
-];
-if (feather)
-  strips.push([
+  [
     [west, 43.25],
     [45.5, 43.25],
     [45.5, south],
     [west, south],
-  ]);
+  ],
+];
 export const nrbCuts = strips.map((r) => r.map((p) => point(...p)));
 const xs = [
-  ...(feather ? [west] : []),
-  0,
-  3,
-  6.5,
-  10.4,
-  14.5,
-  20.5,
-  27.5,
-  33.5,
-  39.5,
-  45.5,
-  49.93,
-  57.87,
-  64.208,
-  68.5,
-  76.87,
-  83.75,
-  90.5,
-  97.46,
-  103.05,
-  105.81,
-  108.5,
+  0, 3, 6.5, 10.4, 14.5, 20.5, 27.5, 33.5, 39.5, 45.5, 49.93, 57.87, 64.208,
+  68.5, 76.87, 83.75, 90.5, 97.46, 103.05, 105.81, 108.5,
 ];
 const zs = [
-  -13.75,
   -11.53,
   -10.37,
   -9.93,
@@ -159,12 +137,39 @@ const zs = [
   35.03,
   36.25,
   43.25,
-  ...(feather ? [south] : []),
+  south,
 ];
 const bank = surveySurface(
   xs,
   zs.map((z) => [z, ...xs.map((x) => survey(x, z))]),
 );
+// Intersections of the rotated Lot A perimeter with the triangles of
+// southGrade. Subdivide the two narrow edge strips alone, leaving the
+// residence, swale and drop-off on the original much coarser grid.
+// prettier-ignore
+const westJoints = [-9.6345,-7.3267,-5.5989,-2.1233,-1.6554,-.0555,2.1762,2.7361,5.3199,6.3077,7.9756,9.1474,11.2952,14.2908,15.0668,17.7425,17.7945,18.3464,18.5144,19.4303,21.474,21.842,24.162,24.91,28.338,31.23,32.102,33.722,34.694,38.2061,38.294,38.918,40.642,40.882,44.778,46.4601];
+// prettier-ignore
+const northJoints = [-3.72,-3.016,-.892,2.216,4.2,7.256,11.908,11.96,12.048,15.4108,16.6823,18.1658,22.1083];
+const street = surveySurface(
+  [west, 0],
+  [...zs, ...westJoints]
+    .sort((a, b) => a - b)
+    .map((z) => [z, outer(west, z), bank.height(0, z)]),
+);
+const across = [west, ...xs, ...northJoints].sort((a, b) => a - b);
+const corner = surveySurface(
+  across,
+  [-13.75, -13.578, -12.7341, -11.53].map((z) => [
+    z,
+    ...across.map((x) => {
+      if (x === west) return outer(x, z);
+      const a = outer(x, -13.75);
+      const b = (x < 0 ? street : bank).height(x, -11.53);
+      return a + ((z + 13.75) * (b - a)) / 2.22;
+    }),
+  ]),
+);
+
 export function nrbGrade(x, z) {
   if (x < 360 || x > 480 || z < 270 || z > 379) return;
   const [a, d] = local(x, z);
@@ -176,7 +181,8 @@ export function nrbGrade(x, z) {
     v < Math.min(-5.75, -13.75 + (Math.max(0, u - 68.5) * 8) / 22)
   )
     return;
-  return bank.height(u, v);
+  if (v < -11.53) return corner.height(u, v);
+  return (u < 0 ? street : bank).height(u, v);
 }
 export function nrbGround(b, t, data) {
   const rotated = {
@@ -192,7 +198,32 @@ export function nrbGround(b, t, data) {
       );
     },
   };
-  for (const cut of strips) bank.draw(rotated, cut, t.grass, [], -0.018);
+  function draw(edge, m, holes, lift) {
+    bank.draw(rotated, edge, m, holes, lift);
+    if (edge.some(([x]) => x < 0)) street.draw(rotated, edge, m, holes, lift);
+    if (edge.some(([, z]) => z < -11.53))
+      corner.draw(rotated, edge, m, holes, lift);
+  }
+  for (const cut of strips) draw(cut, t.grass, [], -0.018);
+  // Continue the public walk under the span, with a flush apron at
+  // the entrance to the stair. The old map path stops at the cut.
+  draw(
+    [
+      [west, -13.75],
+      [-1.682, -13.75],
+      [-1.844, -8.22],
+      [-1.894, -3.683],
+      [0, -3.168],
+      [0, 3.154],
+      [-1.952, 3.801],
+      [-2.603, 27.62],
+      [-3.157, south],
+      [west, south],
+    ],
+    t.path,
+    [],
+    0.023,
+  );
   const hardscape = [
     [asphalt, t.road, 0.006],
     [paving, t.path, 0.017],
@@ -202,8 +233,7 @@ export function nrbGround(b, t, data) {
     [swale, t.grass, 0.021],
   ];
   for (const [rings, m, lift] of hardscape) {
-    for (const [edge, ...holes] of rings)
-      bank.draw(rotated, edge, m, holes, lift);
+    for (const [edge, ...holes] of rings) draw(edge, m, holes, lift);
   }
   const { angle } = nrbFrame;
   data.trees = data.trees.filter(([x, z]) => nrbGrade(x, z) === undefined);

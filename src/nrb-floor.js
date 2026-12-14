@@ -18,18 +18,16 @@ export const nrbLevels = outline.map(([level]) => level);
 const near = (x, z) => x > 395 && x < 473 && z > 277 && z < 365;
 const stairs = climbs.map((row) => flight(...row));
 const seating = roomSeats("NRB", rooms, aisleSeats);
-export const nrbDoors = entries
-  .filter(([key]) => key !== "2814A")
-  .map(([name, u, v, y, a, width, use]) => ({
-    ...nrbFrame.door("NRB", u, v, a, width, y, use !== "exit"),
-    name: "NRB " + name,
-    room: use ? undefined : name,
-    single: width < 1.5,
-    kind: use ? undefined : "lecture",
-    hardware: 0x454240,
-    finish: use ? 0x403e38 : 0xb99169,
-    storey: y === nrbLevels[0] ? 1 : 2,
-  }));
+export const nrbDoors = entries.map(([name, u, v, y, a, width, use]) => ({
+  ...nrbFrame.door("NRB", u, v, a, width, y, use !== "exit"),
+  name: "NRB " + name,
+  room: use ? undefined : name,
+  single: width < 1.5,
+  kind: use ? undefined : "lecture",
+  hardware: 0x454240,
+  finish: use ? 0x403e38 : 0xb99169,
+  storey: y === nrbLevels[0] ? 1 : 2,
+}));
 
 export function nrbLevel(x, z, h = 0) {
   if (!near(x, z)) return;

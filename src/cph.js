@@ -101,6 +101,26 @@ export function pollock(b) {
     b.sign(316.272, y + 2.691, 145.169, 1.748, 0.259, -east, "POLLOCK HALL");
   }
   b.sign(342.764, 8.493, 234.034, 1.71, 0.218, Math.PI, "DOUGLAS WRIGHT");
+  // The bridge is at the turn of the stairs between 02 and 03.
+  b.sign(
+    345.395,
+    4.843,
+    232.514,
+    1.864,
+    0.247,
+    -east,
+    "↑  NRB  •  University Ave.",
+  );
+  b.sign(
+    345.395,
+    8.553,
+    232.514,
+    1.864,
+    0.247,
+    -east,
+    "↓  NRB  •  University Ave.",
+  );
+  b.sign(351.895, 5.262, 230.706, 1.69, 0.239, 0, "←  CPH  •  DWE");
   b.actions.push(
     {
       building: "CPH",

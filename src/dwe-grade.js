@@ -100,8 +100,18 @@ export function dweGround(b, t) {
     ],
     t.path,
   );
+  // The fire stair court and bridge lawn meet the lower grass at
+  // the south edge. Carry the same 18 mm recess to the shared row.
+  const verge = {
+    face(points, ...rest) {
+      b.face(
+        points.map(([x, y, z]) => [x, z === 242 ? y - 0.018 : y, z]),
+        ...rest,
+      );
+    },
+  };
   wrightCourt.draw(
-    b,
+    verge,
     [
       [298.943, 227.54],
       [298.943, 234.22],
@@ -113,7 +123,7 @@ export function dweGround(b, t) {
     t.path,
   );
   wrightCourt.draw(
-    b,
+    verge,
     [
       [351.944, 227.54],
       [396, 227.54],
