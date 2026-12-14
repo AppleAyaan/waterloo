@@ -1,3 +1,5 @@
+import { leafKind, leafKinds } from "./distant-mesh.js";
+import { maskLeaves } from "./leaf-cards.js";
 import { isLaurier } from "./laurier.js";
 import { columbiaFinish } from "./columbia-finishes.js";
 import { finishHouses } from "./house-finish.js";
@@ -176,12 +178,8 @@ export async function loadModels(
           o.material = textures.terrazzo.clone();
           o.material.color.setRGB(2.53, 2.29, 2.02);
         }
-        if (name === "LAZ • ficus" || (laurier && name === code + " • foliage")) {
-          o.material.map = texture("art/LAZ-ficus");
-          o.material.map.flipY = false;
-          o.material.alphaTest = 0.47;
-          o.material.side = T.DoubleSide;
-        }
+        if (leafKind(code, name) === leafKinds.canopy)
+          maskLeaves(o.material, leafKinds.canopy);
         if (name === "LAZ • grasses") o.material.side = T.DoubleSide;
         if (hasDistant) o.layers.set(2);
         if (
