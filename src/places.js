@@ -1,3 +1,4 @@
+import { king232 } from "./king-232.js";
 import { phils } from "./phils.js";
 import { fncc } from "./fred-nichols.js";
 import { wll } from "./laurier-library.js";
@@ -195,6 +196,7 @@ export const places = [
   ["WLL", "Laurier Library", ...wll.point(14.704, -2.581), Math.PI / 2, "Wilfrid Laurier University · Albert Street"],
   ["FNCC", "Fred Nichols Campus Centre", ...fncc.point(22.947, -10.825), Math.PI / 2, "Wilfrid Laurier University · Wilf’s and the Terrace Food Court"],
   ["PHIL", "Phil’s Grandson’s Place", ...phils.point(-35.557, -5.194), phils.angle - Math.PI / 2, "Basement club · 220 King Street North"],
+  ["K232", "232 King Street North", ...king232.point(-18.947, -0.4695), king232.angle - Math.PI / 2, "Wilfrid Laurier University · Community Hub"],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
@@ -227,6 +229,9 @@ byId.WLL.walkHeight = 1.6;
 byId.FNCC.aliases = "WLU Laurier Wilfs Wilf's Pub International News Terrace Food Court Students Union Concourse";
 byId.FNCC.walkIn = fncc.point(19.965, -10.825);
 byId.FNCC.walkHeight = 0.094;
+byId.K232.aliases = "WLU Laurier Community Hub CCRLA Special Constable 232 King St N";
+byId.K232.walkIn = king232.point(-16.448, -0.4695);
+byId.K232.walkHeight = 0.084;
 byId.PHIL.aliases = "Phils Phil's Grandsons Place 220 King St North WLU nightclub";
 byId.PHIL.walkIn = phils.point(-33.761, -5.194);
 byId.PHIL.walkHeight = 0.108;
@@ -526,6 +531,7 @@ export function arrival(place, exit = false) {
       KSR: [13.35, -0.128],
       WLL: [6.68, -0.048],
       FNCC: [15.35, -0.126],
+      K232: [10.028, -0.081],
       PHIL: [11.12, -0.065],
       KPK: [5.3, -0.17],
       WP: [14.1, -0.088],

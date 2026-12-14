@@ -161,7 +161,7 @@ export async function loadModels(
         if (name === "WLL • carpet sand" || name === "FNCC • broadloom")
           o.material = textures.broadloom;
         if (name === "WLL • garden") o.material = textures.grass;
-        if (name === "SCM • drive" || name === "PHIL • drive") o.material = textures.road;
+        if (laurier && name === code + " • drive") o.material = textures.road;
         if (name.startsWith("PHIL • light ")) {
           o.material.emissive.copy(o.material.color);
           o.material.emissiveIntensity = 1.68;

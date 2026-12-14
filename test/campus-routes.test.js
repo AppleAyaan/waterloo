@@ -1,3 +1,4 @@
+import { king232 } from "../src/king-232.js";
 import { phils } from "../src/phils.js";
 import { fncc } from "../src/fred-nichols.js";
 import { wll } from "../src/laurier-library.js";
@@ -386,4 +387,29 @@ test("Phil’s has a continuous basement route below the stepped shop walk", () 
   }
   assert.match(laurierName(...phils.point(-12, 0)), /Dance floor/);
   assert.match(laurierName(...phils.point(23, 7)), /King Street/);
+});
+
+test("232 King connects the street entrance and Community Hub without crossing floors", () => {
+  const { x, z } = arrival(byId.K232);
+  const path = (...points) => points.map(([u, v, y]) => [...king232.point(u, v), y]);
+  const entry = [[x, z], byId.K232.walkIn, ...path([-14.159, -0.4695, 0.084])];
+  const hall = [...entry, ...path(
+    [-14.159, 2.853], [-7.446, 2.853, 1.8], [-7.446, 5.154, 1.8],
+    [-13.292, 5.154, 3.524], [-13.292, -0.484],
+  )];
+  for (const route of [
+    [...entry, ...path([-14.159, -5.92])],
+    [...hall, ...path([-11.25, -0.484], [-11.25, -6.531, 3.524])],
+    [...hall, ...path([-3.643, -0.484], [-3.643, 5.787, 3.524])],
+    [...hall, ...path([3.178, -0.484], [3.178, -6.55, 3.524])],
+    [...hall, ...path([6.4, -0.484], [6.4, 5.467, 3.524])],
+    path([-29, -4.246], [-26.48, -4.246], [-26.48, 7.135]),
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
+  const point = king232.point(-14.159, -0.4695);
+  assert.equal(groundY(...point, 0.084), 0.084);
+  assert.equal(groundY(...point, 3.524), 3.524);
+  assert.match(laurierName(...king232.point(6.4, 4), 3.524), /Media Lab/);
 });
