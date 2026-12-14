@@ -357,6 +357,10 @@ export function atlasLabels(
     dot(x, z, 6, gold);
     label(s, name, gold, true);
   }
+  for (const friend of peers.values()) {
+    const point = friend.zone === "world" ? friend : byId[friend.zone];
+    if (point) label({ x: point.x, z: point.z }, censor(friend.name), "#76ffe5");
+  }
   if (k < 0.18) {
     for (const [x, z, name] of [
       [42, 74, "UNIVERSITY OF WATERLOO"],
@@ -374,10 +378,6 @@ export function atlasLabels(
         p.parkStop ? "#afe8d3" : "#f9f9f6",
       );
     }
-  for (const friend of peers.values()) {
-    const point = friend.zone === "world" ? friend : byId[friend.zone];
-    if (point) label({ x: point.x, z: point.z }, censor(friend.name), "#76ffe5");
-  }
   const [x, z] = screen(here);
   if (onScreen([x, z])) {
     g.translate(x, z);
