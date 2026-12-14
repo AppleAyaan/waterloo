@@ -118,21 +118,3 @@ export const openings = [
   nx: Math.sin(d.angle),
   nz: Math.cos(d.angle),
 }));
-
-// Test the swept side of each doorway, even during a diagonal turn.
-export function keepOutside(rider) {
-  for (const d of openings) {
-    if (d.library || d.internal) continue;
-    const dx = rider.x - d.x,
-      dz = rider.z - d.z;
-    const depth = dx * d.nx + dz * d.nz;
-    if (
-      depth < -0.13 ||
-      depth >= 0.59 ||
-      Math.abs(dx * d.nz - dz * d.nx) >= d.width * 0.5 + 0.22
-    )
-      continue;
-    rider.x += d.nx * (0.59 - depth);
-    rider.z += d.nz * (0.59 - depth);
-  }
-}

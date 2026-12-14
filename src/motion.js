@@ -57,7 +57,6 @@ import { earthLevel } from "./earth-floor.js";
 import { chemistryY } from "./chemistry-floor.js";
 import { gardenGrade } from "./rock-court-grade.js";
 import { davisSurface } from "./davis-floor.js";
-import { keepOutside } from "./openings.js";
 import { mathUpperHeight } from "./math-link.js";
 import { mathHeight } from "./mc-floor.js";
 import { smoothstep } from "./ease.js";
@@ -217,6 +216,8 @@ export class Player {
     yaw: 7,
     bank: 0.6,
     bounce: 0.35,
+    back: 1.2,
+    walk: 1.6,
   };
   static bike = {
     ...Player.lime,
@@ -461,8 +462,12 @@ export class Player {
   }
   scoot(dt, steer, throttle, brake, inside) {
     const lime = this.board?.kind === "bike" ? Player.bike : Player.lime;
+    const rolling =
+      this.vx * Math.sin(this.angle) + this.vz * Math.cos(this.angle);
+    // Below walking pace, holding back pushes the deck backwards with the feet.
+    const back = throttle < 0 && !brake && rolling < 0.3;
     const gas = clamp(throttle, 0, 1),
-      stop = brake ? 1 : clamp(-throttle, 0, 1);
+      stop = back ? 0 : brake ? 1 : clamp(-throttle, 0, 1);
     const moving = Math.hypot(this.vx, this.vz),
       ahead = Math.abs(
         this.vx * Math.sin(this.angle) + this.vz * Math.cos(this.angle),
@@ -479,7 +484,7 @@ export class Player {
           lime.pivot * (1 - ahead / 1.2),
         ),
       );
-    this.turn = damp(this.turn, want, lime.yaw, dt);
+    this.turn = damp(this.turn, rolling < -0.05 ? -want : want, lime.yaw, dt);
     this.angle += this.turn * dt;
     const fx = Math.sin(this.angle),
       fz = Math.cos(this.angle);
@@ -490,12 +495,17 @@ export class Player {
       Math.min(lime.launch, lime.power / Math.max(Math.abs(forward), 0.1)) *
       clamp((lime.top - forward) / lime.governor, 0, 1);
     forward += (motor - 9.81 * (inside ? 0 : this.grade(fx, fz))) * dt;
-    const foot = gas || Math.abs(forward) > 0.5 ? 0 : lime.foot;
-    const resist =
-      lime.roll + lime.drag * forward * forward + stop * lime.brake + foot;
-    forward =
-      Math.sign(forward) *
-      Math.min(lime.limit, Math.max(0, Math.abs(forward) - resist * dt));
+    if (back) {
+      const target = lime.back * throttle;
+      forward += clamp(target - forward, -lime.walk * dt, lime.walk * dt);
+    } else {
+      const foot = gas || Math.abs(forward) > 0.5 ? 0 : lime.foot;
+      const resist =
+        lime.roll + lime.drag * forward * forward + stop * lime.brake + foot;
+      forward =
+        Math.sign(forward) *
+        Math.min(lime.limit, Math.max(0, Math.abs(forward) - resist * dt));
+    }
     const along = motor + stop * lime.brake;
     const grip = Math.sqrt(
       Math.max(lime.grip ** 2 - along * along, (lime.grip * 0.4) ** 2),
@@ -529,6 +539,8 @@ export class Player {
       nz = (this.z - pz) / d;
     const into = this.vx * nx + this.vz * nz;
     if (into >= 0) return;
+    const ahead =
+      this.vx * Math.sin(this.angle) + this.vz * Math.cos(this.angle) > 0;
     const hit = -into,
       e = hit > 1.2 ? give : 0,
       scrape = 1 - 0.3 * Math.min(1, hit / 6);
@@ -538,7 +550,8 @@ export class Player {
       Math.sin(this.angle) * nz - Math.cos(this.angle) * nx,
     );
     const away = delta(this.angle, Math.atan2(nz * side, -nx * side));
-    if (side && Math.abs(away) < 1.1) this.turn += away * clamp(2 + hit, 2, 7);
+    if (ahead && side && Math.abs(away) < 1.1)
+      this.turn += away * clamp(2 + hit, 2, 7);
   }
   // Walk up to the deck, take the bars, then step on one foot at a time.
   // Getting off steps down to the side the same way.
@@ -670,7 +683,6 @@ export class Player {
       if (!inside) {
         const px = this.x,
           pz = this.z;
-        keepOutside(this);
         this.bounds(radius);
         this.bounce(px, pz, 0);
       }
