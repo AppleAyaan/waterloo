@@ -6,6 +6,7 @@ import { parkTrees } from "./ion-park-station.js";
 import { ionService, gateTime, northArrival } from "./ion.js";
 import { passengerActions } from "./ion-ride.js";
 import { railLine, parkTime } from "./rail";
+import { trackSpacing } from "./park-rail.js";
 import { textures as t } from "./build";
 
 import { trackBed, trackBallast, trackTies } from "./track-bed.js";
@@ -14,7 +15,7 @@ import { overhead } from "./track-wire.js";
 import { crossingDecks } from "./track-crossings.js";
 
 export function train(b, data) {
-  const line = railLine(data.rail, -6.5);
+  const line = railLine(data.rail, -trackSpacing);
   const lines = [line, railLine(data.rail, 0)];
   trackBallast(b, lines, t.ballast);
   trackTies(b, lines, t.stone);

@@ -1,5 +1,5 @@
 import { seagramName, seagramHeight } from "./seagram-east.js";
-import { parkTable } from "./park-rail.js";
+import { parkBallast, parkTable } from "./park-rail.js";
 import land from "./park-land.json" with { type: "json" };
 import { southParkStations } from "./south-grade.js";
 
@@ -294,5 +294,7 @@ export function parkLevel(x, z) {
           if (onDeck(x, z, walk[i - 1], walk[i], boardwalkWidth / 2))
             return boardwalkY;
   }
-  return parkGrade(x, z);
+  const terrain = parkGrade(x, z);
+  const bed = parkBallast(x, z);
+  return bed === undefined ? terrain : Math.max(terrain ?? bed, bed);
 }
