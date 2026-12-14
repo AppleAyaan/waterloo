@@ -8,6 +8,7 @@ import { finishPlaza } from "./plaza-finishes";
 import { graphiteFloor } from "./woodbridge-finish";
 import { gatheringFinish } from "./gathering-finish";
 import { workshopVinyl } from "./workshop-vinyl";
+import { finishMath } from "./mc-envelope.js";
 import { finishE2 } from "./e2-finish.js";
 import { finishPark } from "./park-finish.js";
 import { finishSouthRing } from "./south-finish.js";
@@ -431,22 +432,7 @@ export async function loadModels(
           o.material.color.setRGB(0.87, 0.61, 0.48);
           o.material.normalScale.setScalar(0.124);
         }
-        if (code === "MC" && name === "Brick") {
-          o.material = textures.brick.clone();
-          o.material.normalScale.setScalar(0.256);
-          o.material.onBeforeCompile = (shader) => {
-            shader.fragmentShader = shader.fragmentShader.replace(
-              "#include <map_fragment>",
-              `#include <map_fragment>
-             float mcGray = dot(diffuseColor.rgb,vec3(.46,.39,.15));
-             diffuseColor.rgb = vec3(.11,.092,.082) + 1.28*mix(vec3(mcGray),diffuseColor.rgb,.276);`,
-            );
-          };
-        }
-        if (
-          (code === "MC" || code === "QNC") &&
-          name === "Board formed concrete"
-        ) {
+        if (code === "QNC" && name === "Board formed concrete") {
           o.material = textures.stone.clone();
           o.material.normalScale.setScalar(0.296);
           o.material.color.setRGB(1.584, 1.719, 1.91);
@@ -865,6 +851,7 @@ export async function loadModels(
           o.material.opacity = 0.447;
           o.material.color.set(0x8799a1);
         }
+        if (code === "MC") finishMath(o, name, textures);
         if (code === "E2") finishE2(o, name, textures);
         if (code === "TC") finishTatham(o, name, textures);
         if (code === "SCH") finishSouthHall(o, name, textures);

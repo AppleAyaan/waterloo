@@ -1,3 +1,4 @@
+import { mcConcrete } from "./mc-envelope.js";
 import { textures as t } from "./build";
 import { cycleStair as stair, cycleWell } from "./rock-court-grade.js";
 
@@ -10,35 +11,46 @@ export function cycleReturn(b, cast) {
     top = high + 0.022;
   const wall = b.walls.between(low - 0.493, 1.12);
   const w = 0.132;
-  // The outside wall beside the steps is ribbed metal. Carry the
-  // projecting return over the single shut service leaf on the landing.
-  const face = north - 0.074;
-  const centre = 88.98,
+  // The landing has one service door. Continue the fluted finish down to
+  // the lower grade, using the same UV grid as the tower above.
+  const face = north + 0.054;
+  const centre = 88.594,
     screen = 90.253;
   const l = centre - 0.553,
     r = centre + 0.553;
-  const shell = 0x827e77;
-  const span = (a, c, y, h, mat, depth = 0.129, d = face) =>
-    b.box((a + c) / 2, (y + h) / 2, d, c - a, h - y, depth, mat);
-  span(left, l, low - 0.114, -1.327, shell);
-  span(r, screen, low - 0.114, -1.327, shell);
-  span(left, screen, -1.327, 2.641, shell);
-  b.box(
-    screen - 0.067,
-    0.097,
-    (face - 79.384) / 2,
-    0.131,
-    5.086,
-    79.384 + face,
-    0x706e65,
-  );
-  for (let x = left + 0.025; x < screen; x += 0.058) {
-    const bottom = x > l - 0.029 && x < r + 0.029 ? -1.327 : low - 0.09;
-    span(x - 0.012, x + 0.012, bottom, 2.663, 0xb3b3a9, 0.059, north + 0.014);
+  const fluted = mcConcrete(t);
+  function panel(x1, z1, x2, z2, y0, y1) {
+    const surface = [
+      [x1, y0, z1],
+      [x2, y0, z2],
+      [x2, y1, z2],
+      [x1, y1, z1],
+    ];
+    b.face(
+      surface,
+      fluted,
+      surface.map(([x, y, d]) => [
+        128 * 2.4 + (x1 === x2 ? -d - 103 : x - 60),
+        2.4 - y,
+      ]),
+    );
   }
-  for (let v = -79.361; v < face; v += 0.058)
-    b.box(screen + 0.02, 0.092, v, 0.055, 5.112, 0.024, 0xaaa99f);
-  span(left - 0.037, screen + 0.065, 2.663, 2.69, 0x515552, 0.183);
+  panel(left, face, l, face, low - 0.114, -1.327);
+  panel(r, face, screen, face, low - 0.114, -1.327);
+  panel(left, face, screen, face, -1.327, 2.663);
+  panel(screen, face, screen, -79.384, high - 0.094, 2.663);
+  panel(left, north - 0.31, left, face, low - 0.114, 2.663);
+  const span = (a, c, y, h, mat, depth = 0.129, d = north - 0.014) =>
+    b.box((a + c) / 2, (y + h) / 2, d, c - a, h - y, depth, mat);
+  span(
+    left - 0.037,
+    screen + 0.065,
+    2.663,
+    2.69,
+    0x515552,
+    0.183,
+    face - 0.041,
+  );
   b.box(
     screen - 0.058,
     2.667,
@@ -50,27 +62,15 @@ export function cycleReturn(b, cast) {
   );
   wall.add([screen + 0.031, -79.402], [screen + 0.031, north]);
   wall.add([left, north], [right, north]);
-  span(l, r, low - 0.03, -1.327, 0x42494c, 0.087, north - 0.043);
-  span(
-    l + 0.053,
-    r - 0.053,
-    low + 0.028,
-    -1.403,
-    0x263c43,
-    0.064,
-    north - 0.011,
-  );
-  span(
-    l + 0.041,
-    r - 0.041,
-    low + 0.026,
-    low + 0.234,
-    0x4c5353,
-    0.012,
-    north + 0.029,
-  );
-  b.box(r - 0.178, low + 0.998, north + 0.028, 0.117, 0.299, 0.027, 0x131a1e);
-  b.box(r - 0.179, low + 0.996, north + 0.075, 0.024, 0.243, 0.047, rail);
+  // The jambs and kick plate share the actual aperture. The shut service
+  // door sits within the return, 45 mm back from the face of the cladding.
+  const toe = low + 0.231;
+  span(l, r, -1.396, -1.327, 0x42494c);
+  span(l, l + 0.052, low - 0.03, -1.396, 0x42494c);
+  span(r - 0.052, r, low - 0.03, -1.396, 0x42494c);
+  span(l + 0.052, r - 0.052, toe, -1.396, 0x263c43, 0.058, north - 0.02);
+  span(l + 0.052, r - 0.052, low - 0.03, toe, 0x545a59, 0.058, north - 0.02);
+  b.box(r - 0.179, low + 0.996, north + 0.032, 0.029, 0.25, 0.046, rail);
   b.box(centre, -1.093, north + 0.08, 0.377, 0.132, 0.177, 0x464845);
   b.box(centre, -1.164, north + 0.084, 0.34, 0.031, 0.14, 0xfff3cb);
   // Seven risers. Half a tread at each end centres the walking plane on

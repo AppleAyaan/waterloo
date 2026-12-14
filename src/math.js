@@ -19,6 +19,10 @@ import { Build, textures as t } from "./build";
 export function math(b) {
   // The outer shell in models/MC.blend has openings for the landings below.
   b.walls.rect(60, -150.03, 11.3, 5.74);
+  // Cedar marker between the lawn and the brick walk to Alumni Lane.
+  b.walls
+    .between(-0.09, 1.613)
+    .add([19.042, -81.982], [20.458, -80.578], 0.083, false);
   for (const z of [-74.965, -71.838, -68.78, -65.541])
     b.walls.between(-0.9, 3.61).add([28.621, z], [34.151, z], 0.076, false);
   b.floor(
