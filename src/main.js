@@ -1,5 +1,6 @@
 import { ec1Location } from "./ec1-floor.js";
 import { ec2Location } from "./ec2-floor.js";
+import { millarLocation } from "./cmh-floor.js";
 import { towerLocation } from "./uwp-floor.js";
 import { echLocation } from "./ech-floor.js";
 import { playClaw } from "./claw-machine.js";
@@ -239,6 +240,7 @@ function planLocation({ x, z, y }) {
   return (
     ec1Location(x, z, y) ||
     ec2Location(x, z, y) ||
+    millarLocation(x, z, y) ||
     towerLocation(x, z, y) ||
     echLocation(x, z, y) ||
     ercLocation(x, z, y) ||

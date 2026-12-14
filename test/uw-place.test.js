@@ -2,6 +2,15 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { offlineWorld } from "../scripts/offline-world.mjs";
+import {
+  garden,
+  millar,
+  millarFloor,
+  millarLevel,
+  millarLocation,
+} from "../src/cmh-floor.js";
+import { byId } from "../src/places.js";
+
 import { universityTile } from "../src/university-city.js";
 import {
   towerFrame,
@@ -13,7 +22,7 @@ import { modelClearance } from "./model-clearance.js";
 import { walkBothWays } from "./walk.js";
 
 const { world, doors } = await offlineWorld({
-  withBuildings: ["UWPCourts", "UWPTowers"],
+  withBuildings: ["UWPCourts", "UWPTowers", "CMH"],
 });
 const { waterloo, woolwich } = await import("../src/south-courts.js");
 
@@ -87,4 +96,44 @@ test("Eby through Grand Commons to the Beck drop-off", () => {
   ].map(([u,v])=>[...towerFrame.point(u,v),.055]);
   clearTowers(route, inside);
   walkBothWays(world.walls, route, 0, doors);
+});
+
+const clearHall = modelClearance(world, ["CMH"]);
+const c = (u, v, y = millarFloor) => [...millar.point(u, v), y];
+const e = (u, v, y = millarFloor) => [...garden.point(u, v), y];
+const lobby = c(-2.11, -28.744),
+  hall = c(9.43, -27.411),
+  middle = c(9.57, 3.17),
+  south = c(9.7, 22.53);
+const east = e(-13.6, 14.17),
+  passage = e(-7.78, 14.17),
+  terrace = e(2.98, 14.17);
+const side = (x, z) => millarLevel(x, z) !== undefined;
+
+// prettier-ignore
+const visits=[
+ ["the north stair and gallery to the south walk",[c(-2.136,-37.32,0),lobby,hall,middle,south,east,c(14.661,32.331),c(17.391,37.414),c(17.391,43.47,0)]],
+ ["the entry ramp to reception",[c(13.93,-33.83,0),c(-2.1,-33.83),lobby,hall,c(9.427,-15.614),c(7.64,-15.614)]],
+ ["west stair to games room",[c(-8.71,-32.203,0),c(-2.11,-32.203),lobby,hall,c(9.52,-9.511),c(.38,-9.479)]],
+ ["The Market and the east ramp",[c(18.012,7.84),c(18.15,2.97),middle,south,east,passage,terrace,e(3.618,7.46),e(17.846,7.46,0)]],
+ ["study and terrace seating",[e(-7.723,11.798),passage,terrace,e(6.071,14.17),e(18.809,20.016,0)]],
+ ["group study",[middle,south,c(9.66,25.17),c(3.463,25.776)]],
+ ["fitness",[south,c(9.542,36.04),c(2.486,35.69)]],
+ ["laundry",[south,c(9.458,29.11),c(-2.419,29.113),c(-2.861,35.53)]],
+ ["the dining hall",[hall,c(9.521,-15.29),c(13.74,-15.357),c(13.68,-13.342),c(32.24,-13.336)]],
+];
+for (const [name, route] of visits)
+  test("CMH · " + name, () => {
+    clearHall(route, side);
+    walkBothWays(world.walls, route, route[0][2], doors);
+  });
+
+test("CMH shortcuts arrive at the public lobby and The Market", () => {
+  assert.deepEqual([...byId.CMH.walkIn, byId.CMH.walkHeight], lobby);
+  const market = world.actions.find((a) => a.building === "CMH" && a.store);
+  assert.equal(market.store.name, "The Market");
+  const x = market.x + 1.32 * Math.sin(market.face),
+    z = market.z + 1.32 * Math.cos(market.face);
+  assert.equal(millarLocation(x, z, market.y), "CMH · The Market");
+  assert.ok(!world.walls.blocked({ x, z, y: market.y }, 0.33));
 });

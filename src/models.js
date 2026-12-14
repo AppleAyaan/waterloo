@@ -339,7 +339,19 @@ export async function loadModels(
           o.material.color.copy(tint).multiplyScalar(coarse ? 5.15 : 6.33);
           o.material.normalScale.setScalar(coarse ? 0.465 : 0.081);
         }
-        if (name === "Court siding" || name === "Apartment sash") apartmentFinish(o, name);
+        if (name === "Millar ironspot brick" || name === "Millar buff brick") {
+          const buff = name === "Millar buff brick";
+          o.material = (buff ? textures.buff : textures.brick).clone();
+          o.material.color.setRGB(...(buff ? [1.48, 1.16, 0.991] : [1.06, 0.924, 0.821]));
+          o.material.normalScale.setScalar(0.328);
+        }
+        if (
+          name === "Court siding" ||
+          name === "Apartment sash" ||
+          name === "Millar high sash" ||
+          name === "Millar dining tiles"
+        )
+          apartmentFinish(o, name);
         if (name === "Davis corrugated trim") {
           o.material.onBeforeCompile = (shader) => {
             shader.vertexShader =

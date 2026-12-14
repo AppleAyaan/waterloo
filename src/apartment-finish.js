@@ -1,7 +1,7 @@
 import { RepeatWrapping } from "three";
 import { canvas } from "./build.js";
 
-let windows, siding;
+let windows, siding, millar, dining;
 
 // Each recessed opening in the model has its jamb and sill. The small
 // parts inside the opening share a sheet, one row per sash count.
@@ -21,7 +21,9 @@ function sliders() {
       const width = 192 / n;
       for (const [i, [bottom, top, l, r]] of finishes.entries()) {
         g.save();
-        g.translate(i * 192, (n - 1) * 128);
+        // The bottom loop of each opening samples the top of its cell.
+        g.translate(i * 192, n * 128);
+        g.scale(1, -1);
         const colour = g.createLinearGradient(0, 5, 17, 128);
         colour.addColorStop(0, top);
         colour.addColorStop(1, bottom);
@@ -94,10 +96,83 @@ function ribs() {
   return tile;
 }
 
+// CMH has a slim operable lower light. Paint its rails and blinds into
+// one sheet shared by every single-pane recess on the eleven suite floors.
+function highSash() {
+  const sheet = canvas(1024, 160, (g) => {
+    const shades = [0, 24, 58, 3, 0, 89, 132, 14];
+    for (const [i, shade] of shades.entries()) {
+      g.save();
+      g.translate(i * 128, 160);
+      g.scale(1, -1);
+      const glass = g.createLinearGradient(0, 7, 28, 156);
+      glass.addColorStop(0, i % 3 ? "#293345" : "#43556c");
+      glass.addColorStop(0.72, i % 3 ? "#465068" : "#465e75");
+      glass.addColorStop(1, "#72787b");
+      g.fillStyle = glass;
+      g.fillRect(0, 0, 128, 160);
+      if (shade) {
+        g.fillStyle = "#afada4";
+        g.fillRect(0, 0, 128, shade);
+        g.fillStyle = "#777369";
+        for (let y = 3; y < shade; y += 5) g.fillRect(0, y, 128, 1);
+      }
+      g.fillStyle = "#1f2029";
+      g.fillRect(0, 118, 128, 38);
+      g.fillStyle = "#12141a88";
+      g.fillRect(0, 0, 128, 15);
+      g.fillStyle = "#b5b3ab";
+      for (const x of [1, 122]) g.fillRect(x, 0, 5, 160);
+      for (const y of [0, 115, 154]) g.fillRect(0, y, 128, 6);
+      g.fillStyle = "#e2dfd7";
+      g.fillRect(0, 116, 128, 2);
+      g.restore();
+    }
+  });
+  sheet.flipY = false;
+  return sheet;
+}
+
+// Nine ceramic squares per module. Align this floor to the dining
+// room walls in the model so the two floor finishes meet at the doors.
+function diningTiles() {
+  const tile = canvas(288, 288, (g) => {
+    const colours = [
+      "#b3a998",
+      "#cec5b6",
+      "#b4ac9e",
+      "#cfc5af",
+      "#787270",
+      "#dba54b",
+      "#9e948b",
+      "#cfc7ba",
+      "#a39d94",
+      "#d5cfc0",
+    ];
+    g.fillStyle = "#938b81";
+    g.fillRect(0, 0, 288, 288);
+    for (let y = 0; y < 9; y++)
+      for (let x = 0; x < 9; x++) {
+        const k = (35 * x + 13 * y + x * y * x + 7 * y * y) % colours.length;
+        g.fillStyle = colours[k];
+        g.fillRect(x * 32 + 0.32, y * 32 + 0.32, 31.36, 31.36);
+      }
+  });
+  tile.wrapS = tile.wrapT = RepeatWrapping;
+  return tile;
+}
+
 export function apartmentFinish(o, name) {
+  if (name === "Millar dining tiles") {
+    o.material.map = dining ??= diningTiles();
+    o.material.color.set(0xffffff);
+  }
   if (name === "Court siding") o.material.map = siding ??= ribs();
-  if (name === "Apartment sash") {
-    o.material.map = windows ??= sliders();
+  if (name === "Apartment sash" || name === "Millar high sash") {
+    o.material.map =
+      name === "Millar high sash"
+        ? (millar ??= highSash())
+        : (windows ??= sliders());
     o.material.color.set(0xffffff);
     o.material.envMapIntensity = 0.734;
     o.material.metalness = 0.42;
