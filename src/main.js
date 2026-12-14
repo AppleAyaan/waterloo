@@ -1,3 +1,4 @@
+import { playClaw } from "./claw-machine.js";
 import { wcriLocation } from "./wcri-floor.js";
 import { ev1Name, ev1Ceiling } from "./ev1-floor.js";
 import { ev2Name, ev2Ceiling } from "./ev2-floor.js";
@@ -464,6 +465,11 @@ function buy() {
   }
 }
 function order(store) {
+  if (store.kind === "arcade") {
+    playClaw(panel, open, tone);
+    button("Leave", close);
+    return;
+  }
   if (store.kind === "desk") {
     open(store.name);
     button("Check in", () => {
@@ -671,7 +677,7 @@ function proximity() {
         const dist = distance(zone, p);
         if (
           dist >= closest ||
-          dist >= (zone.store || zone.building === "LZ" ? 2.19 : 3.2)
+          dist >= (zone.reach ?? (zone.store || zone.building === "LZ" ? 2.19 : 3.2))
         )
           continue;
         if (zone.balance && (dist > 1.85 || !inVestibule(p.x, p.z))) continue;
