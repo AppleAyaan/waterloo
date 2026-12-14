@@ -3,6 +3,7 @@ import { iconMaterial } from "./icon-material.js";
 import { wcriMaterial } from "./wcri-material.js";
 import { visionNames, visionGlass } from "./vision-glass.js";
 import { asset } from "./asset.js";
+import { phillipFilm, phillipJoinery } from "./phillip-glass.js";
 import { phillipFinish } from "./phillip-finishes.js";
 import { finishPlaza } from "./plaza-finishes";
 import { graphiteFloor } from "./woodbridge-finish";
@@ -113,6 +114,8 @@ export async function loadModels(
           phillipFinish(o, name);
         if (code.startsWith("WCRI-"))
           o.material = wcriMaterial(name, o.material, textures);
+        if (name === "Phillip joinery") o.material = phillipJoinery().clone();
+        if (name === "Phillip film") o.material = phillipFilm().clone();
         if (hasDistant) o.layers.set(2);
         else names.set(o, name);
         if (
@@ -884,6 +887,7 @@ export async function loadModels(
           finishPlaza(o, name, textures, code);
         o.castShadow = ![
           ...visionNames,
+          "Phillip film",
           "Plaza storefront",
           "Amber film",
           "E3 bridge glass",
