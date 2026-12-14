@@ -1,3 +1,4 @@
+import { officeParking } from "./columbia-offices.js";
 import { columbiaBays, columbiaShrubs } from "./columbia-courts.js";
 import { ec5Planting } from "./ec5-court.js";
 import { foodCourtBays } from "./campus-court-lot";
@@ -527,7 +528,7 @@ export function dress(world, models) {
   for (const lot of [
     seagramBays(), fieldHouseBays(), campusLotBays(), lesterCars(), cornerCars(), foodCourtBays(), plazaBays(),
     courtBays(), columbiaBays(), kingBays(),
-    resurrectionBays(),
+    resurrectionBays(), officeParking(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),

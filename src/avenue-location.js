@@ -15,7 +15,13 @@ export function universityLocation(x, z) {
       if (x >= 604 && x <= 645.5) return "Petro-Canada";
       if (x > 645.5 && x < 678) return "Mr. Mechanic";
     }
-    if (z <= -460 && z > -500 && x >= 604 && x <= 659) return "Shell";
+    if (z <= -460) {
+      if (x >= 604 && x <= 659)
+        return z > -501 ? "Shell" : "368 Phillip Street";
+      if (x >= 659 && x <= 730) return "140 Columbia Street West";
+      if (x >= 505 && x < 581) return "156 Columbia Street West";
+      if (x < 505) return "160 Columbia Street West";
+    }
   }
   if (z >= lesterNorth && z < 164.1 && x > 778 && x < 917) {
     const u = x - lesterAxis(z);

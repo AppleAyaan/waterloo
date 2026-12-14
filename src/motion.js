@@ -943,9 +943,12 @@ export function groundY(x, z, height = 0) {
     const shop = retailLevel(x, z, height);
     if (shop !== undefined) return shop;
   }
+  if (z < -397 && x > 465 && x < 722) {
+    const shop = columbiaInterior(x, z, true);
+    if (shop !== undefined) return shop;
+  }
   if (x >= 600) {
     const floor =
-      columbiaInterior(x, z, true) ??
       residenceLevel(x, z) ??
       societyLevel(x, z) ??
       iconLevel(x, z) ??

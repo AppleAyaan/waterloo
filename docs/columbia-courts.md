@@ -19,3 +19,16 @@ The [intersection survey](columbia-west.md) sets the lane, crosswalk, signal and
 The three shop floors and four entries use the same levels as the two-sided walking tests. The pivot is 116 mm inside the exterior opening. The hinges, stiles and head occupy the cutout. Fixed windows have side returns, a sill, a head and a single glazed plane. Vinyl, door art, garage doors and signs replace regions of the underlying surface. The Blender source packs the original painted graphics. The GLB keeps their UVs, and the renderer chooses the desktop or mobile WebP at load time.
 
 Interior fixtures and room arrangements are approximations informed by the visible counters and shop types. The wash is a clear passage. Pumps, wash equipment, prices, promotional cards and menu graphics are static scenery. Private repair and staff areas stay closed.
+
+## Offices and workshops
+
+The [oblique view from the west](https://earth.google.com/web/@43.47706105,-80.54064576,332a,245d,35y,-68h,38t,0r) helps distinguish the lower workshops from the taller entrances along Columbia. The long façades, roof equipment and parking stripes follow the survey. The side and rear bay layout, furnishings and parked vehicle selection are approximate.
+
+| Location | Reference and interpretation |
+| --- | --- |
+| [160 Columbia West](https://www.columbiaautogroup.ca/locations) | [Frontage](https://www.google.com/maps/@?api=1&map_action=pano&pano=LR8ZwtvYuchPI1-kUp7BYQ&heading=325.31&pitch=-3&fov=75) and [blue storefront](https://www.google.com/maps/@?api=1&map_action=pano&pano=WaJ0rYmTT70diF9BC0RA-Q&heading=293.47&pitch=-1&fov=38). The Columbia Auto Service sign, parcel store lettering and blue panels share a folded steel fascia. The garage extends behind the shop. |
+| 156 Columbia West | [Portico](https://www.google.com/maps/@?api=1&map_action=pano&pano=bnIMPFy00__YNOU8hHKGPw&heading=1.56&pitch=-5&fov=38) and [office bays](https://www.google.com/maps/@?api=1&map_action=pano&pano=my2iih2pKBn6BGEChC-J0A&heading=332.12&pitch=-4&fov=38). The pyramid above the double-height foyer reaches 16.47 m above the model datum. The long workshop roof behind the offices sits at 9.93 m. |
+| 368 Phillip | [Vision Computer Systems](https://www.google.com/maps/@?api=1&map_action=pano&pano=nrCgxO4Vp4JWTcvkJyBx1g&heading=43.18&pitch=-1&fov=23) and [Dentistry on Phillip](https://www.google.com/maps/@?api=1&map_action=pano&pano=z_YHwf-LnlwnXD6TCiJF4w&heading=103.41&pitch=-1&fov=75). A continuous brown metal canopy turns at the inside corner of the brick court. The two reception areas have separate doors. |
+| 140 Columbia West | [Curtain wall](https://www.google.com/maps/@?api=1&map_action=pano&pano=wo6GpMBngmaJkypXFD8-LA&heading=346.69&pitch=-6&fov=75) and [entrance](https://www.google.com/maps/@?api=1&map_action=pano&pano=wo6GpMBngmaJkypXFD8-LA&heading=10.88&pitch=-3&fov=38). The white centre bay projects over three round piers. A three-step stoop leads to a pair of entrances into a shared lobby. |
+
+Each flight has separate visible treads and risers. A continuous walking profile follows the landing and each change in pitch. The grade falls away from the door sill toward the sidewalk, with a distinct height at each property.

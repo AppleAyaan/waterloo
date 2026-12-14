@@ -651,6 +651,7 @@ export function outdoors(data) {
       continue;
     }
     if (p[0][0] === -546.62 || p[0][0] === -594.96) continue;
+    if (p[0][0] === 521.81 && p[0][1] === -484.65) continue;
     if (p[0][0] === 359.29 || p[0][0] === 339.45 || p[0][0] === 149.02) continue;
     if (wcriLots(p) || iconLots(p) || residenceLots(p)) continue;
     if (p[0][0] === -47.58 && p[0][1] === 30.63) {

@@ -1,5 +1,10 @@
 import { textures as t } from "./build.js";
 import { planWalls } from "./plan-walk.js";
+import {
+  officeGrounds,
+  officeTrees,
+  officeHedges,
+} from "./columbia-offices.js";
 import { columbiaEntries } from "./columbia-rooms.js";
 import { layers } from "./columbia-station-walls.js";
 import { shopApron } from "./university-residences.js";
@@ -7,6 +12,7 @@ import { parkOnSlope } from "./parking-grade.js";
 import { eastGrade } from "./east-grade.js";
 
 export const columbiaTrees = [
+  ...officeTrees,
   [630.46, -462.45, 0, 0.304, 2.737],
   [643.12, -462.18, 1, 0.326, 1.628],
   [608.19, -499.78, 0, 0.554, 0.712],
@@ -19,6 +25,7 @@ export const columbiaTrees = [
 export function columbiaShrubs() {
   const shrubs = [];
   for (const [x, z, x1, z1, n, scale] of [
+    ...officeHedges,
     [608.05, -466.71, 609.19, -464.24, 4, 0.86],
     [609.43, -463.94, 614.04, -461.92, 6, 0.91],
     [609.43, -466.14, 610.79, -471.97, 6, 0.57],
@@ -42,7 +49,9 @@ export function columbiaShrubs() {
 
 // The corresponding footprint stays available to the campus map.
 export function columbiaSite([x, z]) {
-  return z < -390 && (x === 621.04 || x === 637.52 || x === 662.6);
+  return (
+    z < -390 && (x === 464.44 || x === 621.04 || x === 637.52 || x === 662.6)
+  );
 }
 
 function northDrive({ band, slab, curb, line, stripe, white, yellow }) {
@@ -188,7 +197,8 @@ function garageLot({ line, slab, yellow, white, decal }) {
 export function columbiaCourts(b, p) {
   planWalls(b.walls, layers);
   for (const { door, apron, r, length } of columbiaEntries)
-    shopApron(b, apron, -r, r, door.y, length);
+    if (length) shopApron(b, apron, -r, r, door.y, length);
+  officeGrounds(b, p);
   northDrive(p);
   garageLot(p);
   for (const [x, z, w, d] of [
