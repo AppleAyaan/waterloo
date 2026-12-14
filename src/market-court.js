@@ -50,7 +50,7 @@ export function marketCourt(b, p) {
     p.line(m(u, i === 28 ? 8.822 : 5.548), m(u, 11.002), 0.093, p.yellow, 0.037);
   }
   for (const u of [2.782, 77.044])
-    p.decal(...m(u, 9.961), market.angle, 1.388, 1.495, 2, 0.039);
+    p.decal(...m(u, 9.961), market.angle + Math.PI, 1.388, 1.495, 2, 0.039);
   // Two spaces by the outdoor seating and a service court behind the kitchens.
   p.slab(
     [

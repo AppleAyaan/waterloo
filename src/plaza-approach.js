@@ -489,7 +489,6 @@ function pavement(b) {
       0x514940,
       0.043,
     );
-  const line = (a, c) => b.line(a, c, P + 0.055, 0.093, 0.008, ochre);
   // The service lane is asphalt right up to the return walls. The
   // narrow gravel edge continues between the rail and the parked cars.
   b.floor(
@@ -552,6 +551,4 @@ function pavement(b) {
         );
   };
   grate(481.723, 53.59);
-  for (const z of [42.338, 45.131, 47.831, 50.682, 53.424, 56.737])
-    line([470.8 + 0.039 * (z - 42), z], [476.85 + 0.039 * (z - 42), z - 0.224]);
 }

@@ -151,12 +151,30 @@ function road(ribbons, p, t) {
   const w = width(t),
     asphalt = w >= 5 && t !== "pedestrian";
   const segments = [];
+  // End the south path at the new landing, outside the last stall.
+  if (t === "footway" && p[0][0] === 530.1 && p[0][1] === 148.48)
+    p = [[536.91, 160.38], p[1]];
   if (t === "service" && p[0][0] === 610.13 && p[0][1] === 130.22)
     p = [p[0],p[1],[595.34,130.616]];
   for (let i = 1; i < p.length; i++) {
     if (onRingRoad(t, p, i) || pacPath(t, p, i) || parkReplaces(t, p, i))
       continue;
     if (uwpPath(t, p, i) || westPath(t, p, i)) continue;
+    // The lower plaza has a single parking apron, with raised walks and
+    // short connections at the hatched ends of the diagonal stalls.
+    if (
+      (t === "service" &&
+        (p[0][0] === 437.08 ||
+          p[0][0] === 468.27 ||
+          p[0][0] === 471.28 ||
+          p[0][0] === 482.75 ||
+          p[0][0] === 531.94 ||
+          p[0][0] === 488.63 ||
+          (p[0][0] === 490.64 && i >= 6))) ||
+      (t === "footway" &&
+        (p[0][0] === 479.92 || p[0][0] === 452.56 || p[0][0] === 488.98)) ||
+      (t === "steps" && p[0][0] === 475.68)
+    ) continue;
     // Replace the walks behind 158 University, including both south stairs.
     if ((t==="footway" && p[0][0]===601.39 && i>1) ||
         (t==="footway" && p[0][0]===592.99) ||
@@ -606,6 +624,26 @@ export function outdoors(data) {
       drapeOutside(lawn, p, 0.006, tx.road, apronCut);
       continue;
     }
+    // Only the northern service court still uses the mapped footprint.
+    if (p[0][0] === 468.35 && p[0][1] === 154.99) {
+      drape(
+        lawn,
+        [
+          ...p.slice(12, 26),
+          [590.25, 54],
+          [590.25, 66.6],
+          [573.49, 66.62],
+          [573.17, 73.02],
+          [565.08, 71.8],
+          [564.66, 77.2],
+          [482.43, 75.34],
+          [477.15, 73.16],
+        ],
+        0.006,
+        tx.road,
+      );
+      continue;
+    }
     if (p[0][0] === 623.39 || p[0][0] === 623.41) continue;
     if (!uwpLot(p) && p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(lawn, p, 0.006, tx.road);
   }
@@ -615,9 +653,15 @@ export function outdoors(data) {
     [
       [383.67, 39.64],
       [480.041, 39.64],
-      [480.603, 97.248],
-      [491.984, 143.723],
-      [460.847, 157.237],
+      [479.09, 97.248],
+      [479.21, 146.25],
+      [476.36, 146.25],
+      [469.8, 152.39],
+      [465.41, 153.76],
+      [464.74, 154.23],
+      [464.74, 158.78],
+      [455.77, 158.78],
+      [455.77, 156.967],
       [443.342, 156.967],
       [397.53, 80.89],
       [383.85, 81.23],
@@ -662,6 +706,7 @@ export function outdoors(data) {
       continue;
     if (x === 334.15 && z === 47.06) continue; // Hooked arm at the E3 loading crossing
     if (
+      (x === 509.47 && z === 139.62) ||
       (x === 430.5 && z === 80.45) ||
       (x === 457.45 && z === 95.45) ||
       (x === 454.53 && z === 138.13)

@@ -43,7 +43,7 @@ const aisle = [
 export function parkCourt(parking) {
   for (const args of aisle) parkOnSlope(parking, ...args);
 }
-function access(g, c) {
+export function courtAccess(g, c) {
   circle(g, 50, 18, 11, c);
   pen(
     g,
@@ -62,13 +62,16 @@ export function courtPaving(b, data, panel) {
       [536.121, 102.791],
       [536.121, 109.645],
       [578.339, 109.645],
-      [578.18, 79.316],
-      [579.198, 77.746],
-      [593.894, 77.744],
-      [594.292, 117.986],
-      [536.044, 118.099],
+      [578.18, 66.6],
+      [590.25, 66.6],
+      [590.25, 86.88],
+      [597.12, 86.88],
+      [597.12, 108.91],
+      [590.25, 108.91],
+      [590.25, 117.18],
+      [535.45, 117.18],
       [534.638, 115.98],
-      [488.58, 115.932],
+      [488.296, 115.932],
     ],
     0.029,
     tx.road,
@@ -76,8 +79,8 @@ export function courtPaving(b, data, panel) {
   drape(
     b,
     [
-      [478.719, 74.943],
-      [480.954, 74.943],
+      [479.742, 77.98],
+      [480.954, 77.98],
       [481.308, 99.892],
       [479.226, 99.77],
     ],
@@ -114,25 +117,6 @@ export function courtPaving(b, data, panel) {
   }
   for (let j = 0; j < 6; j++)
     stripe([578.373 + j * 0.728, 83.05], [579.984 + j * 0.728, 85.672]);
-  for (const x of [530.809, 534.058]) {
-    const s = panel(
-      x,
-      eastGrade(x, 106.212) + 0.072,
-      106.212,
-      1.421,
-      1.425,
-      0,
-      120,
-      120,
-      (g) => {
-        tile(g, 120, 120, "#daa543");
-        pen(g, "#365382", "M5 5H115V115H5Z");
-        access(g, "#edbb5c");
-      },
-      144,
-    );
-    s.rotateX(-Math.PI * 0.5);
-  }
   panel(
     533.653,
     arcadeLevel + 1.671,
@@ -145,7 +129,7 @@ export function courtPaving(b, data, panel) {
     (g) => {
       tile(g, 125, 190, "#f1e7cf");
       pen(g, "#284f79", "M8 8H117V152H8Z");
-      access(g, "#fff");
+      courtAccess(g, "#fff");
       pen(g, "white", "M15 125L29 119V123H81V119L98 125L81 133V129H29V133Z");
     },
     128,
@@ -153,11 +137,14 @@ export function courtPaving(b, data, panel) {
   // Use the crowns in the laser returns, with the row of service doors
   // behind the conifers. Preserve the path to the tables by the maple.
   const planted = [
+    [477.839, 135.527, 0, 0.388, 2.13],
+    [534.08, 159.216, 0, 0.48, 0.41],
+    [566.663, 121.062, 0, 0.465, 3.57],
     [472.011, 92.361, 0, 0.767, 1.23],
     [473.153, 88.511, 0, 0.84, 2.33],
     [474.045, 102.58, 0, 0.91, 2.621],
     [476.332, 109.295, 0, 0.897, 1.7],
-    [476.585, 80.571, 0, 0.646, 1.438],
+    [476.585, 82.64, 0, 0.646, 1.438],
     [477.061, 95.697, 1, 0.496, 0.129],
     [477.358, 105.92, 0, 0.785, 4.532],
     [483.052, 76.646, 2, 0.337, 1.88],
@@ -204,8 +191,8 @@ export function courtPaving(b, data, panel) {
   drape(
     b,
     [
-      [471.955, 81.048],
-      [478.647, 80.045],
+      [472.398, 82.012],
+      [479.092, 82.06],
       [478.874, 98.622],
       [475.912, 98.324],
       [472.365, 92.082],

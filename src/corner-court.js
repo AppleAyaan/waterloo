@@ -18,6 +18,7 @@ import { marketPrint } from "./market-print.js";
 import { planWalls } from "./plan-walk.js";
 import { layers } from "./corner-walls.js";
 import { signs } from "./corner-signs.js";
+import { shopLot } from "./plaza-court.js";
 
 const chalk = "#f0ebe1",
   coal = "#222526",
@@ -256,35 +257,13 @@ export function cornerCourt(b, p) {
     panel.renderOrder = 3;
   }
   // Lower lot and short west-facing row below the charcoal roof.
+  shopLot(b, p);
   const l = lowerRow.point;
-  p.slab(
-    [l(-1.942, 0.674), l(36.981, 0.674), l(37.6, 9.937), l(-2.111, 9.994)],
-    t.road,
-    0.014,
-  );
   for (let i = 0; i <= 12; i++) {
     const u = 1.452 + i * 2.696;
     p.line(l(u, 4.512), l(u, 9.764), 0.089, p.yellow, 0.036);
   }
-  p.decal(...l(32.441, 7.844), lowerRow.angle, 1.318, 1.522, 2, 0.041);
-  p.slab(
-    [
-      [534.63, 151.79],
-      [538.95, 151.616],
-      [540.34, 159.733],
-      [535.433, 159.47],
-    ],
-    t.path,
-    0.027,
-  );
-  for (let i = 0; i < 5; i++)
-    p.line(
-      [533.856, 153.29 + 1.158 * i],
-      [535.43, 152.78 + 1.158 * i],
-      0.113,
-      p.yellow,
-      0.048,
-    );
+  p.decal(...l(32.441, 7.844), lowerRow.angle + Math.PI, 1.318, 1.522, 2, 0.041);
   // Upper forecourt. The driveway opens only towards Phillip.
   p.slab(
     [

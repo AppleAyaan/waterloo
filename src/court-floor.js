@@ -102,7 +102,27 @@ export function courtAt(x, z) {
   if (x >= 543.982) return "XI";
   if (z < S) return leases.find(([, a, b]) => x >= a && x < b)?.[0];
 }
+export const pizzaStair = {
+  foot: 473.81,
+  top: 475.68,
+  north: 98.46,
+  south: 100.73,
+  end: 479.21,
+  low: 3.537,
+  high: 4.306,
+  steps: 5,
+};
 export function courtSurface(x, z) {
+  const s = pizzaStair;
+  if (x >= s.foot - 0.36 && x < s.end + 0.36 && z >= s.north && z <= s.south) {
+    // Ease onto each landing from the parking surface.
+    const t = Math.min(1, (x - s.foot) / (s.top - s.foot));
+    if (x >= s.foot && x <= s.end) return s.low + t * (s.high - s.low);
+    const fromBottom = x < s.foot;
+    const d = fromBottom ? s.foot - x : x - s.end;
+    const level = fromBottom ? s.low : s.high;
+    return level + ((eastGrade(x, z) - level) * d) / 0.36;
+  }
   if (x < 479 || x > 579.77 || z < 78 || z > 111) return;
   if (
     x >= 481.245 &&
