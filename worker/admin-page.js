@@ -45,12 +45,16 @@ export const adminPage = `<!DOCTYPE html>
       <option value="join leave kick">Joins and leaves</option>
       <option value="command">Admin commands</option>
     </select>
+    <select id="order">
+      <option value="new">Newest first</option>
+      <option value="old">Oldest first</option>
+    </select>
   </div>
-  <table>
+  <table id="history">
     <thead><tr><th>Time</th><th>Room</th><th>Name</th><th>Message</th></tr></thead>
     <tbody id="events"></tbody>
   </table>
-  <p><button id="more" hidden>Load older</button></p>
+  <p id="older"><button id="more" hidden>Load older</button></p>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -111,6 +115,9 @@ function drawEvents() {
   const shown = events.filter((e) =>
     (!kinds.length || kinds.includes(e.kind)) &&
     (!q || (e.name + " " + e.text).toLowerCase().includes(q)));
+  const old = $("order").value === "old";
+  if (old) shown.reverse();
+  $("history")[old ? "before" : "after"]($("older"));
   if (!shown.length) body.append(row([["Nothing here yet", "empty"]]));
   for (const e of shown)
     body.append(row([
@@ -142,6 +149,11 @@ $("more").onclick = async () => {
 };
 $("search").oninput = drawEvents;
 $("kind").onchange = drawEvents;
+$("order").value = localStorage.adminOrder ?? "new";
+$("order").onchange = () => {
+  localStorage.adminOrder = $("order").value;
+  drawEvents();
+};
 load();
 setInterval(load, 5000);
 </script>
