@@ -1,3 +1,4 @@
+import { kingUniversity } from "../src/king-university.js";
 import { king232 } from "../src/king-232.js";
 import { phils } from "../src/phils.js";
 import { fncc } from "../src/fred-nichols.js";
@@ -412,4 +413,20 @@ test("232 King connects the street entrance and Community Hub without crossing f
   assert.equal(groundY(...point, 0.084), 0.084);
   assert.equal(groundY(...point, 3.524), 3.524);
   assert.match(laurierName(...king232.point(6.4, 4), 3.524), /Media Lab/);
+});
+
+test("King and University crossings, median opening and both stops stay walkable", () => {
+  const path = (...points) => points.map(([u, v, y]) => [...kingUniversity.point(u, v), y]);
+  const king = (s, t) => [s - 0.315 * t, t];
+  for (const route of [
+    path([-20.32, 5.148], [-18.962, 2.451], [-5.754, -22.661], [-4.252, -25.486]),
+    path([-12.348, 12.484], [-7.464, 11.766], [8.736, 9.379], [10.537, 8.796]),
+    path([2.122, -25.604], [3.389, -25.743], [19.922, -27.639], [22.481, -27.93]),
+    path([17.49, 4.51], [17.811, 1.502], [21.913, -22.43], [22.198, -24.473]),
+    path(king(-10.975, 145.052), king(-7.677, 145.66), king(10.826, 149.052), king(14.48, 149.692)),
+    path(king(5.261, 52.055), king(14.12, 52.055)),
+    path(king(-5.11, 33.482), king(-4.847, 53.068)),
+  ]) walkBothWays(world.walls, route, groundY(...route[0]));
+  assert.equal(groundY(...kingUniversity.point(...king(1.44, 147.33))), 0.046);
+  assert.equal(groundY(...kingUniversity.point(...king(1.44, 164.21))), 0.173);
 });

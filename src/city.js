@@ -1,3 +1,4 @@
+import { kingUniversityLevel, kingUniversityTile } from "./king-university.js";
 import { philsCut } from "./phils.js";
 import { underAird } from "./music-building.js";
 import { athleticCut } from "./athletic-complex.js";
@@ -393,7 +394,7 @@ function trees(data, origin, seed, limit) {
     if (underAird(x, z) || laurierLevel(x, z) !== undefined) return;
     if (parkArea(x, z) || seagramPlanting(x, z) || villagePlanting(x, z)) return;
     if (villageGrade(x, z) !== undefined) return;
-    if (kingGrade(x, z) !== undefined) return;
+    if (kingGrade(x, z) !== undefined || kingUniversityLevel(x, z) !== undefined) return;
     busy[k] = 1;
     spots.push([x, z, size, wood]);
   };
@@ -487,6 +488,7 @@ function build(key, raw, limit, models) {
         : row,
     );
   }
+  data = kingUniversityTile(key, data);
   data = kingTile(key, data);
   data = uptownTile(key, data);
   data = townSquareTile(key, data);

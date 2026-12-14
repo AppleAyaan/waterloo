@@ -153,7 +153,7 @@ export async function loadModels(
         if (name === "Phillip film") o.material = phillipFilm().clone();
         if (name.startsWith("Lester ")) lesterPanel(o, name);
         const laurier = isLaurier(code);
-        if (laurier && name === code + " • envelope") {
+        if ((laurier || code === "KingUniversity") && name === code + " • envelope") {
           o.material.map = texture("art/" + code);
           o.material.map.flipY = false;
           if (code !== "LAZ") o.material.alphaTest = 0.38;
@@ -945,7 +945,7 @@ export async function loadModels(
         if (code === "TC") finishTatham(o, name, textures);
         if (code === "SCH") finishSouthHall(o, name, textures);
         const southRoad = code === "SouthRing" || code === "LotH" ||
-          code === "PhillipJunction" || code === "LesterJunction" ||
+          code === "PhillipJunction" || code === "LesterJunction" || code === "KingUniversity" ||
           code === "KingStreet" || code === "Caroline" || code === "CarolineWest" ||
           code === "WaterlooSpur" || code === "AllenApproach";
         if (southRoad) finishSouthRing(o, name, textures);

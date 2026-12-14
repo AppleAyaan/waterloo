@@ -1,3 +1,5 @@
+import { kingUniversity } from "./king-university.js";
+import { layers as kingUniversityWalls } from "./king-university-walls.js";
 import { king232 } from "./king-232.js";
 import { layers as king232Walls } from "./king-232-walls.js";
 import { phils } from "./phils.js";
@@ -697,6 +699,7 @@ export function outdoors(data) {
   planWalls(b.walls, fnccWalls, fncc.point);
   planWalls(b.walls, king232Walls, king232.point);
   planWalls(b.walls, philsWalls, phils.point);
+  planWalls(b.walls, kingUniversityWalls, kingUniversity.point);
   pasGround(b, data);
   modernGround(b, data);
   needlesGround(b, data);
