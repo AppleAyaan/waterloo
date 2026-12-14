@@ -1,3 +1,4 @@
+import { townBays as southVillageBays, townShrubs as southShrubs } from "./clvs-grounds.js";
 import { lakeBays, lakeShrubs } from "./clv-grounds.js";
 import { renisonBays, renisonShrubs } from "./ren-grounds.js";
 import { ec5Planting } from "./ec5-court.js";
@@ -524,7 +525,7 @@ export function dress(world, models) {
   );
   for (const lot of [
     seagramBays(), fieldHouseBays(), campusLotBays(), lesterCars(), cornerCars(), foodCourtBays(), plazaBays(),
-    courtBays(), renisonBays(), lakeBays(),
+    courtBays(), renisonBays(), lakeBays(), southVillageBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
@@ -533,6 +534,7 @@ export function dress(world, models) {
   world.fleet.finish();
   placeCopies(world, models[3], renisonShrubs, 1.425);
   placeCopies(world, models[3], lakeShrubs, 1.299);
+  placeCopies(world, models[3], southShrubs, 1.299);
   southPlanting(world, models[3], placeCopies);
   driveBrush(world, models[3], placeCopies);
   placeCopies(world, models[3], marketFoliage(), 1.487);

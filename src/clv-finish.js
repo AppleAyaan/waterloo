@@ -1,4 +1,5 @@
 import { DoubleSide, RepeatWrapping } from "three";
+import { facade } from "./clv-facades.js";
 import { canvas } from "./build.js";
 
 // The little fabric flags use a single sheet. Draw the fields, crosses and
@@ -120,6 +121,43 @@ export function finishLakeVillage(o, name, textures) {
   if (!name.startsWith("Village • ")) return;
   const slot = o.material;
   switch (name.slice(10)) {
+    case "number plates":
+    case "terrace glass":
+    case "green siding":
+    case "flax siding":
+    case "white boards":
+    case "ovolo":
+      facade(slot, name.slice(10), textures, siding);
+      break;
+    case "claret brick":
+      o.material = textures.brick.clone();
+      o.material.color.setRGB(0.986, 0.699, 0.582);
+      o.material.normalScale.setScalar(0.247);
+      break;
+    case "sand brick":
+      o.material = textures.buff.clone();
+      o.material.color.setRGB(1.222, 0.991, 0.832);
+      o.material.normalScale.setScalar(0.251);
+      break;
+    case "umber shingles":
+      o.material = textures.shingle.clone();
+      o.material.color.setRGB(0.459, 0.664, 0.878);
+      o.material.normalScale.setScalar(0.497);
+      break;
+    case "paths":
+      o.material = textures.road.clone();
+      o.material.color.multiplyScalar(1.23);
+      break;
+    case "flags":
+      o.material = textures.path.clone();
+      o.material.color.multiplyScalar(0.731);
+      break;
+    case "cedar":
+    case "slat screen":
+      o.material = textures.wood.clone();
+      o.material.color.setRGB(0.834, 0.565, 0.417);
+      o.material.normalScale.setScalar(0.25);
+      break;
     case "red brick":
       o.material = textures.brick.clone();
       o.material.color.setRGB(1.212, 0.94, 0.796);

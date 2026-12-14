@@ -16,3 +16,11 @@ Follow the main drive from Columbia Street to the four-way stop. The brick porti
 The Blender model uses metres with X east, Y north and Z up. Its origin in campus coordinates is (−1347, −644). The local walking plan turns with the main wing. Door hinges, wall collisions and ramps use these same axes. Closed windows and service doors have 62 mm recessed returns in the wall. The public doors use moving glazed leaves.
 
 Furniture positions, wall finishes, decorative flags, service spaces and planting are estimates from the available photographs and survey. Offices and mechanical areas remain closed. The project distributes original geometry and artwork. Reference photographs, plans and tour videos stay outside the game.
+
+## South townhouses
+
+The [Campus Housing move-in guide](https://uwaterloo.ca/campus-housing/movein-guide) and [2026 residence map](https://uwaterloo.ca/campus-housing/sites/default/files/uploads/images/ug_moveinmapsclv-_2026.jpg) identify the rows and address ranges. The [South view in Google Earth](https://earth.google.com/web/@43.46997373,-80.56212505,332a,148d,35y,309h,57t,0r/data=CgRCAggBQgIIAA) shows the stepped roof pairs and the two groups of courts on either side of the entrance drive.
+
+- The [end of the row at house 92](https://www.youtube.com/watch?v=qHqGy4x1dUQ&t=10s) shows the square brick columns, hip roof, divided upper light and utility meters. The [paired entrances by house 37](https://www.youtube.com/watch?v=7Pqoh_glLDQ&t=18s) show the offset front walls, white storm doors and mixed brick and siding. A [resident's walkthrough](https://www.youtube.com/watch?v=rOn8Nv9kW_s) provides additional views of the doors.
+- CLVS has 100 homes in 14 rows. Fitting the ridge lines to classified roof points gives the angle and elevation of each row, a typical pitch of 0.414 and a unit width of about 5.91 m. Its origin is (−1320, −552). The shared courts, concrete stoops, private patios and two parking lots follow the same survey grid as the Community Centre.
+- The front walks and porch landings are accessible. The private homes stay closed. The model estimates individual house numbers within the published ranges, backyard screening, blind positions, lamps and small service fixtures. Tree positions follow high points in the airborne survey, with clearances for the walks and driveways.
