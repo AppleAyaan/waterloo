@@ -15,6 +15,8 @@ export const models = {
   V1East: [-332, -248],
   V1South: [-457, -222],
   V1Orchard: [-545, -256],
+  ColumbiaSquare: [850, -521],
+  ColumbiaHub: [816, -496],
   ColumbiaMews: [743, -340],
   ColumbiaHomes: [760, -489],
   ColumbiaOffices: [588, -509],

@@ -1,3 +1,4 @@
+import { hubGrounds, hubTrees, hubHedges } from "./columbia-hub.js";
 import { homeGrounds, homeTrees, homeHedges } from "./columbia-homes.js";
 import { textures as t } from "./build.js";
 import { planWalls } from "./plan-walk.js";
@@ -6,13 +7,14 @@ import {
   officeTrees,
   officeHedges,
 } from "./columbia-offices.js";
-import { columbiaEntries } from "./columbia-rooms.js";
+import { columbiaAprons } from "./columbia-rooms.js";
 import { layers } from "./columbia-station-walls.js";
 import { shopApron } from "./university-residences.js";
 import { parkOnSlope } from "./parking-grade.js";
 import { eastGrade } from "./east-grade.js";
 
 export const columbiaTrees = [
+  ...hubTrees,
   ...homeTrees,
   ...officeTrees,
   [630.46, -462.45, 0, 0.304, 2.737],
@@ -27,6 +29,7 @@ export const columbiaTrees = [
 export function columbiaShrubs() {
   const shrubs = [];
   for (const [x, z, x1, z1, n, scale] of [
+    ...hubHedges,
     ...homeHedges,
     ...officeHedges,
     [608.05, -466.71, 609.19, -464.24, 4, 0.86],
@@ -204,10 +207,11 @@ function garageLot({ line, slab, yellow, white, decal }) {
 }
 export function columbiaCourts(b, p) {
   planWalls(b.walls, layers);
-  for (const { door, apron, r, length } of columbiaEntries)
-    if (length) shopApron(b, apron, -r, r, door.y, length);
+  for (const { y, apron, r, length } of columbiaAprons)
+    shopApron(b, apron, -r, r, y, length);
   officeGrounds(b, p);
   homeGrounds(b, p);
+  hubGrounds(b, p);
   northDrive(p);
   garageLot(p);
   for (const [x, z, w, d] of [

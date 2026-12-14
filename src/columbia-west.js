@@ -277,13 +277,32 @@ function roads(b, p) {
       [718.77, -438.88, 0.046],
       [719.74, -438.84],
       [730.24, -438.66],
+      [744.65, -438.54],
+      [745.66, -438.529, 0.044],
+      [749.62, -438.495, 0.044],
+      [750.74, -438.484],
       [758.42, -438.42],
+      [763.81, -438.373],
+      [764.815, -438.365, 0.044],
+      [768.33, -438.334, 0.044],
+      [769.41, -438.325],
       [779.23, -438.24],
       ...lw,
     ],
     -1,
   );
-  curb([...le, ...lower.slice(10)], -1);
+  curb(
+    [
+      ...le,
+      lower[10],
+      [838.09, -437.777],
+      [839.19, -437.768, 0.044],
+      [845.96, -437.71, 0.044],
+      [846.96, -437.699],
+      lower[12],
+    ],
+    -1,
+  );
   // Lester's two sidewalks have planted boulevards. The east corner
   // incorporates the paved forecourt and bike stands for 325 Lester.
   pavement([
@@ -419,18 +438,12 @@ function access(p) {
     [729.04, -478.44],
     [719.07, -478.52],
   ]);
-  for (const [x, z, w] of [
-    [672.17, -458.39, 1.83],
-    [814.21, -455.13, 1.59],
-    [827.54, -455.11, 1.68],
-    [842, -455.02, 2.87],
-  ])
-    walk([
-      [x, z],
-      [x + w, z + 0.03],
-      [x + w - 0.07, z - 8.3],
-      [x - 0.07, z - 8.31],
-    ]);
+  walk([
+    [672.17, -458.39],
+    [674, -458.36],
+    [673.93, -466.69],
+    [672.1, -466.7],
+  ]);
   // The two Petro-Canada drives are separated by a planted island. The
   // concrete vehicle apron meets the existing lower driveway to the south.
   asphalt([
