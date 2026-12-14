@@ -267,7 +267,7 @@ test("all doors, spawns and exits are in the walkable region", () => {
         assert.ok(Number.isFinite(uptownLevel(x, z)), place.id);
         continue;
       }
-      if (["FAM", "KPK", "OSC"].includes(place.id)) {
+      if (["FAM", "KPK", "OSC", "WWB"].includes(place.id)) {
         assert.ok(Number.isFinite(kingGrade(x, z)), place.id);
         continue;
       }

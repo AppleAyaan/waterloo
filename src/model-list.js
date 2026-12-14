@@ -148,6 +148,8 @@ export const models = {
   Famoso: [1236, 1436],
   OntarioSeed: [1290, 1414],
   KingErb: [1293, 1417],
+  KingWillis: [1240, 1586],
+  WordsWorth: [1231, 1608],
   KingSquare: [1285, 1500],
   SilverLake: [888, 961],
   E5: [379, -40],

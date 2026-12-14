@@ -28,6 +28,14 @@ From the Uptown Parkade pin (KPK), use the doors under the blue canopy to reach 
 
 The cream brick, green eaves, stone foundation and segmental window heads at 25 Regina South follow [Historic Waterloo’s Button Factory record](https://www.historicwaterloo.ca/buildings/25reginastreetsouth) and the [Regina Street view](https://www.google.com/maps/@?api=1&map_action=pano&pano=SBVizY48nF__9yt1RYwCFg&heading=258.4&pitch=12). Both the Regina stair and alley ramp have walkable surfaces. The factory, shops on this block, bank and upper stair towers are closed. The parking decks, ramp arrangement, columns and internal signs are a playable interpretation of the visible openings and roof. The wall exhibits along Willis use original artwork.
 
+## South of Willis Way
+
+Continue south along the east sidewalk. At [80 King Street South](https://www.google.com/maps/@?api=1&map_action=pano&pano=EqTUrSMkgkJ8k8GYl64QgA&heading=78&pitch=14) the storefronts step in and out around the cafe patio and atrium. Walk past the [two recessed entrances at 92 King](https://www.google.com/maps/@?api=1&map_action=pano&pano=Dslwo_daA7IELDFdpC7NXw&heading=78&pitch=14) to reach the bookshop. The date stone, upper arches, cream stone trim and earlier rear wing of [100 King](https://www.historicwaterloo.ca/buildings/100kingstreetsouth) follow the [1930 façade](https://www.google.com/maps/@?api=1&map_action=pano&pano=en2oDD5_-3-k1AHZNWsteg&heading=78&pitch=14). A hedged patio, red telephone panel and the [louvred shutters and dance studio sign](https://www.google.com/maps/@?api=1&map_action=pano&pano=XflC9yk7hR1X6DJV2b3gFQ&heading=78&pitch=14) mark the next two entrances. The shops here are closed except for Words Worth.
+
+### Words Worth Books
+
+Choose WWB or walk into the recessed [entrance at 96 King Street South](https://www.google.com/maps/@?api=1&map_action=pano&pano=0xGJtIImI6V74WMr4QQntQ&heading=78&pitch=14). Pass the wrap counter on the left, then follow the aisle beyond the [new releases table](https://s10.localdatacdn.com/on/waterloo/6860581/original/Y98qyiOGGr.jpg) to find the [children’s reading nook](https://s8.localdatacdn.com/on/waterloo/6860581/original/Ed8Vfql3n1.jpg). The raised tree, hanging signs, soft toys, window display and [category labels](https://s10.localdatacdn.com/on/waterloo/6860581/original/c1LiX4m8Cl.jpg) are original interpretations of photographs. The floor layout is approximate. Book titles, covers and artwork are fictional. The [bookseller’s own photos](https://words-worth-books.squarespace.com/about) show the shop and its history.
+
 ## Survey and construction
 
 The street frame is rotated 15 degrees from the game grid. Its origin is near the centre of King and Willis. The [City of Waterloo orthophoto](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44) and [Google Earth oblique view](https://earth.google.com/web/@43.46341363,-80.52228309,332a,300d,35y,65h,44t,0r/data=CgRCAggBQgIIAA) helped register the outlines against the existing city map. Roof shoulders, tower heights and setbacks were compared with projections of [Natural Resources Canada’s Lake Erie 2018 point cloud](https://canelevation-lidar-point-clouds.s3.ca-central-1.amazonaws.com/pointclouds_nuagespoints/ON/Lake_Erie_2018/1km175380481202018LLAKEERIE.copc.laz). Street crossfalls are simplified to match the station and road. The sidewalk is at 0.16 m and the road at 0.025 m in the game.
@@ -43,3 +51,5 @@ Open the Blender files in material preview to see the local lettering and glass 
 | `models/KingErb.blend` | 23,455 | 367 KiB | 305 KiB | 99 KiB |
 | `models/OntarioSeed.blend` | 15,622 | 236 KiB | 517 KiB | 13 KiB |
 | `models/KingSquare.blend` | 42,022 | 608 KiB | 203 KiB | 211 KiB |
+| `models/KingWillis.blend` | 22,352 | 323 KiB | 329 KiB | 87 KiB |
+| `models/WordsWorth.blend` | 11,962 | 189 KiB | 538 KiB | 23 KiB |

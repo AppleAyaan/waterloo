@@ -23,7 +23,7 @@ import { ground as libraryDeck } from "./library-floor.js";
 import { union, mainLevel, flex, studentDoors } from "./student-floor.js";
 import { courtPoint, pacFrame } from "./pac.js";
 import { fed, fedDoors } from "./federation-floor.js";
-import { king, parkadeDoor, pizzaDoors, seedDoor } from "./king-floor.js";
+import { bookDoor, king, parkadeDoor, pizzaDoors, seedDoor } from "./king-floor.js";
 import { parkPoint, parkSin, parkCos } from "./ion-park.js";
 import { outlets, storefronts } from "./directory.js";
 import { hallmanCourt, hFrame } from "./hallman-floor.js";
@@ -166,6 +166,7 @@ export const places = [
   ["BH", beck.name, beck.x, beck.z, beck.angle, beck.name],
   ["CMH", "Claudette Millar Hall", millarDoors[0].x, millarDoors[0].z, millarDoors[0].angle, "CMH · Main lobby"],
   ["B1", "Biology 1", 71.33, 38.405, Math.PI / 2, "Biology 1"],
+  ["WWB", "Words Worth Books", bookDoor.x, bookDoor.z, bookDoor.angle, "Words Worth · King Street"],
   ["FAM", "Famoso Neapolitan Pizzeria", pizzaDoors[0].x, pizzaDoors[0].z, pizzaDoors[0].angle, "Famoso · King Street"],
   ["OSC", "Ontario Seed Home Hardware", seedDoor.x, seedDoor.z, seedDoor.angle, "Ontario Seed · King Street"],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
@@ -187,6 +188,8 @@ byId.V1.walkIn = [-443.48, -272.35];
 byId.V1.walkHeight = 0.774;
 byId.REV.walkIn = revFrame.point(24.97, 1.6);
 byId.REV.walkHeight = 0.399;
+byId.WWB.walkIn = king.point(16.671, 77.323);
+byId.WWB.walkHeight = 0.16;
 byId.FAM.walkIn = king.point(-13.836, -93.343);
 byId.FAM.walkHeight = 0.16;
 byId.OSC.walkIn = king.point(17.712, -127.5535);
@@ -426,6 +429,7 @@ export function arrival(place, exit = false) {
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] =
     {
+      WWB: [3.916, -0.143],
       FAM: [3.376, -0.15],
       OSC: [5.332, -0.155],
       KPK: [5.3, -0.17],
