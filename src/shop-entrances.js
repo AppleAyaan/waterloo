@@ -1,4 +1,5 @@
 import { Build, textures as t } from "./build";
+import { clinicLeaf } from "./icon-vinyl.js";
 import { phillipLeaf } from "./phillip-glass.js";
 import { hingedLeaves, pane, rail, vinyl } from "./door-joinery";
 
@@ -132,7 +133,10 @@ export function shopEntrance(pivot, d, glass) {
     rail(leaf, x, (high + top) / 2, 0, clear, high - top, 0.049, colour);
     const lightY = (top + foot) / 2;
     const printed =
-      side === 1 && phillipLeaf(leaf, d.building, x, lightY, clear, top - foot);
+      d.building === "icon-dental"
+        ? clinicLeaf(leaf, side, x, lightY, clear, top - foot)
+        : side === 1 &&
+          phillipLeaf(leaf, d.building, x, lightY, clear, top - foot);
     if (!printed) pane(leaf, x, lightY, 0, clear, top - foot, glass);
     fittings(leaf, x, side, w);
     if (!printed && (!d.head || side === 1)) placard(leaf, x, d.building, w);
