@@ -1,6 +1,7 @@
 import { isLaurier } from "./laurier.js";
 import {
   bhimasMark,
+  osmowsMark,
   laurierDecal,
   laurierLeaf,
   libraryWordmark,
@@ -199,7 +200,7 @@ export function installDoors(world) {
           w = d.single ? width - 0.14 : width * 0.5 - 0.06;
         const x = -side * w * 0.5;
         const laurier = isLaurier(d.building);
-        if (d.building === "K262") {
+        if (d.building === "K210" || d.building === "K262") {
           laurierLeaf(leaf, w, side, shopGlass, d.hardware);
         } else if (d.building === "K272") {
           mortysLeaf(leaf, w, side, shopGlass);
@@ -376,7 +377,9 @@ export function installDoors(world) {
           );
         }
         const group = leaf.finish();
-        if (d.building === "K262") {
+        if (d.building === "K210") {
+          if (!d.single) osmowsMark(group, x, side);
+        } else if (d.building === "K262") {
           if (d.restaurant && side === 1) bhimasMark(group, x);
         } else if (d.building === "K272") {
           if (side === 1) mortysHours(group, x);

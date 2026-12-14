@@ -1,3 +1,4 @@
+import { osmowsDoors } from "./osmows.js";
 import { bhimasDoors } from "./bhimas-warung.js";
 import { woodsDoors } from "./alvin-woods.js";
 import { servicesDoors } from "./student-services.js";
@@ -111,6 +112,7 @@ export const openings = [
   ...ksrDoors,
   ...wllDoors,
   ...fnccDoors,
+  ...osmowsDoors,
   ...bhimasDoors,
   ...woodsDoors,
   ...servicesDoors,

@@ -1,3 +1,5 @@
+import { osmows } from "./osmows.js";
+import { layers as osmowsWalls } from "./osmows-walls.js";
 import { bhimas } from "./bhimas-warung.js";
 import { layers as bhimasWalls } from "./bhimas-warung-walls.js";
 import { woods } from "./alvin-woods.js";
@@ -732,6 +734,7 @@ export function outdoors(data) {
   planWalls(b.walls, ksrWalls, ksr.point);
   planWalls(b.walls, wllWalls, wll.point);
   planWalls(b.walls, fnccWalls, fncc.point);
+  planWalls(b.walls, osmowsWalls, osmows.point);
   planWalls(b.walls, bhimasWalls, bhimas.point);
   planWalls(b.walls, woodsWalls, woods.point);
   planWalls(b.walls, servicesWalls, services.point);

@@ -192,6 +192,27 @@ export function bhimasMark(group, centre) {
   stick(group, centre, bhimasPrint, 1.603);
 }
 
+// Each leaf carries half of the continuous vinyl wave on the King entrance.
+let osmowsPrints;
+export function osmowsMark(group, centre, side) {
+  if (!osmowsPrints) {
+    const material = new MeshStandardMaterial({
+      map: texture("art/K210-glass"),
+      alphaTest: 0.4,
+      roughness: 0.47,
+    });
+    osmowsPrints = [0, 1].map((i) => {
+      const face = new PlaneGeometry(0.883, 0.91);
+      const uv = face.attributes.uv;
+      for (let j = 0; j < uv.count; j++) uv.setX(j, (uv.getX(j) + i) * 0.5);
+      const mesh = new Mesh(face, material);
+      mesh.name = "Osmow’s · entry film";
+      return mesh;
+    });
+  }
+  stick(group, centre, osmowsPrints[side < 0 ? 0 : 1], 1.208);
+}
+
 function stick(group, centre, print, y) {
   for (const direction of [-1, 1]) {
     const label = print.clone();

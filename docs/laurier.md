@@ -214,6 +214,14 @@ The [2018 point cloud](https://canelevation-lidar-point-clouds.s3.ca-central-1.a
 
 The [360° kitchen footage](https://www.youtube.com/watch?v=K_Pp_HILgDQ&t=7s) shows the tile, metal pass, timber, bar shelves and hanging glasses. The interior dimensions, 54 places across the patio and dining room, stair turn and shop layout are estimates.
 
+## K210 · Osmow’s Shawarma
+
+Search **Osmows** or **210 King**. The path from King runs between the raised planters to the double doors. The single door on the north court leads to the same dining room. Both routes reach the order counter. The rear service door stays closed.
+
+The [location listing](https://locations.osmows.com/on/waterloo/210-king-st-n), [Waterloo aerial](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44), [Google Earth view](https://earth.google.com/web/@43.47498435,-80.52418954,332a,91d,35y,65h,55t,0r/data=CgRCAggBQgIIAA) and [north court panorama](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=43.4750844%2C-80.5242438&heading=158.90&pitch=5&fov=75&pano=yulTV_7fQx1vJ2TQ5pGKxw) establish the frontage, side door and lower service wing. The [2018 LiDAR returns](https://canelevation-lidar-point-clouds.s3.ca-central-1.amazonaws.com/pointclouds_nuagespoints/ON/Lake_Erie_2018/1km175380481302018LLAKEERIE.copc.laz) give the main roof a flat centre and two sloped shingle edges. The side entrance, posters and sign reflect more recent views.
+
+Printed details on the front sign, windows and swinging leaves use crops from [King Street storefront photos](https://www.restaurantji.com/on/waterloo/osmow-s-shawarma-2/photos/). The [franchise counter](https://www.osmowsfranchise.com/), [menu boards](https://www.happycow.net/reviews/osmows-niagara-falls-142009) and [restaurant fit-out](https://www.versatiledevelopments.com/projects/osmow%27s-shawarma) inform the graphics, seating, lights and serving area. Interior dimensions and seating positions are estimates. These source links record provenance. Redistribution rights for third-party photographs have not been verified.
+
 ## Checking cladding and pavement
 
 Run `node scripts/check-faces.mjs --near WBA WSC` to check the packed Bricker and Science exports. Omit the codes for the full building list. Set `DETAIL_STATS=1` for material pairs and sample bounds in model coordinates.

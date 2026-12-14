@@ -1,3 +1,4 @@
+import { osmows } from "../src/osmows.js";
 import { bhimas } from "../src/bhimas-warung.js";
 import { woods } from "../src/alvin-woods.js";
 import { classrooms as woodsRooms } from "../src/alvin-woods-walls.js";
@@ -871,4 +872,21 @@ test("Bhima’s Warung connects King to the patio and dining room, with separate
   assert.match(laurierName(...bhimas.point(-14, -1.519)), /Patio/);
   assert.equal(laurierName(...bhimas.point(-8.981, -1.519), 0.423), "Bhima’s Warung");
   assert.equal(laurierName(...bhimas.point(-8.981, -1.519), 3.908), "VIP Vape");
+});
+
+test("Osmow’s connects King Street and the north court through the dining room", () => {
+  const { x, z } = arrival(byId.K210);
+  const route = (...points) => points.map(([u, v, y]) => [...osmows.point(u, v), y]);
+  const counter = route([-2.11, 0], [0.071, 0.32, 0.164]);
+  for (const path of [
+    [[x, z], ...route([-15.3, 0, 0.135]), byId.K210.walkIn, ...counter],
+    [...route([-0.915, -7.51], [-0.915, -5.127, 0.132], [-0.915, -2.15, 0.164],
+      [-0.915, 0.32]), ...counter.slice(1)],
+    [byId.K210.walkIn, ...route([-4.041, 0], [-4.041, 2.397, 0.164])],
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, path, groundY(...path[0]), doors);
+  }
+  assert.equal(laurierName(...byId.K210.walkIn, 0.164), "Osmow’s Shawarma");
+  assert.equal(laurierName(...osmows.point(-0.915, -5.12), 0.132), "");
 });

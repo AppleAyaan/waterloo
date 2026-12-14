@@ -118,7 +118,7 @@ export function cityLayout(key, raw) {
       roads: [[1389.3, 459.7], [1384.3, 449.2], [1336.5, 449], [1353.3, 449.1]],
     });
   if (key === "4_0") {
-    data = trimTile(key, data, { buildings: [[1644.5, 344.2], [1695.1, 294.9], [1664.2, 271.2], [1614, 141.7], [1675, 194.3], [1732.8, 25.4], [1719.6, 51.1]] });
+    data = trimTile(key, data, { buildings: [[1644.5, 344.2], [1695.1, 294.9], [1664.2, 271.2], [1614, 141.7], [1675, 194.3], [1732.8, 25.4], [1719.6, 51.1], [1642.6, 315.3]] });
     // Move only the north edge of the plaza lot to the foot of the modelled
     // bank. Keeping the old asphalt here would cap the descending shop walk.
     data.a = data.a.map((row) =>
