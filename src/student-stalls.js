@@ -1,17 +1,24 @@
 import { axes } from "./plan";
 import { union, mainLevel, flex } from "./student-floor";
 import { outlets } from "./directory";
-import { counter } from "./retail";
+import { studentCounter } from "./student-counter";
 
 // Counter coordinates are measured to the service edge. Keep the approach
 // and collision in that same frame, including the oblique Brubakers bays.
 export function service(b, world, building = "SLC") {
   const y = building === "SLC" ? mainLevel : flex;
-  return (index, u, v, face, w, front = 1.31) => {
+  return (index, u, v, face, w, front = 1.31, level = y) => {
     const store = outlets[building][index];
     const { point } = axes(u, v, face);
     if (w) {
-      counter(b, store, u, v, w, face);
+      studentCounter(
+        level === y ? b : b.raised(level - y),
+        store,
+        u,
+        v,
+        w,
+        face,
+      );
       const box = [
         [-w / 2, -2.551],
         [w / 2, -2.551],
@@ -26,7 +33,7 @@ export function service(b, world, building = "SLC") {
       name: (store.menu.length ? "Order at " : "Visit ") + store.name,
       store,
       x,
-      y,
+      y: level,
       z,
       face: face + union.angle,
     });

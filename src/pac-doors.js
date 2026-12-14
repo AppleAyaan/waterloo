@@ -28,6 +28,10 @@ export function heldPair(b, v) {
     wood.position.set(u, y, v + side * 0.978);
     wood.rotation.y = Math.PI / 2 + side * 1.553;
     b.group.add(wood);
+    // Closer bodies and articulated arms on the held-open pairs.
+    b.box(u+.279,y+2.063,jamb-side*.092,.333,.065,.076,0x9d9891,0,0,0,t.zinc);
+    b.line([u+.277,jamb-side*.097],[u+.202,jamb-side*.255],y+2.132,.02,.023,finish);
+    b.line([u+.202,jamb-side*.255],[u+.041,jamb-side*.354],y+2.135,.023,.026,finish);
     b.walls.add([u, jamb], [u + 0.979, jamb - side * 0.039], 0.047);
   }
   b.box(u, y + 2.177, v, 0.145, 0.074, 2.105, finish, 0, 0, 0, t.zinc);

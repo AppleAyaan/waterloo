@@ -91,6 +91,8 @@ export function pacCeiling(x,z,y){
   }
   const cap=eastCap(u,v,y);
   if(cap!==undefined) return cap;
-  if(fitnessLevel(u,v,y)!==undefined)return y<-.591 && !overhead(u,v) ? .246 : 3.26;
+  const fit=fitnessLevel(u,v,y);
+  if(fit===galleryLevel)return 11.57-.172*(u-25)-.86;
+  if(fit!==undefined)return y<-.591 && !overhead(u,v) ? .246 : 3.26;
   if(y<2.9 && u>=37.86 && u<49.28 && v>=entryBounds[0] && v<=entryBounds[3])return 3.169;
 }

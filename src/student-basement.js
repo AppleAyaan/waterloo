@@ -14,6 +14,7 @@ import {
   whiteMetal,
   plaque,
 } from "./student-lower-room";
+import { workshop, thriftDisplay } from "./student-workshop";
 import { lowerAtrium } from "./student-lower-atrium";
 
 const east = PI / 2;
@@ -26,8 +27,8 @@ function bikeCentre(b) {
   b.box(-15.659, 0.494, 23.682, 0.59, 0.966, 1.744, frame);
   b.walls.rect(-15.668, 23.682, 0.702, 1.827);
   b.sign(
-    -15.082,
-    2.485,
+    -15.141,
+    2.612,
     23.67,
     1.381,
     0.228,
@@ -102,7 +103,8 @@ function vestibule(b) {
   );
   b.box(-19.842, 2.702, 21.609, 0.237, 0.954, 2.274, 0xc7c8bd);
   b.box(-19.842, 2.702, 23.662, 0.235, 0.954, 2.146, 0xc7c8bd);
-  b.box(-14.936, 1.568, 23.65, 0.179, 3.136, 2.089, chalk);
+  b.box(-14.936, 1.568, 23.011, 0.179, 3.136, 0.693, chalk);
+  b.box(-13.136, 1.572, 23.316, 3.671, 3.144, .178, chalk);
   b.box(-14.936, 1.559, 19.946, 0.17, 3.118, 1.199, chalk);
   b.box(-17.466, 1.544, 19.482, 5.017, 3.088, 0.307, 0xc7c8bd);
   for (const u of [-18.627, -15.596]) {
@@ -112,6 +114,7 @@ function vestibule(b) {
   b.pole(-16.56, 1.065, 20.592, 0.118, 0.027, alloy, 0, east);
   b.pole(-16.56, 1.065, 20.612, 0.086, 0.017, 0x495b77, 0, east);
   bikeCentre(b);
+  workshop(b);
   // Nine columns, three tiers. The open orange door breaks the line
   // just before the service leaf, as seen from the inner pair.
   b.box(-11.615, 1.003, 20.055, 0.533, 2.006, 2.976, 0x303538);
@@ -251,6 +254,7 @@ function thrift(b, add) {
   b.box(-14.281, 1.194, -8.782, 0.369, 0.358, 0.169, ink, -0.11);
   b.walls.rect(-13.877, -8.786, 2.17, 0.808);
   add(1, -13.877, -8.341, 0, 0, 1.027);
+  thriftDisplay(b);
   for (const v of [-8.28, -5.483, -2.58])
     taskLight(b, -13.438, 2.884, v, 1.627);
 }

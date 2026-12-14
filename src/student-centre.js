@@ -51,8 +51,8 @@ export function installStudent(world) {
     marketplace(b, walls);
     courtAccess(b);
   });
-  make("Great Hall", mainLevel, -0.614, 2.72, greatHall);
-  make("Brubakers", mainLevel, -0.614, 2.72, foodCourt);
+  make("Great Hall", mainLevel, -1.41, 2.72, greatHall);
+  make("Brubakers", mainLevel, -1.41, 2.72, foodCourt);
   make("B", flex, -3.86, -1.23, lowerLane);
   make("2", balcony, 3.528, 6.11, upperLevel);
   make("3", lounge, 7.31, 11.5, loungeOnThree);

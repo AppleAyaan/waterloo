@@ -46,6 +46,8 @@ export function poolEntrance(pivot, d) {
         0.048,
         colour,
       );
+    else if(d.blind)
+      b.box(-side*width/2,high/2,0,width-.006,high-.012,.032,colour,0,0,0,textures.painted);
     else
       flushPanel(
         b,

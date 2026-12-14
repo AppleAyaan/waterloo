@@ -100,6 +100,11 @@ try {
     const { gymLights }=await import("../../src/fitness-frame.js");
     const { courtPoint }=await import("../../src/pac.js");
     const { stairCorners,cornerLighting }=await import("../../src/pac-corners-floor.js");
+    const { changingLights }=await import("../../src/pac-changing-floor.js");
+    for(const [u,v] of changingLights){
+      const [x,z]=courtPoint(u,v);
+      emitters.push([x,-.211,z,5.412,.219,.883]);
+    }
     for(const site of stairCorners){
       const {lights,clean,strips}=cornerLighting(site);
       function fixture(u,y,v,flux,tint,radius){

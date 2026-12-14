@@ -1,3 +1,5 @@
+import { canvas } from "./build.js";
+import { lockerEnamel } from "./pac-locker-art.js";
 import {poolDetail} from "./pac-pool.js";
 import {exerciseKits} from "./fitness-gear.js";
 import { Group } from "three";
@@ -15,13 +17,17 @@ export const pacMillwork = {
   z,
   file: "PAC-East",
   radius: 34,
-  minY: -0.66,
+  minY: -3.66,
   install(scene) {
-    scene.name = "PAC East · desk equipment";
+    scene.name = "PAC East · desks and changing rooms";
     scene.position.set(x, 0, z);
     scene.rotation.y = pacFrame.angle;
     scene.traverse((o) => {
       if (o.isMesh) {
+        if(o.material.name==="PAC cubby"){
+          o.material.map=canvas(1024,1024,lockerEnamel);
+          o.material.map.flipY=false;
+        }
         o.castShadow = o.material.emissiveIntensity < 1.1;
         o.receiveShadow = true;
       }
@@ -75,6 +81,17 @@ export function recreation(world, loader, cast, light) {
       ...item,
       install(scene) {
         const root = item.install(scene);
+        // Separate the floors at the solid lobby slab. Lower lockers
+        // and the upstairs tills share a download and a light volume.
+        if(item===pacMillwork){
+          const desk=root.getObjectByName("CampusRec");
+          const rooms=root.getObjectByName("PACLockers");
+          world.details.push((eye)=>{
+            if(!root.visible)return;
+            desk.visible=eye.y>-.86;
+            rooms.visible=eye.y<.518;
+          });
+        }
         light(root);
         return root;
       },

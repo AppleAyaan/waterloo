@@ -1,3 +1,4 @@
+import { atriumCut } from "./student-foyer-floor.js";
 import {
   northEdge,
   nestDeck,
@@ -11,6 +12,7 @@ import { stairTower } from "./student-tower.js";
 import { courtPoint } from "./pac.js";
 import * as T from "three";
 import { acousticTile } from "./acoustic";
+import { noticeboard } from "./student-displays";
 import { PI, textures as t } from "./build";
 import { rail, staircase } from "./staircase";
 import { pouredFloor } from "./student-lower-room.js";
@@ -23,12 +25,15 @@ import {
   lounge,
   flex,
   flock,
-  groundPlate,
+  mainPlate,
   westApproach,
   eye,
   marketStairs,
   foyerRamp,
+  foyerReturn,
+  lobbyRails,
   foyerStair,
+  sideExit,
   fromCourt,
   pacLevel,
   pacLink,
@@ -131,6 +136,199 @@ export function grade(b, l, r, n, s, first, last, material) {
     [0, 2, 1, 0, 3, 2],
   );
 }
+function ringLobby(b) {
+  const stone = 0x716e64,
+    chalk = 0xebe5d9,
+    oak = 0xa27c4e;
+  // Double-return 1504. Both flights and their turn use the same marks
+  // as studentLevel. The black screen separates ascending traffic from
+  // the low side without closing the view of the convenience store.
+  b.floor(rectangle(0.766, 14.044, 2.646, 17.398), foyerRamp.low, t.quartz);
+  for (const f of [foyerRamp, foyerReturn]) {
+    const l = f.at(0, 0)[0],
+      r = f.at(f.run, 0)[0],
+      n = f.at(0, 0)[1];
+    const a = f.surface(0),
+      d = f.surface(f.run);
+    const p = [
+      [l, n - 0.8385],
+      [r, n - 0.8385],
+      [r, n + 0.8385],
+      [l, n + 0.8385],
+    ];
+    b.face(
+      p.map(([x, z], i) => [x, i === 1 || i === 2 ? d : a, z]),
+      t.quartz,
+      p,
+      l < r ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3],
+    );
+    for (const v of [n - 0.779, n + 0.779]) {
+      railRun(b, [l, v], [r, v], a, d);
+      b.box(
+        (l + r) / 2,
+        (a + d) / 2 - 0.051,
+        v,
+        Math.hypot(d - a, r - l),
+        0.185,
+        0.071,
+        stone,
+        0,
+        0,
+        Math.atan((d - a) / (r - l)),
+      );
+    }
+  }
+  const mid = (mainLevel + flock) * 0.5,
+    drop = mainLevel - flock;
+  b.box(6.598, mid, 15.721, 7.904, drop + 0.12, 0.056, 0x59564e);
+  railRun(b, [8.634, 15.782], [10.55, 15.782], flock);
+  railRun(b, [10.55, 15.72], [10.55, 17.472], mainLevel);
+  b.box(10.55, mid, 16.596, 0.108, drop + 0.12, 1.758, stone);
+  b.box(9.591, mid, 15.721, 1.912, drop + 0.12, 0.104, stone);
+  b.box(0.752, 1.261, 15.72, 0.175, 4.734, 3.41, 0x817463);
+  b.box(5.559, 1.284, 13.985, 9.834, 4.796, 0.159, 0x916a42);
+  b.box(5.635, 2.684, 13.879, 9.769, 0.541, 0.101, 0x573f2d);
+  // Displays for people approaching from the Great Hall. The side wall
+  // at the stairhead carries the collection crate and flyers.
+  b.panel(
+    7.671,
+    1.641,
+    13.898,
+    3.24,
+    1.117,
+    PI,
+    (g, w, h) => noticeboard(g, w, h, 8, 8, "#625849"),
+    512,
+  );
+  b.sign(
+    4.983,
+    2.676,
+    13.815,
+    4.86,
+    0.267,
+    PI,
+    "←  FLOCK STOP       RING ROAD  ←",
+  );
+  b.box(6.113, 3.241, 15.749, 9.061, 0.181, 3.609, chalk);
+  b.box(12.967, 3.876, 18.432, 4.919, 0.146, 7.413, chalk);
+  b.box(10.601, 3.637, 15.8, 0.212, 0.621, 3.741, stone);
+  for (const u of [1.672, 4.442, 7.261, 9.653])
+    b.pole(u, 3.137, 15.651, 0.189, 0.029, 0xffffff, 0, 0, 0, t.lit);
+  b.floor(rectangle(8.634, 15.721, 10.55, 21.781), flock, t.quartz);
+  b.floor(rectangle(10.55, 19.532, 15.39, 25.96), flock, t.quartz);
+  b.floor(rectangle(10.91, 25.96, 15.433, 27.002), flock, t.path);
+  grade(b, 10.91, 15.433, 27.002, 30.196, entryY(27.002), 0, t.path);
+  for (const u of [10.897, 15.45])
+    b.box(u, mid + 0.031, 28.085, 0.143, drop + 0.16, 4.324, 0xa69883);
+  const { run, width, steps } = foyerStair;
+  for (let i = 0; i < steps; i++) {
+    const h = foyerStair.surface((run * i) / steps);
+    const [x, z] = foyerStair.at(((i + 0.5) * run) / steps, 0);
+    b.box(
+      x,
+      (h + flock) / 2 - 0.048,
+      z,
+      width,
+      h - flock + 0.096,
+      run / steps,
+      0x858076,
+    );
+    b.box(
+      x,
+      h + 0.004,
+      z + run / (2 * steps) - 0.028,
+      width,
+      0.011,
+      0.041,
+      0xd4cbbc,
+    );
+  }
+  for (const u of lobbyRails) {
+    railRun(b, [u, 17.472], [u, 19.532], mainLevel, flock);
+    b.box(u, mainLevel + 1.09, 17.391, 0.061, 0.056, 0.201, oak);
+    b.box(u, flock + 1.09, 19.641, 0.061, 0.056, 0.252, oak);
+    b.box(u, flock + 0.508, 19.532, 0.054, 1.065, 0.054, guard);
+  }
+  // The brick piers stand between 1501 and 1502. The short west return
+  // stops at the inside doors, leaving space to turn toward Flock Stop.
+  for (const [u, n] of [
+    [10.456, 21.781],
+    [15.489, 21.781],
+    [15.489, 12.825],
+  ]) {
+    const end = n < 18 ? 19.532 : 26.003;
+    b.box(u, 1.365, (n + end) / 2, 0.217, 5.05, end - n, 0x755446);
+    const z0 = u < 12 ? end : n,
+      z1 = u < 12 ? n : end;
+    const x = u + (u < 12 ? 0.121 : -0.121);
+    b.wall([x, z0], [x, z1], flock - 0.01, 4.957, t.brick);
+    if (n >= 18) b.box(u, 1.24, 23.925, 0.282, 4.628, 0.307, 0x776f62);
+  }
+  b.box(10.79, 1.341, 21.809, 0.493, 4.958, 0.21, 0x744d3e);
+  b.box(15.044, 1.341, 21.809, 0.722, 4.958, 0.21, 0x744d3e);
+  b.box(10.533, 1.34, 17.669, 0.316, 4.957, 0.423, 0x946b54, 0, 0, 0, t.brick);
+  b.walls.add([15.421, 12.826], [15.421, 17.619], 0.043);
+  b.box(15.49, 2.651, 20.657, 0.212, 2.462, 2.249, 0x7f5e48);
+  b.sign(
+    15.371,
+    1.711,
+    20.674,
+    1.724,
+    0.323,
+    -PI / 2,
+    "Tim Hortons",
+    "#ac2524",
+  );
+  // 1124 has its own door off the east walk. The level pad lets its leaf
+  // swing freely. The apron meets the existing path across the full width.
+  b.floor(rectangle(34.849, 19.038, 36.393, 21.625), flock, t.path);
+  const p = rectangle(36.393, 19.038, 40.723, 21.625);
+  b.face(
+    p.map(([x, z]) => [x, sideExit.surface(x - 36.393), z]),
+    t.path,
+    p,
+    [0, 2, 1, 0, 3, 2],
+  );
+  for (const sign of [-1, 1]) {
+    const edge = 20.3315 + sign * 1.362,
+      v = edge - sign * 0.173;
+    b.box(37.786, mid, edge, 5.889, drop + 0.138, 0.147, 0xb2a48b);
+    b.box(37.789, 0.122, edge, 5.896, 0.065, 0.183, 0x8d857b);
+    const start = flock + 0.971;
+    b.tube([35.041, start, v], [36.393, start, v], 0.055, guard);
+    b.tube([36.393, start, v], [40.723, 0.971, v], 0.055, guard);
+    for (const u of [35.082, 36.38, 37.892, 39.34, 40.67]) {
+      const h = sideExit.surface(u - 36.393) + 0.971;
+      b.box(u, h - 0.436, v, 0.039, 0.92, 0.044, guard);
+    }
+  }
+  b.panel(
+    15.364,
+    1.664,
+    16.809,
+    1.351,
+    1.121,
+    -PI / 2,
+    (g, w, h) => noticeboard(g, w, h, 4, 4),
+    296,
+  );
+  b.box(14.957, 0.401, 16.526, 0.728, 0.706, 0.867, 0x725537);
+  for (let j = 0; j < 4; j++)
+    b.box(14.953, 0.142 + j * 0.185, 16.527, 0.757, 0.149, 0.892, 0xa07d47);
+  b.sign(
+    14.568,
+    0.463,
+    16.526,
+    0.489,
+    0.315,
+    -PI / 2,
+    "FOOD SUPPORT",
+    "#e5bd55",
+    "#24262a",
+  );
+  b.walls.rect(14.953, 16.527, 0.759, 0.887, false);
+}
+
 export function courtAccess(b) {
   // The concrete retaining cheek in the Bike Centre photo is below the
   // west window bank. One approach from Ring Road serves two elevations.
@@ -184,7 +382,6 @@ export function courtAccess(b) {
     0.035,
     t.path,
   );
-  b.floor(rectangle(34.848, 18.829, 40.018, 21.776), 0.037, t.path);
   for (const [l, n, r, s] of [
     [-51.698, -0.955, -39.014, -0.836],
     [-39.06, 7.626, -26.651, 7.751],
@@ -251,48 +448,32 @@ export function courtAccess(b) {
   }
   for (const u of [-41.061, -39.282])
     b.box(u, flex + 0.019, 14.636, 0.614, 0.02, 0.575, guard);
+  // Small black and gold building blade on the brick divider between
+  // the double leaf and the single 0101 entrance.
+  b.box(-20.121, flex + 1.544, 22.861, 0.089, 0.457, 0.33, 0x27262a);
+  b.box(-20.171, flex + 1.731, 22.861, 0.016, 0.068, 0.313, 0xfcce39);
   b.sign(
-    -20.136,
-    flex + 2.007,
-    23.986,
-    0.476,
-    0.518,
+    -20.178,
+    flex + 1.522,
+    22.861,
+    0.309,
+    0.197,
     -PI / 2,
-    "BIKE",
+    "SLC",
     "#282827",
     "#fcda5c",
   );
-  // Short step and parallel ramp inside 1502. The entrance grade continues
-  // outside until it joins the sidewalk beside Ring Road.
-  b.floor(rectangle(10.55, 19.528, 15.405, 25.96), flock, t.quartz);
-  grade(b, 10.915, 15.435, 25.96, 30.196, entryY(25.96), 0, t.path);
-  for (const u of [10.897, 15.45])
-    b.box(u, -0.199, 28.085, 0.143, 0.752, 4.324, 0xa69883);
-  staircase(b, foyerStair);
-  solidRamp(b, foyerRamp, t.slateTile);
-  for (const u of [10.456, 15.489]) {
-    b.box(
-      u,
-      1.613,
-      u < 12 ? 19.107 : 21.823,
-      0.217,
-      4.554,
-      u < 12 ? 13.793 : 8.364,
-      0x946552,
-      0,
-      0,
-      0,
-      t.brick,
-    );
-    b.box(u, 1.499, 23.925, 0.282, 4.213, 0.307, 0x776f62);
-  }
+  b.box(-20.114, flex + 0.682, 22.849, 0.052, 1.371, 0.045, 0x94887c);
+  b.box(-20.161, flex + 0.946, 22.849, 0.078, 0.158, 0.119, 0x9e9b93);
+  b.pole(-20.211, flex + 0.941, 22.849, 0.084, 0.042, 0x485766, 0, 0, PI / 2);
+  ringLobby(b);
   for (const u of [11.013, 14.687]) {
-    b.box(u, 1.065, 21.798, 0.213, 3.32, 0.261, 0x664940);
+    b.box(u, 0.807, 21.798, 0.213, 3.836, 0.261, 0x664940);
   }
   // The outer transom belongs to the brick opening. The inner glass
   // ends at the lowered ceiling over the ramp beyond door 1502.
-  b.box(12.862, 2.067, 21.78, 3.77, 0.082, 0.153, guard);
-  b.wall([11.018, 21.78], [14.692, 21.78], 2.103, 1.269, t.insideGlass);
+  b.box(12.862, 1.583, 21.78, 3.77, 0.082, 0.153, guard);
+  b.wall([11.018, 21.78], [14.692, 21.78], 1.619, 1.753, t.insideGlass);
   b.box(12.862, 3.739, 21.78, 3.86, 0.754, 0.171, 0xe5e3da);
   b.box(
     12.841,
@@ -307,9 +488,20 @@ export function courtAccess(b) {
     0,
     t.broadloom,
   );
-  b.sign(12.827, 2.212, 21.628, 0.73, 0.224, PI, "EXIT", "#aa3021");
+  b.box(12.827, 3.55, 21.781, 0.603, 0.234, 0.253, 0x423e39);
+  for (const d of [-1, 1])
+    b.sign(
+      12.827,
+      3.55,
+      21.781 + d * 0.135,
+      0.569,
+      0.204,
+      d > 0 ? 0 : PI,
+      "EXIT",
+      "#aa3021",
+    );
   for (const v of [17.815, 20.628, 24.256])
-    b.pole(12.83, 3.778, v, 0.237, 0.048, 0xffffff, 0, 0, 0, t.lit);
+    b.pole(12.83, 3.784, v, 0.237, 0.048, 0xffffff, 0, 0, 0, t.lit);
 }
 function guards(b, walls, points, y, intervals) {
   const layer = floorWalls(walls.between(y - 0.461, y + 0.806), union);
@@ -498,8 +690,9 @@ function balconyRail(b, walls, loop, y, start, end) {
   ]);
 }
 export function marketplace(b, walls) {
-  b.floor(groundPlate, mainLevel, t.slateTile, [
+  b.floor(mainPlate, mainLevel, t.slateTile, [
     eye,
+    atriumCut.map((q) => union.local(...q)),
     // Cut through the atrium tiles at the foot of the PAC ramp. The
     // flat surface would otherwise shimmer through the shallow incline.
     [
@@ -508,14 +701,6 @@ export function marketplace(b, walls) {
       [52.732, -29.636],
       [44.881, -29.636],
     ].map((q) => union.local(...courtPoint(...q))),
-    [
-      [10.55, 12.026],
-      [12.542, 12.026],
-      [12.542, 18.18],
-      [15.392, 18.18],
-      [15.392, 25.94],
-      [10.55, 25.94],
-    ],
   ]);
   b.floor(westApproach, flex, pouredFloor());
   b.floor(secondDeck, balcony, t.broadloom, [

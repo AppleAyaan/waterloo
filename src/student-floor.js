@@ -1,3 +1,5 @@
+import { atriumLevel, atriumSteps, atriumRamp } from "./student-foyer-floor.js";
+import { studioDoors, studioName } from "./student-studio-floor.js";
 import {
   loungeLevel,
   northLevel,
@@ -52,7 +54,7 @@ export function onStudentBridge(x, z, y) {
 export const union = axes(-71.75, -105.36, -0.754);
 export const mainLevel = 0.052,
   flex = -3.468,
-  flock = -0.562,
+  flock = -1.058,
   lounge = loungeLevel,
   upperNorth = 5.534;
 const side = Math.PI / 2;
@@ -114,6 +116,7 @@ export const eventFronts = [
 ];
 export const studentDoors = [
   pacDoor,
+  ...studioDoors(mainLevel),
   // The paired study rooms share a folding divider. Their doors are
   // recessed between the side entrances to 2133 and 2136.
   {
@@ -329,8 +332,12 @@ export const studentDoors = [
     hinge: -1,
     swing: 1,
   },
-  { ...old(33.95, -14.825, side, 3.196), banks: 2, name: "Bomber patio" },
-  { ...old(34.85, 20.3315, side, 1.209), single: true, name: "1124" },
+  {
+    ...old(33.95, -14.825, side, 3.196, flock),
+    banks: 2,
+    name: "Bomber patio",
+  },
+  { ...old(34.85, 20.3315, side, 1.209, flock), single: true, name: "1124" },
   ...eventFronts.flatMap(({ v, d, width, left, right }) =>
     [left, right].map((u) =>
       old(u, v, d < 0 ? Math.PI : 0, width, mainLevel, true),
@@ -410,7 +417,7 @@ const northHalf = [
 ];
 // The slab turns inward at 1502 to leave room for the short ramp beside
 // Flock Stop. The old alcove at the other end lies below street level.
-export const groundPlate = [
+const westRim = [
   [-20, 19.294],
   [-26.779, 19.294],
   [-26.779, 10.01],
@@ -435,6 +442,8 @@ export const groundPlate = [
   l(-27.079, -106.573),
   [36.56, -26.639],
   [35.054, -25.089],
+];
+const eastRim = [
   [35.054, -23.192],
   [33.95, -23.192],
   [33.95, -10.954],
@@ -454,6 +463,8 @@ export const groundPlate = [
   [34.849, 28.435],
   [15.434, 28.435],
   [15.434, 25.96],
+];
+const foyerRim = [
   [10.926, 25.96],
   [10.926, 27.543],
   [4.04, 27.543],
@@ -464,7 +475,15 @@ export const groundPlate = [
   [-10.737, 28.171],
   [-20, 30.961],
 ];
-export const westApproach = lowerEnvelope;
+
+export const groundPlate = [...westRim, ...eastRim, ...foyerRim];
+// Beyond the 0501 vestibule the old 0101 workshop extends into the
+// splayed end bay. Its covered floor continues behind the service desk.
+const bikeRear = [
+  [-11.323, 28.174],
+  [-19.949, 30.76],
+];
+export const westApproach = [...lowerEnvelope.slice(0, -3), ...bikeRear];
 export const eye = atriumVoid;
 export const marketStairs = [
   atriumStair({
@@ -502,17 +521,86 @@ export const tower = [
   switchback(mainLevel, balcony),
   switchback(balcony, lounge),
 ];
+// The Ring Road stair and the ramp share both landings. On 01, 1504
+// folds west around a low screen, returning east beside the frontage
+// of 1101. The opening into the store is on the lower vestibule.
 export const foyerStair = flight(
-  [13.988, mainLevel, 18.182],
-  [13.988, flock, 19.532],
-  2.794,
-  4,
+  [12.97, mainLevel, 17.472],
+  [12.97, flock, 19.532],
+  4.84,
+  7,
 );
+const lowTurn =
+  mainLevel +
+  ((flock - mainLevel) * (10.55 - 2.646)) / (10.55 + 8.634 - 2 * 2.646);
 export const foyerRamp = flight(
-  [11.546, mainLevel, 12.026],
-  [11.546, flock, 19.532],
-  1.992,
+  [10.55, mainLevel, 14.8825],
+  [2.646, lowTurn, 14.8825],
+  1.677,
   12,
+);
+export const foyerReturn = flight(
+  [2.646, lowTurn, 16.5595],
+  [8.634, flock, 16.5595],
+  1.677,
+  10,
+);
+export const lobbyRails = [10.653, 12.151, 13.46, 15.286];
+// The Bomber lounge and Tim Hortons share the low level of the entrance,
+// not the floor of the Great Hall. 1528 and 1534 descend from the same
+// spine, on either side of the washroom block. The lift remains to the south.
+export const loungeSteps = [-11.822, 7.892].map((v) =>
+  flight([14.978, mainLevel, v], [17.244, flock, v], 2.012, 7),
+);
+export const mainPlate = [
+  ...westRim,
+  eastRim[0],
+  [14.978, -23.192],
+  [14.978, 12.836],
+  [15.39, 12.836],
+  [15.39, 17.472],
+  [10.55, 17.472],
+  [10.55, 14.044],
+  [0.766, 14.044],
+  [0.766, 17.398],
+  [-0.843, 17.398],
+  [-0.843, 25.632],
+  [8.634, 25.632],
+  [8.634, 21.781],
+  [10.55, 21.781],
+  [10.55, 25.96],
+  ...foyerRim,
+];
+export const eastPlate = [
+  ...eastRim,
+  [15.39, 25.96],
+  [15.39, 12.836],
+  [14.978, 12.836],
+  [14.978, -23.192],
+];
+// Patio pavers meet every return of the lounge wall. Tracing the inside of
+// the fence separately keeps the east gate and grade in campus coordinates.
+const gate = [
+  [-26.739, -99.706],
+  [-26.194, -74.093],
+];
+export const patio = [
+  ...eastRim.slice(0, 14).map((p) => union.point(...p)), // through stair 1532
+  [gate[1][0], gate[1][1]],
+  gate[0],
+  union.point(35.054, -25.089),
+];
+export const patioSteps = flight(
+  [-28.733, flock, -93.765],
+  [-26.626, 0, -93.765],
+  4.832,
+  7,
+);
+export const sideExit = flight(
+  [36.393, flock, 20.3315],
+  [40.723, 0, 20.3315],
+  2.587,
+  8,
 );
 export const wingSteps = flight(
   [-23.873, balcony, -158.328],
@@ -549,13 +637,22 @@ export const cuts = [
   [
     ...dock.slice(0, 6),
     ...lowerExcavation.slice(1),
-    [14.937, -15.786],
-    [9.17, -15.786],
-    [9.17, 11.771],
-    [15.433, 11.771],
+    [14.937, -23.192],
+    [35.054, -25.089],
+    ...gate.map((p) => union.local(...p)),
+    ...eastRim.slice(13, 16),
+    [34.849, 19.038],
+    [40.723, 19.038],
+    [40.723, 21.625],
+    [34.849, 21.625],
+    [34.849, 28.435],
+    [15.433, 28.435],
     [15.433, 30.196],
     [10.91, 30.196],
     [10.91, 25.688],
+    [-11.323, 25.688],
+    ...bikeRear,
+    [-19.949, 25.688],
     ...dock.slice(7),
   ].map((p) => union.point(...p)),
 ];
@@ -563,7 +660,7 @@ export function driveway(v) {
   return flex * Math.max(0, Math.min(1, (38.478 - v) / 12.79));
 }
 export function entryY(v) {
-  return flock * Math.max(0, Math.min(1, (30.196 - v) / 4.236));
+  return flock * Math.max(0, Math.min(1, (30.196 - v) / 3.194));
 }
 export function studentLevel(x, z, y) {
   if (x < -141 || x > 39 || z < -236.7 || z > -59) return;
@@ -582,11 +679,44 @@ export function studentLevel(x, z, y) {
     if (v < 7.653 && u > -44.231) return fromCourt.surface(u + 44.231);
     return driveway(v);
   }
-  if (u >= 10.54 && u <= 15.438 && v >= 12.026 && v <= 30.196) {
-    if (v >= 25.96) return entryY(v);
-    if (v >= 19.532) return flock;
-    if (u < 12.568) return foyerRamp.surface(v - 12.026);
-    return foyerStair.surface(v - 18.182);
+  if (y > -1.73 && y < 2.274 && u > 14.977 && v >= -26.65 && v <= 28.435) {
+    if (
+      x >= -52.8 &&
+      x <= -26.19 &&
+      z >= -99.76 &&
+      z <= -73.81 &&
+      onPlan(x, z, patio)
+    )
+      return (
+        patioSteps.tread(x, z) ??
+        (x > -26.626 && z >= -96.181 && z <= -91.349 ? 0 : flock)
+      );
+    if (u >= 34.849 && u <= 40.723 && v >= 19.038 && v <= 21.625)
+      return sideExit.surface(u - 36.393);
+    if (v >= -23.192 && onPlan(u, v, eastPlate)) {
+      for (const f of loungeSteps) {
+        const h = f.tread(u, v);
+        if (h !== undefined) return h;
+      }
+      return flock;
+    }
+  }
+  if (y > -1.73 && y < 2.274 && v >= 14.044 && v <= 30.196) {
+    if (u >= 10.55 && u <= 15.434) {
+      if (v >= 25.96) return entryY(v);
+      if (v >= 17.472) return foyerStair.surface(v - 17.472);
+    }
+    if (u >= 0.766 && u < 10.55 && v <= 17.398)
+      return v < 15.721
+        ? foyerRamp.surface(10.55 - u)
+        : foyerReturn.surface(u - 2.646);
+    if (
+      u >= -0.843 &&
+      u < 10.55 &&
+      v > 17.398 &&
+      v <= (u <= 8.634 ? 25.632 : 21.781)
+    )
+      return flock;
   }
   if (u >= -10.28 && u <= -0.27 && v >= -34.9 && v <= -31.92) {
     for (const r of marketStairs) {
@@ -602,7 +732,7 @@ export function studentLevel(x, z, y) {
   if (y < -1.73 && onPlan(u, v, westApproach)) return flex;
   if (!onPlan(u, v, groundPlate)) return;
   if (y < -1.73) return flex;
-  if (y < 2.274) return mainLevel;
+  if (y < 2.274) return atriumLevel(x, z);
   if (y > 6.96) return lounge;
   if (z <= -158.328 && x >= -26.005) {
     if (x > -21.574 && z >= -174.086) return wingRamp.surface(-z - 158.328);
@@ -630,6 +760,10 @@ export function studentLocation(x, z, y) {
   if (!onPlan(u, v, groundPlate)) return "";
   if (u >= -10.28 && u <= -0.27 && v >= -34.9 && v <= -31.92)
     return "SLC · Marketplace stairs";
+  if (y < -1.73 && v > 22.708 && u < -11.323 && (v > 23.321 || u < -14.947))
+    return "SLC 0101 · Bike Centre";
+  if (y < -1.73 && v > -10.641 && v < -0.054 && u < -11.001 && u > -16.55)
+    return "SLC 0106 · WUSA Thrift";
   if (y < -1.33) return v < -25 ? "SLC · Lower Atrium" : "SLC · Lower level";
   if (y > 7.26) {
     if (x > -34.841 && x < -26.89 && z >= -153.294 && z <= -148.514)
@@ -641,10 +775,25 @@ export function studentLocation(x, z, y) {
     return "SLC 2 · Study rooms";
   if (y > 3.26 && u < -12.365 && v > -50.39 && v < -44.84)
     return "SLC 2139 · Clubs Community Centre";
-  if (y > 3.26) return z < -163 ? "SLC · Black & Gold" : "SLC · Second floor";
-  if (z < -158) return "SLC · PAC expansion";
+  if (y > 3.26) {
+    if (z < -180.23) return "SLC 2 · PAC gallery";
+    if (z < -161.49 && x < -28.687 + (z + 161.592) * 0.117)
+      return "SLC 2144 · Black & Gold";
+    if (z < -174.1) return "SLC 2147 · Lounge";
+    return "SLC · Second floor";
+  }
+  if (z < -158) return studioName(x, z) || "SLC · PAC expansion";
+  if (u >= -0.843 && u <= 8.634 && v >= 17.398 && v <= 25.632)
+    return "SLC 1101 · Flock Stop";
+  if (u >= 0.766 && u < 10.55 && v >= 14.044 && v < 17.398)
+    return "SLC 1504 · Ramp";
+  if (u >= 8.634 && u < 15.435 && v >= 17.398)
+    return "SLC 1502 · Ring Road entrance";
+  if (u > 15.4 && v > 12.44) return "SLC 1124 · Tim Hortons";
+  if (u > -15.76 && u < -10.734 && v > 4.883 && v < 13.121)
+    return "SLC 1112 · Turnkey Desk";
   if (v < -30) return "SLC · Brubakers";
-  if (u > 15.12 && v < 6.992 && v > -24) return "SLC · The Bomber";
+  if (u > 14.978 && v < 10.55 && v >= -23.192) return "SLC 1123 · The Bomber";
   if (v < -14.59 && Math.abs(u) < 10.562 && v > -24.92)
     return "SLC · Multipurpose Room";
   return "Student Life Centre · Great Hall";
@@ -704,22 +853,28 @@ export function perimeter(w) {
   }
 
   rim(
-    w.between(-0.911, 1.86),
+    w.between(-1.41, 1.86),
     groundPlate.map((p) => union.point(...p)),
-    [...studentDoors.filter((d) => !d.internal && d.y > -1), eastOpening],
+    [...studentDoors.filter((d) => !d.internal && d.y > -1.73), eastOpening],
   );
   rim(
     w.between(-4.01, -1.824),
     westApproach.map((p) => union.point(...p)),
-    studentDoors.filter((d) => !d.internal && d.y < -1),
+    studentDoors.filter((d) => !d.internal && d.y < -1.73),
   );
   for (const f of marketStairs) f.sides(w, union);
   stairCore(floorWalls(w.between(-0.618, 9.012), union));
-  for (const f of [foyerRamp, foyerStair, fromCourt]) {
+  for (const f of [
+    foyerRamp,
+    foyerReturn,
+    foyerStair,
+    fromCourt,
+    ...loungeSteps,
+  ]) {
     const mapped = { ...f, at: (u, v) => union.point(...f.at(u, v)) };
     stairEdges(w, mapped);
   }
-  for (const f of [wingSteps, wingRamp, ...northFlights]) stairEdges(w, f);
+  for (const f of [atriumSteps, atriumRamp, wingSteps, wingRamp, ...northFlights]) stairEdges(w, f);
   const land = floorWalls(w.between(-4, 1.72), union);
   land.add([-19.95, 19.294], [-39.015, 19.294]);
   land.add([-37.654, 25.688], [-19.94, 25.688]);
@@ -729,7 +884,7 @@ export function perimeter(w) {
   land.add([-51.691, -0.882], [-39.015, -0.882]);
   land.add([-39.015, 7.653], [-26.668, 7.653]);
   land.add([-26.668, 7.653], [-26.668, 19.294]);
-  const g = floorWalls(w.between(-0.81, 1.649), union);
+  const g = floorWalls(w.between(-1.41, 1.649), union);
   for (const sign of [-1, 1]) {
     const v = 2.993 + sign * 1.612;
     g.add([-25.648, v], [-23.522, v]);
@@ -737,14 +892,22 @@ export function perimeter(w) {
   }
   g.add([10.91, 25.96], [10.91, 30.196]);
   g.add([15.43, 25.96], [15.43, 30.196]);
-  g.add([10.55, 12.025], [10.55, 25.97]);
-  g.add([15.389, 17.619], [15.389, 25.97]);
+  g.add([10.55, 21.781], [10.55, 25.97]);
+  g.add([10.55, 15.721], [10.55, 17.472]);
+  g.add([0.766, 14.044], [0.766, 17.398]);
+  g.add([0.766, 14.044], [2.646, 14.044]);
+  g.add([8.634, 15.721], [10.55, 15.721]);
+  for (const x of lobbyRails) g.add([x, 17.274], [x, 19.649], 0.032, false);
+  g.add([15.389, 17.619], [15.389, 19.532]);
+  g.add([15.389, 21.781], [15.389, 25.97]);
+  for (const v of [19.038, 21.625]) g.add([34.849, v], [40.723, v]);
   for (const u of [11.009, 14.699])
     g.add([u, 21.781], [u < 12 ? 10.55 : 15.389, 21.781]);
   const b = floorWalls(w.between(-4, -1.788), union);
   b.add([-19.95, 22.708], [-14.947, 22.708]);
   b.add([-19.95, 20.498], [-14.947, 20.498]);
-  b.add([-14.947, 22.708], [-14.947, 24.716]);
+  b.add([-14.947, 22.708], [-14.947, 23.321]);
+  b.add([-14.947, 23.321], [-11.323, 23.321]);
   b.add([-14.947, 20.498], [-14.947, 19.31]);
 }
 export function spanWalls(walls) {
