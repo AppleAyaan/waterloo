@@ -4,6 +4,7 @@ import { finishResurrection } from "./resurrection-finish.js";
 import { lesterPanel } from "./lester-panels.js";
 import { stjFinish } from "./stj-finish.js";
 import { finishCif } from "./cif-finish.js";
+import { finishOpt } from "./opt-finish.js";
 import { finishBrh } from "./brh-finish.js";
 import { clinicFinish } from "./hs-finish.js";
 import { facilitiesFinish } from "./facilities-finish.js";
@@ -913,6 +914,7 @@ export async function loadModels(
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
         if (name.startsWith("Mall • ")) finishUptown(o, name, textures);
         if (name.startsWith("CIF • ")) finishCif(o, name, textures);
+        if (name.startsWith("OPT • ")) finishOpt(o, name, textures);
         if (name.startsWith("BRH • ")) finishBrh(o, name, textures);
         if (
           code === "Plaza" ||
@@ -937,6 +939,7 @@ export async function loadModels(
           "Hagey • clear partition",
           "Hagey • Arts curtain",
           "Hagey • CPA glass",
+          "OPT • frit",
           "Blue stair laminate",
           "Atrium laminate",
           "Viridian insulating units",

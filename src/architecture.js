@@ -1,5 +1,6 @@
 import { columbiaSite, columbiaTrees } from "./columbia-courts.js";
 import { icefield } from "./cif.js";
+import { optWalls } from "./opt-floor.js";
 import { brhWalls } from "./brh-floor.js";
 import { eastCampusTwo } from "./ec2.js";
 import { eastCampusFour } from "./ec4.js";
@@ -309,6 +310,11 @@ export function architecture(b, data) {
     if (!p.length || code === "DC-S" || serviceOutlines[code]) continue;
     if (name === "Resurrection College" || (!code && privateHouse(p))) continue;
     if (code === "REN") continue;
+    if (code === "OPT") {
+      optWalls(b.walls);
+      continue;
+    }
+    if (name === "Bright Starts Co-operative Early Learning Centre") continue;
     if (code === "CIF") {
       icefield(b);
       continue;

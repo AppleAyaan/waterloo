@@ -3,6 +3,7 @@ import { towerFrame, towerFloor, towerDoors } from "./uwp-floor.js";
 import { revFrame } from "./village-floor.js";
 import { square, willis } from "./ion-uptown.js";
 import { entrance as cifEntrance } from "./cif-floor.js";
+import { optEntrance } from "./opt-floor.js";
 import { museumDoors } from "./brh-floor.js";
 import { farmhouse } from "./brh-site.js";
 import { ec4Frame, ec4Levels } from "./ec4-frame.js";
@@ -142,6 +143,7 @@ export const places = [
   ["WPL", "Waterloo Public Library", 1179.31355, 1193.45642, 1.694156, "Main Library · 35 Albert Street"],
   ["WPS", "Waterloo Public Square", 1211.753, 1485.805, 1.094],
   ["WTS", "Waterloo Town Square", 1186.197, 1483.327, 1.302796, "Waterloo Town Square · 75 King Street South"],
+  ["OPT", "School of Optometry & Vision Science", ...optEntrance, "WEI · Reception"],
   ["BRH", "Brubacher House Museum", museumDoors[0].x, museumDoors[0].z, museumDoors[0].angle, "Brubacher House · Kitchen"],
   ["EC5", "East Campus 5", 451.8819, -310.5088, -0.8422, "EC5 · Terminal entrance"],
   [
@@ -214,6 +216,8 @@ byId.WTS.walkIn = [1183.274, 1482.527];
 byId.WTS.walkHeight = 1.456;
 byId.CIF.walkIn = [-89.45, -599.055];
 byId.CIF.walkHeight = 4.8;
+byId.OPT.walkIn = [optEntrance[0], optEntrance[1] - 1.83];
+byId.OPT.walkHeight = 0.26;
 byId.BRH.walkIn = farmhouse.point(-1.713, -3.517);
 byId.BRH.walkHeight = museumDoors[0].y;
 byId.E3.walkIn = [299.995, 39.841];
@@ -494,6 +498,7 @@ export function arrival(place, exit = false) {
       C2: [5.647, 0.14, Math.PI],
       FED: [21.089, -0.129],
       CIF: [11.233, -0.088],
+      OPT: [12.336, -0.118],
       BRH: [10.713, -0.15, museumDoors[0].angle + 0.123],
       HS: [6.9, -0.128],
       AHS: [19.1, -0.192],

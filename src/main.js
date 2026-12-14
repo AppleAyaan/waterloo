@@ -1,5 +1,6 @@
 import { cifLocation, cifCeiling, cifCameraFloor, inCif } from "./cif-floor.js";
 import { uwpCourtRoom } from "./uwp-court-floor.js";
+import { optLocation, optCeiling, optCameraFloor } from "./opt-floor.js";
 import { brhLocation, brhCeiling } from "./brh-floor.js";
 import { ec1Location } from "./ec1-floor.js";
 import { ec2Location } from "./ec2-floor.js";
@@ -1221,6 +1222,7 @@ function view(dt, now) {
         libraryLocation(p.x, p.z, p.y) ||
         pacLocation(p.x, p.z, p.y) ||
         inCif(p.x, p.z) ||
+        optLocation(p.x, p.z, p.y) ||
         brhLocation(p.x, p.z, p.y) ||
         studentLocation(p.x, p.z, p.y) ||
         upperLabel(p.x, p.z, p.y) ||
@@ -1319,11 +1321,12 @@ function view(dt, now) {
     const stands = arenaHeight(cam.x, cam.z, p.y);
     if (stands > courtLevel + 0.03 && p.y >= courtLevel - 0.21)
       cam.y = Math.max(cam.y, stands + 1.198);
-    const field = cifCameraFloor(cam, p);
+    const field = cifCameraFloor(cam, p) ?? optCameraFloor(cam.x, cam.z);
     if (field !== undefined) cam.y = Math.max(cam.y, field);
     const roof =
       pacCeiling(cam.x, cam.z, p.y) ??
       cifCeiling(cam.x, cam.z) ??
+      optCeiling(cam.x, cam.z, p.y) ??
       brhCeiling(cam.x, cam.z, p.y);
     if (roof !== undefined)
       camera.position.y = Math.min(camera.position.y, roof);
@@ -1519,6 +1522,7 @@ function hud() {
     libraryLocation(p.x, p.z, p.y) ||
     pacLocation(p.x, p.z, p.y) ||
     cifLocation(p.x, p.z) ||
+    optLocation(p.x, p.z, p.y) ||
     brhLocation(p.x, p.z, p.y) ||
     studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||

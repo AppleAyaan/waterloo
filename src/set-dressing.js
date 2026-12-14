@@ -12,6 +12,7 @@ import { townBays as southVillageBays, townShrubs as southShrubs } from "./clvs-
 import { lakeBays, lakeShrubs } from "./clv-grounds.js";
 import { renisonBays, renisonShrubs } from "./ren-grounds.js";
 import { stjBays, stjCycles, stjShrubs } from "./stj-bays.js";
+import { optBays } from "./opt-parking.js";
 import { cifBays } from "./cif-parking.js";
 import { clinicCycles, clinicShrubs } from "./hs-site.js";
 import { ec5Planting } from "./ec5-court.js";
@@ -553,7 +554,7 @@ export function dress(world, models) {
     erbBays(), stjBays(), cifBays(), hubBays(),
     oldPostBays(), lakeBays(), societyBays(), albertBays(),
     williamBays(), carolineBays(), southVillageBays(), civicBays(),
-    crossingBays(), lionsBays(), bataviaBays(),
+    crossingBays(), lionsBays(), bataviaBays(), optBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
