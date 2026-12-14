@@ -1,21 +1,28 @@
 import { textures as t } from "./build.js";
 import { planWalls } from "./plan-walk.js";
-import { residencePlaques } from "./south-courts.js";
-import { layers, plaques } from "./uwp-towers-walls.js";
+import { towerFrame } from "./uwp-floor.js";
+import { layers } from "./uwp-towers-walls.js";
 
 export function towerApproaches(b, p) {
-  planWalls(b.walls, layers);
-  residencePlaques(b, plaques);
-  // Paired front walks meet the loop and pass behind the parking aisle.
-  const walk = (points, width, y = 0.038) => p.stripe(points, width, t.path, y);
+  const { point } = towerFrame;
+  planWalls(b.walls, layers, point);
+  const walk = (points, width, y = 0.038) =>
+    p.stripe(
+      points.map(([u, v]) => point(u, v)),
+      width,
+      t.path,
+      y,
+    );
+
+  // Match the feet of the three concrete ramps. The Beck asphalt walk
+  // ends at the edge of the parking aisle beside the curved tree island.
   // prettier-ignore
   {
-    walk([[583.91,315.46],[585.51,322.06],[588.34,333.82]],3.15);
-    walk([[588.06,332.46],[605.97,328.67],[619.11,331.44],[620.2,336.45]],2.35,.046);
-    walk([[600.03,312.71],[605.97,328.67]],2.311);
-    walk([[662.32,372.62],[663.29,377.27],[662.71,380.03]],3.12);
-    walk([[614.29,361.77],[621.97,362.17],[629.25,364.41],[641.37,361.48],[645.94,378.65]],2.38);
-    walk([[621.84,360.96],[622.49,364.12]],2.96,.046);
-    walk([[641.37,361.48],[639.82,353.69],[640.09,347.55],[646.57,345.64]],2.25,.031);
+    walk([[-.579,-31.35],[-.387,-24.558],[-.101,-21.58]],2.874);
+    walk([[14.227,-14.317],[18.249,-13.835],[30.524,-8.391],[30.546,-7.797]],2.35,.046);
+    walk([[15.756,-30.684],[18.249,-13.835]],2.311);
+    walk([[19.498,20.272],[27.031,23.46],[33.581,25.967],[46.045,25.624],[46.947,43.922]],2.38);
+    walk([[46.045,25.624],[46.045,21.1]],2.25,.031);
+    walk([[45.49,14.822],[47.692,11.733],[54.429,11.213]],2.25,.031);
   }
 }

@@ -3,6 +3,7 @@ import { platformHeight } from "../src/ion-uptown.js";
 import { streetHeight } from "../src/ion-uptown-city.js";
 import { levels, station } from "../src/engineering-axes.js";
 import { kingGrade } from "../src/king-floor.js";
+import { towerLevel } from "../src/uwp-floor.js";
 import { villageGrade } from "../src/village-grade.js";
 import { groundPlan } from "../src/footprints.js";
 import { cityExtent } from "../src/city-extent.js";
@@ -266,6 +267,11 @@ test("all doors, spawns and exits are in the walkable region", () => {
       }
       if (place.id === "KPK" || place.id === "OSC") {
         assert.ok(Number.isFinite(kingGrade(x, z)), place.id);
+        continue;
+      }
+      if (place.id === "EH" || place.id === "BH") {
+        assert.ok(Number.isFinite(towerLevel(x, z)), place.id);
+        assert.equal(towerLevel(...place.walkIn), place.walkHeight, place.id);
         continue;
       }
       if (place.id === "REV" || place.id === "V1") {

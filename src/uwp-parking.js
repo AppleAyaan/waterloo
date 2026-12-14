@@ -171,7 +171,7 @@ export function courtBays() {
     add("westBank",[[0,grey],[1,pearl],[7,pearl,1]]);
     add("eastBank",[[1,silver],[21,pearl]]);
     add("southBeck",[[1,pearl],[4,silver],[5,black],[7,navy],[10,grey,1]]);
-    add("northBeck",[[1,pearl],[2,black],[3,navy,1]]);
+    add("northBeck",[[0,pearl],[2,black],[3,navy,1]]);
     add("door",[[13,black],[19,pearl]]);
     add("eastCurb",[[10,silver]]);
     add("commonsNorth",[[2,grey],[3,black],[5,pearl],[8,pearl]]);
