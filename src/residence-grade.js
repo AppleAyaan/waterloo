@@ -129,7 +129,11 @@ for (const [z, x1, x2, y1, y2] of [
 // Keep the raised bank behind the shop back walls. At the south end it
 // rises again under the stepped planters, just beyond the projecting bay.
 for (const row of residenceStations) {
-  if (row.z >= -30.338 && row.z <= 6.61) row.points[3] = [634.666, 5.074];
+  if (row.z >= -30.338 && row.z <= 6.61) {
+    row.points[3] = [634.666, 5.074];
+    // The ramp in the garage reaches deck height behind the service doors.
+    row.points[4][0] = 644.76;
+  }
 }
 export function residenceGrade(x, z) {
   const upper = z > 17.621;

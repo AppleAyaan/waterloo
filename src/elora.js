@@ -3,6 +3,7 @@ import { textures as tx } from "./build";
 import { elora, eloraPiers, eloraRegisters, eloraWalls, flowerBeds } from "./elora-floor.js";
 import { eloraFloor } from "./phillip-grade.js";
 import { shopPanels, pen } from "./shop-panel.js";
+import { firePlate } from "./residence-signs.js";
 import { drape } from "./paving.js";
 
 // Wordmarks sit on the transoms. The two larger signs stand above the
@@ -84,6 +85,10 @@ export function eloraHouse(b) {
   eloraWalls(b.walls);
   eloraCourt(b);
   const sign=shopPanels(b,elora,eloraRegisters,eloraFloor);
+  sign(52.263,4.258,-20.928,.538,.538,Math.PI,128,128,g=>firePlate(g,250),128);
+  sign(46.443,7.307,-23.838,5.65,.525,Math.PI,970,90,crown);
+  sign(46.443,5.786,-22.732,1.56,.281,Math.PI,238,50,g=>
+    lettering(g,"2 5 0",119,26,202,"bold 44px Arial","#efebe4"),192);
   sign(47.343,8.804,2.706,10.972,1.013,0,970,90,crown,768);
   sign(61.043,8.704,2.738,8.93,.842,0,880,83,g=>
     lettering(g,"250  P H I L L I P",437,46,862,"bold 84px Arial","#ced3d3",5));
