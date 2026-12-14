@@ -16,6 +16,7 @@ import { nrbSeatNear } from "./nrb-floor.js";
 import { gradSeatNear } from "./grad-floor.js";
 import { lectureSeatNear } from "./lecture-floor.js";
 import { hageySeatNear } from "./hagey-floor.js";
+import { ec5SeatNear } from "./ec5-floor.js";
 import { cphSeatNear } from "./cph-floor.js";
 import { dweSeatNear } from "./dwe-floor.js";
 import { tcSeatNear } from "./tatham-floor.js";
@@ -65,6 +66,7 @@ export function seatNear(p) {
     gradSeatNear(p.x, p.z, p.y) ??
     lectureSeatNear(p.x, p.z, p.y) ??
     hageySeatNear(p.x, p.z, p.y) ??
+    ec5SeatNear(p.x, p.z, p.y) ??
     cphSeatNear(p.x, p.z, p.y) ??
     dweSeatNear(p.x, p.z, p.y) ??
     ev3SeatNear(p.x, p.z, p.y) ??

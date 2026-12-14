@@ -72,6 +72,7 @@ import { libraryCamera } from "./davis-view.js";
 import { southLocation } from "./h-grade.js";
 import { installSeagram } from "./seagram.js";
 import { installHGates } from "./h-gates.js";
+import { installEc5Lift } from "./ec5-lift.js";
 import { installSouthLift, installTathamLift, installWrightLift, installPollockLift, installHageyLift, installNrbLift, installLectureLift } from "./sch-lift.js";
 import { installDavisLift } from "./davis-lift.js";
 import { inDavis, davisLocation } from "./davis-floor";
@@ -133,6 +134,7 @@ let network,
   hageyLift,
   lectureLift,
   nrbLift,
+  ec5Lift,
   pollockLift,
   coffee,
   studentHall,
@@ -232,6 +234,7 @@ function sound() {
 }
 function movingLift() {
   if (nrbLift?.moving) return nrbLift;
+  if (ec5Lift?.moving) return ec5Lift;
   if (lectureLift?.moving) return lectureLift;
   if (hageyLift?.moving) return hageyLift;
   if (pollockLift?.moving) return pollockLift;
@@ -637,8 +640,8 @@ function proximity() {
     // The lift owns the transition until the passenger clears the threshold.
   } else if (!interior && davisLift?.at(p)) {
     offer("Elevator to " + davisLift.at(p), () => davisLift.call(p, tone));
-  } else if (!interior && (southLift?.at(p) || tathamLift?.at(p) || wrightLift?.at(p) || pollockLift?.at(p) || nrbLift?.at(p) || lectureLift?.at(p) || hageyLift?.at(p) || libraryHall?.lift.at(p))) {
-    const lift = southLift.at(p) ? southLift : tathamLift.at(p) ? tathamLift : wrightLift.at(p) ? wrightLift : pollockLift.at(p) ? pollockLift : nrbLift.at(p) ? nrbLift : lectureLift.at(p) ? lectureLift : hageyLift.at(p) ? hageyLift : libraryHall.lift;
+  } else if (!interior && (southLift?.at(p) || tathamLift?.at(p) || wrightLift?.at(p) || pollockLift?.at(p) || nrbLift?.at(p) || ec5Lift?.at(p) || lectureLift?.at(p) || hageyLift?.at(p) || libraryHall?.lift.at(p))) {
+    const lift = southLift.at(p) ? southLift : tathamLift.at(p) ? tathamLift : wrightLift.at(p) ? wrightLift : pollockLift.at(p) ? pollockLift : nrbLift.at(p) ? nrbLift : ec5Lift.at(p) ? ec5Lift : lectureLift.at(p) ? lectureLift : hageyLift.at(p) ? hageyLift : libraryHall.lift;
     offer("Use elevator", () => lift.call(p, open, button, close, tone));
   } else if (p.board) {
     if (p.state !== "mount" && p.state !== "dismount")
@@ -1783,6 +1786,7 @@ async function init() {
   hageyLift = installHageyLift(world);
   lectureLift = installLectureLift(world);
   nrbLift = installNrbLift(world);
+  ec5Lift = installEc5Lift(world);
   pollockLift = installPollockLift(world);
   world.hGates = installHGates(world);
   world.seagram = installSeagram(world);

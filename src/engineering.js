@@ -4,6 +4,7 @@ import { marketSurface } from "./market-floor.js";
 import { courtSurface } from "./court-floor.js";
 import { couttsLocation } from "./coutts-floor.js";
 import { bridgeLevel } from "./university-bridge.js";
+import { ec5Location } from "./ec5-floor.js";
 import { cphLocation } from "./cph-floor.js";
 import { e2Location } from "./e2-floor.js";
 import { e3Location } from "./e3-floor.js";
@@ -141,6 +142,7 @@ function westWalk(x, z, rest) {
 export function engineeringLocation(x, z, h) {
   return (
     e3Location(x, z, h) ||
+    ec5Location(x, z, h) ||
     cphLocation(x, z, h) ||
     e2Location(x, z, h) ||
     couttsLocation(x, z, h) ||

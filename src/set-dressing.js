@@ -1,3 +1,4 @@
+import { ec5Planting } from "./ec5-court.js";
 import { foodCourtBays } from "./campus-court-lot";
 import { plazaBays, plazaShrubs } from "./plaza-lot.js";
 import { lesterCars, cornerCars } from "./lester-parallel.js";
@@ -530,7 +531,9 @@ export function dress(world, models) {
   southPlanting(world, models[3], placeCopies);
   driveBrush(world, models[3], placeCopies);
   placeCopies(world, models[3], marketFoliage(), 1.487);
-  placeCopies(world, clippedHazel(models[3]), plazaShrubs(), 1.61);
+  const hazel = clippedHazel(models[3]);
+  placeCopies(world, hazel, plazaShrubs(), 1.61);
+  placeCopies(world, hazel, ec5Planting(), 1.45);
 
   // Low clipped hedge against the stones. Its roots follow the slope
   // under the bike terrace, so the two ends sit at different heights.

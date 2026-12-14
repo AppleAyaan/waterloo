@@ -123,6 +123,11 @@ const pavilionCuts = cutPlanes([
   [...phoOutline.slice(0, 5), ...phoOutline.slice(7, -1)],
   phoOutline.slice(4, 8),
 ]);
+// The stage of EC5 1111 is below the lobby. Limit the lawn cut to
+// inside the theatre walls, with the stair to 1813 beside the screen.
+const theatreCuts = cutPlanes([
+  [[451.97, -327.36], [466.692, -327.36], [466.692, -318.014], [451.97, -318.014]],
+]);
 // G2N shares the taxi entrance level, beneath the grade of the lane. The
 // setback at the northeast corner leaves the sidewalk beside 1160 intact.
 const g2nCuts = cutPlanes([
@@ -189,8 +194,10 @@ export function gradeFace(b, p, material, uv, index, terrain = false) {
     p.some(([x]) => x >= 387) && p.some(([x]) => x <= 415) &&
     p.some(([, , z]) => z >= 40) && p.some(([, , z]) => z <= 72);
   const lobby=p.some(([x])=>x>824)&&p.some(([x])=>x<837)&&p.some(([, ,z])=>z>4)&&p.some(([, ,z])=>z<103);
-  if (!crossesLabs && !crossesPavilion && !lobby) return b.face(p, material, uv, index);
-  const cuts = lobby ? lobbyCuts : crossesLabs && crossesPavilion
+  const theatre = terrain && p.some(([x]) => x > 451.97) && p.some(([x]) => x < 466.692) &&
+    p.some(([, , z]) => z > -327.36) && p.some(([, , z]) => z < -318.014);
+  if (!crossesLabs && !crossesPavilion && !lobby && !theatre) return b.face(p, material, uv, index);
+  const cuts = theatre ? theatreCuts : lobby ? lobbyCuts : crossesLabs && crossesPavilion
     ? [...g2nCuts, ...pavilionCuts]
     : crossesLabs ? g2nCuts : pavilionCuts;
   for (let i = 0; i < index.length; i += 3) {

@@ -109,7 +109,7 @@ export const places = [
   ["AL", "Arts Lecture Hall", 51.937, 273.187, Math.PI, "AL · Main doors"],
   ["HH", "Hagey Hall", 13.56, 429.529, 0, "HH · Humanities Theatre"],
   ["CIF", "Columbia Icefield", -95, -546.38, 0],
-  ["EC5", "East Campus 5", 478, -298.43, 0],
+  ["EC5", "East Campus 5", 451.8819, -310.5088, -0.8422, "EC5 · Terminal entrance"],
   [
     "FED",
     "Federation Hall",
@@ -151,6 +151,8 @@ byId.AL.walkIn = [51.937, 276.211];
 byId.AL.walkHeight = 1.675;
 byId.HH.walkIn = [13.56, 425.248];
 byId.HH.walkHeight = 2.135;
+byId.EC5.walkIn = [454.957, -313.408];
+byId.EC5.walkHeight = 3.962;
 byId.CPH.walkIn = [337.806, 213.381];
 byId.CPH.walkHeight = -1.68;
 byId.DWE.walkIn = [194.586, 245.878];
@@ -383,6 +385,7 @@ export function arrival(place, exit = false) {
       GH: [5.104, -0.115],
       AL: [11.613, -0.149],
       HH: [12.948, -0.119],
+      EC5: [12.43, -0.169],
       CPH: [11.734, -0.164],
       DWE: [11.36, -0.078],
       E2: [12.36, -0.085],

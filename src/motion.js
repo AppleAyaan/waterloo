@@ -21,6 +21,7 @@ import { gradLevel } from "./grad-floor.js";
 import { gradGrade } from "./grad-grade.js";
 import { lectureLevel } from "./lecture-floor.js";
 import { hageyLevel } from "./hagey-floor.js";
+import { ec5Level } from "./ec5-floor.js";
 import { cphLevel } from "./cph-floor.js";
 import { needlesLevel } from "./needles-floor.js";
 import { needlesGrade } from "./needles-grade.js";
@@ -722,6 +723,8 @@ export class Player {
 export function groundY(x, z, height = 0) {
   const pas = pasLevel(x, z, height) ?? pasGrade(x, z, height);
   if (pas !== undefined) return pas;
+  const eastCampus = ec5Level(x, z, height);
+  if (eastCampus !== undefined) return eastCampus;
   const pollock = cphLevel(x, z, height);
   if (pollock !== undefined) return pollock;
   const wright = dweLevel(x, z, height);
