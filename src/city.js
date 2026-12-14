@@ -7,9 +7,13 @@ import { tileSize, roadWidths } from "./city-plan.js";
 import { cityExtent } from "./city-extent.js";
 import { universityTile } from "./university-city.js";
 import { eastGrade } from "./east-grade.js";
+import { columbiaNorth, columbiaEnd } from "./columbia-ties.js";
+import { columbiaStart } from "./columbia-west-grade.js";
 import { drape } from "./paving.js";
 import { offsetLine } from "./ring-paving.js";
 import { seagramPlanting } from "./seagram-east.js";
+import { kingTile } from "./king-city.js";
+import { kingGrade } from "./king-floor.js";
 import { parkTile } from "./park-city.js";
 import { parkArea, parkGrade } from "./park-grade.js";
 import { treeBatches } from "./grounds.js";
@@ -17,7 +21,9 @@ import { distanceBatches } from "./detail.js";
 
 function tileHeight(x, z) {
   if (z >= 550) return parkGrade(x, z) ?? 0;
-  return x > 642 ? eastGrade(x, z) ?? 0 : 0;
+  return x > 642 || (x > columbiaStart && z < columbiaEnd)
+    ? eastGrade(x, z) ?? 0
+    : 0;
 }
 
 // Low-detail OpenStreetMap blocks, streets and land cover for the city
@@ -156,7 +162,13 @@ class UniversitySheet extends Sheet {
   }
 }
 function touchesSlope(points) {
-  return points.some(([x,z])=> x > 642 && x < 983 && z > -490 && z < 358);
+  return points.some(
+    ([x, z]) =>
+      x < 983 &&
+      z > columbiaNorth &&
+      z < 358 &&
+      (x > 642 || (x > columbiaStart && z < columbiaEnd)),
+  );
 }
 
 const hash = (n) => {
@@ -358,12 +370,14 @@ function trees(data, origin, seed, limit) {
   const plant = (x, z, size, wood = false) => {
     const k = at(x, z);
     if (k < 0 || busy[k] || spots.length >= limit) return;
+    if (x >= 453 && x < 861 && z > -559 && z < columbiaEnd) return;
     // The avenue has individual tree pits along the measured curbs.
     if (x > 642 && x < 1022 && z > 147 && z < 212) return;
     if (x > 675 && x < 785 && z >= 212 && z < 294) return;
     if (x >= 785 && x < 916 && z >= 212 && z < 278) return;
     if (parkArea(x, z) || seagramPlanting(x, z)) return;
     if (villageGrade(x, z) !== undefined) return;
+    if (kingGrade(x, z) !== undefined) return;
     busy[k] = 1;
     spots.push([x, z, size, wood]);
   };
@@ -426,7 +440,7 @@ function trees(data, origin, seed, limit) {
 }
 
 function build(key, raw, limit, models) {
-  const data = villageTile(key, universityTile(key,raw));
+  const data = kingTile(key, villageTile(key, universityTile(key, raw)));
   const Surface = /^[12]_(0|-1|-2)$/.test(key) ? UniversitySheet : Sheet;
   const origin = key.split("_").map((n) => +n * tileSize);
   const seed = hash(origin[0] * 31 + origin[1]);

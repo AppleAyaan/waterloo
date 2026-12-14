@@ -1,5 +1,16 @@
 import { asset } from "./asset.js";
 
+// Three normally walks hidden children too. Outdoor roots have independent
+// render batches. Skip a hidden branch as a whole, then force its entire
+// transform chain current on its first visible frame, including children
+// with fixed local matrices. Explicit updateWorldMatrix calls still work.
+export function updateVisibleBranches(force) {
+  this.updateWorldMatrix(false, false, force);
+  if (!this.visible) return;
+  for (const child of this.children)
+    if (child.visible) child.updateMatrixWorld(true);
+}
+
 // A nearby group may sit behind a whole concrete floor. Use the player's
 // focus (feet + 1.36 m), so an orbit cannot pull in a storey of desks.
 // Leave atria and other spaces with long vertical views unrestricted.

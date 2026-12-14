@@ -29,10 +29,16 @@ import { startScreen } from "./start.js";
 import { chatBox } from "./chat.js";
 import { hitches } from "./telemetry.js";
 import { censor } from "./moderation.js";
-import { inDetailRange, mobileGraphics, surfaceScale } from "./render-budget.js";
+import {
+  inDetailRange,
+  mobileGraphics,
+  surfaceScale,
+  updateVisibleBranches,
+} from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
 import { city } from "./city.js";
+import { kingName } from "./king-floor.js";
 import { parkName } from "./park-grade.js";
 import { onCampus } from "./city-plan.js";
 import { shopAt } from "./plaza-floor.js";
@@ -1523,6 +1529,7 @@ function hud() {
     planLocation(p) ||
     serviceLocation(p.x, p.z) ||
     southLocation(p.x,p.z) ||
+    kingName(p.x, p.z, p.y) ||
     parkName(p.x, p.z) ||
     engineeringOutside(p.x, p.z) ||
     lotBLocation(p.x, p.z) ||
@@ -1625,6 +1632,7 @@ function refreshVisibility() {
 }
 function frame(now) {
   requestAnimationFrame(frame);
+  if (now - last < 11) return;
   const dt = Math.min(0.1, (now - last) * 0.001);
   last = now;
   if (panel.open || document.hidden || choosing) hitch?.pause();
@@ -1773,7 +1781,7 @@ function frame(now) {
 async function init() {
   renderer = new T.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: mobileGraphics,
     // Keep the depth interval usable across the parking aisles. Three
     // falls back to the conventional projection without EXT_clip_control.
     reversedDepthBuffer: !mobileGraphics,
@@ -2063,6 +2071,8 @@ async function init() {
   refreshVisibility();
   world.sight(mobileGraphics, focus);
   await train;
+  world.group.updateMatrixWorld = updateVisibleBranches;
+  world.city.root.updateMatrixWorld = updateVisibleBranches;
   world.track(0, p, tone);
   signs.begin(camera.position);
   renderFrame(scene);
@@ -2079,11 +2089,16 @@ async function init() {
     (name, look) => {
       choose(name, look);
       remember(true);
-      precompile?.(pose.root)?.catch?.(() => {});
-      choosing = null;
-      network.join(name);
-      talk.hint();
-      help("walk");
+      choosing = () => {};
+      Promise.race([
+        Promise.resolve(precompile?.(pose.root)).catch(() => {}),
+        new Promise((done) => setTimeout(done, 2500)),
+      ]).then(() => {
+        choosing = null;
+        network.join(name);
+        talk.hint();
+        help("walk");
+      });
     },
     { signIn: signedIn ? null : signInUrl },
   );

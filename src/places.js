@@ -1,7 +1,7 @@
 import { revFrame } from "./village-floor.js";
 import { ec4Frame, ec4Levels } from "./ec4-frame.js";
 import { millar, millarDoors, millarFloor } from "./cmh-floor.js";
-import { cgr } from "./college-halls.js";
+import { cgr, resurrection } from "./college-halls.js";
 import { serviceNames } from "./campus-services-plan.js";
 import { echPoint, echFrame } from "./ech-frame.js";
 import { ec1Point, ec1Frame } from "./ec1-frame.js";
@@ -19,6 +19,7 @@ import { ground as libraryDeck } from "./library-floor.js";
 import { union, mainLevel, flex, studentDoors } from "./student-floor.js";
 import { courtPoint, pacFrame } from "./pac.js";
 import { fed, fedDoors } from "./federation-floor.js";
+import { king, parkadeDoor } from "./king-floor.js";
 import { parkPoint, parkSin, parkCos } from "./ion-park.js";
 import { outlets, storefronts } from "./directory.js";
 import { hallmanCourt, hFrame } from "./hallman-floor.js";
@@ -114,6 +115,7 @@ export const places = [
   ["DWE", "Douglas Wright Engineering", 192.295, 245.878, -Math.PI / 2, "DWE · Main doors"],
   ["TC", "William M. Tatham Centre", 108.649, 313.435, Math.PI / 2, "TC · Main doors"],
   ["SCH", "South Campus Hall", 183.097, 322.864, 0, "SCH · Main doors"],
+  ["MKV", "Mackenzie King Village", -555.7952, -300.9674, 1.56303, "MKV · Main east entrance"],
   ["V1", "Village 1", -446.60, -272.35, -Math.PI / 2, "V1 · West entrance"],
   ["REV", "Ron Eydt Village", ...revFrame.point(24.97, 3.78), revFrame.angle, "REV · Main entrance"],
   ["EC2", "East Campus 2", 385.6083, -275.34, 2.3501, "EC2 · Columbia entrance"],
@@ -143,9 +145,11 @@ export const places = [
   ["EV1", "Environment 1", -20.619, 304.953, Math.PI, "EV1 · Arts entrance"],
   ["EV2", "Environment 2", -119.545, 331.357, -Math.PI / 2, "EV2 · Ring Road"],
   ["EV3", "Environment 3", -105.887, 303.364, -Math.PI / 2, "EV3 · Atrium"],
+  ["Resurrection", "Resurrection College", resurrection.doors[0].x, resurrection.doors[0].z, resurrection.doors[0].angle, "Resurrection · Lobby"],
   ["CGR", "Conrad Grebel University College", ...cgr.frame.point(16.665,70.216), cgr.frame.angle+Math.PI/2, "CGR · Campus entrance"],
   ["CMH", "Claudette Millar Hall", millarDoors[0].x, millarDoors[0].z, millarDoors[0].angle, "CMH · Main lobby"],
   ["B1", "Biology 1", 71.33, 38.405, Math.PI / 2, "Biology 1"],
+  ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
   id,
@@ -158,10 +162,14 @@ export const places = [
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
+byId.MKV.walkIn = [-558.13, -300.986];
+byId.MKV.walkHeight = -0.574;
 byId.V1.walkIn = [-443.48, -272.35];
 byId.V1.walkHeight = 0.774;
 byId.REV.walkIn = revFrame.point(24.97, 1.6);
 byId.REV.walkHeight = 0.399;
+byId.KPK.walkIn = king.point(20.42, -21.14);
+byId.KPK.walkHeight = 0.16;
 byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
 byId.EC2.walkIn = [383.048, -272.829];
@@ -174,6 +182,8 @@ byId.ECH.walkIn = echPoint(355, 671);
 byId.ECH.walkHeight = 2.24;
 byId.EC1.walkIn = ec1Point(734, 365);
 byId.EC1.walkHeight = 4.29;
+byId.Resurrection.walkIn = [-571.845, 110.203];
+byId.Resurrection.walkHeight = 3.38;
 byId.CGR.walkIn = cgr.frame.point(13.415,70.216);
 byId.CGR.walkHeight = -3.022;
 byId.NRB.walkIn = nrbFrame.point(50.541, 8.39);
@@ -374,6 +384,7 @@ export function arrival(place, exit = false) {
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] =
     {
+      KPK: [5.3, -0.17],
       WP: [14.1, -0.088],
       SL: [14.3, -0.134],
       DC: [22, -0.09],
@@ -418,6 +429,7 @@ export function arrival(place, exit = false) {
       SCH: [23.46, -0.165],
       EC2: [12.84, -0.192],
       EC4: [11.98, -0.16],
+      MKV: [9.62, -0.153],
       V1: [12.869, -0.126],
       REV: [9.85, -0.127],
       ECH: [5.71, -0.097],
@@ -426,6 +438,7 @@ export function arrival(place, exit = false) {
       COM: [5.17, -0.094],
       ERC: [4.288, -0.196],
       EC1: [6.52, -0.126],
+      Resurrection: [7.8, -0.13],
       CGR: [9.9, -0.16],
       NRB: [8.733, -0.169],
       GH: [5.104, -0.115],

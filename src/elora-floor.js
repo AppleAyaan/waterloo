@@ -88,14 +88,17 @@ export function eloraWalls(walls) {
   for (const [, u] of eloraUnits) wall(u, 0, u, -10.47);
   wall(63.77, 0, 63.77, -10.47);
   wall(29.02, -10.47, 63.77, -10.47);
-  // Service core behind the commercial frontage, with a recessed east lobby.
+  // Service core behind the commercial frontage, with a glazed east vestibule.
   for (const [a, b, c, d] of [
     [29.02,-2.38,27.181,-2.38],[27.181,-2.38,27.181,-20.912],
-    [27.181,-20.912,42.559,-20.912],[42.559,-20.912,42.559,-20.155],
-    [42.559,-20.155,50.328,-20.155],[50.328,-20.155,50.328,-20.912],
-    [50.328,-20.912,66.732,-20.912],[66.732,-20.912,66.732,-3.001],
+    [27.181,-20.912,42.883,-20.912],[42.883,-20.912,42.883,-22.743],
+    [42.883,-22.743,50.003,-22.743],[50.003,-22.743,50.003,-20.912],
+    [50.003,-20.912,66.732,-20.912],[66.732,-20.912,66.732,-3.001],
     [66.732,-3.001,63.77,-3.001],
   ]) wall(a,b,c,d);
+  for (const u of [27.618,37.677,57.225,66.038]) floor.rect(u,-22.915,.502,.502);
+  floor.rect(39.907,-23.509,1.806,.54,false);
+  for (const u of [42.55,50.336]) floor.rect(u,-23.264,.512,.512);
   for (const [u,v] of eloraPiers) floor.rect(u, v, 0.56, 0.56);
   for (const piece of cafeFurniture) floor.rect(...piece, false);
   for (const [a,b,v,w] of flowerBeds)

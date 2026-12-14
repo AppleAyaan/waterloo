@@ -1,3 +1,4 @@
+import { columbiaBays, columbiaShrubs } from "./columbia-courts.js";
 import { ec5Planting } from "./ec5-court.js";
 import { foodCourtBays } from "./campus-court-lot";
 import { plazaBays, plazaShrubs } from "./plaza-lot.js";
@@ -15,6 +16,7 @@ import { physicsGrade } from "./physics-grade.js";
 import { driveBrush } from "./seagram-west.js";
 import { southPlanting } from "./south-trees.js";
 import { campusLotBays, fieldHouseBays, seagramBays } from "./seagram-parking.js";
+import { kingBays, kingBikes, kingShrubs } from "./king-street.js";
 import { bauerBays } from "./bauer-parking.js";
 import { courtBays, uwpBays } from "./uwp-parking.js";
 import { receivingBays, receivingCycles, southBays } from "./south-parking.js";
@@ -25,6 +27,7 @@ import { bodyPaint, carFinish } from "./car-model.js";
 import { setBikeModel } from "./bike-model.js";
 import { axlePlane, parkOnSlope } from "./parking-grade.js";
 import { parkCourt } from "./court-parking";
+import { resurrectionBays } from "./resurrection-parking.js";
 import { parkWest } from "./west-parking";
 import { north } from "./plaza-floor";
 import { parkNorth, northLot } from "./north-lot";
@@ -365,6 +368,7 @@ export function dress(world, models) {
     [136.309,138.845,-.471,.84]
   ].map(([x,z,a,w])=>[x,z,a,w,null,physicsGrade(x,z)-.114]),2.712,"x",.75);
   garden.userData.range=92;
+  bikes.push(...kingBikes());
   const racks = new Map();
   for (const pose of bikes) {
     const key = Math.round(pose[0] / 85) + "," + Math.round(pose[1] / 85);
@@ -522,7 +526,8 @@ export function dress(world, models) {
   );
   for (const lot of [
     seagramBays(), fieldHouseBays(), campusLotBays(), lesterCars(), cornerCars(), foodCourtBays(), plazaBays(),
-    courtBays(),
+    courtBays(), columbiaBays(), kingBays(),
+    resurrectionBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
@@ -533,7 +538,8 @@ export function dress(world, models) {
   driveBrush(world, models[3], placeCopies);
   placeCopies(world, models[3], marketFoliage(), 1.487);
   const hazel = clippedHazel(models[3]);
-  placeCopies(world, hazel, plazaShrubs(), 1.61);
+  placeCopies(world, hazel, kingShrubs(), 1.78).userData.range = 92;
+  placeCopies(world, hazel, [...plazaShrubs(), ...columbiaShrubs()], 1.61);
   placeCopies(world, hazel, ec5Planting(), 1.45);
 
   // Low clipped hedge against the stones. Its roots follow the slope

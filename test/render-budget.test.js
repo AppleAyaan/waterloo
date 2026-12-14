@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CanvasTexture, Vector3 } from "three";
+import { CanvasTexture, Group, Vector3 } from "three";
 import { readdirSync, existsSync } from "node:fs";
 import { sep } from "node:path";
 import {
@@ -8,7 +8,36 @@ import {
   panelCache,
   materialPath,
   bitmapSize,
+  updateVisibleBranches,
 } from "../src/render-budget.js";
+
+test("A hidden batch skips the frame and returns with current world matrices", () => {
+  const scene = new Group(),
+    world = new Group(),
+    batch = new Group(),
+    sign = new Group();
+  scene.add(world);
+  world.add(batch);
+  batch.add(sign);
+  world.updateMatrixWorld = updateVisibleBranches;
+  world.position.y = 7;
+  batch.position.z = 12;
+  sign.position.x = 2;
+  sign.updateMatrix();
+  sign.matrixAutoUpdate = false;
+  const position = () =>
+    new Vector3().setFromMatrixPosition(sign.matrixWorld).toArray();
+  scene.updateMatrixWorld();
+  assert.deepEqual(position(), [2, 7, 12]);
+  batch.visible = false;
+  scene.position.x = -20;
+  batch.position.z = 6;
+  scene.updateMatrixWorld(true);
+  assert.deepEqual(position(), [2, 7, 12]);
+  batch.visible = true;
+  scene.updateMatrixWorld();
+  assert.deepEqual(position(), [-18, 7, 6]);
+});
 
 test("Range-limited furniture can share a footprint across closed storeys", () => {
   const hall = { center: new Vector3(2, 1.5, 1), range: 23 };

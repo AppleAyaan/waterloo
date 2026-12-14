@@ -14,6 +14,19 @@ import {
   hespeler,
   residenceRegisters,
 } from "./residence-floor.js";
+// White-on-red plate directly above the two capped connections in each
+// service wall, seen from inside Phillip Square.
+export function firePlate(g, address) {
+  tile(g, 128, 128, "#eeebdf");
+  g.fillStyle = "#b83424";
+  g.fillRect(3, 3, 122, 122);
+  word(g, address + " PHILLIP ST", 64, 17, 13, 110);
+  word(g, "FIRE DEPARTMENT", 64, 50, 12, 110);
+  word(g, "CONNECTION", 64, 66, 12, 110);
+  word(g, "SERVES", 64, 94, 10, 110);
+  word(g, address + " PHILLIP ST", 64, 109, 12, 110);
+}
+
 export function residenceSigns(b) {
   const dark = "#222225",
     white = "#fffdf4",
@@ -33,13 +46,15 @@ export function residenceSigns(b) {
   sign(-13.577, 8.351, 3.33, 10.337, 0.856, 0, 717, 91, (g) =>
     name(g, "B L A I R   H O U S E"),
   );
-  sign(-12.027, 7.642, -24.489, 5.81, 0.55, Math.PI, 717, 91, (g) =>
+  sign(-17.284, 4.691, -22.71, 0.538, 0.538, Math.PI, 128, 128,
+    (g) => firePlate(g, 256), 128);
+  sign(-12.027, 7.753, -25.096, 5.81, 0.55, Math.PI, 717, 91, (g) =>
     name(g, "B L A I R   H O U S E"),
   );
   sign(
     -12.027,
-    6.173,
-    -21.541,
+    6.219,
+    -24.125,
     1.56,
     0.281,
     Math.PI,
@@ -48,14 +63,17 @@ export function residenceSigns(b) {
     (g) => word(g, "2 5 6", 119, 26, 44, 202),
     192,
   );
-  for (const [f, y, label] of [
-    [fergus, 8.464, "F E R G U S   H O U S E"],
-    [hespeler, 8.264, "H E S P E L E R   H O U S E"],
+  for (const [f, y, label, number] of [
+    [fergus, 8.464, "F E R G U S   H O U S E", "2 5 4"],
+    [hespeler, 8.264, "H E S P E L E R   H O U S E", "2 5 2"],
   ]) {
-    shopPanels(b, f, {}, y)(
+    const court = shopPanels(b, f, {}, y);
+    court(0.066, 2.677, -0.025, 1.56, 0.281, 0, 238, 50,
+      (g) => word(g, number, 119, 26, 44, 202), 192);
+    court(
       0.066,
-      4.062,
-      1.466,
+      4.186,
+      1.542,
       6.731,
       0.511,
       0,

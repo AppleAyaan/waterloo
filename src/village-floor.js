@@ -1,9 +1,11 @@
+import { layers as tutorWalls } from "./tutor-walls.js";
+import * as mkv from "./mkv-plan.js";
 import * as commons from "./v1-plan.js";
 import * as rev from "./rev-plan.js";
 import * as north from "./revnorth-plan.js";
 import * as south from "./revsouth-plan.js";
 import { flight } from "./levels.js";
-import { axes } from "./plan.js";
+import { axes, onPlan } from "./plan.js";
 import { planWalls, stairHeight } from "./plan-walk.js";
 import { roomSeats } from "./room-seats.js";
 
@@ -14,6 +16,7 @@ export const revFrame = axes(-776, -271, (14.6 * Math.PI) / 180);
 function centre(building, name, frame, plan, wings, bounds) {
   const [west, north, east, south] = bounds;
   const { entries, climbs, landings, rooms, chairs } = plan;
+  const decks = (plan.decks ?? []).map(([y, ...poly]) => [y, poly]);
   const stairs = climbs.map(([a, b, w, n]) => flight(a, b, w, n));
   const seat = roomSeats(building, rooms, chairs);
   const covers = (x, z) => x >= west && x <= east && z >= north && z <= south;
@@ -28,7 +31,11 @@ function centre(building, name, frame, plan, wings, bounds) {
   function level(x, z, height) {
     if (!covers(x, z)) return;
     const [u, v] = frame.local(x, z);
-    return stairHeight(stairs, landings, u, v, height, 0.69);
+    const stair = stairHeight(stairs, landings, u, v, height, 0.69);
+    if (stair !== undefined) return stair;
+    // The paved roof above the common rooms also connects to the high lawn.
+    for (const [y, points] of decks)
+      if (Math.abs(y - height) < 0.82 && onPlan(u, v, points)) return y;
   }
   function location(x, z, y) {
     if (!covers(x, z)) return;
@@ -78,13 +85,23 @@ const eydt = centre(
   [north, south],
   [-816, -340, -734, -202],
 );
-export const villageDoors = [...one.doors, ...eydt.doors];
-export const villageLevel = (x, z, h) => (x < -600 ? eydt : one).level(x, z, h);
-export const villageSeatNear = (x, z, h) =>
-  (x < -600 ? eydt : one).seatNear(x, z, h);
-export const villageLocation = (x, z, h) =>
-  (x < -600 ? eydt : one).location(x, z, h);
+export const kingFrame = axes(-600, -316, (-20.774 * Math.PI) / 180);
+const king = centre(
+  "MKV",
+  "Mackenzie King Village",
+  kingFrame,
+  mkv,
+  [],
+  [-661, -344, -552, -292],
+);
+const residence = (x) => (x < -710 ? eydt : x < -510 ? king : one);
+export const villageDoors = [...one.doors, ...eydt.doors, ...king.doors];
+export const villageLevel = (x, z, h) => residence(x).level(x, z, h);
+export const villageSeatNear = (x, z, h) => residence(x).seatNear(x, z, h);
+export const villageLocation = (x, z, h) => residence(x).location(x, z, h);
 export function communitySpaces(b) {
+  planWalls(b.walls, tutorWalls);
+  king.furnish(b);
   one.furnish(b);
   eydt.furnish(b);
 }

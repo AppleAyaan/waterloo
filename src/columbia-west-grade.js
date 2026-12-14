@@ -1,12 +1,16 @@
 import { towerGround, columbiaTowers } from "./phillip-courts.js";
-import { columbiaEnd, phillipTie } from "./columbia-ties.js";
+import { northLotRows } from "./columbia-north-grade.js";
+import {
+  columbiaEnd,
+  columbiaNorth as north,
+  phillipTie,
+} from "./columbia-ties.js";
 
 // Elevations relative to Davis. The pavement falls to the Phillip junction
 // from both Lester and the two concrete approaches at the gas stations.
 // Between the two crossings the crown moves south as the turn lane ends.
 export const columbiaStart = 425;
 const east = 975;
-const north = -490;
 
 // NRCan ground medians, metres. The façade hides the earlier loading
 // apron at 145 Columbia. Use the built cafe sill and paving from Society
@@ -55,10 +59,26 @@ const across = [
  [-405.213,4.18,4.62,4.86,4.96,4.94,4.8,4.8,5.47,5.91,6.04,6.35,6.32,6.24,6.18,6.2,6.33,6.46,7.11,7.06,7.16,7,7.94,0],
 ];
 
+// x=616 at the entrance, 640 inside the kiosk, 650 on the garage side.
+// prettier-ignore
+const petro = [
+  [3.89,3.99,4.41], [3.86,4.05,4.59], [3.88,4.11,4.66],
+  [3.87,4.09,4.73], [4.01,4.23,4.94], [4.07,4.26,4.92],
+];
 const cap = towerGround.find((row) => row.z === columbiaEnd).points;
 function section([z, ...y], i) {
   const heights = across[i].slice(1);
+  // The two fuel courts drain independently of the higher garage.
+  // Keep the lower gutter on its original side of the retaining curb.
+  if (z <= -465)
+    heights.splice(
+      0,
+      3,
+      ...(z === -465 ? [4.29, 4.13, 4.12] : [4.31, 4.24, 4]),
+    );
+  if (z >= -434.921) heights.splice(0, 3, ...petro[i - 10]);
   const edge = westX.map((x, k) => [x, y[k]]);
+  if (z <= -465) edge[1] = [466, 3.1];
   const old = columbiaTowers.find((r) => r.z === z)?.points;
   const sample = [
     [westX.at(-1), y.at(-1)],
@@ -67,6 +87,7 @@ function section([z, ...y], i) {
   const points = cap.slice(1, -3).map(([u], k) => {
     const x = old?.[k + 1][0] ?? u;
     if (z === -430 && k === 0) return [x, 3.945];
+    if (z >= -434.921 && x > 640 && x < 643) return [x, heights[1] + 0.015];
     if (z >= -437.713 && x >= 676 && x <= 712) return old[k + 1];
     const j = sample.findIndex(([v]) => v >= x);
     const [a, h] = sample[j - 1],
@@ -79,6 +100,7 @@ function section([z, ...y], i) {
 const rows = west.map(section);
 export const columbiaWestGround = [
   { z: north, points: rows[0].points.map(([x]) => [x, 0]) },
+  ...northLotRows(rows[0].points),
   ...rows,
   {
     z: columbiaEnd,
