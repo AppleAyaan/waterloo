@@ -4,7 +4,7 @@ Use the Health Expansion pin on Columbia Street, enter either bank of doors and 
 
 ## How the drawing fits the building
 
-The [Facilities sheets](../references/facilities/BMH/) include the Expansion, B.C. Matthews Hall and both Hallman wings. The title blocks, margins and sheet scales vary. I aligned each storey separately using the north face, corners of the auditorium, stair cores and the café return. The lecture hall spans two sheets. The middle of the upper sheet stays open over the seating.
+The [Facilities sheets](https://uwaterloo.ca/facilities/floor-plans) include the Expansion, B.C. Matthews Hall and both Hallman wings. The title blocks, margins and sheet scales vary. I aligned each storey separately using the north face, corners of the auditorium, stair cores and the café return. The lecture hall spans two sheets. The middle of the upper sheet stays open over the seating.
 
 The [Faculty's construction photos](https://uwaterloo.ca/health/about/expansion-building-construction) show the stepped floor of 1689, three banks of fixed desks, the open stair, white fascia, gallery posts and courtyard steps. The [north frontage](https://uwaterloo.ca/health/visit-faculty-health) has a dark projecting frame around the glazing with a brick pier beside the entrance. Compare the [finished façade](https://www.google.com/maps/@?api=1&map_action=pano&pano=8w6O2cMcU7Zqp3NVEhOXaA&heading=179.89) and [garden](https://www.google.com/maps/@?api=1&map_action=pano&pano=odx1Ei-1_QlIluTdX3I_JA&heading=24.43). The public rooms have openings in the brick and concrete, with a single outward-facing pane inside the frame.
 
@@ -64,7 +64,7 @@ The Faculty lists the [1623 kitchen](https://uwaterloo.ca/health/faculty-staff/d
 
 Enter from BMH Green at 1430. The passage to the left runs past the circular lift and leads to EXP and Hallman South. Turn right for the skylit atrium beside 1005 and 1016. The lift at the far end marks the turn toward the Hallman North entrance. Stairs F, G and H reach all three levels. Stair J serves the two levels in the west wing. The upper crossings to Hallman North follow the court edge.
 
-The [Facilities plans](../references/facilities/BMH/) use two grids at 45 degrees to one another. The shared survey points are the stair cores, lift and corners at each end of the folded skylight. Roof heights and the rake of both banks of glass follow the municipal aerial and elevation surveys. Each stair has a cut through the slab and a separate intermediate landing. The upper gallery looks into the main atrium. The wall lights, rail and original Applied Health Sciences lettering follow the [2013 Fun Run photograph](https://uwaterloo.ca/health/alumni-friends/events/ahs-fun-run/ahs-fun-run-2013). The lettering may have changed since the rename.
+The [Facilities plans](https://uwaterloo.ca/facilities/floor-plans) use two grids at 45 degrees to one another. The shared survey points are the stair cores, lift and corners at each end of the folded skylight. Roof heights and the rake of both banks of glass follow the municipal aerial and elevation surveys. Each stair has a cut through the slab and a separate intermediate landing. The upper gallery looks into the main atrium. The wall lights, rail and original Applied Health Sciences lettering follow the [2013 Fun Run photograph](https://uwaterloo.ca/health/alumni-friends/events/ahs-fun-run/ahs-fun-run-2013). The lettering may have changed since the rename.
 
 ### Teaching and study rooms
 
