@@ -1,3 +1,5 @@
+import { peters } from "./peters-building.js";
+import { layers as petersWalls } from "./peters-building-walls.js";
 import { king192 } from "./king-192.js";
 import { layers as king192Walls } from "./king-192-walls.js";
 import { alumni } from "./alumni-field.js";
@@ -710,6 +712,7 @@ export function outdoors(data) {
   planWalls(b.walls, ksrWalls, ksr.point);
   planWalls(b.walls, wllWalls, wll.point);
   planWalls(b.walls, fnccWalls, fncc.point);
+  planWalls(b.walls, petersWalls, peters.point);
   planWalls(b.walls, king192Walls, king192.point);
   planWalls(b.walls, alumniWalls, alumni.point);
   planWalls(b.walls, brickerWalls, bricker.point);

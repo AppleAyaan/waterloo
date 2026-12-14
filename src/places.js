@@ -1,3 +1,4 @@
+import { peters } from "./peters-building.js";
 import { king192 } from "./king-192.js";
 import { alumni } from "./alumni-field.js";
 import { bricker } from "./bricker-academic.js";
@@ -209,6 +210,7 @@ export const places = [
   ["WBA", "Bricker Academic Building", ...bricker.point(2.464, 10.821), 0, "Wilfrid Laurier University · Bricker Avenue"],
   ["AAF", "Ansley Alumni Field", ...alumni.point(0, 0), alumni.angle, "Laurier Golden Hawks · Soccer and rugby"],
   ["K192", "Co-op and Career Centre", ...king192.point(-9.344, -8.061), king192.angle - Math.PI / 2, "192 King Street North · Wilfrid Laurier University"],
+  ["WPE", "Frank C. Peters Building", ...peters.point(-38.115, 8.3625), peters.angle - Math.PI / 2, "Wilfrid Laurier University · University Avenue and Albert Street"],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
@@ -241,6 +243,9 @@ byId.WLL.walkHeight = 1.6;
 byId.FNCC.aliases = "WLU Laurier Wilfs Wilf's Pub International News Terrace Food Court Students Union Concourse";
 byId.FNCC.walkIn = fncc.point(19.965, -10.825);
 byId.FNCC.walkHeight = 0.094;
+byId.WPE.aliases = "WLU Laurier Welcome Centre P110 P115 P118 P120 P327 P331 P351 Study space";
+byId.WPE.walkIn = peters.point(-35.82, 8.3625);
+byId.WPE.walkHeight = 0.163;
 byId.K192.aliases = "WLU Laurier Career Development Centre coop Experiential Learning Lodge";
 byId.K192.walkIn = king192.point(-7.402, -8.061);
 byId.K192.walkHeight = 0.166;
@@ -561,6 +566,7 @@ export function arrival(place, exit = false) {
       KSR: [13.35, -0.128],
       WLL: [6.68, -0.048],
       FNCC: [15.35, -0.126],
+      WPE: [12.917, -0.062],
       K192: [10.208, -0.083],
       AAF: [33.69, -0.067],
       WBA: [9.847, -0.072],

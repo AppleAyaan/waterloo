@@ -4,6 +4,7 @@ import { science } from "../src/laurier-science.js";
 import { king248, king248Approach as branch } from "../src/king-248.js";
 import { king247 } from "../src/king-247.js";
 import { kingUniversity } from "../src/king-university.js";
+import { peters } from "../src/peters-building.js";
 import { king192 } from "../src/king-192.js";
 import { king232 } from "../src/king-232.js";
 import { phils } from "../src/phils.js";
@@ -394,6 +395,39 @@ test("Phil’s has a continuous basement route below the stepped shop walk", () 
   }
   assert.match(laurierName(...phils.point(-12, 0)), /Dance floor/);
   assert.match(laurierName(...phils.point(23, 7)), /King Street/);
+});
+
+test("Peters links the Welcome Centre, seven classrooms and three exterior entrances", () => {
+  const { x, z } = arrival(byId.WPE);
+  const path = (...points) => points.map(([u, v, y]) => [...peters.point(u, v), y]);
+  const entrance = [[x, z], byId.WPE.walkIn, ...path([-33.982, 8.3625, 0.163])];
+  const foyer = [...entrance, ...path([-5.21, 8.3625, 0.163])];
+  const crossing = [...foyer, ...path([-5.21, 5.639])];
+  const returnStair = (landing, level) => path(
+    [-7.037, 1.175], [-7.037, -6.086, landing], [-4.855, -6.086, landing], [-4.855, 1.175, level],
+  );
+  const top = [...crossing, ...returnStair(2.3935, 4.624), ...returnStair(6.7075, 8.791)];
+  for (const route of [
+    [...entrance, ...path([-33.982, 4.421], [-31.254, 4.421, 0.163])],
+    ...[-24.123, -10.087].map((u) => [
+      ...entrance, ...path([u, 8.3625], [u, 3.921], [-17.105, 3.921], [-17.105, -6.653, 1.29]),
+    ]),
+    ...[[-24.776, -22.031], [-11.132, -13.839]].map(([u, aisle]) => [
+      ...entrance, ...path([u, 8.3625], [u, 15.94], [aisle, 15.94], [aisle, 23.985, 0.589]),
+    ]),
+    [...crossing, ...path([1.912, 5.639], [1.912, 2.323, 0.163])],
+    [...crossing, ...path([17.093, 5.639], [17.093, 11.432, 0.14])],
+    [...crossing, ...path([24.123, 5.639], [30.532, 5.639, 0.14])],
+    [...top, ...path([-20.948, 1.175], [-20.948, 5.066, 8.791])],
+    [...top, ...path([-3.821, 1.175], [-3.821, 17.014, 8.791])],
+    [...top, ...path([2.918, 1.175], [2.918, 5.117, 8.791])],
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
+  assert.match(laurierName(...peters.point(-31.254, 4.421)), /Welcome Centre/);
+  assert.match(laurierName(...peters.point(-17.105, 3.9)), /P110/);
+  assert.match(laurierName(...peters.point(-3.821, 17.014), 8.791), /P331/);
 });
 
 test("192 King connects both entrance stairs, the resource lounge and the upper Co-op floor", () => {
