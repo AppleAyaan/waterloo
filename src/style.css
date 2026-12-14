@@ -400,6 +400,7 @@ footer button {
 .pad,
 #strike,
 #jump,
+#jet,
 #use {
   display: none;
 }
@@ -510,6 +511,7 @@ body {
   #look,
   #strike,
   #jump,
+  #jet,
   #run,
   #use {
     position: absolute;
@@ -555,6 +557,7 @@ body {
   }
   #strike,
   #jump,
+  #jet,
   #run,
   #use {
     right: calc(var(--right) + var(--inset) + var(--diam) + 12px);
@@ -570,12 +573,16 @@ body {
   #jump {
     bottom: calc(var(--bottom) + 2 * var(--key) + 20px);
   }
+  #jet {
+    bottom: calc(var(--bottom) + 3 * var(--key) + 30px);
+  }
   #strike {
     right: calc(var(--right) + var(--inset) + (var(--diam) - var(--key)) / 2);
     bottom: calc(var(--bottom) + var(--diam) + 10px);
   }
   #strike:active,
   #jump:active,
+  #jet[aria-pressed="true"],
   #use.available,
   #run[aria-pressed="true"],
   #run.pressed {
