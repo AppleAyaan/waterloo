@@ -347,8 +347,7 @@ function readers(b) {
         );
     }
   }
-  // Stepped pairs in the opposite bay follow the library plan, retaining
-  // the rectangular aisle between the angled desks and the stacks.
+  // Stepped carrels in the opposite bay, in long diagonal rows.
   function desk(x, z, a, n = 2) {
     const c = Math.cos(a),
       s = Math.sin(a),
@@ -373,21 +372,41 @@ function readers(b) {
     );
   }
   for (const [x, z, n] of [
-    [224.06, -39.79, 5],
-    [224.06, -48.56, 4],
-    [224.38, -56.68, 5],
-    [224.06, -66.34, 4],
-    [224.88, -71.37, 2],
-    [231.21, -39.79, 3],
-    [230.67, -44.34, 3],
-    [230.31, -49.38, 3],
-    [230.57, -54.07, 3],
-    [230.45, -59.59, 3],
-    [230.54, -65.17, 3],
-    [230.86, -69.58, 3],
-    [240.23, -39.72, 3],
-    [244.51, -39.72, 2],
-    [245.03, -64.87, 2],
+    // Diagonal rows fill the east bay from the stacks to the window
+    // wall, leaving only the aisles between them. Generated on a 3.6 m
+    // grid, broken by a north-south walk at x 235.5, and cut back around the columns, stacks, office and lane tables.
+    [225.422, -75.524, 2],
+    [223.064, -69.218, 8],
+    [222.692, -65.014, 12],
+    [223.313, -61.861, 5],
+    [230.264, -69.218, 5],
+    [222.941, -57.657, 12],
+    [237.836, -73.422, 7],
+    [242.429, -74.473, 6],
+    [223.562, -54.504, 11],
+    [223.19, -50.3, 12],
+    [244.043, -72.371, 5],
+    [237.092, -65.014, 2],
+    [244.664, -69.218, 5],
+    [236.72, -60.81, 6],
+    [222.818, -46.096, 12],
+    [223.439, -42.943, 11],
+    [237.341, -57.657, 12],
+    [225.053, -40.841, 10],
+    [240.941, -57.657, 9],
+    [228.653, -40.841, 6],
+    [244.541, -57.657, 5],
+    [232.253, -40.841, 3],
+    [237.839, -42.943, 4],
+    [239.453, -40.841, 6],
+    [243.053, -40.841, 6],
+    [246.653, -40.841, 2],
+    // Between the stacks and course reserves, and beside the entrance.
+    [213.5, -72, 3],
+    [217.25, -72, 3],
+    [221, -72, 3],
+    [207.5, -93.5, 3],
+    [232.5, -92.5, 3],
   ]) {
     for (let j = 0; j < n; j++) desk(x + j * 0.993, z - j * 1.051, 0.03, 1);
   }
