@@ -26,6 +26,7 @@ export const models = {
   West: [416, 118],
   Court: [529, 94],
   PH: [402, 55],
+  OldPost: [-620, -18],
   Resurrection: [-574.7, 119.9],
   CGR: [-301, 393],
   FED: [-222, -385],

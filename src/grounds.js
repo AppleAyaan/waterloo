@@ -169,6 +169,14 @@ function road(ribbons, p, t) {
     (t === "service" && [-543.4, -535.78, -524.11, -601.86].includes(startX)) ||
     (t === "footway" && [-599.23, -556.66, -552.69].includes(startX))
   ) return;
+  // The three forecourts are part of the townhouse survey, including
+  // the trellises and garage thresholds. Keep their street connections.
+  if (t === "service") {
+    if ([-636.14, -648.05, -526.89].includes(startX)) return;
+    if (startX === -502.87) p = p.slice(0, 2);
+    if (startX === -685.24) p = [[-687.23, -23.08], ...p.slice(1)];
+    if (startX === -653.24) p = [[-659.54, -45.23], ...p.slice(1)];
+  }
   if (t === "secondary") {
     if (startX === -661.31) return westmountRoads(ribbons, road);
     if ([-347.74, -448.39, -457.44, -591.95, -361.92].includes(startX)) return;
