@@ -105,6 +105,7 @@ export const places = [
   ["TC", "William M. Tatham Centre", 108.649, 313.435, Math.PI / 2, "TC · Main doors"],
   ["SCH", "South Campus Hall", 183.097, 322.864, 0, "SCH · Main doors"],
   ["V1", "Village 1", -391, -241.21, 0],
+  ["EC2", "East Campus 2", 385.6083, -275.34, 2.3501, "EC2 · Columbia entrance"],
   ["ECH", "East Campus Hall", ...echPoint(337, 671), echFrame.angle - Math.PI / 2, "East Campus Hall · Fine Arts"],
   ["NRB", "New Residence Building", ...nrbFrame.point(48.198,8.39), nrbFrame.angle-Math.PI/2, "NRB · Entrance lobby"],
   ["GH", "Graduate House", 152.4394, 234.3315, -1.40464, "Graduate House · Rear entrance"],
@@ -145,6 +146,8 @@ export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
 byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
+byId.EC2.walkIn = [383.048, -272.829];
+byId.EC2.walkHeight = 3.156;
 byId.ECH.walkIn = echPoint(355, 671);
 byId.ECH.walkHeight = 2.24;
 byId.NRB.walkIn = nrbFrame.point(50.541, 8.39);
@@ -383,6 +386,7 @@ export function arrival(place, exit = false) {
       EV2: [6.845, -0.15],
       EV3: [8.947, -0.185],
       SCH: [23.46, -0.165],
+      EC2: [12.84, -0.192],
       ECH: [5.71, -0.097],
       NRB: [8.733, -0.169],
       GH: [5.104, -0.115],

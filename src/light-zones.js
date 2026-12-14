@@ -2,6 +2,11 @@ import { scienceDatum } from "./science-levels.js";
 import { engineeringDatum } from "./east-grade.js";
 // Bounds and voxel counts are in XYZ order. The sampling order is x first.
 export const volumes = {
+  ec2: {
+    lo: [348, 2.56, -282.7],
+    hi: [392.8, 20.3, -237.9],
+    size: [100, 40, 100],
+  },
   nrb: {
     lo: [394.41, -2.58, 276.56],
     hi: [473.08, 7.79, 364.38],

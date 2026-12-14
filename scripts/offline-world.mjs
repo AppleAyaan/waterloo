@@ -43,6 +43,7 @@ export async function offlineWorld({
     prepare();
     const { outdoors } = await import("../src/grounds.js");
     const { installMath } = await import("../src/math.js");
+    const { installEc2Lift, installEc2EastLift } = await import("../src/ec2-lift.js");
     const { installEchLift } = await import("../src/ech-lift.js");
     const { installDavisLift } = await import("../src/davis-lift.js");
     const { installSouthLift, installTathamLift, installWrightLift, installPollockLift, installHageyLift, installNrbLift, installLectureLift } = await import("../src/sch-lift.js");
@@ -60,6 +61,8 @@ export async function offlineWorld({
     const wrightLift = installWrightLift(world);
     const lectureLift = installLectureLift(world);
     const nrbLift = installNrbLift(world);
+    const ec2Lift = installEc2Lift(world);
+    const ec2EastLift = installEc2EastLift(world);
     const echLift = installEchLift(world);
     const hageyLift = installHageyLift(world);
     const pollockLift = installPollockLift(world);
@@ -140,7 +143,7 @@ export async function offlineWorld({
           ...(await loadModels(loader, subset, { hasDistant: true })),
         );
     }
-    return { world, doors, textures, davisLift, southLift, tathamLift, wrightLift, pollockLift, hageyLift, lectureLift, nrbLift, echLift, library };
+    return { world, doors, textures, davisLift, southLift, tathamLift, wrightLift, pollockLift, hageyLift, lectureLift, nrbLift, ec2Lift, ec2EastLift, echLift, library };
   } finally {
     hook.deregister();
     if (originalSelf === undefined) delete globalThis.self;

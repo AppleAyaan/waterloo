@@ -61,6 +61,7 @@ export const models = {
   SouthShops: [569, 138],
   CPH: [335, 176],
   GH: [158, 237],
+  EC2: [370.485, -260.372],
   ECH: [517, -80],
   NRB: [433, 321],
   UniversityBridge: [376, 259],
