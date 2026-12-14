@@ -4,6 +4,9 @@ import { engineeringDatum, stationDatum, plazaDatum } from "./east-grade.js";
 // The GLBs are in metres around local project origins. Apply the same scanned
 // materials as the landscape without copying the images into every model.
 export const models = {
+  TownSquare: [1123, 1475],
+  PublicSquare: [1208, 1492],
+  WillisWay: [1135, 1617],
   Society145: [696, -370],
   Elora: [636, 47],
   CampusCourt: [696, 127],

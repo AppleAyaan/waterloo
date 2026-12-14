@@ -10,6 +10,7 @@ import { gatheringFinish } from "./gathering-finish";
 import { workshopVinyl } from "./workshop-vinyl";
 import { finishE2 } from "./e2-finish.js";
 import { finishPark } from "./park-finish.js";
+import { finishUptown } from "./uptown-finish.js";
 import { finishSouthRing } from "./south-finish.js";
 import { finishTatham } from "./tatham.js";
 import { finishSouthHall } from "./sch-finish.js";
@@ -872,6 +873,7 @@ export async function loadModels(
           code === "PhillipJunction" || code === "LesterJunction";
         if (southRoad) finishSouthRing(o, name, textures);
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
+        if (name.startsWith("Mall • ")) finishUptown(o, name, textures);
         if (
           code === "Plaza" ||
           code === "MarketRow" ||
@@ -897,6 +899,8 @@ export async function loadModels(
           "Skylight frit",
           "Engineering skylight",
           "Wright vision",
+          "Mall • entry lettering",
+          "Mall • falling water",
         ].includes(name);
         if (southRoad && (name.startsWith("Gateway • ") || name==="Shelter vision")) o.castShadow=false;
         if ((code === "ION" || code === "ION-Park") && name === "Heated glazing") o.castShadow = false;

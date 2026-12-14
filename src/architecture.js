@@ -9,6 +9,8 @@ import { residenceTrees } from "./residence-planting.js";
 import { society } from "./society.js";
 import { societySite } from "./society-floor.js";
 import { campusServices } from "./campus-services.js";
+import { uptownTrees, townSquareWalls } from "./uptown-walls.js";
+import { planWalls } from "./plan-walk.js";
 import { serviceOutlines } from "./campus-services-plan.js";
 import { wcri } from "./wcri.js";
 import { wcriSite } from "./wcri-floor.js";
@@ -191,6 +193,7 @@ function landmark(b, p) {
     id === "BR" ||
     id === "QNC" ||
     p.store ||
+    id === "WPS" ||
     id === "WP" ||
     id === "SL" ||
     id === "ION" ||
@@ -272,6 +275,8 @@ function landmark(b, p) {
 export function architecture(b, data) {
   collegeHalls(b, data);
   campusServices(b);
+  planWalls(b.walls, townSquareWalls);
+  data.trees.push(...uptownTrees);
   wcri(b, data);
   icon(b, data);
   society(b);
