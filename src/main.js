@@ -29,7 +29,12 @@ import { startScreen } from "./start.js";
 import { chatBox } from "./chat.js";
 import { hitches } from "./telemetry.js";
 import { censor } from "./moderation.js";
-import { inDetailRange, mobileGraphics, surfaceScale } from "./render-budget.js";
+import {
+  inDetailRange,
+  mobileGraphics,
+  surfaceScale,
+  updateVisibleBranches,
+} from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
 import { city } from "./city.js";
@@ -2064,6 +2069,8 @@ async function init() {
   refreshVisibility();
   world.sight(mobileGraphics, focus);
   await train;
+  world.group.updateMatrixWorld = updateVisibleBranches;
+  world.city.root.updateMatrixWorld = updateVisibleBranches;
   world.track(0, p, tone);
   signs.begin(camera.position);
   renderFrame(scene);
