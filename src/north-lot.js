@@ -151,12 +151,17 @@ export function northLot(world) {
     }
     const end = l + n * stall;
     stripe(spine(row, l), spine(row, end), 0xbf9553);
-    for (const [u, d] of row === 0
-      ? [
-          [l, -1],
-          [end, 1],
-        ]
-      : [[end, 1]]) {
+    if (row === 1) {
+      // Past the mast a planted wedge replaces the eastern half of the
+      // row. The last two stalls turn into a single line by the walk.
+      for (const u of [0.968, 3.688])
+        stripe(spine(1, u, -5.426), spine(1, u, 5.426));
+      stripe(spine(1, end), spine(1, 3.688));
+      for (const u of [6.408, 9.128])
+        stripe(spine(1, u, -4.493), spine(1, u, 0.931));
+      continue;
+    }
+    for (const [u, d] of [[l, -1], [end, 1]]) {
       const edge = u + d * 2.593;
       stripe(spine(row, edge, -4.914), spine(row, edge, 4.914));
       for (const side of [-1, 1]) {
@@ -211,11 +216,13 @@ export function northLot(world) {
     );
     world.walls.add([x, z], [x, z], 0.272);
   }
-  for (let i = 0; i <= 7; i++)
+  // Five bays on the patio side. The final one is wider.
+  for (let i = 0; i <= 4; i++)
     stripe(
       [471.721 + 0.081 * i, 41.284 + 2.804 * i],
       [477.796 + 0.081 * i, 41.091 + 2.804 * i],
     );
+  stripe([472.16, 56.891], [478.18, 56.711]);
   for (let i = 0; i < 7; i++)
     stripe(
       [471.623 + 0.043 * i, 40.83 - 0.496 * i],

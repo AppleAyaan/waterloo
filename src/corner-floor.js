@@ -1,4 +1,5 @@
 import { axes } from "./plan.js";
+import { eastGrade } from "./east-grade.js";
 
 // The four west-facing shopfronts are set back under the black canopy.
 // The upper block has a separate set of entrances on each side.
@@ -75,7 +76,12 @@ export function cornerSurface(x, z) {
             : u < 33.8
               ? 4.162 - (0.019 * (u - 12.641)) / 21.159
               : 4.143 + (0.046 * (u - 33.8)) / 3.021;
-      return low - 0.01 + ((toe - low + 0.01) * (v - 3.633)) / 0.839;
+      // At the north return the new asphalt grade covers the lowest
+      // section of the original concrete toe.
+      return Math.max(
+        eastGrade(x, z),
+        low - 0.01 + ((toe - low + 0.01) * (v - 3.633)) / 0.839,
+      );
     }
     const [a, b] = deck.local(x, z);
     if (a >= 0.013 && a <= 22.917 && b >= 0.013 && b <= 4.246)
