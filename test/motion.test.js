@@ -437,3 +437,36 @@ test("a player walks out past the campus into the city and stops at its edge", (
   p.bounds();
   assert.ok(p.x <= cityExtent[2]);
 });
+
+test("A jetpack climbs while held, steers over low walls, stops at tall ones and settles", () => {
+  const walls = new Walls();
+  walls.between(-1, 3).add([-150, 400], [-150, 420]);
+  walls.add([-140, 400], [-140, 420]);
+  const p = new Player();
+  p.place(-160, 410, 0);
+  const ground = p.y;
+  p.jet = true;
+  const run = (n, input) => {
+    for (let i = 0; i < n; i++)
+      p.step(1 / 90, { x: 0, y: 0, ...input }, 0, walls, false);
+  };
+  assert.equal(p.jump(), false);
+  run(180, { up: true });
+  assert.ok(p.air && p.y > ground + 8, `climbed to ${p.y}`);
+  assert.equal(p.state, "jump");
+  run(400, { x: 1 });
+  assert.ok(p.x > -148 && p.x < -140, `over the low wall, stopped by the tall one at ${p.x}`);
+  run(5000, { up: true });
+  assert.ok(p.y <= 90);
+  p.place(-160, 410, 0);
+  p.jet = true;
+  run(200, { up: true });
+  const top = p.y;
+  let fastest = 0;
+  for (let i = 0; i < 1200 && p.air; i++) {
+    run(1, {});
+    fastest = Math.max(fastest, -p.vy);
+  }
+  assert.ok(!p.air && Math.abs(p.y - ground) < 0.05, `landed at ${p.y}`);
+  assert.ok(fastest < 3 + 2.5 * (top - ground));
+});

@@ -102,7 +102,8 @@ export function snapshot(p, zone) {
     round(p.angle % (Math.PI * 2)),
     states.indexOf(p.state),
     round(Math.min(p.speed, 14)),
-    round(p.ride),
+    // Off a board this slot carries the jetpack: worn 0.5, thrusting 1.
+    p.board ? round(p.ride) : p.jet ? (p.thrust ? 1 : 0.5) : 0,
     round(p.lean),
     p.waving > 0 ? 1 : 0,
     round(p.y ?? 0),

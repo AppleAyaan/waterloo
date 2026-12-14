@@ -40,7 +40,7 @@ export function human(scene, gltf, p, parked = scooters, camera) {
   body.traverse((o) => {
     if (o.isMesh) o.castShadow = o.receiveShadow = true;
   });
-  let card;
+  let card, pack;
   const animate = studentPose(gltf, p);
   const update = (dt) => {
     root.position.set(0, 0, 0);
@@ -69,6 +69,16 @@ export function human(scene, gltf, p, parked = scooters, camera) {
       body.getObjectByName("hand_R")?.add(card);
     }
     if (card) card.visible = !!paying && tapWeight(tapPhase(p.tap)) > 0.066;
+    if (p.jet && !pack) pack = jetpack();
+    if (pack) {
+      const chest = p.jet && body.getObjectByName("chest");
+      if (chest && pack.parent !== chest) chest.add(pack);
+      pack.visible = !!chest && !p.car && !p.seated;
+      for (const flame of pack.flames) {
+        flame.visible = pack.visible && !!p.thrust;
+        flame.scale.y = 0.8 + Math.random() * 0.4;
+      }
+    }
     contact.visible = !p.seated;
     if (p.seatFrame) {
       p.seatFrame.decompose(root.position, root.quaternion, root.scale);
@@ -82,6 +92,51 @@ export function human(scene, gltf, p, parked = scooters, camera) {
   update.root = root;
   update.avatar = body;
   return update;
+}
+
+// Two tanks on a frame, hung from the chest bone. The bone's rest axes
+// match the body's, so the pack sits behind the shoulder blades.
+function jetpack() {
+  const pack = new T.Group();
+  pack.name = "Jetpack";
+  pack.position.set(0, -0.05, -0.2);
+  const metal = new T.MeshStandardMaterial({
+    color: 0xb9bcc0,
+    metalness: 0.6,
+    roughness: 0.4,
+  });
+  const dark = new T.MeshStandardMaterial({ color: 0x2a2d31, roughness: 0.6 });
+  const paint = new T.MeshStandardMaterial({ color: 0xc8322c, roughness: 0.5 });
+  const frame = new T.Mesh(new T.BoxGeometry(0.3, 0.38, 0.05), dark);
+  frame.position.z = 0.03;
+  pack.add(frame);
+  const strap = new T.Mesh(new T.BoxGeometry(0.34, 0.05, 0.07), dark);
+  strap.position.set(0, 0.12, 0.03);
+  pack.add(strap);
+  pack.flames = [];
+  for (const side of [-1, 1]) {
+    const tank = new T.Mesh(new T.CylinderGeometry(0.068, 0.068, 0.4, 10), paint);
+    tank.position.set(side * 0.085, 0.01, -0.05);
+    const cap = new T.Mesh(new T.SphereGeometry(0.068, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), metal);
+    cap.position.y = 0.2;
+    tank.add(cap);
+    const nozzle = new T.Mesh(new T.CylinderGeometry(0.035, 0.055, 0.08, 10), metal);
+    nozzle.position.y = -0.24;
+    tank.add(nozzle);
+    const flame = new T.Mesh(
+      new T.ConeGeometry(0.045, 0.26, 8).rotateX(Math.PI).translate(0, -0.13, 0),
+      new T.MeshBasicMaterial({ color: 0xffa630 }),
+    );
+    flame.position.y = -0.28;
+    flame.visible = false;
+    tank.add(flame);
+    pack.add(tank);
+    pack.flames.push(flame);
+  }
+  pack.traverse((o) => {
+    if (o.isMesh) o.castShadow = !pack.flames.includes(o);
+  });
+  return pack;
 }
 
 // Each walking leg accelerates from rest, travels at a steady pace and
