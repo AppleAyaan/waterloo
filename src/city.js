@@ -467,7 +467,11 @@ function build(key, raw, limit, models) {
       // The former lot extended under the new music lobby. Its depth bias
       // brought asphalt through the terrace on phones. SCM includes the retained bays.
       areas: [[1277.4, 186.2]],
+      // King Street Residence's former lay-by is now a pedestrian forecourt.
+      roads: [[1569.3, 388, (row) => row[0] === 5]],
     });
+  if (key === "4_0")
+    data = trimTile(key, data, { buildings: [[1644.5, 344.2]] });
   data = kingTile(key, data);
   data = uptownTile(key, data);
   data = townSquareTile(key, data);

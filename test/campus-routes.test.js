@@ -1,3 +1,4 @@
+import { ksr } from "../src/king-residence.js";
 import { music } from "../src/music-building.js";
 import { athletic } from "../src/athletic-complex.js";
 import { laz, laurierName } from "../src/laurier.js";
@@ -286,4 +287,25 @@ test("Laurier music lobby, performance areas and covered drive stay connected", 
   }
   assert.match(laurierName(...music.point(-23, -20)), /Maureen Forrester/);
   assert.match(laurierName(...music.point(12.7, -30)), /Lobby/);
+});
+
+test("King Street Residence connects both doors, the lounge, laundry and sample rooms", () => {
+  const { x, z } = arrival(byId.KSR);
+  const path = (...points) => points.map(([u, v]) => ksr.point(u, v));
+  const lobby = [[x, z], byId.KSR.walkIn, ksr.point(-1.57, 1.35)];
+  const hall = [...lobby, ksr.point(-1.57, -25.01)];
+  for (const route of [
+    [...lobby, ...path([-1.57, -0.94], [2.81, -0.94], [2.81, -6.49])],
+    [...lobby, ...path([-1.57, 7.51], [2.94, 7.51], [10.8, 7.51])],
+    [...hall, ...path([3.59, -25.01], [3.59, -20.92])],
+    [...hall, ...path([7.67, -25.01], [7.67, -20.92])],
+    path([-15.16, -5.91], [-6.43, -5.91], [-6.43, -3.68]),
+    path([-15.23, 15.5], [-15.23, 6.53], [-15.23, -5.91]),
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
+  assert.match(laurierName(...ksr.point(8.2, -1.4)), /Lounge/);
+  assert.match(laurierName(...ksr.point(7.67, -22.5)), /Sample room/);
+  assert.match(laurierName(...ksr.point(6.8, 7.5)), /Laundry/);
 });

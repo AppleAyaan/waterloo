@@ -1,3 +1,5 @@
+import { ksr } from "./king-residence.js";
+import { layers as ksrWalls } from "./king-residence-walls.js";
 import { music } from "./music-building.js";
 import { layers as musicWalls } from "./music-walls.js";
 import { athletic } from "./athletic-complex.js";
@@ -681,6 +683,7 @@ export function outdoors(data) {
   planWalls(b.walls, lazWalls, laz.point);
   planWalls(b.walls, athleticWalls, athletic.point);
   planWalls(b.walls, musicWalls, music.point);
+  planWalls(b.walls, ksrWalls, ksr.point);
   pasGround(b, data);
   modernGround(b, data);
   needlesGround(b, data);
