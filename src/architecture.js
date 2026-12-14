@@ -1,4 +1,5 @@
 import { columbiaSite, columbiaTrees } from "./columbia-courts.js";
+import { icefield } from "./cif.js";
 import { eastCampusTwo } from "./ec2.js";
 import { eastCampusFour } from "./ec4.js";
 import { collegeHalls } from "./college-halls.js";
@@ -301,6 +302,11 @@ export function architecture(b, data) {
     if (!p.length || code === "DC-S" || serviceOutlines[code]) continue;
     if (name === "Resurrection College") continue;
     if (code === "REN") continue;
+    if (code === "CIF") {
+      icefield(b);
+      continue;
+    }
+    if (name === "Feridun Hamdullahpur Field House" || p[0][0] === -230.36) continue;
     if (name === "Conrad Grebel University College") continue;
     if (villageShell(code, name, p[0])) continue;
     if (name.startsWith("St. Jerome's ")) continue;

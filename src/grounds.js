@@ -4,6 +4,7 @@ import { westmountPaint, westmountRoads } from "./westmount.js";
 import { resurrectionTrees } from "./resurrection-survey.js";
 import { renisonLot, renisonPath } from "./ren-grounds.js";
 import { stjLot, stjPath } from "./stj-site.js";
+import { cifCut, cifGround, cifPath, cifSite } from "./cif-grade.js";
 import { collegeCut, collegeGrade, collegeGround } from "./college-grade.js";
 import { servicePath } from "./campus-services-plan.js";
 import { outsideVillage, villageCut, villageGrade, villageGround } from "./village-grade.js";
@@ -215,6 +216,7 @@ function road(ribbons, p, t) {
         (t==="steps" && (p[0][0]===585.21 || p[0][0]===578.75))) continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
     if (columbiaWalks(t,p,i) || phillipReplaces(t,p,i)) continue;
+    if (cifPath(t, p, i)) continue;
     if (healthPath(t, p, i) || northPath(t, p, i)) continue;
     if (wcriWalks(t, p) || iconWalks(t, p) || societyWalks(t, p)) continue;
     if (residenceWalks(t, p)) continue;
@@ -620,6 +622,7 @@ export function outdoors(data) {
       basementCut,
       hallmanCut,
       collegeCut,
+      cifCut,
       villageBank.cut,
       villageCut,
       northCut,
@@ -631,6 +634,7 @@ export function outdoors(data) {
   );
   collegeGround(lawn, tx.grass);
   villageGround(b, tx);
+  cifGround(lawn, tx.grass, data);
   eastBank(lawn);
   southGround(lawn, tx);
   nrbGround(b, tx, data);
@@ -670,6 +674,7 @@ export function outdoors(data) {
     if (p[0][0] === -546.62 || p[0][0] === -594.96) continue;
     if (p[0][0] === 521.81 && p[0][1] === -484.65) continue;
     if (renisonLot(p)) continue;
+    if (p[0][0] === -118.01 || p[0][0] === -18.09) continue;
     if (p[0][0] === 359.29 || p[0][0] === 339.45 || p[0][0] === 149.02) continue;
     if (stjLot(p)) continue;
     if (wcriLots(p) || iconLots(p) || residenceLots(p)) continue;
@@ -747,6 +752,7 @@ export function outdoors(data) {
   for (const lamp of data.lights) {
     if (hydro.has(lamp)) continue;
     const [x, z] = lamp;
+    if (cifSite(x, z)) continue;
     // East-side lamps are on the surveyed utility line along Phillip.
     if (z >= -389 && z <= 148 && Math.abs(x-613-.033*z) < 1.21) continue;
     if (x === 598.98 && z === -423.8) continue;

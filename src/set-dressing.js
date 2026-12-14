@@ -4,6 +4,7 @@ import { columbiaBays, columbiaShrubs } from "./columbia-courts.js";
 import { kingBays as stationBays, spurShrubs } from "./ion-uptown-street.js";
 import { renisonBays, renisonShrubs } from "./ren-grounds.js";
 import { stjBays, stjCycles, stjShrubs } from "./stj-bays.js";
+import { cifBays } from "./cif-parking.js";
 import { ec5Planting } from "./ec5-court.js";
 import { foodCourtBays } from "./campus-court-lot";
 import { plazaBays, plazaShrubs } from "./plaza-lot.js";
@@ -538,7 +539,7 @@ export function dress(world, models) {
     courtBays(), columbiaBays(), kingBays(),
     resurrectionBays(), officeParking(), hickoryCars(), stationBays(),
     uptownBays(), homeBays(), renisonBays(), bankBays(),
-    erbBays(), stjBays(),
+    erbBays(), stjBays(), cifBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),

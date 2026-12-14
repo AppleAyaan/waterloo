@@ -2,6 +2,7 @@ import { columbiaFinish } from "./columbia-finishes.js";
 import { finishResurrection } from "./resurrection-finish.js";
 import { lesterPanel } from "./lester-panels.js";
 import { stjFinish } from "./stj-finish.js";
+import { finishCif } from "./cif-finish.js";
 import { facilitiesFinish } from "./facilities-finish.js";
 import { finishUWPlace } from "./uwp-finish.js";
 import { kingFinish } from "./mkv-finish.js";
@@ -886,6 +887,7 @@ export async function loadModels(
         if (name.startsWith("King • ")) finishKing(o, code, name, textures);
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
         if (name.startsWith("Mall • ")) finishUptown(o, name, textures);
+        if (name.startsWith("CIF • ")) finishCif(o, name, textures);
         if (
           code === "Plaza" ||
           code === "MarketRow" ||

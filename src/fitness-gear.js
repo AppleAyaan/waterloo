@@ -1,3 +1,5 @@
+import { cifCardio, cifStrength } from "./cif-kit.js";
+import { axes } from "./plan.js";
 import { Group, InstancedMesh, Matrix4 } from "three";
 import { pacFrame } from "./pac.js";
 import { strength, aerobic } from "./fitness-kit.js";
@@ -39,5 +41,7 @@ function fittings(file, kit,frame=pacFrame,center=[36.5,1],radius=45) {
 }
 export const exerciseKits=[fittings("PAC-Cardio",aerobic),fittings("PAC-Strength",strength),
  fittings("PAC-Cardio",conditioning,hFrame,[-56.215,4.335],32),
- fittings("PAC-Strength",strengthTraining,hFrame,[-56.215,4.335],32)
+ fittings("PAC-Strength",strengthTraining,hFrame,[-56.215,4.335],32),
+ fittings("PAC-Cardio",cifCardio,axes(0,0,0),[-47,-578],38),
+ fittings("PAC-Strength",cifStrength,axes(0,0,0),[-47,-578],38)
 ];
