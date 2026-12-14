@@ -2,16 +2,16 @@ import { DoubleSide, ClampToEdgeWrapping } from "three";
 import { texture } from "./build.js";
 import { creekTime } from "./water-surface.js";
 
-// One original sheet of storefronts, sealed doors and lettering for
-// the whole block. Fetch only when the first facade streams into view.
-let shops;
-function shopfronts() {
-  if (!shops) {
-    shops = texture("art/TownSquare-shopfronts");
-    shops.flipY = false;
-    shops.wrapS = shops.wrapT = ClampToEdgeWrapping;
+// One original sheet per block, fetched when the first facade streams in.
+const sheets = new Map();
+function shopfronts(file = "TownSquare-shopfronts") {
+  if (!sheets.has(file)) {
+    const sheet = texture("art/" + file);
+    sheet.flipY = false;
+    sheet.wrapS = sheet.wrapT = ClampToEdgeWrapping;
+    sheets.set(file, sheet);
   }
-  return shops;
+  return sheets.get(file);
 }
 
 const surfaces = {
@@ -44,11 +44,16 @@ function cascade(shader) {
 export function finishUptown(o, name, textures) {
   const kind = name.slice("Mall • ".length);
   const m = o.material;
-  if (["fitted bays", "enamel signs", "doors"].includes(kind)) {
-    const signs = kind === "enamel signs";
-    m.map = m.emissiveMap = shopfronts();
+  const erb = kind === "Erb vision" || kind === "Erb lettering";
+  if (kind === "Atrium rooflights") {
+    m.envMap = textures.windows.envMap;
+    m.envMapIntensity = 0.83;
+    m.side = DoubleSide;
+  } else if (erb || ["fitted bays", "enamel signs", "doors"].includes(kind)) {
+    const signs = kind === "enamel signs" || kind === "Erb lettering";
+    m.map = m.emissiveMap = shopfronts(erb ? "ErbLot-details" : undefined);
     m.color.setScalar(1);
-    m.emissive.setScalar(signs ? 0.33 : 0.22);
+    m.emissive.setScalar(erb ? 0.115 : signs ? 0.33 : 0.22);
     if (!signs) {
       m.envMap = textures.windows.envMap;
       m.envMapIntensity = 0.6;
