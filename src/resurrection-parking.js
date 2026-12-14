@@ -45,3 +45,21 @@ export function resurrectionBays() {
   }
   return lots;
 }
+
+// Two groups of visitor spaces along Old Post and a third on Westmount.
+// Keep this batch separate to preserve the Resurrection vehicle IDs.
+export function oldPostBays() {
+  const sedan = [
+    [-667.92, -29.153, -0.633, 0x263049],
+    [-647.476, -58.532, 0.88, 0x842938],
+    [-587.984, -43.376, 2.7, 0x282933],
+  ];
+  const suv = [
+    [-665.596, -27.449, 2.509, 0xe3e2de],
+    [-595.339, -46.853, -0.442, 0xd0d0ce],
+    [-564.061, -27.807, -0.61, 0x39434d],
+  ];
+  return [sedan, suv].map((list) =>
+    list.map(([x, z, angle, paint]) => [x, z, angle, 0.952, paint, 0.034]),
+  );
+}

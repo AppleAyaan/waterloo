@@ -1,4 +1,5 @@
 import { columbiaFinish } from "./columbia-finishes.js";
+import { finishHouses } from "./house-finish.js";
 import { finishResurrection } from "./resurrection-finish.js";
 import { lesterPanel } from "./lester-panels.js";
 import { stjFinish } from "./stj-finish.js";
@@ -121,6 +122,7 @@ export async function loadModels(
         if (!o.isMesh) return;
         const name = o.material.name;
         if (code.startsWith("Columbia")) columbiaFinish(o, name, code);
+        if (code === "OldPost") finishHouses(o, name, textures);
         if (code === "Resurrection") finishResurrection(o, name, textures);
         if (code === "STJ") stjFinish(o, name, textures);
         if (code === "GSC" || code === "CSB" || code === "COM")

@@ -2,6 +2,7 @@ import { columbiaSite, columbiaTrees } from "./columbia-courts.js";
 import { icefield } from "./cif.js";
 import { eastCampusTwo } from "./ec2.js";
 import { eastCampusFour } from "./ec4.js";
+import { westmountHouses, privateHouse } from "./westmount-homes.js";
 import { collegeHalls } from "./college-halls.js";
 import { villages, villageShell } from "./villages.js";
 import { eastCampusHall } from "./ech.js";
@@ -279,6 +280,7 @@ function landmark(b, p) {
   });
 }
 export function architecture(b, data) {
+  westmountHouses(b, data);
   collegeHalls(b, data);
   campusServices(b);
   planWalls(b.walls, townSquareWalls);
@@ -300,7 +302,7 @@ export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S" || serviceOutlines[code]) continue;
-    if (name === "Resurrection College") continue;
+    if (name === "Resurrection College" || (!code && privateHouse(p))) continue;
     if (code === "REN") continue;
     if (code === "CIF") {
       icefield(b);
