@@ -59,6 +59,7 @@ export const models = {
   Resurrection: [-574.7, 119.9],
   CLV: [-1347, -644],
   CLVS: [-1320, -552],
+  CLVN: [-1352, -830],
   REN: [-347, 83],
   UTD: [-305, 235],
   CGR: [-301, 393],

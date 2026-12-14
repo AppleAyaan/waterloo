@@ -1,6 +1,9 @@
 import { axes, onPlan } from "./plan.js";
 import { flight } from "./levels.js";
 import { planWalls } from "./plan-walk.js";
+import { plan as north } from "./clvn-plan.js";
+import { layers as northWalls } from "./clvn-walls.js";
+import { townTrees as northTrees } from "./clvn-grounds.js";
 import { plan as south } from "./clvs-plan.js";
 import { layers as southWalls } from "./clvs-walls.js";
 import { townTrees as southTrees } from "./clvs-grounds.js";
@@ -67,4 +70,5 @@ function terraces(plan, layers, trees) {
   };
 }
 
+export const northTerraces = terraces(north, northWalls, northTrees);
 export const southTerraces = terraces(south, southWalls, southTrees);

@@ -3,7 +3,8 @@ import { flight } from "./levels.js";
 import { planWalls } from "./plan-walk.js";
 import { plan } from "./clv-plan.js";
 import { layers } from "./clv-walls.js";
-import { southTerraces } from "./clv-terraces.js";
+import { northTerraces, southTerraces } from "./clv-terraces.js";
+import { villageLines } from "./clv-power.js";
 import { lakeTrees } from "./clv-grounds.js";
 
 export const lakeFrame = axes(...plan.datum);
@@ -22,6 +23,7 @@ export const lakeDoors = plan.doors.map(([u, v, a, w, y]) => ({
 }));
 
 export function lakeLevel(x, z, label = false) {
+  if (!label && z < -689 && z > -977) return northTerraces.level(x, z);
   if (!label && z > -615 && z < -482) return southTerraces.level(x, z);
   if (x < -1377 || z < -663 || x > -1329 || z > -628) return;
   if (!label) {
@@ -74,6 +76,8 @@ function lettering(lines, bg, fg) {
 }
 
 export function lakeVillage(b, data) {
+  villageLines(b);
+  northTerraces.build(b, data, lettering);
   southTerraces.build(b, data, lettering);
   data.trees.push(...lakeTrees);
   planWalls(b.walls, layers, point);
