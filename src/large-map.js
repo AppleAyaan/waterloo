@@ -104,6 +104,7 @@ export function openAtlas(
         [
           p.name,
           p.id,
+          p.aliases,
           p.host?.name,
           p.parkStop ? "Waterloo Park" : "",
           p.store ? "shops" : "",

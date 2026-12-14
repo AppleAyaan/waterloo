@@ -1,3 +1,26 @@
+import { osmowsDoors } from "./osmows.js";
+import { bhimasDoors } from "./bhimas-warung.js";
+import { woodsDoors } from "./alvin-woods.js";
+import { servicesDoors } from "./student-services.js";
+import { macdonaldDoors } from "./macdonald-house.js";
+import { theatreDoors } from "./theatre-auditorium.js";
+import { mortysDoors } from "./mortys-pub.js";
+import { diningDoors } from "./laurier-dining.js";
+import { schlegelDoors } from "./schlegel-building.js";
+import { petersDoors } from "./peters-building.js";
+import { king192Doors } from "./king-192.js";
+import { brickerDoors } from "./bricker-academic.js";
+import { wscDoors } from "./laurier-science.js";
+import { king248Doors } from "./king-248.js";
+import { king247Doors } from "./king-247.js";
+import { king232Doors } from "./king-232.js";
+import { philsDoor } from "./phils.js";
+import { fnccDoors } from "./fred-nichols.js";
+import { wllDoors } from "./laurier-library.js";
+import { ksrDoors } from "./king-residence.js";
+import { musicDoors } from "./music-building.js";
+import { athleticDoors } from "./athletic-complex.js";
+import { lazDoors } from "./laurier.js";
 import { columbiaEntries } from "./columbia-rooms.js";
 import { bookDoor, churchDoors, coffeeDoor, parkadeDoor, pizzaDoors, seedDoor } from "./king-floor.js";
 import { cifDoors } from "./cif-floor.js";
@@ -83,6 +106,29 @@ export const openings = [
   bookDoor,
   coffeeDoor,
   ...churchDoors,
+  ...lazDoors,
+  ...athleticDoors,
+  ...musicDoors,
+  ...ksrDoors,
+  ...wllDoors,
+  ...fnccDoors,
+  ...osmowsDoors,
+  ...bhimasDoors,
+  ...woodsDoors,
+  ...servicesDoors,
+  ...macdonaldDoors,
+  ...theatreDoors,
+  ...mortysDoors,
+  ...diningDoors,
+  ...schlegelDoors,
+  ...petersDoors,
+  ...king192Doors,
+  ...brickerDoors,
+  ...wscDoors,
+  ...king248Doors,
+  ...king247Doors,
+  ...king232Doors,
+  philsDoor,
   ...arcadeDoors,
   ...residenceDoors,
   ...shopDoors,

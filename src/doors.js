@@ -1,3 +1,17 @@
+import { isLaurier } from "./laurier.js";
+import {
+  bhimasMark,
+  osmowsMark,
+  laurierDecal,
+  laurierLeaf,
+  libraryWordmark,
+  macdonaldNotice,
+  macdonaldRoom,
+  mortysHours,
+  mortysLeaf,
+  philsEntry,
+  wellnessDecals,
+} from "./laurier-door.js";
 import { aluminiumEntrance } from "./aluminium-entrance.js";
 import { lakeDoor } from "./clv-door.js";
 import { renisonDoor } from "./ren-door.js";
@@ -185,7 +199,20 @@ export function installDoors(world) {
         const leaf = new Build(),
           w = d.single ? width - 0.14 : width * 0.5 - 0.06;
         const x = -side * w * 0.5;
-        if (d.kind === "tatham") {
+        const laurier = isLaurier(d.building);
+        if (d.building === "K210" || d.building === "K262") {
+          laurierLeaf(leaf, w, side, shopGlass, d.hardware);
+        } else if (d.building === "K272") {
+          mortysLeaf(leaf, w, side, shopGlass);
+        } else if (d.building === "WSS") {
+          laurierLeaf(leaf, w, side, shopGlass, d.hardware, d.wellness);
+        } else if (d.building === "WMD") {
+          if (d.single) macdonaldRoom(leaf, w);
+          else laurierLeaf(leaf, w, side, shopGlass, d.hardware, !d.internal);
+        } else if (laurier) {
+          const clear = ["WLL", "FNCC", "PHIL", "K232", "K247", "K248", "WSC", "WBA", "K192", "WPE", "WSB", "WDH", "WTA", "DAWB"].includes(d.building);
+          laurierLeaf(leaf, w, side, clear ? shopGlass : t.atrium);
+        } else if (d.kind === "tatham") {
           interviewLeaf(leaf, d, w, side, t.insideGlass);
         } else if (d.kind === "split") {
           engineeringStairDoor(leaf, d, w);
@@ -350,6 +377,19 @@ export function installDoors(world) {
           );
         }
         const group = leaf.finish();
+        if (d.building === "K210") {
+          if (!d.single) osmowsMark(group, x, side);
+        } else if (d.building === "K262") {
+          if (d.restaurant && side === 1) bhimasMark(group, x);
+        } else if (d.building === "K272") {
+          if (side === 1) mortysHours(group, x);
+        } else if (d.building === "WMD" && !d.internal) {
+          if (side === 1) macdonaldNotice(group, x);
+        } else if (d.wellness) wellnessDecals(group, x, side);
+        else if (d.building === "PHIL") philsEntry(group, x);
+        else if (laurier && side === 1 && bank === count - 1)
+          laurierDecal(group, x);
+        if (d.building === "WLL") libraryWordmark(group, x);
         group.position.set(centre + side * (d.single ? w * 0.5 : w), 0, 0);
         pivot.add(group);
         leaves.push([group, side, { bank, width: w, depth: 0 }]);

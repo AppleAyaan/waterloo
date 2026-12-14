@@ -1,3 +1,5 @@
+import { scooterGrid } from "./vehicle-grid.js";
+import { laurierName } from "./laurier.js";
 import { cifLocation, cifCeiling, cifCameraFloor, inCif } from "./cif-floor.js";
 import { uwpCourtRoom } from "./uwp-court-floor.js";
 import { optLocation, optCeiling, optCameraFloor } from "./opt-floor.js";
@@ -342,6 +344,7 @@ function travel(place, exit = false) {
     p.board.z = p.z;
     p.board.angle = p.angle;
     p.board.y = p.y;
+    if (scooterGrid.has(p.board)) scooterGrid.add(p.board);
   }
   setScene(null);
   if (place.counter !== undefined) {
@@ -774,7 +777,7 @@ function proximity() {
     let near;
     if (!action && p.speed <= 3) {
       let best = 2.5 ** 2;
-      for (const s of [...scooters, ...(world.bikes ?? [])]) {
+      for (const s of [...scooterGrid.near(p), ...(world.bikes ?? [])]) {
         const gap = (p.x - s.x) ** 2 + (p.z - s.z) ** 2;
         if (gap >= best || Math.abs((s.y ?? groundY(s.x, s.z)) - p.y) >= 1.2)
           continue;
@@ -873,7 +876,9 @@ function separate(dt) {
     const dx = p.x - o.x,
       dz = p.z - o.z,
       d = Math.hypot(dx, dz);
-    if (d >= r || d < 1e-4) return 0;
+    // Peer positions arrive rounded to millimetres. At the same spawn both
+    // clients would push in the same direction on every packet.
+    if (d >= r || d < 0.001) return 0;
     p.x = o.x + (dx / d) * r;
     p.z = o.z + (dz / d) * r;
     return Math.sign(dx * Math.cos(o.angle) - dz * Math.sin(o.angle)) || 1;
@@ -1540,6 +1545,7 @@ function hud() {
     planLocation(p) ||
     serviceLocation(p.x, p.z) ||
     southLocation(p.x,p.z) ||
+    laurierName(p.x, p.z, p.y) ||
     kingName(p.x, p.z, p.y) ||
     uptownName(p.x, p.z) ||
     parkName(p.x, p.z) ||

@@ -1,3 +1,4 @@
+import { scooterGrid } from "./vehicle-grid.js";
 import "./atlas.css";
 import { censor } from "./moderation.js";
 import { parkChart } from "./waterloo-park.js";
@@ -9,7 +10,7 @@ import { square, willis } from "./ion-uptown.js";
 import { parkPoint, parkLength } from "./ion-park.js";
 import { mobileGraphics } from "./render-budget.js";
 import { outlets } from "./directory";
-import { byId, places, scooters, distance, counterAction } from "./places";
+import { byId, places, distance, counterAction } from "./places";
 import { width } from "./grounds";
 import { tileSize } from "./city-plan.js";
 export function maps(
@@ -157,7 +158,7 @@ export function maps(
           p === target ? "#ffd137" : "#fff",
           mini ? 23 : 24,
         );
-    for (const s of scooters)
+    for (const s of scooterGrid.near({ x, z }, radius))
       if (s !== player.board) marker(s, "●", "#a6ed45", mini ? 22 : 16);
     if (target?.pin) marker(target, "◆", "#ffd137", 24);
     for (const friend of peers.values()) {

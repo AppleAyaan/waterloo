@@ -1,3 +1,4 @@
+import { isLaurier, laurierLevel } from "../src/laurier.js";
 import { uptownLevel } from "../src/uptown-floor.js";
 import { platformHeight } from "../src/ion-uptown.js";
 import { streetHeight } from "../src/ion-uptown-city.js";
@@ -290,6 +291,13 @@ test("all doors, spawns and exits are in the walkable region", () => {
       if (place.id === "WP" || place.id === "SL") {
         assert.ok(inWaterlooPark(x, z));
         assert.ok(Number.isFinite(parkLevel(x, z)));
+        continue;
+      }
+      if (isLaurier(place.id)) {
+        const y = laurierLevel(x, z);
+        assert.ok(Number.isFinite(y), place.id);
+        assert.equal(groundY(x, z), y);
+        assert.equal(laurierLevel(...place.walkIn), place.walkHeight);
         continue;
       }
       if (place.id === "BRH") {

@@ -3,6 +3,7 @@ import * as T from "three";
 import { parkTrees } from "./park-trees.js";
 import { planWalls } from "./plan-walk.js";
 import { parkWalls } from "./park-walls.js";
+import { parkBallast } from "./park-rail.js";
 import { silverFountains } from "./park-finish.js";
 import {
   boardwalks,
@@ -117,7 +118,11 @@ function banks(walls) {
   for (const [i, j] of boundary.values()) {
     const [x, z] = points[i],
       [u, v] = points[j];
-    const n = Math.ceil(Math.hypot(u - x, v - z) / 0.42);
+    // A coarse cut can leave the rounded end of the bank wall on the
+    // gravel. Refine only the shore segments meeting the rail bridge.
+    const rail =
+      parkBallast(x, z) !== undefined || parkBallast(u, v) !== undefined;
+    const n = Math.ceil(Math.hypot(u - x, v - z) / (rail ? 0.08 : 0.42));
     const at = (k) => [x + ((u - x) * k) / n, z + ((v - z) * k) / n];
     let start = 0;
     for (let k = 0; k < n; k++) {

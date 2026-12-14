@@ -790,7 +790,8 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
           still: (peer.speed ?? 0) < 0.3,
           player: true,
         });
-    for (const car of world.fleet?.cars ?? []) {
+    const fleet = world.fleet;
+    for (const car of fleet?.nearby?.(p, sense + 20) ?? fleet?.cars ?? []) {
       if (!close(car)) continue;
       const s = Math.sin(car.angle),
         c = Math.cos(car.angle),
@@ -893,7 +894,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         }
       }
     }
-    for (const car of world.fleet?.cars ?? []) {
+    for (const car of fleet?.active ?? fleet?.cars ?? []) {
       const v = car.velocity ?? 0;
       if (!car.driver || Math.abs(v) < 1.3 || !close(car, 12)) continue;
       const body = { width: 1.82, length: car.length, y: car.y, v };

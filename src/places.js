@@ -1,3 +1,30 @@
+import { scooterGrid } from "./vehicle-grid.js";
+import { cityScooters } from "./city-population.js";
+import { osmows } from "./osmows.js";
+import { bhimas } from "./bhimas-warung.js";
+import { woods } from "./alvin-woods.js";
+import { services } from "./student-services.js";
+import { macdonald } from "./macdonald-house.js";
+import { theatre } from "./theatre-auditorium.js";
+import { mortys } from "./mortys-pub.js";
+import { quad } from "./laurier-quad.js";
+import { dining } from "./laurier-dining.js";
+import { schlegel } from "./schlegel-building.js";
+import { peters } from "./peters-building.js";
+import { king192 } from "./king-192.js";
+import { alumni } from "./alumni-field.js";
+import { bricker } from "./bricker-academic.js";
+import { science } from "./laurier-science.js";
+import { king248, king248Doors } from "./king-248.js";
+import { king247, king247Doors } from "./king-247.js";
+import { king232 } from "./king-232.js";
+import { phils } from "./phils.js";
+import { fncc } from "./fred-nichols.js";
+import { wll } from "./laurier-library.js";
+import { ksr } from "./king-residence.js";
+import { music } from "./music-building.js";
+import { athletic } from "./athletic-complex.js";
+import { laz } from "./laurier.js";
 import { courtArrivals } from "./uwp-court-floor.js";
 import { towerFrame, towerFloor, towerDoors } from "./uwp-floor.js";
 import { revFrame } from "./village-floor.js";
@@ -181,6 +208,31 @@ export const places = [
   ["WWB", "Words Worth Books", bookDoor.x, bookDoor.z, bookDoor.angle, "Words Worth · King Street"],
   ["FAM", "Famoso Neapolitan Pizzeria", pizzaDoors[0].x, pizzaDoors[0].z, pizzaDoors[0].angle, "Famoso · King Street"],
   ["OSC", "Ontario Seed Home Hardware", seedDoor.x, seedDoor.z, seedDoor.angle, "Ontario Seed · King Street"],
+  ["LAZ", "Lazaridis Hall", ...laz.point(-11.31, 33.32), laz.angle, "Wilfrid Laurier University · 64 University Avenue West"],
+  ["WAC", "Laurier Athletic Complex", ...athletic.point(-18.48, 9.52), athletic.angle, "Wilfrid Laurier University · Hawk Desk"],
+  ["SCM", "Savvas Chamberlain Music Building", ...music.point(-13.45, -35.86), music.angle + Math.PI, "Wilfrid Laurier University · Maureen Forrester Recital Hall"],
+  ["KSR", "King Street Residence", ...ksr.point(-10.46, 1.35), -Math.PI / 2, "Wilfrid Laurier University · 200 King Street North"],
+  ["WLL", "Laurier Library", ...wll.point(14.704, -2.581), Math.PI / 2, "Wilfrid Laurier University · Albert Street"],
+  ["FNCC", "Fred Nichols Campus Centre", ...fncc.point(22.947, -10.825), Math.PI / 2, "Wilfrid Laurier University · Wilf’s and the Terrace Food Court"],
+  ["PHIL", "Phil’s Grandson’s Place", ...phils.point(-35.557, -5.194), phils.angle - Math.PI / 2, "Basement club · 220 King Street North"],
+  ["K232", "232 King Street North", ...king232.point(-18.947, -0.4695), king232.angle - Math.PI / 2, "Wilfrid Laurier University · Community Hub"],
+  ["K247", "247 King Street North", ...king247.point(25.84, 6.765), king247Doors[0].angle, "Jersey Mike’s Subs · King and University"],
+  ["K248", "RBC Royal Bank", ...king248.point(-10.51236, -8.57277), king248Doors[0].angle, "King and University · 248 King Street North"],
+  ["WSC", "Laurier Science Building", ...science.point(25.036, 10.282), 0, "Wilfrid Laurier University · Science Atrium"],
+  ["WBA", "Bricker Academic Building", ...bricker.point(2.464, 10.821), 0, "Wilfrid Laurier University · Bricker Avenue"],
+  ["AAF", "Ansley Alumni Field", ...alumni.point(0, 0), alumni.angle, "Laurier Golden Hawks · Soccer and rugby"],
+  ["K192", "Co-op and Career Centre", ...king192.point(-9.344, -8.061), king192.angle - Math.PI / 2, "192 King Street North · Wilfrid Laurier University"],
+  ["WPE", "Frank C. Peters Building", ...peters.point(-38.115, 8.3625), peters.angle - Math.PI / 2, "Wilfrid Laurier University · University Avenue and Albert Street"],
+  ["WSB", "Schlegel Building", ...schlegel.point(12.89349, -12.55239), 3 * Math.PI / 4, "Wilfrid Laurier University · Arts Atrium"],
+  ["WDH", "Dining Hall", ...dining.point(0.076, 17.116), 0, "Wilfrid Laurier University · Fresh Food Company"],
+  ["WQD", "Laurier Quad", ...quad.point(0.682, 0.481), quad.angle, "Wilfrid Laurier University · Amphitheatre"],
+  ["K272", "Morty’s Pub", ...mortys.point(-15.032, -1.789), mortys.angle - Math.PI / 2, "272 King Street North · Waterloo"],
+  ["WTA", "Theatre Auditorium", ...theatre.point(5.875, -21.485), theatre.angle + Math.PI, "Wilfrid Laurier University · Faculty of Music"],
+  ["WMD", "Macdonald House", ...macdonald.point(-1.548, -6.521), Math.PI, "Wilfrid Laurier University · Quad"],
+  ["WSS", "Student Services Building", ...services.point(8.306, 0.529), Math.PI / 2, "Wilfrid Laurier University · Quad"],
+  ["DAWB", "Dr. Alvin Woods Building", ...woods.point(2.618, 17.882), 0, "Wilfrid Laurier University · Lot 42"],
+  ["K262", "Bhima’s Warung", ...bhimas.point(-11.323, -1.519), bhimas.angle - Math.PI / 2, "262 King Street North · Waterloo"],
+  ["K210", "Osmow’s Shawarma", ...osmows.point(-9.34, 0), osmows.angle - Math.PI / 2, "210 King Street North · Waterloo"],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
@@ -195,6 +247,81 @@ places.push(...storefronts);
 places.push(...courtArrivals);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
+byId.LAZ.aliases = "WLU Wilfrid Laurier University LH1001 LH1009 LH1010 LH1011";
+byId.LAZ.walkIn = laz.point(-11.31, 28.6);
+byId.LAZ.walkHeight = 0.08;
+byId.WAC.aliases = "WLU Wilfrid Laurier University gymnasium fitness centre Golden Hawks pool King Street";
+byId.WAC.walkIn = athletic.point(-18.48, 5.27);
+byId.WAC.walkHeight = 0.08;
+byId.SCM.aliases = "WLU Wilfrid Laurier University Faculty of Music Aird Maureen Forrester Recital Hall MFRH";
+byId.SCM.walkIn = music.point(-13.45, -32.98);
+byId.SCM.walkHeight = 0.08;
+byId.KSR.aliases = "WLU Laurier King St Residence 200 King St North";
+byId.KSR.walkIn = ksr.point(-7.68, 1.35);
+byId.KSR.walkHeight = 0.117;
+byId.WLL.aliases = "Wilfrid Laurier University WLU Waterloo campus library Robert Langen Art Gallery Makerspace";
+byId.WLL.walkIn = wll.point(6.38, -2.581);
+byId.WLL.walkHeight = 1.6;
+byId.FNCC.aliases = "WLU Laurier Wilfs Wilf's Pub International News Terrace Food Court Students Union Concourse";
+byId.FNCC.walkIn = fncc.point(19.965, -10.825);
+byId.FNCC.walkHeight = 0.094;
+byId.K210.aliases = "Osmows Osmow's Shawarma 210 King Street North Waterloo Laurier";
+byId.K210.walkIn = osmows.point(-7.116, 0);
+byId.K210.walkHeight = 0.164;
+byId.K262.aliases = "Bhimas Warung 262 King Street North restaurant VIP Vape";
+byId.K262.walkIn = bhimas.point(-8.981, -1.519);
+byId.K262.walkHeight = 0.423;
+byId.DAWB.aliases = "WLU Laurier Dr Alvin Woods Building DAWB AW classrooms 1-101A 2-101 2-104 2-105 2-106 2-108 3-103 3-105 3-106 4-101 4-106";
+byId.DAWB.walkIn = woods.point(2.618, 15.318);
+byId.DAWB.walkHeight = 0.155;
+byId.WSS.aliases = "WLU Student Wellness Centre SWC Graduate Students Association GSA SS Veritas Cafe café";
+byId.WSS.walkIn = services.point(5.986, 0.529);
+byId.WSS.walkHeight = 0.158;
+byId.WMD.aliases = "WLU Laurier MacDonald House Residence Mac House Little Mac Huskies double dormitory dorm";
+byId.WMD.walkIn = macdonald.point(-1.548, -4.007);
+byId.WMD.walkHeight = 0.174;
+byId.WTA.aliases = "WLU Laurier TA Wilfrid Laurier University Theatre Auditorium John Aird Opera Laurier Theater Stage Midcampus";
+byId.WTA.walkIn = theatre.point(5.875, -18.923);
+byId.WTA.walkHeight = 0.72;
+byId.K272.aliases = "Mortys Morty’s pub wings Laurier King St North Waterloo 272 restaurant patio";
+byId.K272.walkIn = mortys.point(-12.953, -1.789);
+byId.K272.walkHeight = 0.218;
+byId.WQD.aliases = "The Quad WLU Waterloo campus Laurier lawn green amphitheatre amphitheater quadrangle";
+byId.WQD.walkIn = quad.point(0.682, 0.481);
+byId.WQD.walkHeight = -0.693;
+byId.WDH.aliases = "WLU Waterloo Laurier DH Fresh Food Company Solarium Dining Hall FFC Senate and Board Chamber S&BC";
+byId.WDH.walkIn = dining.point(0.076, 14.318);
+byId.WDH.walkHeight = 0.154;
+byId.WSB.aliases = "WLU Laurier Schlegel Centre SB101 SB102 SB103 SB105 SB106 SB107 SB203 SB204 SB305 Service Laurier Arts Atrium Peters";
+byId.WSB.walkIn = schlegel.point(11.15542, -10.81432);
+byId.WSB.walkHeight = 0.163;
+byId.WPE.aliases = "WLU Laurier Welcome Centre P110 P115 P118 P120 P327 P331 P351 Study space";
+byId.WPE.walkIn = peters.point(-35.82, 8.3625);
+byId.WPE.walkHeight = 0.163;
+byId.K192.aliases = "WLU Laurier Career Development Centre coop Experiential Learning Lodge";
+byId.K192.walkIn = king192.point(-7.402, -8.061);
+byId.K192.walkHeight = 0.166;
+byId.AAF.aliases = "Alumni Field Ansley WLU Laurier Golden Hawks soccer rugby turf pitch lacrosse bleachers King Street North";
+byId.AAF.walkIn = alumni.point(0, 0);
+byId.AAF.walkHeight = 0.172;
+byId.WBA.aliases = "BA BA101 BA102 BA110 BA111 BA112 BA113 computer lab lecture hall WLU Laurier";
+byId.WBA.walkIn = bricker.point(2.464, 8.726);
+byId.WBA.walkHeight = -0.493;
+byId.WSC.aliases = "N1001 N1002 N1044 Science Courtyard WLU Bricker Avenue King Street North";
+byId.WSC.walkIn = science.point(25.036, 8.292);
+byId.WSC.walkHeight = 0.268;
+byId.K248.aliases = "Royal Bank of Canada RBC 248 King St N Laurier University";
+byId.K248.walkIn = king248.point(-8.45894, -7.91567);
+byId.K248.walkHeight = 0.419;
+byId.K247.aliases = "247 King St N Jersey Mike’s Subs Jersey Mikes King University Laurier plaza";
+byId.K247.walkIn = king247.point(24.664, 5.197);
+byId.K247.walkHeight = 0.177;
+byId.K232.aliases = "WLU Laurier Community Hub CCRLA Special Constable 232 King St N";
+byId.K232.walkIn = king232.point(-16.448, -0.4695);
+byId.K232.walkHeight = 0.084;
+byId.PHIL.aliases = "Phils Phil's Grandsons Place 220 King St North WLU nightclub";
+byId.PHIL.walkIn = phils.point(-33.761, -5.194);
+byId.PHIL.walkHeight = 0.108;
 byId.MKV.walkIn = [-558.13, -300.986];
 byId.MKV.walkHeight = -0.574;
 byId.V1.walkIn = [-443.48, -272.35];
@@ -427,7 +554,8 @@ export const scooters = [
   [928.36, 734.39, -0.46],
   [834.9, 917.1, -2.99],
   [136.04, 737.51, -1.19],
-].map(([x, z, angle]) => ({ x, z, angle }));
+].map(([x, z, angle]) => ({ x, z, angle })).concat(cityScooters());
+for (const scooter of scooters) scooterGrid.add(scooter);
 
 // Keep the entire starting circle, the camera behind it and the path to
 // the first Lime clear of the bike racks along the Davis Centre walk.
@@ -485,6 +613,31 @@ export function arrival(place, exit = false) {
       WWB: [3.916, -0.143],
       FAM: [3.376, -0.15],
       OSC: [5.332, -0.155],
+      LAZ: [10.15, -0.135],
+      WAC: [12.46, -0.122],
+      SCM: [13.6, -0.106],
+      KSR: [13.35, -0.128],
+      WLL: [6.68, -0.048],
+      FNCC: [15.35, -0.126],
+      K210: [9.33, -0.064],
+      K262: [8.772, -0.027],
+      DAWB: [5.16, -0.108],
+      WSS: [7.825, -0.077],
+      WMD: [8.936, -0.086],
+      WTA: [8.261, -0.052],
+      K272: [8.957, -0.056],
+      WQD: [15.724, -0.16],
+      WDH: [9.316, -0.078],
+      WSB: [7.18, -0.11],
+      WPE: [12.917, -0.062],
+      K192: [8.008, -0.083],
+      AAF: [33.69, -0.067],
+      WBA: [9.847, -0.072],
+      WSC: [15.176, -0.083],
+      K248: [7.214, -0.139],
+      K247: [7.134, -0.083],
+      K232: [10.028, -0.081],
+      PHIL: [11.12, -0.065],
       KPK: [5.3, -0.17],
       WP: [14.1, -0.088],
       WPL: [9.22, -0.095],

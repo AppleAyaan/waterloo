@@ -1,3 +1,6 @@
+import { scooterGrid } from "./vehicle-grid.js";
+import { kingUniversityLevel } from "./king-university.js";
+import { laurierLevel } from "./laurier.js";
 import { columbiaInterior } from "./columbia-rooms.js";
 import { cifLevel } from "./cif-floor.js";
 import { uwpCourtLevel } from "./uwp-court-floor.js";
@@ -621,6 +624,7 @@ export class Player {
       angle: this.angle,
       y: this.y,
     });
+    if (scooterGrid.has(this.board)) scooterGrid.add(this.board);
     this.board = null;
     this.x += 0.58 * Math.cos(this.angle);
     this.z -= 0.58 * Math.sin(this.angle);
@@ -960,6 +964,14 @@ export function groundY(x, z, height = 0) {
     const level = platformHeight(x, z) ?? streetHeight(x, z);
     if (level !== undefined) return level;
   }
+  // The raised cycleway crosses the Athletic Complex and King Street
+  // Residence forecourts. Keep the rider on the higher of the two slabs.
+  const junction = kingUniversityLevel(x, z);
+  const campus = laurierLevel(x, z, height);
+  const laurier = junction === undefined || campus === undefined
+    ? campus ?? junction
+    : Math.max(junction, campus);
+  if (laurier !== undefined) return laurier;
   const king = kingGrade(x, z, height);
   if (king !== undefined) return king;
   const uptown = uptownLevel(x, z, height);

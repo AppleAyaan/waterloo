@@ -223,6 +223,8 @@ osmium export .refs/filtered.osm.pbf -f geojsonseq -o .refs/city.geojsonseq
 node scripts/city.mjs .refs/city.geojsonseq
 ```
 
+After changing the city tiles or the surveyed street boundaries, [rebuild the detailed streets](docs/city-streets.md) around the handcrafted buildings.
+
 ## Walk-through entrances
 
 Walk into MC from the Rock Garden through 2085. The left ramp descends to the first floor and the stair on your right leads to the second. Turn left on the second floor and go through 2093 to the covered landing. Take the west stair at 2068 up to 3080. Turn right for the sloping bridge into QNC or left for the Comfy Lounge and Math C&D. You can also reach the first floor from the bike racks through the sunken doorway at 1109. Several other buildings still use interaction prompts. See [interior sources](public/credits.md#mc-interior-study).

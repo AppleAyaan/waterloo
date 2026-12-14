@@ -1,3 +1,4 @@
+import { cityWalks } from "./city-population.js";
 import { davisLine } from "./davis-line.js";
 import { teaLine } from "./tea-line.js";
 const rand = Math.random;
@@ -153,6 +154,7 @@ export function stand(x, z, angle, face) {
 export function commuters({
   paths,
   buildings,
+  streetLane,
   trips = [],
   clock = () => Date.now() / 1000,
   phone,
@@ -227,6 +229,7 @@ export function commuters({
   function release(slot) {
     if (slot.spot) slot.spot.taken = null;
     slot.on = false;
+    slot.route = null;
     slot.kind = slot.spot = slot.side = slot.state = null;
     if (slot.n.object) slot.n.object.visible = false;
     const i = active.indexOf(slot.n);
@@ -501,6 +504,28 @@ export function commuters({
     return slot;
   }
   const counter = davisLine({ phone, free: counterSlot, start, release });
+  // The city shares the same pedestrian pool, outfits and interactions.
+  // Only query new routes after moving, including instant fast travel.
+  let lastX = Infinity, lastZ = Infinity;
+  function streets(player) {
+    if (!streetLane || player.indoor) return;
+    if (Math.hypot(player.x - lastX, player.z - lastZ) < 9) return;
+    lastX = player.x;
+    lastZ = player.z;
+    let left = (phone ? 7 : 14) - count("city");
+    for (const { route } of cityWalks(player)) {
+      if (!left) break;
+      if (slots.some((s) => s.route === route)) continue;
+      const slot = free();
+      if (!slot) break;
+      const lane = streetLane(route, slot.n.stature);
+      const { x, z } = lane.at();
+      if (Math.hypot(x - player.x, z - player.z) < 3) continue;
+      start(slot, "city", lane);
+      slot.route = route;
+      left--;
+    }
+  }
   function update(dt, player) {
     elapsed += dt;
     if (elapsed - sampled >= 1) {
@@ -533,6 +558,7 @@ export function commuters({
     riders(dt, player);
     tea(dt, player);
     const reserved = counter(dt, player);
+    streets(player);
     const target = Math.min(
       people.length - reserved,
       Math.round(level.level * walkersMax),

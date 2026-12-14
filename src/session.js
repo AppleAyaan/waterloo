@@ -177,13 +177,14 @@ const onFoot = (state) =>
 
 // The server supplies the sender's last accepted pose, never a second
 // position in the request. Clients also check reach against their own jamb.
+// Door keys use millimetres. Both axes can pass 1 km at Laurier and Uptown.
 export function validDoorRequest(event, state) {
   return (
     Array.isArray(event) &&
     event.length === 2 &&
     event[0] === "open" &&
     typeof event[1] === "string" &&
-    /^-?\d{1,6}\/-?\d{1,6}\/-?\d{1,5}\/\d{1,2}$/.test(event[1]) &&
+    /^-?\d{1,7}\/-?\d{1,7}\/-?\d{1,5}\/\d{1,2}$/.test(event[1]) &&
     onFoot(state) &&
     state[0] === "world"
   );

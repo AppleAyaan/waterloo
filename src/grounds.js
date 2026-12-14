@@ -1,3 +1,56 @@
+import { osmows } from "./osmows.js";
+import { layers as osmowsWalls } from "./osmows-walls.js";
+import { bhimas } from "./bhimas-warung.js";
+import { layers as bhimasWalls } from "./bhimas-warung-walls.js";
+import { woods } from "./alvin-woods.js";
+import { layers as woodsWalls } from "./alvin-woods-walls.js";
+import { services } from "./student-services.js";
+import { layers as servicesWalls } from "./student-services-walls.js";
+import { macdonald } from "./macdonald-house.js";
+import { layers as macdonaldWalls } from "./macdonald-house-walls.js";
+import { theatre } from "./theatre-auditorium.js";
+import { layers as theatreWalls } from "./theatre-auditorium-walls.js";
+import { mortys } from "./mortys-pub.js";
+import { layers as mortysWalls } from "./mortys-pub-walls.js";
+import { quad, quadCut } from "./laurier-quad.js";
+import { layers as quadWalls } from "./laurier-quad-walls.js";
+import { dining } from "./laurier-dining.js";
+import { layers as diningWalls } from "./laurier-dining-walls.js";
+import { schlegel, schlegelCut } from "./schlegel-building.js";
+import { layers as schlegelWalls } from "./schlegel-building-walls.js";
+import { peters } from "./peters-building.js";
+import { layers as petersWalls } from "./peters-building-walls.js";
+import { king192 } from "./king-192.js";
+import { layers as king192Walls } from "./king-192-walls.js";
+import { alumni } from "./alumni-field.js";
+import { layers as alumniWalls } from "./alumni-field-walls.js";
+import { bricker, brickerCut } from "./bricker-academic.js";
+import { layers as brickerWalls } from "./bricker-academic-walls.js";
+import { science } from "./laurier-science.js";
+import { layers as scienceWalls } from "./laurier-science-walls.js";
+import { king248 } from "./king-248.js";
+import { layers as king248Walls } from "./king-248-walls.js";
+import { king247 } from "./king-247.js";
+import { layers as king247Walls } from "./king-247-walls.js";
+import { kingUniversity } from "./king-university.js";
+import { layers as kingUniversityWalls } from "./king-university-walls.js";
+import { king232 } from "./king-232.js";
+import { layers as king232Walls } from "./king-232-walls.js";
+import { phils } from "./phils.js";
+import { layers as philsWalls } from "./phils-walls.js";
+import { fncc } from "./fred-nichols.js";
+import { layers as fnccWalls } from "./fred-nichols-walls.js";
+import { wll, wllGardenCut } from "./laurier-library.js";
+import { layers as wllWalls } from "./laurier-library-walls.js";
+import { ksr } from "./king-residence.js";
+import { layers as ksrWalls } from "./king-residence-walls.js";
+import { music } from "./music-building.js";
+import { layers as musicWalls } from "./music-walls.js";
+import { athletic } from "./athletic-complex.js";
+import { layers as athleticWalls } from "./athletic-walls.js";
+import { planWalls } from "./plan-walk.js";
+import { laz } from "./laurier.js";
+import { layers as lazWalls } from "./laurier-walls.js";
 import { lionsCurbCuts } from "./lions-aprons.js";
 import { westmountTrees } from "./westmount-trees.js";
 import { westmountFixtures } from "./westmount-fixtures.js";
@@ -656,6 +709,10 @@ export function outdoors(data) {
       shore,
       qBasement,
       qAuditorium,
+      wllGardenCut,
+      brickerCut,
+      schlegelCut,
+      quadCut,
     ],
   );
   collegeGround(lawn, tx.grass);
@@ -671,6 +728,32 @@ export function outdoors(data) {
   dweGround(b, tx);
   waterlooPark(b, tx, data);
   kingStreet(b.walls, data);
+  planWalls(b.walls, lazWalls, laz.point);
+  planWalls(b.walls, athleticWalls, athletic.point);
+  planWalls(b.walls, musicWalls, music.point);
+  planWalls(b.walls, ksrWalls, ksr.point);
+  planWalls(b.walls, wllWalls, wll.point);
+  planWalls(b.walls, fnccWalls, fncc.point);
+  planWalls(b.walls, osmowsWalls, osmows.point);
+  planWalls(b.walls, bhimasWalls, bhimas.point);
+  planWalls(b.walls, woodsWalls, woods.point);
+  planWalls(b.walls, servicesWalls, services.point);
+  planWalls(b.walls, macdonaldWalls, macdonald.point);
+  planWalls(b.walls, theatreWalls, theatre.point);
+  planWalls(b.walls, mortysWalls, mortys.point);
+  planWalls(b.walls, quadWalls, quad.point);
+  planWalls(b.walls, diningWalls, dining.point);
+  planWalls(b.walls, schlegelWalls, schlegel.point);
+  planWalls(b.walls, petersWalls, peters.point);
+  planWalls(b.walls, king192Walls, king192.point);
+  planWalls(b.walls, alumniWalls, alumni.point);
+  planWalls(b.walls, brickerWalls, bricker.point);
+  planWalls(b.walls, scienceWalls, science.point);
+  planWalls(b.walls, king248Walls, king248.point);
+  planWalls(b.walls, king247Walls, king247.point);
+  planWalls(b.walls, king232Walls, king232.point);
+  planWalls(b.walls, philsWalls, phils.point);
+  planWalls(b.walls, kingUniversityWalls, kingUniversity.point);
   pasGround(b, data);
   modernGround(b, data);
   needlesGround(b, data);

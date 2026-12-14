@@ -1,6 +1,6 @@
 import { DoubleSide, RepeatWrapping } from "three";
 import { animatedSigns } from "./ion-uptown-signals.js";
-import { canvas, texture } from "./build.js";
+import { canvas, kingStreetAtlas, texture } from "./build.js";
 
 let graphics, frit;
 function canopy() {
@@ -22,6 +22,10 @@ export function finishIon(mesh, name, textures) {
   const m = mesh.material;
   if (name === "ION • ballast") {
     mesh.material = textures.ballast;
+    mesh.castShadow = false;
+  } else if (name === "ION • cycle stencil") {
+    m.map = kingStreetAtlas();
+    m.alphaTest = 0.38;
     mesh.castShadow = false;
   } else if (name === "ION • wayfinding") {
     m.map = graphics ??= texture("art/ion-wayfinding");

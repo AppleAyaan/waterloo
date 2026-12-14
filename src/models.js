@@ -1,3 +1,6 @@
+import { leafKind, leafKinds } from "./distant-mesh.js";
+import { maskLeaves } from "./leaf-cards.js";
+import { isLaurier } from "./laurier.js";
 import { columbiaFinish } from "./columbia-finishes.js";
 import { finishHouses } from "./house-finish.js";
 import { finishResurrection } from "./resurrection-finish.js";
@@ -50,7 +53,7 @@ import * as T from "three";
 import { collegePanel } from "./college-panel.js";
 import { finishLakeVillage } from "./clv-finish.js";
 import { finishRenison } from "./ren-finish.js";
-import { textures } from "./build";
+import { kingStreetAtlas, texture, textures } from "./build";
 
 import { models, baseOf } from "./model-list.js";
 export { models } from "./model-list.js";
@@ -151,6 +154,33 @@ export async function loadModels(
         if (name === "Phillip joinery") o.material = phillipJoinery().clone();
         if (name === "Phillip film") o.material = phillipFilm().clone();
         if (name.startsWith("Lester ")) lesterPanel(o, name);
+        const laurier = isLaurier(code);
+        if ((laurier || code === "KingUniversity") && name === code + " • envelope") {
+          o.material.map = code === "KingUniversity" ? kingStreetAtlas() : texture("art/" + code);
+          o.material.map.flipY = false;
+          if (code !== "LAZ") o.material.alphaTest = 0.38;
+        }
+        if (name === "WLL • carpet sand" || (laurier && name === code + " • broadloom"))
+          o.material = textures.broadloom;
+        if (name === "WLL • garden" || name === "WQD • lawn") o.material = textures.grass;
+        if (laurier && name === code + " • drive") o.material = textures.road;
+        if (name.startsWith("PHIL • light ")) {
+          o.material.emissive.copy(o.material.color);
+          o.material.emissiveIntensity = 1.68;
+        }
+        if (name === "PHIL • envelope") {
+          o.material.emissiveMap = o.material.map;
+          o.material.emissive.setScalar(0.16);
+        }
+        if (laurier && name === code + " • sidewalk")
+          o.material = textures.path;
+        if (laurier && name === code + " • limestone") {
+          o.material = textures.terrazzo.clone();
+          o.material.color.setRGB(2.53, 2.29, 2.02);
+        }
+        if (leafKind(code, name) === leafKinds.canopy)
+          maskLeaves(o.material, leafKinds.canopy);
+        if (name === "LAZ • grasses") o.material.side = T.DoubleSide;
         if (hasDistant) o.layers.set(2);
         if (
           [
@@ -783,6 +813,11 @@ export async function loadModels(
             o.material.color.set(0x51637a);
             o.material.envMapIntensity = 1.013;
           }
+          if (laurier) {
+            o.material.color.set(0x7393a3);
+            o.material.envMapIntensity = 0.83;
+            o.material.opacity = 0.39;
+          }
           if (code === "LIB") {
             o.material.envMapIntensity = 0.81;
             o.material.color.set(0x41606b);
@@ -908,7 +943,7 @@ export async function loadModels(
         if (code === "TC") finishTatham(o, name, textures);
         if (code === "SCH") finishSouthHall(o, name, textures);
         const southRoad = code === "SouthRing" || code === "LotH" ||
-          code === "PhillipJunction" || code === "LesterJunction" ||
+          code === "PhillipJunction" || code === "LesterJunction" || code === "KingUniversity" ||
           code === "KingStreet" || code === "Caroline" || code === "CarolineWest" ||
           code === "WaterlooSpur" || code === "AllenApproach";
         if (southRoad) finishSouthRing(o, name, textures);
