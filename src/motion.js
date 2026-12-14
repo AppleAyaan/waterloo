@@ -1,4 +1,5 @@
 import { ec2Level } from "./ec2-floor.js";
+import { ec4Level } from "./ec4-floor.js";
 import { echLevel } from "./ech-floor.js";
 import { ec1Level } from "./ec1-floor.js";
 import { societyLevel } from "./society-floor.js";
@@ -748,6 +749,8 @@ export function groundY(x, z, height = 0) {
   if (south !== undefined) return south;
   const ec2 = ec2Level(x, z, height);
   if (ec2 !== undefined) return ec2;
+  const ec4 = ec4Level(x, z, height);
+  if (ec4 !== undefined) return ec4;
   const ech = echLevel(x, z, height);
   if (ech !== undefined) return ech;
   const erc = ercLevel(x, z, height);

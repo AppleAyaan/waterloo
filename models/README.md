@@ -43,7 +43,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | EC1 | East Campus 1 | [Blender](EC1.blend) | [Survey and room references](../docs/east-campus-1.md) |
 | EC3 | East Campus 3 | Pending |  |
 | EC2 | East Campus 2 | [Blender](EC2.blend) | [Survey and room references](../docs/east-campus-two.md) |
-| EC4 | East Campus 4 | Pending |  |
+| EC4 | East Campus 4 | [Blender](EC4.blend) | [Survey and room references](../docs/east-campus-four.md) |
 | EV2 | Environment 2 | Pending |  |
 | EV1 | Environment 1 | Pending |  |
 | E5 | Engineering 5 | [Blender](E5.blend) | [NE](https://earth.google.com/web/@43.47288076,-80.54005045,340a,149d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47288076,-80.54005045,340a,149d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47288076,-80.54005045,340a,149d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47288076,-80.54005045,340a,149d,35y,31h,60t,0r) |

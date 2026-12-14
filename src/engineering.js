@@ -1,3 +1,4 @@
+import { ec4Location } from "./ec4-floor.js";
 import { courtSlab } from "./campus-court-floor.js";
 import { cornerSurface } from "./corner-floor.js";
 import { marketSurface } from "./market-floor.js";
@@ -141,6 +142,7 @@ function westWalk(x, z, rest) {
 
 export function engineeringLocation(x, z, h) {
   return (
+    ec4Location(x, z, h) ||
     e3Location(x, z, h) ||
     ec5Location(x, z, h) ||
     cphLocation(x, z, h) ||
