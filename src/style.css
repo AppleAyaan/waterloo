@@ -818,6 +818,9 @@ body {
 #chat .hint .name {
   color: var(--gold);
 }
+#chat .event {
+  color: #ffffffa8;
+}
 #chat .hint {
   justify-self: start;
   padding: 4px 9px;
