@@ -23,6 +23,7 @@ import { settle } from "../src/account.js";
 import { getUser, handleAuth } from "./hanzpo-auth.js";
 import { adminPage } from "./admin-page.js";
 
+const events = new Set(["gesture", "chat", "steal", "open"]);
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -491,6 +492,7 @@ export class CampusRoom extends DurableObject {
       for (const [target] of this.watchers(ws, peer)) this.post(target, out);
       return;
     }
+    if (state?.length === 2 && events.has(state[0])) return;
     if (!validSnapshot(state)) {
       this.reject(peer, "Invalid state", message);
       return;

@@ -193,8 +193,9 @@ export function validGesture(event, state) {
     event[0] === "gesture" &&
     [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].includes(event[1]) &&
     validSnapshot(state) &&
-    state[4] < 3 &&
-    state[6] === 0
+    !(state[4] >= 3 && state[4] <= 7) &&
+    states[state[4]] !== "drive" &&
+    carOf(state) < 0
   );
 }
 
