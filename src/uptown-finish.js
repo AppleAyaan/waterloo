@@ -1,5 +1,5 @@
-import { DoubleSide, ClampToEdgeWrapping } from "three";
-import { texture } from "./build.js";
+import { DoubleSide, ClampToEdgeWrapping, RepeatWrapping } from "three";
+import { texture, canvas } from "./build.js";
 import { creekTime } from "./water-surface.js";
 
 // One original sheet per block, fetched when the first facade streams in.
@@ -17,6 +17,10 @@ function shopfronts(file = "TownSquare-shopfronts") {
 const surfaces = {
   "plaza sand": ["path", 1.293, 1.271, 1.234],
   "warm stone": ["stone", 1.73, 1.61, 1.5],
+  "ash veneer": ["wood", 1.06, 0.55, 0.263],
+  "pew oak": ["wood", 1.62, 1.25, 0.905],
+  "panel oak": ["wood", 0.618, 0.357, 0.213],
+  terrazzo: ["pebbled", 2.471, 2.329, 2.069],
   limestone: ["stone", 2.08, 1.75, 1.254],
   "oak counter": ["wood", 0.704, 0.482, 0.311],
   "corten steel": ["stone", 0.646, 0.261, 0.144],
@@ -41,11 +45,45 @@ function cascade(shader) {
     );
 }
 
+// Three limestone courses per sheet. Their joints continue through returns.
+let sandstone;
+function churchCourses() {
+  if (!sandstone) {
+    sandstone = canvas(384, 384, (g, n) => {
+      g.fillStyle = "#d8b88e";
+      g.fillRect(0, 0, n, n);
+      for (let row = 0; row < 3; row++) {
+        const v = row * 128;
+        g.fillStyle = "#82694e";
+        g.fillRect(0, v, n, 1.71);
+        g.fillStyle = "#e9cda9";
+        g.fillRect(0, v + 1.71, n, 1.42);
+        g.fillStyle = "#b79a77";
+        g.fillRect(0, v, 1.25, 128);
+      }
+    });
+    sandstone.wrapS = sandstone.wrapT = RepeatWrapping;
+  }
+  return sandstone;
+}
+
 export function finishUptown(o, name, textures) {
   const kind = name.slice("Mall • ".length);
   const m = o.material;
   const erb = kind === "Erb vision" || kind === "Erb lettering";
-  if (kind === "library vision") {
+  if (kind === "civic print" || kind === "civic glass") {
+    m.map = m.emissiveMap = shopfronts("Civic-details");
+    m.color.setScalar(1);
+    m.emissive.setScalar(kind === "civic glass" ? 0.115 : 0.247);
+    if (kind === "civic glass") {
+      m.envMap = textures.windows.envMap;
+      m.envMapIntensity = 0.83;
+      m.roughness = 0.286;
+    }
+  } else if (kind === "cut sandstone") {
+    m.map = churchCourses();
+    m.color.setScalar(1);
+  } else if (kind === "library vision") {
     const pane = (o.material = textures.atrium.clone());
     pane.name = name;
     pane.color.set(0x49626a);
@@ -116,6 +154,11 @@ export function finishUptown(o, name, textures) {
     mat.name = name;
     mat.color.setRGB(r, g, b);
     if (mat.normalMap) mat.normalScale.setScalar(0.19);
+    // Warm indirect light softens the shadow across the two deep halls.
+    if (kind === "pew oak") m.emissive.setRGB(0.248, 0.192, 0.135);
+    if (kind === "ash veneer") m.emissive.setRGB(0.225, 0.128, 0.068);
+    if (kind === "panel oak") m.emissive.setRGB(0.052, 0.021, 0.009);
+    if (kind === "terrazzo") m.emissive.setRGB(0.214, 0.19, 0.152);
     if (kind.endsWith("steel")) mat.metalness = 0.31;
   } else if (
     [
