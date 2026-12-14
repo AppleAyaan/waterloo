@@ -134,10 +134,11 @@ function pose(bank) {
 
 function occupied(bank, p) {
   const d = bank.frame.d;
+  const car = p?.seated === "driver" && bank.sliding && p.car;
   if (
     !p ||
     p.board ||
-    p.seated ||
+    (p.seated && !car) ||
     p.indoor ||
     Math.abs((p.y ?? 0) - d.y) > 0.88
   )
@@ -159,15 +160,19 @@ function occupied(bank, p) {
   // Beam between the doors and a short presence zone outside each pair.
   // Extend that zone only along an approaching pedestrian's trajectory.
   const inside = v < -d.vestibule;
-  const distance = inside ? -d.vestibule - v : v;
+  const reach = car ? car.length / 2 : 0;
+  const distance = Math.max(0, (inside ? -d.vestibule - v : v) - reach);
   const vx = p.vx || 0,
     vz = p.vz || 0;
   const toward = (vx * d.nx + vz * d.nz) * (inside ? 1 : -1);
-  if (distance > Math.min(5.65, Math.max(2.05, toward * 0.98 + 0.33)))
+  const lead = car ? toward * 3.6 + 0.33 : toward * 0.98 + 0.33;
+  if (distance > Math.min(car ? 75 : 5.65, Math.max(car ? 6 : 2.05, lead)))
     return false;
   const across =
     distance <= 2.05 ? u : u + (vx * d.nz - vz * d.nx) * (distance / toward);
-  return across > bank.left - 0.28 && across < bank.right + 0.28;
+  return (
+    across > bank.left - 0.28 && across < bank.right + 0.28 && (car ? 2 : 1)
+  );
 }
 
 // A 180° leaf returns against a fixed sidelight. Pause the second half
@@ -201,15 +206,16 @@ function advance(bank, open, dt) {
   if (!remaining && !bank.speed) return false;
   // A longer arc keeps the same angular speed and acceleration.
   const scale = swing / bank.limit;
+  const quick = open && bank.rush ? 3 : 1;
   const rate = sliding
-    ? (open ? 0.51 : 0.39) / extent
+    ? ((open ? 0.51 : 0.39) * quick) / extent
     : open
       ? assisted
         ? 0.51 * scale
         : 1.66 * scale
       : scale * (0.14 + 0.18 * Math.min(1, amount / (0.17 * scale)));
   const accel = sliding
-    ? 2.3 / extent
+    ? (2.3 * quick) / extent
     : scale * (assisted ? 1.4 : open ? 6.8 : 1.2);
   const target =
     Math.min(rate, Math.sqrt(2 * accel * remaining)) * (open ? 1 : -1);
@@ -278,6 +284,7 @@ export function driveDoors(walls, frames, batches) {
   function step(p, dt, peers) {
     for (const bank of active) {
       let present = occupied(bank, p);
+      bank.rush = present === 2;
       const returns = bank.limit > Math.PI / 2;
       let blocked = returns && present && againstReturn(bank, p);
       if ((!present || returns) && peers?.size)
