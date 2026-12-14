@@ -1,3 +1,4 @@
+import { hubEntries, hubInterior, hubRamps } from "./columbia-hub-rooms.js";
 import { eastGrade } from "./east-grade.js";
 import { axes } from "./plan.js";
 
@@ -57,6 +58,7 @@ export const columbiaSteps = [
 const north = Math.PI;
 const east = north / 2;
 export const columbiaEntries = [
+  ...hubEntries,
   [store, 630.12, -418.1, north, 4.426, 1.916, 1.821, 2.42],
   [cafe, 622.7, -413.166, -east, 4.426, 1.198, 1.53, 3.16],
   [shell, 617.4, -468.022, east, 4.457, 1.292, 1.335, 1.843],
@@ -83,8 +85,20 @@ export const columbiaEntries = [
   return { door, apron: axes(x, z, angle + Math.PI), r, length };
 });
 
+// Doors and the two ends of the covered passage share the same apron.
+export const columbiaAprons = [
+  ...hubRamps,
+  ...columbiaEntries
+    .filter(({ length }) => length)
+    .map(({ door: { y }, apron, r, length }) => ({ y, apron, r, length })),
+];
+
 export function columbiaInterior(x, z, level = false) {
-  if (x < 471 || x > 776 || z < -531 || z > -408) return;
+  if (x < 471 || z < -539 || z > -408) return;
+  if (x > 776) {
+    const room = hubInterior(x, z, level);
+    if (room !== undefined || !level) return room;
+  }
   if (x >= 745.231 && x <= 749.874) {
     if (Math.abs(z + 470.093) <= 1.26) return level ? 6.388 : buildingB;
     if (Math.abs(z + 497.343) <= 1.26) return level ? 6.676 : buildingB;
@@ -130,11 +144,10 @@ export function columbiaInterior(x, z, level = false) {
         (length - end)
     );
   }
-  for (const { door, apron, r, length } of columbiaEntries) {
-    if (!length) continue;
+  for (const { y, apron, r, length } of columbiaAprons) {
     const [u, v] = apron.local(x, z);
     if (Math.abs(u) > r || v > 0 || v < -length) continue;
     const toe = eastGrade(...apron.point(u, -length)) + 0.053;
-    return door.y + ((door.y - toe) * v) / length;
+    return y + ((y - toe) * v) / length;
   }
 }

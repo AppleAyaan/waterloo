@@ -934,7 +934,7 @@ export function groundY(x, z, height = 0) {
     const shop = retailLevel(x, z, height);
     if (shop !== undefined) return shop;
   }
-  if (z < -397 && x > 465 && x < 776) {
+  if (z < -397 && x > 465 && x < 902) {
     const shop = columbiaInterior(x, z, true);
     if (shop !== undefined) return shop;
   }

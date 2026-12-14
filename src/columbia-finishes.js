@@ -1,9 +1,10 @@
-import { RepeatWrapping } from "three";
+import { DoubleSide, RepeatWrapping } from "three";
 import { canvas, texture, textures } from "./build.js";
 
 // The geometry uses metre-based UVs for shared finishes and a separate
 // atlas for each block's printed panels, windows and fixed doors.
 const finishes = {
+  "red brick": ["brick", 1.337, 0.926, 0.861, 0.233],
   "honey brick": ["buff", 0.983, 0.994, 0.881, 0.254],
   "buff brick": ["buff", 1.094, 1.214, 1.292, 0.235],
   roofing: ["shingle", 0.957, 2.538, 4.34, 0.318],
@@ -37,6 +38,23 @@ export function columbiaFinish(mesh, name, code) {
     mesh.material.map = siding ??= clapboard();
     return;
   }
+  if (name === "Columbia • balustrade") {
+    Object.assign(mesh.material, {
+      side: DoubleSide,
+      transparent: true,
+      opacity: 0.43,
+      depthWrite: false,
+      forceSinglePass: true,
+    });
+    return;
+  }
+  // The Hub's store windows have thin mullions and two-sided vinyl.
+  const hub = code === "ColumbiaHub" || code === "ColumbiaSquare";
+  if (
+    hub &&
+    (name === "Columbia • satin mullion" || name === "Columbia • front")
+  )
+    mesh.material.side = DoubleSide;
   const prefix = "Columbia • ";
   const finish = name.startsWith(prefix) && finishes[name.slice(prefix.length)];
   if (finish) {
@@ -56,7 +74,9 @@ export function columbiaFinish(mesh, name, code) {
         ? "prints"
         : code === "ColumbiaOffices"
           ? "fronts"
-          : "homes";
+          : hub
+            ? "hub"
+            : "homes";
     if (!atlases.has(key)) {
       const atlas = texture("art/Columbia-" + key);
       atlas.flipY = false;

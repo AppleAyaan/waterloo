@@ -39,6 +39,7 @@ export function columbiaTile(key, data) {
         [631.1, -512.4],
         [593.3, -561],
         [798.3, -446],
+        [795.4, -513.1],
         [607.5, -459.9],
         [582.8, -469.3],
         [660.9, -436.5],
@@ -63,6 +64,25 @@ export function columbiaTile(key, data) {
     });
   }
   if (key !== "2_-2") return data;
+  // Retain the continuation at 830.8,−454.8 and replace the footpath
+  // that used to climb straight through the commercial block.
+  data = trimTile(key, data, {
+    buildings: [
+      [898.2, -504.6],
+      [898.8, -542.8],
+      [865.8, -543.1],
+      [823.4, -543.5],
+      [841, -482.9],
+      [878.1, -543],
+      [844.5, -543.3],
+    ],
+    roads: [
+      [830.8, -469.8],
+      [830.7, -482.9],
+      [830.8, -463.2],
+      [830.8, -454.8, (r) => r[3] === 308],
+    ],
+  });
   return {
     ...data,
     r: data.r.map((r) => {
