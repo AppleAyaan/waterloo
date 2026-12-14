@@ -23,6 +23,7 @@ import { nrbDoors } from "./nrb-floor.js";
 import { gradDoors } from "./grad-floor.js";
 import { lectureDoors } from "./lecture-floor.js";
 import { hageyDoors } from "./hagey-floor.js";
+import { ec5Doors } from "./ec5-frame.js";
 import { cphDoors } from "./cph-floor.js";
 import { needlesDoors } from "./needles-floor.js";
 import { dweDoors } from "./dwe-floor.js";
@@ -78,6 +79,7 @@ export const openings = [
   ...lectureDoors,
   ...hageyDoors,
   ...dweDoors,
+  ...ec5Doors,
   ...cphDoors,
   ...physicsDoors,
   ...westDoors,

@@ -26,6 +26,7 @@ import { artsLecture } from "./arts-lecture.js";
 import { hagey } from "./hagey.js";
 import { needlesHall } from "./needles.js";
 import { southRing } from "./south-ring.js";
+import { eastCampusFive } from "./ec5.js";
 import { pollock } from "./cph.js";
 import { douglasWright } from "./dwe.js";
 import { tatham } from "./tatham.js";
@@ -68,7 +69,7 @@ import { places } from "./places";
 const steel = 0x41494c,
   white = 0xd5d4ca,
   cream = 0xb8b1a1;
-const glass = ["E5", "PSE", "STC", "SLC", "EIT", "AHS", "EC5"];
+const glass = ["E5", "PSE", "STC", "SLC", "EIT", "AHS"];
 function pane(b, a, c, base, h, num, code) {
   const [x, z] = a,
     [u, v] = c,
@@ -335,6 +336,10 @@ export function architecture(b, data) {
     }
     if (code === "HH") {
       hagey(b);
+      continue;
+    }
+    if (code === "EC5") {
+      eastCampusFive(b, data);
       continue;
     }
     if (code === "CPH") {

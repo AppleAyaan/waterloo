@@ -794,6 +794,18 @@ export async function loadModels(
           o.material.emissive.set(0x345371);
         }
         if (code === "Gathering") gatheringFinish(o, name, textures);
+        if (code === "EC5") {
+          if (name === "East 5 limestone precast") {
+            o.material = textures.pebbled.clone();
+            o.material.color.setRGB(2.984, 2.641, 2.251);
+            o.material.normalScale.setScalar(0.151);
+          } else if (name === "EC5 low-E laminated") {
+            o.material = textures.atrium.clone();
+            o.material.color.set(0x3a3231);
+            o.material.opacity = 0.711;
+            o.material.envMapIntensity = 1.058;
+          } else if (name === "Carpet tiles") o.material = textures.broadloom;
+        }
         if (code === "CPH") {
           if (name === "Engineering • waxed tile") finishE2(o, name, textures);
           if (name === "CPH • face brick") {

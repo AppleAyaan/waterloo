@@ -1,4 +1,5 @@
 import { installDavisLift } from "./davis-lift.js";
+import { installEc5Lift } from "./ec5-lift.js";
 import { installEchLift } from "./ech-lift.js";
 import { installErcLift } from "./erc-lift.js";
 import {
@@ -23,6 +24,7 @@ export function installCampusLifts(world, library) {
     lectureLift: installLectureLift(world),
     ercLift: installErcLift(world),
     nrbLift: installNrbLift(world),
+    ec5Lift: installEc5Lift(world),
     echLift: installEchLift(world),
     pollockLift: installPollockLift(world),
     libraryLift: library.lift,
