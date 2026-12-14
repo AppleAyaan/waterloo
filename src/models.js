@@ -9,6 +9,7 @@ import { graphiteFloor } from "./woodbridge-finish";
 import { gatheringFinish } from "./gathering-finish";
 import { workshopVinyl } from "./workshop-vinyl";
 import { finishE2 } from "./e2-finish.js";
+import { finishCaroline } from "./caroline-finish.js";
 import { finishIon } from "./ion-uptown-finish.js";
 import { finishPark } from "./park-finish.js";
 import { finishSouthRing } from "./south-finish.js";
@@ -871,9 +872,10 @@ export async function loadModels(
         if (code === "SCH") finishSouthHall(o, name, textures);
         const southRoad = code === "SouthRing" || code === "LotH" ||
           code === "PhillipJunction" || code === "LesterJunction" ||
-          code === "KingStreet" || code === "Caroline" ||
+          code === "KingStreet" || code === "Caroline" || code === "CarolineWest" ||
           code === "WaterlooSpur" || code === "AllenApproach";
         if (southRoad) finishSouthRing(o, name, textures);
+        if (name.startsWith("Caroline • ")) finishCaroline(o, name, textures);
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
         if (
           code === "Plaza" ||

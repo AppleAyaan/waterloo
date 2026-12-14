@@ -1,5 +1,6 @@
 import { stationDatum } from "./east-grade";
 import { station } from "./station";
+import { carolineTrees } from "./caroline-street.js";
 import { streetSignals } from "./ion-uptown-signals.js";
 import { parkTrees } from "./ion-park-station.js";
 import { ionService, gateTime, northArrival } from "./ion.js";
@@ -22,6 +23,7 @@ export function train(b, data) {
   overhead(b, lines);
   crossingDecks(b, lines, t);
   parkTrees(data.trees);
+  carolineTrees(data.trees);
   // Four small crowns along the planted strip between the Erb switches.
   data.trees.push(
     [1055.12, 1351.44, 0, 0.48, 2.71, 0.145],

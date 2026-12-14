@@ -1,3 +1,4 @@
+import { carolineBays, carolineHedges } from "./caroline-street.js";
 import { kingBays, spurShrubs } from "./ion-uptown-street.js";
 import { ec5Planting } from "./ec5-court.js";
 import { foodCourtBays } from "./campus-court-lot";
@@ -523,7 +524,7 @@ export function dress(world, models) {
   );
   for (const lot of [
     seagramBays(), fieldHouseBays(), campusLotBays(), lesterCars(), cornerCars(), foodCourtBays(), plazaBays(),
-    courtBays(), kingBays(),
+    courtBays(), kingBays(), carolineBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
@@ -534,7 +535,7 @@ export function dress(world, models) {
   driveBrush(world, models[3], placeCopies);
   placeCopies(world, models[3], marketFoliage(), 1.487);
   const hazel = clippedHazel(models[3]);
-  placeCopies(world, hazel, spurShrubs(), 2.24, "z", 1.43);
+  placeCopies(world, hazel, [...spurShrubs(), ...carolineHedges()], 2.24, "z", 1.43);
   placeCopies(world, hazel, plazaShrubs(), 1.61);
   placeCopies(world, hazel, ec5Planting(), 1.45);
 
