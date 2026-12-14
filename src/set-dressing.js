@@ -6,6 +6,7 @@ import { homeBays } from "./columbia-homes.js";
 import { unitedShrubs } from "./united-grounds.js";
 import { columbiaBays, columbiaShrubs } from "./columbia-courts.js";
 import { kingBays as stationBays, spurShrubs } from "./ion-uptown-street.js";
+import { townBays as southVillageBays, townShrubs as southShrubs } from "./clvs-grounds.js";
 import { lakeBays, lakeShrubs } from "./clv-grounds.js";
 import { renisonBays, renisonShrubs } from "./ren-grounds.js";
 import { stjBays, stjCycles, stjShrubs } from "./stj-bays.js";
@@ -547,7 +548,7 @@ export function dress(world, models) {
     uptownBays(), homeBays(), renisonBays(), bankBays(),
     erbBays(), stjBays(), cifBays(), hubBays(),
     oldPostBays(), lakeBays(), societyBays(), albertBays(),
-    williamBays(), carolineBays(),
+    williamBays(), carolineBays(), southVillageBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
@@ -556,6 +557,7 @@ export function dress(world, models) {
   world.fleet.finish();
   placeCopies(world, models[3], renisonShrubs, 1.425);
   placeCopies(world, models[3], lakeShrubs, 1.299);
+  placeCopies(world, models[3], southShrubs, 1.299);
   southPlanting(world, models[3], placeCopies);
   driveBrush(world, models[3], placeCopies);
   placeCopies(world, models[3], marketFoliage(), 1.487);
