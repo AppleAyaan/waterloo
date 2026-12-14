@@ -8,4 +8,4 @@ The [university photograph of 1568](https://uwaterloo.ca/lib/sites/default/files
 
 ## Verification
 
-Run `node --test test/davis-seminar.test.js`. The checks trace the route from 1512, the two approaches past the washrooms, the room aisles and the door into the recess in both directions. They check the actual meshes at each door, all 30 chair pans, every sit and return point and the projector sightline. The chairs share instanced geometry with a separate upholstery material. The room detail has a 52 m visibility limit. Run `node scripts/lighting/capture.mjs davis` after changing the room or lighting.
+The chairs share instanced geometry with a separate upholstery material. The room detail has a 52 m visibility limit. Run `node scripts/lighting/capture.mjs davis` after changing the room or lighting.

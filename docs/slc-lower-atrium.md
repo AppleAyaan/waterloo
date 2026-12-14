@@ -21,4 +21,4 @@ Displays, worktops, movable seating, lighting levels and merchandise are interpr
 
 ## Checks
 
-Run `node --test test/student.test.js test/student-basement.test.js test/campus-routes.test.js` to exercise the stair approaches in both directions, service entries and opening clearances. The lower-level tests cast through the static shell at ankle, hand and head heights, and sample the overhead space along both flights.
+Run `node --test test/campus-routes.test.js` to exercise the stair approaches in both directions, service entries and opening clearances. The lower-level tests cast through the static shell at ankle, hand and head heights, and sample the overhead space along both flights.

@@ -42,8 +42,6 @@ The [Faculty room inventory](https://uwaterloo.ca/health/faculty-staff/room-book
 
 The [Indigenous Gathering Space](https://uwaterloo.ca/health/about/indigenous-initiatives/indigenous-teachings-and-resources) is in 3701. The movable circle of seats is an estimate. The layout of the nearby work tables is also approximate. Staff offices and the elevator are closed. The main corridor into Matthews Hall and the connection through 1816 are open. Both upper levels also connect to Matthews Hall across the sculpture court.
 
-The offline tests in [health.test.js](../test/health.test.js) and [hallman.test.js](../test/hallman.test.js) walk both ways, sample floors and headroom, inspect the glass from inside, check chair return points and cross the outdoor grade seams.
-
 ## Hallman South
 
 The Matthews Hall first-floor sheet spans both halves of Hallman South. The basement sheet registers to the stair and lift cores, with local adjustments to fit the exterior walls. Stairs K and L descend separately, on opposite sides of the public path. The glazing and brickwork on the low bridge follow the views from BMH Green. The lower windows, handrails, planted bank and corner at 0602 step down towards the path. Heights between surveyed points and the internal ceiling profiles are estimates.
@@ -57,8 +55,6 @@ The [Faculty room inventory](https://uwaterloo.ca/health/faculty-staff/room-book
 | 1602 and 1606 | The [Kinesiology event description](https://uwaterloo.ca/kinesiology-health-sciences/events/kin-50-looking-back-moving-forward) identifies practical exercise assessment in this wing. Equipment and support furniture are based on the [Manulife facility description](https://uwaterloo.ca/centre-community-clinical-applied-research-excellence/about/our-facilities). Machine selection, spacing and accessory stations are approximate. These displays use the PAC meshes without the PAC exercise controls. |
 
 The Faculty lists the [1623 kitchen](https://uwaterloo.ca/health/faculty-staff/deans-update/deans-update-october-2021). Its apron faces the Green. The contact directory identifies [1616 as an office](https://uwaterloo.ca/public-health-sciences/profiles/david-hammond), so the older outreach mention in the booking introduction did not establish a separate teaching room. Offices, research rooms, storage, lifts and the small west mezzanine remain closed.
-
-[Hallman South tests](../test/hallman-south.test.js) walk from EXP 1836 into Matthews Hall, along both lower approaches, down both auditorium aisles and through the activity rooms. They also check clearances, façade glass, the gallery roof and ground support towards PAC.
 
 ## B.C. Matthews Hall
 
@@ -81,4 +77,4 @@ All fifteen BMH entries in the [Health room inventory](https://uwaterloo.ca/heal
 
 [Computing lab 1034](https://uwaterloo.atlassian.net/wiki/spaces/HEALTHHELP/pages/43202019438) has four computer stations, four docks and two printers. The [first-year guide](https://uwaterloo.ca/health/current-undergraduates/first-year/first-year-guide) places a bookable study room and the AHSUM office inside the student lounge. The [Health directory](https://uwaterloo.ca/health/about/phone-list) identifies the office as 1035A. The snack counter and the study room TV follow the [student society description](https://uwaterloo.ca/association-health-students-undergraduate-members/services). The layout of this lounge and the study counter at 2115 are interpretations. The [Sanctuary in 3023](https://uwaterloo.ca/health/resources-services/health-and-well-being) has a small availability indicator by the door and open floor space for quiet use.
 
-The building has 75 interactive chairs with a checked place to stand up. Other chairs are scenery. Closed areas include staff and research rooms, lift cars, the basement beneath the main wings and roof service spaces. The in-game signs and stairs simplify some details. The [Matthews checks](../test/matthews.test.js) exercise the routes in both directions, thresholds, clear headroom, seat returns and outward views through the stairs, teaching wings and skylight.
+The building has 75 interactive chairs with a checked place to stand up. Other chairs are scenery. Closed areas include staff and research rooms, lift cars, the basement beneath the main wings and roof service spaces. The in-game signs and stairs simplify some details.

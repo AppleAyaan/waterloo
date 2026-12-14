@@ -12,4 +12,3 @@ The four walking levels are −1.933, 1.677, 5.646 and 9.615 m. These are game e
 
 The public stair routes, service areas, meeting rooms, exam rooms, roof patio and the lower parking approach are open. The staff offices, lift doors and library tunnel remain closed. The NH and library drawings each mark a passage but leave the intermediate tunnel alignment uncertain. The basement only models the approach to the occupied floors.
 
-Run `node --test test/needles.test.js` for the walk, clearance, sightline, elevation and seating checks.

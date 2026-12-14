@@ -8,7 +8,7 @@ The [front and side photographs](https://smithandandersen.com/work/university-wa
 
 A fit through the laser returns puts the lower and upper runs at about 4.63 m and 4.57 m in plan, with a landing just over 2.6 m long. The stairs retain the existing game elevations at the crossing and building. Scaling the measured rise to fit those elevations changes the difference in height by about half a metre. The count of fifteen risers per run, door and hardware dimensions, floor finishes, rail spacing and lamp positions are estimates.
 
-Run `node --test test/design-entrance.test.js` to check the ten openings against the packed building and the moving door leaves, both directions between the handrails, the approach from the pin and three lines up the thirty treads. The west approach replaces the old overlapping path strips. The door edges are separate at the meeting line and the entrance fittings reuse the existing metal and glazing materials.
+The west approach replaces the old overlapping path strips. The door edges are separate at the meeting line and the entrance fittings reuse the existing metal and glazing materials.
 
 ## Second floor south of the black stair
 
@@ -20,7 +20,7 @@ The [Sedra facilities listing](https://uwaterloo.ca/sedra-student-design-centre/
 
 This is the earlier Gear lab, consistent with the campus setting just before [May 12, 2026](m4-site.md). A [student photograph of the later closure notice](https://www.reddit.com/r/uwaterloo/comments/1two4c9/gear_lab_shut_down/) records the conversion to classroom use. The [newer lab list](https://uwaterloo.ca/engineering-computing/computer-labs) omits Gear. There is no claim here about the replacement layout. Exact workstation positions, printer location, room 2103 furniture, corridor finishes and lighting levels are estimates.
 
-Run `node --test test/design-gear.test.js` to check the six doorways, both routes through 2108, the two floor openings, chair positions, all 105 sit-and-return interactions, meeting display and desktop sightlines. The near furnishings use shared chair shells and two small repeated surface maps for screens and keyboards. The packed building has 4,438 fewer triangles than the previous E5 shell. The room groups bring their own furniture into view on this floor.
+The near furnishings use shared chair shells and two small repeated surface maps for screens and keyboards. The packed building has 4,438 fewer triangles than the previous E5 shell. The room groups bring their own furniture into view on this floor.
 
 ## MME teaching rooms
 
@@ -44,4 +44,3 @@ The [2018 laser profiles and exterior photographs](engineering-views.md) support
 
 The E5 Blender shell has separate collections for the 3101 and 3102 perimeter and the 3052 return. The packed shell goes through [the coplanar face cleanup](../scripts/clean-faces.py) before 16-bit position packing. Instanced room furnishings have their own storey and distance limits. The lecterns and desk runs use the same placements for the meshes and the collision edges. The 293 seat positions include twelve at the 3812A tables, 27 on the west benches and two on the sofa. All 99 selectable positions have a tested return to the floor.
 
-Run `node --test test/design-teach.test.js test/engineering*.test.js test/campus-seat.test.js test/approach-surfaces.test.js` for passage, interaction and sightline checks. The tests use the packed model, sweep both directions through each opening, compare seat centres against the visible chair pans and check a line from each teaching seat and projector to its screen. A separate ray check in 3052 catches the former glazing behind the screen.

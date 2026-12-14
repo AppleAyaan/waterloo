@@ -12,4 +12,4 @@ The drawings mark seven risers down from either end of corridors 1809 and 2806. 
 
 The [exam layout guide](https://uwaterloo.ca/odyssey/instruct/exams/layout-conventions) identifies 3003 as part of the Activity Area. The model uses the [Table Tennis Club](https://athletics.uwaterloo.ca/sports/2022/12/19/table-tennis-club.aspx) session arrangement. The club’s [January 2026 try-it session photograph](https://www.instagram.com/p/DTiYfP1DkKE/) shows rows of tables with contrasting underframes, dark nets, a concrete end wall and a yellow room marker. The [court photograph from the bridge](https://athletics.uwaterloo.ca/images/2021/12/6/20211017_325.jpg) locates the banner and dark screen on the arena side. The number and spacing of tables, finishes behind the screen and placement of loose equipment are inferred. The sports equipment is scenery.
 
-Run `node --test test/pac-west.test.js` to check all ten moving entrances, the three through routes, the glass walls, the stair landings and the return from the front of each court. The supplied plans and reference images remain outside the game.
+The supplied plans and reference images remain outside the game.

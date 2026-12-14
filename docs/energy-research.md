@@ -22,4 +22,4 @@ The bench fittings, equipment placement, signs, office furniture and seating are
 
 ## Checks
 
-Run `node --test test/erc.test.js` for the six exterior entries, all 110 doorways in both directions, the M3 walk, both stair cores, the three lift stops, lab circulation, washroom approaches and 33 usable aisle seats. Rebuild the light volume with `node scripts/lighting/capture.mjs erc` after changes to the shell or the 335 lamps.
+Rebuild the light volume with `node scripts/lighting/capture.mjs erc` after changes to the shell or the 335 lamps.

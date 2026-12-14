@@ -24,4 +24,4 @@ The [architect's photographs](https://masrioarchitects.ca/portfolio-item/univers
 
 The [ground-floor diagram in Fu, figure 44](https://dspacemainprd01.lib.uwaterloo.ca/server/api/core/bitstreams/d4116073-f566-4f61-b5eb-43cdbb859c3b/content#page=86) establishes the main circulation and program. The reception desk, two study spots and The Market have actions. The north and terrace ramps, stairs, lawn tiers and three doors use the same measured axes as their walking surfaces. The raised lobby is 0.687 m above the base. This height and the door offsets, interior partitions, furniture, smaller rooms and signs are estimates. The service cores and upper residential floors stay closed.
 
-All three Blender files contain meshes and materials only. The public reference images and alignment overlays stay outside the project assets. Run `node --test test/uw-place.test.js` for door, grade, route and mesh checks.
+All three Blender files contain meshes and materials only. The public reference images and alignment overlays stay outside the project assets.

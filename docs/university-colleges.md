@@ -2,7 +2,7 @@
 
 The [City of Waterloo spring imagery](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44) sets the roof outlines, walks and planting. [NRCan airborne LiDAR](https://open.canada.ca/data/en/dataset/7069387e-9986-4297-9f55-0288e9676947), Lake Erie 2018, sets relative heights. The campus Y origin is 333.68 m. Newer additions take precedence over the older return. The editable groups in each Blender file are in metres, X east, Y north and Z up. The local source photographs and registration overlays are excluded.
 
-Ground samples in `src/college-survey.js` come from class 2 returns with gaps filled beneath buildings, buried decks lowered and a taper into the neighbouring paths. The lawn, paving and walking height share each northwest to southeast diagonal. Each hall registers its doors, signs, slabs and centre lines in its own frame. Run `node --test test/college.test.js` for the route and mesh checks.
+Ground samples in `src/college-survey.js` come from class 2 returns with gaps filled beneath buildings, buried decks lowered and a taper into the neighbouring paths. The lawn, paving and walking height share each northwest to southeast diagonal. Each hall registers its doors, signs, slabs and centre lines in its own frame.
 
 ## Conrad Grebel University College
 

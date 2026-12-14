@@ -24,4 +24,4 @@ The ivy uses two separate leaf arrangements in [Physics-ivy.blend](../models/Phy
 
 [PHY.blend](../models/PHY.blend) uses a local origin at campus x 150, z 103. The published shell has 74,128 triangles before distance culling. The corridor, three lecture spaces, active studio, study rooms and lobby furnishings have separate visibility ranges. The light field is baked with `node scripts/lighting/capture.mjs physics`. Rebuild the mobile derivative with `node scripts/mobile-campus.mjs`.
 
-Run `node --test test/physics.test.js test/earth.test.js test/e2.test.js` to check the survey seams, area, stair turns, door banks, furniture, seated poses and E2 grade change. The tests walk both ways and check headroom against the packed models. Each seat test floods from the doorway before sitting and returning to the aisle.
+Run `node --test test/physics.test.js` to check the survey seams, area, stair turns, door banks, furniture, seated poses and E2 grade change. The tests walk both ways and check headroom against the packed models. Each seat test floods from the doorway before sitting and returning to the aisle.

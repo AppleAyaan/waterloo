@@ -11,7 +11,7 @@ The [Perkins&Will project record](https://perkinswill.com/project/engineering-5-
 
 ## Pearl Sullivan Engineering, E7
 
-The [Facilities plans for levels 1–7](https://uwaterloo.ca/facilities/floor-plans) place the first climb and the return above it on the north side of the crossing. The upper flights switch sides, with a second south-facing return on the way to level 7. Compare the [atrium photographs](https://perkinswill.com/project/engineering-5-and-7/). Blender uses the building's local floor heights throughout. Only the scene placement adds the 2.195 m site elevation. The regression in `test/engineering-views.test.js` checks the exported treads and landings against the walking surfaces and takes the player up and back down.
+The [Facilities plans for levels 1–7](https://uwaterloo.ca/facilities/floor-plans) place the first climb and the return above it on the north side of the crossing. The upper flights switch sides, with a second south-facing return on the way to level 7. Compare the [atrium photographs](https://perkinswill.com/project/engineering-5-and-7/). Blender uses the building's local floor heights throughout. Only the scene placement adds the 2.195 m site elevation.
 
 The game uses `PSE` for E7. The north and south atrium end walls, the eight sloping roof lights and the inset next to the E6 bridge have clear glass. Compare the [north entrance](https://www.google.com/maps/@?api=1&map_action=pano&pano=OvYVwJRZNdbD5EEw15zQHQ&heading=201.55&pitch=-15), [south court](https://www.google.com/maps/@?api=1&map_action=pano&pano=rdAy_A1wwF5pFgPITROYJg&heading=312.74&pitch=-17) and [north doors in use](https://www.youtube.com/watch?v=waWZoUL7PvM&t=44s).
 
@@ -25,7 +25,7 @@ The [2018 UAAC programme, page 7](https://uwaterloo.ca/fine-arts/sites/default/f
 
 The exterior panes are single outward-facing surfaces named `Engineering vision`. UVs preserve the parent curtain module when the frit crosses an opening. The interior guards and meeting windows use `Clear interior glazing`. Solid spandrels, mechanical panels, structural piers and rooms closed to visitors still obstruct the view in their own bays. The model covers public circulation and visible room interiors. It does not provide access to private offices or labs.
 
-Run `node --test test/engineering.test.js test/engineering-views.test.js`. The latter loads the shipped meshes and checks sightlines at seated and standing height, glass orientation, travel to the end galleries and both concrete cuts. No reference photographs are included in the assets.
+The latter loads the shipped meshes and checks sightlines at seated and standing height, glass orientation, travel to the end galleries and both concrete cuts. No reference photographs are included in the assets.
 
 ## E3 bridge and plaza entrances
 
@@ -33,4 +33,3 @@ Waterloo’s [E3 access guide](https://uwaterloo.ca/accessibility/getting-around
 
 The [Lazeez storefront photographs](https://restaurantguru.com/Lazeez-Shawarma-Waterloo-2) show a low red and cream sign in the glass. A June 2019 exterior photograph of [Sweet Dreams](https://sweetdreamsteashop.com/) shows a small triangular placard at the dark entrance. The [west row including Sowon](https://www.google.com/maps/@?api=1&map_action=pano&pano=92x6bPMrefnH3nxJQdskOQ&heading=238.06&pitch=-4&fov=75) and [corner of the tea shop](https://www.google.com/maps/@?api=1&map_action=pano&pano=WLvK6j5oxDBtxNbo-CPoiQ&heading=244.25&pitch=-5&fov=75) are additional reference views. The printed designs, hardware and jamb profiles are approximations. No current operating hours are shown.
 
-Run `node --test test/approach-surfaces.test.js` to check the bridge panes and metal returns, one pane per shop leaf, the Lazeez decal and swing clearance at all 35 shop entrances. These tests inspect the geometry and moving doors offline.

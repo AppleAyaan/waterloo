@@ -16,4 +16,3 @@ Press **E** or tap **Order** from the concourse. The wallet changes once when th
 
 All five prices, the preparation intervals of 3.62, 3.92 and 4.22 seconds, the starting wallet and the 60-second boost are game values. The queue and wallet are local to the session. Reloading clears them. No real payment or transit validation takes place.
 
-The [order tests](../test/davis-service.test.js) walk from both ends of the counter and the map arrival, check the reader and shelf against the exported geometry and exercise interruptions. The [rig tests](../test/actor-contacts.test.js) check the right hand, sip and recovery against each of the four bodies.

@@ -28,4 +28,4 @@ The west exit opens at the first half landing. The high bridge meets the Physics
 
 [The Blender file](../models/E2.blend) uses metres with local X east, Y north, Z up and a world origin of X 258, Z 160. Enable **00 • Survey** for plan, south and east reference views. The drawings and survey are excluded from the public mesh. The full model has 174,696 triangles and 41 finishes. The distant mesh is approximately 180 KiB. Three room-number atlases serve the building. The 882 light sources are baked offline. Floor reflections use the positions of the diffusers.
 
-Run `node --test test/e2.test.js` to walk the door approaches and both directions of the links. The checks cast rays at the rendered floors, overhead surfaces, stair routes and cushions. Use `node scripts/mobile-campus.mjs` for the distant mesh and `node scripts/lighting/capture.mjs engtwo` for the light volume.
+Use `node scripts/mobile-campus.mjs` for the distant mesh and `node scripts/lighting/capture.mjs engtwo` for the light volume.

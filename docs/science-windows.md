@@ -35,7 +35,7 @@ The lab islands and side counters follow the upper drawings. Rooms 3002, 3018, 3
 
 The [Science Society office](https://uwaterloo.ca/science-society/services-resources/frequently-asked-questions) opens onto passage 1819 at STC 1023. The [departmental club directory](https://uwaterloo.ca/science-society/departmental-clubs) places Biology in 1029 and Biochemistry in 1037 on the same side. Across the passage are Materials and Nanosciences in 1028, Science and Business in 1032, Physics in 1036 and Biomedical Science in 1042. The upper gallery and the café service area remain separate. The [university directory](https://lineone.uwaterloo.ca/phone/dept_dir_detail.html) associates 1024 with Starbucks.
 
-The partition lines, door swings, fixed sidelights, recessed east door and column positions follow 054STC 01. [PhysClub](https://uwaterloo.ca/science-society/departmental-clubs/physclub) describes several couches and chairs in 1036 and its publication *Dark Matter*. The posters, directory graphics and journal cover are original artwork. The furniture arrangement, colours and glass heights are estimates. `test/stc-clubs.test.js` checks passage 1819, the seven club doors, their side panes and the seat heights in the exported model.
+The partition lines, door swings, fixed sidelights, recessed east door and column positions follow 054STC 01. [PhysClub](https://uwaterloo.ca/science-society/departmental-clubs/physclub) describes several couches and chairs in 1036 and its publication *Dark Matter*. The posters, directory graphics and journal cover are original artwork. The furniture arrangement, colours and glass heights are estimates.
 
 ## Biology 1
 
@@ -59,9 +59,7 @@ The 013B2 01–03 plans distinguish the paired Ring Road entrance from the north
 
 The [BIOL 130L archive](https://uwloo.ca/biol130l/) identifies 149, 150, 151 and 355. The plan shows three doors at 149 and two each at 150, 151, 351 and 355. The retained windows of four rooms look into the STC gallery. Those in 150 face the QNC walk. The bench rows, equipment, lighting and other fittings in both Biology buildings are estimates. Past class locations do not establish current use, furnishings or access.
 
-`test/biology-classrooms.test.js` walks all twenty additional doors in both directions, probes the openings through the full wall depth and checks seated returns at the 70 new interaction points. It also checks the exterior panes and the shared STC wall in the exported meshes.
-
-`test/biology-one.test.js` and `test/biology-two.test.js` walk all four stair cores both ways, sample exported treads, check overhead clearance and cross the two teaching spaces from door to door.
+It also checks the exterior panes and the shared STC wall in the exported meshes.
 
 ## Quantum Nano Centre
 
@@ -91,4 +89,4 @@ The MC link has a single glazed layer on both sides and around the bend above 20
 
 ## Checks
 
-Run `node --test test/science-windows.test.js test/science.test.js test/quantum.test.js test/chemistry.test.js test/student.test.js test/campus-routes.test.js` from the project root. The window checks trace through the shipped meshes, including frame depth and backing walls. They verify a single outward pane at each selected exposure and two distinct transparent surfaces across the depth of the QNC corner. Additional rays check three heights in each opening for the SLC doors. The movement checks exercise the entrances, connections and garden paths in both directions.
+Run `node --test test/campus-routes.test.js` from the project root. The window checks trace through the shipped meshes, including frame depth and backing walls. They verify a single outward pane at each selected exposure and two distinct transparent surfaces across the depth of the QNC corner. Additional rays check three heights in each opening for the SLC doors. The movement checks exercise the entrances, connections and garden paths in both directions.

@@ -43,4 +43,4 @@ The public walk around 1518 follows the plan. The positions of individual tenant
 
 The parking pavement, northern footpath, western service drive and outer grass banks blend into adjacent campus grades. Landing dimensions and tread counts follow the floor drawings and the available height sections. The exact paving gradients between control points are inferred.
 
-The exterior checks in `test/pac-exterior.test.js` trace the apertures through both shells, verify glass normals, test headroom on the corner stairs and walk the main approaches in both directions. Source drawings, photography, video frames and point clouds remain outside the distributed assets.
+Source drawings, photography, video frames and point clouds remain outside the distributed assets.
