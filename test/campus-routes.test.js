@@ -1,3 +1,4 @@
+import { king248, king248Approach as branch } from "../src/king-248.js";
 import { king247 } from "../src/king-247.js";
 import { kingUniversity } from "../src/king-university.js";
 import { king232 } from "../src/king-232.js";
@@ -450,4 +451,30 @@ test("247 King links the crossing, shelter, corner doorway and deli counter", ()
   assert.equal(groundY(...byId.K247.walkIn), 0.177);
   assert.match(laurierName(...byId.K247.walkIn), /Jersey Mike/);
   assert.equal(groundY(x, z), 0.144);
+});
+
+test("248 King approaches the lobby from both the steps and the side ramp", () => {
+  const { x, z } = arrival(byId.K248);
+  const path = (...points) => points.map(([u, v]) => king248.point(u, v));
+  const steps = [[x, z], byId.K248.walkIn];
+  const ramp = [
+    branch(-16.77, 8.95), branch(-16.77, 2.541), branch(-14.026, 2.541),
+    branch(-14.026, -4.961), byId.K248.walkIn,
+  ];
+  const lounge = path([-6.887, -7.421], [-6.887, -1.664], [-10.489, -1.664]);
+  const desk = path([-6.181, -6.595], [-4.664, -4.763], [-4.673, 0.984], [-2.718, 0.984]);
+  for (const route of [
+    [...steps, ...desk], [...ramp, ...lounge],
+    [branch(-21.137, 2.148), branch(-21.137, 9.164)],
+    [branch(-21.137, 4.17), branch(-19.469, 4.17), branch(-19.469, 7.028)],
+    [branch(-16.971, -2.182), branch(-16.971, 9.164)],
+    path([16.392, 10.214], [16.429, 8.32], [16.523, 4.651]),
+    path([-11.659, -14.821], [-6.119, -13.795], [14.141, -13.569]),
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
+  assert.equal(groundY(...branch(-15.347, -4.961)), 0.285);
+  assert.equal(groundY(...byId.K248.walkIn), 0.419);
+  assert.match(laurierName(...byId.K248.walkIn), /RBC/);
 });
