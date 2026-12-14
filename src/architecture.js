@@ -289,6 +289,7 @@ export function architecture(b, data) {
     if (!code && p[0][0] >= 630 && p[0][0] <= 728 &&
         p[0][1] >= 97.5 && p[0][1] <= 156) continue;
     if (name === "Elora House" || residenceSite(name, p)) continue;
+    if (name === "Eby Hall" || name === "UW Place Grand Commons") continue;
     if (name === "Wilmot Court" || name === "Wellesley Court") continue;
     if (p === courtOutline) {
       courtShops(b, data);

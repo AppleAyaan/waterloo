@@ -1,5 +1,6 @@
 import { canvas, textures as t } from "./build.js";
 import { planWalls } from "./plan-walk.js";
+import { towerApproaches } from "./uwp-towers.js";
 import { southCourts } from "./south-courts.js";
 import { layers } from "./uwp-walls.js";
 import { uwpRows, bayPoint } from "./uwp-parking.js";
@@ -11,6 +12,9 @@ export function uwpLot(p) {
 // The meandering garden paths stay on the map centre lines. The loops,
 // sidewalks and entrance aprons have their own kerbs and dropped edges.
 const oldWalks = new Set([
+  "583.99,315.43",
+  "600.03,312.71",
+  "588.06,332.89",
   "473.63,221.89",
   "474.23,222.97",
   "476.81,229.47",
@@ -110,6 +114,7 @@ function parking(p) {
 export function universityPlace(b, p) {
   planWalls(b.walls, layers);
   southCourts(b, p);
+  towerApproaches(b, p);
   // The 20 km/h sign has a separate visitor-parking tab underneath.
   b.panel(
     601.3724,

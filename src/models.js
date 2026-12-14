@@ -332,6 +332,13 @@ export async function loadModels(
             );
           };
         }
+        if (name === "UWP brown aggregate" || name === "UWP precast panels") {
+          const coarse = name === "UWP brown aggregate";
+          const tint = o.material.color;
+          o.material = textures.pebbled.clone();
+          o.material.color.copy(tint).multiplyScalar(coarse ? 5.15 : 6.33);
+          o.material.normalScale.setScalar(coarse ? 0.465 : 0.081);
+        }
         if (name === "Court siding" || name === "Apartment sash") apartmentFinish(o, name);
         if (name === "Davis corrugated trim") {
           o.material.onBeforeCompile = (shader) => {

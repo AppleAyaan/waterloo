@@ -5,6 +5,7 @@ import { trimTile } from "./city-overlap.js";
 // prettier-ignore
 const roads = [
   // Walks in the gardens at Waterloo and Woolwich.
+  [614.2,360.2],[642.1,360.3],[647.5,346.8],[645.8,378.1],
   [708.1,377.3],[784.2,385.6],[774.8,384.3],
   // The old east sidewalk crossed nine curb cuts on the wrong alignment.
   [825.2,165.1],[815.9,125.2],[816.4,140.6],[814,62.7],[813.3,39.9],[764.6,135.1],
@@ -61,6 +62,7 @@ export function universityTile(key, data) {
   const tile = trimTile(key, data, {
     roads,
     buildings: [
+      [666.8, 344.8], // Beck Hall now shares the Grand Commons gallery.
       [756.2, 98.3], // 140 University, replaced by the measured supermarket.
       // 140 University, the three roofs up to Lester Street.
       [748.1, 138.6], [782.6, 139.2], [801.6, 139.3],
