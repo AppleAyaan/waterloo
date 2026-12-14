@@ -106,8 +106,7 @@ export default {
     const headers = new Headers(request.headers);
     headers.delete("x-admin");
     const user = await getUser(request, env.DEV_EMAIL);
-    const admins = (env.ADMIN_EMAILS ?? "").toLowerCase().split(/[\s,]+/);
-    if (user?.email && admins.includes(user.email.toLowerCase()))
+    if (user?.email?.toLowerCase() === "hanznathanpo@gmail.com")
       headers.set("x-admin", "1");
     return ctx.exports.CampusRoom.getByName(key).fetch(
       new Request(request, { headers }),
