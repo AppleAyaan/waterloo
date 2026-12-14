@@ -2,7 +2,7 @@
 
 Walk in from the SLC expansion, or choose **PAC East** from the map. The stairs and ramp lead to the same service desk. Walk up to the right side of a lane and press **F** or tap **Tap**. The player presents the WatCard and the two fins swing away from the player. A card check here has no effect on an ION pass. Walk out through any lane without a second tap.
 
-After the held fire doors, descend either arm to the split landing. The broad diagonal flight leads down through two banks of doors to Carl Totzke Court. Turn past 2817 for the Fitness Centre. The upper flights lead to the spectator gallery. The second-floor bridge at Red South connects directly to the upper walkway of the SLC. Jugo Juice sits in the public concourse outside the gates.
+After the held fire doors, descend either arm to the split landing. The broad diagonal flight leads down through two banks of doors to Carl Totzke Court. Turn past 2817 for the Fitness Centre. The upper flights lead to the spectator gallery. From 2817 the East elevator also reaches the lower court passage and the [Warrior Zone](pac-zone.md) above. The second-floor bridge at Red South connects directly to the upper walkway of the SLC. Jugo Juice sits in the public concourse outside the gates.
 
 ## Alignment checks
 
@@ -16,7 +16,7 @@ After the held fire doors, descend either arm to the split landing. The broad di
 
 The private [Facilities drawings](https://uwaterloo.ca/facilities/floor-plans) for PAC floors 01–03 and SLC floors 01–02 set the stair footprints, changes in direction, slab openings, room relationships, door banks and connecting bridge. The PAC frame follows [the exterior survey](pac-exterior.md). Four skylight corners tie the new footprint to SLC. The PAC entrance landing sits at 0.692 m, the SLC atrium at 0.052 m, and the main court at −2.427 m. Heights, joinery and finishes are estimates checked against the visible risers, oblique views and the [exam seating diagram](https://uwaterloo.ca/the-centre/sites/default/files/uploads/documents/pac-layout-1.pdf).
 
-The [North entrance film](https://www.youtube.com/watch?v=FLnwz2xg8w4&t=29s) shows brick around the entry, square floor tiles, concrete stairs with a timber cap, and vending near the lower corridor. The three other corner lobbies have their own stair and wall geometry. The North, South and West doors to the outside are closed for regular play. Some smaller rooms, the lift, changing areas and service routes remain closed. Gate animation timing and the staff position are gameplay choices.
+The [North entrance film](https://www.youtube.com/watch?v=FLnwz2xg8w4&t=29s) shows brick around the entry, square floor tiles, concrete stairs with a timber cap, and vending near the lower corridor. The three other corner lobbies have their own stair and wall geometry. The North, South and West doors to the outside are closed for regular play. Some smaller rooms, changing areas and service routes remain closed. Gate animation timing and the staff position are gameplay choices.
 
 The [cardio floor](pac-cardio.md), [strength equipment](pac-strength.md), [aquatics and studios](pac-pool.md) and [squash wing](pac-west.md) have separate reference notes. The corner routes are exercised in both directions in `test/pac-corners.test.js`. No Facilities drawing is bundled with the game.
 

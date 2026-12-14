@@ -1,0 +1,66 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Raycaster, Vector3 } from "three";
+import { offlineWorld } from "../scripts/offline-world.mjs";
+import { Player, groundY } from "../src/motion.js";
+import { courtPoint } from "../src/pac.js";
+import { pacCeiling, pacLocation, playing } from "../src/pac-entry.js";
+import { courtLevel, galleryLevel } from "../src/pac-court-floor.js";
+import { walkBothWays } from "./walk.js";
+
+const { world, doors, elevators, pacLift } = await offlineWorld({
+  withBuildings: ["PAC", "SLC"],
+});
+const { walls } = world;
+const at = (u, v, h) => [...courtPoint(u, v), h];
+function walk(y, ...route) {
+  walkBothWays(walls, route.map(q => at(...q, y)), y, doors);
+}
+test("PAC East · All lift landings connect to their floor and leave the passenger clear", () => {
+  walk(courtLevel, [24.92,-15.711], [24.92,-18.51], [36.87,-18.51], [36.87,-22.015]);
+  walk(playing, [36.61,-27.56], [36.64,-24.36], [36.67,-22.015]);
+  walk(galleryLevel, [25.112,-18.67], [28.771,-18.67], [36.752,-18.67], [36.89,-22.015]);
+  walk(galleryLevel, [36.367,-18.207], [42.94,-18.207]);
+  const p = new Player();
+  const noop = () => {};
+  p.place(...courtPoint(36.87,-22.015), 0, playing);
+  const levels = [courtLevel, playing, galleryLevel];
+  for (const i of [2,0,1]) {
+    assert.equal(elevators.at(p), pacLift);
+    pacLift.call(p, noop, (label,press) => {
+      if (label.startsWith(String(i + 1))) press();
+    }, noop, noop);
+    assert.ok(pacLift.moving);
+    for (let frame=0; frame<1700 && pacLift.moving; frame++)
+      pacLift.advance(p, 1/90);
+    assert.ok(!pacLift.moving);
+    assert.equal(groundY(p.x,p.z,p.y), levels[i]);
+    assert.ok(!walls.blocked(p,.31));
+  }
+});
+
+test("PAC 3007 · East gallery and Red South connect through the Warrior Zone", () => {
+  walk(galleryLevel, [21.517,-19.221],[25.169,-18.742],[25.169,-14.523],
+    [27.374,-10.56],[27.374,2.281],[26.386,11.723],
+    [25.238,16.014],[25.238,19.916],[22.211,20.733]);
+  walk(galleryLevel, [25.158,-15.31],[32.322,-15.31],[32.322,15.923],[25.152,15.923]);
+  for (const [u,v] of [[25.283,-16.25],[30.932,.713],[25.143,16.431]]) {
+    const p = at(u,v,galleryLevel);
+    assert.match(pacLocation(...p), /Warrior Zone/);
+    assert.ok(pacCeiling(...p)>galleryLevel+4.81);
+    assert.equal(groundY(...at(u,v,playing)), playing);
+  }
+});
+
+test("PAC 3007 · Both end apertures and the turf have real geometry matching the walk", () => {
+  const mesh=world.group.getObjectByName("PAC · Carl Totzke Court");
+  assert.ok(mesh);
+  mesh.updateWorldMatrix(true,true);
+  for (const [u,v] of [[25.15,-17.527],[25.08,-16.97],[32.53,-7.491],[32.1,13.3],[25.08,17.671]]) {
+    const [x,z]=courtPoint(u,v);
+    const rc = new Raycaster(new Vector3(x, galleryLevel+2.139,z),new Vector3(0,-1,0),0,2.175);
+    const hits = rc.intersectObject(mesh,true);
+    assert.equal(hits.length,1, "clear above "+u+","+v);
+    assert.ok(Math.abs(hits[0].point.y-galleryLevel)<.003);
+  }
+});

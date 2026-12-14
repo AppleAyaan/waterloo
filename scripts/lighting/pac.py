@@ -30,6 +30,13 @@ def east_lights():
         yield fixture(u,.118,-18.747,5.736,.21,1.014)
     for v in [-14.713,-10.272,-5.84,-1.682,2.734,7.438,11.856,15.378]:
         yield fixture(24.926,.114,v,4.764,.24,.986)
+    # Corridor 3814, elevator and the pendants over 3007.
+    for u, v in ((28.09,-18.576),(31.36,-18.576),(34.51,-18.576),
+                 (36.44,-21.812),(40.95,-18.59)):
+        yield fixture(u,6.269,v,6.431,.221,.927)
+    for u in (26.318,29.694,33.027):
+        for j in range(8):
+            yield fixture(u,10.813-.172*(u-25),-14.36+4.226*j,15.666,.163,1.564)
     # Jugo Juice shutter, overhang and gallery above the service desk
     for v in (-38.055,-36.204,-34.228):
         yield fixture(46.494,2.818,v,3.45,.227,.697)
