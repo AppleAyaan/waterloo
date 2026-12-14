@@ -102,6 +102,16 @@ export function uptownTile(key, data) {
   // Former green space, surface lots and the Seagram service yards.
   if (key === "2_3")
     data = trimTile(key, data, {
+      buildings: [
+        [984.8, 1532.1],
+        [931.6, 1508.6],
+        [895.4, 1548.4],
+        [971.8, 1576.6],
+        [936.9, 1561.7],
+        [919.5, 1586.1],
+        [882.2, 1519.4],
+        [884.6, 1552.7],
+      ],
       areas: [
         [944.6, 1502.5],
         [995.3, 1539.7],

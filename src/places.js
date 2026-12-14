@@ -105,6 +105,7 @@ export const places = [
     "E6 Woodbridge Group Atrium",
   ],
   ["ION", "University of Waterloo Station", 312.94, -137.96, -2.994],
+  ["BWP", "Barrel Warehouse Park", 1031.444, 1544, 1.691],
   ["WWS", "Willis Way Station", ...willis.point(11.48, -0.968), Math.atan2(-willis.dx, -willis.dz)],
   ["ION-WPS", "Waterloo Public Square Station", ...square.point(65.75, 0.968), Math.atan2(square.dx, square.dz)],
   ["WP", "Waterloo Park West", 263.71, 696.66, -3.016],
@@ -454,6 +455,8 @@ export function counterArrival(zone) {
 }
 
 export function arrival(place, exit = false) {
+  if (place.id === "BWP")
+    return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.146 };
   if (place.id === "WWS" || place.id === "ION-WPS")
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.09 };
   if (place.parkStop)
