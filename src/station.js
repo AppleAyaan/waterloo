@@ -7,6 +7,7 @@ import { allReaders } from "./ion-fare.js";
 import { parkScenery } from "./ion-park-station.js";
 import { parkFences } from "./park-corridor.js";
 import { railFences } from "./university-rail.js";
+import { railFenceRuns } from "./rail-fence.js";
 const metal = 0x737d82;
 function routeDiagram(side, index) {
   return (g, w, h) => {
@@ -47,7 +48,7 @@ function routeDiagram(side, index) {
   };
 }
 
-export function station(b, world, lines) {
+export function station(b, world, lines, paths = []) {
   const angle = -Math.atan2(cos, sin);
   // The anchor wall is visible from both sides. Each wayfinding blade
   // identifies the direction of the adjacent running line.
@@ -176,7 +177,7 @@ export function station(b, world, lines) {
     b.tube([x, 0.88, -81.17], [x, 0.88, -81.96], 0.054, metal);
     b.walls.add([x, -81.17], [x, -81.96], 0.036, false);
   }
-  approach(b, world, lines);
+  approach(b, world, lines, paths);
   busPlatforms(world);
   return farePads(b);
 }
@@ -247,7 +248,7 @@ function farePads(b) {
     },
   };
 }
-function approach(b, world, lines) {
+function approach(b, world, lines, paths) {
   const grid = canvas(64, 64, (g) => {
     g.strokeStyle = "#2e3234";
     g.lineWidth = 2.6;
@@ -292,8 +293,8 @@ function approach(b, world, lines) {
     for (let j = 1; j < line.length; j++) {
       const a = line[j - 1],
         c = line[j],
-        y = eastGrade(...a) ?? 0,
-        h = eastGrade(...c) ?? 0;
+        y = a[2] ?? eastGrade(a[0], a[1]) ?? 0,
+        h = c[2] ?? eastGrade(c[0], c[1]) ?? 0;
       const length = Math.hypot(c[0] - a[0], c[1] - a[1]);
       const at = (f, r) => [
         a[0] + (c[0] - a[0]) * f,
@@ -362,6 +363,7 @@ function approach(b, world, lines) {
     [368.787, 74.762],
   ]);
   for (const row of railFences) fence(row,true);
+  for (const row of railFenceRuns(lines, world.walls, paths)) fence(row, true);
   // Low, ribbed utility enclosure along Laurel Trail.
   const a = 0.154;
   b.box(304.03, 1.42, -119.3, 3.04, 2.83, 8, 0xbebfb4, a);

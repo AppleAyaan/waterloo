@@ -4,6 +4,8 @@ import { parkGrade } from "./park-grade.js";
 
 // From the last posts at Laurier–Waterloo Park to the two inlet paths.
 // The splayed flanks over the water are part of ParkSpans.
+export const waterSpan = [1016.43, 1045];
+
 export function parkFences(b, lines, mesh) {
   const steel = 0x272c2e;
   for (const [side, first, line] of [
@@ -32,8 +34,8 @@ export function parkFences(b, lines, mesh) {
       south = c - side * 6.41 * Math.sin(u);
     for (const [start, end] of [
       [first[1], north - 2.62],
-      [north + 2.62, 1016.43],
-      [1045, south - 2.81],
+      [north + 2.62, waterSpan[0]],
+      [waterSpan[1], south - 2.81],
       [south + 2.81, 1275.5],
     ]) {
       const n = Math.ceil((end - start) / 7.7);
