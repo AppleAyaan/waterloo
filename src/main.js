@@ -102,6 +102,12 @@ import { upperLabel } from "./math-link";
 import { inMath, mcDoors, mathLabel } from "./mc-floor";
 import { loadModels } from "./models";
 import { loadCampus } from "./mobile-campus";
+import {
+  campusData,
+  loadingStage,
+  loadingDone,
+  loadingFailed,
+} from "./loading.js";
 import { sunDirection, shadowGrid } from "./daylight.js";
 import { installAtmosphere, skyMaps } from "./sky.js";
 import { campusPlan } from "./footprints";
@@ -1876,13 +1882,18 @@ async function init() {
   }));
   if (renderFrame.prepare)
     precompile = (group) => renderFrame.prepare(group, scene);
-  let done = 0;
-  const load = (name) =>
-    loader.loadAsync(asset("/" + name + ".glb")).then((o) => {
-      const progress = Math.min(100, ++done * 14 + 12);
-      $("progress").style.setProperty("--p", progress + "%");
+  // Downloads fill the bar to 70%. Building the world takes the rest.
+  let started = 0,
+    done = 0;
+  const counted = (promise) => {
+    started++;
+    return promise.then((o) => {
+      loadingStage(0.08 + (0.62 * ++done) / Math.max(started, 9));
       return o;
     });
+  };
+  const load = (name) => counted(loader.loadAsync(asset("/" + name + ".glb")));
+  loadingStage(0.08, "Downloading the campus");
   const spawn = firstArrival();
   const profile = savedProfile();
   const saved = await accountLoad;
@@ -1902,12 +1913,14 @@ async function init() {
   }
   p.appearance = profile.look;
   const [geo, campus, rig, moves, portrait, lime, ...trees] = await Promise.all([
-    fetch(asset("/campus.json")).then((r) => r.json()),
-    window.DecompressionStream
-      ? loadCampus(loader, spawn, mobileGraphics, p)
-      : loadModels(loader).then((buildings) => ({ buildings })),
+    counted(campusData),
+    counted(
+      window.DecompressionStream
+        ? loadCampus(loader, spawn, mobileGraphics, p)
+        : loadModels(loader).then((buildings) => ({ buildings })),
+    ),
     loadRig(p.appearance, load),
-    loadMoves(asset("/anim/moves.json")),
+    counted(loadMoves(asset("/anim/moves.json"))),
     load("portrait").catch((error) => {
       console.warn("Using basic characters until portraits load", error);
       return null;
@@ -1917,6 +1930,7 @@ async function init() {
     document.fonts.ready,
   ]);
   rig.model.animations.push(...Object.values(moves));
+  await loadingStage(0.72, "Raising buildings", true);
   data = campusPlan(geo);
   scene.environment = sky.environment;
   world = outdoors(data);
@@ -2091,6 +2105,7 @@ async function init() {
   );
   refreshVisibility();
   world.sight(mobileGraphics, focus);
+  await loadingStage(0.9, "Lighting the campus", true);
   await train;
   world.group.updateMatrixWorld = updateVisibleBranches;
   world.city.root.updateMatrixWorld = updateVisibleBranches;
@@ -2099,8 +2114,7 @@ async function init() {
   renderFrame(scene);
   uploads?.finish();
   signs.finish(renderer.initTexture);
-  $("loading").style.opacity = 0;
-  setTimeout(() => $("loading").remove(), 400);
+  loadingDone();
   last = performance.now();
   requestAnimationFrame(frame);
   setTimeout(() => compileAll().then(primeShadows), 300);
@@ -2151,8 +2165,7 @@ async function init() {
 }
 init().catch((e) => {
   console.error(e);
-  $("loading").querySelector("p").textContent =
-    "Could not load campus. Check WebGL 2 and refresh.";
+  loadingFailed("Could not load the campus. Check that WebGL 2 is on and refresh.");
 });
 
 function environmentLocation(x, z, y) {

@@ -11,7 +11,20 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="theme-color" content="#11171c" />
+    <meta name="theme-color" content="#0c1114" />
+    <style>
+      /* Paint the first frame before any script or stylesheet arrives. */
+      body {
+        margin: 0;
+        background: #0c1114;
+      }
+      #loading {
+        position: fixed;
+        inset: 0;
+        background: #0c1114;
+        color: #fff;
+      }
+    </style>
     <title>Waterloo campus walk</title>
     <link rel="icon" href="/mark.svg" />
     <meta property="og:type" content="website" />
@@ -108,11 +121,42 @@
       >
     </div>
     <dialog id="panel"></dialog>
-    <section id="loading">
-      <h2>University of Waterloo</h2>
-      <div id="progress"></div>
-      <p>Loading campus</p>
+    <section
+      id="loading"
+      role="progressbar"
+      aria-label="Loading campus"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <div class="map"></div>
+      <div class="shade"></div>
+      <a
+        class="osm"
+        href="https://www.openstreetmap.org/copyright"
+        target="_blank"
+        rel="noopener"
+        >© OpenStreetMap contributors</a
+      >
+      <div class="card">
+        <div>
+          <img
+            class="crest"
+            src="/crest.svg"
+            alt="University of Waterloo seal"
+          />
+          <div class="brand">University of Waterloo · University Plaza</div>
+          <h2>Virtual <em>Waterloo</em></h2>
+        </div>
+        <div class="percent"><b>0</b><small>%</small></div>
+        <div class="bar"><i></i></div>
+        <div class="status">
+          <span class="stage">Surveying the map…</span>
+          <span class="tip"><span></span></span>
+        </div>
+      </div>
     </section>
+    <script type="module" src="/src/loading.js"></script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

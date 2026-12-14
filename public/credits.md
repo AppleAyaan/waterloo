@@ -1,6 +1,6 @@
 # Waterloo references and credits
 
-This is an independent game. Locations, operating details, transit timing, activities, prices and architectural details are approximations. The University of Waterloo and the featured businesses have no affiliation with this project.
+This is an independent game. Locations, operating details, transit timing, activities, prices and architectural details are approximations. The University of Waterloo and the featured businesses have no affiliation with this project. The University of Waterloo seal on the loading screen is a trademark of the University of Waterloo.
 
 ## Geography
 
