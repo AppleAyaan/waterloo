@@ -39,6 +39,7 @@ export const models = {
   Court: [529, 94],
   PH: [402, 55],
   Resurrection: [-574.7, 119.9],
+  UTD: [-305, 235],
   CGR: [-301, 393],
   FED: [-222, -385],
   AHS: [-33, -328],

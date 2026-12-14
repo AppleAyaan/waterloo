@@ -1,8 +1,13 @@
+import { unitedSign } from "./united-signs.js";
+import { unitedTrees } from "./united-grounds.js";
 import { axes, onPlan } from "./plan.js";
 import { flight, stairEdges } from "./levels.js";
 import { planWalls } from "./plan-walk.js";
 import { plan as resurrectionPlan } from "./resurrection-plan.js";
 import { layers as resurrectionWalls } from "./resurrection-walls.js";
+import { roomSeats } from "./room-seats.js";
+import { plan as united } from "./utd-plan.js";
+import { layers as unitedWalls } from "./utd-walls.js";
 import { plan as grebel } from "./cgr-plan.js";
 import { layers as grebelWalls } from "./cgr-walls.js";
 
@@ -18,10 +23,15 @@ function hall(code, plan, layers, bounds, hardware) {
   const slopes = plan.climbs.map(([a, b, w, n]) =>
     flight(xyz(a), xyz(b), w, n),
   );
-  const doors = plan.doors.map(([u, v, a, w, y, internal]) => ({
-    ...door(code, u, v, a, w, y, !!internal),
-    hardware,
-  }));
+  const doors = plan.doors.map(([u, v, a, w, y, internal, title, kind]) => {
+    const d = { ...door(code, u, v, a, w, y, !!internal), hardware };
+    if (title) d.name = code + " · " + title;
+    if (kind === "aluminium")
+      Object.assign(d, { kind, head: 2.569, clear: w - 0.132 });
+    if (kind === "lecture")
+      Object.assign(d, { kind, hardware: 0x36383a, finish: 0x895833 });
+    return d;
+  });
   const [w, n, e, s] = bounds;
   function at(x, z, h, label) {
     if (x < w || z < n || x > e || z > s) return;
@@ -58,6 +68,7 @@ function hall(code, plan, layers, bounds, hardware) {
         h,
         a + frame.angle,
         (g, W, H) => {
+          if (code === "UTD" && unitedSign(g, W, H, text, bg)) return;
           g.fillStyle = bg;
           g.fillRect(0, 0, W, H);
           g.textAlign = "center";
@@ -77,7 +88,17 @@ function hall(code, plan, layers, bounds, hardware) {
       );
     }
   }
-  return { frame, doors, build, at };
+  const seat = plan.chairs && roomSeats(code, plan.seating, plan.chairs);
+  function seatNear(x, z, h) {
+    if (!seat || x < w || z < n || x > e || z > s) return;
+    const spot = seat(...frame.local(x, z), h);
+    if (!spot) return;
+    [spot.x, spot.z] = point(spot.x, spot.z);
+    spot.angle += frame.angle;
+    spot.approach = [x, z, h];
+    return spot;
+  }
+  return { frame, doors, build, at, seatNear };
 }
 export const cgr = hall(
   "CGR",
@@ -93,9 +114,24 @@ export const resurrection = hall(
   [-658, 43, -466, 220],
   0xd5d1c8,
 );
-const sites = [cgr, resurrection];
+export const utd = hall(
+  "UTD",
+  united,
+  unitedWalls,
+  [-390, 178, -224, 299],
+  0xb8b9b5,
+);
+const sites = [cgr, resurrection, utd];
+export function collegeSeatNear(x, z, h) {
+  if (x > -120 || x < -658 || z < -37 || z > 489) return;
+  for (const hall of sites) {
+    const seat = hall.seatNear(x, z, h);
+    if (seat) return seat;
+  }
+}
 export const collegeDoors = sites.flatMap((h) => h.doors);
 export function collegeHalls(b, data) {
+  data.trees.push(...unitedTrees);
   // Individual crowns in the Westmount grove, terrace garden and the
   // wooded rise from Laurel Lake. The forest uses the same ground samples.
   for (const [u, v, kind, size, angle] of [

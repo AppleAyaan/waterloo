@@ -1,5 +1,6 @@
 import { ec2SeatNear } from "./ec2-floor.js";
 import { ec4SeatNear } from "./ec4-floor.js";
+import { collegeSeatNear } from "./college-halls.js";
 import { villageSeatNear } from "./village-floor.js";
 import { echSeatNear } from "./ech-floor.js";
 import { ec1SeatNear } from "./ec1-floor.js";
@@ -71,6 +72,7 @@ export function seatNear(p) {
     ec2SeatNear(p.x, p.z, p.y) ??
     ec4SeatNear(p.x, p.z, p.y) ??
     villageSeatNear(p.x, p.z, p.y) ??
+    collegeSeatNear(p.x, p.z, p.y) ??
     echSeatNear(p.x, p.z, p.y) ??
     ercSeatNear(p.x, p.z, p.y) ??
     ec1SeatNear(p.x, p.z, p.y) ??

@@ -2,6 +2,7 @@ import { columbiaSite, columbiaTrees } from "./columbia-courts.js";
 import { eastCampusTwo } from "./ec2.js";
 import { eastCampusFour } from "./ec4.js";
 import { collegeHalls } from "./college-halls.js";
+import { residenceCounters } from "./residence-counters.js";
 import { villages, villageShell } from "./villages.js";
 import { eastCampusHall } from "./ech.js";
 import { eastCampusOne } from "./ec1.js";
@@ -282,6 +283,7 @@ export function architecture(b, data) {
   eloraHouse(b);
   campusCourt(b);
   villages(b, data);
+  residenceCounters(b);
   data.trees.push(...residenceTrees, ...columbiaTrees);
   data.trees.push(
     [704.3, -440.3, 0, 0.332, 2.375],
@@ -292,6 +294,7 @@ export function architecture(b, data) {
     const p = footprint;
     if (!p.length || code === "DC-S" || serviceOutlines[code]) continue;
     if (name === "Resurrection College") continue;
+    if (code === "UTD" || name?.startsWith("United College")) continue;
     if (name === "Conrad Grebel University College") continue;
     if (villageShell(code, name, p[0])) continue;
     // The two construction footprints include the former bridge envelope.

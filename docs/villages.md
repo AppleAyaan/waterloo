@@ -4,7 +4,9 @@
 
 Choose **Village 1** on the map. Go in through the west doors by the front desk. Keep right for Mudie’s dining room and the doors to the south walk. Cross to the east side of the building for the games lounge, study lounge and east lobby. Outside, look for the house numbers on the brick ends and stair towers. You can walk under the elevated links between houses.
 
-Choose **Ron Eydt Village** for the main entrance. Inside, follow the counter to the dining hall and REVelations, or take the south passage above the creek. The two doors beside the crossing lead out to the paths. The other exits face the north courtyard and east court.
+Choose **Ron Eydt Village** for the main entrance. Inside, follow the counter to the dining hall and REVelation, or take the south passage above the creek. The two doors beside the crossing lead out to the paths. The other exits face the north courtyard and east court.
+
+Choose Mudie’s or REVelation directly on the map to arrive at the serving counter and order food.
 
 The game models the common rooms and exterior approaches. Bedroom wings, service rooms and the private end of the enclosed link stay closed. Room furnishings and the arrangement behind the food counters are estimates.
 

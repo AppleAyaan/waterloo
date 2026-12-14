@@ -1,3 +1,4 @@
+import { unitedShrubs } from "./united-grounds.js";
 import { columbiaBays, columbiaShrubs } from "./columbia-courts.js";
 import { ec5Planting } from "./ec5-court.js";
 import { foodCourtBays } from "./campus-court-lot";
@@ -538,6 +539,7 @@ export function dress(world, models) {
   driveBrush(world, models[3], placeCopies);
   placeCopies(world, models[3], marketFoliage(), 1.487);
   const hazel = clippedHazel(models[3]);
+  placeCopies(world, hazel, unitedShrubs(), 1.86).userData.range = 86;
   placeCopies(world, hazel, kingShrubs(), 1.78).userData.range = 92;
   placeCopies(world, hazel, [...plazaShrubs(), ...columbiaShrubs()], 1.61);
   placeCopies(world, hazel, ec5Planting(), 1.45);
