@@ -63,6 +63,10 @@ export function courtCycles() {
     ["WAS", 7.182, 1.137, [0.637]],
     ["WON", 6.302, 1.264, [-0.956, -0.319, 0.956]],
     ["WOS", 5.757, 1.128, [0, 0.637]],
+    ["WIN", 4.052, 1.101, [-0.637, 0.637]],
+    ["WIS", -6.397, 1.116, [-0.956, -0.319, 0.956]],
+    ["WEN", -4.313, 1.174, [0]],
+    ["WES", 5.883, 1.233, [-0.637, 0]],
   ]) {
     const door = courtArrivals.find((point) => point.id === id);
     const frame = axes(door.x, door.z, door.angle + Math.PI);
