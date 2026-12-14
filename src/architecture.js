@@ -66,6 +66,7 @@ import { mathPerimeter } from "./mc-floor";
 import { pearlSullivan } from "./pearl-sullivan";
 import { engineeringWalls } from "./engineering";
 import { models } from "./models";
+import { lesterSite } from "./lester-sites.js";
 import { plazaShell } from "./retail";
 import { skywalk, engineeringWest } from "./crossing";
 import { slc } from "./landmarks";
@@ -297,6 +298,7 @@ export function architecture(b, data) {
     // The two construction footprints include the former bridge envelope.
     if (p[0][0] === 399.47 || p[0][0] === 458.44) continue;
     if (columbiaSite(p[0])) continue;
+    if (!code && lesterSite(p)) continue;
     if (wcriSite(name, p) || iconSite(name, p) || societySite(name, p)) continue;
     if (!code && p[0][0] >= 630 && p[0][0] <= 728 &&
         p[0][1] >= 97.5 && p[0][1] <= 156) continue;

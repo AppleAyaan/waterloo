@@ -1,7 +1,8 @@
 import { shopApron } from "./university-residences.js";
 import { planWalls } from "./plan-walk.js";
 import { layers } from "./lester-court-walls.js";
-import { lesterLobbies } from "./lester-lobbies.js";
+import { lesterLandings, lesterLobbies } from "./lester-lobbies.js";
+import { lesterWalls } from "./lester-parcels.js";
 
 // Plate positions from the returns either side of the entrance glazing.
 // prettier-ignore
@@ -47,6 +48,9 @@ function lettering(g, w, h, key) {
 }
 export function lesterCourt(b) {
   planWalls(b.walls, layers);
+  planWalls(b.walls, lesterWalls);
+  for (const { apron, r, y, length, steps } of lesterLandings)
+    if (!steps) shopApron(b, apron, -r, r, y, length);
   for (const { apron, r, y, length } of lesterLobbies)
     shopApron(b, apron, -r, r, y, length);
   for (const [key, x, y, z, w, h] of signs)

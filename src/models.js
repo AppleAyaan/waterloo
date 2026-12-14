@@ -1,5 +1,6 @@
 import { columbiaFinish } from "./columbia-finishes.js";
 import { finishResurrection } from "./resurrection-finish.js";
+import { lesterPanel } from "./lester-panels.js";
 import { facilitiesFinish } from "./facilities-finish.js";
 import { kingFinish } from "./mkv-finish.js";
 import { villageFinish } from "./village-finish.js";
@@ -124,6 +125,7 @@ export async function loadModels(
           o.material = wcriMaterial(name, o.material, textures);
         if (name === "Phillip joinery") o.material = phillipJoinery().clone();
         if (name === "Phillip film") o.material = phillipFilm().clone();
+        if (name.startsWith("Lester ")) lesterPanel(o, name);
         if (hasDistant) o.layers.set(2);
         if (
           [
