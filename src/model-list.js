@@ -113,6 +113,8 @@ export const models = {
   WordsWorth: [1231, 1608],
   KingWilliam: [1209, 1686],
   PilotCoffee: [1217, 1653],
+  FirstUnited: [1117, 1740],
+  Sanctuary: [1133, 1729],
   KingSquare: [1285, 1500],
   SilverLake: [888, 961],
   E5: [379, -40],

@@ -18,7 +18,7 @@ import { ground as libraryDeck } from "./library-floor.js";
 import { union, mainLevel, flex, studentDoors } from "./student-floor.js";
 import { courtPoint, pacFrame } from "./pac.js";
 import { fed, fedDoors } from "./federation-floor.js";
-import { bookDoor, coffeeDoor, king, parkadeDoor, pizzaDoors, seedDoor } from "./king-floor.js";
+import { bookDoor, churchDoors, coffeeDoor, hallFrame, king, parkadeDoor, pizzaDoors, seedDoor } from "./king-floor.js";
 import { parkPoint, parkSin, parkCos } from "./ion-park.js";
 import { outlets, storefronts } from "./directory.js";
 import { hallmanCourt, hFrame } from "./hallman-floor.js";
@@ -145,6 +145,7 @@ export const places = [
   ["CGR", "Conrad Grebel University College", ...cgr.frame.point(16.665,70.216), cgr.frame.angle+Math.PI/2, "CGR · Campus entrance"],
   ["CMH", "Claudette Millar Hall", millarDoors[0].x, millarDoors[0].z, millarDoors[0].angle, "CMH · Main lobby"],
   ["B1", "Biology 1", 71.33, 38.405, Math.PI / 2, "Biology 1"],
+  ["FUW", "First United Church", churchDoors[0].x, churchDoors[0].z, churchDoors[0].angle, "First United · 16 William West"],
   ["PCR", "Pilot Coffee Roasters", coffeeDoor.x, coffeeDoor.z, coffeeDoor.angle, "Pilot Coffee · 114 King South"],
   ["WWB", "Words Worth Books", bookDoor.x, bookDoor.z, bookDoor.angle, "Words Worth · King Street"],
   ["FAM", "Famoso Neapolitan Pizzeria", pizzaDoors[0].x, pizzaDoors[0].z, pizzaDoors[0].angle, "Famoso · King Street"],
@@ -162,6 +163,8 @@ export const places = [
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
+byId.FUW.walkIn = hallFrame.point(0, -1.523);
+byId.FUW.walkHeight = 0.16;
 byId.PCR.walkIn = king.point(15.022, 124.956);
 byId.PCR.walkHeight = 0.16;
 byId.WWB.walkIn = king.point(16.671, 77.323);
@@ -384,6 +387,7 @@ export function arrival(place, exit = false) {
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] =
     {
+      FUW: [2.85, -0.17],
       PCR: [2.364, -0.007],
       WWB: [3.916, -0.143],
       FAM: [3.376, -0.15],

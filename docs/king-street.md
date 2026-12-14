@@ -46,6 +46,16 @@ Follow the [six bays along King](https://www.google.com/maps/@?api=1&map_action=
 
 Choose PCR or open the single glass door under the yellow paper plane at 114 King. The [shop’s own page](https://pilotcoffeeroasters.com/pages/uptown-waterloo-cafe) shows the tall black lettering, white track lights, rounded counter and metal worktop. The grinder labels and espresso taps follow the [Explore Waterloo Region photograph](https://explorewaterloo.ca/listing/pilot-coffee-roasters/). The [pastry display and counter menu](https://restaurantguru.com/Pilot-Coffee-Roasters-Waterloo) informed the layout at the far end of the bar. The furniture, shelf positions and menu artwork are approximate. Orders and food service are decorative.
 
+## First United Church and William Street West
+
+Choose FUW or approach [16 William from King](https://www.google.com/maps/@?api=1&map_action=pano&pano=vhv1niFiPj8EumW38RJ1sQ&heading=255&pitch=19). The two timber door pairs flank a shallow folded stone wall. Walk through the entrance hall to reach the nave beneath the organ gallery. The three chancel steps rise at the end of the centre aisle. Look back from there to see the pipes and high timber roof, or take the transverse aisle to either side chapel.
+
+The angled entrance, interlaced arches, cross and gabled classrooms follow [the west door](https://www.google.com/maps/@?api=1&map_action=pano&pano=45Ba2ji4m4n7JyPcvn68-A&heading=344&pitch=17), [north gable](https://www.google.com/maps/@?api=1&map_action=pano&pano=XaLo4Q_0HJ-EDmLG6G3WDg&heading=121&pitch=17) and [windows along William](https://www.google.com/maps/@?api=1&map_action=pano&pano=XEebPPdkDuxpJw5EGZA6pA&heading=344&pitch=17). Compare [the stone garden](https://www.firstunitedchurch.ca/news/the-stone-garden) with the church’s north wall and [the nursery garden and vaulted shelter](https://www.google.com/maps/@?api=1&map_action=pano&pano=ynEftVRstLuQuSjSL0uVBQ&heading=270&pitch=17) with the east lawn.
+
+The congregation’s photographs show the [leaded windows](https://dq5pwpg1q8ru0.cloudfront.net/2020/10/16/06/09/29/5e5d0d91-4920-4845-933d-720bb48839af/IMG_2179-001.JPG), [view towards the organ](https://dq5pwpg1q8ru0.cloudfront.net/2020/10/29/20/46/17/f9b3c0a9-e2b3-418a-b2f7-58e9f8d3228a/180536_DSC_0075_13324.JPG) and [interior from the gallery](https://dq5pwpg1q8ru0.cloudfront.net/2025/11/07/14/47/19/eeeeae54-57b7-4b09-9e29-8d32d1999bc1/1000001527.jpg). A [service recording](https://www.youtube.com/watch?v=hRz1buYOJ5Q&t=750s) provides a closer view of the organ console. The glass designs, banners, pew spacing, freestanding furniture and welcome hall are interpretations. The classrooms, gallery and service rooms stay closed.
+
+The walk continues past [Valentina Bridal & Couture](https://www.google.com/maps/@?api=1&map_action=pano&pano=Kfaue9bsW3c7pIhdC0Bfnw&heading=307&pitch=10) and its [Caroline entrance](https://www.google.com/maps/@?api=1&map_action=pano&pano=0wAAh51Md-1a6SXSH5xhLg&heading=72&pitch=15). The display has three recessed bays lit beneath a hipped canopy, with paper lanterns and dresses on fitting forms. Fourteen vehicles occupy marked spaces off Caroline.
+
 ## Survey and construction
 
 The street frame is rotated 15 degrees from the game grid. Its origin is near the centre of King and Willis. The [City of Waterloo orthophoto](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44) and [Google Earth oblique view](https://earth.google.com/web/@43.46341363,-80.52228309,332a,300d,35y,65h,44t,0r/data=CgRCAggBQgIIAA) helped register the outlines against the existing city map. Roof shoulders, tower heights and setbacks were compared with projections of [Natural Resources Canada’s Lake Erie 2018 point cloud](https://canelevation-lidar-point-clouds.s3.ca-central-1.amazonaws.com/pointclouds_nuagespoints/ON/Lake_Erie_2018/1km175380481202018LLAKEERIE.copc.laz). Street crossfalls are simplified to match the station and road. The sidewalk is at 0.16 m and the road at 0.025 m in the game.
@@ -65,3 +75,5 @@ Open the Blender files in material preview to see the local lettering and glass 
 | `models/WordsWorth.blend` | 11,962 | 189 KiB | 538 KiB | 23 KiB |
 | `models/KingWilliam.blend` | 23,922 | 338 KiB | 301 KiB | 97 KiB |
 | `models/PilotCoffee.blend` | 12,588 | 159 KiB | 146 KiB | 6 KiB |
+| `models/FirstUnited.blend` | 24,654 | 414 KiB | 249 KiB | 141 KiB |
+| `models/Sanctuary.blend` | 23,478 | 390 KiB | 376 KiB | 38 KiB |

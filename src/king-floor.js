@@ -2,6 +2,58 @@ import { axes, onPlan } from "./plan.js";
 
 // Street grid in metres. +u runs towards Regina and +v along King to William.
 export const king = axes(1230, 1530, -Math.PI / 12);
+// The sanctuary faces King. The entrance hall and its paired side
+// doors are aligned to the diagonal of William Street West.
+export const hallFrame = axes(
+  ...king.point(-36.068, 238.039),
+  king.angle + (40.353 * Math.PI) / 180,
+);
+export const sanctuary = axes(
+  ...king.point(-41.569, 196.819),
+  king.angle + 0.0235,
+);
+export const churchDoors = [1, -1].map((side) => ({
+  ...hallFrame.door(
+    "FUW",
+    side * 2.014,
+    -1.523,
+    (side * Math.PI) / 2,
+    2.176,
+    0.16,
+  ),
+  kind: "church",
+  hardware: 0x372821,
+}));
+// prettier-ignore
+const parish = [
+  [-9.09561,189.82215],[-47.5049,189.76113],[-71.1354,198.16345],
+  [-112.76528,213.48106],[-112.19604,217.25506],[-110.41343,223.25296],
+  [-108.03198,222.46091],[-106.46025,227.18301],[-99.49518,246.93329],
+  [-94.93737,258.78136],[-93.11242,268.40494],[-89.83374,274.58287],
+  [-84.7901,279.4348],[-82.89481,280.66622],[-81.63121,280.68378],
+  [-79.19959,279.65125],[-79.06005,279.98656],[-64.65991,267.82928],
+  [-24.25863,233.61483],[-18.01439,228.04905],[-16.6472,229.58141],
+  [-13.65095,226.58378],[-11.819,221.73222],[-10.29011,219.93519],
+  [-9.72304,218.61514],[-9.27578,198.40421],
+];
+// prettier-ignore
+const churchLot = [
+  [-84.8032,252.3734],[-74.998,243.881],[-82.436,227.478],
+  [-70.275,216.883],[-69.387,213.888],[-59.7512,210.8783],
+  [-64.9046,203.6929],[-65.018,203.3921],[-64.9658,203.0749],
+  [-64.7619,202.8264],[-64.4611,202.713],[-64.1439,202.7652],
+  [-63.8954,202.9691],[-58.5025,210.4883],[-55.617,209.587],
+  [-53.431,203.52],[-52.416,195.128],[-30.996,194.515],
+  [-28.772,192.941],[-28.309,190.334],[-47.699,190.496],
+  [-78.247,201.564],[-78.5097,200.8768],[-112.7653,213.4811],
+  [-112.6436,214.2879],[-105.412,212.111],[-103.267,217.571],
+  [-107.843,219.741],[-109.4213,219.6444],[-108.5416,222.6304],
+  [-108.032,222.4609],[-106.4603,227.183],[-106.3978,227.3602],
+  [-103.693,226.354],[-101.328,226.938],[-99.69,230.105],
+  [-98.173,236.139],[-94.572,251.446],[-96.7312,254.1182],
+  [-94.9374,258.7814],[-93.1124,268.4049],[-91.6562,271.1489],
+  [-88.3209,268.3151],[-81.76,257.498],
+];
 export const coffeeDoor = {
   ...king.door("PCR", 12.413, 124.956, -Math.PI / 2, 1.276, 0.16),
   kind: "shop",
@@ -125,9 +177,23 @@ function deck(u, v, y) {
 }
 
 export function kingGrade(x, z, y = 0) {
-  if (x < 1178 || x > 1344 || z < 1341 || z > 1741) return;
+  if (x < 1065 || x > 1344 || z < 1341 || z > 1781) return;
   const [u, v] = king.local(x, z);
   if (u < 0) {
+    if (v > 189 && onPlan(u, v, parish)) {
+      if (onPlan(u, v, churchLot)) return 0.025;
+      const [a, b] = sanctuary.local(x, z);
+      if (Math.abs(a) <= 8.414 && b >= 0 && b <= 7.128)
+        return 0.16 + 0.169 * Math.min(3, Math.ceil((7.128 - b) / 0.312));
+      if (a >= -14.644 && a <= -13.111 && b >= 11.947 && b <= 14.561)
+        return b < 12.778
+          ? 0.338 + 0.19 * Math.floor((b - 11.947) / 0.277)
+          : 0.719;
+      const [h, k] = hallFrame.local(x, z);
+      if (h >= -62.373 && h <= -60.398 && k >= -9.682 && k <= -6.79)
+        return h < -62.014 ? 0.351 : 0.537;
+      return 0.16;
+    }
     if (!onPlan(u, v, banks)) return;
     // The five limestone treads rise between the cheeks to the recessed entrance.
     if (u >= -9.133 && u <= -6.965 && Math.abs(v + 158.76) <= 1.0435)
@@ -152,9 +218,24 @@ export function kingGrade(x, z, y = 0) {
 }
 
 export function kingName(x, z, y) {
-  if (x < 1178 || x > 1344 || z < 1341 || z > 1741) return;
+  if (x < 1065 || x > 1344 || z < 1341 || z > 1781) return;
   const [u, v] = king.local(x, z);
   if (u < 0) {
+    if (v > 189 && onPlan(u, v, parish)) {
+      if (onPlan(u, v, churchLot)) return "First United · Parking";
+      if (u > -16.133 && v < 222) return "King Street South";
+      const [a, b] = sanctuary.local(x, z);
+      if (
+        b >= 0 &&
+        b <= 31.346 &&
+        Math.abs(a) <= (b >= 8.211 && b <= 19.237 ? 13.113 : 8.717)
+      )
+        return "First United · Sanctuary";
+      const [h, k] = hallFrame.local(x, z);
+      if (h < -46 && k > -19.7) return "Valentina Bridal & Couture";
+      if (k > 1.55) return "William Street West";
+      return "First United Church";
+    }
     if (!onPlan(u, v, banks)) return;
     if (onPlan(u, v, northLot)) return "Erb Street West";
     if (v < -167.5) return "Erb Street West";
