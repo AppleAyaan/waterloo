@@ -18,6 +18,7 @@ import { environmentThree } from "./environment-three.js";
 import { courtOutline } from "./court-floor.js";
 import { coutts } from "./coutts.js";
 import { engineeringTwo } from "./e2.js";
+import { energyResearch } from "./erc.js";
 import { newResidence } from "./nrb.js";
 import { gradHouse } from "./grad.js";
 import { artsLecture } from "./arts-lecture.js";
@@ -364,6 +365,10 @@ export function architecture(b, data) {
     }
     if (code === "PAS") {
       psychology(b);
+      continue;
+    }
+    if (code === "ERC") {
+      energyResearch(b, data);
       continue;
     }
     if (code === "M3") {

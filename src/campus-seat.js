@@ -12,6 +12,7 @@ import { needlesSeatNear } from "./needles-seats.js";
 import { e2SeatNear } from "./e2-floor.js";
 import { e3SeatNear } from "./e3-floor.js";
 import { southBench } from "./south-benches.js";
+import { ercSeatNear } from "./erc-floor.js";
 import { nrbSeatNear } from "./nrb-floor.js";
 import { gradSeatNear } from "./grad-floor.js";
 import { lectureSeatNear } from "./lecture-floor.js";
@@ -61,6 +62,7 @@ export function seatNear(p) {
     engineeringSeatNear(p.x, p.z, p.y) ??
     couttsSeatNear(p.x, p.z, p.y) ??
     e3SeatNear(p.x, p.z, p.y) ??
+    ercSeatNear(p.x, p.z, p.y) ??
     nrbSeatNear(p.x, p.z, p.y) ??
     gradSeatNear(p.x, p.z, p.y) ??
     lectureSeatNear(p.x, p.z, p.y) ??

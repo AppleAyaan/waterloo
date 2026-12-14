@@ -43,6 +43,7 @@ export async function offlineWorld({
     prepare();
     const { outdoors } = await import("../src/grounds.js");
     const { installMath } = await import("../src/math.js");
+    const { installErcLift } = await import("../src/erc-lift.js");
     const { installDavisLift } = await import("../src/davis-lift.js");
     const { installSouthLift, installTathamLift, installWrightLift, installPollockLift, installHageyLift, installNrbLift, installLectureLift } = await import("../src/sch-lift.js");
     const { installLibrary } = await import("../src/library.js");
@@ -58,6 +59,7 @@ export async function offlineWorld({
     const tathamLift = installTathamLift(world);
     const wrightLift = installWrightLift(world);
     const lectureLift = installLectureLift(world);
+    const ercLift = installErcLift(world);
     const nrbLift = installNrbLift(world);
     const hageyLift = installHageyLift(world);
     const pollockLift = installPollockLift(world);
@@ -138,7 +140,7 @@ export async function offlineWorld({
           ...(await loadModels(loader, subset, { hasDistant: true })),
         );
     }
-    return { world, doors, textures, davisLift, southLift, tathamLift, wrightLift, pollockLift, hageyLift, lectureLift, nrbLift, library };
+    return { world, doors, textures, davisLift, southLift, tathamLift, wrightLift, pollockLift, hageyLift, lectureLift, nrbLift, ercLift, library };
   } finally {
     hook.deregister();
     if (originalSelf === undefined) delete globalThis.self;
