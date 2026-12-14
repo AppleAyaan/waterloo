@@ -844,6 +844,15 @@ export function forest(world, data, models) {
       .between(base - 0.42, base + 4.092)
       .add([x, z], [x, z], species === 3 ? 0.562 : 0.18);
   }
+  for (const batch of treeBatches(groups, models)) {
+    world.group.add(batch);
+    distanceBatches(world, batch, "tree");
+  }
+}
+
+// One instanced group per cell and species, keyed "x,z,species".
+export function treeBatches(groups, models) {
+  const batches = [];
   for (const [k, list] of groups) {
     const model = models[+k.split(",")[2]].scene;
     model.updateMatrixWorld(true);
@@ -890,7 +899,7 @@ export function forest(world, data, models) {
       mesh.userData.tree = true;
       batch.add(mesh);
     });
-    world.group.add(batch);
-    distanceBatches(world, batch, "tree");
+    batches.push(batch);
   }
+  return batches;
 }
