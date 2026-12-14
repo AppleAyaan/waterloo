@@ -1,3 +1,4 @@
+import { alumni } from "../src/alumni-field.js";
 import { bricker } from "../src/bricker-academic.js";
 import { science } from "../src/laurier-science.js";
 import { king248, king248Approach as branch } from "../src/king-248.js";
@@ -555,4 +556,26 @@ test("Bricker Academic connects its lowered entrances, lecture wing, classrooms 
     for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
     walkBothWays(world.walls, route, groundY(...route[0]), doors);
   }
+});
+
+test("Ansley Alumni Field has open gates, two climbable stands and clear sideline routes", () => {
+  const { x, z } = arrival(byId.AAF);
+  const path = (...pts) => pts.map(([u, v, y]) => [...alumni.point(u, v), y]);
+  const centre = byId.AAF.walkIn;
+  assert.match(laurierName(...centre), /Ansley Alumni/);
+  const routes = [
+    [[x, z], centre, ...path([-4.381, -31.04], [-4.381, -42.84])],
+    [...path([6.653, 44.374], [6.653, 32.434, 0.172]), centre],
+    path([-55.838, 43.168], [-55.838, 31.586], [-55.838, -32.526], [-57.442, -38.663]),
+    path([55.899, 42.684], [55.899, 31.129], [55.899, -31.892], [57.36, -38.282]),
+    path([-45.716, 0], [0, 0, 0.172], [45.667, 0]),
+    path([-46.422, 33.728], [46.422, 33.728]),
+    path([-34.173, 43.931], [-12.916, 44.184], [26.46, 44.504]),
+  ];
+  for (const u of [-15.827, 15.692]) {
+    const aisle = path([u, 33.913], [u, 38.59, 0.705], [u, 41.06, 1.28], [u + 4.077, 41.06, 1.28]);
+    assert.match(laurierName(...aisle.at(-1)), /Bleachers/);
+    routes.push(aisle);
+  }
+  for (const route of routes) walkBothWays(world.walls, route, groundY(...route[0]));
 });

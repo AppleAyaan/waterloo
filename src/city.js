@@ -469,17 +469,27 @@ function build(key, raw, limit, models) {
       // Only replace the six-point switchback. The campus walk starts here too.
       roads: [[1137.8, 319.8, (row) => row[0] === 7 && row.length === 13]],
     });
-  if (key === "3_0")
+  if (key === "3_0") {
     data = trimTile(key, data, {
       buildings: [[1298, 85], [1515.4, 209.9], [1301.1, 206.5], [1229.5, 286.1]],
       // The former lot extended under the new music lobby. Its depth bias
       // brought asphalt through the terrace on phones. SCM includes the retained bays.
-      areas: [[1277.4, 186.2]],
+      areas: [[1277.4, 186.2], [1440.6, 302.1]],
       // King Street Residence's former lay-by is now a pedestrian forecourt.
       roads: [[1569.3, 388, (row) => row[0] === 5]],
     });
+    // Alumni Field supplies the route around the new bleachers and scoreboard.
+    // Preserve the western path to its meeting point with the south apron.
+    data.r = data.r.map((r) => {
+      if (r[0] !== 7) return r;
+      if (r[1] === 2203 && r[2] === 3118 && r.length === 25) return r.slice(0, 17);
+      if (r[1] === 3250 && r[2] === 3140 && r.length === 9) return r.slice(0, 5);
+      return r;
+    });
+  }
   if (key === "3_1")
     data = trimTile(key, data, {
+      areas: [[1514.9, 400]],
       buildings: [[1430.1, 407.3], [1317.6, 455.7]],
       // These short walk segments crossed the sunken Bricker floor.
       roads: [[1389.3, 459.7], [1384.3, 449.2], [1336.5, 449], [1353.3, 449.1]],
