@@ -299,8 +299,6 @@ export function actorLibrary(
       for (const mesh of views) parent.add(mesh);
       register?.(scene);
     }
-    // Compile the other distance level in the background. Its shaders would
-    // otherwise compile on the frame this rig first crosses the threshold.
     function warm(style = look) {
       if (!prepare) return;
       const custom = isCustom(style);
