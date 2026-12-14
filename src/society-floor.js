@@ -47,15 +47,30 @@ export const vergeBeds = [
   [-0.133, 1.664, 5.871, 2.116],
   [6.541, 1.387, 2.91, 1.772],
 ];
-// The ground plan retreats under the white colonnade on the east side.
-// The residents' lobby and rooms behind the glazing stay private.
+// Ground-floor walls terminate on the two tower footprints. The
+// connecting deck shelters two rows of parking and a drive-through aisle.
 export const wingCorners = [
   [-9.453, 0],
   [-10.312, 0],
   [-10.312, 0.916],
-  [-11.57, 0.916],
+  [-9.453, 0.916],
+  [-9.453, 3.913],
+  [-11.57, 3.913],
   [-11.57, 6.922],
   [-9.453, 6.922],
+  [-9.453, 30.556],
+  [-5.933, 30.556],
+  [-5.933, 31.726],
+  [6.062, 31.726],
+  [6.062, 30.556],
+  [12.954, 30.556],
+  [12.954, 2.297],
+  [10.199, 2.297],
+  [10.199, 0],
+  [1.732, 0],
+];
+const southWing = [
+  [-9.453, 100.351],
   [-9.453, 125.66],
   [-11.57, 125.66],
   [-11.57, 130.091],
@@ -67,23 +82,17 @@ export const wingCorners = [
   [12.954, 101.486],
   [6.062, 101.486],
   [6.062, 100.351],
-  [3.696, 100.351],
-  [3.696, 42.534],
-  [-2.421, 42.534],
-  [-2.421, 31.726],
-  [6.062, 31.726],
-  [6.062, 30.556],
-  [12.954, 30.556],
-  [12.954, 2.297],
-  [10.199, 2.297],
-  [10.199, 0],
-  [1.732, 0],
+  [-9.453, 100.351],
+];
+export const courtPiers = [
+  44.332, 50.362, 56.392, 62.422, 68.452, 74.482, 80.512, 86.542, 92.572,
+  98.602,
 ];
 export function societyWalls(walls) {
   const f = floorWalls(walls, societyFrame);
   const line = (a, b) => f.add([a[0], -a[1]], [b[0], -b[1]], 0.046);
-  for (let i = 1; i < wingCorners.length; i++)
-    line(wingCorners[i - 1], wingCorners[i]);
+  for (const run of [wingCorners, southWing])
+    for (let i = 1; i < run.length; i++) line(run[i - 1], run[i]);
   const [l, r, d] = cafeBoundary,
     w = societyDoors[0].width * 0.5;
   line([l, 0], [cafePortal - w, 0]);
@@ -95,14 +104,19 @@ export function societyWalls(walls) {
     [-3.431, -7.296, 7.25, 1.098],
     [-2.532, -10.936, 7.923, 0.724],
     [-8.034, -11.023, 2.831, 1.731],
-    [-8.714, -7.777, 1.407, 4.217],
+    [-8.714, -5.916, 1.407, 2.687],
     [-7.892, -3.742, 1.843, 1.372],
     [-7.392, -5.177, 1.093, 1.008],
+    [-7.122, -4.513, 0.758, 0.694],
     [-7.937, -1.279, 2.048, 1.659],
     [-0.357, -1.479, 2.419, 1.74],
     [-1.233, -4.728, 0.541, 0.536],
     [-6.256, -4.539, 0.556, 0.526],
     [-0.786, 3.52, 1.676, 0.413],
+    [-1.171, -4.239, 0.33, 0.33],
+    [-5.861, 0.528, 0.436, 0.436],
+    [0.313, -8.913, 1.364, 2.74],
+    [1.655, -8.844, 0.122, 3.22],
     ...vergeBeds,
   ])
     f.rect(u, v, a, b, false);
@@ -112,9 +126,14 @@ export function societyWalls(walls) {
     121.88,
   ])
     f.rect(-11.168, -d, 0.539, 0.554);
-  for (const d of [
-    44.332, 50.362, 56.392, 62.422, 68.452, 74.482, 80.512, 86.542, 92.572,
-    98.602,
-  ])
-    f.rect(5.082, -d, 0.463, 0.526);
+  for (const d of courtPiers) {
+    f.rect(4.246, -d, 2.213, 0.356);
+    f.rect(-0.217, -d, 1.281, 0.356);
+    f.rect(-5.313, -d, 0.54, 0.47);
+    for (const side of [-1, 1]) {
+      const bay = d + side * 1.491;
+      if (bay > courtPiers[0] && bay < courtPiers.at(-1))
+        f.rect(-0.218, -bay, 0.217, 1.388, false);
+    }
+  }
 }

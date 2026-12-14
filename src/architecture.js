@@ -297,9 +297,9 @@ export function architecture(b, data) {
   villages(b, data);
   data.trees.push(...residenceTrees, ...columbiaTrees);
   data.trees.push(
-    [704.3, -440.3, 0, 0.332, 2.375],
-    [699.7, -440.2, 0, 0.307, 1.142],
-    [695.2, -440.1, 0, 0.362, 4.948],
+    [705.618, -437.987, 0, 0.266, 2.375],
+    [701.124, -437.895, 0, 0.253, 1.142],
+    [696.352, -437.79, 0, 0.289, 4.948],
   );
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;

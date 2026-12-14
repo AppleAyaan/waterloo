@@ -91,16 +91,21 @@ export function iconMaterial(name, m, t) {
     m.forceSinglePass = true;
     return m;
   }
-  if (name === "ICON vision") {
-    const panel = visionGlass(t.atrium, "Science vision");
+  if (name === "ICON vision" || name === "Society vision") {
+    const panel = visionGlass(
+      t.atrium,
+      name === "ICON vision" ? "Science vision" : "South entrance vision",
+    );
+    if (name === "Society vision") panel.color.set(0x536665);
     panel.name = name;
     return panel;
   }
   if (name === "ICON balustrade") m.side = DoubleSide;
-  if (name === "ICON charcoal brick" || name === "ICON glazed ivory") {
+  const grey = name === "Society grey brick";
+  if (grey || name === "ICON charcoal brick" || name === "ICON glazed ivory") {
     const finish = t.pebbled.clone();
     const light = name === "ICON glazed ivory";
-    finish.color.set(light ? 0xe8e3dd : 0x3f3b40);
+    finish.color.set(light ? 0xe8e3dd : grey ? 0x898790 : 0x3f3b40);
     finish.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <map_fragment>",

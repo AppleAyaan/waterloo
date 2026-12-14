@@ -1,3 +1,4 @@
+import { courtPiers, societyFrame, societyPoint } from "./society-floor.js";
 import { axlePlane } from "./parking-grade.js";
 
 export function phillipBays() {
@@ -104,6 +105,35 @@ export function phillipBays() {
     [0, 660.937, -292.249, 0.03235, 0xf1f2f0],
     [1, 666.591, -292.431, 3.17394, 0xb1b2af],
   ]) {
+    const { slope, height } = axlePlane(x, z, a);
+    parking[m].push([x, z, a, 0.966, paint, height + 0.032, slope]);
+  }
+  return parking;
+}
+
+// The east and west ranks park nose to nose under the open deck. Leave
+// the north and south end aisles clear for walks back to the two lobbies.
+export function societyBays() {
+  const parking = [[], []];
+  for (const [row, bay, rank, m, paint] of [
+    [0, 1, 1, 0, 0x263349],
+    [1, 0, -1, 0, 0xc6c5c2],
+    [2, 1, -1, 1, 0x232428],
+    [3, 1, 1, 0, 0x862621],
+    [5, 1, -1, 0, 0x172533],
+    [5, 1, 1, 1, 0x34343a],
+    [6, 0, -1, 0, 0xdedddd],
+    [6, 1, 1, 0, 0xb4b7bd],
+    [7, 0, -1, 1, 0xf1edeb],
+    [7, 1, 1, 1, 0x28242b],
+    [8, 0, 1, 0, 0x343941],
+    [8, 1, 1, 0, 0xebe9e5],
+  ]) {
+    const [x, z] = societyPoint(
+      -0.218 + rank * 2.658,
+      courtPiers[row] + (bay ? 4.519 : 1.507),
+    );
+    const a = societyFrame.angle + (rank * (row % 3 ? 1 : -1) * Math.PI) / 2;
     const { slope, height } = axlePlane(x, z, a);
     parking[m].push([x, z, a, 0.966, paint, height + 0.032, slope]);
   }
