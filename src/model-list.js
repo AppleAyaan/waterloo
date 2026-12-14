@@ -63,6 +63,7 @@ export const models = {
   CIFFieldHouse: [-227, -615],
   WarriorField: [-176, -570],
   BRH: [-375.79, -756.46],
+  HS: [-169, -25],
   AHS: [-33, -328],
   LHI: [-20, -316],
   ERC: [102, -276],

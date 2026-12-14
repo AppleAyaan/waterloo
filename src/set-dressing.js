@@ -11,6 +11,7 @@ import { lakeBays, lakeShrubs } from "./clv-grounds.js";
 import { renisonBays, renisonShrubs } from "./ren-grounds.js";
 import { stjBays, stjCycles, stjShrubs } from "./stj-bays.js";
 import { cifBays } from "./cif-parking.js";
+import { clinicCycles, clinicShrubs } from "./hs-site.js";
 import { ec5Planting } from "./ec5-court.js";
 import { foodCourtBays } from "./campus-court-lot";
 import { plazaBays, plazaShrubs } from "./plaza-lot.js";
@@ -386,6 +387,7 @@ export function dress(world, models) {
   garden.userData.range=92;
   bikes.push(...kingBikes());
   bikes.push(...stjCycles());
+  bikes.push(...clinicCycles());
   const racks = new Map();
   for (const pose of bikes) {
     const key = Math.round(pose[0] / 85) + "," + Math.round(pose[1] / 85);
@@ -568,6 +570,7 @@ export function dress(world, models) {
   placeCopies(world, hazel, kingShrubs(), 1.78).userData.range = 92;
   placeCopies(world, hazel, [...plazaShrubs(), ...columbiaShrubs()], 1.61);
   placeCopies(world, hazel, stjShrubs(), 1.417);
+  placeCopies(world, hazel, clinicShrubs(), 1.319);
   placeCopies(world, hazel, ec5Planting(), 1.45);
   towerShrubs(world, hazel, placeCopies);
 

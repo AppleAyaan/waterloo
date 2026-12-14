@@ -3,6 +3,9 @@ import { plan as jerome } from "./stj-plan.js";
 import { layers as jeromeWalls } from "./stj-walls.js";
 import { unitedSign } from "./united-signs.js";
 import { unitedTrees } from "./united-grounds.js";
+import { clinicTrees } from "./hs-site.js";
+import { plan as clinic } from "./hs-plan.js";
+import { layers as clinicWalls } from "./hs-walls.js";
 import { axes, onPlan } from "./plan.js";
 import { flight, stairEdges } from "./levels.js";
 import { planWalls } from "./plan-walk.js";
@@ -143,9 +146,20 @@ export const utd = hall(
   [-390, 178, -224, 299],
   0xb8b9b5,
 );
-const sites = [cgr, resurrection, ren, stj, utd];
+export const hs = hall(
+  "HS",
+  clinic,
+  clinicWalls,
+  [-217, -65, -142, 9],
+  0xdddcd5,
+);
+for (const d of hs.doors) {
+  d.kind = "slide";
+  d.vestibule = 0;
+}
+const sites = [cgr, resurrection, ren, stj, utd, hs];
 export function collegeSeatNear(x, z, h) {
-  if (x > -120 || x < -658 || z < -37 || z > 489) return;
+  if (x > -120 || x < -658 || z < -65 || z > 489) return;
   for (const hall of sites) {
     const seat = hall.seatNear(x, z, h);
     if (seat) return seat;
@@ -180,11 +194,12 @@ export function collegeHalls(b, data) {
     [-15.719, 135.966, 1, 0.29, 4.787],
   ])
     data.trees.push([...cgr.frame.point(u, v), kind, size, angle]);
+  clinicTrees(b, data);
   stjTrees(data, stj.frame);
   for (const hall of sites) hall.build(b);
 }
 export function collegeLevel(x, z, h = 0, label = false) {
-  if (x > -120 || x < -658 || z < -37 || z > 489) return;
+  if (x > -120 || x < -658 || z < -65 || z > 489) return;
   for (const hall of sites) {
     const val = hall.at(x, z, h, label);
     if (val !== undefined) return val;

@@ -464,6 +464,7 @@ export function architecture(b, data) {
       environmentThree(b);
       continue;
     }
+    if (code === "HS") continue;
     if (code === "BMH") {
       health(b, data);
       continue;

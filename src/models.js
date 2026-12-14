@@ -5,6 +5,7 @@ import { lesterPanel } from "./lester-panels.js";
 import { stjFinish } from "./stj-finish.js";
 import { finishCif } from "./cif-finish.js";
 import { finishBrh } from "./brh-finish.js";
+import { clinicFinish } from "./hs-finish.js";
 import { facilitiesFinish } from "./facilities-finish.js";
 import { finishUWPlace } from "./uwp-finish.js";
 import { unitedFinish } from "./united-finish.js";
@@ -130,6 +131,7 @@ export async function loadModels(
         if (code === "OldPost") finishHouses(o, name, textures);
         if (code === "Resurrection") finishResurrection(o, name, textures);
         if (code === "STJ") stjFinish(o, name, textures);
+        if (code === "HS") clinicFinish(o, name, textures);
         if (code === "GSC" || code === "CSB" || code === "COM")
           facilitiesFinish(o, name);
         if (code === "Society145" || code.startsWith("ICON-"))

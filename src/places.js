@@ -8,7 +8,7 @@ import { farmhouse } from "./brh-site.js";
 import { ec4Frame, ec4Levels } from "./ec4-frame.js";
 import { millar, millarDoors, millarFloor } from "./cmh-floor.js";
 import { lakeFrame } from "./clv-centre.js";
-import { cgr, resurrection, ren, stj, utd } from "./college-halls.js";
+import { cgr, resurrection, ren, stj, utd, hs } from "./college-halls.js";
 import { serviceNames } from "./campus-services-plan.js";
 import { echPoint, echFrame } from "./ech-frame.js";
 import { ec1Point, ec1Frame } from "./ec1-frame.js";
@@ -151,6 +151,7 @@ export const places = [
     fedDoors[0].angle,
     "Federation Hall",
   ],
+  ["HS", "Health Services", hs.doors[0].x, hs.doors[0].z, hs.doors[0].angle, "HS · Reception"],
   ["AHS", "Health Expansion", -23.435, -359.255, Math.PI],
   ["BMH", "B.C. Matthews Hall", matthewsOpenings[0].x, matthewsOpenings[0].z, matthewsOpenings[0].angle],
   ["LHI", "Lyle S. Hallman Institute", hallmanCourt.x, hallmanCourt.z, hallmanCourt.angle],
@@ -306,6 +307,8 @@ byId.B2.walkIn = [-20.772, 27.372];
 byId.STC.walkIn = [-10.719, 44.606];
 byId.DC.walkIn = [233.2, -108.95];
 byId.FED.walkIn = fed.point(25.864, -2.641);
+byId.HS.walkIn = hs.frame.point(1.956, -9.784);
+byId.HS.walkHeight = 0.068;
 byId.AHS.walkIn = [-23.435, -354.09];
 byId.AHS.walkHeight = columbia;
 byId.LHI.walkIn = hFrame.point(30.416, -39.331);
@@ -489,6 +492,7 @@ export function arrival(place, exit = false) {
       FED: [21.089, -0.129],
       CIF: [11.233, -0.088],
       BRH: [10.713, -0.15, museumDoors[0].angle + 0.123],
+      HS: [6.9, -0.128],
       AHS: [19.1, -0.192],
       BMH: [20.2, -0.121],
       LHI: [6.65, -0.14],

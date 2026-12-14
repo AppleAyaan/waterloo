@@ -4,6 +4,7 @@ import { westmountPaint, westmountRoads } from "./westmount.js";
 import { resurrectionTrees } from "./resurrection-survey.js";
 import { lakeGrade, lakeGround } from "./clv-grade.js";
 import { renisonLot, renisonPath } from "./ren-grounds.js";
+import { clinicApproach } from "./hs-site.js";
 import { stjLot, stjPath } from "./stj-site.js";
 import { cifCut, cifGround, cifPath, cifSite } from "./cif-grade.js";
 import { unitedWalk } from "./united-grounds.js";
@@ -168,6 +169,7 @@ function road(ribbons, p, t) {
   if (t === "footway" && ((p[0][0] === 521.58 && p[0][1] === -376.92) ||
       (p[0][0] === 528.56 && p[0][1] === -383.81))) p = p.slice(1);
   if (p[0][0] > 755) p = lesterPath(t, p);
+  else if (p[0][0] < -120 && p[0][0] > -200) p = clinicApproach(t, p);
   if (p.length < 2) return;
   if (stjPath(t, p)) return;
   if (ercWalk(t, p) || servicePath(t, p)) return;
