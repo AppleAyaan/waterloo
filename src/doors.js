@@ -1,4 +1,5 @@
 import { echDoor } from "./ech-door.js";
+import { ercServiceLeaf } from "./erc.js";
 import { ev1Vestibule } from "./ev1.js";
 import { ev3Entrance } from "./environment-three-doors.js";
 import { engineeringRoomDoor } from "./engineering-room-doors";
@@ -153,6 +154,8 @@ export function installDoors(world) {
           engineeringStairDoor(leaf, d, w);
         } else if (d.kind === "workshop") {
           workshopLeaf(leaf, d, w, side, t.insideGlass);
+        } else if (d.kind === "erc-service") {
+          ercServiceLeaf(leaf, w, side);
         } else if (d.kind === "link") {
           // Charcoal fire doors in the E3 tower. Narrow vertical light
           // with a high transom and a low stainless kickplate.

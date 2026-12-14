@@ -379,6 +379,11 @@ export async function loadModels(
           o.material.color.setRGB(2.28, 2.41, 2.73);
         }
         if (name === "Brick") o.material = textures.brick;
+        if (code === "ERC" && name === "Brick") {
+          o.material = textures.brick.clone();
+          o.material.color.setRGB(1.12, 1.39, 1.54);
+          o.material.normalScale.setScalar(0.28);
+        }
         if (name === "Hagey • clinker") {
           o.material = textures.brick.clone();
           o.material.color.setRGB(0.981, 0.781, 0.717);

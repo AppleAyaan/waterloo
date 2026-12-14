@@ -18,6 +18,7 @@ import { pasDoors } from "./pas-floor.js";
 import { modernDoors } from "./modern-floor.js";
 import { e2Doors } from "./e2-floor.js";
 import { e3Doors } from "./e3-floor.js";
+import { ercDoors } from "./erc-floor.js";
 import { nrbDoors } from "./nrb-floor.js";
 import { gradDoors } from "./grad-floor.js";
 import { lectureDoors } from "./lecture-floor.js";
@@ -72,6 +73,7 @@ export const openings = [
   ...tcDoors,
   ...gradDoors,
   ...echDoors,
+  ...ercDoors,
   ...nrbDoors,
   ...lectureDoors,
   ...hageyDoors,

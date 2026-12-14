@@ -12,6 +12,7 @@ const finishes = {
   "Engineering vision": [0x90b6c5, 0.134, 0.48, 1.17],
   "Science vision": [0x8ab0bf, 0.127, 0.48, 1.14],
   "Student bridge vision": [0x68a398, 0.119, 0.49, 1.16],
+  "ERC vision": [0x527974, 0.116, 0.664, 1.009],
   "South entrance vision": [0x859c9d, 0.119, 0.455, 1.09],
   // The curved gallery reflects blue sky. The reading windows facing
   // the service lane have a much warmer reflective coating.

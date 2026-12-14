@@ -16,6 +16,7 @@ import { couttsLevel } from "./coutts-floor.js";
 import { e2Level } from "./e2-floor.js";
 import { e3Level } from "./e3-floor.js";
 import { artsGrade } from "./arts-grade.js";
+import { ercLevel } from "./erc-floor.js";
 import { nrbLevel } from "./nrb-floor.js";
 import { nrbGrade } from "./nrb-grade.js";
 import { gradLevel } from "./grad-floor.js";
@@ -742,6 +743,8 @@ export function groundY(x, z, height = 0) {
   if (south !== undefined) return south;
   const ech = echLevel(x, z, height);
   if (ech !== undefined) return ech;
+  const erc = ercLevel(x, z, height);
+  if (erc !== undefined) return erc;
   const nrb = nrbLevel(x, z, height) ?? nrbGrade(x, z);
   if (nrb !== undefined) return nrb;
   const grad = gradLevel(x, z, height) ?? gradGrade(x, z);

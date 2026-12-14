@@ -29,6 +29,7 @@ export const models = {
   FED: [-222, -385],
   AHS: [-33, -328],
   LHI: [-20, -316],
+  ERC: [102, -276],
   BMH: [24, -313],
   Gathering: [8, -206],
   DC: [216, -83],

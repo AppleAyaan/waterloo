@@ -30,6 +30,8 @@ import { parkName } from "./park-grade.js";
 import { onCampus } from "./city-plan.js";
 import { shopAt } from "./plaza-floor.js";
 import { engineeringCeiling, engineeringLocation, engineeringOutside } from "./engineering";
+import { ercLocation } from "./erc-floor.js";
+import { installErcLift } from "./erc-lift.js";
 import { nrbLocation } from "./nrb-floor.js";
 import { gradLocation } from "./grad-floor.js";
 import { lectureLocation } from "./lecture-floor.js";
@@ -135,6 +137,7 @@ let network,
   wrightLift,
   hageyLift,
   lectureLift,
+  ercLift,
   nrbLift,
   echLift,
   pollockLift,
@@ -237,6 +240,7 @@ function sound() {
 }
 function movingLift() {
   if (echLift?.moving) return echLift;
+  if (ercLift?.moving) return ercLift;
   if (nrbLift?.moving) return nrbLift;
   if (lectureLift?.moving) return lectureLift;
   if (hageyLift?.moving) return hageyLift;
@@ -643,8 +647,8 @@ function proximity() {
     // The lift owns the transition until the passenger clears the threshold.
   } else if (!interior && davisLift?.at(p)) {
     offer("Elevator to " + davisLift.at(p), () => davisLift.call(p, tone));
-  } else if (!interior && (southLift?.at(p) || tathamLift?.at(p) || wrightLift?.at(p) || pollockLift?.at(p) || nrbLift?.at(p) || echLift?.at(p) || lectureLift?.at(p) || hageyLift?.at(p) || libraryHall?.lift.at(p))) {
-    const lift = southLift.at(p) ? southLift : tathamLift.at(p) ? tathamLift : wrightLift.at(p) ? wrightLift : pollockLift.at(p) ? pollockLift : nrbLift.at(p) ? nrbLift : echLift.at(p) ? echLift : lectureLift.at(p) ? lectureLift : hageyLift.at(p) ? hageyLift : libraryHall.lift;
+  } else if (!interior && (southLift?.at(p) || tathamLift?.at(p) || wrightLift?.at(p) || pollockLift?.at(p) || ercLift?.at(p) || nrbLift?.at(p) || echLift?.at(p) || lectureLift?.at(p) || hageyLift?.at(p) || libraryHall?.lift.at(p))) {
+    const lift = southLift.at(p) ? southLift : tathamLift.at(p) ? tathamLift : wrightLift.at(p) ? wrightLift : pollockLift.at(p) ? pollockLift : ercLift.at(p) ? ercLift : nrbLift.at(p) ? nrbLift : echLift.at(p) ? echLift : lectureLift.at(p) ? lectureLift : hageyLift.at(p) ? hageyLift : libraryHall.lift;
     offer("Use elevator", () => lift.call(p, open, button, close, tone));
   } else if (p.board) {
     if (p.state !== "mount" && p.state !== "dismount")
@@ -1155,7 +1159,7 @@ function view(dt, now) {
         earthLocation(p.x, p.z, p.y) ||
         chemistryLabel(p.x, p.z, p.y) ||
         environmentLocation(p.x, p.z, p.y) ||
-        echLocation(p.x, p.z, p.y) || nrbLocation(p.x, p.z, p.y) || gradLocation(p.x, p.z, p.y) || lectureLocation(p.x, p.z, p.y) || hageyLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) ||
+        echLocation(p.x, p.z, p.y) || ercLocation(p.x, p.z, p.y) || nrbLocation(p.x, p.z, p.y) || gradLocation(p.x, p.z, p.y) || lectureLocation(p.x, p.z, p.y) || hageyLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) ||
         tcLocation(p.x, p.z, p.y) ||
         schLocation(p.x, p.z, p.y) ||
         engineeringLocation(p.x, p.z, p.y) ||
@@ -1210,7 +1214,7 @@ function view(dt, now) {
       retailRoom(p.x, p.z, p.y))
   )
     camera.position.y = Math.min(camera.position.y, p.y + 2.161);
-  if (!interior && (schLocation(p.x, p.z, p.y) || echLocation(p.x, p.z, p.y) || nrbLocation(p.x, p.z, p.y) || gradLocation(p.x, p.z, p.y) || lectureLocation(p.x, p.z, p.y) || hageyLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) || tcLocation(p.x, p.z, p.y)))
+  if (!interior && (schLocation(p.x, p.z, p.y) || echLocation(p.x, p.z, p.y) || ercLocation(p.x, p.z, p.y) || nrbLocation(p.x, p.z, p.y) || gradLocation(p.x, p.z, p.y) || lectureLocation(p.x, p.z, p.y) || hageyLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) || tcLocation(p.x, p.z, p.y)))
     camera.position.y = Math.min(camera.position.y, p.y + 2.387);
   if (!interior && engineeringLocation(p.x, p.z, p.y)) {
     const cam = camera.position;
@@ -1441,7 +1445,7 @@ function hud() {
     fedLocation(p.x, p.z) ||
     engineeringLocation(p.x, p.z, p.y) ||
     environmentLocation(p.x, p.z, p.y) ||
-    echLocation(p.x, p.z, p.y) || nrbLocation(p.x, p.z, p.y) || gradLocation(p.x, p.z, p.y) || lectureLocation(p.x, p.z, p.y) || hageyLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) ||
+    echLocation(p.x, p.z, p.y) || ercLocation(p.x, p.z, p.y) || nrbLocation(p.x, p.z, p.y) || gradLocation(p.x, p.z, p.y) || lectureLocation(p.x, p.z, p.y) || hageyLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) ||
     tcLocation(p.x, p.z, p.y) ||
     schLocation(p.x, p.z, p.y) ||
     southLocation(p.x,p.z) ||
@@ -1811,6 +1815,7 @@ async function init() {
   wrightLift = installWrightLift(world);
   hageyLift = installHageyLift(world);
   lectureLift = installLectureLift(world);
+  ercLift = installErcLift(world);
   nrbLift = installNrbLift(world);
   echLift = installEchLift(world);
   pollockLift = installPollockLift(world);
