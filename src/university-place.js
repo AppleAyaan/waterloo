@@ -1,5 +1,6 @@
 import { canvas, textures as t } from "./build.js";
 import { planWalls } from "./plan-walk.js";
+import { southCourts } from "./south-courts.js";
 import { layers } from "./uwp-walls.js";
 import { uwpRows, bayPoint } from "./uwp-parking.js";
 
@@ -108,6 +109,7 @@ function parking(p) {
 // outside radius than the verge in front of Wilmot.
 export function universityPlace(b, p) {
   planWalls(b.walls, layers);
+  southCourts(b, p);
   // The 20 km/h sign has a separate visitor-parking tab underneath.
   b.panel(
     601.3724,
