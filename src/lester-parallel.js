@@ -31,10 +31,16 @@ export function lesterCars() {
   const turn=Math.atan2(lesterPark(z+1)[0]-lesterPark(z-1)[0],2);
   parkOnSlope(cars,type,x,z,turn,colour);
  }
+  return cars;
+}
+
+// Keep the existing server IDs when appending Hickory's new spaces.
+export function hickoryCars() {
+  const cars = [[], []];
   // The parked row across the Hickory shops and three private bays.
   for (const [x, z, a, type, colour] of [
     [829.32, -184.45, 1.562, 0, 0xc7c9cc],
-    [842.16, -184.37, 1.562, 0, 0x1f2e41],
+    [835.69, -184.38, 1.562, 0, 0x1f2e41],
     [848.41, -184.27, 1.562, 0, 0x939697],
     [854.88, -184.21, 1.562, 1, 0xd6dadd],
     [867.81, -202.82, 3.101, 1, 0xede9e6],

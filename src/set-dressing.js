@@ -3,7 +3,7 @@ import { columbiaBays, columbiaShrubs } from "./columbia-courts.js";
 import { ec5Planting } from "./ec5-court.js";
 import { foodCourtBays } from "./campus-court-lot";
 import { plazaBays, plazaShrubs } from "./plaza-lot.js";
-import { lesterCars, cornerCars } from "./lester-parallel.js";
+import { lesterCars, cornerCars, hickoryCars } from "./lester-parallel.js";
 import { residenceShrubs } from "./residence-planting.js";
 import { marketFoliage } from "./market-floor.js";
 import { marketBays } from "./market-parking.js";
@@ -529,7 +529,7 @@ export function dress(world, models) {
   for (const lot of [
     seagramBays(), fieldHouseBays(), campusLotBays(), lesterCars(), cornerCars(), foodCourtBays(), plazaBays(),
     courtBays(), columbiaBays(), kingBays(),
-    resurrectionBays(), officeParking(),
+    resurrectionBays(), officeParking(), hickoryCars(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
