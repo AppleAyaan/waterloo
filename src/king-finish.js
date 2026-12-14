@@ -14,6 +14,20 @@ const scans = {
   slate: ["shingle", 7.25, 21.5, 29.3, 0.27],
 };
 const palette = {
+  "carved limestone": "kerb",
+  "dressed stone": "stone",
+  "buff stone": "kerb",
+  "rose brick": "clay",
+  "brick bands": "clay",
+  "honed concrete": "stone",
+  "honed stucco": "kerb",
+  "dark slate": "road",
+  "red oxide": "road",
+  "dark walnut": "road",
+  "butcher block": "road",
+  "foyer mat": "road",
+  "oak table": "road",
+  espresso: "road",
   "cream brick": "buff",
   "yellow brick": "buff",
   "salmon brick": "clay",
@@ -75,10 +89,20 @@ function shelterDots() {
 }
 export function finishKing(o, code, name, textures) {
   const key = name.slice(7);
-  if (key === "seed glass") {
+  if (key === "lamp") {
+    o.material.emissive.set(0xffdeb1);
+    o.material.emissiveIntensity = 0.47;
+    return;
+  }
+  if (
+    key === "milk glass" ||
+    key === "seed glass" ||
+    key === "dining glass" ||
+    key === "patio glass"
+  ) {
     const glass = textures.insideGlass.clone();
     glass.name = name;
-    glass.opacity = 0.23;
+    glass.opacity = key === "milk glass" ? 0.69 : 0.23;
     glass.side = T.DoubleSide;
     glass.color.set(0x89a2a7);
     o.material = glass;

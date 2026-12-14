@@ -1,3 +1,5 @@
+import { layers as pizzaWalls } from "./king-pizza-walls.js";
+import { layers as bankWalls } from "./king-bank-walls.js";
 import { layers as erbWalls } from "./king-erb-walls.js";
 import { layers as seedWalls } from "./king-seed-walls.js";
 import { planWalls } from "./plan-walk.js";
@@ -7,9 +9,18 @@ import { king, kingDecks } from "./king-floor.js";
 export function kingStreet(walls, data) {
   planWalls(walls, squareWalls);
   planWalls(walls, erbWalls);
+  planWalls(walls, bankWalls);
+  planWalls(walls, pizzaWalls);
   planWalls(walls, seedWalls);
   // King maples, then the two trees in the strip at the Regina exit.
   for (const [u, v, species, scale, base = 0.16] of [
+    [-6.847, -130.416, 0, 0.271, 2.211],
+    [-6.217, -138.821, 0, 0.327, 2.147],
+    [-6.337, -104.232, 0, 0.281, 2.281],
+    [-6.819, -119.379, 0, 0.283, 2.27],
+    [-4.691, -151.444, 0, 0.259, 2.378],
+    [-48.216, -120.432, 0, 0.415],
+    [-48.359, -114.213, 0, 0.515],
     [9.91, -146.55, 0, 0.307, 2.299],
     [10.13, -125.971, 0, 0.343, 2.047],
     [10.206, -117.557, 0, 0.279, 2.213],
@@ -53,6 +64,8 @@ export function kingBikes() {
     [8.75,-17.29,0x586454],
     [9.412,-156.071,0x306890,0],[10.13,-113.61,0x526353,Math.PI],
     [9.754,-133.651,0x492124,0],
+    [-9.345,-89.833,0xba4731,Math.PI/2],[-9.363,-88.797,0x295466,-Math.PI/2],
+    [-6.644,-127.51,0x817e76,Math.PI], [-14.181,-168.686,0x372c2b,-Math.PI/2],
   ].map(([u,v,paint,yaw],i)=>[
     ...king.point(u,v), king.angle + (yaw??(i%3===1?-1:1) * Math.PI/2), .98, paint, .18,
   ]);
@@ -87,6 +100,34 @@ export function kingBays() {
       0.982,
       paint,
       kingDecks[level] + 0.032,
+    ]);
+  }
+  // Four painted rows behind the banks. Keep the transfer aisle and
+  // accessible stall beside TD clear.
+  // prettier-ignore
+  const lotRows = [
+    [-57.62,-167.32, 2.76,0.145,0],
+    [-57.62,-154.11, 2.76,0,Math.PI],
+    [-24.35,-160.71, 0,2.978,Math.PI/2],
+    [-48.26,-142.802, 0,2.659,-Math.PI/2],
+  ];
+  // prettier-ignore
+  const lotCars = [
+    [0,0,1,0x24272c],[0,2,0,0xb4b3b2],[0,3,0,0x363638],[0,5,0,0x367f9c],
+    [0,6,1,0xe4e4dc],[0,8,1,0x894935],[0,9,0,0xd2d6d1],
+    [1,1,0,0x242225],[1,2,0,0x847f79],[1,4,1,0xa6a5a1],
+    [1,6,0,0x384051],[1,9,1,0xedeae4],
+    [2,0,1,0x393939],[2,1,0,0xe8e7de],[2,2,1,0x33495f],[2,4,1,0x38383d],
+    [3,1,0,0x363838],[3,2,1,0xe5e0db],[3,4,0,0x975036],[3,5,0,0x4b4f58],
+  ];
+  for (const [row, i, body, paint] of lotCars) {
+    const [u, v, du, dv, angle] = lotRows[row];
+    parking[body].push([
+      ...king.point(u + du * i, v + dv * i),
+      king.angle + angle + (i % 4 === 1 ? Math.PI : 0),
+      0.986,
+      paint,
+      0.08,
     ]);
   }
   return parking;

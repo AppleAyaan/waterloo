@@ -3,9 +3,13 @@ import { trimTile } from "./city-overlap.js";
 // Keep the source footprints on the map. Trim only the replacements in
 // the 3D city, matching the first vertex in the original decimetre data.
 export function kingTile(key, data) {
+  if (key === "2_3") return trimTile(key, data, { roads: [[1196.5, 1430.4]] });
   if (key !== "3_3") return data;
   return trimTile(key, data, {
+    areas: [[1200, 1431.5]], // north parking lot behind 3 and 15 King
     buildings: [
+      [1263.7, 1366.4], // former Molsons Bank
+      [1221.9, 1397.7], // TD and 15 King
       [1318.9, 1381.4], // Commercial Block, 2–10 King Street South
       [1316.9, 1388.6],
       [1315.1, 1395.3],

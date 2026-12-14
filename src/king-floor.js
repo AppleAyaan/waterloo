@@ -2,6 +2,20 @@ import { axes, onPlan } from "./plan.js";
 
 // Street grid in metres. +u runs towards Regina and +v along King to William.
 export const king = axes(1230, 1530, -Math.PI / 12);
+export const pizzaDoors = [
+  {
+    ...king.door("FAM", -10.7, -93.343, Math.PI / 2, 2.038, 0.16),
+    kind: "shop",
+    head: 2.265,
+    finish: 0xaaa9a1,
+  },
+  {
+    ...king.door("FAM", -16.333, -87.402, 0, 2.038, 0.16),
+    kind: "shop",
+    head: 2.265,
+    finish: 0xaaa9a1,
+  },
+];
 export const seedDoor = {
   ...king.door("OSC", 14.889, -127.5535, -Math.PI / 2, 1.963, 0.16),
   kind: "shop",
@@ -17,6 +31,26 @@ export const parkadeDoor = {
 
 // Back of curb on King and the return at Willis Way. The same boundary
 // excludes the generated city trees where the surveyed tree pits take over.
+// prettier-ignore
+const banks = [
+  [-35.6936,-171.8474],[-19.1672,-170.8301],[-7.6064,-170.081],
+  [-5.7298,-169.7137],[-4.1308,-168.6415],[-3.1061,-166.6591],
+  [-2.6524,-164.1665],[-2.5158,-147.1663],[-2.8208,-145.1608],
+  [-4.6658,-139.1277],[-5.3133,-136.1158],[-5.1508,-103.3137],
+  [-4.9024,-101.1177],[-3.9742,-98.9336],[-2.719,-96.3551],
+  [-2.3807,-94.1607],[-2.5229,-82.2563],[-5.6833,-81.4595],
+  [-10.6833,-81.4695],[-18.6832,-81.8295],[-23.6833,-82.1095],
+  [-27.6833,-82.1594],[-32.6833,-82.2995],[-59,-82.7805],[-59,-170.5479],
+  [-35.8455,-169.1998],
+];
+// prettier-ignore
+const northLot = [
+  [-59,-170.5479],[-35.8455,-169.1998],[-26.667,-168.661],[-26.667,-162.257],
+  [-21.598,-162.257],[-21.598,-146.816],[-26.731,-146.816],[-26.731,-145.643],
+  [-45.415,-145.643],[-45.415,-127.659],[-49.807,-127.659],[-49.807,-109.231],
+  [-46.239,-105.318],[-46.239,-91.808],[-47.996,-90.208],
+  [-48.997,-86.421],[-52,-85.1805],[-59,-85.1805],
+];
 // prettier-ignore
 const commercial = [
   [10.0346,-167.8886],[8.7582,-167.6663],[7.6258,-166.6463],[6.9786,-165.3348],
@@ -66,6 +100,13 @@ function deck(u, v, y) {
 export function kingGrade(x, z, y = 0) {
   if (x < 1192 || x > 1344 || z < 1341 || z > 1565) return;
   const [u, v] = king.local(x, z);
+  if (u < 0) {
+    if (!onPlan(u, v, banks)) return;
+    // The five limestone treads rise between the cheeks to the recessed entrance.
+    if (u >= -9.133 && u <= -6.965 && Math.abs(v + 158.76) <= 1.0435)
+      return 0.16 + 0.1696 * Math.min(5, Math.ceil((-6.965 - u) / 0.295));
+    return onPlan(u, v, northLot) ? 0.048 : 0.16;
+  }
   if (onPlan(u, v, commercial)) return 0.16;
   if (onPlan(u, v, willis)) return 0.025;
   if (!onPlan(u, v, square)) return;
@@ -81,6 +122,19 @@ export function kingGrade(x, z, y = 0) {
 export function kingName(x, z, y) {
   if (x < 1192 || x > 1344 || z < 1341 || z > 1565) return;
   const [u, v] = king.local(x, z);
+  if (u < 0) {
+    if (!onPlan(u, v, banks)) return;
+    if (onPlan(u, v, northLot)) return "Erb Street West";
+    if (v < -167.5) return "Erb Street West";
+    if (v < -147.1 && u < -6.96) return "Molsons Bank";
+    if (u > -5.57 && v > -95.81 && v < -90.17)
+      return "Waterloo Public Square · Southbound";
+    if (u >= -30.677 && u <= -10.534 && v >= -96.604 && v <= -87.236)
+      return "Famoso Neapolitan Pizzeria";
+    if (u >= -24.8 && u <= -12.65 && v > -87.236 && v < -84.33)
+      return "Famoso · Patio";
+    return "King Street South";
+  }
   if (onPlan(u, v, commercial)) {
     if (u >= 14.889 && u <= 40.62 && v >= -132.754 && v <= -121.62)
       return "Ontario Seed Home Hardware";

@@ -18,7 +18,7 @@ import { ground as libraryDeck } from "./library-floor.js";
 import { union, mainLevel, flex, studentDoors } from "./student-floor.js";
 import { courtPoint, pacFrame } from "./pac.js";
 import { fed, fedDoors } from "./federation-floor.js";
-import { king, parkadeDoor, seedDoor } from "./king-floor.js";
+import { king, parkadeDoor, pizzaDoors, seedDoor } from "./king-floor.js";
 import { parkPoint, parkSin, parkCos } from "./ion-park.js";
 import { outlets, storefronts } from "./directory.js";
 import { hallmanCourt, hFrame } from "./hallman-floor.js";
@@ -145,6 +145,7 @@ export const places = [
   ["CGR", "Conrad Grebel University College", ...cgr.frame.point(16.665,70.216), cgr.frame.angle+Math.PI/2, "CGR · Campus entrance"],
   ["CMH", "Claudette Millar Hall", millarDoors[0].x, millarDoors[0].z, millarDoors[0].angle, "CMH · Main lobby"],
   ["B1", "Biology 1", 71.33, 38.405, Math.PI / 2, "Biology 1"],
+  ["FAM", "Famoso Neapolitan Pizzeria", pizzaDoors[0].x, pizzaDoors[0].z, pizzaDoors[0].angle, "Famoso · King Street"],
   ["OSC", "Ontario Seed Home Hardware", seedDoor.x, seedDoor.z, seedDoor.angle, "Ontario Seed · King Street"],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
@@ -159,6 +160,8 @@ export const places = [
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
+byId.FAM.walkIn = king.point(-13.836, -93.343);
+byId.FAM.walkHeight = 0.16;
 byId.OSC.walkIn = king.point(17.712, -127.5535);
 byId.OSC.walkHeight = 0.16;
 byId.KPK.walkIn = king.point(20.42, -21.14);
@@ -375,6 +378,7 @@ export function arrival(place, exit = false) {
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] =
     {
+      FAM: [3.376, -0.15],
       OSC: [5.332, -0.155],
       KPK: [5.3, -0.17],
       WP: [14.1, -0.088],

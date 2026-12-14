@@ -1,4 +1,4 @@
-import { parkadeDoor, seedDoor } from "./king-floor.js";
+import { parkadeDoor, pizzaDoors, seedDoor } from "./king-floor.js";
 import { ec2Doors } from "./ec2-floor.js";
 import { ec4Doors } from "./ec4-frame.js";
 import { millarDoors } from "./cmh-floor.js";
@@ -69,6 +69,7 @@ export const openings = [
   ...campusCourtDoors,
   parkadeDoor,
   seedDoor,
+  ...pizzaDoors,
   ...arcadeDoors,
   ...residenceDoors,
   ...shopDoors,
