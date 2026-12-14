@@ -1,6 +1,5 @@
 import { resurrectionRows, resurrectionX } from "./resurrection-survey.js";
-import { collegeGrade } from "./college-grade.js";
-import { collegeX, collegeRows } from "./college-survey.js";
+import { collegeGrade, collegeX, collegeRows } from "./college-grade.js";
 import { echCuts } from "./ech-frame.js";
 import { ec1Cuts } from "./ec1-frame.js";
 import { pacVerges } from "./pac-grounds.js";
@@ -340,8 +339,8 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
     points.some(([x]) => x < collegeX.at(-1)) && points.some(([x]) => x > collegeX[0]) &&
     points.some(([,z]) => z < collegeRows.at(-1)[0]) && points.some(([,z]) => z > collegeRows[0][0]);
   const resurrection = !ring && !across && !chemistry &&
-    points.some(([x]) => x < resurrectionX.at(-1)) && points.some(([x]) => x > resurrectionX[0]) &&
-    points.some(([,z]) => z < resurrectionRows.at(-1)[0]) && points.some(([,z]) => z > resurrectionRows[0][0]);
+    points.some(([x]) => x < resurrectionX.at(-1) - 1e-7) && points.some(([x]) => x > resurrectionX[0]) &&
+    points.some(([,z]) => z < resurrectionRows.at(-1)[0] - 1e-7) && points.some(([,z]) => z > resurrectionRows[0][0]);
   const contours = resurrection ? resurrectionRows : colleges ? collegeRows : ring ? northRows : chemistry ? scienceRows : porterRows;
   const transects = resurrection ? resurrectionX : colleges ? collegeX : ring ? northX : chemistry ? earthX : porterX;
   const grade = resurrection || colleges ? collegeGrade : across ? eastGrade : ring ? northGrade : chemistry ? scienceGrade : westGrade;
@@ -353,6 +352,14 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
     maxX = Math.max(...points.map((p) => p[0]));
   const minZ = Math.min(...points.map((p) => p[1])),
     maxZ = Math.max(...points.map((p) => p[1]));
+  // The chapel lawn has denser, irregular survey stations. Split the
+  // two shared edges so each side follows its own ground triangles.
+  if (resurrection && colleges && (maxX > east + 1e-7 || maxZ > south + 1e-7)) {
+    const side = maxX > east + 1e-7 ? ([x]) => x - east : ([,z]) => z - south;
+    for (const part of halves(points, side))
+      if (part.length >= 3) drape(b, part, h, m);
+    return;
+  }
   // Split the long footway at the ridge / east bank join. A vertex on the
   // far bank mustn't flatten the rest of the path through the LHI lawn.
   if (across && ring && minX < east - 1e-7 && maxX > east + 1e-7) {

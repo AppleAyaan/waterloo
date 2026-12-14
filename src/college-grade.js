@@ -1,7 +1,11 @@
-import { collegeBands, collegeX, collegeRows } from "./college-survey.js";
+import * as campus from "./college-survey.js";
+import { joinWestmount } from "./westmount-grade.js";
+import { renisonGrade } from "./ren-grade.js";
 import { resurrectionRows, resurrectionX } from "./resurrection-survey.js";
 
-export { collegeCut } from "./college-survey.js";
+export const { collegeX, collegeRows, collegeCut, collegeBands } =
+  joinWestmount(campus);
+renisonGrade(collegeX, collegeRows);
 
 // The grid ends in short steps around Laurel Creek, leaving the existing
 // bridge abutments, shoreline, and Westmount homes on their own surfaces.
@@ -18,15 +22,13 @@ export function collegeSite(x, z) {
   return false;
 }
 export function collegeGrade(x, z) {
-  if (x <= resurrectionX.at(-1)) {
-    if (
-      x < resurrectionX[0] ||
-      z < resurrectionRows[0][0] ||
-      z > resurrectionRows.at(-1)[0]
-    )
-      return;
+  if (
+    x >= resurrectionX[0] &&
+    x <= resurrectionX.at(-1) &&
+    z >= resurrectionRows[0][0] &&
+    z <= resurrectionRows.at(-1)[0]
+  )
     return gridHeight(x, z, resurrectionX, resurrectionRows);
-  }
   if (collegeSite(x, z)) return gridHeight(x, z, collegeX, collegeRows);
 }
 

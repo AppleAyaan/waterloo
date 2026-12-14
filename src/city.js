@@ -3,6 +3,7 @@ import { asset } from "./asset.js";
 import { canvas, textures } from "./build.js";
 import { tileSize, roadWidths } from "./city-plan.js";
 import { cityExtent } from "./city-extent.js";
+import { westmountTile } from "./westmount-city.js";
 import { universityTile } from "./university-city.js";
 import { eastGrade } from "./east-grade.js";
 import { drape } from "./paving.js";
@@ -423,7 +424,7 @@ function trees(data, origin, seed, limit) {
 }
 
 function build(key, raw, limit, models) {
-  const data = universityTile(key,raw);
+  const data = westmountTile(key, universityTile(key, raw));
   const Surface = /^[12]_(0|-1|-2)$/.test(key) ? UniversitySheet : Sheet;
   const origin = key.split("_").map((n) => +n * tileSize);
   const seed = hash(origin[0] * 31 + origin[1]);
