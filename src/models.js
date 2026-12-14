@@ -25,7 +25,7 @@ import { printedGlass } from "./engineering-glass";
 import { snackDisplay } from "./snack-display";
 import { apartmentFinish } from "./apartment-finish.js";
 import { glazing } from "./glazing";
-import { prepareSkyline } from "./skyline";
+import { prepareSkyline, skylineColours } from "./skyline";
 import { fixedBounds } from "./static-bounds";
 import { visiblePages } from "./visible-pages.js";
 import { siteSheathing } from "./m4-site.js";
@@ -108,7 +108,7 @@ export async function loadModels(
       scene.position.set(x, base, z);
       scene.name = code;
       scene.updateMatrixWorld(true);
-      const names = new Map();
+      const colours = hasDistant ? null : skylineColours(scene);
       scene.traverse((o) => {
         if (!o.isMesh) return;
         const name = o.material.name;
@@ -125,7 +125,6 @@ export async function loadModels(
         if (name === "Phillip joinery") o.material = phillipJoinery().clone();
         if (name === "Phillip film") o.material = phillipFilm().clone();
         if (hasDistant) o.layers.set(2);
-        else names.set(o, name);
         if (
           [
             "Concrete spandrels",
@@ -906,7 +905,7 @@ export async function loadModels(
         fixedBounds(o);
         if (hasDistant) visiblePages(o);
       });
-      if (!hasDistant) prepareSkyline(scene, names);
+      if (colours) prepareSkyline(scene, colours);
       scene.userData.range = 300;
       scene.userData.center = scene.position;
       return scene;

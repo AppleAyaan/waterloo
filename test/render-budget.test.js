@@ -1,7 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CanvasTexture, Group, Vector3 } from "three";
+import {
+  CanvasTexture,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+  Vector3,
+} from "three";
 import { readdirSync, existsSync } from "node:fs";
+import { skylineColours } from "../src/skyline.js";
 import { sep } from "node:path";
 import {
   inDetailRange,
@@ -37,6 +44,18 @@ test("A hidden batch skips the frame and returns with current world matrices", (
   batch.visible = true;
   scene.updateMatrixWorld();
   assert.deepEqual(position(), [-18, 7, 6]);
+});
+
+test("Distant windows keep their GLB tint when the close material gets a texture", () => {
+  const scene = new Group();
+  const finish = new MeshStandardMaterial({ color: 0x43565c });
+  const a = new Mesh(undefined, finish),
+    b = new Mesh(undefined, finish);
+  scene.add(a, b);
+  const far = skylineColours(scene);
+  finish.color.set(0xffffff);
+  assert.deepEqual(far.get(a), [14, 24, 27]);
+  assert.deepEqual(far.get(b), far.get(a));
 });
 
 test("Range-limited furniture can share a footprint across closed storeys", () => {
