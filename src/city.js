@@ -1,4 +1,4 @@
-import { groundIndices, layStreets, streetTile, streetWidths } from "./city-streets.js";
+import { cyclePrints, groundIndices, layStreets, streetTile, streetWidths } from "./city-streets.js";
 import { cityLayout } from "./city-layout.js";
 import { kingUniversityLevel } from "./king-university.js";
 import { philsCut } from "./phils.js";
@@ -9,7 +9,7 @@ import { villageGrade } from "./village-grade.js";
 import { surveyLimit } from "./university-grade.js";
 import * as T from "three";
 import { asset } from "./asset.js";
-import { canvas, textures } from "./build.js";
+import { canvas, kingStreetAtlas, textures } from "./build.js";
 import { tileSize, roadWidths } from "./city-plan.js";
 import { lakeGrade } from "./clv-grade.js";
 import { villagePlanting, villageSheet } from "./clv-city.js";
@@ -486,6 +486,14 @@ function build(key, raw, limit, models, streets) {
   if (streets) {
     const paint = layStreets(streets, origin, Surface, Surface === Sheet, road, path, mats.paint);
     if (paint) group.add(paint);
+    if (streets.cycles?.length) {
+      mats.cycle ??= new T.MeshStandardMaterial({
+        alphaTest: 0.38,
+        roughness: 0.91,
+        map: kingStreetAtlas(),
+      });
+      group.add(cyclePrints(streets.cycles, origin, Sheet, tileHeight, mats.cycle));
+    }
   }
   for (let i = 0; i < data.r.length; i++) {
     if (widths?.[i]) continue;

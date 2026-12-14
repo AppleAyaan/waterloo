@@ -67,6 +67,15 @@ export const texture = (name) => {
   t.anisotropy = 4;
   return t;
 };
+// The junction signs and generated cycle lanes share a single atlas.
+let kingAtlas;
+export function kingStreetAtlas() {
+  if (!kingAtlas) {
+    kingAtlas = texture("art/KingUniversity");
+    kingAtlas.flipY = false;
+  }
+  return kingAtlas;
+}
 export const textures = {};
 function linear(n) {
   const t = texture("art/" + n);

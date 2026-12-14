@@ -202,6 +202,12 @@ def decode(scene):
 def network(scene):
     main, outside, service, walks, buildings, replaced = decode(scene)
     roads = Inventory("Roads")
+    # Complete King between Columbia and the Uptown model. Several short
+    # blocks near Marshall fall between the radii of two surveyed sites.
+    for r in outside.copy():
+        if r.kind == 2 and -439 < r.axis.centroid.y < 1327 and roads.closest(r.axis)[0] == "KING ST N":
+            main.append(r)
+            outside.remove(r)
     cycling = Inventory("CyclingInfrastructure")
     for road in main:
         road.measure(roads, cycling)
@@ -227,6 +233,16 @@ def tie_width(point, fallback):
     return fallback
 
 
+def width_at(road, node):
+    # Narrow the two shorter segments gradually where King sheds a lane.
+    if road.name == "KING ST N":
+        if node.distance(geo.Point(1349.8, 1092.1)) < 1:
+            return 12.24
+        if node.distance(geo.Point(1299.2, 1269.4)) < 1:
+            return 9.69
+    return road.width
+
+
 def roadbed(road, outside, hand, cuts, original):
     line = road.axis
     h = road.width / 2
@@ -237,9 +253,11 @@ def roadbed(road, outside, hand, cuts, original):
         forward = tangent(line, at) * (1 - 2 * d)
         normal = np.array([-forward[1], forward[0]])
         gate = hand.distance(node) < 2.1
-        width = road.width
-        if outside.query(node, predicate="dwithin", distance=.24).size:
-            width = original[road.kind]
+        width = width_at(road, node)
+        for i in outside.query(node, predicate="dwithin", distance=.24):
+            other = outside.geometries[i]
+            if abs(tangent(other, other.project(node)) @ forward) > .89:
+                width = original[road.kind]
         width = tie_width(node, width)
         if gate or width != road.width:
             # Open the curb at the join even if the existing apron is shorter.
@@ -345,7 +363,6 @@ class District:
                 (drives if kind == 5 else footways).append(band(line, width))
         self.driveways = combine(drives).difference(district)
         self.walk = self.walk.union(combine(footways).difference(district))
-        self.step = scene["tileSize"]
 
 
 def offset(line, shift):
@@ -488,10 +505,74 @@ def lane_paint(district, gaps):
                         for part in parts(div, "LineString"):
                             buffers.extend(band(q, .19) for q in passes(part, 6.1, 4.43))
     return combine(yellow), combine(white), combine(buffers)
+
+
+def raised_axis(road, side):
+    line = road.axis
+    start, end = (line.interpolate(t, normalized=True) for t in (0, 1))
+    taper = min(19.5, line.length * .78)
+    run = offset(line, side * (road.width / 2 + 1.09))
+    if width_at(road, start) == width_at(road, end) == road.width:
+        return extend(run, .14, .14)
+    pts = []
+    for x, z in geo.segmentize(run, 2.4).coords:
+        at = line.project(geo.Point(x, z))
+        extra = sum((width_at(road, node) - road.width) * .5 * max(0, 1 - d / taper)
+                    for d, node in [(at, start), (line.length-at, end)])
+        dx, dz = tangent(line, at)
+        pts.append([x - side * dz * extra, z + side * dx * extra])
+    return extend(geo.LineString(pts).simplify(.035), .14, .14)
+
+
+def cycleways(district, gaps):
+    concrete, joints, candidates = [], [], []
+    setbacks = gaps.union(district.ties).union(district.drives)
+    for road in district.roads:
+        if not road.cycle:
+            continue
+        raised = "Raised" in road.cycle
+        for side in [road.direction] if road.direction else [-1, 1]:
+            if raised:
+                path = raised_axis(road, side)
+                track = band(path, 1.59)
+                concrete.append(track)
+                joints.append(band(offset(path, side * .732), .103))
+            else:
+                path = offset(road.axis, side * (road.motor / 2 + 1.034))
+            # A full directional decal must fit in a clear stretch of lane.
+            for run in parts(path.difference(setbacks), "LineString"):
+                if run.length < 13:
+                    continue
+                count = ceil(run.length / 57)
+                for i in range(count):
+                    at = run.length * (i + .5) / count
+                    p = run.interpolate(at)
+                    d = tangent(run, at) * side
+                    candidates.append((p, d, raised))
+    base = combine(concrete).difference(district.ground)
+    # Only colour the parts that cross side roads or driveway aprons.
+    green = base.intersection(district.bed).union(base.intersection(district.drives))
+    tracks = base.difference(district.bed)
+    edges = combine(joints).intersection(tracks).difference(green)
+    geo.prepare(tracks)
+    geo.prepare(district.bed)
+    district.stamps = []
+    for p, d, raised in candidates:
+        area = tracks if raised else district.bed
+        if not area.contains(p.buffer(.638, quad_segs=4)):
+            continue
+        ahead = geo.Point(p.coords[0] + 2.58 * d)
+        if not area.contains(ahead.buffer(.36, quad_segs=4)):
+            continue
+        district.stamps.append((p.x, p.y, round(d[0]*1000), round(d[1]*1000), int(raised)))
+    return tracks, edges, green
+
+
 def surfacing(district):
     bars, gaps, entries = crossings(district)
     yellow, white, dividers = lane_paint(district, gaps)
     bed = district.bed
+    tracks, margin, green = cycleways(district, gaps)
     # Keep barriers out of driveways, curb cuts, rail connections and
     # the ends where the hand model supplies its own corner returns.
     ends = []
@@ -508,7 +589,7 @@ def surfacing(district):
         district.ground.buffer(.22), district.drives, district.ties, combine(ends)
     ]))
     lips = edge.difference(combine([
-        entries, district.paths.buffer(.16), district.walk.buffer(.14)
+        entries, district.paths.buffer(.16), district.walk.buffer(.14), green.buffer(.32)
     ]))
     curb = band(lips.simplify(.044), .227)
     gutter = band(edge, .86).intersection(bed).difference(curb)
@@ -519,7 +600,12 @@ def surfacing(district):
     dividers = dividers.intersection(inside).difference(district.drives).difference(white)
     links = entries.difference(combine([bed, district.ground, district.drives]))
     walks = district.walk.union(links).difference(district.driveways)
-    return [clean(p) for p in [bed.union(district.driveways), walks, gutter, curb, white, yellow, dividers]]
+    # Keep all cycle paving separate from the sidewalk, including
+    # across returns and short cut-throughs at property entrances.
+    walks = walks.difference(tracks)
+    green = green.difference(white.buffer(.09)).difference(yellow)
+    return [clean(p) for p in [bed.union(district.driveways), walks, gutter, curb,
+                               white, yellow, dividers, tracks, margin, green]]
 
 
 def encode(shape, ox, oz):
@@ -547,16 +633,20 @@ def generate(scene, district, layers):
         box = geo.box(x, z, x + size, z + size)
         indices = [[tile["ids"][r.row], round(r.width * 100)] for r in district.roads if r.tile == key]
         indices.extend(district.links[key])
-        if not indices and not any(p.intersects(box) for p in layers[:2]):
+        if not indices and not any(p.intersects(box) for p in [*layers[:2], layers[7]]):
             continue
         surfaces = [encode(p.intersection(box), x, z) for p in layers]
         # Keep a tree trunk clear even at the far corner of the grid cell.
         # Mark cells using the same 3 m grid as the game's foliage pass.
-        free = combine(layer.intersection(box.buffer(5)) for layer in layers[:2]).buffer(2.33)
+        free = combine(layer.intersection(box.buffer(5)) for layer in [*layers[:2], layers[7]]).buffer(2.33)
         step = np.arange(-1, ceil(size / 3) + 1) * 3 + 1.5
         busy = geo.intersects_xy(free, x + step[None, :], z + step[:, None])
         changes = np.flatnonzero(np.diff(np.r_[False, busy.ravel(), False]))
         result[key] = dict(ways=indices, surfaces=surfaces, verge=changes.tolist())
+        stamps = [[round((u-x)*100), round((v-z)*100), dx, dz, raised]
+                  for u, v, dx, dz, raised in district.stamps if x <= u < x+size and z <= v < z+size]
+        if stamps:
+            result[key]["cycles"] = stamps
     return result
 
 

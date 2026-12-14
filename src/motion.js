@@ -962,7 +962,13 @@ export function groundY(x, z, height = 0) {
     const level = platformHeight(x, z) ?? streetHeight(x, z);
     if (level !== undefined) return level;
   }
-  const laurier = laurierLevel(x, z, height) ?? kingUniversityLevel(x, z);
+  // The raised cycleway crosses the Athletic Complex and King Street
+  // Residence forecourts. Keep the rider on the higher of the two slabs.
+  const junction = kingUniversityLevel(x, z);
+  const campus = laurierLevel(x, z, height);
+  const laurier = junction === undefined || campus === undefined
+    ? campus ?? junction
+    : Math.max(junction, campus);
   if (laurier !== undefined) return laurier;
   const king = kingGrade(x, z, height);
   if (king !== undefined) return king;

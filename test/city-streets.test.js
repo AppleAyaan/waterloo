@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { cityLayout } from "../src/city-layout.js";
-import { groundY } from "../src/motion.js";
+import { planWalls } from "../src/plan-walk.js";
+import { paving } from "../src/king-university-walls.js";
+import { groundY, Walls } from "../src/motion.js";
 import { cooperative, housingGrade } from "../src/phillip-courts.js";
 import { tileSize, roadWidths } from "../src/city-plan.js";
 import {
@@ -197,4 +199,86 @@ test("Sunview folds smoothly into the Lester bank and follows the collision surf
       assert.equal(groundY(u, z), y);
     }
   }
+});
+
+test("both King cycle tracks clear the shelter, trees, lampposts and adjacent buildings", async () => {
+  const walls = new Walls();
+  for (const [name, mod, plan] of [
+    ["athletic", "athletic-complex", "athletic"],
+    ["ksr", "king-residence"],
+    ["phils", "phils"],
+    ["king232", "king-232"],
+    ["kingUniversity", "king-university"],
+    ["king192", "king-192"],
+  ]) {
+    const building = await import("../src/" + mod + ".js");
+    const { layers } = await import("../src/" + (plan ?? mod) + "-walls.js");
+    planWalls(walls, layers, building[name].point);
+  }
+  const tracks = paving.filter(([y]) => y === 0.136);
+  assert.equal(tracks.length, 2);
+  for (const [level, , , , , ring] of tracks) {
+    for (let v = 15; v <= 231; v += 0.25) {
+      const cuts = [];
+      for (let i = 0; i < ring.length; i++) {
+        const [x, z] = ring[i],
+          [a, b] = ring[(i + 1) % ring.length];
+        if (v >= z !== v >= b) cuts.push(x + ((a - x) * (v - z)) / (b - z));
+      }
+      assert.equal(cuts.length, 2);
+      const x = 1628 + (cuts[0] + cuts[1]) / 2,
+        z = 185 + v,
+        y = groundY(x, z);
+      assert.equal(y, level);
+      assert.ok(!walls.blocked({ x, y, z }, 0.42), [x, z].join());
+    }
+  }
+});
+
+test("King keeps tracks to Uptown and separated lanes on the Columbia approach", () => {
+  for (const [x, z] of [
+    [1541.06, 441.63],
+    [1518.54, 512.08],
+    [1509.57, 540.12],
+    [1355.86, 1042.23],
+    [1335.9, 1158.07],
+  ]) {
+    assert.ok(covered(x, z, 7));
+    assert.ok(!covered(x, z, 0));
+  }
+  for (const [x, z] of [
+    [1437.3, 787.4],
+    [1426.8, 821],
+    [1415.7, 858.9],
+    [1400.3, 910.7],
+    [1389.4, 946.1],
+  ]) {
+    assert.ok(covered(x, z));
+    for (const sign of [-1, 1]) {
+      const a = x + sign * 6.87,
+        b = z + sign * 2.08;
+      assert.ok(
+        [7, 9, 4].some((layer) => covered(a, b, layer)),
+        [a, b].join(),
+      );
+    }
+  }
+  for (const [x, z] of [
+    [1650.64, 106.4],
+    [1672.37, 86.44],
+    [1685.12, 47.12],
+  ]) {
+    assert.ok(covered(x, z));
+    assert.ok(!covered(x, z, 7));
+  }
+  let found = 0;
+  for (const [key, plan] of detail) {
+    for (const [u, v, dx, dz, raised] of plan.cycles ?? []) {
+      const [x, z] = origin(key);
+      assert.ok(covered(x + u / 100, z + v / 100, raised ? 7 : 0));
+      assert.ok(Math.abs(Math.hypot(dx, dz) - 1000) < 1);
+      found++;
+    }
+  }
+  assert.ok(found > 150);
 });

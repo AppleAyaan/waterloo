@@ -51,7 +51,7 @@ import * as T from "three";
 import { collegePanel } from "./college-panel.js";
 import { finishLakeVillage } from "./clv-finish.js";
 import { finishRenison } from "./ren-finish.js";
-import { texture, textures } from "./build";
+import { kingStreetAtlas, texture, textures } from "./build";
 
 import { models, baseOf } from "./model-list.js";
 export { models } from "./model-list.js";
@@ -154,7 +154,7 @@ export async function loadModels(
         if (name.startsWith("Lester ")) lesterPanel(o, name);
         const laurier = isLaurier(code);
         if ((laurier || code === "KingUniversity") && name === code + " • envelope") {
-          o.material.map = texture("art/" + code);
+          o.material.map = code === "KingUniversity" ? kingStreetAtlas() : texture("art/" + code);
           o.material.map.flipY = false;
           if (code !== "LAZ") o.material.alphaTest = 0.38;
         }

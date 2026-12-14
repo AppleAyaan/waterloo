@@ -51,6 +51,9 @@ const finish = [
   [0.033, 3.63, 4.02, 4.71],
   [0.033, 3.86, 2.06, 0.31],
   [0.057, 2.54, 2.69, 2.91],
+  [0.061, 1.39, 1.39, 1.48],
+  [0.068, 2.42, 2.51, 2.87],
+  [0.069, 0.68, 2.04, 0.73],
 ];
 
 export function layStreets(
@@ -111,4 +114,42 @@ export function groundIndices(position, indices) {
   }
   indices.length = cursor;
   return indices;
+}
+
+// Use the same printed bicycle and arrow as the surveyed intersection.
+// Each symbol is a single textured quad following the local road grade.
+export function cyclePrints(stamps, [ox, oz], Sheet, height, material) {
+  const batch = new Sheet();
+  for (const [x, z, dx, dz, raised] of stamps) {
+    const length = Math.hypot(dx, dz);
+    const u = dx / length,
+      v = dz / length;
+    function print(start, end, half, left, top, right, bottom) {
+      const first = batch.position.length / 3;
+      for (const [along, across, s, t] of [
+        [end, -half, left, top],
+        [start, -half, left, bottom],
+        [start, half, right, bottom],
+        [end, half, right, top],
+      ]) {
+        const a = ox + x / 100 + u * along - v * across;
+        const b = oz + z / 100 + v * along + u * across;
+        batch.position.push(a, height(a, b) + (raised ? 0.078 : 0.044), b);
+        batch.uv.push(s / 2048, t / 2048);
+      }
+      batch.index.push(
+        first,
+        first + 1,
+        first + 2,
+        first,
+        first + 2,
+        first + 3,
+      );
+    }
+    print(-0.496, 0.496, 0.557, 1046, 955, 1557, 1340);
+    print(0.842, 2.58, 0.281, 696, 956, 1024, 1836);
+  }
+  const marks = batch.mesh(material);
+  marks.name = "Cycle lane stencils";
+  return marks;
 }
