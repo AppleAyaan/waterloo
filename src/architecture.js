@@ -191,6 +191,9 @@ function landmark(b, p) {
     id === "BR" ||
     id === "QNC" ||
     p.store ||
+    // The Uptown stops and storefronts have their own street signs.
+    z >= 1283 ||
+    id === "LWP" ||
     id === "WP" ||
     id === "SL" ||
     id === "ION" ||

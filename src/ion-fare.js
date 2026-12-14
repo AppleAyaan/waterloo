@@ -1,6 +1,7 @@
 import { smoothstep } from "./ease.js";
 import { delta } from "./motion.js";
 import { point, cos, sin, heightAt } from "./island.js";
+import { uptownReaders } from "./ion-uptown.js";
 import { parkPoint, parkSin, parkCos, parkRise } from "./ion-park.js";
 
 // The two stainless readers face arriving pedestrians. The central
@@ -46,7 +47,7 @@ export const parkReaders = devices(
   parkSin,
   parkCos,
 );
-export const allReaders = [...readers, ...parkReaders];
+export const allReaders = [...readers, ...parkReaders, ...uptownReaders];
 
 export const tapDuration = 0.94,
   contactTime = 0.536;
