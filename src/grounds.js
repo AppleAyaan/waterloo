@@ -1,5 +1,6 @@
 import { collegeCut, collegeGrade, collegeGround } from "./college-grade.js";
 import { servicePath } from "./campus-services-plan.js";
+import { outsideVillage, villageCut, villageGrade, villageGround } from "./village-grade.js";
 import { phillipTrees } from "./phillip-fittings.js";
 import { phillipReplaces } from "./phillip-profile.js";
 import { columbiaWest, columbiaWalks } from "./columbia-west.js";
@@ -314,8 +315,9 @@ function road(ribbons, p, t) {
       continue;
     if (t === "footway" && mx < -16 && mx > -53 && mz > 64 && mz < 74.91)
       continue;
-    let [x, z] = p[i - 1],
-      [u, v] = p[i],
+    const clipped = outsideVillage(p[i - 1], p[i]);
+    if (!clipped) continue;
+    let [[x, z], [u, v]] = clipped,
       dx = u - x,
       dz = v - z,
       len = Math.hypot(dx, dz);
@@ -591,6 +593,7 @@ export function outdoors(data) {
       hallmanCut,
       collegeCut,
       villageBank.cut,
+      villageCut,
       northCut,
       apronCut,
       shore,
@@ -599,6 +602,7 @@ export function outdoors(data) {
     ],
   );
   collegeGround(lawn, tx.grass);
+  villageGround(b, tx);
   eastBank(lawn);
   southGround(lawn, tx);
   nrbGround(b, tx, data);
@@ -629,6 +633,11 @@ export function outdoors(data) {
   northArc(b, data);
   columbiaWest(b);
   for (const p of data.lots) {
+    if (p[0][0] === -530.38 || p[0][0] === -576.91) continue;
+    if ([-273.34, -401.66, -385.46].includes(p[0][0])) {
+      drapeOutside(lawn, p, 0.006, tx.road, villageCut);
+      continue;
+    }
     if (p[0][0] === 359.29 || p[0][0] === 339.45 || p[0][0] === 149.02) continue;
     if (wcriLots(p) || iconLots(p) || residenceLots(p)) continue;
     if (p[0][0] === -47.58 && p[0][1] === 30.63) {
@@ -821,7 +830,7 @@ export function forest(world, data, models) {
         x,
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
-          : (soil ?? collegeGrade(x, z) ?? parkGrade(x, z) ??
+          : (soil ?? villageGrade(x, z) ?? collegeGrade(x, z) ?? parkGrade(x, z) ??
               gradGrade(x, z) ??
               artsGrade(x, z) ??
               environmentGrade(x, z) ??

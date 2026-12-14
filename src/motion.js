@@ -4,6 +4,8 @@ import { millarLevel } from "./cmh-floor.js";
 import { towerLevel } from "./uwp-floor.js";
 import { collegeLevel } from "./college-halls.js";
 import { collegeGrade } from "./college-grade.js";
+import { villageLevel } from "./village-floor.js";
+import { villageGrade } from "./village-grade.js";
 import { echLevel } from "./ech-floor.js";
 import { ec1Level } from "./ec1-floor.js";
 import { societyLevel } from "./society-floor.js";
@@ -800,6 +802,10 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  if (x <= -264 && z <= -142) {
+    const ground = villageLevel(x, z, height) ?? villageGrade(x, z);
+    if (ground !== undefined) return ground;
+  }
   const pas = pasLevel(x, z, height) ?? pasGrade(x, z, height);
   if (pas !== undefined) return pas;
   const eastCampus = ec5Level(x, z, height);

@@ -68,6 +68,10 @@ Start the [west row](docs/views.md#plaza-west-row) at Sweet Dreams across from t
 
 At [160 University Avenue West](docs/views.md#plaza-court), walk past Chungchun’s patio, Campus Pizza and Shinwa. Both Subway doors lead to the same sandwich counter. Continue past Nuri Village, Yummy Chongqing, Home Garden and Akkila into the open court. Turn right inside D Spot for the cake display. Across the court, take the seven steps in Xiang to its upstairs communal table. Follow the rising exterior sidewalk around the corner for Souper, Qing Shu and Kismet.
 
+## The villages
+
+Start at [Village 1 or Ron Eydt Village](docs/villages.md) on the map. At V1, enter beside the front desk and turn right for Mudie’s dining room. At REV, follow the south passage to the glazed creek crossing. Both centres have seats and through routes to the courtyards.
+
 ## Dana Porter Library
 
 Start at Dana Porter Library in the map. Walk up the stairs or follow the switchback ramp onto the patio. Both door lanes open onto floor 2. Find Browsers Café to the right and circulation to the left. Continue past the desk toward the blue chairs and turn left to find two elevators. Press E or tap **Use elevator** to ride to any public floor. The staircases on either side of the core reach floors 1–10. The front stair beside the café connects the three lower public floors.

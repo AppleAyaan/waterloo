@@ -1,6 +1,7 @@
 import { eastCampusTwo } from "./ec2.js";
 import { eastCampusFour } from "./ec4.js";
 import { collegeHalls } from "./college-halls.js";
+import { villages, villageShell } from "./villages.js";
 import { eastCampusHall } from "./ech.js";
 import { eastCampusOne } from "./ec1.js";
 import { campusCourt } from "./campus-court";
@@ -279,6 +280,7 @@ export function architecture(b, data) {
   newResidence(b);
   eloraHouse(b);
   campusCourt(b);
+  villages(b, data);
   data.trees.push(...residenceTrees);
   data.trees.push(
     [704.3, -440.3, 0, 0.332, 2.375],
@@ -289,6 +291,7 @@ export function architecture(b, data) {
     const p = footprint;
     if (!p.length || code === "DC-S" || serviceOutlines[code]) continue;
     if (name === "Conrad Grebel University College") continue;
+    if (villageShell(code, name, p[0])) continue;
     // The two construction footprints include the former bridge envelope.
     if (p[0][0] === 399.47 || p[0][0] === 458.44) continue;
     if (wcriSite(name, p) || iconSite(name, p) || societySite(name, p)) continue;

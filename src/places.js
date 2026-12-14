@@ -1,3 +1,4 @@
+import { revFrame } from "./village-floor.js";
 import { ec4Frame, ec4Levels } from "./ec4-frame.js";
 import { millar, millarDoors, millarFloor } from "./cmh-floor.js";
 import { cgr } from "./college-halls.js";
@@ -113,7 +114,8 @@ export const places = [
   ["DWE", "Douglas Wright Engineering", 192.295, 245.878, -Math.PI / 2, "DWE · Main doors"],
   ["TC", "William M. Tatham Centre", 108.649, 313.435, Math.PI / 2, "TC · Main doors"],
   ["SCH", "South Campus Hall", 183.097, 322.864, 0, "SCH · Main doors"],
-  ["V1", "Village 1", -391, -241.21, 0],
+  ["V1", "Village 1", -446.60, -272.35, -Math.PI / 2, "V1 · West entrance"],
+  ["REV", "Ron Eydt Village", ...revFrame.point(24.97, 3.78), revFrame.angle, "REV · Main entrance"],
   ["EC2", "East Campus 2", 385.6083, -275.34, 2.3501, "EC2 · Columbia entrance"],
   ["EC4", "East Campus 4", ...ec4Frame.point(38.803, 3.168), ec4Frame.angle + Math.PI, "EC4 · Main lobby"],
   ["ECH", "East Campus Hall", ...echPoint(337, 671), echFrame.angle - Math.PI / 2, "East Campus Hall · Fine Arts"],
@@ -156,6 +158,10 @@ export const places = [
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
+byId.V1.walkIn = [-443.48, -272.35];
+byId.V1.walkHeight = 0.774;
+byId.REV.walkIn = revFrame.point(24.97, 1.6);
+byId.REV.walkHeight = 0.399;
 byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
 byId.EC2.walkIn = [383.048, -272.829];
@@ -412,6 +418,8 @@ export function arrival(place, exit = false) {
       SCH: [23.46, -0.165],
       EC2: [12.84, -0.192],
       EC4: [11.98, -0.16],
+      V1: [12.869, -0.126],
+      REV: [9.85, -0.127],
       ECH: [5.71, -0.097],
       GSC: [6.85, -0.098],
       CSB: [14.72, -0.241, 0.623],

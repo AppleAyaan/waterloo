@@ -1,3 +1,5 @@
+import { villageGrade } from "./village-grade.js";
+import { villageTile } from "./village-city.js";
 import * as T from "three";
 import { asset } from "./asset.js";
 import { canvas, textures } from "./build.js";
@@ -361,6 +363,7 @@ function trees(data, origin, seed, limit) {
     if (x > 675 && x < 785 && z >= 212 && z < 294) return;
     if (x >= 785 && x < 916 && z >= 212 && z < 278) return;
     if (parkArea(x, z) || seagramPlanting(x, z)) return;
+    if (villageGrade(x, z) !== undefined) return;
     busy[k] = 1;
     spots.push([x, z, size, wood]);
   };
@@ -423,7 +426,7 @@ function trees(data, origin, seed, limit) {
 }
 
 function build(key, raw, limit, models) {
-  const data = universityTile(key,raw);
+  const data = villageTile(key, universityTile(key,raw));
   const Surface = /^[12]_(0|-1|-2)$/.test(key) ? UniversitySheet : Sheet;
   const origin = key.split("_").map((n) => +n * tileSize);
   const seed = hash(origin[0] * 31 + origin[1]);

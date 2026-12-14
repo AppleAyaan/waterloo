@@ -4,6 +4,7 @@ import { millarLocation } from "./cmh-floor.js";
 import { towerLocation } from "./uwp-floor.js";
 import { installPoster } from "./dc-poster.js";
 import { serviceLocation } from "./campus-services-plan.js";
+import { villageLocation } from "./village-floor.js";
 import { echLocation } from "./ech-floor.js";
 import { playClaw } from "./claw-machine.js";
 import { wcriLocation } from "./wcri-floor.js";
@@ -246,6 +247,7 @@ function planLocation({ x, z, y }) {
     ec2Location(x, z, y) ||
     millarLocation(x, z, y) ||
     towerLocation(x, z, y) ||
+    villageLocation(x, z, y) ||
     echLocation(x, z, y) ||
     ercLocation(x, z, y) ||
     nrbLocation(x, z, y) ||

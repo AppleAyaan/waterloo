@@ -1,3 +1,4 @@
+import { aluminiumEntrance } from "./aluminium-entrance.js";
 import { echDoor } from "./ech-door.js";
 import { ercServiceLeaf } from "./erc.js";
 import { ev1Vestibule } from "./ev1.js";
@@ -42,6 +43,10 @@ export function installDoors(world) {
     const pivot = new T.Group();
     pivot.position.set(d.x, d.y, d.z);
     pivot.rotation.y = d.angle;
+    if (d.kind === "aluminium") {
+      frames.push({ pivot, leaves: aluminiumEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
     if (!d.building || d.building === "MC") {
       frames.push({ pivot, leaves: mathEntrance(pivot, d), d, opening: 0 });
       continue;
