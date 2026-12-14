@@ -3,9 +3,18 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { offlineWorld } from "../scripts/offline-world.mjs";
 import { universityTile } from "../src/university-city.js";
+import {
+  towerFrame,
+  towerLevel,
+  towerLocation,
+  towerDoors,
+} from "../src/uwp-floor.js";
+import { modelClearance } from "./model-clearance.js";
 import { walkBothWays } from "./walk.js";
 
-const { world } = await offlineWorld({ withBuildings: ["UWPCourts"] });
+const { world, doors } = await offlineWorld({
+  withBuildings: ["UWPCourts", "UWPTowers"],
+});
 const { waterloo, woolwich } = await import("../src/south-courts.js");
 
 test("UW Place retains city map data and removes the old streamed blocks", () => {
@@ -53,3 +62,29 @@ for (const [name, frame, route] of gardens)
       route.map(([u, v]) => frame(u, v)),
     );
   });
+
+const clearTowers = modelClearance(world, ["UWPTowers"]);
+const inside = (x, z) => towerLevel(x, z) !== undefined;
+for (const door of towerDoors)
+  test(door.name + " threshold and door clearance", () => {
+    const route = [1.36, -1.36].map((t) => [
+      door.x + t * Math.sin(door.angle),
+      door.z + t * Math.cos(door.angle),
+      door.y,
+    ]);
+    clearTowers(route, inside);
+    walkBothWays(world.walls, route, 0, doors);
+    assert.ok(towerLocation(...route[1]));
+  });
+
+test("Eby through Grand Commons to the Beck drop-off", () => {
+  // prettier-ignore
+  const route = [
+    [-.094,-18],[-.094,1.53],[14,1.55],[16,1.57],[16.02,3.68],
+    [26.28,3.87],[33.58,3.94],[38.34,4.34],[45.87,4.51],
+    [45.8,9.58],[49.16,10.25],[49.24,18.98],[60.15,18.98],
+    [60.13,26.45],[64.23,26.59],[64.23,45],
+  ].map(([u,v])=>[...towerFrame.point(u,v),.055]);
+  clearTowers(route, inside);
+  walkBothWays(world.walls, route, 0, doors);
+});

@@ -53,6 +53,7 @@ export const models = {
   PhillipJunction: [554, 186],
   LesterJunction: [785, 182],
   UniversityPlace: [579, 253],
+  UWPTowers: [625, 352],
   UWPCourts: [682, 422],
   UniversityResidences: [727, 236],
   LesterTowers: [849, 231],

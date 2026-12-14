@@ -59,6 +59,9 @@ export const universityStations = sections.map(([z, ...h]) => ({
       const curb = 615 + 0.019 * z;
       return [curb - [16.1, 10, 5, 2.9, 0][i - 12], h[i]];
     }
+    // Follow the toe of Beck Hall's east plinth. The old diagonal cut
+    // under two corners of the ground-floor lounge.
+    if (z === 355 && u === 670) return [684, 0];
     return [driveway.get(z)?.[i] ?? u, h[i]];
   }),
 }));
