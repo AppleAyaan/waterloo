@@ -16,6 +16,9 @@ const entries=[
 export const lesterLandings = lesterSteps.map(
   ([x, z, a, w, length, y, steps, run]) => ({
     frame: axes(x, z, a),
+    x,
+    z,
+    reach: Math.hypot(w / 2, length),
     apron: axes(x, z, a + Math.PI),
     r: w / 2,
     length,
@@ -46,9 +49,10 @@ export const lesterLobbies = [...entries, ...hickoryRooms].map(
   },
 );
 export function lesterInterior(x, z, level = false) {
-  if (x < 778 || x > 866 || z < -305 || z > 103) return;
-  if (level && (x < 800 || x > 850)) {
+  if (x < 776 || x > 866 || z < -437 || z > 135) return;
+  if (level) {
     for (const p of lesterLandings) {
+      if (Math.abs(p.z - z) > p.reach || Math.abs(p.x - x) > p.reach) continue;
       const [u, v] = p.frame.local(x, z);
       if (v < 0 || v > p.length || Math.abs(u) > p.r) continue;
       if (!p.steps) {
@@ -61,7 +65,7 @@ export function lesterInterior(x, z, level = false) {
       return toe + (p.y - toe) * Math.min(1, (p.length - v) / p.run);
     }
   }
-  if (x < 811 || x > 838) return;
+  if (x < 811 || x > 838 || z < -305 || z > 103) return;
   for (const room of lesterLobbies) {
     const [u, v] = room.frame.local(x, z);
     if (u < 0 || u > room.w || v < -room.d) continue;

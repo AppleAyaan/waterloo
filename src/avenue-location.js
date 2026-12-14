@@ -6,17 +6,19 @@ export function universityLocation(x, z) {
   if (z < -259 && z >= -435 && x >= (z > -281 ? 703 : 715) && x < 749)
     return "143 Columbia Street West";
   if (z < lesterNorth && z >= -561 && x >= 454 && x <= 861) {
-    if (z > -460 && z < -435) {
+    if (z > -460 && z < -435.22) {
       if (Math.abs(x - 592) < 16)
         return "Columbia Street West & Phillip Street";
       if (Math.abs(x - 798) < 12) return "Columbia Street West & Lester Street";
       return "Columbia Street West";
     }
     if (x > 581 && x < 604) return "Phillip Street";
-    if (z > -435) {
+    if (z >= -435.22) {
       if (x >= 749 && x < 766 && z < -408) return "139 Columbia Street West";
       if (x >= 766 && x < 787 && z < -408) return "133 Columbia Street West";
       if (x >= 788 && x < 808) return "Lester Street";
+      if (x >= 808 && x < 853) return "350 Lester Street";
+      if (z > -402.8 && x > 751 && x < 788) return "343 Lester Street";
       if (x >= 604 && x <= 645.5) return "Petro-Canada";
       if (x > 645.5 && x < 678) return "Mr. Mechanic";
     }
@@ -30,12 +32,18 @@ export function universityLocation(x, z) {
       if (x < 505) return "160 Columbia Street West";
     }
   }
-  if (z >= lesterNorth && z < 164.1 && x > 778 && x < 917) {
+  if (z >= lesterNorth && z < 164.1 && x > 751 && x < 917) {
     const u = x - lesterAxis(z);
     if (Math.abs(z + 187.64) < 9.64 && u > -9.91)
       return u < 12.75
         ? "Lester Street & Hickory Street West"
         : "Hickory Street West";
+    if (z < -310 && x > 751 && x < 785 && u <= -18.47) {
+      if (z < -388) return "343 Lester Street";
+      if (z < -371) return "341 Lester Street";
+      if (z < -343) return "333 Lester Street";
+      return z < -327 ? "325B Lester Street" : "325A Lester Street";
+    }
     if (u > -18.47 && u < 18.52) return "Lester Street";
   }
   if (z >= -397.53 && z < 161 && x > 582 && x < 618) {

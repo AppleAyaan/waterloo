@@ -175,8 +175,8 @@ function walls() {
 const names = [
  "321", "308", "295A", "295B", "280", "271", "268", "277",
  "273", "267", "265", "261", "259", "257", "253", "251",
- "245", "343", "341", "333", "325B", "325A", "342", "338",
- "334", "", "326", "322", "318", "264", "262", "260",
+ "245", "", "341", "333", "325B", "325A", "342", "338",
+ "334", "330", "326", "322", "318", "264", "262", "260",
  "350", "114", "", "", "", "", "", "",
  "", "", "", "", "", "", "", "",
 ];
@@ -294,6 +294,48 @@ function poster(g, rect, i) {
   );
 }
 
+// Cells 0–4 are shared by the small transoms, residential sash and
+// carriage doors. A sash is a single sealed sheet in a masonry reveal.
+function residential(g, rect, pane, id) {
+  if (id === 0) {
+    const plates = [
+      ["343 Lester", "#353032", "#eeeae0"],
+      ["325", "#c2a58c", "#4c3d33"],
+      ["333", "#dbd4c4", "#585351"],
+      ["350", "#bfab88", "#534130"],
+    ];
+    for (const [j, [title, base, ink]] of plates.entries()) {
+      rect(0, j * 48, 192, 48, base);
+      g.fillStyle = ink;
+      g.font = j ? "bold 36px Georgia" : "bold 35px Arial";
+      g.fillText(title, 96, j * 48 + 36, 174);
+    }
+  } else if (id < 4) {
+    for (let j = 0; j < 4; j++) {
+      const x = (j % 2) * 96;
+      const y = Math.floor(j / 2) * 96;
+      const tint = id === 3 ? "#38393b" : "#e4e3dc";
+      rect(x, y, 96, 96, "#343435");
+      rect(x + 2, y + 2, 92, 92, tint);
+      const count = id === 1 ? 1 : j === 3 ? 3 : 2;
+      const width = 88 / count;
+      for (let i = 0; i < count; i++) {
+        const left = x + 6 + width * i;
+        pane(left, y + 6, width - 4, 84, j * 3 + i + id);
+        if (j !== 2) rect(left, y + (j === 1 ? 64 : 40), width - 4, 3, tint);
+      }
+    }
+  } else {
+    rect(0, 0, 192, 192, "#612d28");
+    for (let j = 0; j < 5; j++) {
+      rect(4, 4 + 37 * j, 184, 35, "#a24738");
+      rect(4, 6 + 37 * j, 184, 2, "#d77b63");
+      rect(4, 34 + 37 * j, 184, 4, "#823629");
+    }
+    rect(84, 109, 24, 5, "#4f3935");
+  }
+}
+
 function entries() {
   const image = canvas(1536, 2048, (g) => {
     const { rect, pane } = paint(g);
@@ -306,6 +348,32 @@ function entries() {
       rect(0, 0, 192, 192, steel);
       g.textAlign = "center";
       g.fillStyle = "#f1ede0";
+      if (i < 5) {
+        residential(g, rect, pane, i);
+        g.restore();
+        continue;
+      }
+      if (i === 17) {
+        for (const [j, label] of ["HRS", "BK"].entries()) {
+          const y = 96 * j;
+          const tint = j ? "#397886" : "#248660";
+          rect(0, y, 192, 96, "#efece1");
+          rect(7, y + 7, 57, 51, tint);
+          g.fillStyle = "#ffffff";
+          g.font = "bold 27px Arial";
+          g.fillText(label, 35, y + 42, 52);
+          g.fillStyle = "#303d38";
+          g.font = "bold 19px Arial";
+          g.fillText("STUDENT", 127, y + 30, 111);
+          g.fillText("HOUSING", 127, y + 51, 111);
+          rect(0, y + 67, 192, 29, tint);
+          g.fillStyle = "#ffffff";
+          g.font = "bold 15px Arial";
+          g.fillText(j ? "BK RENTS" : "HRS PROPERTY", 96, y + 87, 168);
+        }
+        g.restore();
+        continue;
+      }
       if (i >= 43 || i === 34 || i === 35 || i === 37) {
         poster(g, rect, i);
         g.restore();
@@ -506,7 +574,8 @@ export function lesterPanel(mesh, name) {
     m.color.set(0xffffff);
   } else if (name === "Lester • splitface" || name === "Lester • buff masonry")
     m.map = stone ??= masonry();
-  else if (name === "Lester • lap siding") m.map = siding ??= sheets(true);
+  else if (name === "Lester • lap siding" || name === "Lester • graphite siding")
+    m.map = siding ??= sheets(true);
   else if (name === "Lester • slate shingles" || name === "Lester • roof tiles")
     m.map = shingles ??= sheets(false);
   else if (name === "Lester • blind") {

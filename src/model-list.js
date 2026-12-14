@@ -87,6 +87,7 @@ export const models = {
   LesterEnsuites: [779, -223.5],
   LesterPlatinum: [830.5, -236],
   LesterSage: [832, -136],
+  LesterNorth: [802, -358],
   LindenVillage: [800, 203],
   MarketRow: [531, 47],
   MollyBlooms: [583, 46],
