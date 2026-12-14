@@ -144,7 +144,7 @@ export function validSnapshot(s) {
           s[13] >= 0 &&
           s[13] < 16)) &&
         s[9] >= -20 &&
-        s[9] <= 98)) &&
+        s[9] <= 300)) &&
     typeof s[0] === "string" &&
     /^[A-Za-z0-9_-]{1,20}$/.test(s[0]) &&
     (s.length < 11 || validLook(s[10])) &&

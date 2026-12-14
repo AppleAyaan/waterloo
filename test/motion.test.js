@@ -458,7 +458,7 @@ test("A jetpack climbs while held, steers over low walls, stops at tall ones and
   run(400, { x: 1 });
   assert.ok(p.x > -148 && p.x < -140, `over the low wall, stopped by the tall one at ${p.x}`);
   run(5000, { up: true });
-  assert.ok(p.y <= 90);
+  assert.ok(p.y <= Player.ceiling && p.y > Player.ceiling - 1, `ceiling ${p.y}`);
   p.place(-160, 410, 0);
   p.jet = true;
   run(200, { up: true });

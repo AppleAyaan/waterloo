@@ -228,7 +228,7 @@ export class Player {
     walk: 1.6,
   };
   static flight = 8;
-  static ceiling = 90;
+  static ceiling = 290;
   static bike = {
     ...Player.lime,
     top: 8.2,
