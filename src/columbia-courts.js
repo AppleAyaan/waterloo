@@ -1,3 +1,4 @@
+import { bataviaGrounds, bataviaTrees, bataviaHedges } from "./columbia-batavia.js";
 import { crossingGrounds, crossingTrees, crossingHedges } from "./columbia-crossing.js";
 import { albertGrounds, albertTrees, albertHedges } from "./columbia-albert.js";
 import { hubGrounds, hubTrees, hubHedges } from "./columbia-hub.js";
@@ -19,6 +20,7 @@ export const columbiaTrees = [
   ...hubTrees,
   ...albertTrees,
   ...crossingTrees,
+  ...bataviaTrees,
   ...homeTrees,
   ...officeTrees,
   [630.46, -462.45, 0, 0.304, 2.737],
@@ -36,6 +38,7 @@ export function columbiaShrubs() {
     ...hubHedges,
     ...albertHedges,
     ...crossingHedges,
+    ...bataviaHedges,
     ...homeHedges,
     ...officeHedges,
     [608.05, -466.71, 609.19, -464.24, 4, 0.86],
@@ -219,7 +222,8 @@ export function columbiaCourts(b, p) {
   homeGrounds(b, p);
   hubGrounds(b, p);
   albertGrounds(b, p);
-  crossingGrounds(b,p);
+  crossingGrounds(b, p);
+  bataviaGrounds(b, p);
   northDrive(p);
   garageLot(p);
   for (const [x, z, w, d] of [

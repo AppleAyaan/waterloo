@@ -5,6 +5,14 @@ import { lesterAxis, lesterNorth } from "./lester-grade.js";
 // Keep the retail label on the plaza side of the road. The long bend
 // past Wilmot puts the sidewalk much farther south at the west end.
 export function universityLocation(x, z) {
+  if (x > 853 && x <= 1002 && z >= -435 && z < -393) {
+    if (x > 970) return z < -413 ? "349 Albert Street" : "343 Albert Street";
+    if (x > 947) return crossingLabel(113);
+    if (x > 918) return z < -413 ? "344 Batavia Place" : "340 Batavia Place";
+    if (x > 902) return "Batavia Place";
+    if (x > 884) return crossingLabel(119);
+    if (z < -405) return crossingLabel(x > 869 ? 121 : 123);
+  }
   if (x > 847 && x <= 1001 && z >= -493 && z <= -456) {
     if (x > 952) return crossingLabel(110);
     if (x > 936) return crossingLabel(112);
