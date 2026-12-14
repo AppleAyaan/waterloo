@@ -39,10 +39,10 @@ The table lists mapped records with codes. Earth links show the reference angles
 | CSB | Central Services Building | Pending |  |
 | COM | Commisary | Pending |  |
 | BMH | B.C. Matthews Hall | [Blender](BMH.blend) | [NE](https://earth.google.com/web/@43.47364722,-80.54546965,340a,181d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47364722,-80.54546965,340a,181d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47364722,-80.54546965,340a,181d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47364722,-80.54546965,340a,181d,35y,31h,60t,0r) |
-| ECH | East Campus Hall | Pending |  |
-| EC1 | East Campus 1 | Pending |  |
+| ECH | East Campus Hall | [Blender](ECH.blend) | [Survey and room references](../docs/east-campus-hall.md) |
+| EC1 | East Campus 1 | [Blender](EC1.blend) | [Survey and room references](../docs/east-campus-1.md) |
 | EC3 | East Campus 3 | Pending |  |
-| EC2 | East Campus 2 | Pending |  |
+| EC2 | East Campus 2 | [Blender](EC2.blend) | [Survey and room references](../docs/east-campus-two.md) |
 | EC4 | East Campus 4 | Pending |  |
 | EV2 | Environment 2 | Pending |  |
 | EV1 | Environment 1 | Pending |  |
@@ -56,7 +56,7 @@ The table lists mapped records with codes. Earth links show the reference angles
 | GH | Graduate House | [Blender](GH.blend) | [GSA](https://www.gsauw.ca/gradhouse) · [Patio](https://uwaterloo.ca/graduate-studies-endowment-fund/graduate-house-patio) |
 | DWE | Douglas Wright Engineering Building | [Blender](DWE.blend) | [NE](https://earth.google.com/web/@43.46994525,-80.53954817,340a,236d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.46994525,-80.53954817,340a,236d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.46994525,-80.53954817,340a,236d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.46994525,-80.53954817,340a,236d,35y,31h,60t,0r) |
 | MKV | Mackenzie King Village | Pending |  |
-| ERC | Energy Research Centre | Pending |  |
+| ERC | Energy Research Centre | [Blender](ERC.blend) | [Survey and room references](../docs/energy-research.md) |
 | E6 | Engineering 6 | [Blender](E6.blend) | [NE](https://earth.google.com/web/@43.47298908,-80.53867543,340a,93d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47298908,-80.53867543,340a,93d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47298908,-80.53867543,340a,93d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47298908,-80.53867543,340a,93d,35y,31h,60t,0r) |
 | EV3 | Environment 3 | Pending |  |
 | QNC | Mike & Ophelia Lazaridis Quantum Nano Centre | [Blender](QNC.blend) | [Elevation study](../public/credits.md#qnc-elevation-study) |
