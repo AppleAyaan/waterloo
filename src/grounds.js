@@ -146,6 +146,10 @@ function bankStrip(b,eastern,residential=false) {
   }
 }
 function road(ribbons, p, t) {
+  // Keep both walks to the East Campus 1 plazas. The final sections
+  // are now graded with the door thresholds in ec1-approaches.js.
+  if (t === "footway" && ((p[0][0] === 521.58 && p[0][1] === -376.92) ||
+      (p[0][0] === 528.56 && p[0][1] === -383.81))) p = p.slice(1);
   if (p[0][0] > 755) p = lesterPath(t, p);
   if (p.length < 2) return;
   const w = width(t),

@@ -178,21 +178,15 @@ function flagCloth(g, w, h) {
   university(g, false);
 }
 
-function flags(b) {
+export function campusFlags(b, name, flagpoles) {
   const positions = [],
     uv = [],
     gust = [],
     faces = [];
-  const flagpoles = [
-    [70.395, 11.473, 10.586],
-    [67.644, 11.788, 12.168],
-    [66.689, 14.227, 10.657],
-  ];
   const columns = 16,
     rows = 5;
-  for (const [i, [u, v, height]] of flagpoles.entries()) {
-    const [x, z] = hPoint(u, v),
-      top = southGrade(x, z) + height - 0.23;
+  for (const [i, [x, z, tip]] of flagpoles.entries()) {
+    const top = tip - 0.23;
     const span = i === 1 ? 2.965 : 2.516;
     for (let j = 0; j <= rows; j++)
       for (let k = 0; k <= columns; k++) {
@@ -263,7 +257,7 @@ function flags(b) {
         );
   };
   const cloth = new Mesh(geometry, material);
-  cloth.name = "SCH • flag court";
+  cloth.name = name;
   cloth.userData.range = 171;
   cloth.userData.center = geometry.boundingSphere.center;
   b.group.add(cloth);
@@ -271,5 +265,13 @@ function flags(b) {
 
 export function southGateway(b) {
   gatewayScreens(b);
-  flags(b);
+  const flagpoles = [
+    [70.395, 11.473, 10.586],
+    [67.644, 11.788, 12.168],
+    [66.689, 14.227, 10.657],
+  ];
+  campusFlags(b, "SCH • flag court", flagpoles.map(([u, v, height]) => {
+    const [x, z] = hPoint(u, v);
+    return [x, z, southGrade(x, z) + height];
+  }));
 }

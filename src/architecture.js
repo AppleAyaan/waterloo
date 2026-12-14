@@ -1,3 +1,4 @@
+import { eastCampusOne } from "./ec1.js";
 import { campusCourt } from "./campus-court";
 import { eloraHouse } from "./elora.js";
 import { residenceTrees } from "./residence-planting.js";
@@ -311,6 +312,10 @@ export function architecture(b, data) {
     )
       continue;
     if (code === "B1" || code === "B2" || code === "LIB") continue;
+    if (code === "EC1") {
+      eastCampusOne(b, data);
+      continue;
+    }
     if (code === "PHY") {
       physics(b);
       continue;

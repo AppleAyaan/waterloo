@@ -1,3 +1,4 @@
+import { ec1Cuts } from "./ec1-frame.js";
 import { pacVerges } from "./pac-grounds.js";
 import { nrbCuts } from "./nrb-grade.js";
 import { lesterLobbies } from "./lester-lobbies.js";
@@ -118,6 +119,7 @@ function outside(points, boundaries) {
 // asphalt and the underlying bank at the masonry, preserving each survey
 // triangle's slope right up to the wall. The rear extension makes the
 // pavilion concave, so subtract it separately from the main footprint.
+const ec1Bases = cutPlanes(ec1Cuts);
 const lobbyCuts=cutPlanes(lesterLobbies.map(({footprint})=>footprint));
 const pavilionCuts = cutPlanes([
   [...phoOutline.slice(0, 5), ...phoOutline.slice(7, -1)],
@@ -189,8 +191,11 @@ export function gradeFace(b, p, material, uv, index, terrain = false) {
     p.some(([x]) => x >= 387) && p.some(([x]) => x <= 415) &&
     p.some(([, , z]) => z >= 40) && p.some(([, , z]) => z <= 72);
   const lobby=p.some(([x])=>x>824)&&p.some(([x])=>x<837)&&p.some(([, ,z])=>z>4)&&p.some(([, ,z])=>z<103);
-  if (!crossesLabs && !crossesPavilion && !lobby) return b.face(p, material, uv, index);
-  const cuts = lobby ? lobbyCuts : crossesLabs && crossesPavilion
+  // The eastern corner of EC1 meets parking at almost floor height.
+  const ec1 = p.some(([x]) => x > 476) && p.some(([x]) => x < 560) &&
+    p.some(([, , z]) => z > -417) && p.some(([, , z]) => z < -331);
+  if (!crossesLabs && !crossesPavilion && !lobby && !ec1) return b.face(p, material, uv, index);
+  const cuts = ec1 ? ec1Bases : lobby ? lobbyCuts : crossesLabs && crossesPavilion
     ? [...g2nCuts, ...pavilionCuts]
     : crossesLabs ? g2nCuts : pavilionCuts;
   for (let i = 0; i < index.length; i += 3) {
