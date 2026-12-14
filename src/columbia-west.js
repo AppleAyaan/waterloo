@@ -4,6 +4,7 @@ import { drape } from "./paving.js";
 import { laneArrow } from "./north-gateway.js";
 import { eastGrade } from "./east-grade.js";
 import { columbiaEnd } from "./columbia-ties.js";
+import { phillipStreet } from "./phillip-street.js";
 import { columbiaFurniture } from "./columbia-fixtures.js";
 
 // Disable the superseded linework by way and segment. The park walk to EC1,
@@ -488,7 +489,7 @@ function access(p) {
 export function columbiaWest(b) {
   const p = ringPaving(b, eastGrade);
   roads(b, p);
-  phillipTransition(p);
+  phillipStreet(b, p);
   access(p);
   markings(p);
   crossrides(b, p);
@@ -877,39 +878,4 @@ function crossrides(b, p) {
   bike(595.98, -437.4, -1, 0, false);
   bike(589.95, -468.21, 1, 0, false);
   bike(596.35, -427.11, 1, 0, false);
-}
-
-// Keep the three short approaches connected to the surviving Phillip
-// strips south of the common section. Retire these when Phillip is laid.
-function phillipTransition(p) {
-  p.slab(
-    [
-      [585.74, columbiaEnd],
-      [599.21, columbiaEnd],
-      [597.05, -386.42],
-      [589.05, -386.2],
-    ],
-    t.road,
-    0.013,
-  );
-  p.slab(
-    [
-      [581.02, columbiaEnd],
-      [585.74, columbiaEnd],
-      [586.89, -349.92],
-      [584.45, -349.84],
-    ],
-    t.path,
-    0.0215,
-  );
-  p.slab(
-    [
-      [599.21, columbiaEnd],
-      [603.03, columbiaEnd],
-      [602.87, -386.34],
-      [600.43, -386.26],
-    ],
-    t.path,
-    0.0215,
-  );
 }

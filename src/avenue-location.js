@@ -1,3 +1,4 @@
+import { phillipAt } from "./phillip-profile.js";
 import { lesterAxis, lesterNorth } from "./lester-grade.js";
 // Keep the retail label on the plaza side of the road. The long bend
 // past Wilmot puts the sidewalk much farther south at the west end.
@@ -9,6 +10,10 @@ export function universityLocation(x, z) {
         ? "Lester Street & Hickory Street West"
         : "Hickory Street West";
     if (u > -18.47 && u < 18.52) return "Lester Street";
+  }
+  if (z >= -397.53 && z < 161 && x > 582 && x < 618) {
+    const [trail, , , gutter] = phillipAt(z);
+    if (x >= trail && x <= gutter + 1.03) return "Phillip Street";
   }
   if (x < 465 || x > 913 || z < 161 || z > 325) return;
   const centre =

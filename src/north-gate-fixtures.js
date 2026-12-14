@@ -82,9 +82,8 @@ function direction(g, w, h) {
     g.fillText(lot, w * 0.719, y + h * 0.188);
   }
 }
-export function keepRight(b, x, z, a) {
-  const at = frame(x, z, a),
-    y = northGrade(x, z) ?? 0;
+export function keepRight(b, x, z, a, y = northGrade(x, z) ?? 0) {
+  const at = frame(x, z, a);
   b.box(x, y + 0.97, z, 0.041, 1.94, 0.051, 0x949592, a);
   const [f, g] = at(0, 0.031);
   b.box(f, y + 1.654, g, 0.451, 0.697, 0.016, 0x878c89, a);
@@ -121,7 +120,7 @@ export function keepRight(b, x, z, a) {
     },
     80,
   );
-  post(b, x, z, 0.035, 2.022);
+  post(b, x, z, 0.035, 2.022, y);
 }
 // Exposed aggregate bins have a narrow toe, clipped corners and a
 // recessed planting shelf. Keep clear of both doors of the 30.

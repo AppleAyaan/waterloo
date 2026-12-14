@@ -861,10 +861,8 @@ function centralDrive(p, q, ec) {
     [584.42, -274.386],
     [586.819, -275.082],
     [589.483, -277.482],
-    [592.431, -280.538],
   ];
   const lower = [
-    [592.982, -256.823],
     [590.781, -260.236],
     [588.818, -261.937],
     [586.365, -263.013],
@@ -897,7 +895,7 @@ function centralDrive(p, q, ec) {
   curb(outlets.slice(7), 1);
   curb(east.slice(10, 19), 1);
   curb(east.slice(19), 1);
-  curb(lower.slice(0, 6), 1);
+  curb(lower.slice(0, 5), 1);
   // This crossing is nearly perpendicular to the curve. Its stripes
   // and stop bar follow the actual tangents on the two curb lines.
   zebra(
