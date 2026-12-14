@@ -119,3 +119,18 @@ for (const n of [-1, 1]) {
     ],
   ]);
 }
+for (const [number, end] of [
+  ["2827", -41.534],
+  ["2828", -77.052],
+]) {
+  const start = end - 5.315;
+  galleryRoutes.push([
+    "DC " + number + " from the reading circles to 3820",
+    [
+      [232.53, start - 0.682, 4.23],
+      [235.49, start - 0.682, 4.23],
+      [235.49, end + 0.81, 8.39],
+      [232.53, end + 0.81, 8.39],
+    ],
+  ]);
+}

@@ -196,7 +196,29 @@ function annexLobby(pivot, d) {
   });
 }
 
+function clubDoor(pivot, d) {
+  const b = new Build(Infinity);
+  const navy = 0x111d2a;
+  // The slab and its narrow casing sit flush with the hall wall.
+  for (const side of [-1, 1])
+    b.box(side * 0.4795, 1.065, -0.052, 0.019, 2.13, 0.164, navy);
+  b.box(0, 2.114, -0.052, 0.94, 0.03, 0.164, navy);
+  pivot.add(b.finish());
+  return hingedLeaves(pivot, d, d, (side, w) => {
+    const leaf = new Build(Infinity);
+    leaf.box(w / 2, 1.056, 0, w, 2.088, 0.057, 0x142437, 0, 0, 0, t.painted);
+    for (const sign of [-1, 1]) {
+      leaf.box(w - 0.093, 1.039, sign * 0.037, 0.058, 0.177, 0.021, alloy);
+      leaf.box(w - 0.14, 0.963, sign * 0.071, 0.154, 0.024, 0.034, alloy);
+      leaf.box(w - 0.093, 1.196, sign * 0.041, 0.047, 0.047, 0.027, alloy);
+    }
+    leaf.box(w - 0.093, 1.069, 0.05, 0.04, 0.08, 0.006, 0x202322);
+    return leaf.finish();
+  });
+}
+
 export function galleryDoors(pivot, d) {
+  if (d.kind === "club") return clubDoor(pivot, d);
   if (d.kind === "stair") return stairPair(pivot, d);
   if (d.name === "1830") return annexLobby(pivot, d);
   const north = d.kind === "north",

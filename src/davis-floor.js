@@ -17,7 +17,7 @@ import {
   studyRoomDoor,
 } from "./davis-basement-floor.js";
 import { southWing, southDoors } from "./davis-south.js";
-import { flight, levelAt, stairEdges } from "./levels.js";
+import { flight, stairEdges } from "./levels.js";
 // +Z in the local campus grid is toward the library stacks. The east and
 // west entrances don't directly oppose one another. Keep their own centres.
 const { PI } = Math;
@@ -58,6 +58,20 @@ export const quietRooms = [
   kind: "study",
 }));
 export const dcDoors = [
+  {
+    name: "2531",
+    x: 237.278,
+    z: -50,
+    y: decks[1],
+    angle: -PI / 2,
+    width: 0.978,
+    clear: 0.94,
+    single: true,
+    internal: true,
+    hinge: -1,
+    swing: -1,
+    kind: "club",
+  },
   ...quietRooms,
   ...meetingDoors,
   ...southDoors(decks),
@@ -120,6 +134,7 @@ export function davisLocation(x, z, y = 0) {
   const lower = lowerLabel(x, z, y);
   if (lower) return lower;
   if (y > 0.424) {
+    if (y < 6.35 && inClub(x, z)) return "DC 2531 · Waterloo Blockchain";
     if (openFlights.some((f) => f.sample(x, z, y) !== undefined))
       return "Davis Centre · Gallery stair";
     if (x < 195.16 && z < -143.7)
@@ -160,17 +175,74 @@ export const openFlights = gallery.flatMap(({ x }) =>
     flight([x, decks[1], z + 0.71], [x, decks[2], z + 7.358], 1.218, 24),
   ]),
 );
+// The two upper bridges over the study tables end at stairs 2828 and 2827.
+// Each opening starts at the solid cross-bay and ends at its top tread.
+const studyBays = [
+  [-100.611, -77.052],
+  [-74.36, -41.534],
+];
+const studyX = 235.49;
+for (const [, end] of studyBays)
+  openFlights.push(
+    flight([studyX, decks[1], end - 5.315], [studyX, decks[2], end], 1.218, 24),
+  );
+
+function inClub(x, z) {
+  return x >= 237.248 && x <= 242.49 && z >= -50.644 && z <= -40.188;
+}
+
+// Only the strips of actual slab can support a landing. The area inside
+// the footprint also includes two-storey voids and narrower stair landings.
+function onDeck(x, z, third) {
+  if (x < 195.115)
+    return (
+      (x >= 145.118 && z >= -151.861 && z <= -149.603) ||
+      (!third && x >= 183.1 && z >= -84.444 && z <= -82.064)
+    );
+  if (x > 237.375) return !third && inClub(x, z);
+  if (z < -156.397 || z > -35.927) return false;
+  // The offices over 1302/1304 fill the north wing between the
+  // cross-halls. Only the clock atrium breaks that run of floor.
+  if (x > 202.229 && x < 230.443)
+    return z <= -115.56 || (z >= -106.06 && z <= -101.893);
+  const west = x < 199.085;
+  if (!west && x <= 233.375) return true;
+  if (z >= -104.027) {
+    if (west) return z <= -73.092 || z >= -41.661;
+    return !third || !studyBays.some(([a, b]) => z > a && z < b);
+  }
+  if (z >= -151.861 && z <= -146.963) return true;
+  if (west ? x < 196.264 : x > 236.156) return false;
+  for (const centre of landings) {
+    const start = centre + (third ? 7.358 : -0.71);
+    if (z >= start && z <= start + (third ? 1.49 : 1.42)) return true;
+  }
+  return false;
+}
+
 export function davisSurface(x, z, y = 0) {
   if (onOverpass(x, z, y))
     return 5.53 - 1.3 * Math.min(1, Math.max(0, (x - 161.191) / 17.639));
+  if (z >= -35.927 && z < -35.78 && y > 3) {
+    const link = annex.surface(x, z, y);
+    if (link !== undefined) return link;
+  }
   if (z >= -35.78) return annex.surface(x, z, y);
   if (!inDavis(x, z)) return;
-  return (
-    lectureSurface(x, z) ??
-    rotundaSurface(x, z, y) ??
-    lowerSurface(x, z, y) ??
-    levelAt(x, z, y, decks, openFlights)
-  );
+  const lower =
+    lectureSurface(x, z) ?? rotundaSurface(x, z, y) ?? lowerSurface(x, z, y);
+  if (lower !== undefined) return lower;
+  // A player descending from above can land on a tread. Someone beneath
+  // the same stair must still be able to walk along the floor below it.
+  let floor = decks[0];
+  if (y >= decks[2] - 0.16 && onDeck(x, z, true)) return decks[2];
+  if (y >= decks[1] - 0.16 && onDeck(x, z, false)) floor = decks[1];
+  for (const f of openFlights) {
+    if (f.low > y + 0.15 || f.high <= floor) continue;
+    const h = f.tread(x, z);
+    if (h !== undefined && h <= y + 0.15 && h > floor) floor = h;
+  }
+  return floor;
 }
 export function davisWalls(walls) {
   annex.walls(walls);
@@ -275,7 +347,38 @@ export function davisWalls(walls) {
   upper.add([145.207, -149.596], [195.115, -149.596]);
   upper.add([195.115, -149.596], [195.115, -146.962]);
   upper.add([237.303, -151.861], [237.303, -146.963]);
-  upper.add([237.303, -104.027], [237.303, -35.913]);
+  third.add([237.303, -104.027], [237.303, -35.913]);
+  mezz.add([237.303, -104.027], [237.303, -50.489]);
+  mezz.add([237.303, -49.511], [237.303, -35.913]);
+  mezz.poly([
+    [237.303, -50.644],
+    [242.49, -50.644],
+    [242.49, -40.188],
+    [237.303, -40.188],
+  ]);
+  // Cabinet, high table with stools, workstations and glass end screen.
+  mezz.rect(240.25, -50.35, 2.184, 0.57);
+  mezz.rect(241.034, -47.99, 0.897, 3.119, false);
+  for (const z of [-49.019, -48.051, -47.082])
+    mezz.rect(240.311, z, 0.42, 0.422, false);
+  mezz.rect(237.82, -45.572, 0.718, 6.136, false);
+  for (const z of [-47.619, -45.572, -43.525])
+    mezz.rect(238.51, z, 0.53, 0.544, false);
+  mezz.add([237.436, -48.773], [238.859, -48.773], 0.036);
+  mezz.add([237.879, -49.139], [237.879, -49.139], 0.26);
+  mezz.rect(240.968, -44.065, 0.925, 3.939);
+  mezz.add([239.999, -43.021], [239.999, -43.021], 0.237, false);
+  mezz.add([241.986, -42.168], [241.986, -42.168], 0.237, false);
+  mezz.add([237.45, -40.556], [242.49, -40.556], 0.077);
+  // Retractable banner alongside the sidelight. Leave the door swing free.
+  mezz.add([237.127, -48.81], [236.52, -48.205], 0.047);
+  for (const [a, b] of studyBays) {
+    third.add([233.375, a], [233.375, b], 0.038, false);
+    third.add([233.375, a], [237.375, a], 0.038, false);
+    third.add([233.375, b], [studyX - 0.61, b], 0.038, false);
+    third.add([studyX + 0.61, b], [237.375, b], 0.038, false);
+    mezz.add([studyX - 0.61, b - 2.53], [studyX + 0.61, b - 2.53], 0.051);
+  }
   upper.add([195.142, -35.913], [230.375, -35.913]);
   upper.add([195.142, -41.671], [195.142, -35.913]);
   upper.add([195.142, -41.671], [199.085, -41.671]);

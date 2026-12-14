@@ -55,3 +55,19 @@ test("The office approach 2836A has two opposing doors separate from stair 2811"
   assert.ok(doors.every((d) => d.single && d.hinge === 1 && d.y === 4.23));
   assert.ok(doors[0].x + doors[0].clear < doors[1].x - doors[1].clear);
 });
+test("Waterloo Blockchain door opens and clears the return path into 2820", () => {
+  walkBothWays(
+    world.walls,
+    [
+      [232.7, -50, 4.23],
+      [236.47, -50],
+      [238.698, -50, 4.23],
+      [238.698, -49.73],
+      [239.523, -49.223],
+      [239.523, -46, 4.23],
+      [239.32, -42.06, 4.23],
+    ],
+    4.23,
+    doors,
+  );
+});
