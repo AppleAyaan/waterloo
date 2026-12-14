@@ -1,17 +1,68 @@
-import { texture, textures } from "./build.js";
+import { RepeatWrapping } from "three";
+import { canvas, texture, textures } from "./build.js";
 
-let prints, fronts;
-export function columbiaFinish(mesh, name) {
-  if (name === "Columbia • print") {
-    prints ??= texture("art/Columbia-prints");
-    prints.flipY = false;
-    mesh.material.map = prints;
-    mesh.material.color.setHex(0xffffff);
+// The geometry uses metre-based UVs for shared finishes and a separate
+// atlas for each block's printed panels, windows and fixed doors.
+const finishes = {
+  "honey brick": ["buff", 0.983, 0.994, 0.881, 0.254],
+  "buff brick": ["buff", 1.094, 1.214, 1.292, 0.235],
+  roofing: ["shingle", 0.957, 2.538, 4.34, 0.318],
+  "mansard shake": ["shingle", 0.731, 1.933, 3.211, 0.387],
+  splitface: ["ironspot", 2.336, 2.766, 3.185, 0.195],
+  "cream stucco": ["pebbled", 4.354, 4.197, 3.872, 0.096],
+};
+// Eight lapped boards per metre-scaled texture repeat. The narrow
+// shadow beneath each lip is filtered with the rest of the wall.
+let siding;
+function clapboard() {
+  const profile = canvas(16, 256, (g) => {
+    for (let y = 0; y < 256; y += 32) {
+      const band = g.createLinearGradient(0, y, 0, y + 32);
+      band.addColorStop(0, "#928e85");
+      band.addColorStop(0.071, "#ccccca");
+      band.addColorStop(0.164, "#e7e7e7");
+      band.addColorStop(0.922, "#fbfbfb");
+      band.addColorStop(1, "#ffffff");
+      g.fillStyle = band;
+      g.fillRect(0, y, 16, 32);
+    }
+  });
+  profile.wrapT = RepeatWrapping;
+  profile.wrapS = RepeatWrapping;
+  return profile;
+}
+const atlases = new Map();
+export function columbiaFinish(mesh, name, code) {
+  if (name === "Columbia • clapboard" || name === "Columbia • russet siding") {
+    mesh.material.map = siding ??= clapboard();
+    return;
   }
-  if (name === "Columbia • front" || name === "Columbia • fixed glass") {
-    fronts ??= texture("art/Columbia-fronts");
-    fronts.flipY = false;
-    mesh.material.map = fronts;
+  const prefix = "Columbia • ";
+  const finish = name.startsWith(prefix) && finishes[name.slice(prefix.length)];
+  if (finish) {
+    const [base, r, g, b, strength] = finish;
+    mesh.material = textures[base].clone();
+    mesh.material.color.setRGB(r, g, b);
+    mesh.material.normalScale.setScalar(strength);
+    return;
+  }
+  if (
+    name === "Columbia • print" ||
+    name === "Columbia • front" ||
+    name === "Columbia • fixed glass"
+  ) {
+    const key =
+      code === "ColumbiaStation"
+        ? "prints"
+        : code === "ColumbiaOffices"
+          ? "fronts"
+          : "homes";
+    if (!atlases.has(key)) {
+      const atlas = texture("art/Columbia-" + key);
+      atlas.flipY = false;
+      atlases.set(key, atlas);
+    }
+    mesh.material.map = atlases.get(key);
     mesh.material.color.setHex(0xffffff);
     if (name === "Columbia • fixed glass") mesh.material.envMapIntensity = 0.72;
   }

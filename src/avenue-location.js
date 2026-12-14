@@ -3,14 +3,19 @@ import { lesterAxis, lesterNorth } from "./lester-grade.js";
 // Keep the retail label on the plaza side of the road. The long bend
 // past Wilmot puts the sidewalk much farther south at the west end.
 export function universityLocation(x, z) {
+  if (z < -259 && z >= -435 && x >= (z > -281 ? 703 : 715) && x < 749)
+    return "143 Columbia Street West";
   if (z < lesterNorth && z >= -561 && x >= 454 && x <= 861) {
     if (z > -460 && z < -435) {
-      if (Math.abs(x - 592) < 16) return "Columbia Street West & Phillip Street";
+      if (Math.abs(x - 592) < 16)
+        return "Columbia Street West & Phillip Street";
       if (Math.abs(x - 798) < 12) return "Columbia Street West & Lester Street";
       return "Columbia Street West";
     }
     if (x > 581 && x < 604) return "Phillip Street";
     if (z > -435) {
+      if (x >= 749 && x < 766 && z < -408) return "139 Columbia Street West";
+      if (x >= 766 && x < 787 && z < -408) return "133 Columbia Street West";
       if (x >= 788 && x < 808) return "Lester Street";
       if (x >= 604 && x <= 645.5) return "Petro-Canada";
       if (x > 645.5 && x < 678) return "Mr. Mechanic";
@@ -18,6 +23,8 @@ export function universityLocation(x, z) {
     if (z <= -460) {
       if (x >= 604 && x <= 659)
         return z > -501 ? "Shell" : "368 Phillip Street";
+      if (x > 730 && x < 761 && z > -522) return "134B Columbia Street West";
+      if (x >= 761 && x < 785 && z > -522) return "134A Columbia Street West";
       if (x >= 659 && x <= 730) return "140 Columbia Street West";
       if (x >= 505 && x < 581) return "156 Columbia Street West";
       if (x < 505) return "160 Columbia Street West";
