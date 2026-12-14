@@ -6,7 +6,7 @@ import { trimTile } from "./city-overlap.js";
 // farther south to keep both end crossings in the same viewing radius.
 export const kingUniversity = axes(1628, 185, 0);
 export function kingUniversityLevel(x, z) {
-  if (x < 1499 || x > 1709 || z < 115 || z > 421) return;
+  if (x < 1498 || x > 1710 || z < 111 || z > 423) return;
   const u = x - 1628, v = z - 185;
   for (const row of paving) {
     if (u < row[1] || v < row[2] || u > row[3] || v > row[4]) continue;

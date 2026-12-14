@@ -1,22 +1,19 @@
-import { kingUniversityLevel, kingUniversityTile } from "./king-university.js";
+import { groundIndices, layStreets, streetTile, streetWidths } from "./city-streets.js";
+import { cityLayout } from "./city-layout.js";
+import { kingUniversityLevel } from "./king-university.js";
 import { philsCut } from "./phils.js";
 import { underAird } from "./music-building.js";
 import { athleticCut } from "./athletic-complex.js";
 import { laurierLevel } from "./laurier.js";
-import { trimTile } from "./city-overlap.js";
 import { villageGrade } from "./village-grade.js";
-import { villageTile } from "./village-city.js";
 import { surveyLimit } from "./university-grade.js";
 import * as T from "three";
 import { asset } from "./asset.js";
 import { canvas, textures } from "./build.js";
 import { tileSize, roadWidths } from "./city-plan.js";
 import { lakeGrade } from "./clv-grade.js";
-import { lakeTile, villagePlanting, villageSheet } from "./clv-city.js";
+import { villagePlanting, villageSheet } from "./clv-city.js";
 import { cityExtent } from "./city-extent.js";
-import { westmountTile } from "./westmount-city.js";
-import { universityTile } from "./university-city.js";
-import { townSquareTile } from "./uptown-city.js";
 import { inUptown } from "./uptown-floor.js";
 import { eastGrade } from "./east-grade.js";
 import { columbiaNorth, columbiaEnd } from "./columbia-ties.js";
@@ -24,9 +21,8 @@ import { columbiaStart } from "./columbia-west-grade.js";
 import { drape } from "./paving.js";
 import { offsetLine } from "./ring-paving.js";
 import { seagramPlanting } from "./seagram-east.js";
-import { kingTile } from "./king-city.js";
 import { kingGrade } from "./king-floor.js";
-import { streetHeight, uptownTile } from "./ion-uptown-city.js";
+import { streetHeight } from "./ion-uptown-city.js";
 import { parkTile } from "./park-city.js";
 import { parkArea, parkGrade } from "./park-grade.js";
 import { treeBatches } from "./grounds.js";
@@ -55,7 +51,9 @@ function layer(base, order, colour) {
   const mat = base.clone();
   if (colour !== undefined) mat.color.set(colour);
   mat.polygonOffset = true;
-  mat.polygonOffsetFactor = -order;
+  // A slope bias of several pixels can lift a whole footpath above a
+  // raised crossing at eye level. Physical heights and depth units agree.
+  mat.polygonOffsetFactor = 0;
   mat.polygonOffsetUnits = -order;
   return mat;
 }
@@ -67,7 +65,10 @@ function materials() {
     roughness: 0.18,
     metalness: 0.1,
   });
+  const paint = layer(textures.path, 9);
+  paint.vertexColors = true;
   shared = {
+    paint,
     ground: textures.grass,
     areas: [
       layer(textures.grass, 1, 0xe8ffe0),
@@ -141,7 +142,7 @@ class Sheet {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(this.position, 3));
     g.setAttribute("uv", new T.Float32BufferAttribute(this.uv, 2));
-    g.setIndex(this.index);
+    g.setIndex(groundIndices(g.attributes.position.array, this.index));
     g.computeVertexNormals();
     const m = new T.Mesh(g, material);
     m.receiveShadow = true;
@@ -345,8 +346,11 @@ function chart(data, origin, px) {
 // and out of buildings by a coarse occupancy grid of the tile.
 const cell = 3,
   span = Math.ceil(tileSize / cell) + 2;
-function trees(data, origin, seed, limit) {
+function trees(data, origin, seed, limit, widths, verge = []) {
   const busy = new Uint8Array(span * span);
+  // Include the lanes and walks from adjacent ways that entered this tile.
+  for (let i = 0; i < verge.length; i += 2)
+    busy.fill(1, verge[i], verge[i + 1]);
   const at = (x, z) => {
     const i = Math.floor((x - origin[0]) / cell) + 1,
       j = Math.floor((z - origin[1]) / cell) + 1;
@@ -359,14 +363,14 @@ function trees(data, origin, seed, limit) {
         if (k >= 0) busy[k] = 1;
       }
   };
-  const lines = data.r.map(([cls, ...flat]) => [cls, unpack(flat, origin)]);
-  for (const [cls, line] of lines)
+  const lines = data.r.map(([cls, ...flat], i) => [cls, unpack(flat, origin), widths?.[i] || roadWidths[cls]]);
+  for (const [cls, line, width] of lines)
     for (let i = 0; i < line.length - 1; i++) {
       const [x0, z0] = line[i],
         [x1, z1] = line[i + 1];
       const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 2);
       for (let k = 0; k <= n; k++)
-        mark(x0 + ((x1 - x0) * k) / n, z0 + ((z1 - z0) * k) / n, roadWidths[cls] / 2 + 1.5);
+        mark(x0 + ((x1 - x0) * k) / n, z0 + ((z1 - z0) * k) / n, width / 2 + 1.5);
     }
   for (const [, ...flat] of data.b) {
     const ring = unpack(flat, origin);
@@ -398,7 +402,7 @@ function trees(data, origin, seed, limit) {
     busy[k] = 1;
     spots.push([x, z, size, wood]);
   };
-  for (const [cls, line] of lines) {
+  for (const [cls, line, width] of lines) {
     if (cls < 2 || cls > 5) continue;
     for (let i = 0; i < line.length - 1; i++) {
       const [x0, z0] = line[i],
@@ -406,7 +410,7 @@ function trees(data, origin, seed, limit) {
       const d = Math.hypot(x1 - x0, z1 - z0);
       const nx = (z1 - z0) / d,
         nz = -(x1 - x0) / d;
-      const off = roadWidths[cls] / 2 + 3.4;
+      const off = width / 2 + 3.4;
       for (let t = random() * 6; t < d; t += 9 + random() * 7)
         for (const side of [1, -1]) {
           if (random() < 0.3) continue;
@@ -457,65 +461,8 @@ function trees(data, origin, seed, limit) {
 }
 
 const VillageSheet = villageSheet(Sheet);
-function build(key, raw, limit, models) {
-  let data = universityTile(key, raw);
-  data = westmountTile(key, data);
-  data = lakeTile(key, data);
-  data = villageTile(key, data);
-  // Keep the map outlines, but use the surveyed Laurier buildings in 3D.
-  if (key === "2_0")
-    data = trimTile(key, data, {
-      buildings: [[1124.5, 300.1], [1071.6, 201.6], [1137.2, 219.2], [1095.3, 261.8], [1151.8, 284.2]],
-      // Schlegel includes the parking surface under its painted bays.
-      areas: [[1066.1, 261.2]],
-      // Only replace the six-point switchback. The campus walk starts here too.
-      roads: [[1137.8, 319.8, (row) => row[0] === 7 && row.length === 13]],
-    });
-  if (key === "3_0") {
-    data = trimTile(key, data, {
-      buildings: [[1298, 85], [1515.4, 209.9], [1301.1, 206.5], [1338.7, 247.3], [1289.6, 298.9], [1264.2, 245.7], [1229.5, 286.1], [1249.7, 227.6], [1241.9, 236.1]],
-      // The former lot extended under the new music lobby. Its depth bias
-      // brought asphalt through the terrace on phones. SCM includes the retained bays.
-      areas: [[1277.4, 186.2], [1440.6, 302.1], [1273.3, 266.7]],
-      // The quad supplies its own recessed lawn, rim paths and Dining Hall
-      // approach. The southern campus crossing stays at street level.
-      roads: [
-        [1569.3, 388, (row) => row[0] === 5],
-        [1272.4, 265, (row) => row[0] === 7],
-        [1302.2, 294.7, (row) => row[0] === 7],
-        [1290.1, 256.1, (row) => row[0] === 7],
-      ],
-    });
-    // Alumni Field supplies the route around the new bleachers and scoreboard.
-    // Preserve the western path to its meeting point with the south apron.
-    data.r = data.r.map((r) => {
-      if (r[0] !== 7) return r;
-      if (r[1] === 2203 && r[2] === 3118 && r.length === 25) return r.slice(0, 17);
-      if (r[1] === 3250 && r[2] === 3140 && r.length === 9) return r.slice(0, 5);
-      return r;
-    });
-  }
-  if (key === "3_1")
-    data = trimTile(key, data, {
-      areas: [[1514.9, 400]],
-      buildings: [[1430.1, 407.3], [1317.6, 455.7], [1600.8, 418.7]],
-      // These short walk segments crossed the sunken Bricker floor.
-      roads: [[1389.3, 459.7], [1384.3, 449.2], [1336.5, 449], [1353.3, 449.1]],
-    });
-  if (key === "4_0") {
-    data = trimTile(key, data, { buildings: [[1644.5, 344.2], [1695.1, 294.9], [1664.2, 271.2], [1614, 141.7], [1675, 194.3], [1732.8, 25.4], [1719.6, 51.1]] });
-    // Move only the north edge of the plaza lot to the foot of the modelled
-    // bank. Keeping the old asphalt here would cap the descending shop walk.
-    data.a = data.a.map((row) =>
-      row[0] === 3 && row[1] === 175 && row[2] === 2881 && row.length === 39
-        ? [...row.slice(0, 25), 989, 3154, 507, 3084, ...row.slice(31)]
-        : row,
-    );
-  }
-  data = kingUniversityTile(key, data);
-  data = kingTile(key, data);
-  data = uptownTile(key, data);
-  data = townSquareTile(key, data);
+function build(key, raw, limit, models, streets) {
+  const data = cityLayout(key, raw);
   const Surface = /^-[34]_-[23]$/.test(key)
     ? VillageSheet
     : /^[12]_(0|-1|-2)$/.test(key)
@@ -535,7 +482,14 @@ function build(key, raw, limit, models) {
   const road = new Surface(textures.road.userData.scale),
     path = new Surface(textures.path.userData.scale),
     rail = new Surface(textures.ballast.userData.scale);
-  for (const [cls, ...flat] of data.r) {
+  const widths = streetWidths(data.r, streets);
+  if (streets) {
+    const paint = layStreets(streets, origin, Surface, Surface === Sheet, road, path, mats.paint);
+    if (paint) group.add(paint);
+  }
+  for (let i = 0; i < data.r.length; i++) {
+    if (widths?.[i]) continue;
+    const [cls, ...flat] = data.r[i];
     const line = unpack(flat, origin);
     // The footway follows the Waterloo Spur east of King. Keep the surface
     // heights in the same order as the depth offsets, even at crossings.
@@ -554,7 +508,7 @@ function build(key, raw, limit, models) {
   }
   const { mesh, edges } = blocks(data.b, origin, seed);
   if (mesh) group.add(mesh);
-  const grove = trees(data, origin, seed, models ? limit : 0);
+  const grove = trees(data, origin, seed, models ? limit : 0, widths, streets?.verge);
   const host = { details: [] };
   for (const batch of models ? treeBatches(grove.groups, models) : []) {
     group.add(batch);
@@ -629,21 +583,23 @@ export function city(scene, walls, { mobile = false, trees: models } = {}) {
     const tile = { key, group: null, edges: [], dropped: false };
     tiles.set(key, tile);
     try {
-      const data = await (
-        await fetch(`/city/t/${key}.json?v=${version}`)
-      ).json();
-      if (!tile.dropped) waiting.push([tile, data]);
+      const [data, streets] = await Promise.all([
+        fetch(`/city/t/${key}.json?v=${version}`).then((r) => r.json()),
+        streetTile(key),
+      ]);
+      if (!tile.dropped) waiting.push([tile, data, streets]);
     } catch {
       tiles.delete(key);
     }
   }
-  function settle([tile, raw]) {
+  function settle([tile, raw, streets]) {
     const data = parkTile(tile.key, raw);
     const { group, edges, details } = build(
       tile.key,
       data,
       mobile ? 400 : 1400,
       models,
+      streets,
     );
     tile.group = group;
     tile.details = details;
