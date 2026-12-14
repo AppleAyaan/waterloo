@@ -22,6 +22,8 @@ const plots = new Map([
   [790.6, -59.18], // 267
   [772.15, -43.76], // 265
   [794.85, -6.13], // 261
+  [795.59, 12.68], // 259
+  [793.55, 30.46], // 257
 ]);
 
 export function lesterSite([[x, z]]) {
@@ -32,6 +34,11 @@ export function lesterSite([[x, z]]) {
 // the streamed city tiles. Keep the source keys at their original precision.
 // prettier-ignore
 const overlap = {
+  "1_0": {
+    buildings: [[798.4,36.6],[799.9,65.9],[799.3,117.7]],
+    areas: [[765,68],[769.1,59.7]],
+    roads: [[773.6,61.9]],
+  },
   "1_-1": {
     buildings: [[783,-399.5],[778.7,-384.3]],
   },

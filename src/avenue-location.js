@@ -53,6 +53,16 @@ export function universityLocation(x, z) {
         return z < -13 ? "262 Lester Street" : "260 Lester Street";
       }
     }
+    if (z > 1 && z < 134 && x > 759 && u <= -18.47) {
+      if (z < 16) return "259 Lester Street";
+      if (z < 33) return "257 Lester Street";
+      if (z < 62.5) return "253 Lester Street";
+      return z < 114 ? "251 Lester Street" : "245 Lester Street";
+    }
+    if (z > 1 && z < 127 && u >= 18.52 && x < 860) {
+      if (z < 42) return "256–258 Lester Street";
+      return z < 77 ? "250 Lester Street" : "246 Lester Street";
+    }
     if (u > -18.47 && u < 18.52) return "Lester Street";
   }
   if (z >= -397.53 && z < 161 && x > 582 && x < 618) {
