@@ -382,7 +382,11 @@ export function finishResurrection(mesh, name, tx) {
     return;
   }
   if (name.startsWith("Bough • ")) {
-    if (!sheets.has("bough")) sheets.set("bough", leafSprays());
+    if (!sheets.has("bough")) {
+      const map = leafSprays();
+      map.userData.sharedCampus = true;
+      sheets.set("bough", map);
+    }
     mesh.material.map = sheets.get("bough");
     mesh.material.emissiveMap = mesh.material.map;
     mesh.material.emissive.copy(mesh.material.color).multiplyScalar(0.129);
@@ -413,7 +417,8 @@ export function finishResurrection(mesh, name, tx) {
     "Resurrection • Persian rug": carpet,
   }[name];
   if (!draw) return;
-  if (!sheets.has(name)) {
+  // The campus cache releases private canvases between visits.
+  if (!sheets.get(name)?.image) {
     const map = draw();
     if (draw !== openings) map.wrapS = map.wrapT = RepeatWrapping;
     sheets.set(name, map);

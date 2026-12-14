@@ -27,6 +27,8 @@ export const models = {
   Court: [529, 94],
   PH: [402, 55],
   OldPost: [-620, -18],
+  LionsGate: [-749, 11],
+  LionsCourt: [-748, 158],
   Resurrection: [-574.7, 119.9],
   CGR: [-301, 393],
   FED: [-222, -385],

@@ -107,8 +107,10 @@ export async function loadModels(
       scene.traverse((o) => {
         if (!o.isMesh) return;
         const name = o.material.name;
-        if (code === "OldPost") finishHouses(o, name, textures);
-        if (code === "Resurrection") finishResurrection(o, name, textures);
+        if (code === "OldPost" || code === "LionsGate" || code === "LionsCourt")
+          finishHouses(o, name, textures);
+        if (code === "Resurrection" || name.startsWith("Bough • "))
+          finishResurrection(o, name, textures);
         if (code === "GSC" || code === "CSB" || code === "COM")
           facilitiesFinish(o, name);
         if (code === "Society145" || code.startsWith("ICON-"))

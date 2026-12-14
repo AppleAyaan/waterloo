@@ -1,8 +1,9 @@
+import { lionsX, lionsRows } from "./lions-survey.js";
 import { westmountX, westmountRows } from "./westmount-hill.js";
 import { resurrectionCut } from "./resurrection-survey.js";
 
 // Step the bank around the apartment garden and the houses below it.
-// Returning one outline for all three lawns avoids coincident edges on
+// Returning one outline for these lawns avoids coincident edges on
 // the grass triangulation and keeps their elevations continuous.
 const bands = [
   [-466, 66, -425, 216],
@@ -25,6 +26,10 @@ export function joinWestmount(campus) {
     return row;
   });
   const cut = campus.collegeCut;
+  const w = lionsX[0],
+    e = lionsX.at(-1);
+  const n = lionsRows[0][0],
+    s = lionsRows.at(-1)[0];
   const bank = [];
   for (const [x, n, , s] of bands.slice(1)) {
     if (bank.at(-1)?.[0] === x) bank.pop();
@@ -44,6 +49,10 @@ export function joinWestmount(campus) {
       [-466, 66],
       resurrectionCut[1],
       resurrectionCut[0],
+      [e, n],
+      [w, n],
+      [w, s],
+      [e, s],
       resurrectionCut[3],
       ...bank,
       [-369, 450],

@@ -294,8 +294,75 @@ function longfellow(b) {
   corner(b, -371.64, 481.71, 0.523, "Longfellow Dr");
 }
 
+// On the residential streets the smaller lamps stand on the grass
+// verge. The stop and street signs share the mast on the east corner.
+function residentialLights(world) {
+  for (const [x, z, a] of [
+    [-639.05, 58.92, -1.56],
+    [-695.58, 69.71, 2.85],
+    [-743.35, 58.98, -1.566],
+    [-784.08, 58.83, -1.568],
+    [-820.33, 77.06, 2.94],
+    [-829.52, 119.38, 0.019],
+    [-798.48, 157.49, 3.31],
+    [-810.89, 176.08, 1.81],
+    [-695.21, 103.67, 3.12],
+    [-689.25, 151.29, 3.94],
+    [-712.6, 169.87, 0.241],
+    [-748.64, -33.82, 1.49],
+    [-716.19, -30.18, 1.48],
+  ]) {
+    const b = world.raised(elevation(x, z));
+    const height = 7.21;
+    turn(b, t.pebbled, x, 0, z, [
+      [-0.12, 0.126],
+      [height, 0.083],
+    ]);
+    post(b, x, z, 0.116, height, 0);
+    luminaire(b, x, z, a, 2.739, 6.764);
+    if (x === -695.58) {
+      northStop(b, x, z + 0.104, -0.019, 0);
+      for (const d of [0, PI])
+        blade(b, x + 0.888, 2.89, z, d, "THE LIONS GATE", 1.556, 0.231);
+    }
+  }
+  for (const [x, z, a] of [
+    [-654.5, 58.85, -1.243],
+    [-696.64, 59.62, -1.337],
+  ]) {
+    const b = world.raised(elevation(x, z));
+    b.pole(x, 1.244, z, 0.051, 2.522, metal);
+    post(b, x, z, 0.032, 2.51, 0);
+    b.box(x, 2.106, z, 0.319, 0.502, 0.024, metal, a);
+    const [u, v] = frame(x, z, a)(0, 0.018);
+    b.panel(
+      u,
+      2.106,
+      v,
+      0.312,
+      0.493,
+      a,
+      (g, w, h) => {
+        g.fillStyle = "#f5f4ec";
+        g.fillRect(0, 0, w, h);
+        text(g, w, h, "P", 0.323, 0.427, "#262625");
+        g.strokeStyle = "#b82d26";
+        g.lineWidth = 0.075 * w;
+        g.beginPath();
+        g.arc(w / 2, h * 0.324, 0.382 * w, 0, PI * 2);
+        g.moveTo(w * 0.236, h * 0.149);
+        g.lineTo(w * 0.764, h * 0.499);
+        g.stroke();
+        text(g, w, h, "← →", 0.795, 0.233, "#222826");
+      },
+      96,
+    );
+  }
+}
+
 export function westmountFixtures(b, lights) {
   const replaced = hydro(b, lights);
+  residentialLights(b);
   longfellow(b);
   for (const [s, d, a] of [
     [132.5, 0.61, 1.283],

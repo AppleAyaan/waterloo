@@ -3,6 +3,18 @@ import { trimTile } from "./city-overlap.js";
 // Keep the tile chart and surrounding residential blocks. Old Post Road,
 // the Village walk and the divided street now join the campus paving.
 export function westmountTile(key, data) {
+  if (key === "-3_-1") return trimTile(key, data, { roads: [[-890, -11.6]] });
+  if (key === "-3_0") {
+    return trimTile(key, data, {
+      buildings: [
+        [-839.9, 85.1],
+        [-842.8, 66.8],
+        [-858.9, 30.8],
+        [-859.2, 46.6],
+        [-845.8, 39.2],
+      ],
+    });
+  }
   if (key === "-1_1") {
     // Both southern sidewalks leave the sloped crossing at Z 500.
     // The tile stores local decimetres from (−400, 400).

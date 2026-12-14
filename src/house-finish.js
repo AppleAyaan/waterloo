@@ -2,8 +2,8 @@ import { DoubleSide, RepeatWrapping } from "three";
 import { canvas } from "./build.js";
 import { waterSurface } from "./water-surface.js";
 
-// All openings share a sheet. The source mesh substitutes a rectangle for
-// each cut in the wall, carrying the jambs, sash, glazing or closed leaf.
+// All openings share a sheet. Each face closes its own wall cut,
+// following the arch or rectangular jambs around a glazed or panelled leaf.
 function openings() {
   return canvas(1024, 1024, (g) => {
     function fill(c, x, y, w, h) {
@@ -66,9 +66,39 @@ function openings() {
       fill("#e9e6da", 1, 113, 118, 4);
       fill("#847a70", 1, 117, 118, 2);
     }
-    const modest = ["#d5c9b5", "#cac1b4", "#d1c8bb", "#cfc5b8"];
-    function garage(col, row) {
-      const face = modest[row % modest.length];
+    // The short fanlight spans the side jambs in the same frame.
+    function fanlight() {
+      glass(1, 0, 0, 120, 120);
+      g.strokeStyle = "#e6e1d2";
+      g.lineWidth = 3.42;
+      for (let i = 1; i < 6; i++) {
+        const a = (i * Math.PI) / 6;
+        g.beginPath();
+        g.moveTo(60, 119);
+        g.lineTo(60 + 58 * Math.cos(a), 119 - 113 * Math.sin(a));
+        g.stroke();
+      }
+      for (const r of [14, 56.5]) {
+        g.beginPath();
+        g.ellipse(60, 119, r, 1.98 * r, 0, Math.PI, 2 * Math.PI);
+        g.lineWidth = r > 40 ? 6 : 3.42;
+        g.stroke();
+      }
+      fill("#e6e1d2", 0, 115, 120, 5);
+    }
+    const modest = [
+      "#d5c9b5",
+      "#cac1b4",
+      "#d1c8bb",
+      "#cfc5b8",
+      "#d5c9b5",
+      "#cac1b4",
+      "#454341",
+      "#e5e2d9",
+    ];
+    function garage(col, row, hue) {
+      const face = hue ?? modest[row];
+      const dark = hue || row === 6;
       const n = col === 4 ? 4 : 8;
       fill("#6b6156", 1, 1, 118, 117);
       const w = 110 / n,
@@ -88,8 +118,8 @@ function openings() {
               w - 1.66,
               h - 6.9,
               1.146,
-              "#e6decf",
-              "#94897b",
+              dark ? "#ffffff3d" : "#e6decf",
+              dark ? "#211f1e66" : "#94897b",
               face,
             );
           }
@@ -130,7 +160,10 @@ function openings() {
           }
           for (const v of [18, 91]) fill("#2d2924", 0, v, 16.3, 4.68);
           fill("#292522", 103, 41, 4, 15);
-        } else if (row === 6 && col < 2) entry(col);
+        } else if (row === 7 && col === 6) fanlight();
+        else if (col === 7 && row >= 6)
+          garage(5, 6, row === 6 ? "#389ecc" : "#853d33");
+        else if (row === 6 && col < 2) entry(col);
         else if (col < 4) casement(col, row, row === 6);
         else if (col < 6) garage(col, row);
         else entry(2 + (row % 3));
@@ -201,6 +234,86 @@ function courses() {
   });
 }
 
+// Some facades use a dark ironspot clay, others a taller split-faced
+// block. Keep their mortar beds and the occasional dark stretcher.
+function masonry(stone) {
+  return canvas(384, 384, (g) => {
+    let seed = 63043;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = stone ? "#b1aba7" : "#b9aaa1";
+    g.fillRect(0, 0, 384, 384);
+    const h = stone ? 24 : 12;
+    const palette = stone
+      ? ["#d0c7c0", "#ded7ce", "#d8d5ce", "#fcf4ea", "#e5ddd4"]
+      : ["#e3dedc", "#f5ece6", "#cebeba", "#d2c9c5", "#f2eeeb"];
+    for (let y = 0; y < 384; y += h) {
+      const width = stone ? 48 : 32;
+      const shift = ((y / h) % 2) * width * 0.5;
+      for (let i = 0; i < 384; i += width) {
+        const x = i + shift;
+        const tone =
+          random() < 0.025 ? "#b3a79e" : palette[Math.floor(5 * random())];
+        for (const u of x + width > 384 ? [x, x - 384] : [x]) {
+          g.fillStyle = tone;
+          g.fillRect(u + 0.62, y + 0.71, width - 1.24, h - 1.42);
+          g.fillStyle = "#fff6ea93";
+          g.fillRect(u + 0.67, y + 0.76, width - 1.34, 0.73);
+          g.fillStyle = "#685c523d";
+          g.fillRect(u + 0.64, y + h - 1.45, width - 1.28, 0.87);
+          for (let q = 0; q < 19; q++) {
+            g.fillStyle = q % 2 ? "#504b471e" : "#fefbf93d";
+            g.fillRect(
+              u + 4 + random() * (width - 12),
+              y + random() * (h - 4),
+              5.8,
+              2.7,
+            );
+          }
+        }
+      }
+    }
+  });
+}
+const ironspot = () => masonry(false);
+const ledgestone = () => masonry(true);
+
+function clapboard() {
+  return canvas(256, 256, (g) => {
+    for (let y = 0; y < 256; y += 16) {
+      const tone = g.createLinearGradient(0, y, 0, y + 16);
+      tone.addColorStop(0, "#b8b7b4");
+      tone.addColorStop(0.119, "#e2e1df");
+      tone.addColorStop(0.86, "#faf9f7");
+      tone.addColorStop(1, "#eeeeeb");
+      g.fillStyle = tone;
+      g.fillRect(0, y, 256, 16);
+    }
+  });
+}
+
+function asphaltShingle() {
+  return canvas(384, 384, (g) => {
+    let seed = 2851;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = "#858483";
+    g.fillRect(0, 0, 384, 384);
+    const tones = ["#ece9e6", "#d9d7d6", "#fbf9f6", "#d8d5d2"];
+    for (let row = 0; row < 12; row++) {
+      for (let i = -1; i < 8; i++) {
+        const x = i * 48 + (row % 2) * 24;
+        g.fillStyle = tones[Math.floor(random() * tones.length)];
+        g.fillRect(x + 0.9, row * 32 + 2.3, 46.2, 29.7);
+        g.fillStyle = "#716f6c54";
+        g.fillRect(x + 1, row * 32 + 2.3, 46, 2.5);
+      }
+    }
+    for (let i = 0; i < 6000; i++) {
+      g.fillStyle = i % 2 ? "#ffffff31" : "#56565527";
+      g.fillRect(random() * 384, random() * 384, 1.65, 1.65);
+    }
+  });
+}
+
 function wire() {
   return canvas(128, 128, (g) => {
     g.strokeStyle = "#babbb9";
@@ -238,28 +351,44 @@ export function finishHouses(mesh, name, tx) {
     mesh.material = m;
     return;
   }
-  const draw = {
-    "Westmount • openings": openings,
-    "Old Post • board and batten": boards,
-    "Old Post • board and batten in shade": boards,
-    "Old Post • palings": boards,
-    "Old Post • cedar shake": courses,
-    "Old Post • limestone": paleBrick,
-    "Westmount • wire": wire,
-  }[name];
+  const family = name.split(" • ")[0];
+  const draw =
+    {
+      "Lions siding": clapboard,
+      "Lions shingle": asphaltShingle,
+      "Lions brick": name.endsWith("Ledgestone") ? ledgestone : ironspot,
+    }[family] ??
+    {
+      "Lions • split limestone": ledgestone,
+      "Lions • field stone": ledgestone,
+      "Lions • palings": boards,
+      "Lions • paving brick": paleBrick,
+      "Lions • plinth": courses,
+      "Westmount • openings": openings,
+      "Old Post • board and batten": boards,
+      "Old Post • board and batten in shade": boards,
+      "Old Post • palings": boards,
+      "Old Post • cedar shake": courses,
+      "Old Post • limestone": paleBrick,
+      "Westmount • wire": wire,
+    }[name];
   if (!draw) return;
   if (!maps.has(draw)) {
     const map = draw();
+    // Several neighbourhood meshes can keep using one atlas after
+    // a neighbouring building leaves the streaming cache.
+    map.userData.sharedCampus = true;
     if (draw === openings) map.flipY = false;
     else map.wrapS = map.wrapT = RepeatWrapping;
     maps.set(draw, map);
   }
   mesh.material.map = maps.get(draw);
   if (draw === openings) mesh.material.color.set(0xffffff);
-  if (draw === paleBrick) {
+  if (draw === paleBrick || draw === ironspot || draw === ledgestone) {
     mesh.material.normalMap = tx.buff.normalMap;
     mesh.material.normalScale.setScalar(0.137);
   }
+  if (name === "Lions • palings") mesh.material.side = DoubleSide;
   if (draw === wire) {
     mesh.material.side = DoubleSide;
     mesh.material.alphaTest = 0.32;

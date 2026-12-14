@@ -1,7 +1,7 @@
 # Westmount Road North
 
 The divided approach runs for roughly 1.1 km between the Village and the
-north approach to Erb. It includes Old Post, the college entrance, The
+north approach to [University Avenue West](https://geocoder.ca/?locate=Westmount+RD+N+and+University+AVE+W%2C+Waterloo%2C+ON). It includes Old Post, the college entrance, The
 Lions Gate and the Longfellow crossing. See also [Resurrection College](resurrection.md).
 
 ## Survey and views
@@ -47,7 +47,8 @@ identical. Paving splits at the edges to follow the different survey grids.
 
 - The Village tile joins at (−788, −129.5) southbound and (−812.7, −154.5)
   northbound. The walk picks up at (−808, −158.2). Old Post continues
-  west from (−780.5, −39.9).
+  past (−780.5, −39.9) to the city join at (−890, −11.6). See also
+  [The Lions Gate and Old Post Road](lions-gate.md).
 - The entrance at (−502.87, 13.86) serves both the university colleges
   and the courts to the west. The east approach of path 92 stays at datum
   to X −425. The Lions Gate meets the road at (−473.29, 73.73).
@@ -55,4 +56,4 @@ identical. Paving splits at the edges to follow the different survey grids.
   The east crossing pole stands at (−338.48, 471.21) on a landing
   0.81 m below datum. The walks pick up the southern tile at Z 500.
   The divided segment ends near (−215.64, 701.3) southbound and
-  (−206.84, 693.98) northbound on the approach to Erb.
+  (−206.84, 693.98) northbound on the approach to University Avenue West.
