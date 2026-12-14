@@ -1,3 +1,4 @@
+import { uwpCourtDoors } from "./uwp-court-floor.js";
 import { ec2Doors } from "./ec2-floor.js";
 import { ec4Doors } from "./ec4-frame.js";
 import { millarDoors } from "./cmh-floor.js";
@@ -84,6 +85,7 @@ export const openings = [
   ...ec4Doors,
   ...millarDoors,
   ...towerDoors,
+  ...uwpCourtDoors,
   ...villageDoors,
   ...echDoors,
   ...ercDoors,

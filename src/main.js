@@ -1,3 +1,4 @@
+import { uwpCourtRoom } from "./uwp-court-floor.js";
 import { ec1Location } from "./ec1-floor.js";
 import { ec2Location } from "./ec2-floor.js";
 import { millarLocation } from "./cmh-floor.js";
@@ -247,6 +248,7 @@ function planLocation({ x, z, y }) {
     ec2Location(x, z, y) ||
     millarLocation(x, z, y) ||
     towerLocation(x, z, y) ||
+    uwpCourtRoom(x, z, y) ||
     villageLocation(x, z, y) ||
     echLocation(x, z, y) ||
     ercLocation(x, z, y) ||

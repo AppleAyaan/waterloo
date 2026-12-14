@@ -1,3 +1,5 @@
+import { axes } from "./plan.js";
+import { courtArrivals } from "./uwp-court-floor.js";
 import { towerFrame } from "./uwp-floor.js";
 
 // Measurements along the Eby rail. The taller grasses frame the left
@@ -51,4 +53,29 @@ export function towerFlowers(set, sedge, blooms) {
     ]),
     47,
   );
+}
+
+// Distances from the centre of each entrance to occupied hoop gaps.
+export function courtCycles() {
+  const poses = [];
+  for (const [id, centre, depth, offsets] of [
+    ["WAN", 6.257, 1.106, [-0.637, 0.637]],
+    ["WAS", 7.182, 1.137, [0.637]],
+    ["WON", 6.302, 1.264, [-0.956, -0.319, 0.956]],
+    ["WOS", 5.757, 1.128, [0, 0.637]],
+  ]) {
+    const door = courtArrivals.find((point) => point.id === id);
+    const frame = axes(door.x, door.z, door.angle + Math.PI);
+    for (const offset of offsets) {
+      const i = poses.length;
+      poses.push([
+        ...frame.point(centre + offset, -depth),
+        frame.angle + (i % 2 ? 0.033 : Math.PI - 0.047),
+        0.971,
+        [0x29282d, 0x384e55, 0x74382a, 0x20231e, 0x627786][i % 5],
+        door.walkHeight + 0.012,
+      ]);
+    }
+  }
+  return poses;
 }

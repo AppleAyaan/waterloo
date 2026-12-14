@@ -1,3 +1,4 @@
+import { uwpCourtLevel } from "./uwp-court-floor.js";
 import { ec2Level } from "./ec2-floor.js";
 import { ec4Level } from "./ec4-floor.js";
 import { millarLevel } from "./cmh-floor.js";
@@ -835,6 +836,8 @@ export function groundY(x, z, height = 0) {
   if (cmh !== undefined) return cmh;
   const tower = towerLevel(x, z);
   if (tower !== undefined) return tower;
+  const uwpCourt = uwpCourtLevel(x, z);
+  if (uwpCourt !== undefined) return uwpCourt;
   const ech = echLevel(x, z, height);
   if (ech !== undefined) return ech;
   const erc = ercLevel(x, z, height);

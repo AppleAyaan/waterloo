@@ -16,7 +16,7 @@ import { driveBrush } from "./seagram-west.js";
 import { southPlanting } from "./south-trees.js";
 import { campusLotBays, fieldHouseBays, seagramBays } from "./seagram-parking.js";
 import { bauerBays } from "./bauer-parking.js";
-import { towerShrubs } from "./uwp-planting.js";
+import { courtCycles, towerShrubs } from "./uwp-planting.js";
 import { courtBays, uwpBays } from "./uwp-parking.js";
 import { receivingBays, receivingCycles, southBays } from "./south-parking.js";
 import { northBays } from "./north-bays.js";
@@ -325,6 +325,7 @@ export function dress(world, models) {
   for (const [x, z, dir, size, paint] of laneCycles)
     bikes.push([x, z, dir, size, paint, museumLaneGrade(x, z) + 0.033]);
   bikes.push(...receivingCycles());
+  bikes.push(...courtCycles());
   // Single cycle leaning against the middle hoop in the E3 loading court.
   bikes.push([318.498, 57.191, PI * 0.521, 0.991, 0x262b2d, 1.131]);
   // The small rack between the four spaces beside E7 and the service gate.

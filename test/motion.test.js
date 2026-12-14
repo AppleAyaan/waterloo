@@ -1,3 +1,4 @@
+import { courtArrivals, uwpCourtLevel } from "../src/uwp-court-floor.js";
 import { towerLevel } from "../src/uwp-floor.js";
 import { villageGrade } from "../src/village-grade.js";
 import { groundPlan } from "../src/footprints.js";
@@ -252,6 +253,11 @@ test("all doors, spawns and exits are in the walkable region", () => {
       player.place(x, z, 0);
       player.bounds();
       assert.ok(Math.hypot(player.x - x, player.z - z) < 1e-6, place.id);
+      if (courtArrivals.some(({ id }) => id === place.id)) {
+        assert.ok(Number.isFinite(uwpCourtLevel(x, z)), place.id);
+        assert.equal(uwpCourtLevel(...place.walkIn), place.walkHeight, place.id);
+        continue;
+      }
       if (place.id === "EH" || place.id === "BH") {
         assert.ok(Number.isFinite(towerLevel(x, z)), place.id);
         assert.equal(towerLevel(...place.walkIn), place.walkHeight, place.id);
