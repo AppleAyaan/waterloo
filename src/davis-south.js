@@ -20,7 +20,7 @@ const [l, r, near, far] = serviceLink;
 export const redBents = [-31.403, -14.939];
 // Circular study tables in 2820, split at stair 2828.
 export const galleryTables = [
-  -98.84, -93.988, -88.97, -83.706, -69.066, -64.131, -59.114, -54.179,
+  -98.84, -93.988, -88.97, -84.907, -69.066, -64.131, -59.114, -54.179,
 ];
 export const southPiers = [
   [370, 58],
