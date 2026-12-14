@@ -20,3 +20,13 @@ Commit `src/street-tiles.json` and `public/city/streets/` together. Polygons use
 ## Inspect
 
 Walk all four crossings at King and University, then head south to the median at King Street Residence. Check the street joins at Sunview, Hazel and Albert, the slope north of University on Sunview, the median at Westmount and Columbia and the rail crossing in Uptown. Check at eye height and from a distance. A sloped depth bias on the city paths can obscure paint even when the geometry is lower than the street.
+
+## Generated buildings
+
+Each tile uses one indexed mesh with bay and floor coordinates. The entrance is part of the same wall surface as the masonry and windows. It is a visual entrance on the existing collision outline. Generated buildings have no interiors.
+
+For the mix of siding, brick, mullions and service doors, compare the [Northdale houses](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=43.4770929%2C-80.5279885&heading=342.15&pitch=3&fov=75&pano=c5E0aH5aCXTlJhetvniMuA), [Hazel apartments](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=43.4756875%2C-80.5285112&heading=260.81&pitch=2&fov=75&pano=JHxLOu_zLyfcD5F_23n6Xw), [King storefronts](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=43.4767213%2C-80.5250799&heading=35.52&pitch=4&fov=75&pano=ms-VLrB2YPv0UMRpphqPig) and [taller residences](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=43.4778737%2C-80.5253413&heading=33.77&pitch=17&fov=75&pano=3l7dH-LQw8ot4_KNlXmleQ). The atlas reuses the game's Columbia and Caroline textures and material scans. Run `node scripts/city-facades.mjs` with Chrome and cwebp to build both sizes.
+
+The sparse profiles match OpenStreetMap uses, levels, materials and entrances to footprints. Where a reliable roof section could be fitted, the [CanElevation point clouds](https://canelevation-lidar-point-clouds.s3.ca-central-1.amazonaws.com/pointclouds_nuagespoints/ON/Lake_Erie_2018/1km175380481302018LLAKEERIE.copc.laz) supply ridge and eave heights. Elsewhere the renderer estimates the roof from height and span and chooses a street-facing door. Short inferred walks connect unobstructed entrances to nearby sidewalks.
+
+Run `python3 scripts/city-profiles.py --points <cells> <extract.osm> ...` with the same local extracts and survey cells, then regenerate the street layer. Full coverage of the reference files matters because the profile script replaces the JSON. Check the joins and packed roof coordinates with `node --test test/city-buildings.test.js test/city-streets.test.js`.

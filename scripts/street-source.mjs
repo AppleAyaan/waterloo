@@ -1,6 +1,7 @@
 // Input for city-streets.py. Use the same cuts and the same tile-local
 // line numbers as the playable city. Nothing here changes the map data.
 import { readFileSync } from "node:fs";
+import { cityEntrances } from "../src/city-buildings.js";
 import { cityLayout } from "../src/city-layout.js";
 import { roadWidths, tileSize, wayID } from "../src/city-plan.js";
 import { parkTile } from "../src/park-city.js";
@@ -36,6 +37,8 @@ for (const key of index.tiles) {
   const data = cityLayout(key, parkTile(key, raw));
   tiles[key] = {
     b: data.b,
+    buildings: data.b.map(wayID),
+    entrances: cityEntrances(key, data, [x, z]),
     r: data.r,
     ids: data.r.map(wayID),
     old: raw.b.filter((r) => !data.b.includes(r)),

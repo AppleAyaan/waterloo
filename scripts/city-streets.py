@@ -347,6 +347,8 @@ class District:
         district = self.bed.union(junction)
         geo.prepare(district)
         geo.prepare(junction)
+        self.entrances = [p for tile in scene["tiles"].values() for p in tile["entrances"]
+                          if geo.intersects_xy(region, p[0], p[1])]
         self.links = defaultdict(list)
         footways, drives = [], []
         for key, tile in scene["tiles"].items():
@@ -568,6 +570,37 @@ def cycleways(district, gaps):
     return tracks, edges, green
 
 
+def approaches(district, walks, tracks):
+    # Use only short, clear routes in front of a mapped or inferred door.
+    # Join an existing walk without crossing a driveway, another building,
+    # a cycle track or the reserved area of a hand-built model.
+    index = geo.STRtree(list(parts(walks, "Polygon")))
+    blocked = combine([district.ground, district.drives, district.driveways, district.bed, tracks])
+    geo.prepare(blocked)
+    links = []
+    for x, z, nx, nz in district.entrances:
+        start = geo.Point(x, z)
+        nearest = index.nearest(start)
+        if nearest is None:
+            continue
+        segment = geo.shortest_line(start, index.geometries[nearest])
+        if not .48 < segment.length < 12:
+            continue
+        dx, dz = (np.array(segment.coords[-1]) - [x,z]) / segment.length
+        if dx * nx + dz * nz < .85:
+            continue
+        tip = np.array(segment.coords[-1]) + .22 * np.array([dx,dz])
+        end = np.array([x, z]) + .08 * np.array([nx,nz])
+        aside = .59 * np.array([-nz, nx])
+        side = .59 * np.array([-dz, dx])
+        strip = geo.Polygon([end+aside, end-aside, tip-side, tip+side])
+        if not strip.is_valid or blocked.intersects(strip):
+            continue
+        links.append(geo.Polygon([[x,z]+aside, [x,z]-aside, tip-side, tip+side]))
+    print(len(links), "door approaches")
+    return combine(links).difference(blocked)
+
+
 def surfacing(district):
     bars, gaps, entries = crossings(district)
     yellow, white, dividers = lane_paint(district, gaps)
@@ -603,6 +636,7 @@ def surfacing(district):
     # Keep all cycle paving separate from the sidewalk, including
     # across returns and short cut-throughs at property entrances.
     walks = walks.difference(tracks)
+    walks = walks.union(approaches(district, walks, tracks))
     green = green.difference(white.buffer(.09)).difference(yellow)
     return [clean(p) for p in [bed.union(district.driveways), walks, gutter, curb,
                                white, yellow, dividers, tracks, margin, green]]

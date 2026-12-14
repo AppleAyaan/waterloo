@@ -9,7 +9,8 @@ import { villageGrade } from "./village-grade.js";
 import { surveyLimit } from "./university-grade.js";
 import * as T from "three";
 import { asset } from "./asset.js";
-import { canvas, kingStreetAtlas, textures } from "./build.js";
+import { cityBlocks, cityBuildingMaterial } from "./city-buildings.js";
+import { texture, kingStreetAtlas, textures } from "./build.js";
 import { tileSize, roadWidths } from "./city-plan.js";
 import { lakeGrade } from "./clv-grade.js";
 import { villagePlanting, villageSheet } from "./clv-city.js";
@@ -39,14 +40,6 @@ function tileHeight(x, z) {
 // Low-detail OpenStreetMap blocks, streets and land cover for the city
 // around campus. Tiles load around the player and leave when far away.
 const reach = { load: 560, drop: 760 };
-const wallTones = [
-  0xc9c1b2, 0xb3a690, 0xd2ccc0, 0xa29c92, 0x7a5246, 0x6f5a4d, 0xb0aba0,
-  0x8d959a, 0xbcb097, 0x707b82,
-];
-const tallTones = [0xa3a7a8, 0x8a9296, 0xb7b2a8, 0x7d858a, 0x969083];
-const roofTones = [0x3f4144, 0x4d433d, 0x34393d, 0x5a554e, 0x616365];
-const flatRoof = [0x7d7f81, 0x8a8884, 0x6f7275];
-
 function layer(base, order, colour) {
   const mat = base.clone();
   if (colour !== undefined) mat.color.set(colour);
@@ -80,11 +73,7 @@ function materials() {
     rail: layer(textures.ballast, 6),
     path: layer(textures.path, 7),
     road: layer(textures.road, 8),
-    building: new T.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.92,
-      map: facade(),
-    }),
+    building: cityBuildingMaterial(texture("art/CityFacades")),
   };
   return shared;
 }
@@ -197,117 +186,6 @@ const unpack = (list, [ox, oz]) => {
     out.push([ox + list[i] / 10, oz + list[i + 1] / 10]);
   return out;
 };
-
-// One facade cell is 3.6 m wide and one storey tall. The wall shows the
-// vertex colour; the window is a fixed dark pane.
-const bay = 3.6,
-  storey = 3.1;
-function facade() {
-  const map = canvas(128, 128, (g, w, h) => {
-    g.fillStyle = "#ffffff";
-    g.fillRect(0, 0, w, h);
-    g.fillStyle = "#d8d8d8";
-    g.fillRect(w * 0.26, h * 0.2, w * 0.48, h * 0.5);
-    g.fillStyle = "#3b4651";
-    g.fillRect(w * 0.29, h * 0.23, w * 0.42, h * 0.44);
-    g.fillStyle = "#566370";
-    g.fillRect(w * 0.29, h * 0.23, w * 0.42, h * 0.1);
-  });
-  map.wrapS = map.wrapT = T.RepeatWrapping;
-  return map;
-}
-
-function blocks(list, origin, seed) {
-  const position = [],
-    colour = [],
-    uv = [],
-    edges = [];
-  const c = new T.Color();
-  const corner = (x, y, z, tone, u = 0.03, v = 0.97) => {
-    position.push(x, y, z);
-    c.setHex(tone);
-    colour.push(c.r, c.g, c.b);
-    uv.push(u, v);
-  };
-  // Emit a triangle whose normal points along the given direction.
-  const tri = (a, b, e, tone, dir, uvs) => {
-    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
-    const vx = e[0] - a[0], vy = e[1] - a[1], vz = e[2] - a[2];
-    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    const flip = nx * dir[0] + ny * dir[1] + nz * dir[2] < 0;
-    const order = flip ? [a, e, b] : [a, b, e];
-    const map = uvs && (flip ? [uvs[0], uvs[2], uvs[1]] : uvs);
-    order.forEach((p, i) => corner(...p, tone, ...(map ? map[i] : [])));
-  };
-  list.forEach(([h, ...flat], n) => {
-    const ring = unpack(flat, origin);
-    const r = hash(seed * 7919 + n);
-    const tall = h > 9;
-    const wall = tall
-      ? tallTones[r % tallTones.length]
-      : wallTones[r % wallTones.length];
-    const sides = ring.map((p, i) => [p, ring[(i + 1) % ring.length]]);
-    const lengths = sides.map(([p, q]) => Math.hypot(q[0] - p[0], q[1] - p[1]));
-    const gable =
-      ring.length === 4 && h <= 9.5 && lengths[0] * lengths[1] < 420;
-    const long = gable && lengths[0] >= lengths[1] ? 0 : 1;
-    const rise = gable ? Math.min(3.2, 0.3 * lengths[(long + 1) % 4]) : 0;
-
-    const cx = ring.reduce((a, p) => a + p[0], 0) / ring.length,
-      cz = ring.reduce((a, p) => a + p[1], 0) / ring.length;
-    const eave = tileHeight(cx, cz) + Math.max(2.6, h - rise);
-    const foot = -0.2 + Math.min(0, ...ring.map(([x, z]) => tileHeight(x, z)));
-    const windows = h > 4;
-    sides.forEach(([[x0, z0], [x1, z1]], i) => {
-      const w = lengths[i];
-      const out = [z1 - z0, 0, x0 - x1];
-      const u1 = windows ? Math.max(1, Math.round(w / bay)) : 0.06,
-        v0 = windows ? foot / storey : 0.94,
-        v1 = windows ? eave / storey : 0.96;
-      const A = [x0, foot, z0], B = [x1, foot, z1], C = [x1, eave, z1], D = [x0, eave, z0];
-      tri(A, B, C, wall, out, [[0, v0], [u1, v0], [u1, v1]]);
-      tri(A, C, D, wall, out, [[0, v0], [u1, v1], [0, v1]]);
-      edges.push([x0, z0, x1, z1, 0.04, foot]);
-    });
-    if (gable) {
-      const roof = roofTones[(r >>> 8) % roofTones.length];
-      const at = (i) => ring[(i + 4) % 4];
-      const mid = (i) => [(at(i)[0] + at(i + 1)[0]) / 2, (at(i)[1] + at(i + 1)[1]) / 2];
-      const r0 = mid(long + 3), r1 = mid(long + 1);
-      const R0 = [r0[0], eave + rise, r0[1]], R1 = [r1[0], eave + rise, r1[1]];
-      const P = (i) => [at(i)[0], eave, at(i)[1]];
-      const up = (p) => [p[0] - cx, 3, p[2] - cz];
-      const s0 = [P(long), P(long + 1)], s1 = [P(long + 2), P(long + 3)];
-      tri(s0[0], s0[1], R1, roof, up(mid2(s0)));
-      tri(s0[0], R1, R0, roof, up(mid2(s0)));
-      tri(s1[0], s1[1], R0, roof, up(mid2(s1)));
-      tri(s1[0], R0, R1, roof, up(mid2(s1)));
-      tri(P(long + 1), P(long + 2), R1, wall, [r1[0] - cx, 0, r1[1] - cz]);
-      tri(P(long + 3), P(long), R0, wall, [r0[0] - cx, 0, r0[1] - cz]);
-      return;
-    }
-    const roof = tall || ring.length > 8
-      ? flatRoof[(r >>> 8) % flatRoof.length]
-      : roofTones[(r >>> 8) % roofTones.length];
-    const tris = T.ShapeUtils.triangulateShape(
-      ring.map(([x, z]) => new T.Vector2(x, z)),
-      [],
-    );
-    for (const [p, q, e] of tris)
-      tri(...[ring[p], ring[q], ring[e]].map(([x, z]) => [x, eave, z]), roof, [0, 1, 0]);
-  });
-  if (!position.length) return { mesh: null, edges };
-  const g = new T.BufferGeometry();
-  g.setAttribute("position", new T.Float32BufferAttribute(position, 3));
-  g.setAttribute("color", new T.Float32BufferAttribute(colour, 3));
-  g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-  g.computeVertexNormals();
-  const mesh = new T.Mesh(g, materials().building);
-  mesh.castShadow = mesh.receiveShadow = true;
-  mesh.matrixAutoUpdate = false;
-  return { mesh, edges };
-}
-const mid2 = ([a, b]) => [(a[0] + b[0]) / 2, a[1], (a[2] + b[2]) / 2];
 
 const chartTones = ["#22342d", "#1d3028", "#2a3d33", "#3a4644", "#366778"];
 function chart(data, origin, px) {
@@ -514,7 +392,7 @@ function build(key, raw, limit, models, streets) {
     const m = sheet.mesh(mat);
     if (m) group.add(m);
   }
-  const { mesh, edges } = blocks(data.b, origin, seed);
+  const { mesh, edges } = cityBlocks(key, data, origin, tileHeight, mats.building);
   if (mesh) group.add(mesh);
   const grove = trees(data, origin, seed, models ? limit : 0, widths, streets?.verge);
   const host = { details: [] };
