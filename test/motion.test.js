@@ -265,7 +265,7 @@ test("all doors, spawns and exits are in the walkable region", () => {
         assert.ok(Number.isFinite(platformHeight(x, z) ?? streetHeight(x, z)), place.id);
         continue;
       }
-      if (place.id === "WTS" || place.id === "WPS") {
+      if (["WTS", "WPS", "WPL"].includes(place.id)) {
         assert.ok(Number.isFinite(uptownLevel(x, z)), place.id);
         continue;
       }

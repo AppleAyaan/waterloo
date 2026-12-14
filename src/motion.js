@@ -957,7 +957,7 @@ export function groundY(x, z, height = 0) {
   }
   const king = kingGrade(x, z, height);
   if (king !== undefined) return king;
-  const uptown = uptownLevel(x, z);
+  const uptown = uptownLevel(x, z, height);
   if (uptown !== undefined) return uptown;
   const park = parkLevel(x, z);
   if (park !== undefined) return park;

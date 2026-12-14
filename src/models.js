@@ -934,6 +934,8 @@ export async function loadModels(
           "Skylight frit",
           "Engineering skylight",
           "Wright vision",
+          "Mall • library vision",
+          "Mall • library film",
           "Mall • entry lettering",
           "Mall • falling water",
         ].includes(name);

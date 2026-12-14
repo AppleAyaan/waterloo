@@ -5,8 +5,16 @@ import { inUptown } from "./uptown-floor.js";
 // Keep the OSM plan for the atlas. The buildings, lot outlines and
 // services within this parcel now have their own ground and walls.
 const overlap = {
+  "2_2": {},
+  "3_2": {
+    areas: [
+      [1200.5, 1149.9],
+      [1223.7, 1156.7],
+    ],
+  },
   "2_3": {
     buildings: [
+      [1126.6, 1189.4],
       [1199.3, 1550],
       [1098.8, 1421.6],
       [1149.5, 1553.1],
@@ -29,7 +37,7 @@ const overlap = {
       [1136.2, 1668.8],
     ],
   },
-  "3_3": {},
+  "3_3": { areas: [[1205.9, 1200]] },
   "3_4": {},
 };
 
@@ -39,6 +47,22 @@ export function townSquareTile(key, raw) {
   const [x, z] = key.split("_").map((v) => +v * tileSize);
   const roads = [];
   for (const row of data.r) {
+    // These long ways come from north of Dupont. Their midpoints are
+    // outside the site, so end them at the actual curb returns.
+    if (key === "3_2") {
+      if (row[0] === 3 && row[1] === 21 && row[2] === 3967) {
+        roads.push([3, -67, 3409, ...row.slice(3)]);
+        continue;
+      }
+      if (row[0] === 7 && row[1] === 34 && row[2] === 3771) {
+        roads.push([7, -6, 3405, ...row.slice(5)]);
+        continue;
+      }
+      if (row[0] === 7 && row[1] === 116 && row[2] === 3989) {
+        roads.push([7, 285, 3518, ...row.slice(3)]);
+        continue;
+      }
+    }
     if (row[0] < 3 || row[0] > 7) {
       roads.push(row);
       continue;
