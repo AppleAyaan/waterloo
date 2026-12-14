@@ -1,3 +1,4 @@
+import { dining } from "../src/laurier-dining.js";
 import { alumni } from "../src/alumni-field.js";
 import { bricker } from "../src/bricker-academic.js";
 import { science } from "../src/laurier-science.js";
@@ -396,6 +397,33 @@ test("Phil’s has a continuous basement route below the stepped shop walk", () 
   }
   assert.match(laurierName(...phils.point(-12, 0)), /Dance floor/);
   assert.match(laurierName(...phils.point(23, 7)), /King Street/);
+});
+
+test("Dining Hall connects the quad, north doors, food line and Solarium above the walk", () => {
+  const { x, z } = arrival(byId.WDH);
+  const route = (...points) => points.map(([u, v, y]) => [...dining.point(u, v), y]);
+  const entry = [[x, z], byId.WDH.walkIn];
+  const lobby = [...entry, ...route([0.076, 0.071, 0.154])];
+  const west = [...lobby, ...route([-16.891, 0.071])];
+  const landing = [...west, ...route([-16.891, 6.307, 2.158], [-16.891, 11.634, 4.162])];
+  const study = [...landing, ...route([-20.176, 11.634], [-20.176, 9.57], [-33.124, 9.57, 4.162])];
+  for (const path of [
+    [...entry, ...route([0.076, 13.51], [13.927, 13.51, 0.154])],
+    [...entry, ...route([0.076, 7.099], [-2.183, 7.099, 0.154])],
+    [...lobby, ...route([11.428, 0.071], [11.428, -27.33, 0.107])],
+    [...west, ...route([-19.523, 0.071], [-19.523, -6.877, 0.114])],
+    [...landing, ...route([-14.265, 11.634], [-14.265, 0.071], [11.428, 0.071], [11.428, -19.081, 4.162])],
+    [...study, ...route([-33.124, 13.973, 4.162])],
+    [...study, ...route([-49.51, 9.57, 4.162])],
+    route([-33.124, 3.113], [-33.124, 9.57, 0], [-33.124, 24.446, 0]),
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, path, groundY(...path[0]), doors);
+  }
+  const beneath = dining.point(-33.124, 13.973);
+  assert.doesNotMatch(laurierName(...beneath), /Solarium/);
+  assert.match(laurierName(...beneath, 4.162), /Solarium/);
+  assert.match(laurierName(...dining.point(8.636, 13.51), 0.154), /Flags/);
 });
 
 test("Schlegel connects Peters, Service Laurier and seven classrooms around the sunken atrium", () => {

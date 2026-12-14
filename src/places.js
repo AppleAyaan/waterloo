@@ -1,3 +1,4 @@
+import { dining } from "./laurier-dining.js";
 import { schlegel } from "./schlegel-building.js";
 import { peters } from "./peters-building.js";
 import { king192 } from "./king-192.js";
@@ -213,6 +214,7 @@ export const places = [
   ["K192", "Co-op and Career Centre", ...king192.point(-9.344, -8.061), king192.angle - Math.PI / 2, "192 King Street North · Wilfrid Laurier University"],
   ["WPE", "Frank C. Peters Building", ...peters.point(-38.115, 8.3625), peters.angle - Math.PI / 2, "Wilfrid Laurier University · University Avenue and Albert Street"],
   ["WSB", "Schlegel Building", ...schlegel.point(12.89349, -12.55239), 3 * Math.PI / 4, "Wilfrid Laurier University · Arts Atrium"],
+  ["WDH", "Dining Hall", ...dining.point(0.076, 17.116), 0, "Wilfrid Laurier University · Fresh Food Company"],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
@@ -245,6 +247,9 @@ byId.WLL.walkHeight = 1.6;
 byId.FNCC.aliases = "WLU Laurier Wilfs Wilf's Pub International News Terrace Food Court Students Union Concourse";
 byId.FNCC.walkIn = fncc.point(19.965, -10.825);
 byId.FNCC.walkHeight = 0.094;
+byId.WDH.aliases = "WLU Waterloo Laurier DH Fresh Food Company Solarium Quad Dining Hall FFC";
+byId.WDH.walkIn = dining.point(0.076, 14.318);
+byId.WDH.walkHeight = 0.154;
 byId.WSB.aliases = "WLU Laurier Schlegel Centre SB101 SB102 SB103 SB105 SB106 SB107 SB203 SB204 SB305 Service Laurier Arts Atrium Peters";
 byId.WSB.walkIn = schlegel.point(11.15542, -10.81432);
 byId.WSB.walkHeight = 0.163;
@@ -571,6 +576,7 @@ export function arrival(place, exit = false) {
       KSR: [13.35, -0.128],
       WLL: [6.68, -0.048],
       FNCC: [15.35, -0.126],
+      WDH: [9.316, -0.078],
       WSB: [7.18, -0.11],
       WPE: [12.917, -0.062],
       K192: [10.208, -0.083],

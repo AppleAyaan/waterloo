@@ -473,12 +473,13 @@ function build(key, raw, limit, models) {
     });
   if (key === "3_0") {
     data = trimTile(key, data, {
-      buildings: [[1298, 85], [1515.4, 209.9], [1301.1, 206.5], [1229.5, 286.1]],
+      buildings: [[1298, 85], [1515.4, 209.9], [1301.1, 206.5], [1229.5, 286.1], [1249.7, 227.6], [1241.9, 236.1]],
       // The former lot extended under the new music lobby. Its depth bias
       // brought asphalt through the terrace on phones. SCM includes the retained bays.
       areas: [[1277.4, 186.2], [1440.6, 302.1]],
-      // King Street Residence's former lay-by is now a pedestrian forecourt.
-      roads: [[1569.3, 388, (row) => row[0] === 5]],
+      // Keep the King Street Residence forecourt and the Dining Hall's
+      // walk from the quad clear of the older ribbons under the paving.
+      roads: [[1569.3, 388, (row) => row[0] === 5], [1272.4, 265, (row) => row[0] === 7]],
     });
     // Alumni Field supplies the route around the new bleachers and scoreboard.
     // Preserve the western path to its meeting point with the south apron.

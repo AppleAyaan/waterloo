@@ -1,3 +1,5 @@
+import { dining } from "./laurier-dining.js";
+import { layers as diningWalls } from "./laurier-dining-walls.js";
 import { schlegel, schlegelCut } from "./schlegel-building.js";
 import { layers as schlegelWalls } from "./schlegel-building-walls.js";
 import { peters } from "./peters-building.js";
@@ -715,6 +717,7 @@ export function outdoors(data) {
   planWalls(b.walls, ksrWalls, ksr.point);
   planWalls(b.walls, wllWalls, wll.point);
   planWalls(b.walls, fnccWalls, fncc.point);
+  planWalls(b.walls, diningWalls, dining.point);
   planWalls(b.walls, schlegelWalls, schlegel.point);
   planWalls(b.walls, petersWalls, peters.point);
   planWalls(b.walls, king192Walls, king192.point);
