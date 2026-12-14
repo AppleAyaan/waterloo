@@ -1,3 +1,4 @@
+import { icefieldDoors } from "./cif-doors.js";
 import { echDoor } from "./ech-door.js";
 import { ercServiceLeaf } from "./erc.js";
 import { ev1Vestibule } from "./ev1.js";
@@ -44,6 +45,10 @@ export function installDoors(world) {
     pivot.rotation.y = d.angle;
     if (!d.building || d.building === "MC") {
       frames.push({ pivot, leaves: mathEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "CIF") {
+      frames.push({ pivot, leaves: icefieldDoors(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "ECH") {

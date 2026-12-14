@@ -1,3 +1,4 @@
+import { cifLocation, cifCeiling, cifCameraFloor, inCif } from "./cif-floor.js";
 import { ec1Location } from "./ec1-floor.js";
 import { ec2Location } from "./ec2-floor.js";
 import { millarLocation } from "./cmh-floor.js";
@@ -1214,6 +1215,7 @@ function view(dt, now) {
         retailRoom(p.x, p.z, p.y) ||
         libraryLocation(p.x, p.z, p.y) ||
         pacLocation(p.x, p.z, p.y) ||
+        inCif(p.x, p.z) ||
         studentLocation(p.x, p.z, p.y) ||
         upperLabel(p.x, p.z, p.y) ||
         inMath(p.x, p.z) ||
@@ -1311,7 +1313,9 @@ function view(dt, now) {
     const stands = arenaHeight(cam.x, cam.z, p.y);
     if (stands > courtLevel + 0.03 && p.y >= courtLevel - 0.21)
       cam.y = Math.max(cam.y, stands + 1.198);
-    const roof = pacCeiling(cam.x, cam.z, p.y);
+    const field = cifCameraFloor(cam, p);
+    if (field !== undefined) cam.y = Math.max(cam.y, field);
+    const roof = pacCeiling(cam.x, cam.z, p.y) ?? cifCeiling(cam.x, cam.z);
     if (roof !== undefined)
       camera.position.y = Math.min(camera.position.y, roof);
     const clearance = earthHeadroom(p.x, p.z, p.y);
@@ -1505,6 +1509,7 @@ function hud() {
     (movingLift() && "Elevator to " + movingLift().destination) ||
     libraryLocation(p.x, p.z, p.y) ||
     pacLocation(p.x, p.z, p.y) ||
+    cifLocation(p.x, p.z) ||
     studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||
     physicsLocation(p.x, p.z, p.y) ||

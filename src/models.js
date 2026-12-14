@@ -1,3 +1,4 @@
+import { finishCif } from "./cif-finish.js";
 import { facilitiesFinish } from "./facilities-finish.js";
 import { iconMaterial } from "./icon-material.js";
 import { wcriMaterial } from "./wcri-material.js";
@@ -872,6 +873,7 @@ export async function loadModels(
           code === "PhillipJunction" || code === "LesterJunction";
         if (southRoad) finishSouthRing(o, name, textures);
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
+        if (name.startsWith("CIF • ")) finishCif(o, name, textures);
         if (
           code === "Plaza" ||
           code === "MarketRow" ||

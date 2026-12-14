@@ -1,3 +1,4 @@
+import { icefield } from "./cif.js";
 import { eastCampusTwo } from "./ec2.js";
 import { eastCampusFour } from "./ec4.js";
 import { collegeHalls } from "./college-halls.js";
@@ -288,6 +289,11 @@ export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S" || serviceOutlines[code]) continue;
+    if (code === "CIF") {
+      icefield(b);
+      continue;
+    }
+    if (name === "Feridun Hamdullahpur Field House" || p[0][0] === -230.36) continue;
     if (name === "Conrad Grebel University College") continue;
     // The two construction footprints include the former bridge envelope.
     if (p[0][0] === 399.47 || p[0][0] === 458.44) continue;

@@ -2,6 +2,16 @@ import { scienceDatum } from "./science-levels.js";
 import { engineeringDatum } from "./east-grade.js";
 // Bounds and voxel counts are in XYZ order. The sampling order is x first.
 export const volumes = {
+  cif: {
+    lo: [-175.1, 2.35, -661.2],
+    hi: [-34.6, 17.51, -546.8],
+    size: [220, 25, 179],
+  },
+  cifturf: {
+    lo: [-288, 3.43, -651.1],
+    hi: [-168.9, 21.95, -581.4],
+    size: [148, 25, 87],
+  },
   erc: {
     lo: [78.47, -0.41, -295.12],
     hi: [124.92, 15.96, -256.62],

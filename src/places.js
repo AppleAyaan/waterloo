@@ -1,3 +1,4 @@
+import { entrance as cifEntrance } from "./cif-floor.js";
 import { ec4Frame, ec4Levels } from "./ec4-frame.js";
 import { millar, millarDoors, millarFloor } from "./cmh-floor.js";
 import { cgr } from "./college-halls.js";
@@ -122,7 +123,7 @@ export const places = [
   ["GH", "Graduate House", 152.4394, 234.3315, -1.40464, "Graduate House · Rear entrance"],
   ["AL", "Arts Lecture Hall", 51.937, 273.187, Math.PI, "AL · Main doors"],
   ["HH", "Hagey Hall", 13.56, 429.529, 0, "HH · Humanities Theatre"],
-  ["CIF", "Columbia Icefield", -95, -546.38, 0],
+  ["CIF", "Columbia Icefield", ...cifEntrance, "CIF · Main concourse"],
   ["EC5", "East Campus 5", 451.8819, -310.5088, -0.8422, "EC5 · Terminal entrance"],
   [
     "FED",
@@ -156,6 +157,8 @@ export const places = [
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
+byId.CIF.walkIn = [-89.45, -599.055];
+byId.CIF.walkHeight = 4.8;
 byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
 byId.EC2.walkIn = [383.048, -272.829];
@@ -380,6 +383,7 @@ export function arrival(place, exit = false) {
       HP: [12.37, -0.106, 1.317],
       C2: [5.647, 0.14, Math.PI],
       FED: [21.089, -0.129],
+      CIF: [11.233, -0.088],
       AHS: [19.1, -0.192],
       BMH: [20.2, -0.121],
       LHI: [6.65, -0.14],

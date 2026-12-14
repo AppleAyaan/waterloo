@@ -1,3 +1,4 @@
+import { cifSeatNear } from "./cif-floor.js";
 import { ec2SeatNear } from "./ec2-floor.js";
 import { ec4SeatNear } from "./ec4-floor.js";
 import { echSeatNear } from "./ech-floor.js";
@@ -57,6 +58,7 @@ export function seatNear(p) {
     pavilionSeatNear(p.x, p.z, p.y) ??
     gardenSeatNear(p.x, p.z, p.y) ??
     arenaSeatNear(p.x, p.z, p.y) ??
+    cifSeatNear(p.x, p.z, p.y) ??
     poolSeatNear(p.x, p.z, p.y) ??
     scienceSeatNear(p.x, p.z, p.y) ??
     healthSeatNear(p.x, p.z, p.y) ??
