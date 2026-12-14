@@ -5,6 +5,7 @@ import { parkStops } from "./map-view.js";
 import { openAtlas, atlasLabels } from "./large-map.js";
 import { lotB } from "./lot-b.js";
 import { point, length as islandLength } from "./island.js";
+import { square, willis } from "./ion-uptown.js";
 import { parkPoint, parkLength } from "./ion-park.js";
 import { mobileGraphics } from "./render-budget.js";
 import { outlets } from "./directory";
@@ -63,15 +64,29 @@ export function maps(
     line(p, width(t) > 4 ? "#65716d" : "#3f4d49", width(t) * 0.81),
   );
   line(lotB, "#53605d");
-  // Reuse the exact two splines that guide the bogies, including both
-  // fitted station approaches. No second railway on the minimap.
+  // Share the running lines with the bogies. The street tracks extend
+  // beyond the campus and park canvases, so cache them in map coordinates.
+  const streetRails = new Path2D();
+  const platforms = new Path2D();
+  for (const site of [willis, square]) {
+    platforms.moveTo(...site.point(0));
+    platforms.lineTo(...site.point(site.length));
+  }
   for (const rail of tracks) {
     const path = [];
-    for (let s = 0; s < rail.length; s += 5) {
+    for (let s = 0; s < rail.junction; s += 5) {
       const { x, z } = rail.sample(s);
       path.push([x, z]);
     }
     line(path, "#75c6df", 2);
+    const start = rail.sample(rail.junction);
+    streetRails.moveTo(start.x, start.z);
+    for (let s = rail.junction + 3; s < rail.length; s += 3) {
+      const { x, z } = rail.sample(s);
+      streetRails.lineTo(x, z);
+    }
+    const end = rail.sample(rail.length);
+    streetRails.lineTo(end.x, end.z);
   }
   line([point(0), point(islandLength)], "#f8d671", 4.45);
   line([parkPoint(0), parkPoint(parkLength)], "#f8d671", 4.45);
@@ -97,6 +112,12 @@ export function maps(
           g.drawImage(tile.chart, ...tile.origin, tileSize, tileSize);
     g.drawImage(cache, -900, -900, 1800, 1800);
     drawPark(g);
+    g.strokeStyle = "#75c6df";
+    g.lineWidth = 2;
+    g.stroke(streetRails);
+    g.strokeStyle = "#f8d671";
+    g.lineWidth = 4.1;
+    g.stroke(platforms);
     if (atlas) {
       atlasLabels(
         g,

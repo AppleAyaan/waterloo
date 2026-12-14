@@ -449,7 +449,7 @@ export function commuters({
         }
       }
       if (dwell === null) continue;
-      const key = trip.cycle * 4 + trips.indexOf(trip);
+      const key = trip.cycle * trips.length + trips.indexOf(trip);
       if (side.key !== key) {
         side.key = key;
         side.alighted = 0;

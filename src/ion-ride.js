@@ -1,5 +1,6 @@
 import { Vector3 } from "three";
 import { boardingCentre, deck, location, point } from "./island.js";
+import { square, willis, uptownPlatform } from "./ion-uptown.js";
 import { parkCentre, parkDeck, parkLocation, parkPoint } from "./ion-park.js";
 import {
   clampIon,
@@ -12,6 +13,8 @@ import {
 import { delta, Player } from "./motion.js";
 
 const stops = {
+  willis,
+  square,
   uw: {
     name: "University of Waterloo",
     centre: boardingCentre,
@@ -47,10 +50,18 @@ function platform(p, reach = 2.3) {
   let stop;
   if (p.x > 307 && p.x < 327 && p.z > -160 && p.z < -79) stop = "uw";
   else if (p.x > 568 && p.x < 609 && p.z > 522 && p.z < 599) stop = "park";
-  else return;
-  const [s, r] = (stop === "uw" ? location : parkLocation)(p.x, p.z);
-  if (s < 0 || s > 79.06 || Math.abs(r) > reach) return;
-  return { stop, r, z: s - stops[stop].centre, direction: r < 0 ? 1 : -1 };
+  else {
+    const site = uptownPlatform(p.x, p.z);
+    if (!site) return;
+    stop = site === square ? "square" : "willis";
+  }
+  const site = stops[stop];
+  const [s, r] = site.location(p.x, p.z);
+  if (s < 0 || s > (site.length ?? 79.06)) return;
+  const direction = site.direction ?? (r < 0 ? 1 : -1);
+  if (-direction * r > reach || 2.3 + direction * r > (site.width ?? 4.6))
+    return;
+  return { stop, r, z: s - site.centre, direction };
 }
 
 function section(z) {
@@ -208,7 +219,7 @@ function leave(p) {
 // the threshold the rider was on, not the new position of the train.
 function land(p, r, stopped = false) {
   const site = stops[r.platform];
-  const dir = r.trip.direction;
+  const dir = site.direction ?? r.trip.direction;
   const [x, z] = site.point(
     site.centre + r.z,
     (stopped ? -edge : dir * r.x - trackOffset) * dir,
@@ -390,14 +401,15 @@ export function passengerActions(trips) {
   function cross(p, fromX, fromZ, notify) {
     if (p.ion || p.indoor || p.board || p.car || p.seated || p.tap) return;
     const at = platform(p, 2.42);
-    if (!at || Math.abs(at.r) < edge) return;
+    if (!at || -at.direction * at.r < edge) return;
     const site = stops[at.stop];
     const [, before] = site.location(fromX, fromZ);
     const outward = -at.direction * (at.r - before);
     if (outward <= 0 || Math.abs(before) > 2.3) return;
     // Keep the crossings and both ramps independent of the level edge.
     const along = at.z + site.centre;
-    if (along < 6.52 || along > 70.42) return;
+    if (along < 6.52 || along > (site.length ? site.length - 6.52 : 70.42))
+      return;
     if (
       !p.down &&
       !p.action &&
@@ -414,7 +426,9 @@ export function passengerActions(trips) {
       );
       if (trip) {
         board(p, trip, at);
-        if (trip.direction < 0 === (at.stop === "uw"))
+        if (at.stop === "willis")
+          notify?.("Stay aboard to return via Waterloo Public Square");
+        else if (trip.direction < 0 && at.stop === "uw")
           notify?.("This train returns on the opposite track");
         return;
       }
@@ -431,13 +445,14 @@ export function passengerActions(trips) {
   function label(p) {
     if (p.ion) {
       const { trip: t } = p.ion;
-      if (t.stop)
-        return t.warning ? "Doors closing" : stops[t.stop].name;
+      if (t.stop) return t.warning ? "Doors closing" : stops[t.stop].name;
       if (t.direction > 0) {
         if (t.phase < 0) return "Next stop University of Waterloo";
         if (t.phase < t.parkTime) return "Next stop Laurier–Waterloo Park";
-        return "Returning to Waterloo Park";
+        if (t.phase < t.uptownTime) return "Next stop Willis Way";
+        return "Returning via Waterloo Public Square";
       }
+      if (t.phase > t.uptownTime) return "Next stop Waterloo Public Square";
       if (t.phase > t.parkTime) return "Next stop Laurier–Waterloo Park";
       if (t.phase > 0) return "Next stop University of Waterloo";
       return "Returning to campus";
@@ -450,8 +465,7 @@ export function passengerActions(trips) {
     for (const t of trips) {
       if (t.direction !== at.direction) continue;
       if (t.stop === at.stop) {
-        if (t.accepting)
-          return "Board now to " + t.destination;
+        if (t.accepting) return "Board now to " + t.destination;
         if (t.seconds < 5) return "Doors closing";
         return "Train to " + t.destination + " arriving";
       }
