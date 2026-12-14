@@ -1,3 +1,5 @@
+import { theatre } from "./theatre-auditorium.js";
+import { layers as theatreWalls } from "./theatre-auditorium-walls.js";
 import { mortys } from "./mortys-pub.js";
 import { layers as mortysWalls } from "./mortys-pub-walls.js";
 import { quad, quadCut } from "./laurier-quad.js";
@@ -722,6 +724,7 @@ export function outdoors(data) {
   planWalls(b.walls, ksrWalls, ksr.point);
   planWalls(b.walls, wllWalls, wll.point);
   planWalls(b.walls, fnccWalls, fncc.point);
+  planWalls(b.walls, theatreWalls, theatre.point);
   planWalls(b.walls, mortysWalls, mortys.point);
   planWalls(b.walls, quadWalls, quad.point);
   planWalls(b.walls, diningWalls, dining.point);

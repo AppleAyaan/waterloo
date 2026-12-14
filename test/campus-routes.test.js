@@ -1,3 +1,4 @@
+import { theatre } from "../src/theatre-auditorium.js";
 import { mortys } from "../src/mortys-pub.js";
 import { quad } from "../src/laurier-quad.js";
 import { dining } from "../src/laurier-dining.js";
@@ -738,4 +739,25 @@ test("Morty’s patio gate, dining aisle, raised bar and north doors connect in 
   }
   assert.match(laurierName(...mortys.point(-17, -1.789)), /Patio/);
   assert.match(laurierName(...mortys.point(-12.953, 1.024)), /Bar/);
+});
+
+test("Theatre Auditorium connects the music box office, Midcampus steps, rake and stage", () => {
+  const { x, z } = arrival(byId.WTA);
+  const path = (...points) => points.map(([u, v, y]) => [...theatre.point(u, v), y]);
+  const foyer = [[x, z], byId.WTA.walkIn];
+  const house = [...foyer, ...path([9.674, -18.923], [9.674, -3.516, 0.72])];
+  const centre = [...house, ...path([0.721, -3.516, 0.72])];
+  for (const route of [
+    [...foyer, ...path([-8.225, -18.923], [-8.225, -3.516, 0.72], [0.721, -3.516, 0.72])],
+    [...centre, ...path([0.721, -11.623, 2.232])],
+    [...centre, ...path([0.721, 8.039, 0.72], [0.721, 13.473, 0.72])],
+    [...house, ...path([9.674, 2.665], [15.611, 2.665, 0.72], [18.254, 2.665, 0.096])],
+    [...house, ...path([12.128, -3.516, 0.72], [12.128, 12.442, 0.72])],
+    [...foyer, ...path([5.875, -41.82, 0.72]), music.point(5.335, -25.43), music.point(18.372, -25.43)],
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
+  assert.match(laurierName(...theatre.point(0.721, 8.039)), /Stage/);
+  assert.match(laurierName(...music.point(5.335, -25.43)), /Lobby/);
 });

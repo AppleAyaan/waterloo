@@ -191,7 +191,7 @@ export function installDoors(world) {
         if (d.building === "K272") {
           mortysLeaf(leaf, w, side, shopGlass);
         } else if (laurier) {
-          const clear = ["WLL", "FNCC", "PHIL", "K232", "K247", "K248", "WSC", "WBA", "K192", "WPE", "WSB", "WDH"].includes(d.building);
+          const clear = ["WLL", "FNCC", "PHIL", "K232", "K247", "K248", "WSC", "WBA", "K192", "WPE", "WSB", "WDH", "WTA"].includes(d.building);
           laurierLeaf(leaf, w, side, clear ? shopGlass : t.atrium);
         } else if (d.kind === "tatham") {
           interviewLeaf(leaf, d, w, side, t.insideGlass);
