@@ -2080,11 +2080,16 @@ async function init() {
     (name, look) => {
       choose(name, look);
       remember(true);
-      precompile?.(pose.root)?.catch?.(() => {});
-      choosing = null;
-      network.join(name);
-      talk.hint();
-      help("walk");
+      choosing = () => {};
+      Promise.race([
+        Promise.resolve(precompile?.(pose.root)).catch(() => {}),
+        new Promise((done) => setTimeout(done, 2500)),
+      ]).then(() => {
+        choosing = null;
+        network.join(name);
+        talk.hint();
+        help("walk");
+      });
     },
     { signIn: signedIn ? null : signInUrl },
   );
