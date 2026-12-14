@@ -1,3 +1,4 @@
+import { sealedPanel } from "./pac-faced.js";
 import { MeshStandardMaterial, RepeatWrapping } from "three";
 import { canvas } from "./build";
 import { courtLevel as y } from "./pac-court-floor.js";
@@ -23,18 +24,7 @@ function quarryTile(){
 // Changing and service cubicles are closed. Keep the public entrances
 // solid too, so both doors must swing open to see down the locker aisle.
 function panel(b,u,v,angle,id,width=.921) {
-  const dx=Math.sin(angle),dz=Math.cos(angle);
-  const at=(x,d)=>[u+x*dz+d*dx,v-x*dx+d*dz];
-  const block=(x,h,d,w,height,z,c)=>{
-    const [a,k]=at(x,d);
-    b.box(a,y+h,k,w,height,z,c,angle);
-  };
-  block(0,1.094,.075,width+.109,2.188,.072,coal);
-  block(0,1.048,.124,width,2.094,.039,0x444543);
-  block(0,.136,.147,width-.029,.225,.017,steel);
-  block(width*.322,1.014,.193,.166,.033,.129,steel);
-  const [x,z]=at(0,.155);
-  b.sign(x,y+1.585,z,.39,.157,angle,id,"#151617","#fffefa");
+  sealedPanel(b,u,v,y+.122,angle,id,width+.109,2.066);
 }
 export function changingRooms(b,floor,lid){
   const tile=quarryTile();
@@ -57,7 +47,7 @@ export function changingRooms(b,floor,lid){
   // The last return into 1048B meets the tiled pool-side route.
   run(...lockers1048.slice(0,9));
   run(...lockers1048.slice(9,12));
-  run(...lockers1048.slice(13,19));
+  run(...lockers1048.slice(14,19));
   run(...lockers1048.slice(19));
   head([42.4,-28.011],[43.435,-28.011]);
   wall([23.713,-35.073],[26.492,-35.073]);
@@ -84,7 +74,9 @@ export function changingRooms(b,floor,lid){
   panel(b,26.593,-38.376,0,"1819");
   panel(b,27.214,-29.901,Math.PI,"1904",.665);
 
-  run(...lockers1058.slice(0,10));
+  // The adjoining sides share two partitions. Trace each just once.
+  run(...lockers1058.slice(0,4));
+  run(...lockers1058.slice(4,10));
   // Inner door is offset from the elevator and shares its opposite
   // jamb with the northern locker bank.
   wall([32.69,-23.14],[32.79,-23.14]);

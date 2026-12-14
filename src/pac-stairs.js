@@ -16,7 +16,7 @@ export function stairs(b,f,colour=0x58585a,edge=0xbebdb8) {
     const [x,z]=f.at(u+dx*.5,0);
     const [a,c]=f.at(u+.022,0);
     b.box(x,(lower+y)/2-.058,z,dx,y-lower+.116,tread,colour,angle);
-    b.box(a,y+.002,c,.044,.006,width-.009,edge,angle,0,0,t.zinc);
+    b.box(a,y+.002,c,.048,.006,width-.009,edge,angle,0,0,t.zinc);
     b.box(a-.0237*Math.cos(angle),y-.017,c+.0237*Math.sin(angle),.006,.029,width-.01,edge,angle,0,0,t.zinc);
   }
   if (landing>0) {

@@ -81,3 +81,17 @@ test("PAC 1048 · East lift, changing rooms and northeast pool door", () => {
     [16.846,-39.666]);
   assert.match(pacLocation(...at(28.511,-30.254,courtLevel)), /1048/);
 });
+
+test("PAC 3812 · Opaque window finishes share the sealed corridor wall", () => {
+  const mesh=world.group.getObjectByName("PAC East");
+  mesh.updateWorldMatrix(true,true);
+  for (const u of [36.112,38.534,40.036,42.824]) {
+    const [x,z]=courtPoint(u,-18.41);
+    const [a,c]=courtPoint(u,-17.5385);
+    const rc = new Raycaster(new Vector3(x,5.492,z),new Vector3(a-x,0,c-z).normalize(),0,1.116);
+    const hits = rc.intersectObject(mesh,true);
+    assert.ok(hits.some(({object})=>object.material.polygonOffset && !object.material.transparent));
+    assert.ok(hits.some(({object})=>!object.material.polygonOffset && !object.material.transparent));
+    for(const hit of hits)assert.ok(Math.abs(hit.distance-.8715)<.002);
+  }
+});

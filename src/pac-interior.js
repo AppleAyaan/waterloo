@@ -1,3 +1,4 @@
+import { sealedPanel } from "./pac-faced.js";
 import { MeshStandardMaterial } from "three";
 import { floorWalls } from "./plan.js";
 import { pacFrame } from "./pac.js";
@@ -99,7 +100,7 @@ function liftLanding(b,floor,y,north,south,number) {
  floor.head([x,z-edge],[x,z+edge],2.202);
  floor.layer.add([x,z-edge],[x,z+edge],.028);
  for(const sign of [-1,1]){
-   b.box(x-.039,y+1.099,z+sign*.543,.164,2.198,.105,metal,0,0,0,t.zinc);
+   b.box(x-.039,y+1.115,z+sign*.543,.164,2.166,.105,metal,0,0,0,t.zinc);
    b.box(x-.127,y+1.379,z+sign*.544,.017,.164,.092,iron);
    b.panel(x-.141,y+1.379,z+sign*.544,.081,.129,-turn,(g,w,h)=>{
      g.fillStyle="#fffdec";
@@ -155,25 +156,13 @@ function midHall(b,walls,black) {
  const {wall,run,head,blade,layer}=lobby;
  liftLanding(b,lobby,upperEast,-23.458,-20.316,"2");
  run([19.95,-35.919],[19.95,-29.856],[23.536,-29.856]);
- // Wet side at the junction of the pool corridor and 1048B.
- wall([19.95,-35.996],[19.95,-35.913]);
- head([19.95,-37.474],[19.95,-35.996]);
- b.box(19.949,-.258,-36.742,.166,.071,1.523,iron);
- for(const v of [-35.997,-37.462])b.box(19.947,-1.354,v,.164,2.196,.061,iron);
- b.box(20.071,-.162,-36.74,.044,.139,1.391,iron);
- b.sign(20.097,-.162,-36.74,1.347,.132,turn,"Pool  1066","#222123","#ffdb72");
  run([19.95,-37.474],[22.644,-37.474],[22.644,-32.529]);
  head([22.644,-32.529],[22.644,-30.461]);
  wall([22.644,-30.461],[22.644,-29.856]);
  run([22.644,-33.124],[37.91,-33.124]);
  b.wall([22.709,-33.054],[37.909,-33.054],upperEast,2.768,black);
  for(const [l,r] of [[28.546,30.63],[34.319,36.728]]){
-   b.box((l+r)/2,1.77,-33.039,r-l,2.152,.061,iron);
-   for(const s of [-1,1]){
-    const x=(l+r)/2+s*((r-l)/4);
-    b.box(x,1.761,-33.001,(r-l)/2-.022,2.104,.023,0x343332);
-    b.box(x,1.667,-32.955,(r-l)*.423,.063,.066,metal,0,0,0,t.zinc);
-   }
+   sealedPanel(b,(l+r)/2,-33.054,upperEast+.122,0,"pair",r-l,2.03,0);
  }
  run([19.95,-22.574],[19.95,-24.067],[22.644,-24.067],[26.306,-20.405],[32.745,-20.405]);
  run([22.644,-24.067],[22.644,-29.855]);
@@ -213,19 +202,11 @@ function thirdLanding(b,walls){
  blade(26.304,-18.649,turn,1.809,"Warrior Zone");
  b.sign(25.108,6.188,-17.556,1.884,.281,Math.PI,"Warrior Zone","#252326","#f8cf48");
  for(const [u,v,a,id] of [[34.746,-22.721,turn,"3901"],[44.138,-18.222,-turn,"3902"]]){
-   const d=Math.sin(a);
-   b.box(u+.069*d,h+1.083,v,.069,2.166,1.17,iron);
-   b.box(u+.098*d,h+1.041,v,.053,2.082,1.04,0x4b4848);
-   b.box(u+.128*d,h+.143,v,.017,.278,1.037,metal);
-   b.box(u+.178*d,h+.999,v-.338,.109,.034,.184,metal);
-   b.sign(u+.138*d,h+1.618,v,.342,.151,a,id,"#232222","#fffdee");
+   sealedPanel(b,u,v,h+.122,a,id,1.17,2.044);
  }
- // Four high lights onto the roof above the cardio floor.
+ // Opaque lights in the wall to the roof above the cardio floor.
  for(const u of [36.112,38.534,40.036,42.824]){
-   b.box(u,h+1.714,-17.546,.62,1.014,.037,iron);
-   b.box(u,h+1.704,-17.567,.539,.91,.023,0x96a8af);
-   b.box(u,h+1.201,-17.567,.636,.046,.139,metal);
-   b.box(u,h+1.923,-17.587,.544,.028,.027,iron);
+   sealedPanel(b,u,-17.472,h+1.187,Math.PI,"window",.62,1.014);
  }
  blade(37.692,-18.221,-turn,1.333,"Washroom");
  b.box(44.008,h+1.032,-19.049,.117,.234,.129,metal);
