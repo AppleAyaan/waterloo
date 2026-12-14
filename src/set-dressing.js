@@ -20,6 +20,7 @@ import { southPlanting } from "./south-trees.js";
 import { campusLotBays, fieldHouseBays, seagramBays } from "./seagram-parking.js";
 import { kingBays, kingBikes, kingShrubs } from "./king-street.js";
 import { bauerBays } from "./bauer-parking.js";
+import { uptownBays } from "./uptown-parking.js";
 import { courtBays, uwpBays } from "./uwp-parking.js";
 import { receivingBays, receivingCycles, southBays } from "./south-parking.js";
 import { northBays } from "./north-bays.js";
@@ -531,6 +532,7 @@ export function dress(world, models) {
     seagramBays(), fieldHouseBays(), campusLotBays(), lesterCars(), cornerCars(), foodCourtBays(), plazaBays(),
     courtBays(), columbiaBays(), kingBays(),
     resurrectionBays(), officeParking(), hickoryCars(), stationBays(),
+    uptownBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),

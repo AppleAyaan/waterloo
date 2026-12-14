@@ -19,6 +19,7 @@ import { finishE2 } from "./e2-finish.js";
 import { finishKing } from "./king-finish.js";
 import { finishIon } from "./ion-uptown-finish.js";
 import { finishPark } from "./park-finish.js";
+import { finishUptown } from "./uptown-finish.js";
 import { finishSouthRing } from "./south-finish.js";
 import { finishTatham } from "./tatham.js";
 import { finishSouthHall } from "./sch-finish.js";
@@ -876,6 +877,7 @@ export async function loadModels(
         if (southRoad) finishSouthRing(o, name, textures);
         if (name.startsWith("King • ")) finishKing(o, code, name, textures);
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
+        if (name.startsWith("Mall • ")) finishUptown(o, name, textures);
         if (
           code === "Plaza" ||
           code === "MarketRow" ||
@@ -905,6 +907,8 @@ export async function loadModels(
           "Skylight frit",
           "Engineering skylight",
           "Wright vision",
+          "Mall • entry lettering",
+          "Mall • falling water",
         ].includes(name);
         if (code === "ION-Willis" || code === "ION-Square" || name.startsWith("ION • "))
           finishIon(o, name, textures);

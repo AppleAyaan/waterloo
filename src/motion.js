@@ -43,6 +43,7 @@ import { tcLevel } from "./tatham-floor.js";
 import { schLevel } from "./sch-floor.js";
 import { kingGrade } from "./king-floor.js";
 import { parkLevel } from "./park-grade.js";
+import { uptownLevel } from "./uptown-floor.js";
 import { environmentGrade } from "./environment-grade.js";
 import { southGrade } from "./south-grade.js";
 import { physicsLevel } from "./physics-floor.js";
@@ -939,6 +940,8 @@ export function groundY(x, z, height = 0) {
   }
   const king = kingGrade(x, z, height);
   if (king !== undefined) return king;
+  const uptown = uptownLevel(x, z);
+  if (uptown !== undefined) return uptown;
   const park = parkLevel(x, z);
   if (park !== undefined) return park;
   if (

@@ -130,6 +130,8 @@ export const places = [
   ["AL", "Arts Lecture Hall", 51.937, 273.187, Math.PI, "AL · Main doors"],
   ["HH", "Hagey Hall", 13.56, 429.529, 0, "HH · Humanities Theatre"],
   ["CIF", "Columbia Icefield", -95, -546.38, 0],
+  ["WPS", "Waterloo Public Square", 1211.753, 1485.805, 1.094],
+  ["WTS", "Waterloo Town Square", 1186.197, 1483.327, 1.302796, "Waterloo Town Square · 75 King Street South"],
   ["EC5", "East Campus 5", 451.8819, -310.5088, -0.8422, "EC5 · Terminal entrance"],
   [
     "FED",
@@ -176,6 +178,8 @@ byId.OSC.walkIn = king.point(17.712, -127.5535);
 byId.OSC.walkHeight = 0.16;
 byId.KPK.walkIn = king.point(20.42, -21.14);
 byId.KPK.walkHeight = 0.16;
+byId.WTS.walkIn = [1183.274, 1482.527];
+byId.WTS.walkHeight = 1.456;
 byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
 byId.EC2.walkIn = [383.048, -272.829];
@@ -395,6 +399,8 @@ export function arrival(place, exit = false) {
       OSC: [5.332, -0.155],
       KPK: [5.3, -0.17],
       WP: [14.1, -0.088],
+      WPS: [0, -0.097],
+      WTS: [7.7, -0.09],
       SL: [14.3, -0.134],
       DC: [22, -0.09],
       XI: [4.941, -0.054, -1.28],

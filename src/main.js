@@ -40,6 +40,7 @@ import { asset } from "./asset.js";
 import { city } from "./city.js";
 import { kingName } from "./king-floor.js";
 import { parkName } from "./park-grade.js";
+import { uptownName } from "./uptown-floor.js";
 import { onCampus } from "./city-plan.js";
 import { shopAt } from "./plaza-floor.js";
 import { engineeringCeiling, engineeringLocation, engineeringOutside } from "./engineering";
@@ -1530,6 +1531,7 @@ function hud() {
     serviceLocation(p.x, p.z) ||
     southLocation(p.x,p.z) ||
     kingName(p.x, p.z, p.y) ||
+    uptownName(p.x, p.z) ||
     parkName(p.x, p.z) ||
     engineeringOutside(p.x, p.z) ||
     lotBLocation(p.x, p.z) ||

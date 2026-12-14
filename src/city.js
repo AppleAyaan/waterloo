@@ -6,6 +6,8 @@ import { canvas, textures } from "./build.js";
 import { tileSize, roadWidths } from "./city-plan.js";
 import { cityExtent } from "./city-extent.js";
 import { universityTile } from "./university-city.js";
+import { townSquareTile } from "./uptown-city.js";
+import { inUptown } from "./uptown-floor.js";
 import { eastGrade } from "./east-grade.js";
 import { columbiaNorth, columbiaEnd } from "./columbia-ties.js";
 import { columbiaStart } from "./columbia-west-grade.js";
@@ -377,6 +379,7 @@ function trees(data, origin, seed, limit) {
     if (x > 675 && x < 785 && z >= 212 && z < 294) return;
     if (x >= 785 && x < 916 && z >= 212 && z < 278) return;
     if (streetHeight(x, z) !== undefined) return;
+    if (inUptown(x, z)) return;
     if (parkArea(x, z) || seagramPlanting(x, z)) return;
     if (villageGrade(x, z) !== undefined) return;
     if (kingGrade(x, z) !== undefined) return;
@@ -442,7 +445,10 @@ function trees(data, origin, seed, limit) {
 }
 
 function build(key, raw, limit, models) {
-  const data = uptownTile(key, kingTile(key, villageTile(key, universityTile(key, raw))));
+  const data = townSquareTile(
+    key,
+    uptownTile(key, kingTile(key, villageTile(key, universityTile(key, raw)))),
+  );
   const Surface = /^[12]_(0|-1|-2)$/.test(key) ? UniversitySheet : Sheet;
   const origin = key.split("_").map((n) => +n * tileSize);
   const seed = hash(origin[0] * 31 + origin[1]);
