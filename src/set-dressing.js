@@ -1,4 +1,5 @@
 import { officeParking } from "./columbia-offices.js";
+import { albertBays } from "./columbia-albert.js";
 import { hubBays } from "./columbia-hub.js";
 import { homeBays } from "./columbia-homes.js";
 import { unitedShrubs } from "./united-grounds.js";
@@ -544,7 +545,7 @@ export function dress(world, models) {
     resurrectionBays(), officeParking(), hickoryCars(), stationBays(),
     uptownBays(), homeBays(), renisonBays(), bankBays(),
     erbBays(), stjBays(), cifBays(), hubBays(),
-    oldPostBays(), lakeBays(), societyBays(),
+    oldPostBays(), lakeBays(), societyBays(), albertBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),

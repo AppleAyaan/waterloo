@@ -1,10 +1,13 @@
-import { columbiaNorth } from "./columbia-ties.js";
+import { albertEast, albertSouth, columbiaNorth } from "./columbia-ties.js";
 
 // Survey ties across University Avenue West. x runs east towards Lester.
 // Heights are relative to Davis, as in east-grade. The first four surveys
 // catch the high north retail aprons and the fall at the plaza driveway.
 // From the middle of the road the land falls south into Wilmot Court.
 export const universityEdge = [975, 355];
+export function surveyLimit(z) {
+  return z < albertSouth ? albertEast : universityEdge[0];
+}
 const west = 445;
 const tie = [832, 227.54];
 
@@ -73,7 +76,7 @@ export const universityStations = sections.map(([z, ...h]) => ({
 export function joinUniversity(cut) {
   return cut.flatMap(([u, v]) =>
     u === tie[0] && v === columbiaNorth
-      ? [[universityEdge[0], v]]
+      ? [[albertEast, v], [albertEast, albertSouth], [universityEdge[0], albertSouth]]
       : u === tie[0] && v === tie[1]
         ? [universityEdge, [west, universityEdge[1]], [west, v]]
         : [[u, v]],

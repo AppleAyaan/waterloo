@@ -49,7 +49,10 @@ export function columbiaFinish(mesh, name, code) {
     return;
   }
   // The Hub's store windows have thin mullions and two-sided vinyl.
-  const hub = code === "ColumbiaHub" || code === "ColumbiaSquare";
+  const hub =
+    code === "ColumbiaHub" ||
+    code === "ColumbiaSquare" ||
+    code === "ColumbiaAlbert";
   if (
     hub &&
     (name === "Columbia • satin mullion" || name === "Columbia • front")
@@ -70,13 +73,15 @@ export function columbiaFinish(mesh, name, code) {
     name === "Columbia • fixed glass"
   ) {
     const key =
-      code === "ColumbiaStation"
-        ? "prints"
-        : code === "ColumbiaOffices"
-          ? "fronts"
-          : hub
-            ? "hub"
-            : "homes";
+      code === "ColumbiaAlbert" && name === "Columbia • print"
+        ? "albert"
+        : code === "ColumbiaStation"
+          ? "prints"
+          : code === "ColumbiaOffices"
+            ? "fronts"
+            : hub
+              ? "hub"
+              : "homes";
     if (!atlases.has(key)) {
       const atlas = texture("art/Columbia-" + key);
       atlas.flipY = false;

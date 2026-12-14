@@ -28,7 +28,7 @@ import {
   tutteWest,
   transects as eastern,
 } from "./east-grade.js";
-import { universityEdge } from "./university-grade.js";
+import { surveyLimit, universityEdge } from "./university-grade.js";
 import { northRows, northX, northGrade, northSector } from "./north-grade.js";
 import { ShapeUtils, Vector2 } from "three";
 import {
@@ -331,7 +331,7 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
       ([x, z]) =>
         x > eastCut[0][0] || (x > tutteWest && z > -211.84 && z < -153.76),
     ) &&
-    points.some(([x]) => x < universityEdge[0]) &&
+    points.some(([x, z]) => x < surveyLimit(z)) &&
     points.some(([, z]) => z > eastCut[0][1]) &&
     points.some(([, z]) => z < universityEdge[1]);
   const ring = points.some(([x,z]) => northSector(x,z));
@@ -574,7 +574,7 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
 export function roadLine(b, a, c, y, w, h, colour) {
   if (
     Math.max(a[0], c[0]) < eastCut[0][0] ||
-    Math.min(a[0], c[0]) > universityEdge[0] ||
+    Math.min(a[0], c[0]) > surveyLimit(Math.min(a[1], c[1])) ||
     Math.min(a[1], c[1]) > universityEdge[1] ||
     Math.max(a[1], c[1]) < eastCut[0][1]
   ) {

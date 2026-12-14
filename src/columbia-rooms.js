@@ -1,3 +1,4 @@
+import { albertEntries, albertInterior } from "./columbia-albert-rooms.js";
 import { hubEntries, hubInterior, hubRamps } from "./columbia-hub-rooms.js";
 import { eastGrade } from "./east-grade.js";
 import { axes } from "./plan.js";
@@ -59,6 +60,7 @@ const north = Math.PI;
 const east = north / 2;
 export const columbiaEntries = [
   ...hubEntries,
+  ...albertEntries,
   [store, 630.12, -418.1, north, 4.426, 1.916, 1.821, 2.42],
   [cafe, 622.7, -413.166, -east, 4.426, 1.198, 1.53, 3.16],
   [shell, 617.4, -468.022, east, 4.457, 1.292, 1.335, 1.843],
@@ -96,7 +98,8 @@ export const columbiaAprons = [
 export function columbiaInterior(x, z, level = false) {
   if (x < 471 || z < -539 || z > -408) return;
   if (x > 776) {
-    const room = hubInterior(x, z, level);
+    const room =
+      x > 900 ? albertInterior(x, z, level) : hubInterior(x, z, level);
     if (room !== undefined || !level) return room;
   }
   if (x >= 745.231 && x <= 749.874) {

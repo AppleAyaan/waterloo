@@ -1,3 +1,5 @@
+import { joinAlbert } from "./columbia-albert-grade.js";
+import { albertEast, albertSouth } from "./columbia-ties.js";
 import { lesterNorth, lesterHousing, lesterLot } from "./lester-grade.js";
 import {
   residenceStations,
@@ -8,7 +10,7 @@ import { phillipX, phillipGrade } from "./phillip-grade.js";
 import { wcriStations } from "./wcri-grade.js";
 import { iconStations, iconEast } from "./icon-grade.js";
 
-export const housingJoin = -251.67;
+export const housingJoin = albertSouth;
 export const housingEnd = 82.316;
 
 // Join the two surveys on the long retaining wall behind ICON. North
@@ -53,7 +55,7 @@ original.splice(south, 0, { z: -430, points: cross });
 // northern surface up to the shared Lester and Phillip section.
 const towerRows = original.map((row) => lesterHousing(row, true));
 export const columbiaTowers = towerRows.filter(r => r.z < lesterNorth);
-export const towerGround = towerRows.filter(r => r.z >= lesterNorth);
+export const towerGround = towerRows.filter(r => r.z >= lesterNorth).map(joinAlbert);
 
 // Elora faces Phillip at grade. The lobby on the other side opens onto
 // the raised courtyard, over the backs of the commercial suites. Hold
@@ -116,7 +118,7 @@ export const cooperative = [
 ].map((row) => lesterHousing(row, false));
 
 export function housingGrade(x, z) {
-  if (z > housingEnd || z < lesterNorth || x < phillipX(z) || x > 975) return;
+  if (z > housingEnd || z < lesterNorth || x < phillipX(z) || x > (z < housingJoin ? albertEast : 975)) return;
   const rows = z < housingJoin ? towerGround : cooperative;
   let lo = 0,
     hi = rows.length - 1;

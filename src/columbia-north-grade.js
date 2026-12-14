@@ -27,9 +27,6 @@ export function northLotRows(section) {
       const f = (x - controls[i - 1]) / (controls[i] - controls[i - 1]);
       return [x, heights[i - 1] + f * (heights[i] - heights[i - 1])];
     });
-    // The eastern end of the raised shopping walk reaches the third
-    // tower. Carry its level to the return wall before falling away.
-    if (z <= -499) points.at(-2)[0] = 902;
     return { z, points };
   });
 }

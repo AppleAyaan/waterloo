@@ -10,7 +10,7 @@ import { alleyGrade, engineeringDatum, plazaDatum } from "./plaza-grade.js";
 export { engineeringDatum, plazaDatum };
 import { laneCut } from "./service-grade.js";
 import { universityRise } from "./university-rail.js";
-import { extendUniversity, universityEdge, universityOutside } from "./university-grade.js";
+import { extendUniversity, surveyLimit, universityEdge, universityOutside } from "./university-grade.js";
 // Cross sections from NRCan's one metre model. Relative to the main hall
 // at Davis. At the platform the returns include canopy, rails, and fencing.
 // Keep the running lines on one track bed, then drop into the swale.
@@ -221,7 +221,7 @@ function band(z) {
 }
 
 export function eastGrade(x, z) {
-  if (x < tutteWest || x > universityEdge[0] || z < north || z > universityEdge[1]) return;
+  if (x < tutteWest || x > surveyLimit(z) || z < north || z > universityEdge[1]) return;
   if (z <= columbiaEnd && x >= columbiaStart) return columbiaWestGrade(x,z);
   if (universityOutside(x,z)) return;
   if (x < west && (z < -211.84 || z > -153.76)) return;

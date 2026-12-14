@@ -1,5 +1,6 @@
 import { villageGrade } from "./village-grade.js";
 import { villageTile } from "./village-city.js";
+import { surveyLimit } from "./university-grade.js";
 import * as T from "three";
 import { asset } from "./asset.js";
 import { canvas, textures } from "./build.js";
@@ -171,7 +172,7 @@ class UniversitySheet extends Sheet {
 function touchesSlope(points) {
   return points.some(
     ([x, z]) =>
-      x < 983 &&
+      x < surveyLimit(z) + 8 &&
       z > columbiaNorth &&
       z < 358 &&
       (x > 642 || (x > columbiaStart && z < columbiaEnd)),
@@ -377,7 +378,7 @@ function trees(data, origin, seed, limit) {
   const plant = (x, z, size, wood = false) => {
     const k = at(x, z);
     if (k < 0 || busy[k] || spots.length >= limit) return;
-    if (x >= 453 && x < 861 && z > -559 && z < columbiaEnd) return;
+    if (x >= 453 && x < 1024 && z > -559 && z < columbiaEnd) return;
     // The avenue has individual tree pits along the measured curbs.
     if (x > 642 && x < 1022 && z > 147 && z < 212) return;
     if (x > 675 && x < 785 && z >= 212 && z < 294) return;
