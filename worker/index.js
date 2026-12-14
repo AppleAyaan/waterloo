@@ -11,6 +11,7 @@ import {
   validGesture,
   validChat,
   cleanChat,
+  carReturn,
   carOf,
   nearest,
   relayTick,
@@ -147,7 +148,7 @@ export class CampusRoom extends DurableObject {
   // Where drivers left cars in this room, for everyone and for late joiners.
   park(state) {
     const packet = [state[11], state[1], state[2], state[3], state[9]];
-    this.ctx.storage.put("car:" + state[11], packet);
+    this.ctx.storage.put("car:" + state[11], [...packet, Date.now()]);
     const message = JSON.stringify(["park", packet]);
     for (const target of this.clients.keys()) this.post(target, message);
   }
@@ -169,8 +170,15 @@ export class CampusRoom extends DurableObject {
     ws.serializeAttachment({ id, state: null, key: this.key, name });
     this.clients.set(ws, client(id, null, name));
     ws.send(JSON.stringify(["hello", id, Date.now(), name]));
-    const parked = await this.ctx.storage.list({ prefix: "car:" });
-    if (parked.size) this.post(ws, ["parked", [...parked.values()]]);
+    const parked = [];
+    for (const [key, packet] of await this.ctx.storage.list({
+      prefix: "car:",
+    })) {
+      const age = (Date.now() - (packet[5] ?? 0)) / 1000;
+      if (age < carReturn) parked.push([...packet.slice(0, 5), age]);
+      else this.ctx.storage.delete(key);
+    }
+    if (parked.length) this.post(ws, ["parked", parked]);
     this.census();
     return new Response(null, { status: 101, webSocket: pair[0] });
   }

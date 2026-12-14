@@ -1,4 +1,4 @@
-import { states } from "./session.js";
+import { carReturn, states } from "./session.js";
 import * as T from "three";
 import { createCar } from "./car-model.js";
 import { maxSteer, seatLayout } from "./car-layout.js";
@@ -262,7 +262,10 @@ export function garage(world, material, mobile = false) {
     if (car.edge) walls.remove(car.edge);
     if (resting) Object.assign(car, resting);
     if (resting === car.origin) moved.delete(car);
-    else moved.add(car);
+    else {
+      moved.add(car);
+      car.left = Date.now();
+    }
     placement.makeRotationY(car.angle);
     if (car.slope) placement.premultiply(car.slope);
     placement.setPosition(car.x, car.y, car.z).multiply(car.base);
@@ -367,7 +370,7 @@ export function garage(world, material, mobile = false) {
     return car.mesh.cabin.visible;
   }
   function parkAt(packet) {
-    const [id, x, z, angle, y] = packet;
+    const [id, x, z, angle, y, age = 0] = packet;
     if (!contacts) {
       waiting.set(id, packet);
       return;
@@ -381,6 +384,24 @@ export function garage(world, material, mobile = false) {
       y,
       slope: axlePlane(x, z, angle, groundY, 1.35, y).slope,
     });
+    car.left = Date.now() - age * 1000;
+  }
+  // A car someone drove off goes back to its own bay a while after it was
+  // left, once neither place is in view and nothing stands in the bay.
+  function restock(p, now = Date.now(), sight = mobile ? 110 : 160) {
+    for (const car of moved) {
+      if (car.driver || now - car.left < carReturn * 1000) continue;
+      const home = car.origin;
+      if (
+        Math.hypot(car.x - p.x, car.z - p.z) < sight ||
+        Math.hypot(home.x - p.x, home.z - p.z) < sight ||
+        cars.some(
+          (o) => o !== car && Math.hypot(o.x - home.x, o.z - home.z) < 3,
+        )
+      )
+        continue;
+      park(car, home);
+    }
   }
   function reset(p) {
     if (p.car) leave(p, true);
@@ -400,6 +421,7 @@ export function garage(world, material, mobile = false) {
     sync,
     remote,
     parkAt,
+    restock,
     reset,
     release(p) {
       if (p.car) park(p.car);

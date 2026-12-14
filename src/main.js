@@ -1552,6 +1552,7 @@ function frame(now) {
   if (!p.ion && !p.car && !p.board && !p.seated) separate(dt);
   health();
   if (p.car) world.fleet.sync(p.car);
+  world.fleet.restock(p);
   if (
     !p.board &&
     !p.seated &&

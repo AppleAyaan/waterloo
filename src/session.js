@@ -11,6 +11,7 @@ export const sightRange = 90;
 export const crowdLimit = 24;
 export const relayTick = 50;
 export const chatLimit = 140;
+export const carReturn = 120;
 export function cleanChat(value) {
   const text = Array.from(
     String(value ?? "")
