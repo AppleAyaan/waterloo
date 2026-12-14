@@ -1479,8 +1479,7 @@ const fixed = 1 / 90;
 // sixteen metres without a single step. Cull against the real camera
 // separately, and keep the same model and caster through that turn.
 const focus = new T.Vector3();
-function compileAll() {
-  if (!precompile) return;
+function revealAll(fn) {
   const shown = [],
     dark = [];
   const hidden = (o) => {
@@ -1498,11 +1497,25 @@ function compileAll() {
   });
   for (const [o] of dark) o.visible = false;
   try {
-    precompile(scene)?.catch?.(() => {});
+    fn();
   } finally {
     for (const o of shown) o.visible = false;
     for (const [o, visible] of dark) o.visible = visible;
   }
+}
+function compileAll() {
+  if (precompile) revealAll(() => precompile(scene)?.catch?.(() => {}));
+}
+const primer = new T.WebGLRenderTarget(16, 16);
+function primeShadows() {
+  revealAll(() => {
+    const previous = renderer.getRenderTarget();
+    if (farSun) farSun.shadow.needsUpdate = true;
+    renderer.setRenderTarget(primer);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(previous);
+    if (farSun) farSun.shadow.needsUpdate = true;
+  });
 }
 function refreshVisibility() {
   focus.set(p.x, p.y + 1.36, p.z);
@@ -1962,12 +1975,14 @@ async function init() {
   last = performance.now();
   requestAnimationFrame(frame);
   setTimeout(compileAll, 300);
+  setTimeout(primeShadows, precompile ? 1500 : 400);
   choosing = startScreen(
     profile,
     { renderer, cast, avatar, pose },
     (name, look) => {
       choose(name, look);
       remember(true);
+      precompile?.(pose.root)?.catch?.(() => {});
       choosing = null;
       network.join(name);
       help("walk");
