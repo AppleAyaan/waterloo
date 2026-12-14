@@ -1,4 +1,9 @@
-import { collegeBands, collegeX, collegeRows } from "./college-survey.js";
+import { collegeBands, collegeX, collegeRows as surveyed } from "./college-survey.js";
+import { stjGrade } from "./stj-grade.js";
+
+const collegeRows = surveyed.map(([z, ...row]) => [
+  z, ...row.map((y, i) => stjGrade(collegeX[i], z, y)),
+]);
 
 export { collegeCut } from "./college-survey.js";
 

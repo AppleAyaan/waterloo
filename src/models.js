@@ -1,3 +1,5 @@
+import { stjFinish } from "./stj-finish.js";
+import { collegePanel } from "./college-panel.js";
 import { facilitiesFinish } from "./facilities-finish.js";
 import { iconMaterial } from "./icon-material.js";
 import { wcriMaterial } from "./wcri-material.js";
@@ -105,6 +107,8 @@ export async function loadModels(
       scene.traverse((o) => {
         if (!o.isMesh) return;
         const name = o.material.name;
+        if (name === "College • fixed lights") collegePanel(o.material);
+        if (code === "STJ") stjFinish(o, name, textures);
         if (code === "GSC" || code === "CSB" || code === "COM")
           facilitiesFinish(o, name);
         if (code === "Society145" || code.startsWith("ICON-"))

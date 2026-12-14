@@ -1,3 +1,4 @@
+import { stjLot, stjPath } from "./stj-site.js";
 import { collegeCut, collegeGrade, collegeGround } from "./college-grade.js";
 import { servicePath } from "./campus-services-plan.js";
 import { phillipTrees } from "./phillip-fittings.js";
@@ -157,6 +158,7 @@ function road(ribbons, p, t) {
       (p[0][0] === 528.56 && p[0][1] === -383.81))) p = p.slice(1);
   if (p[0][0] > 755) p = lesterPath(t, p);
   if (p.length < 2) return;
+  if (stjPath(t, p)) return;
   if (ercWalk(t, p) || servicePath(t, p)) return;
   const w = width(t),
     asphalt = w >= 5 && t !== "pedestrian";
@@ -630,6 +632,7 @@ export function outdoors(data) {
   columbiaWest(b);
   for (const p of data.lots) {
     if (p[0][0] === 359.29 || p[0][0] === 339.45 || p[0][0] === 149.02) continue;
+    if (stjLot(p)) continue;
     if (wcriLots(p) || iconLots(p) || residenceLots(p)) continue;
     if (p[0][0] === -47.58 && p[0][1] === 30.63) {
       drapeOutside(lawn, p, 0.006, tx.road, apronCut);

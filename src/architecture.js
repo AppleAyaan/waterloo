@@ -289,6 +289,7 @@ export function architecture(b, data) {
     const p = footprint;
     if (!p.length || code === "DC-S" || serviceOutlines[code]) continue;
     if (name === "Conrad Grebel University College") continue;
+    if (name.startsWith("St. Jerome's ")) continue;
     // The two construction footprints include the former bridge envelope.
     if (p[0][0] === 399.47 || p[0][0] === 458.44) continue;
     if (wcriSite(name, p) || iconSite(name, p) || societySite(name, p)) continue;
