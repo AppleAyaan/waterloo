@@ -173,8 +173,8 @@ function walls() {
 // Spare cells share the delivery-door and roll-up grille artwork.
 // prettier-ignore
 const names = [
- "321", "308", "295A", "295B", "280", "271", "268", "277",
- "273", "267", "265", "261", "259", "257", "253", "251",
+ "321", "308", "295A", "295B", "280", "", "", "277",
+ "273", "267", "265", "", "259", "257", "", "251",
  "245", "", "341", "333", "325B", "325A", "342", "338",
  "334", "330", "326", "322", "318", "264", "262", "260",
  "350", "114", "", "", "", "", "", "",
@@ -353,6 +353,104 @@ function entries() {
         g.restore();
         continue;
       }
+      // Painted limestone squares cast into the three bays at 268.
+      if (i === 6) {
+        rect(0, 0, 192, 192, "#633f32");
+        rect(4, 4, 184, 184, "#7a5040");
+        rect(8, 8, 176, 176, "#5f4132");
+        g.beginPath();
+        g.rect(10, 10, 172, 172);
+        g.clip();
+        for (const [x, y, radius] of [
+          [12, 12, 65],
+          [143, 31, 56],
+          [83, 97, 32],
+          [153, 125, 32],
+          [25, 181, 54],
+          [102, 160, 23],
+          [180, 190, 24],
+          [61, 62, 8],
+          [15, 100, 13],
+          [172, 82, 8],
+          [66, 134, 5],
+        ]) {
+          g.beginPath();
+          g.arc(x, y, radius, 0, Math.PI * 2);
+          g.fillStyle = "#d9c9b2";
+          g.fill();
+          g.strokeStyle = "#89604c";
+          g.lineWidth = 3;
+          g.stroke();
+          g.beginPath();
+          g.arc(x, y + 1, radius - 3, 3.6, 6);
+          g.strokeStyle = "#ab9581";
+          g.stroke();
+        }
+        g.restore();
+        continue;
+      }
+      // Raised masonry letter panels, and the two sectional garage colours.
+      if (i === 5 || i === 11) {
+        const labels =
+          i === 5 ? ["271", "268", "261", "251"] : ["277", "265", "253", "259"];
+        for (const [j, address] of labels.entries()) {
+          const brick = i === 11 && j < 2;
+          const dark = brick || (i === 5 && j === 1);
+          rect(
+            0,
+            j * 48,
+            192,
+            48,
+            brick ? "#954f3d" : dark ? "#514038" : "#d1c5b6",
+          );
+          g.fillStyle = dark ? "#f3ecdd" : "#403531";
+          g.font = "bold 39px Arial";
+          g.fillText(address, 96, j * 48 + 39, 137);
+        }
+        g.restore();
+        continue;
+      }
+      if (i === 41) {
+        // Leasing notice in the pane immediately north of the 268 lobby.
+        rect(0, 0, 192, 192, "#eae5d3");
+        rect(0, 0, 192, 45, "#395443");
+        g.fillStyle = "#f3ecdb";
+        g.font = "bold 25px Arial";
+        g.fillText("FOR LEASE", 96, 32);
+        for (let j = 0; j < 3; j++) {
+          const x = 7 + j * 60;
+          rect(x, 56, 55, 48, ["#a89775", "#9e8c79", "#b5b791"][j]);
+          rect(x + 8, 62, 24, 34, "#526274");
+          rect(x + 11, 62, 9, 26, "#8fb4be");
+          rect(x + 23, 64, 7, 23, "#98a99f");
+          rect(x + 33, 88, 18, 14, "#574f47");
+        }
+        g.fillStyle = "#394236";
+        g.font = "bold 18px Arial";
+        g.fillText("268 LESTER ST", 96, 129);
+        rect(8, 141, 176, 4, "#79715b");
+        rect(8, 152, 167, 4, "#79715b");
+        rect(8, 163, 129, 4, "#79715b");
+        rect(0, 179, 192, 13, "#395443");
+        g.restore();
+        continue;
+      }
+      if (i === 14) {
+        for (let j = 0; j < 2; j++) {
+          rect(0, j * 96, 192, 96, j ? "#2e3d51" : "#93877c");
+          for (let k = 0; k < 5; k++) {
+            const y = j * 96 + 3 + k * 18;
+            rect(2, y, 188, 17, j ? "#344e71" : "#e3dfd7");
+            rect(3, y, 186, 2, "#ffffff2d");
+            for (let n = 0; n < 4; n++) {
+              rect(5 + n * 46, y + 3, 43, 10, "#100e1814");
+              rect(8 + n * 46, y + 5, 37, 7, "#ffffff20");
+            }
+          }
+        }
+        g.restore();
+        continue;
+      }
       if (i === 17) {
         for (const [j, label] of ["HRS", "BK"].entries()) {
           const y = 96 * j;
@@ -381,16 +479,18 @@ function entries() {
       }
       if (house || i === 36 || i === 37) {
         const finish =
-          i === 33
+          i === 33 || i === 29 || i === 31
             ? "#e5e2d8"
-            : [
-                "#665343",
-                "#533e3a",
-                "#665555",
-                "#7a463d",
-                "#d0cbbf",
-                "#54646b",
-              ][i % 6];
+            : i === 30
+              ? "#304869"
+              : [
+                  "#665343",
+                  "#533e3a",
+                  "#665555",
+                  "#7a463d",
+                  "#d0cbbf",
+                  "#54646b",
+                ][i % 6];
         rect(6, 4, 180, 183, "#242325");
         rect(11, 7, 170, 178, finish);
         for (const x of [24, 104]) {
@@ -440,8 +540,8 @@ function entries() {
         rect(141, 71, 19, 22, "#e1ddd0");
         rect(143, 74, 15, 3, "#933a35");
         for (let j = 0; j < 3; j++) rect(143, 81 + j * 3, 14, 1, "#57514a");
-        if (i === 41 || i === 42) {
-          rect(65, 45, 123, 128, i === 41 ? "#ddd9cd" : "#9daa69");
+        if (i === 42) {
+          rect(65, 45, 123, 128, "#9daa69");
           for (let j = 0; j < 6; j++) rect(72 + j * 20, 45, 1, 128, "#8e887c");
         }
       }
@@ -516,12 +616,29 @@ function entries() {
   return image;
 }
 
-function masonry(finish) {
+function masonry(finish, mottled = false) {
   const map = canvas(192, 192, (g) => {
     const { rect, courses } = paint(g);
     const [base, mortar] = finish ?? ["#fff", "#c8c7c5"];
     rect(0, 0, 192, 192, base);
     courses(192, 192, finish ? 8 : 16, mortar, 6);
+    if (mottled) {
+      // 262 has scattered dark stretchers mixed with the buff brick.
+      for (let j = 0; j < 24; j++) {
+        for (let i = -1; i < 8; i++) {
+          const k = (i + 8) % 8;
+          const shade = (k * 23 + j * 7 + ((k * j) % 13)) % 19;
+          if (shade > 5) continue;
+          rect(
+            (i + (j % 2) / 2) * 24 + 1,
+            j * 8 + 1,
+            23,
+            7,
+            shade < 3 ? "#512b2078" : "#f9d59768",
+          );
+        }
+      }
+    }
   });
   map.wrapS = map.wrapT = RepeatWrapping;
   return map;
@@ -552,9 +669,38 @@ const brickRows = {
   "Lester brick • chestnut": 11,
   "Lester brick • manganese": 3,
   "Lester brick • oatmeal": 4,
+  "Lester brick • sandstock": 8,
+  "Lester brick • mottled": 12,
 };
 const masonryMaps = [];
-let wall, entry, stone, blind, siding, shingles;
+function leafClusters() {
+  const tex = canvas(128, 128, (g) => {
+    const { rect } = paint(g);
+    rect(0, 0, 128, 128, "#b3b6aa");
+    let seed = 251;
+    const sample = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 1760; i++) {
+      const x = sample() * 128,
+        y = sample() * 128;
+      const theta = sample() * Math.PI;
+      const width = 1.6 + sample() * 3.2;
+      const tint = ["#7d8478", "#afb69a", "#c8d3b5", "#fdf8dd"][i % 4];
+      for (const u of [x, x + (x < 64 ? 128 : -128)]) {
+        for (const v of [y, y + (y < 64 ? 128 : -128)]) {
+          if (u < -6 || u > 134 || v < -6 || v > 134) continue;
+          g.beginPath();
+          g.ellipse(u, v, width, width * 0.53, theta, 0, Math.PI * 2);
+          g.fillStyle = tint;
+          g.fill();
+        }
+      }
+    }
+  });
+  tex.wrapS = tex.wrapT = RepeatWrapping;
+  return tex;
+}
+
+let wall, entry, stone, blind, siding, shingles, leaves;
 export function lesterPanel(mesh, name) {
   const m = mesh.material;
   if (name.startsWith("Lester elevations")) {
@@ -570,11 +716,15 @@ export function lesterPanel(mesh, name) {
     m.color.set(0xffffff);
   } else if (name in brickRows) {
     const i = brickRows[name];
-    m.map = masonryMaps[i] ??= masonry(finishes[i]);
+    m.map = masonryMaps[i] ??=
+      i === 12 ? masonry(finishes[4], true) : masonry(finishes[i]);
     m.color.set(0xffffff);
   } else if (name === "Lester • splitface" || name === "Lester • buff masonry")
     m.map = stone ??= masonry();
-  else if (name === "Lester • lap siding" || name === "Lester • graphite siding")
+  else if (
+    name === "Lester • lap siding" ||
+    name === "Lester • graphite siding"
+  )
     m.map = siding ??= sheets(true);
   else if (name === "Lester • slate shingles" || name === "Lester • roof tiles")
     m.map = shingles ??= sheets(false);
@@ -586,6 +736,13 @@ export function lesterPanel(mesh, name) {
     });
     blind.wrapS = blind.wrapT = RepeatWrapping;
     m.map = blind;
+  } else if (
+    mesh.geometry.attributes.uv &&
+    (name === "Lester • hydrangea" ||
+      name === "Lester • blue spruce" ||
+      name === "Lester • serviceberry")
+  ) {
+    m.map = leaves ??= leafClusters();
   } else if (name === "Lester • balcony glass") {
     m.transparent = true;
     m.opacity = 0.49;

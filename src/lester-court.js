@@ -51,8 +51,8 @@ export function lesterCourt(b) {
   planWalls(b.walls, lesterWalls);
   for (const { apron, r, y, length, steps } of lesterLandings)
     if (!steps) shopApron(b, apron, -r, r, y, length);
-  for (const { apron, r, y, length } of lesterLobbies)
-    shopApron(b, apron, -r, r, y, length);
+  for (const { apron, r, y, length, steps } of lesterLobbies)
+    if (!steps) shopApron(b, apron, -r, r, y, length);
   for (const [key, x, y, z, w, h] of signs)
     b.panel(
       x,

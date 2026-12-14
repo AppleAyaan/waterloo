@@ -16,21 +16,28 @@ const plots = new Map([
   [763.5, -189.49], // 295A
   [865.5, -214.26], // 114 Hickory
   [819.09, -174.99], // 280
+  [767.15, -126.2], // 277
+  [791.28, -105.81], // 273
+  [793.07, -63.39], // 271
+  [790.6, -59.18], // 267
+  [772.15, -43.76], // 265
+  [794.85, -6.13], // 261
 ]);
 
 export function lesterSite([[x, z]]) {
   return plots.get(x) === z;
 }
 
-// The other six north properties straddle the streamed city tile seams.
-// Use the same source keys as the trim at Hickory on the neighbouring tile.
+// A second group of properties, including the three raised houses, spans
+// the streamed city tiles. Keep the source keys at their original precision.
 // prettier-ignore
 const overlap = {
   "1_-1": {
     buildings: [[783,-399.5],[778.7,-384.3]],
   },
   "2_-1": {
-    buildings: [[831.4,-393.9],[838.4,-378.3],[830.1,-363.3]],
+    buildings: [[831.4,-393.9],[838.4,-378.3],[830.1,-363.3],
+      [853.6,-65.5],[840.4,-38.9],[840.8,-25.6],[842,-12.5]],
     areas: [[835,-400]],
   },
   "2_-2": {

@@ -141,10 +141,12 @@ export function lesterHousing({ z, points }, towers) {
     const edge = profile(Math.max(z, -35.766));
     // Retain Phillip Square's entire building court through x787.
     edge[3] = base.at(-1);
-    // The additional columns follow the existing survey knots, including
-    // both gutters. Keep their count constant right to the final row.
+    // Match the columns on either side of the WCRI survey seam. Joining
+    // x748 directly to x787 cut a metre-deep trough through the paved
+    // court of 265 Lester. Resample the straight 762–787 bank and keep
+    // the surveyed elevations, gutters and total column count unchanged.
+    base.splice(-1, 0, [763, sample(base, 763)]);
     const extra = [
-      790,
       793,
       796,
       798,
