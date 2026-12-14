@@ -1,3 +1,4 @@
+import { music } from "./music-building.js";
 import { athletic } from "./athletic-complex.js";
 import { laz } from "./laurier.js";
 import { courtArrivals } from "./uwp-court-floor.js";
@@ -185,6 +186,7 @@ export const places = [
   ["OSC", "Ontario Seed Home Hardware", seedDoor.x, seedDoor.z, seedDoor.angle, "Ontario Seed · King Street"],
   ["LAZ", "Lazaridis Hall", ...laz.point(-11.31, 33.32), laz.angle, "Wilfrid Laurier University · 64 University Avenue West"],
   ["WAC", "Laurier Athletic Complex", ...athletic.point(-18.48, 9.52), athletic.angle, "Wilfrid Laurier University · Hawk Desk"],
+  ["SCM", "Savvas Chamberlain Music Building", ...music.point(-13.45, -35.86), music.angle + Math.PI, "Wilfrid Laurier University · Maureen Forrester Recital Hall"],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
@@ -205,6 +207,9 @@ byId.LAZ.walkHeight = 0.08;
 byId.WAC.aliases = "WLU Wilfrid Laurier University gymnasium fitness centre Golden Hawks pool King Street";
 byId.WAC.walkIn = athletic.point(-18.48, 5.27);
 byId.WAC.walkHeight = 0.08;
+byId.SCM.aliases = "WLU Wilfrid Laurier University Faculty of Music Aird Maureen Forrester Recital Hall MFRH";
+byId.SCM.walkIn = music.point(-13.45, -32.98);
+byId.SCM.walkHeight = 0.08;
 byId.MKV.walkIn = [-558.13, -300.986];
 byId.MKV.walkHeight = -0.574;
 byId.V1.walkIn = [-443.48, -272.35];
@@ -497,6 +502,7 @@ export function arrival(place, exit = false) {
       OSC: [5.332, -0.155],
       LAZ: [10.15, -0.135],
       WAC: [12.46, -0.122],
+      SCM: [13.6, -0.106],
       KPK: [5.3, -0.17],
       WP: [14.1, -0.088],
       WPL: [9.22, -0.095],

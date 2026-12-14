@@ -6,6 +6,7 @@ import { engineeringDatum, stationDatum, plazaDatum } from "./east-grade.js";
 export const models = {
   LAZ: [1252, 118],
   WAC: [1535, 244],
+  SCM: [1324, 239],
   MKV: [-604, -338],
   TH: [-649, -282],
   V1: [-405, -268],

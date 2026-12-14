@@ -1,3 +1,4 @@
+import { isLaurier } from "./laurier.js";
 import { columbiaFinish } from "./columbia-finishes.js";
 import { finishHouses } from "./house-finish.js";
 import { finishResurrection } from "./resurrection-finish.js";
@@ -151,18 +152,20 @@ export async function loadModels(
         if (name === "Phillip joinery") o.material = phillipJoinery().clone();
         if (name === "Phillip film") o.material = phillipFilm().clone();
         if (name.startsWith("Lester ")) lesterPanel(o, name);
-        if (name === "LAZ • envelope" || name === "WAC • envelope") {
+        const laurier = isLaurier(code);
+        if (laurier && name === code + " • envelope") {
           o.material.map = texture("art/" + code);
           o.material.map.flipY = false;
-          if (code === "WAC") o.material.alphaTest = 0.38;
+          if (code !== "LAZ") o.material.alphaTest = 0.38;
         }
-        if (name === "LAZ • sidewalk" || name === "WAC • sidewalk")
+        if (name === "SCM • drive") o.material = textures.road;
+        if (laurier && name === code + " • sidewalk")
           o.material = textures.path;
-        if (name === "LAZ • limestone" || name === "WAC • limestone") {
+        if (laurier && name === code + " • limestone") {
           o.material = textures.terrazzo.clone();
           o.material.color.setRGB(2.53, 2.29, 2.02);
         }
-        if (name === "LAZ • ficus" || name === "WAC • foliage") {
+        if (name === "LAZ • ficus" || (laurier && name === code + " • foliage")) {
           o.material.map = texture("art/LAZ-ficus");
           o.material.map.flipY = false;
           o.material.alphaTest = 0.47;
@@ -801,7 +804,7 @@ export async function loadModels(
             o.material.color.set(0x51637a);
             o.material.envMapIntensity = 1.013;
           }
-          if (code === "LAZ" || code === "WAC") {
+          if (laurier) {
             o.material.color.set(0x7393a3);
             o.material.envMapIntensity = 0.83;
             o.material.opacity = 0.39;

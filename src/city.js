@@ -1,3 +1,4 @@
+import { underAird } from "./music-building.js";
 import { athleticCut } from "./athletic-complex.js";
 import { laurierLevel } from "./laurier.js";
 import { trimTile } from "./city-overlap.js";
@@ -388,7 +389,7 @@ function trees(data, origin, seed, limit) {
     if (x >= 785 && x < 916 && z >= 212 && z < 278) return;
     if (streetHeight(x, z) !== undefined) return;
     if (inUptown(x, z)) return;
-    if (laurierLevel(x, z) !== undefined) return;
+    if (underAird(x, z) || laurierLevel(x, z) !== undefined) return;
     if (parkArea(x, z) || seagramPlanting(x, z) || villagePlanting(x, z)) return;
     if (villageGrade(x, z) !== undefined) return;
     if (kingGrade(x, z) !== undefined) return;
@@ -462,7 +463,10 @@ function build(key, raw, limit, models) {
   // Keep the map outlines, but use the surveyed Laurier buildings in 3D.
   if (key === "3_0")
     data = trimTile(key, data, {
-      buildings: [[1298, 85], [1515.4, 209.9]],
+      buildings: [[1298, 85], [1515.4, 209.9], [1301.1, 206.5]],
+      // The former lot extended under the new music lobby. Its depth bias
+      // brought asphalt through the terrace on phones. SCM includes the retained bays.
+      areas: [[1277.4, 186.2]],
     });
   data = kingTile(key, data);
   data = uptownTile(key, data);

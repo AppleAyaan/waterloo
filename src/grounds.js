@@ -1,3 +1,5 @@
+import { music } from "./music-building.js";
+import { layers as musicWalls } from "./music-walls.js";
 import { athletic } from "./athletic-complex.js";
 import { layers as athleticWalls } from "./athletic-walls.js";
 import { planWalls } from "./plan-walk.js";
@@ -678,6 +680,7 @@ export function outdoors(data) {
   kingStreet(b.walls, data);
   planWalls(b.walls, lazWalls, laz.point);
   planWalls(b.walls, athleticWalls, athletic.point);
+  planWalls(b.walls, musicWalls, music.point);
   pasGround(b, data);
   modernGround(b, data);
   needlesGround(b, data);

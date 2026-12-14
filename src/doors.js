@@ -1,3 +1,4 @@
+import { isLaurier } from "./laurier.js";
 import { laurierDecal, laurierLeaf } from "./laurier-door.js";
 import { aluminiumEntrance } from "./aluminium-entrance.js";
 import { lakeDoor } from "./clv-door.js";
@@ -186,7 +187,7 @@ export function installDoors(world) {
         const leaf = new Build(),
           w = d.single ? width - 0.14 : width * 0.5 - 0.06;
         const x = -side * w * 0.5;
-        const laurier = d.building === "LAZ" || d.building === "WAC";
+        const laurier = isLaurier(d.building);
         if (laurier) {
           laurierLeaf(leaf, w, side, t.atrium);
         } else if (d.kind === "tatham") {
