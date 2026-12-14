@@ -19,6 +19,7 @@ export const models = {
   ColumbiaHomes: [760, -489],
   ColumbiaOffices: [588, -509],
   ColumbiaStation: [635, -451],
+  ErbLot: [1133, 1386],
   TownSquare: [1123, 1475],
   PublicSquare: [1208, 1492],
   WillisWay: [1135, 1617],
