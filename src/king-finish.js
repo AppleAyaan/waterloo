@@ -14,6 +14,15 @@ const scans = {
   slate: ["shingle", 7.25, 21.5, 29.3, 0.27],
 };
 const palette = {
+  "book carpet": "kerb",
+  "book oak": "kerb",
+  "book maple": "kerb",
+  "red wirecut": "clay",
+  "salmon trim": "clay",
+  "porter brick": "clay",
+  sandblast: "kerb",
+  "pale cast": "kerb",
+  "blue brick": "brick",
   "carved limestone": "kerb",
   "dressed stone": "stone",
   "buff stone": "kerb",
@@ -89,12 +98,13 @@ function shelterDots() {
 }
 export function finishKing(o, code, name, textures) {
   const key = name.slice(7);
-  if (key === "lamp") {
+  if (key === "lamp" || key === "strip lamp") {
     o.material.emissive.set(0xffdeb1);
     o.material.emissiveIntensity = 0.47;
     return;
   }
   if (
+    key === "book glass" ||
     key === "milk glass" ||
     key === "seed glass" ||
     key === "dining glass" ||
