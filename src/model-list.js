@@ -134,6 +134,8 @@ export const models = {
   ParkBoardwalk: [882, 1117],
   ParkSpans: [684, 983],
   ParkCreek: [339, 701],
+  KingBank: [1241, 1401],
+  Famoso: [1236, 1436],
   OntarioSeed: [1290, 1414],
   KingErb: [1293, 1417],
   KingSquare: [1285, 1500],

@@ -10,6 +10,16 @@ Look up over the green awning to see the date on [Central Block](https://www.his
 
 Choose OSC or walk under the green awning at 16 King Street South. Both leaves of the entrance pair swing open. The aisle past the bedding plants on the left follows the eight tiers of the [seed packet wall](https://ontarioseedhomehardware.com/assets/seed-wall.webp). Go around the centre racks to reach the service counter. The display windows, pegboard, shelf tickets, tiled floor and fluorescent fixtures use original models and lettering based on the [retailer’s photo gallery](https://ontarioseedhomehardware.com/), including [the front window](https://ontarioseedhomehardware.com/ads/holiday-hero-2026/wreaths.webp) and [endcap displays](https://ontarioseedhomehardware.com/ads/holiday-hero-2026/stockings.webp). The floor layout, stock and spring planting display are interpretations. The staff area is closed.
 
+### West side and the southbound stop
+
+The five steps and handrails at [3 King Street South](https://www.historicwaterloo.ca/buildings/3kingstreetsouth) lead to the former Molsons Bank entrance. Compare the [King elevation](https://www.google.com/maps/@?api=1&map_action=pano&pano=4KMNeCyE9GMoJnhNg3_2mw&heading=258.4&pitch=15), [ATM recess on Erb](https://www.google.com/maps/@?api=1&map_action=pano&pano=fltldCDhpgsFQm__Qr8IaQ&heading=126&pitch=18) and [west side of the bank](https://www.google.com/maps/@?api=1&map_action=pano&pano=xmzMZUmQMFeKQb4DLynjbQ&heading=82&pitch=13). The Ionic capitals, engaged columns, segmental pediments, arch, guardrails and dentils are modelled in relief. You can step into the ATM alcove. The banking hall is closed.
+
+An [oblique view of the block](https://earth.google.com/web/@43.4647498,-80.52242677,332a,163d,35y,108h,49t,0r/data=CgRCAggBQgIIAA) and the [October 2025 leasing plan](https://firstgulfstorage.blob.core.windows.net/assets/assets/15_King_Waterloo_BROCHURE_Oct_2025_d07f5a1a6f.pdf#page=3) guided the rear drive, roof steps, TD entrance tower and tenant divisions at 15 King. The lettering follows [Kin Gyu and Abe Erb](https://www.google.com/maps/@?api=1&map_action=pano&pano=t6Wd7E6X-CuHZGAcVzeo6w&heading=258.4&pitch=15) and [Running Room beside the southbound shelter](https://www.google.com/maps/@?api=1&map_action=pano&pano=u8WbB_TypHF-LWfM9L9dlw&heading=258.4&pitch=15). The west entrance signs and the [new Rosie’s Burgers unit](https://www.linkedin.com/posts/first-gulf-corporation_firstgulf-rosiesburgers-waterloo-activity-7435007034158145536-2Lt-) are inferred from the tenancy plan and the older glazed returns.
+
+### Famoso Neapolitan Pizzeria
+
+Choose FAM or walk in from the west sidewalk beside the Route 7 stop. The menu stand is on the right. Look along the bar for the curved tile oven, carton stacks, taps and bottle shelves. Take the second pair of doors on the left to the railway patio. The public room and terrace follow the landlord’s [oven and kitchen photograph](https://firstgulfstorage.blob.core.windows.net/assets/assets/15_King_St_Waterloo_LR_8_4ec248bcb8.jpg) and [patio photograph](https://firstgulfstorage.blob.core.windows.net/assets/assets/15_King_St_Waterloo_LR_7_bcf3b99cdf.jpg). The room layout, furniture positions and decorative details are estimates. Only the dining room and terrace are accessible.
+
 ## Waterloo Public Square to Regina Street
 
 From the Uptown Parkade pin (KPK), use the doors under the blue canopy to reach P1. Turn left inside the garage, then right onto the first ramp. Each ramp rises towards Regina Street. Follow the aisle back towards King on each floor to reach the next one. A second route from King to Regina runs through the open steel frames between McCabe’s and the parkade. It connects to the south ramp of the Button Factory.
@@ -28,6 +38,8 @@ Open the Blender files in material preview to see the local lettering and glass 
 
 | Source | Packed triangles | Desktop geometry | Shop artwork | Phone distance mesh |
 | --- | ---: | ---: | ---: | ---: |
+| `models/KingBank.blend` | 29,054 | 432 KiB | 330 KiB | 129 KiB |
+| `models/Famoso.blend` | 13,479 | 187 KiB | 265 KiB | 25 KiB |
 | `models/KingErb.blend` | 23,455 | 367 KiB | 305 KiB | 99 KiB |
 | `models/OntarioSeed.blend` | 15,622 | 236 KiB | 517 KiB | 13 KiB |
 | `models/KingSquare.blend` | 42,022 | 608 KiB | 203 KiB | 211 KiB |
