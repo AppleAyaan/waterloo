@@ -1,3 +1,4 @@
+import { scooterGrid } from "./vehicle-grid.js";
 import { laurierName } from "./laurier.js";
 import { cifLocation, cifCeiling, cifCameraFloor, inCif } from "./cif-floor.js";
 import { uwpCourtRoom } from "./uwp-court-floor.js";
@@ -343,6 +344,7 @@ function travel(place, exit = false) {
     p.board.z = p.z;
     p.board.angle = p.angle;
     p.board.y = p.y;
+    if (scooterGrid.has(p.board)) scooterGrid.add(p.board);
   }
   setScene(null);
   if (place.counter !== undefined) {
@@ -775,7 +777,7 @@ function proximity() {
     let near;
     if (!action && p.speed <= 3) {
       let best = 2.5 ** 2;
-      for (const s of [...scooters, ...(world.bikes ?? [])]) {
+      for (const s of [...scooterGrid.near(p), ...(world.bikes ?? [])]) {
         const gap = (p.x - s.x) ** 2 + (p.z - s.z) ** 2;
         if (gap >= best || Math.abs((s.y ?? groundY(s.x, s.z)) - p.y) >= 1.2)
           continue;

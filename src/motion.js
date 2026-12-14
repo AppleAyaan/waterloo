@@ -1,3 +1,4 @@
+import { scooterGrid } from "./vehicle-grid.js";
 import { kingUniversityLevel } from "./king-university.js";
 import { laurierLevel } from "./laurier.js";
 import { columbiaInterior } from "./columbia-rooms.js";
@@ -623,6 +624,7 @@ export class Player {
       angle: this.angle,
       y: this.y,
     });
+    if (scooterGrid.has(this.board)) scooterGrid.add(this.board);
     this.board = null;
     this.x += 0.58 * Math.cos(this.angle);
     this.z -= 0.58 * Math.sin(this.angle);

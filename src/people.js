@@ -1,3 +1,4 @@
+import { scooterGrid } from "./vehicle-grid.js";
 import { tapPhase, tapWeight } from "./ion-fare.js";
 import { Player, damp, delta, groundY } from "./motion.js";
 import { davisCrowd } from "./davis-crowd.js";
@@ -35,7 +36,7 @@ export function human(scene, gltf, p, parked = scooters, camera) {
   const body = gltf.scene,
     root = new T.Group(),
     contact = shadow(),
-    bikes = limeRigs(scene, root, gltf, parked, camera);
+    bikes = limeRigs(scene, root, gltf, parked === scooters ? scooterGrid : parked, camera);
   root.add(body, contact);
   scene.add(root);
   body.traverse((o) => {
@@ -484,6 +485,7 @@ export function crowd(world, library, player, phone, walls, hit, campus) {
     pool &&
     commuters({
       ...campus,
+      streetLane: shuttle,
       phone,
       people: looks.slice(residents.length).map((look) => pedestrian(look)),
     });

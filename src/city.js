@@ -1,3 +1,4 @@
+import { reserveCitySpace } from "./city-population.js";
 import { cyclePrints, groundIndices, layStreets, streetTile, streetWidths } from "./city-streets.js";
 import { cityLayout } from "./city-layout.js";
 import { kingUniversityLevel } from "./king-university.js";
@@ -241,6 +242,7 @@ function trees(data, origin, seed, limit, widths, verge = []) {
         if (k >= 0) busy[k] = 1;
       }
   };
+  reserveCitySpace(origin, mark);
   const lines = data.r.map(([cls, ...flat], i) => [cls, unpack(flat, origin), widths?.[i] || roadWidths[cls]]);
   for (const [cls, line, width] of lines)
     for (let i = 0; i < line.length - 1; i++) {

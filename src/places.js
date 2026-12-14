@@ -1,3 +1,5 @@
+import { scooterGrid } from "./vehicle-grid.js";
+import { cityScooters } from "./city-population.js";
 import { osmows } from "./osmows.js";
 import { bhimas } from "./bhimas-warung.js";
 import { woods } from "./alvin-woods.js";
@@ -552,7 +554,8 @@ export const scooters = [
   [928.36, 734.39, -0.46],
   [834.9, 917.1, -2.99],
   [136.04, 737.51, -1.19],
-].map(([x, z, angle]) => ({ x, z, angle }));
+].map(([x, z, angle]) => ({ x, z, angle })).concat(cityScooters());
+for (const scooter of scooters) scooterGrid.add(scooter);
 
 // Keep the entire starting circle, the camera behind it and the path to
 // the first Lime clear of the bike racks along the Davis Centre walk.

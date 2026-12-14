@@ -1,3 +1,4 @@
+import { cityParking } from "./city-population.js";
 import { carolineBays, carolineHedges } from "./caroline-street.js";
 import { officeParking } from "./columbia-offices.js";
 import { bataviaBays } from "./columbia-batavia.js";
@@ -562,6 +563,8 @@ export function dress(world, models) {
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
     );
   }
+  for (const { type, poses } of cityParking(colors))
+    vehicles(world, models[1 + type], poses, 4.62 + type * 0.14);
   world.fleet.finish();
   placeCopies(world, models[3], renisonShrubs, 1.425);
   placeCopies(world, models[3], lakeShrubs, 1.299);
