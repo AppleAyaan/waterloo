@@ -1,4 +1,5 @@
 import { ShapeUtils, Vector2 } from "three";
+import { northVillageTile } from "./clvn-city.js";
 import { trimTile } from "./city-overlap.js";
 import { halves } from "./paving.js";
 import { offsetLine } from "./ring-paving.js";
@@ -13,7 +14,8 @@ import {
 
 // Keep the map footprints available for navigation. These features have
 // surveyed replacements in the Community Centre and townhouse models.
-export function lakeTile(key, data) {
+export function lakeTile(key, raw) {
+  const data = northVillageTile(key, raw);
   if (key === "-3_-2")
     return trimTile(key, data, {
       buildings: [
@@ -74,6 +76,7 @@ export function lakeTile(key, data) {
 
 export function villagePlanting(x, z) {
   return (
+    (x > -1548 && x < -1173 && z > -980 && z < -696) ||
     (x > -1532 && x < -1113 && z > -617 && z < -484) ||
     (x < -1307 && x > -1436 && z < -607 && z > -688) ||
     (x < -1207 && x > -1434 && z < -596 && z > -633) ||

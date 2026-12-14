@@ -123,11 +123,46 @@ export function finishLakeVillage(o, name, textures) {
   switch (name.slice(10)) {
     case "number plates":
     case "terrace glass":
+    case "wood shutters":
+    case "mist siding":
+    case "shell siding":
     case "green siding":
     case "flax siding":
     case "white boards":
     case "ovolo":
       facade(slot, name.slice(10), textures, siding);
+      break;
+    case "mottled brick":
+      o.material = textures.clay.clone();
+      o.material.color.setRGB(1.052, 1.198, 1.334);
+      o.material.normalScale.setScalar(0.29);
+      break;
+    case "slate shingles":
+      o.material = textures.shingle.clone();
+      o.material.color.setRGB(0.297, 0.766, 1.186);
+      o.material.normalScale.setScalar(0.49);
+      break;
+    case "dusty shingles":
+      o.material = textures.shingle.clone();
+      o.material.color.setRGB(0.344, 0.807, 1.175);
+      o.material.normalScale.setScalar(0.45);
+      break;
+    case "court concrete":
+      o.material = textures.path.clone();
+      o.material.color.multiplyScalar(0.882);
+      o.material.normalScale.setScalar(0.178);
+      break;
+    case "worn concrete":
+      o.material = textures.path.clone();
+      o.material.color.multiplyScalar(0.918);
+      break;
+    case "wood fibre":
+      o.material = textures.humus.clone();
+      o.material.color.setRGB(1.739, 1.367, 0.911);
+      break;
+    case "driveway inlay":
+      o.material = textures.pavers.clone();
+      o.material.color.setRGB(0.73, 0.624, 0.587);
       break;
     case "claret brick":
       o.material = textures.brick.clone();
