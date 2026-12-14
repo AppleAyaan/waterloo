@@ -1,3 +1,4 @@
+import { millarLocation } from "./cmh-floor.js";
 import { towerLocation } from "./uwp-floor.js";
 import { echLocation } from "./ech-floor.js";
 import { playClaw } from "./claw-machine.js";
@@ -235,6 +236,7 @@ function movingLift() {
 // both camera adjustments on the same set of floor plans.
 function planLocation({ x, z, y }) {
   return (
+    millarLocation(x, z, y) ||
     towerLocation(x, z, y) ||
     echLocation(x, z, y) ||
     ercLocation(x, z, y) ||

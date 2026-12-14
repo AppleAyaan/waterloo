@@ -1,3 +1,4 @@
+import { millarLevel } from "./cmh-floor.js";
 import { towerLevel } from "./uwp-floor.js";
 import { echLevel } from "./ech-floor.js";
 import { societyLevel } from "./society-floor.js";
@@ -742,6 +743,8 @@ export function groundY(x, z, height = 0) {
   if (tatham !== undefined) return tatham;
   const south = schLevel(x, z, height);
   if (south !== undefined) return south;
+  const cmh = millarLevel(x, z);
+  if (cmh !== undefined) return cmh;
   const tower = towerLevel(x, z);
   if (tower !== undefined) return tower;
   const ech = echLevel(x, z, height);

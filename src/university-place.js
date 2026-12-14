@@ -1,5 +1,6 @@
 import { canvas, textures as t } from "./build.js";
 import { planWalls } from "./plan-walk.js";
+import { millarHall } from "./cmh.js";
 import { towerApproaches } from "./uwp-towers.js";
 import { southCourts } from "./south-courts.js";
 import { layers } from "./uwp-walls.js";
@@ -15,6 +16,12 @@ const oldWalks = new Set([
   "583.99,315.43",
   "600.03,312.71",
   "588.06,332.89",
+  "526.49,339.14",
+  "575.82,398.34",
+  "576.9,360.08",
+  "582.63,366.2",
+  "614.31,361.81",
+  "597.26,388.23",
   "473.63,221.89",
   "474.23,222.97",
   "476.81,229.47",
@@ -115,6 +122,7 @@ export function universityPlace(b, p) {
   planWalls(b.walls, layers);
   southCourts(b, p);
   towerApproaches(b, p);
+  millarHall(b, p);
   // The 20 km/h sign has a separate visitor-parking tab underneath.
   b.panel(
     601.3724,

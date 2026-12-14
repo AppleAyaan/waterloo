@@ -1,3 +1,4 @@
+import { millar, millarDoors, millarFloor } from "./cmh-floor.js";
 import { echPoint, echFrame } from "./ech-frame.js";
 import { nrbFrame } from "./nrb-frame.js";
 import { cornerFront } from "./corner-floor.js";
@@ -130,7 +131,7 @@ export const places = [
   ["EV1", "Environment 1", -20.619, 304.953, Math.PI, "EV1 · Arts entrance"],
   ["EV2", "Environment 2", -119.545, 331.357, -Math.PI / 2, "EV2 · Ring Road"],
   ["EV3", "Environment 3", -105.887, 303.364, -Math.PI / 2, "EV3 · Atrium"],
-  ["CMH", "Claudette Millar Hall", 533, 371, -Math.PI / 2],
+  ["CMH", "Claudette Millar Hall", millarDoors[0].x, millarDoors[0].z, millarDoors[0].angle, "CMH · Main lobby"],
   ["B1", "Biology 1", 71.33, 38.405, Math.PI / 2, "Biology 1"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
@@ -146,6 +147,8 @@ export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
 byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
+byId.CMH.walkIn = millar.point(-2.11, -28.744);
+byId.CMH.walkHeight = millarFloor;
 byId.ECH.walkIn = echPoint(355, 671);
 byId.ECH.walkHeight = 2.24;
 byId.NRB.walkIn = nrbFrame.point(50.541, 8.39);
