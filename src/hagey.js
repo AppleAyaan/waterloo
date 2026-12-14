@@ -10,19 +10,19 @@ export function hagey(b) {
     building: "HH",
     store,
     name: "Order at " + store.name,
-    x: 47.091,
+    x: 47.095,
     y: hageyLevels[0],
-    z: 360.887,
-    face: 0,
+    z: 361.897,
+    face: Math.PI,
   });
   b.actions.push({
     building: "HH",
     store: hub,
     name: "Order at " + hub.name,
-    x: 10.572,
+    x: 10.296,
     y: hageyLevels[0],
-    z: 374.506,
-    face: Math.PI,
+    z: 373.221,
+    face: 0,
   });
   const plates = [
     ...hageyDoors

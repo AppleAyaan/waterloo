@@ -1,3 +1,4 @@
+import { outlets } from "./directory.js";
 import { cphDoors, cphWalls } from "./cph-floor.js";
 import { offices } from "./cph-plan.js";
 import { roomPlates } from "./room-plates.js";
@@ -121,13 +122,17 @@ export function pollock(b) {
     "↓  NRB  •  University Ave.",
   );
   b.sign(351.895, 5.262, 230.706, 1.69, 0.239, 0, "←  CPH  •  DWE");
+  const [store] = outlets.CPH;
   b.actions.push(
     {
       building: "CPH",
-      x: 337.203,
-      z: 211.467,
+      x: 332.171,
+      z: 212.979,
       y: -1.68,
-      name: "Get coffee and a doughnut",
+      face: -2.18,
+      store,
+      room: "CPH 1338",
+      name: "Order at " + store.name,
     },
     {
       building: "CPH",

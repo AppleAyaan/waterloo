@@ -129,6 +129,8 @@ import {
   distance,
   scooters,
   arrival,
+  counterAction,
+  counterArrival,
   firstArrival,
 } from "./places";
 import { geese } from "./geese";
@@ -357,21 +359,12 @@ function enter(place, counter) {
   ui = -100;
   yaw = place.walkIn ? (place.walkAngle ?? place.angle) : 0;
   pitch = ["DC", "PSE", "E5", "E6"].includes(place.id) ? -0.12 : 0.075;
-  const zone = active.actions.filter(
-    (a) => a.store && (!place.walkIn || a.building === place.id),
-  )[counter];
+  const zone = counterAction(active.actions, place, counter);
   if (zone) {
-    yaw = zone.face;
+    const view = counterArrival(zone);
+    yaw = view.yaw;
     pitch = 0.036;
-    // The SLC basement uses the walkable approach to each desk as its
-    // action point. A second offset places players back in clinic doors.
-    const offset = zone.building === "SLCB" ? 0 : 1.32;
-    p.place(
-      zone.x + Math.sin(yaw) * offset,
-      zone.z + Math.cos(yaw) * offset,
-      yaw + PI,
-      zone.y ?? 0,
-    );
+    p.place(view.x, view.z, yaw + PI, view.y);
   } else if (place.walkIn)
     p.place(...place.walkIn, yaw + PI, place.walkHeight ?? 0);
   else p.place(...active.start, yaw + PI);

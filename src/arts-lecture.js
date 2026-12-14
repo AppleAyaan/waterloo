@@ -12,8 +12,8 @@ export function artsLecture(b) {
     name: "Order at " + store.name,
     x: 54.48,
     y: 1.675,
-    z: 292.17,
-    face: 0,
+    z: 292.47,
+    face: Math.PI,
   });
   const plates = [
     ...lectureDoors.filter((d) => d.room),

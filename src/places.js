@@ -412,6 +412,28 @@ export function firstArrival(direction = Math.random(), area = Math.random()) {
   return { x, z, yaw: Math.atan2(x - scooters[0].x, z - scooters[0].z) };
 }
 
+// Independent builders can install desks in a different order to the menu.
+// Match by host as well as shop since several buildings serve the same chain.
+export function counterAction(actions, host, index) {
+  if (index === undefined) return;
+  if (!host.walkIn) return actions.filter((a) => a.store)[index];
+  const store = outlets[host.id]?.[index];
+  if (store)
+    return actions.find((a) => a.building === host.id && a.store === store);
+}
+
+// The normal points from the counter towards the waiting customer.
+// SLC basement desks already use their walkable side as the action point.
+export function counterArrival(zone) {
+  const offset = zone.building === "SLCB" ? 0 : 1.32;
+  return {
+    x: zone.x + Math.sin(zone.face) * offset,
+    z: zone.z + Math.cos(zone.face) * offset,
+    y: zone.y ?? 0,
+    yaw: zone.face,
+  };
+}
+
 export function arrival(place, exit = false) {
   if (place.id === "WWS" || place.id === "ION-WPS")
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.09 };

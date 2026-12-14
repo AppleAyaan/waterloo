@@ -6,7 +6,10 @@ import { indexRoutes } from "../scripts/route-geometry.js";
 import { walks } from "../scripts/walk-routes.js";
 import { openings } from "../src/openings.js";
 import { Player } from "../src/motion.js";
-import { arrival, byId, firstArrival, scooters } from "../src/places.js";
+import {
+  arrival, byId, counterAction, counterArrival, firstArrival, scooters,
+} from "../src/places.js";
+import { outlets } from "../src/directory.js";
 import { studentLocation } from "../src/student-floor.js";
 import { walkBothWays } from "./walk.js";
 
@@ -63,19 +66,18 @@ test("New players start in full view and can walk straight to the first Lime", (
     }
   }
 });
-test("Map arrival at the Bike Centre leaves the entrance out of reach", () => {
-  const a = world.actions.find(
-    (a) => a.building === "SLCB" && a.store?.name === "Bike Centre",
-  );
-  const p = new Player();
-  p.place(
-    a.x + Math.sin(a.face) * 1.32,
-    a.z + Math.cos(a.face) * 1.32,
-    a.face + Math.PI,
-    a.y,
-  );
-  assert.ok(!world.walls.resolve(p, 0.31));
-  assert.ok(!doors.nearby(p));
+test("Shop destinations face the right counter from a clear position", () => {
+  for (const id of ["SLC", "SLCB", "HH", "GH", "AL", "CPH"]) {
+    for (const [index, store] of outlets[id].entries()) {
+      const zone = counterAction(world.actions, byId[id], index);
+      assert.equal(zone?.store, store, store.name);
+      const view = counterArrival(zone);
+      const p = new Player();
+      p.place(view.x, view.z, view.yaw + Math.PI, view.y);
+      assert.ok(!world.walls.blocked(p, 0.31), store.name);
+      if (store.name === "Bike Centre") assert.ok(!doors.nearby(p));
+    }
+  }
 });
 
 test("every manual doorway is reachable from each side at the correct elevation", () => {
