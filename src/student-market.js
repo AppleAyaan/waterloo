@@ -1,3 +1,4 @@
+import { atriumCut } from "./student-foyer-floor.js";
 import {
   northEdge,
   nestDeck,
@@ -691,6 +692,7 @@ function balconyRail(b, walls, loop, y, start, end) {
 export function marketplace(b, walls) {
   b.floor(mainPlate, mainLevel, t.slateTile, [
     eye,
+    atriumCut.map((q) => union.local(...q)),
     // Cut through the atrium tiles at the foot of the PAC ramp. The
     // flat surface would otherwise shimmer through the shallow incline.
     [

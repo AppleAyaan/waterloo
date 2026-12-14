@@ -3,158 +3,251 @@ import { PI, textures as t } from "./build";
 import { axes } from "./plan";
 import { white } from "./student-room";
 
-const steel = 0xacaaa6;
-// In the east window the low bouldering wall folds out over the mat.
-// Each section runs from the foot to the crest. Adjacent sections share
-// their corner vertices, including the projecting charcoal prow.
-function boulderWall(b, grip, tones) {
-  const sand = 0xf4c639,
-    charcoal = 0x39393b,
-    ice = 0xd4d6d8,
-    chalk = 0xefece3;
-  const strips = [
-    [
-      -223.057,
-      [-23.282, 0.046],
-      [-23.374, 1.651],
-      [-24.122, 2.496],
-      [-24.272, 3.733],
-    ],
-    [
-      -221.782,
-      [-23.942, 0.046],
-      [-23.604, 1.387],
-      [-25.163, 2.632],
-      [-25.431, 3.914],
-    ],
-    [
-      -219.541,
-      [-23.781, 0.046],
-      [-24.012, 1.315],
-      [-25.643, 2.754],
-      [-25.411, 4.117],
-    ],
-    [
-      -217.797,
-      [-23.558, 0.046],
-      [-23.597, 1.453],
-      [-26.143, 2.913],
-      [-25.724, 4.258],
-    ],
-    [
-      -216.607,
-      [-23.694, 0.046],
-      [-23.902, 1.864],
-      [-25.385, 2.719],
-      [-25.529, 4.133],
-    ],
-    [
-      -215.259,
-      [-23.934, 0.046],
-      [-24.446, 1.524],
-      [-24.762, 2.861],
-      [-24.846, 4.093],
-    ],
-  ].map(([z, ...p]) => p.map(([x, y]) => new T.Vector3(x, y, z)));
-  const colours = [
-    [charcoal, ice, chalk],
-    [charcoal, charcoal, chalk],
-    [sand, ice, charcoal],
-    [sand, ice, charcoal],
-    [charcoal, chalk, ice],
-  ];
-  const pos = [],
+// 1214 is the tall bay beyond both studios. The grey and gold facets
+// are opposite the projecting boulder, with glazing on the other two
+// sides. All three strips stop at the same deep reveal at the window.
+const gold = 0xf4c538,
+  chalk = 0xf0eee4,
+  grey = 0xbec2c3,
+  basalt = 0x45474d;
+const colours = [
+  0x255585, 0xbbcc53, 0xe55033, 0x75488f, 0x333237, 0xf3d639, 0x74bfc0,
+];
+const grip = new T.OctahedronGeometry(0.5);
+const wall = axes(-37.162, -225.079, 0.791);
+const span = 13.955;
+
+function climbingPanels(b) {
+  const xyz = [],
     rgb = [];
-  function panel(q, colour) {
-    const c = new T.Color(colour);
-    for (const j of [0, 1, 2, 0, 2, 3]) {
-      pos.push(...q[j].toArray());
+  const paint = (tri, shade) => {
+    const c = new T.Color(shade);
+    for (const p of tri) {
+      xyz.push(p.x, p.y, p.z);
       rgb.push(c.r, c.g, c.b);
     }
+  };
+  // Work in each of the two triangles of a skew quad. Interpolating
+  // between just the outside edges would bury holds on the inside turn.
+  function facet(q, shade, accent = shade) {
+    const first = new T.Triangle(q[0], q[1], q[2]);
+    const second = new T.Triangle(q[0], q[2], q[3]);
+    paint([first.a, first.b, first.c], shade);
+    paint([second.a, second.b, second.c], accent);
+    return (u, v, tone, s) => {
+      const side = u > v ? first : second;
+      const p = side.a.clone().multiplyScalar(1 - Math.max(u, v));
+      p.addScaledVector(side.b, u > v ? u - v : u);
+      p.addScaledVector(side.c, u > v ? v : v - u);
+      p.addScaledVector(side.getNormal(new T.Vector3()), 0.017 * s);
+      b.shape(
+        grip,
+        p.x,
+        p.y,
+        p.z,
+        0.179 * s,
+        0.128 * s,
+        0.193 * s,
+        tone,
+        v * 3.71,
+        u * PI,
+        0.9 * v - 1.23 * u,
+      );
+    };
   }
-  // Distribute the holds on their actual facets, including the inverse
-  // slope below the overhang. The diagonal splits differ between bays.
-  function hold(q, u, v, tone, size) {
-    const [a, c, d] = u > v ? [q[0], q[1], q[2]] : [q[0], q[2], q[3]];
-    const p = a.clone().multiplyScalar(1 - Math.max(u, v));
-    p.addScaledVector(c, u > v ? u - v : u);
-    p.addScaledVector(d, u > v ? v : v - u);
-    const normal = new T.Triangle(a, c, d).getNormal(new T.Vector3());
-    p.addScaledVector(normal, 0.029);
-    b.shape(
-      grip,
-      p.x,
-      p.y,
-      p.z,
-      0.162 * size,
-      0.13 * size,
-      0.218 * size,
-      tones[tone],
-      v * 1.96,
-      u * PI,
-      1.12 * v,
-    );
-  }
-  const runs = [
-    [
-      [0.126, 0.47, 1, 0.8],
-      [0.294, 0.266, 2, 1.13],
-      [0.451, 0.812, 2, 1.31],
-      [0.688, 0.166, 4, 0.74],
-      [0.641, 0.631, 2, 0.84],
-      [0.799, 0.477, 5, 1.489],
-      [0.866, 0.759, 5, 0.83],
-    ],
-    [
-      [0.215, 0.328, 2, 1.15],
-      [0.17, 0.709, 1, 0.91],
-      [0.289, 0.698, 1, 1.322],
-      [0.52, 0.411, 4, 0.64],
-      [0.697, 0.616, 2, 1.123],
-      [0.853, 0.859, 3, 0.72],
-      [0.775, 0.173, 0, 1.142],
-    ],
-    [
-      [0.211, 0.54, 5, 1.61],
-      [0.336, 0.237, 5, 0.778],
-      [0.334, 0.785, 5, 1.46],
-      [0.721, 0.329, 2, 0.981],
-      [0.644, 0.622, 0, 0.897],
-      [0.837, 0.884, 4, 1.003],
-    ],
+  const at = ([u, h, d]) => {
+    const [x, z] = wall.point(u, d);
+    return new T.Vector3(x, h, z);
+  };
+  // Overhangs taper toward the white end panel. The diagonal
+  // graphite wedges are part of the skin, not overlaid decals.
+  const heights = [0.092, 3.184, 6.237, 9.227, 12.126];
+  const stations = [
+    [0, 0, 0.14, 0.44, 0.54, 0.96],
+    [2.681, 0.135, 0.073, 0.41, 0.712, 1.072],
+    [4.493, 0.381, 0.301, 0.531, 1.041, 1.574],
+    [6.641, 0.237, 0.524, 0.891, 1.532, 1.773],
+    [9.06, 0.18, 0.226, 0.547, 0.968, 1.534],
+    [11.402, 0.063, 0.165, 0.176, 0.581, 1.173],
+    [span, 0.161, 0.119, 0.244, 0.414, 0.71],
+  ].map(([u, ...offsets]) => offsets.map((d, k) => at([u, heights[k], d])));
+  const palette = [
+    [chalk, chalk, grey, grey],
+    [gold, gold, gold, gold],
+    [grey, basalt, basalt, grey],
+    [chalk, chalk, grey, grey],
+    [chalk, chalk, chalk, gold],
+    [chalk, chalk, gold, gold],
   ];
-  const back = (p) => new T.Vector3(-22.964, p.y, p.z);
-  for (let j = 1; j < strips.length; j++) {
-    const left = strips[j - 1],
-      right = strips[j];
-    for (let i = 0; i < 3; i++) {
-      const q = [left[i], right[i], right[i + 1], left[i + 1]];
-      panel(q, colours[j - 1][i]);
-      for (const [u, v, t, size] of runs[(i + j) % 3])
+  const points = [
+    [0.113, 0.132, 1.3],
+    [0.406, 0.301, 0.81],
+    [0.726, 0.134, 0.67],
+    [0.887, 0.374, 0.93],
+    [0.279, 0.559, 1.41],
+    [0.667, 0.584, 1.18],
+    [0.132, 0.792, 0.76],
+    [0.486, 0.914, 1.02],
+    [0.75, 0.808, 1.19],
+    [0.38, 0.659, 0.51],
+    [0.574, 0.442, 0.59],
+    [0.923, 0.917, 0.81],
+  ];
+  for (let i = 0; i < stations.length - 1; i++) {
+    const l = stations[i],
+      r = stations[i + 1];
+    b.walls.add([l[0].x, l[0].z], [r[0].x, r[0].z], 0.147);
+    for (let k = 0; k < 4; k++) {
+      const shade = palette[i][k];
+      const diagonal =
+        i === 1 && k === 1
+          ? basalt
+          : i === 2 && k === 0
+            ? basalt
+            : i === 3 && k === 2
+              ? basalt
+              : i === 4 && k === 3
+                ? chalk
+                : i === 5 && k === 2
+                  ? chalk
+                  : shade;
+      const hold = facet([l[k], r[k], r[k + 1], l[k + 1]], shade, diagonal);
+      points.forEach(([u, v, s], j) => {
+        const tone = colours[(j + 2 * i + 3 * k) % colours.length];
         hold(
-          q,
-          j % 2 ? u : 1 - u,
+          k % 2 ? 1 - u : u,
           i % 2 ? 1 - v : v,
-          (t + j + 2 * i) % 6,
-          size,
+          tone,
+          s * (1 + 0.22 * Math.cos(k + 2 * i + j)),
         );
-      if (j === 1)
-        panel([q[0], q[3], back(q[3]), back(q[0])], i === 1 ? sand : ice);
-      if (j === strips.length - 1)
-        panel([q[1], back(q[1]), back(q[2]), q[2]], charcoal);
+      });
+      if (k === 1 && i % 2 === 0)
+        hold(0.529, 0.806, i === 4 ? 0x5895a5 : 0x858993, 3.47);
+      // The slots between panels share each endpoint with the holds.
+      const [a, d] = [l[k], r[k]];
+      if (k) b.line([a.x, a.z], [d.x, d.z], a.y, 0.012, 0.012, 0x858584);
+      if (i === 0 || i === 5) {
+        const edge = i ? r : l;
+        const back = (p) => at([i ? span : 0, p.y, -0.746]);
+        facet([edge[k], edge[k + 1], back(edge[k + 1]), back(edge[k])], grey);
+      }
     }
-    panel([left[3], right[3], back(right[3]), back(left[3])], charcoal);
-    panel(
-      [back(left[0]), back(left[3]), back(right[3]), back(right[0])],
-      charcoal,
-    );
   }
-  const g = new T.BufferGeometry();
-  g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
-  g.setAttribute("color", new T.Float32BufferAttribute(rgb, 3));
-  g.computeVertexNormals();
+  // Looking into 1214 from the west, the boulder returns toward the
+  // climbing wall, with a darker undercut and a short yellow end cheek.
+  const strips = [
+    [-23.086, -226.015, -225.84, -226.923, -227.163],
+    [-24.303, -225.247, -225.243, -226.838, -226.932],
+    [-25.914, -224.941, -225.218, -226.996, -226.807],
+    [-27.431, -224.462, -224.793, -226.548, -226.447],
+    [-29.339, -224.437, -224.428, -225.643, -225.953],
+    [-30.591, -224.446, -224.618, -225.57, -225.582],
+    [-31.474, -224.199, -224.386, -225.116, -224.933],
+  ].map(([x, ...zs], j) =>
+    zs.map(
+      (z, k) =>
+        new T.Vector3(
+          x,
+          [0.085, 1.247, 2.928, 4.412][k] +
+            (k ? 0.19 * Math.sin(1.5 * j + k) : 0),
+          z,
+        ),
+    ),
+  );
+  for (let j = 0; j < strips.length - 1; j++) {
+    const l = strips[j],
+      r = strips[j + 1];
+    b.walls.add([l[0].x, l[0].z], [r[0].x, r[0].z], 0.181);
+    for (let i = 0; i < 3; i++) {
+      const color = [
+        [basalt, basalt, grey],
+        [basalt, grey, chalk],
+        [gold, grey, grey],
+        [basalt, chalk, chalk],
+        [gold, grey, basalt],
+        [gold, basalt, gold],
+      ][j][i];
+      const hold = facet([l[i], r[i], r[i + 1], l[i + 1]], color);
+      points.slice(0, 8).forEach(([u, v, s], k) => {
+        hold(
+          j % 2 ? 1 - u : u,
+          i % 2 ? v : 1 - v,
+          colours[(k + j + 2 * i) % 7],
+          s * (i === 1 ? 1.52 : 1.11),
+        );
+      });
+      const back = (p) => new T.Vector3(p.x, p.y, -223.423);
+      if (j === 0 || j === strips.length - 2) {
+        const e = j ? r : l;
+        const accent = facet(
+          [e[i], e[i + 1], back(e[i + 1]), back(e[i])],
+          j ? gold : basalt,
+          j && i === 1 ? grey : basalt,
+        );
+        if (j)
+          for (let n = 0; n < 3; n++)
+            accent(
+              0.175 + 0.315 * n,
+              [0.39, 0.667, 0.315][n],
+              colours[(i * 3 + n) % 7],
+              1.273,
+            );
+        if (!i) b.walls.add([e[0].x, e[0].z], [e[0].x, -223.3], 0.065);
+      }
+      if (i === 2) facet([l[3], r[3], back(r[3]), back(l[3])], basalt);
+    }
+  }
+  // Side faces, feet of the rope protectors and route labels share
+  // the wall's single vertex-colour batch.
+  for (let i = 0; i < 10; i++) {
+    const u = 0.701 + i * 1.387;
+    const auto = i >= 4 && i <= 8;
+    const [x, z] = wall.point(u, 2.024);
+    b.box(x, 12.023, z, 0.126, 0.213, 0.246, basalt, wall.angle);
+    b.box(x, 12.008, z, 0.062, 0.088, 1.152, basalt, wall.angle);
+    const toe = auto ? 1.19 : 0.49;
+    const count = auto ? 1 : 2;
+    for (let j = 0; j < count; j++) {
+      const [X, Z] = wall.point(
+        u + (j - 0.5) * 0.108 + (auto ? 0.054 : 0),
+        1.376,
+      );
+      const length = 11.971 - toe;
+      b.box(
+        X,
+        11.971 - length / 2,
+        Z,
+        0.018,
+        Math.hypot(length, 1.296),
+        0.018,
+        auto ? 0x383437 : 0x485558,
+        wall.angle,
+        Math.atan2(1.296, length),
+      );
+    }
+    if (!auto) continue;
+    const a = at([u - 0.486, 0.088, 0.461]),
+      c = at([u + 0.486, 0.088, 0.461]),
+      p = at([u, toe, 0.728]);
+    paint([a, c, p], 0xf65b2a);
+    paint(
+      [
+        at([u - 0.298, 0.181, 0.496]),
+        at([u + 0.298, 0.181, 0.496]),
+        at([u, 0.882, 0.667]),
+      ],
+      0xed742b,
+    );
+    const [U, V] = wall.point(u, 0.612);
+    b.box(U, 0.607, V, 0.199, 0.135, 0.021, basalt, wall.angle, 0.231);
+    b.walls.add([U, V], [U, V], 0.117, false);
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
+  geo.setAttribute("color", new T.Float32BufferAttribute(rgb, 3));
+  geo.computeVertexNormals();
   b.shape(
-    g,
+    geo,
     0,
     0,
     0,
@@ -167,186 +260,61 @@ function boulderWall(b, grip, tones) {
     0,
     new T.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.867,
+      roughness: 0.875,
       side: T.DoubleSide,
     }),
   );
-  b.walls.poly([
-    [-22.954, -223.057],
-    [-23.528, -223.057],
-    [-23.996, -221.782],
-    [-24.281, -219.541],
-    [-24.179, -217.797],
-    [-24.214, -216.607],
-    [-24.546, -215.259],
-    [-22.954, -215.259],
-    [-22.954, -223.057],
-  ]);
 }
-export function climbing(b) {
-  const grey = 0xb4b6b7,
-    sand = 0xf5c43c,
-    light = 0xecebe4;
-  // Cut panels turn several times between the tall wall and bouldering
-  // end. The back volume sits behind the diagonal north wall of the PAC.
-  const wall = [
-    [-43.141, -215.744],
-    [-38.077, -220.588],
-    [-34.373, -224.518],
-    [-31.622, -227.116],
-    [-27.414, -231.501],
+
+export function climbing(b, ceiling) {
+  const pads = [
+    [-37.714, -225.596],
+    [-27.082, -236.133],
+    [-22.589, -236.133],
+    [-22.508, -223.352],
+    [-35.58, -223.352],
   ];
-  const mats = [grey, light, sand, light],
-    tones = [0x13588e, 0x92a645, 0xd85746, 0x73346a, 0x2e2d32, 0xedd72b];
-  const pads = wall.concat([
-    [-22.761, -224.957],
-    [-22.641, -212.218],
-    [-33.141, -211.776],
-  ]);
-  b.floor(pads, 0.069, t.broadloom);
-  for (const [x, z, len] of [
-    [-32.028, -222.218, 9.181],
-    [-29.742, -219.944, 13.733],
-    [-27.456, -218.787, 11.478],
-    [-25.17, -218.965, 10.674],
-  ])
-    b.box(x, 0.074, z, 0.031, 0.009, len, 0x252729);
-  const triangle = new T.Shape();
-  triangle.moveTo(-0.5, -0.5);
-  triangle.lineTo(0.5, -0.5);
-  triangle.lineTo(0, 0.5);
-  triangle.closePath();
-  const cover = new T.ExtrudeGeometry(triangle, {
-    depth: 1,
-    bevelEnabled: false,
-  });
-  const grips = [
-    [0.14, 0.96, 0],
-    [0.46, 0.68, 1],
-    [0.686, 1.62, 3],
-    [0.832, 1.121, 3],
-    [0.442, 2.223, 0],
-    [0.096, 2.531, 1],
-    [0.361, 3.644, 2],
-    [0.73, 3.096, 4],
-    [0.86, 3.981, 2],
-    [0.418, 4.64, 2],
-    [0.286, 5.427, 3],
-    [0.677, 5.854, 2],
-    [0.86, 5.493, 4],
-    [0.783, 6.901, 1],
-    [0.399, 7.241, 4],
-    [0.219, 8.112, 3],
-    [0.483, 8.553, 4],
-    [0.769, 9.139, 1],
-    [0.373, 9.664, 0],
-    [0.16, 10.431, 0],
-    [0.643, 10.806, 2],
-    [0.857, 11.274, 4],
-  ];
-  const grip = new T.IcosahedronGeometry(0.5, 0);
-  for (let j = 0; j < 4; j++) {
-    const first = wall[j],
-      last = wall[j + 1],
-      len = Math.hypot(last[0] - first[0], last[1] - first[1]);
-    const a = Math.atan2(first[1] - last[1], last[0] - first[0]);
-    const { point } = axes(...first, a);
-    const h = j === 0 ? 6.854 : 11.561;
-    const c = point(0.5 * len, 0.108);
-    b.box(c[0], h * 0.5 + 0.047, c[1], len + 0.047, h, 0.266, mats[j], a);
-    const [base, top] = [point(0, 0.244), point(len, 0.244)];
-    b.walls.add(base, top);
-    for (let line = 1; line < h / 1.51; line++)
-      b.line(base, top, line * 1.51, 0.009, 0.011, 0xa8a8a1);
-    const count = j === 2 ? 2 : 3;
-    for (let line = 1; line < count; line++) {
-      const [x, z] = point((line * len) / count, 0.244);
-      b.box(x, h / 2, z, 0.011, h, 0.008, 0x969692, a);
-    }
-    for (const [k, y, i] of grips) {
-      if (y > h) continue;
-      const size = 0.86 + 0.27 * Math.cos(y * 3);
-      const [x, z] = point((j % 2 ? k : 1 - k) * len, 0.269);
-      b.shape(
-        grip,
-        x,
-        y,
-        z,
-        (0.23 + 0.14 * k) * size,
-        0.158 * size,
-        0.178,
-        tones[(i + j) % 6],
-        a,
-        y * 0.348,
-        k * PI,
-      );
-      const [x2, z2] = point((j % 2 ? 1 - k : k) * len, 0.268);
-      b.shape(
-        grip,
-        x2,
-        y + 0.219,
-        z2,
-        0.148,
-        0.122,
-        0.164,
-        tones[(i + 2 * j + 3) % 6],
-        a,
-        k * PI,
-        0.78 * y,
-      );
-      const [x3, z3] = point(
-        (0.126 + ((k + 0.27 * j) % 1) * 0.713) * len,
-        0.259,
-      );
-      b.shape(
-        grip,
-        x3,
-        y - 0.331,
-        z3,
-        0.094,
-        0.122,
-        0.081,
-        tones[(i + j + 1) % 6],
-        a,
-        k * PI,
-        1.16 * y,
-      );
-    }
-    if (j !== 2) {
-      const [x, z] = point([0.512, 0.283, 0, 0.669][j] * len, 0.308);
-      b.shape(
-        grip,
-        x,
-        h * [0.683, 0.221, 0, 0.588][j],
-        z,
-        1.091,
-        1.217,
-        0.718,
-        j === 1 ? 0x618097 : 0x838380,
-        a,
-        0.31,
-        0.664,
-      );
-    }
-    // Belay lines, top brackets and the orange triangular floor covers.
-    for (const anchor of j === 2 ? [0.57] : [0.189, 0.811]) {
-      const [x, z] = point(len * anchor, 0.439);
-      b.box(x, h - 0.133, z, 0.159, 0.227, 0.322, 0x373434, a);
-      const [u, v] = point(len * anchor, 0.551);
-      b.tube([x, h - 0.061, z], [u, 0.988, v], 0.019, 0x393638);
-      b.shape(cover, u, 0.565, v, 1.031, 1.016, 0.047, 0xf2673d, a, -0.215);
-      b.box(u, 0.557, v, 0.211, 0.132, 0.041, 0x443535, a, -0.215);
-      b.walls.add([u, v], [u, v], 0.13, false);
-    }
-  }
-  for (const [x, z] of [
-    [-27.615, -220.075],
-    [-30.196, -217.41],
-    [-32.364, -214.97],
+  const mat = t.broadloom.clone();
+  mat.color.setRGB(0.299, 0.304, 0.341);
+  b.floor(pads, 0.081, mat);
+  for (const [x, end] of [
+    [-34.98, -227.791],
+    [-32.55, -230.521],
+    [-30.115, -232.963],
+    [-27.678, -235.316],
+    [-25.25, -236.12],
   ]) {
-    b.pole(x, 11.761, z, 0.022, 3.122, steel);
-    b.pole(x, 10.23, z, 0.695, 0.174, 0xc7c7c1);
-    b.pole(x, 10.133, z, 0.642, 0.037, white, 0, 0, 0, t.lit);
+    b.box(
+      x,
+      0.083,
+      (-223.383 + end) / 2,
+      0.018,
+      0.005,
+      -223.383 - end,
+      0x272726,
+    );
   }
-  boulderWall(b, grip, tones);
+  for (const [z, x] of [
+    [-226.51, -35.641],
+    [-230.031, -32.089],
+    [-233.93, -28.128],
+  ]) {
+    b.box((x - 22.58) / 2, 0.084, z, -22.58 - x, 0.004, 0.021, 0x1c1c22);
+  }
+  climbingPanels(b);
+  b.floor(pads, 13.219, ceiling, [], true);
+  // The white discs run in pairs, well above the old studio slab.
+  for (const [x, z] of [
+    [-31.99, -225.737],
+    [-29.014, -229.037],
+    [-25.68, -232.111],
+  ]) {
+    for (const s of [-0.626, 0.626]) {
+      const X = x + s * 0.68,
+        Z = z + s * 0.734;
+      b.box(X, 11.951, Z, 0.018, 2.566, 0.018, basalt);
+      b.pole(X, 10.67, Z, 0.765, 0.152, 0xe6e4db);
+      b.pole(X, 10.581, Z, 0.733, 0.035, white, 0, 0, 0, t.lit);
+    }
+  }
 }

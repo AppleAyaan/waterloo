@@ -1,3 +1,4 @@
+import { shield } from "./pac-art";
 import { textures as t } from "./build";
 import { balconyVoid, juice } from "./pac-atrium.js";
 import { upperNorth } from "./student-floor.js";
@@ -178,14 +179,14 @@ export function concourse(b, tile, ceramic) {
   kiosk(b, ceramic);
   // The glass rail and the floor share the polygon in student-expansion.
   // The front drops below the joists, with a shadow line at the soffit.
-  for (let i = 0; i < balconyVoid.length; i++) {
+  for (let i = 0; i + 1 < balconyVoid.length; i++) {
     const a = balconyVoid[i],
-      c = balconyVoid[(i + 1) % balconyVoid.length];
+      c = balconyVoid[i + 1];
     const w = Math.hypot(c[0] - a[0], c[1] - a[1]);
     const angle = Math.atan2(a[1] - c[1], c[0] - a[0]);
     const midU = (a[0] + c[0]) / 2,
       midV = (a[1] + c[1]) / 2;
-    const bottom = i === 5 ? 3.801 : 4.116;
+    const bottom = 4.116;
     b.line(a, c, (upperNorth + bottom) / 2, 0.109, upperNorth - bottom, chalk);
     b.line(a, c, upperNorth + 0.026, 0.101, 0.051, stainless, t.zinc);
     b.line(a, c, upperNorth + 1.149, 0.047, 0.046, stainless, t.zinc);
@@ -221,8 +222,8 @@ export function concourse(b, tile, ceramic) {
   // The round piers flank the axial view. The tables wrap them and are
   // above head level for a seated visitor, below a standing camera.
   for (const [u, v, r, h] of [
-    [52.515, -38.061, 0.36, 7.958],
-    [59.378, -29.431, 0.361, 7.958],
+    [52.515, -38.061, 0.36, 8.981],
+    [59.378, -29.431, 0.361, 8.981],
     [41.674, -40.381, 0.347, 4.191],
   ]) {
     b.pole(u, (h + 0.052) / 2, v, 2 * r, h - 0.052, 0xe0dcd3);
@@ -232,18 +233,6 @@ export function concourse(b, tile, ceramic) {
     b.box(u, 1.229, v, 1.476, 0.042, 1.476, 0xb58c58, 0, 0, 0, maple());
     b.walls.rect(u, v, 1.47, 1.47, false);
     b.contact(u, v, 2.32, 2.32, 0.056);
-  }
-  // The acoustic panels continue above the gallery. The cut in the
-  // second floor must never expose the underside of the next slab.
-  b.box(49.649, 7.971, -32.453, 20.86, 0.055, 25.423, 0xeee9dd);
-  for (const v of [
-    -23.34, -25.11, -26.88, -28.65, -30.42, -32.19, -33.96, -35.73, -37.5,
-    -39.27, -41.04,
-  ]) {
-    b.box(50.439, 7.931, v, 15.372, 0.028, 0.026, 0x888a87);
-  }
-  for (const u of [45.57, 49.26, 52.95, 56.64]) {
-    b.box(u, 7.905, -33.707, 0.062, 0.038, 15.911, 0xfffbf0, 0, 0, 0, t.lit);
   }
   // The shallow return at the top of the Jugo shutter and the white
   // jambs frame the overhang between the entrance and the washrooms.
@@ -342,6 +331,8 @@ export function partyWall(b) {
   // SLC already owns the exterior leaves at u = 53.985.
   b.box(48.391, 2.655, -20.151, 7.803, 5.215, 0.144, chalk);
   b.walls.add([44.493, -20.214], [52.287, -20.214]);
+  b.panel(49.181, 1.922, -20.241, 1.042, 1.041, Math.PI,
+    (g,w,h) => shield(g, w / 2, h / 2, w * .955), 240);
   b.box(48.467, 0.117, -20.231, 7.622, 0.129, 0.016, 0x999791);
   b.box(50.67, 4.721, -21.555, 12.016, 1.055, 2.596, chalk);
   b.box(51.177, 3.73, -20.875, 0.233, 0.118, 0.206, 0x272828);

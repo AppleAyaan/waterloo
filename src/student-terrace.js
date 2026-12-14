@@ -53,7 +53,7 @@ export function serviceFront(
   );
   if (right < w - 0.001) partition(b, at(right), d, height);
 }
-function centralHandrail(b, f) {
+export function centralHandrail(b, f, walls = b.walls) {
   const { run, at, surface } = f;
   for (const u of [0.087, run - 0.098]) {
     const [x, z] = at(u, 0);
@@ -67,7 +67,7 @@ function centralHandrail(b, f) {
     0.051,
     0xb2b1aa,
   );
-  b.walls.add([x, z], [u, v], 0.026, false);
+  walls.add([x, z], [u, v], 0.026, false);
 }
 function sidePanels(b, a, d, bottom, top) {
   b.line(a, d, (top + bottom) / 2, 0.086, top - bottom, 0xc5c0b7);
