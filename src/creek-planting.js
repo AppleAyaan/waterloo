@@ -1,4 +1,5 @@
 import { towerFlowers } from "./uwp-planting.js";
+import { unitedFlowers } from "./united-grounds.js";
 import { lakeBeds } from "./park-beds.js";
 import { eastGrade } from "./east-grade.js";
 import { chemistryGrade } from "./chemistry-grade";
@@ -38,6 +39,7 @@ export function plantBanks(world, [reed, sedge, blooms, berries, rock, brush]) {
   railwayPond(set, brush, reed, sedge, blooms);
   gatheringPlanting(set, sedge, blooms);
   towerFlowers(set, sedge, blooms);
+  unitedFlowers(set, sedge, blooms);
   southFlowers(set,sedge,blooms);
   lakeBeds(set, reed, sedge, blooms, brush);
   set(

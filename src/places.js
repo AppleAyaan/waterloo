@@ -5,7 +5,7 @@ import { entrance as cifEntrance } from "./cif-floor.js";
 import { ec4Frame, ec4Levels } from "./ec4-frame.js";
 import { millar, millarDoors, millarFloor } from "./cmh-floor.js";
 import { lakeFrame } from "./clv-centre.js";
-import { cgr, resurrection, ren, stj } from "./college-halls.js";
+import { cgr, resurrection, ren, stj, utd } from "./college-halls.js";
 import { serviceNames } from "./campus-services-plan.js";
 import { echPoint, echFrame } from "./ech-frame.js";
 import { ec1Point, ec1Frame } from "./ec1-frame.js";
@@ -161,6 +161,7 @@ export const places = [
   ["STJ", "St. Jerome's University", ...stj.frame.point(0.901, 7.487), stj.frame.angle - Math.PI / 2, "STJ · Sweeney Hall"],
   ["SJ1", "St. Jerome's Classrooms & Library", ...stj.frame.point(82.617, 76.116), stj.frame.angle + Math.PI / 2, "STJ · The Funcken"],
   ["SJ2", "St. Jerome's Academic Centre", ...stj.frame.point(68.999, -34.857), stj.frame.angle + Math.PI, "STJ · SJ2 atrium"],
+  ["UTD", "United College", ...utd.frame.point(18.616, 41.716), utd.frame.angle, "UTD · Main entrance"],
   ["CGR", "Conrad Grebel University College", ...cgr.frame.point(16.665,70.216), cgr.frame.angle+Math.PI/2, "CGR · Campus entrance"],
   ["EH", eby.name, eby.x, eby.z, eby.angle, eby.name],
   ["BH", beck.name, beck.x, beck.z, beck.angle, beck.name],
@@ -227,6 +228,8 @@ byId.SJ1.walkIn = stj.frame.point(79.411, 76.116);
 byId.SJ1.walkHeight = -3.278;
 byId.SJ2.walkIn = stj.frame.point(68.999, -31.88);
 byId.SJ2.walkHeight = -2.031;
+byId.UTD.walkIn = utd.frame.point(18.616, 39.942);
+byId.UTD.walkHeight = 5.914;
 byId.CGR.walkIn = cgr.frame.point(13.415,70.216);
 byId.CGR.walkHeight = -3.022;
 byId.NRB.walkIn = nrbFrame.point(50.541, 8.39);
@@ -519,6 +522,7 @@ export function arrival(place, exit = false) {
       STJ: [8.3, -0.13],
       SJ1: [6.793, -0.149],
       SJ2: [14.32, -0.19],
+      UTD: [6.61, -0.13],
       CGR: [9.9, -0.16],
       NRB: [8.733, -0.169],
       GH: [5.104, -0.115],

@@ -6,6 +6,7 @@ import { stjFinish } from "./stj-finish.js";
 import { finishCif } from "./cif-finish.js";
 import { facilitiesFinish } from "./facilities-finish.js";
 import { finishUWPlace } from "./uwp-finish.js";
+import { unitedFinish } from "./united-finish.js";
 import { kingFinish } from "./mkv-finish.js";
 import { villageFinish } from "./village-finish.js";
 import { iconMaterial } from "./icon-material.js";
@@ -380,6 +381,7 @@ export async function loadModels(
           name === "Millar dining tiles"
         )
           apartmentFinish(o, name);
+        if (code === "UTD") unitedFinish(o, name);
         if (name === "King • joinery") kingFinish(o.material);
         if (code === "UWPTowers") finishUWPlace(o, name, textures);
         if (name === "Village bays") villageFinish(o.material);

@@ -5,6 +5,7 @@ import { eastCampusFour } from "./ec4.js";
 import { westmountHouses, privateHouse } from "./westmount-homes.js";
 import { lakeVillage } from "./clv-centre.js";
 import { collegeHalls } from "./college-halls.js";
+import { residenceCounters } from "./residence-counters.js";
 import { villages, villageShell } from "./villages.js";
 import { eastCampusHall } from "./ech.js";
 import { eastCampusOne } from "./ec1.js";
@@ -295,6 +296,7 @@ export function architecture(b, data) {
   eloraHouse(b);
   campusCourt(b);
   villages(b, data);
+  residenceCounters(b);
   data.trees.push(...residenceTrees, ...columbiaTrees);
   data.trees.push(
     [705.618, -437.987, 0, 0.266, 2.375],
@@ -311,6 +313,7 @@ export function architecture(b, data) {
       continue;
     }
     if (name === "Feridun Hamdullahpur Field House" || p[0][0] === -230.36) continue;
+    if (code === "UTD" || name?.startsWith("United College")) continue;
     if (name === "Conrad Grebel University College") continue;
     if (villageShell(code, name, p[0])) continue;
     if (name.startsWith("St. Jerome's ")) continue;

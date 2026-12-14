@@ -898,6 +898,27 @@ export const outlets = {
       "Village 1",
     ),
   ],
+  REV: [
+    dine(
+      "REVelation",
+      "77523b",
+      "f9ebc4",
+      "Breakfast plate",
+      "Grilled cheese",
+      "Ron Eydt Village",
+    ),
+  ],
+  UTD: [
+    dine(
+      "Watson’s Eatery",
+      "46613e",
+      "f5d8ab",
+      "Cajun fish sandwich",
+      "Caprese pasta salad",
+      "United College",
+    ),
+    cafe("Watson’s Mug", "3d2925", "f7efd3", "Hot chocolate", "United College"),
+  ],
   GH: [
     cafe("Graduate House Bar", "315448", "f9e5bd", "Burger", "Graduate House"),
   ],

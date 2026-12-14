@@ -1,6 +1,7 @@
 import { officeParking } from "./columbia-offices.js";
 import { hubBays } from "./columbia-hub.js";
 import { homeBays } from "./columbia-homes.js";
+import { unitedShrubs } from "./united-grounds.js";
 import { columbiaBays, columbiaShrubs } from "./columbia-courts.js";
 import { kingBays as stationBays, spurShrubs } from "./ion-uptown-street.js";
 import { lakeBays, lakeShrubs } from "./clv-grounds.js";
@@ -557,6 +558,7 @@ export function dress(world, models) {
   const hazel = clippedHazel(models[3]);
   placeCopies(world, hazel, spurShrubs(), 2.24, "z", 1.43);
   resurrectionPlanting(world, hazel, placeCopies);
+  placeCopies(world, hazel, unitedShrubs(), 1.86).userData.range = 86;
   placeCopies(world, hazel, kingShrubs(), 1.78).userData.range = 92;
   placeCopies(world, hazel, [...plazaShrubs(), ...columbiaShrubs()], 1.61);
   placeCopies(world, hazel, stjShrubs(), 1.417);

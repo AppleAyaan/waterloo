@@ -6,6 +6,7 @@ import { lakeGrade, lakeGround } from "./clv-grade.js";
 import { renisonLot, renisonPath } from "./ren-grounds.js";
 import { stjLot, stjPath } from "./stj-site.js";
 import { cifCut, cifGround, cifPath, cifSite } from "./cif-grade.js";
+import { unitedWalk } from "./united-grounds.js";
 import { collegeCut, collegeGrade, collegeGround } from "./college-grade.js";
 import { servicePath } from "./campus-services-plan.js";
 import { outsideVillage, villageCut, villageGrade, villageGround } from "./village-grade.js";
@@ -171,6 +172,7 @@ function road(ribbons, p, t) {
   if (ercWalk(t, p) || servicePath(t, p)) return;
   // The southern walks, turning loop and both parking courts along
   // The Lions Gate are part of the graded Resurrection model.
+  if (unitedWalk(t, p)) return;
   const startX = p[0][0];
   if (
     (t === "service" && [-543.4, -535.78, -524.11, -601.86].includes(startX)) ||
