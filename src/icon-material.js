@@ -1,58 +1,96 @@
 import { DoubleSide, MeshStandardMaterial } from "three";
+import { iconVinyl } from "./icon-vinyl.js";
 import { visionGlass } from "./vision-glass.js";
 
-// Shared across all three sections. The six street bays have narrow
-// top lights and awning vents below. A separate set faces the court.
+// Each tile covers one full storey between adjacent brick piers. Keep
+// the bottom hopper, its hinge line and jambs aligned with the mesh cuts
+// in the lowest floors. A second profile is used on Society's returns.
 export function iconWindows(canvas) {
-  const map = canvas(256, 256, (g) => {
-    const shade = [14, 49, 0, 0, 8, 0, 37, 3, 11, 0, 0, 23, 0, 0, 0, 0];
+  const map = canvas(512, 512, (g) => {
+    const shade = [21, 86, 0, 0, 11, 0, 66, 3, 29, 0, 89, 43, 0, 0, 51, 0];
+    const bar = (x, y, w, h, c) => {
+      g.fillStyle = c;
+      g.fillRect(x, y, w, h);
+    };
     for (const [i, drop] of shade.entries()) {
       g.save();
-      g.translate((i % 4) * 64, Math.floor(i / 4) * 64);
-      g.fillStyle = "#191a20";
-      g.fillRect(0, 0, 64, 64);
-      let tint = g.createLinearGradient(0, 1, 7, 60);
-      tint.addColorStop(0, i % 2 ? "#61727e" : "#4a5867");
-      tint.addColorStop(0.63, i % 2 ? "#374252" : "#29333d");
-      tint.addColorStop(1, "#3f4953");
-      g.fillStyle = tint;
-      g.fillRect(2, 2, 60, 58);
+      g.translate((i % 4) * 128, Math.floor(i / 4) * 128);
+      bar(0, 0, 128, 128, "#171a20");
+      const body = g.createLinearGradient(0, 0, 28, 110);
+      body.addColorStop(0, i % 2 ? "#727e82" : "#61707a");
+      body.addColorStop(0.54, i % 2 ? "#435863" : "#344750");
+      body.addColorStop(1, i % 2 ? "#3e4448" : "#273138");
+      bar(4, 4, 120, 111, body);
+      // A few low blinds and the dark head pocket behind the glass.
       if (drop) {
-        g.fillStyle = i === 1 ? "#777470" : "#666970";
-        g.fillRect(2, 3, 60, drop);
-        g.fillStyle = "#41424a";
-        g.fillRect(2, drop + 3, 60, 1);
+        const blind = g.createLinearGradient(0, 0, 3, drop + 5);
+        blind.addColorStop(0, "#53595d");
+        blind.addColorStop(0.15, i === 1 ? "#adb1ac" : "#929799");
+        blind.addColorStop(1, i % 2 ? "#818586" : "#727c7e");
+        bar(5, 4, 118, drop, blind);
+        if (i === 6 || i === 11)
+          for (let y = 8; y < drop; y += 3) bar(5, y, 118, 1, "#1c284437");
+        bar(5, drop + 4, 118, 2, "#3a4148");
       }
-      g.fillStyle = "#242630";
+      for (const x of i < 12 ? [28, 98] : [35, 89]) {
+        bar(x, 1, 3, 114, "#1b1d25");
+        bar(x + 2, 5, 1, 108, "#3c414b");
+      }
+      bar(2, 90, 124, 4, "#1c1f26");
+      bar(4, 90, 120, 1, "#666871");
+      bar(3, 113, 122, 2, "#45474d");
+      bar(3, 115, 122, 9, "#23252a");
       if (i < 12) {
-        g.fillRect(1, 43, 62, 2);
-        g.fillRect(1, 54, 62, 7);
-        g.fillStyle = "#1f2025";
-        g.fillRect(28, 45, 2, 11);
-        if (i % 3 === 0) {
-          g.fillStyle = "#0d171e";
-          g.fillRect(2, 44, 26, 8);
-        }
-      } else {
-        for (const u of [17, 44]) g.fillRect(u, 0, 1, 64);
-        g.fillRect(0, 46, 64, 1.4);
+        if ([0, 3, 7, 9].includes(i)) {
+          bar(29, 93, 70, 19, "#0d161a");
+          bar(31, 94, 66, 11, i % 2 ? "#64717a" : "#48535d");
+          bar(31, 105, 66, 1, "#a3a6a3");
+        } else bar(32, 111, 65, 1, "#23252b");
+        for (const x of [33, 91]) bar(x, 114, 5, 1, "#15171c");
       }
-      g.fillStyle = "#34343c";
-      g.fillRect(2, 1, 60, 1);
-      g.fillRect(0, 61, 64, 1);
+      bar(2, 3, 124, 2, "#555a62");
+      bar(1, 123, 126, 2, "#6b6c6e");
       g.restore();
     }
   });
   map.flipY = false;
   return new MeshStandardMaterial({
     map,
-    envMapIntensity: 0.796,
+    envMapIntensity: 0.896,
     roughness: 0.236,
-    metalness: 0.316,
+    metalness: 0.33,
   });
 }
 export function iconMaterial(name, m, t) {
+  if (name === "ICON ivory stone") {
+    const stone = t.marble.clone();
+    stone.color.setRGB(1.69, 1.72, 1.78);
+    stone.normalScale.setScalar(0.053);
+    stone.roughness = 0.32;
+    stone.aoMapIntensity = 0.09;
+    stone.roughnessMap = null;
+    stone.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        diffuseColor.rgb = .16 * diffuseColor.rgb + vec3(.676,.683,.691);`,
+      );
+    };
+    return stone;
+  }
+  if (name === "ICON soffit light") {
+    m.emissive.set(0xfff0d1);
+    m.emissiveIntensity = 0.77;
+  }
+  if (name === "ICON vinyl") return iconVinyl().clone();
   if (name === "ICON suites") return t.iconWindows;
+  if (name === "ICON guard glass") {
+    m.side = DoubleSide;
+    m.transparent = true;
+    m.depthWrite = false;
+    m.forceSinglePass = true;
+    return m;
+  }
   if (name === "ICON vision") {
     const panel = visionGlass(t.atrium, "Science vision");
     panel.name = name;

@@ -660,6 +660,10 @@ shopUnit(
   dine("Kuroki Shabu Shabu", "1e1b19", "f4e6ce", "Beef shabu shabu", "Vegetable hot pot", "Japanese hot pot"),
 );
 shopUnit(
+  "icon-dental",
+  desk("Icon Dental Clinic", "293338", "f5f3e9", "Dental reception"),
+);
+shopUnit(
   "icon-popularpizza",
   dine("Popular Pizza", "b5221b", "ffd742", "Butter chicken pizza", "Cheese pizza", "Pizza & wings"),
 );
