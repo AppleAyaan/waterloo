@@ -2,6 +2,7 @@ import { westmountTrees } from "./westmount-trees.js";
 import { westmountFixtures } from "./westmount-fixtures.js";
 import { westmountPaint, westmountRoads } from "./westmount.js";
 import { resurrectionTrees } from "./resurrection-survey.js";
+import { lakeGrade, lakeGround } from "./clv-grade.js";
 import { renisonLot, renisonPath } from "./ren-grounds.js";
 import { stjLot, stjPath } from "./stj-site.js";
 import { cifCut, cifGround, cifPath, cifSite } from "./cif-grade.js";
@@ -615,6 +616,10 @@ export function outdoors(data) {
       [1400, -1400],
       [1400, 1400],
       [-1400, 1400],
+      [-1400, -400],
+      [-1000, -400],
+      [-1000, -1000],
+      [-1400, -1000],
     ],
     -0.018,
     tx.grass,
@@ -643,6 +648,7 @@ export function outdoors(data) {
   collegeGround(lawn, tx.grass);
   villageGround(b, tx);
   cifGround(lawn, tx.grass, data);
+  lakeGround(lawn, tx.grass);
   eastBank(lawn);
   southGround(lawn, tx);
   nrbGround(b, tx, data);
@@ -881,7 +887,7 @@ export function forest(world, data, models) {
         x,
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
-          : (soil ?? villageGrade(x, z) ?? collegeGrade(x, z) ?? parkGrade(x, z) ??
+          : (soil ?? lakeGrade(x, z) ?? villageGrade(x, z) ?? collegeGrade(x, z) ?? parkGrade(x, z) ??
               gradGrade(x, z) ??
               artsGrade(x, z) ??
               environmentGrade(x, z) ??

@@ -4,6 +4,7 @@ import { square, willis } from "./ion-uptown.js";
 import { entrance as cifEntrance } from "./cif-floor.js";
 import { ec4Frame, ec4Levels } from "./ec4-frame.js";
 import { millar, millarDoors, millarFloor } from "./cmh-floor.js";
+import { lakeFrame } from "./clv-centre.js";
 import { cgr, resurrection, ren, stj } from "./college-halls.js";
 import { serviceNames } from "./campus-services-plan.js";
 import { echPoint, echFrame } from "./ech-frame.js";
@@ -155,6 +156,7 @@ export const places = [
   ["EV2", "Environment 2", -119.545, 331.357, -Math.PI / 2, "EV2 · Ring Road"],
   ["EV3", "Environment 3", -105.887, 303.364, -Math.PI / 2, "EV3 · Atrium"],
   ["Resurrection", "Resurrection College", resurrection.doors[0].x, resurrection.doors[0].z, resurrection.doors[0].angle, "Resurrection · Lobby"],
+  ["CLV", "Columbia Lake Village", ...lakeFrame.point(13.35,0.808), lakeFrame.angle-Math.PI/4, "CLV · Community Centre"],
   ["REN", "Renison University College", ...ren.frame.point(47.543,23.235), ren.frame.angle+Math.PI/2, "REN · Atrium"],
   ["STJ", "St. Jerome's University", ...stj.frame.point(0.901, 7.487), stj.frame.angle - Math.PI / 2, "STJ · Sweeney Hall"],
   ["SJ1", "St. Jerome's Classrooms & Library", ...stj.frame.point(82.617, 76.116), stj.frame.angle + Math.PI / 2, "STJ · The Funcken"],
@@ -212,6 +214,8 @@ byId.EC1.walkIn = ec1Point(734, 365);
 byId.EC1.walkHeight = 4.29;
 byId.Resurrection.walkIn = [-571.845, 110.203];
 byId.Resurrection.walkHeight = 3.38;
+byId.CLV.walkIn = lakeFrame.point(10.458,-2.084);
+byId.CLV.walkHeight = 4.736;
 byId.REN.walkIn = ren.frame.point(44.6,23.235);
 byId.REN.walkHeight = 1.645;
 byId.STJ.walkIn = stj.frame.point(4.101, 7.487);
@@ -484,6 +488,7 @@ export function arrival(place, exit = false) {
       ERC: [4.288, -0.196],
       EC1: [6.52, -0.126],
       Resurrection: [7.8, -0.13],
+      CLV: [8.32, -0.129],
       REN: [6.8, -0.144],
       STJ: [8.3, -0.13],
       SJ1: [6.793, -0.149],

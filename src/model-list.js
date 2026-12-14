@@ -49,6 +49,7 @@ export const models = {
   PH: [402, 55],
   OldPost: [-620, -18],
   Resurrection: [-574.7, 119.9],
+  CLV: [-1347, -644],
   REN: [-347, 83],
   CGR: [-301, 393],
   STJ: [-228, 97],

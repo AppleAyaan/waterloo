@@ -3,6 +3,7 @@ import { icefield } from "./cif.js";
 import { eastCampusTwo } from "./ec2.js";
 import { eastCampusFour } from "./ec4.js";
 import { westmountHouses, privateHouse } from "./westmount-homes.js";
+import { lakeVillage } from "./clv-centre.js";
 import { collegeHalls } from "./college-halls.js";
 import { villages, villageShell } from "./villages.js";
 import { eastCampusHall } from "./ech.js";
@@ -281,6 +282,7 @@ function landmark(b, p) {
 }
 export function architecture(b, data) {
   westmountHouses(b, data);
+  lakeVillage(b, data);
   collegeHalls(b, data);
   campusServices(b);
   planWalls(b.walls, townSquareWalls);

@@ -12,7 +12,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { inWaterlooPark, parkLevel } from "../src/park-grade.js";
 import { places, scooters, arrival } from "../src/places.js";
-import { Player, Walls } from "../src/motion.js";
+import { lakeGrade } from "../src/clv-grade.js";
+import { lakeLevel } from "../src/clv-centre.js";
+import { Player, Walls, groundY } from "../src/motion.js";
 import { parkLocation, parkLength } from "../src/ion-park.js";
 import { eastGrade } from "../src/east-grade.js";
 const data = JSON.parse(
@@ -281,6 +283,14 @@ test("all doors, spawns and exits are in the walkable region", () => {
       if (place.id === "WP" || place.id === "SL") {
         assert.ok(inWaterlooPark(x, z));
         assert.ok(Number.isFinite(parkLevel(x, z)));
+        continue;
+      }
+      if (place.id === "CLV") {
+        // The village lies west of the original campus square. The porch,
+        // its approach and the exit all sit on the same surveyed hillside.
+        assert.ok(Number.isFinite(lakeGrade(x, z)));
+        assert.equal(lakeLevel(...place.walkIn, true), place.interior);
+        assert.equal(groundY(...place.walkIn), place.walkHeight);
         continue;
       }
       if (place.id === "LWP") {

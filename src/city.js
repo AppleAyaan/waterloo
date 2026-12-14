@@ -4,6 +4,8 @@ import * as T from "three";
 import { asset } from "./asset.js";
 import { canvas, textures } from "./build.js";
 import { tileSize, roadWidths } from "./city-plan.js";
+import { lakeGrade } from "./clv-grade.js";
+import { lakeTile, villagePlanting, villageSheet } from "./clv-city.js";
 import { cityExtent } from "./city-extent.js";
 import { westmountTile } from "./westmount-city.js";
 import { universityTile } from "./university-city.js";
@@ -24,6 +26,7 @@ import { treeBatches } from "./grounds.js";
 import { distanceBatches } from "./detail.js";
 
 function tileHeight(x, z) {
+  if (x <= -1000 && z <= -400) return lakeGrade(x, z) ?? 0;
   if (z >= 550) return parkGrade(x, z) ?? 0;
   return x > 642 || (x > columbiaStart && z < columbiaEnd)
     ? eastGrade(x, z) ?? 0
@@ -381,7 +384,7 @@ function trees(data, origin, seed, limit) {
     if (x >= 785 && x < 916 && z >= 212 && z < 278) return;
     if (streetHeight(x, z) !== undefined) return;
     if (inUptown(x, z)) return;
-    if (parkArea(x, z) || seagramPlanting(x, z)) return;
+    if (parkArea(x, z) || seagramPlanting(x, z) || villagePlanting(x, z)) return;
     if (villageGrade(x, z) !== undefined) return;
     if (kingGrade(x, z) !== undefined) return;
     busy[k] = 1;
@@ -445,12 +448,20 @@ function trees(data, origin, seed, limit) {
   return { groups, spots };
 }
 
+const VillageSheet = villageSheet(Sheet);
 function build(key, raw, limit, models) {
-  const data = townSquareTile(
-    key,
-    uptownTile(key, kingTile(key, villageTile(key, westmountTile(key, universityTile(key, raw))))),
-  );
-  const Surface = /^[12]_(0|-1|-2)$/.test(key) ? UniversitySheet : Sheet;
+  let data = universityTile(key, raw);
+  data = westmountTile(key, data);
+  data = lakeTile(key, data);
+  data = villageTile(key, data);
+  data = kingTile(key, data);
+  data = uptownTile(key, data);
+  data = townSquareTile(key, data);
+  const Surface = /^-[34]_-[23]$/.test(key)
+    ? VillageSheet
+    : /^[12]_(0|-1|-2)$/.test(key)
+      ? UniversitySheet
+      : Sheet;
   const origin = key.split("_").map((n) => +n * tileSize);
   const seed = hash(origin[0] * 31 + origin[1]);
   const mats = materials();
@@ -502,6 +513,10 @@ function outskirts() {
   shape.holes.push(
     new T.Path([
       new T.Vector2(-1400, -1400),
+      new T.Vector2(-1400, -1000),
+      new T.Vector2(-1600, -1000),
+      new T.Vector2(-1600, -400),
+      new T.Vector2(-1400, -400),
       new T.Vector2(-1400, 1400),
       new T.Vector2(1400, 1400),
       new T.Vector2(1400, -1400),

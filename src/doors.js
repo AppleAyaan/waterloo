@@ -1,4 +1,5 @@
 import { aluminiumEntrance } from "./aluminium-entrance.js";
+import { lakeDoor } from "./clv-door.js";
 import { renisonDoor } from "./ren-door.js";
 import { icefieldDoors } from "./cif-doors.js";
 import { echDoor } from "./ech-door.js";
@@ -51,6 +52,10 @@ export function installDoors(world) {
     }
     if (!d.building || d.building === "MC") {
       frames.push({ pivot, leaves: mathEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "CLV") {
+      frames.push({ pivot, leaves: lakeDoor(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "REN") {
