@@ -178,6 +178,20 @@ export function wellnessDecals(group, centre, side) {
   else stick(group, centre, wellnessHours, 1.718);
 }
 
+let bhimasPrint;
+export function bhimasMark(group, centre) {
+  if (!bhimasPrint) {
+    const material = new MeshStandardMaterial({
+      map: texture("art/K262-glass"),
+      alphaTest: 0.4,
+      roughness: 0.5,
+    });
+    bhimasPrint = new Mesh(new PlaneGeometry(0.709, 0.158), material);
+    bhimasPrint.name = "Bhima’s Warung · door lettering";
+  }
+  stick(group, centre, bhimasPrint, 1.603);
+}
+
 function stick(group, centre, print, y) {
   for (const direction of [-1, 1]) {
     const label = print.clone();

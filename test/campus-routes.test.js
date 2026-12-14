@@ -1,3 +1,4 @@
+import { bhimas } from "../src/bhimas-warung.js";
 import { woods } from "../src/alvin-woods.js";
 import { classrooms as woodsRooms } from "../src/alvin-woods-walls.js";
 import { services } from "../src/student-services.js";
@@ -850,4 +851,24 @@ test("Macdonald House connects the Quad to laundry, shared lounges and doubles o
   const bed = macdonald.point(-5.568, -3.697);
   assert.match(laurierName(...bed, 6.438), /Double room/);
   assert.match(laurierName(...bed, 0.174), /Study/);
+});
+
+test("Bhima’s Warung connects King to the patio and dining room, with separate stairs to the shop", () => {
+  const { x, z } = arrival(byId.K262);
+  const route = (...points) => points.map(([u, v, y]) => [...bhimas.point(u, v), y]);
+  const entry = [[x, z], ...route([-19.77, -1.519, 0.234], [-15.08, -1.519, 0.369]), byId.K262.walkIn];
+  for (const path of [
+    [...entry, ...route([0.827, -1.519, 0.423])],
+    [...entry, ...route([-1.115, -1.519], [-1.115, 1.813, 0.423])],
+    route([-10.857, 10.456, 0.109], [-10.857, 6.938, 0.264], [-10.857, 4.893, 0.423],
+      [-5.467, 4.893, 2.1655], [-5.467, 2.654, 2.1655], [-10.113, 2.654, 3.908],
+      [-10.113, 4.365], [-12.012, 4.365], [-12.012, -2.411], [-1.297, -2.411, 3.908]),
+    route([15.971, 2.262, 0.109], [8.834, 2.262, 0.109], [8.834, 10.744, 0.109]),
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, path, groundY(...path[0]), doors);
+  }
+  assert.match(laurierName(...bhimas.point(-14, -1.519)), /Patio/);
+  assert.equal(laurierName(...bhimas.point(-8.981, -1.519), 0.423), "Bhima’s Warung");
+  assert.equal(laurierName(...bhimas.point(-8.981, -1.519), 3.908), "VIP Vape");
 });
