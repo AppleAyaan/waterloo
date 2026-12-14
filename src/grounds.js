@@ -1,3 +1,4 @@
+import { resurrectionCut, resurrectionTrees } from "./resurrection-survey.js";
 import { collegeCut, collegeGrade, collegeGround } from "./college-grade.js";
 import { servicePath } from "./campus-services-plan.js";
 import { outsideVillage, villageCut, villageGrade, villageGround } from "./village-grade.js";
@@ -160,7 +161,15 @@ function road(ribbons, p, t) {
   if (p[0][0] > 755) p = lesterPath(t, p);
   if (p.length < 2) return;
   if (ercWalk(t, p) || servicePath(t, p)) return;
-  const w = width(t),
+  // The southern walks, turning loop and both parking courts along
+  // The Lions Gate are part of the graded Resurrection model.
+  const startX = p[0][0];
+  if (
+    (t === "service" && [-543.4, -535.78, -524.11, -601.86].includes(startX)) ||
+    (t === "footway" && [-599.23, -556.66, -552.69].includes(startX))
+  ) return;
+  const lionsGate = t === "residential" && [-457.44, -543.4, -601.86].includes(startX);
+  const w = lionsGate ? 8.6 : width(t),
     asphalt = w >= 5 && t !== "pedestrian";
   const segments = [];
   // End the south path at the new landing, outside the last stall.
@@ -377,7 +386,7 @@ function road(ribbons, p, t) {
           ? laneCut
           : undefined,
       lines:
-        w >= 7 &&
+        w >= 7 && !lionsGate &&
         !(t === "unclassified" && mz > 21 && mz < 102 && mx < -49 && mx > -71),
     };
   }
@@ -593,6 +602,7 @@ export function outdoors(data) {
       basementCut,
       hallmanCut,
       collegeCut,
+      resurrectionCut,
       villageBank.cut,
       villageCut,
       northCut,
@@ -640,6 +650,7 @@ export function outdoors(data) {
       drapeOutside(lawn, p, 0.006, tx.road, villageCut);
       continue;
     }
+    if (p[0][0] === -546.62 || p[0][0] === -594.96) continue;
     if (p[0][0] === 359.29 || p[0][0] === 339.45 || p[0][0] === 149.02) continue;
     if (wcriLots(p) || iconLots(p) || residenceLots(p)) continue;
     if (p[0][0] === -47.58 && p[0][1] === 30.63) {
@@ -778,6 +789,7 @@ export function outdoors(data) {
       groundShade(b, x, z, 5.8, 5.35);
     else b.contact(x, z, 5.8, 5.35);
   }
+  data.trees.push(...resurrectionTrees);
   southTrees(data);
   trailEntrance(b, data);
   architecture(b, data);
@@ -816,7 +828,7 @@ export function outdoors(data) {
 export function forest(world, data, models) {
   const groups = new Map();
   const trees = data.trees;
-  for (const [x, z, species, size, angle, soil] of trees) {
+  for (const [x, z, species, size, angle, soil, spread] of trees) {
     if (x === 9.95 && z === -148.89) continue;
     const k =
       Math.floor(x / 70) +
@@ -853,6 +865,7 @@ export function forest(world, data, models) {
               0),
         z,
       );
+    if (spread) m.scale(new T.Vector3(spread, 1, spread));
     groups.get(k).push(m);
     const base = m.elements[13];
     world.walls

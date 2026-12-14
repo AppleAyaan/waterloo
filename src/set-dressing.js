@@ -27,6 +27,7 @@ import { bodyPaint, carFinish } from "./car-model.js";
 import { setBikeModel } from "./bike-model.js";
 import { axlePlane, parkOnSlope } from "./parking-grade.js";
 import { parkCourt } from "./court-parking";
+import { resurrectionBays } from "./resurrection-parking.js";
 import { parkWest } from "./west-parking";
 import { north } from "./plaza-floor";
 import { parkNorth, northLot } from "./north-lot";
@@ -526,6 +527,7 @@ export function dress(world, models) {
   for (const lot of [
     seagramBays(), fieldHouseBays(), campusLotBays(), lesterCars(), cornerCars(), foodCourtBays(), plazaBays(),
     courtBays(), columbiaBays(), kingBays(),
+    resurrectionBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),

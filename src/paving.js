@@ -1,3 +1,4 @@
+import { resurrectionRows, resurrectionX } from "./resurrection-survey.js";
 import { collegeGrade } from "./college-grade.js";
 import { collegeX, collegeRows } from "./college-survey.js";
 import { echCuts } from "./ech-frame.js";
@@ -338,9 +339,12 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
   const colleges = !ring && !across && !chemistry &&
     points.some(([x]) => x < collegeX.at(-1)) && points.some(([x]) => x > collegeX[0]) &&
     points.some(([,z]) => z < collegeRows.at(-1)[0]) && points.some(([,z]) => z > collegeRows[0][0]);
-  const contours = colleges ? collegeRows : ring ? northRows : chemistry ? scienceRows : porterRows;
-  const transects = colleges ? collegeX : ring ? northX : chemistry ? earthX : porterX;
-  const grade = colleges ? collegeGrade : across ? eastGrade : ring ? northGrade : chemistry ? scienceGrade : westGrade;
+  const resurrection = !ring && !across && !chemistry &&
+    points.some(([x]) => x < resurrectionX.at(-1)) && points.some(([x]) => x > resurrectionX[0]) &&
+    points.some(([,z]) => z < resurrectionRows.at(-1)[0]) && points.some(([,z]) => z > resurrectionRows[0][0]);
+  const contours = resurrection ? resurrectionRows : colleges ? collegeRows : ring ? northRows : chemistry ? scienceRows : porterRows;
+  const transects = resurrection ? resurrectionX : colleges ? collegeX : ring ? northX : chemistry ? earthX : porterX;
+  const grade = resurrection || colleges ? collegeGrade : across ? eastGrade : ring ? northGrade : chemistry ? scienceGrade : westGrade;
   const east = transects.at(-1),
     west = transects[0],
     north = contours[0][0],

@@ -291,6 +291,7 @@ export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S" || serviceOutlines[code]) continue;
+    if (name === "Resurrection College") continue;
     if (name === "Conrad Grebel University College") continue;
     if (villageShell(code, name, p[0])) continue;
     // The two construction footprints include the former bridge envelope.
