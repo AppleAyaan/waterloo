@@ -95,14 +95,22 @@ function approaches(p, k, start, end, drives, first, last) {
   }
   edge.push(first ?? at(start));
   let prev = start;
-  for (const [a, c, d, n] of drives) {
-    const lip = Math.max(prev, a - 0.621);
+  const drop = 0.621, rise = 0.619;
+  for (const [i, [a, c, d, n]] of drives.entries()) {
+    const lip = Math.max(prev, a - drop);
     stretch(prev, lip);
     if (lip > prev + 0.01) push(lip);
     push(a, 0.044);
     push(c, 0.044);
-    prev = Math.min(c + 0.619, end);
-    if (prev > c + 0.01) push(prev);
+    // The two north driveways are only 33 cm apart. Keep the curb low
+    // across a shared cut so the return never doubles back on itself.
+    const next = drives[i + 1]?.[0];
+    if (next !== undefined && next - c < rise + drop) {
+      prev = next;
+    } else {
+      prev = Math.min(c + rise, end);
+      if (prev > c + 0.01) push(prev);
+    }
     const apron = d > 22 ? t.road : t.path;
     const far = (z, depth) => [at(z, depth)[0], z - depth * side * 0.031];
     p.slab(
