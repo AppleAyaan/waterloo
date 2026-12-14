@@ -17,6 +17,7 @@ import { arcadeDoors } from "./university-arcade-floor.js";
 import { campusCourtDoors } from "./campus-court-floor.js";
 import { lesterLobbies } from "./lester-lobbies.js";
 import { eloraDoors } from "./elora-floor.js";
+import { wcriDoors } from "./wcri-floor.js";
 import { societyDoors } from "./society-floor.js";
 import { iconDoors } from "./icon-floor.js";
 import { residenceDoors } from "./residence-floor.js";
@@ -71,6 +72,7 @@ import { arenaGates } from "./pac-court-floor.js";
 import { studentDoors } from "./student-floor.js";
 export const openings = [
   ...societyDoors,
+  ...wcriDoors,
   ...iconDoors,
   ...eloraDoors,
   ...campusCourtDoors,

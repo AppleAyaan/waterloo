@@ -8,10 +8,9 @@ import {
   entrances,
   decks,
   officeSteps,
+  officeFront,
   boardSteps,
 } from "./wcri-floor.js";
-import { MeshStandardMaterial } from "three";
-import { canvas } from "./build";
 const charcoal = 0x252623,
   timber = 0x9b7857,
   cap = 0xbeb3a5,
@@ -37,34 +36,6 @@ function stair(b, f, base, boards) {
   }
 }
 function apartmentFronts(b) {
-  const plates = new MeshStandardMaterial({
-    map: canvas(512, 320, (g) => {
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      for (let i = 0; i < 4; i++) {
-        const x = 128 * i;
-        for (const [j, text] of ["KERSHAW", "CARVER"].entries()) {
-          const y = 128 * j;
-          g.fillStyle = "#b43727";
-          g.font = "bold 27px Georgia";
-          g.fillText(text, x + 64, y + 22, 114);
-          g.font = "bold 49px Arial";
-          g.fillText(String(i + 1), x + 98, y + 61, 40);
-          g.fillStyle = "#b9ccbc";
-          g.fillRect(x + 66, y + 89, 46, 19);
-          g.fillStyle = "#758679";
-          g.fillRect(x + 69, y + 92, 39, 2);
-          g.fillRect(x + 69, y + 99, 28, 2);
-        }
-        g.fillStyle = "#f5f3ed";
-        g.fillRect(x, 256, 128, 64);
-        g.fillStyle = "#282927";
-        g.font = "bold 42px Arial";
-        g.fillText("CLAYFIELD " + (i + 1), x + 64, 289, 116);
-      }
-    }),
-    alphaTest: 0.34,
-  });
   for (const row of rows) {
     const w = floorWalls(b.walls.between(3, 25), row.frame);
     if (row !== rows[2]) w.rect(41.104, row.bays[3][4], 3.112, 8.104);
@@ -87,7 +58,7 @@ function apartmentFronts(b) {
         x,
         (height + f.low - 0.326) * 0.5,
         z,
-        2.261,
+        2.941,
         height - f.low + 0.32,
         0.828,
         plinth,
@@ -110,27 +81,9 @@ function apartmentFronts(b) {
         b.walls.add(first, last, 0.048, false);
       }
     }
-    // Red vinyl on the left sidelight. The Clayfield numbers sit up
-    // between the two upper rows of casements, visible across the lot.
-    const outside = row === rows[2],
-      idx = rows.indexOf(row);
-    const [x, z] = at(outside ? 5.161 : 5.034);
-    const l = outside ? -0.695 : -0.798,
-      r = outside ? 0.695 : -0.132;
-    const top = outside ? height + 7.78 : height + 1.939;
-    const bottom = top - (outside ? 0.296 : 0.734);
-    const pos = (u, y) => [x + Math.cos(angle) * u, y, z - Math.sin(angle) * u];
-    const x1 = (number - 1 + 0.017) / 4,
-      x2 = (number - 0.017) / 4;
-    const y1 = 1 - (idx * 128 + (outside ? 62 : 126)) / 320,
-      y2 = 1 - (idx * 128 + 2) / 320;
-    b.face([pos(l, bottom), pos(r, bottom), pos(r, top), pos(l, top)], plates, [
-      [x1, y1],
-      [x2, y1],
-      [x2, y2],
-      [x1, y2],
-    ]);
-    if (outside && number === 2) {
+    // The printed glass and upper nameplates belong to the fixed
+    // geometry. A separate sign on Clayfield 2 points to reception.
+    if (row === rows[2] && number === 2) {
       const [u, v] = at(6.367);
       b.sign(
         u,
@@ -148,7 +101,42 @@ function apartmentFronts(b) {
 }
 function office(b) {
   const wall = b.walls.between(7.6, 14.4);
-  wall.rect(725.74, -93.561, 3.809, 4.878);
+  const entry = floorWalls(wall, officeFront);
+  for (const [l, r] of [
+    [-2.434, -1.577],
+    [-0.539, 0.539],
+    [1.577, 2.434],
+  ])
+    entry.add([l, 0.041], [r, 0.041], 0.079);
+  for (const side of [-1, 1])
+    entry.add([2.393 * side, 0.109], [2.393 * side, -3.453], 0.058);
+  entry.add([-2.393, -3.376], [2.393, -3.376], 0.054);
+  entry.rect(-0.478, -3.193, 2.917, 0.432, false);
+  entry.rect(-0.012, 0.726, 0.341, 0.337, false);
+  entry.rect(2.153, -2.112, 0.319, 1.671, false);
+  b.panel(
+    727.428,
+    11.195,
+    -94.03,
+    2.453,
+    0.311,
+    -PI / 2,
+    (g, w, h) => {
+      g.fillStyle = "#f2f1e4";
+      g.fillRect(0, 0, w, h);
+      g.textBaseline = "middle";
+      g.textAlign = "center";
+      g.fillStyle = "#296d8e";
+      g.font = "bold " + Math.floor(h * 0.65) + "px Arial";
+      g.fillText("WCRI", w * 0.164, h * 0.536, w * 0.279);
+      g.fillStyle = "#6f973a";
+      g.fillRect(w * 0.323, h * 0.144, w * 0.009, h * 0.702);
+      g.fillStyle = "#293936";
+      g.font = "bold " + Math.floor(h * 0.463) + "px Arial";
+      g.fillText("MEMBER SERVICES", w * 0.657, h * 0.539, w * 0.574);
+    },
+    384,
+  );
   wall.add([727.48, -101.915], [727.48, -85.186], 0.06);
   wall.add([727.49, -101.917], [730.642, -101.917], 0.037);
   wall.add([727.49, -85.182], [730.642, -85.182], 0.037);

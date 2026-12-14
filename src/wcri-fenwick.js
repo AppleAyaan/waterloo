@@ -214,13 +214,8 @@ function lower(b) {
     0,
     t.stone,
   );
-  b.box(659.974, 5.776, -193.253, 0.193, 3.209, 1.419, concrete);
-  b.box(659.876, 5.405, -193.253, 0.066, 2.343, 1.203, charcoal);
-  b.box(659.835, 5.341, -193.257, 0.049, 2.147, 1.054, 0x505655);
-  b.box(659.777, 5.286, -192.863, 0.078, 0.359, 0.034, zinc);
-  b.box(659.794, 4.374, -193.257, 0.064, 0.207, 1.019, zinc);
-  b.box(659.768, 6.29, -193.261, 0.024, 0.103, 0.421, 0xf0ebe1, 0, 0, 0, t.lit);
-  b.walls.add([659.814, -193.938], [659.814, -192.587], 0.057);
+  // The garage jambs and sealed recessed leaf are in the Fenwick model.
+  b.walls.add([659.9, -193.938], [659.9, -192.587], 0.057);
   // High side of the stair above the retaining wall. The top gallery
   // continues into the landing. Keep this solid only on the parking side.
   b.box(659.937, 6.115, -191.707, 0.248, 2.331, 1.468, concrete);
