@@ -8,6 +8,7 @@ import { finishPlaza } from "./plaza-finishes";
 import { graphiteFloor } from "./woodbridge-finish";
 import { gatheringFinish } from "./gathering-finish";
 import { workshopVinyl } from "./workshop-vinyl";
+import { finishHagey } from "./hagey-finish.js";
 import { finishMath } from "./mc-envelope.js";
 import { finishE2 } from "./e2-finish.js";
 import { finishPark } from "./park-finish.js";
@@ -851,6 +852,7 @@ export async function loadModels(
           o.material.opacity = 0.447;
           o.material.color.set(0x8799a1);
         }
+        if (code === "HH") finishHagey(o, name, textures);
         if (code === "MC") finishMath(o, name, textures);
         if (code === "E2") finishE2(o, name, textures);
         if (code === "TC") finishTatham(o, name, textures);
@@ -878,6 +880,9 @@ export async function loadModels(
           "Woodbridge insulating glass",
           "Davis bridge laminate",
           "Clear interior glazing",
+          "Hagey • clear partition",
+          "Hagey • Arts curtain",
+          "Hagey • CPA glass",
           "Blue stair laminate",
           "Atrium laminate",
           "Viridian insulating units",

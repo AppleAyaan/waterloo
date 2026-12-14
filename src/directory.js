@@ -902,6 +902,7 @@ export const outlets = {
   ],
   HH: [
     cafe("Liquid Assets Café", "482e3c", "fff3cf", "Espresso", "Hagey Hall"),
+    cafe("H³ Café", "993517", "f3c271", "Mocha", "Hagey Hall Hub"),
   ],
   CIF: [
     tea(
