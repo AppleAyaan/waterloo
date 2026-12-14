@@ -964,6 +964,14 @@ function controls() {
       if (e.code === "KeyM" && e.target.tagName !== "INPUT") close();
       return;
     }
+    // Use the typed character for / so it also works on the number pad
+    // and keyboard layouts where the physical Slash key is something else.
+    const slash = e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey;
+    if (slash || e.code === "KeyT" || e.code === "Enter") {
+      e.preventDefault();
+      talk.open();
+      return;
+    }
     keys.add(e.code);
     switch (e.code) {
       case "KeyF":
@@ -987,11 +995,6 @@ function controls() {
         break;
       case "KeyG":
         wave();
-        break;
-      case "KeyT":
-      case "Enter":
-        e.preventDefault();
-        talk.open();
         break;
       case "Space":
         e.preventDefault();
@@ -1362,7 +1365,7 @@ const controlList = {
     ["F", "Use, enter, exit"],
     ["R Click", "Punch"],
     ["G", "Wave"],
-    ["T", "Chat"],
+    ["/", "Chat"],
     ["M", "Map"],
     ["Esc", "Pause"],
   ],
@@ -1990,6 +1993,7 @@ async function init() {
       precompile?.(pose.root)?.catch?.(() => {});
       choosing = null;
       network.join(name);
+      talk.hint();
       help("walk");
     },
     { signIn: signedIn ? null : signInUrl },

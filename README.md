@@ -12,6 +12,7 @@ Create a character, enter a display name and press **Play** to join the campus. 
 | Space          | Jump                         | Brake                         |
 | Drag / wheel   | Orbit / zoom                 | Orbit / zoom                  |
 | M / Esc        | Map / pause                  | Map / pause                   |
+| /, T or Enter  | Open chat                    | Open chat                     |
 | R or click     | Punch                        |                               |
 | G / V          | Wave / toggle sound          | Toggle sound with V           |
 

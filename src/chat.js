@@ -65,6 +65,11 @@ export function chatBox({ say, crowd, stop, notify }) {
     log.append(line);
     while (log.children.length > 8) log.firstChild.remove();
     show(true);
+    return line;
   }
-  return { open, close, add, typing: () => !form.hidden };
+  function hint() {
+    // Local to this player's log. Only form submissions go through say().
+    add("System", "Press / to chat").classList.add("hint");
+  }
+  return { open, close, add, hint, typing: () => !form.hidden };
 }
