@@ -6,6 +6,7 @@ export default defineConfig({
     exports: {
       CampusRoom: exports.durableObject({ storage: "sqlite" }),
       Profile: exports.durableObject({ storage: "sqlite" }),
+      Admin: exports.durableObject({ storage: "sqlite" }),
     },
     name: "waterloo",
     compatibilityDate: "2026-12-11",
