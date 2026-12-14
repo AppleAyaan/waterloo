@@ -1,3 +1,4 @@
+import { king247 } from "../src/king-247.js";
 import { kingUniversity } from "../src/king-university.js";
 import { king232 } from "../src/king-232.js";
 import { phils } from "../src/phils.js";
@@ -429,4 +430,24 @@ test("King and University crossings, median opening and both stops stay walkable
   ]) walkBothWays(world.walls, route, groundY(...route[0]));
   assert.equal(groundY(...kingUniversity.point(...king(1.44, 147.33))), 0.046);
   assert.equal(groundY(...kingUniversity.point(...king(1.44, 164.21))), 0.173);
+});
+
+test("247 King links the crossing, shelter, corner doorway and deli counter", () => {
+  const { x, z } = arrival(byId.K247);
+  const path = (...points) => points.map(([u, v]) => king247.point(u, v));
+  const entry = [[x, z], byId.K247.walkIn, ...path([23.44, 3.565])];
+  for (const route of [
+    [...entry, ...path([23.44, 1.69])],
+    [...entry, ...path([20.838, 3.565], [20.838, 7.927])],
+    [...entry, ...path([23.44, 2.306], [26.556, 2.306])],
+    path([-29.035, 16.729], [-23.264, 16.729], [-23.264, 11.897],
+      [25.496, 11.897], [31.384, 14.157], [33.389, 16.257]),
+    path([-32.408, -20.531], [-16.856, -15.953], [1.362, -10.298]),
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
+  assert.equal(groundY(...byId.K247.walkIn), 0.177);
+  assert.match(laurierName(...byId.K247.walkIn), /Jersey Mike/);
+  assert.equal(groundY(x, z), 0.144);
 });

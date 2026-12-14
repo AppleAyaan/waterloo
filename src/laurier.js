@@ -1,3 +1,4 @@
+import { king247Level, king247Name } from "./king-247.js";
 import { king232Level, king232Name } from "./king-232.js";
 import { philsLevel, philsName } from "./phils.js";
 import { fnccLevel, fnccName } from "./fred-nichols.js";
@@ -10,6 +11,7 @@ import { axes } from "./plan.js";
 const sites = [
   ["LAZ", lazLevel, lazName],
   ["FNCC", fnccLevel, fnccName],
+  ["K247", king247Level, king247Name],
   ["K232", king232Level, king232Name],
   ["PHIL", philsLevel, philsName],
   ["WLL", wllLevel, wllName],

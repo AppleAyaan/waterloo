@@ -10,6 +10,7 @@ export const models = {
   KSR: [1612, 374],
   WLL: [1109, 322],
   FNCC: [1220, 304],
+  K247: [1598, 143],
   K232: [1643, 277],
   PHIL: [1660, 297],
   KingUniversity: [1601, 264],
