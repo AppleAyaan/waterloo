@@ -432,7 +432,7 @@ function pause() {
   });
   panel.insertAdjacentHTML(
     "beforeend",
-    '<p><a href="/credits.md" target="_blank" rel="noopener" style="color:inherit">Campus references and credits</a></p>',
+    '<p>Made by <a href="https://hanzpo.com" target="_blank" rel="noopener" style="color:inherit">Hanz Po</a></p>',
   );
 }
 function buy() {
