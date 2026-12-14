@@ -15,7 +15,7 @@ import { driveBrush } from "./seagram-west.js";
 import { southPlanting } from "./south-trees.js";
 import { campusLotBays, fieldHouseBays, seagramBays } from "./seagram-parking.js";
 import { bauerBays } from "./bauer-parking.js";
-import { uwpBays } from "./uwp-parking.js";
+import { courtBays, uwpBays } from "./uwp-parking.js";
 import { receivingBays, receivingCycles, southBays } from "./south-parking.js";
 import { northBays } from "./north-bays.js";
 import { terminalBays } from "./terminal-parking.js";
@@ -521,6 +521,7 @@ export function dress(world, models) {
   );
   for (const lot of [
     seagramBays(), fieldHouseBays(), campusLotBays(), lesterCars(), cornerCars(), foodCourtBays(), plazaBays(),
+    courtBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),

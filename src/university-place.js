@@ -1,5 +1,7 @@
 import { canvas, textures as t } from "./build.js";
 import { planWalls } from "./plan-walk.js";
+import { ringGrade } from "./ring-grade.js";
+import { courtDrives, courtFixtures } from "./uwp-drives.js";
 import { millarHall } from "./cmh.js";
 import { towerApproaches } from "./uwp-towers.js";
 import { southCourts } from "./south-courts.js";
@@ -7,7 +9,8 @@ import { layers } from "./uwp-walls.js";
 import { uwpRows, bayPoint } from "./uwp-parking.js";
 
 export function uwpLot(p) {
-  return p[0][0] === 575.87 || p[0][0] === 652.25 || p[0][0] === 564.19;
+  return p[0][0] === 575.87 || p[0][0] === 652.25 || p[0][0] === 564.19 ||
+    p[0][0] === 613.07 || p[0][0] === 544.41;
 }
 
 // The meandering garden paths stay on the map centre lines. The loops,
@@ -17,6 +20,9 @@ const oldWalks = new Set([
   "600.03,312.71",
   "588.06,332.89",
   "526.49,339.14",
+  "593.46,488.12",
+  "567.5,423.93",
+  "554.17,411.38",
   "575.82,398.34",
   "576.9,360.08",
   "582.63,366.2",
@@ -36,11 +42,12 @@ const oldWalks = new Set([
   "602.32,206.23",
   "668.8,187.8",
 ]);
-export function uwpPath(t, p, i) {
+export function uwpPath(t, p) {
   const [x, z] = p[0];
   if (x < 471 || x > 675 || z < 187) return false;
   if (t === "service")
-    return (x === 559.78 && i >= 5) || x === 583.99 || x === 664.12;
+    return x === 559.78 || x === 583.99 || x === 664.12 ||
+      x === 588.26 || x === 568.67;
   if (t === "footway" || t === "steps") return oldWalks.has(x + "," + z);
   return false;
 }
@@ -74,6 +81,7 @@ function visitorPaint() {
 }
 function parking(p) {
   const accessible = visitorPaint();
+  courtDrives(p,accessible);
   for (const [key, row] of Object.entries(uwpRows)) {
     const [, , a, , n, d] = row;
     const pt = (i, v) => bayPoint(row, i, v);
@@ -123,6 +131,7 @@ export function universityPlace(b, p) {
   southCourts(b, p);
   towerApproaches(b, p);
   millarHall(b, p);
+  courtFixtures(b, ringGrade);
   // The 20 km/h sign has a separate visitor-parking tab underneath.
   b.panel(
     601.3724,

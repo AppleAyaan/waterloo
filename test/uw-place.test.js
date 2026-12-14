@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { Raycaster, Vector3 } from "three";
+import { seagramPoint } from "../src/seagram-east.js";
+import { courtBays, courtRows } from "../src/uwp-parking.js";
 import { offlineWorld } from "../scripts/offline-world.mjs";
 import {
   garden,
@@ -22,7 +25,14 @@ import { modelClearance } from "./model-clearance.js";
 import { walkBothWays } from "./walk.js";
 
 const { world, doors } = await offlineWorld({
-  withBuildings: ["UWPCourts", "UWPTowers", "CMH"],
+  withBuildings: [
+    "UWPCourts",
+    "UWPTowers",
+    "CMH",
+    "UniversityPlace",
+    "SeagramLot",
+    "GraniteClub",
+  ],
 });
 const { waterloo, woolwich } = await import("../src/south-courts.js");
 
@@ -33,11 +43,9 @@ test("UW Place retains city map data and removes the old streamed blocks", () =>
   assert.equal(tile.b.length, count - 2);
   assert.equal(source.b.length, count);
   assert.ok(
-    tile.r.some(([kind, x, z]) => kind === 5 && x === 2527 && z === 40),
+    source.r.some(([kind, x, z]) => kind === 5 && x === 2527 && z === 40),
   );
-  assert.ok(
-    !tile.r.some(([kind, x, z]) => kind === 7 && x === 2527 && z === 40),
-  );
+  assert.ok(!tile.r.some(([, x, z]) => x === 2527 && z === 40));
 });
 
 for (const [name, frame, outside, threshold, inside] of [
@@ -136,4 +144,39 @@ test("CMH shortcuts arrive at the public lobby and The Market", () => {
     z = market.z + 1.32 * Math.cos(market.face);
   assert.equal(millarLocation(x, z, market.y), "CMH · The Market");
   assert.ok(!world.walls.blocked({ x, z, y: market.y }, 0.33));
+});
+
+test("The three UW Place drives meet Seagram with continuous asphalt", () => {
+  world.group.updateMatrixWorld(true);
+  const ray = new Raycaster();
+  ray.layers.enableAll();
+  const down = new Vector3(0, -1, 0);
+  for (const [u, seams] of [
+    [0, [-4.13, -13.75]],
+    [73.15, [-10.716, -9.18, -8.23, -24.641]],
+    [222.3, [-9.224, -8.328, -17.683]],
+  ])
+    for (const v of seams)
+      for (const du of [-1.3, 0, 1.3]) {
+        const [x, z] = seagramPoint(u + du, v);
+        ray.set(new Vector3(x, 1.25, z), down);
+        const hits = ray.intersectObjects(world.group.children, true);
+        assert.ok(
+          hits.some(({ object, face, point }) => {
+            const m = Array.isArray(object.material)
+              ? object.material[face.materialIndex]
+              : object.material;
+            return point.y > 0 && m.map?.name?.includes("asphalt_02");
+          }),
+          `No pavement at ${x}, ${z}`,
+        );
+      }
+});
+
+test("UW Place uses a sparse set of cars on the occupied rows", () => {
+  const count = Object.values(courtRows).reduce((sum, row) => sum + row[4], 0);
+  assert.equal(count, 299);
+  const cars = courtBays().flat();
+  assert.equal(cars.length, 48);
+  assert.equal(new Set(cars.map(([x, z]) => x + "," + z)).size, cars.length);
 });

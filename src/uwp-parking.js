@@ -1,4 +1,6 @@
-import { parkOnSlope } from "./parking-grade.js";
+import { seagramPoint } from "./seagram-east.js";
+import { eastGrade } from "./east-grade.js";
+import { axlePlane, parkOnSlope } from "./parking-grade.js";
 
 // First divider at the aisle, direction along the row, bay width,
 // number of stalls, signed depth (the shallow row is parallel parking).
@@ -111,4 +113,69 @@ export function uwpBays() {
     }
   }
   return bays;
+}
+
+// Divider stations in Seagram coordinates. Rows follow the long buildings
+// except for the parking strip between the rail corridor and Waterloo.
+const across = -Math.PI / 2;
+function row(u, v, angle, spacing, n, depth) {
+  return [...seagramPoint(u, v), angle + 0.20718, spacing, n, depth];
+}
+// prettier-ignore
+export const courtRows = {
+  west: row(-27.73,-89.93,-1.322,2.731,24,5.64),
+  south: row(44.37,-22.33,0,2.771,9,-5.62),
+  gallery: row(70.34,-120.91,across,2.779,13,5.43),
+  westBank: row(85.55,-85.92,across,2.721,24,5.39),
+  eastBank: row(93.05,-94.06,across,2.739,23,-5.57),
+  southBeck: row(82.98,-102.61,0,2.748,17,5.38),
+  northBeck: row(98.27,-109.91,0,2.759,4,-5.55),
+  north: row(125.9,-109.91,0,2.712,10,-5.55),
+  northWest: row(160.95,-119.51,across,2.826,3,5.56),
+  westA: row(169.09,-148.64,across,2.744,14,-5.53),
+  westB: row(180.15,-148.64,across,2.744,14,5.53),
+  aisleA: row(187.29,-140.54,across,2.752,11,-5.61),
+  aisleB: row(198.51,-140.54,across,2.752,11,5.61),
+  eastA: row(205.61,-140.54,across,2.752,11,-5.57),
+  eastB: row(218.02,-140.54,across,2.752,11,5.57),
+  edge: row(225.61,-136.21,across,2.751,9,-5.26),
+  woolwich: row(218.63,-100.66,across,2.731,6,5.58),
+  door: row(218.63,-78.85,across,2.728,21,5.58),
+  eastCurb: row(225.61,-100.61,across,2.726,29,-5.28),
+  end: row(202.01,-38.77,across,2.688,6,5.79),
+  commonsNorth: row(57.74,-179.97,0,2.81,14,-5.54),
+  commonsSouth: row(56.37,-172.21,0,2.758,10,5.58),
+  galleryWest: row(86.12,-164.42,across,2.736,5,5.56),
+};
+
+// Keep the broad lot northeast of Woolwich empty. The busiest rows are
+// the service side of the Commons, the west walk and the row at Beck.
+export function courtBays() {
+  const cars = [[], []];
+  // The University grade ends at z355 on the level Seagram apron.
+  const grade = (x, z) => eastGrade(x, z) ?? 0;
+  const add = (name, indexes) => {
+    const r = courtRows[name];
+    for (const [i, paint, body = 0] of indexes) {
+      const [x, z] = bayPoint(r, i + 0.5, r[5] * 0.5);
+      const angle = r[2] + (i % 3 === 2 ? Math.PI : 0);
+      const { slope, height } = axlePlane(x, z, angle, grade);
+      cars[body].push([x, z, angle, 0.966, paint, height + 0.032, slope]);
+    }
+  };
+  // prettier-ignore
+  {
+    add("west",[[0,black],[2,grey],[3,pearl,1],[4,pearl],[5,silver,1],[7,black],[8,grey],[10,navy,1],[11,black]]);
+    add("south",[[0,navy],[3,silver],[6,red],[7,grey]]);
+    add("gallery",[[0,pearl],[1,grey],[2,pearl],[4,silver],[6,black],[7,grey,1],[8,black],[9,pearl,1],[10,grey]]);
+    add("westBank",[[0,grey],[1,pearl],[7,pearl,1]]);
+    add("eastBank",[[1,silver],[21,pearl]]);
+    add("southBeck",[[1,pearl],[4,silver],[5,black],[7,navy],[10,grey,1]]);
+    add("northBeck",[[1,pearl],[2,black],[3,navy,1]]);
+    add("door",[[13,black],[19,pearl]]);
+    add("eastCurb",[[10,silver]]);
+    add("commonsNorth",[[2,grey],[3,black],[5,pearl],[8,pearl]]);
+    add("commonsSouth",[[0,pearl,1],[1,pearl],[3,grey],[5,navy],[6,red],[8,black]]);
+  }
+  return cars;
 }
