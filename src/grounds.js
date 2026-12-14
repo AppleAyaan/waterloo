@@ -1,3 +1,4 @@
+import { collegeCut, collegeGrade, collegeGround } from "./college-grade.js";
 import { phillipTrees } from "./phillip-fittings.js";
 import { phillipReplaces } from "./phillip-profile.js";
 import { columbiaWest, columbiaWalks } from "./columbia-west.js";
@@ -487,6 +488,7 @@ function streets(b, paths) {
     b,
     (x, z) =>
       ringGrade(x, z) ??
+      collegeGrade(x, z) ??
       northGrade(x, z) ??
       scienceGrade(x, z) ??
       westGrade(x, z) ??
@@ -504,6 +506,7 @@ function streets(b, paths) {
 
 function bench(b, x, z) {
   const y =
+    collegeGrade(x,z) ??
     southGrade(x, z) ??
     physicsGrade(x, z) ??
     dweGrade(x, z) ??
@@ -518,7 +521,7 @@ function bench(b, x, z) {
     0;
   // Keep the seats level. On the sloped verges fit the feet and their
   // contact shadows to the same surface as the pathways.
-  const bank = [physicsGrade, westGrade, pollockGrade, pacGrade].find(
+  const bank = [collegeGrade, physicsGrade, westGrade, pollockGrade, pacGrade].find(
     (sample) => sample(x, z) !== undefined,
   );
   if (bank && (bank !== pacGrade || (x < -130 && z > -175)))
@@ -585,6 +588,7 @@ export function outdoors(data) {
       m3Cut,
       basementCut,
       hallmanCut,
+      collegeCut,
       villageBank.cut,
       northCut,
       apronCut,
@@ -593,6 +597,7 @@ export function outdoors(data) {
       qAuditorium,
     ],
   );
+  collegeGround(lawn, tx.grass);
   eastBank(lawn);
   southGround(lawn, tx);
   nrbGround(b, tx, data);
@@ -719,7 +724,7 @@ export function outdoors(data) {
       (x === 454.53 && z === 138.13)
     )
       continue;
-    const grade = gradGrade(x,z) ?? artsGrade(x,z) ?? southGrade(x,z) ?? physicsGrade(x, z) ?? dweGrade(x, z) ?? e2Grade(x, z) ?? pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
+    const grade = collegeGrade(x,z) ?? gradGrade(x,z) ?? artsGrade(x,z) ?? southGrade(x,z) ?? physicsGrade(x, z) ?? dweGrade(x, z) ?? e2Grade(x, z) ?? pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
     b.pole(x, grade + 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, grade + 5.1, z, 0.53, 0.23, 0xfdf5d4);
     b.pole(x, grade + 5.24, z, 0.71, 0.085, 0x273033);
@@ -812,7 +817,7 @@ export function forest(world, data, models) {
         x,
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
-          : (soil ?? parkGrade(x, z) ??
+          : (soil ?? collegeGrade(x, z) ?? parkGrade(x, z) ??
               gradGrade(x, z) ??
               artsGrade(x, z) ??
               environmentGrade(x, z) ??

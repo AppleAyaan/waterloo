@@ -1,5 +1,6 @@
 import { eastCampusTwo } from "./ec2.js";
 import { eastCampusFour } from "./ec4.js";
+import { collegeHalls } from "./college-halls.js";
 import { eastCampusHall } from "./ech.js";
 import { eastCampusOne } from "./ec1.js";
 import { campusCourt } from "./campus-court";
@@ -267,6 +268,7 @@ function landmark(b, p) {
   });
 }
 export function architecture(b, data) {
+  collegeHalls(b, data);
   wcri(b, data);
   icon(b, data);
   society(b);
@@ -283,6 +285,7 @@ export function architecture(b, data) {
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S") continue;
+    if (name === "Conrad Grebel University College") continue;
     // The two construction footprints include the former bridge envelope.
     if (p[0][0] === 399.47 || p[0][0] === 458.44) continue;
     if (wcriSite(name, p) || iconSite(name, p) || societySite(name, p)) continue;

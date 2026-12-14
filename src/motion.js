@@ -2,6 +2,8 @@ import { ec2Level } from "./ec2-floor.js";
 import { ec4Level } from "./ec4-floor.js";
 import { millarLevel } from "./cmh-floor.js";
 import { towerLevel } from "./uwp-floor.js";
+import { collegeLevel } from "./college-halls.js";
+import { collegeGrade } from "./college-grade.js";
 import { echLevel } from "./ech-floor.js";
 import { ec1Level } from "./ec1-floor.js";
 import { societyLevel } from "./society-floor.js";
@@ -807,7 +809,7 @@ export function groundY(x, z, height = 0) {
     const yard = needlesGrade(x, z);
     if (yard !== undefined) return yard;
   }
-  const grade = westGrade(x, z);
+  const grade = collegeLevel(x, z, height) ?? collegeGrade(x, z) ?? westGrade(x, z);
   if (grade !== undefined) return grade;
   const deck = deckHeight(x, z);
   if (deck !== undefined) return deck;

@@ -2,6 +2,7 @@ import { ec2Doors } from "./ec2-floor.js";
 import { ec4Doors } from "./ec4-frame.js";
 import { millarDoors } from "./cmh-floor.js";
 import { towerDoors } from "./uwp-floor.js";
+import { collegeDoors } from "./college-halls.js";
 import { echDoors } from "./ech-floor.js";
 import { ec1Doors } from "./ec1-floor.js";
 import { arcadeDoors } from "./university-arcade-floor.js";
@@ -85,6 +86,7 @@ export const openings = [
   ...echDoors,
   ...ercDoors,
   ...ec1Doors,
+  ...collegeDoors,
   ...nrbDoors,
   ...lectureDoors,
   ...hageyDoors,

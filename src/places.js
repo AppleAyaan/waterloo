@@ -1,5 +1,6 @@
 import { ec4Frame, ec4Levels } from "./ec4-frame.js";
 import { millar, millarDoors, millarFloor } from "./cmh-floor.js";
+import { cgr } from "./college-halls.js";
 import { echPoint, echFrame } from "./ech-frame.js";
 import { ec1Point, ec1Frame } from "./ec1-frame.js";
 import { nrbFrame } from "./nrb-frame.js";
@@ -136,6 +137,7 @@ export const places = [
   ["EV1", "Environment 1", -20.619, 304.953, Math.PI, "EV1 · Arts entrance"],
   ["EV2", "Environment 2", -119.545, 331.357, -Math.PI / 2, "EV2 · Ring Road"],
   ["EV3", "Environment 3", -105.887, 303.364, -Math.PI / 2, "EV3 · Atrium"],
+  ["CGR", "Conrad Grebel University College", ...cgr.frame.point(16.665,70.216), cgr.frame.angle+Math.PI/2, "CGR · Campus entrance"],
   ["CMH", "Claudette Millar Hall", millarDoors[0].x, millarDoors[0].z, millarDoors[0].angle, "CMH · Main lobby"],
   ["B1", "Biology 1", 71.33, 38.405, Math.PI / 2, "Biology 1"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
@@ -162,6 +164,8 @@ byId.ECH.walkIn = echPoint(355, 671);
 byId.ECH.walkHeight = 2.24;
 byId.EC1.walkIn = ec1Point(734, 365);
 byId.EC1.walkHeight = 4.29;
+byId.CGR.walkIn = cgr.frame.point(13.415,70.216);
+byId.CGR.walkHeight = -3.022;
 byId.NRB.walkIn = nrbFrame.point(50.541, 8.39);
 byId.NRB.walkHeight = -1.88;
 byId.GH.walkIn = [154.414, 234.0004];
@@ -407,6 +411,7 @@ export function arrival(place, exit = false) {
       ECH: [5.71, -0.097],
       ERC: [4.288, -0.196],
       EC1: [6.52, -0.126],
+      CGR: [9.9, -0.16],
       NRB: [8.733, -0.169],
       GH: [5.104, -0.115],
       AL: [11.613, -0.149],
