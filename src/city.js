@@ -469,7 +469,7 @@ function build(key, raw, limit, models) {
     });
   if (key === "3_0")
     data = trimTile(key, data, {
-      buildings: [[1298, 85], [1515.4, 209.9], [1301.1, 206.5]],
+      buildings: [[1298, 85], [1515.4, 209.9], [1301.1, 206.5], [1229.5, 286.1]],
       // The former lot extended under the new music lobby. Its depth bias
       // brought asphalt through the terrace on phones. SCM includes the retained bays.
       areas: [[1277.4, 186.2]],

@@ -1,3 +1,4 @@
+import { fncc } from "../src/fred-nichols.js";
 import { wll } from "../src/laurier-library.js";
 import { ksr } from "../src/king-residence.js";
 import { music } from "../src/music-building.js";
@@ -333,4 +334,32 @@ test("Laurier Library routes cross above and below the bridge and reach level th
   assert.equal(groundY(...bridge, -1.534), -1.534);
   assert.match(laurierName(...bridge, -1.534), /Garden/);
   assert.match(laurierName(...wll.point(4, -1), 5.67), /Level 3/);
+});
+
+test("Fred Nichols Campus Centre connects the quad, Terrace, Concourse and Wilf’s stage", () => {
+  const { x, z } = arrival(byId.FNCC);
+  const path = (...points) => points.map(([u, v, y]) => [...fncc.point(u, v), y]);
+  const lobby = [[x, z], byId.FNCC.walkIn];
+  const upstairs = [...lobby, ...path(
+    [13.29, -10.825], [13.29, -12.951], [4.436, -12.951, 2.136],
+    [4.436, -15.432], [13.48, -15.432, 4.177], [13.48, -5.035],
+  )];
+  const pub = [...upstairs, ...path([7.282, -5.035], [7.282, 4.31, 4.192])];
+  for (const route of [
+    path([34.9, -1.088], [16.148, -1.088], [16.148, 10.821, 0.094]),
+    path([34.9, 1.192], [21.48, 1.192]),
+    path([31.6, -13.105], [16.94, -13.105], [16.94, -1.088], [33, -1.088]),
+    [...upstairs, ...path([-19.72, -5.035, 4.177])],
+    [...upstairs, ...path([-13.666, -5.035], [-13.666, 0.35])],
+    [...pub, ...path([7.282, 12.29])],
+    [...pub, ...path([-5.76, 4.31], [-5.76, 7.88], [-7.853, 7.88, 4.458])],
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
+  const table = fncc.point(5, 4);
+  assert.equal(laurierName(...table, 0.094), "Terrace Food Court");
+  assert.equal(laurierName(...table, 4.192), "Wilf’s");
+  assert.match(laurierName(...fncc.point(-20, -5), 4.177), /Concourse/);
+  assert.equal(laurierName(...fncc.point(-28, 16), 4.177), "");
 });

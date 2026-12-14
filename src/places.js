@@ -1,3 +1,4 @@
+import { fncc } from "./fred-nichols.js";
 import { wll } from "./laurier-library.js";
 import { ksr } from "./king-residence.js";
 import { music } from "./music-building.js";
@@ -191,6 +192,7 @@ export const places = [
   ["SCM", "Savvas Chamberlain Music Building", ...music.point(-13.45, -35.86), music.angle + Math.PI, "Wilfrid Laurier University · Maureen Forrester Recital Hall"],
   ["KSR", "King Street Residence", ...ksr.point(-10.46, 1.35), -Math.PI / 2, "Wilfrid Laurier University · 200 King Street North"],
   ["WLL", "Laurier Library", ...wll.point(14.704, -2.581), Math.PI / 2, "Wilfrid Laurier University · Albert Street"],
+  ["FNCC", "Fred Nichols Campus Centre", ...fncc.point(22.947, -10.825), Math.PI / 2, "Wilfrid Laurier University · Wilf’s and the Terrace Food Court"],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
@@ -220,6 +222,9 @@ byId.KSR.walkHeight = 0.117;
 byId.WLL.aliases = "Wilfrid Laurier University WLU Waterloo campus library Robert Langen Art Gallery Makerspace";
 byId.WLL.walkIn = wll.point(6.38, -2.581);
 byId.WLL.walkHeight = 1.6;
+byId.FNCC.aliases = "WLU Laurier Wilfs Wilf's Pub International News Terrace Food Court Students Union Concourse";
+byId.FNCC.walkIn = fncc.point(19.965, -10.825);
+byId.FNCC.walkHeight = 0.094;
 byId.MKV.walkIn = [-558.13, -300.986];
 byId.MKV.walkHeight = -0.574;
 byId.V1.walkIn = [-443.48, -272.35];
@@ -515,6 +520,7 @@ export function arrival(place, exit = false) {
       SCM: [13.6, -0.106],
       KSR: [13.35, -0.128],
       WLL: [6.68, -0.048],
+      FNCC: [15.35, -0.126],
       KPK: [5.3, -0.17],
       WP: [14.1, -0.088],
       WPL: [9.22, -0.095],

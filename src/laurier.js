@@ -1,11 +1,37 @@
+import { fnccLevel, fnccName } from "./fred-nichols.js";
 import { wllLevel, wllName } from "./laurier-library.js";
 import { ksrLevel, ksrName } from "./king-residence.js";
 import { musicLevel, musicName } from "./music-building.js";
 import { athleticLevel, athleticName } from "./athletic-complex.js";
 import { axes } from "./plan.js";
 
+const sites = [
+  ["LAZ", lazLevel, lazName],
+  ["FNCC", fnccLevel, fnccName],
+  ["WLL", wllLevel, wllName],
+  ["KSR", ksrLevel, ksrName],
+  ["SCM", musicLevel, musicName],
+  ["WAC", athleticLevel, athleticName],
+];
+
+const codes = new Set(sites.map(([code]) => code));
 export function isLaurier(code) {
-  return code === "LAZ" || code === "WAC" || code === "SCM" || code === "KSR" || code === "WLL";
+  return codes.has(code);
+}
+
+export function laurierLevel(x, z, height = 0) {
+  for (const site of sites) {
+    const level = site[1](x, z, height);
+    if (level !== undefined) return level;
+  }
+}
+
+export function laurierName(x, z, height = 0) {
+  for (const site of sites) {
+    const name = site[2](x, z, height);
+    if (name) return name;
+  }
+  return "";
 }
 
 export const laz = axes(1252, 118, 0.018);
@@ -26,9 +52,9 @@ function auditorium(u, v) {
   return ((u + 29.48) / 15.98) ** 2 + ((v - 4.48) / 21.13) ** 2 < 1;
 }
 
-export function laurierLevel(x, z, height = 0) {
+function lazLevel(x, z) {
   const p = local(x, z);
-  if (!p) return wllLevel(x, z, height) ?? ksrLevel(x, z) ?? musicLevel(x, z) ?? athleticLevel(x, z);
+  if (!p) return;
   const [u, v] = p;
   if (auditorium(u, v)) {
     if (u < -39.14 && v > -1.73 && v < 10.69) return 0.414;
@@ -42,9 +68,9 @@ export function laurierLevel(x, z, height = 0) {
   return u > -44 && u < 51.65 && v > -29 && v < 33.58 ? 0.08 : 0.058;
 }
 
-export function laurierName(x, z, height = 0) {
+function lazName(x, z) {
   const p = local(x, z);
-  if (!p) return wllName(x, z, height) || ksrName(x, z) || musicName(x, z) || athleticName(x, z);
+  if (!p) return "";
   const [u, v] = p;
   if (auditorium(u, v)) return "Lazaridis Hall · LH1001";
   if (v > -28.7 && v < -13.4 && u >= -3.86 && u < 51.46)

@@ -47,3 +47,11 @@ The [2018 elevation survey](https://canelevation-lidar-point-clouds.s3.ca-centra
 The library publishes its [entrance plan](https://library.wlu.ca/sites/default/files/waterloo-2nd.png), [service-area photos](https://library.wlu.ca/locations/waterloo/description-waterloo-campus-library-2rd-floor-entrance-level) and [third-floor plan and study spaces](https://library.wlu.ca/locations/waterloo/description-3rd-floor-waterloo-campus-library). Furniture counts and room partitions are approximate. Other storeys and lifts are scenery. The south wall uses an original panel in the location of [One Heart, One Mind, One Vision](https://www.youtube.com/watch?v=7BgsiouzssU).
 
 The packed survey collection in `models/WLL.blend` uses the same axes as `src/laurier-library.js`. The door lettering uses `WLL-glass.webp` on moving leaves and the same design on fixed panes in `WLL.webp`. Each automatic-door label uses the shared printed operator image.
+
+## FNCC · Fred Nichols Campus Centre
+
+Search for **FNCC**, **Terrace** or **Wilf’s**. The two entrances on the quad lead to the same ground floor. Take the stairs by the main entrance, turn past the Students’ Union crest and enter Wilf’s. The stage steps are behind the pool table. The upper corridor also serves International News and the start of the Concourse.
+
+The packed survey views in `models/FNCC.blend`, [Laurier’s campus photos](https://www.flickr.com/photos/188443009%40N06/albums/72177720323642628/) and a [service yard panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=QIsL3mWS_jnA8aLB8zo2Og&heading=5.49&pitch=-8) guided the three roof vaults, gold canopy, curved glass and east entrances. The door operators use the two-sided printed image on the moving leaf at each entrance.
+
+The [campus walk](https://www.youtube.com/watch?v=uDYh3LjZZdY&t=390s) and [panoramic tour](https://www.youtube.com/watch?v=AO8e-1JQCR4&t=393s) show the seating, stage, crest and counters. Signs draw on [Wilf’s](https://www.yourstudentsunion.ca/wilfs), [International News](https://students.wlu.ca/campus-services/retail-services/international-news.html) and [Laurier’s food outlet list](https://students.wlu.ca/campus-services/onecard/where-to-use-it.html). The graphics are original interpretations. The stair dimensions, room layout, menus and seating are approximate. Upper offices and service areas are scenery.

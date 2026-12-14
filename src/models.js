@@ -158,7 +158,8 @@ export async function loadModels(
           o.material.map.flipY = false;
           if (code !== "LAZ") o.material.alphaTest = 0.38;
         }
-        if (name === "WLL • carpet sand") o.material = textures.broadloom;
+        if (name === "WLL • carpet sand" || name === "FNCC • broadloom")
+          o.material = textures.broadloom;
         if (name === "WLL • garden") o.material = textures.grass;
         if (name === "SCM • drive") o.material = textures.road;
         if (laurier && name === code + " • sidewalk")
