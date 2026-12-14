@@ -2061,6 +2061,8 @@ async function init() {
     world.walls,
     hitByPedestrian,
     {
+      camera,
+      light: wash.register,
       paths: data.paths,
       buildings: data.buildings,
       trips: world.track.trips,

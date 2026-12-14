@@ -1,3 +1,4 @@
+import { davisLine } from "./davis-line.js";
 import { teaLine } from "./tea-line.js";
 const rand = Math.random;
 import { byId } from "./places.js";
@@ -484,6 +485,22 @@ export function commuters({
   }
 
   const tea = teaLine({ phone, free, start, release, openDoor });
+  // Borrow from the same bounded pool as the outdoor foot traffic. A
+  // distant walker hidden outside DC can yield its place at class change.
+  function counterSlot(player) {
+    const slot =
+      free() ??
+      slots.find(
+        ({ kind, n }) =>
+          kind === "walker" &&
+          n.free() &&
+          !n.down &&
+          Math.hypot(n.x - player.x, n.z - player.z) > 45,
+      );
+    if (slot?.on) release(slot);
+    return slot;
+  }
+  const counter = davisLine({ phone, free: counterSlot, start, release });
   function update(dt, player) {
     elapsed += dt;
     if (elapsed - sampled >= 1) {
@@ -491,7 +508,7 @@ export function commuters({
       level = crowdLevel(update.time ?? clock());
     }
     for (const slot of slots) {
-      if (!slot.on || slot.kind === "tea") continue;
+      if (!slot.on || slot.kind === "tea" || slot.kind === "coffee") continue;
       const n = slot.n,
         range = Math.hypot(n.x - player.x, n.z - player.z);
       if (slot.state === "coming" && slot.lane.done && n.free() && !n.down) {
@@ -515,7 +532,11 @@ export function commuters({
     }
     riders(dt, player);
     tea(dt, player);
-    const target = Math.round(level.level * walkersMax);
+    const reserved = counter(dt, player);
+    const target = Math.min(
+      people.length - reserved,
+      Math.round(level.level * walkersMax),
+    );
     spawnWait -= dt;
     if (spawnWait <= 0 && count("walker") < target) {
       const slot = free();
