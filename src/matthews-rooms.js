@@ -88,8 +88,8 @@ export function firstFloor(b, q) {
   q.z(38.023, 36.286, 52.901);
   q.x(38.36, 38.019, 41.697);
   for (const [p, id] of [
-    [41.16, 1046],
-    [42.03, 1044],
+    [41.073, 1046],
+    [42.142, 1044],
     [46.659, 1042],
     [47.795, 1038],
     [51.213, 1036],
@@ -337,7 +337,7 @@ export function thirdFloor(b, q) {
   q.x(47.669, 25.328, 28.63);
   q.z(33.04, 36.414, 50.613);
   for (const [v, id] of [
-    [6.707, 3107],
+    [7.243, 3107],
     [9.781, 3105],
     [12.486, 3103],
     [17.108, 3101],
@@ -395,7 +395,9 @@ export function thirdFloor(b, q) {
     [67.666, 3122],
   ])
     booth(b, p, three, 22.056, N, id);
-  booth(b, 35.291, three, 21.236, E, 3035);
+  // 3035 returns across the end of the narrow hall by Stair H.
+  q.z(22.177, 35.399, 36.331);
+  office(b, 35.862, three, 22.258, S, "3035", 0.822);
 }
 export function wings(b, q, i) {
   const y = hallmanLevels[i];

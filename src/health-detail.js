@@ -1,8 +1,9 @@
 import { Build, textures as t, PI } from "./build";
 import { Vector3 } from "three";
+import { partitionRun, office } from "./office-doors";
+export { office };
 
-const white = 0xe6e3dd,
-  dark = 0x31383b;
+const white = 0xe6e3dd;
 export const rect = (a, c, n, s) => [
   [a, n],
   [c, n],
@@ -48,12 +49,10 @@ export function partitions(b, doors, y, top) {
           d.kind === "lecture" ? 2.521 : d.kind === "passage" ? 2.59 : 2.483,
       });
     }
-    const segment = (l, r, head = 0) => {
-      if (r - l < 0.002) return;
+    const draw = (l, r, head = 0) => {
+      if (r - l < 0.001 || h < head + 0.001) return;
       const A = at(l),
         C = at(r);
-      if (!head) layer.add(A, C, width / 2);
-      if (type === null) return;
       if (type === "glass") {
         if (h <= head + 0.04) return;
         b.face(
@@ -83,6 +82,17 @@ export function partitions(b, doors, y, top) {
       b.line(A, C, y + (head + h) / 2, width, h - head, type);
       if (!head) b.line(A, C, y + 0.057, width + 0.019, 0.108, 0x535554);
     };
+    // A fixed leaf blocks movement like the rest of its run. Split only
+    // the finish, with the same rule for glazed and opaque partitions.
+    const segment = (l, r, head = 0) => {
+      if (r - l < 0.002) return;
+      if (!head) layer.add(at(l), at(r), width / 2);
+      if (type === null) return;
+      if (head) draw(l, r, head);
+      else partitionRun(b, at(l), at(r), y, width, (a, c, lintel) =>
+        draw(l + a, l + c, lintel),
+      );
+    };
     let start = 0;
     for (const cut of openings.sort((d, e) => d.start - e.start)) {
       segment(start, cut.start);
@@ -100,32 +110,6 @@ export function sign(b, x, y, z, angle, label, w = 0.94, ink = 0x25353b) {
   const at = (d) => [x + d * Math.sin(angle), y, z + d * Math.cos(angle)];
   b.box(...at(0.02), w, 0.264, 0.05, ink, angle);
   b.sign(...at(0.051), w - 0.009, 0.247, angle, label, "#f6f6ef", "#27363d");
-}
-
-// The staff door and its plaque are a shallow return against a real
-// partition. The same paint wraps around the head and both jambs.
-export function office(b, x, y, z, a, number, width = 1.036, paint = 0xd3b28c) {
-  const c = Math.cos(a),
-    s = Math.sin(a);
-  const box = (u, h, d, w, H, D, m) =>
-    b.box(x + c * u + s * d, y + h, z - s * u + c * d, w, H, D, m, a);
-  box(0, 1.117, 0.034, width, 2.234, 0.081, dark);
-  box(0, 1.084, 0.084, width - 0.111, 2.119, 0.037, paint);
-  if (width > 0.87) {
-    box(-width * 0.27, 1.517, 0.108, 0.197, 0.759, 0.022, 0x7b7568);
-    box(-width * 0.27, 1.517, 0.123, 0.164, 0.723, 0.016, 0x334246);
-  }
-  box(-width * 0.31, 1.014, 0.155, 0.157, 0.027, 0.102, 0x7a7b76);
-  if (number)
-    sign(
-      b,
-      x + c * (width / 2 + 0.237),
-      y + 1.45,
-      z - s * (width / 2 + 0.237),
-      a,
-      number,
-      0.391,
-    );
 }
 
 export function detail(b, name, x, y, z, r, fn, low, high) {
@@ -204,30 +188,7 @@ export function ramp(b, f) {
 }
 
 export function liftDoor(b, x, y, z, a) {
-  const c = Math.cos(a),
-    s = Math.sin(a);
-  const box = (u, h, d, w, H, D, m) =>
-    b.box(
-      x + c * u + s * d,
-      y + h,
-      z - s * u + c * d,
-      w,
-      H,
-      D,
-      m,
-      a,
-      0,
-      0,
-      t.zinc,
-    );
-  box(0, 1.191, 0.03, 1.539, 2.382, 0.071, 0x44454a);
-  for (const sign of [-1, 1]) {
-    box(0.348 * sign, 1.136, 0.087, 0.685, 2.26, 0.053, 0xabaeaa);
-    box(0.742 * sign, 1.173, 0.085, 0.081, 2.344, 0.112, 0x74787b);
-  }
-  box(0.916, 1.102, 0.033, 0.093, 0.272, 0.052, 0x777c7c);
-  box(0, 2.51, 0.045, 0.33, 0.143, 0.086, 0x2e3334);
-  b.sign(x + s * 0.093, y + 2.515, z + c * 0.093, 0.305, 0.092, a, "▲   ▼");
+  office(b, x, y, z, a, "LIFT", 1.539);
 }
 export function fountain(b, x, y, z, a = PI / 2) {
   const c = Math.cos(a),
