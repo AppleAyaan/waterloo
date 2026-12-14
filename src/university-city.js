@@ -1,3 +1,4 @@
+import { lesterTile } from "./lester-sites.js";
 import { trimTile } from "./city-overlap.js";
 // Two streamed city tiles overlap the eastern edge of campus. Keep their
 // road lines for the map. Trim the visual ribbons at each measured opening
@@ -37,6 +38,7 @@ const tie = new Map([
 ]);
 
 export function universityTile(key, data) {
+  data = lesterTile(key, data);
   if (key === "2_1")
     return trimTile(key,data,{areas:[[800,423.8]]});
   if (key === "1_1")
