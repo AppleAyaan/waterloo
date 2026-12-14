@@ -190,7 +190,9 @@ const keys = new Set(),
   look = { x: 0, y: 0 },
   cache = new Map();
 let touchRun = false,
+  touchCrouch = false,
   touchBrake = false,
+  touchLift = false,
   clearPads = () => {},
   orbit = null,
   lastDrag = 0,
@@ -268,6 +270,7 @@ function setScene(inside) {
   if (active !== world) active.group.visible = false;
   interior = inside;
   p.indoor = !!inside;
+  if (inside) wearJetpack(false);
   if (inside && !cache.has(inside.id)) {
     if (cache.size >= (mobileGraphics ? 2 : 5)) {
       const oldest = cache.keys().next().value;
@@ -839,6 +842,20 @@ function jump() {
   if (p.ion || p.tap || movingLift()) return;
   if (p.jump()) tone(200, 0.08, 0.03, "triangle");
 }
+function wearJetpack(on = !p.jet) {
+  if (on === p.jet) return;
+  if (
+    on &&
+    (interior || p.car || p.board || p.seated || p.ion || p.tap || p.down || movingLift())
+  )
+    return;
+  if (!on && p.air) return;
+  p.jet = on;
+  p.thrust = false;
+  $("jet").setAttribute("aria-pressed", String(on));
+  $("jump").textContent = on ? "Fly" : "Jump";
+  if (on) help("jet");
+}
 let pressing = 0,
   shoveWait = 0;
 function separate(dt) {
@@ -961,7 +978,16 @@ function controls() {
   };
   $("jump").onpointerdown = (e) => {
     e.preventDefault();
+    touchLift = true;
     jump();
+  };
+  $("jump").onpointerup =
+    $("jump").onpointercancel =
+    $("jump").onpointerleave =
+      () => (touchLift = false);
+  $("jet").onpointerdown = (e) => {
+    e.preventDefault();
+    wearJetpack();
   };
   panel.oncancel = (e) => {
     e.preventDefault();
@@ -1004,6 +1030,9 @@ function controls() {
         break;
       case "KeyG":
         wave();
+        break;
+      case "KeyJ":
+        wearJetpack();
         break;
       case "Space":
         e.preventDefault();
@@ -1058,7 +1087,27 @@ function controls() {
   const resetMove = bindStick($("stick"), stick),
     resetLook = bindStick($("look"), look);
   const run = $("run"),
-    use = $("use");
+    use = $("use"),
+    crouch = $("crouch");
+  let crouchId = null;
+  function standUp(e) {
+    if (e && e.pointerId !== crouchId) return;
+    crouchId = null;
+    touchCrouch = false;
+    crouch.classList.remove("pressed");
+  }
+  crouch.onpointerdown = (e) => {
+    e.preventDefault();
+    if (crouchId !== null) return;
+    crouchId = e.pointerId;
+    crouch.setPointerCapture(e.pointerId);
+    touchCrouch = true;
+    crouch.classList.add("pressed");
+  };
+  crouch.onpointerup =
+    crouch.onpointercancel =
+    crouch.onlostpointercapture =
+      standUp;
   let brakeId = null;
   function liftBrake(e) {
     if (e && e.pointerId !== brakeId) return;
@@ -1070,7 +1119,9 @@ function controls() {
     resetMove();
     resetLook();
     liftBrake();
+    standUp();
     touchRun = false;
+    touchLift = false;
     run.setAttribute("aria-pressed", "false");
     orbit = null;
   };
@@ -1200,7 +1251,12 @@ function view(dt, now) {
   const ty =
     p.y -
     (p.seated?.target ? p.seatBlend * 0.441 : 0) +
-    (driving ? 1.23 : 1.23 + p.ride * 0.15 + Math.max(-pitch, 0) * r);
+    (driving
+      ? 1.23
+      : 1.23 +
+        p.ride * 0.15 -
+        (p.crouch ?? 0) * 0.42 +
+        Math.max(-pitch, 0) * r);
   pose.avatar.visible = r > 0.69;
   camera.position.set(
     fx + sin * cp * r,
@@ -1371,9 +1427,11 @@ const controlList = {
     ["W A S D", "Move"],
     ["Shift", "Run"],
     ["Space", "Jump"],
+    ["C", "Crouch"],
     ["F", "Use, enter, exit"],
     ["R Click", "Punch"],
     ["G", "Wave"],
+    ["J", "Jetpack"],
     ["/", "Chat"],
     ["M", "Map"],
     ["Esc", "Pause"],
@@ -1385,6 +1443,11 @@ const controlList = {
     ["Space", "Brake"],
     ["E", "Horn"],
     ["F", "Get out"],
+  ],
+  jet: [
+    ["Space", "Fly up"],
+    ["W A S D", "Steer"],
+    ["J", "Take off jetpack"],
   ],
   board: [
     ["W", "Ride"],
@@ -1474,6 +1537,7 @@ function hud() {
   const speed =
     (p.car?.reverse ? "R  " : "") + Math.round(p.speed * 3.6) + " km/h";
   $("jump").hidden = !!(p.board || p.car || p.seated || p.ion);
+  $("crouch").hidden = !!(p.board || p.car || p.seated || p.ion);
   $("strike").hidden = !!(
     p.ion ||
     p.board ||
@@ -1575,7 +1639,9 @@ function frame(now) {
     x: stick.x + down("KeyD", "ArrowRight") - down("KeyA", "ArrowLeft"),
     y: stick.y + down("KeyW", "ArrowUp") - down("KeyS", "ArrowDown"),
     run: touchRun || down("ShiftLeft", "ShiftRight"),
+    crouch: touchCrouch || down("KeyC"),
     brake: touchBrake || down("Space", "autoBrake"),
+    up: touchLift || down("Space", "Space"),
   };
   // Evaluate the train once before stepping the passenger in its local frame.
   if (!interior) world.track(dt, p, tone, network.clock());

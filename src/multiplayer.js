@@ -459,7 +459,14 @@ export function multiplayer(
       p.state = other.state;
       other.time += dt;
       other.speed = p.speed;
-      other.ride = blend(6);
+      const riding = packet[4] >= 3 && packet[4] <= 7;
+      other.ride = riding ? blend(6) : 0;
+      other.jet = !riding && packet[6] >= 0.25;
+      other.thrust = other.jet && packet[6] > 0.75;
+      other.crouch =
+        riding || other.thrust
+          ? 0
+          : Math.min(1, Math.max(0, (packet[6] - (other.jet ? 0.5 : 0)) / 0.2));
       other.lean = blend(7);
       const cycle = packet.length === 12 && packet[11] === 1;
       if (!(packet[4] >= 3 && packet[4] <= 7)) other.board = null;

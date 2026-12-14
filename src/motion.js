@@ -227,6 +227,8 @@ export class Player {
     back: 1.2,
     walk: 1.6,
   };
+  static flight = 8;
+  static ceiling = 90;
   static bike = {
     ...Player.lime,
     top: 8.2,
@@ -268,6 +270,8 @@ export class Player {
   vy = 0;
   air = false;
   base = 0;
+  jet = false;
+  thrust = false;
   health = 100;
   down = 0;
   calm = 0;
@@ -275,6 +279,8 @@ export class Player {
   hop = null;
   pushX = 0;
   pushZ = 0;
+  crouch = 0;
+  crouching = false;
   change(state) {
     if (this.state !== state) {
       this.state = state;
@@ -312,19 +318,23 @@ export class Player {
       pushX: 0,
       pushZ: 0,
       down: 0,
+      crouch: 0,
+      crouching: false,
     });
     this.change("idle");
   }
   jump() {
     if (
       this.air ||
+      this.jet ||
       this.board ||
       this.car ||
       this.seated ||
       this.down ||
       this.action ||
       this.leap ||
-      this.hop
+      this.hop ||
+      this.crouching
     )
       return false;
     this.leap = true;
@@ -609,6 +619,15 @@ export class Player {
     this.time += dt;
     this.boost = Math.max(0, this.boost - dt);
     this.recover(dt);
+    this.crouching =
+      !!input.crouch &&
+      !this.board &&
+      !this.air &&
+      !this.hop &&
+      !this.seated &&
+      !this.tap &&
+      !this.down;
+    this.crouch = damp(this.crouch, this.crouching ? 1 : 0, 10, dt);
     if (this.down) {
       this.vx = this.vz = this.speed = 0;
       if (!this.air) {
@@ -633,11 +652,32 @@ export class Player {
     if (this.hop) return this.climbing(dt);
     if (this.board && (this.state === "mount" || this.state === "dismount"))
       return this.boarding(dt, walls, inside);
-    const { x, y, run, brake } = this.down ? { x: 0, y: 0 } : input;
+    const { x, y, brake, up } = this.down ? { x: 0, y: 0 } : input;
+    const run = !this.down && !this.crouching && input.run;
     const a = this.x,
       b = this.z;
+    // A worn jetpack lifts while held and otherwise falls like any jump.
+    const flying = this.jet && !this.board && !this.down && !inside;
+    this.thrust = flying && !!up;
+    if (this.thrust && !this.air) {
+      this.air = true;
+      this.base = this.y;
+      this.vy = Math.max(this.vy, 0);
+    }
     if (this.board) this.scoot(dt, x, y, brake, inside);
-    else {
+    else if (flying && this.air) {
+      const mag = Math.hypot(x, y),
+        moving = mag > 0.05;
+      const target = moving ? cam + Math.atan2(-x, y) + Math.PI : this.angle;
+      this.angle += delta(this.angle, target) * Math.min(1, dt * 6);
+      const want = moving ? Player.flight * Math.min(mag, 1) : 0;
+      const dx = Math.sin(target) * want - this.vx,
+        dz = Math.cos(target) * want - this.vz;
+      const k = Math.min(1, (6 * dt) / (Math.hypot(dx, dz) || 1));
+      this.vx += dx * k;
+      this.vz += dz * k;
+      this.lean = damp(this.lean, 0, 10, dt);
+    } else {
       const mag = Math.hypot(x, y),
         moving = mag > 0.05;
       const target = moving ? cam + Math.atan2(-x, y) + Math.PI : this.angle;
@@ -652,7 +692,13 @@ export class Player {
         this.turn = 0;
       } else this.angle += yaw;
 
-      const pace = inside ? 2.4 : run ? 5.1 + (this.boost ? 1.1 : 0) : 1.88;
+      const pace = this.crouching
+        ? 1
+        : inside
+          ? 2.4
+          : run
+            ? 5.1 + (this.boost ? 1.1 : 0)
+            : 1.88;
       const desired = moving
         ? pace * Math.min(mag, 1) * Math.max(0, Math.cos(diff))
         : 0;
@@ -684,8 +730,8 @@ export class Player {
     this.pushZ = damp(this.pushZ, 0, 7, dt);
     const height = this.y;
     const radius = 0.31;
-    if (this.air) this.y = this.base;
-    this.vault = this.air && height - this.base > 0.3;
+    if (this.air && !flying) this.y = this.base;
+    this.vault = this.air && !flying && height - this.base > 0.3;
     this.lift = height - this.base;
     if (this.board) {
       if (!inside) {
@@ -709,7 +755,19 @@ export class Player {
     this.y = height;
     if (!inside && !this.board) this.bounds(radius);
     // Roll over small changes of grade and curbs without a vertical snap.
-    if (this.air) {
+    if (this.air && flying) {
+      this.base = groundY(this.x, this.z, this.y);
+      // Settle gently onto the floor below instead of dropping onto it.
+      this.vy = this.thrust
+        ? Math.min(6, this.vy + 16 * dt)
+        : Math.max(this.vy - 18 * dt, -(3 + 2.5 * (this.y - this.base)));
+      if (this.y >= Player.ceiling) this.vy = Math.min(this.vy, 0);
+      this.y = clamp(this.y + this.vy * dt, this.base, Player.ceiling);
+      if (this.vy <= 0 && this.y <= this.base) {
+        this.air = false;
+        this.vy = 0;
+      }
+    } else if (this.air) {
       this.base = inside ? 0 : groundY(this.x, this.z, this.base);
       this.vy -= 18 * dt;
       this.y = Math.max(this.base, this.y + this.vy * dt);
