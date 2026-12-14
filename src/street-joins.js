@@ -258,7 +258,7 @@ export function joinStreets(ribbons, { surface, curb, paint, curbCuts = [] }) {
       const sine = Math.abs(q.da[0] * r.da[1] - q.da[1] * r.da[0]);
       if (sine > 0.28 || q.rank < r.rank) cross.push(q);
     }
-    stripes.push(...intervals(r.a, r.c, cross, true));
+    if (r.paint !== false) stripes.push(...intervals(r.a, r.c, cross, true));
     // Surface and stripe polygons are clipped when draped. Cut the curb
     // centre lines here, before pairing their ends for the corner returns.
     for (const cut of curbCuts)

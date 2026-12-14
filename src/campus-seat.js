@@ -1,5 +1,12 @@
+import { cifSeatNear } from "./cif-floor.js";
+import { uwpCourtSeat } from "./uwp-court-floor.js";
+import { optSeatNear } from "./opt-floor.js";
+import { brhSeatNear } from "./brh-floor.js";
 import { ec2SeatNear } from "./ec2-floor.js";
 import { ec4SeatNear } from "./ec4-floor.js";
+import { towerSeatNear } from "./uwp-floor.js";
+import { collegeSeatNear } from "./college-halls.js";
+import { villageSeatNear } from "./village-floor.js";
 import { echSeatNear } from "./ech-floor.js";
 import { ec1SeatNear } from "./ec1-floor.js";
 import { ev1SeatNear } from "./ev1-floor.js";
@@ -57,6 +64,9 @@ export function seatNear(p) {
     pavilionSeatNear(p.x, p.z, p.y) ??
     gardenSeatNear(p.x, p.z, p.y) ??
     arenaSeatNear(p.x, p.z, p.y) ??
+    cifSeatNear(p.x, p.z, p.y) ??
+    brhSeatNear(p.x, p.z, p.y) ??
+    optSeatNear(p.x, p.z, p.y) ??
     poolSeatNear(p.x, p.z, p.y) ??
     scienceSeatNear(p.x, p.z, p.y) ??
     healthSeatNear(p.x, p.z, p.y) ??
@@ -69,6 +79,10 @@ export function seatNear(p) {
     e3SeatNear(p.x, p.z, p.y) ??
     ec2SeatNear(p.x, p.z, p.y) ??
     ec4SeatNear(p.x, p.z, p.y) ??
+    villageSeatNear(p.x, p.z, p.y) ??
+    towerSeatNear(p.x, p.z, p.y) ??
+    collegeSeatNear(p.x, p.z, p.y) ??
+    uwpCourtSeat(p.x, p.z, p.y) ??
     echSeatNear(p.x, p.z, p.y) ??
     ercSeatNear(p.x, p.z, p.y) ??
     ec1SeatNear(p.x, p.z, p.y) ??

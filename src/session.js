@@ -1,5 +1,6 @@
 import { validLook } from "./appearance.js";
 import { cityExtent } from "./city-extent.js";
+import { carCount } from "./parking-count.js";
 // A private room is addressed by an unlisted 128-bit invite. The public room
 // is split into numbered shards. The server assigns the slot. Players choose
 // a display name: letters, digits, spaces and . _ ' - only.
@@ -130,6 +131,7 @@ export function snapshot(p, zone) {
   return state;
 }
 export const carOf = (s) => (s?.length === 14 ? s[11] : -1);
+const validCar = (id) => Number.isInteger(id) && id >= 0 && id < carCount;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export function validSnapshot(s) {
   return (
@@ -139,9 +141,7 @@ export function validSnapshot(s) {
         s.length === 11 ||
         (s.length === 12 && s[11] === 1) ||
         (s.length === 14 &&
-          Number.isInteger(s[11]) &&
-          s[11] >= 0 &&
-          s[11] < 1000 &&
+          validCar(s[11]) &&
           Math.abs(s[12]) <= 1 &&
           Number.isInteger(s[13]) &&
           s[13] >= 0 &&
@@ -208,9 +208,7 @@ export function validSteal(event, state) {
     Array.isArray(event) &&
     event.length === 2 &&
     event[0] === "steal" &&
-    Number.isInteger(event[1]) &&
-    event[1] >= 0 &&
-    event[1] < 1000 &&
+    validCar(event[1]) &&
     onFoot(state)
   );
 }

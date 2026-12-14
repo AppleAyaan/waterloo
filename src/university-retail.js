@@ -1,3 +1,4 @@
+import { columbiaInterior } from "./columbia-rooms.js";
 import { lesterInterior } from "./lester-lobbies.js";
 import { flight } from "./levels.js";
 import { axes } from "./plan.js";
@@ -78,7 +79,7 @@ function walnutFloor(x, z) {
 // Shared local coordinates with UniversityResidences.blend. The apartment
 // lobby and the smaller retail unit open through two separate door pairs.
 export function retailLevel(x, z, h) {
-  if(z<103)return lesterInterior(x,z,true);
+  if (z < 135) return lesterInterior(x, z, true);
   if (x >= 785 && x <= 817 && z >= 189 && z < 215) return lindenFloor(x, z, h);
   if (x >= 842 && x < 854 && z > 236 && z < 254) return walnutFloor(x, z);
   if (x >= 749 && x <= 772 && z >= 190 && z <= 208) {
@@ -89,6 +90,7 @@ export function retailLevel(x, z, h) {
   }
 }
 export function retailRoom(x, z, h) {
+  if (z < -390) return columbiaInterior(x, z);
   if(z<103)return lesterInterior(x,z);
   if (x >= 785 && x <= 817 && z >= 189 && z < 215) {
     const [u, v] = linden.local(x, z);

@@ -1,7 +1,7 @@
 import { mobileGraphics } from "./render-budget.js";
 import * as T from "three";
-import { fixedBounds } from "./static-bounds";
-import { prepareDetail } from "./detail";
+import { fixedBounds } from "./static-bounds.js";
+import { prepareDetail } from "./detail.js";
 
 import { paint } from "./distance-colours.js";
 const sunMaterial = new T.MeshBasicMaterial();
@@ -12,10 +12,30 @@ const farMaterial = new T.MeshStandardMaterial({
   side: T.DoubleSide,
 });
 
+// The fallback skyline has no texture lookups. Save the original GLB
+// midtones before any finish can replace or whiten a shared material.
+export function skylineColours(scene) {
+  const colours = new Map();
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = o.material;
+    const tint =
+      m.name === "Brick" && scene.name === "MC" ? 0x8f7767 : paint[m.name];
+    const colour = tint !== undefined ? new T.Color(tint) : m.color.clone();
+    if (tint === undefined && m.emissive)
+      colour.add(m.emissive.clone().multiplyScalar(m.emissiveIntensity));
+    colours.set(
+      o,
+      colour.toArray().map((v) => Math.min(255, Math.round(v * 255))),
+    );
+  });
+  return colours;
+}
+
 // Layer 0 is used by both views. Layer 1 casts shadows only and layer 2
 // goes to the player's camera only. Keep the originals for baked lighting,
 // ray intersections and collision tests.
-export function prepareSkyline(scene, names, shadowOnly = false) {
+export function prepareSkyline(scene, colours, shadowOnly = false) {
   const solids = [],
     sources = [];
   const origin = new T.Matrix4().makeTranslation(
@@ -42,25 +62,13 @@ export function prepareSkyline(scene, names, shadowOnly = false) {
       Math.min(scale.x, scale.y, scale.z) * 1.001
     )
       return;
-    const name = names.get(o);
-    const tint =
-      name === "Brick" && scene.name === "MC" ? 0x8f7767 : paint[name];
-    const color = tint
-      ? new T.Color(tint)
-      : o.material.color
-          .clone()
-          .add(
-            o.material.emissive
-              .clone()
-              .multiplyScalar(o.material.emissiveIntensity),
-          );
     sources.push({
       vertices: p.array,
       stride: p.data?.stride ?? 3,
       offset: p.offset ?? 0,
       indices: g.index.array,
       transform: mat.elements,
-      color: color.toArray().map((v) => Math.min(255, Math.round(v * 255))),
+      color: colours.get(o),
       cast: o.castShadow,
     });
     solids.push(o);

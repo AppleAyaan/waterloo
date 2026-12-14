@@ -16,7 +16,7 @@ import { shopPanels, tile, word, circle, pen, relief } from "./shop-panel";
 function tenants(b) {
   const sign = shopPanels(b, f, iconRegisters, iconFloor);
   const fascia = (u, v, w, draw) =>
-    sign(u, 3.149, v + 0.043, w, 1.082, 0, 700, 100, draw);
+    sign(u, 3.149, v + 0.008, w, 1.082, 0, 700, 100, draw);
   const red = "#d32a29",
     black = "#191920",
     pale = "#f0eade";
@@ -26,10 +26,10 @@ function tenants(b) {
   ])
     sign(
       u,
-      3.073,
-      26.876,
-      2.302,
-      0.979,
+      3.577,
+      26.837,
+      2.128,
+      1.303,
       0,
       300,
       130,
@@ -41,6 +41,23 @@ function tenants(b) {
       },
       256,
     );
+  for (const u of [-57.283, 56.073]) {
+    sign(
+      u,
+      1.923,
+      15.364,
+      2.771,
+      0.839,
+      0,
+      360,
+      109,
+      (g) => {
+        relief(g);
+        word(g, "I C O N", 180, 54, 92, 314, pale);
+      },
+      256,
+    );
+  }
   fascia(-39.769, 27.611, 6.593, (g) => {
     tile(g, 700, 100, "#dedbd4");
     g.lineCap = "round";
@@ -95,18 +112,30 @@ function tenants(b) {
     word(g, "JAPANESE HOT POT", 545, 37, 15, 215, "#c3926f");
   });
   fascia(-12.314, 25.572, 7.21, (g) => {
-    tile(g, 700, 100, "#23242a");
-    word(
-      g,
-      "I C O N   D E N T A L   C L I N I C",
-      350,
-      52,
-      32,
-      620,
-      "#deddd8",
-      "@ Arial",
-    );
+    tile(g, 700, 100, "#1c1f23");
+    relief(g);
+    word(g, "ICON DENTAL CLINIC", 307, 52, 62, 493, pale);
+    g.lineJoin = "round";
+    pen(g, pale, "M602 36L618 18L648 20L658 36L632 76Z", 4);
+    pen(g, pale, "M616 36L628 23L640 36L632 64Z", 3);
+    pen(g, pale, "M606 53Q558 94 626 80Q692 64 656 52", 4);
   });
+  // Brass lettering sits inside the return of the clinic's washroom door.
+  sign(
+    -8.456,
+    1.572,
+    21.331,
+    0.219,
+    0.049,
+    0,
+    176,
+    40,
+    (g) => {
+      tile(g, 176, 40, "#af9361");
+      word(g, "Washroom", 88, 20, 24, 157, black);
+    },
+    128,
+  );
   fascia(14.546, 25.572, 5.681, (g) => {
     tile(g, 700, 100, "#202027");
     relief(g);
@@ -244,6 +273,21 @@ function walks(b) {
       0.01,
     );
   }
+  // Recessed service pairs meet the paved court through two short spurs.
+  for (const [l, r] of [
+    [-41.667, -35.624],
+    [34.418, 40.457],
+  ]) {
+    slab(
+      [
+        [l, 16.529],
+        [r, 16.529],
+        [r, 3.928],
+        [l, 3.928],
+      ].map((p) => f.point(...p)),
+      0.012,
+    );
+  }
   const posts = floorWalls(b.walls, f);
   for (const [u, v, w, d] of [
     [-52.119, 29.437, 2.84, 1.777],
@@ -260,7 +304,7 @@ function walks(b) {
     const [x, z] = f.point(u, v),
       y = iconGrade(x, z);
     if (!Number.isFinite(y)) continue;
-    b.box(x, y + 0.164, z, w, 0.476, d, 0xc9c6bb, f.angle, 0, 0, t.stone);
+    b.box(x, y + 0.164, z, w, 0.476, d, 0xc9c6bb, f.angle, 0, 0, t.pebbled);
     b.box(
       x,
       y + 0.419,
@@ -280,8 +324,10 @@ function walks(b) {
     for (const v of [27.122, 29.753]) {
       const [x, z] = f.point(u, v),
         y = iconGrade(x, z);
-      b.box(x, y + 0.436, z, 0.061, 0.937, 0.061, 0xb95326, f.angle);
-      b.box(x, y + 0.795, z, 0.064, 0.073, 0.064, 0xe3dfca, f.angle);
+      b.pole(x, y + 0.049, z, 0.164, 0.067, 0x393739);
+      b.pole(x, y + 0.49, z, 0.078, 0.817, 0xd25826);
+      for (const h of [0.683, 0.806])
+        b.pole(x, y + h, z, 0.081, 0.064, 0xece9da);
       posts.rect(u, v, 0.09, 0.09, false);
     }
 }
@@ -304,7 +350,7 @@ function parking(b) {
   paint.color.setRGB(7.424, 6.51, 3.21);
   for (const [x, z, count, depth] of [
     [639.74, -349.928, 13, -5.563],
-    [639.74, -349.507, 11, 5.362],
+    [639.74, -349.507, 10, 5.362],
     [640.901, -332.458, 10, -5.174],
     [640.941, -331.642, 10, 5.257],
     [641.629, -313.367, 10, -5.074],
@@ -349,10 +395,58 @@ function parking(b) {
     b.walls.add([edge(rampNorth), rampNorth], [edge(e), e], 0.19);
   }
   const x = (rampWest(rampNorth) + rampEast(rampNorth)) * 0.5;
-  b.box(x, 3.189, rampNorth, 6.598, 3.232, 0.216, 0x373335);
-  b.box(x, 4.961, rampNorth, 6.603, 0.644, 0.377, 0xb7ae9b, 0, 0, 0, t.stone);
-  for (let y = 1.79; y < 4.62; y += 0.263)
-    b.box(x, y, rampNorth + 0.118, 6.494, 0.045, 0.06, 0x9d9991);
+  // The shutter folds back into the opening at each joint. Both jambs
+  // sit between the concrete cheeks, inside the edge of the lintel.
+  const half = (rampEast(rampNorth) - rampWest(rampNorth)) * 0.5 - 0.155;
+  const leaf = half - 0.084;
+  const sill = 1.768,
+    head = 4.639;
+  b.box(
+    x,
+    4.961,
+    rampNorth,
+    2 * half,
+    0.644,
+    0.377,
+    0xb7ae9b,
+    0,
+    0,
+    0,
+    t.stone,
+  );
+  for (const side of [-1, 1])
+    b.box(
+      x + side * (leaf + 0.042),
+      (sill + head) * 0.5,
+      rampNorth + 0.078,
+      0.084,
+      head - sill,
+      0.181,
+      0x393939,
+    );
+  const slat = (a, z, d, e) =>
+    b.face(
+      [
+        [x - leaf, a, rampNorth + d],
+        [x + leaf, a, rampNorth + d],
+        [x + leaf, z, rampNorth + e],
+        [x - leaf, z, rampNorth + e],
+      ],
+      t.zinc,
+      [
+        [0, a],
+        [2 * leaf, a],
+        [2 * leaf, z],
+        [0, z],
+      ],
+    );
+  for (let j = 0; j < 11; j++) {
+    const a = sill + (j * (head - sill)) / 11,
+      z = sill + ((j + 1) * (head - sill)) / 11;
+    slat(a, a + 0.029, 0.042, 0.079);
+    slat(a + 0.029, z - 0.033, 0.079, 0.079);
+    slat(z - 0.033, z, 0.079, 0.042);
+  }
   b.walls.add(
     [rampWest(rampNorth), rampNorth],
     [rampEast(rampNorth), rampNorth],

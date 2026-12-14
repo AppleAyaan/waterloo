@@ -4,60 +4,65 @@ import { canvas, textures } from "./build";
 // model has a projecting sill and four real returns. The glazing bars,
 // flyscreens and roller shades are too fine to warrant additional meshes.
 let sashes;
+// On a typical floor the narrow outer casement has its own opening sash.
+// Two pairs share the wide punched openings. Above the lobby the much
+// taller strip has narrow sidelights, opaque spandrels and return air.
 function suiteLights() {
   return canvas(512, 512, (g) => {
-    // shade stops in a 128-unit portrait, paired, triple and curtain light
-    const drawings = [
-      [[62], [0, 64]], [[62], [18, 109]], [[62], [91, 91]], [[62], [38, 43]],
-      [[62], [36, 88]], [[62], [0, 0]], [[62], [19, 116]], [[62], [27, 30]],
-      [[34, 89], [66, 33, 7]], [[34, 89], [0, 3, 92]],
-      [[34, 89], [14, 82, 107]], [[34, 89], [87, 87, 103]],
-      [[55], [24, 4]], [[55], [97, 20]], [[32, 64, 95], [0, 4, 40, 13]],
-      [[32, 64, 95], [82, 50, 94, 0]],
+    const shades = [
+      [0, 64], [18, 109], [91, 91], [38, 43],
+      [36, 88], [0, 0], [19, 116], [27, 30],
+      [71, 33, 7, 7], [0, 3, 92, 81], [14, 21, 82, 107], [87, 87, 9, 9],
+      [24, 4], [97, 20], [0, 4, 40, 13], [82, 50, 94, 0],
     ];
-    drawings.forEach(([mullions, shades], id) => {
+    function paint(c, x, y, w, h) {
+      g.fillStyle = c;
+      g.fillRect(x, y, w, h);
+    }
+    shades.forEach((stops, id) => {
       g.save();
-      g.translate((id % 4)*128, Math.floor(id/4)*128);
-      const wide = id >= 8 && (id < 12 || id > 13);
-      const bar = wide ? 2.52 : 4.45;
-      g.fillStyle = "#585c61";
-      g.fillRect(0,0,128,128);
-      let last = 4;
-      for (const [i, end] of [...mullions, 124].entries()) {
-        const field = g.createLinearGradient(0,6,0,124);
-        field.addColorStop(0,"#344858");
-        field.addColorStop(0.59,i % 2 ? "#526679" : "#657983");
-        field.addColorStop(1,"#43505a");
-        g.fillStyle = field;
-        g.fillRect(last,4,end-last,120);
-        const bottom = shades[i];
-        if (bottom>4) {
-          g.fillStyle = i === 1 ? "#a8abb0" : "#8e999f";
-          g.fillRect(last,4,end-last,bottom-4);
-          g.fillStyle = "#c0c4c4";
-          g.fillRect(last,bottom-1,end-last,1);
-          g.fillStyle = "#42454d";
-          g.fillRect(last,bottom,end-last,1.5);
+      g.translate((id % 4) * 128, Math.floor(id / 4) * 128);
+      const wide = stops.length === 4;
+      const gallery = id >= 14;
+      const rails = gallery ? [22, 61, 86] : wide ? [23, 64, 105] : [45];
+      const bar = wide ? 2.3 : 4;
+      paint("#424b53", 0, 0, 128, 128);
+      const edge = [5, ...rails, 123];
+      stops.forEach((stop, i) => {
+        const l = edge[i];
+        const w = edge[i + 1] - l;
+        const reflect = g.createLinearGradient(l, 5, l + 8, 123);
+        reflect.addColorStop(0, "#394f61");
+        reflect.addColorStop(0.48, (i + id) % 3 ? "#586f7a" : "#3a5468");
+        reflect.addColorStop(1, "#354550");
+        paint(reflect, l, 5, w, 118);
+        if (stop > 5) {
+          paint(i % 2 ? "#a4abae" : "#939fa6", l, 5, w, stop - 5);
+          for (let y = 8; y < stop; y += 3) paint("#49555e33", l, y, w, 1);
+          paint("#c1c6c5", l, stop - 1, w, 1);
+          paint("#2c3d47", l, stop, w, 1.5);
         }
-        if (id===3 || id===7 || (id===9 && i===1)) {
-          g.fillStyle = "#243441";
-          g.fillRect(last+2,102,end-last-4,19);
-          g.fillStyle = "#7a848d";
-          g.fillRect(last+2,105,end-last-4,3);
+        // The second light in selected mechanical bays includes a grille.
+        if (gallery && id === 15 && i === 1) {
+          paint("#393d40", l, 62, w, 32);
+          for (let y = 66; y < 93; y += 4) paint("#acb3b5", l, y, w, 2);
         }
-        last=end;
+        paint("#242e3f90", l, 6, w, 3);
+        if (i === 0 || (i === 3 && !gallery)) {
+          paint("#2c3845", l + 1, 65, w - 2, 3);
+          paint("#d4d4cb", l + 1, 64, w - 2, 2);
+          paint("#171f28", l + w / 2 - 2, 84, 5, 3);
+        }
+      });
+      for (const x of edge) {
+        paint("#232e36", x - bar / 2 - 1, 4, bar + 2.5, 120);
+        paint("#a6aeb2", x - bar / 2, 4, bar, 120);
+        paint("#e0e2df", x - bar / 2, 4, 0.8, 120);
       }
-      for (const x of [5,...mullions,123]) {
-        g.fillStyle = "#4a5b66";
-        g.fillRect(x-bar/2,2,bar+2,124);
-        g.fillStyle = "#bdc3c5";
-        g.fillRect(x-bar/2,3,bar,122);
-      }
-      for (const y of id >= 12 ? [4,48,96,122] : [4,90,122]) {
-        g.fillStyle = "#3f4955";
-        g.fillRect(4,y,120,6);
-        g.fillStyle = "#bdc3c5";
-        g.fillRect(4,y,120,3.4);
+      for (const y of id >= 12 ? [4, 60, 92, 121] : [4, 88, 121]) {
+        paint("#354049", 4, y - 1, 120, 6);
+        paint("#b0b8bd", 4, y, 120, 3);
+        paint("#e1e3dc", 4, y, 120, 0.8);
       }
       g.restore();
     });

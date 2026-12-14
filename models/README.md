@@ -49,7 +49,8 @@ The table lists mapped records with codes. Earth links show the reference angles
 | E5 | Engineering 5 | [Blender](E5.blend) | [NE](https://earth.google.com/web/@43.47288076,-80.54005045,340a,149d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47288076,-80.54005045,340a,149d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47288076,-80.54005045,340a,149d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47288076,-80.54005045,340a,149d,35y,31h,60t,0r) |
 | EC5 | East Campus 5 | [Blender](EC5.blend) | [Survey and room references](../docs/east-campus-five.md) |
 | TC | Tatham Centre for Co-operative Education and Career Action | [Blender](TC.blend) | [Visitors Centre](https://uwaterloo.ca/future-students/visit-waterloo) |
-| V1 | Student Village 1 Central Complex | Pending |  |
+| V1 | Village 1 | [Blender](V1.blend) | [Houses and survey](../docs/villages.md) |
+| REV | Ron Eydt Village | [Blender](REV.blend) | [Wings and survey](../docs/villages.md) |
 | LHI | Lyle S. Hallman Institute for Health Promotion | [Blender](LHI.blend) | [NE](https://earth.google.com/web/@43.47306758,-80.54608137,340a,92d,35y,211h,60t,0r) · [NW](https://earth.google.com/web/@43.47306758,-80.54608137,340a,92d,35y,123h,60t,0r) · [SE](https://earth.google.com/web/@43.47306758,-80.54608137,340a,92d,35y,303h,60t,0r) · [SW](https://earth.google.com/web/@43.47306758,-80.54608137,340a,92d,35y,31h,60t,0r) |
 | UWP | UW Place Grand Commons | Pending |  |
 | NRB | New Residence Building · 155 University Ave W | [Blender](NRB.blend) | [Campus Housing](https://uwaterloo.ca/campus-housing/traditional-style/new-residence-building) · [Plans and elevations](https://www.engagewr.ca/155-university-ave-w) |

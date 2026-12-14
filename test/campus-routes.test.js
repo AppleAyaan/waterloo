@@ -5,8 +5,11 @@ import { offlineWorld } from "../scripts/offline-world.mjs";
 import { indexRoutes } from "../scripts/route-geometry.js";
 import { walks } from "../scripts/walk-routes.js";
 import { openings } from "../src/openings.js";
-import { Player } from "../src/motion.js";
-import { arrival, byId, firstArrival, scooters } from "../src/places.js";
+import { groundY, Player } from "../src/motion.js";
+import {
+  arrival, byId, counterAction, counterArrival, firstArrival, scooters,
+} from "../src/places.js";
+import { outlets } from "../src/directory.js";
 import { studentLocation } from "../src/student-floor.js";
 import { walkBothWays } from "./walk.js";
 
@@ -63,19 +66,18 @@ test("New players start in full view and can walk straight to the first Lime", (
     }
   }
 });
-test("Map arrival at the Bike Centre leaves the entrance out of reach", () => {
-  const a = world.actions.find(
-    (a) => a.building === "SLCB" && a.store?.name === "Bike Centre",
-  );
-  const p = new Player();
-  p.place(
-    a.x + Math.sin(a.face) * 1.32,
-    a.z + Math.cos(a.face) * 1.32,
-    a.face + Math.PI,
-    a.y,
-  );
-  assert.ok(!world.walls.resolve(p, 0.31));
-  assert.ok(!doors.nearby(p));
+test("Shop destinations face the right counter from a clear position", () => {
+  for (const id of ["SLC", "SLCB", "HH", "GH", "AL", "CPH"]) {
+    for (const [index, store] of outlets[id].entries()) {
+      const zone = counterAction(world.actions, byId[id], index);
+      assert.equal(zone?.store, store, store.name);
+      const view = counterArrival(zone);
+      const p = new Player();
+      p.place(view.x, view.z, view.yaw + Math.PI, view.y);
+      assert.ok(!world.walls.blocked(p, 0.31), store.name);
+      if (store.name === "Bike Centre") assert.ok(!doors.nearby(p));
+    }
+  }
 });
 
 test("every manual doorway is reachable from each side at the correct elevation", () => {
@@ -184,3 +186,37 @@ test("The covered walk reaches each restaurant counter through its manual door",
     walkBothWays(world.walls, route, 0, doors);
   }
 });
+
+for (const id of ["WAN", "WAS", "WON", "WOS", "WIN", "WIS", "WEN", "WES"]) {
+  test(
+    "UW Place · " + id + " arrival through the vestibule to a shared room",
+    () => {
+      const place = byId[id];
+      const start = arrival(place);
+      const outer = openings.find((door) => door.court === id);
+      const room = openings.find(
+        (door) =>
+          door.name?.startsWith(place.name + " · ") &&
+          / · (Laundry|Lounge)$/.test(door.name),
+      );
+      assert.ok(outer && room);
+      // Turn clear of the inside leaf before crossing to the shared room.
+      const [x, z] = place.walkIn;
+      const along = (room.x - x) * room.nx + (room.z - z) * room.nz + 0.719;
+      for (let i = 0; i < 9 * 90; i++) doors.step(null, 1 / 90);
+      walkBothWays(
+        world.walls,
+        [
+          [start.x, start.z],
+          [outer.x, outer.z, outer.y],
+          place.walkIn,
+          [x + along * room.nx, z + along * room.nz],
+          [room.x + 0.719 * room.nx, room.z + 0.719 * room.nz],
+          [room.x - 1.944 * room.nx, room.z - 1.944 * room.nz, room.y],
+        ],
+        groundY(start.x, start.z),
+        doors,
+      );
+    },
+  );
+}

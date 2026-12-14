@@ -1,5 +1,5 @@
 import { textures as t, PI } from "./build";
-import { rect, sign, office } from "./health-detail";
+import { rect, sign, office, partitions } from "./health-detail";
 import { mobileChair, screen } from "./health-teaching";
 import { seminarTables, seminarChairs } from "./hallman-south-seats";
 import { cafe as y } from "./health-levels";
@@ -77,7 +77,10 @@ function seminar(b) {
   soffit(b, -15.221, -0.661, 3.126, 7.448, 6.528, 6, 5);
   // The stepped brown brick wall and pair of tall timber cupboards
   // appear in both the Faculty photo and the Health AV setup photo.
-  brick(b, -18.969, -3.756, 7.402, 0, y, 3.119);
+  partitions(b, [], y, 3.119).z(-3.838, -18.969, -11.567, stone);
+  brick(b, -18.969, -3.756, 2.24, 0, y, 3.119);
+  brick(b, -16.729, -3.756, 0.902, 0, y + 2.234, 3.119);
+  brick(b, -15.827, -3.756, 4.26, 0, y, 3.119);
   b.box(-17.189, 1.589, -3.982, 0.424, 3.087, 0.839, stone);
   office(b, -16.278, y, -3.739, S, "1633A", 0.902, 0xb49162);
   for (const x of [-14.843, -13.772]) {

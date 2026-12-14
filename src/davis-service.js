@@ -10,7 +10,7 @@ import { tapPhase, contactTime } from "./ion-fare.js";
 import { barDetail } from "./davis-counter";
 import { furnishRoom } from "./room-detail.js";
 
-function serving(pack) {
+export function serving(pack) {
   const result = new T.Group();
   const add = (geometry, colour, x, y, z, map) => {
     const m = new T.Mesh(

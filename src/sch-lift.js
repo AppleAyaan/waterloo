@@ -29,12 +29,16 @@ function doors(group, offset, y) {
   };
 }
 
-function cabin(levels) {
+function cabin(levels, through) {
   const b = new Build(Infinity);
-  b.box(-1.011, -0.056, 0.226, 1.697, 0.11, 1.734, 0x7c7469);
-  b.box(-1.011, 2.364, 0.226, 1.691, 0.074, 1.72, 0xe3e3db);
+  // A second entrance replaces the back wall in Hagey Hall. Keep the
+  // same jamb, panel and car clearances at either end of the shaft.
+  const depth = through ? through - 0.32 : 1.697;
+  const centre = through ? -through / 2 : -1.011;
+  b.box(centre, -0.056, 0.226, depth, 0.11, 1.734, 0x7c7469);
+  b.box(centre, 2.364, 0.226, depth - 0.006, 0.074, 1.72, 0xe3e3db);
   b.box(
-    -1.074,
+    centre - 0.063,
     2.316,
     0.225,
     1.318,
@@ -46,33 +50,40 @@ function cabin(levels) {
     0,
     textures.lit,
   );
-  b.box(-1.827, 1.182, 0.219, 0.049, 2.368, 1.736, 0xae8258);
-  b.box(-1.716, 0.912, 0.216, 0.069, 0.062, 1.445, steel);
+  if (!through) {
+    b.box(-1.827, 1.182, 0.219, 0.049, 2.368, 1.736, 0xae8258);
+    b.box(-1.716, 0.912, 0.216, 0.069, 0.062, 1.445, steel);
+  }
   for (const side of [-1, 1]) {
     const u = 0.225 + 0.825 * side;
-    b.box(-1.04, 1.18, u, 1.579, 2.362, 0.059, 0xc39e71);
-    b.box(-1.04, 0.075, u - 0.035 * side, 1.575, 0.15, 0.028, black);
-    b.box(-1.054, 0.912, u - 0.105 * side, 1.248, 0.062, 0.073, steel);
-    for (const i of [-1.563, -0.484])
+    b.box(centre - 0.029, 1.18, u, depth - 0.118, 2.362, 0.059, 0xc39e71);
+    b.box(centre - 0.029, 0.075, u - 0.035 * side, depth - 0.122, 0.15, 0.028, black);
+    b.box(centre - 0.043, 0.912, u - 0.105 * side, depth - 0.449, 0.062, 0.073, steel);
+    for (const i of [centre - depth / 2 + 0.2965, -0.484])
       b.box(i, 0.91, u - 0.075 * side, 0.049, 0.048, 0.096, steel);
-    for (const i of [-1.36, -0.789])
+    for (const i of [centre - 0.349, centre + 0.222])
       b.box(i, 1.216, u - 0.03 * side, 0.021, 2.225, 0.018, 0x694932);
   }
-  b.box(-0.26, 1.186, -0.552, 0.084, 2.377, 0.133, steel);
-  b.box(-0.26, 1.186, 0.784, 0.084, 2.377, 0.584, steel);
+  function jamb(u, header) {
+    b.box(u, 1.186, -0.552, 0.084, 2.377, 0.133, steel);
+    b.box(u, 1.186, 0.784, 0.084, 2.377, 0.584, steel);
+    b.box(header, 2.291, 0, 0.088, 0.196, 1.054, steel);
+  }
+  jamb(-0.26, -0.263);
+  if (through) jamb(0.26 - through, 0.263 - through);
   b.box(-0.321, 1.214, 0.822, 0.044, 0.895, 0.304, 0x52514c);
   for (let i = 0; i < levels.length; i++) {
     const y = 0.994 + i * 0.187;
     b.pole(-0.35, y, 0.82, 0.063, 0.053, steel, 0, 0, Math.PI / 2);
   }
-  b.box(-0.263, 2.291, 0, 0.088, 0.196, 1.054, steel);
   const mesh = b.finish(),
-    slide = doors(mesh, -0.161, 0);
+    slide = doors(mesh, -0.161, 0),
+    rear = through ? doors(mesh, 0.161 - through, 0) : null;
   mesh.visible = false;
   mesh.traverse((o) => {
     o.castShadow = false;
   });
-  return { mesh, slide };
+  return { mesh, slide, rear };
 }
 
 export function installSouthLift(world) {
@@ -115,8 +126,22 @@ export function installHageyLift(world) {
     label: "HH lift · Hub",
     x: 18.55,
     z: 382.298,
+    through: 2.586,
     levels: hageyLevels,
-    names: ["1 · Hub", "2 · Theatre balcony", "3 · Faculty offices"],
+    names: ["1 · Founders Hall", "2 · Project Cube and balcony", "3 · Study Deck"],
+    indicators: ["1", "2", "3"],
+  });
+}
+
+export function installTheatreLift(world) {
+  return installLift(world, {
+    title: "Hagey Hall",
+    label: "HH lift · Humanities Theatre",
+    x: 40.1715,
+    z: 389.691,
+    south: true,
+    levels: hageyLevels,
+    names: ["1 · Theatre lobby and Studio 180", "2 · Balcony and Finance Lab", "3 · Faculty offices"],
     indicators: ["1", "2", "3"],
   });
 }
@@ -167,16 +192,18 @@ export function installTathamLift(world) {
 // SCH opens east with a deep jamb to the south. The TC doors open
 // north and telescope to the west. Reflect the cabin and landing
 // leaves together and keep the floor indicator legible on both.
-export function installLift(world, { title, label, x, z, levels, names, north, south, angle=0, indicators = codes }) {
+export function installLift(world, { title, label, x, z, levels, names, north, south, through = 0, angle=0, indicators = codes }) {
   const b = new Build(Infinity);
+  // Only the Hub lift opens through the back on its lowest landing.
+  const back = (i) => through > 0 && i === 0;
   const slides = levels.map((y, i) => {
     b.panel(
-      0.149,
+      back(i) ? -through - 0.149 : 0.149,
       y + 2.516,
       0,
       0.275,
       0.153,
-      Math.PI / 2,
+      (back(i) ? -1 : 1) * Math.PI / 2,
       (g, W, H) => {
         g.fillStyle = "#17181a";
         g.fillRect(0, 0, W, H);
@@ -192,12 +219,12 @@ export function installLift(world, { title, label, x, z, levels, names, north, s
       },
       96,
     );
-    const slide = doors(b.group, -0.028, y);
+    const slide = doors(b.group, back(i) ? 0.028 - through : -0.028, y);
     slide(0);
     return slide;
   });
   const assembly = b.finish(),
-    car = cabin(levels);
+    car = cabin(levels, through);
   assembly.name = label;
   if (north) {
     assembly.rotation.y = Math.PI / 2;
@@ -219,18 +246,22 @@ export function installLift(world, { title, label, x, z, levels, names, north, s
   const mirror = north ? -1 : 1;
   const along = p => (p.x-x)*c-(p.z-z)*sine;
   const across = p => mirror*((p.x-x)*sine+(p.z-z)*c);
+  function distance(p, i) {
+    return back(i) ? -through - along(p) : along(p);
+  }
   function at(p) {
+    const i = floor(p);
     return (
       !ride &&
       !p.board &&
       !p.car &&
       !p.seated &&
       !p.air &&
-      along(p) > 0 &&
-      along(p) < 1.57 &&
+      i >= 0 &&
+      distance(p, i) > 0 &&
+      distance(p, i) < 1.57 &&
       across(p) > -0.68 &&
-      across(p) < 0.93 &&
-      floor(p) >= 0
+      across(p) < 0.93
     );
   }
   function call(p, open, button, close, tone) {
@@ -243,7 +274,7 @@ export function installLift(world, { title, label, x, z, levels, names, north, s
         close();
         if (!at(p) || floor(p) !== from) return;
         // The upper corridor is only 1.52 m wide.
-        const path = trip(along(p), across(p), levels[from], levels[to], 0.866);
+        const path = trip(distance(p, from), across(p), levels[from], levels[to], 0.866);
         ride = { from, to, path, time: 0, tone };
         p.speed = p.vx = p.vz = p.lean = p.waving = 0;
         p.change("idle");
@@ -257,6 +288,7 @@ export function installLift(world, { title, label, x, z, levels, names, north, s
     slides[ride.from](0);
     slides[ride.to](0);
     car.slide(0);
+    car.rear?.(0);
     car.mesh.visible = false;
     ride = undefined;
   }
@@ -269,7 +301,19 @@ export function installLift(world, { title, label, x, z, levels, names, north, s
     slides[s.to](a.destination);
     car.mesh.visible = true;
     car.mesh.position.y = a.y;
-    car.slide(a.door);
+    if (car.rear && back(s.from) !== back(s.to)) {
+      // Align and board from the chosen landing. Shift to the opposite
+      // doorway while the car is moving and both sets of leaves are shut.
+      const fraction = (a.y - levels[s.from]) / (levels[s.to] - levels[s.from]);
+      const rear = back(s.from) ? 1 - fraction : fraction;
+      a.u -= rear * (through + 2 * a.u);
+      a.heading = (back(s.from) ? 1 : -1) * Math.PI / 2;
+      car.rear(back(s.from) ? a.origin : a.destination);
+      car.slide(back(s.to) ? a.origin : a.destination);
+    } else {
+      car.rear?.(0);
+      car.slide(a.door);
+    }
     a.heading = north ? -Math.PI / 2 - a.heading : assembly.rotation.y+a.heading;
     walkPassenger(p, dt, x+a.u*c+mirror*a.v*sine, z-a.u*sine+mirror*a.v*c, a);
     s.camera = a;

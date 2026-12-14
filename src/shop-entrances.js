@@ -1,4 +1,7 @@
 import { Build, textures as t } from "./build";
+import { officeLeaf } from "./wcri-letters.js";
+import { clinicLeaf } from "./icon-vinyl.js";
+import { phillipLeaf } from "./phillip-glass.js";
 import { hingedLeaves, pane, rail, vinyl } from "./door-joinery";
 
 const bearing = 0.025;
@@ -79,6 +82,7 @@ function fittings(b, x, side, w) {
 }
 
 export function shopEntrance(pivot, d, glass) {
+  if (d.building === "wcri-office") return officeLeaf(pivot, d, glass);
   const frame = new Build(Infinity);
   const colour = d.finish ?? (d.building === "WF" ? 0x504943 : 0x292825);
   const head = d.head ?? 2.461;
@@ -129,9 +133,15 @@ export function shopEntrance(pivot, d, glass) {
       );
     rail(leaf, x, (base + foot) / 2, 0, clear, foot - base, 0.049, colour);
     rail(leaf, x, (high + top) / 2, 0, clear, high - top, 0.049, colour);
-    pane(leaf, x, (top + foot) / 2, 0, clear, top - foot, glass);
+    const lightY = (top + foot) / 2;
+    const printed =
+      d.building === "icon-dental"
+        ? clinicLeaf(leaf, side, x, lightY, clear, top - foot)
+        : side === 1 &&
+          phillipLeaf(leaf, d.building, x, lightY, clear, top - foot);
+    if (!printed) pane(leaf, x, lightY, 0, clear, top - foot, glass);
     fittings(leaf, x, side, w);
-    if (!d.head || side === 1) placard(leaf, x, d.building, w);
+    if (!printed && (!d.head || side === 1)) placard(leaf, x, d.building, w);
     return leaf.finish();
   });
   for (const [leaf] of leaves) leaf.position.x += shift;

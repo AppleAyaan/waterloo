@@ -295,49 +295,7 @@ function walks(b) {
   ]);
 }
 function identity(b) {
-  for (const [i, [x, z, h, a]] of houseDoors.entries()) {
-    b.panel(
-      x + Math.sin(a) * 1.403,
-      h + 2.709,
-      z + Math.cos(a) * 1.403,
-      1.484,
-      0.423,
-      a,
-      (g, w, k) => {
-        g.fillStyle = "#f0eee4";
-        g.fillRect(0, 0, w, k);
-        g.fillStyle = "#1f282c";
-        g.textAlign = "center";
-        g.textBaseline = "middle";
-        g.font = "bold " + k * 0.841 + "px Arial";
-        g.fillText("A" + (i + 1), w * 0.5, k * 0.526, w * 0.93);
-      },
-      192,
-    );
-  }
-  // Seen on the fixed pane of A1 South from the garden patio.
-  b.panel(
-    660.172,
-    8.057,
-    -164.212,
-    0.881,
-    0.641,
-    PI,
-    (g, w, h) => {
-      g.fillStyle = "#772323";
-      g.fillRect(0, 0, w, h);
-      g.fillStyle = "#ecebdc";
-      g.fillRect(w * 0.042, h * 0.062, w * 0.916, h * 0.876);
-      g.fillStyle = "#272725";
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      g.font = "bold " + h * 0.432 + "px Arial";
-      g.fillText("A1", w * 0.5, h * 0.376);
-      g.font = "bold " + h * 0.223 + "px Arial";
-      g.fillText("SOUTH", w * 0.5, h * 0.715);
-    },
-    128,
-  );
+  // Hood numbers and the A1 South sign share the fitted lights.
   const x = 616.328,
     z = -232.277,
     y = wcriGrade(x, z);

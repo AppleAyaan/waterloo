@@ -7,7 +7,7 @@ export function gradHouse(b) {
   gradWalls(b.walls);
   const { point, angle } = gradFrame;
   const [store] = outlets.GH;
-  const [x, z] = point(8.125, 15.498);
+  const [x, z] = point(7.952, 15.67);
   b.actions.push({
     building: "GH",
     store,
@@ -15,7 +15,7 @@ export function gradHouse(b) {
     x,
     y: 3.982,
     z,
-    face: angle,
+    face: angle + Math.PI,
   });
   for (const y of [3.982, 7.266]) {
     const plates = gradDoors

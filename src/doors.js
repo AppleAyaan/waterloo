@@ -1,4 +1,13 @@
+import { aluminiumEntrance } from "./aluminium-entrance.js";
+import { lakeDoor } from "./clv-door.js";
+import { renisonDoor } from "./ren-door.js";
+import { icefieldDoors } from "./cif-doors.js";
+import { accountingLeaf } from "./hagey.js";
+import { museumDoor } from "./brh-door.js";
+import { grebelDoors } from "./grebel-doors.js";
+import { clinicSliders } from "./hs-entrance.js";
 import { echDoor } from "./ech-door.js";
+import { churchLeaf } from "./king-door.js";
 import { ercServiceLeaf } from "./erc.js";
 import { ev1Vestibule } from "./ev1.js";
 import { ev3Entrance } from "./environment-three-doors.js";
@@ -42,8 +51,36 @@ export function installDoors(world) {
     const pivot = new T.Group();
     pivot.position.set(d.x, d.y, d.z);
     pivot.rotation.y = d.angle;
+    if (d.kind === "aluminium") {
+      frames.push({ pivot, leaves: aluminiumEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
     if (!d.building || d.building === "MC") {
       frames.push({ pivot, leaves: mathEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "CLV") {
+      frames.push({ pivot, leaves: lakeDoor(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "REN") {
+      frames.push({ pivot, leaves: renisonDoor(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "CIF" || d.building === "OPT") {
+      frames.push({ pivot, leaves: icefieldDoors(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "BRH") {
+      frames.push({ pivot, leaves: museumDoor(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "CGR") {
+      frames.push({ pivot, leaves: grebelDoors(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "HS") {
+      frames.push({ pivot, leaves: clinicSliders(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "ECH") {
@@ -154,8 +191,12 @@ export function installDoors(world) {
           engineeringStairDoor(leaf, d, w);
         } else if (d.kind === "workshop") {
           workshopLeaf(leaf, d, w, side, t.insideGlass);
+        } else if (d.kind === "church") {
+          churchLeaf(leaf, w, side);
         } else if (d.kind === "erc-service") {
           ercServiceLeaf(leaf, w, side);
+        } else if (d.kind === "saf-room" || d.kind === "hh-theatre") {
+          accountingLeaf(leaf, w, side, t.insideGlass, d.kind === "hh-theatre");
         } else if (d.kind === "link") {
           // Charcoal fire doors in the E3 tower. Narrow vertical light
           // with a high transom and a low stainless kickplate.

@@ -222,6 +222,7 @@ export function asphalt(x, z) {
 // same z stations used to clip the surveyed paving.
 function ringTrim(a, b) {
   if (
+    Math.max(a[0], b[0]) < -182 ||
     Math.min(a[0], b[0]) > -96 ||
     Math.max(a[1], b[1]) <= 241 ||
     Math.min(a[1], b[1]) >= 389

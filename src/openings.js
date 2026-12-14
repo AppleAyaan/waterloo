@@ -1,14 +1,24 @@
+import { columbiaEntries } from "./columbia-rooms.js";
+import { bookDoor, churchDoors, coffeeDoor, parkadeDoor, pizzaDoors, seedDoor } from "./king-floor.js";
+import { cifDoors } from "./cif-floor.js";
+import { uwpCourtDoors } from "./uwp-court-floor.js";
+import { optDoors } from "./opt-floor.js";
+import { museumDoors } from "./brh-floor.js";
 import { ec2Doors } from "./ec2-floor.js";
 import { ec4Doors } from "./ec4-frame.js";
 import { millarDoors } from "./cmh-floor.js";
 import { towerDoors } from "./uwp-floor.js";
+import { uptownDoors } from "./uptown-plan.js";
+import { lakeDoors } from "./clv-centre.js";
 import { collegeDoors } from "./college-halls.js";
+import { villageDoors } from "./village-floor.js";
 import { echDoors } from "./ech-floor.js";
 import { ec1Doors } from "./ec1-floor.js";
 import { arcadeDoors } from "./university-arcade-floor.js";
 import { campusCourtDoors } from "./campus-court-floor.js";
 import { lesterLobbies } from "./lester-lobbies.js";
 import { eloraDoors } from "./elora-floor.js";
+import { wcriDoors } from "./wcri-floor.js";
 import { societyDoors } from "./society-floor.js";
 import { iconDoors } from "./icon-floor.js";
 import { residenceDoors } from "./residence-floor.js";
@@ -63,12 +73,20 @@ import { arenaGates } from "./pac-court-floor.js";
 import { studentDoors } from "./student-floor.js";
 export const openings = [
   ...societyDoors,
+  ...wcriDoors,
   ...iconDoors,
   ...eloraDoors,
   ...campusCourtDoors,
+  parkadeDoor,
+  seedDoor,
+  ...pizzaDoors,
+  bookDoor,
+  coffeeDoor,
+  ...churchDoors,
   ...arcadeDoors,
   ...residenceDoors,
   ...shopDoors,
+  ...columbiaEntries.map(({ door }) => door),
   ...courtDoors,
   ...marketDoors,
   ...cornerShopDoors,
@@ -83,9 +101,12 @@ export const openings = [
   ...ec4Doors,
   ...millarDoors,
   ...towerDoors,
+  ...uwpCourtDoors,
+  ...villageDoors,
   ...echDoors,
   ...ercDoors,
   ...ec1Doors,
+  ...lakeDoors,
   ...collegeDoors,
   ...nrbDoors,
   ...lectureDoors,
@@ -127,6 +148,10 @@ export const openings = [
   ...fedDoors,
   ...scienceDoors,
   ...qDoors,
+  ...uptownDoors,
+  ...cifDoors,
+  ...optDoors,
+  ...museumDoors,
 ].map((d) => ({
   ...d,
   nx: Math.sin(d.angle),

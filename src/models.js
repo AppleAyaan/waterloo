@@ -1,29 +1,55 @@
+import { columbiaFinish } from "./columbia-finishes.js";
+import { finishHouses } from "./house-finish.js";
+import { finishResurrection } from "./resurrection-finish.js";
+import { lesterPanel } from "./lester-panels.js";
+import { grebelFinish } from "./grebel-finish.js";
+import { stjFinish } from "./stj-finish.js";
+import { finishCif } from "./cif-finish.js";
+import { finishOpt } from "./opt-finish.js";
+import { finishBrh } from "./brh-finish.js";
+import { clinicFinish } from "./hs-finish.js";
 import { facilitiesFinish } from "./facilities-finish.js";
+import { finishUWPlace } from "./uwp-finish.js";
+import { unitedFinish } from "./united-finish.js";
+import { kingFinish } from "./mkv-finish.js";
+import { villageFinish } from "./village-finish.js";
 import { iconMaterial } from "./icon-material.js";
+import { wcriLetters } from "./wcri-letters.js";
 import { wcriMaterial } from "./wcri-material.js";
 import { visionNames, visionGlass } from "./vision-glass.js";
 import { asset } from "./asset.js";
+import { phillipFilm, phillipJoinery } from "./phillip-glass.js";
 import { phillipFinish } from "./phillip-finishes.js";
 import { finishPlaza } from "./plaza-finishes";
 import { graphiteFloor } from "./woodbridge-finish";
 import { gatheringFinish } from "./gathering-finish";
 import { workshopVinyl } from "./workshop-vinyl";
+import { finishHagey } from "./hagey-finish.js";
+import { finishMath } from "./mc-envelope.js";
 import { finishE2 } from "./e2-finish.js";
+import { finishKing } from "./king-finish.js";
+import { finishCaroline } from "./caroline-finish.js";
+import { finishIon } from "./ion-uptown-finish.js";
 import { finishPark } from "./park-finish.js";
+import { finishUptown } from "./uptown-finish.js";
 import { finishSouthRing } from "./south-finish.js";
 import { finishTatham } from "./tatham.js";
 import { finishSouthHall } from "./sch-finish.js";
 import { waterSurface } from "./water-surface.js";
+import { finishEngineering } from "./engineering-finish.js";
 import { printedGlass } from "./engineering-glass";
 import { snackDisplay } from "./snack-display";
 import { apartmentFinish } from "./apartment-finish.js";
 import { glazing } from "./glazing";
-import { prepareSkyline } from "./skyline";
+import { prepareSkyline, skylineColours } from "./skyline";
 import { fixedBounds } from "./static-bounds";
 import { visiblePages } from "./visible-pages.js";
 import { siteSheathing } from "./m4-site.js";
 import { acousticTile } from "./acoustic";
 import * as T from "three";
+import { collegePanel } from "./college-panel.js";
+import { finishLakeVillage } from "./clv-finish.js";
+import { finishRenison } from "./ren-finish.js";
 import { textures } from "./build";
 
 import { models, baseOf } from "./model-list.js";
@@ -101,10 +127,18 @@ export async function loadModels(
       scene.position.set(x, base, z);
       scene.name = code;
       scene.updateMatrixWorld(true);
-      const names = new Map();
+      const colours = hasDistant ? null : skylineColours(scene);
       scene.traverse((o) => {
         if (!o.isMesh) return;
         const name = o.material.name;
+        if (code.startsWith("Columbia")) columbiaFinish(o, name, code);
+        if (code === "OldPost" || code === "LionsGate" || code === "LionsCourt")
+          finishHouses(o, name, textures);
+        if (code === "Resurrection" || name.startsWith("Bough • "))
+          finishResurrection(o, name, textures);
+        if (code === "CGR") grebelFinish(o, name, textures);
+        if (code === "STJ") stjFinish(o, name, textures);
+        if (code === "HS") clinicFinish(o, name, textures);
         if (code === "GSC" || code === "CSB" || code === "COM")
           facilitiesFinish(o, name);
         if (code === "Society145" || code.startsWith("ICON-"))
@@ -113,8 +147,11 @@ export async function loadModels(
           phillipFinish(o, name);
         if (code.startsWith("WCRI-"))
           o.material = wcriMaterial(name, o.material, textures);
+        if (name === "WCRI legends") o.material = wcriLetters().clone();
+        if (name === "Phillip joinery") o.material = phillipJoinery().clone();
+        if (name === "Phillip film") o.material = phillipFilm().clone();
+        if (name.startsWith("Lester ")) lesterPanel(o, name);
         if (hasDistant) o.layers.set(2);
-        else names.set(o, name);
         if (
           [
             "Concrete spandrels",
@@ -356,6 +393,15 @@ export async function loadModels(
           name === "Millar dining tiles"
         )
           apartmentFinish(o, name);
+        if (code === "UTD") unitedFinish(o, name);
+        if (name === "King • joinery") kingFinish(o.material);
+        if (
+          code === "UWPTowers" ||
+          code === "UWPCourts" ||
+          code === "UniversityPlace"
+        )
+          finishUWPlace(o, name, textures);
+        if (name === "Village bays") villageFinish(o.material);
         if (name === "Davis corrugated trim") {
           o.material.onBeforeCompile = (shader) => {
             shader.vertexShader =
@@ -431,22 +477,7 @@ export async function loadModels(
           o.material.color.setRGB(0.87, 0.61, 0.48);
           o.material.normalScale.setScalar(0.124);
         }
-        if (code === "MC" && name === "Brick") {
-          o.material = textures.brick.clone();
-          o.material.normalScale.setScalar(0.256);
-          o.material.onBeforeCompile = (shader) => {
-            shader.fragmentShader = shader.fragmentShader.replace(
-              "#include <map_fragment>",
-              `#include <map_fragment>
-             float mcGray = dot(diffuseColor.rgb,vec3(.46,.39,.15));
-             diffuseColor.rgb = vec3(.11,.092,.082) + 1.28*mix(vec3(mcGray),diffuseColor.rgb,.276);`,
-            );
-          };
-        }
-        if (
-          (code === "MC" || code === "QNC") &&
-          name === "Board formed concrete"
-        ) {
+        if (code === "QNC" && name === "Board formed concrete") {
           o.material = textures.stone.clone();
           o.material.normalScale.setScalar(0.296);
           o.material.color.setRGB(1.584, 1.719, 1.91);
@@ -608,7 +639,8 @@ export async function loadModels(
         if (name === "Sedum") o.material = textures.grass;
         if (name === "Campus Court cedar") {
           o.material = textures.shingle.clone();
-          o.material.color.setRGB(.87, .729, .613);
+          if (code === "TH") o.material.color.setRGB(0.61, 1.1, 1.63);
+          else o.material.color.setRGB(.87, .729, .613);
           o.material.roughness = .886;
         }
         if (name === "Staggered slate") {
@@ -830,6 +862,10 @@ export async function loadModels(
         if (name === "Engineering • monitor") {
           o.material.emissive.set(0x345371);
         }
+        if (name === "College • fixed lights") collegePanel(o.material);
+        if (code === "CLV" || code === "CLVS" || code === "CLVN")
+          finishLakeVillage(o, name, textures);
+        if (code === "REN") finishRenison(o, name, textures);
         if (code === "Gathering") gatheringFinish(o, name, textures);
         if (code === "EC5") {
           if (name === "East 5 limestone precast") {
@@ -865,13 +901,24 @@ export async function loadModels(
           o.material.opacity = 0.447;
           o.material.color.set(0x8799a1);
         }
+        if (code === "HH") finishHagey(o, name, textures);
+        if (code === "MC") finishMath(o, name, textures);
+        if (code === "PSE") finishEngineering(o, name);
         if (code === "E2") finishE2(o, name, textures);
         if (code === "TC") finishTatham(o, name, textures);
         if (code === "SCH") finishSouthHall(o, name, textures);
         const southRoad = code === "SouthRing" || code === "LotH" ||
-          code === "PhillipJunction" || code === "LesterJunction";
+          code === "PhillipJunction" || code === "LesterJunction" ||
+          code === "KingStreet" || code === "Caroline" || code === "CarolineWest" ||
+          code === "WaterlooSpur" || code === "AllenApproach";
         if (southRoad) finishSouthRing(o, name, textures);
+        if (name.startsWith("King • ")) finishKing(o, code, name, textures);
+        if (name.startsWith("Caroline • ")) finishCaroline(o, name, textures);
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
+        if (name.startsWith("Mall • ")) finishUptown(o, name, textures);
+        if (name.startsWith("CIF • ")) finishCif(o, name, textures);
+        if (name.startsWith("OPT • ")) finishOpt(o, name, textures);
+        if (name.startsWith("BRH • ")) finishBrh(o, name, textures);
         if (
           code === "Plaza" ||
           code === "MarketRow" ||
@@ -884,6 +931,7 @@ export async function loadModels(
           finishPlaza(o, name, textures, code);
         o.castShadow = ![
           ...visionNames,
+          "Phillip film",
           "Plaza storefront",
           "Amber film",
           "E3 bridge glass",
@@ -891,20 +939,33 @@ export async function loadModels(
           "Woodbridge insulating glass",
           "Davis bridge laminate",
           "Clear interior glazing",
+          "Hagey • clear partition",
+          "Hagey • Arts curtain",
+          "Hagey • CPA glass",
+          "OPT • frit",
           "Blue stair laminate",
           "Atrium laminate",
           "Viridian insulating units",
+          "King • seed glass",
+          "King • shelter glass",
+          "King • shelter canopy",
           "Skylight frit",
           "Engineering skylight",
           "Wright vision",
+          "Mall • library vision",
+          "Mall • library film",
+          "Mall • entry lettering",
+          "Mall • falling water",
         ].includes(name);
+        if (code === "ION-Willis" || code === "ION-Square" || name.startsWith("ION • "))
+          finishIon(o, name, textures);
         if (southRoad && (name.startsWith("Gateway • ") || name==="Shelter vision")) o.castShadow=false;
         if ((code === "ION" || code === "ION-Park") && name === "Heated glazing") o.castShadow = false;
         o.receiveShadow = true;
         fixedBounds(o);
         if (hasDistant) visiblePages(o);
       });
-      if (!hasDistant) prepareSkyline(scene, names);
+      if (colours) prepareSkyline(scene, colours);
       scene.userData.range = 300;
       scene.userData.center = scene.position;
       return scene;

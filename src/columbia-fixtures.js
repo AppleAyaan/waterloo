@@ -134,7 +134,7 @@ function phillipSignals(b) {
 
 // Narrow dark ribbons keep the overhead span legible at eye level. A
 // shallow sag between the secured ends preserves the pole sightline.
-export function utilitySpan(b) {
+export function utilitySpan(b, elevation = grade) {
   const cable = t.painted.clone();
   cable.color.set(0x27282a);
   cable.side = DoubleSide;
@@ -146,7 +146,7 @@ export function utilitySpan(b) {
       const x = a[0] + k * (c[0] - a[0]) - Math.sin(dir) * offset;
       const z = a[1] + k * (c[1] - a[1]) + Math.cos(dir) * offset;
       const y =
-        h + grade(...a) * (1 - k) + grade(...c) * k - sag * 4 * k * (1 - k);
+        h + elevation(...a) * (1 - k) + elevation(...c) * k - sag * 4 * k * (1 - k);
       const pair = [
         [x, y, z],
         [

@@ -1,6 +1,14 @@
+import { columbiaSite, columbiaTrees } from "./columbia-courts.js";
+import { icefield } from "./cif.js";
+import { optWalls } from "./opt-floor.js";
+import { brhWalls } from "./brh-floor.js";
 import { eastCampusTwo } from "./ec2.js";
 import { eastCampusFour } from "./ec4.js";
+import { westmountHouses, privateHouse } from "./westmount-homes.js";
+import { lakeVillage } from "./clv-centre.js";
 import { collegeHalls } from "./college-halls.js";
+import { residenceCounters } from "./residence-counters.js";
+import { villages, villageShell } from "./villages.js";
 import { eastCampusHall } from "./ech.js";
 import { eastCampusOne } from "./ec1.js";
 import { campusCourt } from "./campus-court";
@@ -9,6 +17,8 @@ import { residenceTrees } from "./residence-planting.js";
 import { society } from "./society.js";
 import { societySite } from "./society-floor.js";
 import { campusServices } from "./campus-services.js";
+import { uptownTrees, townSquareWalls } from "./uptown-walls.js";
+import { planWalls } from "./plan-walk.js";
 import { serviceOutlines } from "./campus-services-plan.js";
 import { wcri } from "./wcri.js";
 import { wcriSite } from "./wcri-floor.js";
@@ -64,6 +74,7 @@ import { mathPerimeter } from "./mc-floor";
 import { pearlSullivan } from "./pearl-sullivan";
 import { engineeringWalls } from "./engineering";
 import { models } from "./models";
+import { lesterSite } from "./lester-sites.js";
 import { plazaShell } from "./retail";
 import { skywalk, engineeringWest } from "./crossing";
 import { slc } from "./landmarks";
@@ -191,6 +202,9 @@ function landmark(b, p) {
     id === "BR" ||
     id === "QNC" ||
     p.store ||
+    // The Uptown stops and storefronts have their own street signs.
+    z >= 1283 ||
+    id === "LWP" ||
     id === "WP" ||
     id === "SL" ||
     id === "ION" ||
@@ -270,8 +284,12 @@ function landmark(b, p) {
   });
 }
 export function architecture(b, data) {
+  westmountHouses(b, data);
+  lakeVillage(b, data);
   collegeHalls(b, data);
   campusServices(b);
+  planWalls(b.walls, townSquareWalls);
+  data.trees.push(...uptownTrees);
   wcri(b, data);
   icon(b, data);
   society(b);
@@ -279,18 +297,42 @@ export function architecture(b, data) {
   newResidence(b);
   eloraHouse(b);
   campusCourt(b);
-  data.trees.push(...residenceTrees);
+  villages(b, data);
+  residenceCounters(b);
+  data.trees.push(...residenceTrees, ...columbiaTrees);
   data.trees.push(
-    [704.3, -440.3, 0, 0.332, 2.375],
-    [699.7, -440.2, 0, 0.307, 1.142],
-    [695.2, -440.1, 0, 0.362, 4.948],
+    [705.618, -437.987, 0, 0.266, 2.375],
+    [701.124, -437.895, 0, 0.253, 1.142],
+    [696.352, -437.79, 0, 0.289, 4.948],
   );
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
     if (!p.length || code === "DC-S" || serviceOutlines[code]) continue;
+    if (name === "Resurrection College" || (!code && privateHouse(p))) continue;
+    if (code === "REN") continue;
+    if (code === "OPT") {
+      optWalls(b.walls);
+      continue;
+    }
+    if (name === "Bright Starts Co-operative Early Learning Centre") continue;
+    if (code === "CIF") {
+      icefield(b);
+      continue;
+    }
+    if (name === "Feridun Hamdullahpur Field House" || p[0][0] === -230.36) continue;
+    if (code === "UTD" || name?.startsWith("United College")) continue;
+    if (name === "Brubacher House") {
+      brhWalls(b.walls);
+      continue;
+    }
+    if (p[0][0] === -404.5) continue; // The matching board shed
     if (name === "Conrad Grebel University College") continue;
+    if (villageShell(code, name, p[0])) continue;
+    if (name.startsWith("St. Jerome's ")) continue;
     // The two construction footprints include the former bridge envelope.
     if (p[0][0] === 399.47 || p[0][0] === 458.44) continue;
+    if (columbiaSite(p[0])) continue;
+    if (!code && lesterSite(p)) continue;
     if (wcriSite(name, p) || iconSite(name, p) || societySite(name, p)) continue;
     if (!code && p[0][0] >= 630 && p[0][0] <= 728 &&
         p[0][1] >= 97.5 && p[0][1] <= 156) continue;
@@ -428,6 +470,7 @@ export function architecture(b, data) {
       environmentThree(b);
       continue;
     }
+    if (code === "HS") continue;
     if (code === "BMH") {
       health(b, data);
       continue;

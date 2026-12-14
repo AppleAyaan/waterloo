@@ -246,7 +246,8 @@ function seating(b) {
 export function foodCourt(b, world) {
   const add = service(b, world);
   add(0, 25.597, 20.104, 0, 10.613, 1.31, flock);
-  add(1, 4.291, 18.882, 0, 0, 1.25, flock);
+  // Look across the left aisle, clear of the two rows of shelving.
+  add(1, 4.291, 19.333, -1.026, 0, 0, flock);
   add(2, -6.294, 7.337, PI);
   add(3, ...union.local(...courtPoint(juice.u, juice.v - 1.725)), side);
   add(4, 24.176, -25.758, PI, 7.813);

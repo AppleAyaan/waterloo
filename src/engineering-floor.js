@@ -45,6 +45,7 @@ import {
   eventTables,
 } from "./engineering-ideas-floor.js";
 import {
+  atriumBenches,
   outreachWalls,
   outreachDoors,
   outreachLabel,
@@ -60,7 +61,7 @@ const [ground, second] = levels;
 const north = Math.PI,
   east = Math.PI / 2,
   south = 0;
-// The tall court banks retain a glazed light over the 2.12 m doors.
+// The 2.12 m doors swing below the fixed upper lites of the curtain wall.
 // The door closer and operating rail belong to each individual leaf.
 function courtPair(name, u, v, angle, internal = false, span = 26) {
   const [x, z] = station(u, v);
@@ -214,6 +215,7 @@ const groundPlan = [
   [1008, 184.617, 1008, 555, 947, 555],
   [436, 153, 507, 153],
   [533, 153, 539, 153],
+  [583, 102, 583, 153],
   [565, 153, 1008, 153],
   [887, 685, 607.4, 685, 607.4, 812],
   [887, 555, 947, 555],
@@ -239,6 +241,15 @@ export function e7Walls(walls) {
   line(full, [435, -255, 435, 102]);
   line(full, [435, -255, 415, -255]);
   for (const u of [507, 565]) full.add(station(u, 94), station(u, 94), 0.081);
+  for (const [u, v] of [
+    [940, 596],
+    [894, 596],
+    [956, 561],
+  ]) {
+    const p = station(u, v);
+    full.add(p, p, 0.096);
+  }
+  line(full, [608.5, -10.25, 616.5, -10.25], true, 0.086);
   full.add(station(997, 667), station(997, 667), 0.447);
   for (const u of [474, 536, 598, 660, 722, 784, 846, 908])
     for (const v of [-251, -216]) full.add(station(u, v), station(u, v), 0.098);
@@ -263,11 +274,10 @@ export function e7Walls(walls) {
     [498, 515, 908, 950],
     [551, 561, 926, 960],
     [536, 541, 936, 939],
-    [556, 577, 249, 287],
-    [556, 577, 353, 391],
-    [546, 565, 457, 492],
   ])
     obstacle(full, ...a);
+  for (const [u, v] of atriumBenches)
+    obstacle(full, u - 8.5, u + 8.5, v - 18.3, v + 18.3);
   for (const [u, v] of [
     [493, 110],
     [493, 174],
@@ -367,34 +377,68 @@ export function e7Walls(walls) {
       0.054,
     );
 }
+// The west side of E7 is an atrium. Levels 3–6 cross it on three
+// separate bridges. On 7 only the short red stair landing remains.
+function hasSlab(u, v, n) {
+  if (n === 0)
+    return u < 601
+      ? v >= 102 && v <= 1007
+      : u <= 947 || v <= 555 || v >= 685;
+  if (n === 1) {
+    if (u < 601 && (v < 44 || v > 1045)) return false;
+    // The double-height RoboHub extends east of the atrium. The other
+    // opening is the light well next to the Conrad School.
+    if (v > 185 && v < 553 && u > 460 && (u < 601 || (u < 743 && v > 401)))
+      return false;
+    if (u > 778 && u < 868 && v > 597 && v < 642) return false;
+  } else if (u < 601) {
+    if (v >= 611 && v <= 686) return n < 6 || u >= 540;
+    if (n === 6) return false;
+    if (n === 2 && u >= 473 && u <= 497 && v >= 553 && v < 611) return true;
+    return (v >= 153 && v <= 185) || (v >= 969 && v <= 1003);
+  }
+  // The recessed east elevation meets the E6 bridge on 3. That link
+  // has its own outline and is checked before either building.
+  return n >= 5 || u <= 969 || v <= 553 || v >= 685;
+}
+
 export function e7Y(u, v, x, z, h) {
   if (u < 436 || u > 1008 || v < 6 || v > 1254) return;
-  if (u < 601 && (v < 44 || v > 1045)) return;
-  if (u < 601 && h < ground + 1.781 && (v < 102 || v > 1007)) return;
-  if (u > 947 && v > 555 && v < 685 && h < ground + 1.781) return;
+  // The west lift well cuts through every slab behind the landing doors.
+  if (u > 714.18 && u < 738.67 && v > 689.15 && v < 715.68) return;
+  // Pick the highest surface underfoot. A jump into a light well or a
+  // jetpack descent can start several storeys above the next real floor.
+  const top = h + 0.145;
+  let support;
   if (u > 472 && u < 592 && v > 392 && v < 767) {
     for (const f of redFlights) {
-      const value = f.sample(x, z, h);
-      if (value !== undefined) return value;
+      const y = f.tread(x, z);
+      if (y <= top && (support === undefined || y > support)) support = y;
     }
     for (const { l, r, mid, turn, end } of redStairs)
       if (
         u >= l &&
         u <= r &&
         (v - turn) * (v - end) <= 0.0001 &&
-        Math.abs(h - mid) < 0.16
+        mid <= top &&
+        (support === undefined || mid > support)
       )
-        return mid;
+        support = mid;
   }
-  const n = Math.max(0, Math.min(6, Math.round((h - ground) / 4.33)));
-  if (n === 2) return theatreSurface(u, v) ?? levels[n];
-  if (n === 3 || n === 4) return upperSurface(u, v, n + 1) ?? levels[n];
-  return levels[n];
+  for (let n = levels.length - 1; n >= 0; n--) {
+    if ((n && levels[n] > top) || !hasSlab(u, v, n)) continue;
+    let y = levels[n];
+    if (n === 2) y = theatreSurface(u, v) ?? y;
+    if (n === 3 || n === 4) y = upperSurface(u, v, n + 1) ?? y;
+    return support === undefined ? y : Math.max(y, support);
+  }
+  return support;
 }
 export function e7Location(x, z, h) {
   if (x < 393 || x > 441 || z < -79 || z > 17) return "";
   const [u, v] = drawing(x, z);
-  if (e7Y(u, v, x, z, h) === undefined) return "";
+  const surface = e7Y(u, v, x, z, h);
+  if (surface === undefined || h > surface + 1.18) return "";
   const n = Math.max(1, Math.min(7, Math.round((h - ground) / 4.33) + 1));
   if (n === 3) {
     const room = theatreLabel(u, v);
@@ -405,6 +449,8 @@ export function e7Location(x, z, h) {
     if (hall) return hall;
   }
   if (Math.abs(h - levels[n - 1]) > 0.088) return "E7 · Red stair";
+  if (u > 703 && u < 866 && v > 645 && v < 685)
+    return "E7 · Elevator lobby · " + n + "822";
   if (n === 1) {
     const room = labLabel(u, v) ?? outreachLabel(u, v);
     if (room) return room;
@@ -415,7 +461,7 @@ export function e7Location(x, z, h) {
         ? "E7 · South lobby · 1851"
         : "E7 · South lobby · 1853";
     if (v <= 153 && u < 605) return "E7 · North lobby";
-    if (u < 605 && v > 401 && v < 553) return "E7 · RoboHub";
+    if (u > 574 && u < 743 && v > 401 && v < 553) return "E7 · RoboHub";
     if (u > 887 && v > 555 && v < 685) return "E7 · East lobby";
     return "Pearl Sullivan Engineering · Atrium";
   }

@@ -45,20 +45,7 @@ export function railLine(ways, offset) {
     distance.push(i ? distance[i - 1] + pt.distanceTo(table[i - 1]) : 0);
     table.push(pt);
   }
-  function sample(d, out = new Vector3()) {
-    let lo = 0,
-      hi = n;
-    while (hi - lo > 1) {
-      const mid = (lo + hi) >> 1;
-      if (distance[mid] <= d) lo = mid;
-      else hi = mid;
-    }
-    return out.lerpVectors(
-      table[lo],
-      table[hi],
-      (d - distance[lo]) / (distance[hi] - distance[lo]),
-    );
-  }
+  const sample = trackSampler(table, distance);
   // A common longitudinal datum, independent of the sampling table
   // and the stagger in world Z between the two platform edges.
   const edge = table.findIndex((p) => p.z >= -134);
@@ -74,6 +61,24 @@ export function railLine(ways, offset) {
     station,
   };
 }
+// Distance is the cumulative length along the rail, in metres.
+export function trackSampler(table, distance) {
+  return function sample(d, out = new Vector3()) {
+    let lo = 0,
+      hi = table.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (distance[mid] <= d) lo = mid;
+      else hi = mid;
+    }
+    return out.lerpVectors(
+      table[lo],
+      table[hi],
+      (d - distance[lo]) / (distance[hi] - distance[lo]),
+    );
+  };
+}
+
 export function articulated(line) {
   const axles = Array.from({ length: 6 }, () => new Vector3());
   return (d) => {
@@ -85,7 +90,7 @@ export function articulated(line) {
       d -= length;
       // Find the fixed length chord. Both ends of each articulation are
       // represented by the same point, even through changes of curvature.
-      for (let j = 0; j < 3; j++) {
+      for (let j = 0; j < 4; j++) {
         line.sample(d, next);
         const error = prev.distanceTo(next) - length;
         if (Math.abs(error) < 1e-7) break;

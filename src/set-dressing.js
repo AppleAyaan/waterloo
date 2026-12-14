@@ -1,12 +1,30 @@
+import { carolineBays, carolineHedges } from "./caroline-street.js";
+import { officeParking } from "./columbia-offices.js";
+import { bataviaBays } from "./columbia-batavia.js";
+import { crossingBays } from "./columbia-crossing.js";
+import { albertBays } from "./columbia-albert.js";
+import { hubBays } from "./columbia-hub.js";
+import { homeBays } from "./columbia-homes.js";
+import { unitedShrubs } from "./united-grounds.js";
+import { columbiaBays, columbiaShrubs } from "./columbia-courts.js";
+import { kingBays as stationBays, spurShrubs } from "./ion-uptown-street.js";
+import { townBays as northVillageBays, townShrubs as northShrubs } from "./clvn-grounds.js";
+import { townBays as southVillageBays, townShrubs as southShrubs } from "./clvs-grounds.js";
+import { lakeBays, lakeShrubs } from "./clv-grounds.js";
+import { renisonBays, renisonShrubs } from "./ren-grounds.js";
+import { stjBays, stjCycles, stjShrubs } from "./stj-bays.js";
+import { optBays } from "./opt-parking.js";
+import { cifBays } from "./cif-parking.js";
+import { clinicCycles, clinicShrubs } from "./hs-site.js";
 import { ec5Planting } from "./ec5-court.js";
 import { foodCourtBays } from "./campus-court-lot";
 import { plazaBays, plazaShrubs } from "./plaza-lot.js";
-import { lesterCars, cornerCars } from "./lester-parallel.js";
+import { lesterCars, cornerCars, hickoryCars } from "./lester-parallel.js";
 import { residenceShrubs } from "./residence-planting.js";
 import { marketFoliage } from "./market-floor.js";
 import { marketBays } from "./market-parking.js";
 import { lesterBays } from "./lester-parking.js";
-import { phillipBays } from "./phillip-bays.js";
+import { phillipBays, societyBays } from "./phillip-bays.js";
 import { environmentBikes, environmentShrubs } from "./environment-planting.js";
 import { courtBikePoses, courtShrubs } from "./rock-court-dressing.js";
 import { laneCycles, museumLaneGrade } from "./museum-lane-grade.js";
@@ -15,7 +33,10 @@ import { physicsGrade } from "./physics-grade.js";
 import { driveBrush } from "./seagram-west.js";
 import { southPlanting } from "./south-trees.js";
 import { campusLotBays, fieldHouseBays, seagramBays } from "./seagram-parking.js";
+import { bankBays, churchBays, kingBays, kingBikes, kingShrubs, williamBays } from "./king-street.js";
 import { bauerBays } from "./bauer-parking.js";
+import { civicBays, erbBays, knoxBays, uptownBays } from "./uptown-parking.js";
+import { courtCycles, towerShrubs } from "./uwp-planting.js";
 import { courtBays, uwpBays } from "./uwp-parking.js";
 import { receivingBays, receivingCycles, southBays } from "./south-parking.js";
 import { northBays } from "./north-bays.js";
@@ -25,6 +46,8 @@ import { bodyPaint, carFinish } from "./car-model.js";
 import { setBikeModel } from "./bike-model.js";
 import { axlePlane, parkOnSlope } from "./parking-grade.js";
 import { parkCourt } from "./court-parking";
+import { resurrectionPlanting } from "./resurrection-planting.js";
+import { lionsBays, oldPostBays, resurrectionBays } from "./resurrection-parking.js";
 import { parkWest } from "./west-parking";
 import { north } from "./plaza-floor";
 import { parkNorth, northLot } from "./north-lot";
@@ -324,6 +347,7 @@ export function dress(world, models) {
   for (const [x, z, dir, size, paint] of laneCycles)
     bikes.push([x, z, dir, size, paint, museumLaneGrade(x, z) + 0.033]);
   bikes.push(...receivingCycles());
+  bikes.push(...courtCycles());
   // Single cycle leaning against the middle hoop in the E3 loading court.
   bikes.push([318.498, 57.191, PI * 0.521, 0.991, 0x262b2d, 1.131]);
   // The small rack between the four spaces beside E7 and the service gate.
@@ -365,6 +389,9 @@ export function dress(world, models) {
     [136.309,138.845,-.471,.84]
   ].map(([x,z,a,w])=>[x,z,a,w,null,physicsGrade(x,z)-.114]),2.712,"x",.75);
   garden.userData.range=92;
+  bikes.push(...kingBikes());
+  bikes.push(...stjCycles());
+  bikes.push(...clinicCycles());
   const racks = new Map();
   for (const pose of bikes) {
     const key = Math.round(pose[0] / 85) + "," + Math.round(pose[1] / 85);
@@ -522,19 +549,37 @@ export function dress(world, models) {
   );
   for (const lot of [
     seagramBays(), fieldHouseBays(), campusLotBays(), lesterCars(), cornerCars(), foodCourtBays(), plazaBays(),
-    courtBays(),
+    courtBays(), columbiaBays(), kingBays(),
+    resurrectionBays(), officeParking(), hickoryCars(), stationBays(),
+    uptownBays(), homeBays(), renisonBays(), bankBays(),
+    erbBays(), stjBays(), cifBays(), hubBays(),
+    oldPostBays(), lakeBays(), societyBays(), albertBays(),
+    williamBays(), carolineBays(), southVillageBays(), civicBays(),
+    crossingBays(), lionsBays(), bataviaBays(), optBays(), churchBays(),
+    knoxBays(), northVillageBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
     );
   }
   world.fleet.finish();
+  placeCopies(world, models[3], renisonShrubs, 1.425);
+  placeCopies(world, models[3], lakeShrubs, 1.299);
+  placeCopies(world, models[3], southShrubs, 1.299);
+  placeCopies(world, models[3], northShrubs, 1.299);
   southPlanting(world, models[3], placeCopies);
   driveBrush(world, models[3], placeCopies);
   placeCopies(world, models[3], marketFoliage(), 1.487);
   const hazel = clippedHazel(models[3]);
-  placeCopies(world, hazel, plazaShrubs(), 1.61);
+  placeCopies(world, hazel, [...spurShrubs(), ...carolineHedges()], 2.24, "z", 1.43);
+  resurrectionPlanting(world, hazel, placeCopies);
+  placeCopies(world, hazel, unitedShrubs(), 1.86).userData.range = 86;
+  placeCopies(world, hazel, kingShrubs(), 1.78).userData.range = 92;
+  placeCopies(world, hazel, [...plazaShrubs(), ...columbiaShrubs()], 1.61);
+  placeCopies(world, hazel, stjShrubs(), 1.417);
+  placeCopies(world, hazel, clinicShrubs(), 1.319);
   placeCopies(world, hazel, ec5Planting(), 1.45);
+  towerShrubs(world, hazel, placeCopies);
 
   // Low clipped hedge against the stones. Its roots follow the slope
   // under the bike terrace, so the two ends sit at different heights.

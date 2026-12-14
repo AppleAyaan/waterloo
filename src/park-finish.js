@@ -85,6 +85,8 @@ function screen(label) {
     label === "backstop mesh" ? 1.72 : 1,
   );
   map.anisotropy = 4;
+  // Stadium and park meshes stream separately and reuse these cutouts.
+  map.userData.sharedCampus = true;
   screens.set(label, map);
   return map;
 }

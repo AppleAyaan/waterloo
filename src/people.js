@@ -1,5 +1,6 @@
 import { tapPhase, tapWeight } from "./ion-fare.js";
 import { Player, damp, delta, groundY } from "./motion.js";
+import { davisCrowd } from "./davis-crowd.js";
 import { crowdLooks } from "./appearance.js";
 import { pedestrianPaths } from "./pedestrian-paths.js";
 import { gestureTiming } from "./gesture-timing.js";
@@ -214,6 +215,10 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
   p.phoneOut = false;
   p.reset = (next) => {
     lane = next;
+    p.inLine = !!next.coffee;
+    p.stance = 0;
+    hold.prop = null;
+    hold.point.set(-0.11, 1.08, 0.3);
     wait = dodge = greet = facing = bumped = modeTime = cooldown = 0;
     mode = null;
     loose = false;
@@ -313,7 +318,12 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
       else if (ahead > -0.4 && ahead < 2.4 && Math.abs(lateral - dodge) < 0.8) {
         aside = lateral > 0 ? -0.8 : 0.8;
       }
-      if (ahead > -0.2 && ahead < 0.9 && Math.abs(lateral - dodge) < 0.5)
+      if (
+        ahead > -0.2 &&
+        ahead < 0.9 &&
+        Math.abs(lateral - dodge) < 0.5 &&
+        (!p.inLine || rx * rx + rz * rz < 0.43)
+      )
         wait = Math.max(wait, 0.35);
       facing = damp(facing, greet ? 1 : 0, 5, dt);
       if (facing > 0.001)
@@ -326,9 +336,16 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     lane.keep?.(p, px, pz);
     p.y = at.y ?? groundY(p.x, p.z, lane.h);
     p.speed = wait > 0 ? 0 : at.speed;
+    const carrying = lane.cup && !p.action;
+    if (p.inLine) {
+      p.stance = at.stance;
+      hold.prop = carrying ? "cup" : "screen";
+      if (carrying) hold.point.set(-0.212, 1.052, 0.282);
+      else hold.point.set(-0.122, 1.234, 0.262);
+    }
     hold.w = damp(
       hold.w,
-      p.phoneOut && p.speed < 0.05 && !p.action ? 1 : 0,
+      carrying || (p.phoneOut && p.speed < 0.05 && !p.action) ? 1 : 0,
       4,
       dt,
     );
@@ -400,8 +417,9 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
   let outfit,
     animate,
     handset,
+    contact,
     elapsed = 0;
-  p.render = (world, library, dt, range, close) => {
+  p.render = (world, library, dt, range, close, batch) => {
     const visible = range < 83;
     elapsed += dt;
     if (!visible) {
@@ -413,34 +431,44 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
       outfit = library.make(look, close);
       animate = studentPose(outfit, p);
       p.object = new T.Group();
-      p.object.add(outfit.scene, shadow());
+      contact = shadow();
+      p.object.add(outfit.scene, contact);
       world.add(p.object);
       elapsed = 0.26;
+      p.object.visible = false;
     }
-    if (p.reach && !handset) {
+    if (p.reach && !lane.cup && !handset) {
       handset = phoneMesh();
       outfit.scene.getObjectByName("hand_R")?.add(handset);
     }
-    if (handset) handset.visible = hold.w > 0.6;
+    if (handset) handset.visible = hold.w > 0.6 && !lane.cup;
     const o = p.object;
     const first = !o.visible;
     o.visible = true;
     outfit.detail(close ? range : 100);
-    if (
+    const animateNow =
       first ||
       p.action ||
       close ||
-      elapsed > (range > 39 ? 1 / 10 : 1 / 24)
-    ) {
+      elapsed > (range > 39 || (p.inLine && p.speed < 0.05) ? 1 / 10 : 1 / 24);
+    if (animateNow) {
       o.position.set(0, 0, 0);
       o.rotation.set(0, 0, 0);
       o.scale.setScalar(1);
       animate(Math.min(0.31, elapsed));
-      elapsed = 0;
+      // Spread the stationary group's pose updates across frames.
+      elapsed = first && p.inLine ? Math.random() * 0.097 : 0;
       o.scale.setScalar(height);
     }
     o.position.set(p.x, p.y, p.z);
     o.rotation.y = p.angle;
+    const batched =
+      p.inLine &&
+      batch.add(p, outfit, contact, handset, lane, close, animateNow);
+    // Keep batched rigs out of Three's second matrix traversal. Their
+    // visible root is still the pedestrian contact used by the simulation.
+    if (batched) o.removeFromParent();
+    else if (!o.parent) world.add(o);
   };
   return p;
 }
@@ -461,6 +489,7 @@ export function crowd(world, library, player, phone, walls, hit, campus) {
     });
   const people = [...residents];
   const nearby = [];
+  let batch;
   world.pedestrians = people;
   const alarm = (x, z, radius = 14, source) => {
     for (const n of people)
@@ -473,6 +502,7 @@ export function crowd(world, library, player, phone, walls, hit, campus) {
       people.push(...extras.active);
     }
     nearby.length = 0;
+    let drawing;
     for (const n of people) {
       n.move(dt, p, walls, hit);
       if (n.provoked) {
@@ -480,7 +510,18 @@ export function crowd(world, library, player, phone, walls, hit, campus) {
         alarm(n.x, n.z, 14, n);
       }
       const d = Math.hypot(n.x - p.x, n.z - p.z, n.y - p.y);
+      if (n.inLine) {
+        if (!drawing) {
+          drawing = batch ??= davisCrowd(world, campus, phone);
+          drawing.reset();
+        }
+        if (!n.action && d > 2.4 && !drawing.inView(n)) {
+          n.range = Infinity;
+          continue;
+        }
+      }
       n.range = d;
+      if (n.inLine && d > (phone ? 2.8 : 3.75)) continue;
       if (d < (phone ? 10 : 17)) nearby.push(n);
     }
     // Bound the cost of close-up figures even if a group converges in one
@@ -491,7 +532,9 @@ export function crowd(world, library, player, phone, walls, hit, campus) {
       nearby.length = limit;
     }
     for (const n of people)
-      n.render(world, library, dt, n.range, nearby.includes(n));
+      n.render(world, library, dt, n.range, nearby.includes(n), batch);
+    if (drawing) drawing.finish();
+    else batch?.hide();
   };
   update.alarm = alarm;
   update.extras = extras;

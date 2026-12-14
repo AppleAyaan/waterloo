@@ -1,9 +1,14 @@
+import { cifLocation, cifCeiling, cifCameraFloor, inCif } from "./cif-floor.js";
+import { uwpCourtRoom } from "./uwp-court-floor.js";
+import { optLocation, optCeiling, optCameraFloor } from "./opt-floor.js";
+import { brhLocation, brhCeiling } from "./brh-floor.js";
 import { ec1Location } from "./ec1-floor.js";
 import { ec2Location } from "./ec2-floor.js";
 import { millarLocation } from "./cmh-floor.js";
 import { towerLocation } from "./uwp-floor.js";
 import { installPoster } from "./dc-poster.js";
 import { serviceLocation } from "./campus-services-plan.js";
+import { villageLocation } from "./village-floor.js";
 import { echLocation } from "./ech-floor.js";
 import { playClaw } from "./claw-machine.js";
 import { wcriLocation } from "./wcri-floor.js";
@@ -28,11 +33,18 @@ import { startScreen } from "./start.js";
 import { chatBox } from "./chat.js";
 import { hitches } from "./telemetry.js";
 import { censor } from "./moderation.js";
-import { inDetailRange, mobileGraphics, surfaceScale } from "./render-budget.js";
+import {
+  inDetailRange,
+  mobileGraphics,
+  surfaceScale,
+  updateVisibleBranches,
+} from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
 import { city } from "./city.js";
+import { kingName } from "./king-floor.js";
 import { parkName } from "./park-grade.js";
+import { uptownName } from "./uptown-floor.js";
 import { onCampus } from "./city-plan.js";
 import { shopAt } from "./plaza-floor.js";
 import { engineeringCeiling, engineeringLocation, engineeringOutside } from "./engineering";
@@ -120,6 +132,8 @@ import {
   distance,
   scooters,
   arrival,
+  counterAction,
+  counterArrival,
   firstArrival,
 } from "./places";
 import { geese } from "./geese";
@@ -246,6 +260,8 @@ function planLocation({ x, z, y }) {
     ec2Location(x, z, y) ||
     millarLocation(x, z, y) ||
     towerLocation(x, z, y) ||
+    uwpCourtRoom(x, z, y) ||
+    villageLocation(x, z, y) ||
     echLocation(x, z, y) ||
     ercLocation(x, z, y) ||
     nrbLocation(x, z, y) ||
@@ -347,21 +363,12 @@ function enter(place, counter) {
   ui = -100;
   yaw = place.walkIn ? (place.walkAngle ?? place.angle) : 0;
   pitch = ["DC", "PSE", "E5", "E6"].includes(place.id) ? -0.12 : 0.075;
-  const zone = active.actions.filter(
-    (a) => a.store && (!place.walkIn || a.building === place.id),
-  )[counter];
+  const zone = counterAction(active.actions, place, counter);
   if (zone) {
-    yaw = zone.face;
+    const view = counterArrival(zone);
+    yaw = view.yaw;
     pitch = 0.036;
-    // The SLC basement uses the walkable approach to each desk as its
-    // action point. A second offset places players back in clinic doors.
-    const offset = zone.building === "SLCB" ? 0 : 1.32;
-    p.place(
-      zone.x + Math.sin(yaw) * offset,
-      zone.z + Math.cos(yaw) * offset,
-      yaw + PI,
-      zone.y ?? 0,
-    );
+    p.place(view.x, view.z, yaw + PI, view.y);
   } else if (place.walkIn)
     p.place(...place.walkIn, yaw + PI, place.walkHeight ?? 0);
   else p.place(...active.start, yaw + PI);
@@ -1214,6 +1221,9 @@ function view(dt, now) {
         retailRoom(p.x, p.z, p.y) ||
         libraryLocation(p.x, p.z, p.y) ||
         pacLocation(p.x, p.z, p.y) ||
+        inCif(p.x, p.z) ||
+        optLocation(p.x, p.z, p.y) ||
+        brhLocation(p.x, p.z, p.y) ||
         studentLocation(p.x, p.z, p.y) ||
         upperLabel(p.x, p.z, p.y) ||
         inMath(p.x, p.z) ||
@@ -1311,7 +1321,13 @@ function view(dt, now) {
     const stands = arenaHeight(cam.x, cam.z, p.y);
     if (stands > courtLevel + 0.03 && p.y >= courtLevel - 0.21)
       cam.y = Math.max(cam.y, stands + 1.198);
-    const roof = pacCeiling(cam.x, cam.z, p.y);
+    const field = cifCameraFloor(cam, p) ?? optCameraFloor(cam.x, cam.z);
+    if (field !== undefined) cam.y = Math.max(cam.y, field);
+    const roof =
+      pacCeiling(cam.x, cam.z, p.y) ??
+      cifCeiling(cam.x, cam.z) ??
+      optCeiling(cam.x, cam.z, p.y) ??
+      brhCeiling(cam.x, cam.z, p.y);
     if (roof !== undefined)
       camera.position.y = Math.min(camera.position.y, roof);
     const clearance = earthHeadroom(p.x, p.z, p.y);
@@ -1505,6 +1521,9 @@ function hud() {
     (movingLift() && "Elevator to " + movingLift().destination) ||
     libraryLocation(p.x, p.z, p.y) ||
     pacLocation(p.x, p.z, p.y) ||
+    cifLocation(p.x, p.z) ||
+    optLocation(p.x, p.z, p.y) ||
+    brhLocation(p.x, p.z, p.y) ||
     studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||
     physicsLocation(p.x, p.z, p.y) ||
@@ -1521,6 +1540,8 @@ function hud() {
     planLocation(p) ||
     serviceLocation(p.x, p.z) ||
     southLocation(p.x,p.z) ||
+    kingName(p.x, p.z, p.y) ||
+    uptownName(p.x, p.z) ||
     parkName(p.x, p.z) ||
     engineeringOutside(p.x, p.z) ||
     lotBLocation(p.x, p.z) ||
@@ -2052,6 +2073,8 @@ async function init() {
     world.walls,
     hitByPedestrian,
     {
+      camera,
+      light: wash.register,
       paths: data.paths,
       buildings: data.buildings,
       trips: world.track.trips,
@@ -2062,6 +2085,8 @@ async function init() {
   refreshVisibility();
   world.sight(mobileGraphics, focus);
   await train;
+  world.group.updateMatrixWorld = updateVisibleBranches;
+  world.city.root.updateMatrixWorld = updateVisibleBranches;
   world.track(0, p, tone);
   signs.begin(camera.position);
   renderFrame(scene);

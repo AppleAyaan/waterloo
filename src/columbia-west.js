@@ -1,3 +1,4 @@
+import { columbiaCourts } from "./columbia-courts.js";
 import { textures as t } from "./build.js";
 import { ringPaving, interpolate, offsetLine } from "./ring-paving.js";
 import { drape } from "./paving.js";
@@ -18,9 +19,12 @@ export function columbiaWalks(type, line, i) {
   if (type === "platform") return x === 555.88 || x === 581.79;
   if (type === "path") return x === 579.48 && i <= 4;
   if (type === "service") {
-    if (x === 492 && z === -449.13) return i === 1;
-    if (x === 715.94 || x === 682.17) return i === 1;
+    if (x === 492 && z === -449.13) return true;
+    if (x === 519.01 && z === -476.04) return true;
+    if (x === 715.94) return true;
+    if (x === 682.17) return i === 1;
     if (x === 610.08 && z === -413.77) return i === 1 || i === 8;
+    if (x === 656.21 && z === -427.12) return i === 1;
     return z < -397.53 && (x === 592.38 || (x >= 615 && x <= 644));
   }
   if (type !== "footway") return false;
@@ -273,13 +277,32 @@ function roads(b, p) {
       [718.77, -438.88, 0.046],
       [719.74, -438.84],
       [730.24, -438.66],
+      [744.65, -438.54],
+      [745.66, -438.529, 0.044],
+      [749.62, -438.495, 0.044],
+      [750.74, -438.484],
       [758.42, -438.42],
+      [763.81, -438.373],
+      [764.815, -438.365, 0.044],
+      [768.33, -438.334, 0.044],
+      [769.41, -438.325],
       [779.23, -438.24],
       ...lw,
     ],
     -1,
   );
-  curb([...le, ...lower.slice(10)], -1);
+  curb(
+    [
+      ...le,
+      lower[10],
+      [838.09, -437.777],
+      [839.19, -437.768, 0.044],
+      [845.96, -437.71, 0.044],
+      [846.96, -437.699],
+      lower[12],
+    ],
+    -1,
+  );
   // Lester's two sidewalks have planted boulevards. The east corner
   // incorporates the paved forecourt and bike stands for 325 Lester.
   pavement([
@@ -415,27 +438,12 @@ function access(p) {
     [729.04, -478.44],
     [719.07, -478.52],
   ]);
-  asphalt([
-    [758.46, -456.17],
-    [764.48, -456.02],
-    [764.26, -479.49],
-    [758.05, -479.67],
+  walk([
+    [672.17, -458.39],
+    [674, -458.36],
+    [673.93, -466.69],
+    [672.1, -466.7],
   ]);
-  for (const [x, z, w] of [
-    [672.17, -458.39, 1.83],
-    [699.59, -457.63, 4.24],
-    [751.2, -456.36, 1.55],
-    [770.81, -455.93, 1.52],
-    [814.21, -455.13, 1.59],
-    [827.54, -455.11, 1.68],
-    [842, -455.02, 2.87],
-  ])
-    walk([
-      [x, z],
-      [x + w, z + 0.03],
-      [x + w - 0.07, z - 8.3],
-      [x - 0.07, z - 8.31],
-    ]);
   // The two Petro-Canada drives are separated by a planted island. The
   // concrete vehicle apron meets the existing lower driveway to the south.
   asphalt([
@@ -461,29 +469,6 @@ function access(p) {
     [677.92, -398.35],
     [645.53, -398.41],
   ]);
-  asphalt([
-    [711.91, -436.21],
-    [718.8, -436.14],
-    [719.41, -414.02],
-    [713.09, -414.02],
-  ]);
-  // Smaller walks off the south side. Keep the open space at the
-  // townhouse drives, including the west apron cut before Lester.
-  for (const [x, z] of [
-    [725.15, -436.39],
-    [729.09, -436.36],
-    [733.26, -436.29],
-    [747.62, -436.21],
-    [751.88, -436.14],
-    [768.35, -435.97],
-    [776.97, -435.92],
-  ])
-    walk([
-      [x, z],
-      [x + 1.13, z],
-      [x + 1.22, z + 10.12],
-      [x + 0.14, z + 10.06],
-    ]);
 }
 
 export function columbiaWest(b) {
@@ -491,6 +476,7 @@ export function columbiaWest(b) {
   roads(b, p);
   phillipStreet(b, p);
   access(p);
+  columbiaCourts(b, p);
   markings(p);
   crossrides(b, p);
   columbiaFurniture(b);

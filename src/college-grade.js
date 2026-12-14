@@ -1,6 +1,16 @@
-import { collegeBands, collegeX, collegeRows } from "./college-survey.js";
+import { lionsX, lionsRows } from "./lions-survey.js";
+import * as campus from "./college-survey.js";
+import { joinWestmount } from "./westmount-grade.js";
+import { renisonGrade } from "./ren-grade.js";
+import { resurrectionRows, resurrectionX } from "./resurrection-survey.js";
+import { stjGrade } from "./stj-grade.js";
 
-export { collegeCut } from "./college-survey.js";
+const survey = joinWestmount(campus);
+export const { collegeX, collegeCut, collegeBands } = survey;
+export const collegeRows = survey.collegeRows.map(([z, ...row]) => [
+  z, ...row.map((y, i) => stjGrade(collegeX[i], z, y)),
+]);
+renisonGrade(collegeX, collegeRows);
 
 // The grid ends in short steps around Laurel Creek, leaving the existing
 // bridge abutments, shoreline, and Westmount homes on their own surfaces.
@@ -17,14 +27,28 @@ export function collegeSite(x, z) {
   return false;
 }
 export function collegeGrade(x, z) {
-  if (!collegeSite(x, z)) return;
+  if (x < resurrectionX[0]) {
+    if (x >= lionsX[0] && z >= lionsRows[0][0] && z <= lionsRows.at(-1)[0])
+      return gridHeight(x, z, lionsX, lionsRows);
+    return;
+  }
+  if (
+    x <= resurrectionX.at(-1) &&
+    z >= resurrectionRows[0][0] &&
+    z <= resurrectionRows.at(-1)[0]
+  )
+    return gridHeight(x, z, resurrectionX, resurrectionRows);
+  if (collegeSite(x, z)) return gridHeight(x, z, collegeX, collegeRows);
+}
+
+function gridHeight(x, z, stations, rows) {
   let i = 0,
     j = 0;
-  while (collegeX[i + 1] < x) i++;
-  while (collegeRows[j + 1][0] < z) j++;
-  const a = collegeRows[j],
-    c = collegeRows[j + 1];
-  const u = (x - collegeX[i]) / (collegeX[i + 1] - collegeX[i]),
+  while (stations[i + 1] < x) i++;
+  while (rows[j + 1][0] < z) j++;
+  const a = rows[j],
+    c = rows[j + 1];
+  const u = (x - stations[i]) / (stations[i + 1] - stations[i]),
     v = (z - a[0]) / (c[0] - a[0]);
   // Match the northwest to southeast split used by drape.
   return (
@@ -35,13 +59,19 @@ export function collegeGrade(x, z) {
 }
 
 export function collegeGround(b, grass) {
-  for (let j = 0; j + 1 < collegeRows.length; j++) {
-    const a = collegeRows[j],
-      c = collegeRows[j + 1];
-    for (let i = 0; i + 1 < collegeX.length; i++) {
-      const x = collegeX[i],
-        u = collegeX[i + 1];
-      if (!collegeSite((x + u) / 2, (a[0] + c[0]) / 2)) continue;
+  drawGrid(b, grass, collegeX, collegeRows, collegeSite);
+  drawGrid(b, grass, resurrectionX, resurrectionRows);
+  drawGrid(b, grass, lionsX, lionsRows);
+}
+
+function drawGrid(b, grass, stations, rows, inside) {
+  for (let j = 0; j + 1 < rows.length; j++) {
+    const a = rows[j],
+      c = rows[j + 1];
+    for (let i = 0; i + 1 < stations.length; i++) {
+      const x = stations[i],
+        u = stations[i + 1];
+      if (inside && !inside((x + u) / 2, (a[0] + c[0]) / 2)) continue;
       const p = [
         [x, a[i + 1] - 0.018, a[0]],
         [u, a[i + 2] - 0.018, a[0]],

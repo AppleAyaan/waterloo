@@ -100,6 +100,9 @@ export const wcriStations = rows.map(([z, ...row]) => {
     knots[10][1] = 7.09;
   }
   if (z === -122.61) knots[18][1] = 10.33;
+  // The south gable steps out past the uphill bank. Carry its porch
+  // level under the first flight as on the other end of Clayfield.
+  if (z === -68.113 || z === -62.078) knots[18][1] = 10.266;
   if (z === -98.418) knots[4][1] = 6.31;
   const down = rail.some(([v, k]) => v === z && k);
   const extras = cross.map((off, i) => {
@@ -126,6 +129,9 @@ export const wcriStations = rows.map(([z, ...row]) => {
       knots[11][1] = 8.457;
       knots[12][1] = 8.461;
       knots[13][1] = 8.454;
+      // Carry the lower apron beneath the roofed entrance. The upper
+      // deck at 11.561 m spans above it on the retaining wall.
+      knots[17][1] = 8.686;
     }
   }
   knots.splice(11, 0, [x + 75.416, body]);

@@ -317,7 +317,7 @@ function lantern(b, f, c, x, z, y, angle, left = false) {
     b.face(pts, f.shade, uv, idx);
   }
 }
-function motor(b, f, dir, at, end, left = false) {
+function motor(b, f, dir, at, end, left = false, rotation = 0) {
   const [x, z] = at,
     [u, v, y] = end;
   const high = y + (left ? 0.7 : 0.553);
@@ -330,13 +330,13 @@ function motor(b, f, dir, at, end, left = false) {
     u,
     v,
     y,
-    [-PI / 2, PI / 2, 0, PI][dir],
+    [-PI / 2, PI / 2, 0, PI][dir] + rotation,
     left,
   );
 }
-function pedestrian(b, f, dir, at, to, y = 3.142) {
+function pedestrian(b, f, dir, at, to, y = 3.142, rotation = 0) {
   const [x, z] = to,
-    a = [-PI / 2, PI / 2, 0, PI][dir];
+    a = [-PI / 2, PI / 2, 0, PI][dir] + rotation;
   const p = frame(x, z, a);
   arm(b, [at[0], y + 0.486, at[1]], [x, y + 0.486, z], 0.047);
   b.box(x, y + 0.414, z, 0.063, 0.132, 0.063, silver);
@@ -349,7 +349,7 @@ function pedestrian(b, f, dir, at, to, y = 3.142) {
     b.box(k, y + offset, w, 0.376, 0.02, 0.199, charcoal, a);
   }
 }
-function islandSign(b, x, z, a) {
+export function islandSign(b, x, z, a) {
   keepRight(b, x, z, a);
   const at = frame(x, z, a);
   const [u, v] = at(0, 0.032);
@@ -482,11 +482,11 @@ function streetHardware(b, sw, se) {
 
 // The two Columbia intersections use the same Region signal hardware.
 // Their offsets, cycle lengths and pedestrian clearances are independent.
-export function signalSet(b, location, period, step, remaining) {
+export function signalSet(b, location, period, step, remaining, rotation = 0) {
   const f = signalFaces(b, location, period, step, remaining);
   return {
-    motor: (dir, at, end, left) => motor(b, f, dir, at, end, left),
-    pedestrian: (dir, at, to, y) => pedestrian(b, f, dir, at, to, y),
+    motor: (dir, at, end, left) => motor(b, f, dir, at, end, left, rotation),
+    pedestrian: (dir, at, to, y) => pedestrian(b, f, dir, at, to, y, rotation),
   };
 }
 

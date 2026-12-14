@@ -1,12 +1,18 @@
+import { joinAlbert } from "./columbia-albert-grade.js";
 import { towerGround, columbiaTowers } from "./phillip-courts.js";
-import { columbiaEnd, phillipTie } from "./columbia-ties.js";
+import { northLotRows } from "./columbia-north-grade.js";
+import {
+  columbiaEnd,
+  columbiaNorth as north,
+  albertEast,
+  phillipTie,
+} from "./columbia-ties.js";
 
 // Elevations relative to Davis. The pavement falls to the Phillip junction
 // from both Lester and the two concrete approaches at the gas stations.
 // Between the two crossings the crown moves south as the turn lane ends.
 export const columbiaStart = 425;
 const east = 975;
-const north = -490;
 
 // NRCan ground medians, metres. The façade hides the earlier loading
 // apron at 145 Columbia. Use the built cafe sill and paving from Society
@@ -38,8 +44,8 @@ const acrossX = [616,640,650,668,677,691,709,720,750,765,780,789,792,798,802,804
 // prettier-ignore
 const across = [
  [-476,4.16,4.08,4.21,5.19,5.28,5.35,5.34,5.37,6.71,6.75,7.06,6.84,6.74,6.91,6.96,6.97,6.95,6.96,6.93,6.89,6.83,7.3,0],
- [-465,3.96,4.12,4.22,4.63,4.74,4.98,5.12,5.18,5.92,6.15,6.61,6.6,6.54,6.54,6.61,6.66,6.72,6.79,6.85,6.88,6.92,7.4,0],
- [-460,3.94,4.14,4.21,4.32,4.42,4.57,4.79,4.9,5.61,5.86,6.18,6.28,6.25,6.28,6.36,6.41,6.49,6.56,6.71,6.83,6.94,7.46,0],
+ [-465,3.96,4.12,4.22,4.63,4.74,4.98,5.12,5.18,5.92,6.15,6.61,6.6,6.54,6.54,6.711,6.804,6.931,6.959,6.955,6.941,6.924,7.4,0],
+ [-460,3.94,4.14,4.21,4.32,4.42,4.57,4.79,4.9,5.61,5.86,6.18,6.28,6.25,6.28,6.425,6.487,6.641,6.729,6.808,6.868,6.94,7.46,0],
  [-457.7,3.85,4.02,4.08,4.25,4.35,4.5,4.69,4.83,5.47,5.75,6.08,6.19,6.18,6.23,6.31,6.35,6.42,6.56,6.69,6.85,7.01,7.52,0],
  [-454,3.90,4.04,4.09,4.19,4.25,4.43,4.63,4.77,5.32,5.60,5.84,6,6.03,6.11,6.18,6.21,6.27,6.4,6.56,6.65,6.94,7.56,0],
  [-449,3.94,4.05,4.10,4.28,4.37,4.53,4.72,4.84,5.35,5.61,5.82,5.98,6.03,6.14,6.21,6.26,6.31,6.45,6.59,6.74,6.98,7.59,0],
@@ -55,18 +61,39 @@ const across = [
  [-405.213,4.18,4.62,4.86,4.96,4.94,4.8,4.8,5.47,5.91,6.04,6.35,6.32,6.24,6.18,6.2,6.33,6.46,7.11,7.06,7.16,7,7.94,0],
 ];
 
-const cap = towerGround.find((row) => row.z === columbiaEnd).points;
+// x=616 at the entrance, 640 inside the kiosk, 650 on the garage side.
+// prettier-ignore
+const petro = [
+  [3.89,3.99,4.41], [3.86,4.05,4.59], [3.88,4.11,4.66],
+  [3.87,4.09,4.73], [4.01,4.23,4.94], [4.07,4.26,4.92],
+];
+const cap = towerGround
+  .find((row) => row.z === columbiaEnd)
+  .points.filter(([x], i) => i && x < 832);
 function section([z, ...y], i) {
   const heights = across[i].slice(1);
+  // The two fuel courts drain independently of the higher garage.
+  // Keep the lower gutter on its original side of the retaining curb.
+  if (z <= -465)
+    heights.splice(
+      0,
+      3,
+      ...(z === -465 ? [4.29, 4.13, 4.12] : [4.31, 4.24, 4]),
+    );
+  if (z >= -434.921) heights.splice(0, 3, ...petro[i - 10]);
   const edge = westX.map((x, k) => [x, y[k]]);
+  // Hold the level of the service centre side drive to the sidewalk.
+  // Leaving its first sample at x492 made the road taper through the entry.
+  if (z <= -434.921) edge[1] = [466, 3.1];
   const old = columbiaTowers.find((r) => r.z === z)?.points;
   const sample = [
     [westX.at(-1), y.at(-1)],
     ...acrossX.map((x, k) => [x, heights[k]]),
   ];
-  const points = cap.slice(1, -3).map(([u], k) => {
+  const points = cap.map(([u], k) => {
     const x = old?.[k + 1][0] ?? u;
     if (z === -430 && k === 0) return [x, 3.945];
+    if (z >= -434.921 && x > 640 && x < 643) return [x, heights[1] + 0.015];
     if (z >= -437.713 && x >= 676 && x <= 712) return old[k + 1];
     const j = sample.findIndex(([v]) => v >= x);
     const [a, h] = sample[j - 1],
@@ -79,12 +106,13 @@ function section([z, ...y], i) {
 const rows = west.map(section);
 export const columbiaWestGround = [
   { z: north, points: rows[0].points.map(([x]) => [x, 0]) },
+  ...northLotRows(rows[0].points),
   ...rows,
   {
     z: columbiaEnd,
     points: [
       ...phillipTie,
-      ...cap.slice(1, -3),
+      ...cap,
       [822, 7.016875],
       [832, 6.92],
       [842, 6.92 + (10 * (8.06 - 6.92)) / 35],
@@ -92,10 +120,10 @@ export const columbiaWestGround = [
       [east, 0],
     ],
   },
-];
+].map(joinAlbert);
 
 export function columbiaWestGrade(x, z) {
-  if (x < columbiaStart || x > east || z < north || z > columbiaEnd) return;
+  if (x < columbiaStart || x > albertEast || z < north || z > columbiaEnd) return;
   let l = 0,
     r = columbiaWestGround.length - 1;
   while (l + 1 < r) {

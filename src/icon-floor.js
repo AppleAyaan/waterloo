@@ -10,6 +10,7 @@ export const units = [
   ["icon-ohime", -44.31, -35.13, 27.611, 18.314, -39.763],
   ["icon-citystyle", -35.13, -25.816, 27.611, 18.314, -30.322],
   ["icon-hotpot", -25.816, -17.207, 25.572, 13.132, -20.994],
+  ["icon-dental", -13.471, -7.814, 25.572, 21.454, -12.314],
   ["icon-popularpizza", 11.508, 17.584, 25.572, 15.744, 16.061],
   ["icon-tsujiri", 17.584, 23.764, 25.572, 15.744, 22.011],
   ["icon-optical", 33.812, 43.074, 27.611, 18.314, 38.011],
@@ -26,6 +27,7 @@ export const iconRegisters = {
   "icon-ohime": [-39.123, 24.202, 0],
   "icon-citystyle": [-32.872, 24.334, Math.PI / 2],
   "icon-hotpot": [-23.112, 23.222, Math.PI / 2],
+  "icon-dental": [-10.482, 22.544, 0],
   "icon-popularpizza": [15.028, 20.788, 0],
   "icon-tsujiri": [20.721, 19.889, 0],
   "icon-optical": [35.778, 24.119, Math.PI / 2],
@@ -33,6 +35,9 @@ export const iconRegisters = {
 export function iconAt(x, z) {
   if (x < 606 || x > 636 || z < -370 || z > -273) return;
   const [u, v] = iconFrame.local(x, z);
+  // The clinic turns right after the glass vestibule. The hall directly
+  // behind it leads to staff rooms and stays outside the playable area.
+  if (u > -13.471 && u < -11.305 && v < 23.111) return;
   return units.find(([, l, r, d, b]) => u > l && u < r && v > b && v <= d)?.[0];
 }
 export function iconLevel(x, z) {
@@ -90,6 +95,8 @@ export function iconWalls(walls) {
     wall(r, d, r, b);
     wall(l, b, r, b);
   }
+  wall(-11.305, 23.111, -13.471, 23.111);
+  wall(-11.305, 23.664, -11.305, 21.454);
   // Counter runs, banquettes and waiting seats stop short of each entry.
   for (const [u, v, w, d] of [
     [-40.831, 23.201, 4.611, 0.827],
@@ -101,6 +108,12 @@ export function iconWalls(walls) {
     [-26.383, 22.641, 0.794, 7.861],
     [-24.272, 22.873, 0.961, 2.483],
     [-24.979, 16.618, 0.813, 5.943],
+    [-10.253, 21.715, 2.104, 0.522],
+    [-8.252, 23.111, 0.756, 1.681],
+    [-8.315, 24.424, 0.425, 0.425],
+    [-9.153, 23.251, 0.655, 0.879],
+    [-9.161, 25.053, 0.841, 0.721],
+    [-9.063, 21.861, 0.455, 0.475],
     [14.574, 19.584, 5.371, 0.779],
     [14.527, 16.281, 5.602, 0.838],
     [12.494, 22.882, 1.407, 3.976],
@@ -140,6 +153,10 @@ export function iconWalls(walls) {
       [-25.195, 6.547],
       [-7.421, 6.547],
       [-7.421, 25.572],
+      [-7.814, 25.572],
+    ],
+    [
+      [-13.471, 25.572],
       [-17.207, 25.572],
     ],
     [
@@ -172,6 +189,15 @@ export function iconWalls(walls) {
   ])
     for (let j = 1; j < pts.length; j++) f.add(pts[j - 1], pts[j], 0.046);
   for (const [u, v] of iconPiers) f.rect(u, v, 0.418, 0.417);
+  for (const [u, side] of [
+    [-7.421, -1],
+    [6.211, 1],
+  ])
+    for (const [a, z] of [
+      [25.572, 26.841],
+      [6.178, 6.547],
+    ])
+      f.rect(u + side * 0.106, (a + z) / 2, 0.212, z - a);
   for (const u of [-4.563, 3.353])
     for (const v of [6.872, 11.345, 16.003, 20.653, 25.444])
       f.rect(u, v, 0.821, 0.871);

@@ -1,6 +1,15 @@
+import { courtArrivals } from "./uwp-court-floor.js";
+import { towerFrame, towerFloor, towerDoors } from "./uwp-floor.js";
+import { revFrame } from "./village-floor.js";
+import { square, willis } from "./ion-uptown.js";
+import { entrance as cifEntrance } from "./cif-floor.js";
+import { optEntrance } from "./opt-floor.js";
+import { museumDoors } from "./brh-floor.js";
+import { farmhouse } from "./brh-site.js";
 import { ec4Frame, ec4Levels } from "./ec4-frame.js";
 import { millar, millarDoors, millarFloor } from "./cmh-floor.js";
-import { cgr } from "./college-halls.js";
+import { lakeFrame } from "./clv-centre.js";
+import { cgr, resurrection, ren, stj, utd, hs } from "./college-halls.js";
 import { serviceNames } from "./campus-services-plan.js";
 import { echPoint, echFrame } from "./ech-frame.js";
 import { ec1Point, ec1Frame } from "./ec1-frame.js";
@@ -18,6 +27,7 @@ import { ground as libraryDeck } from "./library-floor.js";
 import { union, mainLevel, flex, studentDoors } from "./student-floor.js";
 import { courtPoint, pacFrame } from "./pac.js";
 import { fed, fedDoors } from "./federation-floor.js";
+import { bookDoor, churchDoors, coffeeDoor, hallFrame, king, parkadeDoor, pizzaDoors, seedDoor } from "./king-floor.js";
 import { parkPoint, parkSin, parkCos } from "./ion-park.js";
 import { outlets, storefronts } from "./directory.js";
 import { hallmanCourt, hFrame } from "./hallman-floor.js";
@@ -26,6 +36,8 @@ import { columbia } from "./health-levels.js";
 import { biologyDoors } from "./biology-two-floor.js";
 // Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
 const lazeez = shopFront("LZ");
+const eby = towerDoors.find((d) => d.name === "Eby Hall");
+const beck = towerDoors.find((d) => d.name === "Beck Hall");
 const pac = studentDoors.find((door) => door.name === "PAC");
 const bioNorth = biologyDoors.find((door) => door.name === "118");
 export const places = [
@@ -94,6 +106,9 @@ export const places = [
     "E6 Woodbridge Group Atrium",
   ],
   ["ION", "University of Waterloo Station", 312.94, -137.96, -2.994],
+  ["BWP", "Barrel Warehouse Park", 1031.444, 1544, 1.691],
+  ["WWS", "Willis Way Station", ...willis.point(11.48, -0.968), Math.atan2(-willis.dx, -willis.dz)],
+  ["ION-WPS", "Waterloo Public Square Station", ...square.point(65.75, 0.968), Math.atan2(square.dx, square.dz)],
   ["WP", "Waterloo Park West", 263.71, 696.66, -3.016],
   ["SL", "Waterloo Park · Silver Lake", 890.81, 970.43, -3.014],
   [
@@ -113,7 +128,9 @@ export const places = [
   ["DWE", "Douglas Wright Engineering", 192.295, 245.878, -Math.PI / 2, "DWE · Main doors"],
   ["TC", "William M. Tatham Centre", 108.649, 313.435, Math.PI / 2, "TC · Main doors"],
   ["SCH", "South Campus Hall", 183.097, 322.864, 0, "SCH · Main doors"],
-  ["V1", "Village 1", -391, -241.21, 0],
+  ["MKV", "Mackenzie King Village", -555.7952, -300.9674, 1.56303, "MKV · Main east entrance"],
+  ["V1", "Village 1", -446.60, -272.35, -Math.PI / 2, "V1 · West entrance"],
+  ["REV", "Ron Eydt Village", ...revFrame.point(24.97, 3.78), revFrame.angle, "REV · Main entrance"],
   ["EC2", "East Campus 2", 385.6083, -275.34, 2.3501, "EC2 · Columbia entrance"],
   ["EC4", "East Campus 4", ...ec4Frame.point(38.803, 3.168), ec4Frame.angle + Math.PI, "EC4 · Main lobby"],
   ["ECH", "East Campus Hall", ...echPoint(337, 671), echFrame.angle - Math.PI / 2, "East Campus Hall · Fine Arts"],
@@ -122,7 +139,12 @@ export const places = [
   ["GH", "Graduate House", 152.4394, 234.3315, -1.40464, "Graduate House · Rear entrance"],
   ["AL", "Arts Lecture Hall", 51.937, 273.187, Math.PI, "AL · Main doors"],
   ["HH", "Hagey Hall", 13.56, 429.529, 0, "HH · Humanities Theatre"],
-  ["CIF", "Columbia Icefield", -95, -546.38, 0],
+  ["CIF", "Columbia Icefield", ...cifEntrance, "CIF · Main concourse"],
+  ["WPL", "Waterloo Public Library", 1179.31355, 1193.45642, 1.694156, "Main Library · 35 Albert Street"],
+  ["WPS", "Waterloo Public Square", 1211.753, 1485.805, 1.094],
+  ["WTS", "Waterloo Town Square", 1186.197, 1483.327, 1.302796, "Waterloo Town Square · 75 King Street South"],
+  ["OPT", "School of Optometry & Vision Science", ...optEntrance, "WEI · Reception"],
+  ["BRH", "Brubacher House Museum", museumDoors[0].x, museumDoors[0].z, museumDoors[0].angle, "Brubacher House · Kitchen"],
   ["EC5", "East Campus 5", 451.8819, -310.5088, -0.8422, "EC5 · Terminal entrance"],
   [
     "FED",
@@ -132,6 +154,7 @@ export const places = [
     fedDoors[0].angle,
     "Federation Hall",
   ],
+  ["HS", "Health Services", hs.doors[0].x, hs.doors[0].z, hs.doors[0].angle, "HS · Reception"],
   ["AHS", "Health Expansion", -23.435, -359.255, Math.PI],
   ["BMH", "B.C. Matthews Hall", matthewsOpenings[0].x, matthewsOpenings[0].z, matthewsOpenings[0].angle],
   ["LHI", "Lyle S. Hallman Institute", hallmanCourt.x, hallmanCourt.z, hallmanCourt.angle],
@@ -141,9 +164,24 @@ export const places = [
   ["EV1", "Environment 1", -20.619, 304.953, Math.PI, "EV1 · Arts entrance"],
   ["EV2", "Environment 2", -119.545, 331.357, -Math.PI / 2, "EV2 · Ring Road"],
   ["EV3", "Environment 3", -105.887, 303.364, -Math.PI / 2, "EV3 · Atrium"],
+  ["Resurrection", "Resurrection College", resurrection.doors[0].x, resurrection.doors[0].z, resurrection.doors[0].angle, "Resurrection · Lobby"],
+  ["CLV", "Columbia Lake Village", ...lakeFrame.point(13.35,0.808), lakeFrame.angle-Math.PI/4, "CLV · Community Centre"],
+  ["REN", "Renison University College", ...ren.frame.point(47.543,23.235), ren.frame.angle+Math.PI/2, "REN · Atrium"],
+  ["STJ", "St. Jerome's University", ...stj.frame.point(0.901, 7.487), stj.frame.angle - Math.PI / 2, "STJ · Sweeney Hall"],
+  ["SJ1", "St. Jerome's Classrooms & Library", ...stj.frame.point(82.617, 76.116), stj.frame.angle + Math.PI / 2, "STJ · The Funcken"],
+  ["SJ2", "St. Jerome's Academic Centre", ...stj.frame.point(68.999, -34.857), stj.frame.angle + Math.PI, "STJ · SJ2 atrium"],
+  ["UTD", "United College", ...utd.frame.point(18.616, 41.716), utd.frame.angle, "UTD · Main entrance"],
   ["CGR", "Conrad Grebel University College", ...cgr.frame.point(16.665,70.216), cgr.frame.angle+Math.PI/2, "CGR · Campus entrance"],
+  ["EH", eby.name, eby.x, eby.z, eby.angle, eby.name],
+  ["BH", beck.name, beck.x, beck.z, beck.angle, beck.name],
   ["CMH", "Claudette Millar Hall", millarDoors[0].x, millarDoors[0].z, millarDoors[0].angle, "CMH · Main lobby"],
   ["B1", "Biology 1", 71.33, 38.405, Math.PI / 2, "Biology 1"],
+  ["FUW", "First United Church", churchDoors[0].x, churchDoors[0].z, churchDoors[0].angle, "First United · 16 William West"],
+  ["PCR", "Pilot Coffee Roasters", coffeeDoor.x, coffeeDoor.z, coffeeDoor.angle, "Pilot Coffee · 114 King South"],
+  ["WWB", "Words Worth Books", bookDoor.x, bookDoor.z, bookDoor.angle, "Words Worth · King Street"],
+  ["FAM", "Famoso Neapolitan Pizzeria", pizzaDoors[0].x, pizzaDoors[0].z, pizzaDoors[0].angle, "Famoso · King Street"],
+  ["OSC", "Ontario Seed Home Hardware", seedDoor.x, seedDoor.z, seedDoor.angle, "Ontario Seed · King Street"],
+  ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
   id,
@@ -154,20 +192,66 @@ export const places = [
   interior: interior || (outlets[id] ? name + " shops" : undefined),
 }));
 places.push(...storefronts);
+places.push(...courtArrivals);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
+byId.MKV.walkIn = [-558.13, -300.986];
+byId.MKV.walkHeight = -0.574;
+byId.V1.walkIn = [-443.48, -272.35];
+byId.V1.walkHeight = 0.774;
+byId.REV.walkIn = revFrame.point(24.97, 1.6);
+byId.REV.walkHeight = 0.399;
+byId.FUW.walkIn = hallFrame.point(0, -1.523);
+byId.FUW.walkHeight = 0.16;
+byId.PCR.walkIn = king.point(15.022, 124.956);
+byId.PCR.walkHeight = 0.16;
+byId.WWB.walkIn = king.point(16.671, 77.323);
+byId.WWB.walkHeight = 0.16;
+byId.FAM.walkIn = king.point(-13.836, -93.343);
+byId.FAM.walkHeight = 0.16;
+byId.OSC.walkIn = king.point(17.712, -127.5535);
+byId.OSC.walkHeight = 0.16;
+byId.KPK.walkIn = king.point(20.42, -21.14);
+byId.KPK.walkHeight = 0.16;
+byId.WPL.walkIn = [1174.65026, 1194.03462];
+byId.WPL.walkHeight = 4.544;
+byId.WTS.walkIn = [1183.274, 1482.527];
+byId.WTS.walkHeight = 1.456;
+byId.CIF.walkIn = [-89.45, -599.055];
+byId.CIF.walkHeight = 4.8;
+byId.OPT.walkIn = [optEntrance[0], optEntrance[1] - 1.83];
+byId.OPT.walkHeight = 0.26;
+byId.BRH.walkIn = farmhouse.point(-1.713, -3.517);
+byId.BRH.walkHeight = museumDoors[0].y;
 byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
 byId.EC2.walkIn = [383.048, -272.829];
 byId.EC2.walkHeight = 3.156;
 byId.EC4.walkIn = ec4Frame.point(38.803, 7.347);
 byId.EC4.walkHeight = ec4Levels[0];
+byId.EH.walkIn = towerFrame.point(0.026, -7.39);
+byId.BH.walkIn = towerFrame.point(64.102, 35.89);
+byId.EH.walkHeight = byId.BH.walkHeight = towerFloor;
 byId.CMH.walkIn = millar.point(-2.11, -28.744);
 byId.CMH.walkHeight = millarFloor;
 byId.ECH.walkIn = echPoint(355, 671);
 byId.ECH.walkHeight = 2.24;
 byId.EC1.walkIn = ec1Point(734, 365);
 byId.EC1.walkHeight = 4.29;
+byId.Resurrection.walkIn = [-571.845, 110.203];
+byId.Resurrection.walkHeight = 3.38;
+byId.CLV.walkIn = lakeFrame.point(10.458,-2.084);
+byId.CLV.walkHeight = 4.736;
+byId.REN.walkIn = ren.frame.point(44.6,23.235);
+byId.REN.walkHeight = 1.645;
+byId.STJ.walkIn = stj.frame.point(4.101, 7.487);
+byId.STJ.walkHeight = -1.074;
+byId.SJ1.walkIn = stj.frame.point(79.411, 76.116);
+byId.SJ1.walkHeight = -3.278;
+byId.SJ2.walkIn = stj.frame.point(68.999, -31.88);
+byId.SJ2.walkHeight = -2.031;
+byId.UTD.walkIn = utd.frame.point(18.616, 39.942);
+byId.UTD.walkHeight = 5.914;
 byId.CGR.walkIn = cgr.frame.point(13.415,70.216);
 byId.CGR.walkHeight = -3.022;
 byId.NRB.walkIn = nrbFrame.point(50.541, 8.39);
@@ -231,6 +315,8 @@ byId.B2.walkIn = [-20.772, 27.372];
 byId.STC.walkIn = [-10.719, 44.606];
 byId.DC.walkIn = [233.2, -108.95];
 byId.FED.walkIn = fed.point(25.864, -2.641);
+byId.HS.walkIn = hs.frame.point(1.956, -9.784);
+byId.HS.walkHeight = 0.068;
 byId.AHS.walkIn = [-23.435, -354.09];
 byId.AHS.walkHeight = columbia;
 byId.LHI.walkIn = hFrame.point(30.416, -39.331);
@@ -353,7 +439,33 @@ export function firstArrival(direction = Math.random(), area = Math.random()) {
   return { x, z, yaw: Math.atan2(x - scooters[0].x, z - scooters[0].z) };
 }
 
+// Independent builders can install desks in a different order to the menu.
+// Match by host as well as shop since several buildings serve the same chain.
+export function counterAction(actions, host, index) {
+  if (index === undefined) return;
+  if (!host.walkIn) return actions.filter((a) => a.store)[index];
+  const store = outlets[host.id]?.[index];
+  if (store)
+    return actions.find((a) => a.building === host.id && a.store === store);
+}
+
+// The normal points from the counter towards the waiting customer.
+// SLC basement desks already use their walkable side as the action point.
+export function counterArrival(zone) {
+  const offset = zone.building === "SLCB" ? 0 : 1.32;
+  return {
+    x: zone.x + Math.sin(zone.face) * offset,
+    z: zone.z + Math.cos(zone.face) * offset,
+    y: zone.y ?? 0,
+    yaw: zone.face,
+  };
+}
+
 export function arrival(place, exit = false) {
+  if (place.id === "BWP")
+    return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.146 };
+  if (place.id === "WWS" || place.id === "ION-WPS")
+    return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.09 };
   if (place.parkStop)
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.13 };
   // Approach Biology 1 through the northern cross-hall. Its east
@@ -368,7 +480,16 @@ export function arrival(place, exit = false) {
   // Frame approaches down the actual open space, especially along the two narrow lanes.
   const [approach, elevation, angle = place.angle] =
     {
+      FUW: [2.85, -0.17],
+      PCR: [2.364, -0.007],
+      WWB: [3.916, -0.143],
+      FAM: [3.376, -0.15],
+      OSC: [5.332, -0.155],
+      KPK: [5.3, -0.17],
       WP: [14.1, -0.088],
+      WPL: [9.22, -0.095],
+      WPS: [0, -0.097],
+      WTS: [7.7, -0.09],
       SL: [14.3, -0.134],
       DC: [22, -0.09],
       XI: [4.941, -0.054, -1.28],
@@ -380,6 +501,10 @@ export function arrival(place, exit = false) {
       HP: [12.37, -0.106, 1.317],
       C2: [5.647, 0.14, Math.PI],
       FED: [21.089, -0.129],
+      CIF: [11.233, -0.088],
+      OPT: [12.336, -0.118],
+      BRH: [10.713, -0.15, museumDoors[0].angle + 0.123],
+      HS: [6.9, -0.128],
       AHS: [19.1, -0.192],
       BMH: [20.2, -0.121],
       LHI: [6.65, -0.14],
@@ -412,12 +537,32 @@ export function arrival(place, exit = false) {
       SCH: [23.46, -0.165],
       EC2: [12.84, -0.192],
       EC4: [11.98, -0.16],
+      WIN: [4.614, -0.125],
+      WIS: [4.712, -0.121],
+      WEN: [4.426, -0.121],
+      WES: [5.619, -0.117],
+      WAN: [3.486, -0.116],
+      WAS: [4.86, -0.117],
+      WON: [7.58, -0.113],
+      WOS: [3.731, -0.117],
+      EH: [8.53, -0.134],
+      BH: [6.24, -0.139],
+      MKV: [9.62, -0.153],
+      V1: [12.869, -0.126],
+      REV: [9.85, -0.127],
       ECH: [5.71, -0.097],
       GSC: [6.85, -0.098],
       CSB: [14.72, -0.241, 0.623],
       COM: [5.17, -0.094],
       ERC: [4.288, -0.196],
       EC1: [6.52, -0.126],
+      Resurrection: [7.8, -0.13],
+      CLV: [8.32, -0.129],
+      REN: [6.8, -0.144],
+      STJ: [8.3, -0.13],
+      SJ1: [6.793, -0.149],
+      SJ2: [14.32, -0.19],
+      UTD: [6.61, -0.13],
       CGR: [9.9, -0.16],
       NRB: [8.733, -0.169],
       GH: [5.104, -0.115],
@@ -456,7 +601,7 @@ export function arrival(place, exit = false) {
         ? 7.05
         : place.store
           ? 1.7
-          : 4.6
+          : place.exitOffset ?? 4.6
       : approach,
     a = exit ? place.angle : angle;
   // PAC has two pairs of outer doors. Aim at an openable pair instead

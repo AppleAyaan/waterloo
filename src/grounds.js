@@ -1,5 +1,19 @@
+import { lionsCurbCuts } from "./lions-aprons.js";
+import { westmountTrees } from "./westmount-trees.js";
+import { westmountFixtures } from "./westmount-fixtures.js";
+import { westmountPaint, westmountRoads } from "./westmount.js";
+import { resurrectionTrees } from "./resurrection-survey.js";
+import { lakeGrade, lakeGround } from "./clv-grade.js";
+import { renisonLot, renisonPath } from "./ren-grounds.js";
+import { clinicApproach } from "./hs-site.js";
+import { stjLot, stjPath } from "./stj-site.js";
+import { cifCut, cifGround, cifPath, cifSite } from "./cif-grade.js";
+import { unitedWalk } from "./united-grounds.js";
+import { optCut, optGround, optPath, optSite } from "./opt-site.js";
+import { brhCut, brhGround } from "./brh-site.js";
 import { collegeCut, collegeGrade, collegeGround } from "./college-grade.js";
 import { servicePath } from "./campus-services-plan.js";
+import { outsideVillage, villageCut, villageGrade, villageGround } from "./village-grade.js";
 import { phillipTrees } from "./phillip-fittings.js";
 import { phillipReplaces } from "./phillip-profile.js";
 import { columbiaWest, columbiaWalks } from "./columbia-west.js";
@@ -27,6 +41,7 @@ import { environmentGround } from "./environment-ground.js";
 import { rockCourt } from "./rock-court.js";
 import { sitePath } from "./m4-site.js";
 import { parkArea, parkGrade, joinSouthPark } from "./park-grade.js";
+import { kingStreet } from "./king-street.js";
 import { waterlooPark } from "./waterloo-park.js";
 import { needlesGround } from "./needles-ground.js";
 import { needlesGrade, needlesCut } from "./needles-grade.js";
@@ -156,9 +171,37 @@ function road(ribbons, p, t) {
   if (t === "footway" && ((p[0][0] === 521.58 && p[0][1] === -376.92) ||
       (p[0][0] === 528.56 && p[0][1] === -383.81))) p = p.slice(1);
   if (p[0][0] > 755) p = lesterPath(t, p);
+  else if (p[0][0] < -120 && p[0][0] > -200) p = clinicApproach(t, p);
   if (p.length < 2) return;
+  if (stjPath(t, p)) return;
   if (ercWalk(t, p) || servicePath(t, p)) return;
-  const w = width(t),
+  // The southern walks, turning loop and both parking courts along
+  // The Lions Gate are part of the graded Resurrection model.
+  if (unitedWalk(t, p)) return;
+  const startX = p[0][0];
+  if (
+    (t === "service" && [-543.4, -535.78, -524.11, -601.86].includes(startX)) ||
+    (t === "footway" && [-599.23, -556.66, -552.69].includes(startX))
+  ) return;
+  // The three forecourts are part of the townhouse survey, including
+  // the trellises and garage thresholds. Keep their street connections.
+  if (t === "service") {
+    if ([-636.14, -648.05, -526.89].includes(startX)) return;
+    if (startX === -502.87) p = p.slice(0, 2);
+    if (startX === -685.24) p = [[-687.23, -23.08], ...p.slice(1)];
+    if (startX === -653.24) p = [[-659.54, -45.23], ...p.slice(1)];
+  }
+  if (t === "secondary") {
+    if (startX === -661.31) return westmountRoads(ribbons, road);
+    if ([-347.74, -448.39, -457.44, -591.95, -361.92].includes(startX)) return;
+    // Rejoin the northbound approach just short of University Avenue West.
+    if (startX === -152.38) p = [p[0], p[1], [-206.844, 693.975]];
+  }
+  const universityApproach = t === "secondary" && startX === -152.38;
+  const oldPost = t === "residential" && startX === -890;
+  const lionsGate = t === "residential" && [-457.44, -543.4, -601.86].includes(startX);
+  const court = t === "residential" && [-701.2, -700.21, -819.34, -698.82].includes(startX);
+  const w = oldPost ? 8.58 : lionsGate || court ? 8.6 : universityApproach ? 9 : width(t),
     asphalt = w >= 5 && t !== "pedestrian";
   const segments = [];
   // End the south path at the new landing, outside the last stall.
@@ -167,6 +210,7 @@ function road(ribbons, p, t) {
   for (let i = 1; i < p.length; i++) {
     if (onRingRoad(t, p, i) || pacPath(t, p, i) || parkReplaces(t, p, i))
       continue;
+    if (renisonPath(p, i)) continue;
     if (uwpPath(t, p, i) || westPath(t, p, i)) continue;
     // The lower plaza has a single parking apron, with raised walks and
     // short connections at the hatched ends of the diagonal stalls.
@@ -189,6 +233,10 @@ function road(ribbons, p, t) {
         (t==="steps" && (p[0][0]===585.21 || p[0][0]===578.75))) continue;
     if (t === "footway" && gatheringPath(p, i)) continue;
     if (columbiaWalks(t,p,i) || phillipReplaces(t,p,i)) continue;
+    if (cifPath(t, p, i) || optPath(t, p)) continue;
+    // The gravel lane and footpaths follow the slope behind the museum.
+    if ((t === "footway" && p[0][0] === -375.95) ||
+        (t === "service" && p[0][0] === -411.51)) continue;
     if (healthPath(t, p, i) || northPath(t, p, i)) continue;
     if (wcriWalks(t, p) || iconWalks(t, p) || societyWalks(t, p)) continue;
     if (residenceWalks(t, p)) continue;
@@ -314,8 +362,9 @@ function road(ribbons, p, t) {
       continue;
     if (t === "footway" && mx < -16 && mx > -53 && mz > 64 && mz < 74.91)
       continue;
-    let [x, z] = p[i - 1],
-      [u, v] = p[i],
+    const clipped = outsideVillage(p[i - 1], p[i]);
+    if (!clipped) continue;
+    let [[x, z], [u, v]] = clipped,
       dx = u - x,
       dz = v - z,
       len = Math.hypot(dx, dz);
@@ -374,7 +423,7 @@ function road(ribbons, p, t) {
           ? laneCut
           : undefined,
       lines:
-        w >= 7 &&
+        w >= 7 && (!lionsGate || startX === -601.86) &&
         !(t === "unclassified" && mz > 21 && mz < 102 && mx < -49 && mx > -71),
     };
   }
@@ -402,7 +451,9 @@ function road(ribbons, p, t) {
     return [(d[0] + o[0]) / scale, (d[1] + o[1]) / scale];
   }
   function piece(s, a, da, c, dc) {
-    ribbons.push(strip(a, c, da, dc, w, s.lines, asphalt, s.cut));
+    const part = strip(a, c, da, dc, w, s.lines, asphalt, s.cut);
+    if (universityApproach || court || oldPost || lionsGate) part.paint = false;
+    ribbons.push(part);
   }
   for (let i = 1; i < p.length; i++) {
     const s = segments[i];
@@ -496,13 +547,14 @@ function streets(b, paths) {
       0,
   );
   joinStreets(streetPlan(paths), {
-    curbCuts: gatewayCurbCuts,
+    curbCuts: [...gatewayCurbCuts, ...lionsCurbCuts],
     surface(p, asphalt, cut) {
       drape(b, p, asphalt ? 0.012 : 0.023, asphalt ? tx.road : tx.path, cut);
     },
     curb: (edge) => environmentCurbs(edge, finish),
     paint: (edge) => finish.stripe(edge, 0.09, finish.yellow, 0.021),
   });
+  westmountPaint(finish);
 }
 
 function bench(b, x, z) {
@@ -575,6 +627,10 @@ export function outdoors(data) {
       [1400, -1400],
       [1400, 1400],
       [-1400, 1400],
+      [-1400, -400],
+      [-1000, -400],
+      [-1000, -1000],
+      [-1400, -1000],
     ],
     -0.018,
     tx.grass,
@@ -590,7 +646,11 @@ export function outdoors(data) {
       basementCut,
       hallmanCut,
       collegeCut,
+      cifCut,
+      optCut,
+      brhCut,
       villageBank.cut,
+      villageCut,
       northCut,
       apronCut,
       shore,
@@ -599,12 +659,18 @@ export function outdoors(data) {
     ],
   );
   collegeGround(lawn, tx.grass);
+  villageGround(b, tx);
+  cifGround(lawn, tx.grass, data);
+  lakeGround(lawn, tx.grass);
+  optGround(lawn, tx.grass, data);
+  brhGround(lawn, tx.grass, data);
   eastBank(lawn);
   southGround(lawn, tx);
   nrbGround(b, tx, data);
   artsGround(b, tx, data);
   dweGround(b, tx);
   waterlooPark(b, tx, data);
+  kingStreet(b.walls, data);
   pasGround(b, data);
   modernGround(b, data);
   needlesGround(b, data);
@@ -629,7 +695,18 @@ export function outdoors(data) {
   northArc(b, data);
   columbiaWest(b);
   for (const p of data.lots) {
+    if (p[0][0] === -530.38 || p[0][0] === -576.91) continue;
+    if ([-273.34, -401.66, -385.46].includes(p[0][0])) {
+      drapeOutside(lawn, p, 0.006, tx.road, villageCut);
+      continue;
+    }
+    if (p[0][0] === -546.62 || p[0][0] === -594.96) continue;
+    if (p[0][0] === 521.81 && p[0][1] === -484.65) continue;
+    if (renisonLot(p)) continue;
+    if (optSite(...p[0])) continue;
+    if (p[0][0] === -118.01 || p[0][0] === -18.09) continue;
     if (p[0][0] === 359.29 || p[0][0] === 339.45 || p[0][0] === 149.02) continue;
+    if (stjLot(p)) continue;
     if (wcriLots(p) || iconLots(p) || residenceLots(p)) continue;
     if (p[0][0] === -47.58 && p[0][1] === 30.63) {
       drapeOutside(lawn, p, 0.006, tx.road, apronCut);
@@ -701,7 +778,11 @@ export function outdoors(data) {
     if (x === 134.76 && z === 63.89) continue; // Physics Walk alcove at EIT
     bench(b, x, z);
   }
-  for (const [x, z] of data.lights) {
+  const hydro = westmountFixtures(b, data.lights);
+  for (const lamp of data.lights) {
+    if (hydro.has(lamp)) continue;
+    const [x, z] = lamp;
+    if (cifSite(x, z) || optSite(x, z)) continue;
     // East-side lamps are on the surveyed utility line along Phillip.
     if (z >= -389 && z <= 148 && Math.abs(x-613-.033*z) < 1.21) continue;
     if (x === 598.98 && z === -423.8) continue;
@@ -767,6 +848,7 @@ export function outdoors(data) {
       groundShade(b, x, z, 5.8, 5.35);
     else b.contact(x, z, 5.8, 5.35);
   }
+  data.trees.push(...resurrectionTrees, ...westmountTrees);
   southTrees(data);
   trailEntrance(b, data);
   architecture(b, data);
@@ -805,7 +887,7 @@ export function outdoors(data) {
 export function forest(world, data, models) {
   const groups = new Map();
   const trees = data.trees;
-  for (const [x, z, species, size, angle, soil] of trees) {
+  for (const [x, z, species, size, angle, soil, spread] of trees) {
     if (x === 9.95 && z === -148.89) continue;
     const k =
       Math.floor(x / 70) +
@@ -821,7 +903,7 @@ export function forest(world, data, models) {
         x,
         x > 345 && x < 367 && z > -28 && z < 17
           ? engineeringHeight(x, z)
-          : (soil ?? collegeGrade(x, z) ?? parkGrade(x, z) ??
+          : (soil ?? lakeGrade(x, z) ?? villageGrade(x, z) ?? collegeGrade(x, z) ?? parkGrade(x, z) ??
               gradGrade(x, z) ??
               artsGrade(x, z) ??
               environmentGrade(x, z) ??
@@ -842,6 +924,7 @@ export function forest(world, data, models) {
               0),
         z,
       );
+    if (spread) m.scale(new T.Vector3(spread, 1, spread));
     groups.get(k).push(m);
     const base = m.elements[13];
     world.walls

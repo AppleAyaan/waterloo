@@ -1,5 +1,6 @@
-import { collegeGrade } from "./college-grade.js";
-import { collegeX, collegeRows } from "./college-survey.js";
+import { lionsX, lionsRows } from "./lions-survey.js";
+import { resurrectionRows, resurrectionX } from "./resurrection-survey.js";
+import { collegeGrade, collegeX, collegeRows } from "./college-grade.js";
 import { echCuts } from "./ech-frame.js";
 import { ec1Cuts } from "./ec1-frame.js";
 import { pacVerges } from "./pac-grounds.js";
@@ -28,7 +29,7 @@ import {
   tutteWest,
   transects as eastern,
 } from "./east-grade.js";
-import { universityEdge } from "./university-grade.js";
+import { surveyLimit, universityEdge } from "./university-grade.js";
 import { northRows, northX, northGrade, northSector } from "./north-grade.js";
 import { ShapeUtils, Vector2 } from "three";
 import {
@@ -331,16 +332,22 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
       ([x, z]) =>
         x > eastCut[0][0] || (x > tutteWest && z > -211.84 && z < -153.76),
     ) &&
-    points.some(([x]) => x < universityEdge[0]) &&
+    points.some(([x, z]) => x < surveyLimit(z)) &&
     points.some(([, z]) => z > eastCut[0][1]) &&
     points.some(([, z]) => z < universityEdge[1]);
   const ring = points.some(([x,z]) => northSector(x,z));
   const colleges = !ring && !across && !chemistry &&
     points.some(([x]) => x < collegeX.at(-1)) && points.some(([x]) => x > collegeX[0]) &&
     points.some(([,z]) => z < collegeRows.at(-1)[0]) && points.some(([,z]) => z > collegeRows[0][0]);
-  const contours = colleges ? collegeRows : ring ? northRows : chemistry ? scienceRows : porterRows;
-  const transects = colleges ? collegeX : ring ? northX : chemistry ? earthX : porterX;
-  const grade = colleges ? collegeGrade : across ? eastGrade : ring ? northGrade : chemistry ? scienceGrade : westGrade;
+  const resurrection = !ring && !across && !chemistry &&
+    points.some(([x]) => x < resurrectionX.at(-1) - 1e-7) && points.some(([x]) => x > resurrectionX[0]) &&
+    points.some(([,z]) => z < resurrectionRows.at(-1)[0] - 1e-7) && points.some(([,z]) => z > resurrectionRows[0][0]);
+  const lions = !ring && !across && !chemistry &&
+    points.some(([x]) => x < lionsX.at(-1) - 1e-7) && points.some(([x]) => x > lionsX[0]) &&
+    points.some(([,z]) => z < lionsRows.at(-1)[0]) && points.some(([,z]) => z > lionsRows[0][0]);
+  const contours = lions ? lionsRows : resurrection ? resurrectionRows : colleges ? collegeRows : ring ? northRows : chemistry ? scienceRows : porterRows;
+  const transects = lions ? lionsX : resurrection ? resurrectionX : colleges ? collegeX : ring ? northX : chemistry ? earthX : porterX;
+  const grade = lions || resurrection || colleges ? collegeGrade : across ? eastGrade : ring ? northGrade : chemistry ? scienceGrade : westGrade;
   const east = transects.at(-1),
     west = transects[0],
     north = contours[0][0],
@@ -349,6 +356,19 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
     maxX = Math.max(...points.map((p) => p[0]));
   const minZ = Math.min(...points.map((p) => p[1])),
     maxZ = Math.max(...points.map((p) => p[1]));
+  if (lions && resurrection && maxX > east + 1e-7) {
+    for (const part of halves(points, ([x]) => x - east))
+      if (part.length >= 3) drape(b, part, h, m);
+    return;
+  }
+  // The chapel lawn has denser, irregular survey stations. Split the
+  // two shared edges so each side follows its own ground triangles.
+  if (resurrection && colleges && (maxX > east + 1e-7 || maxZ > south + 1e-7)) {
+    const side = maxX > east + 1e-7 ? ([x]) => x - east : ([,z]) => z - south;
+    for (const part of halves(points, side))
+      if (part.length >= 3) drape(b, part, h, m);
+    return;
+  }
   // Split the long footway at the ridge / east bank join. A vertex on the
   // far bank mustn't flatten the rest of the path through the LHI lawn.
   if (across && ring && minX < east - 1e-7 && maxX > east + 1e-7) {
@@ -563,7 +583,7 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
 export function roadLine(b, a, c, y, w, h, colour) {
   if (
     Math.max(a[0], c[0]) < eastCut[0][0] ||
-    Math.min(a[0], c[0]) > universityEdge[0] ||
+    Math.min(a[0], c[0]) > surveyLimit(Math.min(a[1], c[1])) ||
     Math.min(a[1], c[1]) > universityEdge[1] ||
     Math.max(a[1], c[1]) < eastCut[0][1]
   ) {

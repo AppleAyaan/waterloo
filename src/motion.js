@@ -1,9 +1,18 @@
+import { columbiaInterior } from "./columbia-rooms.js";
+import { cifLevel } from "./cif-floor.js";
+import { uwpCourtLevel } from "./uwp-court-floor.js";
+import { optLevel } from "./opt-floor.js";
+import { brhLevel } from "./brh-floor.js";
 import { ec2Level } from "./ec2-floor.js";
 import { ec4Level } from "./ec4-floor.js";
 import { millarLevel } from "./cmh-floor.js";
 import { towerLevel } from "./uwp-floor.js";
+import { lakeLevel } from "./clv-centre.js";
+import { lakeGrade } from "./clv-grade.js";
 import { collegeLevel } from "./college-halls.js";
 import { collegeGrade } from "./college-grade.js";
+import { villageLevel } from "./village-floor.js";
+import { villageGrade } from "./village-grade.js";
 import { echLevel } from "./ech-floor.js";
 import { ec1Level } from "./ec1-floor.js";
 import { societyLevel } from "./society-floor.js";
@@ -38,10 +47,14 @@ import { dweLevel } from "./dwe-floor.js";
 import { dweGrade } from "./dwe-grade.js";
 import { tcLevel } from "./tatham-floor.js";
 import { schLevel } from "./sch-floor.js";
+import { kingGrade } from "./king-floor.js";
 import { parkLevel } from "./park-grade.js";
+import { uptownLevel } from "./uptown-floor.js";
 import { environmentGrade } from "./environment-grade.js";
 import { southGrade } from "./south-grade.js";
 import { physicsLevel } from "./physics-floor.js";
+import { streetHeight } from "./ion-uptown-city.js";
+import { platformHeight } from "./ion-uptown.js";
 import { parkHeight } from "./ion-park.js";
 import { retailLevel } from "./university-retail.js";
 import { cityExtent } from "./city-extent.js";
@@ -800,6 +813,24 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  if (x <= -1000 && z <= -400) {
+    const village = lakeLevel(x, z) ?? lakeGrade(x, z);
+    if (village !== undefined) return village;
+  }
+  if (x <= -264 && z <= -142) {
+    const ground = villageLevel(x, z, height) ?? villageGrade(x, z);
+    if (ground !== undefined) return ground;
+  }
+  if (z <= -472 && x >= 32) {
+    const school = optLevel(x, z, height);
+    if (school !== undefined) return school;
+  }
+  if (z <= -474 && x <= -6) {
+    const field = cifLevel(x, z);
+    if (field !== undefined) return field;
+    const museum = brhLevel(x, z, height);
+    if (museum !== undefined) return museum;
+  }
   const pas = pasLevel(x, z, height) ?? pasGrade(x, z, height);
   if (pas !== undefined) return pas;
   const eastCampus = ec5Level(x, z, height);
@@ -829,6 +860,8 @@ export function groundY(x, z, height = 0) {
   if (cmh !== undefined) return cmh;
   const tower = towerLevel(x, z);
   if (tower !== undefined) return tower;
+  const uwpCourt = uwpCourtLevel(x, z);
+  if (uwpCourt !== undefined) return uwpCourt;
   const ech = echLevel(x, z, height);
   if (ech !== undefined) return ech;
   const erc = ercLevel(x, z, height);
@@ -923,14 +956,25 @@ export function groundY(x, z, height = 0) {
     const platform = parkHeight(x, z);
     if (platform !== undefined) return platform;
   }
+  if (x > 826 && z > 1283) {
+    const level = platformHeight(x, z) ?? streetHeight(x, z);
+    if (level !== undefined) return level;
+  }
+  const king = kingGrade(x, z, height);
+  if (king !== undefined) return king;
+  const uptown = uptownLevel(x, z, height);
+  if (uptown !== undefined) return uptown;
   const park = parkLevel(x, z);
   if (park !== undefined) return park;
   if (
-    x > 746 &&
-    x < 854 &&
-    ((z >= 187 && z < 256) || (x > 819 && z > 4 && z < 103))
+    (x > 746 && x < 854 && z >= 187 && z < 256) ||
+    (x > 776 && x < 866 && z > -437 && z < 135)
   ) {
     const shop = retailLevel(x, z, height);
+    if (shop !== undefined) return shop;
+  }
+  if (z < -397 && x > 465 && x < 1003) {
+    const shop = columbiaInterior(x, z, true);
     if (shop !== undefined) return shop;
   }
   if (x >= 600) {

@@ -5,19 +5,42 @@ import { roomPlates } from "./room-plates.js";
 
 export function hagey(b) {
   hageyWalls(b.walls);
-  const [store] = outlets.HH;
+  const [store, hub] = outlets.HH;
   b.actions.push({
     building: "HH",
     store,
     name: "Order at " + store.name,
-    x: 47.091,
+    x: 47.095,
     y: hageyLevels[0],
-    z: 360.887,
+    z: 361.897,
+    face: Math.PI,
+  });
+  b.actions.push({
+    building: "HH",
+    store: hub,
+    name: "Order at " + hub.name,
+    x: 10.296,
+    y: hageyLevels[0],
+    z: 373.221,
     face: 0,
   });
   const plates = [
-    ...hageyDoors.filter((d) => d.room),
-    ...offices.map(([room, x, z, y, angle]) => ({ room, x, z, y, angle })),
+    ...hageyDoors
+      .filter((d) => d.room)
+      .map((d) => ({
+        ...d,
+        plateOffset: 0.095,
+        plateHeight: 2.509,
+      })),
+    ...offices.map(([room, x, z, y, angle, plateOffset]) => ({
+      room,
+      x,
+      z,
+      y,
+      angle,
+      plateOffset,
+      plateHeight: 2.442,
+    })),
   ];
   for (const y of hageyLevels) {
     for (const [u, v, group] of [
@@ -26,39 +49,52 @@ export function hagey(b) {
       [29, 392, (d) => d.x >= 15 && d.z >= 368],
     ]) {
       const level = plates.filter((d) => d.y === y && group(d));
-      if (level.length) roomPlates(b, u, y, v, level);
+      if (level.length) roomPlates(b, u, y, v, level, 0.421, 0.126);
     }
   }
-  for (const [x, y, z, w, h, angle, message] of [
-    [13.65, 4.998, 431.305, 7.451, 0.322, 0, "HUMANITIES  THEATRE"],
-    [15.891, 4.876, 352.554, 4.837, 0.335, Math.PI, "HAGEY HALL"],
-    [
-      49.008,
-      4.932,
-      325.219,
-      4.659,
-      0.291,
-      Math.PI,
-      "SCHOOL OF ACCOUNTING AND FINANCE",
-    ],
-    [19.355, 4.798, 421.572, 3.022, 0.427, Math.PI, "BOX OFFICE"],
-    [48.371, 5.187, 363.86, 4.767, 0.395, Math.PI, "LIQUID ASSETS  •  CAFÉ"],
-  ])
-    b.panel(
-      x,
-      y,
-      z,
-      w,
-      h,
-      angle,
-      (g, width, height) => {
-        g.fillStyle = "#202426";
-        g.fillRect(0, 0, width, height);
-        g.fillStyle = "#f5f4ed";
-        g.font = "bold " + height * 0.698 + "px Arial";
-        g.textAlign = "center";
-        g.fillText(message, width / 2, height * 0.746, width * 0.936);
-      },
-      512,
+}
+
+// The CPA doors have a narrow vision strip beside the meeting stile.
+// Both pressed pulls turn back into the leaf, leaving the glass clear.
+export function accountingLeaf(leaf, width, side, glass, theatre = false) {
+  const maple = theatre ? 0xd7c79e : 0xbf874a,
+    steel = 0xacaaa5;
+  const inset = width - (theatre ? 0.283 : 0.224);
+  const lower = theatre ? 0.952 : 0.232;
+  const upper = theatre ? 2.108 : 2.208;
+  const plank = (lo, hi, y0, y1, depth, finish, mat) =>
+    leaf.box(
+      (-side * (lo + hi)) / 2,
+      (y0 + y1) / 2,
+      0,
+      hi - lo,
+      y1 - y0,
+      depth,
+      finish,
+      0,
+      0,
+      0,
+      mat,
     );
+  plank(0.005, inset - 0.068, 0.016, 2.441, 0.067, maple);
+  plank(inset + 0.068, width - 0.005, 0.016, 2.441, 0.067, maple);
+  plank(inset - 0.068, inset + 0.068, 0.016, lower, 0.067, maple);
+  plank(inset - 0.068, inset + 0.068, upper, 2.441, 0.067, maple);
+  plank(inset - 0.068, inset + 0.068, lower, upper, 0.024, 0xffffff, glass);
+  for (const face of [-1, 1]) {
+    if (theatre)
+      leaf.box(
+        -side * width * 0.5,
+        0.143,
+        face * 0.037,
+        width - 0.018,
+        0.256,
+        0.009,
+        steel,
+      );
+    const post = -side * (width - 0.091);
+    leaf.box(post, 1.07, face * 0.122, 0.029, 0.423, 0.032, steel);
+    for (const y of [0.862, 1.278])
+      leaf.box(post, y, face * 0.071, 0.031, 0.029, 0.091, steel);
+  }
 }

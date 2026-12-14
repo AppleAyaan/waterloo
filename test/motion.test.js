@@ -1,3 +1,11 @@
+import { uptownLevel } from "../src/uptown-floor.js";
+import { platformHeight } from "../src/ion-uptown.js";
+import { streetHeight } from "../src/ion-uptown-city.js";
+import { levels, station } from "../src/engineering-axes.js";
+import { kingGrade } from "../src/king-floor.js";
+import { courtArrivals, uwpCourtLevel } from "../src/uwp-court-floor.js";
+import { towerLevel } from "../src/uwp-floor.js";
+import { villageGrade } from "../src/village-grade.js";
 import { groundPlan } from "../src/footprints.js";
 import { cityExtent } from "../src/city-extent.js";
 import test from "node:test";
@@ -5,7 +13,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { inWaterlooPark, parkLevel } from "../src/park-grade.js";
 import { places, scooters, arrival } from "../src/places.js";
-import { Player, Walls } from "../src/motion.js";
+import { lakeGrade } from "../src/clv-grade.js";
+import { brhLevel } from "../src/brh-floor.js";
+import { lakeLevel } from "../src/clv-centre.js";
+import { Player, Walls, groundY } from "../src/motion.js";
 import { parkLocation, parkLength } from "../src/ion-park.js";
 import { eastGrade } from "../src/east-grade.js";
 const data = JSON.parse(
@@ -250,9 +261,50 @@ test("all doors, spawns and exits are in the walkable region", () => {
       player.place(x, z, 0);
       player.bounds();
       assert.ok(Math.hypot(player.x - x, player.z - z) < 1e-6, place.id);
+      if (["WWS", "ION-WPS", "BWP"].includes(place.id)) {
+        assert.ok(Number.isFinite(platformHeight(x, z) ?? streetHeight(x, z)), place.id);
+        continue;
+      }
+      if (["WTS", "WPS", "WPL"].includes(place.id)) {
+        assert.ok(Number.isFinite(uptownLevel(x, z)), place.id);
+        continue;
+      }
+      if (["FAM", "FUW", "KPK", "OSC", "WWB", "PCR"].includes(place.id)) {
+        assert.ok(Number.isFinite(kingGrade(x, z)), place.id);
+        continue;
+      }
+      if (courtArrivals.some(({ id }) => id === place.id)) {
+        assert.ok(Number.isFinite(uwpCourtLevel(x, z)), place.id);
+        assert.equal(uwpCourtLevel(...place.walkIn), place.walkHeight, place.id);
+        continue;
+      }
+      if (place.id === "EH" || place.id === "BH") {
+        assert.ok(Number.isFinite(towerLevel(x, z)), place.id);
+        assert.equal(towerLevel(...place.walkIn), place.walkHeight, place.id);
+        continue;
+      }
+      if (place.id === "REV" || place.id === "V1") {
+        assert.ok(Number.isFinite(villageGrade(x, z)), place.id);
+        continue;
+      }
       if (place.id === "WP" || place.id === "SL") {
         assert.ok(inWaterlooPark(x, z));
         assert.ok(Number.isFinite(parkLevel(x, z)));
+        continue;
+      }
+      if (place.id === "BRH") {
+        const floor = brhLevel(x, z, place.walkHeight);
+        assert.ok(Number.isFinite(floor), place.id);
+        assert.equal(groundY(x, z, place.walkHeight), floor);
+        assert.equal(brhLevel(...place.walkIn, place.walkHeight), place.walkHeight);
+        continue;
+      }
+      if (place.id === "CLV") {
+        // The village lies west of the original campus square. The porch,
+        // its approach and the exit all sit on the same surveyed hillside.
+        assert.ok(Number.isFinite(lakeGrade(x, z)));
+        assert.equal(lakeLevel(...place.walkIn, true), place.interior);
+        assert.equal(groundY(...place.walkIn), place.walkHeight);
         continue;
       }
       if (place.id === "LWP") {
@@ -470,4 +522,19 @@ test("A jetpack climbs while held, steers over low walls, stops at tall ones and
   }
   assert.ok(!p.air && Math.abs(p.y - ground) < 0.05, `landed at ${p.y}`);
   assert.ok(fastest < 3 + 2.5 * (top - ground));
+});
+
+test("E7 landings follow the bridges, RoboHub and atrium openings", () => {
+  const p = new Player();
+  for (const [u, v, start, end] of [
+    [570, 260, 7, 1],
+    [615, 510, 2, 1],
+    [820, 621, 2, 1],
+    [520, 165, 7, 6],
+    [557, 782, 7, 2],
+    [570, 647, 7, 7],
+  ]) {
+    p.place(...station(u, v), 0, levels[start - 1]);
+    assert.equal(p.y, levels[end - 1], `station ${u}, ${v} from ${start}`);
+  }
 });
