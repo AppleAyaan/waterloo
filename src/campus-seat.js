@@ -1,3 +1,4 @@
+import { ec2SeatNear } from "./ec2-floor.js";
 import { echSeatNear } from "./ech-floor.js";
 import { ec1SeatNear } from "./ec1-floor.js";
 import { ev1SeatNear } from "./ev1-floor.js";
@@ -65,6 +66,7 @@ export function seatNear(p) {
     engineeringSeatNear(p.x, p.z, p.y) ??
     couttsSeatNear(p.x, p.z, p.y) ??
     e3SeatNear(p.x, p.z, p.y) ??
+    ec2SeatNear(p.x, p.z, p.y) ??
     echSeatNear(p.x, p.z, p.y) ??
     ercSeatNear(p.x, p.z, p.y) ??
     ec1SeatNear(p.x, p.z, p.y) ??

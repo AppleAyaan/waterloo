@@ -303,7 +303,7 @@ export function installDoors(world) {
             0,
             d.internal
               ? t.insideGlass
-              : d.name?.startsWith("Taxi stand")
+              : d.smokedGlass || d.name?.startsWith("Taxi stand")
                 ? smoked
                 : t.atrium,
           );

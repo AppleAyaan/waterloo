@@ -1,3 +1,4 @@
+import { ec2Doors } from "./ec2-floor.js";
 import { echDoors } from "./ech-floor.js";
 import { ec1Doors } from "./ec1-floor.js";
 import { arcadeDoors } from "./university-arcade-floor.js";
@@ -74,6 +75,7 @@ export const openings = [
   ...schDoors,
   ...tcDoors,
   ...gradDoors,
+  ...ec2Doors,
   ...echDoors,
   ...ercDoors,
   ...ec1Doors,
