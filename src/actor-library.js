@@ -1,4 +1,4 @@
-import { Color, Matrix4, SkinnedMesh, Sphere, Vector3 } from "three";
+import { Color, Group, Matrix4, SkinnedMesh, Sphere, Vector3 } from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import {
   actorId,
@@ -132,7 +132,8 @@ export function actorLibrary(
     delayed = new Map();
   const queue = [];
   let inFlight = 0,
-    register;
+    register,
+    prepare;
   const originals = parts(local.scene);
   const meshCache = new WeakMap();
   const hairSource = new WeakMap();
@@ -243,19 +244,12 @@ export function actorLibrary(
       lastStyle,
       wardrobe,
       high = near,
-      views = [];
-    function detail(range, style = look) {
-      high = range < (phone ? 8 : 14) + (high ? 3 : 0);
-      const custom = isCustom(style);
-      if (custom && portrait) wardrobe ??= dress(portrait);
-      const target = surfaces(style, high, custom && wardrobe);
-      if (target === current && lastStyle === style) return;
-      lastStyle = style;
-      current = target;
-      // Cache only the bindings for a live rig. Geometry and materials
-      // remain shared even when every pedestrian has a different outfit.
-      for (const mesh of views) mesh.removeFromParent();
-      views = target.map((source) => {
+      views = [],
+      spare = null;
+    // Cache only the bindings for a live rig. Geometry and materials
+    // remain shared even when every pedestrian has a different outfit.
+    function bindings(target, style, custom) {
+      return target.map((source) => {
         if (!meshCache.has(source)) meshCache.set(source, new WeakMap());
         const cache = meshCache.get(source);
         let mesh = cache.get(skeleton);
@@ -289,16 +283,43 @@ export function actorLibrary(
             hairSource.get(source),
           );
         else mesh.material = m;
-        parent.add(mesh);
         return mesh;
       });
+    }
+    function detail(range, style = look) {
+      high = range < (phone ? 8 : 14) + (high ? 3 : 0);
+      const custom = isCustom(style);
+      if (custom && portrait) wardrobe ??= dress(portrait);
+      const target = surfaces(style, high, custom && wardrobe);
+      if (target === current && lastStyle === style) return;
+      lastStyle = style;
+      current = target;
+      for (const mesh of views) mesh.removeFromParent();
+      views = bindings(target, style, custom);
+      for (const mesh of views) parent.add(mesh);
       register?.(scene);
+    }
+    // Compile the other distance level in the background. Its shaders would
+    // otherwise compile on the frame this rig first crosses the threshold.
+    function warm(style = look) {
+      if (!prepare) return;
+      const custom = isCustom(style);
+      const target = surfaces(style, !high, custom && wardrobe);
+      if (target === current || target === spare) return;
+      spare = target;
+      const group = new Group();
+      for (const mesh of bindings(target, style, custom))
+        if (!mesh.parent) group.add(mesh);
+      register?.(group);
+      prepare(group)?.catch?.(() => {});
+      group.clear();
     }
     detail(near ? 0 : 100);
     return {
       scene,
       animations: local.animations,
       detail,
+      warm,
       updateBounds,
       lime,
       phone,
@@ -320,8 +341,9 @@ export function actorLibrary(
     available(look) {
       return loaded(actorId(look)) && loaded(outfitId(look));
     },
-    bind(fn) {
+    bind(fn, compile) {
       register = fn;
+      prepare = compile;
     },
     preload() {
       for (let i = 0; i < actors.length; i++) request(2 * i + 1);

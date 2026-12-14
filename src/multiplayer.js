@@ -432,7 +432,9 @@ export function multiplayer(
         rig.pose.root.add(rig.tag);
       }
       const { pose, other, tag, actor } = rig;
-      actor.detail(range, a.data[10] ?? id % dyes);
+      const look = a.data[10] ?? id % dyes;
+      actor.detail(range, look);
+      actor.warm(look);
       p.pose = pose;
       pose.root.visible = true;
       other.indoor = p.zone !== "world";

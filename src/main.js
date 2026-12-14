@@ -1825,7 +1825,7 @@ async function init() {
   studioCast = cast;
   pose = human(scene, avatar, p, scooters, camera);
   wash = bounce(scene);
-  cast.bind(wash.register);
+  cast.bind(wash.register, precompile);
   traffic.loadBuses(loader, cast).catch((error) => {
     console.error("GRT vehicle unavailable", error);
   });
