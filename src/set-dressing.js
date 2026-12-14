@@ -15,6 +15,7 @@ import { physicsGrade } from "./physics-grade.js";
 import { driveBrush } from "./seagram-west.js";
 import { southPlanting } from "./south-trees.js";
 import { campusLotBays, fieldHouseBays, seagramBays } from "./seagram-parking.js";
+import { kingBays, kingBikes, kingShrubs } from "./king-street.js";
 import { bauerBays } from "./bauer-parking.js";
 import { courtBays, uwpBays } from "./uwp-parking.js";
 import { receivingBays, receivingCycles, southBays } from "./south-parking.js";
@@ -365,6 +366,7 @@ export function dress(world, models) {
     [136.309,138.845,-.471,.84]
   ].map(([x,z,a,w])=>[x,z,a,w,null,physicsGrade(x,z)-.114]),2.712,"x",.75);
   garden.userData.range=92;
+  bikes.push(...kingBikes());
   const racks = new Map();
   for (const pose of bikes) {
     const key = Math.round(pose[0] / 85) + "," + Math.round(pose[1] / 85);
@@ -522,7 +524,7 @@ export function dress(world, models) {
   );
   for (const lot of [
     seagramBays(), fieldHouseBays(), campusLotBays(), lesterCars(), cornerCars(), foodCourtBays(), plazaBays(),
-    courtBays(),
+    courtBays(), kingBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
@@ -533,6 +535,7 @@ export function dress(world, models) {
   driveBrush(world, models[3], placeCopies);
   placeCopies(world, models[3], marketFoliage(), 1.487);
   const hazel = clippedHazel(models[3]);
+  placeCopies(world, hazel, kingShrubs(), 1.78).userData.range = 92;
   placeCopies(world, hazel, plazaShrubs(), 1.61);
   placeCopies(world, hazel, ec5Planting(), 1.45);
 

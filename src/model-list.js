@@ -105,6 +105,7 @@ export const models = {
   ParkBoardwalk: [882, 1117],
   ParkSpans: [684, 983],
   ParkCreek: [339, 701],
+  KingSquare: [1285, 1500],
   SilverLake: [888, 961],
   E5: [379, -40],
   E6: [484, -4],

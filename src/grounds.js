@@ -27,6 +27,7 @@ import { environmentGround } from "./environment-ground.js";
 import { rockCourt } from "./rock-court.js";
 import { sitePath } from "./m4-site.js";
 import { parkArea, parkGrade, joinSouthPark } from "./park-grade.js";
+import { kingStreet } from "./king-street.js";
 import { waterlooPark } from "./waterloo-park.js";
 import { needlesGround } from "./needles-ground.js";
 import { needlesGrade, needlesCut } from "./needles-grade.js";
@@ -605,6 +606,7 @@ export function outdoors(data) {
   artsGround(b, tx, data);
   dweGround(b, tx);
   waterlooPark(b, tx, data);
+  kingStreet(b.walls, data);
   pasGround(b, data);
   modernGround(b, data);
   needlesGround(b, data);

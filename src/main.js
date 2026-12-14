@@ -32,6 +32,7 @@ import { inDetailRange, mobileGraphics, surfaceScale } from "./render-budget.js"
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
 import { city } from "./city.js";
+import { kingName } from "./king-floor.js";
 import { parkName } from "./park-grade.js";
 import { onCampus } from "./city-plan.js";
 import { shopAt } from "./plaza-floor.js";
@@ -1521,6 +1522,7 @@ function hud() {
     planLocation(p) ||
     serviceLocation(p.x, p.z) ||
     southLocation(p.x,p.z) ||
+    kingName(p.x, p.z, p.y) ||
     parkName(p.x, p.z) ||
     engineeringOutside(p.x, p.z) ||
     lotBLocation(p.x, p.z) ||
