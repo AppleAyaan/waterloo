@@ -14,6 +14,7 @@ import fs from "node:fs";
 import { inWaterlooPark, parkLevel } from "../src/park-grade.js";
 import { places, scooters, arrival } from "../src/places.js";
 import { lakeGrade } from "../src/clv-grade.js";
+import { brhLevel } from "../src/brh-floor.js";
 import { lakeLevel } from "../src/clv-centre.js";
 import { Player, Walls, groundY } from "../src/motion.js";
 import { parkLocation, parkLength } from "../src/ion-park.js";
@@ -289,6 +290,13 @@ test("all doors, spawns and exits are in the walkable region", () => {
       if (place.id === "WP" || place.id === "SL") {
         assert.ok(inWaterlooPark(x, z));
         assert.ok(Number.isFinite(parkLevel(x, z)));
+        continue;
+      }
+      if (place.id === "BRH") {
+        const floor = brhLevel(x, z, place.walkHeight);
+        assert.ok(Number.isFinite(floor), place.id);
+        assert.equal(groundY(x, z, place.walkHeight), floor);
+        assert.equal(brhLevel(...place.walkIn, place.walkHeight), place.walkHeight);
         continue;
       }
       if (place.id === "CLV") {
