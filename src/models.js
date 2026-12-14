@@ -1,5 +1,6 @@
 import { facilitiesFinish } from "./facilities-finish.js";
 import { iconMaterial } from "./icon-material.js";
+import { wcriLetters } from "./wcri-letters.js";
 import { wcriMaterial } from "./wcri-material.js";
 import { visionNames, visionGlass } from "./vision-glass.js";
 import { asset } from "./asset.js";
@@ -114,6 +115,7 @@ export async function loadModels(
           phillipFinish(o, name);
         if (code.startsWith("WCRI-"))
           o.material = wcriMaterial(name, o.material, textures);
+        if (name === "WCRI legends") o.material = wcriLetters().clone();
         if (name === "Phillip joinery") o.material = phillipJoinery().clone();
         if (name === "Phillip film") o.material = phillipFilm().clone();
         if (hasDistant) o.layers.set(2);

@@ -1,4 +1,5 @@
 import { Build, textures as t } from "./build";
+import { officeLeaf } from "./wcri-letters.js";
 import { clinicLeaf } from "./icon-vinyl.js";
 import { phillipLeaf } from "./phillip-glass.js";
 import { hingedLeaves, pane, rail, vinyl } from "./door-joinery";
@@ -81,6 +82,7 @@ function fittings(b, x, side, w) {
 }
 
 export function shopEntrance(pivot, d, glass) {
+  if (d.building === "wcri-office") return officeLeaf(pivot, d, glass);
   const frame = new Build(Infinity);
   const colour = d.finish ?? (d.building === "WF" ? 0x504943 : 0x292825);
   const head = d.head ?? 2.461;

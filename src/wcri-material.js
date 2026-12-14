@@ -42,7 +42,21 @@ export function wcriCasements(canvas) {
         g.fillStyle = field;
         g.fillRect(x, 6, d, 116);
         const length = shades[index];
-        if (patio && index === 1) {
+        if (k === 8 || (k === 9 && index === 0)) {
+          // Lounge windows have narrow vanes drawn towards either jamb.
+          const extent = k === 9 ? d : [d - 2, 0, 11][index];
+          for (let j = 0; j < extent; j += 4) {
+            const left = index === 2 ? stop - j - 4 : x + j;
+            g.fillStyle = "#6e6d65";
+            g.fillRect(left, 6, 4, 115);
+            g.fillStyle = "#a9aa9e";
+            g.fillRect(left, 6, 2.8, 114);
+            g.fillStyle = "#dedacc";
+            g.fillRect(left, 6, 0.9, 114);
+          }
+          g.fillStyle = "#8b8981";
+          g.fillRect(x, 6, d, 4);
+        } else if (patio && index === 1) {
           g.fillStyle = "#655f57";
           g.fillRect(x + 1, 6, d * 0.39, 115);
           for (const p of [0.04, 0.17, 0.29]) {

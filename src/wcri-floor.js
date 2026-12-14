@@ -5,7 +5,25 @@ import { wcriGrade } from "./wcri-grade.js";
 
 // The residences are private. Keep the exterior landings and the
 // boardwalk open to pedestrians without offering access to a unit.
-export const wcriDoors = [];
+// Only the two street-facing single doors below the office gable
+// operate. The gallery over the reception stays on its own level.
+export const officeFront = axes(724.034, -93.561, -Math.PI / 2);
+export const officeFloor = 8.764;
+export const wcriDoors = [-1, 1].map((hinge) => ({
+  ...officeFront.door(
+    "wcri-office",
+    hinge * 1.058,
+    0.041,
+    0,
+    1.038,
+    officeFloor,
+  ),
+  kind: "shop",
+  clear: 0.936,
+  single: true,
+  hinge,
+  swing: 1,
+}));
 const names = new Set([
   "WCRI - Kershaw",
   "WCRI-Carver",
@@ -164,11 +182,12 @@ export function wcriLevel(x, z) {
       if (h !== undefined) return h;
       const [u, v] = e.row.frame.local(x, z);
       const depth = (v - e.v) * e.side;
-      if (Math.abs(u - e.u) < 1.119 && depth > 5.1 && depth < 6.53)
+      if (Math.abs(u - e.u) < 1.459 && depth > 5.1 && depth < 6.53)
         return e.height;
     }
   }
   if (inside(x, z, 642.9, -105, 734.3, -82)) {
+    if (inside(x, z, 723.005, -95.773, 727.476, -91.349)) return officeFloor;
     // Ease over the two single risers on the approach to the trellis.
     if (z >= -98.193 && z <= -88.904) {
       if (x >= 643.171 && x < 643.584) {
