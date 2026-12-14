@@ -114,6 +114,7 @@ export const places = [
   ["DWE", "Douglas Wright Engineering", 192.295, 245.878, -Math.PI / 2, "DWE · Main doors"],
   ["TC", "William M. Tatham Centre", 108.649, 313.435, Math.PI / 2, "TC · Main doors"],
   ["SCH", "South Campus Hall", 183.097, 322.864, 0, "SCH · Main doors"],
+  ["MKV", "Mackenzie King Village", -555.7952, -300.9674, 1.56303, "MKV · Main east entrance"],
   ["V1", "Village 1", -446.60, -272.35, -Math.PI / 2, "V1 · West entrance"],
   ["REV", "Ron Eydt Village", ...revFrame.point(24.97, 3.78), revFrame.angle, "REV · Main entrance"],
   ["EC2", "East Campus 2", 385.6083, -275.34, 2.3501, "EC2 · Columbia entrance"],
@@ -158,6 +159,8 @@ export const places = [
 places.push(...storefronts);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
+byId.MKV.walkIn = [-558.13, -300.986];
+byId.MKV.walkHeight = -0.574;
 byId.V1.walkIn = [-443.48, -272.35];
 byId.V1.walkHeight = 0.774;
 byId.REV.walkIn = revFrame.point(24.97, 1.6);
@@ -418,6 +421,7 @@ export function arrival(place, exit = false) {
       SCH: [23.46, -0.165],
       EC2: [12.84, -0.192],
       EC4: [11.98, -0.16],
+      MKV: [9.62, -0.153],
       V1: [12.869, -0.126],
       REV: [9.85, -0.127],
       ECH: [5.71, -0.097],

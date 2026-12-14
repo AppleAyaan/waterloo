@@ -9,7 +9,8 @@ import { housePlan, v1Houses, v1Links, v1Stairs } from "./v1-house-plan.js";
 // The old campus data uses separate footprints for the houses and the
 // elevated links. The latter would fill in the open undercrofts.
 export function villageShell(code, name, [x, z]) {
-  if (code === "V1") return true;
+  if (code === "MKV" || name === "Mackenzie King Village") return true;
+  if (code === "TH" || code === "V1") return true;
   return !code && x > -565 && x < -264 && z > -389 && z < -162;
 }
 function numberPlates(b) {
