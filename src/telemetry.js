@@ -26,12 +26,13 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
     last = 0,
     previous = 0,
     programs = 0,
-    sent = 0,
     lastSent = 0,
     loaded = false;
+  const budget = { error: 12, other: cap };
   function post(event) {
-    if (sent >= cap) return;
-    sent++;
+    const kind = /error|rejection/.test(event.type) ? "error" : "other";
+    if (budget[kind] <= 0) return;
+    budget[kind]--;
     const body = JSON.stringify({
       session,
       gpu,
@@ -75,19 +76,50 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
   renderer.domElement.addEventListener("webglcontextrestored", () =>
     post({ type: "context-restored", ...context() }),
   );
-  addEventListener("error", (e) =>
+  const seen = new Map();
+  function failure(type, message, error, where = {}) {
+    const key = type + message + where.line + ":" + where.column;
+    const now = performance.now();
+    const known = seen.get(key);
+    if (known) {
+      known.count++;
+      known.last = now;
+      return;
+    }
+    seen.set(key, { count: 1, first: now, last: now, reported: 1 });
     post({
-      type: "error",
-      message: String(e.message).slice(0, 300),
-      file: String(e.filename).split("/").pop(),
+      type,
+      message: message.slice(0, 300),
+      ...where,
+      stack: String(error?.stack ?? "").slice(0, 1500),
+      uptime: round(now / 1000),
+      ...context(),
+    });
+  }
+  setInterval(() => {
+    for (const [key, entry] of seen) {
+      if (entry.count === entry.reported) continue;
+      post({
+        type: "error-repeat",
+        key: key.slice(0, 300),
+        count: entry.count - entry.reported,
+        total: entry.count,
+        span: round(entry.last - entry.first),
+        uptime: round(performance.now() / 1000),
+        ...context(),
+      });
+      entry.reported = entry.count;
+    }
+  }, 5000);
+  addEventListener("error", (e) =>
+    failure("error", String(e.message), e.error, {
+      file: String(e.filename).split("/").pop().split("?")[0],
       line: e.lineno,
+      column: e.colno,
     }),
   );
   addEventListener("unhandledrejection", (e) =>
-    post({
-      type: "rejection",
-      message: String(e.reason?.message ?? e.reason).slice(0, 300),
-    }),
+    failure("rejection", String(e.reason?.message ?? e.reason), e.reason),
   );
   return {
     pause() {
