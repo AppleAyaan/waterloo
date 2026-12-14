@@ -168,6 +168,13 @@ export function validSnapshot(s) {
   );
 }
 
+// Slot 6 carries the jetpack and crouch on foot, so check the state only.
+const onFoot = (state) =>
+  validSnapshot(state) &&
+  !(state[4] >= 3 && state[4] <= 7) &&
+  states[state[4]] !== "drive" &&
+  carOf(state) < 0;
+
 // The server supplies the sender's last accepted pose, never a second
 // position in the request. Clients also check reach against their own jamb.
 export function validDoorRequest(event, state) {
@@ -177,10 +184,8 @@ export function validDoorRequest(event, state) {
     event[0] === "open" &&
     typeof event[1] === "string" &&
     /^-?\d{1,6}\/-?\d{1,6}\/-?\d{1,5}\/\d{1,2}$/.test(event[1]) &&
-    validSnapshot(state) &&
-    state[0] === "world" &&
-    state[4] < 3 &&
-    state[6] === 0
+    onFoot(state) &&
+    state[0] === "world"
   );
 }
 
@@ -192,10 +197,7 @@ export function validGesture(event, state) {
     event.length === 2 &&
     event[0] === "gesture" &&
     [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].includes(event[1]) &&
-    validSnapshot(state) &&
-    !(state[4] >= 3 && state[4] <= 7) &&
-    states[state[4]] !== "drive" &&
-    carOf(state) < 0
+    onFoot(state)
   );
 }
 
@@ -209,10 +211,7 @@ export function validSteal(event, state) {
     Number.isInteger(event[1]) &&
     event[1] >= 0 &&
     event[1] < 1000 &&
-    validSnapshot(state) &&
-    carOf(state) < 0 &&
-    state[4] < 3 &&
-    state[6] === 0
+    onFoot(state)
   );
 }
 export function canSteal(thief, driver, car) {
