@@ -886,9 +886,11 @@ export const walks = [
         [-7.888, -54.707, balcony],
         [-5.509, -59.003, balcony],
         [-2.599, -63.827, balcony],
-        [0.378, -66.19, balcony],
-        [2.114, -65.713, balcony],
       ),
+      // Turn around the south end of the maple partition at the MC landing.
+      [-27.252, -153.517, balcony],
+      [-27.252, -151.117, balcony],
+      [-25.226, -151.117, balcony],
       [-23.561, -146.927, balcony],
       [-14.631, -146.927, 4.63],
       [22.619, -146.927, 5.946],
