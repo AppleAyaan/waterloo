@@ -16,6 +16,7 @@ import { driveBrush } from "./seagram-west.js";
 import { southPlanting } from "./south-trees.js";
 import { campusLotBays, fieldHouseBays, seagramBays } from "./seagram-parking.js";
 import { bauerBays } from "./bauer-parking.js";
+import { towerShrubs } from "./uwp-planting.js";
 import { courtBays, uwpBays } from "./uwp-parking.js";
 import { receivingBays, receivingCycles, southBays } from "./south-parking.js";
 import { northBays } from "./north-bays.js";
@@ -535,6 +536,7 @@ export function dress(world, models) {
   const hazel = clippedHazel(models[3]);
   placeCopies(world, hazel, plazaShrubs(), 1.61);
   placeCopies(world, hazel, ec5Planting(), 1.45);
+  towerShrubs(world, hazel, placeCopies);
 
   // Low clipped hedge against the stones. Its roots follow the slope
   // under the bike terrace, so the two ends sit at different heights.

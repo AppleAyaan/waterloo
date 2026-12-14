@@ -14,6 +14,34 @@ export function towerApproaches(b, p) {
       y,
     );
 
+  // Low mulch pockets run up to the raised walk.
+  for (const bed of [
+    [
+      [1.42, -15.85],
+      [8.155, -15.87],
+      [8.136, -16.652],
+      [7.327, -17.014],
+      [5.26, -17.522],
+      [3.841, -17.581],
+      [2.129, -18.156],
+      [1.42, -18.117],
+    ],
+    [
+      [-8.318, -15.849],
+      [-1.607, -15.848],
+      [-1.607, -18.122],
+      [-2.362, -18.095],
+      [-3.842, -17.334],
+      [-6.684, -17.026],
+      [-8.317, -16.833],
+    ],
+  ])
+    p.slab(
+      bed.map(([u, v]) => point(u, v)),
+      t.humus,
+      0.017,
+    );
+
   // Match the feet of the three concrete ramps. The Beck asphalt walk
   // ends at the edge of the parking aisle beside the curved tree island.
   // prettier-ignore
