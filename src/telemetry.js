@@ -27,6 +27,7 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
     previous = 0,
     programs = 0,
     lastSent = 0,
+    away = false,
     loaded = false;
   const budget = { error: 12, other: cap };
   function post(event) {
@@ -76,6 +77,10 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
   renderer.domElement.addEventListener("webglcontextrestored", () =>
     post({ type: "context-restored", ...context() }),
   );
+  const leave = () => (away = true);
+  addEventListener("blur", leave);
+  addEventListener("pagehide", leave);
+  document.addEventListener("visibilitychange", leave);
   const seen = new Map();
   function failure(type, message, error, where = {}) {
     const key = type + message + where.line + ":" + where.column;
@@ -131,6 +136,11 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
         loaded = true;
         post({ type: "start", ...context() });
       }
+      if (away) {
+        away = false;
+        last = 0;
+        previous = 0;
+      }
       const gap = last ? now - last : 0;
       last = now;
       start = performance.now();
@@ -170,6 +180,7 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
         triangles: render.triangles,
         heap: round((performance.memory?.usedJSHeapSize ?? 0) / 1e6),
         uptime: round(performance.now() / 1000),
+        focused: document.hasFocus(),
         ...context(),
       };
       const since = start - gap;

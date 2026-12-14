@@ -1934,6 +1934,21 @@ async function init() {
   studentHall(p);
   athletics.update(p);
   doors.flush(p);
+  walkers = crowd(
+    world.group,
+    cast,
+    p,
+    mobileGraphics,
+    world.walls,
+    hitByPedestrian,
+    {
+      paths: data.paths,
+      buildings: data.buildings,
+      trips: world.track.trips,
+      clock: () => network.clock() ?? Date.now() / 1000,
+      openDoor: (n) => !interior && doors.use(n),
+    },
+  );
   refreshVisibility();
   world.sight(mobileGraphics, focus);
   await train;
@@ -1953,21 +1968,6 @@ async function init() {
     (name, look) => {
       choose(name, look);
       remember(true);
-      walkers = crowd(
-        world.group,
-        cast,
-        p,
-        mobileGraphics,
-        world.walls,
-        hitByPedestrian,
-        {
-          paths: data.paths,
-          buildings: data.buildings,
-          trips: world.track.trips,
-          clock: () => network.clock() ?? Date.now() / 1000,
-          openDoor: (n) => !interior && doors.use(n),
-        },
-      );
       choosing = null;
       network.join(name);
       help("walk");
