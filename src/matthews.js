@@ -104,8 +104,12 @@ function landingWalls(b, q, i) {
   }
   // Fire compartment doors are separate from the narrow stair lights.
   if (!i) {
-    office(b, 28.43, y, 25.374, N, "", 1.211, 0x826042);
-    office(b, 54.773, y, -1.633, W, "", 1.016, 0x826042);
+    // The stair shells provide the exterior skin. Return the two
+    // liners into their recesses on the landing side.
+    q.z(25.328, 27.533, 29.194, matching, 0.128);
+    q.x(54.631, -2.346, 1.244, matching, 0.138);
+    office(b, 28.43, y, 25.248, N, "", 1.211, 0x826042);
+    office(b, 54.556, y, -1.633, W, "", 1.016, 0x826042);
   }
 }
 function diagonal(q) {
@@ -120,15 +124,19 @@ function curvedCore(b, y) {
     R = 1.626;
   const at = (a) => [U + R * Math.sin(a), V + R * Math.cos(a)];
   const layer = b.walls.between(y - 0.096, y + 3.48);
-  for (let j = 0; j < 21; j++) {
-    const a = at((2 * PI * j) / 21),
-      c = at((2 * PI * (j + 1)) / 21);
+  // Break the circular core at the jambs and close it with a chord.
+  const face = W + turn;
+  const stop = Math.asin(0.842 / R);
+  const arc = (j) => at(face + stop + (2 * (PI - stop) * j) / 18);
+  for (let j = 0; j < 18; j++) {
+    const a = arc(j), c = arc(j + 1);
     b.line(a, c, y + 1.763, 0.087, 3.539, 0x997258);
     b.line(a, c, y + 0.079, 0.115, 0.156, bronze);
     layer.add(a, c, 0.064);
   }
-  const [p, q] = at(W + turn);
-  liftDoor(b, p - 0.114, y, q + 0.114, W + turn);
+  const a = arc(0), c = arc(18);
+  partitions(b, [], y, y + 3.532).line(a, c, 0x997258);
+  liftDoor(b, (a[0]+c[0])/2, y, (a[1]+c[1])/2, face);
 }
 function west(b, q, i) {
   const y = hallmanLevels[i],
@@ -150,7 +158,8 @@ function west(b, q, i) {
     u.x(24.609, -4.079, -1.277);
     for (const x of [2.901, 13.121, 23.511]) u.x(x, -4.028, 5.933);
     u.x(-9.479, -4.037, -0.796);
-    u.z(-6.832, 18.967, 31.49);
+    // One return across both grids keeps the 1401 reveals clear.
+    u.z(-6.832, 13.429, 31.49);
     // Both flanks of passage 1432 turn with the fire stair.
     q.x(2.016, -15.431, -8.144);
     q.line([2.016, -8.144], inM(-5.372, -7.087));
@@ -160,7 +169,7 @@ function west(b, q, i) {
     u.z(-6.991, -14.096, -9.539);
     u.z(-5.519, -13.105, -8.578);
     u.x(-9.531, -6.99, -5.514);
-    notice(-8.962, -5.419, S, "1633A");
+    notice(-9.165, -5.419, S, "1633A");
     sign(b, ...card(-9.377, y + 2.801, -6.311), E - turn, "Stair J", 0.94);
     q.line([2.058, -7.887], [2.058, -6.783]);
     q.line([2.058, -6.783], [7.82, -1.213]);
@@ -174,7 +183,6 @@ function west(b, q, i) {
     q.x(20.798, -8.78, -1.222);
     q.z(1.291, 14.38, 27.411);
     q.x(14.38, 1.286, 4.634);
-    q.line([14.38, 4.609], [26.988, 17.356]);
     q.x(27.405, -9.105, -1.197);
     q.x(27.405, 1.297, 17.265);
     for (const [x, v, a, name] of [

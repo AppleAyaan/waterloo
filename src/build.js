@@ -320,6 +320,7 @@ void main() {`,
 export class Build {
   group = new T.Group();
   walls = new Walls();
+  beforeFinish = [];
   instances = new Map();
   faces = new Map();
   constructor(size = 120) {
@@ -515,6 +516,8 @@ export class Build {
     });
   }
   finish() {
+    for (const draw of this.beforeFinish) draw();
+    this.beforeFinish.length = 0;
     for (const { g, m, list } of this.instances.values()) {
       const mesh = new T.InstancedMesh(g, m, list.length);
       mesh.userData.fixedLayout = true;

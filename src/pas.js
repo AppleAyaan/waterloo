@@ -370,7 +370,8 @@ function officeFloors(b, w, y) {
   line([-92.988, 456.224], [-85.911, 463.301]);
   line([-86.24, 469.231], [-78.26, 477.211]);
   for (let j = 0; j < 13; j++) {
-    const u = -79.925 + j * 2.904;
+    // The fourth bay ends beside the open cross-corridor.
+    const u = j === 4 ? -69.817 : -79.925 + j * 2.904;
     office(b, u, y, 424.023, N, String(n * 1000 + 206 + j));
     office(b, u, y, 433.996, S, String(n * 1000 + 287 - j));
   }
