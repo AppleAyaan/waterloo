@@ -1,3 +1,5 @@
+import { atriumLevel, atriumSteps, atriumRamp } from "./student-foyer-floor.js";
+import { studioDoors, studioName } from "./student-studio-floor.js";
 import {
   loungeLevel,
   northLevel,
@@ -114,6 +116,7 @@ export const eventFronts = [
 ];
 export const studentDoors = [
   pacDoor,
+  ...studioDoors(mainLevel),
   // The paired study rooms share a folding divider. Their doors are
   // recessed between the side entrances to 2133 and 2136.
   {
@@ -602,7 +605,7 @@ export function studentLevel(x, z, y) {
   if (y < -1.73 && onPlan(u, v, westApproach)) return flex;
   if (!onPlan(u, v, groundPlate)) return;
   if (y < -1.73) return flex;
-  if (y < 2.274) return mainLevel;
+  if (y < 2.274) return atriumLevel(x, z);
   if (y > 6.96) return lounge;
   if (z <= -158.328 && x >= -26.005) {
     if (x > -21.574 && z >= -174.086) return wingRamp.surface(-z - 158.328);
@@ -641,8 +644,14 @@ export function studentLocation(x, z, y) {
     return "SLC 2 · Study rooms";
   if (y > 3.26 && u < -12.365 && v > -50.39 && v < -44.84)
     return "SLC 2139 · Clubs Community Centre";
-  if (y > 3.26) return z < -163 ? "SLC · Black & Gold" : "SLC · Second floor";
-  if (z < -158) return "SLC · PAC expansion";
+  if (y > 3.26) {
+    if (z < -180.23) return "SLC 2 · PAC gallery";
+    if (z < -161.49 && x < -28.687 + (z + 161.592) * 0.117)
+      return "SLC 2144 · Black & Gold";
+    if (z < -174.1) return "SLC 2147 · Lounge";
+    return "SLC · Second floor";
+  }
+  if (z < -158) return studioName(x, z) || "SLC · PAC expansion";
   if (v < -30) return "SLC · Brubakers";
   if (u > 15.12 && v < 6.992 && v > -24) return "SLC · The Bomber";
   if (v < -14.59 && Math.abs(u) < 10.562 && v > -24.92)
@@ -719,7 +728,7 @@ export function perimeter(w) {
     const mapped = { ...f, at: (u, v) => union.point(...f.at(u, v)) };
     stairEdges(w, mapped);
   }
-  for (const f of [wingSteps, wingRamp, ...northFlights]) stairEdges(w, f);
+  for (const f of [atriumSteps, atriumRamp, wingSteps, wingRamp, ...northFlights]) stairEdges(w, f);
   const land = floorWalls(w.between(-4, 1.72), union);
   land.add([-19.95, 19.294], [-39.015, 19.294]);
   land.add([-37.654, 25.688], [-19.94, 25.688]);

@@ -39,7 +39,9 @@ test("Map arrival reaches the SLC atrium and Jugo Juice is next to the PAC stair
     [
       [x, z],
       at(53.024, -51.24),
-      at(48.236, -43.12),
+      // Pass the south end of 1208 before turning into the atrium.
+      [-23.38, -201.486],
+      [-30.83, -201.486],
       at(49.101, -39),
       [desk.x, desk.z, desk.y],
       at(51.234, -34.604),at(53.491,-33.061),

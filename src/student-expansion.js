@@ -1,5 +1,21 @@
+import { maple } from "./door-panels";
+import { blackGold } from "./student-black-gold";
+import {
+  atriumSteps,
+  atriumRamp,
+  atriumLevel,
+  aprons,
+  cheeks,
+} from "./student-foyer-floor.js";
+import { kitchen } from "./student-kitchen";
 import { northStudyRooms } from "./student-north-study";
-import { eastTerrace, servicePassage, nestCounter } from "./student-terrace";
+import {
+  centralHandrail,
+  serviceFront,
+  eastTerrace,
+  servicePassage,
+  nestCounter,
+} from "./student-terrace";
 import { nestLevel, studyLevel } from "./student-north-floor";
 import { northStudy } from "./student-commons";
 import { secondGallery } from "./student-study.js";
@@ -20,7 +36,7 @@ import {
 } from "./student-floor";
 import { balconyCut } from "./pac-atrium";
 import { courtPoint } from "./pac.js";
-import { climbing } from "./student-climbing";
+import { studios, expansionTile } from "./student-studio";
 import { solidRamp } from "./student-market";
 import {
   frame,
@@ -38,7 +54,7 @@ const steel = 0xacaaa6;
 function chairShell() {
   const positions = [],
     indices = [],
-    n = 18;
+    n = 14;
   for (let i = 0; i < n; i++) {
     const angle = (2 * PI * i) / n;
     const s = Math.sin(angle),
@@ -85,9 +101,9 @@ const footPad = new T.LatheGeometry(
     [0.339, 0.074],
     [0, 0.075],
   ].map(([x, y]) => new T.Vector2(x, y)),
-  16,
+  12,
 );
-const oval = new T.SphereGeometry(0.5, 16, 8);
+const oval = new T.SphereGeometry(0.5, 12, 7);
 // Moulded bucket chairs on short angled legs. A shallow pad follows the
 // rake of the shell. The lower cushion and matching footrest sit horizontal.
 function pod(b, x, z, angle, color, stool = false) {
@@ -233,8 +249,10 @@ function nest(n) {
   for (const [x, z] of [
     [-20.179, -142.562],
     [-18.779, -150.666],
-  ])
+  ]) {
+    n.pole(x, 1.433, z, 0.488, 2.885, 0xc3bfb6);
     n.walls.add([x, z], [x, z], 0.244);
+  }
   for (const x of [-25.377, -24.048, -22.724, -21.393])
     pod(n, x, -143.984, -0.059, 0xb9bcb2, 0xbd2d25);
   for (const z of [-145.371, -146.774, -148.177, -149.58])
@@ -349,33 +367,146 @@ const northFloor = [
   [-21.232, -160.194],
   [-21.232, -174.086],
   [-19.664, -174.086],
-  [-21.419, -193.738],
-  [-23.181, -203.592],
-  [-33.461, -213.48],
+  ...balconyCut,
+  [-33.416, -203.036],
+  [-34.914, -215.669],
+  [-37.442, -215.404],
+  [-41.968, -209.779],
   [-46.738, -204.044],
-  [-55.33, -194.717],
+  // Clear the PAC 3814 elevator and upper landing.
+  courtPoint(38.068, -23.52),
+  courtPoint(43.293, -23.52),
+  courtPoint(43.293, -20.257),
   [-41.166, -181.188],
   [-40.194, -160.217],
 ];
+// The outer wall folds around the stores behind 2144 and Stair A.
+// Beyond it the five short fronts line 2825, opposite the study tables.
+function westGallery(hall) {
+  const wall = (a, d) => partition(hall, a, d, 3.501);
+  const door = (a, d, u, number, label = "") =>
+    serviceFront(hall, a, d, u, number, label, 3.501);
+  wall([-30.781, -179.636], [-30.791, -181.914]);
+  wall([-30.791, -181.914], [-33.917, -181.504]);
+  door([-33.917, -181.504], [-36.111, -183.701], 1.494, "2144B");
+  door([-36.111, -183.701], [-38.753, -185.031], 0.968, "2828");
+  wall([-38.753, -185.031], [-40.58, -186.975]);
+  door([-40.58, -186.975], [-43.791, -190.004], 0.914, "2832", "Stair A");
+  wall([-43.791, -190.004], [-45.431, -191.531]);
+  door([-45.431, -191.531], [-46.873, -192.893], 1.263, "2906");
+  wall([-46.873, -192.893], [-45.991, -194.145]);
+  const lane = [
+    [-45.991, -194.145],
+    [-43.584, -196.712],
+    [-41.192, -199.274],
+    [-38.729, -201.941],
+    [-36.486, -204.333],
+  ];
+  for (let i = 1; i < lane.length; i++)
+    door(lane[i - 1], lane[i], 0.804, ["2146", "2148", "2152", "2154"][i - 1]);
+  door(lane.at(-1), [-33.569, -204.602], 1.178, "2156");
+}
+
+// Tables on 02 sit perpendicular to the long run in the plan. The
+// first group is drawn back from the corner column at the end of 2144.
+function gallery(hall) {
+  westGallery(hall);
+  const run = (i, d, inset) => {
+    const [x, z] = balconyCut[i],
+      [u, v] = balconyCut[i + 1];
+    const a = Math.atan2(z - v, u - x);
+    const [X, Z] = axes(x, z, a).point(d, -inset);
+    return [X, Z, a];
+  };
+  for (const d of [1.672, 5.11, 8.396]) {
+    const [x, z, a] = run(2, d, 1.597);
+    desk(hall, x, z, 2.402, a + side, 3, 0xe4ddd1);
+    hall.box(x, 0.783, z, 0.122, 0.022, 0.137, frame, a);
+  }
+  // The enclosed side of the old gallery terminates at the paired
+  // accessible lift and service lobby. Its doors belong to PAC.
+  const reveal = [
+    courtPoint(38.068, -23.52),
+    courtPoint(43.293, -23.52),
+    courtPoint(43.293, -20.257),
+  ];
+  for (let i = 1; i < reveal.length; i++)
+    partition(hall, reveal[i - 1], reveal[i], 3.953, 0xe1dfd7);
+  // Maintain the open line of sight to 1208, including the short
+  // return alongside the clerestory.
+  partition(hall, [-33.416, -203.036], [-34.914, -215.669], 3.888, 0xe0c8a6);
+  partition(hall, [-34.914, -215.669], [-37.442, -215.404], 3.888);
+  partition(hall, [-37.442, -215.404], [-41.968, -209.779], 3.888);
+  partition(hall, [-41.968, -209.779], [-46.738, -204.044], 3.888);
+  for (const z of [-186.781, -190.119, -193.457, -196.795, -200.133]) {
+    const x = z > -190 ? -26.835 : -26.382;
+    taskLight(hall, x, 3.409, z, z > -190 ? 10.961 : 9.471);
+  }
+  for (const [x, z, w] of [
+    [-36.621, -184.182, 5.914],
+    [-39.994, -187.87, 7.19],
+    [-43.785, -191.573, 8.086],
+    [-45.808, -195.452, 10.291],
+    [-43.408, -198.996, 10.864],
+    [-40.441, -202.183, 8.431],
+    [-38.62, -205.853, 6.202],
+    [-37.604, -209.236, 4.177],
+    [-36.437, -212.618, 2.071],
+  ])
+    taskLight(hall, x, 3.409, z, w);
+}
+
+// The inset cabinet is flush against the existing maple return at MC.
+// Mount the egress marker on the soffit, clear of the first stair nose.
+function landing(b, high) {
+  for (let i = 0; i < 5; i++) {
+    b.box(
+      -26.538,
+      6.224,
+      -152.74 - i * 1.073,
+      0.152,
+      3.614,
+      1.062,
+      0xe8cba7,
+      0,
+      0,
+      0,
+      maple(),
+    );
+  }
+
+  high.add([-26.54, -152.211], [-26.54, -157.574], 0.079);
+  b.box(-26.377, 5.819, -155.839, 0.211, 0.976, 1.045, 0xc7c6c1);
+  b.box(-26.25, 5.821, -155.839, 0.045, 0.857, 0.893, 0xedece3);
+  b.box(-26.213, 5.834, -155.663, 0.037, 0.698, 0.435, 0x62686b);
+  b.box(-26.187, 5.819, -155.664, 0.029, 0.568, 0.177, 0xc5433b);
+  b.box(-26.166, 6.127, -155.639, 0.049, 0.083, 0.213, 0x333539);
+  b.box(-26.19, 5.957, -156.114, 0.039, 0.211, 0.044, 0x6b6d6e);
+  b.box(-23.818, 7.826, -155.172, 0.56, 0.293, 0.079, 0xcacac2);
+  b.sign(-23.818, 7.823, -155.12, 0.488, 0.232, 0, "←  EXIT", "#17806a");
+}
+
 function wing(b, walls) {
   const y = upperNorth;
-  b.floor(northFloor, y, t.broadloom, [balconyCut]);
-  b.floor(northFloor, y - 0.294, t.path, [balconyCut], true);
+  b.floor(northFloor, y, t.broadloom);
+  b.floor(northFloor, y - 0.294, expansionTile, [], true);
   staircase(b, wingSteps);
   solidRamp(b, wingRamp, t.broadloom);
   const high = walls.between(3.844, 6.994);
-  rim(high, balconyCut, []);
+  landing(b, high);
+  centralHandrail(b, wingSteps, high);
+
   rim(high, northFloor, [
     { x: -23.873, z: -160.194, width: 3.677, angle: 0 },
     { x: -20.448, z: -174.086, width: 1.568, angle: 0 },
   ]);
   // A short strip covers the narrow reveal between the flights.
   b.box(-21.628, 4.988, -159.325, 0.819, 1.067, 1.92, 0x82796f);
-  b.box(-21.631, 6.879, -159.245, 0.789, 2.698, 0.519, 0x262626);
+  b.box(-21.631, 6.327, -159.245, 0.829, 3.806, 0.559, 0x262626);
   b.panel(
     -21.632,
     7.101,
-    -158.976,
+    -158.947,
     0.711,
     1.876,
     0,
@@ -404,7 +535,27 @@ function wing(b, walls) {
   // under the stepped third floor and overlap only the wall reveal.
   b.box(-22.658, 8.062, -150.121, 8.566, 0.129, 16.887, chalk);
   b.box(-22.713, 8.487, -158.526, 8.434, 0.995, 0.161, chalk);
-  b.box(-22.756, 9.052, -176.773, 7.256, 0.143, 36.413, chalk);
+  b.floor(
+    [
+      [-28.462, -158.567],
+      [-18.324, -158.567],
+      [-19.929, -184.68],
+      [-21.84, -203.038],
+      [-33.311, -203.036],
+      [-34.874, -215.638],
+      [-39.381, -215.181],
+      [-46.771, -203.97],
+      [-55.421, -194.572],
+      [-41.17, -181.118],
+      [-40.419, -178.594],
+      [-30.827, -179.709],
+      [-28.687, -161.592],
+    ],
+    8.981,
+    expansionTile,
+    [],
+    true,
+  );
   for (const z of [-147.642, -152.877, -157.131]) {
     taskLight(b, -22.641, 7.967, z, 6.883);
   }
@@ -419,60 +570,8 @@ function wing(b, walls) {
   }
   const hall = new Build(Infinity);
   hall.walls = high;
-  partition(hall, [-26.062, -159.826], [-39.932, -159.826], 5.529, chalk);
-  high.add([-26.011, -158.387], [-26.011, -166.308], 0.1);
-  hall.box(-26.011, 2.615, -162.348, 0.156, 0.621, 7.922, 0xe4cdad);
-  hall.box(-26.011, 1.411, -159.68, 0.193, 2.811, 2.961, 0xe4cdad);
-  high.add([-26.011, -169.358], [-26.011, -181.09], 0.1);
-  hall.box(-26.011, 2.615, -175.224, 0.156, 0.621, 11.732, 0xe4cdad);
-  hall.box(-26.011, 1.46, -180.679, 0.201, 2.919, 0.822, 0xe4cdad);
-  hall.sign(
-    -25.891,
-    2.157,
-    -166.087,
-    1.979,
-    0.36,
-    side,
-    "BLACK & GOLD    2144",
-  );
-  hall.box(-26.034, 3.175, -167.858, 0.182, 0.946, 20.89, chalk);
-  hall.box(-26.02, -0.508, -162.339, 0.179, 1.028, 8.012, 0xe0c6a8);
-  // Preserve a long sightline through the glass folding wall. The interior
-  // room is deliberately left in the open event configuration.
-  for (const z of [
-    -161.781, -163.046, -164.311, -165.576, -170.106, -171.371, -172.636,
-    -173.901, -175.166, -176.431, -177.696, -178.961, -180.226,
-  ]) {
-    hall.box(
-      -26.049,
-      1.126,
-      z,
-      0.049,
-      2.412,
-      1.232,
-      0xc8d7d4,
-      0,
-      0,
-      0,
-      t.insideGlass,
-    );
-    hall.box(-26.044, 1.287, z + 0.619, 0.121, 2.592, 0.043, steel);
-    if (z < -169 || z > -166.18)
-      hall.panel(-25.991, 1.453, z, 1.182, 1.231, side, flockFilm, 192);
-  }
-  for (const z of [
-    -162.312, -165.158, -168.004, -170.85, -173.696, -176.542, -179.388,
-  ]) {
-    taskLight(hall, -33.07, 3.439, z, 12.718);
-  }
-  hall.box(-33.071, 3.561, -170.536, 13.817, 0.138, 20.994, chalk);
-  hall.box(-33.141, 1.678, -180.894, 5.552, 2.791, 0.151, frame);
-  hall.box(-33.141, 1.658, -180.81, 5.363, 2.595, 0.031, white);
-  for (const v of [-182.925, -186.048, -189.171]) desk(hall, -24.22, v, 2.318);
-  for (const v of [-26.32, -30.56, -34.78, -39.124]) {
-    const [x, z] = courtPoint(40.96, v);
-    desk(hall, x, z, 2.826, -0.754 + side);
-  }
+  blackGold(hall);
+  gallery(hall);
   const lights = hall.finish();
   lights.position.y = y;
   b.group.add(lights);
@@ -482,13 +581,77 @@ function wing(b, walls) {
   b.box(-26.026, 5.042, -158.979, 0.175, 1.22, 1.725, 0xd3cbbc);
   high.add([-26.016, -158.361], [-26.016, -160.21]);
 }
+// A centre handrail and separate window-side slope mark the approach
+// to the atrium. The low kick walls keep both sides of the run solid.
+function courtApproach(b) {
+  solidRamp(b, atriumRamp, t.slateTile);
+  // Leave space for the long glass guard alongside the right cheek.
+  // Both sets of posts otherwise share a line on the upper landing.
+  staircase(b, { ...atriumSteps, width: atriumSteps.width - 0.146 }, 0.073);
+  centralHandrail(b, atriumSteps);
+  for (const [l, r, a, d, reverse] of aprons) {
+    const pts = [
+      [l, a],
+      [r, a],
+      [r, d],
+      [l, d],
+    ];
+    b.face(
+      pts.map(([x, z]) => [x, atriumLevel(x, z), z]),
+      t.slateTile,
+      pts,
+      reverse ? [0, 1, 3, 1, 2, 3] : [0, 1, 2, 0, 2, 3],
+    );
+  }
+  for (const side of [-1, 1]) {
+    const a = atriumRamp.at(0, (side * atriumRamp.width) / 2);
+    const d = atriumRamp.at(atriumRamp.run, (side * atriumRamp.width) / 2);
+    b.face(
+      [
+        [a[0], 0.044, a[1]],
+        [d[0], 0.044, d[1]],
+        [d[0], 0.484, d[1]],
+        [a[0], 0.052, a[1]],
+      ],
+      t.path,
+      [
+        [0, 0],
+        [12, 0],
+        [12, 0.44],
+        [0, 0.01],
+      ],
+      side > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2],
+    );
+  }
+  for (const [low, high, z] of cheeks) {
+    const width = Math.abs(high - low);
+    const floor = atriumSteps.low;
+    const landing = atriumSteps.high;
+    b.face(
+      [
+        [low, floor, z],
+        [high, floor, z],
+        [high, landing, z],
+      ],
+      t.path,
+      [
+        [0, 0],
+        [width, 0],
+        [width, landing - floor],
+      ],
+      high > low ? [0, 1, 2] : [0, 2, 1],
+    );
+    b.walls.add([low, z], [high, z], 0.057, false);
+  }
+}
+
 function reading(b) {
   // Bar along the eastern glazing. The chairs face the campus path.
   for (const [z, count] of [
     [-153.421, 5],
     [-166.879, 7],
     [-182.917, 6],
-    [-199.418, 5],
+    [-195.984, 5],
   ]) {
     const x =
       z > -175 ? -19.732 - (-z - 153) * 0.017 : -20.252 - (-z - 175) * 0.096;
@@ -515,31 +678,35 @@ function reading(b) {
 }
 export function expansion(b, world) {
   wing(b, world.walls);
+  courtApproach(b);
+  kitchen(b, world);
   reading(b);
-  climbing(b);
+  studios(b);
+  for (const [x, z, y, place] of [
+    [-23.529, -146.993, nestLevel, "in the Nest"],
+    [-26.868, -178.375, upperNorth, "by Black & Gold"],
+    [-40.513, -197.438, upperNorth, "above the PAC atrium"],
+  ])
+    world.actions.push({
+      building: "SLC",
+      x,
+      z,
+      y,
+      reach: 1.673,
+      name: "Study " + place,
+    });
   for (const [x, z] of [
     [-26.288, -154.18],
-    [-26.288, -160.595],
-    [-26.288, -167.01],
-    [-26.288, -173.425],
+    [-28.1, -162.456],
     [-26.288, -180.01],
-    [-26.288, -186.425],
-    [-32.92, -167.01],
-    [-32.92, -160.594],
-    [-32.92, -173.425],
-    [-35.403, -186.425],
   ]) {
     const high = z === -154.18 ? 8.017 : 5.261;
     b.pole(x, (high + 0.039) / 2, z, 0.571, high - 0.039, 0xdad5cb);
     world.walls.between(0.039, high).add([x, z], [x, z], 0.284);
   }
-  for (const z of [
-    -163.456, -168.637, -173.818, -178.999, -184.18, -189.361, -194.542,
-    -199.723,
-  ]) {
-    if (z > -174.12) taskLight(b, -23.819, 5.128, z, 4.778);
-    else taskLight(b, -23.601, 5.128, z, 6.734);
-    if (z > -186.892) taskLight(b, -33.019, 5.128, z, 10.612);
+  for (const z of [-163.456, -168.637, -173.818, -178.999, -183.451]) {
+    taskLight(b, -23.519, 5.203, z, 5.27);
+    if (z < -173.5) taskLight(b, -33.019, 5.203, z, 10.612);
   }
   for (const z of [-143.69, -148.441, -153.192, -157.943])
     taskLight(b, -23.097, 4.064, z, 7.738);
@@ -547,53 +714,4 @@ export function expansion(b, world) {
   b.walls.rect(-23.837, -155.496, 0.707, 0.321);
   b.sign(-23.839, 2.221, -155.317, 0.641, 0.298, 0, "PAC   ↑");
   for (const z of [-151.017, -155.928]) desk(b, -30.781, z, 2.541);
-  for (const z of [-188.067, -193.588, -199.109]) {
-    b.box(-27.62, 2.581, z, 1.014, 4.998, 1.478, 0xc59250);
-    b.walls.rect(-27.62, z, 1.014, 1.478);
-  }
-  partition(b, courtPoint(41.761, -39.19), [-34.21, -211.391], 5.185, 0xeeeae3);
-  partition(b, [-31.303, -211.656], [-22.517, -211.656], 5.29, 0xdbb38e);
-  b.box(-32.764, 4.107, -211.451, 3.412, 2.329, 0.271, chalk);
-  b.sign(-32.748, 3.073, -211.194, 2.281, 0.302, 0, "CLIMBING WALL");
-}
-// Frosted film on the Black & Gold Room's folding glass wall. The
-// illustrated geese are original motifs, drawn in alternating profiles.
-function flockFilm(g, w, h) {
-  g.fillStyle = "rgba(223,224,218,.62)";
-  g.fillRect(0, 0, w, h);
-  for (let r = 0; r < 4; r++)
-    for (let j = 0; j < 4; j++) {
-      const i = j + 4 * r;
-      g.save();
-      g.translate(((j + 0.5) * w) / 4, ((r + 0.51) * h) / 4);
-      g.rotate(
-        [0.32, -0.341, 0.04, -0.256, 0.126, -0.212, 0.153, -0.035][i % 8],
-      );
-      g.scale((j + r) % 2 ? -1 : 1, 1);
-      g.fillStyle = ["#4c5150", "#544d4a", "#453933", "#655748", "#343735"][
-        i % 5
-      ];
-      g.beginPath();
-      g.moveTo(-15, 14);
-      g.bezierCurveTo(-10, 1, -19, -13, -5, -16);
-      g.bezierCurveTo(3, -18, 8, -12, 10, -7);
-      g.lineTo(19, -2);
-      g.lineTo(11, 0);
-      g.bezierCurveTo(5, 2, -4, -4, -3, 5);
-      g.lineTo(1, 15);
-      g.fill();
-      g.fillStyle = "#eee6ce";
-      g.beginPath();
-      g.ellipse(-4, -5, 5, 3, 0.422, 0, 2 * PI);
-      g.fill();
-      g.beginPath();
-      g.arc(2, -10, 1.62, 0, 2 * PI);
-      g.fill();
-      if (i === 3 || i === 8 || i === 13) {
-        g.fillStyle = i === 8 ? "#bf7a6b" : "#8c9baa";
-        g.fillRect(-14, -15, 23, 3);
-        g.fillRect(-10, -19, 15, 5);
-      }
-      g.restore();
-    }
 }

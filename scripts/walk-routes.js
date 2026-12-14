@@ -894,8 +894,12 @@ export const walks = [
     [
       [-15.846, -147.073, 4.588],
       [-24.01, -147.073, balcony],
-      [-24.01, -157.278, balcony],
-      [-24.01, -167.971, upperNorth],
+      // Keep to the left of the centre rail and turn through the middle
+      // opening between the two banks of folding glass.
+      [-24.787, -157.278, balcony],
+      [-24.787, -162.265, upperNorth],
+      [-27.781, -170.891, upperNorth],
+      [-31.241, -170.891, upperNorth],
       [-32.884, -167.971, upperNorth],
     ],
   ],
@@ -923,7 +927,7 @@ export const walks = [
     "SLC east and west doors",
     [
       [-14.926, -175.55, 0],
-      [-23.391, -175.55, mainLevel],
+      [-23.391, -175.55, 0.388],
       [-36.123, -175.41, mainLevel],
       [-45.332, -175.36, 0],
     ],

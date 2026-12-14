@@ -464,7 +464,6 @@ export function foodCourt(b, world) {
   add(10, -18.21, -37.881, side, 4.147);
   add(11, -18.21, -42.072, side, 4.163);
   add(12, -11.785, -43.369, 1.047, 5.071);
-  add(13, -4.482, -60.218, 1.287, 5.659);
   add(14, -13.046, 8.137, side);
   coffeeRoom(b);
   shopAisle(b);
