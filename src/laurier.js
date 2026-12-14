@@ -1,3 +1,4 @@
+import { quadLevel, quadName } from "./laurier-quad.js";
 import { diningLevel, diningName } from "./laurier-dining.js";
 import { schlegelLevel, schlegelName } from "./schlegel-building.js";
 import { petersLevel, petersName } from "./peters-building.js";
@@ -19,6 +20,7 @@ import { axes } from "./plan.js";
 const sites = [
   ["LAZ", lazLevel, lazName],
   ["FNCC", fnccLevel, fnccName],
+  ["WQD", quadLevel, quadName],
   ["WDH", diningLevel, diningName],
   ["WSB", schlegelLevel, schlegelName],
   ["WPE", petersLevel, petersName],

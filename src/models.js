@@ -160,7 +160,7 @@ export async function loadModels(
         }
         if (name === "WLL • carpet sand" || (laurier && name === code + " • broadloom"))
           o.material = textures.broadloom;
-        if (name === "WLL • garden") o.material = textures.grass;
+        if (name === "WLL • garden" || name === "WQD • lawn") o.material = textures.grass;
         if (laurier && name === code + " • drive") o.material = textures.road;
         if (name.startsWith("PHIL • light ")) {
           o.material.emissive.copy(o.material.color);

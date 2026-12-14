@@ -1,3 +1,5 @@
+import { quad, quadCut } from "./laurier-quad.js";
+import { layers as quadWalls } from "./laurier-quad-walls.js";
 import { dining } from "./laurier-dining.js";
 import { layers as diningWalls } from "./laurier-dining-walls.js";
 import { schlegel, schlegelCut } from "./schlegel-building.js";
@@ -696,6 +698,7 @@ export function outdoors(data) {
       wllGardenCut,
       brickerCut,
       schlegelCut,
+      quadCut,
     ],
   );
   collegeGround(lawn, tx.grass);
@@ -717,6 +720,7 @@ export function outdoors(data) {
   planWalls(b.walls, ksrWalls, ksr.point);
   planWalls(b.walls, wllWalls, wll.point);
   planWalls(b.walls, fnccWalls, fncc.point);
+  planWalls(b.walls, quadWalls, quad.point);
   planWalls(b.walls, diningWalls, dining.point);
   planWalls(b.walls, schlegelWalls, schlegel.point);
   planWalls(b.walls, petersWalls, peters.point);

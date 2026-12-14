@@ -1,3 +1,4 @@
+import { quad } from "../src/laurier-quad.js";
 import { dining } from "../src/laurier-dining.js";
 import { alumni } from "../src/alumni-field.js";
 import { bricker } from "../src/bricker-academic.js";
@@ -397,6 +398,23 @@ test("Phil’s has a continuous basement route below the stepped shop walk", () 
   }
   assert.match(laurierName(...phils.point(-12, 0)), /Dance floor/);
   assert.match(laurierName(...phils.point(23, 7)), /King Street/);
+});
+
+test("Laurier Quad descends to the lawn and meets the Dining Hall across five tiers", () => {
+  const { x, z } = arrival(byId.WQD);
+  const path = (...points) => points.map(([u, v, y]) => [...quad.point(u, v), y]);
+  const centre = [0.682, 0.481, -0.693];
+  const lawn = [x, z, 0.112];
+  for (const route of [
+    [lawn, ...path([0.682, 12.546, -0.21], centre, [0.682, -10.491, -0.049], [0.682, -16.53, 0.112])],
+    path([-14.392, 0.481, 0.112], [-9.468, 0.481, -0.21], centre, [8.371, 0.481, -0.532], [14.392, 0.481, 0.112]),
+    path(centre, [6.582, 2.713], [6.582, 11.13, -0.21], [6.582, 14.673, 0.112]),
+    path([16.294, -23.146, 0.112], [19.703, -23.146, 0.241], [22.572, -23.146, 0.112]),
+    [...path(centre, [0.682, -16.571], [-9.516, -16.571], [-14.803, -20.624]),
+      [...dining.point(0.076, 26.432), 0.098], [...byId.WDH.walkIn, 0.154]],
+  ]) walkBothWays(world.walls, route, route[0][2], doors);
+  assert.equal(groundY(...byId.WQD.walkIn), byId.WQD.walkHeight);
+  assert.match(laurierName(x, z), /Laurier Quad/);
 });
 
 test("Dining Hall connects the quad, north doors, food line and Solarium above the walk", () => {
