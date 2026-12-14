@@ -6,7 +6,7 @@ import { residenceShrubs } from "./residence-planting.js";
 import { marketFoliage } from "./market-floor.js";
 import { marketBays } from "./market-parking.js";
 import { lesterBays } from "./lester-parking.js";
-import { phillipBays } from "./phillip-bays.js";
+import { phillipBays, societyBays } from "./phillip-bays.js";
 import { environmentBikes, environmentShrubs } from "./environment-planting.js";
 import { courtBikePoses, courtShrubs } from "./rock-court-dressing.js";
 import { laneCycles, museumLaneGrade } from "./museum-lane-grade.js";
@@ -528,6 +528,9 @@ export function dress(world, models) {
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
     );
   }
+  societyBays().forEach((p, i) =>
+    vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
+  );
   world.fleet.finish();
   southPlanting(world, models[3], placeCopies);
   driveBrush(world, models[3], placeCopies);

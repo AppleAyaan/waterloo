@@ -159,6 +159,20 @@ function pull(g, x) {
   rect(g, x - 1, 62, 1, 13, "#f0ead7");
 }
 function solid(g, id) {
+  if (id === 12) {
+    // Reserved parking on the exposed ends of Society's blade columns.
+    const red = "#a53735",
+      pale = "#f6f2df";
+    rect(g, 0, 0, 128, 128, pale);
+    rect(g, 4, 4, 120, 120, red);
+    rect(g, 7, 7, 114, 114, pale);
+    label(g, "RESERVED", 64, 24, 17, 103, red);
+    label(g, "PARKING", 64, 45, 17, 104, red);
+    rect(g, 7, 59, 114, 41, red);
+    label(g, "P", 64, 78, 32, 56, pale);
+    label(g, "SOCIETY 145", 64, 111, 10, 99, red);
+    return;
+  }
   const pale = id === 1 || id === 4 || id === 7;
   const body = pale ? "#bdbcb3" : id === 5 ? "#607366" : "#404246";
   rect(g, 0, 0, 128, 128, "#24272a");
@@ -193,11 +207,7 @@ function solid(g, id) {
     if (id === 8) glass(g, 6, 5, 116, 13, false);
     glass(g, 8, h, 54, 116 - h, false);
     glass(g, 66, h, 54, 116 - h, false);
-    if (id === 12) {
-      rect(g, 9, 58, 110, 54, "#bccacdce");
-      label(g, "ICON", 34, 70, 9, 34, "#384651");
-      label(g, "DENTAL", 92, 70, 8, 36, "#384651");
-    } else if (id === 13) {
+    if (id === 13) {
       rect(g, 20, 29, 30, 28, "#9b2832");
       label(g, "貢茶", 35, 42, 12, 28, "#f7ead9");
       label(g, "gong cha", 93, 43, 9, 42, "#f8f0e4");
