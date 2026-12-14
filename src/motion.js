@@ -267,6 +267,8 @@ export class Player {
   hop = null;
   pushX = 0;
   pushZ = 0;
+  crouch = 0;
+  crouching = false;
   change(state) {
     if (this.state !== state) {
       this.state = state;
@@ -304,6 +306,8 @@ export class Player {
       pushX: 0,
       pushZ: 0,
       down: 0,
+      crouch: 0,
+      crouching: false,
     });
     this.change("idle");
   }
@@ -316,7 +320,8 @@ export class Player {
       this.down ||
       this.action ||
       this.leap ||
-      this.hop
+      this.hop ||
+      this.crouching
     )
       return false;
     this.leap = true;
@@ -601,6 +606,15 @@ export class Player {
     this.time += dt;
     this.boost = Math.max(0, this.boost - dt);
     this.recover(dt);
+    this.crouching =
+      !!input.crouch &&
+      !this.board &&
+      !this.air &&
+      !this.hop &&
+      !this.seated &&
+      !this.tap &&
+      !this.down;
+    this.crouch = damp(this.crouch, this.crouching ? 1 : 0, 10, dt);
     if (this.down) {
       this.vx = this.vz = this.speed = 0;
       if (!this.air) {
@@ -625,7 +639,8 @@ export class Player {
     if (this.hop) return this.climbing(dt);
     if (this.board && (this.state === "mount" || this.state === "dismount"))
       return this.boarding(dt, walls, inside);
-    const { x, y, run, brake } = this.down ? { x: 0, y: 0 } : input;
+    const { x, y, brake } = this.down ? { x: 0, y: 0 } : input;
+    const run = !this.down && !this.crouching && input.run;
     const a = this.x,
       b = this.z;
     if (this.board) this.scoot(dt, x, y, brake, inside);
@@ -644,7 +659,13 @@ export class Player {
         this.turn = 0;
       } else this.angle += yaw;
 
-      const pace = inside ? 2.4 : run ? 5.1 + (this.boost ? 1.1 : 0) : 1.88;
+      const pace = this.crouching
+        ? 1
+        : inside
+          ? 2.4
+          : run
+            ? 5.1 + (this.boost ? 1.1 : 0)
+            : 1.88;
       const desired = moving
         ? pace * Math.min(mag, 1) * Math.max(0, Math.cos(diff))
         : 0;

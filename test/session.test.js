@@ -165,3 +165,20 @@ test("a player anywhere in the city is a valid position and one past its edge is
   assert.ok(validSnapshot(at(cityExtent[0], cityExtent[3])));
   assert.ok(!validSnapshot(at(cityExtent[2] + 100, 0)));
 });
+
+test("a crouch rides in the board slot that on-foot peers already ignore", () => {
+  const p = new Player();
+  p.place(0, 0, 0);
+  const walls = { resolve() {}, blocked: () => false };
+  for (let i = 0; i < 60; i++)
+    p.step(1 / 60, { x: 0, y: 1, crouch: true, run: true }, 0, walls, true);
+  const s = snapshot(p, "world");
+  assert.ok(validSnapshot(s));
+  assert.ok(s[6] > 0.99 && s[4] < 3);
+  assert.ok(p.speed <= 1.01);
+  assert.equal(p.jump(), false);
+  for (let i = 0; i < 60; i++)
+    p.step(1 / 60, { x: 0, y: 0 }, 0, walls, true);
+  assert.ok(snapshot(p, "world")[6] < 0.01);
+  assert.equal(p.jump(), true);
+});
