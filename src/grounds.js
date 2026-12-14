@@ -1,3 +1,5 @@
+import { woods } from "./alvin-woods.js";
+import { layers as woodsWalls } from "./alvin-woods-walls.js";
 import { services } from "./student-services.js";
 import { layers as servicesWalls } from "./student-services-walls.js";
 import { macdonald } from "./macdonald-house.js";
@@ -728,6 +730,7 @@ export function outdoors(data) {
   planWalls(b.walls, ksrWalls, ksr.point);
   planWalls(b.walls, wllWalls, wll.point);
   planWalls(b.walls, fnccWalls, fncc.point);
+  planWalls(b.walls, woodsWalls, woods.point);
   planWalls(b.walls, servicesWalls, services.point);
   planWalls(b.walls, macdonaldWalls, macdonald.point);
   planWalls(b.walls, theatreWalls, theatre.point);

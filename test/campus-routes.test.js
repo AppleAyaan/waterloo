@@ -1,3 +1,5 @@
+import { woods } from "../src/alvin-woods.js";
+import { classrooms as woodsRooms } from "../src/alvin-woods-walls.js";
 import { services } from "../src/student-services.js";
 import { macdonald } from "../src/macdonald-house.js";
 import { theatre } from "../src/theatre-auditorium.js";
@@ -762,6 +764,40 @@ test("Theatre Auditorium connects the music box office, Midcampus steps, rake an
   }
   assert.match(laurierName(...theatre.point(0.721, 8.039)), /Stage/);
   assert.match(laurierName(...music.point(5.335, -25.43)), /Lobby/);
+});
+
+test("DAWB links Lot 42 and the Library side to the Concourse and all 11 classrooms", () => {
+  const { x, z } = arrival(byId.DAWB);
+  const point = (u, v, y) => [...woods.point(u, v), y];
+  const levels = [0.155, 4.177, 8.554, 12.931, 17.308];
+  const lobby = [[x, z], byId.DAWB.walkIn, point(2.618, 2.05, levels[0])];
+  const west = [...lobby, point(-16.749, 2.05), point(-16.749, -4.423), point(-19.821, -4.423)];
+  const routes = [[...west, point(-19.821, 0, 0.141)]];
+  const halls = [lobby];
+  const balcony = [...west];
+  for (let i = 1; i < levels.length; i++) {
+    const mid = (levels[i] + levels[i - 1]) * 0.5;
+    halls.push([...halls[i - 1],
+      point(5.786, 2.05), point(5.786, -4.358, mid),
+      point(7.945, -4.358, mid), point(7.945, 2.05, levels[i]),
+    ]);
+    balcony.push(
+      point(-21.557, -4.423), point(-21.557, -10.489, mid),
+      point(-19.616, -10.489, mid), point(-19.616, -4.423, levels[i]),
+    );
+  }
+  routes.push(balcony, halls[4], [...halls[1], point(26.4, 2.05, levels[1])]);
+  const expected = ["1-101A", "2-101", "2-104", "2-105", "2-106", "2-108", "3-103", "3-105", "3-106", "4-101", "4-106"];
+  assert.deepEqual(woodsRooms.map(([name]) => name).sort(), expected);
+  for (const [room, , , , , y, u, v] of woodsRooms) {
+    const dest = point(u, v + Math.sign(v - 2.05) * 1.915, y);
+    assert.equal(laurierName(...dest), "DAWB " + room);
+    routes.push([...halls[levels.indexOf(y)], point(u, 2.05), dest]);
+  }
+  for (const route of routes) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
 });
 
 test("Student Services links the Quad patio, graduate lounge, Wellness Centre and Solarium", () => {

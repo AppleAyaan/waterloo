@@ -465,7 +465,7 @@ function build(key, raw, limit, models) {
   // Keep the map outlines, but use the surveyed Laurier buildings in 3D.
   if (key === "2_0")
     data = trimTile(key, data, {
-      buildings: [[1124.5, 300.1], [1071.6, 201.6], [1137.2, 219.2], [1095.3, 261.8]],
+      buildings: [[1124.5, 300.1], [1071.6, 201.6], [1137.2, 219.2], [1095.3, 261.8], [1151.8, 284.2]],
       // Schlegel includes the parking surface under its painted bays.
       areas: [[1066.1, 261.2]],
       // Only replace the six-point switchback. The campus walk starts here too.
