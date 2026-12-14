@@ -165,6 +165,46 @@ function footPlacement(bones, p, floor) {
   };
 }
 
+// Lower and tip the pelvis, then bend each leg back onto the sampled ankle
+// so a walk cycle keeps its footfalls under a crouched body.
+function crouchPose(bones, rotate) {
+  const { reach } = limbSolver();
+  const legs = ["L", "R"].map((side, i) => ({
+    hip: bones["thigh_" + side],
+    knee: bones["calf_" + side],
+    ankle: bones["foot_" + side],
+    pole: new Vector3(i ? -0.18 : 0.18, 0, 1),
+    target: new Vector3(),
+    turn: new Quaternion(),
+  }));
+  const hips = new Vector3(),
+    parent = new Quaternion();
+  return (c, walk) => {
+    if (!bones.hips) return;
+    for (const leg of legs) {
+      leg.ankle.getWorldPosition(leg.target);
+      leg.ankle.getWorldQuaternion(leg.turn);
+    }
+    bones.hips.getWorldPosition(hips);
+    hips.y -= 0.4 * c;
+    hips.z -= 0.09 * c;
+    bones.hips.parent.updateWorldMatrix(true, false);
+    bones.hips.position.copy(bones.hips.parent.worldToLocal(hips));
+    rotate(bones.hips, 0.32 * c, 0, 0);
+    rotate(bones.spine, 0.14 * c * (1 - 0.4 * walk), 0, 0);
+    rotate(bones.neck, -0.38 * c, 0, 0);
+    for (const side of ["_L", "_R"]) {
+      rotate(bones["upperarm" + side], -0.42 * c, 0, 0);
+      rotate(bones["forearm" + side], -0.38 * c, 0, 0);
+    }
+    for (const { hip, knee, ankle, pole, target, turn } of legs) {
+      reach(hip, knee, ankle, target, pole, 1);
+      knee.getWorldQuaternion(parent);
+      ankle.quaternion.copy(parent.invert().multiply(turn));
+    }
+  };
+}
+
 // Motion capture from Quaternius' Universal Animation Library, retargeted by
 // scripts/moves.mjs. Each gesture maps action time to clip time through
 // [action, clip] pairs so the fist, palm or bread leaves at the contact beat.
@@ -251,6 +291,7 @@ export function studentPose(
   }
 
   const contacts = actorContacts(bones, limbSolver(), rotate);
+  const kneel = crouchPose(bones, rotate);
   // Moving characters play gestures and the guard on the upper body only,
   // so their legs keep the stride instead of sliding in a planted stance.
   const layers = Object.keys(moveLength).filter((name) => actions[name]);
@@ -309,7 +350,8 @@ export function studentPose(
     landTime = 9,
     landDepth = 0,
     guardTime = 0,
-    guard = 0;
+    guard = 0,
+    crouch = 0;
   function cue(name, time, weight) {
     if (weight > 0.001) want.set(name, { time, weight });
   }
@@ -496,6 +538,13 @@ export function studentPose(
     if (thrust)
       for (const side of ["_L", "_R"])
         rotate(bones["upperarm" + side], 0.5 * thrust, 0, 0);
+    crouch = damp(
+      crouch,
+      p.board || sit || knocked || hopping || air ? 0 : clamp(p.crouch ?? 0, 0, 1),
+      14,
+      dt,
+    );
+    if (crouch > 0.001) kneel(crouch, walk);
     riding = p.board ? limeMotion(riding, p, dt) : null;
     if (sit) {
       contacts.sit(p, sit);

@@ -105,7 +105,6 @@ for (const d of openings.filter((d) => d.kind === "slide")) {
     });
     assert.equal(doors.nearby(at(1)), undefined);
     advance(2, at(4.8, 5));
-    advance(2, { ...at(1), board: {} });
     advance(2, { ...at(0), y: 4.23 });
     assert.equal(writes(), 0);
     advance(1, at(5, -5.1));
@@ -123,6 +122,19 @@ for (const d of openings.filter((d) => d.kind === "slide")) {
     assert.equal(leaves[1][0].position.x, 0.6715);
     for (const z of [0, -d.vestibule])
       assert.equal(walls.resolve(at(z), 0.31, true), true);
+  });
+  test("a rider opens the automatic banks at " + d.x, () => {
+    const leaves = [0, -d.vestibule].flatMap((z, bank) =>
+      [-1, 1].map((side) => panel(side * 0.6715, z, side, 1.337, bank, 1.302)),
+    );
+    const { advance, writes } = setup(d, leaves);
+    advance(2, {
+      x: d.x + d.nx * 1.5,
+      y: d.y,
+      z: d.z + d.nz * 1.5,
+      board: {},
+    });
+    assert.ok(writes() > 0);
   });
 }
 

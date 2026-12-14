@@ -65,7 +65,6 @@ import { earthLevel } from "./earth-floor.js";
 import { chemistryY } from "./chemistry-floor.js";
 import { gardenGrade } from "./rock-court-grade.js";
 import { davisSurface } from "./davis-floor.js";
-import { keepOutside } from "./openings.js";
 import { mathUpperHeight } from "./math-link.js";
 import { mathHeight } from "./mc-floor.js";
 import { smoothstep } from "./ease.js";
@@ -225,7 +224,11 @@ export class Player {
     yaw: 7,
     bank: 0.6,
     bounce: 0.35,
+    back: 1.2,
+    walk: 1.6,
   };
+  static flight = 8;
+  static ceiling = 90;
   static bike = {
     ...Player.lime,
     top: 8.2,
@@ -267,6 +270,8 @@ export class Player {
   vy = 0;
   air = false;
   base = 0;
+  jet = false;
+  thrust = false;
   health = 100;
   down = 0;
   calm = 0;
@@ -274,6 +279,8 @@ export class Player {
   hop = null;
   pushX = 0;
   pushZ = 0;
+  crouch = 0;
+  crouching = false;
   change(state) {
     if (this.state !== state) {
       this.state = state;
@@ -311,19 +318,23 @@ export class Player {
       pushX: 0,
       pushZ: 0,
       down: 0,
+      crouch: 0,
+      crouching: false,
     });
     this.change("idle");
   }
   jump() {
     if (
       this.air ||
+      this.jet ||
       this.board ||
       this.car ||
       this.seated ||
       this.down ||
       this.action ||
       this.leap ||
-      this.hop
+      this.hop ||
+      this.crouching
     )
       return false;
     this.leap = true;
@@ -469,8 +480,12 @@ export class Player {
   }
   scoot(dt, steer, throttle, brake, inside) {
     const lime = this.board?.kind === "bike" ? Player.bike : Player.lime;
+    const rolling =
+      this.vx * Math.sin(this.angle) + this.vz * Math.cos(this.angle);
+    // Below walking pace, holding back pushes the deck backwards with the feet.
+    const back = throttle < 0 && !brake && rolling < 0.3;
     const gas = clamp(throttle, 0, 1),
-      stop = brake ? 1 : clamp(-throttle, 0, 1);
+      stop = back ? 0 : brake ? 1 : clamp(-throttle, 0, 1);
     const moving = Math.hypot(this.vx, this.vz),
       ahead = Math.abs(
         this.vx * Math.sin(this.angle) + this.vz * Math.cos(this.angle),
@@ -487,7 +502,7 @@ export class Player {
           lime.pivot * (1 - ahead / 1.2),
         ),
       );
-    this.turn = damp(this.turn, want, lime.yaw, dt);
+    this.turn = damp(this.turn, rolling < -0.05 ? -want : want, lime.yaw, dt);
     this.angle += this.turn * dt;
     const fx = Math.sin(this.angle),
       fz = Math.cos(this.angle);
@@ -498,12 +513,17 @@ export class Player {
       Math.min(lime.launch, lime.power / Math.max(Math.abs(forward), 0.1)) *
       clamp((lime.top - forward) / lime.governor, 0, 1);
     forward += (motor - 9.81 * (inside ? 0 : this.grade(fx, fz))) * dt;
-    const foot = gas || Math.abs(forward) > 0.5 ? 0 : lime.foot;
-    const resist =
-      lime.roll + lime.drag * forward * forward + stop * lime.brake + foot;
-    forward =
-      Math.sign(forward) *
-      Math.min(lime.limit, Math.max(0, Math.abs(forward) - resist * dt));
+    if (back) {
+      const target = lime.back * throttle;
+      forward += clamp(target - forward, -lime.walk * dt, lime.walk * dt);
+    } else {
+      const foot = gas || Math.abs(forward) > 0.5 ? 0 : lime.foot;
+      const resist =
+        lime.roll + lime.drag * forward * forward + stop * lime.brake + foot;
+      forward =
+        Math.sign(forward) *
+        Math.min(lime.limit, Math.max(0, Math.abs(forward) - resist * dt));
+    }
     const along = motor + stop * lime.brake;
     const grip = Math.sqrt(
       Math.max(lime.grip ** 2 - along * along, (lime.grip * 0.4) ** 2),
@@ -537,6 +557,8 @@ export class Player {
       nz = (this.z - pz) / d;
     const into = this.vx * nx + this.vz * nz;
     if (into >= 0) return;
+    const ahead =
+      this.vx * Math.sin(this.angle) + this.vz * Math.cos(this.angle) > 0;
     const hit = -into,
       e = hit > 1.2 ? give : 0,
       scrape = 1 - 0.3 * Math.min(1, hit / 6);
@@ -546,7 +568,8 @@ export class Player {
       Math.sin(this.angle) * nz - Math.cos(this.angle) * nx,
     );
     const away = delta(this.angle, Math.atan2(nz * side, -nx * side));
-    if (side && Math.abs(away) < 1.1) this.turn += away * clamp(2 + hit, 2, 7);
+    if (ahead && side && Math.abs(away) < 1.1)
+      this.turn += away * clamp(2 + hit, 2, 7);
   }
   // Walk up to the deck, take the bars, then step on one foot at a time.
   // Getting off steps down to the side the same way.
@@ -596,6 +619,15 @@ export class Player {
     this.time += dt;
     this.boost = Math.max(0, this.boost - dt);
     this.recover(dt);
+    this.crouching =
+      !!input.crouch &&
+      !this.board &&
+      !this.air &&
+      !this.hop &&
+      !this.seated &&
+      !this.tap &&
+      !this.down;
+    this.crouch = damp(this.crouch, this.crouching ? 1 : 0, 10, dt);
     if (this.down) {
       this.vx = this.vz = this.speed = 0;
       if (!this.air) {
@@ -620,11 +652,32 @@ export class Player {
     if (this.hop) return this.climbing(dt);
     if (this.board && (this.state === "mount" || this.state === "dismount"))
       return this.boarding(dt, walls, inside);
-    const { x, y, run, brake } = this.down ? { x: 0, y: 0 } : input;
+    const { x, y, brake, up } = this.down ? { x: 0, y: 0 } : input;
+    const run = !this.down && !this.crouching && input.run;
     const a = this.x,
       b = this.z;
+    // A worn jetpack lifts while held and otherwise falls like any jump.
+    const flying = this.jet && !this.board && !this.down && !inside;
+    this.thrust = flying && !!up;
+    if (this.thrust && !this.air) {
+      this.air = true;
+      this.base = this.y;
+      this.vy = Math.max(this.vy, 0);
+    }
     if (this.board) this.scoot(dt, x, y, brake, inside);
-    else {
+    else if (flying && this.air) {
+      const mag = Math.hypot(x, y),
+        moving = mag > 0.05;
+      const target = moving ? cam + Math.atan2(-x, y) + Math.PI : this.angle;
+      this.angle += delta(this.angle, target) * Math.min(1, dt * 6);
+      const want = moving ? Player.flight * Math.min(mag, 1) : 0;
+      const dx = Math.sin(target) * want - this.vx,
+        dz = Math.cos(target) * want - this.vz;
+      const k = Math.min(1, (6 * dt) / (Math.hypot(dx, dz) || 1));
+      this.vx += dx * k;
+      this.vz += dz * k;
+      this.lean = damp(this.lean, 0, 10, dt);
+    } else {
       const mag = Math.hypot(x, y),
         moving = mag > 0.05;
       const target = moving ? cam + Math.atan2(-x, y) + Math.PI : this.angle;
@@ -639,7 +692,13 @@ export class Player {
         this.turn = 0;
       } else this.angle += yaw;
 
-      const pace = inside ? 2.4 : run ? 5.1 + (this.boost ? 1.1 : 0) : 1.88;
+      const pace = this.crouching
+        ? 1
+        : inside
+          ? 2.4
+          : run
+            ? 5.1 + (this.boost ? 1.1 : 0)
+            : 1.88;
       const desired = moving
         ? pace * Math.min(mag, 1) * Math.max(0, Math.cos(diff))
         : 0;
@@ -671,14 +730,13 @@ export class Player {
     this.pushZ = damp(this.pushZ, 0, 7, dt);
     const height = this.y;
     const radius = 0.31;
-    if (this.air) this.y = this.base;
-    this.vault = this.air && height - this.base > 0.3;
+    if (this.air && !flying) this.y = this.base;
+    this.vault = this.air && !flying && height - this.base > 0.3;
     this.lift = height - this.base;
     if (this.board) {
       if (!inside) {
         const px = this.x,
           pz = this.z;
-        keepOutside(this);
         this.bounds(radius);
         this.bounce(px, pz, 0);
       }
@@ -697,7 +755,19 @@ export class Player {
     this.y = height;
     if (!inside && !this.board) this.bounds(radius);
     // Roll over small changes of grade and curbs without a vertical snap.
-    if (this.air) {
+    if (this.air && flying) {
+      this.base = groundY(this.x, this.z, this.y);
+      // Settle gently onto the floor below instead of dropping onto it.
+      this.vy = this.thrust
+        ? Math.min(6, this.vy + 16 * dt)
+        : Math.max(this.vy - 18 * dt, -(3 + 2.5 * (this.y - this.base)));
+      if (this.y >= Player.ceiling) this.vy = Math.min(this.vy, 0);
+      this.y = clamp(this.y + this.vy * dt, this.base, Player.ceiling);
+      if (this.vy <= 0 && this.y <= this.base) {
+        this.air = false;
+        this.vy = 0;
+      }
+    } else if (this.air) {
       this.base = inside ? 0 : groundY(this.x, this.z, this.base);
       this.vy -= 18 * dt;
       this.y = Math.max(this.base, this.y + this.vy * dt);

@@ -165,3 +165,23 @@ test("a player anywhere in the city is a valid position and one past its edge is
   assert.ok(validSnapshot(at(cityExtent[0], cityExtent[3])));
   assert.ok(!validSnapshot(at(cityExtent[2] + 100, 0)));
 });
+
+test("a crouch adds up to 0.2 to the jetpack slot, below the jetpack thresholds", () => {
+  const p = new Player();
+  p.place(0, 0, 0);
+  const walls = { resolve() {}, blocked: () => false };
+  for (let i = 0; i < 60; i++)
+    p.step(1 / 60, { x: 0, y: 1, crouch: true, run: true }, 0, walls, true);
+  const s = snapshot(p, "world");
+  assert.ok(validSnapshot(s));
+  assert.ok(Math.abs(s[6] - 0.2) < 0.002 && s[4] < 3);
+  p.jet = true;
+  assert.ok(Math.abs(snapshot(p, "world")[6] - 0.7) < 0.002);
+  p.jet = false;
+  assert.ok(p.speed <= 1.01);
+  assert.equal(p.jump(), false);
+  for (let i = 0; i < 60; i++)
+    p.step(1 / 60, { x: 0, y: 0 }, 0, walls, true);
+  assert.ok(snapshot(p, "world")[6] < 0.01);
+  assert.equal(p.jump(), true);
+});

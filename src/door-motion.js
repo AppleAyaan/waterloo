@@ -132,13 +132,21 @@ function pose(bank) {
   }
 }
 
+// Half the length of a rider's or driver's vehicle. A vehicle needs the
+// doorway clear for its whole body, and sooner the faster it approaches.
+function vehicle(p) {
+  if (!p) return 0;
+  if (p.board) return 0.9;
+  if (p.seated === "driver" && p.car) return p.car.length / 2;
+  return 0;
+}
+
 function occupied(bank, p) {
   const d = bank.frame.d;
-  const car = p?.seated === "driver" && bank.sliding && p.car;
+  const reach = p ? vehicle(p) : 0;
   if (
     !p ||
-    p.board ||
-    (p.seated && !car) ||
+    (p.seated && !reach) ||
     p.indoor ||
     Math.abs((p.y ?? 0) - d.y) > 0.88
   )
@@ -153,25 +161,24 @@ function occupied(bank, p) {
     return (
       u > bank.left - wing - 0.26 &&
       u < bank.right + wing + 0.26 &&
-      depth > -0.61 &&
-      depth < bank.extent + 0.38
+      depth > -0.61 - reach &&
+      depth < bank.extent + 0.38 + reach
     );
   }
   // Beam between the doors and a short presence zone outside each pair.
   // Extend that zone only along an approaching pedestrian's trajectory.
   const inside = v < -d.vestibule;
-  const reach = car ? car.length / 2 : 0;
   const distance = Math.max(0, (inside ? -d.vestibule - v : v) - reach);
   const vx = p.vx || 0,
     vz = p.vz || 0;
   const toward = (vx * d.nx + vz * d.nz) * (inside ? 1 : -1);
-  const lead = car ? toward * 3.6 + 0.33 : toward * 0.98 + 0.33;
-  if (distance > Math.min(car ? 75 : 5.65, Math.max(car ? 6 : 2.05, lead)))
+  const lead = reach ? toward * 3.6 + 0.33 : toward * 0.98 + 0.33;
+  if (distance > Math.min(reach ? 75 : 5.65, Math.max(reach ? 6 : 2.05, lead)))
     return false;
   const across =
     distance <= 2.05 ? u : u + (vx * d.nz - vz * d.nx) * (distance / toward);
   return (
-    across > bank.left - 0.28 && across < bank.right + 0.28 && (car ? 2 : 1)
+    across > bank.left - 0.28 && across < bank.right + 0.28 && (reach ? 2 : 1)
   );
 }
 
@@ -206,17 +213,15 @@ function advance(bank, open, dt) {
   if (!remaining && !bank.speed) return false;
   // A longer arc keeps the same angular speed and acceleration.
   const scale = swing / bank.limit;
-  const quick = open && bank.rush ? 3 : 1;
+  const quick = open && bank.rush ? (sliding ? 3 : assisted ? 4 : 2) : 1;
   const rate = sliding
     ? ((open ? 0.51 : 0.39) * quick) / extent
     : open
-      ? assisted
-        ? 0.51 * scale
-        : 1.66 * scale
+      ? (assisted ? 0.51 : 1.66) * scale * quick
       : scale * (0.14 + 0.18 * Math.min(1, amount / (0.17 * scale)));
   const accel = sliding
     ? (2.3 * quick) / extent
-    : scale * (assisted ? 1.4 : open ? 6.8 : 1.2);
+    : scale * (assisted ? 1.4 : open ? 6.8 : 1.2) * quick;
   const target =
     Math.min(rate, Math.sqrt(2 * accel * remaining)) * (open ? 1 : -1);
   const old = bank.speed;
@@ -281,10 +286,47 @@ export function driveDoors(walls, frames, batches) {
     active.add(bank);
     return bank.key;
   }
+  // Swing a manual door open ahead of a moving rider or driver whose path
+  // crosses the doorway, early enough for the vehicle's speed.
+  function approach(p) {
+    const reach = vehicle(p);
+    if (!reach || p.indoor) return;
+    const vx = p.vx || 0,
+      vz = p.vz || 0,
+      speed = Math.hypot(vx, vz);
+    if (speed < 0.3) return;
+    const range = reach + 1.2 + speed * 1.4;
+    for (const bank of manual.values()) {
+      if (bank.hold > 0) continue;
+      const { d } = bank.frame;
+      const dx = p.x - d.x,
+        dz = p.z - d.z;
+      if (
+        Math.abs(dx) > range + d.width ||
+        Math.abs(dz) > range + d.width ||
+        Math.abs((p.y ?? 0) - d.y) > 0.88
+      )
+        continue;
+      const v = dx * d.nx + dz * d.nz,
+        toward = vx * d.nx + vz * d.nz;
+      if (v * toward > 0 || Math.abs(toward) < 0.1) continue;
+      const t = -v / toward;
+      if (t * speed > range) continue;
+      const u = dx * d.nz - dz * d.nx + (vx * d.nz - vz * d.nx) * t;
+      if (u < bank.left - 0.3 || u > bank.right + 0.3) continue;
+      if (!bank.amount) bank.direction = d.swing ?? (v > 0 ? -1 : 1);
+      bank.hold = d.assist ? 4.25 : 2.15;
+      bank.rush = true;
+      active.add(bank);
+    }
+  }
   function step(p, dt, peers) {
+    approach(p);
+    if (peers)
+      for (const peer of peers.values())
+        if (peer.zone === "world" && peer.board) approach(peer);
     for (const bank of active) {
       let present = occupied(bank, p);
-      bank.rush = present === 2;
       const returns = bank.limit > Math.PI / 2;
       let blocked = returns && present && againstReturn(bank, p);
       if ((!present || returns) && peers?.size)
@@ -300,6 +342,7 @@ export function driveDoors(walls, frames, batches) {
         bank.hold - dt,
         present ? (bank.sliding ? 1.55 : 0.83) : 0,
       );
+      bank.rush = present === 2 || (bank.rush && bank.hold > 0);
       if (blocked) {
         bank.speed = 0;
         continue;

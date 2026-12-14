@@ -242,3 +242,18 @@ test("The 1804, 2811 and 2812 doorways keep both sides of the pool passage open"
     for (const h of [-0.817, 2.311]) sightline([19.96, v, h], [22.614, v, h]);
   }
 });
+
+test("Pool changing rooms, upper lift and 2812 corridor clear both building shells", () => {
+  for (const h of [-2.27, -1.31, -0.19]) {
+    sightline([23.4, -37.07, h], [23.4, -35.87, h]);
+    sightline([24.09, -35.17, h], [28.74, -35.17, h]);
+    sightline([29.59, -35.21, h], [29.59, -33.59, h]);
+  }
+  for (const h of [3.72, 5.12, 6.38]) {
+    sightline([26.21, -18.7, h], [47.42, -18.7, h]);
+    sightline([34.82, -21.82, h], [42.34, -21.82, h]);
+  }
+  for (const u of [28.95, 32.6, 37.83])
+    for (const h of [0.56, 1.72, 3.29])
+      sightline([u, -33.17, h], [u, -32.4, h]);
+});
