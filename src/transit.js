@@ -47,7 +47,7 @@ export function train(b, data) {
     service.tick(time, player, sound);
   };
   return Object.assign(update, passengerActions(service.trips), {
-    lines,
+    lines: service.lines,
     trips: service.trips,
     validate: pads.blink,
     load: service.load,

@@ -1,5 +1,6 @@
 import { Vector3 } from "three";
 import { asset } from "./asset.js";
+import { streetLine, streetRun, uptownDwell } from "./ion-uptown-route.js";
 import { ionModel } from "./ion-model.js";
 import {
   articulated,
@@ -10,12 +11,13 @@ import {
   parkTime as parkArrival,
 } from "./rail.js";
 
-// The two arrivals in each direction share one phase origin at UW. Opposing
-// trips meet beyond either playable end, allowing an off-map return through
-// a short blackout without reversing a moving train in sight of the station.
+// Each line has four trains. Keep the UW arrival phase and northern
+// turnback clock fixed, extending the cycle two headways to the south.
+// Opposing trips wrap together for a short off-map transfer at each end.
 export const headway = 106,
   northArrival = 64;
-const period = 2 * headway,
+const services = 4,
+  period = services * headway,
   start = northArrival / 2 - headway,
   end = start + period;
 const mod = (a, n) => a - Math.floor(a / n) * n;
@@ -24,6 +26,13 @@ const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
 function run(line, direction, offset) {
   const parkTime = parkArrival(line);
+  const street = streetRun(line, direction > 0, parkTime, end);
+  const terminal = direction > 0 ? "willis" : "square";
+  const times = {
+    uw: [0, campusDwell / 2],
+    park: [parkTime, parkDwell / 2],
+    [terminal]: [street.time, uptownDwell / 2],
+  };
   // The two acceleration integrals meet on the constant-speed straight.
   const middle = (parkTime + (campusDwell - parkDwell) / 2) / 2;
   const solve = articulated(line);
@@ -32,6 +41,8 @@ function run(line, direction, offset) {
     destination: direction > 0 ? "Fairway" : "Conestoga",
     phase: 0,
     parkTime,
+    terminal,
+    uptownTime: street.time,
     position: new Vector3(),
     solve,
     line,
@@ -41,20 +52,23 @@ function run(line, direction, offset) {
       // more than half a service cycle. Only odd crossings switch tracks.
       const cycle = Math.floor((clock - offset - start) / period);
       const south = clock - offset - cycle * period;
-      const phase = direction > 0 ? south : northArrival - south;
+      const phase = direction > 0 ? south : start + end - south;
       this.wrapped = Math.abs((cycle - this.cycle) % 2) === 1;
       this.cycle = cycle;
       this.phase = phase;
       this.fade =
         1 - ease((Math.min(phase - start, end - phase) - 0.23) / 0.89);
-      const park = phase > middle;
-      this.distance = park
-        ? line.park + displacement(phase - parkTime, parkDwell)
-        : line.station + displacement(phase);
+      const stop =
+        phase > street.start ? terminal : phase > middle ? "park" : "uw";
+      const [time, half] = times[stop];
+      this.distance =
+        stop === terminal
+          ? street.distance(phase)
+          : (stop === "park" ? line.park : line.station) +
+            displacement(phase - time, 2 * half);
       line.sample(this.distance, this.position);
-      const q = direction * (phase - (park ? parkTime : 0));
-      const half = (park ? parkDwell : campusDwell) / 2;
-      this.stop = Math.abs(q) <= half ? (park ? "park" : "uw") : null;
+      const q = direction * (phase - time);
+      this.stop = Math.abs(q) <= half ? stop : null;
       // First the plug doors come outward, then the leaves part. The
       // walking collision tests the current clearance of the actual leaves.
       this.open = ease(
@@ -65,20 +79,21 @@ function run(line, direction, offset) {
       this.warning = this.open > 0 && this.seconds < 3.86;
     },
     until(stop) {
-      const park = stop === "park";
-      const arrival =
-        (park ? parkTime : 0) -
-        (direction * (park ? parkDwell : campusDwell)) / 2;
+      if (!times[stop]) return Infinity;
+      const [time, half] = times[stop];
+      const arrival = time - direction * half;
       return mod(direction * (arrival - this.phase), period);
     },
   };
 }
 
 export function timetable(lines) {
+  const west = streetLine(lines[0], true);
+  const east = streetLine(lines[1], false);
   const trips = [];
-  for (const offset of [0, headway]) {
-    const south = run(lines[0], 1, offset);
-    const north = run(lines[1], -1, offset);
+  for (let i = 0; i < services; i++) {
+    const south = run(west, 1, i * headway);
+    const north = run(east, -1, i * headway);
     south.returnTrip = north;
     north.returnTrip = south;
     trips.push(south, north);
@@ -88,10 +103,10 @@ export function timetable(lines) {
 
 export function ionService(lines, group) {
   const trips = timetable(lines);
+  const nearest = [null, null];
   let loading;
   function load(loader) {
-    // Only one train per track can enter the 200 m draw radius. Both share
-    // the same decoded components and atlases. No per-trip copies of the GLB.
+    // One model per track. Both share the same decoded parts and atlases.
     return (loading ??= loader
       .loadAsync(asset("/art/ION-504.glb"))
       .then(({ scene }) => {
@@ -115,11 +130,22 @@ export function ionService(lines, group) {
     if (ride?.trip.wrapped) ride.trip = ride.trip.returnTrip;
     if (!player) return;
     const eye = ride ? ride.trip.position : player;
+    // Near the tight King bend two same-direction trips can be in range.
+    // Always bind the closer one, including the current passenger's car.
+    nearest.fill(null);
     for (const trip of trips) {
-      const { model, position, distance, open, direction } = trip;
-      if (!model) continue;
+      if (!trip.model) continue;
+      const { position } = trip;
       const d2 = (eye.x - position.x) ** 2 + (eye.z - position.z) ** 2;
       if (d2 > 200 ** 2) continue;
+      const k = trip.direction > 0 ? 0 : 1;
+      if (nearest[k] && nearest[k].d2 <= d2) continue;
+      trip.d2 = d2;
+      nearest[k] = trip;
+    }
+    for (const trip of nearest) {
+      if (!trip) continue;
+      const { model, distance, open, direction, d2 } = trip;
       trip.visible = model.group.visible = true;
       if (model.distance !== distance || model.open !== open) {
         const joints = trip.solve(distance + halfLength);
@@ -138,5 +164,5 @@ export function ionService(lines, group) {
       }
     }
   }
-  return { trips, load, tick };
+  return { trips, lines: [trips[0].line, trips[1].line], load, tick };
 }

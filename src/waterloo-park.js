@@ -201,10 +201,12 @@ export function parkChart(mobile, tracks) {
   for (const walk of boardwalks) path(walk, "#978b73", boardwalkWidth);
   for (const track of tracks) {
     const line = [];
-    for (let d = track.park + 84; d < track.length; d += 4) {
+    for (let d = track.park + 84; d < track.junction; d += 4) {
       const { x, z } = track.sample(d);
       line.push([x, z]);
     }
+    const end = track.sample(track.junction);
+    line.push([end.x, end.z]);
     path(line, "#75c6df", 2);
   }
   return (g) => g.drawImage(chart, x, z, w, h);
