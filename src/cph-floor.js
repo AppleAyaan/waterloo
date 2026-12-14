@@ -13,6 +13,7 @@ import {
   ramps,
   aprons,
 } from "./cph-plan.js";
+import { bridgeLevel, bridgeWalls } from "./university-bridge.js";
 import { layers } from "./cph-walls.js";
 
 export const cphLevels = [...new Set(outline.map(([y]) => y))];
@@ -20,7 +21,7 @@ const [one, two, three, four] = cphLevels;
 const stairs = climbs.map((args) => flight(...args));
 const seats = roomSeats("CPH", rooms, aisleSeats);
 const nearby = (x, z) =>
-  x >= 304.19 && x <= 366.65 && z >= 109.34 && z <= 235.34;
+  x >= 304.19 && x <= 366.65 && z >= 109.34 && z <= 237.76;
 const decks = cphLevels.map((level) => ({
   level,
   contours: outline.filter(([h]) => h === level),
@@ -63,6 +64,8 @@ function approach(x, z, h) {
 }
 
 export function cphLevel(x, z, h = 0) {
+  const span = bridgeLevel(x, z, h);
+  if (span !== undefined) return span;
   if (!nearby(x, z)) return;
   const tread = stairHeight(stairs, landings, x, z, h, 0.85);
   if (tread !== undefined) return tread;
@@ -89,12 +92,15 @@ export function cphLevel(x, z, h = 0) {
 export function cphLocation(x, z, h) {
   const y = cphLevel(x, z, h);
   if (y === undefined) return;
+  if (bridgeLevel(x, z, h) !== undefined)
+    return "University Avenue · CPH–NRB bridge";
   if (z >= 217.283 && z < 229.4 && y < three) return;
   if (z > 187 && x < 316.018) return;
   for (const [room, x0, z0, base, x1, z1] of rooms) {
     if (y === base && x >= x0 && z >= z0 && x <= x1 && z <= z1)
       return "CPH " + room;
   }
+  if (x >= 345.513 && z >= 230.55) return "CPH · University Avenue stairs";
   if (z > 217.26 && y === three) return "CPH · Douglas Wright bridge";
   if (y === one) return "Carl A. Pollock Hall";
   if (y === two) return "CPH · Second floor";
@@ -106,5 +112,6 @@ export function cphLocation(x, z, h) {
 
 export function cphWalls(walls) {
   planWalls(walls, layers);
+  bridgeWalls(walls);
   for (const stair of stairs) stairEdges(walls, stair);
 }

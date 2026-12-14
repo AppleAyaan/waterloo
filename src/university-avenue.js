@@ -6,6 +6,7 @@ import { universityPlace } from "./university-place.js";
 import { avenueWalks } from "./university-walks.js";
 import { avenueMarkings } from "./university-markings.js";
 import { avenueJoint as joint, universityCarriageway } from "./university-east.js";
+import { ringGrade } from "./ring-grade.js";
 import { textures as t } from "./build.js";
 import { railPoint as at, railYaw } from "./university-rail.js";
 
@@ -159,7 +160,8 @@ export function universityRoad(b, p, q) {
   );
   slab(
     [
-      [-48.248, 86.898],
+      // Ends on the oblique NRB sidewalk joint at local z = -13.75.
+      [-42.67191, 85.11283],
       [-31.894, 81.295],
       [-21.213, 76.777],
       [-17.862, 75.415],
@@ -174,7 +176,7 @@ export function universityRoad(b, p, q) {
       [-16.712, 78.582],
       [-20.611, 79.834],
       [-31.026, 83.803],
-      [-47.256, 89.021],
+      [-41.91561, 87.30405],
     ],
     t.path,
     0.041,
@@ -251,6 +253,16 @@ export function universityRoad(b, p, q) {
     3.761,
     6.968,
   );
+  // Flexible white delineators beside the lane below the bridge.
+  // Place the boots on the stripe, following the same changing grade.
+  for (let i = 0; i < 6; i++) {
+    const f = (i + 0.3) / 6;
+    const [x, z] = at(-73.857 + 24.288 * f, 70.32 - 6.938 * f);
+    const y = ringGrade(x, z);
+    b.pole(x, y + 0.074, z, 0.145, 0.095, 0x343334);
+    b.pole(x, y + 0.458, z, 0.078, 0.719, 0xf2efeb);
+    b.pole(x, y + 0.638, z, 0.085, 0.104, 0xa7adb0);
+  }
   // White cycle lane and flex post edge. The two loops on the west side
   // pinch in by the trail, then ease back out across the slip lanes.
   for (const pts of [

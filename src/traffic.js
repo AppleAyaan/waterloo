@@ -5,6 +5,7 @@ import { createBus, lfs } from "./bus-model.js";
 import { asset } from "./asset.js";
 import { axlePlane } from "./parking-grade.js";
 import { groundY } from "./motion.js";
+import { bridgeLevel } from "./university-bridge.js";
 
 // Ring Road centre line, in driving order with Davis on the right. The
 // Tutte junction, Davis, E3 and south Ring follow the painted centre stripe.
@@ -654,6 +655,13 @@ export function trafficPlan({
 
 const paints = [0x294150, 0xc7cfce, 0x762526, 0x232a31, 0x697378, 0xddd9cc];
 
+// At the overpass the same X/Z point can be a pedestrian in the
+// gallery or a pedestrian on Ring Road. A new vehicle may also inherit
+// the observer's height until its first tyre samples are available.
+const onOverpass = ({ x, z, y }) => bridgeLevel(x, z, y) !== undefined;
+const roadLevel = (x, z, h) =>
+  groundY(x, z, bridgeLevel(x, z, h) === undefined ? h : 0);
+
 // The visible fleet. Every client runs the same timetable; yielding to
 // local people only delays a vehicle until it catches up again.
 export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
@@ -719,7 +727,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
     people.length = 0;
     const close = (o, r = sense + 20) =>
       Math.abs(o.x - p.x) < r && Math.abs(o.z - p.z) < r;
-    if (!p.ion && !p.car && !p.indoor)
+    if (!p.ion && !p.car && !p.indoor && !onOverpass(p))
       people.push({
         x: p.x,
         z: p.z,
@@ -731,7 +739,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         player: true,
       });
     for (const n of pedestrians)
-      if (close(n))
+      if (close(n) && !onOverpass(n))
         people.push({
           x: n.x,
           z: n.z,
@@ -742,7 +750,12 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
           still: n.speed < 0.2,
         });
     for (const peer of peers?.values?.() ?? [])
-      if (peer.zone === "world" && !peer.car && close(peer))
+      if (
+        peer.zone === "world" &&
+        !peer.car &&
+        close(peer) &&
+        !onOverpass(peer)
+      )
         people.push({
           x: peer.x,
           z: peer.z,
@@ -803,7 +816,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         pose.x + Math.sin(pose.angle) * mid,
         pose.z + Math.cos(pose.angle) * mid,
         pose.angle,
-        groundY,
+        roadLevel,
         (car.front - car.rear) / 2,
         car.y ?? p.y,
       );

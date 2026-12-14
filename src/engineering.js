@@ -3,6 +3,7 @@ import { cornerSurface } from "./corner-floor.js";
 import { marketSurface } from "./market-floor.js";
 import { courtSurface } from "./court-floor.js";
 import { couttsLocation } from "./coutts-floor.js";
+import { bridgeLevel } from "./university-bridge.js";
 import { cphLocation } from "./cph-floor.js";
 import { e2Location } from "./e2-floor.js";
 import { e3Location } from "./e3-floor.js";
@@ -165,6 +166,9 @@ export function engineeringOutside(x, z) {
 // Only 2.24 m separates the passage floor from the underside of the
 // Physics walk. A raised camera can get there before the player.
 export function engineeringCeiling(x, z, h) {
+  // Clear the low row of battens at the two overpass thresholds.
+  const span = bridgeLevel(x, z, h);
+  if (span !== undefined) return span + 1.814;
   if (h < -1.32 && x >= 199.14 && x <= 204.741 && z >= 154.77 && z <= 171.26)
     return -0.554;
 }

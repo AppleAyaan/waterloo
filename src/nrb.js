@@ -6,16 +6,6 @@ import { roomPlates } from "./room-plates.js";
 export function newResidence(b) {
   const { point, angle } = nrbFrame;
   nrbWalls(b.walls);
-  // Close the CPH threshold until the span meets the residence.
-  b.walls
-    .between(3.68, 6.46)
-    .add(point(0, -1.138), point(0, 1.138), 0.074, true);
-  for (const s of [-1, 1]) {
-    const [x, z] = point(0, s * 0.493);
-    b.box(x, 5.335, z, 0.981, 2.528, 0.079, 0x686965, angle + Math.PI / 2);
-    const [u, v] = point(0.059, s * 0.153);
-    b.box(u, 5.152, v, 0.053, 0.429, 0.041, 0xb4ad9e, angle + Math.PI / 2);
-  }
   for (const y of nrbLevels) {
     const plates = nrbDoors.filter((d) => d.room && d.y === y);
     for (const [room, u, v, h, a] of offices)

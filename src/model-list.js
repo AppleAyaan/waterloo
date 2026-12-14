@@ -61,6 +61,7 @@ export const models = {
   CPH: [335, 176],
   GH: [158, 237],
   NRB: [433, 321],
+  UniversityBridge: [376, 259],
   AL: [53, 290],
   HH: [24, 378],
   DWE: [272, 260],
