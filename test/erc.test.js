@@ -13,7 +13,7 @@ import {
 } from "../src/erc-floor.js";
 import { aisleSeats } from "../src/erc-plan.js";
 
-const { world, doors, ercLift } = await offlineWorld({
+const { world, doors, ercLift, elevators } = await offlineWorld({
   withBuildings: ["ERC"],
 });
 const { walls } = world;
@@ -93,7 +93,7 @@ test("ERC · South lift stops at all three lobbies", () => {
   const noop = () => {};
   p.place(86.718, -264.918, 0, G);
   for (const level of [U, L, G]) {
-    assert.ok(ercLift.at(p));
+    assert.equal(elevators.at(p), ercLift);
     ercLift.call(
       p,
       noop,
@@ -103,9 +103,9 @@ test("ERC · South lift stops at all three lobbies", () => {
       noop,
       noop,
     );
-    assert.ok(ercLift.moving);
+    assert.equal(elevators.moving(), ercLift);
     for (let i = 0; i < 1800 && ercLift.moving; ++i) ercLift.advance(p, 1 / 90);
-    assert.ok(!ercLift.moving);
+    assert.equal(elevators.moving(), undefined);
     assert.equal(groundY(p.x, p.z, p.y), level);
     assert.ok(!walls.resolve({ ...p }, 0.31));
   }

@@ -43,10 +43,7 @@ export async function offlineWorld({
     prepare();
     const { outdoors } = await import("../src/grounds.js");
     const { installMath } = await import("../src/math.js");
-    const { installEchLift } = await import("../src/ech-lift.js");
-    const { installErcLift } = await import("../src/erc-lift.js");
-    const { installDavisLift } = await import("../src/davis-lift.js");
-    const { installSouthLift, installTathamLift, installWrightLift, installPollockLift, installHageyLift, installNrbLift, installLectureLift } = await import("../src/sch-lift.js");
+    const { installCampusLifts } = await import("../src/campus-lifts.js");
     const { installLibrary } = await import("../src/library.js");
     const { installStudent } = await import("../src/student-centre.js");
     const { installPAC } = await import("../src/pac-hall.js");
@@ -55,16 +52,7 @@ export async function offlineWorld({
     const world = outdoors(campusPlan(JSON.parse(readFileSync(file))));
     const mathHall = installMath(world);
     const library = installLibrary(world);
-    const davisLift = installDavisLift(world);
-    const southLift = installSouthLift(world);
-    const tathamLift = installTathamLift(world);
-    const wrightLift = installWrightLift(world);
-    const lectureLift = installLectureLift(world);
-    const ercLift = installErcLift(world);
-    const nrbLift = installNrbLift(world);
-    const echLift = installEchLift(world);
-    const hageyLift = installHageyLift(world);
-    const pollockLift = installPollockLift(world);
+    const elevators = installCampusLifts(world, library);
     installStudent(world);
     world.athletics = installPAC(world);
     for(const {group} of world.athletics.areas)group.visible=true;
@@ -142,7 +130,7 @@ export async function offlineWorld({
           ...(await loadModels(loader, subset, { hasDistant: true })),
         );
     }
-    return { world, doors, textures, davisLift, southLift, tathamLift, wrightLift, pollockLift, hageyLift, lectureLift, nrbLift, echLift, ercLift, library };
+    return { world, doors, textures, library, elevators, ...elevators.cars };
   } finally {
     hook.deregister();
     if (originalSelf === undefined) delete globalThis.self;

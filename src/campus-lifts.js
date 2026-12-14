@@ -1,0 +1,40 @@
+import { installDavisLift } from "./davis-lift.js";
+import { installEchLift } from "./ech-lift.js";
+import { installErcLift } from "./erc-lift.js";
+import {
+  installHageyLift,
+  installLectureLift,
+  installNrbLift,
+  installPollockLift,
+  installSouthLift,
+  installTathamLift,
+  installWrightLift,
+} from "./sch-lift.js";
+
+// Install each shaft once. The game and offline walker must query the same
+// cars for prompts, passenger motion, camera position and cancellation.
+export function installCampusLifts(world, library) {
+  const cars = {
+    davisLift: installDavisLift(world),
+    southLift: installSouthLift(world),
+    tathamLift: installTathamLift(world),
+    wrightLift: installWrightLift(world),
+    hageyLift: installHageyLift(world),
+    lectureLift: installLectureLift(world),
+    ercLift: installErcLift(world),
+    nrbLift: installNrbLift(world),
+    echLift: installEchLift(world),
+    pollockLift: installPollockLift(world),
+    libraryLift: library.lift,
+  };
+  const shafts = Object.values(cars);
+  return {
+    cars,
+    moving() {
+      for (const car of shafts) if (car.moving) return car;
+    },
+    at(player) {
+      for (const car of shafts) if (car.at(player)) return car;
+    },
+  };
+}

@@ -31,7 +31,6 @@ import { onCampus } from "./city-plan.js";
 import { shopAt } from "./plaza-floor.js";
 import { engineeringCeiling, engineeringLocation, engineeringOutside } from "./engineering";
 import { ercLocation } from "./erc-floor.js";
-import { installErcLift } from "./erc-lift.js";
 import { nrbLocation } from "./nrb-floor.js";
 import { gradLocation } from "./grad-floor.js";
 import { lectureLocation } from "./lecture-floor.js";
@@ -42,6 +41,7 @@ import { tcLocation } from "./tatham-floor.js";
 import { schLocation } from "./sch-floor.js";
 import { furnitureDetail } from "./detail";
 import { trackOcclusion } from "./occlusion";
+import { installCampusLifts } from "./campus-lifts.js";
 import { installLibrary } from "./library";
 import {
   libraryLocation,
@@ -76,9 +76,6 @@ import { libraryCamera } from "./davis-view.js";
 import { southLocation } from "./h-grade.js";
 import { installSeagram } from "./seagram.js";
 import { installHGates } from "./h-gates.js";
-import { installSouthLift, installTathamLift, installWrightLift, installPollockLift, installHageyLift, installNrbLift, installLectureLift } from "./sch-lift.js";
-import { installEchLift } from "./ech-lift.js";
-import { installDavisLift } from "./davis-lift.js";
 import { inDavis, davisLocation } from "./davis-floor";
 import { installMath } from "./math";
 import { upperLabel } from "./math-link";
@@ -131,16 +128,7 @@ const p = new Player(),
 let network,
   mathHall,
   libraryHall,
-  davisLift,
-  southLift,
-  tathamLift,
-  wrightLift,
-  hageyLift,
-  lectureLift,
-  ercLift,
-  nrbLift,
-  echLift,
-  pollockLift,
+  elevators,
   coffee,
   studentHall,
   athletics,
@@ -239,17 +227,23 @@ function sound() {
   tone(588, 0.24);
 }
 function movingLift() {
-  if (echLift?.moving) return echLift;
-  if (ercLift?.moving) return ercLift;
-  if (nrbLift?.moving) return nrbLift;
-  if (lectureLift?.moving) return lectureLift;
-  if (hageyLift?.moving) return hageyLift;
-  if (pollockLift?.moving) return pollockLift;
-  if (wrightLift?.moving) return wrightLift;
-  if (tathamLift?.moving) return tathamLift;
-  if (southLift?.moving) return southLift;
-  if (davisLift?.moving) return davisLift;
-  if (libraryHall?.lift.moving) return libraryHall.lift;
+  return elevators?.moving();
+}
+
+// These walk-in buildings share a ceiling limit. Keep the room label and
+// both camera adjustments on the same set of floor plans.
+function planLocation({ x, z, y }) {
+  return (
+    echLocation(x, z, y) ||
+    ercLocation(x, z, y) ||
+    nrbLocation(x, z, y) ||
+    gradLocation(x, z, y) ||
+    lectureLocation(x, z, y) ||
+    hageyLocation(x, z, y) ||
+    dweLocation(x, z, y) ||
+    tcLocation(x, z, y) ||
+    schLocation(x, z, y)
+  );
 }
 function setScene(inside) {
   if (p.ion) {
@@ -625,6 +619,7 @@ function proximity() {
   const ride = !interior && world.track.prompt(p);
   const validator = !interior && (athletics.reader(p) || readerAt(p));
   const counter = !interior && coffee?.label();
+  let lift;
   if (p.tap) {
     // Complete the reach before offering a second interaction.
   } else if (ride) {
@@ -645,11 +640,11 @@ function proximity() {
     if (!p.car.entry) offer("Get out", getOutOfCar);
   } else if (movingLift()) {
     // The lift owns the transition until the passenger clears the threshold.
-  } else if (!interior && davisLift?.at(p)) {
-    offer("Elevator to " + davisLift.at(p), () => davisLift.call(p, tone));
-  } else if (!interior && (southLift?.at(p) || tathamLift?.at(p) || wrightLift?.at(p) || pollockLift?.at(p) || ercLift?.at(p) || nrbLift?.at(p) || echLift?.at(p) || lectureLift?.at(p) || hageyLift?.at(p) || libraryHall?.lift.at(p))) {
-    const lift = southLift.at(p) ? southLift : tathamLift.at(p) ? tathamLift : wrightLift.at(p) ? wrightLift : pollockLift.at(p) ? pollockLift : ercLift.at(p) ? ercLift : nrbLift.at(p) ? nrbLift : echLift.at(p) ? echLift : lectureLift.at(p) ? lectureLift : hageyLift.at(p) ? hageyLift : libraryHall.lift;
-    offer("Use elevator", () => lift.call(p, open, button, close, tone));
+  } else if (!interior && (lift = elevators?.at(p))) {
+    // Davis has two stops. Other buildings use the floor chooser.
+    if (lift === elevators.cars.davisLift)
+      offer("Elevator to " + lift.at(p), () => lift.call(p, tone));
+    else offer("Use elevator", () => lift.call(p, open, button, close, tone));
   } else if (p.board) {
     if (p.state !== "mount" && p.state !== "dismount")
       offer("Get off", getOffLime);
@@ -1145,6 +1140,7 @@ function view(dt, now) {
   const sin = Math.sin(yaw),
     cos = Math.cos(yaw),
     cp = Math.cos(pitch);
+  const plan = !interior && planLocation(p);
   let d = driving
     ? Math.max(6.9, zoom + 2.2)
     : interior ||
@@ -1159,9 +1155,7 @@ function view(dt, now) {
         earthLocation(p.x, p.z, p.y) ||
         chemistryLabel(p.x, p.z, p.y) ||
         environmentLocation(p.x, p.z, p.y) ||
-        echLocation(p.x, p.z, p.y) || ercLocation(p.x, p.z, p.y) || nrbLocation(p.x, p.z, p.y) || gradLocation(p.x, p.z, p.y) || lectureLocation(p.x, p.z, p.y) || hageyLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) ||
-        tcLocation(p.x, p.z, p.y) ||
-        schLocation(p.x, p.z, p.y) ||
+        plan ||
         engineeringLocation(p.x, p.z, p.y) ||
         inDavis(p.x, p.z, p.y) ||
         healthLocation(p.x, p.z, p.y) ||
@@ -1214,7 +1208,7 @@ function view(dt, now) {
       retailRoom(p.x, p.z, p.y))
   )
     camera.position.y = Math.min(camera.position.y, p.y + 2.161);
-  if (!interior && (schLocation(p.x, p.z, p.y) || echLocation(p.x, p.z, p.y) || ercLocation(p.x, p.z, p.y) || nrbLocation(p.x, p.z, p.y) || gradLocation(p.x, p.z, p.y) || lectureLocation(p.x, p.z, p.y) || hageyLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) || tcLocation(p.x, p.z, p.y)))
+  if (plan)
     camera.position.y = Math.min(camera.position.y, p.y + 2.387);
   if (!interior && engineeringLocation(p.x, p.z, p.y)) {
     const cam = camera.position;
@@ -1445,9 +1439,7 @@ function hud() {
     fedLocation(p.x, p.z) ||
     engineeringLocation(p.x, p.z, p.y) ||
     environmentLocation(p.x, p.z, p.y) ||
-    echLocation(p.x, p.z, p.y) || ercLocation(p.x, p.z, p.y) || nrbLocation(p.x, p.z, p.y) || gradLocation(p.x, p.z, p.y) || lectureLocation(p.x, p.z, p.y) || hageyLocation(p.x, p.z, p.y) || dweLocation(p.x, p.z, p.y) ||
-    tcLocation(p.x, p.z, p.y) ||
-    schLocation(p.x, p.z, p.y) ||
+    planLocation(p) ||
     southLocation(p.x,p.z) ||
     parkName(p.x, p.z) ||
     engineeringOutside(p.x, p.z) ||
@@ -1809,16 +1801,7 @@ async function init() {
     (chairs) => wash?.register(chairs),
   );
   libraryHall = installLibrary(world);
-  davisLift = installDavisLift(world);
-  southLift = installSouthLift(world);
-  tathamLift = installTathamLift(world);
-  wrightLift = installWrightLift(world);
-  hageyLift = installHageyLift(world);
-  lectureLift = installLectureLift(world);
-  ercLift = installErcLift(world);
-  nrbLift = installNrbLift(world);
-  echLift = installEchLift(world);
-  pollockLift = installPollockLift(world);
+  elevators = installCampusLifts(world, libraryHall);
   world.hGates = installHGates(world);
   world.seagram = installSeagram(world);
   studentHall = installStudent(world);

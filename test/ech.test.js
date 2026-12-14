@@ -13,7 +13,7 @@ import {
 import { seats, footprints } from "../src/ech-plan.js";
 import { groundY, Player } from "../src/motion.js";
 
-const { world, doors, echLift } = await offlineWorld({
+const { world, doors, echLift, elevators } = await offlineWorld({
   withBuildings: ["ECH"],
 });
 const clear = modelClearance(world, ["ECH"]);
@@ -185,7 +185,7 @@ test("ECH · Elevator 1503A returns to the west corridor at both levels", () => 
   const p = new Player();
   p.place(...echPoint(346, 543.5), 0, A);
   for (const h of [W, A]) {
-    assert.ok(echLift.at(p));
+    assert.equal(elevators.at(p), echLift);
     const noop = () => {};
     echLift.call(
       p,
@@ -196,9 +196,9 @@ test("ECH · Elevator 1503A returns to the west corridor at both levels", () => 
       noop,
       noop,
     );
-    assert.ok(echLift.moving);
+    assert.equal(elevators.moving(), echLift);
     for (let i = 0; i < 1300 && echLift.moving; i++) echLift.advance(p, 1 / 90);
-    assert.ok(!echLift.moving);
+    assert.equal(elevators.moving(), undefined);
     assert.equal(groundY(p.x, p.z, p.y), h);
     assert.ok(!world.walls.blocked(p, 0.31));
   }
