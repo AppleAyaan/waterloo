@@ -5,6 +5,7 @@ import { asset } from "./asset.js";
 import { canvas, textures } from "./build.js";
 import { tileSize, roadWidths } from "./city-plan.js";
 import { cityExtent } from "./city-extent.js";
+import { westmountTile } from "./westmount-city.js";
 import { universityTile } from "./university-city.js";
 import { townSquareTile } from "./uptown-city.js";
 import { inUptown } from "./uptown-floor.js";
@@ -447,7 +448,7 @@ function trees(data, origin, seed, limit) {
 function build(key, raw, limit, models) {
   const data = townSquareTile(
     key,
-    uptownTile(key, kingTile(key, villageTile(key, universityTile(key, raw)))),
+    uptownTile(key, kingTile(key, villageTile(key, westmountTile(key, universityTile(key, raw))))),
   );
   const Surface = /^[12]_(0|-1|-2)$/.test(key) ? UniversitySheet : Sheet;
   const origin = key.split("_").map((n) => +n * tileSize);

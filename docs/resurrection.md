@@ -38,12 +38,11 @@ the [roadside marker](https://www.google.com/maps/@?api=1&map_action=pano&viewpo
 
 The lawn is sampled in `src/resurrection-survey.js`. Its two triangles per
 cell also determine the private drive, parking and walkway elevations.
-The outer rows ease back to the neighbouring grade. At The Lions Gate the
-driveways enter from the south and meet the shared street. The western
-carriageway of Westmount runs through (−502.87, 13.86), (−486.04, 43.58),
-(−473.29, 73.73) and (−465.05, 94.84) on its way toward Grebel. The route
-north follows the curve toward (−619, −94) on the village side. The cross
-street reaches the east carriageway at (−457.44, 68.1).
+The east and south edges join the [Westmount bank](westmount.md) at
+X −466 and Z 216. At The Lions Gate the driveways enter from the south.
+The shared street runs east to the median opening near (−473.29, 73.73).
+Westmount climbs to the crest south of the chapel and descends towards
+the Grebel entrance.
 
 The map destination faces the upper stair from the garden walk. From the
 turnaround, climb three concrete steps and eight dark stone treads. The

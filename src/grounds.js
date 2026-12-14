@@ -1,4 +1,7 @@
-import { resurrectionCut, resurrectionTrees } from "./resurrection-survey.js";
+import { westmountTrees } from "./westmount-trees.js";
+import { westmountFixtures } from "./westmount-fixtures.js";
+import { westmountPaint, westmountRoads } from "./westmount.js";
+import { resurrectionTrees } from "./resurrection-survey.js";
 import { renisonLot, renisonPath } from "./ren-grounds.js";
 import { collegeCut, collegeGrade, collegeGround } from "./college-grade.js";
 import { servicePath } from "./campus-services-plan.js";
@@ -169,8 +172,16 @@ function road(ribbons, p, t) {
     (t === "service" && [-543.4, -535.78, -524.11, -601.86].includes(startX)) ||
     (t === "footway" && [-599.23, -556.66, -552.69].includes(startX))
   ) return;
+  if (t === "secondary") {
+    if (startX === -661.31) return westmountRoads(ribbons, road);
+    if ([-347.74, -448.39, -457.44, -591.95, -361.92].includes(startX)) return;
+    // Rejoin the northbound approach just short of Erb.
+    if (startX === -152.38) p = [p[0], p[1], [-206.844, 693.975]];
+  }
+  const erbApproach = t === "secondary" && startX === -152.38;
+  const oldPost = t === "residential" && startX === -780.5;
   const lionsGate = t === "residential" && [-457.44, -543.4, -601.86].includes(startX);
-  const w = lionsGate ? 8.6 : width(t),
+  const w = oldPost ? 8.58 : lionsGate ? 8.6 : erbApproach ? 9 : width(t),
     asphalt = w >= 5 && t !== "pedestrian";
   const segments = [];
   // End the south path at the new landing, outside the last stall.
@@ -416,7 +427,9 @@ function road(ribbons, p, t) {
     return [(d[0] + o[0]) / scale, (d[1] + o[1]) / scale];
   }
   function piece(s, a, da, c, dc) {
-    ribbons.push(strip(a, c, da, dc, w, s.lines, asphalt, s.cut));
+    const part = strip(a, c, da, dc, w, s.lines, asphalt, s.cut);
+    if (erbApproach) part.paint = false;
+    ribbons.push(part);
   }
   for (let i = 1; i < p.length; i++) {
     const s = segments[i];
@@ -517,6 +530,7 @@ function streets(b, paths) {
     curb: (edge) => environmentCurbs(edge, finish),
     paint: (edge) => finish.stripe(edge, 0.09, finish.yellow, 0.021),
   });
+  westmountPaint(finish);
 }
 
 function bench(b, x, z) {
@@ -604,7 +618,6 @@ export function outdoors(data) {
       basementCut,
       hallmanCut,
       collegeCut,
-      resurrectionCut,
       villageBank.cut,
       villageCut,
       northCut,
@@ -727,7 +740,10 @@ export function outdoors(data) {
     if (x === 134.76 && z === 63.89) continue; // Physics Walk alcove at EIT
     bench(b, x, z);
   }
-  for (const [x, z] of data.lights) {
+  const hydro = westmountFixtures(b, data.lights);
+  for (const lamp of data.lights) {
+    if (hydro.has(lamp)) continue;
+    const [x, z] = lamp;
     // East-side lamps are on the surveyed utility line along Phillip.
     if (z >= -389 && z <= 148 && Math.abs(x-613-.033*z) < 1.21) continue;
     if (x === 598.98 && z === -423.8) continue;
@@ -793,7 +809,7 @@ export function outdoors(data) {
       groundShade(b, x, z, 5.8, 5.35);
     else b.contact(x, z, 5.8, 5.35);
   }
-  data.trees.push(...resurrectionTrees);
+  data.trees.push(...resurrectionTrees, ...westmountTrees);
   southTrees(data);
   trailEntrance(b, data);
   architecture(b, data);
