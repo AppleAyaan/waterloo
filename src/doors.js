@@ -4,6 +4,7 @@ import { renisonDoor } from "./ren-door.js";
 import { icefieldDoors } from "./cif-doors.js";
 import { accountingLeaf } from "./hagey.js";
 import { museumDoor } from "./brh-door.js";
+import { grebelDoors } from "./grebel-doors.js";
 import { clinicSliders } from "./hs-entrance.js";
 import { echDoor } from "./ech-door.js";
 import { churchLeaf } from "./king-door.js";
@@ -72,6 +73,10 @@ export function installDoors(world) {
     }
     if (d.building === "BRH") {
       frames.push({ pivot, leaves: museumDoor(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "CGR") {
+      frames.push({ pivot, leaves: grebelDoors(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "HS") {

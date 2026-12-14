@@ -2,6 +2,7 @@ import { columbiaFinish } from "./columbia-finishes.js";
 import { finishHouses } from "./house-finish.js";
 import { finishResurrection } from "./resurrection-finish.js";
 import { lesterPanel } from "./lester-panels.js";
+import { grebelFinish } from "./grebel-finish.js";
 import { stjFinish } from "./stj-finish.js";
 import { finishCif } from "./cif-finish.js";
 import { finishOpt } from "./opt-finish.js";
@@ -135,6 +136,7 @@ export async function loadModels(
           finishHouses(o, name, textures);
         if (code === "Resurrection" || name.startsWith("Bough • "))
           finishResurrection(o, name, textures);
+        if (code === "CGR") grebelFinish(o, name, textures);
         if (code === "STJ") stjFinish(o, name, textures);
         if (code === "HS") clinicFinish(o, name, textures);
         if (code === "GSC" || code === "CSB" || code === "COM")
