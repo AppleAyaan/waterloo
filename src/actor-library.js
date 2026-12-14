@@ -28,6 +28,10 @@ function finish(material, index, apply, source) {
 }
 
 // Preserve the lightness of seams, contact shadows and fold highlights.
+export const clothDye = `
+      float folds=dot(vec3(.2126,.7152,.0722),diffuseColor.rgb);
+      vec3 cloth=coatTone*clamp(folds*12.25,0.,2.76);
+      diffuseColor.rgb=mix(diffuseColor.rgb,cloth,clamp(clothMask,0.,1.)*.936);`;
 function fabric(tinted, index) {
   // Staff uniform swatches are local to their station. Keep the saved
   // and networked profile palette independent of any scripted outfits.
@@ -48,16 +52,14 @@ function fabric(tinted, index) {
       shader.fragmentShader.replace(
         "#include <map_fragment>",
         `#include <map_fragment>
-      float folds=dot(vec3(.2126,.7152,.0722),diffuseColor.rgb);
-      vec3 cloth=coatTone*clamp(folds*12.25,0.,2.76);
-      diffuseColor.rgb=mix(diffuseColor.rgb,cloth,clamp(clothMask,0.,1.)*.936);`,
+${clothDye}`,
       );
   };
 }
 // The curl mesh uses intersecting, double-sided strips. Light both sides
 // from the crown's ellipsoid instead of exposing dark bands on the backs
 // of strips. Use the shared normalized head space before skinning.
-function curlNormals(shader) {
+export function curlNormals(shader) {
   shader.vertexShader = shader.vertexShader.replace(
     "#include <beginnormal_vertex>",
     `#include <beginnormal_vertex>
@@ -316,6 +318,9 @@ export function actorLibrary(
     return {
       scene,
       animations: local.animations,
+      get surfaces() {
+        return views;
+      },
       detail,
       warm,
       updateBounds,

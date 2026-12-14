@@ -532,8 +532,20 @@ export function studentPose(
       dt,
     );
     const bank = clamp(-0.006 * turn * speed, -0.176, 0.176);
-    rotate(bones.spine, pitch, turn * 0.014, bank);
-    rotate(bones.neck, -pitch * 0.58, turn * 0.024, -bank * 0.51);
+    // Relax one shoulder while waiting, without moving planted feet.
+    const restSide = standing && !p.action ? (p.stance ?? 0) * (1 - walk) : 0;
+    rotate(
+      bones.spine,
+      pitch,
+      turn * 0.014 + restSide * 0.13,
+      bank + restSide * 0.08,
+    );
+    rotate(
+      bones.neck,
+      -pitch * 0.58,
+      turn * 0.024 - restSide * 0.18,
+      -bank * 0.51 - restSide * 0.06,
+    );
     const thrust = level.get("push_upper") ?? 0;
     if (thrust)
       for (const side of ["_L", "_R"])
@@ -557,7 +569,8 @@ export function studentPose(
       if (p.tap) contacts.tap(p);
       if (p.serve) contacts.serve(p.serve);
     }
-    if (p.reach) contacts.hold(p.reach.side, p.reach.point, p.reach.w, 0.7);
+    if (p.reach)
+      contacts.hold(p.reach.side, p.reach.point, p.reach.w, 0.7, p.reach.prop);
     updateBounds?.(bones);
     return riding;
   };
