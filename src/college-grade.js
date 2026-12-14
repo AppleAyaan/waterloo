@@ -1,4 +1,7 @@
 import { collegeBands, collegeX, collegeRows } from "./college-survey.js";
+import { renisonGrade } from "./ren-grade.js";
+
+renisonGrade(collegeX, collegeRows);
 
 export { collegeCut } from "./college-survey.js";
 

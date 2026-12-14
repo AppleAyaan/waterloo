@@ -1,6 +1,9 @@
 import { axes, onPlan } from "./plan.js";
 import { flight, stairEdges } from "./levels.js";
 import { planWalls } from "./plan-walk.js";
+import { renisonTrees } from "./ren-grounds.js";
+import { plan as renison } from "./ren-plan.js";
+import { layers as renisonWalls } from "./ren-walls.js";
 import { plan as grebel } from "./cgr-plan.js";
 import { layers as grebelWalls } from "./cgr-walls.js";
 
@@ -16,9 +19,10 @@ function hall(code, plan, layers, bounds, hardware) {
   const slopes = plan.climbs.map(([a, b, w, n]) =>
     flight(xyz(a), xyz(b), w, n),
   );
-  const doors = plan.doors.map(([u, v, a, w, y, internal]) => ({
+  const doors = plan.doors.map(([u, v, a, w, y, internal, kind]) => ({
     ...door(code, u, v, a, w, y, !!internal),
     hardware,
+    kind,
   }));
   const [w, n, e, s] = bounds;
   function at(x, z, h, label) {
@@ -84,9 +88,18 @@ export const cgr = hall(
   [-354, 320, -247, 470],
   0xcfd0cd,
 );
-const sites = [cgr];
+export const ren = hall(
+  "REN",
+  renison,
+  renisonWalls,
+  [-428, 1, -282, 187],
+  0xc3c6c1,
+);
+for (const d of ren.doors) d.clear = d.width - 0.156;
+const sites = [cgr, ren];
 export const collegeDoors = sites.flatMap((h) => h.doors);
 export function collegeHalls(b, data) {
+  data.trees.push(...renisonTrees);
   // Individual crowns in the Westmount grove, terrace garden and the
   // wooded rise from Laurel Lake. The forest uses the same ground samples.
   for (const [u, v, kind, size, angle] of [

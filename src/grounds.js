@@ -1,3 +1,4 @@
+import { renisonLot, renisonPath } from "./ren-grounds.js";
 import { collegeCut, collegeGrade, collegeGround } from "./college-grade.js";
 import { servicePath } from "./campus-services-plan.js";
 import { phillipTrees } from "./phillip-fittings.js";
@@ -167,6 +168,7 @@ function road(ribbons, p, t) {
   for (let i = 1; i < p.length; i++) {
     if (onRingRoad(t, p, i) || pacPath(t, p, i) || parkReplaces(t, p, i))
       continue;
+    if (renisonPath(p, i)) continue;
     if (uwpPath(t, p, i) || westPath(t, p, i)) continue;
     // The lower plaza has a single parking apron, with raised walks and
     // short connections at the hatched ends of the diagonal stalls.
@@ -629,6 +631,7 @@ export function outdoors(data) {
   northArc(b, data);
   columbiaWest(b);
   for (const p of data.lots) {
+    if (renisonLot(p)) continue;
     if (p[0][0] === 359.29 || p[0][0] === 339.45 || p[0][0] === 149.02) continue;
     if (wcriLots(p) || iconLots(p) || residenceLots(p)) continue;
     if (p[0][0] === -47.58 && p[0][1] === 30.63) {

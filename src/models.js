@@ -24,6 +24,8 @@ import { visiblePages } from "./visible-pages.js";
 import { siteSheathing } from "./m4-site.js";
 import { acousticTile } from "./acoustic";
 import * as T from "three";
+import { collegePanel } from "./college-panel.js";
+import { finishRenison } from "./ren-finish.js";
 import { textures } from "./build";
 
 import { models, baseOf } from "./model-list.js";
@@ -830,6 +832,8 @@ export async function loadModels(
         if (name === "Engineering • monitor") {
           o.material.emissive.set(0x345371);
         }
+        if (name === "College • fixed lights") collegePanel(o.material);
+        if (code === "REN") finishRenison(o, name, textures);
         if (code === "Gathering") gatheringFinish(o, name, textures);
         if (code === "EC5") {
           if (name === "East 5 limestone precast") {
