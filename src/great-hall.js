@@ -3,7 +3,6 @@ import { PI, textures as t } from "./build";
 import { axes } from "./plan";
 import {
   card,
-  armchair,
   taskLight,
   spot,
   partition,
@@ -15,6 +14,13 @@ import {
 } from "./student-room";
 import { rectangle } from "./student-market";
 import { eventFronts, union, mainLevel } from "./student-floor";
+import {
+  tiledBrick,
+  checkout,
+  noticeboard,
+  sortingStation,
+} from "./student-displays";
+import { hallSeating } from "./student-hall-seating";
 import { maple } from "./door-panels";
 
 const centre = -3.735;
@@ -40,45 +46,63 @@ function broadloom() {
   return m;
 }
 function frieze(g, w, h) {
-  // The folded grey relief alternates light and dark interlocking figures.
-  g.fillStyle = "#928c80";
+  // Interlocking silhouettes under the slit windows. Give the cut edges
+  // their narrow brown reveals and the lower casting its shadow.
+  g.fillStyle = "#afa99d";
   g.fillRect(0, 0, w, h);
-  for (const [x, y, tone, flipped] of [
-    [-0.043, 0.16, "#494844", 0],
-    [0.073, 0.5, "#323231", 1],
-    [0.169, 0.057, "#a79f8f", 0],
-    [0.238, 0.47, "#747063", 0],
-    [0.355, 0.251, "#555451", 1],
-    [0.416, 0.49, "#28282a", 0],
-    [0.511, 0.046, "#bbb5a4", 0],
-    [0.573, 0.523, "#6c645e", 1],
-    [0.689, 0.261, "#aca494", 0],
-    [0.782, 0.019, "#4a4744", 1],
-    [0.864, 0.292, "#393937", 1],
-    [0.951, 0.552, "#aeaa9f", 0],
-  ]) {
+  const greys = ["#645e59", "#383839", "#242528", "#8c847b", "#bcb6aa"];
+  for (let i = -1; i < 10; i++) {
     g.save();
-    g.translate(x * w, y * h);
-    g.scale(0.108 * w, h * 0.614);
-    if (flipped) {
-      g.translate(0, 1);
-      g.scale(1, -1);
-    }
-    g.fillStyle = tone;
+    g.translate(((i + 0.47) * w) / 9, h * 0.5);
+    g.scale(w / 9, h);
+    if (i % 2) g.rotate(PI);
     g.beginPath();
-    g.moveTo(0, 0);
-    g.lineTo(0.514, 0);
-    g.arc(0.514, 0.25, 0.25, -PI / 2, 0.33 * PI);
-    g.lineTo(1, 0.536);
-    g.lineTo(1, 1);
-    g.lineTo(0.455, 1);
-    g.lineTo(0.455, 0.701);
-    g.lineTo(0, 0.701);
+    g.moveTo(-0.21, -0.47);
+    g.lineTo(0.21, -0.47);
+    g.bezierCurveTo(0.17, -0.18, 0.26, -0.12, 0.49, -0.12);
+    g.lineTo(0.49, -0.35);
+    g.bezierCurveTo(0.72, -0.34, 0.66, 0.11, 0.21, 0.068);
+    g.lineTo(0.25, 0.305);
+    g.quadraticCurveTo(0.24, 0.462, 0, 0.454);
+    g.quadraticCurveTo(-0.235, 0.455, -0.22, 0.34);
+    g.lineTo(-0.21, 0.176);
+    g.bezierCurveTo(-0.54, 0.139, -0.58, 0.022, -0.58, -0.22);
+    g.lineTo(-0.448, -0.22);
+    g.quadraticCurveTo(-0.446, 0.021, -0.21, -0.009);
     g.closePath();
+    g.fillStyle = greys[[1, 4, 3, 2, 2, 3, 4, 1, 0, 2, 3][i + 1]];
+    g.lineWidth = 0.022;
+    g.strokeStyle = i % 3 === 0 ? "#9c5b38" : "#494341";
+    g.stroke();
     g.fill();
     g.restore();
   }
 }
+function hallSound(b, y) {
+  // Compact flown speaker cluster with an angled face below the middle
+  // drums. Keep the projector and screen tracks clear of the light lenses.
+  b.box(0, y + 7.147, centre, 0.096, 1.815, 0.093, 0x232323);
+  b.box(0, y + 6.377, centre, 0.878, 0.051, 0.878, frame);
+  for (let i = 0; i < 6; i++) {
+    const a = (i * PI) / 3,
+      { point } = axes(0, centre, a);
+    const [x, z] = point(0, 0.465);
+    b.box(x, y + 6.165, z, 0.392, 0.633, 0.331, 0x282828, a, 0.49);
+    const [u, v] = point(0, 0.62);
+    b.box(u, y + 6.083, v, 0.334, 0.558, 0.02, 0x17181b, a, 0.49);
+  }
+  for (const v of [centre - 4.31, centre + 4.31]) {
+    b.box(0, y + 7.495, v, 0.07, 1.714, 0.076, frame);
+    b.box(0, y + 6.662, v, 0.682, 0.228, 0.542, 0xcdc9ba);
+    b.pole(0.134, y + 6.64, v + 0.259, 0.151, 0.101, 0x343539, 0, PI / 2);
+  }
+  for (const u of [-6.686, 6.686]) {
+    b.box(u, y + 7.661, centre, 0.171, 0.192, 11.886, 0xdedbd0);
+    for (const v of [-5.37, 0, 5.37])
+      b.box(u, y + 8.001, centre + v, 0.063, 0.582, 0.066, frame);
+  }
+}
+
 function arcade(b) {
   const y = -mainLevel;
   b.floor(rectangle(-10.656, -14.479, 10.676, 7.004), 0.011, broadloom());
@@ -106,41 +130,8 @@ function arcade(b) {
       }
     }
   }
-  // Paired rows centred under the cluster of 16 drum pendants. Leave the
-  // two facing spaces between the chairs clear in both directions.
-  for (const v of [
-    -7.57, -6.723, -5.876, -5.029, -4.182, -3.335, -2.488, -1.641, -0.794,
-    0.053,
-  ]) {
-    armchair(b, -3.43, v, side);
-    armchair(b, -0.434, v, -side);
-    armchair(b, 0.434, v, side);
-    armchair(b, 3.43, v, -side);
-  }
-  for (const u of [-3.43, 0, 3.43]) {
-    b.walls.rect(u, -3.767, u === 0 ? 1.677 : 0.85, 8.483, false);
-  }
-  for (const z of [-7.146, -3.756, -0.368])
-    for (const x of [-1.946, 1.946]) {
-      b.box(x, 0.434, z, 0.681, 0.054, 1.097, 0x948572);
-      for (const s of [-0.424, 0.424]) {
-        for (const q of [-0.246, 0.246])
-          b.box(x + q, 0.224, z + s, 0.031, 0.39, 0.031, frame);
-        b.box(x, 0.046, z + s, 0.507, 0.038, 0.036, frame);
-      }
-      b.walls.rect(x, z, 0.651, 1.107, false);
-      b.contact(x, z, 1.242, 1.744, 0.022);
-    }
-  for (const x of [-9.723, 9.723]) {
-    const a = x > 0 ? -side : side;
-    for (const v of [
-      -10.477, -9.606, -8.735, -7.864, -6.993, -0.451, 0.42, 1.291, 2.162,
-      3.033,
-    ]) {
-      armchair(b, x, v, a, 0x323339);
-      b.walls.rect(x, v, 0.842, 0.814, false);
-    }
-  }
+  hallSound(b, y);
+  hallSeating(b, centre);
 }
 function panelled(b) {
   const Maple = maple().clone();
@@ -154,7 +145,7 @@ function panelled(b) {
       [left + half, right - half],
       [right + half, 10.541],
     ]) {
-      partition(b, [x0, v], [x1, v], 3.913, oak, 0.177);
+      partition(b, [x0, v], [x1, v], 3.913, oak, 0.16);
       b.wall(
         [d > 0 ? x0 : x1, v + d * 0.091],
         [d > 0 ? x1 : x0, v + d * 0.091],
@@ -175,7 +166,7 @@ function panelled(b) {
         b.box(x, 1.666, v + d * 0.095, 0.008, 3.064, 0.009, 0x9a754c);
     }
     for (const u of [left, right]) {
-      b.box(u, 3.223, v, width, 1.395, 0.186, oak);
+      b.box(u, 3.223, v, width, 1.395, 0.164, oak);
       b.wall(
         [u - d * half, v + d * 0.097],
         [u + d * half, v + d * 0.097],
@@ -285,31 +276,234 @@ function printing(b) {
   b.walls.rect(-6.296, 7.777, 4.482, 1.206);
 }
 function turnkey(b) {
-  // Recessed service window on the WUSA side of the hall. The corner
-  // counter returns towards 1510 leaving the mouth of 1505 clear.
-  partition(b, [-14.488, 5.117], [-14.488, 11.28], 3.522, 0x453831);
-  b.box(-13.793, 0.543, 8.198, 1.29, 1.091, 6.071, 0x654833);
-  b.box(-13.715, 1.109, 8.198, 1.572, 0.076, 6.153, 0x4b504e);
-  b.box(-13.568, 2.73, 8.199, 2.179, 0.637, 6.232, 0x232421);
-  b.sign(
-    -12.455,
-    2.729,
-    8.218,
-    2.811,
-    0.378,
-    side,
-    "TURNKEY DESK",
-    "#292a26",
-    "#ffe3a3",
-  );
-  for (const v of [5.128, 8.282, 11.189])
-    b.box(-13.077, 1.708, v, 0.144, 3.376, 0.136, 0x925f3c);
-  for (const v of [5.909, 7.004, 9.419, 10.473]) {
-    b.box(-14.352, 1.912, v, 0.142, 0.711, 0.969, 0x24262a);
-    b.box(-14.276, 1.912, v, 0.025, 0.638, 0.911, v < 8 ? 0x617788 : 0xe8b652);
+  // 1112 turns at the end of 1505, south of the double leaf doors of
+  // 1510. The wide undercut and lit maple return appear in the WUSA
+  // desk photograph. Put the staff side behind the service collider.
+  b.box(-15.649, 1.898, 9.737, 0.211, 3.797, 9.452, 0x514436);
+  b.wall([-15.536, 14.422], [-15.536, 5.023], 0, 3.307, tiledBrick("#343934"));
+  b.box(-15.064, 1.656, 5.04, 1.177, 3.313, 0.154, 0x493c31);
+  b.box(-15.036, 1.664, 14.389, 1.224, 3.329, 0.169, 0x4f4b43);
+  b.walls.add([-15.538, 5.023], [-15.538, 14.401], 0.098);
+  b.box(-13.75, 2.987, 9.72, 3.87, 0.178, 9.372, 0x724d34);
+  for (let i = 0; i < 31; i++)
+    b.box(-15.501 + i * 0.121, 2.894, 9.72, 0.012, 0.018, 9.303, 0x412c25);
+  b.box(-13.057, 2.814, 8.665, 0.046, 0.086, 7.15, 0x1b1b21);
+  for (const v of [5.614, 7.931, 9.603, 11.245]) {
+    b.pole(-13.057, 2.695, v, 0.134, 0.213, 0x232427);
+    b.pole(-13.057, 2.586, v, 0.118, 0.011, white, 0, 0, 0, t.lit);
   }
-  b.walls.rect(-13.658, 8.218, 1.504, 6.226);
+  b.walls.rect(-14.196, 8.604, 2.742, 7.115);
+  b.box(-13.193, 0.534, 8.607, 0.631, 0.954, 7.084, 0x8d683e);
+  b.box(-13.194, 0.064, 8.607, 0.561, 0.116, 7.034, 0x252527);
+  for (let i = 0; i < 10; i++)
+    b.box(-12.865, 0.516, 5.424 + i * 0.707, 0.039, 0.832, 0.692, 0xad804e);
+  b.box(-14.546, 0.537, 11.828, 2.026, 1.052, 0.645, 0x97744f);
+  b.box(-13.194, 1.055, 8.584, 0.819, 0.178, 7.312, 0xaf6b34);
+  b.box(-14.565, 1.055, 11.848, 1.931, 0.172, 0.788, 0xb36b37);
+  b.box(-12.839, 0.955, 8.582, 0.037, 0.028, 7.231, 0xefa152);
+  b.box(-13.198, 1.15, 8.582, 0.715, 0.015, 7.199, 0x292b2c);
+  b.box(-14.61, 1.149, 11.847, 2.102, 0.013, 0.692, 0x363638);
+  for (const z of [5.612, 7.153]) checkout(b, -13.165, 1.157, z, side);
+  for (let i = 0; i < 10; i++) {
+    const x =
+      i < 7 ? -13.175 + Math.sin(i * 4) * 0.062 : -13.698 - (i - 7) * 0.36;
+    const z = i < 7 ? 7.957 + i * 0.55 : 11.858;
+    const h = i < 5 ? 0.014 + i * 0.009 : 0.077 + 0.015 * (i % 3);
+    const a = Math.cos(i * 14.7) * 0.135;
+    b.box(x, 1.156 + h * 0.5, z, 0.361, h, 0.263, 0xddd0bb, a);
+    b.box(
+      x,
+      1.16 + h,
+      z,
+      0.368,
+      0.008,
+      0.267,
+      [0xe7ad42, 0x355770, 0x7a4e3c, 0xbdb9a8][i % 4],
+      a,
+    );
+    b.box(x + 0.121, 1.167 + h, z, 0.053, 0.006, 0.198, 0xe5d6b1, a);
+  }
+
+  // Kitchenette, staff lockers, timepiece, AED and notice strip.
+  b.box(-15.193, 0.471, 10.186, 0.615, 0.933, 2.681, 0xa19889);
+  b.box(-15.178, 0.964, 10.182, 0.692, 0.069, 2.702, 0xddd0bd);
+  b.box(-15.201, 1.002, 10.707, 0.47, 0.016, 0.787, 0x555958);
+  b.pole(-15.437, 1.113, 10.663, 0.036, 0.227, 0xc0c0bb);
+  b.box(-15.343, 1.232, 10.663, 0.227, 0.044, 0.037, 0xc0c0bb);
+  b.box(-15.311, 1.859, 9.951, 0.376, 0.871, 1.745, 0xdbd4c3);
+  b.box(-15.218, 1.419, 9.953, 0.216, 0.024, 1.672, white, 0, 0, 0, t.lit);
+  b.panel(
+    -15.118,
+    1.865,
+    9.956,
+    1.68,
+    0.838,
+    side,
+    (g, w, h) => noticeboard(g, w, h, 4, 6, "#c2b8a7"),
+    256,
+  );
+  b.box(-15.468, 2.487, 10.72, 0.11, 0.338, 1.782, 0x1e2231);
+  b.panel(
+    -15.401,
+    2.487,
+    10.72,
+    1.749,
+    0.316,
+    side,
+    (g, w, h) => {
+      g.fillStyle = "#22293a";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "#e7effd";
+      g.beginPath();
+      g.arc(h * 0.54, h * 0.5, h * 0.367, 0, PI * 2);
+      g.fill();
+      g.fillStyle = "#243756";
+      g.font = "bold italic " + h * 0.72 + "px Georgia";
+      g.fillText("i", h * 0.406, h * 0.733);
+      g.font = "bold " + h * 0.731 + "px Arial";
+      g.lineWidth = h * 0.025;
+      g.strokeStyle = "#e2edff";
+      g.strokeText("TURNKEY DESK", h * 1.016, h * 0.762, w - h * 1.112);
+    },
+    384,
+  );
+  b.box(-15.411, 1.837, 11.287, 0.231, 0.342, 0.249, 0xcec4b3);
+  b.box(-15.286, 1.86, 11.288, 0.032, 0.21, 0.181, 0xf1ebe0);
+  b.box(-15.45, 1.685, 12.738, 0.171, 0.559, 0.498, 0xf1eee2);
+  b.sign(-15.355, 1.688, 12.738, 0.373, 0.362, side, "AED", "#355947");
+  b.pole(-15.456, 2.395, 9.146, 0.39, 0.128, 0x18191b, 0, 0, side);
+  b.pole(-15.38, 2.395, 9.146, 0.345, 0.032, 0xe3dfcf, 0, 0, side);
+  b.box(-15.354, 2.458, 9.146, 0.017, 0.128, 0.015, 0x222221);
+  b.box(-15.354, 2.412, 9.217, 0.019, 0.016, 0.144, 0x222221, 0.02, -0.31);
+
+  b.box(-15.463, 1.134, 8.218, 0.181, 2.268, 0.916, 0xd7cdbf);
+  b.box(-15.366, 1.31, 8.202, 0.037, 1.343, 0.673, 0x525452);
+  b.box(-15.321, 1.924, 6.995, 0.147, 0.731, 1.173, frame);
+  b.panel(
+    -15.238,
+    1.924,
+    6.995,
+    1.107,
+    0.666,
+    side,
+    (g, w, h) => {
+      g.fillStyle = "#122849";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "#ffd23c";
+      g.fillRect(w * 0.064, h * 0.137, w * 0.185, h * 0.036);
+      g.font = "900 " + h * 0.177 + "px Arial";
+      g.fillText("WUSA", w * 0.061, h * 0.395);
+      g.fillStyle = "#eeefed";
+      g.font = "bold " + h * 0.091 + "px Arial";
+      for (const [i, line] of [
+        "Lost & Found",
+        "Room bookings",
+        "Tickets • Transit",
+      ].entries())
+        g.fillText(line, w * 0.069, h * (0.555 + 0.137 * i));
+      g.fillStyle = "#5cb1b3";
+      g.beginPath();
+      g.arc(w * 0.96, h * 0.898, h * 0.542, 0, PI * 2);
+      g.fill();
+      g.fillStyle = "#122849";
+      g.font = "bold " + h * 0.211 + "px Arial";
+      g.fillText("24/7", w * 0.694, h * 0.855);
+    },
+    256,
+  );
+  b.box(-15.419, 1.557, 5.792, 0.204, 0.913, 0.731, 0x49352b);
+  b.panel(
+    -15.306,
+    1.556,
+    5.792,
+    0.685,
+    0.86,
+    side,
+    (g, w, h) => noticeboard(g, w, h, 2, 1),
+    144,
+  );
 }
+
+function communityWall(b) {
+  // 1812 and 1813 are entered from the lower side. The Great Hall side
+  // is an uninterrupted display wall with two pinboards and a central
+  // glazed case, visible between the columns in UW's 1122 photograph.
+  b.wall([14.953, -7.214], [14.953, 6.728], 0, 3.215, tiledBrick("#493a30"));
+  b.box(14.826, 2.579, -0.231, 0.294, 0.337, 13.955, 0x372d27);
+  b.box(14.724, 2.382, -0.231, 0.118, 0.046, 13.871, 0xfff2ce, 0, 0, 0, t.lit);
+  b.box(14.826, 0.921, -0.221, 0.184, 0.092, 13.914, 0x4d4439);
+  for (const [v, w, color] of [
+    [-4.492, 4.948, "#292b2c"],
+    [-0.095, 3.632, "#9a7650"],
+    [4.071, 4.316, "#c29c31"],
+  ]) {
+    b.box(14.873, 1.664, v, 0.174, 1.404, w + 0.086, 0x353435);
+    b.panel(
+      14.775,
+      1.664,
+      v,
+      w,
+      1.328,
+      -side,
+      (g, W, H) => {
+        const draw = (n, seed, background) => {
+          g.save();
+          noticeboard(g, W * 0.63, H, n, seed, background);
+          g.restore();
+        };
+        g.fillStyle = color;
+        g.fillRect(0, 0, W, H);
+        if (v < -1) {
+          g.fillStyle = "#a3a396";
+          g.fillRect(W * 0.589, 0, W * 0.008, H);
+          draw(6, 0, color);
+        } else if (v > 1) {
+          g.save();
+          g.translate(0.321 * W, 0);
+          draw(5, 6, color);
+          g.restore();
+        } else {
+          g.fillStyle = "#6b5640";
+          g.fillRect(W * 0.49, 0, W * 0.02, H);
+          for (let i = 0; i < 6; i++) {
+            const x = W * (0.063 + 0.155 * i);
+            g.fillStyle = i === 4 ? "#faaf45" : "#dbd5c8";
+            g.fillRect(x, H * 0.126, W * 0.133, H * 0.767);
+            g.fillStyle = "#4d4c43";
+            g.fillRect(x + W * 0.016, H * 0.232, W * 0.103, H * 0.21);
+            for (let j = 0; j < 5; j++)
+              g.fillRect(
+                x + W * 0.016,
+                H * (0.512 + j * 0.056),
+                W * 0.092,
+                H * 0.012,
+              );
+          }
+        }
+      },
+      512,
+    );
+  }
+  sortingStation(b, 9.734, -10.091, -side);
+  sortingStation(b, -9.748, -10.091, side);
+  // The display and short painted masonry return are visible in the
+  // WUSA route from 1510. Keep the floor beside the desk unimpeded.
+  b.box(-14.865, 1.61, 13.296, 0.302, 3.222, 2.341, 0x67503b);
+  b.walls.add([-14.784, 12.131], [-14.784, 14.472], 0.088);
+  b.box(-14.652, 1.677, 12.928, 0.179, 1.392, 1.693, frame);
+  b.panel(
+    -14.541,
+    1.677,
+    12.928,
+    1.637,
+    1.338,
+    side,
+    (g, w, h) => noticeboard(g, w, h, 4, 3, "#b5a26b"),
+    256,
+  );
+  b.sign(-14.637, 2.591, 13.247, 1.388, 0.209, side, "↑  WUSA OFFICE");
+}
+
 export function greatHall(b, world) {
   arcade(b);
   panelled(b);
@@ -318,9 +512,9 @@ export function greatHall(b, world) {
   // 1505, 1510 and the short cross-corridor in front of 1501.
   for (const [l, n, r, s] of [
     [-26.42, -6.682, -14.754, 0.717],
-    [-26.42, 5.039, -14.78, 7.631],
-    [-25.145, 7.641, -14.764, 9.911],
-    [-26.659, 9.947, -14.764, 19.213],
+    [-26.42, 5.039, -15.632, 7.631],
+    [-25.145, 7.641, -15.632, 9.911],
+    [-26.659, 9.947, -15.632, 19.213],
     [-19.291, -24.94, -15.564, -18.41],
     [-19.291, -18.41, -14.775, -6.677],
     [-31.85, -24.974, -19.352, -9.211],
@@ -336,8 +530,7 @@ export function greatHall(b, world) {
   closedBay(b, -24.118, 0.722, 0.962, 0, "1803");
   closedBay(b, -24.315, 5.037, 1.026, PI, "1801");
   closedBay(b, -4.827, 14.47, 1.078, PI, "1102");
-  for (const v of [-3.865, 1.374, 4.212])
-    closedBay(b, 14.973, v, 0.984, -side, "", 0x6a5941);
+  communityWall(b);
   // The two short links behind the MPR are open to the gallery above.
   // Return the corridor soffit into each opening and leave the wall
   // reveal visible up to the slab. There is no suspended grid in the void.

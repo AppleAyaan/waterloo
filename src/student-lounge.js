@@ -1,10 +1,10 @@
 import { acousticTile } from "./acoustic";
 import * as T from "three";
-import { PI } from "./build";
+import { PI, canvas } from "./build";
 import { maple } from "./door-panels";
 import { limestone, plaque } from "./student-lower-room";
 import { galleryStation as at } from "./student-arcs";
-import { partition, chalk, taskLight, card } from "./student-room";
+import { partition, chalk, taskLight } from "./student-room";
 import { fixedRoom, glassBay, header } from "./student-upper-room";
 
 const east = PI / 2;
@@ -169,6 +169,43 @@ function canopy(b) {
     43.394, 44.709, 44.972,
   ];
   const edge = stations.map((i) => at(i, 24.686).slice(0, 2));
+  // The exposed metal deck follows the curve above the alternating
+  // ring fixtures. A repeating rib profile spans each pair of beams.
+  const map = canvas(32, 8, (g) => {
+    for (const [x, w, c] of [
+      [0, 32, "#b8aca1"],
+      [1, 6, "#8e8278"],
+      [7, 14, "#c4bcb3"],
+      [21, 5, "#e1d6c8"],
+    ]) {
+      g.fillStyle = c;
+      g.fillRect(x, 0, w, 8);
+    }
+  });
+  map.wrapS = map.wrapT = T.RepeatWrapping;
+  const deck = new T.MeshStandardMaterial({ map, roughness: 0.777 });
+  for (let i = 31; i < 45; i++) {
+    const corners = [
+      [i, 21.071],
+      [i + 1, 21.071],
+      [i + 1, 24.631],
+      [i, 24.631],
+    ];
+    b.face(
+      corners.map(([s, r]) => {
+        const [u, v] = at(s, r);
+        return [u, 3.692, v];
+      }),
+      deck,
+      [
+        [0, 0],
+        [0, 1],
+        [15, 1],
+        [15, 0],
+      ],
+      [0, 2, 1, 0, 3, 2],
+    );
+  }
   const inner = [
     [-7.236, -28.084],
     [-7.236, -31.324],
@@ -315,19 +352,34 @@ function seating(b) {
       false,
     );
   }
-  card(
-    b,
-    -10.779,
-    1.986,
-    -46.785,
-    0.679,
-    1.034,
+  // The wide screen is hung on the maple wall over the centre booth.
+  b.box(-10.722, 1.998, -48.686, 0.097, 0.797, 1.392, 0x1a1a1a);
+  b.panel(
+    -10.663,
+    1.998,
+    -48.686,
+    1.327,
+    0.731,
     east,
-    "STUDENT LIFE",
-    "Lounge",
-    "LEVEL THREE",
-    "#252726",
-    "#f7c655",
+    (g, w, h) => {
+      g.fillStyle = "#21242a";
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 4; i++) {
+        g.fillStyle = ["#ffe681", "#ffcb4a", "#d59a15", "#e4ae38"][i];
+        g.fillRect(
+          w * 0.045,
+          h * (0.119 + i * 0.043),
+          w * (0.111 + 0.041 * i),
+          h * 0.042,
+        );
+      }
+      g.fillStyle = "#f8f7f6";
+      g.font = "bold " + h * 0.147 + "px Arial";
+      g.fillText("LOUNGE ON 3", w * 0.043, h * 0.557, w * 0.911);
+      g.font = "500 " + h * 0.078 + "px Arial";
+      g.fillText("Student Life Centre    /    3106", w * 0.043, h * 0.813);
+    },
+    256,
   );
 }
 

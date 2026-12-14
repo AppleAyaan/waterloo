@@ -754,12 +754,15 @@ export function outdoors(data) {
     // The two Ring Road trees sit in the verge beyond the SLC windows.
     [-100.172, -88.281],
     [-87.925, -75.931],
-    [-27.17, -93.64],
+    // Beside the patio steps, on the narrow verge between rail and path.
+    [-25.51, -90.04],
     [-121.44, -164.7],
     [-129.07, -169.33],
   ]) {
     data.trees.push([x, z]);
-    if (scienceGrade(x, z) !== undefined || eastGrade(x, z) !== undefined)
+    if (x === -25.51 && z === -90.04)
+      b.contact(x, z, 1.53, 4.22, 0.006);
+    else if (scienceGrade(x, z) !== undefined || eastGrade(x, z) !== undefined)
       groundShade(b, x, z, 5.8, 5.35);
     else b.contact(x, z, 5.8, 5.35);
   }

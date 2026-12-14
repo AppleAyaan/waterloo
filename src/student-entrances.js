@@ -207,7 +207,7 @@ export function studentEntrance(pivot, d) {
   if (d.y < -1 && d.internal && /^01/.test(d.name))
     return lowerEntrance(pivot, d);
   const mpr = d.internal && !d.name;
-  const bike = d.y < -1;
+  const bike = d.y < -1.73;
   const old =
     bike ||
     d.y < 0 ||

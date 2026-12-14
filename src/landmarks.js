@@ -1,3 +1,4 @@
+import { flock, patio, patioSteps } from "./student-floor";
 import { studentLink } from "./student-link";
 import { courtPoint } from "./pac.js";
 import { PI, textures as t } from "./build";
@@ -6,25 +7,62 @@ const graphite = 0x2e383e,
   white = 0xe3e1d8;
 
 export function slc(b) {
+  b.floor(patio, flock, t.pavers);
+  const edge = b.walls.between(-1.404, 1.367);
+  const wall = (a, c) => {
+    edge.add(a, c, 0.089);
+    b.line(a, c, -0.496, 0.168, 1.208, 0xb7ac99);
+    b.line(a, c, 0.083, 0.21, 0.076, 0x736e64);
+  };
+  wall([-51.346, -73.884], [-26.289, -74.126]);
+  wall([-26.289, -74.126], [-26.606, -91.349]);
+  wall([-26.614, -96.181], [-26.739, -99.706]);
+  wall([-26.739, -99.706], [-29.022, -99.652]);
+  for (const z of [-91.349, -96.181]) {
+    wall([-28.789, z], [-26.626, z]);
+    const inside = z + Math.sign(-93.765 - z) * 0.186;
+    b.tube(
+      [-28.764, flock + 0.956, inside],
+      [-26.586, 0.964, inside],
+      0.062,
+      graphite,
+    );
+    b.box(-28.736, flock + 0.476, inside, 0.059, 0.962, 0.059, graphite);
+    b.box(-26.586, 0.488, inside, 0.063, 1.017, 0.061, graphite);
+  }
+  const { run, steps, width } = patioSteps;
+  for (let i = 0; i < steps; i++) {
+    const h = patioSteps.surface((run * (i + 1)) / steps);
+    const [x, z] = patioSteps.at((run * (i + 0.5)) / steps, 0);
+    b.box(
+      x,
+      (h + flock) / 2 - 0.028,
+      z,
+      run / steps,
+      h - flock + 0.056,
+      width,
+      0x918778,
+    );
+    b.box(
+      x - run / (2 * steps) + 0.031,
+      h + 0.006,
+      z,
+      0.044,
+      0.009,
+      width,
+      0xded6bc,
+    );
+  }
   b.floor(
     [
-      [-51.3, -74.03],
-      [-47.85, -82.1],
-      [-45.25, -87.92],
-      [-41.12, -91.74],
-      [-30.67, -100.21],
-      [-26.66, -99.94],
-      [-26.18, -74.02],
+      [-26.626, -96.181],
+      [-24.969, -96.181],
+      [-24.969, -91.349],
+      [-26.626, -91.349],
     ],
-    0.035,
+    0,
     t.pavers,
   );
-  b.walls.poly([
-    [-49.51, -74.23],
-    [-26.34, -74.23],
-    [-26.52, -91.29],
-  ]);
-  b.walls.add([-26.54, -96.24], [-26.64, -99.76]);
   for (const [x, z] of [
     [-64.05, -149.12],
     [-60.6, -152.59],
@@ -44,13 +82,15 @@ export function slc(b) {
     [-29.11, -89.11],
     [-40.66, -83.62],
   ]) {
-    b.walls.add([x, z], [x, z], 1.06, false);
-    b.contact(x, z, 3.65, 3.71);
+    edge.add([x, z], [x, z], 1.06, false);
+    b.contact(x, z, 3.65, 3.71, z > -100 ? flock + 0.011 : 0.041);
   }
   b.floor(
     [
       [-27, -106.6],
-      [-27, -98.6],
+      [-27, -99.73],
+      [-26.702, -99.73],
+      [-26.702, -98.6],
       [-17.9, -98.6],
       [-11.47, -103.77],
       [-11.86, -108],

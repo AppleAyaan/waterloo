@@ -2,7 +2,7 @@ import * as T from "three";
 import { canvas, textures as t } from "./build";
 import { pane } from "./door-joinery";
 import { axes } from "./plan";
-import { studentDoors, union } from "./student-floor";
+import { studentDoors, union, flex } from "./student-floor";
 import { chalk, frame } from "./student-room";
 
 // Recessed downlights only expose the housing and the diffuser from
@@ -51,7 +51,7 @@ export function lowerBay(name) {
 
 export function lowerHeaders(b) {
   for (const d of studentDoors) {
-    if (d.y > -1 || !d.internal) continue;
+    if (d.y !== flex || !d.internal) continue;
     const low = d.name.startsWith("01") ? 2.593 : 2.224;
     const { left, right } = lowerBay(d.name);
     b.line(left, right, (ceiling + low) / 2, 0.156, ceiling - low, chalk);
