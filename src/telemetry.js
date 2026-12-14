@@ -30,6 +30,9 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
     away = false,
     loaded = false;
   const budget = { error: 12, other: cap };
+  const alive = "alive:";
+  let worst = 0,
+    lastFrame = 0;
   function post(event) {
     const kind = /error|rejection/.test(event.type) ? "error" : "other";
     if (budget[kind] <= 0) return;
@@ -71,6 +74,51 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
         if (frames.length > 8) frames.shift();
       }
     }).observe({ type: "long-animation-frame" });
+  for (let i = localStorage.length; i--; ) {
+    const key = localStorage.key(i);
+    if (!key?.startsWith(alive)) continue;
+    let note;
+    try {
+      note = JSON.parse(localStorage.getItem(key));
+    } catch {}
+    if (note && Date.now() - note.time < 15000 && !note.hidden) continue;
+    localStorage.removeItem(key);
+    if (note && !note.hidden && Date.now() - note.time < 864e5)
+      post({ type: "crash", ago: round((Date.now() - note.time) / 1000), ...note });
+  }
+  function beat() {
+    if (!loaded) return;
+    const { memory, render } = renderer.info;
+    const now = performance.now();
+    try {
+      localStorage.setItem(
+        alive + session,
+        JSON.stringify({
+          session,
+          gpu,
+          screen: [innerWidth, innerHeight, devicePixelRatio],
+          time: Date.now(),
+          hidden: document.hidden,
+          uptime: round(now / 1000),
+          idle: lastFrame ? round(now - lastFrame) : 0,
+          worst: round(worst),
+          geometries: memory.geometries,
+          textures: memory.textures,
+          programs: renderer.info.programs?.length ?? 0,
+          calls: render.calls,
+          triangles: render.triangles,
+          heap: round((performance.memory?.usedJSHeapSize ?? 0) / 1e6),
+          total: round((performance.memory?.totalJSHeapSize ?? 0) / 1e6),
+          ...context(),
+        }),
+      );
+    } catch {}
+    worst = 0;
+  }
+  setInterval(beat, 2000);
+  document.addEventListener("visibilitychange", beat);
+  addEventListener("pagehide", () => localStorage.removeItem(alive + session));
+  addEventListener("pageshow", (e) => e.persisted && beat());
   renderer.domElement.addEventListener("webglcontextlost", () =>
     post({ type: "context-lost", ...context() }),
   );
@@ -154,6 +202,8 @@ export function hitches(renderer, context, { limit = 400, cap = 40 } = {}) {
     end(gap) {
       const done = performance.now();
       const work = done - start;
+      lastFrame = done;
+      worst = Math.max(worst, work, gap);
       const before = previous;
       previous = work;
       if (work < limit && gap - before < limit) return;
