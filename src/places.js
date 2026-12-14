@@ -1,3 +1,4 @@
+import { mortys } from "./mortys-pub.js";
 import { quad } from "./laurier-quad.js";
 import { dining } from "./laurier-dining.js";
 import { schlegel } from "./schlegel-building.js";
@@ -217,6 +218,7 @@ export const places = [
   ["WSB", "Schlegel Building", ...schlegel.point(12.89349, -12.55239), 3 * Math.PI / 4, "Wilfrid Laurier University · Arts Atrium"],
   ["WDH", "Dining Hall", ...dining.point(0.076, 17.116), 0, "Wilfrid Laurier University · Fresh Food Company"],
   ["WQD", "Laurier Quad", ...quad.point(0.682, 0.481), quad.angle, "Wilfrid Laurier University · Amphitheatre"],
+  ["K272", "Morty’s Pub", ...mortys.point(-15.032, -1.789), mortys.angle - Math.PI / 2, "272 King Street North · Waterloo"],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
@@ -249,6 +251,9 @@ byId.WLL.walkHeight = 1.6;
 byId.FNCC.aliases = "WLU Laurier Wilfs Wilf's Pub International News Terrace Food Court Students Union Concourse";
 byId.FNCC.walkIn = fncc.point(19.965, -10.825);
 byId.FNCC.walkHeight = 0.094;
+byId.K272.aliases = "Mortys Morty’s pub wings Laurier King St North Waterloo 272 restaurant patio";
+byId.K272.walkIn = mortys.point(-12.953, -1.789);
+byId.K272.walkHeight = 0.218;
 byId.WQD.aliases = "The Quad WLU Waterloo campus Laurier lawn green amphitheatre amphitheater quadrangle";
 byId.WQD.walkIn = quad.point(0.682, 0.481);
 byId.WQD.walkHeight = -0.693;
@@ -581,6 +586,7 @@ export function arrival(place, exit = false) {
       KSR: [13.35, -0.128],
       WLL: [6.68, -0.048],
       FNCC: [15.35, -0.126],
+      K272: [8.957, -0.056],
       WQD: [15.724, -0.16],
       WDH: [9.316, -0.078],
       WSB: [7.18, -0.11],

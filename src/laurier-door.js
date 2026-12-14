@@ -96,6 +96,40 @@ export function philsEntry(group, centre) {
   stick(group, centre, entry, 1.528);
 }
 
+// The pub has paired timber leaves with a small inset light and no operator.
+export function mortysLeaf(leaf, width, side, glass) {
+  const x = -side * width * 0.5, oak = 0x80402a, edge = 0x613322;
+  const field = width - 0.413;
+  leaf.box(x, 0.572, 0, width - 0.006, 1.12, 0.081, oak);
+  leaf.box(x, 2.297, 0, width - 0.006, 0.304, 0.081, oak);
+  for (const end of [-1, 1])
+    leaf.box(x + end * (field / 2 + 0.102), 1.639, 0, 0.204, 1.014, 0.081, oak);
+  leaf.box(x, 1.639, 0, field, 1.014, 0.018, 0xd0d6d5, 0, 0, 0, glass);
+  for (const face of [-1, 1]) {
+    const latch = x - side * (width / 2 - 0.112);
+    for (const end of [-1, 1]) {
+      leaf.box(x + end * (field / 2 + 0.014), 1.639, face * 0.042, 0.028, 1.015, 0.027, edge);
+      leaf.box(x, 1.639 + end * 0.521, face * 0.042, field + 0.054, 0.028, 0.027, edge);
+      leaf.box(latch, 1.061 + end * 0.157, face * 0.075, 0.036, 0.033, 0.074, 0xa39680);
+    }
+    leaf.box(latch, 1.061, face * 0.118, 0.035, 0.347, 0.035, 0xc0b6a3);
+    leaf.box(x, 0.133, face * 0.047, width - 0.044, 0.178, 0.014, 0x786655);
+  }
+}
+
+let hours;
+export function mortysHours(group, centre) {
+  if (!hours) {
+    const material = new MeshStandardMaterial({
+      map: texture("art/K272-hours"),
+      roughness: 0.76,
+    });
+    hours = new Mesh(new PlaneGeometry(0.361, 0.431), material);
+    hours.name = "Morty’s Pub · hours";
+  }
+  stick(group, centre, hours, 1.559);
+}
+
 function stick(group, centre, print, y) {
   for (const direction of [-1, 1]) {
     const label = print.clone();

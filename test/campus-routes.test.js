@@ -1,3 +1,4 @@
+import { mortys } from "../src/mortys-pub.js";
 import { quad } from "../src/laurier-quad.js";
 import { dining } from "../src/laurier-dining.js";
 import { alumni } from "../src/alumni-field.js";
@@ -720,4 +721,21 @@ test("Ansley Alumni Field has open gates, two climbable stands and clear sidelin
     routes.push(aisle);
   }
   for (const route of routes) walkBothWays(world.walls, route, groundY(...route[0]));
+});
+test("Morty’s patio gate, dining aisle, raised bar and north doors connect in both directions", () => {
+  const { x, z } = arrival(byId.K272);
+  const route = (...points) => points.map(([u, v, y]) => [...mortys.point(u, v), y]);
+  const entry = [[x, z], ...route([-17.08, -1.789, 0.164]), byId.K272.walkIn];
+  for (const path of [
+    [...entry, ...route([-12.953, -6.558, 0.164], [-12.953, -8.754, 0.081])],
+    [...entry, ...route([-12.953, 1.024, 0.389])],
+    [...entry, ...route([-9.904, -1.789], [-9.904, 0.924, 0.389])],
+    [...entry, ...route([4.608, -1.789, 0.218])],
+    [...entry, ...route([4.116, -1.789], [4.116, 0.377], [8.478, 0.377, 0.218])],
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, path, groundY(...path[0]), doors);
+  }
+  assert.match(laurierName(...mortys.point(-17, -1.789)), /Patio/);
+  assert.match(laurierName(...mortys.point(-12.953, 1.024)), /Bar/);
 });
