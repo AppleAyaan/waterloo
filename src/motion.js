@@ -423,7 +423,7 @@ export class Player {
     this.change(keep > 3 ? "run" : "walk");
   }
   hurt(amount) {
-    if (this.down || this.car || this.board || this.seated || this.ion)
+    if (this.down || this.car || this.board || this.seated || this.ion || this.bus)
       return false;
     this.calm = 0;
     this.health = Math.max(0, this.health - amount);

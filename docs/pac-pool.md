@@ -23,6 +23,5 @@ The game uses −2.427 m for the deck, 0.692 m for the studios and 1.342 m for t
 
 ## Verification and cost
 
-- `node --test test/pac-pool.test.js` exercises real movement and manual doors, 13 apertures through the packed meshes, both approaches to the deck, the route around the pool, the enclosed stair, water limits, all gallery seats, both end flights and all five studio and gaming entrances.
 - The model was compared against plan overlays, the source imagery and offline stills of the packed mesh with PAC's irradiance volume. The offline preview approximates the environment lighting. A separate geometry check found no same-facing, near-axis triangle overlaps larger than 8 cm² within 2.4 mm against the pool itself, the court, shell or fitted door frames.
 - The static model is 343,404 bytes with 22,247 triangles in 13 material groups. Doors use the existing shared hinge and panel batches. One 1024-square artwork sheet scales to 512 square on mobile. Wood and terrazzo reuse existing textures. The four water triangles share a 128-square texture, with two animated samples and approximate optical reflections. There is no additional reflection camera. The 121 light positions in `scripts/lighting/pac_pool.py` feed the shared offline lighting bake.

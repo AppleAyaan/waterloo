@@ -20,4 +20,3 @@ The office partitions, furniture, lab assignments outside those anchors, signage
 
 `models/EC1.blend` is the editable source. Use the campus anchor in `src/model-list.js` and the local frame in `src/ec1-frame.js`. Door centres, wall capsules, room labels and seat positions share the same coordinates in `src/ec1-plan.js`. The terrain connections in `src/ec1-approaches.js` use the existing grade at the parking edges. The west walk meets the EC5 route at X 509.55 and Z −365.31.
 
-Run `node --test test/ec1.test.js` to check the doors, seat approaches, both lobby paths, end exits, stairs, elevator and selected room routes.

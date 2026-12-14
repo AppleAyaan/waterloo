@@ -25,7 +25,7 @@ Use the individual cross sections in `src/north-grade.js` when extending the ter
 
 ### Offline checks
 
-`test/north-ring.test.js` probes both traffic lanes and the outside bus wheel tracks, drives through the reader and around the club island, checks the southern stalls and walks the Fed–Health connection in both directions. Supplementary local geometry comparisons used the packed Fed, Health and Hallman shells. The flat-shaded inspection views omit legible sign textures, foliage and the gameplay lighting.
+Supplementary local geometry comparisons used the packed Fed, Health and Hallman shells. The flat-shaded inspection views omit legible sign textures, foliage and the gameplay lighting.
 
 The first sector's isolated geometry check counted 10,239 triangles, excluding existing tree assets and the five sign planes. It found no collapsed faces and no same-facing coplanar overlap above 0.00003 square metres at four-decimal plane precision. Using the grade breaks along each stripe instead of independently splitting both paint triangles, and omitting the road gutter from parking edges, saved 3,256 triangles on the pre-fixture geometry. Lighting, grates and signs reuse the campus materials and one 96 × 96 drain tile. No browser timing data was taken.
 

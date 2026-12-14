@@ -14,4 +14,4 @@ The plan gives no vertical section through the seating. Step heights, fixture he
 
 ## Verification
 
-Run `node --test test/davis-rotunda.test.js` with the DC model present. The checks walk the seven approaches to the teaching walls and the full Fishbowl crossing in both directions, raycast thresholds and screens, confirm clear spaces at the accessible table, verify lamp positions and check that the carpet meets both slab cuts. Each of 142 available seat interactions across the five rooms has a cushion and a collision-free return point. Run `node scripts/lighting/capture.mjs davis` after changes to the room geometry or lamps.
+Each of 142 available seat interactions across the five rooms has a cushion and a collision-free return point. Run `node scripts/lighting/capture.mjs davis` after changes to the room geometry or lamps.

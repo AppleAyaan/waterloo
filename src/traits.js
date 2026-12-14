@@ -504,3 +504,6 @@ export function shuffle(traits, random = Math.random) {
     next.face = (traits.face + 1) % choices.face.length;
   return next;
 }
+export const styled = Object.keys(odds.female);
+export const starter = (random = Math.random) =>
+  shuffle({ sex: Number(random() < 0.5), face: -1 }, random);

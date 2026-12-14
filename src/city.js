@@ -10,6 +10,8 @@ import { offsetLine } from "./ring-paving.js";
 import { seagramPlanting } from "./seagram-east.js";
 import { parkTile } from "./park-city.js";
 import { parkArea, parkGrade } from "./park-grade.js";
+import { treeBatches } from "./grounds.js";
+import { distanceBatches } from "./detail.js";
 
 function tileHeight(x, z) {
   if (z >= 550) return parkGrade(x, z) ?? 0;
@@ -315,22 +317,6 @@ function chart(data, origin, px) {
 // and out of buildings by a coarse occupancy grid of the tile.
 const cell = 3,
   span = Math.ceil(tileSize / cell) + 2;
-let treeParts;
-function treeGeometry() {
-  if (treeParts) return treeParts;
-  const crown = new T.IcosahedronGeometry(1, 0).toNonIndexed();
-  crown.computeVertexNormals();
-  const trunk = new T.CylinderGeometry(0.12, 0.17, 1, 6);
-  trunk.translate(0, 0.5, 0);
-  treeParts = {
-    crown,
-    trunk,
-    leaves: new T.MeshStandardMaterial({ roughness: 0.95, flatShading: true }),
-    bark: new T.MeshStandardMaterial({ color: 0x4a3b2f, roughness: 1 }),
-  };
-  return treeParts;
-}
-const leafTones = [0x4f6b33, 0x5d7a3a, 0x3f5d2e, 0x6b7f3c, 0x476a3e, 0x2f4f33];
 function trees(data, origin, seed, limit) {
   const busy = new Uint8Array(span * span);
   const at = (x, z) => {
@@ -367,7 +353,7 @@ function trees(data, origin, seed, limit) {
   let state = seed || 1;
   const random = () => ((state = Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>> 0) / 4294967296;
   const spots = [];
-  const plant = (x, z, size) => {
+  const plant = (x, z, size, wood = false) => {
     const k = at(x, z);
     if (k < 0 || busy[k] || spots.length >= limit) return;
     // The avenue has individual tree pits along the measured curbs.
@@ -376,7 +362,7 @@ function trees(data, origin, seed, limit) {
     if (x >= 785 && x < 916 && z >= 212 && z < 278) return;
     if (parkArea(x, z) || seagramPlanting(x, z)) return;
     busy[k] = 1;
-    spots.push([x, z, size]);
+    spots.push([x, z, size, wood]);
   };
   for (const [cls, line] of lines) {
     if (cls < 2 || cls > 5) continue;
@@ -412,34 +398,31 @@ function trees(data, origin, seed, limit) {
           [xj, zj] = ring[j];
         if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
       }
-      if (inside) plant(x, z, 0.9 + random() * 0.6);
+      if (inside) plant(x, z, 0.9 + random() * 0.6, true);
     }
   }
-  if (!spots.length) return { meshes: [], spots };
-  const parts = treeGeometry();
-  const crowns = new T.InstancedMesh(parts.crown, parts.leaves, spots.length),
-    trunks = new T.InstancedMesh(parts.trunk, parts.bark, spots.length);
-  const m = new T.Matrix4(),
+  // Street trees are maples and birches. Woods and parks add spruce.
+  const groups = new Map();
+  const up = new T.Vector3(0, 1, 0),
     q = new T.Quaternion(),
-    c = new T.Color();
-  spots.forEach(([x, z, size], i) => {
-    const y = tileHeight(x, z), h = 8 * size,
-      r = 1.75 * size;
-    q.setFromAxisAngle(new T.Vector3(0, 1, 0), random() * 6.28);
-    m.compose(new T.Vector3(x, y + h * 0.64, z), q, new T.Vector3(r, h * 0.36, r));
-    crowns.setMatrixAt(i, m);
-    crowns.setColorAt(i, c.setHex(leafTones[Math.floor(random() * leafTones.length)]));
-    m.compose(new T.Vector3(x, y, z), q, new T.Vector3(size * 0.8, h * 0.5, size * 0.8));
-    trunks.setMatrixAt(i, m);
-  });
-  for (const mesh of [crowns, trunks]) {
-    mesh.castShadow = mesh.receiveShadow = true;
-    mesh.computeBoundingSphere();
+    v = new T.Vector3();
+  for (const [x, z, size, wood] of spots) {
+    const pick = random();
+    const species = pick < (wood ? 0.4 : 0.6) ? 0 : pick < (wood ? 0.6 : 1) ? 1 : 2;
+    const key = Math.floor(x / 100) + "," + Math.floor(z / 100) + "," + species;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(
+      new T.Matrix4().compose(
+        v.set(x, tileHeight(x, z), z),
+        q.setFromAxisAngle(up, random() * Math.PI * 2),
+        new T.Vector3().setScalar(size * 0.72),
+      ),
+    );
   }
-  return { meshes: [crowns, trunks], spots };
+  return { groups, spots };
 }
 
-function build(key, raw, limit) {
+function build(key, raw, limit, models) {
   const data = universityTile(key,raw);
   const Surface = /^[12]_(0|-1|-2)$/.test(key) ? UniversitySheet : Sheet;
   const origin = key.split("_").map((n) => +n * tileSize);
@@ -471,10 +454,14 @@ function build(key, raw, limit) {
   }
   const { mesh, edges } = blocks(data.b, origin, seed);
   if (mesh) group.add(mesh);
-  const grove = trees(data, origin, seed, limit);
-  if (grove.meshes.length) group.add(...grove.meshes);
+  const grove = trees(data, origin, seed, models ? limit : 0);
+  const host = { details: [] };
+  for (const batch of models ? treeBatches(grove.groups, models) : []) {
+    group.add(batch);
+    distanceBatches(host, batch, "tree");
+  }
   for (const [x, z, size] of grove.spots) edges.push([x, z, x, z, 0.16 * size]);
-  return { group, edges };
+  return { group, edges, details: host.details };
 }
 
 // The grass beyond the campus ground, which ends at 1400 m.
@@ -512,7 +499,7 @@ function outskirts() {
   return m;
 }
 
-export function city(scene, walls, { mobile = false } = {}) {
+export function city(scene, walls, { mobile = false, trees: models } = {}) {
   const root = new T.Group();
   root.name = "City";
   scene.add(root);
@@ -546,8 +533,14 @@ export function city(scene, walls, { mobile = false } = {}) {
   }
   function settle([tile, raw]) {
     const data = parkTile(tile.key, raw);
-    const { group, edges } = build(tile.key, data, mobile ? 400 : 1400);
+    const { group, edges, details } = build(
+      tile.key,
+      data,
+      mobile ? 400 : 1400,
+      models,
+    );
     tile.group = group;
+    tile.details = details;
     tile.origin = tile.key.split("_").map((n) => +n * tileSize);
     tile.chart = chart(data, tile.origin, mobile ? 256 : 512);
     root.add(group);
@@ -609,5 +602,9 @@ export function city(scene, walls, { mobile = false } = {}) {
     const origin = key.split("_").map((n) => +n * tileSize);
     return chart(parkTile(key, raw), origin, mobile ? 256 : 512);
   }
-  return { root, update, tiles, chartAt };
+  function detail(pos, phone) {
+    for (const tile of tiles.values())
+      for (const select of tile.details ?? []) select(pos, phone);
+  }
+  return { root, update, tiles, chartAt, detail };
 }

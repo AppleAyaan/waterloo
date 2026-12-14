@@ -14,4 +14,4 @@ The origin in `src/university-rail.js` is at game coordinates (408.5, 175.36). T
 
 The gate animations use the game's ION schedule. The service clock wraps during the University crossing. Each gate uses the closest occurrence of the train passage, so the boom stays down across the clock change. Signal phases approximate the road sequence around the simulated trains. At station 32 east of the median, the four lanes, cycle lanes and sidewalks continue through [Phillip and Lester](university-east.md).
 
-Run `node --test test/university-rail.test.js test/track-crossings.test.js test/traffic.test.js` to check crossings in both directions, a complete train cycle, lane clearance, pedestrian routes, the Ring Road bus turning envelope and vehicle spacing at startup.
+Run `node --test test/traffic.test.js` to check crossings in both directions, a complete train cycle, lane clearance, pedestrian routes, the Ring Road bus turning envelope and vehicle spacing at startup.

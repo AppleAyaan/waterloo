@@ -8,4 +8,3 @@ The [MC cycle bank](https://www.google.com/maps/@?api=1&map_action=pano&pano=njX
 
 The western approach and the planting beds absorb the remaining height difference to the existing MC entrance and QNC garden. Their slopes are steeper than the photographed walks. Building levels and the existing bridge and tunnel connections remain fixed. Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
 
-Run `node --test test/break.test.js test/rock-court.test.js` for the sculpted shell, stream contact, support under the walks, clearance at the seats and the routes to the adjoining buildings.

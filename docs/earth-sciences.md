@@ -33,7 +33,7 @@ The exact room dimensions, fossil anatomy, case contents, café details, stair c
 
 ## Verification
 
-`node --test test/earth.test.js test/chemistry.test.js test/davis.test.js test/davis-windows.test.js test/science-windows.test.js test/campus-routes.test.js` exercises both directions of the walks and checks the packed meshes. The tests distinguish the walkway below Davis from the bridge overhead, verify continuous grades and actual tread surfaces, trace views through each glazing type and check that the connecting doors have clear openings in the building shells.
+`node --test test/campus-routes.test.js` exercises both directions of the walks and checks the packed meshes. The tests distinguish the walkway below Davis from the bridge overhead, verify continuous grades and actual tread surfaces, trace views through each glazing type and check that the connecting doors have clear openings in the building shells.
 
 ### Exporting the museum
 

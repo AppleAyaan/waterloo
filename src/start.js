@@ -1,5 +1,5 @@
 import { customLook, traitsOf, outerwear, saveProfile } from "./appearance.js";
-import { choices, initial, shuffle, standardFit, swatches } from "./traits.js";
+import { choices, shuffle, standardFit, styled, swatches } from "./traits.js";
 import { cleanName } from "./session.js";
 import { studio } from "./studio.js";
 import "./start.css";
@@ -132,7 +132,7 @@ function panel([name, , fields], i) {
   return `<div class="trait-page" data-section="${name.toLowerCase()}" role="tabpanel" id="page-${i}" aria-labelledby="tab-${i}" hidden>${fields.map(field).join("")}${fit}</div>`;
 }
 
-export function startScreen({ name, look }, game, done, { editing, signIn } = {}) {
+export function startScreen({ name, look, fresh }, game, done, { editing, signIn } = {}) {
   const entryLook = look;
   const form = document.createElement("form");
   form.id = "start";
@@ -185,7 +185,6 @@ export function startScreen({ name, look }, game, done, { editing, signIn } = {}
   const preview = studio(game, stage);
   const original = traitsOf(look);
   const before = customLook(original);
-  const startingLook = look === customLook(initial);
   const edited = new Set();
   let current = { ...original },
     comparing = false,
@@ -306,13 +305,15 @@ export function startScreen({ name, look }, game, done, { editing, signIn } = {}
     el.onclick = () => {
       const { trait, index } = el.dataset;
       current[trait] = Number(index);
+      edited.add(trait);
       if (trait === "fabric" || trait === "accent") zoom(1);
       if (trait === "pants" || trait === "shoes") zoom(0);
-      // Only apply starter styles on a new profile. Keep an explicitly
-      // chosen cut or brow when switching between bodies.
-      if (trait === "sex" && startingLook) {
-        if (!edited.has("hair")) current.hair = current.sex ? 8 : initial.hair;
-        if (!edited.has("brow")) current.brow = current.sex ? 9 : initial.brow;
+      // Only restyle a new profile. Keep explicitly chosen styles when
+      // switching between bodies.
+      if (trait === "sex" && fresh) {
+        const restyled = shuffle(current);
+        for (const key of styled)
+          if (!edited.has(key)) current[key] = restyled[key];
       }
       if (trait === "sex" && level === 2) zoom(1);
       update();

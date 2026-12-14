@@ -24,4 +24,4 @@ Riser heights and ceiling offsets are estimates constrained by the existing curt
 
 ## Regression checks
 
-Run `node --test test/student-upper.test.js test/student.test.js test/student-basement.test.js test/science-windows.test.js test/campus-routes.test.js`. The checks walk the two stairs and two ramps in both directions, trace the new openings against the packed building and interior furniture, sample headroom on both stacked flights, and verify uninterrupted vertical sightlines through both gallery wells.
+Run `node --test test/campus-routes.test.js`. The checks walk the two stairs and two ramps in both directions, trace the new openings against the packed building and interior furniture, sample headroom on both stacked flights, and verify uninterrupted vertical sightlines through both gallery wells.

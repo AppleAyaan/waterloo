@@ -19,4 +19,4 @@ Use the red Fine Arts doors on the west, the yellow porch near the lift, the sou
 
 The numbered rooms follow the available plans, which are from different years. The assignment of the two lecture rooms, the subdivision of Longhouse Labs, individual furniture positions, equipment, seating counts, finishes and service areas are interpretations. Small closets are consolidated. The raised central bay has open headroom and omits the service catwalk. Studio equipment is scenery. The working doors and seating are gameplay choices and do not indicate real-world access.
 
-The east walk meets the Phillip Street crossing at x = 581 from z = −97.68 to −94.88. The south gallery landing meets the drive at z = −45.64. Run `node --test test/ech.test.js` with the corresponding Phillip grade to check the thresholds, studio routes, stairs, lift and aisle seats.
+The east walk meets the Phillip Street crossing at x = 581 from z = −97.68 to −94.88. The south gallery landing meets the drive at z = −45.64.

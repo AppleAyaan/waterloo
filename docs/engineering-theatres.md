@@ -84,9 +84,8 @@ The test walks the two loops in both directions and checks 17 door openings, 170
 
 ## Checks
 
-Run `node --test test/engineering*.test.js`. Third-floor checks walk both approaches from the red stair and E5, go through the two low entrances and follow the three aisles in both directions. They raycast the compressed shell, all four openings, actual treads, chair pans, projector paths and screen sightlines. Every aisle interaction exercises the shared sit and return sequence. Existing checks cover the E7 red stair, the E6 crossing and the E5 routes.
+Every aisle interaction exercises the shared sit and return sequence. Existing checks cover the E7 red stair, the E6 crossing and the E5 routes.
 
 Each fan uses an instanced chair profile and one continuous surface per tier. Its furnishings have a 37 m distance limit and a separate vertical range. Rebuild `public/art/engineering.volume` using `node scripts/lighting/capture.mjs engineering` after changing the light strips or room geometry.
-
 
 The upper-floor tests walk the 19 openings in both directions, including all four stair turns in each of the five lecture halls. They trace rays to all 797 seat pans, test each usable approach and return, and check both projection beams and both screen sightlines from every fixed seat. They also check the walking surfaces against the physical treads, plus the level-four corridor outside 4437 and the wall now separating that room from the glass.

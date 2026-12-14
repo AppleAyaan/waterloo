@@ -8,4 +8,3 @@ The Blender scene uses metres, with its origin at the centre of the pool on the 
 
 `breakDetail(x, waterY, z, creekTime)` supplies a lazy placement to `furnishRoom`. The asset already faces the correct direction. `breakSplashes` gives the basin shader the stream’s landing point in relative world X and Z. The vertex UVs on the water carry travel time through the rill and a phase per airborne droplet. The room uses the existing creek clock, with no additional animation loop.
 
-Run `node --test test/break.test.js` to verify the two inclined planes, recess, hooks and water contact on the compressed GLB.

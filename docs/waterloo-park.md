@@ -18,8 +18,6 @@ The terrain in `src/park-land.json` shares 13,552 surveyed vertices across 26,43
 
 `parkGrade` samples the actual triangle beneath a point. `parkLevel` adds bridge decks, crossing panels and the stair nosings. Shoreline collision stops at the crossings. Preserve the tie to `southParkStations` along z = 635, the zero-height station walks and the street margins. City blocks beyond the park are still approximate, and grades ease to meet the existing city. The ION rails and wire continue south past the lake. The operating timetable still turns trains back beyond the station.
 
-Use `node --test test/waterloo-park.test.js` to check arrival positions, both crossings of the ION tracks, all six bridges and both boardwalks.
-
 ## Perimeter Institute
 
 The location of the original perimeter walls, reflecting pond, atrium roof and the addition came from the aligned 2024 roof view and the 2018 roof returns. The southwest corner is (833, 1133.54) in game metres. The side parallel to the offices runs at 25.91 degrees clockwise from +x. The lower apron is at −8.151 m. The building sits outside the public park. The undercroft and pond path are accessible, the inside is represented through glazing.

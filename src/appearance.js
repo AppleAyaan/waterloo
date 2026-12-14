@@ -2,6 +2,7 @@ import {
   combinations,
   initial,
   pack,
+  starter,
   unpack,
   swatches,
   profileIndex,
@@ -114,7 +115,8 @@ export function savedProfile() {
     look = localStorage.getItem("playerLook");
   } catch {}
   if (look !== null && /^\d+$/.test(look)) look = Number(look);
-  return { name, look: validLook(look) ? look : customLook(initial) };
+  const fresh = !validLook(look);
+  return { name, look: fresh ? customLook(starter()) : look, fresh };
 }
 export function saveProfile(name, look) {
   try {

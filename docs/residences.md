@@ -55,7 +55,7 @@ For a working example, search for `nrb` in those files and read [the NRB entranc
 ## Done means
 
 - [ ] You can walk in through the real entrance and back out.
-- [ ] Every stair and hallway works in both directions. Test this with `walkBothWays`, as [test/nrb.test.js](../test/nrb.test.js) does.
+- [ ] Every stair and hallway works in both directions.
 - [ ] Nothing floats, and no surfaces flicker where they overlap.
 - [ ] The generic shell no longer shows through.
 - [ ] `npm test` and `npm run build` pass.
@@ -66,4 +66,4 @@ For a working example, search for `nrb` in those files and read [the NRB entranc
 
 Copy this and fill in the name.
 
-> Build the public areas of **\<residence\>** so a player can walk in. Read `docs/residences.md` and follow it. Study `src/nrb*.js` and `test/nrb.test.js` first. Before writing code, list your photo sources and a floor sketch with the parts you are estimating, and stop for review. Work only on your own branch and folder. Open a pull request with screenshots. Do not merge or deploy.
+> Build the public areas of **\<residence\>** so a player can walk in. Read `docs/residences.md` and follow it. Before writing code, list your photo sources and a floor sketch with the parts you are estimating, and stop for review. Work only on your own branch and folder. Open a pull request with screenshots. Do not merge or deploy.

@@ -31,7 +31,7 @@ The glTF driver hinge carries its own rear edge, belt height and handle coordina
 
 Triangle counts include all four wheels. The two exterior models together use 20,026 triangles nearby and 4,880 at distance. Both glTF files total 729,056 bytes, including cabins and textures. The totals exclude characters, shadows and repeated parking instances.
 
-`node --test test/car-model.test.js test/car-entry.test.js test/car-batches.test.js` checks the packed triangles, normals, light states, wheel travel, steering contacts, door swing, hand target and parking visibility. The visual review included Blender renders and in-game views of both cars with the driver seated and the door open.
+`node --test test/car-entry.test.js` checks the packed triangles, normals, light states, wheel travel, steering contacts, door swing, hand target and parking visibility. The visual review included Blender renders and in-game views of both cars with the driver seated and the door open.
 
 ## Lot B and driving
 

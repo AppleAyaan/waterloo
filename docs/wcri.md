@@ -32,4 +32,4 @@ The [paired stairs](https://wcri.coop/wp-content/uploads/2025/07/fenwick-member-
 
 ## Verification
 
-Run `node --test test/wcri.test.js` with the campus hooks installed. The checks cover site replacement, shared window materials, grade joins, roof heights and shelter alignment. Route tests walk the apartment approaches, both office stairs, the central timber deck, dormitory paths and Fenwick terrace in both directions. Upward rays check clearance under the visible geometry.
+Route tests walk the apartment approaches, both office stairs, the central timber deck, dormitory paths and Fenwick terrace in both directions. Upward rays check clearance under the visible geometry.

@@ -20,4 +20,4 @@ Furniture, finishes, light fittings, equipment, signs and planting are interpret
 
 ## Verification
 
-Run `node --test test/ec2.test.js` for the three entrances, north ramp, both stair cores, the route to Millennium, two independent lifts, door sweeps and seat approaches. Rebuild the light probes with `node scripts/lighting/capture.mjs ec2` after changing the mesh. Keep the two lift installers registered together so both diagonal landings have operating doors.
+Rebuild the light probes with `node scripts/lighting/capture.mjs ec2` after changing the mesh. Keep the two lift installers registered together so both diagonal landings have operating doors.

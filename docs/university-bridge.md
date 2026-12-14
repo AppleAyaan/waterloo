@@ -27,4 +27,4 @@ The walking surface in [university-bridge.js](../src/university-bridge.js) uses 
 | 63.650 | 3.885 | Level approach |
 | 65.196 | 3.885 | CPH centreline |
 
-Keep grade changes in the shared road survey. The rotated NRB sidewalk picks up the same triangles at its west and north edges. Vehicles sample the street below at first appearance, even when the observer is upstairs. The [focused walk and clearance tests](../test/cph.test.js) cover the fire stair, both vestibule doors, both carriageways, three pedestrian routes and the traffic response above and below.
+Keep grade changes in the shared road survey. The rotated NRB sidewalk picks up the same triangles at its west and north edges. Vehicles sample the street below at first appearance, even when the observer is upstairs.
