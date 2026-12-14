@@ -688,11 +688,11 @@ export class Player {
     if (!inside && !this.board) this.bounds(radius);
     // Roll over small changes of grade and curbs without a vertical snap.
     if (this.air) {
+      // Track the floor under the feet the way a walker would.
+      this.base = inside ? 0 : groundY(this.x, this.z, this.base);
       this.vy -= 18 * dt;
-      this.y += this.vy * dt;
-      const floor = inside ? 0 : groundY(this.x, this.z, this.base + 0.3);
-      if (this.vy < 0 && this.y <= floor) {
-        this.y = floor;
+      this.y = Math.max(this.base, this.y + this.vy * dt);
+      if (this.vy < 0 && this.y <= this.base) {
         this.air = false;
         this.vy = 0;
       }
@@ -740,7 +740,7 @@ export function groundY(x, z, height = 0) {
   if (tatham !== undefined) return tatham;
   const south = schLevel(x, z, height);
   if (south !== undefined) return south;
-  const nrb = nrbLevel(x, z, height) ?? nrbGrade(x,z);
+  const nrb = nrbLevel(x, z, height) ?? nrbGrade(x, z);
   if (nrb !== undefined) return nrb;
   const grad = gradLevel(x, z, height) ?? gradGrade(x, z);
   if (grad !== undefined) return grad;
@@ -830,7 +830,11 @@ export function groundY(x, z, height = 0) {
   }
   const park = parkLevel(x, z);
   if (park !== undefined) return park;
-  if (x > 746 && x < 854 && ((z >= 187 && z < 256) || (x > 819 && z > 4 && z < 103))) {
+  if (
+    x > 746 &&
+    x < 854 &&
+    ((z >= 187 && z < 256) || (x > 819 && z > 4 && z < 103))
+  ) {
     const shop = retailLevel(x, z, height);
     if (shop !== undefined) return shop;
   }
