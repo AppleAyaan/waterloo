@@ -464,11 +464,13 @@ try {
       await page.keyboard.down("Shift");
       try {
         await walkTo(
-          place.store.kind === "desk"
-            ? place.store.subtitle
-            : place.store.kind === "retail"
-              ? "Shop at"
-              : "Order",
+          place.store.kind === "arcade"
+            ? "Play UniClaw"
+            : place.store.kind === "desk"
+              ? place.store.subtitle
+              : place.store.kind === "retail"
+                ? "Shop at"
+                : "Order",
         );
       } finally {
         await page.keyboard.up("Shift");

@@ -689,6 +689,9 @@ shopUnit("mels",dine("Mel’s Diner","a72a28","fff7dd","All-day breakfast","Panc
 shopUnit("onnuri",dine("Onnuri","ebcb50","171719","Bibimbap","Bulgogi","Korean fusion"));
 shopUnit("momoya",dine("Momoya","211e21","fff0e6","Salmon roll","Miso soup","Japanese kitchen"));
 shopUnit("central",retail("Waterloo Central Supermarket","2a6591","fffeee","Mango","Instant ramen","Groceries and food court"));
+shopUnit("machi",tea("Machi Machi","27292e","fffcf2","Crème brûlée milk tea","Strawberry panna cotta","Bubble tea"));
+shopUnit("uniclaw",shop("UniClaw","arcade","de608e","fff9e7",[],"Claw machine arcade"));
+shopUnit("bbq",dine("bb.q Village","145646","f3d18f","Golden fried chicken","Soy garlic wings","Korean fried chicken"));
 export const storefronts = plaza;
 const tim = shop(
   "Tim Hortons",

@@ -1,3 +1,4 @@
+import { arcadeAt, arcadeFront, arcadeSlab, arcadeWalls } from "./university-arcade-floor.js";
 import { axes, floorWalls, onPlan } from "./plan.js";
 
 // Campus Court, 150 and 140 University W. Straight stations are in the
@@ -105,7 +106,8 @@ export const courtRooms = {
 export const annex = [
   ["gols", 642.79, 119.05, 654.21, 125.86],
   ["kabob", 642.79, 136.03, 648.64, 142.71],
-  ["central", 731.61, 119.79, 754.06, 142.44],
+  ["central", 731.61, 119.79, 742.78, 142.44],
+  ["central", 742.78, 119.79, 754.06, 139.75],
   ["central", 754.06, 124.77, 761.48, 139.75],
 ];
 export const shopWalls = [
@@ -214,6 +216,7 @@ for (const [id, a, c, l, r, s, h, ...doors] of shopWindows) {
   }
 }
 export function campusCourtAt(x, z) {
+  if (x > 742.78 && z > 139.75) return arcadeAt(x, z);
   if (x < 630 || x > 762 || z < 100 || z > 156) return;
   for (const [id, [l, n, r, s]] of Object.entries(courtRooms))
     if (x >= l && x <= r && z >= n && z <= s) return id;
@@ -222,7 +225,7 @@ export function campusCourtAt(x, z) {
 }
 export function campusCourtFront(id) {
   const d = campusCourtDoors.find((p) => p.building === id);
-  if (!d) return;
+  if (!d) return arcadeFront(id);
   const { x, z, y, angle } = d;
   const [l, n, r, s] = courtRooms[id];
   return {
@@ -254,6 +257,7 @@ export const curbReturns = [
   farToe,
 }));
 export function courtSlab(x, z) {
+  if (x >= 742.78 && z >= 139.75) return arcadeSlab(x, z);
   if (x < 628 || x > 763 || z < 98 || z > 160.14) return;
   if (onPlan(x, z, pizzaApron)) return pizzaLevel;
   if (onPlan(x, z, marketApron)) return marketLevel;
@@ -397,6 +401,7 @@ export const counterWidths = {
   central: 4.48,
 };
 export function campusCourtWalls(walls) {
+  arcadeWalls(walls);
   const { add, rect } = floorWalls(walls.between(5.64, 10.1), courtGrid);
   for (const [x, z, x1, z1] of shopWalls) {
     const v = x === x1;

@@ -7,6 +7,7 @@ export const models = {
   Society145: [696, -370],
   Elora: [636, 47],
   CampusCourt: [696, 127],
+  UniversityArcade: [772, 149],
   Blair: [633, -13],
   Fergus: [710, -16],
   Hespeler: [712, 47],

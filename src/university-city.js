@@ -51,6 +51,8 @@ export function universityTile(key, data) {
     roads,
     buildings: [
       [756.2, 98.3], // 140 University, replaced by the measured supermarket.
+      // 140 University, the three roofs up to Lester Street.
+      [748.1, 138.6], [782.6, 139.2], [801.6, 139.3],
       [699.9, 200.5],
       [767.8, 264.9],
       [759.2, 195.7],
@@ -89,14 +91,5 @@ export function universityTile(key, data) {
       if (next.length >= 4) ribbons.push([kind, ...next]);
     } else ribbons.push(road);
   }
-  // Decimetre tiles meet the market return at z139.75. Keep the
-  // neighbouring row south of it, including the adjacent party line.
-  const b = key === "1_0" ? tile.b.map(row => {
-    if (row[1] === 3481 && row[2] === 1386)
-      return [row[0], 3481, 1398, 3628, 1398, ...row.slice(5)];
-    if (row[1] === 3826 && row[2] === 1392)
-      return [...row.slice(0, -1), 1398];
-    return row;
-  }) : tile.b;
-  return { ...tile, b, r: ribbons };
+  return { ...tile, r: ribbons };
 }

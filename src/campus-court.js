@@ -1,3 +1,4 @@
+import { universityArcade } from "./university-arcade.js";
 import { word, tile, circle, relief, shopPanels, meal } from "./shop-panel";
 import {
   courtGrid,
@@ -205,6 +206,7 @@ function tower(sign, x, z, y, logo) {
 export function campusCourt(b) {
   campusCourtWalls(b.walls);
   campusCourtPaving(b);
+  universityArcade(b);
   const registers = Object.fromEntries(
     Object.entries(till).map(([id, [x, z, a]]) => [
       id,
