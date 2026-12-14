@@ -1,5 +1,6 @@
 import { columbiaSite, columbiaTrees } from "./columbia-courts.js";
 import { icefield } from "./cif.js";
+import { brhWalls } from "./brh-floor.js";
 import { eastCampusTwo } from "./ec2.js";
 import { eastCampusFour } from "./ec4.js";
 import { westmountHouses, privateHouse } from "./westmount-homes.js";
@@ -314,6 +315,11 @@ export function architecture(b, data) {
     }
     if (name === "Feridun Hamdullahpur Field House" || p[0][0] === -230.36) continue;
     if (code === "UTD" || name?.startsWith("United College")) continue;
+    if (name === "Brubacher House") {
+      brhWalls(b.walls);
+      continue;
+    }
+    if (p[0][0] === -404.5) continue; // The matching board shed
     if (name === "Conrad Grebel University College") continue;
     if (villageShell(code, name, p[0])) continue;
     if (name.startsWith("St. Jerome's ")) continue;

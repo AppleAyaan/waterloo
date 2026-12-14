@@ -3,6 +3,7 @@ import { lakeDoor } from "./clv-door.js";
 import { renisonDoor } from "./ren-door.js";
 import { icefieldDoors } from "./cif-doors.js";
 import { accountingLeaf } from "./hagey.js";
+import { museumDoor } from "./brh-door.js";
 import { echDoor } from "./ech-door.js";
 import { ercServiceLeaf } from "./erc.js";
 import { ev1Vestibule } from "./ev1.js";
@@ -65,6 +66,10 @@ export function installDoors(world) {
     }
     if (d.building === "CIF") {
       frames.push({ pivot, leaves: icefieldDoors(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "BRH") {
+      frames.push({ pivot, leaves: museumDoor(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "ECH") {

@@ -4,6 +4,7 @@ import { finishResurrection } from "./resurrection-finish.js";
 import { lesterPanel } from "./lester-panels.js";
 import { stjFinish } from "./stj-finish.js";
 import { finishCif } from "./cif-finish.js";
+import { finishBrh } from "./brh-finish.js";
 import { facilitiesFinish } from "./facilities-finish.js";
 import { finishUWPlace } from "./uwp-finish.js";
 import { unitedFinish } from "./united-finish.js";
@@ -898,6 +899,7 @@ export async function loadModels(
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
         if (name.startsWith("Mall • ")) finishUptown(o, name, textures);
         if (name.startsWith("CIF • ")) finishCif(o, name, textures);
+        if (name.startsWith("BRH • ")) finishBrh(o, name, textures);
         if (
           code === "Plaza" ||
           code === "MarketRow" ||

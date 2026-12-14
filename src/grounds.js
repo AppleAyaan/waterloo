@@ -7,6 +7,7 @@ import { renisonLot, renisonPath } from "./ren-grounds.js";
 import { stjLot, stjPath } from "./stj-site.js";
 import { cifCut, cifGround, cifPath, cifSite } from "./cif-grade.js";
 import { unitedWalk } from "./united-grounds.js";
+import { brhCut, brhGround } from "./brh-site.js";
 import { collegeCut, collegeGrade, collegeGround } from "./college-grade.js";
 import { servicePath } from "./campus-services-plan.js";
 import { outsideVillage, villageCut, villageGrade, villageGround } from "./village-grade.js";
@@ -228,6 +229,9 @@ function road(ribbons, p, t) {
     if (t === "footway" && gatheringPath(p, i)) continue;
     if (columbiaWalks(t,p,i) || phillipReplaces(t,p,i)) continue;
     if (cifPath(t, p, i)) continue;
+    // The gravel lane and footpaths follow the slope behind the museum.
+    if ((t === "footway" && p[0][0] === -375.95) ||
+        (t === "service" && p[0][0] === -411.51)) continue;
     if (healthPath(t, p, i) || northPath(t, p, i)) continue;
     if (wcriWalks(t, p) || iconWalks(t, p) || societyWalks(t, p)) continue;
     if (residenceWalks(t, p)) continue;
@@ -638,6 +642,7 @@ export function outdoors(data) {
       hallmanCut,
       collegeCut,
       cifCut,
+      brhCut,
       villageBank.cut,
       villageCut,
       northCut,
@@ -651,6 +656,7 @@ export function outdoors(data) {
   villageGround(b, tx);
   cifGround(lawn, tx.grass, data);
   lakeGround(lawn, tx.grass);
+  brhGround(lawn, tx.grass, data);
   eastBank(lawn);
   southGround(lawn, tx);
   nrbGround(b, tx, data);
