@@ -70,9 +70,9 @@ function materials() {
       layer(textures.road, 4, 0xd8d8d8),
       layer(water, 5),
     ],
-    path: layer(textures.path, 6),
-    road: layer(textures.road, 7),
     rail: layer(textures.ballast, 6),
+    path: layer(textures.path, 7),
+    road: layer(textures.road, 8),
     building: new T.MeshStandardMaterial({
       vertexColors: true,
       roughness: 0.92,
@@ -479,8 +479,12 @@ function build(key, raw, limit, models) {
     rail = new Surface(textures.ballast.userData.scale);
   for (const [cls, ...flat] of data.r) {
     const line = unpack(flat, origin);
-    const sheet = cls === 9 ? rail : cls >= 6 ? path : road;
-    sheet.ribbon(line, roadWidths[cls] / 2, cls >= 6 ? 0.016 : 0.022);
+    // The footway follows the Waterloo Spur east of King. Keep the surface
+    // heights in the same order as the depth offsets, even at crossings.
+    const half = roadWidths[cls] / 2;
+    if (cls === 9) rail.ribbon(line, half, 0.016);
+    else if (cls >= 6) path.ribbon(line, half, 0.019);
+    else road.ribbon(line, half, 0.022);
   }
   for (const [sheet, mat] of [
     [rail, mats.rail],
