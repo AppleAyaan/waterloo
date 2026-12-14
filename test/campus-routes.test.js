@@ -412,7 +412,7 @@ test("Dining Hall connects the quad, north doors, food line and Solarium above t
     [...entry, ...route([0.076, 7.099], [-2.183, 7.099, 0.154])],
     [...lobby, ...route([11.428, 0.071], [11.428, -27.33, 0.107])],
     [...west, ...route([-19.523, 0.071], [-19.523, -6.877, 0.114])],
-    [...landing, ...route([-14.265, 11.634], [-14.265, 0.071], [11.428, 0.071], [11.428, -19.081, 4.162])],
+    [...landing, ...route([-14.265, 11.634], [-14.265, 0.071], [11.428, 0.071], [11.428, -17.854, 4.162])],
     [...study, ...route([-33.124, 13.973, 4.162])],
     [...study, ...route([-49.51, 9.57, 4.162])],
     route([-33.124, 3.113], [-33.124, 9.57, 0], [-33.124, 24.446, 0]),
@@ -420,6 +420,7 @@ test("Dining Hall connects the quad, north doors, food line and Solarium above t
     for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
     walkBothWays(world.walls, path, groundY(...path[0]), doors);
   }
+  assert.match(laurierName(...dining.point(11.428, -17.854), 4.162), /Senate/);
   const beneath = dining.point(-33.124, 13.973);
   assert.doesNotMatch(laurierName(...beneath), /Solarium/);
   assert.match(laurierName(...beneath, 4.162), /Solarium/);

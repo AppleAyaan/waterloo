@@ -7,6 +7,7 @@ export const diningDoors = [
   dining.door("WDH", 0.076, 17.116, 0, 2.304, main),
   dining.door("WDH", 11.428, -22.401, Math.PI, 2.316, main),
   dining.door("WDH", -19.523, -1.414, Math.PI, 2.313, main),
+  dining.door("WDH", 11.428, -1.414, 0, 2.304, upper, true),
 ].map((door) => ({ ...door, hardware: 0x47342b }));
 
 function site(x, z) {
@@ -48,7 +49,8 @@ export function diningName(x, z, height = 0) {
     return v > 11.855 ? "Laurier · Solarium" : "Solarium corridor";
   if (!onPlan(u, v, hall)) return "";
   if (stairs(u, v) !== undefined) return "Dining Hall · Solarium stairs";
-  if (height > 2.158) return "Dining Hall · Gallery";
+  if (height > 2.158)
+    return u >= 4.076 && v < -1.414 ? "Senate and Board Chamber" : "Dining Hall · Gallery";
   if (u >= 2.431 && v > 9.842) return "Dining Hall · Flags";
   return "Dining Hall · Fresh Food Company";
 }
