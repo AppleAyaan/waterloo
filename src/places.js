@@ -1,4 +1,5 @@
 import { echPoint, echFrame } from "./ech-frame.js";
+import { ec1Point, ec1Frame } from "./ec1-frame.js";
 import { nrbFrame } from "./nrb-frame.js";
 import { cornerFront } from "./corner-floor.js";
 import { marketFront } from "./market-floor.js";
@@ -107,6 +108,7 @@ export const places = [
   ["SCH", "South Campus Hall", 183.097, 322.864, 0, "SCH · Main doors"],
   ["V1", "Village 1", -391, -241.21, 0],
   ["ECH", "East Campus Hall", ...echPoint(337, 671), echFrame.angle - Math.PI / 2, "East Campus Hall · Fine Arts"],
+  ["EC1", "East Campus 1", ...ec1Point(734, 315), ec1Frame.angle + Math.PI, "EC1 · Entrance lobby"],
   ["NRB", "New Residence Building", ...nrbFrame.point(48.198,8.39), nrbFrame.angle-Math.PI/2, "NRB · Entrance lobby"],
   ["GH", "Graduate House", 152.4394, 234.3315, -1.40464, "Graduate House · Rear entrance"],
   ["AL", "Arts Lecture Hall", 51.937, 273.187, Math.PI, "AL · Main doors"],
@@ -148,6 +150,8 @@ byId.E3.walkIn = [299.995, 39.841];
 byId.E3.walkHeight = towerY[0];
 byId.ECH.walkIn = echPoint(355, 671);
 byId.ECH.walkHeight = 2.24;
+byId.EC1.walkIn = ec1Point(734, 365);
+byId.EC1.walkHeight = 4.29;
 byId.NRB.walkIn = nrbFrame.point(50.541, 8.39);
 byId.NRB.walkHeight = -1.88;
 byId.GH.walkIn = [154.414, 234.0004];
@@ -390,6 +394,7 @@ export function arrival(place, exit = false) {
       SCH: [23.46, -0.165],
       ECH: [5.71, -0.097],
       ERC: [4.288, -0.196],
+      EC1: [6.52, -0.126],
       NRB: [8.733, -0.169],
       GH: [5.104, -0.115],
       AL: [11.613, -0.149],

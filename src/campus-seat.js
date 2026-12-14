@@ -1,4 +1,5 @@
 import { echSeatNear } from "./ech-floor.js";
+import { ec1SeatNear } from "./ec1-floor.js";
 import { ev1SeatNear } from "./ev1-floor.js";
 import { ev2SeatNear } from "./ev2-floor.js";
 import { ev3SeatNear } from "./environment-three-floor.js";
@@ -66,6 +67,7 @@ export function seatNear(p) {
     e3SeatNear(p.x, p.z, p.y) ??
     echSeatNear(p.x, p.z, p.y) ??
     ercSeatNear(p.x, p.z, p.y) ??
+    ec1SeatNear(p.x, p.z, p.y) ??
     nrbSeatNear(p.x, p.z, p.y) ??
     gradSeatNear(p.x, p.z, p.y) ??
     lectureSeatNear(p.x, p.z, p.y) ??
