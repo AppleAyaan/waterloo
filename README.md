@@ -96,6 +96,10 @@ From the first floor of MC follow the hall to the pair of brown doors near 1076.
 
 Face the counter beside the library and press **F** or tap **Order**. Choose a drink or snack. Your character walks to the register on the right and pays by WatCard. Wait for the chime, then press **F** or tap **Pick up** to collect it at the left. The 60-second sprint boost starts at pickup. Cancel the menu before choosing to keep your balance. [Counter references and order timing](docs/davis-coffee.md)
 
+## SE Lounge
+
+Climb either open stair in the Davis main hall to the second floor and follow the east gallery south, away from Tutte Way. DC 2577 is the navy door between the last two round tables before 2531. Press **F** or tap **Open** and step around the round riser just inside. Three sofas face a coffee table under the mural wall. Two upright arcade cabinets, Goose Chase and Segfault, stand against the far wall beside a work table. [See the room](docs/views.md#se-lounge-dc-2577). The cabinets are scenery.
+
 ## Davis Centre Library
 
 From the main hall, open either pair of navy doors under the Library sign. Take the stairs at either end of the reading room or use the elevator across from circulation. Press **F** or tap **Lift** at the elevator to ride between the two floors. Downstairs, walk between the periodicals and the study tables or follow the signs to O, the quiet study room in DC 0505. The [drawings and reference notes](docs/entrance-references.md#davis-centre-library) explain the two stairways and which rooms are open.

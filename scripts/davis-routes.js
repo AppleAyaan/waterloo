@@ -48,6 +48,18 @@ galleryRoutes.push([
   ],
 ]);
 galleryRoutes.push([
+  "DC 2577 SE lounge from the east gallery",
+  [
+    [234.9, -56.8, 4.23],
+    [237.1, -56.75],
+    [239.2, -56.9],
+    [240.9, -56.9],
+    [240.9, -57.9],
+    [242.2, -57.2],
+    [241.8, -53.0, 4.23],
+  ],
+]);
+galleryRoutes.push([
   "Davis service walk underneath 2832",
   [
     [172.151, -89.783, -0.81],

@@ -102,6 +102,18 @@ Captured from the deployed site with an emulated 844 × 390 touch viewport.
 
 ![Inside the ramp at DC 2832](views/DC-bridge.jpg)
 
+### SE Lounge, DC 2577
+
+| Before | Current |
+| --- | --- |
+| ![The scenery door on the east gallery](views/DC-2577-before.jpg) | ![The open door to DC 2577](views/DC-2577.jpg) |
+
+![Sofas, the mural wall and the two cabinets in the SE Lounge](views/DC-lounge.jpg)
+
+![The seating group from the doorway](views/DC-lounge-seats.jpg)
+
+![Goose Chase and Segfault](views/DC-lounge-arcade.jpg)
+
 ![AHS in the game](views/AHS.jpg)
 
 ![BMH in the game](views/BMH.jpg)

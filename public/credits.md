@@ -12,6 +12,7 @@ This is an independent game. Locations, operating details, transit timing, activ
 - [Math alumni photo quiz](https://uwaterloo.ca/math-alumni-newsletter/news/m4-update-springsummer-2026) for the MC facade, M3 glazing and DC interior.
 - [Waterloo Facilities floor plan directory](https://uwaterloo.ca/facilities/floor-plans). The drawings inform the building layouts and stay outside the game files. The Davis Centre study also uses older floor plans published by the Canadian Mathematical Society.
 - [Math Faculty Computing Facility floor maps](https://uwaterloo.ca/math-faculty-computing-facility/about/location-and-maps) for MC level 3 and M3 level 2. The lab blocks, Comfy Lounge, C&D and selected room numbers follow these diagrams.
+- The [Software Engineering program](https://uwaterloo.ca/software-engineering/) lists DC 2577 and DC 2567 as its undergraduate rooms. The game opens 2577 as the SE Lounge. Its position along the east gallery, its size, the sofas, mural and both arcade cabinets are original and approximate.
 - [Davis Centre Library main floor](https://clickable-floor-plans.lib.uwaterloo.ca/maps/davis-centre/dc-main) and [Dana Porter Library main floor](https://clickable-floor-plans.lib.uwaterloo.ca/maps/dana-porter/dp-main) for stacks, counters, study areas and room groupings.
 - [Lazeez locations](https://lazeezshawarma.com/locations) for 170 University Avenue West. The in-game menu is simplified. See the north row study below for the seating and counter references.
 
