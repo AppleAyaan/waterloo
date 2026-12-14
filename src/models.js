@@ -1,3 +1,4 @@
+import { grebelFinish } from "./grebel-finish.js";
 import { stjFinish } from "./stj-finish.js";
 import { collegePanel } from "./college-panel.js";
 import { clinicFinish } from "./hs-finish.js";
@@ -109,6 +110,7 @@ export async function loadModels(
         if (!o.isMesh) return;
         const name = o.material.name;
         if (name === "College • fixed lights") collegePanel(o.material);
+        if (code === "CGR") grebelFinish(o, name, textures);
         if (code === "STJ") stjFinish(o, name, textures);
         if (code === "HS") clinicFinish(o, name, textures);
         if (code === "GSC" || code === "CSB" || code === "COM")

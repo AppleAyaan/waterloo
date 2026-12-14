@@ -1,3 +1,4 @@
+import { grebelDoors } from "./grebel-doors.js";
 import { clinicSliders } from "./hs-entrance.js";
 import { echDoor } from "./ech-door.js";
 import { ercServiceLeaf } from "./erc.js";
@@ -45,6 +46,10 @@ export function installDoors(world) {
     pivot.rotation.y = d.angle;
     if (!d.building || d.building === "MC") {
       frames.push({ pivot, leaves: mathEntrance(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "CGR") {
+      frames.push({ pivot, leaves: grebelDoors(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "HS") {
