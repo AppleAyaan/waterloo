@@ -9,6 +9,11 @@ import {
   validSnapshot,
   validDoorRequest,
   validGesture,
+  validChat,
+  cleanChat,
+  carReturn,
+  validSteal,
+  canSteal,
   carOf,
   nearest,
   relayTick,
@@ -145,7 +150,7 @@ export class CampusRoom extends DurableObject {
   // Where drivers left cars in this room, for everyone and for late joiners.
   park(state) {
     const packet = [state[11], state[1], state[2], state[3], state[9]];
-    this.ctx.storage.put("car:" + state[11], packet);
+    this.ctx.storage.put("car:" + state[11], [...packet, Date.now()]);
     const message = JSON.stringify(["park", packet]);
     for (const target of this.clients.keys()) this.post(target, message);
   }
@@ -167,8 +172,15 @@ export class CampusRoom extends DurableObject {
     ws.serializeAttachment({ id, state: null, key: this.key, name });
     this.clients.set(ws, client(id, null, name));
     ws.send(JSON.stringify(["hello", id, Date.now(), name]));
-    const parked = await this.ctx.storage.list({ prefix: "car:" });
-    if (parked.size) this.post(ws, ["parked", [...parked.values()]]);
+    const parked = [];
+    for (const [key, packet] of await this.ctx.storage.list({
+      prefix: "car:",
+    })) {
+      const age = (Date.now() - (packet[5] ?? 0)) / 1000;
+      if (age < carReturn) parked.push([...packet.slice(0, 5), age]);
+      else this.ctx.storage.delete(key);
+    }
+    if (parked.length) this.post(ws, ["parked", parked]);
     this.census();
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
@@ -231,7 +243,10 @@ export class CampusRoom extends DurableObject {
     const now = Date.now();
     peer.credit = Math.min(20, peer.credit + (now - peer.time) * 0.018) - 1;
     peer.time = now;
-    if (typeof message !== "string" || message.length > 180) {
+    if (
+      typeof message !== "string" ||
+      message.length > (message.startsWith('["chat"') ? 600 : 180)
+    ) {
       ws.close(1008, "Invalid packet");
       return;
     }
@@ -253,6 +268,32 @@ export class CampusRoom extends DurableObject {
         const out = JSON.stringify(["gesture", [peer.id, hand]]);
         for (const [target] of this.watchers(ws, peer)) this.post(target, out);
       }
+      return;
+    }
+    if (validChat(state)) {
+      peer.words = Math.min(5, peer.words + (now - peer.spoke) / 2000);
+      peer.spoke = now;
+      if (peer.words < 1) return;
+      peer.words--;
+      const out = JSON.stringify([
+        "chat",
+        [peer.id, peer.name, cleanChat(state[1])],
+      ]);
+      const crowd = publicKey.test(this.key);
+      for (const [target, other] of this.clients)
+        if (
+          target !== ws &&
+          (!crowd || (peer.state && inSight(peer.state, other.state)))
+        )
+          this.post(target, out);
+      return;
+    }
+    if (validSteal(state, peer.state)) {
+      if (now - (peer.stole ?? 0) < 1000) return;
+      peer.stole = now;
+      for (const [target, other] of this.clients)
+        if (other !== peer && canSteal(peer.state, other.state, state[1]))
+          this.post(target, ["stolen", [peer.id, state[1]]]);
       return;
     }
     if (validDoorRequest(state, peer.state)) {
@@ -302,5 +343,7 @@ function client(id, state, name) {
     dirty: false,
     credit: 20,
     time: Date.now(),
+    words: 5,
+    spoke: Date.now(),
   };
 }

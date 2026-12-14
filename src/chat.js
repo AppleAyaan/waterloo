@@ -1,0 +1,70 @@
+import { segments } from "./moderation.js";
+import { chatLimit } from "./session.js";
+
+function words(text) {
+  const span = document.createElement("span");
+  for (const part of segments(text)) {
+    if (!part.hidden) span.append(part.text);
+    else {
+      const hidden = document.createElement("span");
+      hidden.className = "blurred";
+      hidden.textContent = part.text;
+      span.append(hidden);
+    }
+  }
+  return span;
+}
+
+export function chatBox({ say, crowd, stop, notify }) {
+  const box = document.getElementById("chat");
+  const log = box.querySelector("ol");
+  const form = box.querySelector("form");
+  const input = form.querySelector("input");
+  input.maxLength = chatLimit;
+  let fade;
+  function show(lines) {
+    box.classList.toggle("quiet", !lines && form.hidden);
+    clearTimeout(fade);
+    if (lines && form.hidden)
+      fade = setTimeout(() => box.classList.add("quiet"), 12000);
+  }
+  function open() {
+    stop();
+    input.placeholder = crowd() ? "Message nearby players" : "Message the room";
+    form.hidden = false;
+    show(false);
+    input.focus();
+  }
+  function close() {
+    input.value = "";
+    form.hidden = true;
+    input.blur();
+    show(true);
+  }
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    if (input.value.trim() && !say(input.value)) notify("Not connected");
+    close();
+  };
+  input.onkeydown = (e) => {
+    e.stopPropagation();
+    if (e.code === "Escape") {
+      e.preventDefault();
+      close();
+    }
+  };
+  input.onkeyup = (e) => e.stopPropagation();
+  input.onblur = () => {
+    if (!form.hidden && !input.value.trim()) close();
+  };
+  function add(name, text, mine) {
+    const line = document.createElement("li");
+    const who = words(name);
+    who.className = mine ? "name mine" : "name";
+    line.append(who, words(text));
+    log.append(line);
+    while (log.children.length > 8) log.firstChild.remove();
+    show(true);
+  }
+  return { open, close, add, typing: () => !form.hidden };
+}

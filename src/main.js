@@ -18,6 +18,8 @@ import { savedProfile, saveProfile } from "./appearance.js";
 import { accountSaver, loadAccount, signInUrl } from "./account.js";
 import { moveLength } from "./pose.js";
 import { startScreen } from "./start.js";
+import { chatBox } from "./chat.js";
+import { censor } from "./moderation.js";
 import { inDetailRange, mobileGraphics, surfaceScale } from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
 import { asset } from "./asset.js";
@@ -195,6 +197,7 @@ let touchRun = false,
   audio,
   muted = true,
   timer,
+  talk,
   lastStep = 0;
 function notify(msg) {
   msg = msg.replaceAll(" · ", " ");
@@ -715,6 +718,32 @@ function proximity() {
         network.flush?.();
         tone(154, 0.2, 0.032, "triangle");
       });
+    const parked = !action && !interior && traffic?.parked(p, active.walls);
+    if (parked)
+      offer("Steal " + parked.label, () => {
+        if (network.ready?.() === false)
+          return notify("Connecting to the server");
+        network.flush?.();
+        traffic.take(parked);
+        if (!world.fleet.hijack(p, parked)) {
+          parked.gone = false;
+          return;
+        }
+        clearPads();
+        lastDrag = -Infinity;
+        network.flush?.();
+        tone(154, 0.2, 0.032, "triangle");
+      });
+    const taken = !action && !interior && world.fleet.held(p);
+    if (taken)
+      offer("Steal " + taken.label, () => {
+        network.steal(taken.id);
+        if (!world.fleet.snatch(p, taken)) return;
+        clearPads();
+        lastDrag = -Infinity;
+        network.flush?.();
+        tone(154, 0.2, 0.032, "triangle");
+      });
     let near;
     if (!action && p.speed <= 3) {
       let best = 2.5 ** 2;
@@ -911,6 +940,7 @@ function controls() {
   $("sound").onclick = sound;
   $("pause").onclick = pause;
   $("mini").onclick = showMap;
+  $("talk").onclick = () => talk.open();
   $("strike").onpointerdown = (e) => {
     e.preventDefault();
     punch();
@@ -952,6 +982,11 @@ function controls() {
         break;
       case "KeyG":
         wave();
+        break;
+      case "KeyT":
+      case "Enter":
+        e.preventDefault();
+        talk.open();
         break;
       case "Space":
         e.preventDefault();
@@ -1323,6 +1358,7 @@ const controlList = {
     ["F", "Use, enter, exit"],
     ["R Click", "Punch"],
     ["G", "Wave"],
+    ["T", "Chat"],
     ["M", "Map"],
     ["Esc", "Pause"],
   ],
@@ -1549,6 +1585,7 @@ function frame(now) {
   if (!p.ion && !p.car && !p.board && !p.seated) separate(dt);
   health();
   if (p.car) world.fleet.sync(p.car);
+  world.fleet.restock(p);
   if (
     !p.board &&
     !p.seated &&
@@ -1805,7 +1842,24 @@ async function init() {
     () => active.walls,
     world.fleet,
     struck,
+    (name, text, mine) => talk.add(name, text, mine),
+    (name, id) => {
+      if (p.car?.id !== id) return;
+      world.fleet.leave(p, true);
+      clearPads();
+      network.flush?.();
+      notify(censor(name) + " stole your car");
+    },
   );
+  talk = chatBox({
+    say: network.say,
+    crowd: network.crowd,
+    notify,
+    stop: () => {
+      keys.clear();
+      clearPads();
+    },
+  });
   $("party").onclick = pause;
   avatar = cast.make(p.appearance, true);
   studioCast = cast;

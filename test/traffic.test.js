@@ -256,3 +256,59 @@ test("A clock join during boarding finishes the cycle even with a customer besid
     assert.ok(car.u - stop.u > 18, "stuck at " + stop.id);
   }
 });
+
+test("A car stuck behind a parked car leaves, then returns out of sight", () => {
+  const { plan, car } = lone();
+  place(plan, car, 1500);
+  const block = car.lane.at(1540);
+  const parked = [{ x: block.x, z: block.z, r: 0.95, car: true }];
+  const events = [];
+  let t = 0,
+    seen = false;
+  for (; t < 40 * 30; t++)
+    events.push(
+      ...plan.step(
+        dt,
+        clock + t * dt,
+        parked,
+        () => true,
+        () => false,
+        () => seen,
+      ),
+    );
+  assert.ok(car.gone, "despawned");
+  assert.ok(events.some((e) => e.type === "gone" && e.car === car));
+  const stopped = car.u;
+  for (let i = 0; i < 30; i++, t++)
+    plan.step(
+      dt,
+      clock + t * dt,
+      parked,
+      () => true,
+      () => false,
+      () => false,
+    );
+  assert.ok(
+    car.gone && car.u === stopped,
+    "stays hidden while its spot is in view",
+  );
+  seen = true;
+  plan.step(
+    dt,
+    clock + t * dt,
+    parked,
+    () => true,
+    () => false,
+    () => true,
+  );
+  assert.ok(!car.gone && car.stuck === 0);
+});
+
+test("A bus at its stop is not counted as stuck", () => {
+  const plan = trafficPlan({ road, cars: 0, buses: 1 });
+  const bus = plan.vehicles[0];
+  for (let i = 0; i < 60 * 30; i++) {
+    plan.step(dt, clock + i * dt);
+    assert.ok(!bus.gone);
+  }
+});
