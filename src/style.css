@@ -263,13 +263,11 @@ kbd {
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 7px 13px;
   background: #0c151de0;
   border-radius: 5px;
   font-weight: 600;
-  text-align: center;
-  text-wrap: balance;
 }
 #ride-action kbd {
   font: 750 14px Jost, sans-serif;
@@ -447,12 +445,6 @@ body {
 }
 @media (any-pointer: coarse), (max-width: 730px) {
   #ride-action {
-    max-width: 34vw;
-    bottom: calc(var(--bottom) + 8px);
-    font-size: 12px;
-    padding: 5px 9px;
-  }
-  #ride-action kbd {
     display: none;
   }
   body {

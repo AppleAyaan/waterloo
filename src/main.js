@@ -787,13 +787,10 @@ function proximity() {
       });
   }
   const label = action?.name?.replaceAll(" · ", " ") || "";
-  const inTransit = ride || (validator && !validator.pac && !p.ion && !p.bus);
-  const prompt = $("ride-action");
-  prompt.hidden = !(inTransit && label);
+  $("ride-action").hidden = !label;
   $("use").hidden = !!(p.ion || p.bus) && !label;
   if (shownAction !== label) {
     shownAction = label;
-    prompt.lastElementChild.textContent = label;
     const verb = label.split(" ")[0];
     const use = $("use");
     use.disabled = !!p.tap || (!!p.board && (!label || verb === "Brake"));
