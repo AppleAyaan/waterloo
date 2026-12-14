@@ -127,7 +127,7 @@ Each invite connects to a separate Cloudflare Durable Object over WebSockets. Th
 
 Signing in is optional. Pause → Sign in with Google, or the link under Play, goes through auth.hanzpo.com. A signed-in player's display name, character and cash are kept in a `Profile` Durable Object keyed by their Google account, so they return on any device. Pause → Edit character changes the name and look at any time. Saved cash can only grow at about the rate the game pays out.
 
-To act as a signed-in player on localhost, give the Worker a `DEV_EMAIL` value.
+Google sign-in only works on the live site. To act as a signed-in player on localhost, put `DEV_EMAIL=you@example.com` in a `.dev.vars` file at the repository root. Git ignores this file.
 
 ## Campus art
 
@@ -166,7 +166,7 @@ npm run build
 npx cf deploy --dry-run
 ```
 
-The Cloudflare Vite plugin builds the static assets under .cloudflare/output. With Cloudflare CLI authentication, npm run deploy builds and publishes the waterloo Worker and its custom domain. The Worker serves /session for multiplayer. The site has no accounts, real payments or remote model dependencies.
+The Cloudflare Vite plugin builds the static assets under .cloudflare/output. With Cloudflare CLI authentication, npm run deploy builds and publishes the waterloo Worker and its custom domain. Only the maintainer deploys. Contributors open a pull request. The Worker serves /session for multiplayer. The site has no accounts, real payments or remote model dependencies.
 
 ## Map and motion
 
@@ -174,7 +174,7 @@ The Cloudflare Vite plugin builds the static assets under .cloudflare/output. Wi
 - src/people.js uses a skinned human and blends idle, stroll, walk, jog, sprint, glance and wave. Foot phase follows actual distance and continues across changes of pace. Mount and dismount blend limb targets toward the scooter.
 - src/build.js batches static shapes by material and spatial cell. src/architecture.js builds facades. src/grounds.js follows the mapped paths and ION alignment. The train stops on a simulated cycle.
 - src/inside.js contains separately loaded interior scenes. The scale and layouts are approximate. Only the public spaces represented in each scene are walkable. Some rooms and storefronts are scenery. The [model catalogue](models/README.md) distinguishes editable Blender scenes from the remaining mapped shells. Most secondary buildings use procedural architecture following mapped outlines. Terrain is mostly flat. This game is unsuitable for real-world navigation.
-- Start with the [Facilities drawing index](references/facilities/) for building layouts and the [visual references](public/credits.md) for finishes and sightlines. The drawings stay in the private repository. The deployed game contains neither the PDFs nor browser login data.
+- Start with the [Facilities drawing index](https://uwaterloo.ca/facilities/floor-plans) for building layouts and the [visual references](public/credits.md) for finishes and sightlines. The site needs a university login. Save the PDFs under references/facilities, which git ignores.
 
 ## Asset inventory
 
@@ -233,3 +233,7 @@ Travel to Health Expansion and walk in from Ring Road. The elevated section of t
 ## Federation Hall
 
 From the Ring Road approach, enter the glass vestibule and turn left. Follow the ramp down to the curved foyer and turn right for the event floor. Walk around the edge of the hall to reach the Columbia rooms. Follow the passage behind them to Westmount. See [floor plan and photos](public/credits.md#federation-hall).
+
+## License
+
+The code and original assets are under the [MIT License](LICENSE). Third-party assets keep the licences listed in [credits](public/credits.md) and [notices](public/notices.txt). The campus data in public/campus.json is under the Open Database License.

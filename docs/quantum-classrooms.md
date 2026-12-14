@@ -1,6 +1,6 @@
 # Quantum Nano Centre teaching wing
 
-The [first-floor plan](../references/facilities/QNC/050QNC_01FLR.pdf) and [second-floor plan](../references/facilities/QNC/050QNC_02FLR.pdf) set the openings, wall returns and the curved desks. The [conference map](https://uwaterloo.ca/astrophysics-centre/sites/default/files/uploads/documents/qnc_floor_plan_0.pdf) corroborates the atrium entrances. See also the [campus room inventory](https://wolczuk.com/room-capacities.pdf) for the different types of furniture. The models use metres on the campus survey grid.
+The [first-floor plan](https://uwaterloo.ca/facilities/floor-plans) and [second-floor plan](https://uwaterloo.ca/facilities/floor-plans) set the openings, wall returns and the curved desks. The [conference map](https://uwaterloo.ca/astrophysics-centre/sites/default/files/uploads/documents/qnc_floor_plan_0.pdf) corroborates the atrium entrances. See also the [campus room inventory](https://wolczuk.com/room-capacities.pdf) for the different types of furniture. The models use metres on the campus survey grid.
 
 | Room | Places | Approach | Aisle seats with standing room |
 | --- | ---: | --- | ---: |

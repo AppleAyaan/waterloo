@@ -7,3 +7,7 @@ dist/
 .DS_Store
 .env*
 __pycache__/
+.dev.vars
+.claude/
+.ruff_cache/
+references/facilities/**/*.pdf

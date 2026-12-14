@@ -10,5 +10,6 @@ export default defineConfig({
     name: "waterloo",
     compatibilityDate: "2026-12-11",
     domains: ["waterloo.hanzpo.com"],
+    observability: { enabled: true },
   },
 });

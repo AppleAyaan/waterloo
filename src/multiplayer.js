@@ -445,7 +445,9 @@ export function multiplayer(
         rig.pose.root.add(rig.tag);
       }
       const { pose, other, tag, actor } = rig;
-      actor.detail(range, a.data[10] ?? id % dyes);
+      const look = a.data[10] ?? id % dyes;
+      actor.detail(range, look);
+      actor.warm(look);
       p.pose = pose;
       pose.root.visible = true;
       other.indoor = p.zone !== "world";
@@ -461,7 +463,10 @@ export function multiplayer(
       other.lean = blend(7);
       const cycle = packet.length === 12 && packet[11] === 1;
       if (!(packet[4] >= 3 && packet[4] <= 7)) other.board = null;
-      else if (other.board?.kind !== (cycle ? "bike" : undefined))
+      else if (
+        !other.board ||
+        other.board.kind !== (cycle ? "bike" : undefined)
+      )
         other.board = cycle
           ? { x, z, angle: other.angle, kind: "bike", paint: 0x294150 }
           : { x, z, angle: other.angle };
