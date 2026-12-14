@@ -1,5 +1,6 @@
 import { columbiaFinish } from "./columbia-finishes.js";
 import { facilitiesFinish } from "./facilities-finish.js";
+import { kingFinish } from "./mkv-finish.js";
 import { villageFinish } from "./village-finish.js";
 import { iconMaterial } from "./icon-material.js";
 import { wcriMaterial } from "./wcri-material.js";
@@ -363,6 +364,7 @@ export async function loadModels(
           name === "Millar dining tiles"
         )
           apartmentFinish(o, name);
+        if (name === "King • joinery") kingFinish(o.material);
         if (name === "Village bays") villageFinish(o.material);
         if (name === "Davis corrugated trim") {
           o.material.onBeforeCompile = (shader) => {
@@ -601,7 +603,8 @@ export async function loadModels(
         if (name === "Sedum") o.material = textures.grass;
         if (name === "Campus Court cedar") {
           o.material = textures.shingle.clone();
-          o.material.color.setRGB(.87, .729, .613);
+          if (code === "TH") o.material.color.setRGB(0.61, 1.1, 1.63);
+          else o.material.color.setRGB(.87, .729, .613);
           o.material.roughness = .886;
         }
         if (name === "Staggered slate") {

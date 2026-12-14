@@ -85,6 +85,8 @@ export function villageGrade(x, z) {
 export function villageGround(b, tx) {
   const pos = points.map(([x, z, y]) => [x, y - 0.018, z]);
   for (const [kind, indices] of surfaces) {
+    // The community floor and courtyard stairs replace this cut in the lawn.
+    if (kind === "inside") continue;
     const mat = kind === "shore" ? tx.ballast : tx[kind];
     for (let n = 0; n < indices.length; n += 3) {
       const a = indices[n],
