@@ -293,7 +293,7 @@ test("all doors, spawns and exits are in the walkable region", () => {
         assert.ok(Number.isFinite(parkLevel(x, z)));
         continue;
       }
-      if (place.id === "LAZ") {
+      if (place.id === "LAZ" || place.id === "WAC") {
         const y = laurierLevel(x, z);
         assert.ok(Number.isFinite(y), place.id);
         assert.equal(groundY(x, z), y);

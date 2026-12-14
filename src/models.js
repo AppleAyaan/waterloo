@@ -151,16 +151,18 @@ export async function loadModels(
         if (name === "Phillip joinery") o.material = phillipJoinery().clone();
         if (name === "Phillip film") o.material = phillipFilm().clone();
         if (name.startsWith("Lester ")) lesterPanel(o, name);
-        if (name === "LAZ • envelope") {
-          o.material.map = texture("art/LAZ");
+        if (name === "LAZ • envelope" || name === "WAC • envelope") {
+          o.material.map = texture("art/" + code);
           o.material.map.flipY = false;
+          if (code === "WAC") o.material.alphaTest = 0.38;
         }
-        if (name === "LAZ • sidewalk") o.material = textures.path;
-        if (name === "LAZ • limestone") {
+        if (name === "LAZ • sidewalk" || name === "WAC • sidewalk")
+          o.material = textures.path;
+        if (name === "LAZ • limestone" || name === "WAC • limestone") {
           o.material = textures.terrazzo.clone();
           o.material.color.setRGB(2.53, 2.29, 2.02);
         }
-        if (name === "LAZ • ficus") {
+        if (name === "LAZ • ficus" || name === "WAC • foliage") {
           o.material.map = texture("art/LAZ-ficus");
           o.material.map.flipY = false;
           o.material.alphaTest = 0.47;
@@ -799,7 +801,7 @@ export async function loadModels(
             o.material.color.set(0x51637a);
             o.material.envMapIntensity = 1.013;
           }
-          if (code === "LAZ") {
+          if (code === "LAZ" || code === "WAC") {
             o.material.color.set(0x7393a3);
             o.material.envMapIntensity = 0.83;
             o.material.opacity = 0.39;

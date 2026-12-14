@@ -5,6 +5,7 @@ import { engineeringDatum, stationDatum, plazaDatum } from "./east-grade.js";
 // materials as the landscape without copying the images into every model.
 export const models = {
   LAZ: [1252, 118],
+  WAC: [1535, 244],
   MKV: [-604, -338],
   TH: [-649, -282],
   V1: [-405, -268],

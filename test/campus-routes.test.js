@@ -1,3 +1,4 @@
+import { athletic } from "../src/athletic-complex.js";
 import { laz, laurierName } from "../src/laurier.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -241,4 +242,25 @@ test("Lazaridis Hall public entrances, atrium and lecture room aisles connect", 
   }
   assert.match(laurierName(...laz.point(-16.99, 12.35)), /LH1001/);
   assert.match(laurierName(...laz.point(12, -4)), /Atrium/);
+});
+
+test("Laurier Athletic Complex connects both entrances with the gallery, gym and weights", () => {
+  const { x, z } = arrival(byId.WAC);
+  const path = (...points) =>
+    points.map(([u, v, y]) => [...athletic.point(u, v), y]);
+  const door = [[x, z], byId.WAC.walkIn];
+  const lobby = path([-13.62, 5.27, 0.08], [-13.62, -4.62], [0, -4.62]);
+  for (const route of [
+    [...door, ...path([-24, 4.87], [-33.82, 4.87, 0.08])],
+    [...door, ...lobby, ...path([12.2, -4.62], [12.2, -8.56, 0.08])],
+    [...door, ...lobby, ...path([32.5, -4.62], [37.2, -5.34], [43.5, -5.34], [46.6, -8.33], [52.91, -14.53])],
+    [...door, ...path([-13.67, 6.41], [-3.53, 6.41, -1.84], [-3.53, 17.6], [16.7, 17.6, -1.827])],
+    path([-13.67, 6.41], [-13.67, 27.65], [-3.52, 27.65, -1.84], [-3.52, 17.6]),
+    path([8.63, 17.6], [8.63, 1.26]),
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
+  assert.match(laurierName(...athletic.point(16.7, 17.6)), /Gymnasium/);
+  assert.match(laurierName(...athletic.point(12.2, -8.56)), /Pool Gallery/);
 });

@@ -4,7 +4,7 @@ import { texture } from "./build.js";
 // The operator sticker is one printed image bonded to each face of the
 // active glass leaf. The batcher tracks labels relative to the moving hinge.
 let sticker;
-export function lazLeaf(leaf, width, side, glass) {
+export function laurierLeaf(leaf, width, side, glass) {
   const x = (-side * width) / 2;
   const metal = 0xb2b3ad;
   const field = width - 0.092;
@@ -56,7 +56,7 @@ export function lazLeaf(leaf, width, side, glass) {
   }
 }
 
-export function lazDecal(group, centre) {
+export function laurierDecal(group, centre) {
   if (!sticker) {
     const map = texture("art/LAZ-operator");
     const material = new MeshStandardMaterial({
@@ -65,7 +65,7 @@ export function lazDecal(group, centre) {
       roughness: 0.54,
     });
     sticker = new Mesh(new PlaneGeometry(0.166, 0.235), material);
-    sticker.name = "Lazaridis · automatic door";
+    sticker.name = "Laurier · automatic door";
   }
   for (const direction of [-1, 1]) {
     const label = sticker.clone();

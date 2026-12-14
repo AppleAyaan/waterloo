@@ -1,3 +1,4 @@
+import { athleticLevel, athleticName } from "./athletic-complex.js";
 import { axes } from "./plan.js";
 
 export const laz = axes(1252, 118, 0.018);
@@ -20,7 +21,7 @@ function auditorium(u, v) {
 
 export function laurierLevel(x, z) {
   const p = local(x, z);
-  if (!p) return;
+  if (!p) return athleticLevel(x, z);
   const [u, v] = p;
   if (auditorium(u, v)) {
     if (u < -39.14 && v > -1.73 && v < 10.69) return 0.414;
@@ -36,7 +37,7 @@ export function laurierLevel(x, z) {
 
 export function laurierName(x, z) {
   const p = local(x, z);
-  if (!p) return "";
+  if (!p) return athleticName(x, z);
   const [u, v] = p;
   if (auditorium(u, v)) return "Lazaridis Hall · LH1001";
   if (v > -28.7 && v < -13.4 && u >= -3.86 && u < 51.46)

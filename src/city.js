@@ -1,3 +1,4 @@
+import { athleticCut } from "./athletic-complex.js";
 import { laurierLevel } from "./laurier.js";
 import { trimTile } from "./city-overlap.js";
 import { villageGrade } from "./village-grade.js";
@@ -458,8 +459,11 @@ function build(key, raw, limit, models) {
   data = westmountTile(key, data);
   data = lakeTile(key, data);
   data = villageTile(key, data);
-  // Keep the map footprint, but use the surveyed LAZ walls and doorways in 3D.
-  if (key === "3_0") data = trimTile(key, data, { buildings: [[1298, 85]] });
+  // Keep the map outlines, but use the surveyed Laurier buildings in 3D.
+  if (key === "3_0")
+    data = trimTile(key, data, {
+      buildings: [[1298, 85], [1515.4, 209.9]],
+    });
   data = kingTile(key, data);
   data = uptownTile(key, data);
   data = townSquareTile(key, data);
@@ -531,6 +535,7 @@ function outskirts() {
       new T.Vector2(1400, 1400),
       new T.Vector2(1400, -1400),
     ]),
+    new T.Path(athleticCut.map(([x, z]) => new T.Vector2(x, z))),
   );
   const g = new T.ShapeGeometry(shape);
   g.rotateX(Math.PI / 2);
