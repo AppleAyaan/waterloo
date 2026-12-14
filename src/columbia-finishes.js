@@ -4,6 +4,10 @@ import { canvas, texture, textures } from "./build.js";
 // The geometry uses metre-based UVs for shared finishes and a separate
 // atlas for each block's printed panels, windows and fixed doors.
 const finishes = {
+  limestone: ["buff", 1.295, 1.307, 1.468, 0.193],
+  fieldstone: ["ironspot", 2.293, 2.124, 2.092, 0.232],
+  "graphite shingle": ["shingle", 0.616, 1.812, 3.916, 0.264],
+  "grey brick": ["buff", 0.467, 0.651, 0.839, 0.228],
   "red brick": ["brick", 1.337, 0.926, 0.861, 0.233],
   "honey brick": ["buff", 0.983, 0.994, 0.881, 0.254],
   "buff brick": ["buff", 1.094, 1.214, 1.292, 0.235],
@@ -34,7 +38,7 @@ function clapboard() {
 }
 const atlases = new Map();
 export function columbiaFinish(mesh, name, code) {
-  if (name === "Columbia • clapboard" || name === "Columbia • russet siding") {
+  if (name === "Columbia • clapboard" || name.endsWith(" siding")) {
     mesh.material.map = siding ??= clapboard();
     return;
   }
@@ -54,8 +58,9 @@ export function columbiaFinish(mesh, name, code) {
     code === "ColumbiaSquare" ||
     code === "ColumbiaAlbert";
   if (
-    hub &&
-    (name === "Columbia • satin mullion" || name === "Columbia • front")
+    ((hub || code === "ColumbiaCrossing") &&
+      name === "Columbia • satin mullion") ||
+    (hub && name === "Columbia • front")
   )
     mesh.material.side = DoubleSide;
   const prefix = "Columbia • ";
@@ -72,16 +77,13 @@ export function columbiaFinish(mesh, name, code) {
     name === "Columbia • front" ||
     name === "Columbia • fixed glass"
   ) {
-    const key =
-      code === "ColumbiaAlbert" && name === "Columbia • print"
-        ? "albert"
-        : code === "ColumbiaStation"
-          ? "prints"
-          : code === "ColumbiaOffices"
-            ? "fronts"
-            : hub
-              ? "hub"
-              : "homes";
+    let key = hub ? "hub" : "homes";
+    if (code === "ColumbiaStation") key = "prints";
+    if (code === "ColumbiaOffices") key = "fronts";
+    if (name === "Columbia • print") {
+      if (code === "ColumbiaAlbert") key = "albert";
+      if (code === "ColumbiaCrossing") key = "crossing";
+    }
     if (!atlases.has(key)) {
       const atlas = texture("art/Columbia-" + key);
       atlas.flipY = false;

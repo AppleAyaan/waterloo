@@ -1,5 +1,6 @@
 import { carolineBays, carolineHedges } from "./caroline-street.js";
 import { officeParking } from "./columbia-offices.js";
+import { crossingBays } from "./columbia-crossing.js";
 import { albertBays } from "./columbia-albert.js";
 import { hubBays } from "./columbia-hub.js";
 import { homeBays } from "./columbia-homes.js";
@@ -551,6 +552,7 @@ export function dress(world, models) {
     erbBays(), stjBays(), cifBays(), hubBays(),
     oldPostBays(), lakeBays(), societyBays(), albertBays(),
     williamBays(), carolineBays(), southVillageBays(), civicBays(),
+    crossingBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),

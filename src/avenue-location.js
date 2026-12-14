@@ -1,8 +1,17 @@
+import { crossingLabel } from "./columbia-crossing-rooms.js";
 import { phillipAt } from "./phillip-profile.js";
 import { lesterAxis, lesterNorth } from "./lester-grade.js";
 // Keep the retail label on the plaza side of the road. The long bend
 // past Wilmot puts the sidewalk much farther south at the west end.
 export function universityLocation(x, z) {
+  if (x > 847 && x <= 1001 && z >= -493 && z <= -456) {
+    if (x > 952) return crossingLabel(110);
+    if (x > 936) return crossingLabel(112);
+    if (x > 920) return crossingLabel(114);
+    if (x > 902) return crossingLabel(116);
+    if (x > 886) return crossingLabel(118);
+    return crossingLabel(x > 870 ? 120 : 122);
+  }
   if (x > 1001 && x < 1024 && z >= -559 && z < -460) return "Albert Street";
   if (x >= 785 && x <= 1001 && z >= -546 && z <= (x > 843 ? -493 : -460))
     return "The Hub";
