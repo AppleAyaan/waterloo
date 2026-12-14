@@ -1,3 +1,5 @@
+import { layers as coffeeWalls } from "./king-coffee-walls.js";
+import { layers as williamWalls } from "./king-william-walls.js";
 import { layers as booksWalls } from "./king-books-walls.js";
 import { layers as willisWalls } from "./king-willis-walls.js";
 import { layers as pizzaWalls } from "./king-pizza-walls.js";
@@ -13,6 +15,8 @@ export function kingStreet(walls, data) {
   planWalls(walls, erbWalls);
   planWalls(walls, bankWalls);
   planWalls(walls, willisWalls);
+  planWalls(walls, williamWalls);
+  planWalls(walls, coffeeWalls);
   planWalls(walls, booksWalls);
   planWalls(walls, pizzaWalls);
   planWalls(walls, seedWalls);
@@ -35,6 +39,11 @@ export function kingStreet(walls, data) {
     [8.692, 29.314, 0, 0.336, 1.587],
     [8.445, 53.486, 0, 0.327, 1.587],
     [8.231, 91.754, 0, 0.312, 1.587],
+    [8.392, 116.412, 0, 0.301, 1.587],
+    [8.108, 151.995, 0, 0.281, 1.587],
+    [8.108, 181.669, 0, 0.35, 1.587],
+    [19.336, 197.106, 0, 0.262, 1.483],
+    [23.681, 193.138, 0, 0.262, 1.483],
     [91.1, -37.26, 0, 0.364],
     [91.39, -29.48, 0, 0.321],
   ]) {
@@ -76,6 +85,8 @@ export function kingBikes() {
     [8.592,45.133,0x333a43,0],
     [8.053,82.341,0x5fa691,Math.PI],
     [8.645,85.416,0x766745,0],
+    [8.162,177.983,0x857c4b,0], [7.702,146.384,0x81493b,Math.PI],
+    [27.246,189.503,0x787774,0],
   ].map(([u,v,paint,yaw],i)=>[
     ...king.point(u,v), king.angle + (yaw??(i%3===1?-1:1) * Math.PI/2), .98, paint, .18,
   ]);
@@ -143,6 +154,33 @@ export function bankBays() {
       0.986,
       paint,
       0.08,
+    ]);
+  }
+  return parking;
+}
+
+// The office driveway opens onto William. Three shorter bays of stalls
+// face the service lane. Preserve the turn at the Coach House entrance.
+export function williamBays() {
+  const parking = [[], []];
+  // prettier-ignore
+  const bays = [
+    [28.104,169.314, 1,0,0x424446],
+    [28.104,175.046, 1,1,0xbac0c6],
+    [28.104,183.644,-1,0,0x343e52],
+    [37.398,145.396, 1,0,0x3a4249],
+    [37.398,150.992,-1,1,0xd6d5ce],
+    [43.387,128.257,-1,1,0x303131],
+    [43.387,136.195, 1,0,0x304158],
+    [42.646,105.572, 1,0,0x9f4841],
+  ];
+  for (const [u, v, side, body, paint] of bays) {
+    parking[body].push([
+      ...king.point(u, v),
+      king.angle + (side * Math.PI) / 2,
+      0.98,
+      paint,
+      0.192,
     ]);
   }
   return parking;

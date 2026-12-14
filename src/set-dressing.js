@@ -26,7 +26,7 @@ import { physicsGrade } from "./physics-grade.js";
 import { driveBrush } from "./seagram-west.js";
 import { southPlanting } from "./south-trees.js";
 import { campusLotBays, fieldHouseBays, seagramBays } from "./seagram-parking.js";
-import { bankBays, kingBays, kingBikes, kingShrubs } from "./king-street.js";
+import { bankBays, kingBays, kingBikes, kingShrubs, williamBays } from "./king-street.js";
 import { bauerBays } from "./bauer-parking.js";
 import { erbBays, uptownBays } from "./uptown-parking.js";
 import { courtCycles, towerShrubs } from "./uwp-planting.js";
@@ -546,6 +546,7 @@ export function dress(world, models) {
     uptownBays(), homeBays(), renisonBays(), bankBays(),
     erbBays(), stjBays(), cifBays(), hubBays(),
     oldPostBays(), lakeBays(), societyBays(), albertBays(),
+    williamBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),

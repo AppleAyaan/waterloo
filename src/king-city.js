@@ -3,13 +3,24 @@ import { trimTile } from "./city-overlap.js";
 // Keep the source footprints on the map. Trim only the replacements in
 // the 3D city, matching the first vertex in the original decimetre data.
 export function kingTile(key, data) {
+  if (key === "2_4")
+    return trimTile(key, data, {
+      buildings: [[1212.2, 1697.5]], // 150 King
+      roads: [[1187, 1724.6]], // corner walk
+    });
   if (key === "2_3") return trimTile(key, data, { roads: [[1196.5, 1430.4]] });
   if (key === "3_4")
     return trimTile(key, data, {
+      areas: [[1211.1, 1695.1]], // parking behind 150
       buildings: [
         [1255.2, 1607.7], // Sweet and Savoury and Words Worth
         [1242.8, 1616], // 100 King
         [1240.1, 1626], // Arthur Murray
+        [1240.7, 1640.3], // 108–112 King
+        [1232.5, 1656.6], // Pilot and Luna
+        [1235.8, 1664.5], // 120 King
+        [1226.9, 1674.8], // 130 King
+        [1234.3, 1693.5], // Coach House
       ],
     });
   if (key !== "3_3") return data;

@@ -2,6 +2,13 @@ import { axes, onPlan } from "./plan.js";
 
 // Street grid in metres. +u runs towards Regina and +v along King to William.
 export const king = axes(1230, 1530, -Math.PI / 12);
+export const coffeeDoor = {
+  ...king.door("PCR", 12.413, 124.956, -Math.PI / 2, 1.276, 0.16),
+  kind: "shop",
+  single: true,
+  head: 2.401,
+  finish: 0x22252b,
+};
 export const bookDoor = {
   ...king.door("WWB", 14.164, 77.323, -Math.PI / 2, 1.238, 0.16),
   kind: "shop",
@@ -83,6 +90,12 @@ const willis = [
   [90.48,6.31],[82.52,6.11],[46.85,6.19],[13.3733,6.1997],
 ];
 // prettier-ignore
+const williamShops = [
+ [6.722,103.689],[6.5521,147.7203],[6.4926,194.7285],[6.5607,200.9282],
+ [7.0881,203.0694],[8.3869,204.7069],[11.4598,205.9935],[13.7555,205.1501],
+ [16.2305,203.1825],[40.1086,182.5287],[47.377,176.265],[47.377,103.689],
+];
+// prettier-ignore
 const willisShops = [
   [13.3733,6.1997],[10.9552,6.3319],[9.2263,6.9822],[7.7248,8.6287],
   [7.1485,9.9889],[7.0482,11.691],[6.8637,56.701],[6.7519,96.7091],
@@ -112,7 +125,7 @@ function deck(u, v, y) {
 }
 
 export function kingGrade(x, z, y = 0) {
-  if (x < 1192 || x > 1344 || z < 1341 || z > 1647) return;
+  if (x < 1178 || x > 1344 || z < 1341 || z > 1741) return;
   const [u, v] = king.local(x, z);
   if (u < 0) {
     if (!onPlan(u, v, banks)) return;
@@ -121,7 +134,12 @@ export function kingGrade(x, z, y = 0) {
       return 0.16 + 0.1696 * Math.min(5, Math.ceil((-6.965 - u) / 0.295));
     return onPlan(u, v, northLot) ? 0.048 : 0.16;
   }
-  if (onPlan(u, v, commercial) || onPlan(u, v, willisShops)) return 0.16;
+  if (
+    onPlan(u, v, commercial) ||
+    onPlan(u, v, willisShops) ||
+    onPlan(u, v, williamShops)
+  )
+    return 0.16;
   if (onPlan(u, v, willis)) return 0.025;
   if (!onPlan(u, v, square)) return;
   if (onPlan(u, v, parkade)) return deck(u, v, y);
@@ -134,7 +152,7 @@ export function kingGrade(x, z, y = 0) {
 }
 
 export function kingName(x, z, y) {
-  if (x < 1192 || x > 1344 || z < 1341 || z > 1647) return;
+  if (x < 1178 || x > 1344 || z < 1341 || z > 1741) return;
   const [u, v] = king.local(x, z);
   if (u < 0) {
     if (!onPlan(u, v, banks)) return;
@@ -147,6 +165,14 @@ export function kingName(x, z, y) {
       return "Famoso Neapolitan Pizzeria";
     if (u >= -24.8 && u <= -12.65 && v > -87.236 && v < -84.33)
       return "Famoso · Patio";
+    return "King Street South";
+  }
+  if (onPlan(u, v, williamShops)) {
+    if (u >= 12.413 && u <= 28.341 && v >= 120.105 && v <= 125.702)
+      return "Pilot Coffee Roasters";
+    if (u > 35 && u < 46.6 && v > 156.3 && v < 176) return "The Coach House";
+    if (v > 166 && u > 13 && v > 211 - u * 0.87) return "William Street East";
+    if (u > 40) return "Waterloo City Centre";
     return "King Street South";
   }
   if (onPlan(u, v, willisShops)) {
