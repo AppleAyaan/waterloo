@@ -17,7 +17,7 @@ The two Blender files are centred at (554, 186) and (785, 182) to preserve preci
 
 ## Wilmot Court and Wellesley Court
 
-`UniversityPlace.blend` follows the two pinwheel plans at UW Place. The nine main roof sections step from 9.10 to 14.23 m above the game datum. The lobby roofs, mechanical units and stair enclosures have their own heights. The model origin is (579, 253). The three survey overlays use the same NRCan returns as the road and crown heights.
+`UniversityPlace.blend` follows the two pinwheel plans at UW Place. The nine main roof sections step from 9.10 to 14.23 m above the game datum. The lobby roofs, mechanical units and stair enclosures have their own heights. The model origin is (579, 253). The roof heights use the same NRCan returns as the road and crown heights. The [UW Place facades](uw-place.md) use opaque panels for windows and closed doors.
 
 The [aerial view](https://earth.google.com/web/@43.47143466,-80.53614765,332a,259d,35y,-26.56h,0t,0r) and the spring orthophoto show how the long lot curves beside the railway, the loading space at the foot of Phillip and the inner paths. The [Wilmot entrance](https://www.google.com/maps/@?api=1&map_action=pano&pano=qKtJYqSaHUK-5of7pj9m2w&heading=145.48&pitch=-4&fov=75), [Wellesley entrance](https://www.google.com/maps/@?api=1&map_action=pano&pano=dJ7HJ21uooE_CgEfsxiKZw&heading=179.03&pitch=-2&fov=75), [Laurel loop](https://www.google.com/maps/@?api=1&map_action=pano&pano=r43fcIvK97TJSR5QrFWVrA&heading=356.78&pitch=0&fov=75) and [central parking row](https://www.google.com/maps/@?api=1&map_action=pano&pano=Db8UTbADDJIIFoZY895XSA&heading=140.01&pitch=0&fov=75) clarify the ribbed cladding, recessed sashes, dark two-tier fascia, brick returns and black pedestrian lamps.
 

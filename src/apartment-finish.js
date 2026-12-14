@@ -1,10 +1,9 @@
 import { RepeatWrapping } from "three";
 import { canvas } from "./build.js";
 
-let windows, siding, millar, dining;
+let windows, siding, millar, dining, fronts;
 
-// Each recessed opening in the model has its jamb and sill. The small
-// parts inside the opening share a sheet, one row per sash count.
+// One opaque tile per slider group, with rails and frames painted in.
 function sliders() {
   const sheet = canvas(1536, 384, (g) => {
     const finishes = [
@@ -162,7 +161,76 @@ function diningTiles() {
   return tile;
 }
 
+// The brick vestibules, Commons clerestory and Millar stair strips use
+// one opaque sheet. Widths above one repeat over a run of six panels.
+function residenceFronts() {
+  const sheet = canvas(768, 768, (g) => {
+    const band = (x, y, w, h, color) => {
+      g.fillStyle = color;
+      g.fillRect(x, y, w, h);
+    };
+    const light = (x, y, w, h, tint, base) => {
+      const fill = g.createLinearGradient(x, y, x + 0.46 * w, y + h);
+      fill.addColorStop(0, tint);
+      fill.addColorStop(1, base);
+      band(x, y, w, h, fill);
+      band(x, y, w, 5, "#24272b66");
+      band(x, y, 3, h, "#2927254a");
+    };
+    // The closed residence entries have transoms, fixed side lights,
+    // kick plates, a central pull and a blue notice on each leaf.
+    for (const start of [0, 384]) {
+      band(start, 0, 384, 297, "#898e8d");
+      for (const [offset, width] of [
+        [7, 62],
+        [77, 111],
+        [196, 111],
+        [315, 62],
+      ]) {
+        const x = start + offset;
+        light(x, 6, width, 32, "#596979", "#424d51");
+        light(x, 45, width, 239, "#38474a", "#22272a");
+        band(x, 185, width, 7, "#a2a6a6");
+        if (width === 62) continue;
+        band(x, 260, width, 29, "#a1a4a2");
+        band(x + 43, 119, 25, 34, "#d7d8cc");
+        band(x + 43, 119, 25, 7, "#294569");
+        for (const dy of [132, 136, 141]) band(x + 46, dy, 18, 1, "#626466");
+        const pull = x + (offset === 77 ? 92 : 14);
+        band(pull - 1, 151, 7, 57, "#41403d");
+        band(pull, 151, 3, 55, "#e1ded0");
+      }
+    }
+    for (let i = 0; i < 6; i++) {
+      const x = i * 128;
+      const tone = [
+        "#758894",
+        "#687883",
+        "#839093",
+        "#64717c",
+        "#69828c",
+        "#667989",
+      ][i];
+      band(x, 297, 128, 471, "#aeb0aa");
+      light(x + 3, 301, 122, 44, tone, "#495863");
+      light(x + 3, 351, 122, 129, tone, i % 2 ? "#263237" : "#323d3e");
+      band(x + 3, 390, 122, 2, "#e4e7d477");
+      light(x + 4, 490, 120, 92, tone, "#455765");
+      light(x + 4, 586, 120, 55, tone, "#303e49");
+      band(x + 4, 646, 120, 44, "#34414a");
+      light(x + 2, 702, 124, 59, tone, "#35444e");
+    }
+  });
+  sheet.wrapS = RepeatWrapping;
+  sheet.flipY = false;
+  return sheet;
+}
+
 export function apartmentFinish(o, name) {
+  if (name === "Residence enamel") {
+    o.material.map = fronts ??= residenceFronts();
+    o.material.color.set(0xffffff);
+  }
   if (name === "Millar dining tiles") {
     o.material.map = dining ??= diningTiles();
     o.material.color.set(0xffffff);
@@ -176,6 +244,5 @@ export function apartmentFinish(o, name) {
     o.material.color.set(0xffffff);
     o.material.envMapIntensity = 0.734;
     o.material.metalness = 0.42;
-    o.castShadow = false;
   }
 }
