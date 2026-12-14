@@ -351,7 +351,7 @@ export function multiplayer(
         connect();
         return;
       }
-      if (e.code === 4001 || e.code === 1008) {
+      if (e.code === 4001 || (e.code === 1008 && e.reason === "Kicked")) {
         status = e.code === 4001 ? "Room full" : "Session ended";
         refresh();
         return;

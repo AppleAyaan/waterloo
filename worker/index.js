@@ -312,6 +312,18 @@ export class CampusRoom extends DurableObject {
       doing: p.state ? (carOf(p.state) >= 0 ? "drive" : states[p.state[4]]) : null,
     }));
   }
+  reject(peer, reason, message) {
+    peer.rejected = (peer.rejected ?? 0) + 1;
+    if (peer.rejected <= 3)
+      console.log(
+        JSON.stringify({
+          rejected: reason,
+          room: this.key,
+          player: peer.id,
+          message: String(message).slice(0, 300),
+        }),
+      );
+  }
   kick(id) {
     for (const [ws, peer] of this.clients)
       if (peer.id === id) {
@@ -425,13 +437,13 @@ export class CampusRoom extends DurableObject {
       typeof message !== "string" ||
       message.length > (message.startsWith('["chat"') ? 600 : 180)
     ) {
-      ws.close(1008, "Invalid packet");
+      this.reject(peer, "Invalid packet", message);
       return;
     }
     // A stalled connection can deliver a burst. Drop the excess and close
     // only a client that keeps flooding.
     if (peer.credit < 0) {
-      if (peer.credit < -120) ws.close(1008, "Too many packets");
+      if (peer.credit < -2000) ws.close(1008, "Too many packets");
       return;
     }
     let state;
@@ -480,7 +492,7 @@ export class CampusRoom extends DurableObject {
       return;
     }
     if (!validSnapshot(state)) {
-      ws.close(1008, "Invalid state");
+      this.reject(peer, "Invalid state", message);
       return;
     }
     const car = carOf(peer.state);

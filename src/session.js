@@ -92,33 +92,36 @@ export const states = [
   "vault",
   "drive",
 ];
-const round = (x) => Math.round(x * 1000) / 1000;
+const round = (x, low = -Infinity, high = Infinity) =>
+  Number.isFinite(x) ? Math.round(clamp(x, low, high) * 1000) / 1000 : 0;
 // A driver adds the car, the steering and the brake and reverse lamps.
 export function snapshot(p, zone) {
   const state = [
-    zone,
-    round(p.x),
-    round(p.z),
+    /^[A-Za-z0-9_-]{1,20}$/.test(zone) ? zone : "world",
+    round(p.x, cityExtent[0] - 50, cityExtent[2] + 50),
+    round(p.z, cityExtent[1] - 50, cityExtent[3] + 50),
     round(p.angle % (Math.PI * 2)),
-    states.indexOf(p.state),
-    round(Math.min(p.speed, 14)),
+    Math.max(0, states.indexOf(p.state)),
+    round(p.speed, 0, 14),
     // Off a board this slot carries the jetpack: worn 0.5, thrusting 1.
     // A crouch adds up to 0.2, below the thresholds older clients read.
     p.board
-      ? round(p.ride)
+      ? round(p.ride, 0, 1)
       : round(
           (p.jet ? (p.thrust ? 1 : 0.5) : 0) +
             (p.thrust ? 0 : 0.2 * (p.crouch ?? 0)),
+          0,
+          1,
         ),
-    round(p.lean),
+    round(p.lean, -1, 1),
     p.waving > 0 ? 1 : 0,
-    round(p.y ?? 0),
-    p.appearance ?? 0,
+    round(p.y ?? 0, -20, 300),
+    validLook(p.appearance) ? p.appearance : 0,
   ];
   if (p.car)
     state.push(
       p.car.id,
-      round(clamp(p.steer ?? 0, -1, 1)),
+      round(p.steer ?? 0, -1, 1),
       (p.car.brake ? 1 : 0) |
         (p.car.reverse ? 2 : 0) |
         (p.car.entry ? (p.car.entry.mode === "in" ? 4 : 8) : 0),
