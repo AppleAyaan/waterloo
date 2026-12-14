@@ -1,4 +1,5 @@
 import { facilitiesFinish } from "./facilities-finish.js";
+import { collegePanel } from "./college-panel.js";
 import { villageFinish } from "./village-finish.js";
 import { iconMaterial } from "./icon-material.js";
 import { wcriMaterial } from "./wcri-material.js";
@@ -357,6 +358,7 @@ export async function loadModels(
           name === "Millar dining tiles"
         )
           apartmentFinish(o, name);
+        if (name === "College • fixed lights") collegePanel(o.material);
         if (name === "Village bays") villageFinish(o.material);
         if (name === "Davis corrugated trim") {
           o.material.onBeforeCompile = (shader) => {
