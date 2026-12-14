@@ -1,3 +1,4 @@
+import { lionsX, lionsRows } from "./lions-survey.js";
 import * as campus from "./college-survey.js";
 import { joinWestmount } from "./westmount-grade.js";
 import { renisonGrade } from "./ren-grade.js";
@@ -26,8 +27,12 @@ export function collegeSite(x, z) {
   return false;
 }
 export function collegeGrade(x, z) {
+  if (x < resurrectionX[0]) {
+    if (x >= lionsX[0] && z >= lionsRows[0][0] && z <= lionsRows.at(-1)[0])
+      return gridHeight(x, z, lionsX, lionsRows);
+    return;
+  }
   if (
-    x >= resurrectionX[0] &&
     x <= resurrectionX.at(-1) &&
     z >= resurrectionRows[0][0] &&
     z <= resurrectionRows.at(-1)[0]
@@ -56,6 +61,7 @@ function gridHeight(x, z, stations, rows) {
 export function collegeGround(b, grass) {
   drawGrid(b, grass, collegeX, collegeRows, collegeSite);
   drawGrid(b, grass, resurrectionX, resurrectionRows);
+  drawGrid(b, grass, lionsX, lionsRows);
 }
 
 function drawGrid(b, grass, stations, rows, inside) {

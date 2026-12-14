@@ -63,3 +63,37 @@ export function oldPostBays() {
     list.map(([x, z, angle, paint]) => [x, z, angle, 0.952, paint, 0.034]),
   );
 }
+
+// Leave one side of each paired drive open. Fit the four wheel contacts
+// to the hill. The Old Post approaches run beyond the north edge at Y=0.
+// prettier-ignore
+const drives = [
+  [1, -689.686, 52.601, 3.1388, 0xeeeae4],
+  [1, -721.545, 52.932, -0.0012, 0xb3b3ad],
+  [0, -743.109, -24.090, 3.1458, 0x252b36],
+  [1, -776.473, -26.926, 6.2870, 0x22232a],
+  [0, -740.547, -51.239, 3.0283, 0x90313a],
+  [0, -723.774, 75.771, 3.1464, 0x283747],
+  [1, -773.138, 74.359, 3.1374, 0xa4abad],
+  [0, -801.579, 75.891, 6.2814, 0xa4a19d],
+  [0, -790.186, 74.936, 6.2816, 0xf2eee9],
+  [1, -689.607, 115.535, 1.5608, 0x9fa3a4],
+  [1, -689.534, 132.126, 1.5611, 0x812934],
+  [0, -711.666, 131.986, 1.5557, 0xe7e5df],
+  [0, -719.118, 170.566, 4.6986, 0x273b75],
+  [0, -674.940, 176.999, 1.1071, 0x737687],
+  [0, -809.484, 112.035, 1.5665, 0xbababa],
+  [1, -792.439, 165.696, 1.4118, 0x2b3035],
+  [1, -808.281, 181.719, -2.6756, 0x40444b],
+  [1, -836.656, 150.046, 4.7091, 0x1d2127],
+];
+
+export function lionsBays() {
+  const lots = [[], []];
+  const lawn = (x, z) => collegeGrade(x, z) ?? 0;
+  for (const [model, x, z, angle, paint] of drives) {
+    const { slope, height } = axlePlane(x, z, angle, lawn);
+    lots[model].push([x, z, angle, 0.955, paint, height + 0.02, slope]);
+  }
+  return lots;
+}

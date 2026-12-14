@@ -1,3 +1,4 @@
+import { lionsX, lionsRows } from "./lions-survey.js";
 import { resurrectionRows, resurrectionX } from "./resurrection-survey.js";
 import { collegeGrade, collegeX, collegeRows } from "./college-grade.js";
 import { echCuts } from "./ech-frame.js";
@@ -341,9 +342,12 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
   const resurrection = !ring && !across && !chemistry &&
     points.some(([x]) => x < resurrectionX.at(-1) - 1e-7) && points.some(([x]) => x > resurrectionX[0]) &&
     points.some(([,z]) => z < resurrectionRows.at(-1)[0] - 1e-7) && points.some(([,z]) => z > resurrectionRows[0][0]);
-  const contours = resurrection ? resurrectionRows : colleges ? collegeRows : ring ? northRows : chemistry ? scienceRows : porterRows;
-  const transects = resurrection ? resurrectionX : colleges ? collegeX : ring ? northX : chemistry ? earthX : porterX;
-  const grade = resurrection || colleges ? collegeGrade : across ? eastGrade : ring ? northGrade : chemistry ? scienceGrade : westGrade;
+  const lions = !ring && !across && !chemistry &&
+    points.some(([x]) => x < lionsX.at(-1) - 1e-7) && points.some(([x]) => x > lionsX[0]) &&
+    points.some(([,z]) => z < lionsRows.at(-1)[0]) && points.some(([,z]) => z > lionsRows[0][0]);
+  const contours = lions ? lionsRows : resurrection ? resurrectionRows : colleges ? collegeRows : ring ? northRows : chemistry ? scienceRows : porterRows;
+  const transects = lions ? lionsX : resurrection ? resurrectionX : colleges ? collegeX : ring ? northX : chemistry ? earthX : porterX;
+  const grade = lions || resurrection || colleges ? collegeGrade : across ? eastGrade : ring ? northGrade : chemistry ? scienceGrade : westGrade;
   const east = transects.at(-1),
     west = transects[0],
     north = contours[0][0],
@@ -352,6 +356,11 @@ export function drape(b, points, h, m, cut, clipped = false, offVerge = false) {
     maxX = Math.max(...points.map((p) => p[0]));
   const minZ = Math.min(...points.map((p) => p[1])),
     maxZ = Math.max(...points.map((p) => p[1]));
+  if (lions && resurrection && maxX > east + 1e-7) {
+    for (const part of halves(points, ([x]) => x - east))
+      if (part.length >= 3) drape(b, part, h, m);
+    return;
+  }
   // The chapel lawn has denser, irregular survey stations. Split the
   // two shared edges so each side follows its own ground triangles.
   if (resurrection && colleges && (maxX > east + 1e-7 || maxZ > south + 1e-7)) {

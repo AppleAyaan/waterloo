@@ -1,3 +1,4 @@
+import { lionsCurbCuts } from "./lions-aprons.js";
 import { westmountTrees } from "./westmount-trees.js";
 import { westmountFixtures } from "./westmount-fixtures.js";
 import { westmountPaint, westmountRoads } from "./westmount.js";
@@ -192,13 +193,14 @@ function road(ribbons, p, t) {
   if (t === "secondary") {
     if (startX === -661.31) return westmountRoads(ribbons, road);
     if ([-347.74, -448.39, -457.44, -591.95, -361.92].includes(startX)) return;
-    // Rejoin the northbound approach just short of Erb.
+    // Rejoin the northbound approach just short of University Avenue West.
     if (startX === -152.38) p = [p[0], p[1], [-206.844, 693.975]];
   }
-  const erbApproach = t === "secondary" && startX === -152.38;
-  const oldPost = t === "residential" && startX === -780.5;
+  const universityApproach = t === "secondary" && startX === -152.38;
+  const oldPost = t === "residential" && startX === -890;
   const lionsGate = t === "residential" && [-457.44, -543.4, -601.86].includes(startX);
-  const w = oldPost ? 8.58 : lionsGate ? 8.6 : erbApproach ? 9 : width(t),
+  const court = t === "residential" && [-701.2, -700.21, -819.34, -698.82].includes(startX);
+  const w = oldPost ? 8.58 : lionsGate || court ? 8.6 : universityApproach ? 9 : width(t),
     asphalt = w >= 5 && t !== "pedestrian";
   const segments = [];
   // End the south path at the new landing, outside the last stall.
@@ -420,7 +422,7 @@ function road(ribbons, p, t) {
           ? laneCut
           : undefined,
       lines:
-        w >= 7 && !lionsGate &&
+        w >= 7 && (!lionsGate || startX === -601.86) &&
         !(t === "unclassified" && mz > 21 && mz < 102 && mx < -49 && mx > -71),
     };
   }
@@ -449,7 +451,7 @@ function road(ribbons, p, t) {
   }
   function piece(s, a, da, c, dc) {
     const part = strip(a, c, da, dc, w, s.lines, asphalt, s.cut);
-    if (erbApproach) part.paint = false;
+    if (universityApproach || court || oldPost || lionsGate) part.paint = false;
     ribbons.push(part);
   }
   for (let i = 1; i < p.length; i++) {
@@ -544,7 +546,7 @@ function streets(b, paths) {
       0,
   );
   joinStreets(streetPlan(paths), {
-    curbCuts: gatewayCurbCuts,
+    curbCuts: [...gatewayCurbCuts, ...lionsCurbCuts],
     surface(p, asphalt, cut) {
       drape(b, p, asphalt ? 0.012 : 0.023, asphalt ? tx.road : tx.path, cut);
     },

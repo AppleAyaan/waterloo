@@ -1,3 +1,4 @@
+import { lionsBeds } from "./lions-planting.js";
 import { oldPostBeds } from "./old-post-planting.js";
 import { Mesh } from "three";
 import { collegeGrade } from "./college-grade.js";
@@ -45,6 +46,7 @@ const beds = [
   [1.81,3.57,2.38,"jb",[-389.3,440,-382.43,452,-379.76,458]],
   [1.89,3.72,2.49,"jjb",[-371.52,488,-361,505,-348.5,532,-340.5,540]],
   ...oldPostBeds,
+  ...lionsBeds,
 ];
 
 export function resurrectionPlanting(world, hazel, placeCopies) {

@@ -52,6 +52,8 @@ export const models = {
   Court: [529, 94],
   PH: [402, 55],
   OldPost: [-620, -18],
+  LionsGate: [-749, 11],
+  LionsCourt: [-748, 158],
   Resurrection: [-574.7, 119.9],
   CLV: [-1347, -644],
   CLVS: [-1320, -552],

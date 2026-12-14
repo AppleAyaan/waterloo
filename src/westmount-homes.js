@@ -1,10 +1,25 @@
+import { lionsTrees } from "./lions-planting.js";
+import { layers as gates } from "./lions-gate-walls.js";
+import { layers as homes } from "./lions-court-walls.js";
 import { oldPostTrees } from "./old-post-planting.js";
 import { frame, post } from "./north-fixtures.js";
 import { planWalls } from "./plan-walk.js";
 import { models } from "./model-list.js";
 import { layers as courts } from "./old-post-walls.js";
 
-const footprints = new Set([-616.81, -647.05, -609.71, -607.7, -597.69]);
+// First vertex of each replaced campus footprint. The remaining houses
+// come from the western city tile or the bare LiDAR roof data.
+// prettier-ignore
+const footprints = new Set([
+  -616.81, -647.05, -609.71, -607.7, -597.69,
+  -739.97, -703.86, -718.29, -658.56, -782.52, -768.69, -748.51,
+  -858.48, -858.18, -841.88, -841.3, -834.56, -827.73, -808.2, -804.98,
+  -803.58, -802.41, -796.63, -795.33, -787.66, -778.57, -777.92, -777.24,
+  -776.65, -772.07, -762.39, -761.51, -756.48, -744.95, -744.38, -742.84,
+  -738.27, -736.73, -736.31, -736.14, -734.54, -728.06, -726.37, -723.12,
+  -714.05, -702.43, -692.55, -685.68, -682.74, -674.2, -672.25, -668.75,
+  -668.44, -668.31, -667.72, -664.81, -657.73, -651.93, -635.78, -618.67,
+]);
 export function privateHouse(outline) {
   return footprints.has(outline[0][0]);
 }
@@ -51,9 +66,14 @@ function visitorPlate(b, x, z, a) {
 }
 
 export function westmountHouses(b, data) {
-  const [x, z] = models.OldPost;
-  data.trees.push(...oldPostTrees);
-  planWalls(b.walls, courts, (u, v) => [x + u, z + v]);
+  data.trees.push(...oldPostTrees, ...lionsTrees);
+  for (const [layers, [x, z]] of [
+    [courts, models.OldPost],
+    [gates, models.LionsGate],
+    [homes, models.LionsCourt],
+  ]) {
+    planWalls(b.walls, layers, (u, v) => [x + u, z + v]);
+  }
   visitorPlate(b, -691.509, -24.482, -2.94);
   visitorPlate(b, -662.068, -42.617, -2.148);
 }
