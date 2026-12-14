@@ -189,7 +189,7 @@ export function installDoors(world) {
         const x = -side * w * 0.5;
         const laurier = isLaurier(d.building);
         if (laurier) {
-          const clear = ["WLL", "FNCC", "PHIL", "K232", "K247", "K248", "WSC", "WBA"].includes(d.building);
+          const clear = ["WLL", "FNCC", "PHIL", "K232", "K247", "K248", "WSC", "WBA", "K192"].includes(d.building);
           laurierLeaf(leaf, w, side, clear ? shopGlass : t.atrium);
         } else if (d.kind === "tatham") {
           interviewLeaf(leaf, d, w, side, t.insideGlass);

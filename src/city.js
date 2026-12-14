@@ -490,7 +490,7 @@ function build(key, raw, limit, models) {
   if (key === "3_1")
     data = trimTile(key, data, {
       areas: [[1514.9, 400]],
-      buildings: [[1430.1, 407.3], [1317.6, 455.7]],
+      buildings: [[1430.1, 407.3], [1317.6, 455.7], [1600.8, 418.7]],
       // These short walk segments crossed the sunken Bricker floor.
       roads: [[1389.3, 459.7], [1384.3, 449.2], [1336.5, 449], [1353.3, 449.1]],
     });

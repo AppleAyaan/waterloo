@@ -4,6 +4,7 @@ import { science } from "../src/laurier-science.js";
 import { king248, king248Approach as branch } from "../src/king-248.js";
 import { king247 } from "../src/king-247.js";
 import { kingUniversity } from "../src/king-university.js";
+import { king192 } from "../src/king-192.js";
 import { king232 } from "../src/king-232.js";
 import { phils } from "../src/phils.js";
 import { fncc } from "../src/fred-nichols.js";
@@ -393,6 +394,31 @@ test("Phil’s has a continuous basement route below the stepped shop walk", () 
   }
   assert.match(laurierName(...phils.point(-12, 0)), /Dance floor/);
   assert.match(laurierName(...phils.point(23, 7)), /King Street/);
+});
+
+test("192 King connects both entrance stairs, the resource lounge and the upper Co-op floor", () => {
+  const { x, z } = arrival(byId.K192);
+  const path = (...points) => points.map(([u, v, y]) => [...king192.point(u, v), y]);
+  const entry = [[x, z], byId.K192.walkIn, ...path([-3.62, -8.061, 0.996])];
+  const lobby = [...entry, ...path([-3.62, 8.331, 0.996])];
+  const upper = [...entry, ...path(
+    [-3.62, -11.752], [2.538, -11.752, 3.296], [2.538, -13.917, 3.296],
+    [-3.62, -13.917, 5.596], [-3.62, -8.061, 5.596],
+  )];
+  for (const route of [
+    path([-16.81, -16.88], [-16.54, 20.953]),
+    [...lobby, ...path([10.91, 8.331, 0.996], [14.77, 8.331, 0.166], [20.43, 8.331, 0.122])],
+    [...lobby, ...path([-3.62, 11.7, 0.996])],
+    [...lobby, ...path([4.1, 8.331], [4.1, -2.173], [9.517, -2.173], [9.517, -5.214], [12.437, -5.214, 0.996])],
+    [...upper, ...path([-3.62, 11.7, 5.596])],
+    [...upper, ...path([-3.62, -4.77], [5.468, -4.77], [5.468, -8.184],
+      [8.704, -8.184], [8.704, -13.08, 5.596])],
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
+  assert.match(laurierName(...king192.point(-3.62, 11.7)), /Resource lounge/);
+  assert.match(laurierName(...king192.point(8.704, -13.08), 5.596), /Interview rooms/);
 });
 
 test("232 King connects the street entrance and Community Hub without crossing floors", () => {
