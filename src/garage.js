@@ -386,6 +386,52 @@ export function garage(world, material, mobile = false) {
     });
     car.left = Date.now() - age * 1000;
   }
+  // Taking a car out of traffic swaps it for a matching parked car that
+  // nobody can see. Its bay refills later like any other taken car.
+  function hijack(p, target, sight = 220) {
+    let pick = null;
+    for (const car of cars) {
+      if (car.driver || moved.has(car) || car.label !== target.label) continue;
+      if (Math.hypot(car.x - p.x, car.z - p.z) < sight) continue;
+      pick = car;
+      if (car.paint === target.paint) break;
+    }
+    if (!pick) return null;
+    const { x, z, angle } = target;
+    const y = groundY(x, z, target.y) + pick.clearance;
+    park(pick, {
+      x,
+      z,
+      angle,
+      y,
+      slope: axlePlane(x, z, angle, groundY, 1.35, y).slope,
+    });
+    if (enter(p, pick)) return pick;
+    park(pick, pick.origin);
+    return null;
+  }
+  // Another player's car can be taken while it is stopped. Their own
+  // game puts them out when the server passes the request on.
+  function held(p) {
+    if (p.board || p.seated || p.speed > 3 || p.action) return;
+    let selected,
+      distance = Infinity;
+    for (const car of active) {
+      if (car.driver === p || car.entry || Math.abs(car.velocity ?? 0) > 2)
+        continue;
+      const d = accessDistance(p, car, walls);
+      if (d < distance) {
+        selected = car;
+        distance = d;
+      }
+    }
+    return selected;
+  }
+  function snatch(p, car) {
+    if (!active.has(car) || car.driver === p) return false;
+    park(car);
+    return enter(p, car);
+  }
   // A car someone drove off goes back to its own bay a while after it was
   // left, once neither place is in view and nothing stands in the bay.
   function restock(p, now = Date.now(), sight = mobile ? 110 : 160) {
@@ -422,6 +468,9 @@ export function garage(world, material, mobile = false) {
     remote,
     parkAt,
     restock,
+    hijack,
+    held,
+    snatch,
     reset,
     release(p) {
       if (p.car) park(p.car);
