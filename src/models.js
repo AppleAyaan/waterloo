@@ -871,7 +871,8 @@ export async function loadModels(
         if (code === "SCH") finishSouthHall(o, name, textures);
         const southRoad = code === "SouthRing" || code === "LotH" ||
           code === "PhillipJunction" || code === "LesterJunction" ||
-          code === "KingStreet" || code === "Caroline" || code === "WaterlooSpur";
+          code === "KingStreet" || code === "Caroline" ||
+          code === "WaterlooSpur" || code === "AllenApproach";
         if (southRoad) finishSouthRing(o, name, textures);
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
         if (

@@ -6,7 +6,7 @@ The [GRT boarding guide](https://www.grt.ca/rider-information/how-to-ride/riding
 
 The southbound **Fairway** train runs from University of Waterloo through Laurier–Waterloo Park to **Willis Way** on Caroline Street. For the return journey, board the northbound **Conestoga** train at **Waterloo Public Square** near King Street. Both directions serve the park and university islands. See the [Uptown streets and platforms](ion-uptown.md) for the walking connections.
 
-The [next stop north](https://www.grt.ca/media/fd4i2kdt/rt-station.pdf) and stations south of Uptown lie outside the playable corridor. If you stay aboard, a brief fade transfers you to the return train beyond the last mapped stop. This is a game shortcut. The destination displays name the actual line termini.
+The [next stop north](https://www.grt.ca/media/fd4i2kdt/rt-station.pdf) and stations south of Uptown lie outside the playable corridor. If you stay aboard, a brief fade transfers you to the return train beyond the last mapped stop. At the south end the transfer takes place on the two approaches to Allen, out of view of the William Street crossings. The tracks continue across Allen. Its station is outside this service. This is a game shortcut. The destination displays name the actual line termini.
 
 ## Service and evidence
 
