@@ -461,6 +461,12 @@ function build(key, raw, limit, models) {
   data = lakeTile(key, data);
   data = villageTile(key, data);
   // Keep the map outlines, but use the surveyed Laurier buildings in 3D.
+  if (key === "2_0")
+    data = trimTile(key, data, {
+      buildings: [[1124.5, 300.1]],
+      // Only replace the six-point switchback. The campus walk starts here too.
+      roads: [[1137.8, 319.8, (row) => row[0] === 7 && row.length === 13]],
+    });
   if (key === "3_0")
     data = trimTile(key, data, {
       buildings: [[1298, 85], [1515.4, 209.9], [1301.1, 206.5]],

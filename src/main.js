@@ -1543,7 +1543,7 @@ function hud() {
     planLocation(p) ||
     serviceLocation(p.x, p.z) ||
     southLocation(p.x,p.z) ||
-    laurierName(p.x, p.z) ||
+    laurierName(p.x, p.z, p.y) ||
     kingName(p.x, p.z, p.y) ||
     uptownName(p.x, p.z) ||
     parkName(p.x, p.z) ||

@@ -1,3 +1,4 @@
+import { wll } from "../src/laurier-library.js";
 import { ksr } from "../src/king-residence.js";
 import { music } from "../src/music-building.js";
 import { athletic } from "../src/athletic-complex.js";
@@ -308,4 +309,28 @@ test("King Street Residence connects both doors, the lounge, laundry and sample 
   assert.match(laurierName(...ksr.point(8.2, -1.4)), /Lounge/);
   assert.match(laurierName(...ksr.point(7.67, -22.5)), /Sample room/);
   assert.match(laurierName(...ksr.point(6.8, 7.5)), /Laundry/);
+});
+
+test("Laurier Library routes cross above and below the bridge and reach level three", () => {
+  const { x, z } = arrival(byId.WLL);
+  const path = (...points) => points.map(([u, v, y]) => [...wll.point(u, v), y]);
+  const lobby = [[x, z], byId.WLL.walkIn, ...path([-1.36, -2.581, 1.6])];
+  const stairs = path([-1.36, -11.38], [-7.58, -11.38, 3.635], [-7.58, -13.55], [-0.84, -13.55, 5.67]);
+  for (const route of [
+    [...lobby, ...stairs, ...path([-0.84, -1.51], [6.87, -1.51, 5.67])],
+    path([21.26, -5.985], [5.37, -5.985], [5.37, -10.42], [7.62, -10.42]),
+    path([28.42, -2.42], [23.48, -2.42], [23.48, 16.41, 0.802], [21.38, 16.41], [21.38, -2.581, 1.6]),
+    path([28.32, 14.92], [23.41, 14.92, 0.78], [23.41, 16.38]),
+    path([16.18, -27], [16.18, -12.87, -1.534], [16.18, -2.581, -1.534], [16.18, 16.53, -1.534]),
+    path([4.38, -2.581], [4.38, 6.86], [2.61, 8.12], [2.61, 13.46], [10.32, 13.46]),
+    path([-1.69, -2.46], [-5.66, -2.46], [-5.66, 13.48], [-7.41, 13.48], [-7.41, 16.47]),
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
+  const bridge = wll.point(16.18, -2.581);
+  assert.equal(groundY(...bridge, 1.6), 1.6);
+  assert.equal(groundY(...bridge, -1.534), -1.534);
+  assert.match(laurierName(...bridge, -1.534), /Garden/);
+  assert.match(laurierName(...wll.point(4, -1), 5.67), /Level 3/);
 });

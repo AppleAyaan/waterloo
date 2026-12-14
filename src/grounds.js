@@ -1,3 +1,5 @@
+import { wll, wllGardenCut } from "./laurier-library.js";
+import { layers as wllWalls } from "./laurier-library-walls.js";
 import { ksr } from "./king-residence.js";
 import { layers as ksrWalls } from "./king-residence-walls.js";
 import { music } from "./music-building.js";
@@ -665,6 +667,7 @@ export function outdoors(data) {
       shore,
       qBasement,
       qAuditorium,
+      wllGardenCut,
     ],
   );
   collegeGround(lawn, tx.grass);
@@ -684,6 +687,7 @@ export function outdoors(data) {
   planWalls(b.walls, athleticWalls, athletic.point);
   planWalls(b.walls, musicWalls, music.point);
   planWalls(b.walls, ksrWalls, ksr.point);
+  planWalls(b.walls, wllWalls, wll.point);
   pasGround(b, data);
   modernGround(b, data);
   needlesGround(b, data);

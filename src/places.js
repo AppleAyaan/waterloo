@@ -1,3 +1,4 @@
+import { wll } from "./laurier-library.js";
 import { ksr } from "./king-residence.js";
 import { music } from "./music-building.js";
 import { athletic } from "./athletic-complex.js";
@@ -189,6 +190,7 @@ export const places = [
   ["WAC", "Laurier Athletic Complex", ...athletic.point(-18.48, 9.52), athletic.angle, "Wilfrid Laurier University · Hawk Desk"],
   ["SCM", "Savvas Chamberlain Music Building", ...music.point(-13.45, -35.86), music.angle + Math.PI, "Wilfrid Laurier University · Maureen Forrester Recital Hall"],
   ["KSR", "King Street Residence", ...ksr.point(-10.46, 1.35), -Math.PI / 2, "Wilfrid Laurier University · 200 King Street North"],
+  ["WLL", "Laurier Library", ...wll.point(14.704, -2.581), Math.PI / 2, "Wilfrid Laurier University · Albert Street"],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
@@ -215,6 +217,9 @@ byId.SCM.walkHeight = 0.08;
 byId.KSR.aliases = "WLU Laurier King St Residence 200 King St North";
 byId.KSR.walkIn = ksr.point(-7.68, 1.35);
 byId.KSR.walkHeight = 0.117;
+byId.WLL.aliases = "Wilfrid Laurier University WLU Waterloo campus library Robert Langen Art Gallery Makerspace";
+byId.WLL.walkIn = wll.point(6.38, -2.581);
+byId.WLL.walkHeight = 1.6;
 byId.MKV.walkIn = [-558.13, -300.986];
 byId.MKV.walkHeight = -0.574;
 byId.V1.walkIn = [-443.48, -272.35];
@@ -509,6 +514,7 @@ export function arrival(place, exit = false) {
       WAC: [12.46, -0.122],
       SCM: [13.6, -0.106],
       KSR: [13.35, -0.128],
+      WLL: [6.68, -0.048],
       KPK: [5.3, -0.17],
       WP: [14.1, -0.088],
       WPL: [9.22, -0.095],
