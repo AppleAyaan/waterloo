@@ -1,6 +1,8 @@
 import { axes, onPlan } from "./plan.js";
 import { flight, stairEdges } from "./levels.js";
 import { planWalls } from "./plan-walk.js";
+import { plan as resurrectionPlan } from "./resurrection-plan.js";
+import { layers as resurrectionWalls } from "./resurrection-walls.js";
 import { plan as grebel } from "./cgr-plan.js";
 import { layers as grebelWalls } from "./cgr-walls.js";
 
@@ -84,7 +86,14 @@ export const cgr = hall(
   [-354, 320, -247, 470],
   0xcfd0cd,
 );
-const sites = [cgr];
+export const resurrection = hall(
+  "Resurrection",
+  resurrectionPlan,
+  resurrectionWalls,
+  [-658, 43, -466, 220],
+  0xd5d1c8,
+);
+const sites = [cgr, resurrection];
 export const collegeDoors = sites.flatMap((h) => h.doors);
 export function collegeHalls(b, data) {
   // Individual crowns in the Westmount grove, terrace garden and the
@@ -115,7 +124,7 @@ export function collegeHalls(b, data) {
   for (const hall of sites) hall.build(b);
 }
 export function collegeLevel(x, z, h = 0, label = false) {
-  if (x > -120 || x < -430 || z < -37 || z > 489) return;
+  if (x > -120 || x < -658 || z < -37 || z > 489) return;
   for (const hall of sites) {
     const val = hall.at(x, z, h, label);
     if (val !== undefined) return val;

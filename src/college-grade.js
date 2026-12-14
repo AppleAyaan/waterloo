@@ -1,4 +1,5 @@
 import { collegeBands, collegeX, collegeRows } from "./college-survey.js";
+import { resurrectionRows, resurrectionX } from "./resurrection-survey.js";
 
 export { collegeCut } from "./college-survey.js";
 
@@ -17,14 +18,26 @@ export function collegeSite(x, z) {
   return false;
 }
 export function collegeGrade(x, z) {
-  if (!collegeSite(x, z)) return;
+  if (x <= resurrectionX.at(-1)) {
+    if (
+      x < resurrectionX[0] ||
+      z < resurrectionRows[0][0] ||
+      z > resurrectionRows.at(-1)[0]
+    )
+      return;
+    return gridHeight(x, z, resurrectionX, resurrectionRows);
+  }
+  if (collegeSite(x, z)) return gridHeight(x, z, collegeX, collegeRows);
+}
+
+function gridHeight(x, z, stations, rows) {
   let i = 0,
     j = 0;
-  while (collegeX[i + 1] < x) i++;
-  while (collegeRows[j + 1][0] < z) j++;
-  const a = collegeRows[j],
-    c = collegeRows[j + 1];
-  const u = (x - collegeX[i]) / (collegeX[i + 1] - collegeX[i]),
+  while (stations[i + 1] < x) i++;
+  while (rows[j + 1][0] < z) j++;
+  const a = rows[j],
+    c = rows[j + 1];
+  const u = (x - stations[i]) / (stations[i + 1] - stations[i]),
     v = (z - a[0]) / (c[0] - a[0]);
   // Match the northwest to southeast split used by drape.
   return (
@@ -35,13 +48,18 @@ export function collegeGrade(x, z) {
 }
 
 export function collegeGround(b, grass) {
-  for (let j = 0; j + 1 < collegeRows.length; j++) {
-    const a = collegeRows[j],
-      c = collegeRows[j + 1];
-    for (let i = 0; i + 1 < collegeX.length; i++) {
-      const x = collegeX[i],
-        u = collegeX[i + 1];
-      if (!collegeSite((x + u) / 2, (a[0] + c[0]) / 2)) continue;
+  drawGrid(b, grass, collegeX, collegeRows, collegeSite);
+  drawGrid(b, grass, resurrectionX, resurrectionRows);
+}
+
+function drawGrid(b, grass, stations, rows, inside) {
+  for (let j = 0; j + 1 < rows.length; j++) {
+    const a = rows[j],
+      c = rows[j + 1];
+    for (let i = 0; i + 1 < stations.length; i++) {
+      const x = stations[i],
+        u = stations[i + 1];
+      if (inside && !inside((x + u) / 2, (a[0] + c[0]) / 2)) continue;
       const p = [
         [x, a[i + 1] - 0.018, a[0]],
         [u, a[i + 2] - 0.018, a[0]],
