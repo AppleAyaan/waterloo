@@ -1,4 +1,5 @@
 import { cifLocation, cifCeiling, cifCameraFloor, inCif } from "./cif-floor.js";
+import { brhLocation, brhCeiling } from "./brh-floor.js";
 import { ec1Location } from "./ec1-floor.js";
 import { ec2Location } from "./ec2-floor.js";
 import { millarLocation } from "./cmh-floor.js";
@@ -1216,6 +1217,7 @@ function view(dt, now) {
         libraryLocation(p.x, p.z, p.y) ||
         pacLocation(p.x, p.z, p.y) ||
         inCif(p.x, p.z) ||
+        brhLocation(p.x, p.z, p.y) ||
         studentLocation(p.x, p.z, p.y) ||
         upperLabel(p.x, p.z, p.y) ||
         inMath(p.x, p.z) ||
@@ -1315,7 +1317,10 @@ function view(dt, now) {
       cam.y = Math.max(cam.y, stands + 1.198);
     const field = cifCameraFloor(cam, p);
     if (field !== undefined) cam.y = Math.max(cam.y, field);
-    const roof = pacCeiling(cam.x, cam.z, p.y) ?? cifCeiling(cam.x, cam.z);
+    const roof =
+      pacCeiling(cam.x, cam.z, p.y) ??
+      cifCeiling(cam.x, cam.z) ??
+      brhCeiling(cam.x, cam.z, p.y);
     if (roof !== undefined)
       camera.position.y = Math.min(camera.position.y, roof);
     const clearance = earthHeadroom(p.x, p.z, p.y);
@@ -1510,6 +1515,7 @@ function hud() {
     libraryLocation(p.x, p.z, p.y) ||
     pacLocation(p.x, p.z, p.y) ||
     cifLocation(p.x, p.z) ||
+    brhLocation(p.x, p.z, p.y) ||
     studentLocation(p.x, p.z, p.y) ||
     upperLabel(p.x, p.z, p.y) ||
     physicsLocation(p.x, p.z, p.y) ||

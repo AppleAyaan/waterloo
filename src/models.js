@@ -1,4 +1,5 @@
 import { finishCif } from "./cif-finish.js";
+import { finishBrh } from "./brh-finish.js";
 import { facilitiesFinish } from "./facilities-finish.js";
 import { iconMaterial } from "./icon-material.js";
 import { wcriMaterial } from "./wcri-material.js";
@@ -874,6 +875,7 @@ export async function loadModels(
         if (southRoad) finishSouthRing(o, name, textures);
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
         if (name.startsWith("CIF • ")) finishCif(o, name, textures);
+        if (name.startsWith("BRH • ")) finishBrh(o, name, textures);
         if (
           code === "Plaza" ||
           code === "MarketRow" ||

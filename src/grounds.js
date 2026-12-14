@@ -1,4 +1,5 @@
 import { cifCut, cifGround, cifPath, cifSite } from "./cif-grade.js";
+import { brhCut, brhGround } from "./brh-site.js";
 import { collegeCut, collegeGrade, collegeGround } from "./college-grade.js";
 import { servicePath } from "./campus-services-plan.js";
 import { phillipTrees } from "./phillip-fittings.js";
@@ -191,6 +192,9 @@ function road(ribbons, p, t) {
     if (t === "footway" && gatheringPath(p, i)) continue;
     if (columbiaWalks(t,p,i) || phillipReplaces(t,p,i)) continue;
     if (cifPath(t, p, i)) continue;
+    // The gravel lane and footpaths follow the slope behind the museum.
+    if ((t === "footway" && p[0][0] === -375.95) ||
+        (t === "service" && p[0][0] === -411.51)) continue;
     if (healthPath(t, p, i) || northPath(t, p, i)) continue;
     if (wcriWalks(t, p) || iconWalks(t, p) || societyWalks(t, p)) continue;
     if (residenceWalks(t, p)) continue;
@@ -593,6 +597,7 @@ export function outdoors(data) {
       hallmanCut,
       collegeCut,
       cifCut,
+      brhCut,
       villageBank.cut,
       northCut,
       apronCut,
@@ -603,6 +608,7 @@ export function outdoors(data) {
   );
   collegeGround(lawn, tx.grass);
   cifGround(lawn, tx.grass, data);
+  brhGround(lawn, tx.grass, data);
   eastBank(lawn);
   southGround(lawn, tx);
   nrbGround(b, tx, data);
