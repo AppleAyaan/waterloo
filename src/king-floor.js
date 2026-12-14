@@ -2,6 +2,12 @@ import { axes, onPlan } from "./plan.js";
 
 // Street grid in metres. +u runs towards Regina and +v along King to William.
 export const king = axes(1230, 1530, -Math.PI / 12);
+export const seedDoor = {
+  ...king.door("OSC", 14.889, -127.5535, -Math.PI / 2, 1.963, 0.16),
+  kind: "shop",
+  head: 2.284,
+  finish: 0xacaca1,
+};
 export const parkadeDoor = {
   ...king.door("KPK", 17.46, -21.14, -Math.PI / 2, 2.26, 0.16),
   kind: "shop",
@@ -11,6 +17,14 @@ export const parkadeDoor = {
 
 // Back of curb on King and the return at Willis Way. The same boundary
 // excludes the generated city trees where the surveyed tree pits take over.
+// prettier-ignore
+const commercial = [
+  [10.0346,-167.8886],[8.7582,-167.6663],[7.6258,-166.6463],[6.9786,-165.3348],
+  [6.4836,-163.3259],[6.408,-149.3224],[8.225,-144.3534],[8.5131,-104.3523],
+  [8.2441,-103.1474],[6.4333,-100.3154],[6.0957,-97.3091],[5.9729,-88.3055],
+  [5.9858,-82.4049],[9.12,-82.454],[48.027,-82.55],[48.027,-169.682],
+  [30.1849,-169.7464],
+];
 // prettier-ignore
 const square = [
   [5.8913,-77.5025],[5.8943,-65.3007],[6.3366,-62.3079],
@@ -50,8 +64,9 @@ function deck(u, v, y) {
 }
 
 export function kingGrade(x, z, y = 0) {
-  if (x < 1234 || x > 1344 || z < 1455 || z > 1565) return;
+  if (x < 1192 || x > 1344 || z < 1341 || z > 1565) return;
   const [u, v] = king.local(x, z);
+  if (onPlan(u, v, commercial)) return 0.16;
   if (onPlan(u, v, willis)) return 0.025;
   if (!onPlan(u, v, square)) return;
   if (onPlan(u, v, parkade)) return deck(u, v, y);
@@ -64,8 +79,16 @@ export function kingGrade(x, z, y = 0) {
 }
 
 export function kingName(x, z, y) {
-  if (x < 1234 || x > 1344 || z < 1455 || z > 1565) return;
+  if (x < 1192 || x > 1344 || z < 1341 || z > 1565) return;
   const [u, v] = king.local(x, z);
+  if (onPlan(u, v, commercial)) {
+    if (u >= 14.889 && u <= 40.62 && v >= -132.754 && v <= -121.62)
+      return "Ontario Seed Home Hardware";
+    if (v < -166) return "Erb Street East";
+    if (u < 8.93 && v > -96.3 && v < -90.5)
+      return "Waterloo Public Square · Northbound";
+    return "King Street South";
+  }
   if (onPlan(u, v, parkade)) {
     if (u > 35.1 && u < 67.1 && v > -39.42 && v < -32.8)
       return "Uptown Parkade · Ramp";

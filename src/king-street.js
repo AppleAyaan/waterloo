@@ -1,11 +1,20 @@
+import { layers as erbWalls } from "./king-erb-walls.js";
+import { layers as seedWalls } from "./king-seed-walls.js";
 import { planWalls } from "./plan-walk.js";
 import { layers as squareWalls } from "./king-square-walls.js";
 import { king, kingDecks } from "./king-floor.js";
 
 export function kingStreet(walls, data) {
   planWalls(walls, squareWalls);
+  planWalls(walls, erbWalls);
+  planWalls(walls, seedWalls);
   // King maples, then the two trees in the strip at the Regina exit.
   for (const [u, v, species, scale, base = 0.16] of [
+    [9.91, -146.55, 0, 0.307, 2.299],
+    [10.13, -125.971, 0, 0.343, 2.047],
+    [10.206, -117.557, 0, 0.279, 2.213],
+    [10.238, -111.031, 0, 0.305, 2.156],
+    [9.841, -102.018, 0, 0.272, 2.125],
     [9.76, -73.56, 0, 0.394, 2.07],
     [9.63, -62.94, 0, 0.375, 2.02],
     [91.1, -37.26, 0, 0.364],
@@ -42,8 +51,10 @@ export function kingBikes() {
     [18.77,-45.69,0x882514], [18.91,-44.24,0x617070],
     [91.97,-62.68,0x182726], [92.01,-61.27,0x376992],
     [8.75,-17.29,0x586454],
-  ].map(([u,v,paint],i)=>[
-    ...king.point(u,v), king.angle + (i%3===1?-1:1) * Math.PI/2, .98, paint, .18,
+    [9.412,-156.071,0x306890,0],[10.13,-113.61,0x526353,Math.PI],
+    [9.754,-133.651,0x492124,0],
+  ].map(([u,v,paint,yaw],i)=>[
+    ...king.point(u,v), king.angle + (yaw??(i%3===1?-1:1) * Math.PI/2), .98, paint, .18,
   ]);
 }
 

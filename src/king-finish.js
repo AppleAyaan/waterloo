@@ -15,6 +15,16 @@ const scans = {
 };
 const palette = {
   "cream brick": "buff",
+  "yellow brick": "buff",
+  "salmon brick": "clay",
+  "porcelain brick": "buff",
+  "weathered cream": "buff",
+  "carved sandstone": "kerb",
+  "black granite": "road",
+  "bright membrane": "road",
+  "channel iron": "road",
+  walnut: "road",
+  cedar: "slate",
   limewash: "buff",
   "rail brick": "clay",
   "rustic brick": "clay",
@@ -35,9 +45,61 @@ const palette = {
   mulch: "road",
 };
 const shopfronts = new Map();
-let perennials;
+let perennials, glass;
+
+// The white dots fade out just above the seats. Repeat one 2.48 m
+// section on both sides of the glass at the two matching bus stops.
+function shelterDots() {
+  const n = 256;
+  const pixels = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) {
+    const radius = 2.3 * Math.max(0, 1 - Math.abs(y - 98) / 66);
+    for (let x = 0; x < n; x++) {
+      const d = Math.hypot(
+        ((x + 4 * (Math.floor(y / 8) % 2)) % 8) - 3.5,
+        (y % 8) - 3.5,
+      );
+      const i = 4 * (x + y * n);
+      pixels[i] = pixels[i + 1] = pixels[i + 2] = 255;
+      pixels[i + 3] = 60 + 193 * Math.min(1, Math.max(0, radius + 0.55 - d));
+    }
+  }
+  const pattern = new T.DataTexture(pixels, n, n);
+  pattern.wrapS = pattern.wrapT = T.RepeatWrapping;
+  pattern.magFilter = T.LinearFilter;
+  pattern.minFilter = T.LinearMipmapLinearFilter;
+  pattern.generateMipmaps = true;
+  pattern.flipY = true;
+  pattern.needsUpdate = true;
+  return pattern;
+}
 export function finishKing(o, code, name, textures) {
   const key = name.slice(7);
+  if (key === "seed glass") {
+    const glass = textures.insideGlass.clone();
+    glass.name = name;
+    glass.opacity = 0.23;
+    glass.side = T.DoubleSide;
+    glass.color.set(0x89a2a7);
+    o.material = glass;
+    return;
+  }
+  if (key === "shelter glass" || key === "shelter canopy") {
+    const pane = textures.insideGlass.clone();
+    pane.name = name;
+    pane.side = T.DoubleSide;
+    pane.roughness = 0.19;
+    if (key === "shelter glass") {
+      pane.opacity = 0.79;
+      pane.color.set(0xc8d8d9);
+      pane.map = glass ??= shelterDots();
+    } else {
+      pane.opacity = 0.69;
+      pane.color.set(0x516676);
+    }
+    o.material = pane;
+    return;
+  }
   if (key === "perennials") {
     if (!perennials) {
       perennials = new T.TextureLoader().load(materialPath("art/Hagey-bed"));

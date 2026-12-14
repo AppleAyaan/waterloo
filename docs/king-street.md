@@ -1,12 +1,22 @@
 # King Street South
 
+## From Erb to the rail crossing
+
+Walk south from Erb along the east sidewalk. The first four shops are part of the [Commercial Block of 1857](https://www.historicwaterloo.ca/buildings/2-10kingstreetsouth). Their paired sashes, segmental heads, surviving wood storefront and the splayed display cases follow [the view from King Street](https://www.google.com/maps/@?api=1&map_action=pano&pano=4KMNeCyE9GMoJnhNg3_2mw&heading=78.4&pitch=18) and [the north wall on Erb](https://www.google.com/maps/@?api=1&map_action=pano&pano=evL6-VGV3cMMMTMP5xlKqQ&heading=150&pitch=15).
+
+Look up over the green awning to see the date on [Central Block](https://www.historicwaterloo.ca/buildings/12-18kingstreetsouth). The [street view of the crest](https://www.google.com/maps/@?api=1&map_action=pano&pano=u8fWfe7TuR87EU2pDDNLtw&heading=78&pitch=32) shows how the hood mouldings and keyed arches group into sets across the second and third floors. The four-storey brick office block immediately south [has three entrance arches](https://www.google.com/maps/@?api=1&map_action=pano&pano=xoX8QSo_u42spAFGslY85A&heading=78&pitch=20). The last tall storefront before the rail crossing is [Letter Block](https://www.historicwaterloo.ca/buildings/38-40kingstreetsouth). Compare the [setback, restaurant fascia and shelter](https://www.google.com/maps/@?api=1&map_action=pano&pano=YRsKxT4L4FhrwivO5d07_A&heading=62&pitch=13) and the [GRT Route 7 stop list](https://www.grt.ca/media/x2ef1lhr/ptt_rt_007_20250901-web.pdf#page=1).
+
+### Ontario Seed Home Hardware
+
+Choose OSC or walk under the green awning at 16 King Street South. Both leaves of the entrance pair swing open. The aisle past the bedding plants on the left follows the eight tiers of the [seed packet wall](https://ontarioseedhomehardware.com/assets/seed-wall.webp). Go around the centre racks to reach the service counter. The display windows, pegboard, shelf tickets, tiled floor and fluorescent fixtures use original models and lettering based on the [retailer’s photo gallery](https://ontarioseedhomehardware.com/), including [the front window](https://ontarioseedhomehardware.com/ads/holiday-hero-2026/wreaths.webp) and [endcap displays](https://ontarioseedhomehardware.com/ads/holiday-hero-2026/stockings.webp). The floor layout, stock and spring planting display are interpretations. The staff area is closed.
+
 ## Waterloo Public Square to Regina Street
 
 From the Uptown Parkade pin (KPK), use the doors under the blue canopy to reach P1. Turn left inside the garage, then right onto the first ramp. Each ramp rises towards Regina Street. Follow the aisle back towards King on each floor to reach the next one. A second route from King to Regina runs through the open steel frames between McCabe’s and the parkade. It connects to the south ramp of the Button Factory.
 
 [The King frontage](https://www.google.com/maps/@?api=1&map_action=pano&pano=HOKIL-xTbKvO5FnXNQsZoA&heading=78.4&pitch=13) guided the awning, recessed entries, green joinery, transom lettering and flower rails at Harmony and McCabe’s. The [parkade view](https://www.google.com/maps/@?api=1&map_action=pano&pano=BYwWqY_4KyRBKLacGIt6XA&heading=78.4&pitch=13) shows the four brick arches, inset guardrails and fountain bed. The [King and Willis corner](https://www.google.com/maps/@?api=1&map_action=pano&pano=LfkvEcHSyZDiX6iQQEzNfA&heading=78.4&pitch=14) shows how the bank's glass entrance relates to the blue stair tower. The [city’s bike parking guide](https://www.waterloo.ca/roads-and-cycling/bikes-and-scooters/find-bike-parking/) and views into the garage informed the location of the cycle racks.
 
-The cream brick, green eaves, stone foundation and segmental window heads at 25 Regina South follow [Historic Waterloo’s Button Factory record](https://www.historicwaterloo.ca/buildings/25reginastreetsouth) and the [Regina Street view](https://www.google.com/maps/@?api=1&map_action=pano&pano=SBVizY48nF__9yt1RYwCFg&heading=258.4&pitch=12). Both the Regina stair and alley ramp have walkable surfaces. The factory, shops, bank and upper stair towers are closed. The parking decks, ramp arrangement, columns and internal signs are a playable interpretation of the visible openings and roof. The wall exhibits along Willis use original artwork.
+The cream brick, green eaves, stone foundation and segmental window heads at 25 Regina South follow [Historic Waterloo’s Button Factory record](https://www.historicwaterloo.ca/buildings/25reginastreetsouth) and the [Regina Street view](https://www.google.com/maps/@?api=1&map_action=pano&pano=SBVizY48nF__9yt1RYwCFg&heading=258.4&pitch=12). Both the Regina stair and alley ramp have walkable surfaces. The factory, shops on this block, bank and upper stair towers are closed. The parking decks, ramp arrangement, columns and internal signs are a playable interpretation of the visible openings and roof. The wall exhibits along Willis use original artwork.
 
 ## Survey and construction
 
@@ -18,4 +28,6 @@ Open the Blender files in material preview to see the local lettering and glass 
 
 | Source | Packed triangles | Desktop geometry | Shop artwork | Phone distance mesh |
 | --- | ---: | ---: | ---: | ---: |
+| `models/KingErb.blend` | 23,455 | 367 KiB | 305 KiB | 99 KiB |
+| `models/OntarioSeed.blend` | 15,622 | 236 KiB | 517 KiB | 13 KiB |
 | `models/KingSquare.blend` | 42,022 | 608 KiB | 203 KiB | 211 KiB |
