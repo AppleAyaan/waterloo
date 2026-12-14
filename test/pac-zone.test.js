@@ -64,3 +64,20 @@ test("PAC 3007 · Both end apertures and the turf have real geometry matching th
     assert.ok(Math.abs(hits[0].point.y-galleryLevel)<.003);
   }
 });
+
+test("PAC 1058 · Both vestibule leaves, locker bench and washroom alcoves", () => {
+  walk(courtLevel, [30.57,-18.81],[33.312,-18.861],[33.32,-21.616],
+    [33.32,-22.505],[33.312,-23.771],[34.031,-24.16],[36.971,-24.123],
+    [37.349,-24.936],[39.424,-24.936]);
+  walk(courtLevel,[33.829,-24.237],[33.75,-27.11],[34.56,-28.285],
+    [36.92,-28.278],[37.074,-27.271],[38.375,-27.455],[39.372,-26.964]);
+  assert.match(pacLocation(...at(36.544,-24.234,courtLevel)), /1058/);
+});
+test("PAC 1048 · East lift, changing rooms and northeast pool door", () => {
+  walk(courtLevel, [36.811,-22.015],[36.811,-18.82],[42.917,-18.82],[42.917,-22.789],
+    [42.917,-24.512],[42.917,-26.567],[42.917,-28.86],[42.833,-30.132],
+    [36.492,-30.165],[36.514,-34.045],[36.467,-37.224],[29.42,-37.234],
+    [27.026,-36.521],[21.661,-36.548],[15.961,-36.546],[16.823,-37.42],
+    [16.846,-39.666]);
+  assert.match(pacLocation(...at(28.511,-30.254,courtLevel)), /1048/);
+});

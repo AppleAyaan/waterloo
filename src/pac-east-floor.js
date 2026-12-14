@@ -1,3 +1,4 @@
+import { changingRoom } from "./pac-changing-floor.js";
 import { onPlan } from "./plan.js";
 import { flight } from "./levels.js";
 import { pacFrame } from "./pac.js";
@@ -55,7 +56,12 @@ export const flightsEast=[diagonal,eastArm,northArm,eastHigh,northHigh];
 function door(portal,u,v,a,w,level,more={}){
  return {...pacFrame.door("PAC",u,v,a,w,level,true),kind:"pool",portal,clear:w-.116,swing:1,kickPlate:true,...more};
 }
+const opaque = { single:true, blind:true };
 export const eastDoors=[
+ door("1058 lobby",33.32,-20.785,Math.PI,1.06,courtLevel,opaque),
+ door("1058",33.32,-23.14,Math.PI,1.06,courtLevel,opaque),
+ door("1048 lobby",42.9175,-23.366,0,1.035,courtLevel,opaque),
+ door("1048",42.9175,-28.011,0,1.035,courtLevel,opaque),
  door("3814",26.177,-18.653,Math.PI/2,1.87,galleryLevel,{poolGlass:true,poolColour:0x393839}),
  door("3812",37.82,-18.211,Math.PI/2,1.121,galleryLevel,{single:true}),
  door("2817 East",36.662,-23.458,0,1.894,upperEast),
@@ -69,6 +75,7 @@ export const eastDoors=[
 ];
 
 export function eastLevel(u,v,y) {
+ if(changingRoom(u,v,y))return courtLevel;
  if(y<-1.07 && u>=23.96 && u<25.853 && v>=-14.48 && v<17.988)return courtLevel;
  if(u<19.94 || u>44.14 || v< -37.49 || v> -14.48)return;
  for(const f of flightsEast){
@@ -86,6 +93,8 @@ export function eastLevel(u,v,y) {
  if(y<=-1.07 && onPlan(u,v,lowerWing))return courtLevel;
 }
 export function eastRoom(u,v,y) {
+ const change=changingRoom(u,v,y);
+ if(change)return "PAC "+change+" · Change room";
  const h=eastLevel(u,v,y);
  if(h===undefined)return "";
  if(h===galleryLevel && u>26.177 && v>-23.347 && onPlan(u,v,liftHall))
@@ -93,6 +102,7 @@ export function eastRoom(u,v,y) {
  return h>=galleryLevel-.06?"PAC 3 · East gallery":Math.abs(h-upperEast)<.06?"PAC 2 · East foyer":h<courtLevel+.06?"PAC 1 · East":"PAC · East stairs";
 }
 export function eastCap(u,v,y){
+ if(changingRoom(u,v,y) || (y < -1.07 && u>=37.82 && u<=44.047 && v<=-17.495 && v>=-23.366))return -.207;
  if(y<-1.07 && u>=23.959 && u<25.853 && v>=-14.5 && v<17.988)return .24;
  if(u<19.95 || u>44.14 || v< -37.474 || v> -14.5)return;
  if(u>=22.65&&u<=32.756&&v>-29.883&&v< -20.18&&y>=courtLevel+.041)return 6.045;

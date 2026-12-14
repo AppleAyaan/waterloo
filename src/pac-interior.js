@@ -8,6 +8,7 @@ import {
   diagonal,eastArm,northArm,eastHigh,northHigh,toPool
 } from "./pac-east-floor.js";
 import { courtLevel, galleryLevel } from "./pac-court-floor.js";
+import { changingRooms } from "./pac-changing.js";
 import { warriorsRelief } from "./pac-relief.js";
 
 const white=0xf1efe6, chalk=0xe0dcd2, iron=0x252425, metal=0xaaa69f;
@@ -121,15 +122,31 @@ function liftLanding(b,floor,y,north,south,number) {
 
 function lowerHall(b,walls) {
  const lobby=storey(b,walls,courtLevel,.394);
- const {wall,run,blade}=lobby;
+ const {wall,run,head,blade}=lobby;
  liftLanding(b,lobby,courtLevel,-23.14,-20.31,"1");
  run([19.95,-22.207],[19.95,-22.497],[20.69,-22.497],[20.69,-27.614],[19.95,-27.614],[19.95,-35.913]);
- run([19.95,-37.474],[22.565,-37.474],[22.565,-23.45],[23.674,-24.203]);
- run([27.061,-20.813],[26.26,-19.828],[32.69,-19.828],[32.69,-20.785],[34.401,-20.785],[34.401,-23.14],[37.82,-23.14]);
- run([37.82,-20.31],[41.74,-20.31],[41.74,-23.366],[44.047,-23.366],[44.047,-17.495],[25.853,-17.495],[25.853,-15.64]);
+ // Wet side at the junction of the pool corridor and 1048B.
+ wall([19.95,-35.996],[19.95,-35.913]);
+ head([19.95,-37.474],[19.95,-35.996]);
+ b.box(19.949,-.258,-36.742,.166,.071,1.523,iron);
+ for(const v of [-35.997,-37.462])b.box(19.947,-1.354,v,.164,2.196,.061,iron);
+ b.box(20.071,-.162,-36.74,.044,.139,1.391,iron);
+ b.sign(20.097,-.162,-36.74,1.347,.132,turn,"Pool  1066","#222123","#ffdb72");
+ run([19.95,-37.474],[22.565,-37.474],[22.565,-37.091]);
+ head([22.565,-37.091],[22.565,-35.84]);
+ run([22.565,-35.84],[22.565,-23.45],[23.674,-24.203]);
+ run([27.061,-20.813],[26.26,-19.828],[32.69,-19.828],[32.69,-20.785],[32.79,-20.785]);
+ head([32.79,-20.785],[33.85,-20.785]);
+ run([33.85,-20.785],[34.401,-20.785],[34.401,-23.14],[37.82,-23.14]);
+ run([37.82,-20.31],[41.74,-20.31],[41.74,-23.366],[42.4,-23.366]);
+ head([42.4,-23.366],[43.435,-23.366]);
+ run([43.435,-23.366],[44.047,-23.366],[44.047,-17.495],[25.853,-17.495],[25.853,-15.64]);
  blade(25.729,-16.508,-turn,1.674,"Fitness Centre");
- blade(21.691,-34.726,0,1.621,"Pool  1066");
- wall([22.565,-31.576],[22.645,-31.576]);
+ blade(21.315,-34.726,0,1.749,"Pool  1066    ·    1048");
+ blade(35.453,-20.87,0,1.456,"Elevator");
+ for(const u of [34.92,35.989])b.box(u,.256,-20.87,.019,.312,.021,iron);
+ b.sign(21.315,-.006,-34.757,1.713,.287,Math.PI,"Court   ·   Elevator","#222123","#ffdb72");
+ for(const u of [20.726,21.904])b.box(u,.256,-34.726,.021,.312,.021,iron);
  b.box(35.787,-1.211,-19.472,.354,3.128,.354,chalk);
  floorWalls(walls.between(-3.32,-.572),pacFrame).rect(35.787,-19.472,.354,.354);
 }
@@ -138,6 +155,13 @@ function midHall(b,walls,black) {
  const {wall,run,head,blade,layer}=lobby;
  liftLanding(b,lobby,upperEast,-23.458,-20.316,"2");
  run([19.95,-35.919],[19.95,-29.856],[23.536,-29.856]);
+ // Wet side at the junction of the pool corridor and 1048B.
+ wall([19.95,-35.996],[19.95,-35.913]);
+ head([19.95,-37.474],[19.95,-35.996]);
+ b.box(19.949,-.258,-36.742,.166,.071,1.523,iron);
+ for(const v of [-35.997,-37.462])b.box(19.947,-1.354,v,.164,2.196,.061,iron);
+ b.box(20.071,-.162,-36.74,.044,.139,1.391,iron);
+ b.sign(20.097,-.162,-36.74,1.347,.132,turn,"Pool  1066","#222123","#ffdb72");
  run([19.95,-37.474],[22.644,-37.474],[22.644,-32.529]);
  head([22.644,-32.529],[22.644,-30.461]);
  wall([22.644,-30.461],[22.644,-29.856]);
@@ -187,7 +211,7 @@ function thirdLanding(b,walls){
  wall([37.82,-17.6505],[37.82,-17.472]);
  blade(26.05,-18.649,-turn,1.611,"Elevator");
  blade(26.304,-18.649,turn,1.809,"Warrior Zone");
- b.sign(25.108,6.184,-17.416,1.884,.281,Math.PI,"Warrior Zone","#252326","#f8cf48");
+ b.sign(25.108,6.188,-17.556,1.884,.281,Math.PI,"Warrior Zone","#252326","#f8cf48");
  for(const [u,v,a,id] of [[34.746,-22.721,turn,"3901"],[44.138,-18.222,-turn,"3902"]]){
    const d=Math.sin(a);
    b.box(u+.069*d,h+1.083,v,.069,2.166,1.17,iron);
@@ -234,6 +258,8 @@ function upperHall(b,walls) {
 export function eastInterior(b,walls,tile,black) {
  const lid=new MeshStandardMaterial({color:0xebeae3,roughness:.804});
  const service=rect(19.95,22.565,-37.474,-31.576);
+ b.floor(rect(19.951,22.561,-37.471,-35.88),-.026,lid,[],true);
+ b.box(21.247,.182,-35.88,2.618,.423,.084,white);
  for(const slab of [service,lowerWing]){
    b.floor(slab,courtLevel,t.slateTile);
    b.floor(slab,.394,lid,[],true);
@@ -243,14 +269,20 @@ export function eastInterior(b,walls,tile,black) {
  b.floor(upperWing,galleryLevel,t.slateTile);
  b.floor(galleryLanding,3.486,lid,[],true);
  b.floor(liftHall,6.491,lid,[],true);
+ // Return the stepped lid above 3814 to the taller ceiling at 3808.
+ b.box(26.175,6.586,-18.518,.138,.211,2.21,white);
+ b.floor([[23.955,-20.724],[26.793,-20.724],[26.177,-19.63],
+   [26.177,-17.315],[23.955,-17.315]],6.634,lid,[],true);
+ b.box(25.086,6.346,-17.461,2.2,.672,.16,white);
 
  b.floor(split,eastLanding,tile);
  lowerHall(b,walls);
+ changingRooms(b,storey(b,walls,courtLevel,-.034),lid);
  midHall(b,walls,black);
  upperHall(b,walls);
  stairwell(b,walls);
  for(const [u,v,y,w] of [
-  [21.36,-32.809,.341,3.547],[21.506,-23.682,.334,3.262],[30.775,-18.71,.343,6.776],[38.289,-19.287,.342,4.129],
+  [21.36,-32.809,.341,3.547],[21.506,-23.682,.334,3.262],[30.775,-18.71,.343,6.776],[35.984,-19.287,.342,3.138],[40.911,-18.783,-.081,5.278],
   [30.801,-31.398,3.419,9.274],[34.268,-26.891,3.409,3.169],[36.519,-24.921,3.41,1.524],[30.559,-18.909,3.412,7.892],
   [21.372,-33.912,3.411,4.644],
  ]){

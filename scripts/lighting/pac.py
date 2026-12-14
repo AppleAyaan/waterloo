@@ -27,7 +27,7 @@ def east_lights():
         for y in (.188,3.222):
             yield fixture(21.724,y,v,4.177,.255,.864)
     for u in [23.922,27.434,31.182,34.848,38.327,41.956]:
-        yield fixture(u,.118,-18.747,5.736,.21,1.014)
+        yield fixture(u,.118 if u<37.82 else -.219,-18.747,5.736,.21,1.014)
     for v in [-14.713,-10.272,-5.84,-1.682,2.734,7.438,11.856,15.378]:
         yield fixture(24.926,.114,v,4.764,.24,.986)
     # Corridor 3814, elevator and the pendants over 3007.
