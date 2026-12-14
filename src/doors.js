@@ -1,5 +1,5 @@
 import { isLaurier } from "./laurier.js";
-import { laurierDecal, laurierLeaf, libraryWordmark } from "./laurier-door.js";
+import { laurierDecal, laurierLeaf, libraryWordmark, philsEntry } from "./laurier-door.js";
 import { aluminiumEntrance } from "./aluminium-entrance.js";
 import { lakeDoor } from "./clv-door.js";
 import { renisonDoor } from "./ren-door.js";
@@ -189,7 +189,7 @@ export function installDoors(world) {
         const x = -side * w * 0.5;
         const laurier = isLaurier(d.building);
         if (laurier) {
-          const clear = d.building === "WLL" || d.building === "FNCC";
+          const clear = d.building === "WLL" || d.building === "FNCC" || d.building === "PHIL";
           laurierLeaf(leaf, w, side, clear ? shopGlass : t.atrium);
         } else if (d.kind === "tatham") {
           interviewLeaf(leaf, d, w, side, t.insideGlass);
@@ -356,7 +356,8 @@ export function installDoors(world) {
           );
         }
         const group = leaf.finish();
-        if (laurier && side === 1 && bank === count - 1)
+        if (d.building === "PHIL") philsEntry(group, x);
+        else if (laurier && side === 1 && bank === count - 1)
           laurierDecal(group, x);
         if (d.building === "WLL") libraryWordmark(group, x);
         group.position.set(centre + side * (d.single ? w * 0.5 : w), 0, 0);

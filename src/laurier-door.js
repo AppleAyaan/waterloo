@@ -3,7 +3,7 @@ import { texture } from "./build.js";
 
 // The operator sticker is one printed image bonded to each face of the
 // active glass leaf. The batcher tracks labels relative to the moving hinge.
-let sticker, wordmark;
+let sticker, wordmark, entry;
 export function laurierLeaf(leaf, width, side, glass) {
   const x = (-side * width) / 2;
   const metal = 0xb2b3ad;
@@ -81,6 +81,19 @@ export function libraryWordmark(group, centre) {
     wordmark.name = "Laurier Library · door lettering";
   }
   stick(group, centre, wordmark, 1.26);
+}
+
+export function philsEntry(group, centre) {
+  if (!entry) {
+    const material = new MeshStandardMaterial({
+      map: texture("art/PHIL-entry"),
+      alphaTest: 0.42,
+      roughness: 0.52,
+    });
+    entry = new Mesh(new PlaneGeometry(0.292, 0.342), material);
+    entry.name = "Phil’s · entrance vinyl";
+  }
+  stick(group, centre, entry, 1.528);
 }
 
 function stick(group, centre, print, y) {

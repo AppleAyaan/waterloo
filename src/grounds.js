@@ -1,3 +1,5 @@
+import { phils } from "./phils.js";
+import { layers as philsWalls } from "./phils-walls.js";
 import { fncc } from "./fred-nichols.js";
 import { layers as fnccWalls } from "./fred-nichols-walls.js";
 import { wll, wllGardenCut } from "./laurier-library.js";
@@ -691,6 +693,7 @@ export function outdoors(data) {
   planWalls(b.walls, ksrWalls, ksr.point);
   planWalls(b.walls, wllWalls, wll.point);
   planWalls(b.walls, fnccWalls, fncc.point);
+  planWalls(b.walls, philsWalls, phils.point);
   pasGround(b, data);
   modernGround(b, data);
   needlesGround(b, data);

@@ -1,3 +1,4 @@
+import { philsLevel, philsName } from "./phils.js";
 import { fnccLevel, fnccName } from "./fred-nichols.js";
 import { wllLevel, wllName } from "./laurier-library.js";
 import { ksrLevel, ksrName } from "./king-residence.js";
@@ -8,6 +9,7 @@ import { axes } from "./plan.js";
 const sites = [
   ["LAZ", lazLevel, lazName],
   ["FNCC", fnccLevel, fnccName],
+  ["PHIL", philsLevel, philsName],
   ["WLL", wllLevel, wllName],
   ["KSR", ksrLevel, ksrName],
   ["SCM", musicLevel, musicName],

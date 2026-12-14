@@ -1,3 +1,4 @@
+import { philsCut } from "./phils.js";
 import { underAird } from "./music-building.js";
 import { athleticCut } from "./athletic-complex.js";
 import { laurierLevel } from "./laurier.js";
@@ -476,8 +477,16 @@ function build(key, raw, limit, models) {
       // King Street Residence's former lay-by is now a pedestrian forecourt.
       roads: [[1569.3, 388, (row) => row[0] === 5]],
     });
-  if (key === "4_0")
-    data = trimTile(key, data, { buildings: [[1644.5, 344.2]] });
+  if (key === "4_0") {
+    data = trimTile(key, data, { buildings: [[1644.5, 344.2], [1695.1, 294.9]] });
+    // Move only the north edge of the plaza lot to the foot of the modelled
+    // bank. Keeping the old asphalt here would cap the descending shop walk.
+    data.a = data.a.map((row) =>
+      row[0] === 3 && row[1] === 175 && row[2] === 2881 && row.length === 39
+        ? [...row.slice(0, 25), 989, 3154, 507, 3084, ...row.slice(31)]
+        : row,
+    );
+  }
   data = kingTile(key, data);
   data = uptownTile(key, data);
   data = townSquareTile(key, data);
@@ -550,6 +559,7 @@ function outskirts() {
       new T.Vector2(1400, -1400),
     ]),
     new T.Path(athleticCut.map(([x, z]) => new T.Vector2(x, z))),
+    new T.Path(philsCut.map(([x, z]) => new T.Vector2(x, z))),
   );
   const g = new T.ShapeGeometry(shape);
   g.rotateX(Math.PI / 2);

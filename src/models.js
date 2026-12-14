@@ -161,7 +161,15 @@ export async function loadModels(
         if (name === "WLL • carpet sand" || name === "FNCC • broadloom")
           o.material = textures.broadloom;
         if (name === "WLL • garden") o.material = textures.grass;
-        if (name === "SCM • drive") o.material = textures.road;
+        if (name === "SCM • drive" || name === "PHIL • drive") o.material = textures.road;
+        if (name.startsWith("PHIL • light ")) {
+          o.material.emissive.copy(o.material.color);
+          o.material.emissiveIntensity = 1.68;
+        }
+        if (name === "PHIL • envelope") {
+          o.material.emissiveMap = o.material.map;
+          o.material.emissive.setScalar(0.16);
+        }
         if (laurier && name === code + " • sidewalk")
           o.material = textures.path;
         if (laurier && name === code + " • limestone") {

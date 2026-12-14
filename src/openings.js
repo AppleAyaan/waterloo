@@ -1,3 +1,4 @@
+import { philsDoor } from "./phils.js";
 import { fnccDoors } from "./fred-nichols.js";
 import { wllDoors } from "./laurier-library.js";
 import { ksrDoors } from "./king-residence.js";
@@ -95,6 +96,7 @@ export const openings = [
   ...ksrDoors,
   ...wllDoors,
   ...fnccDoors,
+  philsDoor,
   ...arcadeDoors,
   ...residenceDoors,
   ...shopDoors,

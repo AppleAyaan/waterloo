@@ -1,3 +1,4 @@
+import { phils } from "../src/phils.js";
 import { fncc } from "../src/fred-nichols.js";
 import { wll } from "../src/laurier-library.js";
 import { ksr } from "../src/king-residence.js";
@@ -362,4 +363,27 @@ test("Fred Nichols Campus Centre connects the quad, Terrace, Concourse and Wilf�
   assert.equal(laurierName(...table, 4.192), "Wilf’s");
   assert.match(laurierName(...fncc.point(-20, -5), 4.177), /Concourse/);
   assert.equal(laurierName(...fncc.point(-28, 16), 4.177), "");
+});
+
+test("Phil’s has a continuous basement route below the stepped shop walk", () => {
+  const { x, z } = arrival(byId.PHIL);
+  const path = (...points) => points.map(([u, v, y]) => [...phils.point(u, v), y]);
+  const club = [[x, z], byId.PHIL.walkIn, ...path(
+    [-29.01, -5.194, -1.579], [-23.54, -5.194, -3.427], [-23.54, -0.42],
+  )];
+  for (const route of [
+    [...club, ...path([-5.327, -0.42, -3.084])],
+    [...club, ...path([-14.571, -0.42], [-14.571, 4.217, -3.084])],
+    [...club, ...path([-18.151, -0.42], [-18.151, -2.525])],
+    [...club, ...path([-8.05, -0.42], [-8.05, 3.34], [1.922, 3.34], [1.922, 0.42], [8.941, 0.42])],
+    path([-35.541, 7.327], [-28.84, 7.327, 0.334], [2.537, 7.327, -0.326],
+      [9.214, 7.327, -0.986], [23.135, 7.327, -1.646], [40.101, 7.327, 0]),
+    path([23.164, 14.163], [23.164, 7.339, -1.646]),
+    path([-24.998, 14.735], [-24.998, 7.339, 0.334]),
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
+  assert.match(laurierName(...phils.point(-12, 0)), /Dance floor/);
+  assert.match(laurierName(...phils.point(23, 7)), /King Street/);
 });
