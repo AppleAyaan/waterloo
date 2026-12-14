@@ -245,4 +245,7 @@ export function apartmentFinish(o, name) {
     o.material.envMapIntensity = 0.734;
     o.material.metalness = 0.42;
   }
+  // The north and south courts share the slider and siding sheets.
+  // An evicted model must leave those cached canvases intact.
+  o.material.map.userData.sharedCampus = true;
 }

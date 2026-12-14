@@ -1,6 +1,25 @@
+import { courtFinish } from "./uwp-court-finish.js";
 import { canvas } from "./build.js";
 
 export function finishUWPlace(mesh, name, textures) {
+  if (name === "UW Place • court signs") courtFinish(mesh.material);
+  if (name === "Slate broadloom") {
+    mesh.material = textures.broadloom.clone();
+    mesh.material.color.set(0xa69c93);
+  }
+  if (name === "Court brown brick") {
+    mesh.material = textures.brick.clone();
+    mesh.material.color.setRGB(1.161, 0.977, 0.884);
+    mesh.material.normalScale.setScalar(0.278);
+  }
+  if (name === "Court • vinyl tile" || name === "Court • cocoa tile") {
+    mesh.material = textures.terrazzo.clone();
+    mesh.material.color.setRGB(
+      ...(name.endsWith("vinyl tile")
+        ? [1.786, 2.051, 2.461]
+        : [1.017, 1.172, 1.445]),
+    );
+  }
   if (name === "UWP • Island turf") mesh.material = textures.grass;
   if (name === "UWP • apron") mesh.material = textures.path;
   if (name === "Grit finish") mesh.material = textures.road;

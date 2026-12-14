@@ -383,7 +383,8 @@ export async function loadModels(
           apartmentFinish(o, name);
         if (code === "UTD") unitedFinish(o, name);
         if (name === "King • joinery") kingFinish(o.material);
-        if (code === "UWPTowers") finishUWPlace(o, name, textures);
+        if (code === "UWPTowers" || code === "UWPCourts")
+          finishUWPlace(o, name, textures);
         if (name === "Village bays") villageFinish(o.material);
         if (name === "Davis corrugated trim") {
           o.material.onBeforeCompile = (shader) => {

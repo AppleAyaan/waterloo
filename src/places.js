@@ -1,3 +1,4 @@
+import { courtArrivals } from "./uwp-court-floor.js";
 import { towerFrame, towerFloor, towerDoors } from "./uwp-floor.js";
 import { revFrame } from "./village-floor.js";
 import { square, willis } from "./ion-uptown.js";
@@ -181,6 +182,7 @@ export const places = [
   interior: interior || (outlets[id] ? name + " shops" : undefined),
 }));
 places.push(...storefronts);
+places.push(...courtArrivals);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
 byId.MKV.walkIn = [-558.13, -300.986];
@@ -505,6 +507,10 @@ export function arrival(place, exit = false) {
       SCH: [23.46, -0.165],
       EC2: [12.84, -0.192],
       EC4: [11.98, -0.16],
+      WAN: [3.486, -0.116],
+      WAS: [4.86, -0.117],
+      WON: [7.58, -0.113],
+      WOS: [3.731, -0.117],
       EH: [8.53, -0.134],
       BH: [6.24, -0.139],
       MKV: [9.62, -0.153],
@@ -561,7 +567,7 @@ export function arrival(place, exit = false) {
         ? 7.05
         : place.store
           ? 1.7
-          : 4.6
+          : place.exitOffset ?? 4.6
       : approach,
     a = exit ? place.angle : angle;
   // PAC has two pairs of outer doors. Aim at an openable pair instead
