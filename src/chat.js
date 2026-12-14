@@ -15,7 +15,7 @@ function words(text) {
   return span;
 }
 
-export function chatBox({ say, crowd, stop, notify }) {
+export function chatBox({ say, stop, notify }) {
   const box = document.getElementById("chat");
   const log = box.querySelector("ol");
   const form = box.querySelector("form");
@@ -30,7 +30,7 @@ export function chatBox({ say, crowd, stop, notify }) {
   }
   function open() {
     stop();
-    input.placeholder = crowd() ? "Message nearby players" : "Message the room";
+    input.placeholder = "Message everyone";
     form.hidden = false;
     show(false);
     input.focus();
