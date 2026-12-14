@@ -3,6 +3,7 @@ import { canvas } from "./build.js";
 
 // The room names, cafés and wayfinding share the UVs on their own
 // fascia, case or monitor. Each rectangle here is a 384 × 128 cell.
+// Streaming a building out releases the canvas behind each map.
 let graphics, entrance, lounge;
 function signage() {
   const image = canvas(1536, 896, (g) => {
@@ -346,7 +347,8 @@ export function finishHagey(o, name, t) {
       ? webbing
       : perforations;
   } else if (name === "Hagey • campus graphics") {
-    o.material.map = graphics ??= signage();
+    if (!graphics?.image) graphics = signage();
+    o.material.map = graphics;
     o.material.color.setHex(0xffffff);
   } else if (name === "Hagey • ventilation") {
     o.material = t.zinc.clone();
@@ -355,7 +357,8 @@ export function finishHagey(o, name, t) {
     o.material.onBeforeCompile = battens;
   } else if (name === "Hagey • Arts curtain") {
     o.material = t.atrium.clone();
-    o.material.map = entrance ??= arts();
+    if (!entrance?.image) entrance = arts();
+    o.material.map = entrance;
     o.material.metalness = 0.24;
     o.material.envMapIntensity = 0.81;
     o.material.onBeforeCompile = print;
@@ -395,7 +398,8 @@ export function finishHagey(o, name, t) {
   ) {
     o.material = t.insideGlass.clone();
     if (name === "Hagey • CPA glass") {
-      o.material.map = lounge ??= cpa();
+      if (!lounge?.image) lounge = cpa();
+      o.material.map = lounge;
       o.material.onBeforeCompile = cpaMark;
     }
     o.material.color.set(0xb0c1bd);

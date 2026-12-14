@@ -1,6 +1,7 @@
 import { RepeatWrapping } from "three";
 import { canvas } from "./build.js";
 
+// Streaming a building out releases the canvas behind each map.
 let inscriptions, terrazzo, cladding, frit;
 
 // UVs on the fitted surfaces, from the name above the court to the little
@@ -340,7 +341,8 @@ export function finishEngineering(mesh, name) {
   const m = mesh.material;
   if (name === "PSE signwork" || name === "PSE illuminated panels") {
     m.color.set(0xffffff);
-    m.map = inscriptions ??= lettering();
+    if (!inscriptions?.image) inscriptions = lettering();
+    m.map = inscriptions;
     if (name === "PSE illuminated panels") {
       m.emissiveMap = m.map;
       m.emissive.set(0xffffff);
@@ -349,10 +351,12 @@ export function finishEngineering(mesh, name) {
   }
   if (name === "PSE terrazzo inlay") {
     m.color.set(0xffffff);
-    m.map = terrazzo ??= inlay();
+    if (!terrazzo?.image) terrazzo = inlay();
+    m.map = terrazzo;
   }
   if (name === "Clear interior glazing") {
-    m.map = frit ??= glassInk();
+    if (!frit?.image) frit = glassInk();
+    m.map = frit;
     m.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <map_fragment>",
@@ -366,7 +370,8 @@ export function finishEngineering(mesh, name) {
   }
   if (name === "PSE polished return") m.envMapIntensity = 1.61;
   if (name === "Black porcelain") {
-    m.map = cladding ??= blackTile();
+    if (!cladding?.image) cladding = blackTile();
+    m.map = cladding;
     m.color.set(0xffffff);
     m.roughness = 0.458;
     m.metalness = 0.189;
