@@ -2,6 +2,7 @@ import { aluminiumEntrance } from "./aluminium-entrance.js";
 import { lakeDoor } from "./clv-door.js";
 import { renisonDoor } from "./ren-door.js";
 import { icefieldDoors } from "./cif-doors.js";
+import { accountingLeaf } from "./hagey.js";
 import { echDoor } from "./ech-door.js";
 import { ercServiceLeaf } from "./erc.js";
 import { ev1Vestibule } from "./ev1.js";
@@ -176,6 +177,8 @@ export function installDoors(world) {
           workshopLeaf(leaf, d, w, side, t.insideGlass);
         } else if (d.kind === "erc-service") {
           ercServiceLeaf(leaf, w, side);
+        } else if (d.kind === "saf-room" || d.kind === "hh-theatre") {
+          accountingLeaf(leaf, w, side, t.insideGlass, d.kind === "hh-theatre");
         } else if (d.kind === "link") {
           // Charcoal fire doors in the E3 tower. Narrow vertical light
           // with a high transom and a low stainless kickplate.

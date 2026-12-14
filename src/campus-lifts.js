@@ -8,6 +8,7 @@ import { installEchLift } from "./ech-lift.js";
 import { installErcLift } from "./erc-lift.js";
 import {
   installHageyLift,
+  installTheatreLift,
   installLectureLift,
   installNrbLift,
   installPollockLift,
@@ -26,6 +27,7 @@ export function installCampusLifts(world, library) {
     tathamLift: installTathamLift(world),
     wrightLift: installWrightLift(world),
     hageyLift: installHageyLift(world),
+    theatreLift: installTheatreLift(world),
     lectureLift: installLectureLift(world),
     ercLift: installErcLift(world),
     nrbLift: installNrbLift(world),
