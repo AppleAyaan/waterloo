@@ -56,5 +56,7 @@ The entrance has working leaves with glazing in the opening. Fixed lights,
 doors and signs occupy cut faces in the source mesh. A shared UV sheet
 provides the frames, shades, hardware, lettering and leaded lights.
 `src/resurrection-finish.js` generates the sheet and the fieldstone, roof
-courses, hedge sprays and rug. The views, survey tiles and footage used
+courses, vegetable leaves and rug. The clipped hedges and red euonymus
+share the instanced hazel geometry and leaf textures with the rest of
+campus. The views, survey tiles and footage used
 for comparison stay outside the published assets.
