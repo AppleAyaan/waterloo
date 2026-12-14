@@ -158,6 +158,26 @@ export function macdonaldRoom(leaf, width) {
   }
 }
 
+// The Wellness Centre's blue operator print and posted hours are on
+// opposite leaves. Each side stays attached when the doors swing.
+let wellnessOperator, wellnessHours;
+export function wellnessDecals(group, centre, side) {
+  if (!wellnessOperator) {
+    wellnessOperator = new Mesh(
+      new PlaneGeometry(0.19, 0.252),
+      new MeshStandardMaterial({ map: texture("art/WSS-operator"), alphaTest: 0.45, roughness: 0.57 }),
+    );
+    wellnessOperator.name = "Student Wellness Centre · automatic door";
+    wellnessHours = new Mesh(
+      new PlaneGeometry(0.37, 0.44),
+      new MeshStandardMaterial({ map: texture("art/WSS-hours"), alphaTest: 0.45, roughness: 0.69 }),
+    );
+    wellnessHours.name = "Student Wellness Centre · posted hours";
+  }
+  if (side === 1) stick(group, centre, wellnessOperator, 1.628);
+  else stick(group, centre, wellnessHours, 1.718);
+}
+
 function stick(group, centre, print, y) {
   for (const direction of [-1, 1]) {
     const label = print.clone();

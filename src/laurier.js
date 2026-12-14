@@ -1,3 +1,4 @@
+import { servicesLevel, servicesName } from "./student-services.js";
 import { macdonaldLevel, macdonaldName } from "./macdonald-house.js";
 import { theatreLevel, theatreName } from "./theatre-auditorium.js";
 import { mortysLevel, mortysName } from "./mortys-pub.js";
@@ -23,6 +24,7 @@ import { axes } from "./plan.js";
 const sites = [
   ["LAZ", lazLevel, lazName],
   ["FNCC", fnccLevel, fnccName],
+  ["WSS", servicesLevel, servicesName],
   ["WMD", macdonaldLevel, macdonaldName],
   ["WTA", theatreLevel, theatreName],
   ["K272", mortysLevel, mortysName],

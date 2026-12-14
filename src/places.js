@@ -1,3 +1,4 @@
+import { services } from "./student-services.js";
 import { macdonald } from "./macdonald-house.js";
 import { theatre } from "./theatre-auditorium.js";
 import { mortys } from "./mortys-pub.js";
@@ -223,6 +224,7 @@ export const places = [
   ["K272", "Morty’s Pub", ...mortys.point(-15.032, -1.789), mortys.angle - Math.PI / 2, "272 King Street North · Waterloo"],
   ["WTA", "Theatre Auditorium", ...theatre.point(5.875, -21.485), theatre.angle + Math.PI, "Wilfrid Laurier University · Faculty of Music"],
   ["WMD", "Macdonald House", ...macdonald.point(-1.548, -6.521), Math.PI, "Wilfrid Laurier University · Quad"],
+  ["WSS", "Student Services Building", ...services.point(8.306, 0.529), Math.PI / 2, "Wilfrid Laurier University · Quad"],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
@@ -255,6 +257,9 @@ byId.WLL.walkHeight = 1.6;
 byId.FNCC.aliases = "WLU Laurier Wilfs Wilf's Pub International News Terrace Food Court Students Union Concourse";
 byId.FNCC.walkIn = fncc.point(19.965, -10.825);
 byId.FNCC.walkHeight = 0.094;
+byId.WSS.aliases = "WLU Student Wellness Centre SWC Graduate Students Association GSA SS Veritas Cafe café";
+byId.WSS.walkIn = services.point(5.986, 0.529);
+byId.WSS.walkHeight = 0.158;
 byId.WMD.aliases = "WLU Laurier MacDonald House Residence Mac House Little Mac Huskies double dormitory dorm";
 byId.WMD.walkIn = macdonald.point(-1.548, -4.007);
 byId.WMD.walkHeight = 0.174;
@@ -596,6 +601,7 @@ export function arrival(place, exit = false) {
       KSR: [13.35, -0.128],
       WLL: [6.68, -0.048],
       FNCC: [15.35, -0.126],
+      WSS: [7.825, -0.077],
       WMD: [8.936, -0.086],
       WTA: [8.261, -0.052],
       K272: [8.957, -0.056],

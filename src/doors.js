@@ -8,6 +8,7 @@ import {
   mortysHours,
   mortysLeaf,
   philsEntry,
+  wellnessDecals,
 } from "./laurier-door.js";
 import { aluminiumEntrance } from "./aluminium-entrance.js";
 import { lakeDoor } from "./clv-door.js";
@@ -199,6 +200,8 @@ export function installDoors(world) {
         const laurier = isLaurier(d.building);
         if (d.building === "K272") {
           mortysLeaf(leaf, w, side, shopGlass);
+        } else if (d.building === "WSS") {
+          laurierLeaf(leaf, w, side, shopGlass, d.hardware, d.wellness);
         } else if (d.building === "WMD") {
           if (d.single) macdonaldRoom(leaf, w);
           else laurierLeaf(leaf, w, side, shopGlass, d.hardware, !d.internal);
@@ -374,7 +377,8 @@ export function installDoors(world) {
           if (side === 1) mortysHours(group, x);
         } else if (d.building === "WMD" && !d.internal) {
           if (side === 1) macdonaldNotice(group, x);
-        } else if (d.building === "PHIL") philsEntry(group, x);
+        } else if (d.wellness) wellnessDecals(group, x, side);
+        else if (d.building === "PHIL") philsEntry(group, x);
         else if (laurier && side === 1 && bank === count - 1)
           laurierDecal(group, x);
         if (d.building === "WLL") libraryWordmark(group, x);

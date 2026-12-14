@@ -7,6 +7,7 @@ export const diningDoors = [
   dining.door("WDH", 0.076, 17.116, 0, 2.304, main),
   dining.door("WDH", 11.428, -22.401, Math.PI, 2.316, main),
   dining.door("WDH", -19.523, -1.414, Math.PI, 2.313, main),
+  dining.door("WDH", -25.0185, 11.855, 0, 2.241, upper),
   dining.door("WDH", 11.428, -1.414, 0, 2.304, upper, true),
 ].map((door) => ({ ...door, hardware: 0x47342b }));
 

@@ -1,3 +1,4 @@
+import { services } from "../src/student-services.js";
 import { macdonald } from "../src/macdonald-house.js";
 import { theatre } from "../src/theatre-auditorium.js";
 import { mortys } from "../src/mortys-pub.js";
@@ -761,6 +762,32 @@ test("Theatre Auditorium connects the music box office, Midcampus steps, rake an
   }
   assert.match(laurierName(...theatre.point(0.721, 8.039)), /Stage/);
   assert.match(laurierName(...music.point(5.335, -25.43)), /Lobby/);
+});
+
+test("Student Services links the Quad patio, graduate lounge, Wellness Centre and Solarium", () => {
+  const { x, z } = arrival(byId.WSS);
+  const path = (...points) => points.map(([u, v, y]) => [...services.point(u, v), y]);
+  const entry = [[x, z], byId.WSS.walkIn, ...path([2.401, 0.529, 0.158])];
+  const desk = [
+    ...entry,
+    ...path([2.401, -8.502, 2.16], [2.401, -14.827, 4.162], [-5.392, -14.827], [-5.392, -11.462, 4.162]),
+  ];
+  const hall = [...desk, ...path([-14.0185, -11.462, 4.162])];
+  for (const route of [
+    [...entry, ...path([0.094, 0.529], [0.094, 15.204, 0.158])],
+    [...entry, ...path([-1.353, 0.529], [-1.353, -8.213, 0.158])],
+    [...desk, ...path([-5.392, -7.017], [0.194, -7.017], [0.194, 9.29, 4.162])],
+    [...hall, ...path([-22.665, -12.252, 4.162])],
+    [...hall, ...path([-14.0185, -26.423, 4.162]), [...dining.point(-33.124, 9.577), 4.162]],
+    path([-14.0185, -16.531, 0], [-14.0185, -6.652, 0]),
+  ]) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
+  const porch = services.point(-14.0185, -13.7);
+  assert.doesNotMatch(laurierName(...porch), /Solarium/);
+  assert.match(laurierName(...porch, 4.162), /Solarium/);
+  assert.match(laurierName(...services.point(-5.392, -11.462), 4.162), /Wellness Centre/);
 });
 
 test("Macdonald House connects the Quad to laundry, shared lounges and doubles on both floors", () => {
