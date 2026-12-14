@@ -1,4 +1,5 @@
 import { facilitiesFinish } from "./facilities-finish.js";
+import { finishUWPlace } from "./uwp-finish.js";
 import { kingFinish } from "./mkv-finish.js";
 import { villageFinish } from "./village-finish.js";
 import { iconMaterial } from "./icon-material.js";
@@ -359,6 +360,7 @@ export async function loadModels(
         )
           apartmentFinish(o, name);
         if (name === "King • joinery") kingFinish(o.material);
+        if (code === "UWPTowers") finishUWPlace(o, name, textures);
         if (name === "Village bays") villageFinish(o.material);
         if (name === "Davis corrugated trim") {
           o.material.onBeforeCompile = (shader) => {

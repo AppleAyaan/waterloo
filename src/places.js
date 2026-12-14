@@ -1,3 +1,4 @@
+import { towerFrame, towerFloor, towerDoors } from "./uwp-floor.js";
 import { revFrame } from "./village-floor.js";
 import { ec4Frame, ec4Levels } from "./ec4-frame.js";
 import { millar, millarDoors, millarFloor } from "./cmh-floor.js";
@@ -27,6 +28,8 @@ import { columbia } from "./health-levels.js";
 import { biologyDoors } from "./biology-two-floor.js";
 // Coordinates in metres in the rotated campus frame. Fronts face local +Z at angle 0.
 const lazeez = shopFront("LZ");
+const eby = towerDoors.find((d) => d.name === "Eby Hall");
+const beck = towerDoors.find((d) => d.name === "Beck Hall");
 const pac = studentDoors.find((door) => door.name === "PAC");
 const bioNorth = biologyDoors.find((door) => door.name === "118");
 export const places = [
@@ -145,6 +148,8 @@ export const places = [
   ["EV2", "Environment 2", -119.545, 331.357, -Math.PI / 2, "EV2 · Ring Road"],
   ["EV3", "Environment 3", -105.887, 303.364, -Math.PI / 2, "EV3 · Atrium"],
   ["CGR", "Conrad Grebel University College", ...cgr.frame.point(16.665,70.216), cgr.frame.angle+Math.PI/2, "CGR · Campus entrance"],
+  ["EH", eby.name, eby.x, eby.z, eby.angle, eby.name],
+  ["BH", beck.name, beck.x, beck.z, beck.angle, beck.name],
   ["CMH", "Claudette Millar Hall", millarDoors[0].x, millarDoors[0].z, millarDoors[0].angle, "CMH · Main lobby"],
   ["B1", "Biology 1", 71.33, 38.405, Math.PI / 2, "Biology 1"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
@@ -171,6 +176,9 @@ byId.EC2.walkIn = [383.048, -272.829];
 byId.EC2.walkHeight = 3.156;
 byId.EC4.walkIn = ec4Frame.point(38.803, 7.347);
 byId.EC4.walkHeight = ec4Levels[0];
+byId.EH.walkIn = towerFrame.point(0.026, -7.39);
+byId.BH.walkIn = towerFrame.point(64.102, 35.89);
+byId.EH.walkHeight = byId.BH.walkHeight = towerFloor;
 byId.CMH.walkIn = millar.point(-2.11, -28.744);
 byId.CMH.walkHeight = millarFloor;
 byId.ECH.walkIn = echPoint(355, 671);
@@ -421,6 +429,8 @@ export function arrival(place, exit = false) {
       SCH: [23.46, -0.165],
       EC2: [12.84, -0.192],
       EC4: [11.98, -0.16],
+      EH: [8.53, -0.134],
+      BH: [6.24, -0.139],
       MKV: [9.62, -0.153],
       V1: [12.869, -0.126],
       REV: [9.85, -0.127],
