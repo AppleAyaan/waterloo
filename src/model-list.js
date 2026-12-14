@@ -83,6 +83,7 @@ export const models = {
   WaterlooSpur: [1110, 1372],
   Caroline: [1070, 1600],
   CarolineWest: [965, 1642],
+  SeagramLofts: [940, 1540],
   KingStreet: [1220, 1568],
   AllenApproach: [1185, 1915],
   "ION-Willis": [1049, 1611],

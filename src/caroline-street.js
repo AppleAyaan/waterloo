@@ -124,6 +124,7 @@ export function carolineHedges() {
     [-140.96, -80.88, 1.21, 0, 10, 0.89],
   ]) {
     for (let i = 0; i < count; i++) {
+      if (u === -54.15 && i >= 16 && i <= 18) continue;
       const [x, z] = point(u + du * i, v + dv * i);
       poses.push([x, z, i * 1.87, size, null, streetHeight(x, z) - 0.051]);
     }
