@@ -1,4 +1,5 @@
 import { DoubleSide, RepeatWrapping } from "three";
+import { animatedSigns } from "./ion-uptown-signals.js";
 import { canvas, texture } from "./build.js";
 
 let graphics, frit;
@@ -27,7 +28,9 @@ export function finishIon(mesh, name, textures) {
     // The atlas uses the GLB UV origin at the upper-left corner.
     m.map.flipY = false;
     m.color.set(0xffffff);
-    m.roughness = 0.334;
+    m.roughness = 0.61;
+    m.metalness = 0.03;
+    animatedSigns(mesh);
   } else if (name === "Heated glazing" || name === "ION • canopy frit") {
     const roof = name === "ION • canopy frit";
     m.transparent = true;
