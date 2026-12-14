@@ -36,15 +36,18 @@ function lamp(b, x, z, h) {
   b.walls.between(y - 0.17, y + h).add([x, z], [x, z], 0.135, false);
 }
 
-function hydrant(b, x, z) {
+function hydrant(b, x, z, red = false) {
   const y = eastGrade(x, z);
-  b.pole(x, y + 0.358, z, 0.218, 0.768, 0xd99116);
-  b.pole(x, y + 0.126, z, 0.309, 0.088, 0xb27e24);
-  b.pole(x, y + 0.687, z, 0.312, 0.094, 0x2a678a);
-  b.pole(x, y + 0.765, z, 0.268, 0.114, 0x25618c);
-  b.pole(x, y + 0.858, z, 0.081, 0.116, 0x194f74);
-  b.pole(x, y + 0.479, z, 0.165, 0.465, 0x397398, 0, Math.PI / 2);
-  b.pole(x + 0.131, y + 0.479, z, 0.172, 0.221, 0x397398, 0, 0, Math.PI / 2);
+  const body = red ? 0xc43b2d : 0xd99116;
+  const cap = red ? 0xb62f29 : 0x2a678a;
+  const nozzle = red ? 0x9b2821 : 0x397398;
+  b.pole(x, y + 0.358, z, 0.218, 0.768, body);
+  b.pole(x, y + 0.126, z, 0.309, 0.088, red ? 0x9f251f : 0xb27e24);
+  b.pole(x, y + 0.687, z, 0.312, 0.094, cap);
+  b.pole(x, y + 0.765, z, 0.268, 0.114, cap);
+  b.pole(x, y + 0.858, z, 0.081, 0.116, cap);
+  b.pole(x, y + 0.479, z, 0.165, 0.465, nozzle, 0, Math.PI / 2);
+  b.pole(x + 0.131, y + 0.479, z, 0.172, 0.221, nozzle, 0, 0, Math.PI / 2);
 }
 
 // Clear the road corners and group the saplings on the storefront side.
@@ -73,6 +76,11 @@ export const northLesterTrees=[
  [798.112,-184.721,5.059,1,1.212],[798.883,-160.297,4.671,0,1.414],
  [799.712,-151.251,5.61,0,1.198],[799.782,-141.688,4.645,1,-2.181],
  [800.418,-114.806,10.714,1,.162],[801.198,-110.668,9.643,0,1.851],
+ [794.931,-101.584,5.217,1,-.671],[797.909,-67.819,5.738,0,1.857],
+ [797.426,-23.392,8.204,0,-1.33],[797.236,-10.689,7.83,1,.716],
+ [819.082,-59.633,4.857,0,1.328],[819.54,-50.619,4.373,1,-.88],
+ [819.755,-46.274,3.857,0,-.292],[825.858,-15.689,3.471,0,-.56],
+ [823.876,-2.626,4.783,0,1.788],[844.49,-20.157,9.183,1,-1.267],
  [803.063,-55.309,10.12,0,-1.391],[803.478,-42.371,5.76,1,1.888],
  [804.461,6.767,10.816,0,2.196],[805.362,30.396,11.956,0,-.941],
  [807.899,-260.344,4.61,1,-1.25],[808.508,-241.769,4.012,0,.261],
@@ -106,17 +114,70 @@ export function lesterFittings(b, point) {
   ])
     lamp(b, x, z, h);
   for (const z of [-343.143, -251.917, -101.867, -82.185, 53.157]) {
-    hydrant(b, ...point(3, z, -1.281));
+    if (z !== -101.867) hydrant(b, ...point(3, z, -1.281));
     // Paired regulatory panels mark each end of the no-parking zone.
     for (const sign of [-1, 1]) {
       const [x, v] = point(3, z + sign * 2.689, -0.744);
       const y = eastGrade(x, v);
       b.box(x, y + 1.19, v, 0.052, 2.455, 0.055, 0x858c8a);
-      b.box(x + 0.045, y + 2.107, v, 0.027, 0.598, 0.381, 0xdcded5, 0.035);
-      b.box(x + 0.063, y + 2.183, v, 0.018, 0.049, 0.316, 0x9b352f, 0.035);
-      b.box(x + 0.063, y + 1.892, v, 0.018, 0.035, 0.273, 0x31634b, 0.035);
+      // Paint the two stacked curb signs on a single metal face.
+      b.panel(
+        x + 0.04,
+        y + 2.107,
+        v,
+        0.374,
+        0.772,
+        1.536,
+        (g, w, h) => {
+          g.fillStyle = "#e8e6db";
+          g.fillRect(0, 0, w, h);
+          for (const [row, ink] of ["#a12126", "#1d613b"].entries()) {
+            const c = (row + 0.405) * h * 0.5;
+            g.strokeStyle = ink;
+            g.fillStyle = ink;
+            g.lineWidth = w * 0.036;
+            g.strokeRect(
+              w * 0.035,
+              row * h * 0.5 + w * 0.034,
+              w * 0.93,
+              h * 0.5 - w * 0.068,
+            );
+            g.font = "bold " + w * 0.472 + "px Arial";
+            g.textAlign = "center";
+            g.fillText("P", w * 0.5, c + w * 0.161);
+            g.beginPath();
+            g.arc(w * 0.5, c, w * 0.261, 0, Math.PI * 2);
+            g.stroke();
+            g.beginPath();
+            if (!row) {
+              g.moveTo(w * 0.307, c - w * 0.193);
+              g.lineTo(w * 0.693, c + w * 0.193);
+            }
+            const side = row ? -sign : sign;
+            const x0 = w * 0.5,
+              x1 = x0 + w * 0.267 * side,
+              y = c + w * 0.363;
+            g.moveTo(x0 - w * 0.267 * side, y);
+            g.lineTo(x1, y);
+            g.lineTo(x1 - w * 0.087 * side, y - w * 0.069);
+            g.moveTo(x1, y);
+            g.lineTo(x1 - w * 0.087 * side, y + w * 0.069);
+            g.stroke();
+          }
+        },
+        60,
+      );
     }
   }
+  for (const [x, z] of [
+    [795.662, -123.21],
+    [795.438, -102.017],
+  ]) {
+    hydrant(b, x, z, true);
+    const y = eastGrade(x, z);
+    b.walls.between(y - 0.06, y + 0.86).add([x, z], [x, z], 0.16, false);
+  }
+  hydrant(b, 797.715, -13.926);
   // Catch basins sit just inside the lip of the concrete gutter.
   for (const [k, z] of [
     [3, -368.728],

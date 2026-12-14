@@ -46,6 +46,39 @@ export function universityLocation(x, z) {
       if (z < -343) return "333 Lester Street";
       return z < -327 ? "325B Lester Street" : "325A Lester Street";
     }
+    if (u >= 18.52 && x < 842 && z < -277) {
+      if (z < -379) return "342 Lester Street";
+      if (z < -364) return "338 Lester Street";
+      if (z < -348) return "334 Lester Street";
+      if (z < -333) return "330 Lester Street";
+      if (z < -317) return "326 Lester Street";
+      return z < -300 ? "322 Lester Street" : "318 Lester Street";
+    }
+    if (u <= -18.47 && x > 756 && z >= -310 && z < -141) {
+      if (z < -251) return "321 Lester Street";
+      return z < -195 ? "295B Lester Street" : "295A Lester Street";
+    }
+    if (u >= 18.52 && x < 860 && z >= -177.99 && z < -72)
+      return "280 Lester Street";
+    if (u >= 18.52 && z >= -277 && z < -197.28) {
+      if (x < 847) return "308 Lester Street";
+      if (x < 869 && z > -221) return "114 Hickory Street West";
+    }
+    if (z >= -141 && z <= 1) {
+      if (x > 756 && u <= -18.47) {
+        if (z < -123) return "277 Lester Street";
+        if (z < -106) return "275 Lester Street";
+        if (z < -93) return "273 Lester Street";
+        if (z < -62) return "271 Lester Street";
+        if (z < -47) return "267 Lester Street";
+        return z < -30 ? "265 Lester Street" : "261 Lester Street";
+      }
+      if (z >= -72 && u >= 18.52 && x < 855) {
+        if (z < -40) return "268 Lester Street";
+        if (z < -27) return "264 Lester Street";
+        return z < -13 ? "262 Lester Street" : "260 Lester Street";
+      }
+    }
     if (u > -18.47 && u < 18.52) return "Lester Street";
   }
   if (z >= -397.53 && z < 161 && x > 582 && x < 618) {

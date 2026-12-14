@@ -1,4 +1,4 @@
-import { hickoryRooms, lesterSteps } from "./lester-parcels.js";
+import { lesterRooms, lesterSteps } from "./lester-parcels.js";
 import { axes } from "./plan.js";
 import { eastGrade } from "./east-grade.js";
 
@@ -28,8 +28,21 @@ export const lesterLandings = lesterSteps.map(
   }),
 );
 
-export const lesterLobbies = [...entries, ...hickoryRooms].map(
-  ([name, x, z, y, w, u, width, d, length, r, angle = -1.536106]) => {
+export const lesterLobbies = [...entries, ...lesterRooms].map(
+  ([
+    name,
+    x,
+    z,
+    y,
+    w,
+    u,
+    width,
+    d,
+    length,
+    r,
+    angle = -1.536106,
+    steps = 0,
+  ]) => {
     const frame = axes(x, z, angle);
     const door = {
       ...frame.door(name, u, 0, 0, width, y),
@@ -45,7 +58,23 @@ export const lesterLobbies = [...entries, ...hickoryRooms].map(
       [w, -d],
       [w, 0],
     ].map((pair) => frame.point(...pair));
-    return { frame, door, apron, footprint, r, length, w, d, u, y, name };
+    return {
+      frame,
+      door,
+      apron,
+      footprint,
+      r,
+      length,
+      w,
+      d,
+      u,
+      y,
+      name,
+      steps,
+      x,
+      z,
+      reach: Math.hypot(w, Math.max(length, d)),
+    };
   },
 );
 export function lesterInterior(x, z, level = false) {
@@ -65,8 +94,10 @@ export function lesterInterior(x, z, level = false) {
       return toe + (p.y - toe) * Math.min(1, (p.length - v) / p.run);
     }
   }
-  if (x < 811 || x > 838 || z < -305 || z > 103) return;
+  if (x < 783 || x > 839 || z < -305 || z > 103) return;
   for (const room of lesterLobbies) {
+    if (Math.abs(room.z - z) > room.reach || Math.abs(room.x - x) > room.reach)
+      continue;
     const [u, v] = room.frame.local(x, z);
     if (u < 0 || u > room.w || v < -room.d) continue;
     if (v <= 0) return level ? room.y : room.name;
