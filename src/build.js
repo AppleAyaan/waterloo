@@ -504,7 +504,7 @@ export class Build {
     return mesh;
   }
   sign(x, y, z, w, h, rot, label, bg = "#191d21", fg = "#fff") {
-    this.panel(x, y, z, w, h, rot, (g, W, H) => {
+    return this.panel(x, y, z, w, h, rot, (g, W, H) => {
       g.fillStyle = bg;
       g.fillRect(0, 0, W, H);
       g.fillStyle = fg;

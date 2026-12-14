@@ -238,8 +238,8 @@ function directions(b) {
     for (const [side, text] of [
       [-1, north],
       [1, south],
-    ])
-      b.sign(
+    ]) {
+      const panel = b.sign(
         233.117,
         6.818,
         z + 0.048 * side,
@@ -249,6 +249,9 @@ function directions(b) {
         text,
         "#20252b",
       );
+      // Draw the solid wayfinding boards before the tinted gallery glass.
+      panel.material.transparent = false;
+    }
   }
   b.sign(
     248.921,
