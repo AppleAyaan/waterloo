@@ -19,6 +19,10 @@ const caroline = [
   [1058.31846, 1745.69273],
   [1059.48156, 1762.15168, 1063.08187, 1779.24673, 1070.45, 1795.12],
   [1090.65972, 1838.65811],
+  [1109.4295, 1879.09413, 1130.43796, 1926.19789, 1156.868, 1983.7381],
+  [1162.84523, 1996.75098, 1177.93495, 2001.97244, 1191.0211, 1996.1083],
+  [1239.9739, 1974.168],
+  [1253.3247, 1968.18527, 1268.05912, 1973.79872, 1273.9452, 1986.4792],
 ];
 const king = [
   [1029.59912, 1346.12787],
@@ -31,6 +35,8 @@ const king = [
   [1185.5897, 1713.0043],
   [1179.04111, 1737.24086, 1173.9342, 1749.53375, 1186.86, 1777.38],
   [1206.64868, 1820.01107],
+  [1224.24798, 1857.92551, 1239.29559, 1890.89138, 1254.0117, 1924.5117],
+  [1267.96594, 1956.39146, 1272.17324, 1967.86501, 1279.5961, 1983.8562],
 ];
 
 export function streetLine(base, south) {
@@ -110,12 +116,22 @@ export function streetRun(line, south, parkTime, end) {
     [leave, line.uptown, 0],
   ];
   // Northbound reads these points in reverse, slowing into the King curve.
-  if (south) stops.push([leave + 9, line.uptown + 24, 5.35]);
-  else {
+  // The off-map transfer is at the approach to Allen. Both trains have
+  // cleared William by a full draw distance, including the trailing cab.
+  if (south) {
+    stops.push([leave + 12.5, line.uptown + 65.625, 10.5]);
+    stops.push([leave + 38, line.uptown + 333.375, 10.5]);
+    stops.push([end, line.uptown + 403, 4.2]);
+  } else {
     stops.push([leave + 10, line.uptown + 28, 4.7]);
     stops.push([leave + 23, line.uptown + 84, 4.1]);
+    stops.push([leave + 32, line.uptown + 149.25, 10.4]);
+    stops.push([leave + 46, line.uptown + 294.85, 10.4]);
+    stops.push([leave + 52, line.uptown + 350.05, 8]);
+    stops.push([leave + 58, line.uptown + 404.65, 10.2]);
+    stops.push([leave + 70, line.uptown + 527.05, 10.2]);
+    stops.push([end, line.length - halfLength - 0.5, 6.2]);
   }
-  stops.push([end, line.length - halfLength - 0.5, 5]);
   // Interpolate distance with the specified velocities and zero
   // acceleration at each join. The timetable is independent of FPS.
   function distance(phase) {

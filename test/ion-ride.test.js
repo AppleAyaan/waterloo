@@ -509,20 +509,43 @@ test("Long multiplayer pauses count trips past the map edge, independent of the 
 });
 
 test("The closest train controls the model when two same-direction trips are in range", () => {
-  const trips = track.trips.filter((t) => t.direction === -1);
-  const clock = 276 - 326.55;
-  track(0, null, null, clock);
-  const a = trips.find((t) => Math.abs(t.phase - 326.55) < 0.01);
-  const b = trips.find((t) => Math.abs(t.phase - 220.55) < 0.01);
-  for (const side of [0.41, 0.59]) {
-    const eye = a.position.clone().lerp(b.position, side);
-    assert.ok(
-      eye.distanceTo(a.position) < 200 && eye.distanceTo(b.position) < 200,
-    );
-    track(0, eye, null, clock);
-    assert.deepEqual(
-      trips.filter((t) => t.visible),
-      [side < 0.5 ? a : b],
-    );
+  // The last train approaching Uptown and the previous departure get
+  // close enough on both parts of the split to share a 200 m view.
+  for (const [direction, phase] of [
+    [1, 308],
+    [-1, 309.2],
+  ]) {
+    const trips = track.trips.filter((t) => t.direction === direction);
+    const clock = direction > 0 ? phase : northArrival + 2 * headway - phase;
+    track(0, null, null, clock);
+    const a = trips.find((t) => Math.abs(t.phase - phase) < 0.01);
+    const b = trips.find((t) => Math.abs(t.phase - phase + headway) < 0.01);
+    for (const side of [0.46, 0.54]) {
+      const eye = a.position.clone().lerp(b.position, side);
+      assert.ok(
+        eye.distanceTo(a.position) < 200 && eye.distanceTo(b.position) < 200,
+      );
+      track(0, eye, null, clock);
+      assert.deepEqual(
+        trips.filter((t) => t.visible),
+        [side < 0.5 ? a : b],
+      );
+    }
+  }
+});
+
+test("Both trains clear William before transferring at the Allen approach", () => {
+  const [south, north] = timetable(lines);
+  for (const [trip, t, x, z] of [
+    [south, 350 - dt, 1070.45, 1795.12],
+    [north, 350 + dt, 1179, 1746],
+  ]) {
+    trip.sample(t);
+    assert.equal(trip.fade, 1);
+    assert.ok(trip.distance + halfLength <= trip.line.length);
+    for (const joint of trip.solve(trip.distance + halfLength)) {
+      assert.ok(Math.hypot(joint.x - x, joint.z - z) > 200);
+      assert.equal(groundY(joint.x, joint.z), 0.025);
+    }
   }
 });

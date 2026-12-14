@@ -22,9 +22,9 @@ function junction(t) {
   return t < 32 ? closed : side;
 }
 
-// Erb has two train movements each cycle, separated by 53 seconds.
-// The King crossing has only the single northbound turn into the square.
-function erb(t) {
+// A turn across the street requires all traffic to stop. Erb has two
+// train movements each cycle, separated by 53 seconds.
+function reservedTurn(t) {
   if (t < -41 || t >= 41 || (t >= -12 && t < 12)) return closed;
   if (t < -24) return side;
   if (t < -16) return clearSide;
@@ -33,6 +33,7 @@ function erb(t) {
   return t < 37 ? clearMain : amberMain;
 }
 
+// Only a northbound turn interrupts King at the square.
 function crossing(t) {
   if (t < -24) return main;
   if (t < -16) return clearMain;
@@ -41,6 +42,7 @@ function crossing(t) {
 }
 
 function approach(x, z) {
+  if (z > 1900) return x < 1220 ? "carolineAllen" : "kingAllen";
   if (z > 1700) return x < 1120 ? "carolineWilliam" : "kingWilliam";
   if (x < 1110) return "erbCaroline";
   if (z < 1410) return x < 1240 ? "erbBauer" : "erbKing";
@@ -56,13 +58,15 @@ export function streetSignals(clock, trips) {
   last = tick;
   // Centres are measured from UW along the two simulated runs, modulo
   // one headway. Through King, the green follows the northbound train.
-  aspects.erbCaroline = erb(gateTime(clock - 15));
+  aspects.erbCaroline = reservedTurn(gateTime(clock - 15));
   aspects.erbBauer = junction(gateTime(clock - 29));
   aspects.erbKing = junction(gateTime(clock - 7));
   aspects.kingSpur = crossing(gateTime(clock + 12));
   aspects.kingWillis = junction(gateTime(clock + 29));
-  aspects.kingWilliam = junction(gateTime(clock - 44));
-  aspects.carolineWilliam = junction(gateTime(clock - 25));
+  aspects.kingWilliam = junction(gateTime(clock + 48));
+  aspects.carolineWilliam = junction(gateTime(clock - 9));
+  aspects.carolineAllen = reservedTurn(gateTime(clock - 32));
+  aspects.kingAllen = junction(gateTime(clock - 34));
   signs.square = signs.willis = -1;
   for (const trip of trips) {
     const stop = trip.terminal;

@@ -1,7 +1,7 @@
 import land from "./ion-uptown-land.json" with { type: "json" };
 import { tileSize } from "./city-plan.js";
 
-// The first three outlines are the full street plates. Subsequent loops
+// The initial outlines are the full street plates. Subsequent loops
 // describe the raised walks, islands and gutters. Plan coordinates are
 // 50 mm units from [950,1280], simplified at curb scale.
 const rings = land.rings.map((row) => {
@@ -38,7 +38,7 @@ function inside(list, x, z) {
 }
 
 export function streetHeight(x, z) {
-  if (x < 954 || x > 1307 || z < 1283 || z > 1841) return;
+  if (x < 954 || x > 1307 || z < 1283 || z > 2040) return;
   if (inside(walks, x, z)) return 0.16;
   if (inside(streets, x, z)) return 0.025;
 }
@@ -72,12 +72,12 @@ function crossings(x, z, dx, dz) {
 }
 
 export function uptownTile(key, data) {
-  if (!/^[23]_[34]$/.test(key)) return data;
+  if (!/^[23]_[345]$/.test(key)) return data;
   const [X, Z] = key.split("_").map((i) => Number(i) * tileSize);
   const roads = [];
   for (const row of data.r) {
     // The former single map ribbon straddles the park join. Keep the
-    // freight spur to the east and the rails beyond the William crossings.
+    // freight spur to the east and the rails beyond the Allen crossings.
     if (row[0] === 9 && key === "2_3") continue;
     let part = [row[0]];
     const end = () => {
