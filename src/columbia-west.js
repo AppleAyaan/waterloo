@@ -19,7 +19,8 @@ export function columbiaWalks(type, line, i) {
   if (type === "platform") return x === 555.88 || x === 581.79;
   if (type === "path") return x === 579.48 && i <= 4;
   if (type === "service") {
-    if (x === 492 && z === -449.13) return i === 1;
+    if (x === 492 && z === -449.13) return true;
+    if (x === 519.01 && z === -476.04) return true;
     if (x === 715.94 || x === 682.17) return i === 1;
     if (x === 610.08 && z === -413.77) return i === 1 || i === 8;
     if (x === 656.21 && z === -427.12) return i === 1;
@@ -425,7 +426,6 @@ function access(p) {
   ]);
   for (const [x, z, w] of [
     [672.17, -458.39, 1.83],
-    [699.59, -457.63, 4.24],
     [751.2, -456.36, 1.55],
     [770.81, -455.93, 1.52],
     [814.21, -455.13, 1.59],

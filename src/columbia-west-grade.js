@@ -78,7 +78,9 @@ function section([z, ...y], i) {
     );
   if (z >= -434.921) heights.splice(0, 3, ...petro[i - 10]);
   const edge = westX.map((x, k) => [x, y[k]]);
-  if (z <= -465) edge[1] = [466, 3.1];
+  // Hold the level of the service centre side drive to the sidewalk.
+  // Leaving its first sample at x492 made the road taper through the entry.
+  if (z <= -434.921) edge[1] = [466, 3.1];
   const old = columbiaTowers.find((r) => r.z === z)?.points;
   const sample = [
     [westX.at(-1), y.at(-1)],
