@@ -688,7 +688,6 @@ export class Player {
     if (!inside && !this.board) this.bounds(radius);
     // Roll over small changes of grade and curbs without a vertical snap.
     if (this.air) {
-      // Track the floor under the feet the way a walker would.
       this.base = inside ? 0 : groundY(this.x, this.z, this.base);
       this.vy -= 18 * dt;
       this.y = Math.max(this.base, this.y + this.vy * dt);
