@@ -1,3 +1,4 @@
+import { wscDoors } from "./laurier-science.js";
 import { king248Doors } from "./king-248.js";
 import { king247Doors } from "./king-247.js";
 import { king232Doors } from "./king-232.js";
@@ -99,6 +100,7 @@ export const openings = [
   ...ksrDoors,
   ...wllDoors,
   ...fnccDoors,
+  ...wscDoors,
   ...king248Doors,
   ...king247Doors,
   ...king232Doors,

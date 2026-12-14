@@ -1,3 +1,5 @@
+import { science } from "./laurier-science.js";
+import { layers as scienceWalls } from "./laurier-science-walls.js";
 import { king248 } from "./king-248.js";
 import { layers as king248Walls } from "./king-248-walls.js";
 import { king247 } from "./king-247.js";
@@ -701,6 +703,7 @@ export function outdoors(data) {
   planWalls(b.walls, ksrWalls, ksr.point);
   planWalls(b.walls, wllWalls, wll.point);
   planWalls(b.walls, fnccWalls, fncc.point);
+  planWalls(b.walls, scienceWalls, science.point);
   planWalls(b.walls, king248Walls, king248.point);
   planWalls(b.walls, king247Walls, king247.point);
   planWalls(b.walls, king232Walls, king232.point);

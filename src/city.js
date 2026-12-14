@@ -478,6 +478,8 @@ function build(key, raw, limit, models) {
       // King Street Residence's former lay-by is now a pedestrian forecourt.
       roads: [[1569.3, 388, (row) => row[0] === 5]],
     });
+  if (key === "3_1")
+    data = trimTile(key, data, { buildings: [[1430.1, 407.3]] });
   if (key === "4_0") {
     data = trimTile(key, data, { buildings: [[1644.5, 344.2], [1695.1, 294.9], [1664.2, 271.2], [1614, 141.7], [1675, 194.3]] });
     // Move only the north edge of the plaza lot to the foot of the modelled

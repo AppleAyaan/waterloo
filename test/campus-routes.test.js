@@ -1,3 +1,4 @@
+import { science } from "../src/laurier-science.js";
 import { king248, king248Approach as branch } from "../src/king-248.js";
 import { king247 } from "../src/king-247.js";
 import { kingUniversity } from "../src/king-university.js";
@@ -477,4 +478,39 @@ test("248 King approaches the lobby from both the steps and the side ramp", () =
   assert.equal(groundY(...branch(-15.347, -4.961)), 0.285);
   assert.equal(groundY(...byId.K248.walkIn), 0.419);
   assert.match(laurierName(...byId.K248.walkIn), /RBC/);
+});
+
+test("Laurier Science links Bricker, the north walk and all three raked theatres", () => {
+  const { x, z } = arrival(byId.WSC);
+  const path = (...points) => points.map(([u, v, y]) => [...science.point(u, v), y]);
+  const south = [[x, z], byId.WSC.walkIn, ...path([25.036, 2.131])];
+  const north = path([25.036, -26.224], [25.036, -4.747], [25.036, 2.131]);
+  const cross = path([13.543, 2.131], [-14.182, 2.131], [-37.92, 2.131]);
+  const arc = (r, angle, y) => {
+    const a = angle * Math.PI / 180;
+    return [31.056 + r * Math.cos(a), 2.131 + r * Math.sin(a), y];
+  };
+  const routes = [
+    [...south, ...north.slice(0, -1).reverse()],
+    [...south, ...cross, ...path(
+      [-37.92, 6.312], [-49.252, 6.312], [-49.252, 11.041],
+      [-44.625, 11.041, 1.113], [-40.824, 11.041, 1.789],
+    )],
+  ];
+  for (const [name, v, angle, side] of [
+    ["N1001", -4.4655, -29.424, -1],
+    ["N1002", 8.485, 48.4295, 1],
+  ]) {
+    const aisle = path(
+      [25.036, v], [30.042, v], arc(6.511, side * 72),
+      arc(6.511, side * 54), arc(6.511, angle, 0.268),
+      arc(12.697, angle, 1.113), arc(17.925, angle, 1.789),
+    );
+    assert.ok(laurierName(...aisle.at(-1)).includes(name));
+    routes.push([...(side === 1 ? south : north), ...aisle]);
+  }
+  for (const route of routes) {
+    for (let i = 0; i < 270; i++) doors.step(null, 1 / 90);
+    walkBothWays(world.walls, route, groundY(...route[0]), doors);
+  }
 });
