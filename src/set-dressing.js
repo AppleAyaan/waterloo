@@ -25,6 +25,7 @@ import { bodyPaint, carFinish } from "./car-model.js";
 import { setBikeModel } from "./bike-model.js";
 import { axlePlane, parkOnSlope } from "./parking-grade.js";
 import { parkCourt } from "./court-parking";
+import { resurrectionPlanting } from "./resurrection-planting.js";
 import { resurrectionBays } from "./resurrection-parking.js";
 import { parkWest } from "./west-parking";
 import { north } from "./plaza-floor";
@@ -535,6 +536,7 @@ export function dress(world, models) {
   driveBrush(world, models[3], placeCopies);
   placeCopies(world, models[3], marketFoliage(), 1.487);
   const hazel = clippedHazel(models[3]);
+  resurrectionPlanting(world, hazel, placeCopies);
   placeCopies(world, hazel, plazaShrubs(), 1.61);
   placeCopies(world, hazel, ec5Planting(), 1.45);
 
