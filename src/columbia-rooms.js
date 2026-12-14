@@ -7,6 +7,8 @@ const shell = "Shell";
 const garage = "Mr. Mechanic";
 const dentist = "Dentistry on Phillip";
 const vision = "Vision Computer Systems";
+const buildingA = "134A Columbia Street West";
+const buildingB = "134B Columbia Street West";
 const auto = "Columbia Auto Service";
 const office = "140 Columbia Street West";
 const portico = "156 Columbia Street West";
@@ -59,6 +61,10 @@ export const columbiaEntries = [
   [cafe, 622.7, -413.166, -east, 4.426, 1.198, 1.53, 3.16],
   [shell, 617.4, -468.022, east, 4.457, 1.292, 1.335, 1.843],
   [garage, 669.703, -423.65, north, 5.091, 1.23, 1.427, 1.655],
+  [buildingB, 749.874, -470.093, east, 6.388, 1.412, 0.956, 2.832],
+  [buildingB, 749.874, -497.343, east, 6.676, 1.412, 0.956, 2.816],
+  [buildingA, 770.617, -470.909, -east, 6.729, 1.412, 0.956, 2.388],
+  [buildingA, 770.617, -498.159, -east, 6.914, 1.412, 0.956, 2.411],
   [auto, 475.567, -469.129, 0, 3.728, 1.424, 0, 0],
   [portico, 531.994, -470.411, 0, 4.484, 1.996, 0, 0],
   [vision, 624.279, -525.128, 0, 4.845, 1.181, 1.522, 3.743],
@@ -78,7 +84,15 @@ export const columbiaEntries = [
 });
 
 export function columbiaInterior(x, z, level = false) {
-  if (x < 471 || x > 711 || z < -531 || z > -408) return;
+  if (x < 471 || x > 776 || z < -531 || z > -408) return;
+  if (x >= 745.231 && x <= 749.874) {
+    if (Math.abs(z + 470.093) <= 1.26) return level ? 6.388 : buildingB;
+    if (Math.abs(z + 497.343) <= 1.26) return level ? 6.676 : buildingB;
+  }
+  if (x >= 770.617 && x <= 775.26) {
+    if (Math.abs(z + 470.909) <= 1.26) return level ? 6.729 : buildingA;
+    if (Math.abs(z + 498.159) <= 1.26) return level ? 6.914 : buildingA;
+  }
   if (x >= 471.561 && x <= 480.927 && z >= -475.893 && z <= -469.129)
     return level ? 3.728 : auto;
   if (x >= 529.665 && x <= 535.956 && z >= -477.688 && z <= -470.411)

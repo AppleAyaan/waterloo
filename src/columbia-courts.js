@@ -1,3 +1,4 @@
+import { homeGrounds, homeTrees, homeHedges } from "./columbia-homes.js";
 import { textures as t } from "./build.js";
 import { planWalls } from "./plan-walk.js";
 import {
@@ -13,6 +14,7 @@ import { parkOnSlope } from "./parking-grade.js";
 import { eastGrade } from "./east-grade.js";
 
 export const columbiaTrees = [
+  ...homeTrees,
   ...officeTrees,
   [630.46, -462.45, 0, 0.304, 2.737],
   [643.12, -462.18, 1, 0.326, 1.628],
@@ -26,6 +28,7 @@ export const columbiaTrees = [
 export function columbiaShrubs() {
   const shrubs = [];
   for (const [x, z, x1, z1, n, scale] of [
+    ...homeHedges,
     ...officeHedges,
     [608.05, -466.71, 609.19, -464.24, 4, 0.86],
     [609.43, -463.94, 614.04, -461.92, 6, 0.91],
@@ -51,7 +54,12 @@ export function columbiaShrubs() {
 // The corresponding footprint stays available to the campus map.
 export function columbiaSite([x, z]) {
   return (
-    z < -390 && (x === 464.44 || x === 621.04 || x === 637.52 || x === 662.6)
+    (z < -390 &&
+      (x === 464.44 || x === 621.04 || x === 637.52 || x === 662.6)) ||
+    (x === 722.45 && z === -384.11) ||
+    (x === 724.18 && z === -314.01) ||
+    (x === 729.62 && z === -305.06) ||
+    (x === 745.94 && z === -274.17)
   );
 }
 
@@ -200,6 +208,7 @@ export function columbiaCourts(b, p) {
   for (const { door, apron, r, length } of columbiaEntries)
     if (length) shopApron(b, apron, -r, r, door.y, length);
   officeGrounds(b, p);
+  homeGrounds(b, p);
   northDrive(p);
   garageLot(p);
   for (const [x, z, w, d] of [

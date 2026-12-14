@@ -106,7 +106,7 @@ export async function loadModels(
       scene.traverse((o) => {
         if (!o.isMesh) return;
         const name = o.material.name;
-        if (code.startsWith("Columbia")) columbiaFinish(o, name);
+        if (code.startsWith("Columbia")) columbiaFinish(o, name, code);
         if (code === "GSC" || code === "CSB" || code === "COM")
           facilitiesFinish(o, name);
         if (code === "Society145" || code.startsWith("ICON-"))
