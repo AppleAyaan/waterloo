@@ -1,4 +1,5 @@
 import land from "./ion-uptown-land.json" with { type: "json" };
+import { trimTile } from "./city-overlap.js";
 import { tileSize } from "./city-plan.js";
 
 // The initial outlines are the full street plates. Subsequent loops
@@ -37,10 +38,35 @@ function inside(list, x, z) {
   return false;
 }
 
+const west = streets.filter((ring) => ring.x0 < 900 && ring.z1 > 1690);
+const theta = (4.3 * Math.PI) / 180;
+const c = Math.cos(theta);
+const s = Math.sin(theta);
+
+// The lots slope up from the rail corridor. These are the same grade
+// breaks used to split the street mesh before applying the survey lift.
+function carolineRise(x, z) {
+  const u = (x - 1048) * c - (z - 1580) * s;
+  const v = (x - 1048) * s + (z - 1580) * c;
+  return Math.max(
+    0,
+    Math.min(
+      -0.0258 * u - 0.27348,
+      0.041 * v + 4.018,
+      -0.0108 * u + 0.045 * v + 3.3183,
+      0.065 * u + 10.725,
+      -0.02868 * u - 0.074 * v + 14.57,
+      1.148,
+      Math.max(0.054 * u + 4.914, -0.061 * v),
+    ),
+  );
+}
+
 export function streetHeight(x, z) {
-  if (x < 954 || x > 1307 || z < 1283 || z > 2040) return;
-  if (inside(walks, x, z)) return 0.16;
-  if (inside(streets, x, z)) return 0.025;
+  if (x < 826 || x > 1307 || z < 1283 || z > 2040) return;
+  const base = inside(west, x, z) ? carolineRise(x, z) : 0;
+  if (inside(walks, x, z)) return base + 0.16;
+  if (base || inside(streets, x, z)) return base + 0.025;
 }
 
 // A map way can cross the entire junction between two vertices. Split it
@@ -73,6 +99,27 @@ function crossings(x, z, dx, dz) {
 
 export function uptownTile(key, data) {
   if (!/^[23]_[345]$/.test(key)) return data;
+  // Former green space, surface lots and the Seagram service yards.
+  if (key === "2_3")
+    data = trimTile(key, data, {
+      areas: [
+        [944.6, 1502.5],
+        [995.3, 1539.7],
+        [995.3, 1560.1],
+        [888, 1513.4],
+        [973, 1574.9],
+        [901.6, 1549.7],
+        [885.1, 1583.2],
+      ],
+    });
+  if (key === "2_4")
+    data = trimTile(key, data, {
+      areas: [
+        [1025.9, 1718.3],
+        [998.7, 1600],
+        [986.1, 1721.6],
+      ],
+    });
   const [X, Z] = key.split("_").map((i) => Number(i) * tileSize);
   const roads = [];
   for (const row of data.r) {

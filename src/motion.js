@@ -951,7 +951,7 @@ export function groundY(x, z, height = 0) {
     const platform = parkHeight(x, z);
     if (platform !== undefined) return platform;
   }
-  if (x > 954 && z > 1283) {
+  if (x > 826 && z > 1283) {
     const level = platformHeight(x, z) ?? streetHeight(x, z);
     if (level !== undefined) return level;
   }

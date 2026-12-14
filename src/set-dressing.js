@@ -1,3 +1,4 @@
+import { carolineBays, carolineHedges } from "./caroline-street.js";
 import { officeParking } from "./columbia-offices.js";
 import { albertBays } from "./columbia-albert.js";
 import { hubBays } from "./columbia-hub.js";
@@ -546,7 +547,7 @@ export function dress(world, models) {
     uptownBays(), homeBays(), renisonBays(), bankBays(),
     erbBays(), stjBays(), cifBays(), hubBays(),
     oldPostBays(), lakeBays(), societyBays(), albertBays(),
-    williamBays(),
+    williamBays(), carolineBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
@@ -559,7 +560,7 @@ export function dress(world, models) {
   driveBrush(world, models[3], placeCopies);
   placeCopies(world, models[3], marketFoliage(), 1.487);
   const hazel = clippedHazel(models[3]);
-  placeCopies(world, hazel, spurShrubs(), 2.24, "z", 1.43);
+  placeCopies(world, hazel, [...spurShrubs(), ...carolineHedges()], 2.24, "z", 1.43);
   resurrectionPlanting(world, hazel, placeCopies);
   placeCopies(world, hazel, unitedShrubs(), 1.86).userData.range = 86;
   placeCopies(world, hazel, kingShrubs(), 1.78).userData.range = 92;
