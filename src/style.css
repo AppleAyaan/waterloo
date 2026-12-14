@@ -84,6 +84,7 @@ button:focus-visible {
 #run,
 #target,
 #credit,
+#made,
 #toast {
   position: absolute;
 }
@@ -227,12 +228,17 @@ kbd {
   text-shadow: none;
   line-height: 1.3;
 }
-#credit {
+#credit,
+#made {
   left: 24px;
   bottom: 6px;
   font-size: 10px;
   color: #fff;
   text-decoration: none;
+}
+#made {
+  left: auto;
+  right: 24px;
 }
 #toast {
   bottom: 15%;
@@ -401,6 +407,7 @@ footer button {
 #strike,
 #jump,
 #crouch,
+#jet,
 #use {
   display: none;
 }
@@ -512,6 +519,7 @@ body {
   #strike,
   #jump,
   #crouch,
+  #jet,
   #run,
   #use {
     position: absolute;
@@ -558,6 +566,7 @@ body {
   #strike,
   #jump,
   #crouch,
+  #jet,
   #run,
   #use {
     right: calc(var(--right) + var(--inset) + var(--diam) + 12px);
@@ -573,6 +582,9 @@ body {
   #jump {
     bottom: calc(var(--bottom) + 2 * var(--key) + 20px);
   }
+  #jet {
+    bottom: calc(var(--bottom) + 3 * var(--key) + 30px);
+  }
   #strike {
     right: calc(var(--right) + var(--inset) + (var(--diam) - var(--key)) / 2);
     bottom: calc(var(--bottom) + var(--diam) + 10px);
@@ -583,6 +595,7 @@ body {
   #crouch.pressed,
   #strike:active,
   #jump:active,
+  #jet[aria-pressed="true"],
   #use.available,
   #run[aria-pressed="true"],
   #run.pressed {
@@ -609,10 +622,15 @@ body {
     bottom: auto;
     font-size: 12px;
   }
-  #credit {
+  #credit,
+  #made {
     left: var(--left);
     bottom: max(3px, env(safe-area-inset-bottom));
     font-size: 8px;
+  }
+  #made {
+    left: auto;
+    right: var(--right);
   }
   #toast {
     top: 24%;

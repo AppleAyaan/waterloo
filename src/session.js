@@ -94,7 +94,6 @@ export const states = [
 ];
 const round = (x) => Math.round(x * 1000) / 1000;
 // A driver adds the car, the steering and the brake and reverse lamps.
-// On foot the board slot carries the crouch, which older clients ignore.
 export function snapshot(p, zone) {
   const state = [
     zone,
@@ -103,7 +102,14 @@ export function snapshot(p, zone) {
     round(p.angle % (Math.PI * 2)),
     states.indexOf(p.state),
     round(Math.min(p.speed, 14)),
-    round(p.board ? p.ride : (p.crouch ?? 0)),
+    // Off a board this slot carries the jetpack: worn 0.5, thrusting 1.
+    // A crouch adds up to 0.2, below the thresholds older clients read.
+    p.board
+      ? round(p.ride)
+      : round(
+          (p.jet ? (p.thrust ? 1 : 0.5) : 0) +
+            (p.thrust ? 0 : 0.2 * (p.crouch ?? 0)),
+        ),
     round(p.lean),
     p.waving > 0 ? 1 : 0,
     round(p.y ?? 0),
