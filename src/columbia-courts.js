@@ -1,3 +1,4 @@
+import { albertGrounds, albertTrees, albertHedges } from "./columbia-albert.js";
 import { hubGrounds, hubTrees, hubHedges } from "./columbia-hub.js";
 import { homeGrounds, homeTrees, homeHedges } from "./columbia-homes.js";
 import { textures as t } from "./build.js";
@@ -16,6 +17,7 @@ import { eastGrade } from "./east-grade.js";
 
 export const columbiaTrees = [
   ...hubTrees,
+  ...albertTrees,
   ...homeTrees,
   ...officeTrees,
   [630.46, -462.45, 0, 0.304, 2.737],
@@ -31,6 +33,7 @@ export function columbiaShrubs() {
   const shrubs = [];
   for (const [x, z, x1, z1, n, scale] of [
     ...hubHedges,
+    ...albertHedges,
     ...homeHedges,
     ...officeHedges,
     [608.05, -466.71, 609.19, -464.24, 4, 0.86],
@@ -213,6 +216,7 @@ export function columbiaCourts(b, p) {
   officeGrounds(b, p);
   homeGrounds(b, p);
   hubGrounds(b, p);
+  albertGrounds(b, p);
   northDrive(p);
   garageLot(p);
   for (const [x, z, w, d] of [

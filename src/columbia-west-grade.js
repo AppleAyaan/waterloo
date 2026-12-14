@@ -1,8 +1,10 @@
+import { joinAlbert } from "./columbia-albert-grade.js";
 import { towerGround, columbiaTowers } from "./phillip-courts.js";
 import { northLotRows } from "./columbia-north-grade.js";
 import {
   columbiaEnd,
   columbiaNorth as north,
+  albertEast,
   phillipTie,
 } from "./columbia-ties.js";
 
@@ -65,7 +67,9 @@ const petro = [
   [3.89,3.99,4.41], [3.86,4.05,4.59], [3.88,4.11,4.66],
   [3.87,4.09,4.73], [4.01,4.23,4.94], [4.07,4.26,4.92],
 ];
-const cap = towerGround.find((row) => row.z === columbiaEnd).points;
+const cap = towerGround
+  .find((row) => row.z === columbiaEnd)
+  .points.filter(([x], i) => i && x < 832);
 function section([z, ...y], i) {
   const heights = across[i].slice(1);
   // The two fuel courts drain independently of the higher garage.
@@ -86,7 +90,7 @@ function section([z, ...y], i) {
     [westX.at(-1), y.at(-1)],
     ...acrossX.map((x, k) => [x, heights[k]]),
   ];
-  const points = cap.slice(1, -3).map(([u], k) => {
+  const points = cap.map(([u], k) => {
     const x = old?.[k + 1][0] ?? u;
     if (z === -430 && k === 0) return [x, 3.945];
     if (z >= -434.921 && x > 640 && x < 643) return [x, heights[1] + 0.015];
@@ -108,7 +112,7 @@ export const columbiaWestGround = [
     z: columbiaEnd,
     points: [
       ...phillipTie,
-      ...cap.slice(1, -3),
+      ...cap,
       [822, 7.016875],
       [832, 6.92],
       [842, 6.92 + (10 * (8.06 - 6.92)) / 35],
@@ -116,10 +120,10 @@ export const columbiaWestGround = [
       [east, 0],
     ],
   },
-];
+].map(joinAlbert);
 
 export function columbiaWestGrade(x, z) {
-  if (x < columbiaStart || x > east || z < north || z > columbiaEnd) return;
+  if (x < columbiaStart || x > albertEast || z < north || z > columbiaEnd) return;
   let l = 0,
     r = columbiaWestGround.length - 1;
   while (l + 1 < r) {

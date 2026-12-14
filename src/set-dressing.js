@@ -1,3 +1,4 @@
+import { albertBays } from "./columbia-albert.js";
 import { hubBays } from "./columbia-hub.js";
 import { homeBays } from "./columbia-homes.js";
 import { columbiaBays, columbiaShrubs } from "./columbia-courts.js";
@@ -525,7 +526,7 @@ export function dress(world, models) {
   );
   for (const lot of [
     seagramBays(), fieldHouseBays(), campusLotBays(), lesterCars(), cornerCars(), foodCourtBays(), plazaBays(),
-    courtBays(), columbiaBays(), homeBays(), hubBays(),
+    courtBays(), columbiaBays(), homeBays(), hubBays(), albertBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
