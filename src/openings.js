@@ -1,4 +1,5 @@
 import { cifDoors } from "./cif-floor.js";
+import { optDoors } from "./opt-floor.js";
 import { museumDoors } from "./brh-floor.js";
 import { ec2Doors } from "./ec2-floor.js";
 import { ec4Doors } from "./ec4-frame.js";
@@ -130,6 +131,7 @@ export const openings = [
   ...scienceDoors,
   ...qDoors,
   ...cifDoors,
+  ...optDoors,
   ...museumDoors,
 ].map((d) => ({
   ...d,

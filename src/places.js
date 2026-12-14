@@ -1,4 +1,5 @@
 import { entrance as cifEntrance } from "./cif-floor.js";
+import { optEntrance } from "./opt-floor.js";
 import { museumDoors } from "./brh-floor.js";
 import { farmhouse } from "./brh-site.js";
 import { ec4Frame, ec4Levels } from "./ec4-frame.js";
@@ -126,6 +127,7 @@ export const places = [
   ["AL", "Arts Lecture Hall", 51.937, 273.187, Math.PI, "AL · Main doors"],
   ["HH", "Hagey Hall", 13.56, 429.529, 0, "HH · Humanities Theatre"],
   ["CIF", "Columbia Icefield", ...cifEntrance, "CIF · Main concourse"],
+  ["OPT", "School of Optometry & Vision Science", ...optEntrance, "WEI · Reception"],
   ["BRH", "Brubacher House Museum", museumDoors[0].x, museumDoors[0].z, museumDoors[0].angle, "Brubacher House · Kitchen"],
   ["EC5", "East Campus 5", 451.8819, -310.5088, -0.8422, "EC5 · Terminal entrance"],
   [
@@ -162,6 +164,8 @@ export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
 byId.CIF.walkIn = [-89.45, -599.055];
 byId.CIF.walkHeight = 4.8;
+byId.OPT.walkIn = [optEntrance[0], optEntrance[1] - 1.83];
+byId.OPT.walkHeight = 0.26;
 byId.BRH.walkIn = farmhouse.point(-1.713, -3.517);
 byId.BRH.walkHeight = museumDoors[0].y;
 byId.E3.walkIn = [299.995, 39.841];
@@ -389,6 +393,7 @@ export function arrival(place, exit = false) {
       C2: [5.647, 0.14, Math.PI],
       FED: [21.089, -0.129],
       CIF: [11.233, -0.088],
+      OPT: [12.336, -0.118],
       BRH: [10.713, -0.15, museumDoors[0].angle + 0.123],
       AHS: [19.1, -0.192],
       BMH: [20.2, -0.121],

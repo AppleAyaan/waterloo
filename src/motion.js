@@ -1,4 +1,5 @@
 import { cifLevel } from "./cif-floor.js";
+import { optLevel } from "./opt-floor.js";
 import { brhLevel } from "./brh-floor.js";
 import { ec2Level } from "./ec2-floor.js";
 import { ec4Level } from "./ec4-floor.js";
@@ -802,6 +803,10 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  if (z <= -472 && x >= 32) {
+    const school = optLevel(x, z, height);
+    if (school !== undefined) return school;
+  }
   if (z <= -474 && x <= -6) {
     const field = cifLevel(x, z);
     if (field !== undefined) return field;

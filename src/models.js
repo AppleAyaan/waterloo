@@ -1,4 +1,5 @@
 import { finishCif } from "./cif-finish.js";
+import { finishOpt } from "./opt-finish.js";
 import { finishBrh } from "./brh-finish.js";
 import { facilitiesFinish } from "./facilities-finish.js";
 import { iconMaterial } from "./icon-material.js";
@@ -875,6 +876,7 @@ export async function loadModels(
         if (southRoad) finishSouthRing(o, name, textures);
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
         if (name.startsWith("CIF • ")) finishCif(o, name, textures);
+        if (name.startsWith("OPT • ")) finishOpt(o, name, textures);
         if (name.startsWith("BRH • ")) finishBrh(o, name, textures);
         if (
           code === "Plaza" ||
@@ -895,6 +897,7 @@ export async function loadModels(
           "Woodbridge insulating glass",
           "Davis bridge laminate",
           "Clear interior glazing",
+          "OPT • frit",
           "Blue stair laminate",
           "Atrium laminate",
           "Viridian insulating units",

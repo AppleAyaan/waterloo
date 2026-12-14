@@ -48,7 +48,7 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: mathEntrance(pivot, d), d, opening: 0 });
       continue;
     }
-    if (d.building === "CIF") {
+    if (d.building === "CIF" || d.building === "OPT") {
       frames.push({ pivot, leaves: icefieldDoors(pivot, d), d, opening: 0 });
       continue;
     }
