@@ -18,6 +18,7 @@ import { accountSaver, loadAccount, signInUrl } from "./account.js";
 import { moveLength } from "./pose.js";
 import { startScreen } from "./start.js";
 import { chatBox } from "./chat.js";
+import { hitches } from "./telemetry.js";
 import { censor } from "./moderation.js";
 import { inDetailRange, mobileGraphics, surfaceScale } from "./render-budget.js";
 import { inVestibule } from "./west-plaza-floor.js";
@@ -197,6 +198,7 @@ let touchRun = false,
   muted = true,
   timer,
   talk,
+  hitch,
   lastStep = 0;
 function notify(msg) {
   msg = msg.replaceAll(" · ", " ");
@@ -1515,8 +1517,10 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) * 0.001);
   last = now;
+  if (panel.open || document.hidden || choosing) hitch?.pause();
   if (panel.open || document.hidden) return;
   if (choosing) return choosing(dt);
+  const gap = hitch.begin(now);
   // A full-resolution selection can finish loading after Play.
   avatar.detail(0, p.appearance);
   if (look.x || look.y) {
@@ -1539,6 +1543,7 @@ function frame(now) {
   if (!interior) world.track(dt, p, tone, network.clock());
   if (!interior) traffic(dt, p, network.clock(), network.peers);
   if (!interior) world.city.update(p.x, p.z);
+  hitch.lap("world");
   while (acc >= fixed) {
     if (!interior) {
       doors.step(p, fixed, network.peers);
@@ -1570,6 +1575,7 @@ function frame(now) {
     }
     acc -= fixed;
   }
+  hitch.lap("step");
   if (p.ion) world.track.sync(p);
   if (!p.down) respawning = false;
   else if (!respawning && p.down <= moveLength.get_up) {
@@ -1591,12 +1597,15 @@ function frame(now) {
   }
   proximity();
   wash(p, interior, dt);
+  hitch.lap("actions");
   network.tick(dt, now);
+  hitch.lap("players");
   pose(dt);
   if (world.bikes)
     (bikeStands ??= parkedBikes(scene, world.bikes))(p, camera.position);
   coffee.update(dt);
   view(dt, now);
+  hitch.lap("camera");
   if (!interior) {
     creekTime.value = now * 0.001;
     mathHall(p);
@@ -1610,19 +1619,25 @@ function frame(now) {
     walkers(dt, p);
     flock(dt, p);
   }
+  hitch.lap("campus");
   if (now - ui > 100) {
     ui = now;
     hud();
     if (!interior) refreshVisibility();
   }
+  hitch.lap("hud");
   if (!interior) {
     uploads?.begin(p, precompile);
     world.sight(mobileGraphics, focus);
   }
   signs.begin(camera.position);
+  hitch.lap("streaming");
   renderFrame(scene);
+  hitch.lap("render");
   uploads?.finish();
   signs.finish(renderer.initTexture);
+  hitch.lap("uploads");
+  hitch.end(gap);
   if (!import.meta.env.DEV) return;
   measure += dt;
   frames++;
@@ -1709,6 +1724,16 @@ async function init() {
     .setMeshoptDecoder(MeshoptDecoder);
   prepare();
   renderFrame = film(renderer, camera, mobileGraphics);
+  hitch = hitches(renderer, () => ({
+    build: import.meta.url.split("/").pop(),
+    zone: interior?.id || "world",
+    at: [Math.round(p.x), Math.round(p.z), Math.round(p.y ?? 0)],
+    mode: p.car ? "car" : p.board ? "board" : p.ion ? "train" : "foot",
+    players: network?.peers.size ?? 0,
+    shown: [...(network?.peers.values() ?? [])].filter(
+      (o) => o.pose?.root.visible,
+    ).length,
+  }));
   if (renderFrame.prepare)
     precompile = (group) => renderFrame.prepare(group, scene);
   let done = 0;

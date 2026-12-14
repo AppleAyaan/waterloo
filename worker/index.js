@@ -52,6 +52,29 @@ async function account(request, env, ctx) {
   return json(await ctx.exports.Profile.getByName(user.sub).save(input));
 }
 
+async function telemetry(request) {
+  if (request.method !== "POST") return new Response(null, { status: 405 });
+  const text = await request.text();
+  if (text.length > 16384) return new Response(null, { status: 413 });
+  let event;
+  try {
+    event = JSON.parse(text);
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+  if (!event || typeof event !== "object" || Array.isArray(event))
+    return new Response(null, { status: 400 });
+  console.log(
+    JSON.stringify({
+      telemetry: event.type,
+      ...event,
+      browser: request.headers.get("User-Agent")?.slice(0, 200),
+      colo: request.cf?.colo,
+    }),
+  );
+  return new Response(null, { status: 204 });
+}
+
 export class Profile extends DurableObject {
   async load() {
     return (await this.ctx.storage.get("profile")) ?? null;
@@ -70,6 +93,7 @@ export default {
     const auth = await handleAuth(request);
     if (auth) return auth;
     if (url.pathname === "/account") return account(request, env, ctx);
+    if (url.pathname === "/telemetry") return telemetry(request);
     if (url.pathname !== "/session")
       return new Response("Not found", { status: 404 });
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket")
