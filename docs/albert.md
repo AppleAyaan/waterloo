@@ -18,3 +18,24 @@ The floor divisions and furnishings are interpretations of visible rooms and sig
 `WPL.blend` contains the building, two public levels and covered parking structure. `Dupont.blend` contains the streets, both car parks, approaches, railings and garden furniture. Keep the original `WPL-details.webp` sheet beside the GLB under `public/art` for the relative Blender material paths. The shelf labels, signs, stone, glazing film, screens and book spines are authored artwork. No source photos, footage, facility drawings or point clouds are included.
 
 The library plan starts at (1112.47, 1193.411) with a 0.12336 radian rotation. The lobby, Albert landing and upper collection are at +0.16, +3.82 and +4.544 metres. The door thresholds are in `src/uptown-plan.js`. `src/uptown-library.js` combines player height with plan containment to distinguish the two levels over the same position. `src/uptown-survey.js` indexes the actual triangulation of the streets, terraces and ramps. After changing a surface, update the corresponding survey data and rebuild the phone distance meshes.
+
+## Knox Presbyterian Church · 50 Erb Street West
+
+The two porches, narthex, sanctuary and parish hall are open to exploration.
+Two aisles lead up five ash treads to the chancel. The upper community room,
+stair lanterns and offices are scenery. The building uses its own east-west
+axes at [1046.52, 1319.678] and the same survey grid as Dupont for the
+sloping north parking lot.
+
+The [architect’s section on page 5](https://presbyterian.ca/wp-content/uploads/COCA-Guidelines-for-Successful-Construction-Projects.pdf#page=5),
+[BSN photographs](https://www.bsnarchitects.com/knox-presbyterian-church-waterloo)
+and [Knox facilities gallery](https://knoxwaterloo.ca/facilities) informed
+the folded edge, west glazing, pale ash finishes and timber screen.
+[Public interior panoramas](https://knoxwaterloo.ca/virtual-tour), the
+[east porch](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=43.465015,-80.5248703&heading=249.15&pitch=8&fov=80&pano=CIHM0ogKEICAgID45LCBmQE)
+and the opening view in [Knox's 10 May 2020 video](https://www.youtube.com/watch?v=drRflx_jp9s)
+helped establish the proportions of the rooms. The municipal footprint,
+aerial, Google Earth obliques and lidar supplied the roof, lots and street
+ties. Interior partitions, seating and door hardware are approximations.
+The movable hall divider is shown open. The signs and window graphics
+are original work.

@@ -26,6 +26,7 @@ export const models = {
   ColumbiaStation: [635, -451],
   ErbLot: [1133, 1386],
   WPL: [1148, 1206],
+  Knox: [1061, 1294],
   Dupont: [1148, 1222],
   TownSquare: [1123, 1475],
   PublicSquare: [1208, 1492],
