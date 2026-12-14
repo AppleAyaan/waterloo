@@ -303,6 +303,7 @@ export function architecture(b, data) {
     if (code === "REN") continue;
     if (name === "Conrad Grebel University College") continue;
     if (villageShell(code, name, p[0])) continue;
+    if (name.startsWith("St. Jerome's ")) continue;
     // The two construction footprints include the former bridge envelope.
     if (p[0][0] === 399.47 || p[0][0] === 458.44) continue;
     if (columbiaSite(p[0])) continue;

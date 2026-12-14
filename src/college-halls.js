@@ -1,3 +1,6 @@
+import { stjTrees } from "./stj-site.js";
+import { plan as jerome } from "./stj-plan.js";
+import { layers as jeromeWalls } from "./stj-walls.js";
 import { axes, onPlan } from "./plan.js";
 import { flight, stairEdges } from "./levels.js";
 import { planWalls } from "./plan-walk.js";
@@ -105,7 +108,14 @@ export const ren = hall(
   0xc3c6c1,
 );
 for (const d of ren.doors) d.clear = d.width - 0.156;
-const sites = [cgr, resurrection, ren];
+export const stj = hall(
+  "STJ",
+  jerome,
+  jeromeWalls,
+  [-313, -4, -130, 201],
+  0x484548,
+);
+const sites = [cgr, resurrection, ren, stj];
 export const collegeDoors = sites.flatMap((h) => h.doors);
 export function collegeHalls(b, data) {
   data.trees.push(...renisonTrees);
@@ -134,6 +144,7 @@ export function collegeHalls(b, data) {
     [-15.719, 135.966, 1, 0.29, 4.787],
   ])
     data.trees.push([...cgr.frame.point(u, v), kind, size, angle]);
+  stjTrees(data, stj.frame);
   for (const hall of sites) hall.build(b);
 }
 export function collegeLevel(x, z, h = 0, label = false) {

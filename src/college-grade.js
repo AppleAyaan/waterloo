@@ -2,9 +2,13 @@ import * as campus from "./college-survey.js";
 import { joinWestmount } from "./westmount-grade.js";
 import { renisonGrade } from "./ren-grade.js";
 import { resurrectionRows, resurrectionX } from "./resurrection-survey.js";
+import { stjGrade } from "./stj-grade.js";
 
-export const { collegeX, collegeRows, collegeCut, collegeBands } =
-  joinWestmount(campus);
+const survey = joinWestmount(campus);
+export const { collegeX, collegeCut, collegeBands } = survey;
+export const collegeRows = survey.collegeRows.map(([z, ...row]) => [
+  z, ...row.map((y, i) => stjGrade(collegeX[i], z, y)),
+]);
 renisonGrade(collegeX, collegeRows);
 
 // The grid ends in short steps around Laurel Creek, leaving the existing

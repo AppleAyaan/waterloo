@@ -3,6 +3,7 @@ import { homeBays } from "./columbia-homes.js";
 import { columbiaBays, columbiaShrubs } from "./columbia-courts.js";
 import { kingBays as stationBays, spurShrubs } from "./ion-uptown-street.js";
 import { renisonBays, renisonShrubs } from "./ren-grounds.js";
+import { stjBays, stjCycles, stjShrubs } from "./stj-bays.js";
 import { ec5Planting } from "./ec5-court.js";
 import { foodCourtBays } from "./campus-court-lot";
 import { plazaBays, plazaShrubs } from "./plaza-lot.js";
@@ -376,6 +377,7 @@ export function dress(world, models) {
   ].map(([x,z,a,w])=>[x,z,a,w,null,physicsGrade(x,z)-.114]),2.712,"x",.75);
   garden.userData.range=92;
   bikes.push(...kingBikes());
+  bikes.push(...stjCycles());
   const racks = new Map();
   for (const pose of bikes) {
     const key = Math.round(pose[0] / 85) + "," + Math.round(pose[1] / 85);
@@ -536,7 +538,7 @@ export function dress(world, models) {
     courtBays(), columbiaBays(), kingBays(),
     resurrectionBays(), officeParking(), hickoryCars(), stationBays(),
     uptownBays(), homeBays(), renisonBays(), bankBays(),
-    erbBays(),
+    erbBays(), stjBays(),
   ]) {
     lot.forEach((p, i) =>
       vehicles(world, models[1 + i], p, 4.62 + i * 0.14),
@@ -552,6 +554,7 @@ export function dress(world, models) {
   resurrectionPlanting(world, hazel, placeCopies);
   placeCopies(world, hazel, kingShrubs(), 1.78).userData.range = 92;
   placeCopies(world, hazel, [...plazaShrubs(), ...columbiaShrubs()], 1.61);
+  placeCopies(world, hazel, stjShrubs(), 1.417);
   placeCopies(world, hazel, ec5Planting(), 1.45);
   towerShrubs(world, hazel, placeCopies);
 

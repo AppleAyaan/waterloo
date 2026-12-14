@@ -3,7 +3,7 @@ import { revFrame } from "./village-floor.js";
 import { square, willis } from "./ion-uptown.js";
 import { ec4Frame, ec4Levels } from "./ec4-frame.js";
 import { millar, millarDoors, millarFloor } from "./cmh-floor.js";
-import { cgr, resurrection, ren } from "./college-halls.js";
+import { cgr, resurrection, ren, stj } from "./college-halls.js";
 import { serviceNames } from "./campus-services-plan.js";
 import { echPoint, echFrame } from "./ech-frame.js";
 import { ec1Point, ec1Frame } from "./ec1-frame.js";
@@ -155,6 +155,9 @@ export const places = [
   ["EV3", "Environment 3", -105.887, 303.364, -Math.PI / 2, "EV3 · Atrium"],
   ["Resurrection", "Resurrection College", resurrection.doors[0].x, resurrection.doors[0].z, resurrection.doors[0].angle, "Resurrection · Lobby"],
   ["REN", "Renison University College", ...ren.frame.point(47.543,23.235), ren.frame.angle+Math.PI/2, "REN · Atrium"],
+  ["STJ", "St. Jerome's University", ...stj.frame.point(0.901, 7.487), stj.frame.angle - Math.PI / 2, "STJ · Sweeney Hall"],
+  ["SJ1", "St. Jerome's Classrooms & Library", ...stj.frame.point(82.617, 76.116), stj.frame.angle + Math.PI / 2, "STJ · The Funcken"],
+  ["SJ2", "St. Jerome's Academic Centre", ...stj.frame.point(68.999, -34.857), stj.frame.angle + Math.PI, "STJ · SJ2 atrium"],
   ["CGR", "Conrad Grebel University College", ...cgr.frame.point(16.665,70.216), cgr.frame.angle+Math.PI/2, "CGR · Campus entrance"],
   ["EH", eby.name, eby.x, eby.z, eby.angle, eby.name],
   ["BH", beck.name, beck.x, beck.z, beck.angle, beck.name],
@@ -208,6 +211,12 @@ byId.Resurrection.walkIn = [-571.845, 110.203];
 byId.Resurrection.walkHeight = 3.38;
 byId.REN.walkIn = ren.frame.point(44.6,23.235);
 byId.REN.walkHeight = 1.645;
+byId.STJ.walkIn = stj.frame.point(4.101, 7.487);
+byId.STJ.walkHeight = -1.074;
+byId.SJ1.walkIn = stj.frame.point(79.411, 76.116);
+byId.SJ1.walkHeight = -3.278;
+byId.SJ2.walkIn = stj.frame.point(68.999, -31.88);
+byId.SJ2.walkHeight = -2.031;
 byId.CGR.walkIn = cgr.frame.point(13.415,70.216);
 byId.CGR.walkHeight = -3.022;
 byId.NRB.walkIn = nrbFrame.point(50.541, 8.39);
@@ -472,6 +481,9 @@ export function arrival(place, exit = false) {
       EC1: [6.52, -0.126],
       Resurrection: [7.8, -0.13],
       REN: [6.8, -0.144],
+      STJ: [8.3, -0.13],
+      SJ1: [6.793, -0.149],
+      SJ2: [14.32, -0.19],
       CGR: [9.9, -0.16],
       NRB: [8.733, -0.169],
       GH: [5.104, -0.115],

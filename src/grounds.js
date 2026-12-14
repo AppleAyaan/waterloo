@@ -3,6 +3,7 @@ import { westmountFixtures } from "./westmount-fixtures.js";
 import { westmountPaint, westmountRoads } from "./westmount.js";
 import { resurrectionTrees } from "./resurrection-survey.js";
 import { renisonLot, renisonPath } from "./ren-grounds.js";
+import { stjLot, stjPath } from "./stj-site.js";
 import { collegeCut, collegeGrade, collegeGround } from "./college-grade.js";
 import { servicePath } from "./campus-services-plan.js";
 import { outsideVillage, villageCut, villageGrade, villageGround } from "./village-grade.js";
@@ -164,6 +165,7 @@ function road(ribbons, p, t) {
       (p[0][0] === 528.56 && p[0][1] === -383.81))) p = p.slice(1);
   if (p[0][0] > 755) p = lesterPath(t, p);
   if (p.length < 2) return;
+  if (stjPath(t, p)) return;
   if (ercWalk(t, p) || servicePath(t, p)) return;
   // The southern walks, turning loop and both parking courts along
   // The Lions Gate are part of the graded Resurrection model.
@@ -669,6 +671,7 @@ export function outdoors(data) {
     if (p[0][0] === 521.81 && p[0][1] === -484.65) continue;
     if (renisonLot(p)) continue;
     if (p[0][0] === 359.29 || p[0][0] === 339.45 || p[0][0] === 149.02) continue;
+    if (stjLot(p)) continue;
     if (wcriLots(p) || iconLots(p) || residenceLots(p)) continue;
     if (p[0][0] === -47.58 && p[0][1] === 30.63) {
       drapeOutside(lawn, p, 0.006, tx.road, apronCut);

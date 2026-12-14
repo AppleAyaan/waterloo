@@ -1,6 +1,7 @@
 import { columbiaFinish } from "./columbia-finishes.js";
 import { finishResurrection } from "./resurrection-finish.js";
 import { lesterPanel } from "./lester-panels.js";
+import { stjFinish } from "./stj-finish.js";
 import { facilitiesFinish } from "./facilities-finish.js";
 import { finishUWPlace } from "./uwp-finish.js";
 import { kingFinish } from "./mkv-finish.js";
@@ -120,6 +121,7 @@ export async function loadModels(
         const name = o.material.name;
         if (code.startsWith("Columbia")) columbiaFinish(o, name, code);
         if (code === "Resurrection") finishResurrection(o, name, textures);
+        if (code === "STJ") stjFinish(o, name, textures);
         if (code === "GSC" || code === "CSB" || code === "COM")
           facilitiesFinish(o, name);
         if (code === "Society145" || code.startsWith("ICON-"))

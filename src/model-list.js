@@ -48,6 +48,7 @@ export const models = {
   Resurrection: [-574.7, 119.9],
   REN: [-347, 83],
   CGR: [-301, 393],
+  STJ: [-228, 97],
   FED: [-222, -385],
   AHS: [-33, -328],
   LHI: [-20, -316],
