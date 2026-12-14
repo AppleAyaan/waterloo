@@ -1,4 +1,5 @@
 import { levels, station } from "../src/engineering-axes.js";
+import { kingGrade } from "../src/king-floor.js";
 import { villageGrade } from "../src/village-grade.js";
 import { groundPlan } from "../src/footprints.js";
 import { cityExtent } from "../src/city-extent.js";
@@ -252,6 +253,10 @@ test("all doors, spawns and exits are in the walkable region", () => {
       player.place(x, z, 0);
       player.bounds();
       assert.ok(Math.hypot(player.x - x, player.z - z) < 1e-6, place.id);
+      if (place.id === "KPK") {
+        assert.ok(Number.isFinite(kingGrade(x, z)), place.id);
+        continue;
+      }
       if (place.id === "REV" || place.id === "V1") {
         assert.ok(Number.isFinite(villageGrade(x, z)), place.id);
         continue;

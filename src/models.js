@@ -14,6 +14,7 @@ import { gatheringFinish } from "./gathering-finish";
 import { workshopVinyl } from "./workshop-vinyl";
 import { finishMath } from "./mc-envelope.js";
 import { finishE2 } from "./e2-finish.js";
+import { finishKing } from "./king-finish.js";
 import { finishPark } from "./park-finish.js";
 import { finishSouthRing } from "./south-finish.js";
 import { finishTatham } from "./tatham.js";
@@ -868,6 +869,7 @@ export async function loadModels(
         const southRoad = code === "SouthRing" || code === "LotH" ||
           code === "PhillipJunction" || code === "LesterJunction";
         if (southRoad) finishSouthRing(o, name, textures);
+        if (name.startsWith("King • ")) finishKing(o, code, name, textures);
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
         if (
           code === "Plaza" ||

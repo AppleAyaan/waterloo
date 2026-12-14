@@ -41,6 +41,7 @@ import { dweLevel } from "./dwe-floor.js";
 import { dweGrade } from "./dwe-grade.js";
 import { tcLevel } from "./tatham-floor.js";
 import { schLevel } from "./sch-floor.js";
+import { kingGrade } from "./king-floor.js";
 import { parkLevel } from "./park-grade.js";
 import { environmentGrade } from "./environment-grade.js";
 import { southGrade } from "./south-grade.js";
@@ -930,6 +931,8 @@ export function groundY(x, z, height = 0) {
     const platform = parkHeight(x, z);
     if (platform !== undefined) return platform;
   }
+  const king = kingGrade(x, z, height);
+  if (king !== undefined) return king;
   const park = parkLevel(x, z);
   if (park !== undefined) return park;
   if (

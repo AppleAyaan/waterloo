@@ -1,0 +1,82 @@
+import { planWalls } from "./plan-walk.js";
+import { layers as squareWalls } from "./king-square-walls.js";
+import { king, kingDecks } from "./king-floor.js";
+
+export function kingStreet(walls, data) {
+  planWalls(walls, squareWalls);
+  // King maples, then the two trees in the strip at the Regina exit.
+  for (const [u, v, species, scale, base = 0.16] of [
+    [9.76, -73.56, 0, 0.394, 2.07],
+    [9.63, -62.94, 0, 0.375, 2.02],
+    [91.1, -37.26, 0, 0.364],
+    [91.39, -29.48, 0, 0.321],
+  ]) {
+    data.trees.push([
+      ...king.point(u, v),
+      species,
+      scale,
+      (u + v) % 6.28,
+      base,
+    ]);
+  }
+}
+
+// Low hazels around the fountain rockery and beside the Button Factory.
+export function kingShrubs() {
+  // prettier-ignore
+  return [
+    [15.7, -38.3], [16.29, -37.32], [14.68, -36.25], [16.03, -35.31],
+    [13.88, -34.69], [15.5, -33.84], [16.65, -31.1], [15.98, -29.70],
+    [14.34, -29.3], [15.12, -28.71], [16.04, -27.75], [16.36, -26.64],
+    [88.52,-61.7,1.62],[88.73,-59.8,1.98],[89.42,-36.85],[89.17,-34.82],
+    [88.71,-66.67,1.61],[89.92,-59.16,1.65],[90.04,-60.55,1.44],
+  ].map(([u,v,k=1],i)=>[
+    ...king.point(u,v), i * 2.513, k*(1.07+Math.sin(i*1.47)*0.147), null, u < 18 ? 0.324 : 0.16,
+  ]);
+}
+
+export function kingBikes() {
+  // prettier-ignore
+  return [
+    [18.71,-48.01,0x2c3342], [18.83,-47.23,0x464341],
+    [18.77,-45.69,0x882514], [18.91,-44.24,0x617070],
+    [91.97,-62.68,0x182726], [92.01,-61.27,0x376992],
+    [8.75,-17.29,0x586454],
+  ].map(([u,v,paint],i)=>[
+    ...king.point(u,v), king.angle + (i%3===1?-1:1) * Math.PI/2, .98, paint, .18,
+  ]);
+}
+
+export function kingBays() {
+  const parking = [[], []];
+  const rows = [
+    [23.23, -49.94],
+    [24.12, -21.17],
+    [54.75, -8.55],
+  ];
+  // Use the stripes in the deck meshes. Keep the internal turning
+  // heads, west lobby, bicycle parking and both Regina lanes clear.
+  // prettier-ignore
+  const bays=[
+    [0,0,4,0,0x45494e],[0,0,9,1,0x293545],[0,0,15,0,0x942f27],
+    [0,1,6,0,0xcecdc8],[0,1,9,1,0x435867],[0,1,11,0,0x32343b],
+    [0,2,4,0,0x8b9391],[0,2,5,1,0xf1ede8],
+    [1,0,5,1,0x283445],[1,0,12,0,0xd5d4ce],[1,1,10,0,0x232424],
+    [1,2,3,0,0x274460],[1,2,7,0,0xc1c7c6],
+    [2,0,10,0,0xd8d1c6],[2,1,14,1,0x2b2f31],[2,2,1,0,0x89282d],
+    [3,0,14,1,0xe9ebe6],[3,1,13,0,0x263741],[3,2,6,0,0x343532],
+    [4,0,6,0,0xe6e7e7],[4,1,6,0,0x672b23],[4,2,4,1,0x45494a],
+    [5,0,8,0,0x423e3c],[5,1,15,1,0xe3e4dc],[5,2,1,0,0x2b3642],
+  ];
+  for (const [level, row, i, body, paint] of bays) {
+    const [u, v] = rows[row];
+    parking[body].push([
+      ...king.point(u + 2.654 * (i + 0.5), v),
+      king.angle + (i % 3 === 1 ? Math.PI : 0),
+      0.982,
+      paint,
+      kingDecks[level] + 0.032,
+    ]);
+  }
+  return parking;
+}
