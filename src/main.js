@@ -1,3 +1,4 @@
+import { serviceLocation } from "./campus-services-plan.js";
 import { echLocation } from "./ech-floor.js";
 import { playClaw } from "./claw-machine.js";
 import { wcriLocation } from "./wcri-floor.js";
@@ -1443,6 +1444,7 @@ function hud() {
     engineeringLocation(p.x, p.z, p.y) ||
     environmentLocation(p.x, p.z, p.y) ||
     planLocation(p) ||
+    serviceLocation(p.x, p.z) ||
     southLocation(p.x,p.z) ||
     parkName(p.x, p.z) ||
     engineeringOutside(p.x, p.z) ||

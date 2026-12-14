@@ -1,3 +1,4 @@
+import { serviceOutlines, serviceNames } from "./campus-services-plan.js";
 import { removeLotBOverlays } from "./lot-b.js";
 import { courtOutline } from "./court-floor.js";
 import { westOutline } from "./west-plaza-floor.js";
@@ -9,6 +10,7 @@ import { physicsOutline } from "./physics-plan.js";
 // Surveyed polygons include the roofs of several links between buildings.
 // Trim their elevated lobes once, so render geometry, map and collision agree.
 export function groundPlan(code, outline) {
+  if (serviceOutlines[code]) return serviceOutlines[code];
   const p = outline;
   if (!code && p[0]?.[0] === 480.83 && p[0][1] === 101.52) return courtOutline;
   // The survey also has a duplicate polygon inside the high dining room.
@@ -93,7 +95,7 @@ export function groundPlan(code, outline) {
 export function campusPlan(geo) {
   removeLotBOverlays(geo);
   geo.buildings = geo.buildings
-    .map(([code, name, l, m, p]) => [code, name, l, m, groundPlan(code, p)])
+    .map(([code, name, l, m, p]) => [code, serviceNames[code] || name, l, m, groundPlan(code, p)])
     .filter((a) => a[4].length > 2);
   // Separate polygon for the detached southern wing below the service road.
   geo.buildings.push([

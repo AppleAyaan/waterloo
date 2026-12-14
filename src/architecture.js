@@ -4,6 +4,8 @@ import { eloraHouse } from "./elora.js";
 import { residenceTrees } from "./residence-planting.js";
 import { society } from "./society.js";
 import { societySite } from "./society-floor.js";
+import { campusServices } from "./campus-services.js";
+import { serviceOutlines } from "./campus-services-plan.js";
 import { wcri } from "./wcri.js";
 import { wcriSite } from "./wcri-floor.js";
 import { icon } from "./icon.js";
@@ -263,6 +265,7 @@ function landmark(b, p) {
   });
 }
 export function architecture(b, data) {
+  campusServices(b);
   wcri(b, data);
   icon(b, data);
   society(b);
@@ -278,7 +281,7 @@ export function architecture(b, data) {
   );
   for (const [code, name, levels, material, footprint] of data.buildings) {
     const p = footprint;
-    if (!p.length || code === "DC-S") continue;
+    if (!p.length || code === "DC-S" || serviceOutlines[code]) continue;
     // The two construction footprints include the former bridge envelope.
     if (p[0][0] === 399.47 || p[0][0] === 458.44) continue;
     if (wcriSite(name, p) || iconSite(name, p) || societySite(name, p)) continue;

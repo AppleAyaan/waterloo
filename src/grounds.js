@@ -1,3 +1,4 @@
+import { servicePath } from "./campus-services-plan.js";
 import { phillipTrees } from "./phillip-fittings.js";
 import { phillipReplaces } from "./phillip-profile.js";
 import { columbiaWest, columbiaWalks } from "./columbia-west.js";
@@ -151,7 +152,7 @@ function bankStrip(b,eastern,residential=false) {
 function road(ribbons, p, t) {
   if (p[0][0] > 755) p = lesterPath(t, p);
   if (p.length < 2) return;
-  if (ercWalk(t, p)) return;
+  if (ercWalk(t, p) || servicePath(t, p)) return;
   const w = width(t),
     asphalt = w >= 5 && t !== "pedestrian";
   const segments = [];

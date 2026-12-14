@@ -1,3 +1,4 @@
+import { serviceNames } from "./campus-services-plan.js";
 import { echPoint, echFrame } from "./ech-frame.js";
 import { nrbFrame } from "./nrb-frame.js";
 import { cornerFront } from "./corner-floor.js";
@@ -27,6 +28,9 @@ export const places = [
   ["DC", "Davis Centre", 237.4, -108.95, Math.PI / 2, "Davis Centre Library"],
   ["MC", "Mathematics & Computer", 63.45, -58.46, 0, "MC third floor"],
   ["C2", "Chemistry 2", 144.617, -86.731, Math.PI, "Chemistry 2"],
+  ["GSC", serviceNames.GSC, 226.72, -196.935, Math.PI / 2],
+  ["CSB", serviceNames.CSB, 180.134, -259.57, 0],
+  ["COM", serviceNames.COM, 264.95, -274.31, Math.PI / 2],
   ["ERC", "Energy Research Centre", 88.2617, -258.8137, 0, "ERC · South entrance"],
   ["M3", "Mathematics 3", 90.715, -198.388, 0, "Bruce White Atrium"],
   ["SLC", "Student Life Centre", -23.67, -106.5, 0, "Student Life Centre"],
@@ -387,6 +391,9 @@ export function arrival(place, exit = false) {
       EV3: [8.947, -0.185],
       SCH: [23.46, -0.165],
       ECH: [5.71, -0.097],
+      GSC: [6.85, -0.098],
+      CSB: [14.72, -0.241, 0.623],
+      COM: [5.17, -0.094],
       ERC: [4.288, -0.196],
       NRB: [8.733, -0.169],
       GH: [5.104, -0.115],
