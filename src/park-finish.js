@@ -1,6 +1,7 @@
 import * as T from "three";
 import { glazing } from "./glazing.js";
 import { canvas, texture } from "./build.js";
+import { perimeterBubblers } from "./perimeter-floor.js";
 import { waterSurface, creekTime } from "./water-surface.js";
 
 // Existing scanned materials use metre repeats. The GLBs contain no
@@ -198,6 +199,10 @@ export function silverFountains(group) {
   pad.spray(506.47, -8.187, 912.63, 0.68, 0.203, 32);
   pad.spray(505.11, -8.303, 901.93, 0.54, 0.24, 26);
   pad.add();
+  const pool = sprays("Perimeter reflecting pool");
+  for (const [x, z, y] of perimeterBubblers)
+    pool.spray(x, y, z, 0.116, 0.097, 11);
+  pool.add();
   const lake = sprays("Silver Lake fountain jets");
   const cx = 889.77,
     cz = 970.1,

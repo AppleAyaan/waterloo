@@ -4,9 +4,14 @@ const { point, local, door, angle } = axes(833, 1133.54, -0.4522);
 const apron = -8.151;
 const floor = apron + 0.016;
 
+export const perimeterBubblers = [88.113, 90.737, 93.361].flatMap((u) =>
+  [-28.504, -31.602, -34.7].map((v) => [...point(u, v), apron + 0.065]),
+);
+
 export const perimeterDoors = [104.21, 99.818].map((u, i) => ({
   ...door("PI", u, -23.625, Math.PI / 2, 2.254, floor, i === 1),
   kind: "slide",
+  vestibule: 0,
 }));
 
 function visitorArea(x, z) {
