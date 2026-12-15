@@ -37,6 +37,7 @@ export const streetStops = [
   ["GR201","Ottawa and Fischer-Hallman",-218.923,6527.766,-201.944,6525.431,"GRT 201 4095 iXpress Ottawa Street South Fischer-Hallman Road Kitchener"],
   ["WCH","Waterloo City Hall",1362,1603,1351.3,1617.9,"Waterloo City Centre Regina Street South William Street"],
   ["SUN","Sun Life",1392.486,2257.801,1375.294,2272.404,"King Street South Union"],
+  ["LVP","Luther Village on the Park",247.65,1023.02,257.30,1022.50,"Atrium Suites Sunshine Centre 139 141 Father David Bauer Drive Waterloo Park"],
   ["WMRC","Waterloo Memorial Recreation Complex",531.95817,1076.05681,524.282873,1076.673067,"101 Father David Bauer Drive Swimplex arena skating Community Pavilion Siskins"],
   ["DELTA","Delta Waterloo",777.05,1319.75,774.871,1320.744,"110 Erb Street West Delta Hotels Marriott Proof Kitchen + Lounge Barrel Yards"],
   ["BY","Barrel Yards",712.273,1138.737,715.819,1143.426,"Cooperage Onyx Staves 16 17 20 23 29 Barrel Yards Boulevard Silver Lake"],

@@ -302,6 +302,8 @@ The [Waterloo Garage photograph](https://www.historicwaterloo.ca/buildings/56kin
 
 ## Waterloo Park
 
+Luther Village on the Park shared views of the [Atrium Suites](https://www.luthervillage.org/about-us), the [Sunshine Centre](https://www.luthervillage.org/accomodations/sunshine-centre) and the grounds in its [campus film](https://www.luthervillage.org/our-campus).
+
 The [Waterloo Memorial Recreation Complex map](https://www.waterloo.ca/media/fg3n3aaw/waterloo-memorial-recreation-complex-map.pdf), [city aerial imagery](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44) and [street tree inventory](https://services.arcgis.com/ZpeBVw5o1kjit7LT/ArcGIS/rest/services/Street_Tree_Inventory/FeatureServer/0) informed the walks and parking along Father David Bauer Drive. [Parkin](https://www.parkin.ca/project/waterloo-memorial-recreation-complex-2/), [RJC](https://www.rjc.ca/project-details/waterloo-memorial-recreation-complex-expansion.html) and [Stadium Journey](https://www.stadiumjourney.com/stadiums/waterloo-memorial-recreation-complex-kitchener-waterloo-siskens) show the arena, the Community Pavilion and the enclosed bridge.
 
 The Barrel Yards skyline follows [Onyx North](https://stoneriseconstruction.com/project/onyx-north/), [Cooperage South](https://stoneriseconstruction.com/project/cooperage-south/), [The Staves](https://stoneriseconstruction.com/project/the-staves/) and [the view across Silver Lake](https://unsplash.com/photos/modern-high-rise-buildings-reflected-in-a-calm-lake-XW5DZBGAXWk). The Staves opened after the 2018 LiDAR survey. Its height is an estimate.
