@@ -18,6 +18,7 @@ import { texture, kingStreetAtlas, textures } from "./build.js";
 import { tileSize, roadWidths, wayID } from "./city-plan.js";
 import { lakeGrade } from "./clv-grade.js";
 import { villagePlanting, villageSheet } from "./clv-city.js";
+import { conestogaLot, conestogaPaving } from "./conestoga-city.js";
 import { cityExtent } from "./city-extent.js";
 import { inUptown } from "./uptown-floor.js";
 import { eastGrade } from "./east-grade.js";
@@ -26,6 +27,8 @@ import { columbiaStart } from "./columbia-west-grade.js";
 import { drape } from "./paving.js";
 import { offsetLine } from "./ring-paving.js";
 import { seagramPlanting } from "./seagram-east.js";
+import { kingHighway } from "./king-highway-mesh.js";
+import { highwayLevel } from "./king-highway.js";
 import { kingGrade } from "./king-floor.js";
 import { streetHeight } from "./ion-uptown-city.js";
 import { parkTile } from "./park-city.js";
@@ -231,7 +234,8 @@ function chart(data, origin, px) {
 // and out of buildings by a coarse occupancy grid of the tile.
 const cell = 3,
   span = Math.ceil(tileSize / cell) + 2;
-function trees(data, origin, seed, limit, widths, verge = []) {
+function trees(data, origin, seed, limit, widths, streets) {
+  const verge = streets?.verge ?? [];
   const busy = new Uint8Array(span * span);
   // Include the lanes and walks from adjacent ways that entered this tile.
   for (let i = 0; i < verge.length; i += 2)
@@ -271,6 +275,14 @@ function trees(data, origin, seed, limit, widths, verge = []) {
   let state = seed || 1;
   const random = () => ((state = Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>> 0) / 4294967296;
   const spots = [];
+  const planted = streets?.mallTrees;
+  if (limit && planted)
+    for (let i = 0; i < planted.length; i += 3)
+      spots.push([
+        origin[0] + planted[i] / 50,
+        origin[1] + planted[i + 1] / 50,
+        planted[i + 2] / 100,
+      ]);
   const plant = (x, z, size, wood = false) => {
     const k = at(x, z);
     if (k < 0 || busy[k] || spots.length >= limit) return;
@@ -279,10 +291,11 @@ function trees(data, origin, seed, limit, widths, verge = []) {
     if (x > 642 && x < 1022 && z > 147 && z < 212) return;
     if (x > 675 && x < 785 && z >= 212 && z < 294) return;
     if (x >= 785 && x < 916 && z >= 212 && z < 278) return;
+    if (highwayLevel(x, z, 8) !== undefined) return;
     if (streetHeight(x, z) !== undefined) return;
     if (inUptown(x, z)) return;
     if (underAird(x, z) || laurierLevel(x, z) !== undefined) return;
-    if (parkArea(x, z) || seagramPlanting(x, z) || villagePlanting(x, z)) return;
+    if (conestogaLot(x, z) || parkArea(x, z) || seagramPlanting(x, z) || villagePlanting(x, z)) return;
     if (villageGrade(x, z) !== undefined) return;
     if (kingGrade(x, z) !== undefined || kingUniversityLevel(x, z) !== undefined) return;
     if (kingFrontageLot(x, z)) return;
@@ -362,13 +375,15 @@ export function buildCityTile(key, raw, limit, models, streets) {
   group.name = "City " + key;
   const areas = mats.areas.map((m) => new Surface(m.userData.scale ?? 2.5));
   for (const [kind, ...flat] of data.a) areas[kind].polygon(unpack(flat, origin), 0.004 + kind * 0.002);
+  const road = new Surface(textures.road.userData.scale),
+    path = new Surface(textures.path.userData.scale),
+    rail = new Surface(textures.ballast.userData.scale);
+  const frontage = [];
+  if (streets?.highway) group.add(kingHighway(road, areas[0], path, mats.paint, frontage));
   areas.forEach((sheet, i) => {
     const m = sheet.mesh(mats.areas[i]);
     if (m) group.add(m);
   });
-  const road = new Surface(textures.road.userData.scale),
-    path = new Surface(textures.path.userData.scale),
-    rail = new Surface(textures.ballast.userData.scale);
   const widths = streetWidths(data.r, streets);
   if (streets) {
     const paint = layStreets(streets, origin, Surface, Surface === Sheet, road, path, mats.paint, tileHeight);
@@ -396,7 +411,6 @@ export function buildCityTile(key, raw, limit, models, streets) {
     } else sheet.ribbon(unpack(flat, origin), half, height);
   }
   const host = { details: [] };
-  const frontage = [];
   const blocks = kingFrontage(key, data, group, frontage, host.details, road);
   for (const [sheet, mat] of [
     [rail, mats.rail],
@@ -409,7 +423,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
   const { mesh, edges } = cityBlocks(key, blocks, origin, tileHeight, mats.building);
   for (const edge of frontage) edges.push(edge);
   if (mesh) group.add(mesh);
-  const grove = trees(data, origin, seed, models ? limit : 0, widths, streets?.verge);
+  const grove = trees(data, origin, seed, models ? limit : 0, widths, streets);
   for (const batch of models ? treeBatches(grove.groups, models) : []) {
     group.add(batch);
     distanceBatches(host, batch, "tree");
@@ -419,7 +433,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
 }
 
 // The grass beyond the campus ground, which ends at 1400 m.
-function outskirts() {
+export function outskirts() {
   const [x0, z0, x1, z1] = cityExtent.map((v, i) => v + (i < 2 ? -900 : 900));
   const shape = new T.Shape([
     new T.Vector2(x0, z0),
@@ -485,7 +499,7 @@ export function city(scene, walls, { mobile = false, trees: models } = {}) {
     try {
       const [data, streets] = await Promise.all([
         fetch(`/city/t/${key}.json?v=${version}`).then((r) => r.json()),
-        streetTile(key),
+        conestogaPaving(key, streetTile(key)),
       ]);
       if (!tile.dropped) waiting.push([tile, data, streets]);
     } catch {

@@ -1,3 +1,4 @@
+import { finishConestoga } from "./conestoga-finish.js";
 import { leafKind, leafKinds } from "./distant-mesh.js";
 import { maskLeaves } from "./leaf-cards.js";
 import { isLaurier } from "./laurier.js";
@@ -5,6 +6,7 @@ import { columbiaFinish } from "./columbia-finishes.js";
 import { finishHouses } from "./house-finish.js";
 import { finishResurrection } from "./resurrection-finish.js";
 import { lesterPanel } from "./lester-panels.js";
+import { northfieldFinish } from "./northfield-finish.js";
 import { grebelFinish } from "./grebel-finish.js";
 import { stjFinish } from "./stj-finish.js";
 import { finishCif } from "./cif-finish.js";
@@ -153,6 +155,7 @@ export async function loadModels(
           phillipFinish(o, name);
         if (code.startsWith("WCRI-"))
           o.material = wcriMaterial(name, o.material, textures);
+        if (code === "HDP") northfieldFinish(o, name, textures);
         if (name === "WCRI legends") o.material = wcriLetters().clone();
         if (name === "Phillip joinery") o.material = phillipJoinery().clone();
         if (name === "Phillip film") o.material = phillipFilm().clone();
@@ -1013,10 +1016,11 @@ export async function loadModels(
           "Mall • entry lettering",
           "Mall • falling water",
         ].includes(name);
-        if (code === "ION-Willis" || code === "ION-Square" || name.startsWith("ION • "))
+        if (code === "ION-Willis" || code === "ION-Square" || code === "ION-Conestoga" || name.startsWith("ION • "))
           finishIon(o, name, textures);
         if (southRoad && (name.startsWith("Gateway • ") || name==="Shelter vision")) o.castShadow=false;
         if ((code === "ION" || code === "ION-Park") && name === "Heated glazing") o.castShadow = false;
+        if (code === "CM") finishConestoga(o, name, textures, texture);
         o.receiveShadow = true;
         fixedBounds(o);
         if (hasDistant) visiblePages(o);
@@ -1024,6 +1028,10 @@ export async function loadModels(
       if (colours) prepareSkyline(scene, colours);
       scene.userData.range = 300;
       scene.userData.center = scene.position;
+      if (code === "CM" && !hasDistant) {
+        const bounds = new T.Box3().setFromObject(scene, true);
+        scene.userData.rangeDistance = (focus) => bounds.distanceToPoint(focus);
+      }
       return scene;
     }),
   );

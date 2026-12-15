@@ -2,7 +2,7 @@ import { scooterGrid } from "./vehicle-grid.js";
 import "./atlas.css";
 import { censor } from "./moderation.js";
 import { parkChart } from "./waterloo-park.js";
-import { parkStops } from "./map-view.js";
+import { parkStops, streetStops } from "./map-view.js";
 import { openAtlas, atlasLabels } from "./large-map.js";
 import { lotB } from "./lot-b.js";
 import { point, length as islandLength } from "./island.js";
@@ -29,6 +29,7 @@ export function maps(
     ...places,
     ...iconTowers,
     ...parkStops,
+    ...streetStops,
     ...[...places, byId.SLCB].flatMap((host) =>
       (outlets[host.id] || []).map((store, counter) => {
         const zone = host.walkIn && counterAction(actions, host, counter);

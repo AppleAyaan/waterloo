@@ -133,6 +133,7 @@ function host(entry, player) {
   root.name = code;
   const [x, z] = models[code];
   root.userData.range = 300;
+  if (code === "CM") root.userData.rangeDistance = distance;
   root.userData.center = new T.Vector3(x, baseOf(code), z);
   let near = false;
   root.userData.detail = (_camera, mobile, hidden = false) => {

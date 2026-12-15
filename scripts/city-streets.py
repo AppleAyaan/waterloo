@@ -20,6 +20,7 @@ from shapely.ops import substring
 import bridgeport_streets
 
 import king_central
+import king_north
 import university_avenue as university
 
 CACHE = Path(".refs/street-data")
@@ -760,6 +761,7 @@ def main():
     layers = surfacing(district)
     result = generate(scene, district, layers)
     king_central.apply(scene, district, result, encode)
+    king_north.apply(district, result, encode)
     OUT.mkdir(parents=True, exist_ok=True)
     for key, value in result.items():
         (OUT / (key + ".json")).write_text(json.dumps(value, separators=(",", ":")) + "\n")

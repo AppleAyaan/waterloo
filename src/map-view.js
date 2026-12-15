@@ -25,14 +25,30 @@ export const parkStops = [
   id, name, x, z, aliases, angle: Math.atan2(x-u, z-v), parkStop: true,
 }));
 
-// A frame has a centre and the width and height to fit, in metres.
-// The overview links the Waterloo Park and campus approaches without
-// forcing the map back to one of two fixed screen positions.
+// prettier-ignore
+export const streetStops = [
+  ["SUN","Sun Life",1392.486,2257.801,1375.294,2272.404,"King Street South Union"],
+  ["KCOL","King and Columbia",1836.264,-486.461,1840.828,-497.605,"King Street North Columbia Street"],
+  ["KWEB","King and Weber",1940.29,-817.503,1927.754,-787.921,"King Street North Weber Street Farm Boy Goodwill"],
+  ["KDL","King Street dealerships",2044.474,-1150.398,2042.332,-1186.717,"King Street North car lots"],
+  ["K85","King and Highway 85",2178.044,-1575.916,2198.047,-1638.838,"King Street North Conestoga Parkway"],
+  ["KWASH","King Street car wash",2269.353,-1889.049,2235.941,-1918.741,"567 King Street North"],
+  ["KNL","King and Northland",2227.437,-3017.617,2276.459,-3045.548,"King Street North Northland Road"],
+  ["KBR","King and Bridge",2055.885,-3730.264,2049.273,-3759.528,"King Street North Bridge Street"],
+].map(([id, name, x, z, u, v, aliases]) => ({
+  id, name, x, z, aliases, angle: Math.atan2(x-u, z-v), streetStop: true,
+}));
+
+// Each frame specifies a centre, width and height in metres.
 export const districts = {
   Campus: [48, -28, 1210, 1170],
   Plaza: [529, 103, 410, 313],
   Park: [572, 867, 1180, 908],
-  Area: [231, 306, 2150, 2140],
+  Laurier: [1430, 261, 690, 620],
+  Uptown: [1240, 1430, 666, 739],
+  Bridgeport: [2020, 1100, 528, 432],
+  Conestoga: [2540, -2040, 736, 768],
+  Area: [1030, -614, 4200, 7120],
 };
 
 export function mapView(width, height) {
