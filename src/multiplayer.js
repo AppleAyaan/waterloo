@@ -1,5 +1,6 @@
 import { Sprite, SpriteMaterial, SRGBColorSpace } from "three";
 import { startGesture, tickGesture, inReach } from "./gestures.js";
+import { homeInvite } from "./housing.js";
 import { dyes } from "./appearance.js";
 import { canvas } from "./build";
 import { human } from "./people";
@@ -83,6 +84,7 @@ export function multiplayer(
     peers = new Map(),
     far = new Map();
   const badge = document.getElementById("party");
+  let visiting, returnRoom, visitHome, leaveHome;
   let room = "",
     socket,
     slot = -1,
@@ -449,11 +451,12 @@ export function multiplayer(
   }
   function select(key) {
     disconnect();
-    shard = 0;
-    room = key || publicRoom(shard);
+    room = key || publicRoom(0);
+    shard = crowd() ? Number(room.slice(7)) : 0;
     retries = 0;
     count = 0;
-    const hash = key ? "#room=" + key : "";
+    let hash = crowd() ? "" : "#room=" + room;
+    if (visiting) hash += "&home=" + visiting.tower + "-" + visiting.suite;
     if (location.hash !== hash)
       history.replaceState(
         null,
@@ -461,6 +464,16 @@ export function multiplayer(
         location.pathname + location.search + hash,
       );
     connect();
+  }
+  function home(destination) {
+    if (destination) {
+      if (!visiting) returnRoom = room;
+      visiting = destination;
+      select(destination.room);
+    } else if (visiting) {
+      visiting = null;
+      select(returnRoom);
+    }
   }
   function tick(dt, now) {
     if (slot < 0) return;
@@ -600,7 +613,9 @@ export function multiplayer(
     } else {
       const hint = document.createElement("p");
       hint.textContent =
-        "Anyone with this link can join your room and see your in-game location.";
+        visiting
+          ? "Anyone with this link can join this suite."
+          : "Anyone with this link can join your room and see your in-game location.";
       const input = document.createElement("input");
       input.readOnly = true;
       input.value = location.href;
@@ -608,7 +623,7 @@ export function multiplayer(
       input.onclick = () => input.select();
       section.append(hint, input);
       button(
-        "Copy invite link",
+        visiting ? "Copy suite invite" : "Copy invite link",
         async () => {
           try {
             await navigator.clipboard.writeText(location.href);
@@ -620,10 +635,11 @@ export function multiplayer(
         },
         true,
       );
-      button("Leave private room", () => {
-        select("");
-        panel.close();
-      });
+      if (!visiting)
+        button("Leave private room", () => {
+          select("");
+          panel.close();
+        });
     }
     refresh();
   }
@@ -638,13 +654,27 @@ export function multiplayer(
       connect();
     }
   }
-  function join(name) {
+  async function followLink() {
+    const hash = location.hash;
+    const destination = homeInvite(hash);
+    if (destination && visitHome) {
+      if (!(await visitHome(destination)) && location.hash === hash) select(room);
+      return;
+    }
+    const key = invite();
+    if (visiting) {
+      returnRoom = key;
+      leaveHome();
+    } else if (!room || (key !== room && (key || !crowd()))) select(key);
+  }
+  function join(name, visit, leave) {
     self = cleanName(name) || self;
-    if (!room) select(invite());
+    visitHome = visit;
+    leaveHome = leave;
+    if (!room) followLink();
   }
   addEventListener("hashchange", () => {
-    const key = invite();
-    if (room && key !== room && (key || !crowd())) select(key);
+    if (self) followLink();
   });
   addEventListener("pagehide", disconnect);
   addEventListener("pageshow", () => {
@@ -652,6 +682,7 @@ export function multiplayer(
   });
   return {
     join,
+    home,
     rename,
     tick,
     peers,

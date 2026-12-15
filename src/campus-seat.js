@@ -113,8 +113,7 @@ export function seatNear(p) {
 
 // Rotate in the aisle first, then lower the hips onto the cushion. Reverse
 // from the current phase on a second press, even partway through sitting.
-export function takeSeat(p) {
-  const target = seatNear(p);
+export function takeSeat(p, target = seatNear(p)) {
   if (!target) return;
   p.seated = {
     kind: "campus",

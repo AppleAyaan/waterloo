@@ -21,7 +21,7 @@ import {
   relayTick,
   states,
 } from "../src/session.js";
-import { settle } from "../src/account.js";
+import { updateAccount } from "../src/account.js";
 import { mendTime } from "../src/fence-lines.js";
 import { getUser, handleAuth } from "./hanzpo-auth.js";
 import { adminPage } from "./admin-page.js";
@@ -55,7 +55,8 @@ async function account(request, env, ctx) {
   } catch {
     return new Response(null, { status: 400 });
   }
-  return json(await ctx.exports.Profile.getByName(user.sub).save(input));
+  const result = await ctx.exports.Profile.getByName(user.sub).save(input);
+  return json(result, result.error ? 409 : 200);
 }
 
 async function telemetry(request) {
@@ -82,14 +83,18 @@ async function telemetry(request) {
 }
 
 export class Profile extends DurableObject {
-  async load() {
-    return (await this.ctx.storage.get("profile")) ?? null;
+  load() {
+    return this.ctx.storage.kv.get("profile") ?? null;
   }
-  async save(input) {
-    const saved = await this.ctx.storage.get("profile");
-    const next = settle(saved, input, Date.now());
-    await this.ctx.storage.put("profile", next);
-    return next;
+  save(input) {
+    const saved = this.load();
+    const { profile, error } = updateAccount(saved, input, Date.now());
+    if (error) return { error, profile: saved };
+    if (profile !== saved) {
+      profile.at = Date.now();
+      this.ctx.storage.kv.put("profile", profile);
+    }
+    return profile;
   }
 }
 
