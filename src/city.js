@@ -71,6 +71,7 @@ import { parkTile } from "./park-city.js";
 import { parkArea, parkGrade } from "./park-grade.js";
 import { treeBatches } from "./grounds.js";
 import { distanceBatches } from "./detail.js";
+import { groundY } from "./motion.js";
 
 function tileHeight(x, z) {
   if (x <= -1000 && z <= -400) return lakeGrade(x, z) ?? 0;
@@ -431,7 +432,7 @@ function trees(data, origin, seed, limit, widths, streets) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(
       new T.Matrix4().compose(
-        v.set(x, tileHeight(x, z), z),
+        v.set(x, groundY(x, z), z),
         q.setFromAxisAngle(up, random() * Math.PI * 2),
         new T.Vector3().setScalar(size * 0.72),
       ),
