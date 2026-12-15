@@ -33,6 +33,7 @@ import { courtArrivals } from "./uwp-court-floor.js";
 import { towerFrame, towerFloor, towerDoors } from "./uwp-floor.js";
 import { revFrame } from "./village-floor.js";
 import { cigi } from "./cigi-floor.js";
+import { depotPlace } from "./northfield-floor.js";
 import { square, willis } from "./ion-uptown.js";
 import { entrance as cifEntrance } from "./cif-floor.js";
 import { optEntrance } from "./opt-floor.js";
@@ -259,6 +260,7 @@ export const places = [
 }));
 places.push(...storefronts);
 places.push(...courtArrivals);
+places.push(depotPlace);
 export const iconTowers = iconEntries.map((door) => ({
   ...door,
   id: door.tower === "north" ? "ICON-N" : "ICON-S",

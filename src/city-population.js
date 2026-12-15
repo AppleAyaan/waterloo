@@ -1,5 +1,6 @@
 import data from "./city-population.json" with { type: "json" };
 import { tileSize } from "./city-plan.js";
+import { northfieldParking } from "./northfield-parking.js";
 import { kingNorthParking } from "./king-north-parking.js";
 import { bridgeportParking } from "./bridgeport-parking.js";
 import { conestogaParking } from "./conestoga-parking.js";
@@ -37,7 +38,13 @@ export function cityParking(colors) {
     const color = colors[(n * 5 + Math.round(Math.abs(x))) % colors.length];
     dealers[n++ % 2].poses.push([x, z, angle, 1, color]);
   }
-  return [...groups.values(), ...bridgeportParking(colors), ...dealers, ...conestogaParking(colors)];
+  return [
+    ...groups.values(),
+    ...bridgeportParking(colors),
+    ...dealers,
+    ...conestogaParking(colors),
+    ...northfieldParking(colors),
+  ];
 }
 
 const decoded = new Map();

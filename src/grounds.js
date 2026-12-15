@@ -26,6 +26,7 @@ import { layers as schlegelWalls } from "./schlegel-building-walls.js";
 import { peters } from "./peters-building.js";
 import { layers as petersWalls } from "./peters-building-walls.js";
 import { king192 } from "./king-192.js";
+import { northfieldShops } from "./northfield-shops.js";
 import { layers as king192Walls } from "./king-192-walls.js";
 import { alumni } from "./alumni-field.js";
 import { layers as alumniWalls } from "./alumni-field-walls.js";
@@ -755,6 +756,7 @@ export function outdoors(data) {
   planWalls(b.walls, quadWalls, quad.point);
   planWalls(b.walls, diningWalls, dining.point);
   laurierDining(b.actions);
+  northfieldShops(b.walls, b.actions);
   foodCourtChairs(b.walls);
   planWalls(b.walls, schlegelWalls, schlegel.point);
   planWalls(b.walls, petersWalls, peters.point);
