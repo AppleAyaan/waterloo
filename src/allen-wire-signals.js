@@ -11,10 +11,10 @@ const side = [0, 2, 0, 1],
   clearSide = [0, 2, 0, 0],
   amberSide = [0, 1, 0, 0];
 
-function junction(south, north, a, b) {
+function junction(south, north, a, b, at) {
   function pass(trip, v, offset) {
     const { line } = trip;
-    return trip.phaseAt(Math.min(line.allenAt(v) + offset, line.fade + 4));
+    return trip.phaseAt(line[at](v) + offset);
   }
   const first = pass(south, a, -halfLength);
   const last = pass(south, b, halfLength);
@@ -27,6 +27,10 @@ function junction(south, north, a, b) {
     end = Math.max(last, tail + shift);
   const centre = (start + end) / 2,
     width = Math.max(24, (end - start) / 2 + 4);
+  return cycle(centre, width);
+}
+
+function cycle(centre, width) {
   return (clock) => {
     const t = gateTime(clock - centre);
     if (t < -width - 15) return side;
@@ -40,16 +44,35 @@ function junction(south, north, a, b) {
   };
 }
 
-const states = [closed, closed];
-let route, john, union;
+const crossings = [
+  ["kingJohn", 146, 173, "allenAt"],
+  ["kingUnion", 340, 375, "allenAt"],
+  ["kingMountHope", -75, -53, "hospitalAt"],
+  ["kingPine", 81, 112, "hospitalAt"],
+  ["kingHospital", 147, 176, "hospitalAt"],
+  ["kingGarage", 232, 256, "hospitalAt"],
+  // Past the turnback, favour the two scheduled passes of route 7.
+  ["kingKci", 18, 28],
+  ["kingAgnes", 19, 30],
+  ["kingWellington", 65, 28],
+];
+const states = Object.fromEntries(crossings.map(([key]) => [key, closed]));
+let version = 0, route, phases, last;
 export function allenSignals(clock, trips) {
-  if (route !== trips[0].line) {
-    john = junction(trips[0], trips[1], 146, 173);
-    union = junction(trips[0], trips[1], 340, 375);
-    route = trips[0].line;
+  if (route !== trips) {
+    phases = crossings.map(([, a, b, at]) =>
+      at ? junction(trips[0], trips[1], a, b, at) : cycle(a, b),
+    );
+    route = trips;
+  } else if (last === clock) return states;
+  last = clock;
+  for (let i = 0; i < phases.length; i++) {
+    const key = crossings[i][0], state = phases[i](clock);
+    if (states[key] !== state) {
+      states[key] = state;
+      version++;
+    }
   }
-  states[0] = john(clock);
-  states[1] = union(clock);
   return states;
 }
 
@@ -82,12 +105,11 @@ export function signalFaces(group, map) {
     geometry.setIndex(indices);
     lenses ??= new MeshBasicMaterial({ map });
     const mesh = new Mesh(geometry, lenses);
-    mesh.name = "King South signal faces";
-    let a, b;
+    mesh.name = "King Street signal faces";
+    let shown;
     mesh.onBeforeRender = () => {
-      if (a === states[0] && b === states[1]) return;
-      a = states[0];
-      b = states[1];
+      if (shown === version) return;
+      shown = version;
       for (const { crossing, column, start, x, w } of heads) {
         const u = x + states[crossing][column] * (w + 4);
         uv.setX(start, u / 2048);

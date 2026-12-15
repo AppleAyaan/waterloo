@@ -7,12 +7,14 @@ import { stJacobsMarket } from "./st-jacobs-market.js";
 import { frederickStation } from "./frederick-station.js";
 import { frederickCorners } from "./frederick-corners.js";
 import { centralStop } from "./grt-central.js";
+import { kciSchool } from "./kci-school.js";
 import { kingNorthShops } from "./king-north-shops.js";
 import { kingStudent } from "./king-student.js";
 import { kingUptown } from "./king-uptown.js";
 import { kingSouth } from "./king-south.js";
 import { lutherVillage } from "./luther-village.js";
 import { memorialComplex } from "./memorial-complex.js";
+import { midtownHospital } from "./midtown-hospital.js";
 import { westmountPlace } from "./westmount-place.js";
 import { kingWeber } from "./king-weber.js";
 
@@ -21,6 +23,7 @@ const sections = [
   deltaHotel,
   factorySquare,
   evolv1,
+  kciSchool,
   kingStudent,
   kingSouth,
   kingWeber,
@@ -28,6 +31,7 @@ const sections = [
   kingNorthShops,
   lutherVillage,
   memorialComplex,
+  midtownHospital,
   stJacobsMarket,
   farmersMarketGrounds,
   westmountPlace,

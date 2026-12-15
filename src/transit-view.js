@@ -127,16 +127,23 @@ export function transitView() {
     const pan = 1.45 * dt;
     const follow = !dragging && now - last > 2400;
     const rear = heading + Math.PI;
-    const behind = rear + (bus ? 0.32 : 0.25);
-    const elevation = bus ? 0.33 : 0.245;
+    // Use both halves of the cab change to turn. A narrow screen needs
+    // more clearance over the buildings when all five cars are broadside.
+    const swing = (p.ion?.trip.cabTurn || 0) * Math.PI;
+    const behind = rear + (bus ? 0.32 : 0.25) - swing;
+    let elevation = bus ? 0.33 : 0.245;
+    let scale = zoom;
+    if (swing && follow) {
+      const arc = Math.sin(Math.min(Math.abs(swing) * 1.65, Math.PI / 2));
+      const rise = p.ion.trip.stop === "conestoga" ? 0.15 : 1.1;
+      elevation += arc * clamp(2.6 - camera.aspect * 1.33, 0, rise);
+      if (zoom > 1) scale -= arc * (zoom - 1);
+    }
     if (yaw === undefined || (follow && p.ion?.trip.fade === 1)) {
       yaw = behind;
       pitch = elevation;
     } else if (follow) {
-      let turn = delta(yaw, behind);
-      // When the cabs swap, sweep across the tracks clear of the platform shelter.
-      if (p.ion?.trip.stop === "conestoga" && Math.abs(turn) > Math.PI - 0.02)
-        turn = -p.ion.trip.platformSide * Math.PI;
+      const turn = delta(yaw, behind);
       yaw += clamp(turn * (1 - Math.exp(-6 * dt)), -pan, pan);
       pitch = damp(pitch, elevation, 4, dt);
     }
@@ -173,7 +180,7 @@ export function transitView() {
       const sin = Math.sin(angle),
         cos = Math.cos(angle);
       const fit = range(n, sin, cos, up, horizontal, vertical);
-      const wanted = Math.max(fit, bus ? 14.2 : 27.4) * zoom;
+      const wanted = Math.max(fit, bus ? 14.2 : 27.4) * scale;
       const radius = Math.max(fit, damp(distance ?? wanted, wanted, 6, dt));
       const limit = ceiling(focus, sin, cos, radius);
       const rise = Math.min(up * radius, limit);

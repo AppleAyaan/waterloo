@@ -2,6 +2,7 @@ import { smoothstep } from "./ease.js";
 import { delta } from "./motion.js";
 import { point, cos, sin, heightAt } from "./island.js";
 import { allenReaders } from "./allen-station-seats.js";
+import { hospitalReaders } from "./hospital-station-seats.js";
 import { uptownReaders } from "./ion-uptown.js";
 import { parkPoint, parkSin, parkCos, parkRise } from "./ion-park.js";
 import { conestoga } from "./ion-north-route.js";
@@ -70,6 +71,7 @@ export const southReaders = [...readers, ...parkReaders, ...uptownReaders];
 export const allReaders = [
   ...southReaders,
   ...allenReaders,
+  ...hospitalReaders,
   ...researchReaders,
   ...northfieldReaders,
   ...conestogaReaders,

@@ -1,7 +1,9 @@
 import { DoubleSide, MeshStandardMaterial } from "three";
 import { texture } from "./build.js";
 import { frontageMesh } from "./king-student-mesh.js";
-import { central, corner, deck, drop, kerb, seat, sidewalk } from "./grt-central-floor.js";
+import {
+  central, corner, deck, drop, island, kerb, kingWalk, link, north, seat, sidewalk, south,
+} from "./grt-central-floor.js";
 
 const { point } = central;
 const images = {
@@ -67,6 +69,45 @@ function paving(mesh, road) {
   mark(9.23, 9.68, 0.028, 0.49, drop, white);
 }
 
+function kingPaving(mesh, road) {
+  // The swept rear corners of routes 7 and 8 run just outside the straight
+  // OSM ribbon. Both ends of the asphalt taper are on its east edge.
+  road.polygon(island.filter(([u]) => u < 0).map(([u, d]) => north.point(u, d)), 0.022);
+  // The next two southbound road segments meet at a slight angle.
+  road.polygon([[2458.529297, 3521.564453], [2458.611084, 3521.660645], [2461.996338, 3518.703125]], 0.022);
+
+  const grey = 0xe7f4ff;
+  mesh.wall(link[3], link[0], -0.011, drop, "concrete");
+  mesh.wall(link[1], link[2], -0.011, drop, "concrete");
+  for (const [frame, rows] of [[north, island], [south, kingWalk]]) {
+    const narrow = rows === island;
+    const bands = narrow
+      ? [["concrete"], ["concrete", grey], ["pad", 0xb7b0ac]]
+      : [["concrete"], ["pad", 0x998f88], ["concrete", grey], ["pad", 0x9b9594], ["concrete", grey]];
+    const section = ([u, l, r]) => (narrow ? [l, l + 0.16, r - 0.14, r]
+      : [l, l + 0.165, l + 0.78, 4.81, 5.09, r]).map((d) => frame.point(u, d));
+    let a = section(rows[0]);
+    if (narrow) mesh.wall(a[0], a.at(-1), -0.011, drop, "concrete");
+    else {
+      const seam = [link[0], link[1], ...a.slice().reverse()];
+      mesh.cap(seam.map((p) => p.map(Math.fround)), drop, "concrete", grey);
+    }
+    for (let i = 1; i < rows.length; i++) {
+      const b = section(rows[i]), y = rows[i - 1][3], h = rows[i][3];
+      for (let k = 0; k < bands.length; k++) {
+        const finish = narrow && k === 1 && i === rows.length - 1
+          ? ["tactile", 0x9a7168] : bands[k];
+        mesh.quad(a[k], a[k + 1], b[k + 1], b[k], y, h, ...finish);
+      }
+      mesh.wall(b[0], a[0], -0.011, [y, h], "concrete");
+      if (narrow || i === 1)
+        mesh.wall(a.at(-1), b.at(-1), -0.011, [h, y], "concrete");
+      a = b;
+    }
+    mesh.wall(a.at(-1), a[0], -0.011, drop, "concrete");
+  }
+}
+
 function shelter(mesh, glass) {
   const f = mesh.face(point(0, 0), point(1, 0));
   const box = (l, r, y, h, a, b, skin) => f.box(l, r, y, h, a, b, skin, skin, true);
@@ -127,6 +168,7 @@ export function centralStop(group, edges, details, road) {
   const glass = frontageMesh(group, edges, { images, material: glazing });
   paving(mesh, road);
   shelter(mesh, glass);
+  kingPaving(mesh, road);
   mesh.finish("Central Station bus stop");
   const panes = glass.finish("Central Station windbreaks");
   panes.castShadow = false;

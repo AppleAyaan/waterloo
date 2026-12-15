@@ -8,6 +8,7 @@ from grt_central import central
 from grt_columbia import columbia
 from grt_frederick import frederick
 from grt_market import market
+from grt_midtown import king_west, mount_hope
 from grt_northfield import northfield
 from grt_west import west
 from grt_king import king, union_east
@@ -195,8 +196,9 @@ class Network:
         section = self.lanes.section
         k, f = conestoga(7), frederick(7)
         south, north = king(7, 1), king(7, 0)
-        self.block(join(k, south, section(70116, south[-1], f[0]), f,
-                        section(70114, f[-1], north[0]), north), [
+        to_frederick = king_west(section(70116, south[-1], f[0]), 1)
+        to_conestoga = king_west(section(70114, f[-1], north[0]), 0)
+        self.block(join(k, south, to_frederick, f, to_conestoga, north), [
             (1130, 7, "Frederick Station"),
             (1088, 7, "Conestoga Station"),
         ], [131, 1223, 1109])
@@ -256,7 +258,7 @@ class Network:
         ]
         self.block(join(north, bridgeport, section(160040, bridgeport[-1], caroline_south[7]),
                         caroline_south[7:], william, south,
-                        section(160040, south[-1], turn[0]), turn,
+                        mount_hope(section(160040, south[-1], turn[0])), turn,
                         section(160032, turn[-1], north[0])), [
             (1907, 16, "Block Line / Kingswood"),
             (1028, 16, "Waterloo Public Square"),

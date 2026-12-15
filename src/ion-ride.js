@@ -1,5 +1,6 @@
 import { Vector3 } from "three";
 import { boardingCentre, deck, location, point } from "./island.js";
+import { hospital } from "./hospital-platform.js";
 import { allen } from "./ion-allen-route.js";
 import { square, willis, uptownPlatform } from "./ion-uptown.js";
 import { parkCentre, parkDeck, parkLocation, parkPoint } from "./ion-park.js";
@@ -19,6 +20,7 @@ const stops = {
   northfield,
   conestoga,
   allen,
+  hospital,
   willis,
   square,
   uw: {
@@ -66,6 +68,8 @@ function platform(p, extended, reach = 0) {
   else if (p.x > 568 && p.x < 609 && p.z > 522 && p.z < 599) stop = "park";
   else if (extended && p.x > 1276 && p.x < 1325 && p.z > 1994 && p.z < 2078)
     stop = "allen";
+  else if (extended && p.x > 1596 && p.x < 1662 && p.z > 2478 && p.z < 2556)
+    stop = "hospital";
   else if (extended && p.z < -1000) {
     if (p.x > 419 && p.x < 470 && p.z > -1146 && p.z < -1051) stop = "research";
     else if (p.x > 1343 && p.x < 1374 && p.z > -2640 && p.z < -2520)
@@ -429,7 +433,11 @@ export function passengerActions(trips) {
     if (from <= at.depth || from < 0) return;
     // Keep the crossings and both ramps independent of the level edge.
     const along = at.s;
-    if (along < 6.52 || along > (site.length ? site.length - 6.52 : 70.42))
+    if (
+      site === hospital
+        ? hospital.rise(along) < hospital.deck
+        : along < 6.52 || along > (site.length ? site.length - 6.52 : 70.42)
+    )
       return;
     if (
       !p.down &&
@@ -447,7 +455,7 @@ export function passengerActions(trips) {
       );
       if (trip) {
         board(p, trip, at);
-        if (at.stop === "allen" && trip.direction > 0)
+        if (at.stop === "hospital" && trip.direction > 0)
           notify?.("Stay aboard to return toward Conestoga");
         else if (!extended && at.stop === "willis")
           notify?.("Stay aboard to return via Waterloo Public Square");
@@ -473,7 +481,7 @@ export function passengerActions(trips) {
       if (next) return "Next stop " + stops[next].name;
       if (t.direction < 0) return "Returning to campus";
       return extended
-        ? "Returning to Allen"
+        ? "Turning back toward Conestoga"
         : "Returning via Waterloo Public Square";
     }
     const at = platform(p, extended);
@@ -484,7 +492,11 @@ export function passengerActions(trips) {
     for (const t of trips) {
       const terminal = at.stop === "conestoga";
       if (!terminal && t.direction !== at.side) continue;
-      name = terminal ? "Fairway" : t.destination;
+      name = extended
+        ? (terminal || t.direction > 0) && at.stop !== "hospital"
+          ? hospital.name
+          : conestoga.name
+        : t.destination;
       if (t.stop === at.stop && t.side === at.side) {
         if (t.accepting) return "Board now to " + name;
         if (t.seconds < 5) return "Doors closing";

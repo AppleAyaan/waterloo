@@ -1,19 +1,23 @@
 import { evolv1Level } from "./evolv1-walks.js";
 import { frederickLevel } from "./frederick-floor.js";
 import { centralLevel } from "./grt-central-floor.js";
+import { kciLevel, kciLot } from "./kci-grade.js";
 import { kingNorthPavement } from "./king-north-lots.js";
 import { kingStudentLevel } from "./king-student-grade.js";
 import { kingUptownLevel } from "./king-uptown-grade.js";
 import { kingWeberLevel, weberPavement } from "./king-weber-grade.js";
+import { midtownHospitalLot } from "./midtown-hospital-city.js";
 
 export function kingFrontageLevel(x, z, height) {
   if (z > 4100) return frederickLevel(x, z);
   if (z > -1096 && z < -1010 && x > 230 && x < 359) return evolv1Level(x, z);
-  return centralLevel(x, z) ?? kingStudentLevel(x, z, height) ??
+  return centralLevel(x, z) ?? kciLevel(x, z) ?? kingStudentLevel(x, z, height) ??
     kingWeberLevel(x, z) ?? kingUptownLevel(x, z, height);
 }
 
 export function kingFrontageLot(x, z) {
+  if (kciLot(x, z)) return true;
+  if (midtownHospitalLot(x, z)) return true;
   if (z > 4100) return frederickLevel(x, z) !== undefined;
   if (x > -7 && x < 2 && z > 1199 && z < 1205) return true;
   return centralLevel(x, z) !== undefined || weberPavement(x, z) || kingNorthPavement(x, z);

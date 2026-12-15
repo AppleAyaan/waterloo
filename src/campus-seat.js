@@ -37,6 +37,8 @@ import { northlandSeatNear } from "./northland-seats.js";
 import { farmersMarketSeat } from "./farmers-market-seats.js";
 import { marketSeatNear } from "./grt-market-seats.js";
 import { allenSeatNear } from "./allen-station-seats.js";
+import { kingWestSeatNear } from "./king-west-seats.js";
+import { hospitalSeatNear } from "./hospital-station-seats.js";
 import { e3SeatNear } from "./e3-floor.js";
 import { lakeSeatNear } from "./silver-lake-seats.js";
 import { researchSeatNear } from "./ion-research.js";
@@ -153,6 +155,8 @@ export function seatNear(p) {
     farmersMarketSeat(p.x, p.z, p.y) ??
     marketSeatNear(p.x, p.z, p.y) ??
     allenSeatNear(p.x, p.z, p.y) ??
+    hospitalSeatNear(p.x, p.z, p.y) ??
+    kingWestSeatNear(p.x, p.z, p.y) ??
     quadSeatNear(p.x, p.z, p.y)
   );
 }

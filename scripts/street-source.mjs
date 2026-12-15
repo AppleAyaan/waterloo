@@ -28,6 +28,9 @@ for (const key of index.tiles) {
   if (kingNorth) {
     if (x < 1200 || x > 2800 || z < -4400 || z > 0) continue;
   } else if (
+    key !== "4_7" &&
+    key !== "5_7" &&
+    key !== "5_8" && // The walks past Wellington end at the next mapped paths.
     !Object.values(models).some(
       ([u, v]) =>
         Math.hypot(

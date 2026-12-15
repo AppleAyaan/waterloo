@@ -1,10 +1,14 @@
 import { evolv1Planting } from "./evolv1.js";
 import { factoryPlanting } from "./factory-square.js";
+import { midtownPlanting } from "./midtown-hospital-city.js";
 import { updateVisibleBranches } from "./render-budget.js";
 import { reserveCitySpace } from "./city-population.js";
 import { cyclePrints, groundIndices, layStreets, streetTile, streetWidths } from "./city-streets.js";
 import { boardwalkTile, boardwalkClear } from "./boardwalk-city.js";
 import { allenStation } from "./allen-station.js";
+import { kingWestShelters } from "./king-west-shelters.js";
+import { hospitalStation } from "./hospital-station.js";
+import { hospitalWire, kciWire } from "./hospital-wire.js";
 import { allenWire } from "./allen-wire.js";
 import { ionWayfinding } from "./ion-uptown-finish.js";
 import { boardwalkStation } from "./boardwalk-station.js";
@@ -369,6 +373,7 @@ function trees(data, origin, seed, limit, widths, streets) {
   }
   if (limit && origin[0] === 0 && origin[1] === -1200) evolv1Planting(spots, limit);
   if (limit && origin[0] === 400 && origin[1] === -1200) factoryPlanting(spots, limit);
+  if (limit && origin[0] === 1600 && origin[1] === 2400) midtownPlanting(spots, limit);
   // Street trees are maples and birches. Woods and parks add spruce.
   const groups = new Map();
   const up = new T.Vector3(0, 1, 0),
@@ -391,6 +396,12 @@ function trees(data, origin, seed, limit, widths, streets) {
 }
 
 const VillageSheet = villageSheet(Sheet);
+function layRibbon(sheet, key, cls, line, half, height) {
+  const outline = westRoadOutline(key, cls, line, half);
+  if (outline) sheet.polygon(outline, height);
+  else sheet.ribbon(line, half, height);
+}
+
 export function buildCityTile(key, raw, limit, models, streets) {
   const data = boardwalkTile(key, cityLayout(key, raw));
   const Surface = /^-[34]_-[23]$/.test(key)
@@ -410,6 +421,8 @@ export function buildCityTile(key, raw, limit, models, streets) {
     rail = new Surface(textures.ballast.userData.scale);
   const frontage = [];
   if (key === "3_5") allenWire(group, frontage, ionWayfinding());
+  if (key === "4_6") hospitalWire(group, frontage, ionWayfinding());
+  if (key === "4_7" || key === "5_7") kciWire(key, group, frontage, ionWayfinding());
   const weber = key === "3_-6";
   if (weber) group.add(weberBridge(road, areas[0], path, rail, mats.paint, frontage));
   if (streets?.highway) group.add(kingHighway(road, areas[0], path, mats.paint, frontage));
@@ -444,17 +457,15 @@ export function buildCityTile(key, raw, limit, models, streets) {
     const sheet = cls === 9 ? rail : cls >= 6 ? path : road;
     const height = cls === 9 ? 0.016 : cls >= 6 ? 0.019 : 0.022;
     if (tails) {
-      for (const run of tails) sheet.ribbon(unpack(run, origin), half, height);
-    } else {
-      const line = unpack(flat, origin);
-      const outline = westRoadOutline(key, cls, line, half);
-      if (outline) sheet.polygon(outline, height);
-      else sheet.ribbon(line, half, height);
-    }
+      for (const run of tails)
+        layRibbon(sheet, key, cls, unpack(run, origin), half, height);
+    } else layRibbon(sheet, key, cls, unpack(flat, origin), half, height);
   }
   westStopPad(key, path);
   const host = { details: [] };
   if (key === "3_5" && streets?.allen) allenStation(group, frontage, host.details);
+  kingWestShelters(key, group, frontage, host.details);
+  if (key === "4_6") hospitalStation(group, frontage, host.details);
   if (key === "-8_7") boardwalkStation(group, frontage, host.details);
   if (key === "1_2") bauerDrive(group, frontage);
   const blocks = kingFrontage(key, data, group, frontage, host.details, road, path);
