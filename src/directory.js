@@ -825,6 +825,12 @@ const slc = [
   ),
   desk("Turnkey Desk", "222526", "ffcc36", "Campus information"),
 ];
+function groceries(name, paint, a, b) {
+  const market = retail(name, paint, "ffffff", a, b, "Groceries");
+  market.menu.push({ title: "Bread for the geese", cost: 3, bread: 8 });
+  return market;
+}
+
 export const outlets = {
   LAZ: [
     shop(
@@ -841,6 +847,8 @@ export const outlets = {
       "Lazaridis Hall",
     ),
   ],
+  WMT: [groceries("Walmart Supercentre", "0053a0", "Trail mix", "Apple juice")],
+  SBY: [groceries("Sobeys Bridgeport", "006941", "Fresh berries", "Croissant")],
   DC: [
     davisTim,
     desk("DC Bytes", "263a41", "f0b946", "Closed during construction"),

@@ -163,7 +163,7 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: libraryDoors(pivot, d), d, opening: 0 });
       continue;
     }
-    if (d.kind === "slide" && d.building === "DC") {
+    if (d.kind === "slide" && d.vestibule) {
       frames.push({ pivot, leaves: davisSliders(pivot, d), d, opening: 0 });
       continue;
     }

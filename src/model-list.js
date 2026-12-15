@@ -199,6 +199,7 @@ export const models = {
   KingWillis: [1240, 1586],
   WordsWorth: [1231, 1608],
   KingWilliam: [1209, 1686],
+  Bridgeport: [2040, 1110],
   PilotCoffee: [1217, 1653],
   FirstUnited: [1117, 1740],
   Sanctuary: [1133, 1729],
