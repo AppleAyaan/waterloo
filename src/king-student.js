@@ -2,6 +2,7 @@ import { king } from "./king-student-grade.js";
 import { kingLots } from "./king-lots.js";
 import { frontageMesh } from "./king-student-mesh.js";
 import { hickory } from "./king-student-hickory.js";
+import { prestonHouse, kingsLanding, luxeOne, luxeTwo, kingsCourt } from "./king-student-towers.js";
 import { universityCommons } from "./king-student-commons.js";
 import {
   kingGallery, kingGrill, kingBank, neighbours, sevenEleven, perfectImage,
@@ -13,6 +14,15 @@ function block(name, lots) {
 
 const sites = {
   "4_-1": [
+    ...block("Kings Court", [
+      [1789.8, -354.4, kingsCourt],
+      [1767.2, -284.9, luxeTwo],
+    ]),
+    ...block("King Street Towers", [
+      [1746.2, -237.7, luxeOne],
+      [1731.7, -168.6, prestonHouse],
+      [1776.8, -146.7, kingsLanding],
+    ]),
     ...block("King at Hickory", [
       [1794.1, -67.3, hickory],
       [1684.5, -22.3, kingBank],
