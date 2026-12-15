@@ -14,6 +14,7 @@ import { asset } from "./asset.js";
 import { cityBlocks, cityBuildingMaterial } from "./city-buildings.js";
 import { kingFrontageLot } from "./king-frontage-grade.js";
 import { kingFrontage } from "./king-frontage.js";
+import { marketShelters } from "./grt-market.js";
 import { texture, kingStreetAtlas, textures } from "./build.js";
 import { tileSize, roadWidths, wayID } from "./city-plan.js";
 import { lakeGrade } from "./clv-grade.js";
@@ -412,6 +413,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
   }
   const host = { details: [] };
   const blocks = kingFrontage(key, data, group, frontage, host.details, road);
+  if (key === "2_-11") marketShelters(group, frontage, host.details);
   for (const [sheet, mat] of [
     [rail, mats.rail],
     [path, mats.path],

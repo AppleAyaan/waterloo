@@ -34,6 +34,7 @@ import { needlesSeatNear } from "./needles-seats.js";
 import { e2SeatNear } from "./e2-floor.js";
 import { quadSeatNear } from "./laurier-quad-seats.js";
 import { northlandSeatNear } from "./northland-seats.js";
+import { marketSeatNear } from "./grt-market.js";
 import { e3SeatNear } from "./e3-floor.js";
 import { lakeSeatNear } from "./silver-lake-seats.js";
 import { conestogaSeatNear } from "./conestoga-station.js";
@@ -137,6 +138,7 @@ export function seatNear(p) {
     physicsSeatNear(p.x, p.z, p.y) ??
     e2SeatNear(p.x, p.z, p.y) ??
     northlandSeatNear(p.x, p.z, p.y) ??
+    marketSeatNear(p.x, p.z, p.y) ??
     quadSeatNear(p.x, p.z, p.y)
   );
 }
