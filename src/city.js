@@ -254,6 +254,11 @@ function trees(data, origin, seed, limit, widths, streets) {
       }
   };
   reserveCitySpace(origin, mark);
+  // Rebuilt Laurel Trail forks at Research & Technology station.
+  if (origin[0] === 400 && origin[1] === -1200) {
+    mark(422.16, -1132.4, 3);
+    mark(414.45, -1067.99, 3);
+  }
   const lines = data.r.map(([cls, ...flat], i) => [cls, unpack(flat, origin), widths?.[i] || roadWidths[cls]]);
   for (const [cls, line, width] of lines)
     for (let i = 0; i < line.length - 1; i++) {

@@ -1,5 +1,7 @@
 import { conestogaCounters } from "./conestoga-actions.js";
 import { conestoga } from "./conestoga-floor.js";
+import { research } from "./ion-research.js";
+import { layers as researchWalls } from "./ion-research-walls.js";
 import { layers as stationWalls } from "./conestoga-station-walls.js";
 import { layers as northfieldWalls } from "./ion-northfield-walls.js";
 import { northfield } from "./ion-north-route.js";
@@ -745,6 +747,7 @@ export function outdoors(data, { city = false } = {}) {
   conestogaCounters(b.actions);
   planWalls(b.walls, conestogaWalls, conestoga.point);
   planWalls(b.walls, stationWalls);
+  planWalls(b.walls, researchWalls, research.point);
   planWalls(b.walls, northfieldWalls, northfield.point);
   planWalls(b.walls, lazWalls, laz.point);
   planWalls(b.walls, athleticWalls, athletic.point);

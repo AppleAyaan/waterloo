@@ -173,6 +173,7 @@ export const models = {
   "ION-Conestoga": [2432, -2197],
   "ION-Northfield": [1360, -2584],
   "ION-Square": [1196, 1442],
+  "ION-Research": [444, -1098],
   "ION-Park": [588.44119, 560.86139],
   SeagramBend: [463, 560],
   SeagramWest: [315, 483],

@@ -2,7 +2,7 @@ import { DoubleSide, RepeatWrapping } from "three";
 import { animatedSigns } from "./ion-uptown-signals.js";
 import { canvas, kingStreetAtlas, texture } from "./build.js";
 
-let graphics, frit, terminal, railing, northfield;
+let graphics, frit, terminal, railing, northfield, research;
 function canopy() {
   const map = canvas(128, 128, (g) => {
     g.fillStyle = "#777";
@@ -20,19 +20,21 @@ function canopy() {
 
 export function finishIon(mesh, name, textures) {
   const m = mesh.material;
-  if (name === "ION • Northfield") {
-    m.map = northfield ??= texture("art/ION-Northfield");
+  if (
+    name === "ION • Northfield" ||
+    name === "ION • Research" ||
+    name === "ION • Conestoga" ||
+    name === "ION • perforated screen"
+  ) {
+    if (name === "ION • Research")
+      m.map = research ??= texture("art/ion-research");
+    else if (name === "ION • Northfield")
+      m.map = northfield ??= texture("art/ION-Northfield");
+    else m.map = terminal ??= texture("art/conestoga-signs");
     m.map.flipY = false;
     m.map.userData.sharedCampus = true;
     m.color.set(0xffffff);
-    m.alphaTest = 0.34;
-    mesh.castShadow = false;
-  } else if (name === "ION • Conestoga" || name === "ION • perforated screen") {
-    m.map = terminal ??= texture("art/conestoga-signs");
-    m.map.flipY = false;
-    m.map.userData.sharedCampus = true;
-    m.color.set(0xffffff);
-    m.alphaTest = 0.36;
+    m.alphaTest = name === "ION • Northfield" ? 0.34 : 0.36;
     if (name === "ION • perforated screen") {
       m.side = DoubleSide;
     } else mesh.castShadow = false;
@@ -70,7 +72,12 @@ export function finishIon(mesh, name, textures) {
     m.roughness = 0.61;
     m.metalness = 0.03;
     animatedSigns(mesh);
-  } else if (name === "Heated glazing" || name === "ION • shelter glass" || name === "ION • canopy frit") {
+  } else if (
+    name === "Heated glazing" ||
+    name === "ION • shelter glass" ||
+    name === "ION • station glass" ||
+    name === "ION • canopy frit"
+  ) {
     const roof = name === "ION • canopy frit";
     m.transparent = true;
     m.depthWrite = false;
