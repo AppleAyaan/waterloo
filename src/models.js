@@ -1010,6 +1010,10 @@ export async function loadModels(
       if (colours) prepareSkyline(scene, colours);
       scene.userData.range = 300;
       scene.userData.center = scene.position;
+      if (code === "CM" && !hasDistant) {
+        const bounds = new T.Box3().setFromObject(scene, true);
+        scene.userData.rangeDistance = (focus) => bounds.distanceToPoint(focus);
+      }
       return scene;
     }),
   );
