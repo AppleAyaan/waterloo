@@ -1,3 +1,4 @@
+import { installAmenities } from "./icon-amenities.js";
 import { installLobbies } from "./icon-lobby.js";
 import { textures as t } from "./build";
 import { drape } from "./paving";
@@ -453,6 +454,7 @@ export function icon(b, data) {
   );
   iconWalls(b.walls);
   b.icon = installLobbies(b);
+  b.icon.amenities = installAmenities(b);
   walks(b);
   parking(b);
   tenants(b);

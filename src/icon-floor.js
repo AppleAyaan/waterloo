@@ -1,10 +1,11 @@
 import { axes, floorWalls } from "./plan.js";
-import { iconFloor } from "./icon-grade.js";
+import { iconFrame, iconFloor } from "./icon-grade.js";
+import { amenityHeight } from "./icon-amenity-floor.js";
 
 // u runs south along Phillip and positive v points out across the street.
 // Levels are absolute. Keep the offset between the shopfronts at each end
 // and the inner row flanking the arch.
-export const iconFrame = axes(640, -322, 0.03235 - Math.PI / 2);
+export { iconFrame };
 export const galleryRise = 3.529;
 export const lobbyDepth = 10.26;
 export const galleryHeight = iconFloor + galleryRise;
@@ -94,6 +95,7 @@ export function lobbyAt(x, z, y) {
 }
 
 export function iconLevel(x, z, y) {
+  if (y > 22.4) return amenityHeight(x, z, y);
   if (iconAt(x, z)) return iconFloor;
   const tower = lobbyAt(x, z, y);
   if (!tower) return;
