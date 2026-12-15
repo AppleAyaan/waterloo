@@ -1,3 +1,4 @@
+import { trimTile } from "./city-overlap.js";
 import { asset } from "./asset.js";
 import { onPlan } from "./plan.js";
 import { tileSize } from "./city-plan.js";
@@ -37,6 +38,10 @@ export const conestogaLot = (x, z) =>
 
 export function conestogaTile(key, data) {
   if (!/^[567]_-[56]$/.test(key)) return data;
+  if (key === "6_-6")
+    data = trimTile(key, data, { buildings: [[2471.2, -2074.1]] });
+  if (key === "6_-5")
+    data = trimTile(key, data, { buildings: [[2563.7, -1897.7]] });
   const [ox, oz] = key.split("_").map((n) => Number(n) * tileSize);
   const inside = (u, v) => conestogaLot(ox + u / 10, oz + v / 10);
   function inLot(row) {

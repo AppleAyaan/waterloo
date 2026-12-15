@@ -1,3 +1,4 @@
+import { conestogaShops } from "./conestoga-shops.js";
 import { shopFront } from "./plaza-floor.js";
 // Placements in metres, measured at the frontage. Angles point out of the
 // doorway. Names follow the plaza survey snapshot. Prices are game values.
@@ -821,6 +822,7 @@ const slc = [
   desk("Turnkey Desk", "222526", "ffcc36", "Campus information"),
 ];
 export const outlets = {
+  ...conestogaShops(retail, dine, cafe, desk, shop),
   DC: [
     davisTim,
     desk("DC Bytes", "263a41", "f0b946", "Closed during construction"),

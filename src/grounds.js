@@ -1,3 +1,6 @@
+import { conestogaCounters } from "./conestoga-actions.js";
+import { conestoga } from "./conestoga-floor.js";
+import { layers as conestogaWalls } from "./conestoga-walls.js";
 import { osmows } from "./osmows.js";
 import { layers as osmowsWalls } from "./osmows-walls.js";
 import { bhimas } from "./bhimas-warung.js";
@@ -730,6 +733,8 @@ export function outdoors(data) {
   dweGround(b, tx);
   waterlooPark(b, tx, data);
   kingStreet(b.walls, data);
+  conestogaCounters(b.actions);
+  planWalls(b.walls, conestogaWalls, conestoga.point);
   planWalls(b.walls, lazWalls, laz.point);
   planWalls(b.walls, athleticWalls, athletic.point);
   planWalls(b.walls, musicWalls, music.point);
