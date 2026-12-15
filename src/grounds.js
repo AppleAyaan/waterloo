@@ -1,6 +1,6 @@
 import { conestogaCounters } from "./conestoga-actions.js";
 import { conestoga } from "./conestoga-floor.js";
-import { layers as conestogaWalls } from "./conestoga-walls.js";
+import { layers as stationWalls } from "./conestoga-station-walls.js";
 import { osmows } from "./osmows.js";
 import { layers as osmowsWalls } from "./osmows-walls.js";
 import { bhimas } from "./bhimas-warung.js";
@@ -56,6 +56,7 @@ import { layers as athleticWalls } from "./athletic-walls.js";
 import { planWalls } from "./plan-walk.js";
 import { laz } from "./laurier.js";
 import { layers as lazWalls } from "./laurier-walls.js";
+import { layers as conestogaWalls } from "./conestoga-walls.js";
 import { lionsCurbCuts } from "./lions-aprons.js";
 import { westmountTrees } from "./westmount-trees.js";
 import { westmountFixtures } from "./westmount-fixtures.js";
@@ -737,6 +738,7 @@ export function outdoors(data) {
   bridgeportPlaza(b.walls, b.actions);
   conestogaCounters(b.actions);
   planWalls(b.walls, conestogaWalls, conestoga.point);
+  planWalls(b.walls, stationWalls);
   planWalls(b.walls, lazWalls, laz.point);
   planWalls(b.walls, athleticWalls, athletic.point);
   planWalls(b.walls, musicWalls, music.point);

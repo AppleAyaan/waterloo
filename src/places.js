@@ -143,6 +143,7 @@ export const places = [
   ["ION", "University of Waterloo Station", 312.94, -137.96, -2.994],
   ["BWP", "Barrel Warehouse Park", 1031.444, 1544, 1.691],
   ["WWS", "Willis Way Station", ...willis.point(11.48, -0.968), Math.atan2(-willis.dx, -willis.dz)],
+  ["ION-CON", "Conestoga Station", 2409.688, -2197.453, -0.53],
   ["ION-WPS", "Waterloo Public Square Station", ...square.point(65.75, 0.968), Math.atan2(square.dx, square.dz)],
   ["WP", "Waterloo Park West", 263.71, 696.66, -3.016],
   ["SL", "Waterloo Park · Silver Lake", 890.81, 970.43, -3.014],
@@ -284,6 +285,7 @@ for (const place of [byId.CM, byId.CMG]) {
 }
 byId.CM.aliases = "Conestoga shopping centre food court City of Waterloo Museum Indigo UNIQLO Apple Zehrs Winners Old Navy";
 byId.CMG.aliases = "Cineplex Galaxy Waterloo cinema movie theatre";
+byId["ION-CON"].aliases = "ION Grand River Transit GRT Conestoga Mall 550 King Street North";
 byId.LAZ.aliases = "WLU Wilfrid Laurier University LH1001 LH1009 LH1010 LH1011";
 byId.LAZ.walkIn = laz.point(-11.31, 28.6);
 byId.LAZ.walkHeight = 0.08;
@@ -643,7 +645,7 @@ export function arrival(place, exit = false) {
   }
   if (place.id === "BWP")
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.146 };
-  if (place.id === "WWS" || place.id === "ION-WPS")
+  if (place.id === "WWS" || place.id === "ION-WPS" || place.id === "ION-CON")
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.09 };
   if (place.parkStop)
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.13 };

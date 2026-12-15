@@ -168,6 +168,7 @@ export const models = {
   KingStreet: [1220, 1568],
   AllenApproach: [1185, 1915],
   "ION-Willis": [1049, 1611],
+  "ION-Conestoga": [2432, -2197],
   "ION-Square": [1196, 1442],
   "ION-Park": [588.44119, 560.86139],
   SeagramBend: [463, 560],
