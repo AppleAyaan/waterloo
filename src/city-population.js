@@ -1,6 +1,7 @@
 import data from "./city-population.json" with { type: "json" };
 import { tileSize } from "./city-plan.js";
 import { weberDeck } from "./weber-bridge.js";
+import { memorialBays } from "./bauer-drive-parking.js";
 import { northfieldParking } from "./northfield-parking.js";
 import { kingNorthParking } from "./king-north-parking.js";
 import { bridgeportParking } from "./bridgeport-parking.js";
@@ -45,6 +46,7 @@ export function cityParking(colors) {
     ...dealers,
     ...conestogaParking(colors),
     ...northfieldParking(colors),
+    ...memorialBays().map((poses, type) => ({ type, poses })),
   ];
 }
 
