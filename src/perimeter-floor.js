@@ -1,8 +1,10 @@
 import { axes } from "./plan.js";
 
-const { point, local, door, angle } = axes(833, 1133.54, -0.4522);
+export const perimeterFrame = axes(833, 1133.54, -0.4522);
+const { point, local, door, angle } = perimeterFrame;
 const apron = -8.151;
 const floor = apron + 0.016;
+export { floor as perimeterFloor };
 
 export const perimeterBubblers = [88.113, 90.737, 93.361].flatMap((u) =>
   [-28.504, -31.602, -34.7].map((v) => [...point(u, v), apron + 0.065]),
