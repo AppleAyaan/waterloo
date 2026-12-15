@@ -238,7 +238,7 @@ function veranda(m, end) {
     const x = south ? u : front.length - u;
     if (Math.abs(x - c1) < 2.91) continue;
     const h = m.face(front.point(x - 1, -0.56), front.point(x + 1, -0.56));
-    post(m, h, 1, 3.61);
+    post(m, h, 1, 3.73);
   }
   const closure = face(m, 20.49, Math.max(z, out), 20.49, Math.min(z, out));
   rake(m, closure, 0, closure.length, south ? 3.55 : 5.57, south ? 5.57 : 3.55, 0.18);
@@ -296,7 +296,7 @@ function hall(m) {
 }
 
 const tentWest = -121.15, tentEast = -40.85;
-const tentNorth = -126.55, tentSouth = -106.27;
+const tentNorth = -126.03, tentSouth = -106.51;
 
 function tentSide(m, north) {
   const z = north ? tentNorth : tentSouth;
@@ -310,7 +310,7 @@ function tentSide(m, north) {
   let left = 0;
   for (const x of doorsAt) {
     const c = north ? tentEast - x : x - tentWest;
-    const w = 2.13, d = 2.85;
+    const w = 2.13, d = north ? 3.37 : 3.09;
     curtain(left, c - w);
     const a = f.point(c - w, d), b = f.point(c + w, d);
     const door = m.face(a, b);
@@ -339,7 +339,7 @@ function tentEnd(m, west) {
   const x = west ? tentWest : tentEast;
   const f = west ? face(m, x, tentNorth, x, tentSouth) : face(m, x, tentSouth, x, tentNorth);
   f.stop(0, f.length, 0, 0.05, foot, 4.05);
-  const c = 10.14, d = west ? 5.1 : 5.5;
+  const c = f.length / 2, d = west ? 5.1 : 5.5;
   for (const sign of [-1, 1]) {
     const u = c + 4.67 * sign;
     const l = sign < 0 ? 0 : c + 2.14, r = sign < 0 ? c - 2.14 : 2 * c;
@@ -351,17 +351,29 @@ function tentEnd(m, west) {
     boards(f, l, r, 2.38, 3.94, "siding");
   }
   f.panel(c - 2.14, c + 2.14, foot, 3.94, "roll");
-  const l = 1.38, r = c * 2 - l;
+  const l = 1, r = c * 2 - l;
   const header = m.face(f.point(l, d), f.point(r, d)), w = header.length;
   header.panel(0, w, 4.77, 5.05, "fascia");
   header.panel(0, w, 5.05, 7.13, west ? "tent" : "summer");
   header.panel(0, w, 7.13, 7.3, "fascia");
   if (west) header.box(5.9, w - 5.9, 7.25, 7.98, -0.37, -0.04, "batten", frame, true);
   f.deck(l, r, d, 0, 4.77, "soffit");
-  f.deck(l, r, 0, d, 7.3, "fascia");
+  f.deck(l, r, 0, d, 4.94, "concrete");
+  f.deck(l, r, d - 0.21, d, 7.3, frame);
+  f.panel(r - 0.17, l + 0.17, 4.94, 7.3, "siding", d - 0.21);
+  for (const margin of [l, r]) {
+    const inside = margin === l ? margin + 0.17 : margin - 0.17;
+    const a = f.point(inside), b = f.point(inside, d - 0.21);
+    m.wall(margin === l ? b : a, margin === l ? a : b, 4.94, 7.3, "metal");
+    f.deck(Math.min(margin, inside), Math.max(margin, inside), 0, d - 0.21, 7.3, frame);
+    const start = margin === l ? margin + 1.55 : margin - 5.29;
+    f.box(start, start + 3.74, 4.89, 6.46, 1.13, d - 1.14, "grille", "metal", true);
+  }
   m.wall(f.point(l), f.point(l, d), 4.77, 7.3, "siding");
   m.wall(f.point(r, d), f.point(r), 4.77, 7.3, "siding");
   f.panel(r, l, 4.77, 7.3, "siding", 0.05);
+  f.panel(l + 0.17, r - 0.17, 4.94, 7.3, "siding", 0.13);
+  f.deck(l + 0.17, r - 0.17, 0.05, 0.13, 7.3, frame);
   const legs = m.face(f.point(l, d - 0.18), f.point(r, d - 0.18));
   for (const u of [0.16, w / 3, 2 * w / 3, w - 0.16]) post(m, legs, u, 4.77, 0.25);
 }
@@ -371,14 +383,13 @@ function marketTent(m) {
   tentSide(m, false);
   tentEnd(m, true);
   tentEnd(m, false);
-  const span = tentSouth - tentNorth, height = 5.55;
-  const radius = (span * span / 4 + height * height) / (2 * height);
-  const arc = t => 9.6 + Math.sqrt(radius * radius - (t - span / 2) ** 2) - radius;
+  const span = tentSouth - tentNorth;
+  const section = [4.05, 5.3, 6.5, 7.46, 8.2, 8.78, 9.19, 9.47, 9.59];
   const ends = [face(m, tentWest, tentNorth, tentWest, tentSouth),
     face(m, tentEast, tentSouth, tentEast, tentNorth)];
   for (let i = 0; i < 16; i++) {
     const l = span * i / 16, r = span * (i + 1) / 16;
-    const a = arc(l), b = arc(r);
+    const a = section[Math.min(i, 16 - i)], b = section[Math.min(i + 1, 15 - i)];
     for (let j = 0; j < 13; j++) {
       const x = tentWest + (tentEast - tentWest) * j / 13, y = x + (tentEast - tentWest) / 13;
       pitch(m, [x, tentNorth + l, a], [y, tentNorth + l, a], [y, tentNorth + r, b],
@@ -414,7 +425,7 @@ function stockyard(m, ring) {
     f.panel(0, w, 6.89, 7.2, frame);
   }
   const partition = m.face(ring[0], ring.at(-1));
-  boards(partition, 0, partition.length, 4.16, 7.2, "metal", 8.3);
+  boards(partition, 0, partition.length, 3.76, 7.2, "metal", 8.3);
 }
 
 function peddlersEntrance(m, west) {
@@ -492,8 +503,9 @@ function peddlersVillage(m, block) {
   }
   north.stop(0, w - 2.54, 0, 0.04, foot, 4.16);
   boards(north, 0, w - 2.54, foot, 2.78, "siding");
-  boards(north, 0, w - wing, 2.78, 4.16, "metal");
-  m.wall(outline[2], outline[1], foot, 4.16, "metal");
+  boards(north, 0, w - spine, 2.78, 3.76, "metal");
+  boards(north, w - spine, w - wing, 2.78, 4.16, "metal");
+  m.wall(outline[2], outline[1], foot, 3.76, "metal");
   m.collision(outline[2], outline[1], 0.04, foot, 4.16);
   south.stop(0, w, 0, 0.04, foot, 4.16);
   let start = 0;
@@ -503,13 +515,15 @@ function peddlersVillage(m, block) {
     start = end + 1;
   }
   boards(south, start, w, foot, 2.78);
-  boards(south, wing, w, 2.78, 4, "batten");
-  south.panel(wing, w, 4, 4.16, "fascia");
-  south.box(15.07, 27.37, 4.09, 6.32, -0.53, -0.03, "pedName", "siding", true);
+  boards(south, wing, spine, 2.78, 4, "batten");
+  south.panel(wing, spine, 4, 4.16, "fascia");
+  boards(south, spine, w, 2.78, 3.76, "batten");
+  south.box(12.18, 24.48, 4.09, 6.32, -0.53, -0.03, "pedName", "siding", true);
   for (const [l, r] of [[0, 16.02], [16.02, 36.02], [36.02, len]]) {
     pitch(m, p(0, l, 2.96), p(0, r, 2.96), p(wing, r, 4.16), p(wing, l, 4.16));
   }
-  m.cap([point(spine, 0), outline[1], outline[2], seam, point(spine, len)], 4.16, "concrete");
+  m.cap([point(spine, 0), outline[1], outline[2], seam, point(spine, len)], 3.76, "concrete");
+  m.wall(point(spine, len), point(spine, 0), 3.76, 4.16, "metal");
   pitch(m, p(wing, 0, 4.16), p(wing, 3.5, 4.16), p(spine, 3.5, 4.16), p(spine, 0, 4.16), "roof");
   pitch(m, p(wing, 36.02, 4.16), p(wing, len, 4.16), p(spine, len, 4.16), p(spine, 36.02, 4.16), "metal");
   const office = [point(wing, 3.5), point(wing, 16.02), point(spine, 16.02), point(spine, 3.5)];
@@ -520,16 +534,16 @@ function peddlersVillage(m, block) {
     f.panel(0, f.length, 7.31, 7.51, frame);
   }
   for (const x of [wing, spine]) {
-    pitch(m, p(x, 16.02, 4.16), p(x, 36.02, 4.16), p(peak, 36.02, 7.43), p(peak, 16.02, 7.43));
+    pitch(m, p(x, 16.02, 4.16), p(x, 36.02, 4.16), p(peak, 36.02, 7.12), p(peak, 16.02, 7.12));
   }
   const closing = cross(36.02, wing, spine);
   for (const x of [0, closing.length]) {
     const a = closing.point(x), b = closing.point(closing.length / 2);
-    if (x === 0) m.quad(a, b, b, a, 4.13, [7.43, 4.16], "siding");
-    else m.quad(b, a, a, b, 4.13, [4.16, 7.43], "siding");
+    if (x === 0) m.quad(a, b, b, a, 4.13, [7.12, 4.16], "siding");
+    else m.quad(b, a, a, b, 4.13, [4.16, 7.12], "siding");
   }
   const plant = m.face(point(spine + 2, 5), point(w - 2, 5));
-  for (const x of [0, 5.7, 9.2]) plant.box(x, x + 2.27, 4.11, 5.42, 0, 3.07, "grille", "metal", true);
+  for (const x of [0, 5.7, 9.2]) plant.box(x, x + 2.27, 3.71, 5.23, 0, 3.07, "grille", "metal", true);
 }
 
 const blocks = {
