@@ -1,5 +1,6 @@
 import { Vector3 } from "three";
 import { boardingCentre, deck, location, point } from "./island.js";
+import { allen } from "./ion-allen-route.js";
 import { square, willis, uptownPlatform } from "./ion-uptown.js";
 import { parkCentre, parkDeck, parkLocation, parkPoint } from "./ion-park.js";
 import { research, northfield, conestoga } from "./ion-north-route.js";
@@ -17,6 +18,7 @@ const stops = {
   research,
   northfield,
   conestoga,
+  allen,
   willis,
   square,
   uw: {
@@ -41,11 +43,14 @@ const yawAt = (trip, z) => trip.model.cars[section(z)].rotation.y;
 // Switch frames just inside the tactile strip. The terminal platforms
 // flank the two tracks and their survey axis points into the buffers.
 const edge = 0.12;
-const gap = (site) => (site === conestoga ? site.edge - site.offset : 1.51);
+const gap = (site) =>
+  site.edge == null ? 1.51 : Math.abs(site.offset - site.edge);
 const depthAt = (site, side, r) =>
-  site === conestoga ? -side * r - site.edge : 2.3 + side * r;
+  site === conestoga ? -side * r - site.edge : (site.edge ?? 2.3) + side * r;
 const lateral = (site, side, depth) =>
-  site === conestoga ? -side * (site.edge + depth) : side * (depth - 2.3);
+  site === conestoga
+    ? -side * (site.edge + depth)
+    : side * (depth - (site.edge ?? 2.3));
 const deckAt = (site, x, z) =>
   site === conestoga ? conestogaLevel(x, z) : site.deck;
 const body = 1.335;
@@ -59,6 +64,8 @@ function platform(p, extended, reach = 0) {
   let stop;
   if (p.x > 307 && p.x < 327 && p.z > -160 && p.z < -79) stop = "uw";
   else if (p.x > 568 && p.x < 609 && p.z > 522 && p.z < 599) stop = "park";
+  else if (extended && p.x > 1276 && p.x < 1325 && p.z > 1994 && p.z < 2078)
+    stop = "allen";
   else if (extended && p.z < -1000) {
     if (p.x > 419 && p.x < 470 && p.z > -1146 && p.z < -1051) stop = "research";
     else if (p.x > 1343 && p.x < 1374 && p.z > -2640 && p.z < -2520)
@@ -440,7 +447,9 @@ export function passengerActions(trips) {
       );
       if (trip) {
         board(p, trip, at);
-        if (at.stop === "willis")
+        if (at.stop === "allen" && trip.direction > 0)
+          notify?.("Stay aboard to return toward Conestoga");
+        else if (!extended && at.stop === "willis")
           notify?.("Stay aboard to return via Waterloo Public Square");
         else if (!extended && trip.direction < 0 && at.stop === "uw")
           notify?.("This train returns on the opposite track");
@@ -462,9 +471,10 @@ export function passengerActions(trips) {
       if (t.stop) return t.warning ? "Doors closing" : stops[t.stop].name;
       const next = t.nextStop();
       if (next) return "Next stop " + stops[next].name;
-      return t.direction > 0
-        ? "Returning via Waterloo Public Square"
-        : "Returning to campus";
+      if (t.direction < 0) return "Returning to campus";
+      return extended
+        ? "Returning to Allen"
+        : "Returning via Waterloo Public Square";
     }
     const at = platform(p, extended);
     if (!at) return;

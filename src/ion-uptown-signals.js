@@ -66,7 +66,10 @@ export function streetSignals(clock, trips) {
   aspects.kingWilliam = junction(gateTime(clock + 48));
   aspects.carolineWilliam = junction(gateTime(clock - 9));
   aspects.carolineAllen = reservedTurn(gateTime(clock - 32));
-  aspects.kingAllen = junction(gateTime(clock - 34));
+  // A through train clears King before the Caroline train turns across it.
+  // Hold both approaches until the trailing cab clears the south crosswalk.
+  const king = gateTime(clock - 18);
+  aspects.kingAllen = king >= 29 && king < 49 ? closed : junction(king);
   signs.square = signs.willis = -1;
   for (const trip of trips) {
     const stop = trip.terminal;
