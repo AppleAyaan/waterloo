@@ -1,3 +1,10 @@
+import { universityCarterFronts } from "./university-carter-fronts.js";
+import { universityReginaFronts } from "./university-regina-fronts.js";
+import { universityEastFixtures } from "./university-east-fixtures.js";
+import { universitySunviewFronts } from "./university-sunview-fronts.js";
+import { universityHazelFronts } from "./university-hazel-fronts.js";
+import { universityWeberFronts } from "./university-weber-fronts.js";
+import { universityKeatsFronts } from "./university-keats-fronts.js";
 import { kingDupontWest } from "./king-dupont-west.js";
 import { kingBridgeFronts } from "./king-bridge-fronts.js";
 import { kingAllenFronts } from "./king-allen-fronts.js";
@@ -74,6 +81,8 @@ const sections = [
   kingDupontEast,
   kingDupontWest,
   kingSouth,
+  universityWeberFronts,
+  universityCarterFronts,
   kingAllenFronts,
   kingWilliamFronts,
   kingWeber,
@@ -89,6 +98,11 @@ const sections = [
   midtownHospital,
   tibbitsCampus,
   marslandCampus,
+  universityEastFixtures,
+  universityKeatsFronts,
+  universitySunviewFronts,
+  universityHazelFronts,
+  universityReginaFronts,
   stJacobsMarket,
   farmersMarketGrounds,
   visitorStation,
