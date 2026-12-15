@@ -1,5 +1,7 @@
 import data from "./city-population.json" with { type: "json" };
 import { tileSize } from "./city-plan.js";
+import { kingNorthParking } from "./king-north-parking.js";
+import { bridgeportParking } from "./bridgeport-parking.js";
 
 // scripts/city-population.py packs positions in eighths of a metre relative
 // to the owner tile and headings in milliradians. Only decode nearby walks.
@@ -29,7 +31,12 @@ export function cityParking(colors) {
     groups.get(key).poses.push([x, z, angle, 1, color]);
     n++;
   }
-  return groups.values();
+  const dealers = [0, 1].map((type) => ({ type, poses: [] }));
+  for (const [x, z, angle] of kingNorthParking) {
+    const color = colors[(n * 5 + Math.round(Math.abs(x))) % colors.length];
+    dealers[n++ % 2].poses.push([x, z, angle, 1, color]);
+  }
+  return [...groups.values(), ...bridgeportParking(colors), ...dealers];
 }
 
 const decoded = new Map();

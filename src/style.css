@@ -282,8 +282,10 @@ kbd {
   background: #0c151de0;
   border-radius: 5px;
   font-weight: 600;
+  white-space: nowrap;
 }
 #ride-action kbd {
+  margin: 0;
   font: 750 14px Jost, sans-serif;
   color: #11171b;
   background: white;
@@ -304,23 +306,46 @@ kbd {
   display: none;
 }
 #loading {
-  display: grid;
-  place-content: center;
   background: #11171b;
-  text-align: center;
+  overflow: hidden;
   transition: opacity 0.35s;
 }
-#loading h2 {
-  font-size: 32px;
+#loading img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 1.2s;
+  animation: drift 9s linear both;
+}
+#loading img.out {
+  opacity: 0;
+}
+@keyframes drift {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 #loading p {
-  color: #aab3bb;
-  font-size: 13px;
+  position: absolute;
+  right: max(env(safe-area-inset-right), var(--pad));
+  bottom: max(env(safe-area-inset-bottom), var(--pad));
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-shadow: 0 1px 3px #0009;
 }
 #progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   height: 3px;
-  background: #353a3b;
-  margin-top: 28px;
+  background: #0006;
 }
 #progress:before {
   content: "";
@@ -430,35 +455,40 @@ footer button {
   display: grid;
   place-items: center;
   pointer-events: auto;
-  background: #0000002e;
+  background: #0000006b;
   text-shadow: none;
+  animation: wheel 0.12s ease-out;
+}
+@keyframes wheel {
+  from {
+    opacity: 0;
+  }
 }
 #wheel svg {
-  width: min(400px, 84vmin);
-  overflow: visible;
+  width: min(560px, 82vmin);
 }
 #wheel [data-slot] > path {
-  fill: #12181cd9;
+  fill: #0a0c0ea8;
 }
 #wheel .empty > path {
-  fill: #12181c80;
+  fill: #0a0c0e5c;
 }
 #wheel .on > path {
-  fill: var(--gold);
+  fill: #c9ced357;
 }
 #wheel .icon {
-  fill: none;
-  stroke: white;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: white;
+  opacity: 0.62;
 }
 #wheel .on .icon {
-  stroke: #151815;
+  opacity: 1;
+}
+#wheel .empty .icon {
+  display: none;
 }
 #wheel text {
   fill: white;
-  font: 600 19px Jost, sans-serif;
+  font: 500 25px Jost, sans-serif;
 }
 #speed {
   position: absolute;

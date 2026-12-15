@@ -97,6 +97,7 @@ import { rockCourt } from "./rock-court.js";
 import { sitePath } from "./m4-site.js";
 import { parkArea, parkGrade, joinSouthPark } from "./park-grade.js";
 import { kingStreet } from "./king-street.js";
+import { bridgeportPlaza } from "./bridgeport.js";
 import { waterlooPark } from "./waterloo-park.js";
 import { needlesGround } from "./needles-ground.js";
 import { needlesGrade, needlesCut } from "./needles-grade.js";
@@ -730,6 +731,7 @@ export function outdoors(data) {
   dweGround(b, tx);
   waterlooPark(b, tx, data);
   kingStreet(b.walls, data);
+  bridgeportPlaza(b.walls, b.actions);
   planWalls(b.walls, lazWalls, laz.point);
   planWalls(b.walls, athleticWalls, athletic.point);
   planWalls(b.walls, musicWalls, music.point);
@@ -947,24 +949,43 @@ export function outdoors(data) {
   const cells = group.children.filter((o) => o.isMesh);
   group.updateMatrixWorld(true);
   for (const mesh of cells) fixedBounds(mesh);
-  function visibility(position, mobile) {
-    for (const mesh of cells) {
-      if (mesh.isInstancedMesh) {
-        const r =
-          mesh.geometry.type === "CylinderGeometry" ? 96 : mobile ? 121 : 173;
-        mesh.visible = mesh.boundingBox.distanceToPoint(position) < r;
-      } else if (mesh.geometry.type === "PlaneGeometry") {
-        mesh.visible = mesh.position.distanceToSquared(position) < 95 ** 2;
-      } else {
-        mesh.visible =
-          mesh.geometry.boundingBox.distanceToPoint(position) <
-          (mobile ? 245 : 340);
-      }
+  // This runs over thousands of cells, so keep their bounds packed.
+  const bounds = new Float32Array(cells.length * 6),
+    ranges = [new Float32Array(cells.length), new Float32Array(cells.length)];
+  cells.forEach((mesh, i) => {
+    let box, near, far;
+    if (mesh.isInstancedMesh) {
+      if (!mesh.boundingBox) mesh.computeBoundingBox();
+      box = mesh.boundingBox;
+      const post = mesh.geometry.type === "CylinderGeometry";
+      near = post ? 96 : 121;
+      far = post ? 96 : 173;
+    } else if (mesh.geometry.type === "PlaneGeometry") {
+      box = { min: mesh.position, max: mesh.position };
+      near = far = 95;
+    } else {
+      box = mesh.geometry.boundingBox;
+      near = 245;
+      far = 340;
+    }
+    box.min.toArray(bounds, i * 6);
+    box.max.toArray(bounds, i * 6 + 3);
+    ranges[0][i] = far * far;
+    ranges[1][i] = near * near;
+  });
+  function visibility({ x, y, z }, mobile) {
+    const range = ranges[+!!mobile];
+    for (let i = 0, j = 0; i < cells.length; i++, j += 6) {
+      const dx = Math.max(bounds[j] - x, 0, x - bounds[j + 3]),
+        dy = Math.max(bounds[j + 1] - y, 0, y - bounds[j + 4]),
+        dz = Math.max(bounds[j + 2] - z, 0, z - bounds[j + 5]);
+      cells[i].visible = dx * dx + dy * dy + dz * dz < range[i];
     }
   }
   return {
     group,
     walls: b.walls,
+    icon: b.icon,
     track,
     avenueSignals: avenueFittings,
     visibility,

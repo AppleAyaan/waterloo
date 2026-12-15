@@ -1,3 +1,11 @@
+import { floorWalls } from "./plan.js";
+import { iconFloor } from "./icon-grade.js";
+import {
+  iconEntries,
+  galleryHeight,
+  galleryRise as mezz,
+  lobbyDepth as front,
+} from "./icon-floor.js";
 import { PI, textures as t } from "./build.js";
 import {
   Interior,
@@ -105,16 +113,14 @@ function reception(b, x) {
   for (const dx of [-1.42, 0, 1.42])
     b.actions.push({
       kind: "desk",
-      name: "Front desk",
+      name: "Ask at the front desk",
       x: x + dx,
       z: 3.55,
       reach: 1.325,
     });
 }
 
-const front = 10.26;
 const side = 6.27;
-const mezz = 3.529;
 
 function stoneFloor(b, s) {
   const { stone } = finish();
@@ -147,44 +153,9 @@ function stoneFloor(b, s) {
 }
 
 function foyer(b, s) {
-  const x = 0.221 * s;
+  const x = 0.2215 * s;
   const { oak, fabric } = finish();
   const frame = b.frame(x, front, PI);
-  const panes = [
-    -6.49, -4.313, -3.539, -1.79, -1.08, 1.08, 1.738, 3.116, 3.891, 6.05,
-  ].map((d) => d * s);
-  for (let i = 1; i < panes.length; i++) {
-    const a = panes[i - 1],
-      c = panes[i],
-      u = -(a + c) / 2,
-      w = Math.abs(c - a);
-    if (i === 5) {
-      frame.glass(0, 1.13, 0, w, 2.24);
-      frame.glass(0, 2.659, 0, w, 0.46);
-      frame.box(0, 3.582, 0, w, 1.365, 0.127, graphite);
-      frame.glass(0, 5.492, 0, w, 2.416);
-      frame.box(0, 2.382, 0, w, 0.095, 0.142, graphite);
-      frame.box(0, 1.158, 0, 0.055, 2.315, 0.107, graphite);
-      frame.box(0, 1.024, 0, w, 0.064, 0.109, graphite);
-      for (const u of [-0.149, 0.149]) {
-        frame.pole(u, 1.086, 0.135, 0.032, 0.5, nickel, t.zinc);
-        for (const h of [0.873, 1.299])
-          frame.pole(u, h, 0.081, 0.022, 0.117, nickel, t.zinc, quarter);
-      }
-    } else {
-      if (w < 0.74)
-        frame.box(u, 3.379, 0, w, 6.728, 0.065, 0x292a2d, t.painted);
-      else frame.glass(u, 3.375, 0, w, 6.75);
-    }
-    frame.box(-a, 3.375, 0, 0.062, 6.721, 0.129, graphite);
-  }
-  frame.box(-panes.at(-1), 3.375, 0, 0.062, 6.721, 0.129, graphite);
-  for (const y of [0.071, 2.892, 4.273, 6.708])
-    frame.box(x, y, 0.006, 12.54, 0.072, 0.134, graphite);
-  frame.box(x, -0.112, -1.6, 12.54, 0.178, 3.2, 0xbab5a8, finish().stone);
-  for (const u of [-5.831, 5.667])
-    frame.box(u * s, 3.236, -2.51, 0.713, 6.532, 0.72, 0x38373c, t.painted);
-  frame.box(x, 6.608, -1.669, 12.897, 0.239, 3.339, plaster);
   frame.box(0, 0.007, 1.579, 2.221, 0.01, 3.008, 0x43434a, fabric);
   frame.box(0, 3.212, 1.39, 3.341, 0.224, 2.642, plaster);
   frame.box(0, 3.216, 2.728, 3.347, 0.271, 0.09, 0x626264, t.zinc);
@@ -208,11 +179,6 @@ function foyer(b, s) {
   frame.box(0, 2.675, 2.71, 0.047, 0.799, 0.063, nickel, t.zinc);
 
   const bay = b.frame(side * s, front - 3.103, -s * quarter);
-  bay.glass(0, 3.375, 0, 6.206, 6.75);
-  for (let i = 0; i <= 5; i++)
-    bay.box((i - 2.5) * 1.239, 3.375, 0, 0.056, 6.713, 0.093, graphite);
-  for (const h of [0.093, 2.892, 4.273, 6.628])
-    bay.box(0, h, 0, 6.201, 0.064, 0.091, graphite);
   bay.box(0, 0.439, 0.471, 5.912, 0.098, 0.699, 0x99633f, oak);
   bay.block(0, 0.47, 5.914, 0.701, true);
   for (const d of [-0.311, 0.378, 1.068]) bay.seat(d * s, 0.488, 0.556, 1.335);
@@ -220,24 +186,6 @@ function foyer(b, s) {
     bay.box(d, 0.196, 0.311, 0.123, 0.392, 0.512, graphite);
     bay.box(d, 3.619, 0.332, 0.612, 6.262, 0.535, plaster);
   }
-  bay.box(0, -0.136, -1.691, 6.206, 0.208, 3.317, 0x615c3a, t.grass);
-  for (let i = 0; i < 44; i++)
-    bay.box(
-      (i - 21.5) * 0.149,
-      0.833,
-      -2.962,
-      0.145,
-      1.736,
-      0.035,
-      i % 3 === 0 ? 0x886b4f : 0x967451,
-      oak,
-    );
-  for (const h of [1.93, 2.064])
-    bay.box(0, h, -2.94, 6.55, 0.082, 0.05, 0x82654d, oak);
-  for (const u of [-3.16, 0, 3.16])
-    bay.box(u, 1.017, -2.852, 0.117, 2.219, 0.12, 0x78573e, oak);
-  bay.box(-s * 3.173, 3.29, -1.468, 0.113, 6.693, 2.794, 0xa5a4a1);
-  return x;
 }
 
 function stair(b, s) {
@@ -245,7 +193,6 @@ function stair(b, s) {
   const f = b.frame(x, 9.161);
   const step = mezz / 19;
   const run = 0.29;
-  f.block(0, -2.751, 1.641, 5.538, true);
   for (let i = 0; i < 19; i++) {
     const z = -(i + 0.5) * run;
     const y = (i + 1) * step;
@@ -276,14 +223,9 @@ function stair(b, s) {
     }
   }
   f.box(0, 3.398, -5.888, 1.867, 0.262, 0.756, plaster);
-  b.actions.push({
-    kind: "stairs",
-    name: "Go upstairs",
-    x,
-    z: 9.673,
-    reach: 1.041,
-  });
 }
+
+const tables = [-1.884, 1.331, 4.542];
 
 function studyWindows(b, s) {
   const { oak } = finish();
@@ -297,14 +239,29 @@ function studyWindows(b, s) {
   m.box(-4.224 * s, 1.633, 1.787, 0.399, 3.266, 0.42, plaster);
   m.block(-4.224 * s, 1.787, 0.399, 0.42, true);
   m.box(-0.811 * s, 3.468, 6.128, 6.551, 0.354, 0.243, plaster);
-  m.box(0, 5.132, -2.387, 12.537, 3.206, 0.1, 0x60514a, oak);
+  for (const [lo, hi] of [
+    [-side, -4.221],
+    [-2.42, side],
+  ])
+    m.box(
+      ((lo + hi) * s) / 2,
+      5.132,
+      -2.387,
+      hi - lo,
+      3.206,
+      0.1,
+      0x60514a,
+      oak,
+    );
+  m.box(-3.3205 * s, 6.252, -2.387, 1.801, 0.981, 0.1, 0x60514a, oak);
   m.glass(0.861 * s, 5.158, 1.261, 10.686, 3.136);
   for (let i = 0; i < 10; i++) {
     const x = (-4.477 + i * 1.185) * s;
     m.box(x, 5.14, 1.266, 0.043, 3.219, 0.067, nickel, t.zinc);
     m.box(x, 6.695, 1.389, 0.037, 0.049, 0.178, nickel, t.zinc);
   }
-  for (const x of [-2.372, 1.547, 4.568]) {
+  for (const u of tables) {
+    const x = u * s;
     m.pole(x, 4.262, -0.126, 1.109, 0.045, plaster, t.zinc);
     m.pole(x, 3.887, -0.126, 0.072, 0.712, nickel, t.zinc);
     m.pole(x, 3.55, -0.126, 0.446, 0.039, nickel, t.zinc);
@@ -313,8 +270,8 @@ function studyWindows(b, s) {
       m.box(x + d * 0.957, 4.154, -0.125, 0.044, 0.441, 0.467, plaster);
       m.pole(x + d * 0.744, 3.737, -0.125, 0.053, 0.416, nickel, t.zinc);
     }
-    for (const u of [-0.14, 0, 0.14])
-      m.box(x + u, 6.709, -0.449, 0.098, 0.082, 3.369, 0x8e654a, oak);
+    for (const offset of [-0.14, 0, 0.14])
+      m.box(x + offset, 6.709, -0.449, 0.098, 0.082, 3.369, 0x8e654a, oak);
     b.downlight(x + 0.458, 1.588);
   }
   for (const u of [-4.42, -1.91, 0.51, 2.98, 5.12]) {
@@ -328,27 +285,60 @@ function letterboxes(b, s) {
   const f = b.frame(4.44 * s, -3.109);
   f.box(0, 1.123, 0.136, 3.448, 2.246, 0.272, graphite, t.painted);
   f.block(0, 0.148, 3.448, 0.329, true);
-  for (let i = 0; i < 13; i++) {
-    const u = (i - 6) * 0.258;
-    for (let j = 0; j < 9; j++) {
-      const y = 0.543 + j * 0.169;
-      f.box(
-        u,
-        y,
-        0.288,
-        0.251,
-        0.163,
-        0.029,
-        j === 8 ? 0x807f7b : 0xa19e97,
-        t.zinc,
-      );
-      f.box(u - 0.075, y + 0.006, 0.307, 0.032, 0.034, 0.009, graphite);
-      f.box(u + 0.016, y + 0.008, 0.307, 0.077, 0.023, 0.005, plaster);
-    }
-  }
+  f.decal(
+    0,
+    1.218,
+    0.278,
+    3.354,
+    1.521,
+    (g, w, h) => {
+      g.scale(w / 1341.6, h / 608.4);
+      g.fillStyle = "#25272a";
+      g.fillRect(0, 0, 1342, 609);
+      for (let i = 0; i < 13; i++) {
+        for (let j = 0; j < 9; j++) {
+          const x = i * 103.2 + 1.2,
+            y = j * 67.6 + 1.2;
+          g.fillStyle = j
+            ? ["#989793", "#9b9a97", "#a19e97"][(i + 2 * j) % 3]
+            : "#807f7b";
+          g.fillRect(x, y, 100.4, 65.2);
+          g.fillStyle = "#c8c7bf";
+          g.fillRect(x, y, 100.4, 1.4);
+          g.fillStyle = "#555658";
+          g.fillRect(x + 37, y + 23, 40, 15);
+          g.fillStyle = "#e3ded2";
+          g.fillRect(x + 39, y + 24, 36, 12);
+          g.fillStyle = "#33343a";
+          g.beginPath();
+          g.arc(x + 20, y + 31, 6.4, 0, PI * 2);
+          g.fill();
+          g.fillStyle = "#bbb8af";
+          g.fillRect(x + 17, y + 30, 6, 2);
+        }
+      }
+    },
+    896,
+  );
   f.box(0, 0.451, 0.361, 3.491, 0.033, 0.238, 0x2c292b, finish().stone);
   f.block(0, 0.368, 3.491, 0.24);
   b.downlight(4.498 * s, -1.112, 3.269);
+}
+
+function lifts(b, s, label) {
+  const liftWall = -4.789 * s;
+  for (const z of [-5.613, -7.837]) {
+    elevator(b, liftWall, z, s * quarter, label);
+    b.actions.push({
+      kind: "lift",
+      name: "Use elevator",
+      x: liftWall + 0.734 * s,
+      z,
+      y: b.datum,
+      reach: 1.526,
+    });
+  }
+  callPanel(b, liftWall + 0.008 * s, -6.725, s * quarter);
 }
 
 function core(b, s, counter) {
@@ -374,7 +364,7 @@ function core(b, s, counter) {
   wall(-4.787, 0.922, -4.467, 5.78, surround, s > 0 ? oak : t.painted);
   const m = b.frame(0, 0);
   m.box(-s * (side + 0.062), 3.375, 0, 0.124, 6.75, front * 2, charcoal);
-  m.box(s * (side + 0.062), 3.375, -3.103, 0.124, 6.75, 14.314, charcoal);
+  m.box(s * (side - 0.106), 3.375, -3.103, 0.084, 6.75, 14.314, charcoal);
   m.box(0, 3.375, -front - 0.061, 12.54, 6.75, 0.122, charcoal);
   function opening(x, w, a, c, color, material) {
     const l = x - w / 2,
@@ -452,17 +442,7 @@ function core(b, s, counter) {
   }
   m.box(-3.315 * s, 2.983, -1.952, 2.944, 0.552, 5.264, 0x575350);
   for (const z of [-0.937, -3.165]) b.downlight(-3.245 * s, z, 2.707);
-  for (const z of [-5.613, -7.837]) {
-    elevator(b, liftWall, z, s * quarter, "G");
-    b.actions.push({
-      kind: "lift",
-      name: "Use elevator",
-      x: liftWall + 0.734 * s,
-      z,
-      reach: 1.526,
-    });
-  }
-  callPanel(b, liftWall + 0.008 * s, -6.725, s * quarter);
+  lifts(b, s, "G");
   const f = b.frame(-1.869 * s, -4.766, -s * quarter);
   f.box(0, 1.627, 0.033, 10.785, 3.254, 0.064, 0x84664e, oak);
   for (const d of [-4.378, -2.189, 0, 2.189, 4.378]) {
@@ -472,25 +452,108 @@ function core(b, s, counter) {
   }
   m.box(-3.264 * s, 1.613, -10.218, 2.79, 3.226, 0.082, 0x775d48, oak);
   letterboxes(b, s);
-  return [-3.29 * s, -6.725];
 }
 
-export function lobby(tower) {
-  const south = tower === "south",
-    s = south ? 1 : -1;
-  const b = new Interior(side * 2, front * 2, 6.75);
+function gallery(b, s) {
+  const { oak } = finish();
+  for (const [l, r] of [
+    [-side, -4.221],
+    [-2.42, side],
+  ])
+    b.block((s * (l + r)) / 2, -0.187, r - l, 0.1, true);
+  b.block(0.861 * s, 3.461, 10.686, 0.078, true);
+  for (const u of tables) {
+    const x = u * s;
+    b.block(x, 2.074, 2.018, 0.7);
+    for (const d of [-1, 1]) {
+      const chair = b.frame(x + d * 0.744, 2.075, -d * quarter);
+      chair.seat(0, 0.463, 0, 0);
+      b.seats.at(-1).approach = [x + d * 0.744, 1.254, mezz];
+    }
+    b.actions.push({
+      kind: "study",
+      name: "Study",
+      x,
+      z: 1.207,
+      y: mezz,
+      reach: 0.632,
+    });
+  }
+  b.partition(
+    -side,
+    -front,
+    s > 0 ? -4.791 : 1.863,
+    -0.241,
+    0x84664e,
+    3.19,
+    oak,
+  );
+  b.partition(
+    s > 0 ? -1.863 : 4.791,
+    -front,
+    side,
+    -0.241,
+    0x84664e,
+    3.19,
+    oak,
+  );
+  lifts(b, s, "2");
+  for (const z of [-1.436, -3.411, -5.613, -7.837]) b.downlight(-3.245 * s, z);
+}
+
+function installLobby(world, tower) {
+  const { frame, side: s } = tower;
+  const south = s > 0;
+  const b = new Interior(side * 2, front * 2, 6.716);
+  const layer = (lo, hi) => floorWalls(world.walls.between(lo, hi), frame);
+  const shell = layer(iconFloor - 0.7, iconFloor + 6.72);
+  shell.add([-side, front], [-side, -front]);
+  shell.add([side, front], [side, -front]);
+  shell.add([-side, -front], [side, -front]);
+  shell.add([-4.558 * s, 9.161], [-4.558 * s, 3.391], 0.039);
+  shell.add([-6.052 * s, 9.161], [-6.052 * s, 3.391], 0.039);
+  b.walls = layer(iconFloor - 0.7, galleryHeight - 0.39);
+  b.walls.add([-side * s, 3.651], [-4.558 * s, 3.651], 0.023);
   const counter = south ? 0.729 : -0.338;
-  b.outlook("street", PI);
   stoneFloor(b, s);
-  const door = foyer(b, s);
+  foyer(b, s);
   studyWindows(b, s);
   stair(b, s);
   reception(b, counter);
-  const lift = core(b, s, counter);
+  core(b, s, counter);
   const wait = south ? 3.273 : -2.849;
   const z = 5.452;
   lobbySeat(b, wait - 1.51, z, quarter);
   lobbySeat(b, wait + 1.51, z, -quarter);
   table(b, wait, z, quarter, 1.091, 0.688);
-  return b.room([door, front - 2.497], [door, front - 0.477], lift);
+  const upper = b.raised(mezz);
+  upper.walls = layer(galleryHeight - 0.38, iconFloor + 6.72);
+  upper.h = 3.187;
+  gallery(upper, s);
+  const group = b.finish();
+  const [x, z0] = frame.point(0, 0);
+  group.name = tower.id + " lobby";
+  group.position.set(x, iconFloor, z0);
+  group.rotation.y = frame.angle;
+  group.userData.range = 82;
+  group.userData.center = group.position;
+  for (const mesh of group.children) mesh.castShadow = false;
+  world.group.add(group);
+  for (const point of [...b.actions, ...b.seats]) {
+    [point.x, point.z] = frame.point(point.x, point.z);
+    point.y = iconFloor + (point.y ?? 0);
+    if (point.approach) {
+      const [x, z, y] = point.approach;
+      point.approach = [...frame.point(x, z), iconFloor + y];
+      point.angle += frame.angle;
+      point.id = tower.id + "/" + point.id;
+    }
+  }
+  return { actions: b.actions, seats: b.seats };
+}
+
+export function installLobbies(world) {
+  return Object.fromEntries(
+    iconEntries.map((t) => [t.tower, installLobby(world, t)]),
+  );
 }

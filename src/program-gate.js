@@ -99,6 +99,7 @@ export function programGate(renderer, scene, lights = []) {
     paused = false,
     fence = null,
     lastAdmit = 0,
+    surfaceCount = 0,
     compiles = [];
   function mark(material, object, screen) {
     let shapes = known.get(material);
@@ -166,9 +167,22 @@ export function programGate(renderer, scene, lights = []) {
   function surfaceId(surface) {
     if (surface === null) return 0;
     let id = surfaces.get(surface);
-    if (id === undefined) surfaces.set(surface, (id = surfaces.size + 1));
+    if (id === undefined) surfaces.set(surface, (id = ++surfaceCount));
     return id;
   }
+  let bound, boundId;
+  function currentSurface() {
+    const surface = renderer.getRenderTarget();
+    if (surface !== bound) {
+      bound = surface;
+      boundId = surfaceId(surface);
+    }
+    return boundId;
+  }
+  const pipelineKey = (surface, material) =>
+    surface * 64 +
+    (material.transparent ? material.blending * 2 + 1 : 0) +
+    (material.colorWrite ? 0 : 32);
   // The pipeline is new unless this program already drew this vertex
   // layout with this blend state into this target.
   function unseen(program, geometry, material, object, surface) {
@@ -177,10 +191,7 @@ export function programGate(renderer, scene, lights = []) {
     const sig = layout(geometry, object);
     let seen = byLayout.get(sig);
     if (!seen) byLayout.set(sig, (seen = new Set()));
-    const key =
-      surfaceId(surface) * 64 +
-      (material.transparent ? material.blending * 2 + 1 : 0) +
-      (material.colorWrite ? 0 : 32);
+    const key = pipelineKey(surfaceId(surface), material);
     if (seen.has(key)) return false;
     if (!calm || fresh >= 2) return true;
     fresh++;
@@ -217,6 +228,45 @@ export function programGate(renderer, scene, lights = []) {
     if (!ready(material)) return hold(camera);
     return unseen(program, geometry, material, object, surface) && hold(camera);
   }
+  // An object that drew last time with the same state needs no checks. The
+  // answer also must not depend on which object used the material before it.
+  function cleared(slot, surface, geometry, material, object) {
+    const e = object[slot];
+    return (
+      e !== undefined &&
+      e.material === material &&
+      e.geometry === geometry &&
+      e.surface === surface &&
+      e.version === material.version &&
+      e.side === material.side &&
+      e.map === material.map &&
+      e.alphaMap === material.alphaMap &&
+      e.alphaTest === material.alphaTest &&
+      e.colour === object.instanceColor
+    );
+  }
+  function clear(slot, surface, geometry, material, object) {
+    const { currentProgram } = properties.get(material);
+    if (!currentProgram) return;
+    let byLayout = pipelines.get(currentProgram);
+    if (!byLayout) pipelines.set(currentProgram, (byLayout = new Map()));
+    const sig = layout(geometry, object);
+    let seen = byLayout.get(sig);
+    if (!seen) byLayout.set(sig, (seen = new Set()));
+    seen.add(pipelineKey(surface, material));
+    if (!ready(material) && !admitted.has(currentProgram)) return;
+    const e = (object[slot] ??= {});
+    e.material = material;
+    e.geometry = geometry;
+    e.surface = surface;
+    e.version = material.version;
+    e.side = material.side;
+    e.map = material.map;
+    e.alphaMap = material.alphaMap;
+    e.alphaTest = material.alphaTest;
+    e.colour = object.instanceColor;
+    e.program = currentProgram;
+  }
   const draw = renderer.renderBufferDirect;
   renderer.renderBufferDirect = function (
     camera,
@@ -226,13 +276,16 @@ export function programGate(renderer, scene, lights = []) {
     object,
     group,
   ) {
-    if (
-      active &&
-      !object.userData.query &&
-      blocked(camera, target, geometry, material, object)
-    )
-      return;
-    return draw.call(this, camera, target, geometry, material, object, group);
+    if (!active || object.userData.query)
+      return draw.call(this, camera, target, geometry, material, object, group);
+    const slot = target === null ? "_shadowDraw" : "_sceneDraw",
+      surface = currentSurface(),
+      known = cleared(slot, surface, geometry, material, object);
+    if (!known && blocked(camera, target, geometry, material, object)) return;
+    draw.call(this, camera, target, geometry, material, object, group);
+    if (!known) clear(slot, surface, geometry, material, object);
+    else if (object[slot].program !== properties.get(material).currentProgram)
+      object[slot].material = null;
   };
   const compile = renderer.compile;
   renderer.compile = function (root, camera, targetScene = null) {
@@ -383,6 +436,10 @@ export function programGate(renderer, scene, lights = []) {
     },
     get held() {
       return held;
+    },
+    // A second target of the same format needs no new pipelines.
+    twin(surface, other) {
+      surfaces.set(other, surfaceId(surface));
     },
   };
 }

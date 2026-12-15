@@ -48,6 +48,7 @@ import { libraryDoors } from "./davis-library-doors";
 import { davisSliders } from "./davis-entrance";
 import { mathEntrance } from "./mathematics-entrance";
 import { porterDoors } from "./porter-doors";
+import { windLobby } from "./icon-door.js";
 import { shopEntrance } from "./shop-entrances";
 
 export function installDoors(world) {
@@ -146,6 +147,10 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: tunnelPair(pivot, d), d, opening: 0 });
       continue;
     }
+    if (d.kind === "slide" && (d.building === "ICON-N" || d.building === "ICON-S")) {
+      frames.push({ pivot, leaves: windLobby(pivot, d), d, opening: 0 });
+      continue;
+    }
     if (d.kind === "shop") {
       frames.push({
         pivot,
@@ -163,7 +168,7 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: libraryDoors(pivot, d), d, opening: 0 });
       continue;
     }
-    if (d.kind === "slide" && d.building === "DC") {
+    if (d.kind === "slide" && d.vestibule) {
       frames.push({ pivot, leaves: davisSliders(pivot, d), d, opening: 0 });
       continue;
     }

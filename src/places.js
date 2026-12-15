@@ -11,6 +11,7 @@ import { theatre } from "./theatre-auditorium.js";
 import { mortys } from "./mortys-pub.js";
 import { quad } from "./laurier-quad.js";
 import { dining } from "./laurier-dining.js";
+import { marketPlace } from "./bridgeport-floor.js";
 import { schlegel } from "./schlegel-building.js";
 import { peters } from "./peters-building.js";
 import { king192 } from "./king-192.js";
@@ -174,6 +175,7 @@ export const places = [
   ["CIGI", "CIGI Campus", ...cigi.point(24.65, -26.57), cigi.angle + Math.PI, "67 Erb Street West"],
   ["CCGG", "Canadian Clay & Glass Gallery", galleryDoors[0].x, galleryDoors[0].z, gallery.angle, "Canadian Clay & Glass Gallery"],
   ["WPL", "Waterloo Public Library", 1179.31355, 1193.45642, 1.694156, "Main Library · 35 Albert Street"],
+  ["BMO", "BMO Nesbitt Burns", 1169.4841, 1284.95972, 3.212593],
   ["WPS", "Waterloo Public Square", 1211.753, 1485.805, 1.094],
   ["WTS", "Waterloo Town Square", 1186.197, 1483.327, 1.302796, "Waterloo Town Square · 75 King Street South"],
   ["OPT", "School of Optometry & Vision Science", ...optEntrance, "WEI · Reception"],
@@ -253,10 +255,13 @@ places.push(...storefronts);
 places.push(...courtArrivals);
 export const iconTowers = iconEntries.map((door) => ({
   ...door,
-  id: door.tower === "north" ? "ICON-N" : "ICON-S",
   name: door.tower === "north" ? "ICON North Tower" : "ICON South Tower",
   aliases: "330 Phillip Street student housing apartments residence lobby Bond Rubix Quad",
 }));
+places.push(
+  marketPlace(0, "Walmart Supercentre", "Bridgeport Plaza 70 Bridgeport Road East groceries"),
+  marketPlace(1, "Sobeys Bridgeport", "Bridgeport Plaza 94 Bridgeport Road East groceries"),
+);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 for (const tower of iconTowers) {
   byId[tower.id] = tower;
@@ -368,6 +373,7 @@ Object.assign(byId.CCGG, {
 });
 byId.WPL.walkIn = [1174.65026, 1194.03462];
 byId.WPL.walkHeight = 4.544;
+byId.BMO.aliases = "Marsland Centre Bank of Montreal 20 Erb Street West";
 byId.WTS.walkIn = [1183.274, 1482.527];
 byId.WTS.walkHeight = 1.456;
 byId.CIF.walkIn = [-89.45, -599.055];
@@ -669,10 +675,13 @@ export function arrival(place, exit = false) {
       K232: [10.028, -0.081],
       PHIL: [11.12, -0.065],
       KPK: [5.3, -0.17],
+      WMT: [16.8, -0.11],
+      SBY: [8.7, -0.088],
       WP: [14.1, -0.088],
       CIGI: [17.32, -0.137],
       CCGG: [3.74, -0.086],
       WPL: [9.22, -0.095],
+      BMO: [5.83, -0.076],
       WPS: [0, -0.097],
       WTS: [7.7, -0.09],
       SL: [14.3, -0.134],

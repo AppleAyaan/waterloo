@@ -16,7 +16,27 @@ export const gallery = {
   inside: -1.63, rail: 0.46, outside: 2.08,
 };
 
+function landing(x, z, u, v, width, depth, steps) {
+  const midX = (x + u) / 2, midZ = (z + v) / 2;
+  const { local } = axes(midX, midZ, Math.atan2(z - v, u - x));
+  return { x: midX, z: midZ, local, width, depth, steps, tread: 0.34, rise: 0.161 };
+}
+
+export const entry315 = landing(1716.7, -135.5, 1723.8, -156.6, 3.82, 2.25, 4);
+export const entry333 = landing(1738.3, -203.2, 1742.5, -215.6, 4.24, 1.26, 3);
+export const entry345 = landing(1775, -309.8, 1789.8, -354.4, 4.54, 1.84, 3);
+const entries = [entry315, entry333, entry345];
+
 export function kingStudentLevel(x, z, height = 0) {
+  if (x > 1715 && x < 1790 && z > -340 && z < -140) {
+    for (const e of entries) {
+      if (Math.abs(x - e.x) > 5 || Math.abs(z - e.z) > 5) continue;
+      const [l, d] = e.local(x, z);
+      if (Math.abs(l) > e.width / 2 || d < 0 || d > e.depth + e.steps * e.tread) continue;
+      return 0.036 + e.rise * (e.steps - Math.max(0, Math.floor((d - e.depth) / e.tread)));
+    }
+    return;
+  }
   if (x < 1628 || x > 1690 || z < -6 || z > 124) return;
   if (x > 1668 && z > 66) {
     const [u, d] = arcade.local(x, z), g = gallery;

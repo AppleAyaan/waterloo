@@ -1,4 +1,5 @@
 import { scooterGrid } from "./vehicle-grid.js";
+import { lobbyAt, galleryHeight } from "./icon-floor.js";
 import { residence } from "./icon-housing.js";
 import { laurierName } from "./laurier.js";
 import { cifLocation, cifCeiling, cifCameraFloor, inCif } from "./cif-floor.js";
@@ -38,8 +39,11 @@ import { wallet, loadAccount, signInUrl } from "./account.js";
 import { lazeez } from "./directory.js";
 import { moveLength } from "./pose.js";
 import { startScreen } from "./start.js";
+import { homeScreen } from "./home.js";
 import { chatBox } from "./chat.js";
 import { hitches } from "./telemetry.js";
+import { listShown } from "./shown-children.js";
+import { cacheShadows } from "./shadow-cache.js";
 import { programGate } from "./program-gate.js";
 import { censor } from "./moderation.js";
 import {
@@ -412,9 +416,6 @@ function enter(place, counter) {
     yaw = view.yaw;
     pitch = 0.036;
     p.place(view.x, view.z, yaw + PI, view.y);
-  } else if (place.fromLift && active.liftStart) {
-    yaw = PI;
-    p.place(...active.liftStart, yaw + PI);
   } else if (place.walkIn)
     p.place(...place.walkIn, yaw + PI, place.walkHeight ?? 0);
   else p.place(...active.start, yaw + PI);
@@ -818,7 +819,7 @@ function proximity() {
   } else if (!interior && (lift = elevators?.at(p))) {
     // Davis has two stops. Other buildings use the floor chooser.
     if (lift === elevators.cars.davisLift)
-      offer("Elevator to " + lift.at(p), () => lift.call(p, tone));
+      offer("Use elevator to " + lift.at(p).toLowerCase(), () => lift.call(p, tone));
     else offer("Use elevator", () => lift.call(p, open, button, close, tone));
   } else if (p.board) {
     if (p.state !== "mount" && p.state !== "dismount")
@@ -976,6 +977,8 @@ function proximity() {
   $("use").hidden = !!(p.ion || p.bus) && !label;
   if (shownAction !== label) {
     shownAction = label;
+    $("ride-action").lastElementChild.textContent =
+      "to " + label.charAt(0).toLowerCase() + label.slice(1);
     const verb = label.split(" ")[0];
     const use = $("use");
     use.disabled = !!p.tap || (!!p.board && (!label || verb === "Brake"));
@@ -983,7 +986,6 @@ function proximity() {
       ? {
           Go: "Exit",
           Take: "Rest",
-          Elevator: "Lift",
           Meet: "Meet",
           Work: "Study",
           Order: "Order",
@@ -1184,7 +1186,7 @@ function controls() {
   wheel = itemWheel(
     $("hud"),
     [
-      { id: null, name: "Hands", icon: "hands", owned: () => true },
+      { id: null, name: "Hands", icon: "hand", owned: () => true },
       {
         id: "chainsaw",
         name: "Chainsaw",
@@ -1425,6 +1427,7 @@ function view(dt, now) {
   let d = driving
     ? Math.max(6.9, zoom + 2.2)
     : interior ||
+        lobbyAt(p.x, p.z, p.y) ||
         shopAt(p.x, p.z) ||
         retailRoom(p.x, p.z, p.y) ||
         libraryLocation(p.x, p.z, p.y) ||
@@ -1536,6 +1539,10 @@ function view(dt, now) {
       cam.y = Math.max(cam.y, stands + 1.198);
     const field = cifCameraFloor(cam, p) ?? optCameraFloor(cam.x, cam.z);
     if (field !== undefined) cam.y = Math.max(cam.y, field);
+    if (lobbyAt(cam.x, cam.z, p.y) || lobbyAt(p.x, p.z, p.y)) {
+      const floor = p.y > galleryHeight - 0.72 ? galleryHeight : p.y;
+      cam.y = Math.min(cam.y, floor + 2.153);
+    }
     const roof =
       pacCeiling(cam.x, cam.z, p.y) ??
       cifCeiling(cam.x, cam.z) ??
@@ -1615,12 +1622,17 @@ function view(dt, now) {
   camera.updateProjectionMatrix();
   // Snap in the light's own XY plane so stationary edges keep the same shadow texels.
   const step = (2 * sun.shadow.camera.right) / sun.shadow.mapSize.x;
-  const aim = sun.target.position.set(p.x, p.y, p.z);
-  const along = aim.dot(lightX),
-    up = aim.dot(lightY);
-  aim.addScaledVector(lightX, Math.round(along / step) * step - along);
-  aim.addScaledVector(lightY, Math.round(up / step) * step - up);
-  sun.position.copy(aim).add(sunOffset);
+  const aim = sun.target.position;
+  // The still shadows are redrawn each time the light moves, so let the
+  // player walk a little way before it follows.
+  if (aim.distanceToSquared(p) > 6.25) {
+    aim.set(p.x, p.y, p.z);
+    const along = aim.dot(lightX),
+      up = aim.dot(lightY);
+    aim.addScaledVector(lightX, Math.round(along / step) * step - along);
+    aim.addScaledVector(lightY, Math.round(up / step) * step - up);
+    sun.position.copy(aim).add(sunOffset);
+  }
   if (!farSun) return;
   const far = farSun.target.position;
   if (Math.hypot(far.x - p.x, far.z - p.z) > 36) {
@@ -1729,8 +1741,10 @@ function hud() {
   const near = places.reduce((a, b) =>
     distance(p, a) < distance(p, b) ? a : b,
   );
+  const lobby = !interior && lobbyAt(p.x, p.z, p.y);
   const text =
     interior?.interior ||
+    (lobby && byId[lobby.id].name + (p.y >= galleryHeight - 0.1 ? " study lounge" : " lobby")) ||
     world.track.label(p) ||
     traffic?.label(p) ||
     byId[shopAt(p.x, p.z)]?.name ||
@@ -1830,10 +1844,34 @@ function revealAll(fn) {
     for (const [o, visible] of dark) o.visible = visible;
   }
 }
+// Most objects share their shaders with others. Compile each look once.
 function compileAll() {
-  let done;
-  if (precompile) revealAll(() => (done = precompile(scene)));
-  return Promise.resolve(done).catch(() => {});
+  if (!precompile) return Promise.resolve();
+  const looks = new T.Group(),
+    seen = new Set();
+  scene.traverse((o) => {
+    if (!o.material) return;
+    const { attributes, morphAttributes } = o.geometry,
+      key = [
+        [o.material].flat().map((m) => m.id),
+        Object.entries(attributes).map(([name, a]) => name + a.itemSize),
+        Object.entries(morphAttributes).map(([name, a]) => name + a.length),
+        o.type,
+        o.isSkinnedMesh,
+        o.isInstancedMesh,
+        o.isBatchedMesh,
+        !!o.instanceColor,
+        !!o.morphTexture,
+        !!o._colorsTexture,
+      ].join();
+    if (seen.has(key)) return;
+    seen.add(key);
+    const look = Object.create(o);
+    look.children = [];
+    look.visible = true;
+    looks.children.push(look);
+  });
+  return Promise.resolve(precompile(looks)).catch(() => {});
 }
 const primer = new T.WebGLRenderTarget(16, 16);
 function primeShadows() {
@@ -1851,17 +1889,27 @@ function primeShadows() {
     if (farSun) farSun.shadow.needsUpdate = true;
   });
 }
+let ranged = [],
+  rangedAmong = -1,
+  rangedAge = 0;
 function refreshVisibility() {
   focus.set(p.x, p.y + 1.36, p.z);
   world.visibility(focus, mobileGraphics);
   for (const group of world.details) group(focus, mobileGraphics);
-  for (const o of world.group.children)
-    if (o.userData.range && !o.userData.perInstance) {
-      o.visible = inDetailRange(o.userData, focus);
-    }
+  // Most children have no range of their own. Look for new ones when the
+  // group changes, and every two seconds in case one replaced another.
+  const { children } = world.group;
+  if (children.length !== rangedAmong || ++rangedAge > 20) {
+    rangedAmong = children.length;
+    rangedAge = 0;
+    ranged = children.filter(
+      (o) => o.userData.range && !o.userData.perInstance,
+    );
+  }
+  for (const o of ranged) o.visible = inDetailRange(o.userData, focus);
 }
-// While the player picks a name, draw the campus around the spawn point
-// off screen in eight directions. The studio clears the canvas afterwards.
+// Before the player spawns, draw the campus around the spawn point
+// off screen in eight directions. The next draw covers the canvas.
 // The first steps then reuse these shader pipelines and sign textures.
 let warmTurn = 0,
   warmHeld = 0;
@@ -2102,6 +2150,7 @@ async function init() {
   sun.shadow.normalBias = 0.023;
   sun.shadow.radius = 2.15;
   sun.shadow.bias = -0.00015;
+  sun.position.copy(sunOffset);
   scene.add(hemi, sun, sun.target);
   if (!mobileGraphics) {
     farSun = new T.DirectionalLight(0xffffff, 0);
@@ -2131,7 +2180,9 @@ async function init() {
     .setMeshoptDecoder(MeshoptDecoder);
   prepare();
   renderFrame = film(renderer, camera, mobileGraphics);
+  listShown(renderer, scene);
   gate = programGate(renderer, scene, [sun, farSun].filter(Boolean));
+  cacheShadows(renderer, sun, gate);
   hitch = hitches(renderer, () => ({
     build: import.meta.url.split("/").pop(),
     zone: interior?.id || "world",
@@ -2324,7 +2375,7 @@ async function init() {
   cast.preload();
   campus.bind?.(wash.register);
   housing = residence({
-    p, funds, signedIn, panel, open, close, button, enter, travel, study, notify, offer,
+    p, funds, signedIn, panel, open, close, button, enter, lobbies: world.icon, study, notify, offer,
   });
   map = maps(
     data,
@@ -2375,42 +2426,111 @@ async function init() {
   world.city.root.updateMatrixWorld = updateVisibleBranches;
   world.track(0, p, tone);
   signs.begin(camera.position);
-  if (gate) gate.paused = true;
   renderFrame(scene);
   uploads?.finish();
   signs.finish(renderer.initTexture);
-  $("loading").style.opacity = 0;
-  setTimeout(() => $("loading").remove(), 400);
+  const eye = camera.position.clone(),
+    aim = camera.quaternion.clone();
+  const began = performance.now();
+  let shown = false,
+    compiled = false,
+    turn = 0,
+    missed = 0;
+  const reveal = () => {
+    if (shown) return;
+    shown = true;
+    $("loading").style.opacity = 0;
+    setTimeout(() => $("loading").remove(), 400);
+  };
+  // The loading screen covers this work. A shader that links later makes
+  // the surfaces that use its material blink.
+  warmTurn = 600;
+  compileAll().then(() => {
+    primeShadows();
+    compiled = true;
+    turn = missed = 0;
+  });
+  const orbit = homeScreen(new T.Vector3(p.x, p.y + 8, p.z), () => {
+    reveal();
+    resize();
+    // The character studio compiles its own shaders first. Then start on
+    // the campus behind it.
+    warmTurn = 0;
+    if (gate) gate.paused = true;
+    setTimeout(() => gate && (gate.paused = false), 1200);
+    choosing = startScreen(
+      profile,
+      { renderer, cast, avatar, pose },
+      (name, look) => {
+        choose(name, look);
+        remember();
+        warmTurn = 600;
+        choosing = () => {};
+        Promise.race([
+          Promise.resolve(precompile?.(pose.root)).catch(() => {}),
+          new Promise((done) => setTimeout(done, 2500)),
+        ]).then(() => {
+          choosing = null;
+          network.join(
+            name,
+            housing.visitHome,
+            () => {
+              travel(interior, true);
+              close();
+            },
+            () => funds.home,
+          );
+          talk.hint();
+          help("walk");
+        });
+      },
+      { signIn: signedIn ? null : signInLink },
+    );
+  });
+  const near = camera.near;
+  choosing = (dt) => {
+    const sharp = !shown
+      ? 0.2
+      : mobileGraphics
+        ? px
+        : Math.max(px, Math.sqrt(5e6 / (innerWidth * innerHeight)));
+    if (canvas.width !== Math.floor(innerWidth * sharp))
+      renderer.setDrawingBufferSize(innerWidth, innerHeight, sharp);
+    // Behind the loading screen, draw 16 sides of the orbit and 8 views
+    // from the spawn point until nothing waits for a shader.
+    const ground = !shown && turn % 24 > 15;
+    if (ground) {
+      camera.rotateOnWorldAxis(warmAxis, (turn * PI) / 4);
+      camera.updateMatrixWorld();
+      signs.begin(camera.position);
+    } else {
+      orbit(dt, camera, shown ? 0 : ((turn % 24) * PI) / 8);
+      camera.near = 30;
+      camera.updateProjectionMatrix();
+    }
+    creekTime.value = performance.now() * 0.001;
+    traffic(dt, p, network.clock(), network.peers);
+    walkers(dt, p);
+    world.sight(mobileGraphics, focus, true);
+    uploads?.begin(p, precompile);
+    renderFrame(scene);
+    uploads?.finish();
+    if (ground) signs.finish(renderer.initTexture);
+    if (!shown) {
+      missed += gate?.held ?? 0;
+      if (++turn % 24 === 0) {
+        if (performance.now() - began > 15000 || (compiled && !missed)) reveal();
+        missed = 0;
+      }
+    }
+    camera.near = near;
+    camera.updateProjectionMatrix();
+    camera.position.copy(eye);
+    camera.quaternion.copy(aim);
+    camera.updateMatrixWorld();
+  };
   last = performance.now();
   requestAnimationFrame(frame);
-  // The avatar studio compiles its own shaders on its first frames. Let
-  // those go first, then start on the campus behind the start screen.
-  setTimeout(() => {
-    if (gate) gate.paused = false;
-    compileAll().then(primeShadows);
-  }, gate ? 1200 : 300);
-  choosing = startScreen(
-    profile,
-    { renderer, cast, avatar, pose },
-    (name, look) => {
-      choose(name, look);
-      remember();
-      choosing = () => {};
-      Promise.race([
-        Promise.resolve(precompile?.(pose.root)).catch(() => {}),
-        new Promise((done) => setTimeout(done, 2500)),
-      ]).then(() => {
-        choosing = null;
-        network.join(name, housing.visitHome, () => {
-          travel(interior, true);
-          close();
-        });
-        talk.hint();
-        help("walk");
-      });
-    },
-    { signIn: signedIn ? null : signInLink },
-  );
   if (import.meta.env.DEV)
     window.debugGame = {
       Raycaster: T.Raycaster,
