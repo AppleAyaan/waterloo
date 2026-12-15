@@ -19,6 +19,8 @@ import shapely as geo
 from shapely.ops import substring
 import bridgeport_streets
 
+import grt_columbia_pads
+import grt_pads
 import hagey_circles
 import king_central
 import king_north
@@ -764,6 +766,7 @@ def main():
     hagey_circles.apply(scene, district, result, encode)
     king_central.apply(scene, district, result, encode)
     king_north.apply(district, result, encode)
+    grt_pads.add_pads(result, encode, grt_columbia_pads.pads)
     OUT.mkdir(parents=True, exist_ok=True)
     for key, value in result.items():
         (OUT / (key + ".json")).write_text(json.dumps(value, separators=(",", ":")) + "\n")
