@@ -13,7 +13,6 @@ import { pane } from "./door-joinery.js";
 export const plaster = 0xdbd9d2,
   graphite = 0x27272c,
   nickel = 0xbdbab2,
-  charcoal = 0x393438,
   quarter = PI / 2;
 const cushion = new RoundedBoxGeometry(1, 1, 1, 1, 0.157);
 const orb = new SphereGeometry(0.5, 12, 8);
@@ -27,6 +26,9 @@ export function finish() {
       map: texture("art/white_maple_veneer-Diffuse"),
       roughness: 0.5,
     });
+    finishes.walnut = t.wood.clone();
+    finishes.walnut.color.set(0x796863);
+    finishes.walnut.normalScale.setScalar(0.23);
     finishes.stone = new MeshStandardMaterial({
       map: t.marble.map,
       roughness: 0.245,
@@ -51,12 +53,13 @@ export class Interior extends Build {
   layout = [];
   seats = [];
   actions = [];
-  constructor(w, d, h, material) {
+  constructor(w, d, h, material, scale = 1) {
     super(Infinity);
     this.w = w;
     this.d = d;
     this.h = h;
-    this.walls.rect(0, 0, w, d);
+    this.scale = scale;
+    this.walls.rect(0, 0, w * scale, d * scale);
     if (material) this.tile(-w / 2, -d / 2, w / 2, d / 2, material);
     this.box(0, h + 0.07, 0, w, 0.14, d, 0xf3f1ec);
   }
@@ -73,8 +76,9 @@ export class Interior extends Build {
     );
   }
   block(x, z, w, d, high = false) {
-    this.layout.push([x, z, w, d]);
-    this.walls.rect(x, z, w, d, high);
+    const rect = [x, z, w, d].map((v) => v * this.scale);
+    this.layout.push(rect);
+    this.walls.rect(...rect, high);
   }
   partition(l, n, r, s, color = plaster, h = this.h, mat) {
     const x = (l + r) / 2,
@@ -85,6 +89,13 @@ export class Interior extends Build {
   downlight(x, z, h = this.h) {
     this.pole(x, h - 0.009, z, 0.131, 0.018, nickel, 0, 0, 0, t.zinc);
     this.pole(x, h - 0.02, z, 0.097, 0.006, 0xfff2dd, 0, 0, 0, t.lit);
+  }
+  fixture(x, z) {
+    const h = this.h;
+    this.pole(x, h - 0.054, z, 0.376, 0.108, 0xbfb7a7, 0, 0, 0, t.painted);
+    this.pole(x, h - 0.106, z, 0.381, 0.012, 0x756c61, 0, 0, 0, t.zinc);
+    this.pole(x, h - 0.114, z, 0.356, 0.004, plaster, 0, 0, 0, t.lit);
+    this.pole(x, h - 0.121, z, 0.027, 0.011, nickel, 0, 0, 0, t.zinc);
   }
   frame(x, z, angle = 0) {
     const { point } = axes(x, z, angle);
@@ -117,12 +128,12 @@ export class Interior extends Build {
       seat: (u, y, v, stand) => {
         const [x, z] = point(u, v);
         this.seats.push({
-          x,
+          x: x * this.scale,
           y,
-          z,
+          z: z * this.scale,
           angle,
           id: "ICON/" + this.seats.length,
-          approach: [...point(u, stand), 0],
+          approach: [...point(u, stand).map((v) => v * this.scale), 0],
         });
       },
       decal: (u, y, v, w, h, draw, px) =>
@@ -143,6 +154,7 @@ export class Interior extends Build {
         }),
       );
     }
+    this.view = views.get(view);
     const radius = view === "street" ? 36 : 118;
     const position = (u, v) => {
       const lon = angle + ((u - 0.5) * 7 * PI) / 6,
@@ -150,7 +162,7 @@ export class Interior extends Build {
       const d = radius * Math.cos(lat);
       return [
         Math.sin(lon) * d,
-        Math.sin(lat) * radius + 1.6,
+        Math.sin(lat) * radius * this.scale + 1.6,
         -Math.cos(lon) * d,
       ];
     };
@@ -174,21 +186,41 @@ export class Interior extends Build {
       }
     }
   }
+  postcard(f, u, y, s, t) {
+    f.box(u, y, 0.014, 0.392, 0.261, 0.028, graphite);
+    f.box(u, y, 0.031, 0.372, 0.241, 0.006, plaster);
+    const uv = [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+    ];
+    this.face(
+      uv.map(([a, b]) => {
+        const [x, z] = f.point(u + (a - 0.5) * 0.342, 0.035);
+        return [x, y + (b - 0.5) * 0.212, z];
+      }),
+      this.view,
+      uv.map(([a, b]) => [s + a * 0.107, t + b * 0.077]),
+    );
+  }
   room(start, entrance, liftStart) {
-    const { walls, actions, seats, layout, w, d, h } = this;
+    const { walls, actions, seats, layout, w, d, h, scale } = this;
     const group = this.finish();
+    group.scale.set(scale, 1, scale);
+    const place = (p) => p?.map((v) => v * scale);
     for (const mesh of group.children) mesh.castShadow = false;
     return {
       group,
       walls,
-      actions,
+      actions: actions.map((a) => ({ ...a, x: a.x * scale, z: a.z * scale })),
       seats,
       layout,
-      w,
-      d,
-      start,
-      entrance,
-      liftStart,
+      w: w * scale,
+      d: d * scale,
+      start: place(start),
+      entrance: place(entrance),
+      liftStart: place(liftStart),
       eyeCeiling: Math.min(2.7, h - 0.32),
     };
   }
@@ -202,7 +234,8 @@ export function glazing(frame, x, w, h, divisions, door = false) {
   box(x, sill / 2, 0, w, sill, 0.123, 0x6b6560);
   glass(x, (head + sill) / 2, 0, w, head - sill);
   for (let i = 0; i <= divisions; i++) {
-    const u = x + (i / divisions - 0.5) * (w - 0.046);
+    const split = divisions === 3 ? [0, 0.184, 0.816, 1][i] : i / divisions;
+    const u = x + (split - 0.5) * (w - 0.046);
     box(u, (sill + head) / 2, 0, 0.046, head - sill, 0.092, graphite);
     box(
       u - 0.013,

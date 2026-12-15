@@ -1,10 +1,10 @@
-import { PI, textures as t } from "./build.js";
+import { textures as t } from "./build.js";
 import { finish, graphite, nickel, quarter } from "./icon-interior.js";
 import { chair, pendant } from "./icon-furniture.js";
 import { faucet } from "./icon-fixtures.js";
 
 const granite = 0x35353a;
-const enamel = 0xcbbfb1;
+const enamel = 0xa29c95;
 
 function cupboards(f, x, y, v, w, h, count, upper = false) {
   const { oak } = finish();
@@ -19,7 +19,7 @@ function cupboards(f, x, y, v, w, h, count, upper = false) {
       width - 0.095,
       h - 0.104,
       0.004,
-      upper ? 0xd8d2c9 : 0xb3a899,
+      upper ? 0xd8d2c9 : 0x88817a,
       oak,
     );
     const u = mid + (i % 2 ? -1 : 1) * (width / 2 - 0.042);
@@ -53,7 +53,7 @@ function range(f, x) {
   f.box(x, 0.921, 0.339, 0.736, 0.026, 0.611, graphite, t.glass);
   for (const u of [-0.169, 0.169])
     for (const v of [0.176, 0.477]) {
-      const dia = u < 0 === v < 0.38 ? 0.224 : 0.176;
+      const dia = u * (v - 0.38) > 0 ? 0.224 : 0.176;
       f.pole(x + u, 0.935, v, dia, 0.003, 0x8f8d89, t.zinc);
       f.pole(x + u, 0.938, v, dia - 0.009, 0.003, graphite);
     }
@@ -72,7 +72,10 @@ function range(f, x) {
 }
 
 export function fridge(f) {
+  const { oak } = finish();
   f.block(0, 0.365, 0.84, 0.73, true);
+  f.box(0, 2.265, 0.295, 0.839, 0.79, 0.59, 0x756f65, oak);
+  cupboards(f, 0, 2.261, 0.601, 0.838, 0.768, 2);
   f.box(0, 0.935, 0.326, 0.832, 1.87, 0.652, 0x767373, t.zinc);
   f.box(0, 0.34, 0.685, 0.827, 0.546, 0.066, nickel, t.zinc);
   f.box(0, 0.511, 0.751, 0.69, 0.037, 0.066, nickel, t.zinc);
@@ -88,6 +91,17 @@ export function kitchen(f, hasSink) {
   f.box(1.4, 0.048, 0.29, 2.799, 0.096, 0.58, graphite);
   f.box(1.4, 1.419, 0.015, 2.794, 0.998, 0.026, granite, stone);
   f.box(1.4, 2.235, 0.184, 2.8, 0.622, 0.368, enamel, oak);
+  f.box(1.4, 2.603, 0.199, 2.8, 0.114, 0.398, 0xefe9e1, oak);
+  for (const u of [0.082, 1.043, 2.584]) {
+    f.box(u, 1.146, 0.034, 0.078, 0.122, 0.012, graphite);
+    for (const y of [1.121, 1.171])
+      f.box(u, y, 0.041, 0.043, 0.031, 0.002, 0x544e4d);
+  }
+  if (hasSink) {
+    f.block(3.09, 0.324, 0.58, 0.648, true);
+    f.box(3.09, 1.33, 0.307, 0.58, 2.66, 0.614, 0x77716d, oak);
+    cupboards(f, 3.09, 1.35, 0.625, 0.566, 2.507, 1);
+  }
   for (const [x, w, n] of [
     [0.714, 1.428, 3],
     [2.486, 0.628, 2],
@@ -132,7 +146,10 @@ export function breakfast(b, x, z, a, bar = false) {
       a,
       true,
     );
-  for (const u of [-0.281, 0.281]) pendant(f, u * w, 0, b.h, 2.005);
+  for (const u of [-0.281, 0.281]) {
+    if (bar) b.downlight(...f.point(u * w, 0));
+    else pendant(f, u * w, 0, b.h, 2.005);
+  }
   for (let i = 0; i < 3; i++)
     f.pole(
       w * 0.331,

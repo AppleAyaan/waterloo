@@ -2,7 +2,7 @@ import { PI, textures as t } from "./build.js";
 import { finish, graphite, nickel, plaster, quarter } from "./icon-interior.js";
 import { chair, magazine } from "./icon-furniture.js";
 
-const espresso = 0x3e3030;
+const espresso = 0x333033;
 const porcelain = 0xeff0ec;
 
 export function bed(f, side, tint) {
@@ -95,10 +95,12 @@ export function wardrobe(f, w, h) {
       w / 2 - 0.012,
       h - 0.041,
       0.024,
-      0x685451,
-      oak,
+      0xdad8d3,
+      t.painted,
     );
-    f.box(0.058 * side, 1.026, 0.623, 0.014, 0.241, 0.042, nickel, t.zinc);
+    f.box(0.058 * side, 1.172, 0.66, 0.02, 0.782, 0.019, graphite, t.zinc);
+    for (const y of [0.792, 1.552])
+      f.box(0.058 * side, y, 0.6265, 0.02, 0.021, 0.049, graphite, t.zinc);
   }
 }
 
@@ -141,6 +143,19 @@ export function vanity(f, w) {
   f.block(0, 0.244, w, 0.488);
   f.box(0, 0.428, 0.225, w - 0.036, 0.856, 0.45, espresso, oak);
   f.box(0, 0.664, 0.462, w - 0.044, 0.337, 0.024, 0x716362, oak);
+  for (const side of [-1, 1]) {
+    f.box(
+      (side * (w - 0.047)) / 4,
+      0.28,
+      0.461,
+      (w - 0.057) / 2,
+      0.405,
+      0.022,
+      0x474549,
+      oak,
+    );
+    f.box(side * 0.046, 0.349, 0.491, 0.016, 0.142, 0.038, nickel, t.zinc);
+  }
   f.box(0, 0.881, 0.249, w, 0.05, 0.498, 0x5b5b60, stone);
   f.pad(0, 0.939, 0.274, 0.548, 0.077, 0.368, porcelain, t.painted);
   f.pad(0, 0.967, 0.274, 0.46, 0.025, 0.296, 0xb6b7b5);
@@ -175,6 +190,9 @@ export function shower(b, x, z, dx, dz) {
     wall.box(0, 2.045, 0, 0.904, 0.03, 0.019, nickel, t.zinc);
   }
   f.pole(dx * 0.891, 1.057, dz * 0.891, 0.032, 1.95, nickel, t.zinc);
+  f.pole(dx * 0.735, 1.04, dz * 0.943, 0.022, 0.357, nickel, t.zinc);
+  for (const y of [0.881, 1.199])
+    f.pole(dx * 0.735, y, dz * 0.921, 0.019, 0.056, nickel, t.zinc, quarter);
   f.pole(dx * 0.452, 1.092, dz * 0.052, 0.087, 0.104, nickel, t.zinc, quarter);
   f.pole(dx * 0.452, 1.965, dz * 0.141, 0.029, 0.282, nickel, t.zinc, quarter);
   f.pole(

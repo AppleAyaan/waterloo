@@ -21,7 +21,7 @@ function reception(b) {
   const f = b.frame(-2.06, -1.88);
   const { stone, oak } = finish();
   f.block(0, -1.95, 5.22, 4.13, true);
-  f.box(0, 1.63, -1.949, 5.201, 3.26, 0.188, 0x514b49);
+  f.box(0, 1.63, -1.949, 5.201, 3.26, 0.188, 0x373637);
   f.box(0, 0.499, 0, 4.477, 0.998, 0.358, 0x17191d, t.painted);
   f.box(0, 1.04, 0, 4.477, 0.084, 0.582, 0x55535a, stone);
   f.box(0, 0.9855, 0.197, 4.477, 0.025, 0.036, graphite);
@@ -56,14 +56,14 @@ function reception(b) {
         0.137 + i * 0.273,
         -0.583,
         w,
-        0.269,
+        i === 11 ? 0.256 : 0.269,
         0.314,
         [0x925b35, 0xa1714a, 0x82472d, 0x9f6238][i % 4],
         oak,
       );
     }
   }
-  f.box(0, 3.12, -0.57, 2.814, 0.302, 0.326, 0xa26f45, oak);
+  f.box(0, 3.118, -0.57, 2.814, 0.302, 0.326, 0xa26f45, oak);
   f.decal(
     0,
     2.083,
@@ -84,8 +84,16 @@ function reception(b) {
     },
     744,
   );
-  for (const u of [-1.665, -0.555, 0.555, 1.665])
-    pendant(f, u, -0.22, 3.28, 2.47);
+  for (const u of [-1.497, 0, 1.497]) {
+    pendant(f, u, -0.22, 3.269, 2.47);
+    f.oval(u, 2.367, -0.22, 0.176, 0.245, 0.176, 0xffffff, t.insideGlass);
+  }
+  for (const u of [-1.311, 1.042]) {
+    f.box(u, 1.094, -0.127, 0.259, 0.024, 0.166, graphite);
+    f.box(u, 1.166, -0.132, 0.048, 0.12, 0.045, nickel, t.zinc);
+    f.box(u, 1.363, -0.127, 0.521, 0.302, 0.038, 0x232326, t.painted, -0.096);
+    f.box(u, 1.361, -0.095, 0.108, 0.094, 0.023, 0x272627);
+  }
   f.contact(0, 0, 6.726, 1.136);
   magazine(f, 1.77, 1.082, 0.01, 0x615143);
   b.actions.push({
@@ -102,24 +110,75 @@ function stair(b) {
   f.block(0, -0.172, 1.49, 5.132, true);
   for (let i = 0; i < 18; i++) {
     const z = 2.273 - i * 0.272;
-    f.box(0, 0.083 + i * 0.189, z, 1.424, 0.166, 0.27, graphite);
-    f.box(0, 0.177 + i * 0.189, z, 1.421, 0.022, 0.27, 0x8d8071);
+    const y = ((i + 1) * 3.525) / 18;
+    f.box(0, y - 0.108875, z, 1.424, 0.17375, 0.27, graphite);
+    f.box(0, y - 0.011, z, 1.421, 0.022, 0.27, 0x8d8071);
   }
-  f.box(0.711, 1.529, -0.023, 0.12, 0.319, 5.844, graphite, t.painted, 0.607);
+  f.box(0.711, 1.718, -0.023, 0.12, 0.259, 5.858, graphite, t.painted, 0.624);
   f.box(
     0.732,
-    2.082,
+    2.272,
     -0.006,
     0.019,
     1.068,
     5.764,
     0xc3d2dc,
     t.insideGlass,
-    0.607,
+    0.624,
   );
-  f.tube([0.742, 1.057, 2.36], [0.742, 4.362, -2.412], 0.043, nickel);
+  f.tube([0.742, 1.021, 2.36], [0.742, 4.456, -2.412], 0.043, nickel);
   f.glass(0, 1.41, 2.418, 1.44, 2.82);
   f.box(0, 1.059, 2.439, 1.469, 0.047, 0.043, nickel, t.zinc);
+}
+
+function lobbyGlass(b) {
+  const { oak } = finish();
+  for (const side of [-1, 1]) {
+    b.box(side * 6.33, 3.375, -1.567, 0.12, 6.75, 8.386, 0x484849);
+    b.box(side * 6.053, 3.375, 5.628, 0.674, 6.75, 0.264, plaster);
+    const bay = b.frame(side * 6.332, 4.061, -side * quarter);
+    glazing(bay, 0, 2.87, 6.75, 2);
+    for (const y of [2.436, 4.565])
+      bay.box(0, y, 0.056, 2.87, 0.049, 0.013, graphite);
+    bay.box(0, 0.421, 0.274, 2.839, 0.098, 0.398, 0x995f3b, oak);
+    for (const u of [-1.197, 1.197])
+      bay.box(u, 0.186, 0.249, 0.094, 0.372, 0.32, graphite);
+    bay.block(0, 0.256, 2.852, 0.439);
+    bay.box(0, -0.086, -1.871, 2.87, 0.172, 3.598, 0xa9a598);
+    for (let i = 0; i < 24; i++)
+      bay.box(
+        (i - 11.5) * 0.126,
+        0.958,
+        -2.603,
+        0.117,
+        1.916,
+        0.057,
+        i % 3 === 1 ? 0x876849 : 0x976e4b,
+        oak,
+      );
+    bay.box(-side * 1.552, 3.334, -1.581, 0.066, 6.668, 3.02, 0xa5a4a1);
+  }
+  b.box(-6.255, 0.083, -1.567, 0.03, 0.166, 8.386, graphite);
+  const front = b.frame(0, 5.76, PI);
+  glazing(front, 0, 2.2, 2.436, 2, true);
+  glazing(b.frame(0, 7.91, PI), 0, 2.2, 2.436, 2, true);
+  for (const s of [-1, 1]) {
+    glazing(front, 3.407 * s, 4.614, 6.75, 4);
+    for (const y of [2.436, 4.565])
+      front.box(s * 3.407, y, 0.057, 4.614, 0.049, 0.013, graphite);
+    front.pole(0.149 * s, 1.084, 0.117, 0.032, 0.5, nickel, t.zinc);
+    for (const y of [0.874, 1.294])
+      front.pole(0.149 * s, y, 0.061, 0.024, 0.119, nickel, t.zinc, quarter);
+    const wing = b.frame(1.153 * s, 6.835, -s * quarter);
+    wing.glass(0, 1.202, 0, 2.033, 2.404);
+    for (const u of [-0.978, 0, 0.978])
+      wing.box(u, 1.202, 0, 0.063, 2.404, 0.098, nickel, t.zinc);
+  }
+  front.glass(0, 4.531, 0, 2.2, 4.19);
+  front.box(0, 6.688, 0, 2.2, 0.124, 0.125, plaster);
+  front.box(0, 2.46, -1.075, 2.412, 0.112, 2.026, 0xc9c3b7);
+  front.box(0, -0.08, -1.65, 12.54, 0.16, 3.3, 0xb6b2a5, t.marble);
+  front.box(0, 0.006, 0.797, 2.195, 0.012, 1.461, 0x49464b, finish().fabric);
 }
 
 function mail(b) {
@@ -179,37 +238,20 @@ export function lobby() {
           stone,
         );
     }
-  for (const side of [-1, 1]) {
-    b.box(side * 6.33, 3.375, 0, 0.12, 6.75, 11.52, 0x484849);
-    b.box(side * 5.993, 3.375, 5.628, 0.554, 6.75, 0.264, plaster);
-  }
-  b.box(-6.255, 0.083, -0.132, 0.03, 0.166, 11.256, graphite);
-  b.box(6.255, 0.083, 4.061, 0.03, 0.166, 2.87, graphite);
-  const front = b.frame(0, 5.76, PI);
-  glazing(front, 0, 2.2, 2.436, 2, true);
-  for (const s of [-1, 1]) {
-    glazing(front, 3.407 * s, 4.614, 6.75, 4);
-    front.pole(0.149 * s, 1.084, 0.117, 0.032, 0.5, nickel, t.zinc);
-    for (const y of [0.874, 1.294])
-      front.pole(0.149 * s, y, 0.061, 0.024, 0.119, nickel, t.zinc, quarter);
-    front.box(1.201 * s, 1.242, -1.089, 0.116, 2.484, 2.054, 0x6b6a65);
-  }
-  front.glass(0, 4.531, 0, 2.2, 4.19);
-  front.box(0, 6.688, 0, 2.2, 0.124, 0.125, plaster);
-  front.box(0, 2.46, -1.093, 2.29, 0.112, 2.089, 0xc9c3b7);
-  front.box(0, -0.08, -1.65, 12.541, 0.16, 3.3, 0xb6b2a5, t.marble);
+  lobbyGlass(b);
   b.box(0, 3.375, -5.82, 12.54, 6.75, 0.12, 0x343236);
-  b.box(0, 3.397, -3.147, 12.54, 0.256, 5.226, plaster);
+  b.box(0.78, 3.397, -3.147, 10.98, 0.256, 5.226, plaster);
+  b.box(-5.49, 3.397, -4.4845, 1.56, 0.256, 2.551, plaster);
   b.box(0.721, 1.632, -2.996, 0.222, 3.264, 5.506, plaster);
   b.block(0.721, -2.996, 0.222, 5.506, true);
   b.box(0, 5.096, -4.587, 12.537, 3.184, 0.122, 0x635247, 0, 0, 0, oak);
-  for (const x of [-3.998, 0, 3.998]) {
+  for (const x of [-2.88, 0.78, 4.44]) {
     const f = b.frame(x, -0.6);
-    f.glass(0, 4.074, 0, 3.966, 1.103);
-    f.box(0, 4.648, 0, 3.995, 0.043, 0.078, nickel, t.zinc);
+    f.glass(0, 5.1375, 0, 3.66, 3.225);
+    f.box(0, 5.1375, 0, 0.039, 3.225, 0.064, nickel, t.zinc);
   }
-  for (const x of [-5.997, -1.999, 1.999, 5.997])
-    b.box(x, 4.088, -0.6, 0.029, 1.131, 0.043, nickel, 0, 0, 0, t.zinc);
+  for (const x of [-4.683, -1.05, 2.61, 6.243])
+    b.box(x, 5.1375, -0.6, 0.054, 3.225, 0.092, nickel, 0, 0, 0, t.zinc);
   for (const x of [-4.41, -2.84, -1.27, 0.3, 1.87, 3.44, 5.01]) {
     b.downlight(x, -1.55, 3.269);
     b.downlight(x, 1.31);
