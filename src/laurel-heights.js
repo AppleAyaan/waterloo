@@ -1,6 +1,7 @@
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.js";
 import { wayID } from "./city-plan.js";
+import { laurelSchool, stripe } from "./laurel-heights-parking.js";
 import { frontageMesh } from "./king-student-mesh.js";
 
 const images = {
@@ -16,8 +17,7 @@ const images = {
   canopy: [24, 24, 8, 4], side: [24, 28, 8, 4],
 };
 
-const angle = -0.213, cos = Math.cos(angle), sin = Math.sin(angle);
-const world = ([x, z]) => [-3657 + x * cos - z * sin, -1843 + x * sin + z * cos];
+const world = ([x, z]) => laurelSchool.point(x, z);
 const foot = -0.15;
 let material;
 
@@ -248,6 +248,64 @@ function roofPlant(m) {
   f.box(43.38, 47.82, 8.5, 11.16, -22.74, -14.04, "vent", "duct", true);
 }
 
+function stoneRings(m) {
+  for (const [x, z, r] of [[7.52, 47.68, 2.18], [7.56, 54.89, 2.07]]) {
+    const rim = [], bed = [];
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6, c = Math.cos(a), s = Math.sin(a);
+      const radius = r + 0.045 * Math.cos(i * 7.74);
+      rim.push([x + radius * c, z + radius * s]);
+      bed.push([x + (r - 0.52) * c, z + (r - 0.52) * s]);
+    }
+    m.cap(bed, 0.12, "bed");
+    for (let i = 0; i < rim.length; i++) {
+      const j = (i + 1) % rim.length, a = rim[i], b = rim[j], c = bed[j], d = bed[i];
+      const h = 0.32 + (i % 3) * 0.023;
+      const tone = [0xcac5bb, 0xe2ded9, 0xffffff][i % 3];
+      m.wall(b, a, foot, h, "boulder", tone);
+      m.wall(d, c, 0.12, h, "boulder", tone);
+      m.quad(a, d, c, b, h, h, "boulder", tone);
+      const previous = 0.32 + ((i + 2) % 3) * 0.023;
+      m.wall(a, d, previous, h, "boulder", tone);
+      m.collision(a, b);
+    }
+  }
+}
+
+function forecourt(m, road, path) {
+  // Endpoints coincide with the back of the public walk in laurelwood.py.
+  const mainWalk = [
+    [-96.4787, 42.567], [-95.5692, 41.9484], [-91.92, 41.35], [6.7, 41.35],
+    [6.7, 30.9], [15.55, 30.9], [15.55, 40], [18.7, 40], [18.7, 45.2],
+    [54.85, 55.04], [55.34, 52.1], [57.9, 44.52], [57.9, 24], [65.2, 24],
+    [65.2, 7.7], [71.1, 7.7], [71.1, 54.3], [77.1, 54.3], [77.1, 62.90945],
+    [43.52033, 62.63023], [39.52167, 63.25408], [2.46, 62.853744],
+  ];
+  const bend = [[-1.14, 56.95], [-5.89, 50.67], [-8.32, 48.52], [-11.93, 46.62],
+    [-16.88, 45.49], [-60.15, 45.49]];
+  const apron = [
+    [-80.89, 61.953412], [-79.89, 58.03], [-78.65, 55.73], [-76.37, 53.04],
+    [-73.7, 50.96], [-69.78, 48.66], [-67.4, 48.03], [-64.48, 47.97],
+    ...bend.slice().reverse(), [2.46, 62.853744], [-7, 62.751558], [-11.88, 57.74],
+    [-13.2, 58.02], [-14.71, 58.02], [-15.56, 58.54], [-15.56, 60.17],
+    [-63.99, 60.17], [-63.99, 54.33], [-67.42, 54.33], [-69.97, 55.17],
+    [-72.31, 57.15], [-73.75, 59.62], [-74.3, 62.024596],
+  ];
+  path.polygon([...mainWalk, ...bend, [-89.83, 45.49], [-96.7705, 43.6276]].map(world), 0.019);
+  road.polygon(apron.map(world), 0.022);
+  m.cap([[18.7, 56.05], [41.55, 51.45], [49.7, 53.72], [18.7, 59.5]], 0.034, "concrete", 0xb3afaa);
+  stoneRings(m);
+  const edge = m.face([19.4, 45.39], [54.58, 54.96]);
+  for (let i = 0; i < 21; ++i) {
+    const a = i * edge.length / 21, b = (i + 1) * edge.length / 21;
+    edge.box(a + 0.014, b - 0.014, foot, 0.27 + i % 3 * 0.04, -0.53, 0.03, "boulder", "boulder", true);
+  }
+  edge.stop(0, edge.length, -0.25, 0.28);
+  const lot = m.face([0, 0], [1, 0]);
+  for (let i = 0; i <= 17; ++i)
+    lot.deck(stripe(i) - 0.04, stripe(i) + 0.04, 54.58, 60.1, 0.039, 0xd5d3c7);
+}
+
 export function laurelHeights(key, data, group, edges, details, road, path) {
   if (key !== "-10_-5") return data;
   const block = data.b.find(row => wayID(row) === 1335943465);
@@ -262,9 +320,10 @@ export function laurelHeights(key, data, group, edges, details, road, path) {
   shell(school);
   canopy(school);
   roofPlant(school);
+  if (road && path) forecourt(school, road, path);
   const mesh = school.finish("Laurel Heights Secondary School");
   mesh.position.set(-3657, 0, -1843);
-  mesh.rotation.y = -angle;
+  mesh.rotation.y = laurelSchool.angle;
   for (const [x, z, u, v, ...range] of walls) edges.push([...world([x, z]), ...world([u, v]), ...range]);
   return { ...data, b: data.b.filter(row => row !== block) };
 }
