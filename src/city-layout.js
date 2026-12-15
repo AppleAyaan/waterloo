@@ -10,6 +10,7 @@ import { townSquareTile } from "./uptown-city.js";
 import { kingTile } from "./king-city.js";
 import { uptownTile } from "./ion-uptown-city.js";
 import { bridgeportTile } from "./bridgeport-city.js";
+import { weberTile } from "./weber-city.js";
 
 // Keep the map footprints available for navigation. These features have
 // surveyed replacements in the Community Centre and townhouse models.
@@ -141,7 +142,17 @@ export function cityLayout(key, raw) {
   data = kingUniversityTile(key, data);
   data = northfieldTile(key, data);
   data = kingTile(key, data);
+  if (key === "1_-3")
+    data = trimTile(key, data, {
+      buildings: [[426.1, -1092.3]],
+      // The island slab, both crossings and the Laurel Trail forks.
+      roads: [
+        [408.3, -1069.5], [427.3, -1058.2], [460.9, -1136],
+        [410.8, -1165.4], [440.5, -1143.1], [418, -1117],
+      ],
+    });
   data = bridgeportTile(key, data);
   data = uptownTile(key, data);
+  data = weberTile(key, data);
   return townSquareTile(key, data);
 }

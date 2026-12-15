@@ -50,7 +50,9 @@ export async function offlineWorld({
     const { installPAC } = await import("../src/pac-hall.js");
     const { installDoors } = await import("../src/doors.js");
     const file = new URL("../public/campus.json", import.meta.url);
-    const world = outdoors(campusPlan(JSON.parse(readFileSync(file))));
+    const world = outdoors(campusPlan(JSON.parse(readFileSync(file))), {
+      city: !!cityArea,
+    });
     if (cityArea) {
       const { buildCityTile, outskirts } = await import("../src/city.js");
       const { mergeMallPaving } = await import("../src/conestoga-city.js");

@@ -36,7 +36,9 @@ import { quadSeatNear } from "./laurier-quad-seats.js";
 import { northlandSeatNear } from "./northland-seats.js";
 import { e3SeatNear } from "./e3-floor.js";
 import { lakeSeatNear } from "./silver-lake-seats.js";
+import { researchSeatNear } from "./ion-research.js";
 import { conestogaSeatNear } from "./conestoga-station.js";
+import { northfieldSeatNear } from "./ion-northfield.js";
 import { southBench } from "./south-benches.js";
 import { kingUptownSeatNear } from "./king-uptown-seats.js";
 import { ercSeatNear } from "./erc-floor.js";
@@ -131,7 +133,9 @@ export function seatNear(p) {
     tcSeatNear(p.x, p.z, p.y) ??
     schSeatNear(p.x, p.z, p.y) ??
     lakeSeatNear(p.x, p.z, p.y) ??
+    researchSeatNear(p.x, p.z, p.y) ??
     conestogaSeatNear(p.x, p.z, p.y) ??
+    northfieldSeatNear(p.x, p.z, p.y) ??
     southBench(p.x,p.z,p.y) ??
     kingUptownSeatNear(p.x, p.z, p.y) ??
     physicsSeatNear(p.x, p.z, p.y) ??

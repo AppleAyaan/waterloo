@@ -3,6 +3,9 @@ import { delta } from "./motion.js";
 import { point, cos, sin, heightAt } from "./island.js";
 import { uptownReaders } from "./ion-uptown.js";
 import { parkPoint, parkSin, parkCos, parkRise } from "./ion-park.js";
+import { conestoga } from "./ion-north-route.js";
+import { researchReaders } from "./ion-research.js";
+import { northfieldReaders } from "./ion-northfield.js";
 
 // The two stainless readers face arriving pedestrians. The central
 // machines are back to back, staggered along the length of the platform.
@@ -47,7 +50,28 @@ export const parkReaders = devices(
   parkSin,
   parkCos,
 );
-export const allReaders = [...readers, ...parkReaders, ...uptownReaders];
+export const conestogaReaders = [-1, 1].flatMap((side) =>
+  [4.14, 23.733, 37.91].map((s) => {
+    const machine = s === 23.733;
+    const [x, z] = conestoga.point(s, side * (machine ? 6.621 : 6.624));
+    return {
+      machine,
+      vertical: true,
+      x,
+      z,
+      y: conestoga.rise(s) + (machine ? 1.23 : 1.121),
+      nx: -side * conestoga.dz,
+      nz: side * conestoga.dx,
+    };
+  }),
+);
+export const southReaders = [...readers, ...parkReaders, ...uptownReaders];
+export const allReaders = [
+  ...southReaders,
+  ...researchReaders,
+  ...northfieldReaders,
+  ...conestogaReaders,
+];
 
 export const tapDuration = 0.94,
   contactTime = 0.536;
