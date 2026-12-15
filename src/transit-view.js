@@ -124,6 +124,7 @@ export function transitView() {
       focus.y += 1.95;
     }
 
+    const pan = 1.45 * dt;
     const follow = !dragging && now - last > 2400;
     const rear = heading + Math.PI;
     const behind = rear + (bus ? 0.32 : 0.25);
@@ -136,7 +137,7 @@ export function transitView() {
       // When the cabs swap, sweep across the tracks clear of the platform shelter.
       if (p.ion?.trip.stop === "conestoga" && Math.abs(turn) > Math.PI - 0.02)
         turn = -p.ion.trip.platformSide * Math.PI;
-      yaw += clamp(turn * (1 - Math.exp(-6 * dt)), -1.45 * dt, 1.45 * dt);
+      yaw += clamp(turn * (1 - Math.exp(-6 * dt)), -pan, pan);
       pitch = damp(pitch, elevation, 4, dt);
     }
 
@@ -160,8 +161,15 @@ export function transitView() {
     const axial =
       !follow && Math.abs(delta(yaw, rear)) > Math.PI / 2 ? heading : rear;
     const correction = delta(yaw, axial);
-    for (let step = 0; ; step += 0.027) {
-      const angle = yaw + clamp(correction, -step, step);
+    // On an inside corner the line straight behind can hit the same wall.
+    // Check both sides of the requested view before bringing the eye in.
+    const turn = Math.abs(correction);
+    const direction = Math.sign(correction) || 1;
+    const outside = follow ? Math.min(pan + 0.035, Math.PI / 2 - turn) : 0;
+    let step = 0,
+      side = direction;
+    for (;;) {
+      const angle = yaw + side * step;
       const sin = Math.sin(angle),
         cos = Math.cos(angle);
       const fit = range(n, sin, cos, up, horizontal, vertical);
@@ -174,19 +182,23 @@ export function transitView() {
       // Under a low deck, look along the vehicle instead of lifting
       // through the road. In open streets only steer the automatic view.
       const constrained = limit < 0.7 * radius;
-      if (
-        clear < span - 1.3 &&
-        (constrained || follow) &&
-        step < Math.abs(correction)
-      )
+      const sweep = constrained || !follow ? turn : turn + 0.14;
+      if (clear < span - 0.14 && step < sweep && (constrained || follow)) {
+        if (!constrained && step > 0 && step < outside && side === direction) {
+          side = -direction;
+        } else {
+          step = Math.min(sweep, step + (step < 0.06 ? 0.004 : 0.02));
+          side = direction;
+        }
         continue;
+      }
       distance = radius;
       yaw = angle;
-      if (!follow) clear = Math.min(clear, damp(reach ?? clear, clear, 8, dt));
+      clear = Math.min(clear, damp(reach ?? clear, clear, 8, dt));
       reach = clear;
       let height = rise;
-      if (clear < span * (follow ? 0.8 : 0.94) && limit > rise) {
-        for (let i = 0; i < 3; i++) {
+      if (clear < span * (follow ? 0.8 : 0.96) && limit > rise) {
+        for (let i = 0; i < 5; i++) {
           const d = Math.hypot(clear, height);
           const min = range(n, sin, cos, height / d, horizontal, vertical);
           if (d >= min) break;
