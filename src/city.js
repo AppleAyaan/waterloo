@@ -12,6 +12,8 @@ import { hospitalWire, kciWire } from "./hospital-wire.js";
 import { allenWire } from "./allen-wire.js";
 import { ionWayfinding } from "./ion-uptown-finish.js";
 import { boardwalkStation } from "./boardwalk-station.js";
+import { boardwalkPlaza } from "./boardwalk-plaza.js";
+import { boardwalkPlazaLevel, boardwalkPlazaPlanting, boardwalkPlazaTile } from "./boardwalk-plaza-plan.js";
 import { cityLayout } from "./city-layout.js";
 import { northTrackRibbon } from "./ion-north-track-city.js";
 import { kingUniversityLevel } from "./king-university.js";
@@ -329,7 +331,7 @@ function trees(data, origin, seed, limit, widths, streets) {
     if (villageGrade(x, z) !== undefined) return;
     if (kingGrade(x, z) !== undefined || kingUniversityLevel(x, z) !== undefined) return;
     if (farmersMarketLot(x, z)) return;
-    if (kingFrontageLot(x, z) || boardwalkClear(x, z)) return;
+    if (kingFrontageLot(x, z) || boardwalkClear(x, z) || boardwalkPlazaLevel(x, z) !== undefined) return;
     if (weberLevel(x, z, 10) !== undefined) return;
     busy[k] = 1;
     spots.push([x, z, size, wood]);
@@ -374,6 +376,7 @@ function trees(data, origin, seed, limit, widths, streets) {
   if (limit && origin[0] === 0 && origin[1] === -1200) evolv1Planting(spots, limit);
   if (limit && origin[0] === 400 && origin[1] === -1200) factoryPlanting(spots, limit);
   if (limit && origin[0] === 1600 && origin[1] === 2400) midtownPlanting(spots, limit);
+  if (limit && origin[0] === -3200 && origin[1] === 2800) boardwalkPlazaPlanting(spots, limit);
   // Street trees are maples and birches. Woods and parks add spruce.
   const groups = new Map();
   const up = new T.Vector3(0, 1, 0),
@@ -403,7 +406,7 @@ function layRibbon(sheet, key, cls, line, half, height) {
 }
 
 export function buildCityTile(key, raw, limit, models, streets) {
-  const data = boardwalkTile(key, cityLayout(key, raw));
+  const data = boardwalkPlazaTile(key, boardwalkTile(key, cityLayout(key, raw)));
   const Surface = /^-[34]_-[23]$/.test(key)
     ? VillageSheet
     : /^[12]_(0|-1|-2)$/.test(key)
@@ -466,7 +469,10 @@ export function buildCityTile(key, raw, limit, models, streets) {
   if (key === "3_5" && streets?.allen) allenStation(group, frontage, host.details);
   kingWestShelters(key, group, frontage, host.details);
   if (key === "4_6") hospitalStation(group, frontage, host.details);
-  if (key === "-8_7") boardwalkStation(group, frontage, host.details);
+  if (key === "-8_7") {
+    boardwalkStation(group, frontage, host.details);
+    boardwalkPlaza(group, frontage, host.details);
+  }
   if (key === "1_2") bauerDrive(group, frontage);
   const blocks = kingFrontage(key, data, group, frontage, host.details, road, path);
   if (key === "2_-11" || key === "16_3") roadsideShelters(key, group, frontage, host.details);
