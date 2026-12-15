@@ -1137,6 +1137,7 @@ function punch() {
     p.ion ||
     p.bus ||
     p.tap ||
+    holding(p) ||
     movingLift() ||
     !startGesture(p, "punch", nextHand)
   )
