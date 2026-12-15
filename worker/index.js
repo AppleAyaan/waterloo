@@ -22,6 +22,7 @@ import {
   states,
 } from "../src/session.js";
 import { updateAccount } from "../src/account.js";
+import { cents } from "../src/economy.js";
 import { mendTime } from "../src/fence-lines.js";
 import { getUser, handleAuth } from "./hanzpo-auth.js";
 import { adminPage } from "./admin-page.js";
@@ -82,18 +83,58 @@ async function telemetry(request) {
   return new Response(null, { status: 204 });
 }
 
+const requestId = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+// One per account, and the only writer of its money and property.
 export class Profile extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS payments (
+      id TEXT PRIMARY KEY, at INTEGER NOT NULL, kind TEXT NOT NULL,
+      item TEXT, cents INTEGER NOT NULL, balance INTEGER NOT NULL)`);
+  }
   load() {
     return this.ctx.storage.kv.get("profile") ?? null;
   }
   save(input) {
     const saved = this.load();
-    const { profile, error } = updateAccount(saved, input, Date.now());
-    if (error) return { error, profile: saved };
-    if (profile !== saved) {
-      profile.at = Date.now();
-      this.ctx.storage.kv.put("profile", profile);
+    if (input?.action) {
+      if (!requestId.test(input.id))
+        return { error: "Unknown transaction", profile: saved };
+      if (
+        this.sql.exec("SELECT 1 FROM payments WHERE id = ?", input.id).toArray()
+          .length
+      )
+        return saved;
     }
+    const now = Date.now();
+    const { profile, entry, error } = updateAccount(saved, input, now);
+    if (error) return { error, profile: saved };
+    if (profile === saved) return saved;
+    profile.at = now;
+    const balance = cents(profile.money);
+    this.ctx.storage.transactionSync(() => {
+      this.ctx.storage.kv.put("profile", profile);
+      const opening = balance - (entry?.cents ?? 0);
+      this.sql.exec(
+        `INSERT INTO payments SELECT 'opening', ?, 'opening', NULL, ?, ?
+          WHERE NOT EXISTS (SELECT 1 FROM payments)`,
+        now,
+        opening,
+        opening,
+      );
+      if (entry)
+        this.sql.exec(
+          "INSERT INTO payments VALUES (?, ?, ?, ?, ?, ?)",
+          input.id,
+          now,
+          entry.kind,
+          entry.item,
+          entry.cents,
+          balance,
+        );
+    });
     return profile;
   }
 }

@@ -111,7 +111,7 @@ export function residence({
             " more. Study to earn $5.",
         );
       } else {
-        if (!signedIn) note("Guest homes are saved on this device only.");
+        if (!signedIn) note("You are a guest, so this suite is saved on this device only. Sign in to keep it on your account.");
         const label = !current
           ? "Buy suite"
           : cost < 0

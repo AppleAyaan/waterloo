@@ -697,6 +697,11 @@ shopUnit("machi",tea("Machi Machi","27292e","fffcf2","Crème brûlée milk tea",
 shopUnit("uniclaw",shop("UniClaw","arcade","de608e","fff9e7",[],"Claw machine arcade"));
 shopUnit("bbq",dine("bb.q Village","145646","f3d18f","Golden fried chicken","Soy garlic wings","Korean fried chicken"));
 export const storefronts = plaza;
+export const lazeez = shop("Lazeez Shawarma", "kitchen", "171717", "ffffff", [
+  ["On the Rocks", 12.5],
+  ["On the Sticks", 13],
+  ["Chicken wrap", 9.5],
+]);
 const tim = shop(
   "Tim Hortons",
   "tim",

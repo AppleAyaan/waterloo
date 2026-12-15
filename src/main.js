@@ -32,6 +32,7 @@ import { actorLibrary, loadRig } from "./actor-library.js";
 import { loadMoves } from "./moves.js";
 import { savedProfile, saveProfile } from "./appearance.js";
 import { wallet, loadAccount, signInUrl } from "./account.js";
+import { lazeez } from "./directory.js";
 import { moveLength } from "./pose.js";
 import { startScreen } from "./start.js";
 import { chatBox } from "./chat.js";
@@ -213,10 +214,26 @@ async function remember() {
   const error = await funds.save(myName, p.appearance);
   if (error) notify(error);
 }
-async function pay(cost) {
-  const error = await funds.spend(cost);
+async function pay(store, item) {
+  const error = await funds.order(store, item);
   if (error) notify(error);
   return !error;
+}
+function signInLink() {
+  sessionStorage.setItem("guestMoney", String(funds.money));
+  return signInUrl();
+}
+function saveProgress() {
+  open("Save your progress");
+  const why = document.createElement("p");
+  why.textContent = signedIn
+    ? "You are signed out. Sign in again to save what you earn."
+    : funds.home
+      ? "You are playing as a guest. Your money and suite are saved on this device only. Sign in to keep them on your account."
+      : "You are playing as a guest. You lose your money when you close the game. Sign in to keep it.";
+  panel.append(why);
+  button("Sign in with Google", () => (location.href = signInLink()), true);
+  button(signedIn ? "Keep playing" : "Keep playing as a guest", close);
 }
 const keys = new Set(),
   stick = { x: 0, y: 0 },
@@ -471,10 +488,7 @@ function pause() {
       location.href = "/.auth/logout";
     });
   } else
-    button("Sign in with Google", () => {
-      sessionStorage.setItem("guestMoney", String(funds.money));
-      location.href = signInUrl();
-    });
+    button("Sign in to save your progress", saveProgress);
   button("Back to Davis Centre", () => {
     travel(byId.DC);
     close();
@@ -485,18 +499,14 @@ function pause() {
   );
 }
 function buy() {
-  open("Lazeez Shawarma");
+  open(lazeez.name);
   panel.insertAdjacentHTML(
     "beforeend",
     "<p>University Plaza &nbsp; / &nbsp; $" +
       funds.money.toFixed(2) +
       " in your wallet</p>",
   );
-  for (const [item, cost] of [
-    ["On the Rocks", 12.5],
-    ["On the Sticks", 13],
-    ["Chicken wrap", 9.5],
-  ]) {
+  for (const { title: item, cost } of lazeez.menu) {
     button(item + " <b>$" + cost.toFixed(2) + "</b>", () => {
       if (funds.money < cost) {
         close();
@@ -507,7 +517,7 @@ function buy() {
       for (const lines of [0, 2, 4, 8, 12])
         button(lines ? lines + " lines" : "No hot sauce", async () => {
           close();
-          if (!(await pay(cost))) return;
+          if (!(await pay(lazeez.name, item))) return;
           p.boost = 90;
           tone(830, 0.25);
           notify(
@@ -549,7 +559,7 @@ function order(store) {
         notify("Not enough money. Study in a building to earn $5.");
         return;
       }
-      if (!(await pay(cost))) return;
+      if (!(await pay(store.name, title))) return;
       if (store.kind !== "retail") p.boost = 60;
       if (bread) p.bread = (p.bread || 0) + bread;
       notify(
@@ -717,11 +727,17 @@ function interact() {
 function offer(name, fn) {
   action = { name, fn };
 }
+let reminded = false;
 async function study(id) {
   const error = await funds.study(id);
   if (error) return notify(error);
   tone(627, 0.3);
-  notify("You studied and earned $5");
+  notify(
+    signedIn || reminded
+      ? "You studied and earned $5"
+      : "You earned $5. Sign in to keep it.",
+  );
+  reminded = true;
 }
 // Like GTA, asking to get out while moving brakes first and then gets out.
 let stopping = null,
@@ -2130,9 +2146,15 @@ async function init() {
   const spawn = firstArrival();
   const profile = savedProfile();
   const saved = await accountLoad;
-  funds = wallet(saved, (balance) => {
-    $("cash").textContent = "$" + balance.toFixed(2);
-  });
+  funds = wallet(
+    saved,
+    (balance) => {
+      $("cash").textContent = "$" + balance.toFixed(2);
+    },
+    () => ($("save").hidden = false),
+  );
+  $("save").onclick = saveProgress;
+  $("save").hidden = saved.signedIn;
   if (saved.signedIn) {
     signedIn = saved.email;
     if (saved.profile) {
@@ -2379,7 +2401,7 @@ async function init() {
         help("walk");
       });
     },
-    { signIn: signedIn ? null : signInUrl },
+    { signIn: signedIn ? null : signInLink },
   );
   if (import.meta.env.DEV)
     window.debugGame = {
