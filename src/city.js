@@ -126,7 +126,7 @@ class Sheet {
     return this.position.length / 3 - 1;
   }
   polygon(ring, y) {
-    const flat = ring.map(([x, z]) => new T.Vector2(x, z));
+    const flat = ring.map(([x, z]) => new T.Vector2(Math.fround(x), Math.fround(z)));
     const tris = T.ShapeUtils.triangulateShape(flat, []);
     const base = this.position.length / 3;
     for (const [x, z] of ring) this.point(x, y, z);
