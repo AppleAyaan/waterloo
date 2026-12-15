@@ -1,3 +1,4 @@
+import { kingNorthPavement } from "./king-north-lots.js";
 import { kingStudentLevel } from "./king-student-grade.js";
 import { kingWeberLevel, weberPavement } from "./king-weber-grade.js";
 
@@ -6,5 +7,5 @@ export function kingFrontageLevel(x, z, height) {
 }
 
 export function kingFrontageLot(x, z) {
-  return weberPavement(x, z);
+  return weberPavement(x, z) || kingNorthPavement(x, z);
 }
