@@ -33,7 +33,7 @@ function clearReach(walls, origin, sin, cos, span, rise) {
       z = origin.z + cos * d;
     const y = origin.y + (rise * d) / span;
     for (const wall of walls.near(x, z)) {
-      if (!wall.high || wall.vehicle || y < wall.lowY || y > wall.highY)
+      if (!wall.high || wall.water || wall.vehicle || y < wall.lowY || y > wall.highY)
         continue;
       const length = wall.dx * wall.dx + wall.dz * wall.dz;
       if (length < 0.0001 && wall.r < 0.8) continue;

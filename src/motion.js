@@ -204,7 +204,7 @@ export class Walls {
     for (const s of this.near(p.x, p.z)) {
       if (
         s === skip ||
-        (camera && (!s.high || (p.overCars && s.vehicle))) ||
+        (camera && (!s.high || s.water || (p.overCars && s.vehicle))) ||
         (p.vault && !s.high && !s.vehicle && p.lift + 0.55 > (s.top ?? 1))
       )
         continue;

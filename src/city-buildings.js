@@ -508,7 +508,7 @@ export function cityBlocks(key, data, origin, grade, material) {
             ? SHOP
             : HOME;
       const phase = mode + 8 * ((seed + i * 7) % 97);
-      edges.push([...a, ...b, 0.04, foot]);
+      edges.push([...a, ...b, 0.04, foot, plan.top]);
       const spans = plan.visible?.[i] ?? whole;
       for (let j = 0; j < spans.length; j += 2) {
         const from = spans[j], to = spans[j + 1];
