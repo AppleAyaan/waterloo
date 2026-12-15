@@ -1,3 +1,4 @@
+import { rtCommunitySeat } from "./rt-community-city.js";
 import { harperSeat } from "./harper-site.js";
 import { lazSeatNear } from "./lazaridis-seats.js";
 import { cigiSeatNear } from "./cigi-seats.js";
@@ -151,6 +152,7 @@ export function seatNear(p) {
     boardwalkShelterSeatNear(p.x, p.z, p.y) ??
     boardwalkPlazaSeat(p.x, p.z, p.y) ??
     harperSeat(p.x, p.z, p.y) ??
+    rtCommunitySeat(p.x, p.z, p.y) ??
     frederickSeatNear(p.x, p.z, p.y) ??
     centralSeatNear(p.x, p.z, p.y) ??
     southBench(p.x,p.z,p.y) ??

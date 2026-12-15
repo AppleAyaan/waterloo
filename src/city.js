@@ -1,3 +1,4 @@
+import { rtCommunityGround, rtCommunityPlanting } from "./rt-community-city.js";
 import { wesGrahamPlanting } from "./wes-graham-city.js";
 import { columbiaHallPlanting } from "./columbia-hall-city.js";
 import { evolv1Planting } from "./evolv1.js";
@@ -380,7 +381,10 @@ function trees(data, origin, seed, limit, widths, streets) {
   }
   if (limit && origin[0] === 0 && origin[1] === -1200) evolv1Planting(spots, limit);
   if (limit && origin[0] === 400 && origin[1] === -1200) factoryPlanting(spots, limit);
-  if (limit && origin[0] === -400 && origin[1] === -1200) wesGrahamPlanting(spots, limit);
+  if (limit && origin[0] === -400 && origin[1] === -1200) {
+    wesGrahamPlanting(spots, limit);
+    rtCommunityPlanting(spots, limit);
+  }
   if (limit && origin[0] === -2400 && origin[1] === -800) columbiaHallPlanting(spots, limit);
   if (limit && origin[0] === 1600 && origin[1] === 2400) midtownPlanting(spots, limit);
   if (limit && origin[0] === -3200 && origin[1] === 2800) boardwalkPlazaPlanting(spots, limit);
@@ -426,7 +430,8 @@ export function buildCityTile(key, raw, limit, models, streets) {
   const group = new T.Group();
   group.name = "City " + key;
   const areas = mats.areas.map((m) => new Surface(m.userData.scale ?? 2.5));
-  for (const [kind, ...flat] of data.a) areas[kind].polygon(unpack(flat, origin), 0.004 + kind * 0.002);
+  for (const [kind, ...flat] of rtCommunityGround(key, data.a))
+    areas[kind].polygon(unpack(flat, origin), 0.004 + kind * 0.002);
   const road = new Surface(textures.road.userData.scale),
     path = new Surface(textures.path.userData.scale),
     rail = new Surface(textures.ballast.userData.scale);
