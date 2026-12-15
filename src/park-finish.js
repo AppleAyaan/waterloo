@@ -1,6 +1,6 @@
 import * as T from "three";
 import { glazing } from "./glazing.js";
-import { canvas } from "./build.js";
+import { canvas, texture } from "./build.js";
 import { waterSurface, creekTime } from "./water-surface.js";
 
 // Existing scanned materials use metre repeats. The GLBs contain no
@@ -90,6 +90,7 @@ function screen(label) {
   screens.set(label, map);
   return map;
 }
+let pavilion;
 export function finishPark(o, name, t) {
   const kind = name.slice("Park • ".length);
   const p = palette[kind];
@@ -117,6 +118,14 @@ export function finishPark(o, name, t) {
       m.roughness = 0.63;
     }
     if (kind === "shake" || kind === "enamel green") m.side = T.DoubleSide;
+  } else if (kind === "pavilion fittings") {
+    const m = o.material;
+    m.map = pavilion ??= texture("art/Hilltop");
+    m.map.flipY = false;
+    m.map.userData.sharedCampus = true;
+    m.color.setHex(0xffffff);
+    m.alphaTest = 0.35;
+    m.side = T.DoubleSide;
   } else if (
     [
       "balusters",
