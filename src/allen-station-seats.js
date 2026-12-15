@@ -1,14 +1,12 @@
-import { axes } from "./plan.js";
+import { allen } from "./ion-allen-route.js";
 
-const slope = 0.56 / 60.96;
-const frame = axes(1300.581434, 2036.179476, Math.atan2(113.4, 241.5) - Math.atan(slope));
-const sin = Math.sin(frame.angle),
-  cos = Math.cos(frame.angle);
-export const deck = 0.362;
+const { dx: sin, dz: cos } = allen;
+export const deck = allen.deck;
 
-// Chainage runs south from King and Allen. The island, including its
-// fixtures, shifts 56 cm to the west across the level boarding area.
-export const at = (s, r = 0) => frame.point(r, s - 77);
+// Fittings are surveyed south from King and Allen. The boarding frame
+// starts on the north ramp and its midpoint is 77 m from the intersection.
+const origin = 77 - allen.length / 2;
+export const at = (s, r = 0) => allen.point(s - origin, r);
 export const validators = [
   [46.93, -0.12, -1],
   [106.79, 0, 1],
@@ -36,9 +34,9 @@ export const allenReaders = [
 
 export function allenSeatNear(x, z, y) {
   if (x < 1288 || x > 1310 || z < 2012 || z > 2054 || Math.abs(y - deck) > 0.2) return;
-  const [r, v] = frame.local(x, z);
+  const [v, r] = allen.location(x, z);
   for (const [i, [s, offset, side]] of benches.entries()) {
-    const along = v + 77 - s,
+    const along = v + origin - s,
       depth = side * (r - offset);
     if (Math.abs(along) > 0.93 || depth < 0.24 || depth > 1.06) continue;
     const seat = along < 0 ? -1 : 1;
@@ -48,7 +46,7 @@ export function allenSeatNear(x, z, y) {
       x: sx,
       y: deck + 0.462,
       z: sz,
-      angle: frame.angle + (side * Math.PI) / 2,
+      angle: allen.angle + (side * Math.PI) / 2,
       approach: [x, z, y],
     };
   }

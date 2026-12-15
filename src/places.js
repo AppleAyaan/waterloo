@@ -149,7 +149,7 @@ export const places = [
   ["BWP", "Barrel Warehouse Park", 1031.444, 1544, 1.691],
   ["ION-RT", "Research & Technology Station", ...research.point(71.3, -1.19), research.angle - 0.127],
   ["WWS", "Willis Way Station", ...willis.point(11.48, -0.968), Math.atan2(-willis.dx, -willis.dz)],
-  ["ION-ALL", "Allen Station", ...allen.point(11.75, -0.69), allen.angle + Math.PI + 0.047],
+  ["ION-ALL", "Allen Station", ...allen.point(8.47, 1.12), allen.angle + Math.PI],
   ["ION-WPS", "Waterloo Public Square Station", ...square.point(65.75, 0.968), Math.atan2(square.dx, square.dz)],
   ["WP", "Waterloo Park West", 263.71, 696.66, -3.016],
   ["SL", "Waterloo Park · Silver Lake", 890.81, 970.43, -3.014],
