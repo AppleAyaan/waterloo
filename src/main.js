@@ -2125,6 +2125,11 @@ function frame(now) {
   wash(p, interior, dt);
   hitch.lap("actions");
   network.tick(dt, now);
+  if (!interior)
+    elevators?.watch(
+      [...network.peers.values()].filter((o) => o.zone === "world" && !o.car),
+      dt,
+    );
   hitch.lap("players");
   pose(dt);
   if (world.bikes)
