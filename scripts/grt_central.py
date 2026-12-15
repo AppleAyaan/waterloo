@@ -149,6 +149,13 @@ FROM_CITY_HALL = (
 )
 
 
+def city_hall(turn):
+    """Routes 7 and 8 share Duke Street between City Hall and Frederick."""
+    inbound = [p for p in TO_CITY_HALL if 3720 < p[1] < 3980]
+    outbound = [p for p in FROM_CITY_HALL if 3720 < p[1] < 3980]
+    return inbound + turn + outbound
+
+
 def central(route):
     if route == 6:
         sections = WELLINGTON_IN, TO_CENTRAL, CHARLES_LOOP, FROM_CENTRAL, WELLINGTON_OUT

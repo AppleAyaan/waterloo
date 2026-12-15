@@ -4,7 +4,7 @@ import math
 import sys
 import subprocess
 from grt_boardwalk import boardwalk
-from grt_central import central
+from grt_central import central, city_hall
 from grt_columbia import columbia
 from grt_frederick import frederick
 from grt_market import market
@@ -194,7 +194,7 @@ class Network:
 
     def downtown(self):
         section = self.lanes.section
-        k, f = conestoga(7), frederick(7)
+        k, f = conestoga(7), city_hall(frederick(7))
         south, north = king(7, 1), king(7, 0)
         to_frederick = king_west(section(70116, south[-1], f[0]), 1)
         to_conestoga = king_west(section(70114, f[-1], north[0]), 0)
