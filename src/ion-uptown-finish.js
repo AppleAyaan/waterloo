@@ -23,10 +23,11 @@ export function finishIon(mesh, name, textures) {
   if (name === "ION • Conestoga" || name === "ION • perforated screen") {
     m.map = terminal ??= texture("art/conestoga-signs");
     m.map.flipY = false;
+    m.map.userData.sharedCampus = true;
     m.color.set(0xffffff);
+    m.alphaTest = 0.36;
     if (name === "ION • perforated screen") {
       m.side = DoubleSide;
-      m.alphaTest = 0.36;
     } else mesh.castShadow = false;
   } else if (name === "ION • balusters") {
     m.alphaMap = railing ??= canvas(128, 4, (g) => {
@@ -34,6 +35,7 @@ export function finishIon(mesh, name, textures) {
       for (let j = 0; j < 128; j += 16) g.fillRect(j, 0, 3, 4);
     });
     m.alphaMap.wrapS = m.alphaMap.wrapT = RepeatWrapping;
+    m.alphaMap.userData.sharedCampus = true;
     m.side = DoubleSide;
     m.alphaTest = 0.34;
   } else if (name === "ION • retaining") {
