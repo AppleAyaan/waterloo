@@ -1,3 +1,4 @@
+import { universitySunviewFronts } from "./university-sunview-fronts.js";
 import { universityHazelFronts } from "./university-hazel-fronts.js";
 import { universityWeberFronts } from "./university-weber-fronts.js";
 import { universityKeatsFronts } from "./university-keats-fronts.js";
@@ -94,6 +95,7 @@ const sections = [
   tibbitsCampus,
   marslandCampus,
   universityKeatsFronts,
+  universitySunviewFronts,
   universityHazelFronts,
   stJacobsMarket,
   farmersMarketGrounds,

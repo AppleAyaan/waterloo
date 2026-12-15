@@ -1,3 +1,4 @@
+import { universitySunviewLevel } from "./university-sunview-fronts-grade.js";
 import { kingDupontWestLevel } from "./king-dupont-west-grade.js";
 import { kingBridgeLot } from "./king-bridge-fronts-lots.js";
 import { kingAllenLevel, kingAllenLot } from "./king-allen-fronts-grade.js";
@@ -40,7 +41,7 @@ export function kingFrontageLevel(x, z, height) {
   return kingAllenLevel(x, z) ?? harperSkateLevel(x, z) ?? centralLevel(x, z) ?? kciLevel(x, z) ??
     kingHickoryLevel(x, z) ?? kingStudentLevel(x, z, height) ??
     kingCentralLevel(x, z) ?? kingWeberLevel(x, z) ?? kingYoungLevel(x, z) ??
-    kingDupontWestLevel(x, z) ?? kingUptownLevel(x, z, height);
+    kingDupontWestLevel(x, z) ?? universitySunviewLevel(x, z) ?? kingUptownLevel(x, z, height);
 }
 
 export function kingFrontageLot(x, z) {
