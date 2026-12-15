@@ -106,31 +106,37 @@ export async function awaitAccount() {
   }
 }
 
-// Retries reuse the request id, so a lost reply never pays or charges twice.
-async function post(input) {
+// Asks until the account answers. Retries reuse the request id, so a lost
+// reply never pays or charges twice.
+async function post(input, late) {
   const body = JSON.stringify(input);
-  for (const wait of [600, 1800, 0]) {
+  for (let tries = 1; ; tries++) {
     try {
       const r = await fetch("/account", {
         method: "POST",
         body,
         keepalive: true,
+        signal: AbortSignal.timeout(8000),
         headers: { "content-type": "application/json" },
       });
-      if (r.status < 500) return { status: r.status, saved: await r.json() };
+      if (r.status === 200) return { status: 200, saved: await r.json() };
+      if (r.status < 500)
+        return { status: r.status, saved: await r.json().catch(() => ({})) };
     } catch {}
-    if (wait) await pause(wait);
+    if (tries === 3) late();
+    await pause(Math.min(15000, 200 * 3 ** tries));
   }
 }
 
 // Until the account answers there is no balance, and nothing can be earned
 // or spent.
-export function wallet(display, expired) {
+export function wallet(display, expired, notify) {
   let account = null,
     profile = null,
     opening = false,
-    queue = Promise.resolve(),
-    unanswered;
+    stuck = false,
+    queue = Promise.resolve();
+  const orders = new Set();
   const show = () => display({ money: profile?.money ?? null });
   function connect(answer) {
     account = answer;
@@ -152,13 +158,18 @@ export function wallet(display, expired) {
       const error = await keepOnAccount({ money: profile.money });
       if (error) return error;
     }
-    const key = JSON.stringify(input);
-    const id =
-      unanswered?.key === key ? unanswered.id : crypto.randomUUID();
-    const reply = await post(input.action ? { ...input, id } : input);
-    unanswered = reply ? null : { key, id };
-    if (!reply) return notAnswering;
-    const { status, saved } = reply;
+    const { status, saved } = await post(
+      input.action ? { ...input, id: crypto.randomUUID() } : input,
+      () => {
+        stuck = true;
+        notify(
+          input.action === "order"
+            ? "Your account is not answering. Your order will arrive when it does."
+            : "Your account is not answering. The game keeps trying.",
+        );
+      },
+    );
+    stuck = false;
     if (status === 401) {
       expired();
       return "You are signed out. Sign in to save your progress.";
@@ -179,9 +190,18 @@ export function wallet(display, expired) {
     return error;
   }
   function send(input) {
-    if (!account) return Promise.resolve(notAnswering);
+    if (!account || (stuck && input.action))
+      return Promise.resolve(notAnswering);
     queue = queue.then(() => submit(input));
     return queue;
+  }
+  async function order(store, item) {
+    const key = store + "/" + item;
+    if (orders.has(key)) return "That order is still on its way";
+    orders.add(key);
+    const error = await send({ action: "order", store, item });
+    orders.delete(key);
+    return error;
   }
   show();
   return {
@@ -190,11 +210,11 @@ export function wallet(display, expired) {
       return profile?.money ?? null;
     },
     get trouble() {
-      return account ? undefined : notAnswering;
+      return account && !stuck ? undefined : notAnswering;
     },
     save: (name, look) => send({ name, look, money: profile?.money }),
     study: (site) => send({ action: "study", site }),
-    order: (store, item) => send({ action: "order", store, item }),
+    order,
   };
 }
 

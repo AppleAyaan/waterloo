@@ -224,7 +224,7 @@ let yaw,
   respawning = false;
 const accountLoad = loadAccount();
 async function remember() {
-  if (funds.trouble)
+  if (funds.money === null)
     return notify(
       "Your account is not answering. You cannot earn or spend money yet.",
     );
@@ -238,7 +238,7 @@ async function pay(store, item) {
   return !error;
 }
 function signInLink() {
-  if (!funds.trouble)
+  if (funds.money !== null)
     sessionStorage.setItem("guestMoney", String(funds.money));
   return signInUrl();
 }
@@ -2264,6 +2264,7 @@ async function init() {
       $("cash").textContent = money === null ? "$--" : "$" + money.toFixed(2);
     },
     () => ($("save").hidden = false),
+    notify,
   );
   $("save").onclick = saveProgress;
   p.appearance = profile.look;
