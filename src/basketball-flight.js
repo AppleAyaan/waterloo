@@ -1,1 +1,163 @@
+import { MathUtils, Vector3 } from "three";
 export const ballRadius = 0.119;
+
+const gravity = 9.81,
+  elasticity = 0.766;
+const up = new Vector3(0, 1, 0);
+const boardGap = 0.375;
+const ring = 0.227;
+const gauge = 0.011;
+const flatDistance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
+function arc(out, from, to, t, duration) {
+  const u = MathUtils.clamp(t / duration, 0, 1);
+  out.lerpVectors(from, to, u);
+  out.y += 0.5 * gravity * duration * duration * u * (1 - u);
+  return out;
+}
+
+export function passFlight(type, from, to) {
+  const d = flatDistance(from, to);
+  const speed = type === "overhead" ? 8.3 : type === "bounce" ? 8.8 : 11.4;
+  const duration = Math.max(type === "overhead" ? 0.455 : 0.26, d / speed);
+  if (type !== "bounce")
+    return {
+      duration,
+      events: [],
+      sample: (out, t) => arc(out, from, to, t, duration),
+    };
+  // Match the downward speed just before impact to the speed required
+  // to reach the receiver's palms after the loss of energy at the floor.
+  let lo = 0,
+    hi = duration;
+  const vertical = (height, t) => (height - ballRadius) / t + (gravity * t) / 2;
+  for (let i = 0; i < 22; i++) {
+    const t = (lo + hi) / 2;
+    if (elasticity * vertical(from.y, t) > vertical(to.y, duration - t)) lo = t;
+    else hi = t;
+  }
+  const hit = (lo + hi) / 2;
+  const bounce = from
+    .clone()
+    .lerp(to, hit / (hit + 0.855 * (duration - hit)))
+    .setY(ballRadius);
+  return {
+    duration,
+    events: [{ time: hit, type: "floor" }],
+    sample(out, t) {
+      return t < hit
+        ? arc(out, from, bounce, t, hit)
+        : arc(out, bounce, to, t - hit, duration - hit);
+    },
+  };
+}
+
+function launch(type, from, rim, normal, error) {
+  const aim = rim.clone(),
+    d = flatDistance(from, rim);
+  const right = up.clone().cross(normal);
+  const miss = Math.sign(error) * Math.max(0, Math.abs(error) - 0.035);
+  aim
+    .addScaledVector(right, miss * (1.65 + 0.13 * d))
+    .addScaledVector(normal, -miss * 0.76);
+  if (type === "dunk") {
+    const duration = 0.07;
+    return aim
+      .sub(from)
+      .divideScalar(duration)
+      .addScaledVector(up, (gravity * duration) / 2);
+  }
+  const bank = type === "layup" && d < 3;
+  if (bank) {
+    const reach = boardGap - ballRadius;
+    aim.addScaledVector(normal, reach + reach / 0.72);
+  }
+  const peak = Math.max(from.y, aim.y) + (bank ? 0.49 : 0.6 + 0.15 * d);
+  const duration =
+    Math.sqrt((2 * (peak - from.y)) / gravity) +
+    Math.sqrt((2 * (peak - aim.y)) / gravity);
+  return aim
+    .sub(from)
+    .divideScalar(duration)
+    .addScaledVector(up, (gravity * duration) / 2);
+}
+
+// Integrate once at release. Sampling is independent of the display rate and
+// works in either direction when reviewing a take.
+export function shotFlight(type, from, rim, normal, error = 0) {
+  const velocity = launch(type, from, rim, normal, error);
+  const right = up.clone().cross(normal);
+  const p = from.clone(),
+    delta = new Vector3(),
+    contact = new Vector3();
+  const events = [];
+  const hz = 180,
+    dt = 1 / hz;
+  const points = [p.clone()];
+  let time = 0,
+    score = null,
+    landing = null;
+  const hit = (kind, n, restitution, depth) => {
+    p.addScaledVector(n, depth);
+    const approach = velocity.dot(n);
+    if (approach >= 0) return;
+    velocity.addScaledVector(n, -(1 + restitution) * approach);
+    events.push({ time, type: kind });
+  };
+  while (time < 3.5 && (landing === null || time < landing + 0.48)) {
+    const previousY = p.y;
+    time += dt;
+    p.addScaledVector(velocity, dt);
+    p.y -= 0.5 * gravity * dt * dt;
+    velocity.y -= gravity * dt;
+    delta.subVectors(p, rim);
+    const depth = delta.dot(normal);
+    if (
+      depth > boardGap - ballRadius &&
+      depth < boardGap &&
+      Math.abs(delta.dot(right)) < 0.894 + ballRadius &&
+      delta.y > -0.134 - ballRadius &&
+      delta.y < 0.898 + ballRadius
+    ) {
+      hit(
+        "glass",
+        contact.copy(normal).negate(),
+        0.72,
+        depth - boardGap + ballRadius,
+      );
+    }
+    const r = flatDistance(p, rim);
+    if (
+      Math.abs(delta.y) < ballRadius + gauge &&
+      Math.abs(r - ring) < ballRadius + gauge
+    ) {
+      contact.copy(p).sub(rim).setY(0).setLength(ring).add(rim);
+      contact.subVectors(p, contact);
+      const gap = ballRadius + gauge - contact.length();
+      if (gap > 0) hit("rim", contact.normalize(), 0.64, gap);
+    }
+    if (score === null && previousY >= rim.y && p.y < rim.y && r < ring) {
+      score = time;
+      events.push({ time, type: "net" });
+      const along = velocity.y;
+      velocity.multiplyScalar(0.24).setY(along * 0.86);
+    }
+    if (p.y < ballRadius) {
+      landing ??= time;
+      hit("floor", up, elasticity, ballRadius - p.y);
+      velocity.x *= 0.875;
+      velocity.z *= 0.875;
+    }
+    points.push(p.clone());
+  }
+  return {
+    duration: time,
+    score,
+    events,
+    sample(out, t) {
+      const at = MathUtils.clamp(t * hz, 0, points.length - 1);
+      const i = Math.min(points.length - 2, Math.floor(at));
+      return out.lerpVectors(points[i], points[i + 1], at - i);
+    },
+  };
+}

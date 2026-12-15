@@ -1,4 +1,5 @@
 import { MathUtils, Quaternion, Vector3 } from "three";
+import { ballRadius } from "./basketball-flight.js";
 
 export function copyPose(to, from) {
   to.root.copy(from.root);
@@ -68,6 +69,22 @@ export function basketballLibrary(buffer) {
       v.x *= s;
       v.applyQuaternion(rotation);
       if (origin) v.add(origin);
+    }
+    if (move.bounces) {
+      for (const time of move.bounces) {
+        const impact = time * move.fps - lo;
+        if (impact <= 0 || impact >= 1) continue;
+        const y =
+          t < impact
+            ? MathUtils.lerp(0.001 * source[start + 4], ballRadius, t / impact)
+            : MathUtils.lerp(
+                ballRadius,
+                0.001 * source[end + 4],
+                (t - impact) / (1 - impact),
+              );
+        out.ball.y = y + (origin?.y ?? 0);
+        break;
+      }
     }
     for (let i = 0; i < bones.length; i++) {
       const index = 6 + 4 * (flipped ? mirror[i] : i);
