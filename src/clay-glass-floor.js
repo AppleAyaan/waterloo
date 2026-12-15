@@ -10,7 +10,6 @@ export const galleryDoors = [
   ...gallery.door("CCGG", u, v, 0, 2.03, galleryY),
   kind: "shop",
   head: 2.37,
-  swing: 1,
   finish,
 }));
 
@@ -83,7 +82,8 @@ export function galleryName(x, z) {
   if (x < 955 || x > 1015 || z < 1210 || z > 1291) return;
   const [u, v] = gallery.local(x, z);
   if (!inside(u, v)) return;
-  if (v > 12.91) return "Canadian Clay & Glass Gallery";
+  if (v > 13.9 || (v > 13.22 && u > -10.04 && u < -4.18))
+    return "Canadian Clay & Glass Gallery";
   if (v > 5.77) return u < -8.3 ? "Gordon Barnes Gallery" : "Gallery Shop";
   if ((u - 3.01) ** 2 + (v - 1.67) ** 2 < 10.7)
     return "Donald & Pamela Bierstock Round Gallery";
@@ -91,4 +91,49 @@ export function galleryName(x, z) {
   return u < -6.55
     ? "Dr. Douglas Wright Education Gallery"
     : "Keith & Winifred Shantz Gallery";
+}
+
+export function galleryCeiling(x, z) {
+  if (x < 955 || x > 1015 || z < 1210 || z > 1291) return;
+  const [u, v] = gallery.local(x, z);
+  if (u > -20.5 && u < 16.6 && v > 16.2 && v < 20.1) return galleryY + 3.57;
+  if (!inside(u, v)) return;
+  if (v > 12.93 || (v > 3.61 && v < 5.97 && u > -4.98 && u < -2.19))
+    return galleryY + 2.21;
+  if (v > 5.57) return galleryY + 2.917;
+  if ((u - 3.01) ** 2 + (v - 1.67) ** 2 < 13.3) return galleryY + 2.48;
+}
+
+const benches = [
+  [-16.902, 2.945, -1],
+  [10.613, 2.917, -1],
+  [17.526, 2.925, -1],
+  [16.762, 18.023, 1],
+];
+
+export function gallerySeatNear(x, z, y) {
+  if (
+    x < 962 ||
+    x > 1007 ||
+    z < 1218 ||
+    z > 1260 ||
+    Math.abs(y - galleryY) > 0.13
+  )
+    return;
+  const [u, v] = gallery.local(x, z);
+  for (let i = 0; i < benches.length; i++) {
+    const [a, b, sign] = benches[i];
+    const front = (v - b) * sign;
+    if (front < 0.52 || front > 1.15 || Math.abs(u - a) > 1.04) continue;
+    const seat = Math.round((u - a) / 0.691);
+    const [sx, sz] = gallery.point(a + seat * 0.691, b);
+    return {
+      id: "CCGG/" + i + "/" + (seat + 1),
+      x: sx,
+      z: sz,
+      y: galleryY + 0.457,
+      angle: gallery.angle + (sign < 0 ? Math.PI : 0),
+      approach: [x, z, y],
+    };
+  }
 }

@@ -2,6 +2,7 @@ import { cifSeatNear } from "./cif-floor.js";
 import { uwpCourtSeat } from "./uwp-court-floor.js";
 import { optSeatNear } from "./opt-floor.js";
 import { brhSeatNear } from "./brh-floor.js";
+import { gallerySeatNear } from "./clay-glass-floor.js";
 import { ec2SeatNear } from "./ec2-floor.js";
 import { ec4SeatNear } from "./ec4-floor.js";
 import { towerSeatNear } from "./uwp-floor.js";
@@ -67,6 +68,7 @@ export function seatNear(p) {
     arenaSeatNear(p.x, p.z, p.y) ??
     cifSeatNear(p.x, p.z, p.y) ??
     brhSeatNear(p.x, p.z, p.y) ??
+    gallerySeatNear(p.x, p.z, p.y) ??
     optSeatNear(p.x, p.z, p.y) ??
     poolSeatNear(p.x, p.z, p.y) ??
     scienceSeatNear(p.x, p.z, p.y) ??

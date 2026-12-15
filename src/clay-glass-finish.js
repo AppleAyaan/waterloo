@@ -18,6 +18,12 @@ export function finishGallery(o, name, textures) {
     m.color.setRGB(r, g, b);
     m.normalScale.setScalar(relief);
     if (kind === "buff") m.emissive.setRGB(0.093, 0.072, 0.053);
+  } else if (name === "Gallery glaze" || name === "Gallery cast glass") {
+    const m = o.material;
+    m.envMap = textures.windows.envMap;
+    m.envMapIntensity = name === "Gallery glaze" ? 0.528 : 1.129;
+    m.emissive.setRGB(0.021, 0.018, 0.014);
+    m.side = DoubleSide;
   } else if (name === "Gallery print" || name === "Gallery mullions") {
     if (!details) {
       details = texture("art/CCGG-details");
