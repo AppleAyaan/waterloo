@@ -10,6 +10,7 @@ import { townSquareTile } from "./uptown-city.js";
 import { kingTile } from "./king-city.js";
 import { uptownTile } from "./ion-uptown-city.js";
 import { bridgeportTile } from "./bridgeport-city.js";
+import { weberTile } from "./weber-city.js";
 
 // Keep the map footprints available for navigation. These features have
 // surveyed replacements in the Community Centre and townhouse models.
@@ -152,5 +153,6 @@ export function cityLayout(key, raw) {
     });
   data = bridgeportTile(key, data);
   data = uptownTile(key, data);
+  data = weberTile(key, data);
   return townSquareTile(key, data);
 }

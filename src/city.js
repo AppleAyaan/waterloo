@@ -14,6 +14,8 @@ import * as T from "three";
 import { asset } from "./asset.js";
 import { cityBlocks, cityBuildingMaterial } from "./city-buildings.js";
 import { kingFrontageLot } from "./king-frontage-grade.js";
+import { weberDeck, weberLevel } from "./weber-bridge.js";
+import { weberBridge, weberCycles } from "./weber-bridge-mesh.js";
 import { kingFrontage } from "./king-frontage.js";
 import { texture, kingStreetAtlas, textures } from "./build.js";
 import { tileSize, roadWidths, wayID } from "./city-plan.js";
@@ -311,6 +313,7 @@ function trees(data, origin, seed, limit, widths, streets) {
     if (villageGrade(x, z) !== undefined) return;
     if (kingGrade(x, z) !== undefined || kingUniversityLevel(x, z) !== undefined) return;
     if (kingFrontageLot(x, z)) return;
+    if (weberLevel(x, z, 10) !== undefined) return;
     busy[k] = 1;
     spots.push([x, z, size, wood]);
   };
@@ -391,6 +394,8 @@ export function buildCityTile(key, raw, limit, models, streets) {
     path = new Surface(textures.path.userData.scale),
     rail = new Surface(textures.ballast.userData.scale);
   const frontage = [];
+  const weber = key === "3_-6";
+  if (weber) group.add(weberBridge(road, areas[0], path, rail, mats.paint, frontage));
   if (streets?.highway) group.add(kingHighway(road, areas[0], path, mats.paint, frontage));
   if (key === "4_-7") group.add(northfieldBridge(road, areas[0], path, mats.paint, frontage));
   areas.forEach((sheet, i) => {
@@ -401,14 +406,15 @@ export function buildCityTile(key, raw, limit, models, streets) {
   if (streets) {
     const paint = layStreets(streets, origin, Surface, Surface === Sheet, road, path, mats.paint, tileHeight);
     if (paint) group.add(paint);
-    if (streets.cycles?.length) {
-      mats.cycle ??= new T.MeshStandardMaterial({
-        alphaTest: 0.38,
-        roughness: 0.91,
-        map: kingStreetAtlas(),
-      });
-      group.add(cyclePrints(streets.cycles, origin, Sheet, tileHeight, mats.cycle));
-    }
+  }
+  if (streets?.cycles?.length || weber) {
+    mats.cycle ??= new T.MeshStandardMaterial({
+      alphaTest: 0.38,
+      roughness: 0.91,
+      map: kingStreetAtlas(),
+    });
+    if (streets?.cycles?.length) group.add(cyclePrints(streets.cycles, origin, Sheet, tileHeight, mats.cycle));
+    if (weber) group.add(cyclePrints(weberCycles(), [0, 0], Sheet, weberDeck, mats.cycle));
   }
   const ribbons = northfieldApproaches(key, data.r);
   for (let i = 0; i < ribbons.length; i++) {
