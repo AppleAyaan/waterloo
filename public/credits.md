@@ -22,6 +22,8 @@ The northern ION line follows [Waterloo’s 2024 orthophotos](https://maps.water
 - [Math Faculty Computing Facility floor maps](https://uwaterloo.ca/math-faculty-computing-facility/about/location-and-maps) for MC level 3 and M3 level 2. The lab blocks, Comfy Lounge, C&D and selected room numbers follow these diagrams.
 - [Davis Centre Library main floor](https://clickable-floor-plans.lib.uwaterloo.ca/maps/davis-centre/dc-main) and [Dana Porter Library main floor](https://clickable-floor-plans.lib.uwaterloo.ca/maps/dana-porter/dp-main) for stacks, counters, study areas and room groupings.
 - [Lazeez locations](https://lazeezshawarma.com/locations) for 170 University Avenue West. The in-game menu is simplified. See the north row study below for the seating and counter references.
+- [Factory Square photographs](https://factorysquare.ca/portfolio-item/factory-square-451/) and the [451 Phillip Street brochure](https://factorysquare.s3.amazonaws.com/uploads/2023/06/451-Philip-St-Waterloo-Brochure-June-23.pdf) for the entrances, glazing, courtyard and signage. Roof heights use the 2018 CanElevation survey.
+- [245 Lester Street exterior](https://www.pmiproperties.ca/home-2-1-1-1-1) for the front lawn and side steps.
 
 ## ICON at 330 Phillip Street
 
