@@ -1621,10 +1621,34 @@ function revealAll(fn) {
     for (const [o, visible] of dark) o.visible = visible;
   }
 }
+// Most objects share their shaders with others. Compile each look once.
 function compileAll() {
-  let done;
-  if (precompile) revealAll(() => (done = precompile(scene)));
-  return Promise.resolve(done).catch(() => {});
+  if (!precompile) return Promise.resolve();
+  const looks = new T.Group(),
+    seen = new Set();
+  scene.traverse((o) => {
+    if (!o.material) return;
+    const { attributes, morphAttributes } = o.geometry,
+      key = [
+        [o.material].flat().map((m) => m.id),
+        Object.entries(attributes).map(([name, a]) => name + a.itemSize),
+        Object.entries(morphAttributes).map(([name, a]) => name + a.length),
+        o.type,
+        o.isSkinnedMesh,
+        o.isInstancedMesh,
+        o.isBatchedMesh,
+        !!o.instanceColor,
+        !!o.morphTexture,
+        !!o._colorsTexture,
+      ].join();
+    if (seen.has(key)) return;
+    seen.add(key);
+    const look = Object.create(o);
+    look.children = [];
+    look.visible = true;
+    looks.children.push(look);
+  });
+  return Promise.resolve(precompile(looks)).catch(() => {});
 }
 const primer = new T.WebGLRenderTarget(16, 16);
 function primeShadows() {
@@ -2140,8 +2164,9 @@ async function init() {
   signs.finish(renderer.initTexture);
   const eye = camera.position.clone(),
     aim = camera.quaternion.clone();
-  let waited = 0,
-    shown = false,
+  const began = performance.now();
+  let shown = false,
+    compiled = false,
     turn = 0,
     missed = 0;
   const reveal = () => {
@@ -2150,8 +2175,14 @@ async function init() {
     $("loading").style.opacity = 0;
     setTimeout(() => $("loading").remove(), 400);
   };
-  // The spawn view warms up behind the character screen instead.
+  // The loading screen covers this work. A shader that links later makes
+  // the surfaces that use its material blink.
   warmTurn = 600;
+  compileAll().then(() => {
+    primeShadows();
+    compiled = true;
+    turn = missed = 0;
+  });
   const orbit = homeScreen(new T.Vector3(p.x, p.y + 8, p.z), () => {
     reveal();
     resize();
@@ -2159,13 +2190,7 @@ async function init() {
     // the campus behind it.
     warmTurn = 0;
     if (gate) gate.paused = true;
-    setTimeout(
-      () => {
-        if (gate) gate.paused = false;
-        compileAll().then(primeShadows);
-      },
-      gate ? 1200 : 300,
-    );
+    setTimeout(() => gate && (gate.paused = false), 1200);
     choosing = startScreen(
       profile,
       { renderer, cast, avatar, pose },
@@ -2189,16 +2214,25 @@ async function init() {
   });
   const near = camera.near;
   choosing = (dt) => {
-    const sharp = mobileGraphics
-      ? px
-      : Math.max(px, Math.sqrt(5e6 / (innerWidth * innerHeight)));
+    const sharp = !shown
+      ? 0.2
+      : mobileGraphics
+        ? px
+        : Math.max(px, Math.sqrt(5e6 / (innerWidth * innerHeight)));
     if (canvas.width !== Math.floor(innerWidth * sharp))
       renderer.setDrawingBufferSize(innerWidth, innerHeight, sharp);
-    // Behind the loading screen, draw every side of the orbit until
-    // nothing waits for a shader. A late one would make surfaces blink.
-    orbit(dt, camera, shown ? 0 : (turn * PI) / 8);
-    camera.near = 30;
-    camera.updateProjectionMatrix();
+    // Behind the loading screen, draw 16 sides of the orbit and 8 views
+    // from the spawn point until nothing waits for a shader.
+    const ground = !shown && turn % 24 > 15;
+    if (ground) {
+      camera.rotateOnWorldAxis(warmAxis, (turn * PI) / 4);
+      camera.updateMatrixWorld();
+      signs.begin(camera.position);
+    } else {
+      orbit(dt, camera, shown ? 0 : ((turn % 24) * PI) / 8);
+      camera.near = 30;
+      camera.updateProjectionMatrix();
+    }
     creekTime.value = performance.now() * 0.001;
     traffic(dt, p, network.clock(), network.peers);
     walkers(dt, p);
@@ -2206,11 +2240,11 @@ async function init() {
     uploads?.begin(p, precompile);
     renderFrame(scene);
     uploads?.finish();
-    waited += dt;
+    if (ground) signs.finish(renderer.initTexture);
     if (!shown) {
       missed += gate?.held ?? 0;
-      if (++turn % 16 === 0) {
-        if (waited > 9 || !missed) reveal();
+      if (++turn % 24 === 0) {
+        if (performance.now() - began > 15000 || (compiled && !missed)) reveal();
         missed = 0;
       }
     }
