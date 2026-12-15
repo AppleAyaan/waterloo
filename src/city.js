@@ -6,6 +6,7 @@ import { reserveCitySpace } from "./city-population.js";
 import { cyclePrints, groundIndices, layStreets, streetTile, streetWidths } from "./city-streets.js";
 import { boardwalkTile, boardwalkClear } from "./boardwalk-city.js";
 import { allenStation } from "./allen-station.js";
+import { kingWestShelters } from "./king-west-shelters.js";
 import { hospitalStation } from "./hospital-station.js";
 import { hospitalWire } from "./hospital-wire.js";
 import { allenWire } from "./allen-wire.js";
@@ -460,6 +461,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
   westStopPad(key, path);
   const host = { details: [] };
   if (key === "3_5" && streets?.allen) allenStation(group, frontage, host.details);
+  kingWestShelters(key, group, frontage, host.details);
   if (key === "4_6") hospitalStation(group, frontage, host.details);
   if (key === "-8_7") boardwalkStation(group, frontage, host.details);
   if (key === "1_2") bauerDrive(group, frontage);
