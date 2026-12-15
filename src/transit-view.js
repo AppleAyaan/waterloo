@@ -15,11 +15,11 @@ function ceiling(origin, sin, cos, reach) {
     deck = z > 135 ? bridgeLevel : skyY;
   else return Infinity;
   let maximum = Infinity;
-  for (let d = -10; d < reach + 10; d++) {
+  for (let d = -14; d < reach + 14; d += 0.5) {
     const level = deck(x + sin * d, z + cos * d, 10);
     if (level > y + 1.6) {
       const gap = Math.max(0, -d, d - reach);
-      maximum = Math.min(maximum, level - y - 1.4 + 0.055 * gap * gap);
+      maximum = Math.min(maximum, level - y - 1.4 + 0.031 * gap * gap);
     }
   }
   return maximum;
@@ -36,7 +36,7 @@ function clearReach(walls, origin, sin, cos, span, rise) {
       if (!wall.high || wall.vehicle || y < wall.lowY || y > wall.highY)
         continue;
       const length = wall.dx * wall.dx + wall.dz * wall.dz;
-      if (length < 0.8 && wall.r < 0.8) continue;
+      if (length < 0.0001 && wall.r < 0.8) continue;
       const u = x - wall.x,
         v = z - wall.z;
       const t = clamp((u * wall.dx + v * wall.dz) / (length || 1), 0, 1);
@@ -99,7 +99,14 @@ export function transitView() {
     return fit;
   }
 
-  function update(p, camera, walls, dt, now, dragging) {
+  // Keep the boom inside the street when widening the view. A distant
+  // eye can swing to the other side of a block to avoid a single corner.
+  function fieldOfView(base) {
+    if (zoom <= 1) return base;
+    return (360 / Math.PI) * Math.atan(Math.tan((base * Math.PI) / 360) * zoom);
+  }
+
+  function update(p, camera, walls, dt, now, dragging, base = camera.fov) {
     if (!ride) return false;
     if (ride !== (p.bus || p.ion)) {
       ride = null;
@@ -132,12 +139,10 @@ export function transitView() {
     const swing = (p.ion?.trip.cabTurn || 0) * Math.PI;
     const behind = rear + (bus ? 0.32 : 0.25) - swing;
     let elevation = bus ? 0.33 : 0.245;
-    let scale = zoom;
     if (swing && follow) {
       const arc = Math.sin(Math.min(Math.abs(swing) * 1.65, Math.PI / 2));
       const rise = p.ion.trip.stop === "conestoga" ? 0.15 : 1.1;
       elevation += arc * clamp(2.6 - camera.aspect * 1.33, 0, rise);
-      if (zoom > 1) scale -= arc * (zoom - 1);
     }
     if (yaw === undefined || (follow && p.ion?.trip.fade === 1)) {
       yaw = behind;
@@ -162,7 +167,7 @@ export function transitView() {
       }
     }
 
-    const vertical = Math.tan((camera.fov * Math.PI) / 360) * 0.775;
+    const vertical = Math.tan((Math.min(camera.fov, base) * Math.PI) / 360) * 0.775;
     const horizontal = vertical * camera.aspect;
     const up = Math.sin(pitch);
     const axial =
@@ -180,18 +185,32 @@ export function transitView() {
       const sin = Math.sin(angle),
         cos = Math.cos(angle);
       const fit = range(n, sin, cos, up, horizontal, vertical);
-      const wanted = Math.max(fit, bus ? 14.2 : 27.4) * scale;
+      const wanted = Math.max(fit, bus ? 14.2 : 27.4) * Math.min(1, zoom);
       const radius = Math.max(fit, damp(distance ?? wanted, wanted, 6, dt));
       const limit = ceiling(focus, sin, cos, radius);
-      const rise = Math.min(up * radius, limit);
+      const target = Math.min(up * radius, limit);
+      const rise = follow && lift < target ? damp(lift, target, 5, dt) : target;
       const span = Math.sqrt(radius * radius - rise * rise);
       let clear = clearReach(walls, focus, sin, cos, span, rise);
       // Under a low deck, look along the vehicle instead of lifting
       // through the road. In open streets only steer the automatic view.
       const constrained = limit < 0.7 * radius;
       const sweep = constrained || !follow ? turn : turn + 0.14;
-      if (clear < span - 0.14 && step < sweep && (constrained || follow)) {
-        if (!constrained && step > 0 && step < outside && side === direction) {
+      eye.x = focus.x + sin * span;
+      eye.y = focus.y + rise;
+      eye.z = focus.z + cos * span;
+      const close = follow && walls.resolve(eye, 0.65, true);
+      if (
+        (clear < span - 0.14 || close) &&
+        step < sweep &&
+        (constrained || follow)
+      ) {
+        if (
+          (!constrained || close) &&
+          step > 0 &&
+          step < outside &&
+          side === direction
+        ) {
           side = -direction;
         } else {
           step = Math.min(sweep, step + (step < 0.06 ? 0.004 : 0.02));
@@ -216,12 +235,14 @@ export function transitView() {
         limit,
         Math.max(height, damp(lift ?? height, height, 5, dt)),
       );
-      eye.y = focus.y + lift;
-      do {
-        eye.x = focus.x + sin * clear;
-        eye.z = focus.z + cos * clear;
-        clear -= 0.32;
-      } while (clear > 0.1 && walls.resolve(eye, 0.25, true));
+      if (!follow || close || clear !== span || lift !== rise) {
+        eye.y = focus.y + lift;
+        do {
+          eye.x = focus.x + sin * clear;
+          eye.z = focus.z + cos * clear;
+          clear -= 0.32;
+        } while (clear > 0.1 && walls.resolve(eye, 0.25, true));
+      }
       camera.position.copy(eye);
       break;
     }
@@ -232,6 +253,7 @@ export function transitView() {
   return {
     toggle,
     update,
+    fieldOfView,
     orbit,
     scroll,
     get yaw() {
