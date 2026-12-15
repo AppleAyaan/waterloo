@@ -89,7 +89,6 @@ import { math } from "./math";
 import { health } from "./health";
 import { davis } from "./davis";
 import { PI, textures as tx, bounds } from "./build";
-import { places } from "./places";
 const steel = 0x41494c,
   white = 0xd5d4ca,
   cream = 0xb8b1a1;
@@ -189,106 +188,6 @@ function shell(b, p, levels, code, material, base = 0) {
     }
     trim(base + h, 0.36, 0.34, steel);
   }
-}
-function landmark(b, p) {
-  const { id, x, z, angle: a, name } = p,
-    s = Math.sin(a),
-    c = Math.cos(a);
-  if (
-    p.walkIn ||
-    ["LHI", "BMH"].includes(id) ||
-    id === "SLC" ||
-    id === "DC" ||
-    id === "PAC" ||
-    id === "CPH" ||
-    id === "STC" ||
-    id === "E5" ||
-    id === "PSE" ||
-    id === "B1" ||
-    id === "MC" ||
-    id === "BR" ||
-    id === "QNC" ||
-    p.store ||
-    // The Uptown stops and storefronts have their own street signs.
-    z >= 1283 ||
-    id === "LWP" ||
-    id === "WP" ||
-    id === "SL" ||
-    id === "ION" ||
-    id === "LZ"
-  )
-    return;
-  if (p.interior) {
-    b.walls.add(
-      [x - 2.1 * c + 0.3 * s, z + 2.1 * s + 0.3 * c],
-      [x + 2.1 * c + 0.3 * s, z - 2.1 * s + 0.3 * c],
-    );
-    b.box(x, 0.05, z, 5, 0.1, 2, cream, a);
-    for (let i = -1; i <= 1; i++) {
-      b.box(
-        x + i * 1.38 * c,
-        1.38,
-        z - i * 1.38 * s,
-        1.38,
-        2.76,
-        0.36,
-        0x343b3b,
-        a,
-      );
-      b.box(
-        x + i * 1.38 * c + 0.2 * s,
-        1.39,
-        z - i * 1.38 * s + 0.2 * c,
-        1.25,
-        2.48,
-        0.06,
-        0x61838a,
-        a,
-        0,
-        0,
-        tx.windows,
-      );
-      b.box(
-        x + i * 1.38 * c + 0.25 * s,
-        1.12,
-        z - i * 1.38 * s + 0.25 * c,
-        1.04,
-        0.06,
-        0.09,
-        white,
-        a,
-      );
-    }
-  }
-  const X = x + (id === "DC" ? 20 : 6) * s - 4 * c,
-    Z = z + 6 * c + (id === "DC" ? 6.6 : 4) * s;
-  b.box(X, 1.52, Z, 1.2, 3.04, 0.22, 0x171819, a);
-  b.walls.add([X, Z], [X, Z], 0.46);
-  b.panel(X + 0.118 * s, 1.62, Z + 0.118 * c, 1.18, 2.8, a, (g, W, H) => {
-    g.fillStyle = "#151719";
-    g.fillRect(0, 0, W, H);
-    g.fillStyle = "white";
-    g.font = "bold 57px Arial";
-    g.fillText("UNIVERSITY OF", 28, 82);
-    g.font = "bold 76px Arial";
-    g.fillText("WATERLOO", 24, 163, W - 48);
-    ["#ffed85", "#ffda41", "#ffcb05", "#edab00"].forEach((col, i) => {
-      g.fillStyle = col;
-      g.fillRect((i * W) / 4, 194, W / 4, 36);
-    });
-    g.fillStyle = "white";
-    g.font = "bold 222px Arial";
-    g.fillText(id, 22, 535, W - 50);
-    g.font = "48px Arial";
-    name
-      .split(" ")
-      .forEach((word, i) => g.fillText(word, 30, 635 + i * 55, W - 52));
-    g.fillStyle = "#ffcc00";
-    g.fillRect(0, H - 208, W, 208);
-    g.fillStyle = "#16171b";
-    g.font = "bold 112px Arial";
-    g.fillText("↑", 34, H - 70);
-  });
 }
 export function architecture(b, data) {
   westmountHouses(b, data);
@@ -597,5 +496,4 @@ export function architecture(b, data) {
           -Math.atan2(c[1] - a[1], c[0] - a[0]),
         );
     }
-  places.forEach((p) => landmark(b, p));
 }
