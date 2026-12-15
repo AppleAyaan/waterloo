@@ -136,6 +136,7 @@ export async function loadModels(
       scene.name = code;
       scene.updateMatrixWorld(true);
       const colours = hasDistant ? null : skylineColours(scene);
+      let envelope;
       scene.traverse((o) => {
         if (!o.isMesh) return;
         const name = o.material.name;
@@ -161,10 +162,14 @@ export async function loadModels(
         if (name === "Phillip film") o.material = phillipFilm().clone();
         if (name.startsWith("Lester ")) lesterPanel(o, name);
         const laurier = isLaurier(code);
-        if ((laurier || code === "KingUniversity") && name === code + " • envelope") {
-          o.material.map = code === "KingUniversity" ? kingStreetAtlas() : texture("art/" + code);
-          o.material.map.flipY = false;
-          if (code !== "LAZ") o.material.alphaTest = 0.38;
+        if (
+          ((laurier || code === "KingUniversity") && name === code + " • envelope") ||
+          name === "K262 • cutouts"
+        ) {
+          envelope ??= code === "KingUniversity" ? kingStreetAtlas() : texture("art/" + code);
+          envelope.flipY = false;
+          o.material.map = envelope;
+          if (code !== "LAZ" && name !== "K262 • envelope") o.material.alphaTest = 0.38;
         }
         if (name === "WLL • carpet sand" || (laurier && name === code + " • broadloom"))
           o.material = textures.broadloom;
