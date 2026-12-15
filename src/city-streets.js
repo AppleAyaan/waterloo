@@ -54,6 +54,8 @@ const finish = [
   [0.061, 1.39, 1.39, 1.48],
   [0.068, 2.42, 2.51, 2.87],
   [0.069, 0.68, 2.04, 0.73],
+  [0.033, 0.68, 2.04, 0.73],
+  [0.033, 1.55, 0.72, 0.51],
 ];
 
 export function layStreets(
@@ -64,6 +66,7 @@ export function layStreets(
   road,
   path,
   material,
+  height,
 ) {
   const paint = new Surface(material.userData.scale);
   const colours = [];
@@ -82,6 +85,8 @@ export function layStreets(
     if (sheet === paint)
       while (colours.length < paint.position.length) colours.push(r, g, b);
   });
+  if (detail.separators)
+    cycleSeparators(detail.separators, origin, paint, colours, height);
   const markings = paint.mesh(material);
   if (markings) {
     markings.name = "Street markings and curb returns";
@@ -91,6 +96,56 @@ export function layStreets(
     );
   }
   return markings;
+}
+
+// Both the precast curb and the flexible post taper inwards. Every face
+// has a footprint, so the ground index pass keeps the sides in this batch.
+function cycleSeparators(rows, [ox, oz], sheet, colours, height) {
+  const concrete = [1.84, 1.93, 2.12];
+  const post = [3.57, 3.94, 4.54];
+  for (const [a, b, c, d] of rows) {
+    const x = ox + a / 50,
+      z = oz + b / 50;
+    const dx = (c - a) / 50,
+      dz = (d - b) / 50;
+    const length = Math.hypot(dx, dz);
+    const u = dx / length,
+      v = dz / length;
+    const grade = height(x, z);
+    const slope = (height(x + dx, z + dz) - grade) / length;
+    function block(begin, end, half, low, high, bevel, tint, shade) {
+      const base = sheet.position.length / 3;
+      for (const top of [false, true]) {
+        const inset = top ? bevel : 0;
+        const m = top ? 1 : shade;
+        for (let i = 0; i < 4; i++) {
+          const along = i === 0 || i === 3 ? begin + inset : end - inset;
+          const side = (i < 2 ? 1 : -1) * (half - inset);
+          sheet.point(
+            x + u * along - v * side,
+            grade + slope * along + (top ? high : low),
+            z + v * along + u * side,
+          );
+          colours.push(tint[0] * m, tint[1] * m, tint[2] * m);
+        }
+      }
+      for (let i = 0; i < 4; i++) {
+        const j = base + i,
+          k = base + ((i + 1) % 4);
+        sheet.index.push(j, k, j + 4, k, k + 4, j + 4);
+      }
+      sheet.index.push(
+        base + 4,
+        base + 5,
+        base + 6,
+        base + 6,
+        base + 7,
+        base + 4,
+      );
+    }
+    block(0, length, 0.108, 0.01, 0.148, 0.025, concrete, 0.47);
+    block(0.28, 0.369, 0.044, 0.148, 0.99, 0.009, post, 0.44);
+  }
 }
 
 // Clipping thin stripes to the terrain produces points closer together

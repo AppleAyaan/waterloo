@@ -364,7 +364,7 @@ function build(key, raw, limit, models, streets) {
     rail = new Surface(textures.ballast.userData.scale);
   const widths = streetWidths(data.r, streets);
   if (streets) {
-    const paint = layStreets(streets, origin, Surface, Surface === Sheet, road, path, mats.paint);
+    const paint = layStreets(streets, origin, Surface, Surface === Sheet, road, path, mats.paint, tileHeight);
     if (paint) group.add(paint);
     if (streets.cycles?.length) {
       mats.cycle ??= new T.MeshStandardMaterial({
