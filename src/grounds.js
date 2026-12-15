@@ -98,6 +98,8 @@ import { sitePath } from "./m4-site.js";
 import { parkArea, parkGrade, joinSouthPark } from "./park-grade.js";
 import { kingStreet } from "./king-street.js";
 import { bridgeportPlaza } from "./bridgeport.js";
+import { cityHallFlags } from "./city-hall-court.js";
+import { campusFlags } from "./south-gateway.js";
 import { waterlooPark } from "./waterloo-park.js";
 import { needlesGround } from "./needles-ground.js";
 import { needlesGrade, needlesCut } from "./needles-grade.js";
@@ -157,7 +159,7 @@ import { basementCut } from "./science-floor.js";
 import { train } from "./transit";
 import { plazaFloor } from "./set-dressing";
 import * as T from "three";
-import { Build, PI, textures as tx, rand } from "./build";
+import { Build, PI, texture, textures as tx, rand } from "./build";
 import { architecture } from "./architecture";
 export function width(type) {
   return (
@@ -732,6 +734,7 @@ export function outdoors(data) {
   waterlooPark(b, tx, data);
   kingStreet(b.walls, data);
   bridgeportPlaza(b.walls, b.actions);
+  campusFlags(b, "Waterloo City Centre", cityHallFlags, texture("art/CivicFlags"));
   planWalls(b.walls, lazWalls, laz.point);
   planWalls(b.walls, athleticWalls, athletic.point);
   planWalls(b.walls, musicWalls, music.point);

@@ -199,7 +199,11 @@ export function finishKing(o, code, name, textures) {
     o.material.color.set(0xffffff);
     return;
   }
-  if (key === "shopfronts") {
+  if (
+    key === "shopfronts" ||
+    key === "hall vision" ||
+    key === "hall lettering"
+  ) {
     // Load only with the nearby block. Lettering and glass are UV islands
     // of the actual recessed faces, including both sides of the corner.
     if (!shopfronts.has(code)) {
@@ -207,9 +211,19 @@ export function finishKing(o, code, name, textures) {
       map.colorSpace = T.SRGBColorSpace;
       map.flipY = false;
       map.anisotropy = 4;
+      map.userData.sharedCampus = true;
       shopfronts.set(code, map);
     }
     o.material.map = shopfronts.get(code);
+    if (key === "hall vision") {
+      o.material.envMap = textures.windows.envMap;
+      o.material.envMapIntensity = 0.85;
+      o.material.roughness = 0.19;
+      o.material.emissiveMap = o.material.map;
+      o.material.emissive.setScalar(0.078);
+    } else if (key === "hall lettering") {
+      o.material.alphaTest = 0.4;
+    }
     if (code === "Sanctuary") {
       o.material.emissiveMap = o.material.map;
       o.material.emissive.set(0xfff5ed);

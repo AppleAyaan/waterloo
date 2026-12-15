@@ -198,6 +198,7 @@ export const models = {
   OntarioSeed: [1290, 1414],
   KingErb: [1293, 1417],
   KingWillis: [1240, 1586],
+  CityHall: [1354, 1616],
   WordsWorth: [1231, 1608],
   KingWilliam: [1209, 1686],
   Bridgeport: [2040, 1110],
