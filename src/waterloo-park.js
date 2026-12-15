@@ -28,6 +28,8 @@ const surfaces = {
   road: ["road", 1, 1, 1],
   lot: ["road", 1.23, 1.2, 1.13],
   trail: ["road", 1.46, 1.49, 1.53],
+  stripe: ["road", 6.8, 4.25, 0.96],
+  timber: ["wood", 0.94, 1.03, 1.17],
   path: ["path", 1.37, 1.31, 1.19],
   walk: ["path", 1, 1, 1],
   gravel: ["ballast", 2.33, 2.02, 1.66],
@@ -78,7 +80,12 @@ function drawTerrain(b, t) {
           const [u, v, y] = points[id];
           batch.p.push(u, y - 0.018, v);
           const scale = t[type].userData.scale;
-          batch.uv.push(u / scale, v / scale);
+          if (kind === "timber")
+            batch.uv.push(
+              (0.356 * u + 0.934 * v) / 1.38,
+              (0.934 * u - 0.356 * v) / 2.89,
+            );
+          else batch.uv.push(u / scale, v / scale);
           batch.colour.push(r, g, blue);
         }
         batch.indices.push(n);
@@ -157,6 +164,8 @@ const tones = {
   path: "#667570",
   walk: "#485752",
   trail: "#52645d",
+  stripe: "#52645d",
+  timber: "#978b73",
   gravel: "#546054",
   sand: "#776d55",
   field: "#2b4838",
