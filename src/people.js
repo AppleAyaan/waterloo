@@ -217,6 +217,8 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     mode = null,
     modeTime = 0,
     loose = false,
+    closest = Infinity,
+    blocked = 0,
     cooldown = 0,
     hand = 1;
   const hold = { side: -1, point: new T.Vector3(-0.11, 1.08, 0.3), w: 0 };
@@ -235,6 +237,8 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     wait = dodge = greet = facing = bumped = modeTime = cooldown = 0;
     mode = null;
     loose = false;
+    closest = Infinity;
+    blocked = 0;
     p.down = 0;
     p.health = 100;
     p.action = null;
@@ -375,9 +379,16 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     const rx = player.x - p.x,
       rz = player.z - p.z,
       range = Math.hypot(rx, rz);
-    if (mode === "fight" && (player.down || range > 15 || player.car))
+    if (
+      mode === "fight" &&
+      (player.down || range > 15 || player.car || player.bus || player.ion)
+    )
       modeTime = 0;
     if (mode && modeTime <= 0) mode = null;
+    if (mode) {
+      closest = Infinity;
+      blocked = 0;
+    }
     let goal = 0,
       heading = p.angle;
     if (mode === "flee") {
@@ -402,8 +413,17 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
       const dx = px - p.x,
         dz = pz - p.z,
         d = Math.hypot(dx, dz);
-      if (d < 0.12) {
+      // Something stands in the way back. Walk on along the path until it
+      // can be reached, or rejoin it once nobody is looking.
+      if (d < closest - 0.05) {
+        closest = d;
+        blocked = 0;
+      } else blocked += dt;
+      if (blocked > 2) lane.step(dt);
+      if (d < 0.12 || (blocked > 2 && !p.object?.visible) || blocked > 25) {
         loose = false;
+        closest = Infinity;
+        blocked = 0;
         dodge = 0;
         p.x = px;
         p.z = pz;

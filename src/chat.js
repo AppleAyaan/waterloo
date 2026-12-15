@@ -43,7 +43,8 @@ export function chatBox({ say, stop, notify }) {
   }
   form.onsubmit = (e) => {
     e.preventDefault();
-    if (input.value.trim() && !say(input.value)) notify("Not connected");
+    const error = input.value.trim() && say(input.value);
+    if (error) notify(error);
     close();
   };
   input.onkeydown = (e) => {

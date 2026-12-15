@@ -66,7 +66,8 @@ export function limeRigs(scene, root, { lime, phone }, parked, camera) {
     // assigning so fast travel can reuse every rig from the previous area.
     for (const [s, model] of active) {
       if (
-        !p.indoor && s !== p.board &&
+        !p.indoor && s !== p.board && !s.held &&
+        model.spot === s.x + "," + s.z &&
         (s.x - eye.x) ** 2 + (s.z - eye.z) ** 2 < range2
       ) continue;
       model.root.visible = false;
@@ -85,6 +86,7 @@ export function limeRigs(scene, root, { lime, phone }, parked, camera) {
         active.set(s, model);
         scene.add(model.root);
         model.root.visible = true;
+        model.spot = x + "," + z;
         align(model.root, x, z, angle, groundY(x, z), 0);
       }
       const d = camera

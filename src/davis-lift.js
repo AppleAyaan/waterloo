@@ -3,7 +3,7 @@
 import { Build, PI, textures as t } from "./build";
 import { basement, liftCut } from "./davis-basement-floor.js";
 import { decks } from "./davis-floor.js";
-import { trip, walkPassenger } from "./lift-trip.js";
+import { followRiders, trip, walkPassenger } from "./lift-trip.js";
 
 const x = 225.284,
   z = -91.306,
@@ -464,11 +464,21 @@ export function installDavisLift(world) {
     s.camera = a;
     if (time >= s.path.duration) cancel();
   }
+  const watch = followRiders(
+    floors,
+    (p) => [z - p.z, p.x - x],
+    (i, amount) => landings[i].open(amount),
+    (y, amount) => {
+      if (y === null) car.mesh.visible = false;
+      else car.move(y, amount, +(y > (basement + decks[0]) / 2));
+    },
+  );
   return {
     at,
     call,
     advance,
     cancel,
+    watch,
     get moving() {
       return !!ride;
     },

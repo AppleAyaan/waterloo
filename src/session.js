@@ -2,7 +2,7 @@ import { validLook } from "./appearance.js";
 import { cityExtent } from "./city-extent.js";
 import { carCount } from "./parking-count.js";
 import { bayDistance, fenceLines } from "./fence-lines.js";
-import { rideLimit } from "./ride-code.js";
+import { boardLimit, limeCode, rideLimit } from "./ride-code.js";
 // A private room is addressed by an unlisted 128-bit invite. The public room
 // is split into numbered shards. The server assigns the slot. Players choose
 // a display name: letters, digits, spaces and . _ ' - only.
@@ -15,6 +15,7 @@ export const crowdLimit = 24;
 export const relayTick = 50;
 export const chatLimit = 140;
 export const carReturn = 120;
+export const carSight = 160;
 export function cleanChat(value) {
   const text = Array.from(
     String(value ?? "")
@@ -100,7 +101,8 @@ const round = (x, low = -Infinity, high = Infinity) =>
 export const holding = (p) =>
   p.item === "chainsaw" && !p.car && !p.board && !p.seated && !p.ion && !p.bus;
 // A driver adds the car, the steering and the brake and reverse lamps.
-// A bike adds 1, a chainsaw 2, or 3 while it cuts, 4 while pulling bars.
+// A rider adds the scooter or bike. A chainsaw adds 2, or 3 while it cuts,
+// and pulling bars adds 4.
 // A passenger adds the bus or train, the position and heading inside it,
 // and how far they have sat down.
 export function snapshot(p, zone) {
@@ -145,12 +147,32 @@ export function snapshot(p, zone) {
       round(ride.heading % (Math.PI * 2)),
       p.seated ? round(p.seatBlend, 0, 1) : 0,
     );
-  else if (p.board?.kind === "bike") state.push(1);
+  else if (p.board?.code !== undefined) state.push(p.board.code);
   else if (holding(p)) state.push(p.sawing ? 3 : 2);
   else if (p.bending?.pull) state.push(4);
   return state;
 }
 export const carOf = (s) => (s?.length === 14 ? s[11] : -1);
+export const boardOf = (s) =>
+  s?.length === 12 && s[11] >= limeCode ? s[11] : -1;
+export const vehicleOf = (s) => Math.max(carOf(s), boardOf(s));
+// The same player standing where the vehicle is.
+export const withoutVehicle = (s) => [
+  ...s.slice(0, 4),
+  states.indexOf("idle"),
+  0,
+  0,
+  0,
+  0,
+  s[9],
+  s[10],
+];
+const validBoard = (s) =>
+  Number.isInteger(s[11]) &&
+  s[11] >= limeCode &&
+  s[11] < boardLimit &&
+  s[4] >= 3 &&
+  s[4] <= 7;
 export function rideOf(s) {
   if (s?.length !== 17) return null;
   const [code, x, y, z, heading, seat] = s.slice(11);
@@ -175,7 +197,7 @@ export function validSnapshot(s) {
     (s.length === 9 ||
       ((s.length === 10 ||
         s.length === 11 ||
-        (s.length === 12 && [1, 2, 3, 4].includes(s[11])) ||
+        (s.length === 12 && ([2, 3, 4].includes(s[11]) || validBoard(s))) ||
         (s.length === 17 && validRide(s)) ||
         (s.length === 14 &&
           validCar(s[11]) &&
@@ -249,6 +271,23 @@ export function validSteal(event, state) {
     event[0] === "steal" &&
     validCar(event[1]) &&
     onFoot(state)
+  );
+}
+// Taking a car out of traffic puts the thief in a parked car from far away.
+// The request names both, and the bay the parked car belongs in.
+export function validTraffic(event, state) {
+  return (
+    Array.isArray(event) &&
+    event.length === 5 &&
+    event[0] === "traffic" &&
+    Number.isInteger(event[1]) &&
+    event[1] >= 0 &&
+    event[1] < 64 &&
+    validCar(event[2]) &&
+    Number.isFinite(event[3]) &&
+    Number.isFinite(event[4]) &&
+    onFoot(state) &&
+    state[0] === "world"
   );
 }
 // The saw must be running beside a bay the client can reach. Steel bars

@@ -60,3 +60,39 @@ export function walkPassenger(p, dt, x, z, sample) {
   p.angle += delta(p.angle, focus) * (1 - Math.exp(-dt * 12));
   p.change(p.speed > 0.08 ? "walk" : "idle");
 }
+
+// Another player's ride runs in their own browser. Open the landing they walk
+// through and carry the cabin with them, so nobody passes a shut door here.
+export function followRiders(levels, place, open, cabin) {
+  const amount = levels.map(() => 0);
+  let height = null;
+  return (peers, dt) => {
+    let y = null,
+      landing = -1;
+    for (const peer of peers) {
+      const i = levels.findIndex((h) => Math.abs(peer.y - h) < 0.06);
+      const [u, v] = place(peer, i);
+      if (u < -2.2 || u > 0.95 || Math.abs(v) > 0.6) continue;
+      if (peer.y < Math.min(...levels) - 0.1 || peer.y > Math.max(...levels) + 0.1)
+        continue;
+      if (u > 0.25 && (Math.abs(v) > 0.15 || peer.speed < 0.4)) continue;
+      y = peer.y;
+      landing = i;
+    }
+    if (y === null && height === null) return;
+    if (y !== null) height = y;
+    let widest = 0;
+    for (let i = 0; i < levels.length; i++) {
+      const step = dt / 0.676;
+      const next =
+        i === landing
+          ? Math.min(1, amount[i] + step)
+          : Math.max(0, amount[i] - step);
+      if (next !== amount[i]) open(i, smoothstep(next));
+      amount[i] = next;
+      widest = Math.max(widest, next);
+    }
+    if (y === null && !widest) height = null;
+    cabin(height, smoothstep(widest), amount.indexOf(widest));
+  };
+}

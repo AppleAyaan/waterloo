@@ -27,10 +27,15 @@ export function readCookie(header, name) {
 export async function verifyToken(token, getKey, audience, now = Date.now() / 1000) {
   const [h, p, s] = token.split(".");
   if (!h || !p || !s) return null;
+  let head;
   try {
-    const head = decodeJson(h);
-    if (head.alg !== "ES256" || !head.kid) return null;
-    const key = await getKey(head.kid);
+    head = decodeJson(h);
+  } catch {
+    return null;
+  }
+  if (head?.alg !== "ES256" || !head.kid) return null;
+  const key = await getKey(head.kid);
+  try {
     if (
       !key ||
       !(await crypto.subtle.verify(SIG, key, b64urlDecode(s), enc.encode(`${h}.${p}`)))
@@ -55,7 +60,7 @@ async function remoteKey(kid) {
   const now = Date.now();
   if (!jwks || (!jwks.keys.has(kid) && now - jwks.fetched > 60_000)) {
     const res = await fetch(`${AUTH_ORIGIN}/.well-known/jwks.json`);
-    if (!res.ok) return jwks?.keys.get(kid);
+    if (!res.ok) throw new Error("Sign-in keys unavailable: " + res.status);
     const { keys } = await res.json();
     const map = new Map();
     for (const k of keys)
@@ -67,12 +72,16 @@ async function remoteKey(kid) {
 
 const isLocal = (host) => host === "localhost" || host === "127.0.0.1";
 
-export async function getUser(req, devEmail) {
+// Throws when the sign-in keys cannot be fetched.
+export async function findUser(req, devEmail) {
   const host = new URL(req.url).hostname;
   if (devEmail && isLocal(host)) return { sub: "dev", email: devEmail };
   const token = readCookie(req.headers.get("cookie"), COOKIE);
   return token ? verifyToken(token, remoteKey, host) : null;
 }
+
+export const getUser = (req, devEmail) =>
+  findUser(req, devEmail).catch(() => null);
 
 function redirect(location, cookie) {
   return new Response(null, {
@@ -91,7 +100,7 @@ export async function handleAuth(req) {
       const r = new URL(String(form.get("return") ?? "/"), url);
       if (r.origin === url.origin) back = r.pathname + r.search + r.hash;
     } catch {}
-    if (!(await verifyToken(token, remoteKey, url.hostname)))
+    if (!(await verifyToken(token, remoteKey, url.hostname).catch(() => null)))
       return new Response("Sign-in failed", { status: 400 });
     return redirect(
       back,

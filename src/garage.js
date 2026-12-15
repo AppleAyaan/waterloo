@@ -25,6 +25,7 @@ export function garage(world, material, mobile = false) {
     inverse = new T.Matrix4(),
     point = new T.Vector3(),
     pose = {};
+  const gone = new T.Matrix4().makeScale(0, 0, 0);
   const still = { x: 0, y: 0, run: false, brake: true };
   const active = new Set();
   let contacts;
@@ -79,11 +80,15 @@ export function garage(world, material, mobile = false) {
     contacts.instanceMatrix.setUsage(T.DynamicDrawUsage);
     for (const car of cars) contact(car);
     group.add(contacts);
-    for (const event of waiting.values()) parkAt(event);
+    for (const [id, packet] of waiting)
+      if (packet) parkAt(packet);
+      else hold(id);
     waiting.clear();
   }
+  const busy = (p) =>
+    p.board || p.seated || p.action || p.speed > 3 || p.air || p.hop || p.down;
   function nearest(p) {
-    if (p.board || p.seated || p.speed > 3 || p.action || !contacts) return;
+    if (busy(p) || !contacts) return;
     let selected,
       distance = Infinity;
     for (const car of parked.near(p)) {
@@ -95,8 +100,25 @@ export function garage(world, material, mobile = false) {
     }
     return selected;
   }
+  // Someone has this car, here or out of sight. Out of sight it must not
+  // stand in its bay as well.
+  function hold(id) {
+    const car = cars[id];
+    if (!contacts) return void waiting.set(id, null);
+    if (!car) return;
+    car.held = true;
+    if (!car.driver) hide(car);
+  }
+  function hide(car) {
+    if (car.edge) walls.remove(car.edge);
+    car.edge = null;
+    car.batch.userData.setParked(car.index, false);
+    parked.remove(car);
+    contacts.setMatrixAt(car.id, gone);
+    contacts.instanceMatrix.needsUpdate = true;
+  }
   function take(car, driver) {
-    walls.remove(car.edge);
+    if (car.edge) walls.remove(car.edge);
     car.edge = null;
     car.batch.userData.setParked(car.index, false);
     const mesh = createCar(car.model, car);
@@ -246,22 +268,32 @@ export function garage(world, material, mobile = false) {
       return null;
     return { x: out.x, z: out.z, y: out.y, angle: car.angle + spots.out.yaw };
   }
-  function park(car, resting) {
+  function vacate(car) {
     const p = car.driver;
-    if (p) {
-      active.delete(car);
-      car.mesh.dispose();
-      car.mesh = null;
-      p.seatFrame = null;
-      p.seated = null;
-      p.seatBlend = 0;
-      p.gaitSpeed = undefined;
-      p.reach = null;
-      car.entry = null;
-      p.car = null;
-      p.steer = 0;
-      car.driver = null;
-    }
+    if (!p) return;
+    active.delete(car);
+    car.mesh.dispose();
+    car.mesh = null;
+    p.seatFrame = null;
+    p.seated = null;
+    p.seatBlend = 0;
+    p.gaitSpeed = undefined;
+    p.reach = null;
+    car.entry = null;
+    p.car = null;
+    p.steer = 0;
+    car.driver = null;
+  }
+  function release(p) {
+    const car = p.car;
+    if (!car) return;
+    if (!car.held) return park(car);
+    vacate(car);
+    hide(car);
+  }
+  function park(car, resting) {
+    vacate(car);
+    car.held = false;
     if (car.edge) walls.remove(car.edge);
     if (resting) Object.assign(car, resting);
     if (resting === car.origin) moved.delete(car);
@@ -290,10 +322,7 @@ export function garage(world, material, mobile = false) {
     if (
       !car ||
       car.driver ||
-      p.seated ||
-      p.board ||
-      p.action ||
-      p.speed > 3 ||
+      busy(p) ||
       !Number.isFinite(accessDistance(p, car, walls))
     )
       return false;
@@ -329,7 +358,7 @@ export function garage(world, material, mobile = false) {
   }
   function remote(p, id, steer, flags, range) {
     const car = cars[id];
-    if (p.car && p.car !== car) park(p.car);
+    if (p.car && p.car !== car) release(p);
     if (!car || (car.driver && car.driver !== p)) return false;
     if (!car.driver) {
       take(car, p);
@@ -392,11 +421,14 @@ export function garage(world, material, mobile = false) {
   }
   // Taking a car out of traffic swaps it for a matching parked car that
   // nobody can see. Its bay refills later like any other taken car.
-  function hijack(p, target, sight = 220) {
+  function hijack(p, target, others = [], sight = 220) {
     let pick = null;
     for (const car of cars) {
-      if (car.driver || moved.has(car) || car.label !== target.label) continue;
+      if (car.driver || car.held || moved.has(car)) continue;
+      if (car.label !== target.label) continue;
       if (Math.hypot(car.x - p.x, car.z - p.z) < sight) continue;
+      if (others.some((o) => Math.hypot(car.x - o.x, car.z - o.z) < sight))
+        continue;
       pick = car;
       if (car.paint === target.paint) break;
     }
@@ -417,7 +449,7 @@ export function garage(world, material, mobile = false) {
   // Another player's car can be taken while it is stopped. Their own
   // game puts them out when the server passes the request on.
   function held(p) {
-    if (p.board || p.seated || p.speed > 3 || p.action) return;
+    if (busy(p)) return;
     let selected,
       distance = Infinity;
     for (const car of active) {
@@ -432,8 +464,8 @@ export function garage(world, material, mobile = false) {
     return selected;
   }
   function snatch(p, car) {
-    if (!active.has(car) || car.driver === p) return false;
-    park(car);
+    if (!car || car.driver === p) return false;
+    if (car.driver) park(car);
     return enter(p, car);
   }
   // A car someone drove off goes back to its own bay a while after it was
@@ -453,12 +485,16 @@ export function garage(world, material, mobile = false) {
       park(car, home);
     }
   }
+  function goHome(id) {
+    if (!contacts) waiting.delete(id);
+    else if (cars[id]) park(cars[id], cars[id].origin);
+  }
+  // Every car back in its bay, except the one this player is driving.
   function reset(p) {
-    if (p.car) leave(p, true);
     waiting.clear();
-    for (const car of active) park(car, car.origin);
-    for (const car of moved) park(car, car.origin);
-    if (!p.indoor) walls.resolve(p, 0.31);
+    for (const car of cars)
+      if (car !== p.car && (car.held || car.driver || moved.has(car)))
+        park(car, car.origin);
   }
   return {
     cars,
@@ -481,8 +517,8 @@ export function garage(world, material, mobile = false) {
     held,
     snatch,
     reset,
-    release(p) {
-      if (p.car) park(p.car);
-    },
+    release,
+    hold,
+    goHome,
   };
 }
