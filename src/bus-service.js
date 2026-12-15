@@ -60,6 +60,7 @@ export function busService(data, active, make, release, signal) {
             if (bus.active) continue;
             bus.line.sample(bus, clock);
             if (Math.hypot(bus.x - focus.x, bus.z - focus.z) > size) continue;
+            if (!bus.stop) signal.enter?.(bus, clock);
             bus.active = true;
             bus.last = clock;
             active.push(bus);
@@ -78,11 +79,13 @@ export function busService(data, active, make, release, signal) {
     }
     yieldBuses(active, objects);
     for (const bus of active) {
-      if (bus.line && bus.step && bus.nominal > 0.04) {
+      if (bus.line && !bus.mesh && bus.v > 0) {
+        bus.rate = Math.min(1, bus.cap / bus.v);
+      } else if (bus.line && bus.step && bus.nominal > 0.04) {
         bus.rate = Math.min(
           (bus.v + bus.step * 1.35) / bus.nominal,
           bus.cap / bus.nominal,
-          1 + Math.min(0.095, bus.delay / bus.step),
+          1 + Math.min(0.095, bus.delay / 1.6),
         );
       }
     }
