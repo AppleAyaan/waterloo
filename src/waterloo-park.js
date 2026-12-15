@@ -4,6 +4,7 @@ import { parkTrees } from "./park-trees.js";
 import { planWalls } from "./plan-walk.js";
 import { parkWalls } from "./park-walls.js";
 import { schoolhouse } from "./park-schoolhouse.js";
+import { potteryWorkshop } from "./park-workshop.js";
 import { parkBallast } from "./park-rail.js";
 import { silverFountains } from "./park-finish.js";
 import {
@@ -146,6 +147,7 @@ export function waterlooPark(b, t, data) {
   banks(b.walls);
   planWalls(b.walls, parkWalls);
   schoolhouse(b);
+  potteryWorkshop(b);
   silverFountains(b.group);
 }
 
