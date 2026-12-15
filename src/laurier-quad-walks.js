@@ -2,6 +2,7 @@ import { smoothstep } from "./ease.js";
 import { delta } from "./motion.js";
 import { fnccDoors } from "./fred-nichols.js";
 import { diningDoors } from "./laurier-dining.js";
+import { lazaridisWalks } from "./lazaridis-walks.js";
 
 const sill = (door, offset = 0) => [door.x, door.z + offset];
 const front = sill(diningDoors[0]),
@@ -12,6 +13,7 @@ const terrace = sill(fnccDoors[1], -1.14);
 const doors = new Set([front, north, centre, south, terrace]);
 
 const walks = [
+  ...lazaridisWalks(doors),
   {
     counter: Math.PI,
     points: [
@@ -207,7 +209,7 @@ function distance([x, z], p) {
 }
 
 export function quadWalks(player) {
-  if (player.x < 1150 || player.x > 1350 || player.z < 155 || player.z > 360)
+  if (player.x < 1150 || player.x > 1350 || player.z < 38 || player.z > 360)
     return [];
   const choices = [];
   for (const route of walks) {
