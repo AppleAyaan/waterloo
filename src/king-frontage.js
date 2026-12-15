@@ -1,6 +1,7 @@
 import { kingStudent } from "./king-student.js";
+import { kingWeber } from "./king-weber.js";
 
-const sections = [kingStudent];
+const sections = [kingStudent, kingWeber];
 
 // A section replaces only the rendered blocks. Keep the original outlines
 // for the chart, street compiler and tree clearance.

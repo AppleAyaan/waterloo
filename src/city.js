@@ -11,6 +11,7 @@ import { surveyLimit } from "./university-grade.js";
 import * as T from "three";
 import { asset } from "./asset.js";
 import { cityBlocks, cityBuildingMaterial } from "./city-buildings.js";
+import { kingFrontageLot } from "./king-frontage-grade.js";
 import { kingFrontage } from "./king-frontage.js";
 import { texture, kingStreetAtlas, textures } from "./build.js";
 import { tileSize, roadWidths, wayID } from "./city-plan.js";
@@ -283,6 +284,7 @@ function trees(data, origin, seed, limit, widths, verge = []) {
     if (parkArea(x, z) || seagramPlanting(x, z) || villagePlanting(x, z)) return;
     if (villageGrade(x, z) !== undefined) return;
     if (kingGrade(x, z) !== undefined || kingUniversityLevel(x, z) !== undefined) return;
+    if (kingFrontageLot(x, z)) return;
     busy[k] = 1;
     spots.push([x, z, size, wood]);
   };
