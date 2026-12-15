@@ -22,6 +22,7 @@ import { laurelHeights } from "./laurel-heights.js";
 import { columbiaHall } from "./columbia-hall.js";
 import { harperLibrary } from "./harper-library.js";
 import { laurelShopping } from "./laurel-shopping.js";
+import { visitorStation } from "./visitor-station.js";
 import { westmountPlace } from "./westmount-place.js";
 import { kingWeber } from "./king-weber.js";
 
@@ -48,6 +49,7 @@ const sections = [
   midtownHospital,
   stJacobsMarket,
   farmersMarketGrounds,
+  visitorStation,
   westmountPlace,
 ];
 
