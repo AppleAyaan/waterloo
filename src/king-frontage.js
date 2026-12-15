@@ -1,4 +1,5 @@
 import { barrelYards } from "./barrel-yards.js";
+import { deltaHotel } from "./delta-hotel.js";
 import { evolv1 } from "./evolv1.js";
 import { factorySquare } from "./factory-square.js";
 import { frederickStation } from "./frederick-station.js";
@@ -8,12 +9,14 @@ import { kingNorthShops } from "./king-north-shops.js";
 import { kingStudent } from "./king-student.js";
 import { kingUptown } from "./king-uptown.js";
 import { kingSouth } from "./king-south.js";
+import { lutherVillage } from "./luther-village.js";
 import { memorialComplex } from "./memorial-complex.js";
 import { westmountPlace } from "./westmount-place.js";
 import { kingWeber } from "./king-weber.js";
 
 const sections = [
   barrelYards,
+  deltaHotel,
   factorySquare,
   evolv1,
   kingStudent,
@@ -21,6 +24,7 @@ const sections = [
   kingWeber,
   kingUptown,
   kingNorthShops,
+  lutherVillage,
   memorialComplex,
   westmountPlace,
 ];
