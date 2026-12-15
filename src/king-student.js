@@ -3,31 +3,47 @@ import { kingLots } from "./king-lots.js";
 import { frontageMesh } from "./king-student-mesh.js";
 import { hickory } from "./king-student-hickory.js";
 import { universityCommons } from "./king-student-commons.js";
-import { kingGallery, kingGrill } from "./king-student-shops.js";
+import {
+  kingGallery, kingGrill, kingBank, neighbours, sevenEleven, perfectImage,
+} from "./king-student-shops.js";
 
-export { king };
+function block(name, lots) {
+  return lots.map(([x, z, build]) => [x, z, { name, build }]);
+}
 
 const sites = {
-  "4_-1": [[1794.1, -67.3, 308]],
-  "4_0": [[1631.7, 24, 255], [1711.4, 77.2, 258], [1627.3, 92.3, 253]],
+  "4_-1": [
+    ...block("King at Hickory", [
+      [1794.1, -67.3, hickory],
+      [1684.5, -22.3, kingBank],
+      [1739.8, -5.1, neighbours],
+    ]),
+  ],
+  "4_0": block("King at University", [
+    [1631.7, 24, universityCommons],
+    [1711.4, 77.2, kingGallery],
+    [1627.3, 92.3, kingGrill],
+    [1683.3, 126.9, sevenEleven],
+    [1700.1, 132.6, perfectImage],
+  ]),
 };
 
 export function kingStudent(key, data, group, edges, details) {
-  return kingLots(key, data, sites, (id, ring) => {
-    const mesh = frontageMesh(group, edges);
-    const detail = frontageMesh(group, edges);
-    if (id === 308) hickory(mesh, detail, ring, king);
-    if (id === 255) universityCommons(mesh, detail, ring);
-    if (id === 258) kingGallery(mesh, detail, ring);
-    if (id === 253) kingGrill(mesh, detail, ring);
-    mesh.finish(id + " King North");
-    const trim = detail.finish(id + " King North trim");
-    if (trim) {
-      trim.geometry.computeBoundingSphere();
-      const { center, radius } = trim.geometry.boundingSphere;
-      details.push((pos, phone) => {
-        trim.visible = center.distanceToSquared(pos) < (radius + (phone ? 62 : 121)) ** 2;
-      });
-    }
+  if (!sites[key]) return data;
+  const blocks = new Map();
+  const result = kingLots(key, data, sites, ({ name, build }, ring) => {
+    if (!blocks.has(name)) blocks.set(name, [frontageMesh(group, edges), frontageMesh(group, edges)]);
+    build(...blocks.get(name), ring, king);
   });
+  for (const [name, [mesh, detail]] of blocks) {
+    mesh.finish(name);
+    const trim = detail.finish(name + " trim");
+    if (!trim) continue;
+    trim.geometry.computeBoundingSphere();
+    const { center, radius } = trim.geometry.boundingSphere;
+    details.push((pos, phone) => {
+      trim.visible = center.distanceToSquared(pos) < (radius + (phone ? 62 : 121)) ** 2;
+    });
+  }
+  return result;
 }

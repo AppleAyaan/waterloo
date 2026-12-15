@@ -8,6 +8,7 @@ import { galleryName, galleryCeiling } from "./clay-glass-floor.js";
 import { brhLocation, brhCeiling } from "./brh-floor.js";
 import { schoolCeiling } from "./park-schoolhouse.js";
 import { perimeterLocation } from "./perimeter-floor.js";
+import { workshopCeiling } from "./park-workshop.js";
 import { ec1Location } from "./ec1-floor.js";
 import { ec2Location } from "./ec2-floor.js";
 import { millarLocation } from "./cmh-floor.js";
@@ -1433,6 +1434,7 @@ function view(dt, now) {
         galleryName(p.x, p.z) ||
         brhLocation(p.x, p.z, p.y) ||
         schoolCeiling(p.x, p.z) !== undefined ||
+        workshopCeiling(p.x, p.z, p.y) !== undefined ||
         studentLocation(p.x, p.z, p.y) ||
         upperLabel(p.x, p.z, p.y) ||
         inMath(p.x, p.z) ||
@@ -1540,6 +1542,7 @@ function view(dt, now) {
       optCeiling(cam.x, cam.z, p.y) ??
       schoolCeiling(cam.x, cam.z) ??
       galleryCeiling(cam.x, cam.z) ??
+      workshopCeiling(cam.x, cam.z, p.y) ??
       brhCeiling(cam.x, cam.z, p.y);
     if (roof !== undefined)
       camera.position.y = Math.min(camera.position.y, roof);

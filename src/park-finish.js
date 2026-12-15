@@ -38,7 +38,8 @@ const palette = {
   "tensile white": ["pebbled", 3.231, 3.809, 3.814, 0.065],
   windscreen: ["pebbled", 0.144, 2.047, 1.73, 0.099],
   "ivory block": ["stone", 1.853, 1.786, 1.421, 0.211],
-  "butter brick": ["stone", 2.06, 1.935, 1.414, 0.139],
+  "butter brick": ["buff", 1.546, 1.635, 1.674, 0.126],
+  "chimney clay": ["clay", 0.821, 0.715, 0.704, 0.328],
   "terracotta roof": ["shingle", 2.8, 1.62, 1.86, 0.29],
   "auburn oak": ["wood", 0.811, 0.572, 0.408, 0.418],
   "enamel green": ["shingle", 0.128, 1.034, 0.917, 0.322],
@@ -63,6 +64,29 @@ export const schoolJoinery = new T.MeshStandardMaterial({
   color: 0x716150,
   roughness: 0.81,
 });
+export const workshopJoinery = new T.MeshStandardMaterial({
+  name: "Park • workshop joinery",
+  color: 0x3e564d,
+  roughness: 0.76,
+});
+
+function joinery(o, name, material, file) {
+  if (!material.map) {
+    const map = texture(file);
+    map.flipY = false;
+    map.userData.sharedCampus = true;
+    material.map = map;
+    material.color.setHex(0xffffff);
+    material.needsUpdate = true;
+  }
+  if (name === material.name) o.material = material;
+  else {
+    o.material.map = material.map;
+    o.material.side = T.DoubleSide;
+    o.material.color.setHex(0xffffff);
+    o.material.alphaTest = 0.4;
+  }
+}
 
 // Perforations and narrow pickets are cutouts. They cost two triangles
 // between supports, including the view back through the guard from shore.
@@ -155,21 +179,9 @@ export function finishPark(o, name, t) {
     m.side = T.DoubleSide;
     m.alphaTest = 0.39;
   } else if (kind === "heritage joinery" || kind === "heritage lattice") {
-    if (!schoolJoinery.map) {
-      const map = texture("art/EastPicnic");
-      map.flipY = false;
-      map.userData.sharedCampus = true;
-      schoolJoinery.map = map;
-      schoolJoinery.color.setHex(0xffffff);
-      schoolJoinery.needsUpdate = true;
-    }
-    if (kind === "heritage joinery") o.material = schoolJoinery;
-    else {
-      o.material.map = schoolJoinery.map;
-      o.material.side = T.DoubleSide;
-      o.material.color.setHex(0xffffff);
-      o.material.alphaTest = 0.4;
-    }
+    joinery(o, name, schoolJoinery, "art/EastPicnic");
+  } else if (kind === "workshop joinery" || kind === "workshop sash") {
+    joinery(o, name, workshopJoinery, "art/EbyWorkshop");
   } else if (kind === "Perimeter") {
     const m = o.material;
     m.map = texture("art/Perimeter");
