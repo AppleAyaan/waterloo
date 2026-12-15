@@ -4,6 +4,7 @@ import { kingLots } from "./king-lots.js";
 import { frontageMesh } from "./king-student-mesh.js";
 import { bauerLofts } from "./king-south-lofts.js";
 import { bauerMarket } from "./king-south-market.js";
+import { burgersPriest } from "./king-south-priest.js";
 import { redCondo } from "./king-south-red.js";
 import { mutualLife } from "./king-south-mutual.js";
 import { unionCorner } from "./king-south-union.js";
@@ -36,6 +37,8 @@ const images = {
   bakery: [4, 31, 5, 1], market: [9, 28, 5, 1], shops: [9, 29, 5, 1],
   loftTall: [16, 21, 4, 3], loftThin: [20, 21, 4, 3], loftInset: [24, 21, 4, 3],
   nunes: [9, 30, 5, 1], lofts: [9, 31, 5, 1], clothier: [28, 21, 4, 4],
+  priest: [20, 19, 6, 2], standing: [26, 19, 4, 2], pickup: [30, 19, 2, 2],
+  dining: [15, 24, 4, 2], reserved: [30, 18, 2, 1],
   petunia: [24, 16, 6, 3], garden: [30, 16, 2, 2], flag: [16, 19, 4, 2],
 };
 
@@ -43,7 +46,8 @@ const sites = {
   "3_4": [[1316.1, 1956.9, 188]],
   "3_5": [
     [1260.3, 1980.8, 187], [1215.9, 2001.4, 150], [1282.5, 2027.7, 191],
-    [1294.8, 2235.9, 227], [1454.8, 2229.6, 234], [1463.1, 2273.3, 236], [1475.8, 2278.8, 238],
+    [1364.1, 2108, 212], [1294.8, 2235.9, 227],
+    [1454.8, 2229.6, 234], [1463.1, 2273.3, 236], [1475.8, 2278.8, 238],
     [1481.6, 2287, 242], [1488.7, 2294.7, 244], [1500.8, 2298.6, 246],
   ],
 };
@@ -78,6 +82,7 @@ export function kingSouth(key, data, group, edges, details) {
     if (id === 187 || id === 150) bauerMarket(mesh, detail("Bauer"), id);
     else if (id === 191) bauerLofts(mesh, detail("Bauer"));
     else if (id === 188) redCondo(mesh, detail("RED", foliage()));
+    else if (id === 212) burgersPriest(mesh);
     else if (id === 227) {
       const iron = frontageMesh(group, edges, foliage());
       mutualLife(mesh, detail("Mutual Life"), iron);
