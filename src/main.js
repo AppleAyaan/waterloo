@@ -1,3 +1,4 @@
+import { openTextParkingCeiling } from "./open-text-parking-grade.js";
 import { conestogaName } from "./conestoga-floor.js";
 import { scooterGrid } from "./vehicle-grid.js";
 import { amenitiesAt } from "./icon-amenity-floor.js";
@@ -1539,6 +1540,8 @@ function playerView(dt, now) {
   }
   if (!interior) {
     const cam = camera.position;
+    if (cam.x > -294 && cam.x < -185 && cam.z > -971 && cam.z < -837)
+      cam.y = Math.min(cam.y, openTextParkingCeiling(cam.x, cam.z, p.y));
     if (p.x >= -124 && p.x <= 13 && p.z >= 283 && p.z <= 361) {
       const lid = ev1Ceiling(cam.x, cam.z, p.y) ?? ev2Ceiling(cam.x, cam.z, p.y);
       if (ev3Location(p.x, p.z, p.y)) cam.y = Math.min(cam.y, p.y + 2.52);
