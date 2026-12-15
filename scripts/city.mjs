@@ -1,5 +1,5 @@
 // Cut the OpenStreetMap features around campus into tiles for the city
-// beyond the modelled campus. The README lists the osmium steps that make
+// beyond the modelled campus. AGENTS.md lists the osmium steps that make
 // the geojsonseq input.
 import { createReadStream, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
