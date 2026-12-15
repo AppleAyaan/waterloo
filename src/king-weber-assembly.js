@@ -1,4 +1,4 @@
-import { lots } from "./king-weber-grade.js";
+import { lots, walks } from "./king-weber-grade.js";
 import { apron, belt, pylon, shell, stalls, storefront } from "./king-weber-lots.js";
 
 function gable(main, point, from, end, centre, half, peak, skin) {
@@ -47,9 +47,7 @@ function sanctuary(main, detail) {
   }
   const lobby = main.face(walls[14], walls[15]);
   storefront(lobby, 0.42, lobby.length - 0.53, 2.87, 3, 1);
-  main.cap([lobby.point(1.28), lobby.point(5.97), [1874.98, -664.22], [1876.24, -660.04],
-    [1877.2, -659.93], [1891.08, -663.164], [1890.48, -661.256],
-    [1877.38, -657.98], [1872.16, -658.89]], apron, "paving");
+  main.cap(walks.church, apron, "paving");
   const wing = main.face(walls[16], walls[17]);
   wing.panel(0, wing.length, 0.1, 0.61, "panels", 0.024);
   for (let i = 0; i < 6; i++)

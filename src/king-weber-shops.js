@@ -1,4 +1,4 @@
-import { lots } from "./king-weber-grade.js";
+import { lots, walks } from "./king-weber-grade.js";
 import { apron, belt, pylon, shell, stalls, storefront } from "./king-weber-lots.js";
 
 export function sleepCountry(main, detail, [a, b, c, d]) {
@@ -7,10 +7,7 @@ export function sleepCountry(main, detail, [a, b, c, d]) {
   main.cap(ring, 4.12);
   const front = main.face(c, b);
   const side = main.face(d, c);
-  front.deck(0, front.length, -0.05, 2.05, apron, "paving");
-  side.deck(0, side.length, 0, 1.59, apron, "paving");
-  main.cap([c, side.point(side.length, 1.59), side.point(side.length + 2.05, 1.59),
-    front.point(0, 2.05)], apron, "paving");
+  main.cap(walks.king, apron, "paving");
   for (const [f, n] of [[front, 5], [side, 2]]) {
     const w = f.length / n;
     for (let i = 0; i < n; i++) {
