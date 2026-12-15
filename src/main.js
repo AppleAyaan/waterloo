@@ -1633,7 +1633,8 @@ function playerView(dt, now) {
   return trip?.inside ?? 0;
 }
 function view(dt, now) {
-  const outside = rideView.update(p, camera, active.walls, dt, now, orbit !== null);
+  const fov = innerWidth < 680 ? 63 : 54;
+  const outside = rideView.update(p, camera, active.walls, dt, now, orbit !== null, fov);
   const inside = outside ? 0 : playerView(dt, now);
   if (outside) pose.avatar.visible = true;
   if (p.ion) {
@@ -1643,9 +1644,7 @@ function view(dt, now) {
   }
   camera.fov = damp(
     camera.fov,
-    (innerWidth < 680 ? 63 : 54) +
-      Math.min(p.speed * 0.8, 6) +
-      inside * 18,
+    outside ? rideView.fieldOfView(fov) : fov + Math.min(p.speed * 0.8, 6) + inside * 18,
     5,
     dt,
   );
