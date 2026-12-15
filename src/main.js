@@ -1,6 +1,7 @@
 import { openTextParkingCeiling } from "./open-text-parking-grade.js";
 import { conestogaName } from "./conestoga-floor.js";
 import { scooterGrid } from "./vehicle-grid.js";
+import { boardFleet } from "./board-fleet.js";
 import { amenitiesAt } from "./icon-amenity-floor.js";
 import { lobbyAt, galleryHeight } from "./icon-floor.js";
 import { iconActions } from "./icon-actions.js";
@@ -153,6 +154,7 @@ import {
   fenceBayAt,
   fenceById,
   fenceTick,
+  mendAll,
   squeeze,
 } from "./lot-fence.js";
 import { mendTime } from "./fence-lines.js";
@@ -322,6 +324,8 @@ function planLocation({ x, z, y }) {
 }
 function setScene(inside) {
   const next = inside && (cache.get(inside.id) ?? room(inside, data));
+  stopFence();
+  if (p.car || p.board) network?.flush();
   if (p.board) {
     p.board.x = p.x;
     p.board.z = p.z;
@@ -334,10 +338,7 @@ function setScene(inside) {
     canvas.style.opacity = "";
   }
   traffic?.leave(p);
-  if (p.car) {
-    network.flush?.();
-    world.fleet.leave(p, true);
-  }
+  if (p.car) world.fleet.leave(p, true);
   movingLift()?.cancel();
   clearPads();
   if (active !== world) active.group.visible = false;
@@ -442,7 +443,6 @@ function open(title = "") {
     (title ? "<h2>" + title + "</h2>" : "");
   $("close").onclick = close;
   panel.showModal();
-  network?.send(performance.now());
 }
 function button(label, fn, gold = false) {
   const el = document.createElement("button");
@@ -589,6 +589,7 @@ function editCharacter() {
     },
     { editing: true },
   );
+  network.flush();
 }
 function choose(name, look) {
   saveProfile(name, look);
@@ -660,6 +661,11 @@ function startSqueeze(bay) {
   };
 }
 // Where the player is being walked to, if anywhere.
+function stopFence() {
+  if (p.bending && !p.bending.bay.bent) bendFence(p.bending.bay, 0);
+  if (p.squeezing) squeeze(p.squeezing.bay, false);
+  p.sawing = p.bending = p.squeezing = p.bars = null;
+}
 function guide() {
   if (p.squeezing) return p.squeezing.goals[0];
   if (p.bending && !p.bending.pull) return p.bending.goal;
@@ -744,6 +750,7 @@ async function study(id) {
   reminded = true;
 }
 // Like GTA, asking to get out while moving brakes first and then gets out.
+const boards = boardFleet(scooters, scooterGrid);
 let stopping = null,
   bikeStands;
 function getOutOfCar() {
@@ -753,7 +760,6 @@ function getOutOfCar() {
     stopping = getOutOfCar;
   } else if (!exitDriver()) notify("The door is blocked. Park somewhere open.");
   else {
-    network.flush?.();
     clearPads();
     tone(117, 0.12, 0.049, "triangle");
   }
@@ -771,7 +777,7 @@ function horn() {
   tone(466, 0.32, 0.04, "sawtooth");
 }
 function exitDriver() {
-  network.flush?.();
+  network.flush();
   return world.fleet.leave(p);
 }
 function acceptPass(reader) {
@@ -912,56 +918,45 @@ function proximity() {
     const car = !action && world.fleet.nearest(p);
     if (car)
       offer("Drive " + car.label, () => {
-        if (network.ready?.() === false)
-          return notify("Connecting to the server");
-        network.flush?.();
-        if (!world.fleet.enter(p, car)) return;
-        clearPads();
-        lastDrag = -Infinity;
-        network.flush?.();
-        tone(154, 0.2, 0.032, "triangle");
+        if (!network.ready()) return notify("Connecting to the server");
+        if (world.fleet.enter(p, car)) takeWheel();
       });
     const parked = !action && !interior && traffic?.parked(p, active.walls);
     if (parked)
       offer("Steal " + parked.label, () => {
-        if (network.ready?.() === false)
-          return notify("Connecting to the server");
-        network.flush?.();
+        if (!network.ready()) return notify("Connecting to the server");
+        const others = [...network.everyone.values()].filter(
+          (o) => o.zone === "world",
+        );
         traffic.take(parked);
-        if (!world.fleet.hijack(p, parked)) {
+        const car = world.fleet.hijack(p, parked, others);
+        if (!car) {
           parked.gone = false;
           return;
         }
-        clearPads();
-        lastDrag = -Infinity;
-        network.flush?.();
-        tone(154, 0.2, 0.032, "triangle");
+        network.stealTraffic(traffic.plan.vehicles.indexOf(parked), car);
+        takeWheel();
       });
     const taken = !action && !interior && world.fleet.held(p);
     if (taken)
       offer("Steal " + taken.label, () => {
+        if (!network.ready()) return notify("Connecting to the server");
+        asked = taken.id;
         network.steal(taken.id);
-        if (!world.fleet.snatch(p, taken)) return;
-        clearPads();
-        lastDrag = -Infinity;
-        network.flush?.();
-        tone(154, 0.2, 0.032, "triangle");
       });
-    let near;
-    if (!action && p.speed <= 3) {
-      let best = 2.5 ** 2;
-      for (const s of [...scooterGrid.near(p), ...(world.bikes ?? [])]) {
-        const gap = (p.x - s.x) ** 2 + (p.z - s.z) ** 2;
-        if (gap >= best || Math.abs((s.y ?? groundY(s.x, s.z)) - p.y) >= 1.2)
-          continue;
-        near = s;
-        best = gap;
-      }
-    }
+    const near =
+      !action &&
+      p.speed <= 3 &&
+      !p.air &&
+      !p.hop &&
+      !p.down &&
+      boards.nearest(p, world.bikes);
     if (near)
       offer(near.kind === "bike" ? "Ride bike" : "Ride Lime", () => {
+        if (!network.ready()) return notify("Connecting to the server");
         p.mount(near);
         if (p.board !== near) return;
+        network.flush();
         tone(760, 0.22);
         if (near.kind === "bike" && !near.moved) {
           near.moved = true;
@@ -1001,6 +996,30 @@ function proximity() {
     $("hud").classList.toggle("driving", !!p.car);
   }
 }
+let asked = -1;
+function takeWheel() {
+  clearPads();
+  lastDrag = -Infinity;
+  network.flush();
+  tone(154, 0.2, 0.032, "triangle");
+}
+// The server decides who has a vehicle. True if this player had to get off.
+function refused(id) {
+  const riding = p.car?.id === id || p.board?.code === id;
+  if (riding || asked === id) notify("Someone else has it");
+  asked = -1;
+  if (!riding) return false;
+  if (p.car) world.fleet.leave(p, true);
+  else p.place(p.x, p.z, p.angle, p.y);
+  clearPads();
+  return true;
+}
+function stolen(id) {
+  asked = -1;
+  if (interior || !world.fleet.snatch(p, world.fleet.cars[id])) return false;
+  takeWheel();
+  return true;
+}
 let nextHand = 1,
   choosing,
   avatar;
@@ -1033,7 +1052,7 @@ function wearJetpack(on = !p.jet) {
     (interior || p.car || p.board || p.seated || p.ion || p.bus || p.tap || p.down || movingLift())
   )
     return;
-  if (!on && p.air) return;
+  if (!on && p.air && !interior) return;
   p.jet = on;
   p.thrust = false;
   $("jet").setAttribute("aria-pressed", String(on));
@@ -1382,6 +1401,8 @@ function controls() {
     if (document.hidden) {
       keys.clear();
       clearPads();
+      if (p.car) p.car.velocity = 0;
+      network?.flush();
     }
   });
   window.addEventListener("orientationchange", clearPads);
@@ -1964,16 +1985,43 @@ function warmSpawn() {
   camera.quaternion.copy(warmView);
   camera.updateMatrixWorld();
 }
+// A menu stops the world only for a player who is standing still. Everyone
+// else first lands, brakes or finishes the ride, as others see them do.
+function underway() {
+  return (
+    p.air ||
+    p.hop ||
+    p.leap ||
+    p.down ||
+    p.action ||
+    p.tap ||
+    p.ion ||
+    p.bus ||
+    p.car?.entry ||
+    p.squeezing ||
+    p.bending ||
+    p.sawing ||
+    p.state === "mount" ||
+    p.state === "dismount" ||
+    p.speed > 0.05 ||
+    movingLift()
+  );
+}
 function frame(now) {
   requestAnimationFrame(frame);
   if (now - last < 11) return;
   const dt = Math.min(0.1, (now - last) * 0.001);
   last = now;
-  if (panel.open || document.hidden || choosing) hitch?.pause();
-  if (panel.open || document.hidden) return;
+  const menu = panel.open;
+  if (document.hidden || choosing || (menu && !underway())) hitch?.pause();
+  if (document.hidden || (menu && choosing)) return;
   if (choosing) {
     warmSpawn();
     return choosing(dt);
+  }
+  if (menu && !underway()) {
+    network.tick(dt, now);
+    return;
   }
   const gap = hitch.begin(now);
   // A full-resolution selection can finish loading after Play.
@@ -1997,7 +2045,7 @@ function frame(now) {
         : stick.y + down("KeyW", "ArrowUp") - down("KeyS", "ArrowDown"),
     run: !still && (touchRun || down("ShiftLeft", "ShiftRight")),
     crouch: !!p.squeezing || (!still && (touchCrouch || down("KeyC"))),
-    brake: touchBrake || down("Space", "autoBrake"),
+    brake: menu || touchBrake || down("Space", "autoBrake"),
     up: touchLift || down("Space", "Space"),
   };
   // Evaluate the train once before stepping the passenger in its local frame.
@@ -2011,6 +2059,11 @@ function frame(now) {
       athletics.step(p, fixed);
     }
     const lift = movingLift();
+    if (p.ion || p.bus || lift || p.tap || p.seated) {
+      p.recover(fixed);
+      p.crouching = false;
+      p.crouch = damp(p.crouch, 0, 10, fixed);
+    }
     if (p.ion) world.track.step(p, fixed, input, rideView.yaw ?? yaw);
     else if (p.bus) traffic.step(p, fixed);
     else if (lift) lift.advance(p, fixed);
@@ -2055,7 +2108,7 @@ function frame(now) {
   if (!p.ion && !p.bus && !p.car && !p.board && !p.seated) separate(dt);
   health();
   if (p.car) world.fleet.sync(p.car);
-  world.fleet.restock(p);
+  if (!network.online()) world.fleet.restock(p);
   if (
     !p.board &&
     !p.seated &&
@@ -2310,6 +2363,7 @@ async function init() {
   furniture
     .then((models) => {
       dress(world, models);
+      boards.bikes(world.bikes);
       traffic.models(models[1], models[2]);
     })
     .catch(console.error);
@@ -2339,7 +2393,7 @@ async function init() {
     cast,
     p,
     () => interior?.id || "world",
-    () => panel.open || document.hidden,
+    () => document.hidden || !!choosing,
     notify,
     doors.use,
     () => active.walls,
@@ -2350,7 +2404,6 @@ async function init() {
       if (p.car?.id !== id) return;
       world.fleet.leave(p, true);
       clearPads();
-      network.flush?.();
       notify(censor(name) + " stole your car");
     },
     (text) => talk.event(text),
@@ -2361,6 +2414,19 @@ async function init() {
     },
     (peer, ride) =>
       (ride.code < trainCode ? traffic : world.track).carry(peer, ride),
+    {
+      boards,
+      refused,
+      yours: stolen,
+      traffic: (i) => {
+        const car = traffic.plan.vehicles[i];
+        if (car?.kind === "car" && car.mesh && !car.gone) traffic.take(car);
+      },
+      joined: () => {
+        stopFence();
+        mendAll();
+      },
+    },
   );
   talk = chatBox({
     say: network.say,
@@ -2439,7 +2505,7 @@ async function init() {
       paths: data.paths,
       buildings: data.buildings,
       trips: world.track.trips,
-      clock: () => network.clock() ?? Date.now() / 1000,
+      clock: network.clock,
       openDoor: (n) => !interior && doors.use(n),
     },
   );
@@ -2448,7 +2514,7 @@ async function init() {
   await train;
   world.group.updateMatrixWorld = updateVisibleBranches;
   world.city.root.updateMatrixWorld = updateVisibleBranches;
-  world.track(0, p, tone);
+  world.track(0, p, tone, network.clock());
   signs.begin(camera.position);
   renderFrame(scene);
   uploads?.finish();

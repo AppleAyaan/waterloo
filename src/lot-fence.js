@@ -679,6 +679,10 @@ function mend(bay) {
   }
 }
 
+export function mendAll() {
+  for (const bay of [...down]) mend(bay);
+}
+
 export function fenceTick(dt, p) {
   for (const bay of falling) {
     bay.fall = Math.min(1, bay.fall + dt * 1.25);

@@ -6,6 +6,8 @@ export function startGesture(p, kind, side, delay = 0) {
   if (
     p.seated ||
     p.board ||
+    p.ion ||
+    p.bus ||
     p.down ||
     (kind === "punch" && (p.action || p.air)) ||
     p.action === "react"
@@ -34,6 +36,8 @@ export function inReach(actor, target, walls, reach = 1.124) {
     !target ||
     target.seated ||
     target.board ||
+    target.ion ||
+    target.bus ||
     target.down ||
     target.state === "down" ||
     Math.abs(target.y - actor.y) > 0.48

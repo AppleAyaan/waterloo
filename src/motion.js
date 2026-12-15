@@ -477,6 +477,7 @@ export class Player {
   }
   mount(board) {
     if (this.board || this.speed > 3) return;
+    if (this.air || this.leap || this.hop || this.down) return;
     this.board = board;
     this.mountStart = { x: this.x, z: this.z, angle: this.angle };
     this.mountWalk = clamp(
