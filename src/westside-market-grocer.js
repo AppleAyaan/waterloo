@@ -61,12 +61,12 @@ function arch(g, f, l, r, side = false) {
     f.bays(centre + 5.1, right, 8.43, 9.43, 1, 1, "brick");
   } else f.panel(left, right, 8.43, 9.43, "slogan");
   f.box(l - 0.49, r + 0.49, 9.43, 10.055, -0.64, d + 0.37, "metal", fascia, true);
-  f.panel(right, l, 7.05, 9.43, 0x8e8278, -0.02);
+  f.panel(r, l, 7.05, 9.43, 0x8e8278, -0.09);
   for (const [x, sign] of [
     [l, 1],
     [r, -1],
   ])
-    reveal(g, f, x, sign, -0.02, 0, 7.05, 9.43, "brick");
+    reveal(g, f, x, sign, -0.09, 0, 8.405, 9.43, "brick");
 }
 function panel(f, l, r) {
   f.panel(l, r, 4.55, 4.68, fascia);
@@ -125,6 +125,7 @@ function front(g) {
     if (l < 8 || l > 30) f.box(l + 0.3, r - 0.3, 4.64, 8.405, 0, 0.21, fascia, shade);
   }
   arch(g, f, 14.55, 26.85);
+  reveal(g, f, 0, 1, -0.09, 0, 7.68, 8.405, "brick");
   g.stop([east, north], [east, south], 8.76);
   for (const [l, r] of [
     [0, 1.4],
@@ -162,6 +163,7 @@ function parkingFace(g) {
   f.panel(39.6, 40.8, 2.42, 3.66, "brick");
   f.panel(39.6, 40.8, 3.66, 4.55, "metal");
   arch(g, f, 18.6, 39.6, true);
+  reveal(g, f, 59.22, -1, -0.09, 0, 7.68, 8.405, "stucco");
   const width = (18.8 - 3) / 4;
   for (let i = 0; i < 4; i++) {
     const a = 19.7 + i * (width + 1),
@@ -208,8 +210,10 @@ function service(g) {
     } else f.bays(0, f.length, -0.06, 3.67, n, 1, "slab");
     f.bays(0, f.length, 3.67, 7.55, n, 1, "stucco");
     f.panel(0, f.length, 7.55, 7.68, fascia);
-    f.panel(f.length, 0, 7.05, 7.68, 0xa59d8d, -0.14);
-    f.deck(a[0] === b[0] ? 0 : 0.14, f.length, -0.14, 0, 7.68, fascia);
+    const from = a[0] === b[0] ? 0 : 0.14;
+    const to = f.length + (b[0] === back && b[1] === 7.53 ? 0.14 : 0);
+    f.panel(to, from, 7.05, 7.68, 0xa59d8d, -0.14);
+    f.deck(from, to, -0.14, 0, 7.68, fascia);
   }
   deck(west, north, back, 7.53, 7.05, "roof");
   deck(back, north, east, south, 7.05, "roof", 6, 5);

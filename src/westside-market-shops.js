@@ -100,15 +100,16 @@ function courtyard(g) {
     }
     f.panel(0, w, 4.11, 6.15, skin);
     if (skin !== "cream" && r !== front) {
-      f.panel(0, w, 6.15, 7.04, "solid");
+      const end = skin === "marquee" ? front - 2.14 - l : w;
+      f.panel(0, end, 6.15, 7.04, "solid");
       wall(f.point(0, -1.97), f.point(0), 6.15, 7.04, "solid");
-      wall(f.point(w), f.point(w, -1.97), 6.15, 7.04, "solid");
-      f.panel(w, 0, 6.15, 7.04, "cream", -1.97);
+      if (end === w) wall(f.point(w), f.point(w, -1.97), 6.15, 7.04, "solid");
+      f.panel(end, 0, 6.15, 7.04, "cream", -1.97);
       f.box(-0.43, w + 0.34, 7.04, 7.19, -2.37, 0.75, trim, 0xd8ccb6, true);
-    }
+    } else if (skin === "cream") f.box(0, w, 6.15, 6.245, -0.21, 0.08, trim, 0xbfb9ac, true);
     stop([l, south], [r, south]);
   }
-  wall([front - 2.14, south - 0.21], [-32.31, south - 0.21], roof, 6.15, 0xa3978e);
+  wall([front - 2.14, south - 0.21], [-32.16, south - 0.21], roof, 6.15, 0xa3978e);
 }
 function rear(g) {
   const points = [
@@ -137,7 +138,10 @@ function rear(g) {
     } else f.bays(0, f.length, -0.06, 2.43, n, 1, "slab");
     f.bays(0, f.length, 2.43, 6.06, n, 1, "stucco");
     f.panel(0, f.length, 6.06, 6.15, trim);
-    f.panel(f.length, 0, roof, 6.15, 0x98968f, -0.15);
+    const shift = Math.sign(b[0] - a[0]) * 0.15;
+    const from = j === 1 ? 2.14 : shift;
+    f.panel(f.length + shift, from, roof, 6.15, 0x98968f, -0.15);
+    f.deck(from, f.length + shift, -0.15, 0, 6.15, trim);
     g.stop(a, b, 6.14);
   }
   g.deck(-25.93, north, front - 2.14, south, roof, "roof", 3, 8);
