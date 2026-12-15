@@ -2,7 +2,7 @@ import * as T from "three";
 import { texture } from "./build.js";
 
 // Atlas coordinates are in 64 px cells. Each island has an extruded gutter.
-const images = {
+const studentImages = {
   white: [0, 0, 1, 1], metal: [1, 0, 2, 2], concrete: [3, 0, 2, 2],
   paving: [5, 0, 4, 4], soil: [9, 0, 2, 2], roof: [11, 0, 2, 2],
   brick: [13, 0, 3, 3], louvers: [0, 1, 1, 1], base: [0, 2, 3, 2],
@@ -16,9 +16,18 @@ const images = {
 };
 
 const white = 0xffffff;
-let material;
+let studentMaterial;
 
-export function frontageMesh(group, edges) {
+function defaultMaterial() {
+  if (!studentMaterial) {
+    const map = texture("art/KingStudent");
+    map.flipY = false;
+    studentMaterial = new T.MeshStandardMaterial({ map, roughness: 0.68, vertexColors: true });
+  }
+  return studentMaterial;
+}
+
+export function frontageMesh(group, edges, { images = studentImages, material } = {}) {
   const positions = [], uv = [], index = [], colors = [];
   const tone = new T.Color();
 
@@ -104,18 +113,13 @@ export function frontageMesh(group, edges) {
 
   function finish(name) {
     if (!index.length) return;
-    if (!material) {
-      const map = texture("art/KingStudent");
-      map.flipY = false;
-      material = new T.MeshStandardMaterial({ map, roughness: 0.68, vertexColors: true });
-    }
     const geometry = new T.BufferGeometry();
     geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
     geometry.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
     geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
     geometry.setIndex(index);
     geometry.computeVertexNormals();
-    const mesh = new T.Mesh(geometry, material);
+    const mesh = new T.Mesh(geometry, material ?? defaultMaterial());
     mesh.name = name;
     mesh.castShadow = mesh.receiveShadow = true;
     group.add(mesh);
