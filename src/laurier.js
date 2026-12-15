@@ -22,6 +22,7 @@ import { wllLevel, wllName } from "./laurier-library.js";
 import { ksrLevel, ksrName } from "./king-residence.js";
 import { musicLevel, musicName } from "./music-building.js";
 import { athleticLevel, athleticName } from "./athletic-complex.js";
+import { galleryLevel } from "./lazaridis-atrium.js";
 import { caseLevel } from "./lazaridis-teaching.js";
 import { axes } from "./plan.js";
 
@@ -91,10 +92,12 @@ function auditorium(u, v) {
   return ((u + 29.48) / 15.98) ** 2 + ((v - 4.48) / 21.13) ** 2 < 1;
 }
 
-function lazLevel(x, z) {
+function lazLevel(x, z, height) {
   const p = local(x, z);
   if (!p) return;
   const [u, v] = p;
+  const upper = galleryLevel(u, v, height);
+  if (upper !== undefined) return upper;
   const classroom = caseLevel(u, v);
   if (classroom !== undefined) return classroom;
   if (auditorium(u, v)) {
@@ -109,10 +112,12 @@ function lazLevel(x, z) {
   return u > -44 && u < 51.65 && v > -29 && v < 33.58 ? 0.08 : 0.058;
 }
 
-function lazName(x, z) {
+function lazName(x, z, height) {
   const p = local(x, z);
   if (!p) return "";
   const [u, v] = p;
+  if (height > 2.6 && galleryLevel(u, v, height) !== undefined)
+    return "Lazaridis Hall gallery, floor " + (height < 6.725 ? 2 : height < 11.175 ? 3 : 4);
   if (auditorium(u, v)) return "Lazaridis Hall LH1001";
   if (u > 26.58 && u < 48.8 && v > 20.32 && v < 33.32)
     return u < 37.62 ? "Byte 75 Coffee and Social" : "Bob Astley Café Lounge";

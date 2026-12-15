@@ -1,3 +1,4 @@
+import { baySide, galleryLevels, studyBays } from "./lazaridis-atrium.js";
 import { caseRooms } from "./lazaridis-teaching.js";
 import { outlets } from "./directory.js";
 import { laz } from "./laurier.js";
@@ -31,6 +32,14 @@ function study(b, u, v, name, y = 0.08) {
 }
 
 export function lazaridis(b) {
+  for (const [level, center, sign] of studyBays)
+    study(
+      b,
+      center,
+      baySide(sign) + sign * 1.14,
+      "Study in the gallery",
+      galleryLevels[level] - 0.023,
+    );
   caseRooms.forEach((center, i) => {
     const [x, z] = laz.point(center, -13.641);
     b.panel(x, 2.434, z, 5.298, 2.47, laz.angle + Math.PI, lecture(i), 768);
