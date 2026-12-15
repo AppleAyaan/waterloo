@@ -82,7 +82,7 @@ import { residenceWalks, residenceLots } from "./residence-floor.js";
 import { ercWalk } from "./erc-walk.js";
 import { m3Cut } from "./math-three-plan.js";
 import { pineCrown } from "./rock-planting.js";
-import { nrbGround, nrbGrade } from "./nrb-grade.js";
+import { nrbGround, nrbGrade, joinResidenceGrass } from "./nrb-grade.js";
 import { graduateGround, gradGrade } from "./grad-grade.js";
 import { artsGround, artsGrade, joinArts } from "./arts-grade.js";
 import { pasGround } from "./pas-ground.js";
@@ -936,6 +936,7 @@ export function outdoors(data) {
   trailEntrance(b, data);
   architecture(b, data);
   const track = train(b, data);
+  joinResidenceGrass(b, tx.grass);
   const group = b.finish();
   // Static geometry is batched in campus coordinates. Keep distant silhouettes
   // while omitting small trim, furniture and sign text as they recede into fog.
