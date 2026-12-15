@@ -113,6 +113,12 @@ h2 {
 #tools > button:hover {
   background: #000b;
 }
+#tools #rideCamera[aria-pressed="true"] {
+  background: var(--gold);
+}
+#rideCamera[aria-pressed="true"] svg {
+  stroke: #151815;
+}
 #tools svg {
   width: 17px;
 }
@@ -668,6 +674,16 @@ body {
   #jet {
     bottom: calc(var(--bottom) + 3 * var(--key) + 30px);
   }
+  #tools #rideCamera {
+    position: fixed;
+    width: var(--key);
+    height: var(--key);
+    border: 1.5px solid #fff9;
+  }
+  #rideCamera svg {
+    width: 52%;
+  }
+  #rideCamera,
   #strike {
     right: calc(var(--right) + var(--inset) + (var(--diam) - var(--key)) / 2);
     bottom: calc(var(--bottom) + var(--diam) + 10px);
@@ -797,6 +813,7 @@ body {
 }
 @media (orientation: portrait) and (any-pointer: coarse),
   (orientation: portrait) and (max-width: 730px) {
+  #rideCamera,
   #strike {
     right: calc(var(--right) + 2 * var(--key) + 24px);
     bottom: calc(var(--bottom) + var(--diam) + 12px);

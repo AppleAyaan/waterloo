@@ -34,6 +34,7 @@ import { modernName, modernCeiling } from "./modern-floor.js";
 import { garage } from "./garage.js";
 import { needlesName, needlesCeiling } from "./needles-floor.js";
 import { roadTraffic } from "./traffic.js";
+import { transitView } from "./transit-view.js";
 import { actorLibrary, loadRig } from "./actor-library.js";
 import { loadMoves } from "./moves.js";
 import { savedProfile, saveProfile } from "./appearance.js";
@@ -171,6 +172,7 @@ import { room } from "./inside";
 
 const touchUI = matchMedia("(any-pointer: coarse), (max-width: 730px)");
 const $ = (id) => document.getElementById(id);
+const rideView = transitView();
 const p = new Player(),
   panel = $("panel"),
   canvas = $("game");
@@ -1159,7 +1161,20 @@ function punch() {
   network?.gesture(nextHand);
   nextHand *= -1;
 }
+function changeRideView() {
+  if (!p.ion && !p.bus) return;
+  rideView.toggle(p);
+  $("rideCamera").ariaPressed = String(rideView.active);
+  canvas.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 160, easing: "ease-out" });
+}
+function turnView(dx, dy, now) {
+  if (rideView.orbit(dx, dy, now)) return;
+  yaw += dx;
+  pitch = clamp(pitch + dy, -0.58, 0.98);
+  lastDrag = now;
+}
 function controls() {
+  $("rideCamera").onclick = changeRideView;
   $("sound").onclick = sound;
   $("pause").onclick = pause;
   $("mini").onclick = showMap;
@@ -1221,6 +1236,12 @@ function controls() {
     if (slash || e.code === "KeyT" || e.code === "Enter") {
       e.preventDefault();
       talk.open();
+      return;
+    }
+    if (e.code === "KeyC" && (p.bus || p.ion)) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      e.preventDefault();
+      changeRideView();
       return;
     }
     keys.add(e.code);
@@ -1295,14 +1316,12 @@ function controls() {
   });
   canvas.onpointermove = (e) => {
     if (orbit !== e.pointerId) return;
-    yaw -= (e.clientX - dragX) * 0.005;
-    pitch = clamp(pitch + (e.clientY - dragY) * 0.004, -0.58, 0.98);
+    turnView((dragX - e.clientX) * 0.005, (e.clientY - dragY) * 0.004, performance.now());
     dragX = e.clientX;
     dragY = e.clientY;
-    lastDrag = performance.now();
   };
   canvas.onwheel = (e) => {
-    zoom = clamp(zoom + e.deltaY * 0.006, 2.3, 8);
+    if (!rideView.scroll(e.deltaY)) zoom = clamp(zoom + e.deltaY * 0.006, 2.3, 8);
   };
   const resetMove = bindStick($("stick"), stick),
     resetLook = bindStick($("look"), look);
@@ -1392,7 +1411,7 @@ const lightX = new T.Vector3(sunOffset.z, 0, -sunOffset.x).normalize();
 const lightY = sunOffset.clone().cross(lightX).normalize();
 let shiftX = 0,
   shiftZ = 0;
-function view(dt, now) {
+function playerView(dt, now) {
   // While walking up to a car door or climbing in, follow the person, not
   // the car. Swing behind the car once they are mostly seated.
   const boarding = p.car?.entry && p.seatFrame && p.seatBlend < 0.6;
@@ -1609,17 +1628,24 @@ function view(dt, now) {
     const g = trip.inside;
     camera.lookAt(p.x - g * sin, ty + 0.623 * g, p.z - g * cos);
   } else camera.lookAt(fx, ty, fz);
+  if (p.ion) pose.avatar.visible = world.track.camera(p, camera, yaw, pitch);
+  else if (p.bus) pose.avatar.visible = traffic.camera(p, camera, yaw, pitch);
+  return trip?.inside ?? 0;
+}
+function view(dt, now) {
+  const outside = rideView.update(p, camera, active.walls, dt, now, orbit !== null);
+  const inside = outside ? 0 : playerView(dt, now);
+  if (outside) pose.avatar.visible = true;
   if (p.ion) {
-    pose.avatar.visible = world.track.camera(p, camera, yaw, pitch);
     const fade = world.track.fade(p);
     if (fade || canvas.style.opacity)
       canvas.style.opacity = fade ? String(1 - fade) : "";
-  } else if (p.bus) pose.avatar.visible = traffic.camera(p, camera, yaw, pitch);
+  }
   camera.fov = damp(
     camera.fov,
     (innerWidth < 680 ? 63 : 54) +
       Math.min(p.speed * 0.8, 6) +
-      (trip?.inside ?? 0) * 18,
+      inside * 18,
     5,
     dt,
   );
@@ -1678,7 +1704,7 @@ const controlList = {
     ["W A S D", "Move"],
     ["Shift", "Run"],
     ["Space", "Jump"],
-    ["C", "Crouch"],
+    ["C", "Crouch or switch transit view"],
     ["F", "Use, enter, exit"],
     ["R Click", "Punch"],
     ["G", "Wave"],
@@ -1741,7 +1767,7 @@ function help(kind, again) {
   };
 }
 function hud() {
-  map.tick(yaw, interior, active);
+  map.tick(rideView.yaw ?? yaw, interior, active);
   const near = places.reduce((a, b) =>
     distance(p, a) < distance(p, b) ? a : b,
   );
@@ -1800,6 +1826,9 @@ function hud() {
   else if (p.board) help("board");
   const speed =
     (p.car?.reverse ? "R  " : "") + Math.round(p.speed * 3.6) + " km/h";
+  const rideCamera = $("rideCamera");
+  rideCamera.hidden = !(p.bus || p.ion);
+  if (rideCamera.hidden && rideCamera.ariaPressed === "true") rideCamera.ariaPressed = "false";
   $("jump").hidden = !!(p.board || p.car || p.seated || p.ion || p.bus);
   $("crouch").hidden = !!(p.board || p.car || p.seated || p.ion || p.bus);
   $("strike").hidden = !!(
@@ -1958,9 +1987,7 @@ function frame(now) {
   // A full-resolution selection can finish loading after Play.
   avatar.detail(0, p.appearance);
   if (look.x || look.y) {
-    yaw -= cameraRate(look.x) * dt * 2.85;
-    pitch = clamp(pitch - cameraRate(look.y) * 1.52 * dt, -0.58, 0.98);
-    lastDrag = now;
+    turnView(-cameraRate(look.x) * dt * 2.85, -cameraRate(look.y) * dt * 1.52, now);
   }
   acc += dt;
   const down = (a, b) => +(keys.has(a) || keys.has(b));
@@ -1992,7 +2019,7 @@ function frame(now) {
       athletics.step(p, fixed);
     }
     const lift = movingLift();
-    if (p.ion) world.track.step(p, fixed, input, yaw);
+    if (p.ion) world.track.step(p, fixed, input, rideView.yaw ?? yaw);
     else if (p.bus) traffic.step(p, fixed);
     else if (lift) lift.advance(p, fixed);
     else if (p.tap) advanceTap(p, fixed, groundY, acceptPass);
