@@ -6,6 +6,7 @@ import { macdonaldDoors } from "./macdonald-house.js";
 import { theatreDoors } from "./theatre-auditorium.js";
 import { mortysDoors } from "./mortys-pub.js";
 import { depotDoors } from "./northfield-floor.js";
+import { northland } from "./northland-floor.js";
 import { diningDoors } from "./laurier-dining.js";
 import { schlegelDoors } from "./schlegel-building.js";
 import { petersDoors } from "./peters-building.js";
@@ -153,6 +154,7 @@ export const openings = [
   ...millarDoors,
   ...towerDoors,
   ...depotDoors,
+  ...northland.map((q) => q.door),
   ...uwpCourtDoors,
   ...villageDoors,
   ...echDoors,

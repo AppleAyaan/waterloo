@@ -696,6 +696,17 @@ shopUnit("central",retail("Waterloo Central Supermarket","2a6591","fffeee","Mang
 shopUnit("machi",tea("Machi Machi","27292e","fffcf2","Crème brûlée milk tea","Strawberry panna cotta","Bubble tea"));
 shopUnit("uniclaw",shop("UniClaw","arcade","de608e","fff9e7",[],"Claw machine arcade"));
 shopUnit("bbq",dine("bb.q Village","145646","f3d18f","Golden fried chicken","Soy garlic wings","Korean fried chicken"));
+shopUnit("STP", shop("Staples", "retail", "c82031", "ffffff", [
+  ["Notebook", 4], ["Ballpoint pen", 2], ["Graph paper", 3], ["USB drive", 9],
+], "620 King Street North"));
+shopUnit("DQK", shop("Dairy Queen Grill & Chill", "kitchen", "bd2239", "fff6da", [
+  ["Vanilla cone", 3], ["Blizzard", 6], ["Cheeseburger", 7], ["Chicken strips", 8],
+], "628 King Street North"));
+shopUnit("OSN", dine("Osmow’s Shawarma", "a32424", "ffffff", "Chicken on the Rocks", "Falafel wrap", "628 King Street North"));
+shopUnit("CPZ", oven("City Pizza", "ba2221", "ffffff", "Pepperoni slice", "Garlic bread", "628 King Street North"));
+shopUnit("MBK", dine("Mary Brown’s Chicken", "152e49", "f79a35", "Big Mary", "Chicken and taters", "622 King Street North"));
+shopUnit("FFK", dine("Fusion Five", "272524", "e0ba7c", "Butter chicken", "Chicken noodles", "622 King Street North"));
+shopUnit("CBK", dine("CascaBowl’s", "16654d", "fff1db", "Burrito bowl", "Quesadilla", "622 King Street North"));
 export const storefronts = plaza;
 export const lazeez = shop("Lazeez Shawarma", "kitchen", "171717", "ffffff", [
   ["On the Rocks", 12.5],
