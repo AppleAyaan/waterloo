@@ -1,4 +1,6 @@
-// Renders the loading screen photos from a running dev server.
+// Renders the loading screen photos. The dev server does not load textures,
+// so serve a build that keeps debugGame:
+// NODE_ENV=development npx vite build --mode development && npx vite preview
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { startGame } from "./start-game.mjs";
