@@ -112,11 +112,11 @@ export function mortysLeaf(leaf, width, side, glass) {
   for (const face of [-1, 1]) {
     const latch = x - side * (width / 2 - 0.112);
     for (const end of [-1, 1]) {
-      leaf.box(x + end * (field / 2 + 0.014), 1.639, face * 0.042, 0.028, 1.015, 0.027, edge);
-      leaf.box(x, 1.639 + end * 0.521, face * 0.042, field + 0.054, 0.028, 0.027, edge);
+      leaf.box(x + end * (field / 2 + 0.012), 1.639, face * 0.042, 0.028, 1.014, 0.027, edge);
+      leaf.box(x, 1.639 + end * 0.521, face * 0.042, field + 0.052, 0.028, 0.027, edge);
       leaf.box(latch, 1.061 + end * 0.157, face * 0.075, 0.036, 0.033, 0.074, 0xa39680);
     }
-    leaf.box(latch, 1.061, face * 0.118, 0.035, 0.347, 0.035, 0xc0b6a3);
+    leaf.box(latch, 1.061, face * 0.118, 0.035, 0.365, 0.035, 0xc0b6a3);
     leaf.box(x, 0.133, face * 0.047, width - 0.044, 0.178, 0.014, 0x786655);
   }
 }
