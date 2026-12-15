@@ -5,6 +5,7 @@ import { uwpCourtSeat } from "./uwp-court-floor.js";
 import { optSeatNear } from "./opt-floor.js";
 import { brhSeatNear } from "./brh-floor.js";
 import { schoolSeatNear } from "./park-schoolhouse.js";
+import { cityHallSeatNear } from "./city-hall-court.js";
 import { gallerySeatNear } from "./clay-glass-floor.js";
 import { workshopSeatNear } from "./park-workshop.js";
 import { ec2SeatNear } from "./ec2-floor.js";
@@ -80,6 +81,7 @@ export function seatNear(p) {
     cifSeatNear(p.x, p.z, p.y) ??
     brhSeatNear(p.x, p.z, p.y) ??
     schoolSeatNear(p.x, p.z, p.y) ??
+    cityHallSeatNear(p.x, p.z, p.y) ??
     gallerySeatNear(p.x, p.z, p.y) ??
     workshopSeatNear(p.x, p.z, p.y) ??
     optSeatNear(p.x, p.z, p.y) ??
