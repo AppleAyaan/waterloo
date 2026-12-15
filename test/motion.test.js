@@ -2,6 +2,7 @@ import { isLaurier, laurierLevel } from "../src/laurier.js";
 import { uptownLevel } from "../src/uptown-floor.js";
 import { platformHeight } from "../src/ion-uptown.js";
 import { allenHeight } from "../src/allen-platform.js";
+import { hospitalHeight } from "../src/hospital-platform.js";
 import { streetHeight } from "../src/ion-uptown-city.js";
 import { levels, station } from "../src/engineering-axes.js";
 import { kingGrade } from "../src/king-floor.js";
@@ -262,6 +263,7 @@ test("hills slow the Lime going up and speed it up going down", () => {
 test("all doors, spawns and exits are in the walkable region", () => {
   const stationFloors = {
     "ION-ALL": allenHeight,
+    "ION-GRH": hospitalHeight,
     "ION-CON": terminalLevel,
     "ION-NF": northfieldLevel,
     "ION-RT": researchLevel,

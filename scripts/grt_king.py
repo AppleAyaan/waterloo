@@ -3,6 +3,7 @@
 The third coordinate marks a stop with both doorways beside the boarding pad.
 The two services share King north of Columbia but use different curb bays.
 """
+from grt_midtown import garage, mount_hope
 
 
 def _union_to_columbia():
@@ -175,14 +176,13 @@ def union_east(rows, stop):
         [1442.19, 2277.54], [1439.78, 2280.14], [1438.21, 2283.32],
         [1437.61, 2286.82], [1438.03, 2290.34], [1439.43, 2293.6],
         [1441.88, 2297.79], [1443.76, 2300.64], [1444.83, 2302.16],
-    ] + _columbia_to_union()[-4:] + [
-        [1465.27, 2325.42], [1468.18, 2326.75], [1480.62, 2329.62],
-        [1483.57, 2330.87], [1486.19, 2332.69], [1488.39, 2335.01],
-    ]
-    from_king = [[1494.39, 2333.7]] + _union_to_columbia()[:4] + [
+    ] + _columbia_to_union()[-4:]
+    from_king = _union_to_columbia()[:4] + [
         [1454.1, 2287.22], [1452.16, 2283.85], [1451.35, 2280.04],
         [1451.76, 2276.16], [1453.35, 2272.61], [1455.95, 2269.71],
         [1459.79, 2267.22], [1463.05, 2264.1], [1466.67, 2259.82],
         [1471.08, 2255.74], [1477.97, 2249.95], [1483.41, 2245.57],
     ]
-    return rows[:start] + (to_king if stop == 2538 else from_king) + rows[end + 1:]
+    if stop == 2538:
+        return rows[:start] + to_king + mount_hope(rows)
+    return garage(rows) + from_king + rows[end + 1:]

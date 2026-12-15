@@ -26,6 +26,7 @@ import grt_pads
 import grt_university_pads
 import hagey_circles
 import king_central
+import king_hospital
 import king_north
 from king_street import decode as decode_surface
 import university_avenue as university
@@ -298,7 +299,10 @@ class District:
         region = combine(line.buffer(21, quad_segs=3) for line in axes)
         geo.prepare(region)
         self.hand = combine(geo.Polygon(r).buffer(0) for r in scene["reserves"])
-        self.blocks = combine(nearby(buildings + former, region))
+        # The King West survey continues beyond Waterloo's road inventory.
+        block_region = region.union(king_hospital.CORRIDOR)
+        geo.prepare(block_region)
+        self.blocks = combine(nearby(buildings + former, block_region))
         self.ground = self.hand.union(self.blocks)
         external = geo.STRtree([r.axis for r in outside])
         cuts = []
@@ -781,6 +785,7 @@ def main():
     result = generate(scene, district, layers)
     hagey_circles.apply(scene, district, result, encode)
     king_central.apply(scene, district, result, encode)
+    king_hospital.apply(scene, district, result, encode)
     king_north.apply(district, result, encode)
     conestoga_drives(result["6_-6"])
     grt_pads.add_pads(result, encode, grt_columbia_pads.pads)

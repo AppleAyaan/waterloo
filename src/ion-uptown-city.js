@@ -1,3 +1,4 @@
+import { hospitalHeight } from "./hospital-platform.js";
 import { allenHeight } from "./allen-platform.js";
 import land from "./ion-uptown-land.json" with { type: "json" };
 import { trimTile } from "./city-overlap.js";
@@ -97,6 +98,8 @@ function erbWalk(x, z) {
 }
 
 export function streetHeight(x, z) {
+  if (x > 1594 && x < 1666 && z > 2472 && z < 2562)
+    return hospitalHeight(x, z);
   if (x > 1274 && x < 1332 && z > 1984 && z < 2101) {
     const h = allenHeight(x, z);
     if (h !== undefined) return h;
