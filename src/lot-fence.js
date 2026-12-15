@@ -590,12 +590,13 @@ export function squeeze(bay, through) {
 }
 
 export function bendDone(bay, fall = true, mendIn = mendTime) {
-  if (!bay || bay.cut || bay.bent) return;
+  if (!bay || bay.cut) return;
+  bay.mendAt = performance.now() / 1000 + mendIn;
+  if (bay.bent) return;
   bay.bent = true;
   bay.pull = fall ? (bay.pull ?? 0) : 1;
   bendFence(bay, Math.max(bay.pull, 0.001));
   if (fall) bending.add(bay);
-  bay.mendAt = performance.now() / 1000 + mendIn;
   down.add(bay);
 }
 
@@ -646,7 +647,9 @@ export function cutFence(
   fall = true,
   mendIn = mendTime,
 ) {
-  if (!bay || bay.cut === cut) return;
+  if (!bay) return;
+  if (cut) bay.mendAt = performance.now() / 1000 + mendIn;
+  if (bay.cut === cut) return;
   bay.cut = cut;
   if (cut) {
     bendFence(bay, 0);
@@ -656,7 +659,6 @@ export function cutFence(
     bay.side = side;
     bay.lying ??= new T.Matrix4();
     bay.fall = fall ? 0 : 1;
-    bay.mendAt = performance.now() / 1000 + mendIn;
     settle(bay);
     lay(bay, bay.fall);
     if (fall) falling.add(bay);
