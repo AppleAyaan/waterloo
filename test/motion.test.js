@@ -22,6 +22,7 @@ import { parkLocation, parkLength } from "../src/ion-park.js";
 import { conestogaLot } from "../src/conestoga-city.js";
 import { conestogaLevel as terminalLevel } from "../src/conestoga-station.js";
 import { northfieldLevel } from "../src/ion-northfield.js";
+import { boardwalkLevel } from "../src/boardwalk-plan.js";
 import { researchLevel } from "../src/ion-research.js";
 import { eastGrade } from "../src/east-grade.js";
 const data = JSON.parse(
@@ -262,6 +263,7 @@ test("all doors, spawns and exits are in the walkable region", () => {
     "ION-CON": terminalLevel,
     "ION-NF": northfieldLevel,
     "ION-RT": researchLevel,
+    "GRT-BW": boardwalkLevel,
   };
   for (const place of places)
     for (const { x, z } of [place, arrival(place), arrival(place, true)]) {

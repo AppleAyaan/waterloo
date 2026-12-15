@@ -252,6 +252,7 @@ export const places = [
   ["CM", "Conestoga Mall", mall.x, mall.z, mall.angle, "550 King Street North"],
   ["CMG", "Galaxy Cinemas", movies.x, movies.z, movies.angle, "Conestoga Mall"],
   ["CMM", "City of Waterloo Museum", cityMuseum.x, cityMuseum.z, cityMuseum.angle, "Conestoga Mall"],
+  ["GRT-BW", "The Boardwalk Station", -2956.392, 2932.867, 1.8],
   ["ION-CON", "Conestoga Station", 2409.688, -2197.453, -0.119],
   ["ION-NF", "Northfield Station", ...northfieldStop.point(9.752, -1.101), northfieldStop.angle + Math.PI],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
@@ -294,6 +295,7 @@ byId.CM.aliases = "Conestoga shopping centre food court Indigo UNIQLO Apple Zehr
 byId.CMM.aliases = "Conestoga Mall history gallery ceramics collection";
 byId.CMG.aliases = "Cineplex Galaxy Waterloo cinema movie theatre";
 byId["ION-RT"].aliases = "ION GRT Research and Technology R&T Park Wes Graham Way Laurel Trail Phillip Street";
+byId["GRT-BW"].aliases = "Grand River Transit GRT 4 5 13 29 202 The Boardwalk Coffee Culture South St. Burger";
 byId["ION-CON"].aliases = "ION Grand River Transit GRT Conestoga Mall 550 King Street North";
 byId["ION-NF"].aliases = "ION 301 GRT Grand River Transit Northfield Drive West Kumpf Drive Parkside Drive";
 byId.LAZ.aliases = "WLU Wilfrid Laurier University LH1001 LH1009 LH1010 LH1011";
@@ -655,7 +657,7 @@ export function arrival(place, exit = false) {
   }
   if (place.id === "BWP")
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.146 };
-  if (["WWS", "ION-WPS", "ION-RT", "ION-NF", "ION-CON"].includes(place.id))
+  if (["WWS", "ION-WPS", "ION-RT", "ION-NF", "ION-CON", "GRT-BW"].includes(place.id))
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.09 };
   if (place.parkStop || place.streetStop)
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.13 };
