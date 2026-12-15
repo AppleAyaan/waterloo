@@ -208,7 +208,7 @@ function paving(b) {
       0,
       t.grass,
     );
-    b.walls.rect(726.722, end, 1.492, s - n, false);
+    b.walls.below(9.36).rect(726.722, end, 1.492, s - n, false);
   }
   const paint = t.road.clone();
   paint.color.setRGB(7.1, 7.04, 6.43);
@@ -377,7 +377,7 @@ function pergola(b) {
   for (const x of [659.519, 661.681, 663.856, 666.059, 668.223]) {
     for (const z of [-98.022, -95.436]) {
       b.box(x, h + 1.213, z, 0.153, 2.463, 0.156, cedar, 0, 0, 0, t.wood);
-      b.walls.add([x, z], [x, z], 0.107);
+      b.walls.below(h + 2.65).add([x, z], [x, z], 0.107);
     }
     b.box(x, h + 2.414, -96.73, 0.144, 0.207, 3.355, grain, 0, 0, 0, t.wood);
   }
@@ -423,7 +423,7 @@ function pergola(b) {
         [0, 7.34],
       ],
     );
-    b.walls.add(a, c, 0.041);
+    b.walls.below(h + 2.65).add(a, c, 0.041);
   }
   b.box(663.86, h + 0.251, -97.72, 8.511, 0.411, 0.502, cedar, 0, 0, 0, t.wood);
   b.box(
@@ -439,7 +439,7 @@ function pergola(b) {
     0,
     t.wood,
   );
-  b.walls.rect(663.86, -97.739, 8.536, 0.572, false);
+  b.walls.below(h + 0.5).rect(663.86, -97.739, 8.536, 0.572, false);
 }
 function light(b, x, z, h) {
   b.pole(x, h + 1.213, z, 0.072, 2.448, black);
@@ -458,7 +458,7 @@ function light(b, x, z, h) {
     0,
     t.lit,
   );
-  b.walls.add([x, z], [x, z], 0.056);
+  b.walls.below(h + 2.88).add([x, z], [x, z], 0.056);
 }
 function flags(b) {
   const map = canvas(256, 384, (g) => {
@@ -516,7 +516,7 @@ function flags(b) {
     const y = wcriGrade(x, z);
     b.pole(x, y + 3.71, z, 0.085, 7.42, 0xbfc2bf, 0, 0, 0, t.zinc);
     b.shape(globe, x, y + 7.47, z, 0.112, 0.112, 0.112, 0xac8b4e);
-    b.walls.add([x, z], [x, z], 0.047);
+    b.walls.below(y + 7.53).add([x, z], [x, z], 0.047);
     // The selvages follow shallow folds in the cloth. Keep the halyard
     // edge taut and let the windward corner dip below the fly.
     const edge = [
@@ -583,7 +583,7 @@ export function court(b, data) {
   ]) {
     b.box(x, y + 0.212, z, 3.709, 0.399, 0.688, fence, 0, 0, 0, t.wood);
     b.box(x, y + 0.423, z, 3.772, 0.063, 0.761, grain, 0, 0, 0, t.wood);
-    b.walls.rect(x, z, 3.706, 0.693, false);
+    b.walls.below(y + 0.46).rect(x, z, 3.706, 0.693, false);
   }
   for (const [x, z] of [
     [632.697, -100.42],

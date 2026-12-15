@@ -425,20 +425,21 @@ function trees(data, origin, seed, limit, widths, streets) {
   const up = new T.Vector3(0, 1, 0),
     q = new T.Quaternion(),
     v = new T.Vector3();
-  for (const [x, z, size, wood] of spots) {
+  const heights = spots.map(([x, z]) => groundY(x, z));
+  for (const [i, [x, z, size, wood]] of spots.entries()) {
     const pick = random();
     const species = pick < (wood ? 0.4 : 0.6) ? 0 : pick < (wood ? 0.6 : 1) ? 1 : 2;
     const key = Math.floor(x / 100) + "," + Math.floor(z / 100) + "," + species;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(
       new T.Matrix4().compose(
-        v.set(x, groundY(x, z), z),
+        v.set(x, heights[i], z),
         q.setFromAxisAngle(up, random() * Math.PI * 2),
         new T.Vector3().setScalar(size * 0.72),
       ),
     );
   }
-  return { groups, spots };
+  return { groups, spots, heights };
 }
 
 const VillageSheet = villageSheet(Sheet);
@@ -530,6 +531,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
     const m = sheet.mesh(mat);
     if (m) group.add(m);
   }
+  limitWalls(frontage, group);
   const { mesh, edges } = cityBlocks(key, blocks, origin, tileHeight, mats.building);
   for (const edge of frontage) edges.push(edge);
   if (mesh) group.add(mesh);
@@ -538,8 +540,61 @@ export function buildCityTile(key, raw, limit, models, streets) {
     group.add(batch);
     distanceBatches(host, batch, "tree");
   }
-  for (const [x, z, size] of grove.spots) edges.push([x, z, x, z, 0.16 * size]);
+  grove.spots.forEach(([x, z, size], i) => {
+    const y = grove.heights[i];
+    edges.push([x, z, x, z, 0.16 * size, y - 0.2, y + 4 * size]);
+  });
   return { group, edges, details: host.details };
+}
+
+// Walls without a height end at the top of the model beside them.
+function limitWalls(walls, group) {
+  const open = walls.filter((edge) => !(edge[6] < 300));
+  if (!open.length) return;
+  const cells = new Map();
+  const tops = open.map(() => -Infinity);
+  open.forEach(([x0, z0, x1, z1], i) => {
+    const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 2) || 1;
+    for (let k = 0; k <= n; k++) {
+      const x = Math.floor((x0 + ((x1 - x0) * k) / n) / 4),
+        z = Math.floor((z0 + ((z1 - z0) * k) / n) / 4);
+      for (let a = x - 1; a <= x + 1; a++)
+        for (let c = z - 1; c <= z + 1; c++) {
+          const key = a * 65536 + c;
+          if (!cells.has(key)) cells.set(key, new Set());
+          cells.get(key).add(i);
+        }
+    }
+  });
+  const v = new T.Vector3();
+  group.updateMatrixWorld(true);
+  group.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh) return;
+    const p = o.geometry.attributes.position;
+    for (let j = 0; j < p.count; j++) {
+      v.fromBufferAttribute(p, j).applyMatrix4(o.matrixWorld);
+      const near = cells.get(Math.floor(v.x / 4) * 65536 + Math.floor(v.z / 4));
+      if (!near) continue;
+      for (const i of near) {
+        if (v.y <= tops[i]) continue;
+        const [x0, z0, x1, z1] = open[i];
+        const dx = x1 - x0,
+          dz = z1 - z0;
+        const t = T.MathUtils.clamp(
+          ((v.x - x0) * dx + (v.z - z0) * dz) / (dx * dx + dz * dz || 1),
+          0,
+          1,
+        );
+        if (Math.hypot(v.x - x0 - dx * t, v.z - z0 - dz * t) < 0.6)
+          tops[i] = v.y;
+      }
+    }
+  });
+  open.forEach((edge, i) => {
+    edge[4] ??= 0.04;
+    edge[5] ??= -0.2;
+    edge[6] = Math.max(tops[i], edge[5] + 2.2);
+  });
 }
 
 // The grass beyond the campus ground, which ends at 1400 m.

@@ -153,13 +153,13 @@ function serviceDrive(b) {
       grey,
     );
     b.tube(flat(u, stairDepth, sidewalk + 0.941), end, 0.048, grey);
-    b.walls.add(point(u, -0.312), point(u, stairDepth + 0.348), 0.047, false);
+    b.walls.below(Math.max(porch, sidewalk) + 1).add(point(u, -0.312), point(u, stairDepth + 0.348), 0.047, false);
   }
   for (const u of [-2.477, 1.96]) {
     pole(u, sidewalk + 0.453, 4.273, 0.149, 0.934, black);
     pole(u, sidewalk + 0.923, 4.273, 0.175, 0.046, black);
     pole(u, sidewalk + 0.746, 4.273, 0.155, 0.038, ivory);
-    b.walls.add(point(u, 4.273), point(u, 4.273), 0.078, false);
+    b.walls.below(sidewalk + 0.95).add(point(u, 4.273), point(u, 4.273), 0.078, false);
   }
   // Two lanes and the small raised median at D Lot.
   const modal = drive + 0.143;
@@ -167,7 +167,7 @@ function serviceDrive(b) {
   box(0.124, drive + 0.049, 10.046, 6.459, 0.191, 1.324, curb);
   for (const u of [end, 3.36])
     pole(u, drive + 0.043, 10.046, 1.323, 0.197, curb);
-  b.walls.add(point(end, 10.046), point(3.36, 10.046), 0.708, false);
+  b.walls.below(modal + 0.9).add(point(end, 10.046), point(3.36, 10.046), 0.708, false);
   for (const u of [-2.682, 2.947]) {
     for (const v of [9.648, 10.431]) {
       pole(u, modal + 0.53, v, 0.166, 1.076, yellow);
@@ -312,7 +312,7 @@ function bikeHoop(b, u, v) {
     const [x, z] = point(u + d, v);
     b.pole(x, porch + 0.026, z, 0.123, 0.043, black);
   }
-  b.walls.add(point(u - 0.35, v), point(u + 0.35, v), 0.04, false);
+  b.walls.below(porch + 1.05).add(point(u - 0.35, v), point(u + 0.35, v), 0.04, false);
 }
 function poleSigns(b) {
   const x = -42.927,
@@ -367,7 +367,7 @@ function poleSigns(b) {
     );
   }
   b.contact(x, z, 2.393, 1.588, 0.071, a);
-  b.walls.add([x, z], [x, z], 0.363);
+  b.walls.below(3.51).add([x, z], [x, z], 0.363);
 }
 export function scienceCourt(b, data) {
   b.floor(plazaOutline, porch, t.herring, [bikeLawn, treeBed]);
@@ -399,7 +399,7 @@ export function scienceCourt(b, data) {
     [-18.87, stoneEdge],
     [stairEnd, 10.946],
   ]) {
-    b.walls.add(point(a, -0.12), point(c, -0.12), 0.339, false);
+    b.walls.below(0.75).add(point(a, -0.12), point(c, -0.12), 0.339, false);
   }
   for (const [x, z, w, d] of [
     [-28.89, 46.899, 5.917, 8.06],
@@ -442,7 +442,7 @@ function details(b) {
     const [a, c] = point(3.019, 0);
     b.box(a, 8.817, c, 0.747, 0.093, 0.302, grey, heading);
     b.box(a, 8.753, c, 0.518, 0.058, 0.21, ivory, heading);
-    b.walls.add([x, z], [x, z], 0.127, false);
+    b.walls.below(8.87).add([x, z], [x, z], 0.127, false);
   }
   for (const [x, z, a] of [
     [-63.254, 46.931, -3.004],
@@ -492,7 +492,7 @@ function details(b) {
       "ALL WAY",
       "#a51820",
     );
-    b.walls.add([x, z], [x, z], 0.039, false);
+    b.walls.below(3.24).add([x, z], [x, z], 0.039, false);
   }
   const angle = -1.705;
   b.box(-54.01, 1.675, 78.879, 1.08, 3.408, 0.247, black, angle);
@@ -532,7 +532,7 @@ function details(b) {
     },
     288,
   );
-  b.walls.add([-54.013, 78.879], [-54.013, 78.879], 0.466);
+  b.walls.below(3.38).add([-54.013, 78.879], [-54.013, 78.879], 0.466);
   b.contact(-54.013, 78.879, 2.473, 1.807, 0.04, angle);
 
   // Keep the bridge pinch point paved right up to the two buildings.

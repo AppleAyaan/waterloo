@@ -144,14 +144,14 @@ export function slc(b) {
     t.pavers,
   );
   for (let j = 0; j < 8; j++)
-    b.walls.add(
+    b.walls.below(4.36).add(
       [-16.99, -106.9 - j * 4.94],
       [-16.99, -106.9 - j * 4.94],
       0.264,
     );
   for (const x of [-12.74, -3.26])
     for (const z of [-133.17, -128.09, -123.01, -117.93, -112.85])
-      b.walls.rect(x, z, 0.114, 0.114);
+      b.walls.below(4.5).rect(x, z, 0.114, 0.114);
   studentLink(b);
   b.panel(-21.512, 7.56, -212.36, 3.37, 7.79, PI / 2, (g, w, h) => {
     g.fillStyle = "#17181b";

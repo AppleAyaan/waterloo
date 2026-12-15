@@ -187,7 +187,7 @@ function tileAt(g, x, y, w, h, c) {
 }
 export function society(b) {
   societyWalls(b.walls);
-  const wall = floorWalls(b.walls, f);
+  const fence = floorWalls(b.walls.below(6.6), f);
   const patch = (pts, h = 0.009, m = t.path) =>
     drape(
       b,
@@ -338,7 +338,7 @@ export function society(b) {
       plan(u, -d, 0.123, pitch + 0.011, 0.089, 1.491, 0xb19579, t.wood);
       plan(u, -(n + i * pitch), 0.146, 0.144, 1.76, 0.703, 0x856b4f, t.wood);
     }
-    wall.add([u, -n], [u, -s], 0.077);
+    fence.add([u, -n], [u, -s], 0.077);
   }
   // The three bicycle hoops stand clear of both vestibules.
   for (const u of [8.581, 9.176, 9.771]) {
@@ -352,6 +352,6 @@ export function society(b) {
       prev = p;
     }
   }
-  wall.rect(9.176, 1.833, 1.257, 0.923, false);
+  fence.rect(9.176, 1.833, 1.257, 0.923, false);
   entrance(b);
 }

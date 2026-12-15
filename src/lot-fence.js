@@ -324,9 +324,11 @@ function install(b, mesh, list, kind, wall) {
   for (const bay of list) {
     bay.mesh = mesh;
     bay.kind = kind;
-    bay.walls = b.walls;
     Object.assign(bay, wall);
-    bay.edge = b.walls.add(bay.a, bay.c, bay.r, bay.high);
+    bay.walls = b.walls.below(
+      Math.max(eastGrade(...bay.a) ?? 0, eastGrade(...bay.c) ?? 0) + bay.top,
+    );
+    bay.edge = bay.walls.add(bay.a, bay.c, bay.r, bay.high);
     bay.edge.top = bay.top;
     bay.cut = false;
     fenceBays.push(bay);
@@ -410,7 +412,7 @@ export function lotFences(b) {
       0,
       postWood,
     );
-    b.walls.add(p, p, 0.06, true).top = h;
+    b.walls.below(y + h).add(p, p, 0.06, true).top = h;
   }
 
   const metal = new T.MeshStandardMaterial({
@@ -474,7 +476,7 @@ export function lotFences(b) {
         0,
         t.zinc,
       );
-      b.walls.add(p, p, 0.05, false).top = h;
+      b.walls.below(y + h).add(p, p, 0.05, false).top = h;
     }
 }
 

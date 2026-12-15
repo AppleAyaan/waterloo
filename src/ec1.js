@@ -135,7 +135,7 @@ function entranceCourt(b, data) {
         [0.012, 0.488],
       ],
     );
-    b.walls.add([x, z], [x, z], 0.055);
+    b.walls.below(y + 2.08).add([x, z], [x, z], 0.055);
   }
   for (const u of [699, 847]) {
     for (let v = -33; v < 28; v += 8)
@@ -148,7 +148,7 @@ function entranceCourt(b, data) {
       h = i === 1 ? 10.35 : 9.41;
     b.pole(x, y + h / 2, z, 0.108, h, 0xbbc1bc, 0, 0, 0, t.zinc);
     b.pole(x, y + 0.163, z, 0.403, 0.35, 0x888479);
-    b.walls.add([x, z], [x, z], 0.191);
+    b.walls.below(y + h).add([x, z], [x, z], 0.191);
     return [x, z, y + h];
   });
   campusFlags(b, "EC1 • flag court", tips);

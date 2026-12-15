@@ -78,7 +78,7 @@ function apartmentFronts(b) {
           [a, f.high, c],
         ])
           b.box(x, y + 0.383, z, 0.054, 0.931, 0.053, charcoal, angle);
-        b.walls.add(first, last, 0.048, false);
+        b.walls.below(f.high + 0.89).add(first, last, 0.048, false);
       }
     }
     // The printed glass and upper nameplates belong to the fixed
@@ -264,7 +264,7 @@ function boardwalk(b) {
   );
   stair(b, boardSteps, 6.247, true);
   b.box(689.268, 7.297, -93.599, 1.923, 2.452, 9.163, timber, 0, 0, 0, t.wood);
-  b.walls.add([688.361, -98.146], [688.361, -89.046], 0.093);
+  b.walls.below(8.53).add([688.361, -98.146], [688.361, -89.046], 0.093);
   // Two raised planting beds flank the brick patio. Leave a return
   // at both ends of the walk for the routes along the housing fronts.
   for (const [x, z, w, d] of [
@@ -274,7 +274,7 @@ function boardwalk(b) {
     [690.479, -90.673, 0.616, 3.519],
   ]) {
     b.box(x, 8.528, z, w, 0.219, d, 0x967851, 0, 0, 0, t.wood);
-    b.walls.rect(x, z, w, d, false);
+    b.walls.below(8.9).rect(x, z, w, d, false);
   }
 }
 export function wcri(b, data) {

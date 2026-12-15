@@ -359,7 +359,7 @@ function bendFixtures(b) {
     b.pole(x, y + 0.524, z, 0.147, 1.062, 0x222625);
     for (const h of [0.132, 0.203, 0.91, 0.982])
       b.pole(x, y + h, z, 0.181, 0.039, 0x474645);
-    b.walls.add([x, z], [x, z], 0.097);
+    b.walls.below(y + 1.06).add([x, z], [x, z], 0.097);
   }
   const [x, z] = at(-28.714, 32.268);
   const y = ringGrade(x, z) ?? 0;
@@ -368,7 +368,7 @@ function bendFixtures(b) {
   b.pole(x, y + 0.868, z, 0.242, 0.146, 0xd23f33);
   b.pole(x, y + 0.944, z, 0.092, 0.099, 0x8e2c20);
   b.box(x, y + 0.594, z, 0.467, 0.161, 0.14, 0x8a3130, railYaw - 0.565);
-  b.walls.add([x, z], [x, z], 0.184);
+  b.walls.below(y + 1).add([x, z], [x, z], 0.184);
   for (const [r, s, theta] of [
     [-20.036, -11.812, Math.PI],
     [-29.939, -6.868, 0],
@@ -379,7 +379,7 @@ function bendFixtures(b) {
       angle = railYaw + theta;
     const y = ringGrade(x, z) ?? 0;
     b.pole(x, y + 1.38, z, 0.064, 2.783, 0x8c9089);
-    b.walls.add([x, z], [x, z], 0.056);
+    b.walls.below(y + 2.78).add([x, z], [x, z], 0.056);
     b.box(x, y + 2.242, z, 0.58, 0.881, 0.049, 0x888982, angle);
     b.panel(
       x + 0.03 * Math.sin(angle),

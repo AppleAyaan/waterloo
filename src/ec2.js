@@ -113,7 +113,9 @@ function bicyclePad(b) {
       }
       b.pole(392.378, y + 0.833, z, 0.048, 0.751, steel, 0, 0, Math.PI / 2);
     }
-    b.walls.add([392.378, start], [392.378, start + 3.155], 0.478, false);
+    b.walls
+      .below(eastGrade(392.378, start + 1.579) + 1.4)
+      .add([392.378, start], [392.378, start + 3.155], 0.478, false);
   }
 }
 function southBays(b) {
@@ -138,7 +140,7 @@ function southBays(b) {
         -side * 0.104,
       );
     b.pole(x, y + 0.498, z, 0.039, 0.263, 0x161819, 0, 0, Math.PI / 2);
-    b.walls.add([x, z], [x, z], 0.15, false);
+    b.walls.below(y + 1.55).add([x, z], [x, z], 0.15, false);
   }
   for (const [x, z, a] of [
     [388.33, -237.545, 0],
@@ -171,7 +173,7 @@ function southBays(b) {
       0,
       textures.lit,
     );
-    b.walls.add([x, z], [x, z], 0.236);
+    b.walls.below(y + 6.08).add([x, z], [x, z], 0.236);
   }
 }
 
