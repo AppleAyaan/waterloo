@@ -1,4 +1,5 @@
 import { seagramName, seagramHeight } from "./seagram-east.js";
+import { perimeterLevel } from "./perimeter-floor.js";
 import { parkBallast, parkTable } from "./park-rail.js";
 import land from "./park-land.json" with { type: "json" };
 import { southParkStations } from "./south-grade.js";
@@ -235,6 +236,8 @@ export function parkLevel(x, z) {
     if (Math.abs(u) < 78.5 && Math.abs(v) < 42) return 0.013;
   }
   if (z < 550 || x < -127 || x > 1181 || z > 1350) return;
+  const perimeter = perimeterLevel(x, z);
+  if (perimeter !== undefined) return perimeter;
   // The east playground ramp has a landing and a shallow return.
   if (x > 938 && x < 953 && z > 958 && z < 967) {
     for (const [a, b, c, d, left, right] of eastPlayWalk) {

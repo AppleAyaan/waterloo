@@ -1,6 +1,6 @@
 import * as T from "three";
 import { glazing } from "./glazing.js";
-import { canvas } from "./build.js";
+import { canvas, texture } from "./build.js";
 import { waterSurface, creekTime } from "./water-surface.js";
 
 // Existing scanned materials use metre repeats. The GLBs contain no
@@ -131,6 +131,13 @@ export function finishPark(o, name, t) {
     m.map = screen(kind);
     m.side = T.DoubleSide;
     m.alphaTest = 0.39;
+  } else if (kind === "Perimeter") {
+    const m = o.material;
+    m.map = texture("art/Perimeter");
+    m.map.flipY = false;
+    m.emissiveMap = m.map;
+    m.emissive.setScalar(0.35);
+    m.alphaTest = 0.41;
   } else if (["rills", "spillway"].includes(kind)) {
     const m = (o.material = waterSurface(t.water));
     m.name = name;

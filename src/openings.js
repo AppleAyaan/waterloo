@@ -43,6 +43,7 @@ import { lesterLobbies } from "./lester-lobbies.js";
 import { eloraDoors } from "./elora-floor.js";
 import { wcriDoors } from "./wcri-floor.js";
 import { societyDoors } from "./society-floor.js";
+import { perimeterDoors } from "./perimeter-floor.js";
 import { iconDoors } from "./icon-floor.js";
 import { residenceDoors } from "./residence-floor.js";
 import { ev1Doors } from "./ev1-floor.js";
@@ -198,6 +199,7 @@ export const openings = [
   ...cifDoors,
   ...optDoors,
   ...museumDoors,
+  ...perimeterDoors,
 ].map((d) => ({
   ...d,
   nx: Math.sin(d.angle),
