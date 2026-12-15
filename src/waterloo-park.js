@@ -24,12 +24,14 @@ import {
 const surfaces = {
   grass: ["grass", 1, 1, 1],
   garden: ["humus", 1.23, 1, 0.82],
+  earth: ["humus", 1.45, 1.55, 2.3],
   field: ["grass", 0.72, 0.92, 0.88],
   court: ["pebbled", 1.085, 1.953, 1.923],
   street: ["road", 0.86, 0.86, 0.87],
   road: ["road", 1, 1, 1],
   lot: ["road", 1.23, 1.2, 1.13],
   trail: ["road", 1.46, 1.49, 1.53],
+  stonedust: ["road", 2.87, 2.73, 2.53],
   stripe: ["road", 6.8, 4.25, 0.96],
   timber: ["wood", 0.94, 1.03, 1.17],
   path: ["path", 1.37, 1.31, 1.19],
@@ -81,7 +83,7 @@ function drawTerrain(b, t) {
           batch.seen.set(label, n);
           const [u, v, y] = points[id];
           batch.p.push(u, y - 0.018, v);
-          const scale = t[type].userData.scale;
+          const scale = kind === "stonedust" ? 0.72 : t[type].userData.scale;
           if (kind === "timber")
             batch.uv.push(
               (0.356 * u + 0.934 * v) / 1.38,
@@ -167,6 +169,7 @@ const tones = {
   path: "#667570",
   walk: "#485752",
   trail: "#52645d",
+  stonedust: "#546054",
   stripe: "#52645d",
   timber: "#978b73",
   gravel: "#546054",
