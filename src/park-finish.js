@@ -296,7 +296,7 @@ export function silverFountains(group) {
   }
   lake.add();
 }
-function drawJets(group, name, p, v, drop) {
+export function drawJets(group, name, p, v, drop) {
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute(p, 3));
   geometry.setAttribute("flight", new T.Float32BufferAttribute(v, 4));
