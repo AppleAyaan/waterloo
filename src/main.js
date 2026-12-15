@@ -2173,8 +2173,11 @@ async function init() {
       { signIn: signedIn ? null : signInUrl },
     );
   });
+  const near = camera.near;
   choosing = (dt) => {
     orbit(dt, camera);
+    camera.near = 30;
+    camera.updateProjectionMatrix();
     creekTime.value = performance.now() * 0.001;
     traffic(dt, p, network.clock(), network.peers);
     walkers(dt, p);
@@ -2184,6 +2187,8 @@ async function init() {
     uploads?.finish();
     waited += dt;
     if (waited > 6 || (waited > 0.3 && !gate?.held)) reveal();
+    camera.near = near;
+    camera.updateProjectionMatrix();
     camera.position.copy(eye);
     camera.quaternion.copy(aim);
     camera.updateMatrixWorld();
