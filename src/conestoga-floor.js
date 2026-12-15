@@ -4,15 +4,16 @@ import {
   courtOutline,
   gatePlan,
   mallOutline,
+  museumOutline,
   shopPlan,
 } from "./conestoga-plan.js";
 
 export const conestoga = axes(2610.450946, -2042.085604, -2.050406887);
 export const conestogaSlab = 0.056;
 
-export const conestogaDoors = gatePlan.map(([u, v, a, banks, w], i) => ({
+export const conestogaDoors = gatePlan.map(([u, v, a, banks, w, name]) => ({
   ...conestoga.door("CM", u, v, a, banks * w, conestogaSlab),
-  name: i === 6 ? "Galaxy Cinemas" : "Entrance " + (i + 1),
+  name,
   kind: "aluminium",
   banks,
   clear: banks * w - 0.132,
@@ -35,6 +36,7 @@ export function conestogaName(x, z) {
   const [u, v] = conestoga.local(x, z);
   if (onPlan(u, v, cinemaOutline)) return "Galaxy Cinemas";
   if (!onPlan(u, v, mallOutline)) return "";
+  if (onPlan(u, v, museumOutline)) return "City of Waterloo Museum";
   if (onPlan(u, v, courtOutline)) return "Conestoga Mall food court";
   for (const [name, a, b, angle, width, depth] of shopPlan) {
     const dx = u - a,
