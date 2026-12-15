@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import shapely as geo
 
+from grt_lanes import way_id
 from grt_market import market
 from grt_pads import add_pads
 from king_street import GRID, decode, empty_tile, tile_origin
@@ -35,14 +36,22 @@ def boarding_areas(route):
                [(-3, curb), (end, curb), (end, d), (-3, d)]]
 
 
-def base_ribbons(key):
+def base_ribbons(key, tile=None):
     # OSM tiles beyond the surveyed city use flat-ended ribbons. Trim
     # the new paving against those same edges, retaining every OSM way.
     origin = tile_origin(key, 400)
     road, walk = [], []
-    for cls, *line in json.loads(Path(f"public/city/t/{key}.json").read_text())["r"]:
-        if cls == 9:
-            continue
+
+    def visible():
+        widths = dict(tile["ways"]) if tile else {}
+        tails = {int(k): v for k, v in tile.get("tails", {}).items()} if tile else {}
+        for row in json.loads(Path(f"public/city/t/{key}.json").read_text())["r"]:
+            way = way_id(row)
+            if row[0] != 9 and not widths.get(way):
+                for line in tails.get(way, [row[1:]]):
+                    yield row[0], line
+
+    for cls, line in visible():
         half = (14, 11, 9, 8, 7, 4.5, 5, 2.2, 3)[cls] / 2
         points = np.array(line).reshape(-1, 2) * .1 + origin
         layer = road if cls < 6 else walk
@@ -90,7 +99,7 @@ def market_bays():
     return [geo.union_all(parts, grid_size=GRID) for parts in (bed, walk, white, yellow)]
 
 
-def matched_edges(area, x, z):
+def matched_edges(area, x, z, minimum=.005):
     # The uncompiled neighbours use the exact ribbon normals. Retain the
     # fractional part of a 2 cm cell so neither sheet covers the other.
     def ring(loop):
@@ -98,7 +107,7 @@ def matched_edges(area, x, z):
         return np.round((points - (x, z)) / GRID, 4).ravel().tolist()
 
     for p in geo.get_parts(area):
-        if p.area < .005:
+        if p.area < minimum:
             continue
         outer = ring(p.exterior)
         yield [outer, *(ring(h) for h in p.interiors)] if p.interiors else outer
