@@ -45,9 +45,12 @@ function cameraRig(camera, canvas, floor) {
       if (direction.z > 0 && live) direction.negate();
       direction.y = 0.32;
     } else if (play.shoot) {
-      focus.copy(play.passer.origin).lerp(pac.rim, 0.52).setY(1.94);
+      focus
+        .copy(play.passer.origin)
+        .lerp(pac.rim, 0.52)
+        .setY(play.clip.id === "dunk" ? 1.82 : 2.16);
       width = play.passer.origin.distanceTo(pac.rim) + 1.48;
-      height = play.clip.id === "dunk" ? 4.45 : 5.05;
+      height = play.clip.id === "dunk" ? 4.48 : 5.55;
       direction.set(-1, 0.32, -0.43);
     } else if (!play.clip.loop) {
       if (!live) direction.set(-1, 0.26, 0.39);
@@ -159,6 +162,8 @@ export async function setup(canvas, lib) {
   scene.add(key, key.target, fill);
   const direction = new T.Vector3(-3.4, 10, 3.3);
   const axis = new T.Vector3();
+  const orientation = new T.Quaternion();
+  let lastPlay = null;
   const body = new T.Vector3();
   const size = new T.Vector2();
   function render(engine, dt) {
@@ -175,10 +180,18 @@ export async function setup(canvas, lib) {
         ? Math.min(clock - clip.release, play.flight.duration)
         : 0;
     axis.set(1, 0, 0).applyAxisAngle(up, play.passer.angle);
-    ball.quaternion.setFromAxisAngle(
-      axis,
-      clock * 3.28 - (play.receiver ? 9.6 : 16.5) * free,
-    );
+    if (play !== lastPlay) {
+      if (engine.live && engine.blendTime) orientation.copy(ball.quaternion);
+      else orientation.identity();
+      lastPlay = play;
+    }
+    const spin = clip.loop ? (Math.PI * 2) / clip.duration : 3.28;
+    ball.quaternion
+      .setFromAxisAngle(
+        axis,
+        engine.time * spin - (play.receiver ? 9.6 : 16.5) * free,
+      )
+      .multiply(orientation);
     const net = clock - clip.release - play.flight?.score;
     ripple.value =
       play.flight?.score != null && net > 0 && net < 0.67
@@ -209,6 +222,7 @@ export async function setup(canvas, lib) {
     render,
     start: (fn) => renderer.setAnimationLoop(fn),
     reset: rig.reset,
+    snap: rig.snap,
     newLooks: () => team.forEach((a) => a.dress()),
   };
 }

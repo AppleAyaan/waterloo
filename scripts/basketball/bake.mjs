@@ -10,7 +10,33 @@ const rig = await student();
 const mocap = runs.map((run) => capture(rig, run));
 const step = mocap.find((t) => t.meta.id === "102_30");
 const takes = [...videoTakes(rig, film, step.poses), ...mocap];
-const metadata = { bones: rig.parts.map((p) => p.name), moves: [] };
+const metadata = {
+  bones: rig.parts.map((p) => p.name),
+  moves: [],
+  markers: {},
+};
+for (const name of [
+  "head",
+  "chest",
+  "middle_01_L",
+  "middle_01_R",
+  "toe_L",
+  "toe_R",
+  "thigh_L",
+  "thigh_R",
+  "calf_L",
+  "calf_R",
+  "foot_L",
+  "foot_R",
+]) {
+  let bone = rig.bones[name];
+  const path = [];
+  while (bone !== rig.bones.hips) {
+    path.push([rig.parts.indexOf(bone.parent), ...bone.position]);
+    bone = bone.parent;
+  }
+  metadata.markers[name] = path;
+}
 const samples = [];
 for (const take of takes) {
   const { meta, poses } = take;

@@ -1,5 +1,6 @@
 import { MathUtils, Vector3 } from "three";
 import { copyPose, blendPose } from "./basketball-motion.js";
+import { transition } from "./basketball-blend.js";
 import { shotFlight, passFlight } from "./basketball-flight.js";
 
 const { smoothstep, clamp } = MathUtils;
@@ -86,6 +87,7 @@ function makePlay(
 export class Basketball {
   constructor(library, { rim, normal, home, partner, onEvent }) {
     this.lib = library;
+    this.transition = transition(library);
     this.rim = rim;
     this.normal = normal;
     this.home = [home, partner];
@@ -114,7 +116,7 @@ export class Basketball {
   get hand() {
     let side = this.clip.contacts?.[0]?.[1] ?? "R";
     for (const [time, hand] of this.clip.contacts ?? []) {
-      if (time > this.clock) break;
+      if (time > this.clock + 1e-6) break;
       side = hand;
     }
     return this.play.passer.flip ? opposite(side) : side;
@@ -189,7 +191,7 @@ export class Basketball {
     this.clock = start;
     this.timed = timed;
     this.showPartner = this.live || Boolean(this.play.receiver);
-    this.blendTime = blend ? (clip.release ? 0.17 : 0.141) : 0;
+    this.blendTime = blend ? (clip.release || id === "wrap" ? 0.17 : 0.141) : 0;
     this.render();
   }
 
@@ -213,7 +215,10 @@ export class Basketball {
       ((move.id === "102_20" || move.id === "102_21") && now < 1.95);
     const cut = held ? now : Math.max(min, beat?.[0] ?? move.duration);
     if (cut <= now + 0.036) this.startAction(action);
-    else this.next = { ...action, cut };
+    else {
+      const rate = clamp((cut - now) / 0.21, 1, move.loop ? 1.55 : 1.22);
+      this.next = { ...action, cut, rate };
+    }
   }
 
   startAction(action) {
@@ -224,8 +229,8 @@ export class Basketball {
     const { id } = action;
     const clip = this.lib.clips.get(id);
     this.next = null;
-    let flip = action.flip ?? this.hand !== (clip.contacts?.[0]?.[1] ?? "R");
-    if (clip.release) flip = action.flip ?? false;
+    const flip =
+      action.flip ?? (clip.loop && this.hand !== clip.contacts[0][1]);
     if (id === "layup" || id === "dunk") {
       const distance = id === "dunk" ? 2.34 : 3.32;
       if (d > distance + 0.57) {
@@ -310,10 +315,12 @@ export class Basketball {
     if (dt <= 0) return;
     while (dt > 1e-7) {
       const stop = Math.min(this.next?.cut ?? Infinity, this.play.end);
-      const step = Math.max(0, Math.min(stop - this.clock, dt));
+      const rate = this.next?.rate ?? 1;
+      const step = Math.max(0, Math.min(stop - this.clock, dt * rate));
       const before = this.clock;
       this.clock += step;
-      dt -= step;
+      if (Math.abs(stop - this.clock) < 1e-7) this.clock = stop;
+      dt -= step / rate;
       if (this.timed && this.clock >= this.clip.release) {
         this.play.shoot(0.16);
         this.timed = false;
@@ -382,9 +389,14 @@ export class Basketball {
     const elapsed = t - this.play.start;
     if (elapsed < this.blendTime) {
       const amount = 1 - smoothstep(elapsed, 0, this.blendTime);
-      blendPose(a, this.previous[this.owner], amount);
+      this.transition(
+        a,
+        this.previous[this.owner],
+        this.ball,
+        this.beforeBall,
+        amount,
+      );
       if (this.showPartner) blendPose(b, this.previous[1 - this.owner], amount);
-      this.ball.lerp(this.beforeBall, amount);
     }
   }
 }

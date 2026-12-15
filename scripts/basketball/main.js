@@ -75,6 +75,7 @@ async function main() {
     playing = true,
     visible = [],
     lastPlay = null,
+    lastFlight = null,
     lastResult = null;
   const shortcuts = new Map();
   const rows = new Map();
@@ -87,6 +88,16 @@ async function main() {
       ? node.setAttribute("aria-current", "true")
       : node.removeAttribute("aria-current");
   const duration = (t) => t.toFixed(2) + " s";
+  function title(clip) {
+    if (!$("mirror").checked) return clip.title;
+    const other = {
+      left: "right",
+      right: "left",
+      Left: "Right",
+      Right: "Left",
+    };
+    return clip.title.replace(/\b(left|right)\b/gi, (word) => other[word]);
+  }
   function run(value) {
     playing = value;
     $("toggle").setAttribute("aria-label", playing ? "Pause" : "Play");
@@ -128,12 +139,12 @@ async function main() {
       const items = [...lib.clips.values()].filter(
         (c) =>
           c.group === group &&
-          [c.id, c.title, c.group].join(" ").toLowerCase().includes(query),
+          [c.id, title(c), c.group].join(" ").toLowerCase().includes(query),
       );
       if (!items.length) continue;
       $("list").append(el("h2", group));
       for (const m of items) {
-        const row = el("button", m.title);
+        const row = el("button", title(m));
         row.className = "row";
         row.append(el("span", duration(m.duration)));
         row.addEventListener("click", () => choose(m.id));
@@ -177,6 +188,7 @@ async function main() {
     if (game.live) practice();
     else {
       game.seek(0);
+      view.snap();
       run(true);
     }
   }
@@ -204,8 +216,10 @@ async function main() {
     const time = game.time;
     game.review(selected, $("mirror").checked);
     game.seek(time);
+    list();
   });
   $("search").addEventListener("input", list);
+  $("speed").addEventListener("change", () => $("speed").blur());
   $("seek").addEventListener("input", () => {
     run(false);
     game.seek(Number($("seek").value));
@@ -238,7 +252,8 @@ async function main() {
   window.addEventListener("blur", () => game.releaseShot());
   function sync() {
     const { play, clip, live } = game;
-    if (lastPlay !== play) {
+    if (lastPlay !== play || lastFlight !== play.flight) {
+      lastFlight = play.flight;
       $("marks").replaceChildren();
       for (const event of play.events) {
         const tick = el("i", "");
@@ -261,7 +276,10 @@ async function main() {
     }
     const name = live ? clip : lib.clips.get(selected);
     const receiver = play.arrival && game.clock >= play.arrival;
-    change($("title"), receiver ? "Receive and tuck" : name.title);
+    change(
+      $("title"),
+      receiver ? "Receive and tuck" : live ? name.title : title(name),
+    );
     const queued = game.next ? lib.clips.get(game.next.id).title : "";
     const source = name.id.includes("_") ? "CMU " + name.id : "Video capture";
     change(
@@ -287,8 +305,10 @@ async function main() {
     before = now;
     if (playing) {
       if (!game.live && game.time >= game.duration - 1e-7) {
-        if ($("repeat").checked) game.seek(0);
-        else if (visible.length) step(1);
+        if ($("repeat").checked) {
+          game.seek(0);
+          view.snap();
+        } else if (visible.length) step(1);
         else run(false);
       }
       game.advance(dt * Number($("speed").value));
