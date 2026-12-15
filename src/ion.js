@@ -118,6 +118,8 @@ function northRun(line, south, start) {
 }
 
 const cabHold = 4;
+// Every train uses the Conestoga platform beside the mall.
+const mallSide = -1;
 
 function kingRun(line, street, south, end) {
   const start = street.distance(approach);
@@ -222,8 +224,8 @@ function route(base, south, start, end) {
   };
 }
 
-function run(routes, direction, index, start, end) {
-  const { times, north, terminal, parkTime, uptownTime } = routes[0];
+function run(route, direction, index, start, end) {
+  const { times, north, terminal, parkTime, uptownTime } = route;
   const order = Object.keys(times).sort(
     (a, b) => direction * (times[a][0] - times[b][0]),
   );
@@ -238,9 +240,8 @@ function run(routes, direction, index, start, end) {
     terminal,
     uptownTime,
     position: new Vector3(),
-    solve: routes[0].solve,
-    line: routes[0].line,
-    platformSide: -1,
+    solve: route.solve,
+    line: route.line,
     sample(clock) {
       const cycle = Math.floor((clock - offset - start) / period);
       const south = clock - offset - cycle * period;
@@ -248,29 +249,19 @@ function run(routes, direction, index, start, end) {
       this.wrapped = Math.abs((cycle - this.cycle) % 2) === 1;
       this.cycle = cycle;
       this.phase = phase;
-      // Count arrivals across the odd-length cycle so consecutive trains
-      // keep alternating Conestoga platforms, including the last and first.
-      const slot = index + cycle + (direction < 0 ? 1 : 0);
-      const west = routes.length > 1 && (slot & 1);
-      const active = routes[west ? 1 : 0];
-      this.solve = active.solve;
-      this.line = active.line;
-      this.platformSide = west ? 1 : -1;
       const boundary = Math.min(phase - start, end - phase);
       this.fade = north ? 0 : 1 - ease((boundary - 0.23) / 0.89);
       this.cabTurn =
         north && boundary < cabHold
-          ? direction *
-            (phase - start < cabHold ? -this.platformSide : 1) *
-            ease((1 - boundary / cabHold) / 2)
+          ? direction * ease((1 - boundary / cabHold) / 2)
           : 0;
-      const stop = active.stop(phase);
+      const stop = route.stop(phase);
       const [time, half] = times[stop];
-      this.distance = active.distance(phase, stop, time, half);
+      this.distance = route.distance(phase, stop, time, half);
       this.line.sample(this.distance, this.position);
       const q = direction * (phase - time);
       this.stop = Math.abs(q) <= half ? stop : null;
-      this.side = this.stop === "conestoga" ? this.platformSide : direction;
+      this.side = this.stop === "conestoga" ? mallSide : direction;
       this.open = ease(
         Math.min((q + half - 0.74) / 1.42, (half - q - 1) / 1.55),
       );
@@ -283,9 +274,8 @@ function run(routes, direction, index, start, end) {
         if (direction * (times[stop][0] - this.phase) > 0) return stop;
     },
     // Crossing controllers invert the same motion profile once at setup.
-    phaseAt(distance, side = -1) {
-      const route = routes[side > 0 ? 1 : 0];
-      if (!route?.north) return;
+    phaseAt(distance) {
+      if (!north) return;
       const { line } = route;
       let a, b, section;
       if (distance >= route.king.start) {
@@ -314,11 +304,7 @@ function run(routes, direction, index, start, end) {
       if (!times[stop]) return Infinity;
       const [time, half] = times[stop];
       const wait = direction * (time - this.phase) - half;
-      if (stop === "conestoga" && side) {
-        const next =
-          wait < 0 && routes.length > 1 ? -this.platformSide : this.platformSide;
-        if (side !== next) return Infinity;
-      }
+      if (stop === "conestoga" && side && side !== mallSide) return Infinity;
       return mod(wait, period);
     },
   };
@@ -329,11 +315,7 @@ export function timetable(lines) {
   const services = city ? 11 : 4;
   const end = city ? approach + 2 * headway : approach;
   const start = end - services * headway;
-  const routes = lines.map((line, i) => {
-    const pair = [route(line, !i, start, end)];
-    if (line.west) pair.push(route(line.west, !i, start, end));
-    return pair;
-  });
+  const routes = lines.map((line, i) => route(line, !i, start, end));
   const trips = [];
   for (let i = 0; i < services; i++) {
     const south = run(routes[0], 1, i, start, end);
