@@ -724,7 +724,7 @@ def generate(scene, district, original):
     affected, surveyed = university_layers(scene, district, original)
     result = {}
     size = scene["tileSize"]
-    plaza = bridgeport_streets.surface(scene["plaza"], layers)
+    plaza = bridgeport_streets.surface(scene["plaza"], original)
     for key, tile in scene["tiles"].items():
         x, z = [int(k) * size for k in key.split("_")]
         box = geo.box(x, z, x + size, z + size)
