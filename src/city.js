@@ -1,3 +1,4 @@
+import { rtStationPlanting } from "./rt-station-site.js";
 import { tobyJenkinsPlanting } from "./toby-jenkins-city.js";
 import { rtCommunityGround, rtCommunityPlanting } from "./rt-community-city.js";
 import { wesGrahamPlanting } from "./wes-graham-city.js";
@@ -383,8 +384,12 @@ function trees(data, origin, seed, limit, widths, streets) {
   if (limit && origin[0] === 0 && origin[1] === -1200) {
     evolv1Planting(spots, limit);
     tobyJenkinsPlanting(spots, limit);
+    rtStationPlanting(spots, limit, 0);
   }
-  if (limit && origin[0] === 400 && origin[1] === -1200) factoryPlanting(spots, limit);
+  if (limit && origin[0] === 400 && origin[1] === -1200) {
+    factoryPlanting(spots, limit);
+    rtStationPlanting(spots, limit, 1);
+  }
   if (limit && origin[0] === -400 && origin[1] === -1200) {
     wesGrahamPlanting(spots, limit);
     rtCommunityPlanting(spots, limit);
