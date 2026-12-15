@@ -30,9 +30,8 @@ for (const key of index.tiles) {
   if (kingNorth) {
     if (x < 1200 || x > 2800 || z < -4400 || z > 0) continue;
   } else if (
-    key !== "-8_4" &&
-    key !== "-8_5" &&
-    key !== "-8_6" &&
+    !(x === -3200 && z >= 400 && z <= 2400) &&
+    !(x === -3600 && (z === 800 || z === 1200)) &&
     key !== "4_7" &&
     key !== "5_7" &&
     key !== "5_8" && // The walks past Wellington end at the next mapped paths.

@@ -19,6 +19,8 @@ import shapely as geo
 from shapely.ops import substring
 import boardwalk_north
 import bridgeport_streets
+import erb_circle
+import erbsville
 import grt_columbia_pads
 import grt_daniel
 import grt_market_pads
@@ -27,6 +29,7 @@ import grt_pads
 import grt_university_pads
 import hagey_circles
 import ira_needles
+import ira_south
 import king_central
 import king_hospital
 import king_north
@@ -790,6 +793,9 @@ def main():
     king_hospital.apply(scene, district, result, encode)
     boardwalk_north.apply(scene, district, result, encode)
     ira_needles.apply(scene, district, result, encode)
+    ira_south.apply(scene, district, result, encode)
+    erb_circle.apply(scene, district, result, encode)
+    erbsville.apply(scene, district, result, encode)
     king_north.apply(district, result, encode)
     conestoga_drives(result["6_-6"])
     grt_pads.add_pads(result, encode, grt_columbia_pads.pads)
