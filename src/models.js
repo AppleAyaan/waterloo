@@ -155,7 +155,7 @@ export async function loadModels(
           phillipFinish(o, name);
         if (code.startsWith("WCRI-"))
           o.material = wcriMaterial(name, o.material, textures);
-        if (code === "HDP") northfieldFinish(o, name, textures);
+        if (code === "HDP" || code === "Northland") northfieldFinish(o, name, textures);
         if (name === "WCRI legends") o.material = wcriLetters().clone();
         if (name === "Phillip joinery") o.material = phillipJoinery().clone();
         if (name === "Phillip film") o.material = phillipFilm().clone();

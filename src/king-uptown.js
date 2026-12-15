@@ -5,9 +5,14 @@ import { frontageMesh } from "./king-student-mesh.js";
 import { princessTwin } from "./king-uptown-twin.js";
 import { huether } from "./king-uptown-huether.js";
 import { danceStudio } from "./king-uptown-bridgeport.js";
+import { waterlooGarage } from "./king-uptown-garage.js";
 
 const sites = {
-  "3_2": [[1333.7, 1106.2, danceStudio], [1293.6, 1139.4, huether]],
+  "3_2": [
+    [1333.7, 1106.2, danceStudio],
+    [1293.6, 1139.4, huether],
+    [1379.7, 1168.5, waterlooGarage],
+  ],
   "3_3": [[1363.8, 1219.7, princessTwin]],
 };
 
@@ -82,6 +87,18 @@ const images = {
   rollUp: [8, 20, 3, 3],
   sideNumber: [11, 20, 1, 1],
   doorDisc: [12, 20, 1, 1],
+  clubGlass: [0, 26, 4, 3],
+  crown: [4, 26, 5, 3],
+  warehouse: [9, 26, 5, 3],
+  archExit: [14, 26, 2, 3],
+  factoryGlass: [16, 26, 3, 3],
+  clubDoor: [19, 26, 4, 3],
+  herb: [23, 26, 3, 3],
+  cast: [26, 26, 3, 3],
+  star: [29, 26, 3, 3],
+  solar: [0, 21, 4, 2],
+  table: [4, 21, 4, 2],
+  granite: [11, 21, 3, 2],
 };
 
 const pane = (images.sail[2] - 0.125) / 12;
