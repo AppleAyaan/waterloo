@@ -10,6 +10,7 @@ import { bridgeLevel } from "./university-bridge.js";
 import { accessDistance } from "./driving.js";
 import { busActions } from "./bus-ride.js";
 import { busService } from "./bus-service.js";
+import { busShare } from "./bus-share.js";
 import { busSignals } from "./bus-crossings.js";
 
 // Ring Road centre line, in driving order with Davis on the right. The
@@ -697,6 +698,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
     sense = 130,
     solid = 70;
   const nearby = vehicles.filter((car) => car.kind === "bus");
+  const share = busShare();
   let buses, service;
   function release(car) {
     if (car.edge) {
@@ -726,6 +728,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
           make,
           release,
           busSignals(world.track),
+          share,
         );
         if (
           data.lines.some((line) => line.calls.some((call) => call[2] === 30))
@@ -1000,6 +1003,8 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
     car.edge = null;
   };
   update.plan = plan;
+  update.share = share;
+  update.report = (p, clock) => share.report(nearby, clock, p.bus?.car);
   const ride = busActions(plan, nearby);
   Object.assign(update, ride);
   update.routes = () => service?.routes;

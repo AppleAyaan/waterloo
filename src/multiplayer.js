@@ -86,7 +86,7 @@ export function multiplayer(
   noticed,
   sawed,
   carry,
-  { boards, refused, yours, traffic, joined },
+  { boards, refused, yours, traffic, joined, buses },
 ) {
   const pool = new Map(),
     peers = new Map(),
@@ -332,6 +332,16 @@ export function multiplayer(
     socket.send(JSON.stringify(["traffic", vehicle, car.id, x, z]));
     flush();
   }
+  function sendBuses(clock, list) {
+    if (
+      !list ||
+      slot < 0 ||
+      socket?.readyState !== 1 ||
+      socket.bufferedAmount > 8192
+    )
+      return;
+    socket.send(JSON.stringify(["buses", Math.round(clock * 100) / 100, list]));
+  }
   function connect() {
     status = retries ? "Reconnecting…" : "Connecting…";
     refresh();
@@ -422,6 +432,10 @@ export function multiplayer(
         traffic(data);
         return;
       }
+      if (id === "buses") {
+        if (Array.isArray(data)) buses.hear(data);
+        return;
+      }
       if (id === "cut") {
         if (Array.isArray(data)) sawed(data[0], data[1], 0, false, data[2]);
         return;
@@ -471,6 +485,7 @@ export function multiplayer(
         pending.clear();
         fleet.reset(player);
         boards.reset(player.board);
+        buses.reset(slot);
         joined();
         refresh();
         send(performance.now());
@@ -572,8 +587,8 @@ export function multiplayer(
       p.z = blend(2);
       p.y = (a.data[9] ?? 0) * (1 - t) + (b.data[9] ?? 0) * t;
       p.angle = a.data[3] + delta(a.data[3], b.data[3]) * t;
-      // Each browser runs its own buses, so a passenger follows the local
-      // copy of the vehicle instead of the position on their own screen.
+      // A passenger is drawn in the local copy of the vehicle, which can be
+      // a moment away from the one on their own screen.
       const ride = rideOf(packet);
       if (
         ride &&
@@ -809,6 +824,7 @@ export function multiplayer(
     crowd,
     steal,
     stealTraffic,
+    sendBuses,
     cut,
     openDoor,
     gesture,

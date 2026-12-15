@@ -33,6 +33,7 @@ function preview(bus) {
 function brake(bus, gap, lead = 0) {
   const speed = Math.sqrt(Math.max(0, 3.6 * (gap - 2.7) + lead * lead));
   bus.cap = Math.min(bus.cap, speed);
+  return speed;
 }
 
 function obstacles(bus, objects) {
@@ -52,11 +53,12 @@ function obstacles(bus, objects) {
         Math.abs(dx * q.dz - dz * q.dx) >= 1.34 + p.r
       )
         continue;
-      brake(
+      const speed = brake(
         bus,
         bus.distances[i],
         Math.max(0, (p.vx || 0) * q.dx + (p.vz || 0) * q.dz),
       );
+      bus.blocked = Math.min(bus.blocked, speed);
       break;
     }
   }
@@ -77,6 +79,7 @@ function overlap(x, z, ax, az, bx, bz, half) {
 // A timetable can put a newly visible bus inside a queue. Follow its own
 // path back to the first free space before showing it or opening its doors.
 export function joinQueue(bus, active, clock) {
+  const { delay } = bus;
   for (let back = 0; back < 56; back += 2) {
     let occupied = false;
     for (const other of active) {
@@ -101,7 +104,7 @@ export function joinQueue(bus, active, clock) {
     bus.delay += bus.dwell + 2 / Math.max(1, bus.v);
     bus.line.sample(bus, clock);
   }
-  bus.delay = 0;
+  bus.delay = delay;
   return false;
 }
 
@@ -152,18 +155,25 @@ function conflict(a, b) {
   }
 }
 
+// Right of way is worked out from where each bus really is, `told`, when
+// another player has it. The copy drawn here can be a little off.
 export function yieldBuses(active, objects) {
   for (const bus of active) {
     if (!bus.line) continue;
     preview(bus);
+    bus.blocked = Infinity;
     if (!bus.stop) obstacles(bus, objects);
+    if (bus.told) preview(bus.told);
   }
   for (let i = 0; i < active.length; i++) {
     const a = active[i];
     if (!a.line) continue;
     for (let j = i + 1; j < active.length; j++) {
       const b = active[j];
-      if (b.line) conflict(a, b);
+      if (!b.line) continue;
+      // Every player must pick the same one to wait, in any list order.
+      if (a.code < b.code) conflict(a.told ?? a, b.told ?? b);
+      else conflict(b.told ?? b, a.told ?? a);
     }
   }
 }

@@ -2086,7 +2086,11 @@ function frame(now) {
   };
   // Evaluate the train once before stepping the passenger in its local frame.
   if (!interior) world.track(dt, p, tone, network.clock());
-  if (!interior) traffic(dt, p, network.clock(), network.peers);
+  if (!interior) {
+    const clock = network.clock();
+    traffic(dt, p, clock, network.peers);
+    if (network.online()) network.sendBuses(clock, traffic.report(p, clock));
+  }
   if (!interior) world.city.update(p.x, p.z);
   hitch.lap("world");
   while (acc >= fixed) {
@@ -2465,6 +2469,7 @@ async function init() {
         stopFence();
         mendAll();
       },
+      buses: traffic.share,
     },
   );
   talk = chatBox({
