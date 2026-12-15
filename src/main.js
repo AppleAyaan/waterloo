@@ -1160,7 +1160,7 @@ function controls() {
   wheel = itemWheel(
     $("hud"),
     [
-      { id: null, name: "Hands", icon: "hands", owned: () => true },
+      { id: null, name: "Hands", icon: "hand", owned: () => true },
       {
         id: "chainsaw",
         name: "Chainsaw",

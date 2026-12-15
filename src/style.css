@@ -416,35 +416,40 @@ footer button {
   display: grid;
   place-items: center;
   pointer-events: auto;
-  background: #0000002e;
+  background: #0000006b;
   text-shadow: none;
+  animation: wheel 0.12s ease-out;
+}
+@keyframes wheel {
+  from {
+    opacity: 0;
+  }
 }
 #wheel svg {
-  width: min(400px, 84vmin);
-  overflow: visible;
+  width: min(560px, 82vmin);
 }
 #wheel [data-slot] > path {
-  fill: #12181cd9;
+  fill: #0a0c0ea8;
 }
 #wheel .empty > path {
-  fill: #12181c80;
+  fill: #0a0c0e5c;
 }
 #wheel .on > path {
-  fill: var(--gold);
+  fill: #c9ced357;
 }
 #wheel .icon {
-  fill: none;
-  stroke: white;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: white;
+  opacity: 0.62;
 }
 #wheel .on .icon {
-  stroke: #151815;
+  opacity: 1;
+}
+#wheel .empty .icon {
+  display: none;
 }
 #wheel text {
   fill: white;
-  font: 600 19px Jost, sans-serif;
+  font: 500 25px Jost, sans-serif;
 }
 #speed {
   position: absolute;
