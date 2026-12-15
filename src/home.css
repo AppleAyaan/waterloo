@@ -1,6 +1,13 @@
 body.home #hud {
   display: none;
 }
+html.tall body {
+  min-height: calc(100lvh + 160px);
+  overflow: visible;
+}
+html.tall body.home {
+  touch-action: pan-y;
+}
 #home {
   position: fixed;
   inset: 0;
