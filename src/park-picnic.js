@@ -29,6 +29,7 @@ const tables = [
   [851.224,783.148,-1.486], [849.857,790.136,0.186],
   [846.54,794.082,-0.117], [854.321,795.046,-1.43],
   [854.432,809.754,0.15], [860.971,799.762,0.144],
+  [973.506,987.365,-0.394],
 ].map(([x, z, a], i) => ({ x, z, i, frame: axes(x, z, a), seats: [] }));
 
 function tableSeat(x, z, y) {
@@ -59,6 +60,7 @@ function tableSeat(x, z, y) {
 }
 
 export function picnicSeatNear(x, z, y) {
+  if (x > 971 && x < 976 && z > 985 && z < 990) return tableSeat(x, z, y);
   if (x < 822 || x > 863 || z < 751 || z > 839) return;
   if (z < 812) return tableSeat(x, z, y);
   if (x > 824 || z < 832) return;
