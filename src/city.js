@@ -20,6 +20,7 @@ import { weberDeck, weberLevel } from "./weber-bridge.js";
 import { weberBridge, weberCycles } from "./weber-bridge-mesh.js";
 import { kingFrontage } from "./king-frontage.js";
 import { marketShelters } from "./grt-market.js";
+import { westStopPad } from "./grt-west-pads.js";
 import { westRoadOutline } from "./grt-west-paving.js";
 import { texture, kingStreetAtlas, textures } from "./build.js";
 import { tileSize, roadWidths, wayID } from "./city-plan.js";
@@ -440,6 +441,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
       else sheet.ribbon(line, half, height);
     }
   }
+  westStopPad(key, path);
   const host = { details: [] };
   if (key === "-8_7") boardwalkStation(group, frontage, host.details);
   const blocks = kingFrontage(key, data, group, frontage, host.details, road);
