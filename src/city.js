@@ -7,6 +7,7 @@ import { cyclePrints, groundIndices, layStreets, streetTile, streetWidths } from
 import { boardwalkTile, boardwalkClear } from "./boardwalk-city.js";
 import { allenStation } from "./allen-station.js";
 import { hospitalStation } from "./hospital-station.js";
+import { hospitalWire } from "./hospital-wire.js";
 import { allenWire } from "./allen-wire.js";
 import { ionWayfinding } from "./ion-uptown-finish.js";
 import { boardwalkStation } from "./boardwalk-station.js";
@@ -392,6 +393,12 @@ function trees(data, origin, seed, limit, widths, streets) {
 }
 
 const VillageSheet = villageSheet(Sheet);
+function layRibbon(sheet, key, cls, line, half, height) {
+  const outline = westRoadOutline(key, cls, line, half);
+  if (outline) sheet.polygon(outline, height);
+  else sheet.ribbon(line, half, height);
+}
+
 export function buildCityTile(key, raw, limit, models, streets) {
   const data = boardwalkTile(key, cityLayout(key, raw));
   const Surface = /^-[34]_-[23]$/.test(key)
@@ -411,6 +418,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
     rail = new Surface(textures.ballast.userData.scale);
   const frontage = [];
   if (key === "3_5") allenWire(group, frontage, ionWayfinding());
+  if (key === "4_6") hospitalWire(group, frontage, ionWayfinding());
   const weber = key === "3_-6";
   if (weber) group.add(weberBridge(road, areas[0], path, rail, mats.paint, frontage));
   if (streets?.highway) group.add(kingHighway(road, areas[0], path, mats.paint, frontage));
@@ -445,13 +453,9 @@ export function buildCityTile(key, raw, limit, models, streets) {
     const sheet = cls === 9 ? rail : cls >= 6 ? path : road;
     const height = cls === 9 ? 0.016 : cls >= 6 ? 0.019 : 0.022;
     if (tails) {
-      for (const run of tails) sheet.ribbon(unpack(run, origin), half, height);
-    } else {
-      const line = unpack(flat, origin);
-      const outline = westRoadOutline(key, cls, line, half);
-      if (outline) sheet.polygon(outline, height);
-      else sheet.ribbon(line, half, height);
-    }
+      for (const run of tails)
+        layRibbon(sheet, key, cls, unpack(run, origin), half, height);
+    } else layRibbon(sheet, key, cls, unpack(flat, origin), half, height);
   }
   westStopPad(key, path);
   const host = { details: [] };

@@ -1,8 +1,10 @@
 import { offsetLine } from "./ring-paving.js";
 
-// Consecutive OSM ways on the two southern bus loops. The tangent beyond
+// Consecutive OSM ways on King West and the southern bus loops. The tangent beyond
 // each cut keeps both asphalt edges identical even across streamed tiles.
 const runs = [
+  [2, [2166.703, 3172.13], [2189.7, 3199.1], [2197.6, 3209.4], [2236.3, 3256.1], [2250.1, 3269.3], [2270.8, 3292.8]],
+  [2, [2177.273, 3163.507], [2203.6, 3196.6], [2257.2, 3262.8], [2410, 3446.9]],
   [4, [600.5, 6945.4], [668, 6947.3], [871.3, 6952.1], [882.1, 6953.3]],
   [4, [897, 6804.3], [886.2, 6680.6], [887.4, 6664.7]],
   [2, [701.9, 6595.3], [724, 6600.7], [892.5, 6643.2]],
@@ -13,7 +15,7 @@ const runs = [
   [3, [2486.4, 7847.5], [2532, 7854.8], [2581.1, 7862.5]],
 ];
 
-const tiles = new Set(["1_16", "1_17", "2_16", "2_17", "4_19", "5_19", "6_19"]);
+const tiles = new Set(["1_16", "1_17", "2_16", "2_17", "4_19", "5_19", "6_19", "5_7", "5_8", "6_8"]);
 const joins = new Map();
 const id = (kind, p, q) =>
   kind + "/" + [...p, ...q].map((v) => Math.round(v * 10)).join("/");
