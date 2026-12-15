@@ -2,8 +2,10 @@ import { floorWalls } from "./plan.js";
 import { outlets } from "./directory.js";
 import { depot, depotDoors, depotEntries, depotFixtures, depotFloor, depotPlan, garden } from "./northfield-floor.js";
 import lot from "./northfield-lot.json" with { type: "json" };
+import { northlandShops } from "./northland-shops.js";
 
 export function northfieldShops(walls, actions) {
+  northlandShops(walls, actions);
   const { add, rect } = floorWalls(walls, depot);
   depotPlan.forEach((a, i) => {
     const b = depotPlan[(i + 1) % depotPlan.length];

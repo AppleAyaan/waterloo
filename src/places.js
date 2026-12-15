@@ -791,6 +791,8 @@ export function arrival(place, exit = false) {
       DWE: [11.36, -0.078],
       E2: [12.36, -0.085],
       // Stop in the covered walks rather than parking stalls.
+      STP: [2.07, 0], DQK: [1.9, 0], OSN: [1.69, 0], CPZ: [1.69, 0],
+      MBK: [1.59, 0], FFK: [1.59, 0], CBK: [1.59, 0],
       machi: [1.24, 0], uniclaw: [1.27, 0], bbq: [1.29, 0],
       mels: [1.24, 0], onnuri: [1.33, 0], momoya: [1.27, 0], central: [1.26, 0],
       asakusa: [1.17, 0], gols: [1.25, 0], mizu: [1.19, 0], kabob: [1.17, 0],

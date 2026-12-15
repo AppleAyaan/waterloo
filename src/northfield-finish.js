@@ -1,13 +1,13 @@
 import { texture } from "./build.js";
 
-let atlas;
+const sheets = {};
 
 export function northfieldFinish(o, name, textures) {
-  const key = name.slice("HDP • ".length);
+  const [code, key] = name.split(" • ");
   const material = o.material;
   material.color.set(0xffffff);
   if (key === "printing" || key === "storefront" || key === "mesh") {
-    atlas ??= texture("art/HDP");
+    const atlas = sheets[code] ??= texture("art/" + code);
     atlas.flipY = false;
     material.map = atlas;
     if (key === "storefront") {
