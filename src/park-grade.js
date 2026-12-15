@@ -20,6 +20,7 @@ function unpack(rows, ArrayType) {
   return values;
 }
 export const parkBoundary = land.boundary;
+const eastEdge = Math.max(...parkBoundary.map(([x]) => x));
 export function joinSouthPark(cut) {
   // Keep a single hole in the campus lawn. Earcut cannot reliably
   // triangulate two holes sharing a 405 metre edge behind Lot A.
@@ -50,7 +51,7 @@ export function parkArea(x, z) {
   return (
     z >= 550 &&
     x >= -127 &&
-    x <= 1181 &&
+    x <= eastEdge &&
     z <= 1350 &&
     contains(parkBoundary, x, z)
   );
@@ -176,7 +177,7 @@ export function parkTerrain() {
 // One triangulation for all pavement, water and fields. Use the exact
 // same planes for walkers, wheels, posts and the streamed city margins.
 export function parkGrade(x, z) {
-  if (z < 550 || x < -127 || x > 1181 || z > 1350) return;
+  if (z < 550 || x < -127 || x > eastEdge || z > 1350) return;
   const { cells, points } = parkTerrain();
   const row = cells.get(key(x, z));
   if (!row) return;
@@ -253,7 +254,7 @@ export function parkLevel(x, z) {
     if (Math.abs(u) < 72.2 && v > -37.77 && v < 38.91) return 0.039;
     if (Math.abs(u) < 78.5 && Math.abs(v) < 42) return 0.013;
   }
-  if (z < 550 || x < -127 || x > 1181 || z > 1350) return;
+  if (z < 550 || x < -127 || x > eastEdge || z > 1350) return;
   const room = schoolLevel(x, z) ?? workshopLevel(x, z);
   if (room !== undefined) return room;
   const perimeter = perimeterLevel(x, z);
