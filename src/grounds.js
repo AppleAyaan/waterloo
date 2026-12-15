@@ -107,6 +107,7 @@ import { sitePath } from "./m4-site.js";
 import { parkArea, parkGrade, joinSouthPark } from "./park-grade.js";
 import { kingStreet } from "./king-street.js";
 import { bridgeportPlaza } from "./bridgeport.js";
+import { grtFlags } from "./grt-flags.js";
 import { cityHallFlags } from "./city-hall-court.js";
 import { campusFlags } from "./south-gateway.js";
 import { waterlooPark } from "./waterloo-park.js";
@@ -602,11 +603,16 @@ export function streetPlan(paths) {
   return ribbons;
 }
 
+function approachGrade(x, z) {
+  if (x >= -106 && x <= 26 && z >= 635 && z <= 752.59) return parkGrade(x, z);
+}
+
 function streets(b, paths) {
   const finish = ringPaving(
     b,
     (x, z) =>
       ringGrade(x, z) ??
+      approachGrade(x, z) ??
       collegeGrade(x, z) ??
       northGrade(x, z) ??
       scienceGrade(x, z) ??
@@ -913,7 +919,7 @@ export function outdoors(data, { city = false } = {}) {
       (x === 454.53 && z === 138.13)
     )
       continue;
-    const grade = collegeGrade(x,z) ?? gradGrade(x,z) ?? artsGrade(x,z) ?? southGrade(x,z) ?? physicsGrade(x, z) ?? dweGrade(x, z) ?? e2Grade(x, z) ?? pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
+    const grade = approachGrade(x,z) ?? collegeGrade(x,z) ?? gradGrade(x,z) ?? artsGrade(x,z) ?? southGrade(x,z) ?? physicsGrade(x, z) ?? dweGrade(x, z) ?? e2Grade(x, z) ?? pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
     b.pole(x, grade + 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, grade + 5.1, z, 0.53, 0.23, 0xfdf5d4);
     b.pole(x, grade + 5.24, z, 0.71, 0.085, 0x273033);
@@ -961,6 +967,7 @@ export function outdoors(data, { city = false } = {}) {
   architecture(b, data);
   const track = train(b, data, city);
   joinResidenceGrass(b, tx.grass);
+  const flags = city ? grtFlags(b) : null;
   const group = b.finish();
   // Static geometry is batched in campus coordinates. Keep distant silhouettes
   // while omitting small trim, furniture and sign text as they recede into fog.
@@ -992,6 +999,7 @@ export function outdoors(data, { city = false } = {}) {
     ranges[1][i] = near * near;
   });
   function visibility({ x, y, z }, mobile) {
+    flags?.(x, z, mobile);
     const range = ranges[+!!mobile];
     for (let i = 0, j = 0; i < cells.length; i++, j += 6) {
       const dx = Math.max(bounds[j] - x, 0, x - bounds[j + 3]),

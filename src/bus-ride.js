@@ -177,10 +177,9 @@ function land(p) {
   clear(p);
 }
 
-export function busActions(plan) {
-  const { vehicles, stops } = plan;
+export function busActions(plan, buses) {
+  const { stops } = plan;
   const L = plan.road.length;
-  const buses = vehicles.filter((car) => car.kind === "bus");
 
   function nearestBus(p) {
     if (
@@ -304,6 +303,10 @@ export function busActions(plan) {
   function label(p) {
     const car = p.bus?.car;
     if (!car) return;
+    if (car.line) {
+      if (car.stop) return remaining(car) < 3 ? "Doors closing" : car.stop.name;
+      return "Next stop " + car.next.name;
+    }
     if (car.dwell > 0 && !car.served) {
       if (remaining(car) < 3) return "Doors closing";
       const here = stops.find(

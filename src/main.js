@@ -2394,6 +2394,7 @@ async function init() {
     campus.cache?.previewPlace,
     world.track.lines,
     world.city,
+    traffic.routes,
   );
   setScene(null);
   yaw = spawn.yaw;

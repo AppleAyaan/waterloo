@@ -18,9 +18,15 @@ import numpy as np
 import shapely as geo
 from shapely.ops import substring
 import bridgeport_streets
-
+import grt_columbia_pads
+import grt_market_pads
+import grt_northfield_pads
+import grt_pads
+import grt_university_pads
+import hagey_circles
 import king_central
 import king_north
+from king_street import decode as decode_surface
 import university_avenue as university
 
 CACHE = Path(".refs/street-data")
@@ -755,13 +761,31 @@ def generate(scene, district, original):
     return result
 
 
+def conestoga_drives(tile):
+    # The bus driveways at both roundabouts are on the separate mall tile.
+    entrances = geo.union_all([
+        geo.box(2501.3, -2312.5, 2521.8, -2306),
+        geo.box(2526.4, -2336.4, 2533.5, -2317),
+        geo.box(2737.8, -2182.5, 2744.6, -2164.4),
+    ])
+    for layer in (2, 3):
+        surface = decode_surface(tile["surfaces"][layer], 2400, -2400)
+        tile["surfaces"][layer] = encode(surface.difference(entrances), 2400, -2400)
+
+
 def main():
     scene = source()
     district = District(scene)
     layers = surfacing(district)
     result = generate(scene, district, layers)
+    hagey_circles.apply(scene, district, result, encode)
     king_central.apply(scene, district, result, encode)
     king_north.apply(district, result, encode)
+    conestoga_drives(result["6_-6"])
+    grt_pads.add_pads(result, encode, grt_columbia_pads.pads)
+    grt_pads.add_pads(result, encode, grt_university_pads.pads)
+    grt_market_pads.apply(result, encode)
+    grt_northfield_pads.apply(result, encode)
     OUT.mkdir(parents=True, exist_ok=True)
     for key, value in result.items():
         (OUT / (key + ".json")).write_text(json.dumps(value, separators=(",", ":")) + "\n")

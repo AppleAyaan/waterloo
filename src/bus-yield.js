@@ -1,0 +1,127 @@
+// Use the upcoming curve, including both overhangs. A tangent projected
+// straight through a turn can strand the bus opposite an unobstructed lane.
+function preview(bus) {
+  const { x, z, angle, arc, length } = bus.line;
+  const poses = (bus.poses ??= []);
+  const distance = (bus.distances ??= []);
+  let n = 1;
+  poses[0] = bus;
+  distance[0] = 0;
+  bus.dx = Math.sin(bus.angle);
+  bus.dz = Math.cos(bus.angle);
+  let i = bus.index;
+  for (let j = 1; j < x.length; j++) {
+    if (++i === x.length) i = 0;
+    const d = arc[i] - bus.travel;
+    const gap = d >= 0 ? d : d + length;
+    if (gap > 56) break;
+    const p = (poses[n] ??= {});
+    if (p.index !== i) {
+      p.index = i;
+      p.x = x[i];
+      p.z = z[i];
+      p.dx = Math.sin(angle[i]);
+      p.dz = Math.cos(angle[i]);
+    }
+    distance[n++] = gap;
+  }
+  bus.n = n;
+}
+
+function brake(bus, gap, lead = 0) {
+  const speed = Math.sqrt(Math.max(0, 3.6 * (gap - 2.7) + lead * lead));
+  bus.cap = Math.min(bus.cap, speed);
+}
+
+function obstacles(bus, objects) {
+  for (const p of objects) {
+    const x = p.x - bus.x,
+      z = p.z - bus.z;
+    if (x * x + z * z > 66 * 66) continue;
+    if (p.y != null && Math.abs(p.y - bus.y) > 2.1) continue;
+    for (let i = 0; i < bus.n; i++) {
+      const q = bus.poses[i];
+      const dx = p.x - q.x,
+        dz = p.z - q.z;
+      const ahead = q.dx * dx + q.dz * dz;
+      if (
+        ahead < 2 ||
+        ahead > 6.2 + p.r ||
+        Math.abs(dx * q.dz - dz * q.dx) >= 1.34 + p.r
+      )
+        continue;
+      brake(
+        bus,
+        bus.distances[i],
+        Math.max(0, (p.vx || 0) * q.dx + (p.vz || 0) * q.dz),
+      );
+      break;
+    }
+  }
+}
+
+function conflict(a, b) {
+  const dx = a.x - b.x,
+    dz = a.z - b.z;
+  if (dx * dx + dz * dz > 82 * 82) return;
+  if (!a.n || !b.n || (a.stop && b.stop)) return;
+  let da = Infinity,
+    db = Infinity;
+  for (let i = 0; i < a.n; i++) {
+    const p = a.poses[i];
+    for (let j = 0; j < b.n && b.distances[j] < db; j++) {
+      const q = b.poses[j];
+      const x = p.x - q.x,
+        z = p.z - q.z;
+      if (x * x + z * z > 161) continue;
+      const c = Math.abs(p.dx * q.dx + p.dz * q.dz);
+      const s = Math.abs(p.dx * q.dz - p.dz * q.dx);
+      const side = 1.33 * (1 + c) + 6.17 * s;
+      if (
+        Math.abs(x * p.dz - z * p.dx) > side ||
+        Math.abs(x * q.dz - z * q.dx) > side
+      )
+        continue;
+      const front = 6.17 * (1 + c) + 1.33 * s;
+      if (
+        Math.abs(x * p.dx + z * p.dz) > front ||
+        Math.abs(x * q.dx + z * q.dz) > front
+      )
+        continue;
+      if (da === Infinity) da = a.distances[i];
+      db = b.distances[j];
+      break;
+    }
+    if (db === 0) break;
+  }
+  if (da === Infinity) return;
+  // The vehicle already occupying the shared strip clears it first.
+  // Otherwise yield to the earlier arrival, even on simultaneous approaches.
+  const same = a.dx * b.dx + a.dz * b.dz > 0.88;
+  const arrival = (bus, d) =>
+    d === 0 ? 0 : bus.cap === 0 ? Infinity : d / Math.max(3, bus.v);
+  if (da === 0 && db === 0) {
+    if (dx * a.dx + dz * a.dz > 0) brake(b, 0);
+    else brake(a, 0);
+  } else if (arrival(a, da) <= arrival(b, db)) {
+    brake(b, db, same && !da ? a.v : 0);
+  } else {
+    brake(a, da, same && !db ? b.v : 0);
+  }
+}
+
+export function yieldBuses(active, objects) {
+  for (const bus of active) {
+    if (!bus.line) continue;
+    preview(bus);
+    if (!bus.stop) obstacles(bus, objects);
+  }
+  for (let i = 0; i < active.length; i++) {
+    const a = active[i];
+    if (!a.line) continue;
+    for (let j = i + 1; j < active.length; j++) {
+      const b = active[j];
+      if (b.line) conflict(a, b);
+    }
+  }
+}

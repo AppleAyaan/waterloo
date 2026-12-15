@@ -1,6 +1,8 @@
 import { updateVisibleBranches } from "./render-budget.js";
 import { reserveCitySpace } from "./city-population.js";
 import { cyclePrints, groundIndices, layStreets, streetTile, streetWidths } from "./city-streets.js";
+import { boardwalkTile, boardwalkClear } from "./boardwalk-city.js";
+import { boardwalkStation } from "./boardwalk-station.js";
 import { cityLayout } from "./city-layout.js";
 import { northTrackRibbon } from "./ion-north-track-city.js";
 import { kingUniversityLevel } from "./king-university.js";
@@ -17,6 +19,7 @@ import { kingFrontageLot } from "./king-frontage-grade.js";
 import { weberDeck, weberLevel } from "./weber-bridge.js";
 import { weberBridge, weberCycles } from "./weber-bridge-mesh.js";
 import { kingFrontage } from "./king-frontage.js";
+import { marketShelters } from "./grt-market.js";
 import { texture, kingStreetAtlas, textures } from "./build.js";
 import { tileSize, roadWidths, wayID } from "./city-plan.js";
 import { lakeGrade } from "./clv-grade.js";
@@ -312,7 +315,7 @@ function trees(data, origin, seed, limit, widths, streets) {
     if (conestogaLot(x, z) || parkArea(x, z) || seagramPlanting(x, z) || villagePlanting(x, z)) return;
     if (villageGrade(x, z) !== undefined) return;
     if (kingGrade(x, z) !== undefined || kingUniversityLevel(x, z) !== undefined) return;
-    if (kingFrontageLot(x, z)) return;
+    if (kingFrontageLot(x, z) || boardwalkClear(x, z)) return;
     if (weberLevel(x, z, 10) !== undefined) return;
     busy[k] = 1;
     spots.push([x, z, size, wood]);
@@ -377,7 +380,7 @@ function trees(data, origin, seed, limit, widths, streets) {
 
 const VillageSheet = villageSheet(Sheet);
 export function buildCityTile(key, raw, limit, models, streets) {
-  const data = cityLayout(key, raw);
+  const data = boardwalkTile(key, cityLayout(key, raw));
   const Surface = /^-[34]_-[23]$/.test(key)
     ? VillageSheet
     : /^[12]_(0|-1|-2)$/.test(key)
@@ -432,7 +435,9 @@ export function buildCityTile(key, raw, limit, models, streets) {
     } else sheet.ribbon(unpack(flat, origin), half, height);
   }
   const host = { details: [] };
+  if (key === "-8_7") boardwalkStation(group, frontage, host.details);
   const blocks = kingFrontage(key, data, group, frontage, host.details, road);
+  if (key === "2_-11") marketShelters(group, frontage, host.details);
   for (const [sheet, mat] of [
     [rail, mats.rail],
     [path, mats.path],

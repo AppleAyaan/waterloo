@@ -32,7 +32,6 @@ export function joinSouthPark(cut) {
       const [u, v] = points[id];
       return [Math.fround(u), Math.fround(v)];
     }),
-    parkBoundary[0],
     ...cut.slice(seam),
   ];
 }
