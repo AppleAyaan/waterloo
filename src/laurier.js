@@ -110,10 +110,12 @@ function lazName(x, z) {
   const p = local(x, z);
   if (!p) return "";
   const [u, v] = p;
-  if (auditorium(u, v)) return "Lazaridis Hall · LH1001";
+  if (auditorium(u, v)) return "Lazaridis Hall LH1001";
+  if (u > 26.58 && u < 48.8 && v > 20.32 && v < 33.32)
+    return u < 37.62 ? "Byte 75 Coffee and Social" : "Bob Astley Café Lounge";
   if (v > -28.7 && v < -13.4 && u >= -3.86 && u < 51.46)
-    return "Lazaridis Hall · LH" + (1009 + Math.floor((u + 3.86) / 18.44));
+    return "Lazaridis Hall LH" + (1009 + Math.floor((u + 3.86) / 18.44));
   if (u > -17 && u < 37 && v > -13.4 && v < 20.32)
-    return "Lazaridis Hall · Atrium";
+    return "Lazaridis Hall Atrium";
   return "Lazaridis Hall";
 }
