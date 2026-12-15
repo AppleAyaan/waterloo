@@ -1,4 +1,5 @@
 import { scooterGrid } from "./vehicle-grid.js";
+import { highwayLevel } from "./king-highway.js";
 import { kingFrontageLevel } from "./king-frontage-grade.js";
 import { kingUniversityLevel } from "./king-university.js";
 import { laurierLevel } from "./laurier.js";
@@ -818,6 +819,10 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  if (x > 2000 && z < -1500) {
+    const highway = highwayLevel(x, z, height);
+    if (highway !== undefined) return highway;
+  }
   if (x <= -1000 && z <= -400) {
     const village = lakeLevel(x, z) ?? lakeGrade(x, z);
     if (village !== undefined) return village;
