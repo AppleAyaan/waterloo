@@ -1,7 +1,8 @@
-import { MeshStandardMaterial } from "three";
+import { MeshStandardMaterial, DoubleSide } from "three";
 import { texture } from "./build.js";
 import { kingLots } from "./king-lots.js";
 import { frontageMesh } from "./king-student-mesh.js";
+import { mutualLife } from "./king-south-mutual.js";
 import { unionCorner } from "./king-south-union.js";
 
 const images = {
@@ -16,16 +17,23 @@ const images = {
   sash0: [10, 4, 2, 3], sash1: [12, 4, 2, 3], sash2: [14, 4, 2, 3],
   paired0: [10, 7, 3, 4], paired1: [13, 7, 3, 4],
   door0: [10, 11, 3, 5], door1: [13, 11, 3, 5],
+  lower: [16, 4, 3, 5], upper: [19, 4, 3, 4], oak: [22, 4, 4, 5],
+  arch: [26, 4, 4, 5], quoins: [30, 4, 2, 5], capital: [16, 9, 3, 1],
+  fluted: [19, 8, 2, 6], carving: [21, 9, 7, 2], relief: [21, 11, 7, 2],
+  balusters: [16, 10, 3, 1], dentil: [16, 11, 3, 1], postwar: [16, 12, 3, 4],
+  ribbon: [21, 13, 7, 3], pier: [28, 9, 4, 4], sunLife: [28, 13, 4, 2],
+  wreath: [28, 15, 4, 1], railing: [16, 16, 5, 3], gate: [21, 16, 3, 3],
+  petunia: [24, 16, 6, 3], garden: [30, 16, 2, 2], flag: [16, 19, 4, 2],
 };
 
 const sites = {
   "3_5": [
-    [1454.8, 2229.6, 234], [1463.1, 2273.3, 236], [1475.8, 2278.8, 238],
+    [1294.8, 2235.9, 227], [1454.8, 2229.6, 234], [1463.1, 2273.3, 236], [1475.8, 2278.8, 238],
     [1481.6, 2287, 242], [1488.7, 2294.7, 244], [1500.8, 2298.6, 246],
   ],
 };
 
-let material;
+let material, cutouts;
 function southMaterial() {
   if (!material) {
     const map = texture("art/KingSouth");
@@ -39,17 +47,30 @@ export function kingSouth(key, data, group, edges, details) {
   if (!sites[key]) return data;
   const skin = { images, material: southMaterial() };
   const mesh = frontageMesh(group, edges, skin);
-  const fine = frontageMesh(group, edges, skin);
+  const trim = new Map();
+  function detail(id) {
+    if (!trim.has(id)) trim.set(id, frontageMesh(group, edges, skin));
+    return trim.get(id);
+  }
   const rest = kingLots(key, data, sites, (id) => {
-    unionCorner(mesh, fine, id);
+    if (id === 227) {
+      cutouts ??= new MeshStandardMaterial({
+        map: skin.material.map, side: DoubleSide, alphaTest: 0.39,
+        vertexColors: true, roughness: 0.84,
+      });
+      const iron = frontageMesh(group, edges, { images, material: cutouts });
+      mutualLife(mesh, detail("Mutual Life"), iron);
+      iron.finish("Mutual Life gates");
+    } else unionCorner(mesh, detail("Union"), id);
   });
   mesh.finish("King South");
-  const trim = fine.finish("King South trim");
-  if (trim) {
-    trim.geometry.computeBoundingSphere();
-    const { center, radius } = trim.geometry.boundingSphere;
+  for (const [name, batch] of trim) {
+    const part = batch.finish(name + " trim");
+    if (!part) continue;
+    part.geometry.computeBoundingSphere();
+    const { center, radius } = part.geometry.boundingSphere;
     details.push((pos, phone) => {
-      trim.visible = center.distanceToSquared(pos) < (radius + (phone ? 56 : 106)) ** 2;
+      part.visible = center.distanceToSquared(pos) < (radius + (phone ? 56 : 106)) ** 2;
     });
   }
   return rest;
