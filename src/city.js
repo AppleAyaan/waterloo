@@ -446,7 +446,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
   westStopPad(key, path);
   const host = { details: [] };
   if (key === "-8_7") boardwalkStation(group, frontage, host.details);
-  const blocks = kingFrontage(key, data, group, frontage, host.details, road);
+  const blocks = kingFrontage(key, data, group, frontage, host.details, road, path);
   if (key === "2_-11" || key === "16_3") roadsideShelters(key, group, frontage, host.details);
   for (const [sheet, mat] of [
     [rail, mats.rail],
