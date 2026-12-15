@@ -20,6 +20,7 @@ from shapely.ops import substring
 import bridgeport_streets
 import grt_columbia_pads
 import grt_market_pads
+import grt_northfield_pads
 import grt_pads
 import grt_university_pads
 import hagey_circles
@@ -784,6 +785,7 @@ def main():
     grt_pads.add_pads(result, encode, grt_columbia_pads.pads)
     grt_pads.add_pads(result, encode, grt_university_pads.pads)
     grt_market_pads.apply(result, encode)
+    grt_northfield_pads.apply(result, encode)
     OUT.mkdir(parents=True, exist_ok=True)
     for key, value in result.items():
         (OUT / (key + ".json")).write_text(json.dumps(value, separators=(",", ":")) + "\n")
