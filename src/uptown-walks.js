@@ -1,6 +1,8 @@
 import { cigiWalks } from "./cigi-walks.js";
+import { galleryWalks } from "./clay-glass-walks.js";
+import { perimeterWalks } from "./perimeter-walks.js";
 
-const walks = [...cigiWalks];
+const walks = [...cigiWalks, ...galleryWalks, ...perimeterWalks];
 
 export function uptownWalks(player) {
   if (player.x < 800 || player.x > 1100 || player.z < 1050 || player.z > 1550)
