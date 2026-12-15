@@ -6,6 +6,12 @@ This is an independent game. Locations, operating details, transit timing, activ
 
 [Map data © OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The derived [campus data](https://waterloo.hanzpo.com/campus.json) is provided under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). It contains building and retail footprints, DC building parts and room outlines, walking paths, roads, ION rail geometry, trees, benches and other campus features. The game uses a subset of these records. The ODbL applies to the geographic database.
 
+## Transit
+
+Contains information licensed under the [Region of Waterloo Open Data Licence](https://www.regionofwaterloo.ca/government-and-council/transparency-and-accountability/open-data/). Route alignments, connections and stop locations use the [Grand River Transit open data feeds](https://www.grt.ca/about-grt/open-data/). The game uses its own timetable and turns some services back at the edge of the playable area.
+
+The northern ION line follows [Waterloo’s 2024 orthophotos](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44) and CanElevation’s Lake Erie 2018 point cloud. The [Research & Technology](https://www.grt.ca/media/fd4i2kdt/rt-station.pdf), [Northfield](https://www.grt.ca/media/dc0ljvae/northfield-station.pdf) and [Conestoga](https://www.grt.ca/media/k1zjxzne/conestoga-station.pdf) station plans, [line photos](https://lrt.daxack.ca/Cities/RegionOfWaterloo/index.html) and [cab video](https://www.youtube.com/watch?v=ydc1gyhKNh8&t=44s) informed the platforms, wire supports and crossing equipment.
+
 ## Buildings
 
 - [University of Waterloo campus map](https://uwaterloo.ca/map/) and [campus landmarks](https://uwaterloo.ca/news/10-waterloo-landmarks-shape-student-experience) for the Davis Centre, SLC, Dana Porter, Ring Road and Pearl Sullivan Engineering.
