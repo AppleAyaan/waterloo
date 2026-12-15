@@ -2,25 +2,32 @@ import * as T from "three";
 import { canvas, textures as t } from "./build.js";
 import { eastGrade } from "./east-grade.js";
 
-// City of Waterloo property fabric. The board fence follows the rear
-// lines of the Lester lots. The steel fence closes the ICON lot from
-// WCRI, with a break for the walk from the rear door.
+// City of Waterloo property fabric. The board fences follow the rear
+// lines of the Lester lots and close 143 Columbia from ICON and Society.
+// The steel fence runs from Phillip along the ICON and 143 Columbia lines
+// to the Lester fence, with posts at the foot and crest of the bank
+// beside the ICON ramp.
 const lester = [
   [748.42, -404.13],
   [752.21, -252.57],
   [752.27, -198.73],
   [762.79, 77.13],
 ];
+const societyRear = [
+  [682.2, -254.26],
+  [680.95, -299.63],
+  [715.84, -299.34],
+];
 const lesterLots = [
   -388.9, -373.67, -358.44, -343.2, -327.95, -312.71, -297.47, -282.24, -267.0,
   -251.76, -139.66, -124.12, -108.59, -93.05, -60.87, -46.5, -30.94, 0.1, 16.29,
   33,
 ];
-const iconLine = (x) => [x, -253.54 - 0.00805 * (x - 607.41)];
-const icon = [
-  [iconLine(618.6), iconLine(641.5)],
-  [iconLine(644.1), iconLine(680.3)],
-];
+const iconLine = (x) =>
+  x <= 681.98
+    ? [x, -253.54 - 0.00805 * (x - 607.41)]
+    : [x, -254.14 + 0.02236 * (x - 681.98)];
+const icon = [[618.6, 679.8, 682.2, 752.05].map(iconLine)];
 
 const stains = [0xe8ddd0, 0xd2cdc6, 0xf5e2c8, 0xb9a48f, 0xdcd3c6, 0xa89784];
 const board = { height: 1.83, clear: 0.05, post: 0.089, pitch: 2.44 };
@@ -291,16 +298,24 @@ export function lotFences(b) {
   const postWood = t.wood;
   const ground = ([x, z]) => eastGrade(x, z) ?? 0;
 
-  const woodBays = bays(lester, board.pitch).map(([a, c], i) => {
-    const mid = (a[1] + c[1]) / 2,
-      lot = lesterLots.filter((z) => z < mid).length;
-    return { id: "lester-" + i, a, c, lot };
-  });
+  const woodBays = [
+    ...bays(lester, board.pitch).map(([a, c], i) => {
+      const mid = (a[1] + c[1]) / 2,
+        lot = lesterLots.filter((z) => z < mid).length;
+      return { id: "lester-" + i, a, c, lot };
+    }),
+    ...bays(societyRear, board.pitch).map(([a, c], i) => ({
+      id: "society-" + i,
+      a,
+      c,
+      lot: lesterLots.length + 1,
+    })),
+  ];
   const tint = new T.Color();
   const lotStain = lesterLots.map(
     (_, i) => stains[(i * 5 + 2) % stains.length],
   );
-  lotStain.push(stains[0]);
+  lotStain.push(stains[0], stains[3]);
   wood.customProgramCacheKey = () => "fence-band";
   wood.onBeforeCompile = (shader) => {
     shader.vertexShader =
@@ -331,14 +346,11 @@ export function lotFences(b) {
   install(b, mesh, woodBays, "board", { r: 0.05, high: true, top: 1.88 });
   const posts = new Map();
   for (const { a, c } of woodBays)
-    for (const p of [a, c]) posts.set(p.join(), p);
-  for (const p of posts.values()) {
+    for (const p of [a, c]) posts.set(p.join(), [p, a, c]);
+  for (const [p, a, c] of posts.values()) {
     const y = ground(p),
       h = board.height + board.clear + 0.12;
-    const angle = -Math.atan2(
-      lester[1][1] - lester[0][1],
-      lester[1][0] - lester[0][0],
-    );
+    const angle = -Math.atan2(c[1] - a[1], c[0] - a[0]);
     const [x, z] = p;
     const ox = Math.sin(angle) * 0.015,
       oz = Math.cos(angle) * 0.015;
@@ -381,7 +393,7 @@ export function lotFences(b) {
   });
   const h = steel.height + 0.06;
   for (const run of icon)
-    for (const p of [...bays(run, steel.pitch).map(([a]) => a), run[1]]) {
+    for (const p of [...bays(run, steel.pitch).map(([a]) => a), run.at(-1)]) {
       const y = ground(p);
       b.box(
         p[0],
