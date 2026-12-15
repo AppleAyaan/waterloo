@@ -5,6 +5,7 @@ import { frontageMesh } from "./king-student-mesh.js";
 import { marketFrame } from "./westside-market-parking.js";
 import { shopRow } from "./westside-market-shops.js";
 import { marketLot } from "./westside-market-lot.js";
+import { furniture } from "./westside-market-furniture.js";
 import { grocer } from "./westside-market-grocer.js";
 
 const images = {
@@ -96,6 +97,7 @@ export function westsideMarket(key, data, group, edges, details, road, path) {
   const g = parts(frontageMesh(group, edges, { images, material }), edges);
   grocer(g);
   shopRow(g);
+  furniture(g);
   marketLot(g, point, road, path);
   const obj = g.finish("Westside Marketplace");
   obj.position.set(x, 0, z);
