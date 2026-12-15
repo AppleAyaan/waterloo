@@ -170,6 +170,7 @@ export const places = [
   ["HH", "Hagey Hall", 13.56, 429.529, 0, "HH · Humanities Theatre"],
   ["CIF", "Columbia Icefield", ...cifEntrance, "CIF · Main concourse"],
   ["WPL", "Waterloo Public Library", 1179.31355, 1193.45642, 1.694156, "Main Library · 35 Albert Street"],
+  ["BMO", "BMO Nesbitt Burns", 1169.4841, 1284.95972, 3.212593],
   ["WPS", "Waterloo Public Square", 1211.753, 1485.805, 1.094],
   ["WTS", "Waterloo Town Square", 1186.197, 1483.327, 1.302796, "Waterloo Town Square · 75 King Street South"],
   ["OPT", "School of Optometry & Vision Science", ...optEntrance, "WEI · Reception"],
@@ -355,6 +356,7 @@ byId.KPK.walkIn = king.point(20.42, -21.14);
 byId.KPK.walkHeight = 0.16;
 byId.WPL.walkIn = [1174.65026, 1194.03462];
 byId.WPL.walkHeight = 4.544;
+byId.BMO.aliases = "Marsland Centre Bank of Montreal 20 Erb Street West";
 byId.WTS.walkIn = [1183.274, 1482.527];
 byId.WTS.walkHeight = 1.456;
 byId.CIF.walkIn = [-89.45, -599.055];
@@ -658,6 +660,7 @@ export function arrival(place, exit = false) {
       KPK: [5.3, -0.17],
       WP: [14.1, -0.088],
       WPL: [9.22, -0.095],
+      BMO: [5.83, -0.076],
       WPS: [0, -0.097],
       WTS: [7.7, -0.09],
       SL: [14.3, -0.134],

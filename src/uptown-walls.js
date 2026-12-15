@@ -1,7 +1,10 @@
+import { marslandWalls } from "./marsland-walls.js";
+
 // Project coordinates, metres. Each layer holds the low and high foot
 // levels, radius, camera flag, then chains of x/z points.
 // prettier-ignore
 export const townSquareWalls = [
+  ...marslandWalls,
   // TownSquare
 [-0.35,7.07,0.043,1, [
     [1184.6528,1488.9511,1185.334,1486.4705],
