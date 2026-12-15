@@ -1,3 +1,4 @@
+import { factoryPlanting } from "./factory-square.js";
 import { updateVisibleBranches } from "./render-budget.js";
 import { reserveCitySpace } from "./city-population.js";
 import { cyclePrints, groundIndices, layStreets, streetTile, streetWidths } from "./city-streets.js";
@@ -359,6 +360,7 @@ function trees(data, origin, seed, limit, widths, streets) {
       if (inside) plant(x, z, 0.9 + random() * 0.6, true);
     }
   }
+  if (limit && origin[0] === 400 && origin[1] === -1200) factoryPlanting(spots, limit);
   // Street trees are maples and birches. Woods and parks add spruce.
   const groups = new Map();
   const up = new T.Vector3(0, 1, 0),

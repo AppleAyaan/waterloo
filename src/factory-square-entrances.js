@@ -3,7 +3,7 @@ const silver = 0xb8c1c5,
 const top = 10.82,
   crown = 9.14;
 
-function phillip({ face, wall, stop }) {
+function phillip({ face, wall, stop, cut, at }) {
   const front = (u, v) => face([u, v], [u + 1, v]);
   const beam = front(156.23, 124.14);
   beam.panel(0, 20.01, crown, top, "tenants");
@@ -24,7 +24,7 @@ function phillip({ face, wall, stop }) {
   back.panel(17.64, 18.39, -0.21, crown, "trim");
   back.panel(13.61, 17.64, -0.21, 3.12, "glass");
   back.panel(14.03, 17.64, 3.12, 3.78, "spandrel");
-  back.panel(8.83, 11.2, 3.86, 4.99, "number", 0.034);
+  cut.wall(at(166.65, 123.5), at(168.9, 123.5), 3.582, 4.862, "number");
   back.stop(13.61, 18.39);
   const entry = front(157.85, 122.91);
   entry.panel(0, 5.4, -0.21, 3.12, "glass");
@@ -54,7 +54,7 @@ function phillip({ face, wall, stop }) {
   lane.stop(0, 20.01, 0, 0.055, -0.21, top);
 }
 
-function transit({ face, wall, stop, mesh, at, course, brace }) {
+function transit({ face, wall, stop, mesh, at, cut, brace }) {
   const a = [14.66, -9.88],
     b = [5.14, -3.36],
     c = [5.14, -9.88],
@@ -84,7 +84,7 @@ function transit({ face, wall, stop, mesh, at, course, brace }) {
   ])
     s.panel(l, r, -0.21, 3.24, skin === "glass" ? (r - l < 2 ? "pane" : "sideGlass") : skin);
   s.panel(0, s.length, 2.89, 3.24, "spandrel", 0.026, 0xe7f0f1);
-  s.panel(4.66, 6.77, 2.81, 3.86, "number", 0.048);
+  cut.wall(s.point(4.66, 0.048), s.point(6.77, 0.048), 2.81, 3.86, "number");
   s.stop(0, s.length, 0, 0.055, -0.21, top);
   const slope = face([26.09, -1.96], a);
   slope.panel(0, slope.length, -0.21, 2.72, "trim");

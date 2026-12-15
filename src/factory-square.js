@@ -1,4 +1,6 @@
-import { MeshStandardMaterial } from "three";
+import { factoryRoof } from "./factory-square-roof.js";
+import { factoryGrounds, factoryTrees } from "./factory-square-grounds.js";
+import { DoubleSide, MeshStandardMaterial } from "three";
 import { texture } from "./build.js";
 import { wayID } from "./city-plan.js";
 import { frontageMesh } from "./king-student-mesh.js";
@@ -6,6 +8,8 @@ import { axes } from "./plan.js";
 import { factoryEntrances } from "./factory-square-entrances.js";
 
 const images = {
+  sedge: [11, 15, 3, 2],
+  green: [29, 29, 3, 2],
   white: [31, 31, 1, 1],
   tenants: [0, 0, 28, 3],
   trim: [28, 0, 4, 9],
@@ -194,7 +198,7 @@ function shell(kit) {
   wall([26.09, 8.44], [26.09, 0.32], eave, top, "spandrel");
 }
 
-function court({ course, wall, stop, face, floor }) {
+function court({ course, wall, stop, face }) {
   const walls = [
     [[61.12, 42.65], [93.56, 42.65], crown, "mural"],
     [[93.56, 42.65], [93.56, 60.05], crown, "ribs"],
@@ -212,20 +216,16 @@ function court({ course, wall, stop, face, floor }) {
     if (f.length > 30)
       for (const x of [1.5, f.length - 3.76]) f.panel(x, x + 2.25, 0.039, 2.85, "entry", 0.036);
   }
-  floor(
-    [
-      [61.12, 42.65],
-      [61.12, 78.91],
-      [93.56, 78.91],
-      [93.56, 42.65],
-    ],
-    0.034,
-    "pave",
-    0xf3eee6,
-  );
+  const pad = face([61.12, 42.65], [93.56, 42.65]);
+  for (let i = 0; i < 7; i++)
+    for (let j = 0; j < 8; j++) {
+      const x = pad.length / 7,
+        z = (78.91 - 42.65) / 8;
+      pad.deck(i * x, (i + 1) * x, j * z, (j + 1) * z, 0.034, "pave", 0xf7faff);
+    }
 }
 
-function elevations({ face, course, wall, stop }) {
+function elevations({ face, course, stop }) {
   function bays(a, b, count, styles, doors = [], topY = eave) {
     const f = face(a, b),
       pitch = f.length / count;
@@ -322,21 +322,39 @@ function brace(mesh, [a, b, y], [x, z, h], width, color) {
   }
 }
 
-let material;
+export function factoryPlanting(spots, limit) {
+  factoryTrees(spots, limit, at);
+}
+let material, foliage;
 export function factorySquare(key, data, group, edges, details, road) {
   if (key !== "1_-3") return data;
   if (!material) {
     const map = texture("art/FactorySquare");
     map.flipY = false;
     material = new MeshStandardMaterial({ map, roughness: 0.72, vertexColors: true });
+    foliage = new MeshStandardMaterial({
+      map,
+      roughness: 0.82,
+      vertexColors: true,
+      side: DoubleSide,
+      alphaTest: 0.47,
+    });
   }
+  const cut = frontageMesh(group, edges, { images, material: foliage });
   const mesh = frontageMesh(group, edges, { images, material });
   const kit = plans(mesh);
   shell(kit);
+  factoryRoof(kit, low, mid, high);
   elevations(kit);
   court(kit);
-  factoryEntrances({ ...kit, brace: (...p) => brace(mesh, ...p) });
+  factoryEntrances({ ...kit, cut, brace: (...p) => brace(mesh, ...p) });
+  factoryGrounds(kit, cut);
   mesh.finish("Factory Square 451");
+  const garden = cut.finish("Factory Square planting and address");
+  const [x, z] = at(89, 60);
+  details.push((p, phone) => {
+    garden.visible = (p.x - x) ** 2 + (p.z - z) ** 2 < (phone ? 181 : 253) ** 2;
+  });
   const b = data.b.filter((row) => {
     const id = wayID(row);
     return id !== 1032396131 && id !== 2150696887;
