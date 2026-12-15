@@ -32,6 +32,7 @@ import { savedProfile, saveProfile } from "./appearance.js";
 import { accountSaver, loadAccount, signInUrl } from "./account.js";
 import { moveLength } from "./pose.js";
 import { startScreen } from "./start.js";
+import { homeScreen } from "./home.js";
 import { chatBox } from "./chat.js";
 import { hitches } from "./telemetry.js";
 import { programGate } from "./program-gate.js";
@@ -1650,8 +1651,8 @@ function refreshVisibility() {
       o.visible = inDetailRange(o.userData, focus);
     }
 }
-// While the player picks a name, draw the campus around the spawn point
-// off screen in eight directions. The studio clears the canvas afterwards.
+// Before the player spawns, draw the campus around the spawn point
+// off screen in eight directions. The next draw covers the canvas.
 // The first steps then reuse these shader pipelines and sign textures.
 let warmTurn = 0,
   warmHeld = 0;
@@ -2134,39 +2135,61 @@ async function init() {
   world.city.root.updateMatrixWorld = updateVisibleBranches;
   world.track(0, p, tone);
   signs.begin(camera.position);
-  if (gate) gate.paused = true;
   renderFrame(scene);
   uploads?.finish();
   signs.finish(renderer.initTexture);
-  $("loading").style.opacity = 0;
-  setTimeout(() => $("loading").remove(), 400);
+  const eye = camera.position.clone(),
+    aim = camera.quaternion.clone();
+  let waited = 0,
+    shown = false;
+  const reveal = () => {
+    if (shown) return;
+    shown = true;
+    $("loading").style.opacity = 0;
+    setTimeout(() => $("loading").remove(), 400);
+    compileAll().then(primeShadows);
+  };
+  const orbit = homeScreen(new T.Vector3(p.x, p.y + 8, p.z), () => {
+    reveal();
+    if (gate) gate.paused = true;
+    setTimeout(() => gate && (gate.paused = false), 1200);
+    choosing = startScreen(
+      profile,
+      { renderer, cast, avatar, pose },
+      (name, look) => {
+        choose(name, look);
+        remember(true);
+        choosing = () => {};
+        Promise.race([
+          Promise.resolve(precompile?.(pose.root)).catch(() => {}),
+          new Promise((done) => setTimeout(done, 2500)),
+        ]).then(() => {
+          choosing = null;
+          network.join(name);
+          talk.hint();
+          help("walk");
+        });
+      },
+      { signIn: signedIn ? null : signInUrl },
+    );
+  });
+  choosing = (dt) => {
+    orbit(dt, camera);
+    creekTime.value = performance.now() * 0.001;
+    traffic(dt, p, network.clock(), network.peers);
+    walkers(dt, p);
+    world.sight(mobileGraphics, focus);
+    uploads?.begin(p, precompile);
+    renderFrame(scene);
+    uploads?.finish();
+    waited += dt;
+    if (waited > 6 || (waited > 0.3 && !gate?.held)) reveal();
+    camera.position.copy(eye);
+    camera.quaternion.copy(aim);
+    camera.updateMatrixWorld();
+  };
   last = performance.now();
   requestAnimationFrame(frame);
-  // The avatar studio compiles its own shaders on its first frames. Let
-  // those go first, then start on the campus behind the start screen.
-  setTimeout(() => {
-    if (gate) gate.paused = false;
-    compileAll().then(primeShadows);
-  }, gate ? 1200 : 300);
-  choosing = startScreen(
-    profile,
-    { renderer, cast, avatar, pose },
-    (name, look) => {
-      choose(name, look);
-      remember(true);
-      choosing = () => {};
-      Promise.race([
-        Promise.resolve(precompile?.(pose.root)).catch(() => {}),
-        new Promise((done) => setTimeout(done, 2500)),
-      ]).then(() => {
-        choosing = null;
-        network.join(name);
-        talk.hint();
-        help("walk");
-      });
-    },
-    { signIn: signedIn ? null : signInUrl },
-  );
   if (import.meta.env.DEV)
     window.debugGame = {
       Raycaster: T.Raycaster,
