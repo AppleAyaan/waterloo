@@ -34,6 +34,7 @@ import { moveLength } from "./pose.js";
 import { startScreen } from "./start.js";
 import { chatBox } from "./chat.js";
 import { hitches } from "./telemetry.js";
+import { programGate } from "./program-gate.js";
 import { censor } from "./moderation.js";
 import {
   inDetailRange,
@@ -159,6 +160,7 @@ let network,
   renderer,
   uploads,
   precompile,
+  gate,
   renderFrame,
   wash,
   scene,
@@ -1648,6 +1650,35 @@ function refreshVisibility() {
       o.visible = inDetailRange(o.userData, focus);
     }
 }
+// While the player picks a name, draw the campus around the spawn point
+// off screen in eight directions. The studio clears the canvas afterwards.
+// The first steps then reuse these shader pipelines and sign textures.
+let warmTurn = 0,
+  warmHeld = 0;
+const warmAxis = new T.Vector3(0, 1, 0),
+  warmView = new T.Quaternion();
+function warmSpawn() {
+  if (warmTurn >= 600 || !gate) return;
+  warmTurn++;
+  if (warmTurn % 2) return;
+  const turn = (warmTurn / 2) % 8;
+  if (turn === 0) {
+    if (warmTurn > 16 && !warmHeld) warmTurn = 600;
+    warmHeld = 0;
+    if (warmTurn >= 600) return;
+  }
+  warmView.copy(camera.quaternion);
+  camera.rotateOnWorldAxis(warmAxis, (turn * PI) / 4);
+  camera.updateMatrixWorld();
+  uploads?.begin(p, precompile);
+  signs.begin(camera.position);
+  renderFrame(scene);
+  warmHeld += gate.held;
+  uploads?.finish();
+  signs.finish(renderer.initTexture);
+  camera.quaternion.copy(warmView);
+  camera.updateMatrixWorld();
+}
 function frame(now) {
   requestAnimationFrame(frame);
   if (now - last < 11) return;
@@ -1655,7 +1686,10 @@ function frame(now) {
   last = now;
   if (panel.open || document.hidden || choosing) hitch?.pause();
   if (panel.open || document.hidden) return;
-  if (choosing) return choosing(dt);
+  if (choosing) {
+    warmSpawn();
+    return choosing(dt);
+  }
   const gap = hitch.begin(now);
   // A full-resolution selection can finish loading after Play.
   avatar.detail(0, p.appearance);
@@ -1805,6 +1839,9 @@ async function init() {
     reversedDepthBuffer: !mobileGraphics,
     powerPreference: "high-performance",
   });
+  // Each check waits for the GPU process to finish every pipeline it has
+  // queued, which turns a background shader build into a frozen frame.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   scene = new T.Scene();
   installAtmosphere();
   installGrade();
@@ -1864,6 +1901,7 @@ async function init() {
     .setMeshoptDecoder(MeshoptDecoder);
   prepare();
   renderFrame = film(renderer, camera, mobileGraphics);
+  gate = programGate(renderer, scene, [sun, farSun].filter(Boolean));
   hitch = hitches(renderer, () => ({
     build: import.meta.url.split("/").pop(),
     zone: interior?.id || "world",
@@ -2096,6 +2134,7 @@ async function init() {
   world.city.root.updateMatrixWorld = updateVisibleBranches;
   world.track(0, p, tone);
   signs.begin(camera.position);
+  if (gate) gate.paused = true;
   renderFrame(scene);
   uploads?.finish();
   signs.finish(renderer.initTexture);
@@ -2103,7 +2142,12 @@ async function init() {
   setTimeout(() => $("loading").remove(), 400);
   last = performance.now();
   requestAnimationFrame(frame);
-  setTimeout(() => compileAll().then(primeShadows), 300);
+  // The avatar studio compiles its own shaders on its first frames. Let
+  // those go first, then start on the campus behind the start screen.
+  setTimeout(() => {
+    if (gate) gate.paused = false;
+    compileAll().then(primeShadows);
+  }, gate ? 1200 : 300);
   choosing = startScreen(
     profile,
     { renderer, cast, avatar, pose },

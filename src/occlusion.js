@@ -36,6 +36,7 @@ export function trackOcclusion(renderer, camera, buildings) {
     probe.visible = false;
     probe.raycast = () => {};
     probe.userData.drawOnly = true;
+    probe.userData.query = true;
     probe.renderOrder = 9999;
     root.add(probe);
     let pending = false,
