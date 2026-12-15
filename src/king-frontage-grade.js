@@ -1,3 +1,4 @@
+import { tobyJenkinsLot } from "./toby-jenkins-city.js";
 import { openTextParkingLevel } from "./open-text-parking-grade.js";
 import { hagey300Lot } from "./hagey-300-city.js";
 import { rtCommunityLot } from "./rt-community-city.js";
@@ -30,7 +31,7 @@ export function kingFrontageLevel(x, z, height) {
 
 export function kingFrontageLot(x, z) {
   if (kciLot(x, z) || wesGrahamLot(x, z) || coraLot(x, z)) return true;
-  if (rtCommunityLot(x, z) || hagey300Lot(x, z)) return true;
+  if (rtCommunityLot(x, z) || hagey300Lot(x, z) || tobyJenkinsLot(x, z)) return true;
   if (harperLot(x, z) || columbiaHallLot(x, z)) return true;
   if (laurelHeightsLot(x, z) || laurelShoppingLot(x, z)) return true;
   if (midtownHospitalLot(x, z)) return true;

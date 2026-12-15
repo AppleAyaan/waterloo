@@ -59,6 +59,7 @@ export const streetStops = [
   ["OTG","OpenText parking garage",-273.01613,-970.67836,-273.16403,-950.95892,"Open Text 275 Frank Tompa Drive north entrance ramp parking deck Research and Technology Park"],
   ["ACC","Accelerator Centre",-51.41036,-848.1492,-51.458,-841.92,"295 Hagey Boulevard David Johnston Research and Technology Park"],
   ["INNO","innoTECH Building",84.86,-844.17,84.83,-840.72,"Stantec 300 Hagey Boulevard Cora Research and Technology Park"],
+  ["TJB","Toby Jenkins Applied Health Research Building",59.27,-937.07,57.48,-946.91,"340 Hagey Boulevard CCCARE University of Waterloo Research and Technology Park"],
   ["CORA","The Cora Building",-52.7,-1006.54,-52.7,-1013,"375 Hagey Boulevard Agfa Research and Technology Park solar carports"],
   ["RTV","R+T Park volleyball court",-117.4,-1066.1,-132.6,-1065.1,"375 Hagey Boulevard Cora sand beach volleyball patio Research and Technology Park"],
   ["WG","445 Wes Graham Way",-26.6645,-1147.3888,-34.1128,-1152.2808,"SAP David Johnston Research and Technology Park Hagey Boulevard"],

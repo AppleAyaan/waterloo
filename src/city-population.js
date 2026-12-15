@@ -1,3 +1,4 @@
+import { tobyJenkinsParking } from "./toby-jenkins-city.js";
 import { openTextVisitorParking } from "./open-text-parking-grade.js";
 import { hagey300Parking } from "./hagey-300-city.js";
 import { coraParking } from "./cora-city.js";
@@ -64,6 +65,7 @@ export function cityParking(colors) {
     ...coraParking(colors),
     ...hagey300Parking(colors),
     ...openTextVisitorParking(colors),
+    ...tobyJenkinsParking(colors),
   ];
 }
 
