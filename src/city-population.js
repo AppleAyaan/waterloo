@@ -1,3 +1,5 @@
+import { marslandCampusParking } from "./marsland-campus-city.js";
+import { tibbitsParking } from "./tibbits-city.js";
 import { tobyJenkinsParking } from "./toby-jenkins-city.js";
 import { openTextVisitorParking } from "./open-text-parking-grade.js";
 import { hagey300Parking } from "./hagey-300-city.js";
@@ -66,6 +68,8 @@ export function cityParking(colors) {
     ...hagey300Parking(colors),
     ...openTextVisitorParking(colors),
     ...tobyJenkinsParking(colors),
+    ...tibbitsParking(colors),
+    ...marslandCampusParking(colors),
   ];
 }
 

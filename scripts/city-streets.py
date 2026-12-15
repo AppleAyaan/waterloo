@@ -50,7 +50,12 @@ import laurel_fischer
 import laurelwood
 import laurelwood_east
 from king_street import decode as decode_surface
+import marsland_drive
+import tibbits_avenue
+import tibbits_court
 import university_avenue as university
+import university_regina
+import university_weber
 
 CACHE = Path(".refs/street-data")
 OUT = Path("public/city/streets")
@@ -823,6 +828,11 @@ def main():
     conestoga_drives(result["6_-6"])
     grt_pads.add_pads(result, encode, grt_columbia_pads.pads)
     grt_university_pads.apply(result, encode)
+    university_regina.apply(result, encode)
+    university_weber.apply(result, encode)
+    tibbits_avenue.apply(result, encode)
+    marsland_drive.apply(result, encode)
+    tibbits_court.apply(result)
     grt_market_pads.apply(result, encode)
     grt_northfield_pads.apply(result, encode)
     grt_daniel.apply(result, encode)
