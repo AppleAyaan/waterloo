@@ -1,3 +1,4 @@
+import { columbiaHallLot } from "./columbia-hall-city.js";
 import { harperSkateLevel } from "./harper-skate-grade.js";
 import { harperLot } from "./harper-site.js";
 import { evolv1Level } from "./evolv1-walks.js";
@@ -23,7 +24,7 @@ export function kingFrontageLevel(x, z, height) {
 
 export function kingFrontageLot(x, z) {
   if (kciLot(x, z)) return true;
-  if (harperLot(x, z)) return true;
+  if (harperLot(x, z) || columbiaHallLot(x, z)) return true;
   if (laurelHeightsLot(x, z) || laurelShoppingLot(x, z)) return true;
   if (midtownHospitalLot(x, z)) return true;
   if (z > 4100) return frederickLevel(x, z) !== undefined;

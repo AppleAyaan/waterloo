@@ -42,7 +42,7 @@ export const streetStops = [
   ["FRE","Frederick Station",3009.37,4178.68,3029.62,4180.29,"Kitchener King Street East Queen GRT ION 1088 1000"],
   ["GR6","Central Station",2403.779,3481.525,2396.974,3484.29,"Kitchener GRT 6 3226 King Street West Victoria Street North"],
   ["GR5","Daniel and Bloomingdale",6400.76,1419.03,6398,1433.1,"GRT 5 2434 Daniel Avenue Bloomingdale Road Bridgeport Kitchener"],
-  ["GR31","Columbia and Sundew",-4435.97,489.27,-4433.27,507.49,"GRT 31 4023 Columbia Street West Sundew Drive Laurelwood"],
+  ["GR31","Columbia and Sundew",-4428.4,498,-4430.01,499.49,"GRT 31 4023 Columbia Street West Sundew Drive Laurelwood"],
   ["GR12","Westmount and Ottawa",491.917,6667.108,499.378,6651.717,"GRT 12 3183 Westmount Road East Ottawa Street South Kitchener"],
   ["GR16","Block Line and Kingswood",2465.514,7850.027,2449.062,7845.370,"GRT 16 1028 Block Line Road Kingswood Drive Kitchener"],
   ["GR201","Ottawa and Fischer-Hallman",-218.923,6527.766,-201.944,6525.431,"GRT 201 4095 iXpress Ottawa Street South Fischer-Hallman Road Kitchener"],

@@ -12,6 +12,7 @@ from grt_laurel import columbia_east, columbia_west, express_north, express_sout
 from grt_market import market
 from grt_midtown import king_west, mount_hope
 from grt_northfield import northfield
+from grt_sundew import from_sundew, to_sundew
 from grt_west import west
 from grt_king import king, union_east
 from grt_university import university
@@ -117,15 +118,10 @@ class Network:
         terminal = conestoga(31)
         a, b = columbia(31, 0)
         c, d = columbia(31, 1)
-        section = self.lanes.section
-        eb, wb = erbsville.columbia_east, erbsville.columbia_west
-        east = join(section(310046, end=eb[0]), eb,
-                    section(310046, eb[-1], columbia_east[0]), columbia_east,
-                    a, waterloo(31, 0), b, section(310046, b[-1], terminal[0]))
-        west = join(section(310060, terminal[-1], c[0]), c, waterloo(31, 1), d,
-                    columbia_west, section(310060, columbia_west[-1], wb[0]), wb,
-                    section(310060, start=wb[-1]))
-        self.through(west, east, 4023)
+        east = join(from_sundew, columbia_east, a, waterloo(31, 0), b,
+                    self.lanes.section(310046, b[-1], terminal[0]))
+        west = join(self.lanes.section(310060, terminal[-1], c[0]), c, waterloo(31, 1), d,
+                    columbia_west, to_sundew)
         self.block(join(terminal, west, east), [
             (4005, 31, "Columbia / Sundew"),
             (4023, 31, "Conestoga Station"),

@@ -230,13 +230,12 @@ def sidewalks(p: Survey) -> None:
     ]
     main = [band(WEST, 1, 2).difference(geo.box(-2755.95, -501, -2744.63, -495)),
             band(EAST, 1, 2).difference(geo.box(-2307.1, -490, -2284.83, -483))]
-    p.walk = geo.union_all([*main, *corner_walks(), *platforms, *cavendish, *gatestone,
-                            band(WEST[:3], 5, 6)])
+    p.walk = geo.union_all([*main, *corner_walks(), *platforms, *cavendish, *gatestone])
     north_tracks = [
         band(WEST, 3, 4), band(EAST, 3, 4),
         geo.Polygon([(-2514, -490.53), (-2509.35, -491.56), (-2508.87, -489.3), (-2514, -488.48)]),
     ]
-    p.tracks = geo.union_all([*north_tracks, band(WEST[2:], 5, 6), band(EAST, 5, 6),
+    p.tracks = geo.union_all([*north_tracks, band(WEST, 5, 6), band(EAST, 5, 6),
                              band(WEST[:3], 7, 8)]).difference(geo.union_all(platforms))
     p.trails = geo.union_all([band(WEST[2:], 7, 8), band(EAST, 7, 8)])
     p.margins = strip((seam(14.63), (-2993, -473.35), (-2977, -474.12)), .11)
@@ -381,7 +380,7 @@ def paint(p: Survey) -> None:
         p.dash(a, b, run=.88, pitch=2.07)
     for x, z in [(-2983, -476.59), (-2838.68, -474.29), (-2645.22, -472.05), (-2352.99, -464.19),
                  (-2150.39, -461.55)]:
-        p.stamp(x, z, 1, .011, x > -2977)
+        p.stamp(x, z, 1, .011, True)
     for x, z in [(-2829.08, -495.1), (-2685.45, -493.12), (-2402.81, -489.62),
                  (-2354.19, -485.72), (-2164.52, -481.43)]:
         p.stamp(x, z, -1, -.022, True)

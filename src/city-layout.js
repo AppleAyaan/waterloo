@@ -1,3 +1,4 @@
+import { columbiaHallTile } from "./columbia-hall-city.js";
 import { harperTile } from "./harper-site.js";
 import { northVillageTile } from "./clvn-city.js";
 import { northfieldTile } from "./northfield-city.js";
@@ -147,6 +148,7 @@ export function cityLayout(key, raw) {
   data = midtownHospitalTile(key, data);
   data = kciTile(key, data);
   data = harperTile(key, data);
+  data = columbiaHallTile(key, data);
   data = kingUniversityTile(key, data);
   data = northfieldTile(key, data);
   data = boardwalkMedicalTile(key, data);

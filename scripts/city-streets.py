@@ -19,6 +19,9 @@ import shapely as geo
 from shapely.ops import substring
 import boardwalk_north
 import bridgeport_streets
+import columbia_chancery
+import columbia_salzburg
+import columbia_sundew
 import erb_circle
 import erb_court
 import erbsville
@@ -829,6 +832,9 @@ def main():
     laurelwood_east.apply(result, encode)
     fischer_north.apply(north, district, result, encode)
     fischer_columbia.apply(north, district, result, encode)
+    columbia_chancery.apply(north, district, result, encode)
+    columbia_salzburg.apply(west, district, result, encode)
+    columbia_sundew.apply(west, district, result, encode)
     OUT.mkdir(parents=True, exist_ok=True)
     for key, value in result.items():
         (OUT / (key + ".json")).write_text(json.dumps(value, separators=(",", ":")) + "\n")
