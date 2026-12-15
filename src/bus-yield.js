@@ -99,8 +99,10 @@ function conflict(a, b) {
   if (da === Infinity) return;
   // The vehicle already occupying the shared strip clears it first.
   // Otherwise yield to the earlier arrival, even on simultaneous approaches.
-  // Retain the part of the leading bus's speed that opens a gap as it turns.
-  const alignment = Math.max(0, a.dx * b.dx + a.dz * b.dz);
+  // A crossing bus can swing its rear into the gap while moving away.
+  const forward = a.dx * b.dx + a.dz * b.dz;
+  const across = Math.abs(a.dx * b.dz - a.dz * b.dx);
+  const alignment = Math.max(0, forward - across);
   const arrival = (bus, d) =>
     d === 0 ? 0 : bus.cap === 0 ? Infinity : d / Math.max(3, bus.v);
   if (da === 0 && db === 0) {

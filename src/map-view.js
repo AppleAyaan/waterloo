@@ -33,6 +33,8 @@ export const streetStops = [
   ["LHS","Laurel Heights Secondary School",-3629.5,-1786.33,-3638.01,-1815.49,"Laurelwood Drive Sir John A. Macdonald SJAM GRT 13"],
   ["WSM","Westside Marketplace",-3445.69196,1266.527052,-3448.991859,1266.552792,"Goodness Me! Erb Street West Erbsville Road"],
   ["BSP","Splash Circle at The Boardwalk",-3034.05,2827.9,-3027.564,2822.237,"Water play splash pad GRT playground"],
+  ["BMC","Boardwalk Medical Centre",-3045.19,2317.24,-3045.11,2311.24,"430 The Boardwalk clinic"],
+  ["BM2","Boardwalk Medical Centre 2",-3141.33,2316.19,-3142.47,2310.3,"435 The Boardwalk clinic"],
   ["SJM","St. Jacobs Farmers’ Market",1157.92,-4383.12,1181.54,-4366.5,"Farmers Market Road Weber Street Peddler’s Village Market Tent Market Building"],
   ["SJB","Farmers Market Road",1073.39,-4293.24,1122.56,-4276.55,"GRT 19A 21 3833 St. Jacobs Market bus stop"],
   ["FRE","Frederick Station",3009.37,4178.68,3029.62,4180.29,"Kitchener King Street East Queen GRT ION 1088 1000"],
