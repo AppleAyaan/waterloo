@@ -1,85 +1,95 @@
 import { validLook } from "./appearance.js";
+import {
+  cents,
+  firstCarry,
+  maxMoney,
+  priceOf,
+  startingMoney,
+  studyGap,
+  studyPay,
+  studyRest,
+  studySites,
+} from "./economy.js";
 import { buyHome, suiteOf } from "./housing.js";
 import { cleanName, roomKey } from "./session.js";
 
-export const startingMoney = 25;
-export const firstCarry = 200;
-export const maxMoney = 1e6;
+const validHome = (home) => !!suiteOf(home) && roomKey.test(home.room);
 
-const studySites = new Set([
-  "AHS",
-  "B2",
-  "CMH",
-  "CPH",
-  "DC",
-  "DWE",
-  "E6",
-  "FNCC",
-  "ICON",
-  "LAZ",
-  "LIB",
-  "MC",
-  "PI",
-  "PSE",
-  "SCH",
-  "SH",
-  "SLC",
-  "STC",
-  "TC",
-  "WDH",
-]);
-
+// A new account keeps what the guest had, up to a limit. After that the
+// browser can only change the name and the look.
 export function settle(saved, input, now) {
   const name = cleanName(input?.name) || saved?.name || "";
   const look = validLook(input?.look) ? input.look : (saved?.look ?? null);
-  const base = saved ? saved.money : startingMoney;
-  let money = Number(input?.money);
-  if (!Number.isFinite(money) || money < 0) money = base;
-  const cap = saved
-    ? base + 10 + (Math.max(0, now - saved.at) / 1000) * 0.5
-    : firstCarry;
-  money = Math.round(Math.min(money, cap, maxMoney) * 100) / 100;
-  return { name, look, money, at: now };
+  if (saved) return { ...saved, name, look, at: now };
+  const carried = Number(input?.money ?? startingMoney);
+  const money =
+    carried >= 0 ? cents(Math.min(carried, firstCarry)) / 100 : startingMoney;
+  const profile = { name, look, money, at: now };
+  if (validHome(input?.home)) {
+    const { tower, suite, room } = input.home;
+    profile.home = { tower, suite, room };
+  }
+  return profile;
 }
 
+function study(profile, { site }, now) {
+  if (!studySites.has(site)) return { error: "You cannot study here" };
+  const here = profile.studied?.[site] ?? -Infinity;
+  const last = Math.max(-Infinity, ...Object.values(profile.studied ?? {}));
+  if (now - here < studyRest || now - last < studyGap)
+    return { error: "Take a break and come back in a minute" };
+  return {
+    profile: {
+      ...profile,
+      studied: { ...profile.studied, [site]: now },
+      money: Math.min(maxMoney, cents(profile.money + studyPay) / 100),
+    },
+    item: site,
+  };
+}
+
+function order(profile, { store, item }) {
+  const cost = priceOf(store, item);
+  if (cost === undefined) return { error: "That item is not for sale" };
+  const left = cents(profile.money) - cents(cost);
+  if (left < 0) return { error: "Not enough money" };
+  return {
+    profile: { ...profile, money: left / 100 },
+    item: store + "/" + item,
+  };
+}
+
+function moveHome(profile, input) {
+  const result = buyHome(profile, input);
+  if (result.profile?.money > maxMoney)
+    return { error: "Spend some of your balance before moving" };
+  return { ...result, item: input.tower + "/" + input.suite };
+}
+
+const actions = new Map([
+  ["study", study],
+  ["order", order],
+  ["buyHome", moveHome],
+]);
+
+// The only way money moves. The server runs it for accounts and the browser
+// runs it for guests. An entry describes the change for the payment record.
 export function updateAccount(saved, input, now) {
-  if (!input?.action) {
-    const next = settle(
-      saved,
-      { ...input, money: saved?.money ?? input?.money },
-      now,
-    );
-    return { profile: { ...saved, ...next } };
-  }
-  const profile = saved ?? settle(null, {}, now);
-  if (input.action === "buyHome") {
-    const result = buyHome(profile, input);
-    if (result.profile?.money > maxMoney)
-      return { error: "Spend some of your balance before moving" };
-    return result;
-  }
-  if (input.action === "study" && studySites.has(input.site)) {
-    const last = profile.studied?.[input.site];
-    if (last !== undefined && now - last < 60000)
-      return { error: "Take a break and come back in a minute" };
-    return {
-      profile: {
-        ...profile,
-        studied: { ...profile.studied, [input.site]: now },
-        money: Math.min(maxMoney, Math.round(profile.money * 100 + 500) / 100),
-      },
-    };
-  }
-  if (
-    input.action === "spend" &&
-    Number.isSafeInteger(input.cents) &&
-    input.cents > 0
-  ) {
-    const left = Math.round(profile.money * 100) - input.cents;
-    if (left < 0) return { error: "Not enough money" };
-    return { profile: { ...profile, money: left / 100 } };
-  }
-  return { error: "Unknown transaction" };
+  if (!input?.action) return { profile: settle(saved, input, now) };
+  const act = actions.get(input.action);
+  if (!act) return { error: "Unknown transaction" };
+  const before = saved ?? settle(null, {}, now);
+  const { profile, item, error } = act(before, input, now);
+  if (error) return { error };
+  if (profile === before) return { profile };
+  return {
+    profile,
+    entry: {
+      kind: input.action,
+      item,
+      cents: cents(profile.money) - cents(before.money),
+    },
+  };
 }
 
 export async function loadAccount() {
@@ -95,8 +105,7 @@ function guestProfile() {
   try {
     const guest = JSON.parse(localStorage.getItem("guestHome"));
     if (
-      suiteOf(guest?.home) &&
-      roomKey.test(guest.home.room) &&
+      validHome(guest?.home) &&
       Number.isFinite(guest.money) &&
       guest.money >= 0 &&
       guest.money <= maxMoney
@@ -105,56 +114,84 @@ function guestProfile() {
   } catch {}
 }
 
-export function wallet(account, display) {
-  let profile = account.signedIn ? account.profile : guestProfile();
-  if (!profile) {
-    const money = account.signedIn
-      ? sessionStorage.getItem("guestMoney")
-      : null;
-    profile = settle(null, { money: money ?? startingMoney }, Date.now());
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+
+// Retries reuse the request id, so a lost reply never pays or charges twice.
+async function post(input) {
+  const body = JSON.stringify(input);
+  for (const wait of [600, 1800, 0]) {
+    try {
+      const r = await fetch("/account", {
+        method: "POST",
+        body,
+        keepalive: true,
+        headers: { "content-type": "application/json" },
+      });
+      if (r.status < 500) return { status: r.status, saved: await r.json() };
+    } catch {}
+    if (wait) await pause(wait);
   }
-  if (account.signedIn) sessionStorage.removeItem("guestMoney");
+}
+
+export function wallet(account, display, expired) {
+  const { signedIn } = account;
+  const guest = guestProfile();
+  let profile = signedIn ? account.profile : guest;
+  const opening = signedIn && !profile;
+  if (!profile)
+    profile = settle(
+      null,
+      {
+        money: signedIn
+          ? (sessionStorage.getItem("guestMoney") ?? guest?.money)
+          : startingMoney,
+        home: guest?.home,
+      },
+      Date.now(),
+    );
+  if (signedIn && !opening) sessionStorage.removeItem("guestMoney");
   display(profile.money);
-  let queue = Promise.resolve();
-  async function submit(input) {
-    if (!account.signedIn) {
-      const current = guestProfile() ?? profile;
-      const result = updateAccount(current, input, Date.now());
-      if (result.error) {
-        profile = current;
-        display(profile.money);
-        return result.error;
-      }
-      if (result.profile.home) {
-        try {
-          localStorage.setItem("guestHome", JSON.stringify(result.profile));
-        } catch {
-          return "Could not save your home on this device";
-        }
-      }
-      profile = result.profile;
-    } else {
+  let queue = Promise.resolve(),
+    unanswered;
+  function keepOnDevice(input) {
+    const current = guestProfile() ?? profile;
+    const { profile: next, error } = updateAccount(current, input, Date.now());
+    profile = current;
+    if (error) return error;
+    if (next.home)
       try {
-        const r = await fetch("/account", {
-          method: "POST",
-          body: JSON.stringify(input),
-          keepalive: true,
-          headers: { "content-type": "application/json" },
-        });
-        const saved = await r.json();
-        if (!r.ok) {
-          if (saved.profile) {
-            profile = saved.profile;
-            display(profile.money);
-          }
-          return saved.error || "Could not update your account";
-        }
-        profile = saved;
+        localStorage.setItem("guestHome", JSON.stringify(next));
       } catch {
-        return "Could not reach your account. Try again.";
+        return "Could not save your home on this device";
       }
+    profile = next;
+  }
+  async function keepOnAccount(input) {
+    const key = JSON.stringify(input);
+    const id =
+      unanswered?.key === key ? unanswered.id : crypto.randomUUID();
+    const reply = await post(input.action ? { ...input, id } : input);
+    unanswered = reply ? null : { key, id };
+    if (!reply) return "Could not reach your account. Try again.";
+    const { status, saved } = reply;
+    if (status === 401) {
+      expired();
+      return "You are signed out. Sign in to save your progress.";
     }
+    if (status !== 200) {
+      if (saved.profile) profile = saved.profile;
+      return saved.error || "Could not update your account";
+    }
+    profile = saved;
+    if (opening) {
+      sessionStorage.removeItem("guestMoney");
+      localStorage.removeItem("guestHome");
+    }
+  }
+  async function submit(input) {
+    const error = await (signedIn ? keepOnAccount : keepOnDevice)(input);
     display(profile.money);
+    return error;
   }
   function send(input) {
     queue = queue.then(() => submit(input));
@@ -167,9 +204,10 @@ export function wallet(account, display) {
     get home() {
       return profile.home;
     },
-    save: (name, look) => send({ name, look, money: profile.money }),
+    save: (name, look) =>
+      send({ name, look, money: profile.money, home: profile.home }),
     study: (site) => send({ action: "study", site }),
-    spend: (cost) => send({ action: "spend", cents: Math.round(cost * 100) }),
+    order: (store, item) => send({ action: "order", store, item }),
     buy: (tower, suite, previous) =>
       send({ action: "buyHome", tower, suite, previous }),
   };
