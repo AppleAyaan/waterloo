@@ -1,3 +1,4 @@
+import { galleryLevel, galleryName } from "./clay-glass-floor.js";
 import { floorSurvey } from "./uptown-survey.js";
 import { libraryLevel, libraryName } from "./uptown-library.js";
 import { axes, onPlan } from "./plan.js";
@@ -83,7 +84,7 @@ const terrace = floorSurvey(vertices, triangles);
 
 export function uptownLevel(x, z, height = 0) {
   if (z < 1353) {
-    const level = libraryLevel(x, z, height);
+    const level = galleryLevel(x, z) ?? libraryLevel(x, z, height);
     if (level !== undefined || z < 1337) return level;
   }
   const local = inside(x, z);
@@ -111,7 +112,7 @@ export function uptownLevel(x, z, height = 0) {
 
 export function uptownName(x, z) {
   if (z < 1353) {
-    const name = libraryName(x, z);
+    const name = galleryName(x, z) ?? libraryName(x, z);
     if (name || z < 1337) return name;
   }
   const local = inside(x, z);

@@ -31,6 +31,7 @@ import { revFrame } from "./village-floor.js";
 import { square, willis } from "./ion-uptown.js";
 import { entrance as cifEntrance } from "./cif-floor.js";
 import { optEntrance } from "./opt-floor.js";
+import { gallery, galleryDoors, galleryY } from "./clay-glass-floor.js";
 import { museumDoors } from "./brh-floor.js";
 import { farmhouse } from "./brh-site.js";
 import { ec4Frame, ec4Levels } from "./ec4-frame.js";
@@ -167,6 +168,7 @@ export const places = [
   ["AL", "Arts Lecture Hall", 51.937, 273.187, Math.PI, "AL · Main doors"],
   ["HH", "Hagey Hall", 13.56, 429.529, 0, "HH · Humanities Theatre"],
   ["CIF", "Columbia Icefield", ...cifEntrance, "CIF · Main concourse"],
+  ["CCGG", "Canadian Clay & Glass Gallery", galleryDoors[0].x, galleryDoors[0].z, gallery.angle, "Canadian Clay & Glass Gallery"],
   ["WPL", "Waterloo Public Library", 1179.31355, 1193.45642, 1.694156, "Main Library · 35 Albert Street"],
   ["WPS", "Waterloo Public Square", 1211.753, 1485.805, 1.094],
   ["WTS", "Waterloo Town Square", 1186.197, 1483.327, 1.302796, "Waterloo Town Square · 75 King Street South"],
@@ -340,6 +342,12 @@ byId.OSC.walkIn = king.point(17.712, -127.5535);
 byId.OSC.walkHeight = 0.16;
 byId.KPK.walkIn = king.point(20.42, -21.14);
 byId.KPK.walkHeight = 0.16;
+Object.assign(byId.CCGG, {
+  aliases: "Canadian Clay and Glass Gallery 25 Caroline Street North pottery ceramics museum",
+  walkIn: gallery.point(-7.28, 11.72),
+  walkHeight: galleryY,
+  exitOffset: 2.36,
+});
 byId.WPL.walkIn = [1174.65026, 1194.03462];
 byId.WPL.walkHeight = 4.544;
 byId.WTS.walkIn = [1183.274, 1482.527];
@@ -640,6 +648,7 @@ export function arrival(place, exit = false) {
       PHIL: [11.12, -0.065],
       KPK: [5.3, -0.17],
       WP: [14.1, -0.088],
+      CCGG: [3.74, -0.086],
       WPL: [9.22, -0.095],
       WPS: [0, -0.097],
       WTS: [7.7, -0.09],

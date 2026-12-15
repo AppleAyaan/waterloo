@@ -51,6 +51,7 @@ export const models = {
   ColumbiaOffices: [588, -509],
   ColumbiaStation: [635, -451],
   ErbLot: [1133, 1386],
+  CCGG: [980, 1240],
   WPL: [1148, 1206],
   Knox: [1061, 1294],
   Dupont: [1148, 1222],
