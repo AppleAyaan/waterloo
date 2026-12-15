@@ -1,4 +1,5 @@
 import { evolv1Level } from "./evolv1-walks.js";
+import { farmersMarketLevel } from "./farmers-market-seats.js";
 import { frederickLevel } from "./frederick-floor.js";
 import { centralLevel } from "./grt-central-floor.js";
 import { kciLevel, kciLot } from "./kci-grade.js";
@@ -9,6 +10,7 @@ import { kingWeberLevel, weberPavement } from "./king-weber-grade.js";
 import { midtownHospitalLot } from "./midtown-hospital-city.js";
 
 export function kingFrontageLevel(x, z, height) {
+  if (z < -4286) return farmersMarketLevel(x, z);
   if (z > 4100) return frederickLevel(x, z);
   if (z > -1096 && z < -1010 && x > 230 && x < 359) return evolv1Level(x, z);
   return centralLevel(x, z) ?? kciLevel(x, z) ?? kingStudentLevel(x, z, height) ??

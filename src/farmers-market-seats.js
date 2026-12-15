@@ -1,3 +1,7 @@
+import { onPlan } from "./plan.js";
+import paving from "./farmers-market-paving.json" with { type: "json" };
+
+export const marketHeight = 0.032;
 const angle = 0.613, c = Math.cos(angle), s = Math.sin(angle);
 
 export function marketPoint(u, v) {
@@ -6,6 +10,12 @@ export function marketPoint(u, v) {
 
 export function marketLocal(x, z) {
   return [(x - 1198.65) * c + (z + 4355.85) * s, (z + 4355.85) * c - (x - 1198.65) * s];
+}
+
+export function farmersMarketLevel(x, z) {
+  if (x < 1057 || x > 1264 || z < -4538 || z > -4286) return;
+  const [u, v] = marketLocal(x, z);
+  for (const ring of paving) if (onPlan(u, v, ring)) return marketHeight;
 }
 
 export const marketSails = [[-17.95, 47.1], [-7.43, -61.35], [-7.43, -51.4]];
@@ -45,6 +55,7 @@ export function farmersMarketSeat(x, z, y) {
 }
 
 export const farmersMarketWalks = [
+  [-19.12, 101.3, -25.61, 95.4], [-29.3, 64.21, -24.96, 50.3],
   [-24.9, 49.8, -24.9, 29.7], [-24.6, 26.1, -24.6, 6.5],
   [-25.3, -8.6, -25.3, -31.4], [-24.7, -35.2, -24.7, -55.5],
   [-25.5, -59.9, -25.5, -82.7], [-24.8, -86.8, -24.8, -105.6],

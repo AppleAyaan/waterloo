@@ -5,7 +5,7 @@ import { picnicCourts } from "./farmers-market-court.js";
 import { marketDay, marketSheds } from "./farmers-market-vendors.js";
 import paving from "./farmers-market-paving.json" with { type: "json" };
 import { wayID } from "./city-plan.js";
-import { marketLocal, marketPoint } from "./farmers-market-seats.js";
+import { marketHeight, marketLocal, marketPoint } from "./farmers-market-seats.js";
 
 // Service ways become part of the continuous paving on market days.
 const aisles = {
@@ -39,7 +39,7 @@ function apron(group) {
     const first = positions.length / 3;
     for (const [u, v] of ring) {
       const [x, z] = marketPoint(u, v);
-      positions.push(x, 0.032, z);
+      positions.push(x, marketHeight, z);
       uv.push(u / 16.4, v / 16.4);
     }
     const boundary = ring.map(([u, v]) => new Vector2(u, v));
