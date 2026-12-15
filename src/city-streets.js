@@ -22,20 +22,32 @@ export function streetWidths(rows, detail) {
   return rows.map((r) => (byLine.get(wayID(r)) || 0) / 100);
 }
 
-// Use local two-centimetre coordinates so neighbouring tiles meet at the
-// exact same float. Triangulate holes before clipping to the terrain grid.
+// Drop straight-through vertices on the exact survey grid first. Rounding
+// can turn a straight curb into a sliver or flip a narrow parking stripe.
 export function streetFaces(detail, [x, z], draw) {
   function ring(flat) {
     const points = [];
-    for (let i = 0; i < flat.length; i += 2)
-      points.push(new Vector2(flat[i], flat[i + 1]));
+    for (let i = 0; i < flat.length; i += 2) {
+      const u = flat[i],
+        v = flat[i + 1];
+      const a = i ? i - 2 : flat.length - 2;
+      const b = i + 2 === flat.length ? 0 : i + 2;
+      if (
+        (u - flat[a]) * (flat[b + 1] - v) ===
+        (v - flat[a + 1]) * (flat[b] - u)
+      )
+        continue;
+      points.push(
+        new Vector2(Math.fround(x + u / 50), Math.fround(z + v / 50)),
+      );
+    }
     return points;
   }
   for (const [layer, polys] of detail.surfaces.entries()) {
     for (const poly of polys) {
       const rings = Array.isArray(poly[0]) ? poly.map(ring) : [ring(poly)];
       const triangles = ShapeUtils.triangulateShape(rings[0], rings.slice(1));
-      const points = rings.flat().map((p) => [x + p.x / 50, z + p.y / 50]);
+      const points = rings.flat().map((p) => [p.x, p.y]);
       draw(layer, points, triangles);
     }
   }

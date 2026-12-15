@@ -91,6 +91,14 @@ export function villageSheet(Sheet) {
           cx += x - lakeWest;
           cz += z - lakeNorth;
         }
+        // The flat remainder outside the survey has no terrain diagonal.
+        if (
+          cx <= 0 ||
+          cz <= 0 ||
+          cx >= points.length * (lakeEast - lakeWest) ||
+          cz >= points.length * (lakeSouth - lakeNorth)
+        )
+          return surface(points);
         const scale = points.length * lakeStep;
         const across =
           lakeWest -
