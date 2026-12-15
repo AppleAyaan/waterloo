@@ -53,6 +53,7 @@ import { layers as athleticWalls } from "./athletic-walls.js";
 import { planWalls } from "./plan-walk.js";
 import { laz } from "./laurier.js";
 import { layers as lazWalls } from "./laurier-walls.js";
+import { layers as conestogaWalls } from "./conestoga-walls.js";
 import { lionsCurbCuts } from "./lions-aprons.js";
 import { westmountTrees } from "./westmount-trees.js";
 import { westmountFixtures } from "./westmount-fixtures.js";
@@ -730,6 +731,7 @@ export function outdoors(data) {
   dweGround(b, tx);
   waterlooPark(b, tx, data);
   kingStreet(b.walls, data);
+  planWalls(b.walls, conestogaWalls);
   planWalls(b.walls, lazWalls, laz.point);
   planWalls(b.walls, athleticWalls, athletic.point);
   planWalls(b.walls, musicWalls, music.point);

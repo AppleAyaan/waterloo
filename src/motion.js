@@ -1,5 +1,6 @@
 import { scooterGrid } from "./vehicle-grid.js";
 import { kingUniversityLevel } from "./king-university.js";
+import { conestogaLevel } from "./conestoga-station.js";
 import { laurierLevel } from "./laurier.js";
 import { columbiaInterior } from "./columbia-rooms.js";
 import { cifLevel } from "./cif-floor.js";
@@ -817,6 +818,10 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  if (x >= 2380 && x <= 2487 && z >= -2290 && z <= -2108) {
+    const station = conestogaLevel(x, z);
+    if (station !== undefined) return station;
+  }
   if (x <= -1000 && z <= -400) {
     const village = lakeLevel(x, z) ?? lakeGrade(x, z);
     if (village !== undefined) return village;

@@ -997,7 +997,7 @@ export async function loadModels(
           "Mall • entry lettering",
           "Mall • falling water",
         ].includes(name);
-        if (code === "ION-Willis" || code === "ION-Square" || name.startsWith("ION • "))
+        if (code === "ION-Willis" || code === "ION-Square" || code === "ION-Conestoga" || name.startsWith("ION • "))
           finishIon(o, name, textures);
         if (southRoad && (name.startsWith("Gateway • ") || name==="Shelter vision")) o.castShadow=false;
         if ((code === "ION" || code === "ION-Park") && name === "Heated glazing") o.castShadow = false;

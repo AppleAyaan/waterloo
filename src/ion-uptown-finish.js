@@ -2,7 +2,7 @@ import { DoubleSide, RepeatWrapping } from "three";
 import { animatedSigns } from "./ion-uptown-signals.js";
 import { canvas, kingStreetAtlas, texture } from "./build.js";
 
-let graphics, frit;
+let graphics, frit, terminal, railing;
 function canopy() {
   const map = canvas(128, 128, (g) => {
     g.fillStyle = "#777";
@@ -20,7 +20,33 @@ function canopy() {
 
 export function finishIon(mesh, name, textures) {
   const m = mesh.material;
-  if (name === "ION • ballast") {
+  if (name === "ION • Conestoga" || name === "ION • perforated screen") {
+    m.map = terminal ??= texture("art/conestoga-signs");
+    m.map.flipY = false;
+    m.color.set(0xffffff);
+    if (name === "ION • perforated screen") {
+      m.side = DoubleSide;
+      m.alphaTest = 0.36;
+    } else mesh.castShadow = false;
+  } else if (name === "ION • balusters") {
+    m.alphaMap = railing ??= canvas(128, 4, (g) => {
+      g.fillStyle = "#fff";
+      for (let j = 0; j < 128; j += 16) g.fillRect(j, 0, 3, 4);
+    });
+    m.alphaMap.wrapS = m.alphaMap.wrapT = RepeatWrapping;
+    m.side = DoubleSide;
+    m.alphaTest = 0.34;
+  } else if (name === "ION • retaining") {
+    mesh.material = textures.pebbled.clone();
+    mesh.material.color.setRGB(2.38, 2.08, 1.92);
+    mesh.material.normalScale.setScalar(0.68);
+  } else if (name === "ION • track slab") {
+    mesh.material = textures.path;
+  } else if (name === "ION • terminal asphalt") {
+    mesh.material = textures.road;
+  } else if (name === "ION • embankment") {
+    mesh.material = textures.grass;
+  } else if (name === "ION • ballast") {
     mesh.material = textures.ballast;
     mesh.castShadow = false;
   } else if (name === "ION • cycle stencil") {
