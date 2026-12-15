@@ -1,6 +1,7 @@
 import { PI, textures as t } from "./build.js";
 import { finish, graphite, nickel, quarter } from "./icon-interior.js";
 import { chair, television } from "./icon-furniture.js";
+import { print } from "./icon-amenity-finishes.js";
 
 function billiards(f) {
   f.block(0, 0, 1.58, 2.852);
@@ -192,6 +193,7 @@ export function games(b) {
   pingPong(b.frame(10.192, -5.11));
   foosball(b.frame(12.784, -3.473, -quarter));
   for (const z of [-5.865, -4.698]) vending(b.frame(15.126, z, -quarter));
+  print(b, b.frame(14.681, -4.186), "bands", 0, 1.101, 0.009, 0.814, 1.473);
   const tv = b.frame(6.055, -5.75, quarter);
   for (let i = 0; i < 13; i++) {
     const w = 4.01 + Math.sin(i * 2.23) * 0.596;

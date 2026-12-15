@@ -1,6 +1,7 @@
 import { CylinderGeometry, DoubleSide, MeshStandardMaterial, TorusGeometry } from "three";
 import { PI, textures as t, canvas } from "./build.js";
 import { finish, graphite, nickel, plaster, quarter } from "./icon-interior.js";
+import { print } from "./icon-amenity-finishes.js";
 
 const black = 0x191c23;
 const courtWidth = 11.7824;
@@ -196,8 +197,11 @@ function weights(f) {
 }
 
 export function gym(b) {
-  for (const x of [-16.211, -14.476, -12.741, -11.006, -9.271, -7.536])
-    treadmill(b.frame(x, -7.128));
+  for (const x of [-16.211, -14.476, -12.741, -11.006, -9.271, -7.536]) {
+    const f = b.frame(x, -7.128);
+    treadmill(f);
+    print(b, f, "console", 0, 1.449, -0.37, 0.419, 0.195, -0.254);
+  }
   for (const x of [-19, -16.682, -14.32]) bench(b.frame(x, -3.235));
   for (const x of [-22.805, -21.39, -19.975])
     cycle(b.frame(x, -7.055, PI));

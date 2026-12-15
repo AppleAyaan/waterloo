@@ -1,6 +1,7 @@
 import { PI, textures as t } from "./build.js";
 import { finish, graphite, nickel, plaster, quarter } from "./icon-interior.js";
 import { chair, lobbySeat, magazine, pendant, sofa, table, television } from "./icon-furniture.js";
+import { print } from "./icon-amenity-finishes.js";
 
 const low = 3.15;
 
@@ -49,20 +50,11 @@ function hearth(b) {
   }
   television(f, 0, 2.425, 0.448, 1.566);
   f.box(0, 1.03, 0.47, 1.476, 0.534, 0.06, graphite, t.painted);
-  f.glass(0, 1.03, 0.504, 1.335, 0.429, t.glass, 0x231913);
-  for (let i = 0; i < 15; i++) {
-    const h = 0.085 + ((i * 7) % 9) * 0.02;
-    f.shade(
-      (i - 7) * 0.055,
-      0.827 + h / 2,
-      0.514,
-      0.058,
-      h,
-      0.015,
-      0xf4863f,
-      t.lit,
-    );
-  }
+  print(b, f, "fire", 0, 1.03, 0.509, 1.379, 0.451);
+  f.glass(0, 1.03, 0.517, 1.383, 0.455);
+  const back = b.frame(-31.03, -5.019, -quarter);
+  for (const x of [-0.863, 0.863])
+    for (let i = 0; i < 3; i++) print(b, back, "stone", x, 0.525 + i * 1.05, 0.009, 1.726, 1.05);
   sofa(b, -26.499, -5.019, -quarter);
   for (const s of [-1, 1])
     lobbySeat(b, -28.42, -5.019 + 1.709 * s, s > 0 ? PI : 0);
@@ -240,7 +232,11 @@ export function leisure(b) {
   for (const x of [13.296, 14.721])
     b.box(x, 1.228, 2.259, 0.073, 2.412, 0.202, graphite);
   const wall = b.frame(9.604, 2.18, PI);
-  wall.box(0, 1.691, 0.047, 5.7, 2.282, 0.094, 0x946644, oak);
+  wall.box(0, 1.691, 0.047, 5.185, 2.282, 0.094, 0x946644, oak);
+  print(b, wall, "mural", 0, 1.691, 0.104, 4.781, 2.034);
+  for (const s of [-1, 1])
+    print(b, wall, "wall", 0, 1.691 + s * 1.072, 0.106, 5.121, 0.106);
+  print(b, b.frame(14.004, 2.34), "exit", 0, 2.653, 0.013, 0.397, 0.198);
   for (const x of [13.54, 14.504])
     b.downlight(x, 4.317);
   theatre(b);

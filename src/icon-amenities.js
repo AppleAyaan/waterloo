@@ -3,6 +3,7 @@ import { Build, textures as t } from "./build.js";
 import { floorWalls } from "./plan.js";
 import { Interior, finish, graphite, nickel, plaster, quarter } from "./icon-interior.js";
 import { amenityFrame, amenityLevel } from "./icon-amenity-floor.js";
+import { print } from "./icon-amenity-finishes.js";
 import { terraces } from "./icon-amenity-terrace.js";
 import { leisure, study } from "./icon-amenity-rooms.js";
 import { court, gym } from "./icon-recreation.js";
@@ -86,6 +87,16 @@ function envelope(b) {
   b.box(-14.933, 6.511, 9.35, 17.832, 0.076, 0.11, graphite);
   for (const [x, tint] of [[-23.8848, 0x946349], [-5.9712, 0x494849], [5.9712, 0x524943]])
     partition(b, x, high, tint, oak);
+  for (const [x, side, surface] of [[-23.8848, 1, "timber"], [-5.9712, 1, "ash"], [5.9712, -1, "ash"]]) {
+    const f = b.frame(x, 0, side * quarter);
+    for (const [l, r] of [[-8.815, -3.197], [-0.583, surface === "ash" ? 2.179 : 3.1]]) {
+      for (let i = 0; i < 2; i++)
+        print(b, f, surface, -side * (l + r) / 2, 1.635 + 3.27 * i, 0.088, r - l, 3.27);
+    }
+    print(b, f, surface, side * 1.89, 4.56, 0.088, 2.614, 3.96);
+    for (const s of [-1, 1])
+      print(b, b.frame(x, -1.89, s * quarter), "exit", 0, 2.768, 0.115, 0.42, 0.21);
+  }
   b.tile(-36.06, -8.93, -23.8848, 9.31, t.broadloom);
   b.tile(-23.8848, -8.94, -5.9712, 9.31, t.slateTile);
   b.tile(-5.9712, -8.94, 5.9712, -8.818, t.slateTile);

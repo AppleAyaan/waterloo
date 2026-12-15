@@ -2,6 +2,7 @@ import { PI, textures as t } from "./build.js";
 import { callPanel, elevator, table } from "./icon-furniture.js";
 import { finish, graphite, nickel, quarter } from "./icon-interior.js";
 import { center, depth, passage, terraces as ends } from "./icon-amenity-floor.js";
+import { print } from "./icon-amenity-finishes.js";
 
 function returnRail(b, x, length) {
   const f = b.frame(x, -11.664 + length / 2, quarter);
@@ -20,6 +21,7 @@ function entrance(b, x, side) {
   }
   f.box(0, 2.853, 0.076, 1.999, 0.715, 0.122, 0x544f4a);
   f.box(0, 2.488, -0.019, 2.137, 0.106, 0.302, graphite);
+  print(b, f, "exit", 0, 2.794, 0.151, 0.481, 0.24);
   f.box(0, 0.011, 0.005, 1.928, 0.022, 0.219, nickel, t.zinc);
   for (const s of [-1, 1]) {
     f.box(s * 0.997, 1.224, 0, 0.071, 2.42, 0.293, graphite);
@@ -72,11 +74,10 @@ function patio(b, m) {
   b.block(m, -4.624, 2.994, 0.792, true);
   const hearth = b.frame(m, -5.017, PI);
   hearth.box(0, 1.191, 0.008, 1.98, 0.734, 0.016, 0x231e1a, t.glass);
-  for (let j = 0; j < 10; j++)
-    hearth.box((j - 4.5) * 0.189, 0.878, 0.045, 0.181, 0.092, 0.063, 0x453b35);
+  print(b, hearth, "fire", 0, 1.191, 0.026, 1.93, 0.668);
   for (const s of [-1, 1]) {
     bench(b, m + s * 2.263, -6.78, -s * quarter);
-    bench(b, m + s * 4.711, -6.78, s * quarter);
+    bench(b, m + s * 4.711, -5.812, PI);
   }
   bench(b, m, -8.671, 0);
   const tile = b.raised(0.034 - b.datum);
