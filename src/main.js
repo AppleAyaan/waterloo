@@ -2053,7 +2053,7 @@ async function init() {
   data = campusPlan(geo);
   scene.environment = sky.environment;
   world = outdoors(data);
-  scene.add(restingSaw(groundY(sawSpot.x, sawSpot.z, 20)));
+  scene.add(restingSaw((x, z) => groundY(x, z, 20)));
   installBreak(world, loader);
   const train = world.track.load(loader).catch((error) => {
     console.error("ION vehicle unavailable", error);

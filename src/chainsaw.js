@@ -1,7 +1,7 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-export const sawSpot = { x: 679.05, z: -261.6, angle: 0.12, reach: 2 };
+export const sawSpot = { x: 680, z: -250.3, angle: -1.55, reach: 2 };
 export const sawTime = 2.3;
 
 let parts;
@@ -80,11 +80,19 @@ export function chainsaw() {
   return saw;
 }
 
-// The saw rests on its body and bar beside the 143 Columbia fence.
-export function restingSaw(y) {
-  const saw = chainsaw();
-  saw.position.set(sawSpot.x, y + 0.215, sawSpot.z);
-  saw.rotation.set(0, sawSpot.angle, 0);
+// The saw rests on its body and bar on the WCRI side of the steel fence,
+// tipped to the slope under it.
+export function restingSaw(ground) {
+  const saw = chainsaw(),
+    { x, z, angle } = sawSpot;
+  const fx = Math.sin(angle),
+    fz = Math.cos(angle);
+  const at = (along, across) =>
+    ground(x + fx * along + fz * across, z + fz * along - fx * across);
+  const pitch = Math.atan2(at(-0.3, 0) - at(0.45, 0), 0.75),
+    roll = Math.atan2(at(0, 0.15) - at(0, -0.15), 0.3);
+  saw.position.set(x, at(0, 0) + 0.215, z);
+  saw.rotation.set(pitch, angle, roll, "YXZ");
   saw.traverse((o) => {
     if (o.isMesh) o.receiveShadow = true;
   });
