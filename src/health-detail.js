@@ -11,13 +11,13 @@ export const rect = (a, c, n, s) => [
   [c, s],
   [a, s],
 ];
-export function plate(b, p, y, holes = [], depth = 0.264, finish = t.terrazzo) {
+export function plate(b, p, y, holes = [], depth = 0.264, finish = t.terrazzo, lip = 0) {
   b.floor(p, y, finish, holes);
   if (!depth) return;
   b.floor(p, y - depth, t.painted, holes, true);
   for (const q of [p, ...holes]) {
     for (let i = 0; i < q.length; i++)
-      b.line(q[i], q[(i + 1) % q.length], y - depth / 2, 0.021, depth, white);
+      b.line(q[i], q[(i + 1) % q.length], y - (depth - lip) / 2, 0.021, depth + lip, white);
   }
 }
 
