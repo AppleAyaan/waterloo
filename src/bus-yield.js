@@ -132,7 +132,12 @@ function conflict(a, b) {
   // A crossing bus can swing its rear into the gap while moving away.
   const forward = a.dx * b.dx + a.dz * b.dz;
   const across = Math.abs(a.dx * b.dz - a.dz * b.dx);
-  const alignment = Math.max(0, forward - across);
+  // A bus passing in the next lane can still turn across the exit of a bay.
+  // Match its speed only once the queue is following the same lane.
+  const following =
+    Math.abs(dx * a.dz - dz * a.dx) < 2.6 &&
+    Math.abs(dx * b.dz - dz * b.dx) < 2.6;
+  const alignment = following ? Math.max(0, forward - across) : 0;
   // Allow half a 3 m preview interval for a crossing between samples.
   const margin = 1.5 * across;
   const arrival = (bus, d) =>
