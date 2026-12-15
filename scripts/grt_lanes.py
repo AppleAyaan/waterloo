@@ -128,12 +128,12 @@ class Streets:
             d = (np.arange(len(lane)) - m) * step
             w = np.clip((27 - np.abs(d)) / 18, 0, 1)
             pull = np.minimum(pull, (cross - 2.92) * w**2 * (3 - 2*w))
-            for u, sid in list(stops.items()):
+            for u in list(stops):
                 if abs(d[u]) > 21:
                     continue
                 v = m + round(math.copysign(28 / step, d[u] or -1))
                 if 0 < v < len(lane)-1 and v not in stops:
-                    stops[v] = stops.pop(u)
+                    stops[v] = stops.pop(u)[0], 0
         return lane + normal_t * pull[:, None]
 
     def fit(self, p, t):
@@ -166,10 +166,9 @@ def round_corners(p, stops):
     # inside its own wheelbase. Round only the bends tighter than a bus.
     d = along(p)
     u = np.linspace(0, d[-1], max(4, round(d[-1] / 3.2) + 1))
-    steps = np.rint(d[list(stops)] / u[1]).astype(int)
-    moved = dict(zip(steps, stops.values()))
-    if len(moved) != len(stops):
-        raise ValueError("Coincident stops on GRT shape")
+    targets = [j + offset for j, (_, offset) in stops.items()]
+    positions = np.interp(targets, np.arange(len(p)), d) / u[1]
+    indices = np.arange(len(u))
     p = sample(p, d, u)
     for _ in range(32):
         chords = np.diff(p, axis=0)
@@ -182,7 +181,15 @@ def round_corners(p, stops):
         weight = np.convolve(weight, [.14, .44, .14], mode="same")
         p[1:-1] += weight[:, None] * ((p[2:] + p[:-2]) / 2 - p[1:-1])
         d = along(p)
-        p = sample(p, d, np.linspace(0, d[-1], len(p)))
+        u = np.linspace(0, d[-1], len(p))
+        # Track each stop along its local segment as tight bends shorten.
+        positions = np.interp(positions, indices, d) / u[1]
+        p = sample(p, d, u)
+    steps = np.rint(positions).astype(int)
+    moved = {j: sid for j, (sid, _) in zip(steps, stops.values())}
+    if len(moved) != len(stops):
+        raise ValueError("Coincident stops on GRT shape")
+    p[steps] = sample(p, indices, positions)
     return p, moved
 
 
@@ -237,9 +244,10 @@ class Lanes:
             last = s
             if not (a + 3 < s < b - 3):
                 continue
-            j = round((s - a - 4.897) / step)
+            target = (s - a - 4.897) / step
+            j = round(target)
             if j > 0 and j < n:
-                stops[j] = sid
+                stops[j] = sid, target - j
 
         margin = np.clip(width * .5 - 1.75, .04, 4.95)
         for j in stops:
