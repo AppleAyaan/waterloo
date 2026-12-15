@@ -429,7 +429,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
 }
 
 // The grass beyond the campus ground, which ends at 1400 m.
-function outskirts() {
+export function outskirts() {
   const [x0, z0, x1, z1] = cityExtent.map((v, i) => v + (i < 2 ? -900 : 900));
   const shape = new T.Shape([
     new T.Vector2(x0, z0),
