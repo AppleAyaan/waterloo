@@ -11,6 +11,8 @@ import numpy as np
 import shapely as geo
 
 import king_highway
+import king_north_lots
+import king_weber_lots
 import northfield_shops
 from king_street import Survey, clearance, empty_tile, tile_origin
 from street_rails import clip_way, rail_layers
@@ -428,7 +430,8 @@ class NorthSurvey(Survey):
         lots = northfield_shops.mask()
         # Continue the walking surface over the private drops. A driveway
         # controls the opening in the curb but cannot punch through a median.
-        drives = drives.difference(lots).union(self.aprons)
+        drives = drives.difference(lots).difference(king_north_lots.mask())
+        drives = drives.difference(king_weber_lots.mask()).union(self.aprons)
         paths = paths.difference(lots)
         layers = super().surfaces(district, zone, drives, paths)
         for i in (2, 3, 4, 5, 10, 11):
@@ -476,10 +479,16 @@ def approaches(scene, result):
     # Retain the original rail ribbons west of the tangent at Northfield.
     # Conestoga station supplies both rails south of the S bend.
     rail_cut = geo.box(2230.4, -2870, 2600, -2030)
+    forecourts = combine([king_north_lots.mask(), king_weber_lots.mask()])
+    geo.prepare(forecourts)
     for key, tile in scene["tiles"].items():
         x, z = tile_origin(key, scene["tileSize"])
         kept = []
         for way, row in zip(tile["ids"], tile["r"]):
+            if row[0] == 5:
+                line = geo.LineString(np.array(row[1:]).reshape(-1, 2)*.1 + (x, z))
+                if forecourts.intersects(line):
+                    clip_way(result.setdefault(key, empty_tile()), way, line, forecourts, x, z)
             if row[0] == 9 and key in ("5_-6", "5_-7", "6_-6"):
                 line = geo.LineString(np.array(row[1:]).reshape(-1, 2)*.1 + (x, z))
                 if line.intersects(rail_cut):
