@@ -1,5 +1,5 @@
 import { garage, garageEntry } from "./king-uptown-grade.js";
-import { picnic } from "./king-uptown-tables.js";
+import { picnic, warehouseRail } from "./king-uptown-tables.js";
 import { beam } from "./king-uptown-terrace.js";
 
 const p = garage.point;
@@ -70,7 +70,7 @@ function lights(g, detail, d) {
 }
 
 function terrace(g, detail) {
-  const a = p(19.04, -4.18), b = p(19.04, -18.84);
+  const a = p(warehouseRail, -4.18), b = p(warehouseRail, -18.84);
   const f = g.face(a, b), t = detail.face(a, b);
   f.box(0, f.length, 1.018, 1.079, -0.034, 0.034, steel, steel, true);
   f.stop(0, f.length, 0, 0.05, -0.12, 1.09);
