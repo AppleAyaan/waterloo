@@ -12,7 +12,7 @@ import * as T from "three";
 import { asset } from "./asset.js";
 import { cityBlocks, cityBuildingMaterial } from "./city-buildings.js";
 import { texture, kingStreetAtlas, textures } from "./build.js";
-import { tileSize, roadWidths } from "./city-plan.js";
+import { tileSize, roadWidths, wayID } from "./city-plan.js";
 import { lakeGrade } from "./clv-grade.js";
 import { villagePlanting, villageSheet } from "./clv-city.js";
 import { cityExtent } from "./city-extent.js";
@@ -381,13 +381,15 @@ function build(key, raw, limit, models, streets) {
   for (let i = 0; i < data.r.length; i++) {
     if (widths?.[i]) continue;
     const [cls, ...flat] = data.r[i];
-    const line = unpack(flat, origin);
+    const tails = streets?.tails?.[wayID(data.r[i])];
     // The footway follows the Waterloo Spur east of King. Keep the surface
     // heights in the same order as the depth offsets, even at crossings.
     const half = roadWidths[cls] / 2;
-    if (cls === 9) rail.ribbon(line, half, 0.016);
-    else if (cls >= 6) path.ribbon(line, half, 0.019);
-    else road.ribbon(line, half, 0.022);
+    const sheet = cls === 9 ? rail : cls >= 6 ? path : road;
+    const height = cls === 9 ? 0.016 : cls >= 6 ? 0.019 : 0.022;
+    if (tails) {
+      for (const run of tails) sheet.ribbon(unpack(run, origin), half, height);
+    } else sheet.ribbon(unpack(flat, origin), half, height);
   }
   for (const [sheet, mat] of [
     [rail, mats.rail],
