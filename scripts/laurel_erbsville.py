@@ -266,27 +266,25 @@ def surfaces(ends):
 
 def apply(result, encode):
     layers = {i: world(p) for i, p in surfaces(approaches(result)).items()}
-    # Keep the continuous lane mesh together across the western tile seam.
-    x, z = tile_origin('-9_-5', 400)
-    tile = result['-9_-5']
-    while len(tile['surfaces']) <= max(layers):
-        tile['surfaces'].append([])
-    for i, shape in layers.items():
-        if i in (0, 1, 12):
-            rows = matched_edges(shape, x, z)
-        else:
-            rows = encode(geo.set_precision(shape, .02), x, z)
-        tile['surfaces'][i].extend(rows)
-    for u, v in [(31.51, 5.41), (103.34, 5.52)]:
-        a, b = origin + (u, v) @ axes
-        tile.setdefault("cycles", []).append([round(100 * (a - x)), round(100 * (b - z)),
-                                               round(c * 1000), round(-s * 1000), 0])
-
     clear = geo.union_all([layers[i] for i in (0, 1, 12)]).buffer(2.33, quad_segs=4)
     step = np.arange(-1, 135) * 3 + 1.5
     for key in ('-10_-5', '-9_-5'):
         x, z = tile_origin(key, 400)
         tile = result[key]
+        cell = geo.box(x, z, x + 400, z + 400)
+        while len(tile['surfaces']) <= max(layers):
+            tile['surfaces'].append([])
+        for i, shape in layers.items():
+            if i in (0, 1, 12):
+                rows = matched_edges(shape.intersection(cell), x, z)
+            else:
+                rows = encode(geo.set_precision(shape, .02).intersection(cell), x, z)
+            tile['surfaces'][i].extend(rows)
+        for u, v in [(31.51, 5.41), (103.34, 5.52)]:
+            a, b = origin + (u, v) @ axes
+            if x <= a < x + 400 and z <= b < z + 400:
+                tile.setdefault("cycles", []).append([round(100 * (a - x)), round(100 * (b - z)),
+                                                       round(c * 1000), round(-s * 1000), 0])
         busy = geo.intersects_xy(clear, x + step[None, :], z + step[:, None]).ravel()
         for a, b in np.array(tile["verge"]).reshape(-1, 2):
             busy[a:b] = True

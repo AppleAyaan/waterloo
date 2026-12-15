@@ -3,6 +3,7 @@ import json
 import math
 import sys
 import subprocess
+import grt_erbsville as erbsville
 from grt_boardwalk import boardwalk
 from grt_central import central, city_hall
 from grt_columbia import columbia
@@ -116,11 +117,14 @@ class Network:
         terminal = conestoga(31)
         a, b = columbia(31, 0)
         c, d = columbia(31, 1)
-        east = join(self.lanes.section(310046, end=columbia_east[0]), columbia_east,
-                    a, waterloo(31, 0), b,
-                    self.lanes.section(310046, b[-1], terminal[0]))
-        west = join(self.lanes.section(310060, terminal[-1], c[0]), c, waterloo(31, 1), d,
-                    columbia_west, self.lanes.section(310060, start=columbia_west[-1]))
+        section = self.lanes.section
+        eb, wb = erbsville.columbia_east, erbsville.columbia_west
+        east = join(section(310046, end=eb[0]), eb,
+                    section(310046, eb[-1], columbia_east[0]), columbia_east,
+                    a, waterloo(31, 0), b, section(310046, b[-1], terminal[0]))
+        west = join(section(310060, terminal[-1], c[0]), c, waterloo(31, 1), d,
+                    columbia_west, section(310060, columbia_west[-1], wb[0]), wb,
+                    section(310060, start=wb[-1]))
         self.through(west, east, 4023)
         self.block(join(terminal, west, east), [
             (4005, 31, "Columbia / Sundew"),
@@ -129,6 +133,8 @@ class Network:
 
     def university(self, route, east, west, mall, board):
         c, b = conestoga(route), boardwalk(route)
+        if route == 29:
+            b = join(erbsville.keats_west, b, erbsville.keats_east)
         i, j = university(route, 0), university(route, 1)
         section = self.lanes.section
         self.block(join(c, section(west, c[-1], j[0]), j, section(west, j[-1], b[0]),
@@ -153,8 +159,7 @@ class Network:
                       section(90020, east[-1], c9[0]), c9, section(90004, c9[-1], westbound[0]),
                       westbound, section(90004, westbound[-1], back[0]), back,
                       interline(9, 13), thirteen,
-                      toward, section(130025, toward[-1], b13[0]), b13,
-                      section(130029, b13[-1], away[0]), away,
+                      toward, erbsville.south, b13, erbsville.north, away,
                       lake, interline(13, 19), up)
         ring = json.loads(subprocess.check_output(["node", "scripts/grt-ring.mjs"]))
         for outward, inward, code, label, terminus in [

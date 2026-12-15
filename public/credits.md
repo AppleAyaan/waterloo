@@ -44,9 +44,13 @@ The school exterior follows [the architect’s entrance photo](https://www.mssar
 
 [Teeple Architects](https://teeplearch.com/portfolio/john-m-harper-branch-library-stork-family-ymca/) and [ArchDaily](https://www.archdaily.com/619073/john-m-harper-branch-library-and-stork-family-ymca-teeple-architects) supplied views of the library and YMCA. The [Waterloo Public Library](https://www.wpl.ca/your-library/locations-hours/john-m-harper-branch/) identifies the outdoor book return and Jyhling Lee’s *Origami Goose*.
 
+The [YMCA skate park](https://www.waterloo.ca/parks-and-trails/explore-our-parks/find-a-bike-or-skate-park/) follows the 2024 city aerial. The depth and transitions of the bowls are estimates from [skaters’ photographs](https://scottdreamsofskateparks.blogspot.com/2024/08/stork-family-ymca.html). Concrete uses [Poly Haven’s granular concrete](https://polyhaven.com/a/granular_concrete).
+
 The shopping centre uses [First Capital’s directory](https://fcr.ca/properties/ontario/cambridge-guelph-kitchener-waterloo/laurelwood-shopping-centre/) and [site plan](https://fcr.propertycapsule.com/property/output/document/view/id%3A71073), [Sobeys Columbia](https://www.sobeys.com/stores/sobeys-columbia) and [Petro-Canada](https://www.petro-canada.ca/en/personal/car-wash/superfoam).
 
 The [Fischer-Hallman and Bearinger project](https://www.regionofwaterloo.ca/programs-and-services/roads-and-transportation/road-construction/construction-projects/fischer-hallmanbearinger-road/), [City of Waterloo aerials](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44), the municipal walking and cycling layers and GRT stop data informed the road and platform layouts. Trees obscure portions of the curbs at Brookmill. The shelters at [Fischer-Hallman](https://www.openstreetmap.org/changeset/162733458) and [Laurelwood](https://www.openstreetmap.org/changeset/189798484) use standard dimensions.
+
+Erbsville Road follows the City’s 2024 aerial, the [500 and 515 Erbsville transportation study](https://hdp-ca-prod-app-wr-engage-files.s3.ca-central-1.amazonaws.com/3817/6788/0938/Z2529_30T25403_30T25402_500_515_Erbsville_TIS_2025-06-12_AODA.pdf) and the [streetscape brief](https://hdp-ca-prod-app-wr-engage-files.s3.ca-central-1.amazonaws.com/3517/6787/9894/Z2529_30T25403_515_Erbsville_UDB_20251113.pdf). The White Elm stop follows the visible shelter. The Cornridge landing uses the GRT position at the trail junction.
 
 ## Westside Marketplace
 

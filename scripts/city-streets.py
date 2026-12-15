@@ -22,6 +22,9 @@ import bridgeport_streets
 import erb_circle
 import erb_court
 import erbsville
+import erbsville_columbia
+import erbsville_north
+import erbsville_south
 import fischer_columbia
 import fischer_north
 import grt_columbia_pads
@@ -818,6 +821,9 @@ def main():
     grt_daniel.apply(result, encode)
     laurelwood.apply(result, encode)
     laurel_erbsville.apply(result, encode)
+    erbsville_north.apply(west, district, result, encode)
+    erbsville_south.apply(west, district, result, encode)
+    erbsville_columbia.apply(west, district, result, encode)
     north = {**scene, "tiles": scene["tiles"] | scene["west"]}
     laurel_fischer.apply(north, district, result, encode)
     laurelwood_east.apply(result, encode)
