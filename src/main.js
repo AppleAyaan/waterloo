@@ -2151,6 +2151,7 @@ async function init() {
   };
   const orbit = homeScreen(new T.Vector3(p.x, p.y + 8, p.z), () => {
     reveal();
+    resize();
     if (gate) gate.paused = true;
     setTimeout(() => gate && (gate.paused = false), 1200);
     choosing = startScreen(
@@ -2175,6 +2176,11 @@ async function init() {
   });
   const near = camera.near;
   choosing = (dt) => {
+    const sharp = mobileGraphics
+      ? px
+      : Math.max(px, Math.sqrt(5e6 / (innerWidth * innerHeight)));
+    if (canvas.width !== Math.floor(innerWidth * sharp))
+      renderer.setDrawingBufferSize(innerWidth, innerHeight, sharp);
     orbit(dt, camera);
     camera.near = 30;
     camera.updateProjectionMatrix();
