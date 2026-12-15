@@ -1,3 +1,4 @@
+import { finishConestoga } from "./conestoga-finish.js";
 import { leafKind, leafKinds } from "./distant-mesh.js";
 import { maskLeaves } from "./leaf-cards.js";
 import { isLaurier } from "./laurier.js";
@@ -1017,6 +1018,7 @@ export async function loadModels(
           finishIon(o, name, textures);
         if (southRoad && (name.startsWith("Gateway • ") || name==="Shelter vision")) o.castShadow=false;
         if ((code === "ION" || code === "ION-Park") && name === "Heated glazing") o.castShadow = false;
+        if (code === "CM") finishConestoga(o, name, textures, texture);
         o.receiveShadow = true;
         fixedBounds(o);
         if (hasDistant) visiblePages(o);

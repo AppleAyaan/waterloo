@@ -1,3 +1,4 @@
+import { conestogaDoors, conestogaSlab } from "./conestoga-floor.js";
 import { iconEntries } from "./icon-floor.js";
 import { suites } from "./housing.js";
 import { scooterGrid } from "./vehicle-grid.js";
@@ -72,6 +73,8 @@ const eby = towerDoors.find((d) => d.name === "Eby Hall");
 const beck = towerDoors.find((d) => d.name === "Beck Hall");
 const pac = studentDoors.find((door) => door.name === "PAC");
 const bioNorth = biologyDoors.find((door) => door.name === "118");
+const mall = conestogaDoors[0];
+const movies = conestogaDoors[6];
 export const places = [
   ["DC", "Davis Centre", 237.4, -108.95, Math.PI / 2, "Davis Centre Library"],
   ["MC", "Mathematics & Computer", 63.45, -58.46, 0, "MC third floor"],
@@ -241,6 +244,8 @@ export const places = [
   ["DAWB", "Dr. Alvin Woods Building", ...woods.point(2.618, 17.882), 0, "Wilfrid Laurier University · Lot 42"],
   ["K262", "Bhima’s Warung", ...bhimas.point(-11.323, -1.519), bhimas.angle - Math.PI / 2, "262 King Street North · Waterloo"],
   ["K210", "Osmow’s Shawarma", ...osmows.point(-9.34, 0), osmows.angle - Math.PI / 2, "210 King Street North · Waterloo"],
+  ["CM", "Conestoga Mall", mall.x, mall.z, mall.angle, "550 King Street North"],
+  ["CMG", "Galaxy Cinemas", movies.x, movies.z, movies.angle, "Conestoga Mall"],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
@@ -270,6 +275,15 @@ for (const tower of iconTowers) {
     byId[tower.id + "-" + key] = tower;
 }
 Object.assign(byId.LZ, lazeez);
+for (const place of [byId.CM, byId.CMG]) {
+  place.walkIn = [
+    place.x - Math.sin(place.angle) * 4.718,
+    place.z - Math.cos(place.angle) * 4.718,
+  ];
+  place.walkHeight = conestogaSlab;
+}
+byId.CM.aliases = "Conestoga shopping centre food court City of Waterloo Museum Indigo UNIQLO Apple Zehrs Winners Old Navy";
+byId.CMG.aliases = "Cineplex Galaxy Waterloo cinema movie theatre";
 byId.LAZ.aliases = "WLU Wilfrid Laurier University LH1001 LH1009 LH1010 LH1011";
 byId.LAZ.walkIn = laz.point(-11.31, 28.6);
 byId.LAZ.walkHeight = 0.08;
@@ -650,6 +664,8 @@ export function arrival(place, exit = false) {
       WWB: [3.916, -0.143],
       FAM: [3.376, -0.15],
       OSC: [5.332, -0.155],
+      CM: [11.84, -0.121],
+      CMG: [9.13, -0.114],
       LAZ: [10.15, -0.135],
       WAC: [12.46, -0.122],
       SCM: [13.6, -0.106],

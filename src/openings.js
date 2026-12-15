@@ -1,3 +1,4 @@
+import { conestogaDoors } from "./conestoga-floor.js";
 import { osmowsDoors } from "./osmows.js";
 import { bhimasDoors } from "./bhimas-warung.js";
 import { woodsDoors } from "./alvin-woods.js";
@@ -113,6 +114,7 @@ export const openings = [
   bookDoor,
   coffeeDoor,
   ...churchDoors,
+  ...conestogaDoors,
   ...lazDoors,
   ...athleticDoors,
   ...musicDoors,

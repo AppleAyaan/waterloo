@@ -1,3 +1,4 @@
+import { conestogaName } from "./conestoga-floor.js";
 import { scooterGrid } from "./vehicle-grid.js";
 import { residence } from "./icon-housing.js";
 import { laurierName } from "./laurier.js";
@@ -1759,6 +1760,7 @@ function hud() {
     planLocation(p) ||
     serviceLocation(p.x, p.z) ||
     southLocation(p.x,p.z) ||
+    conestogaName(p.x, p.z) ||
     laurierName(p.x, p.z, p.y) ||
     kingName(p.x, p.z, p.y) ||
     uptownName(p.x, p.z) ||

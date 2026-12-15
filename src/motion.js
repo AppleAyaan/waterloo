@@ -1,3 +1,4 @@
+import { conestogaLevel, nearConestoga } from "./conestoga-floor.js";
 import { scooterGrid } from "./vehicle-grid.js";
 import { kingFrontageLevel } from "./king-frontage-grade.js";
 import { kingUniversityLevel } from "./king-university.js";
@@ -818,6 +819,10 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  if (nearConestoga(x, z)) {
+    const slab = conestogaLevel(x, z);
+    if (slab !== undefined) return slab;
+  }
   if (x <= -1000 && z <= -400) {
     const village = lakeLevel(x, z) ?? lakeGrade(x, z);
     if (village !== undefined) return village;
