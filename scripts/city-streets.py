@@ -783,7 +783,7 @@ def main():
     king_north.apply(district, result, encode)
     conestoga_drives(result["6_-6"])
     grt_pads.add_pads(result, encode, grt_columbia_pads.pads)
-    grt_pads.add_pads(result, encode, grt_university_pads.pads)
+    grt_university_pads.apply(result, encode)
     grt_market_pads.apply(result, encode)
     grt_northfield_pads.apply(result, encode)
     OUT.mkdir(parents=True, exist_ok=True)
