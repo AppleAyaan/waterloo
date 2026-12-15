@@ -43,17 +43,18 @@ export function bays(line, step = pitch) {
   return out;
 }
 
-let boards;
-// Board bays a chainsaw can open, by id, as [a, c] end points.
-export function boardBays() {
-  if (boards) return boards;
-  boards = new Map();
-  for (const [name, line] of [
-    ["lester", lester],
-    ["society", societyRear],
+let lines;
+// Every bay a player can open, by id, as [a, c, kind] for the server.
+export function fenceLines() {
+  if (lines) return lines;
+  lines = new Map();
+  for (const [name, line, kind] of [
+    ["lester", lester, "board"],
+    ["society", societyRear, "board"],
+    ["icon-0", icon[0], "steel"],
   ])
-    bays(line).forEach((bay, i) => boards.set(name + "-" + i, bay));
-  return boards;
+    bays(line).forEach(([a, c], i) => lines.set(name + "-" + i, [a, c, kind]));
+  return lines;
 }
 
 export function bayDistance([a, c], x, z) {
