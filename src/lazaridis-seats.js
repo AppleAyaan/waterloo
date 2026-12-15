@@ -1,3 +1,4 @@
+import { loungeSeat } from "./lazaridis-lounge.js";
 import { galleryChairs } from "./lazaridis-atrium.js";
 import { caseChairs } from "./lazaridis-teaching.js";
 import { laz } from "./laurier.js";
@@ -52,6 +53,7 @@ function places() {
       );
   caseChairs(chair);
   galleryChairs(chair);
+  loungeSeat(chair);
   return seats;
 }
 

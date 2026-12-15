@@ -822,7 +822,19 @@ const slc = [
 ];
 export const outlets = {
   LAZ: [
-    cafe("Byte 75 Coffee and Social", "252332", "ecc18b", "Cappuccino", "Lazaridis Hall"),
+    shop(
+      "Byte 75 Coffee and Social",
+      "coffee",
+      "252332",
+      "ecc18b",
+      [
+        ["Coffee", 2],
+        ["Cappuccino", 3.5],
+        ["Muffin", 2.5],
+        ["Grilled cheese", 6],
+      ],
+      "Lazaridis Hall",
+    ),
   ],
   DC: [
     davisTim,

@@ -19,7 +19,11 @@ export function caseLevel(u, v) {
   const center = caseRooms[Math.floor((u + 3.86) / 18.44)];
   const dz = caseFocus - v;
   const d = Math.min(Math.hypot(u - center, dz), dz / 0.58);
-  return caseRows[Math.max(0, Math.min(6, Math.floor((d - 2.3) / 1.34)))].y;
+  const riser = Math.round((d - 2.3) / 1.34);
+  if (riser < 1) return caseRows[0].y;
+  if (riser > 6) return caseRows[6].y;
+  const up = Math.max(0, Math.min(1, 0.5 + (d - 2.3 - 1.34 * riser) / 0.27));
+  return caseRows[riser - 1].y + 0.135 * up;
 }
 
 export function caseChairs(chair) {

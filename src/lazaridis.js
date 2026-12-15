@@ -16,9 +16,9 @@ function coffeeMenu(g, w, h) {
   g.fillText("Coffee and Social", w * 0.048, h * 0.67);
   g.fillRect(w * 0.44, h * 0.18, 2, h * 0.64);
   g.fillStyle = "#fff6e9";
-  g.font = "500 " + Math.round(h * 0.129) + "px Jost";
+  g.font = "500 " + Math.round(h * 0.121) + "px Jost";
   store.menu.forEach(({ title, cost }, i) => {
-    const y = h * (0.274 + 0.226 * i);
+    const y = h * (0.187 + 0.207 * i);
     g.textAlign = "left";
     g.fillText(title, w * 0.49, y);
     g.textAlign = "right";
@@ -36,7 +36,7 @@ export function lazaridis(b) {
     study(
       b,
       center,
-      baySide(sign) + sign * 1.14,
+      baySide(sign) + sign * 0.21,
       "Study in the gallery",
       galleryLevels[level] - 0.023,
     );
@@ -45,6 +45,11 @@ export function lazaridis(b) {
     b.panel(x, 2.434, z, 5.298, 2.47, laz.angle + Math.PI, lecture(i), 768);
     study(b, center + 1.34, -14.94, "Study in LH" + (1009 + i));
   });
+  const [easelX, easelZ] = laz.point(1.76, 4.052);
+  b.panel(easelX, 1.376, easelZ, 0.914, 1.039, laz.angle, lectureNotes, 384);
+  study(b, 1.76, 4.579, "Study a case");
+  study(b, 41.82, 6.63, "Study in the learning lab");
+  study(b, 7.21, 23.82, "Study with a club");
   study(b, 27.74, 22.24, "Study at the café");
   const store = outlets.LAZ[0];
   const face = laz.angle + Math.PI / 2 - coffeeAngle;
@@ -127,4 +132,33 @@ function lecture(i) {
       g.stroke();
     }
   };
+}
+
+function lectureNotes(g, w, h) {
+  g.scale(w / 384, h / 437);
+  g.fillStyle = "#f7f5ec";
+  g.fillRect(0, 0, 384, 437);
+  g.fillStyle = "#343850";
+  g.font = "500 33px Jost";
+  g.fillText("Break-even point", 36, 65);
+  g.fillStyle = "#25658d";
+  g.font = "400 25px Jost";
+  g.fillText("Fixed costs     $250", 36, 115);
+  g.fillText("Margin per unit     $2", 36, 153);
+  g.fillStyle = "#4d5254";
+  g.fillRect(39, 189, 3, 194);
+  g.fillRect(39, 383, 303, 3);
+  for (const [start, end, color] of [
+    [382, 194, "#25658d"],
+    [301, 241, "#944746"],
+  ]) {
+    g.strokeStyle = color;
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(42, start);
+    g.lineTo(338, end);
+    g.stroke();
+  }
+  g.fillStyle = "#343850";
+  g.fillText("125 units", 181, 416);
 }
