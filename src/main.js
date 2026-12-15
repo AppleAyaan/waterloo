@@ -2164,7 +2164,11 @@ function frame(now) {
   };
   // Evaluate the train once before stepping the passenger in its local frame.
   if (!interior) world.track(dt, p, tone, network.clock());
-  if (!interior) traffic(dt, p, network.clock(), network.peers);
+  if (!interior) {
+    const clock = network.clock();
+    traffic(dt, p, clock, network.peers);
+    if (network.online()) network.sendBuses(clock, traffic.report(p, clock));
+  }
   if (!interior) world.city.update(p.x, p.z);
   hitch.lap("world");
   while (acc >= fixed) {
@@ -2263,6 +2267,7 @@ function frame(now) {
   view(dt, now);
   hitch.lap("camera");
   if (!interior) {
+    world.fleet.stage(camera.position, now);
     creekTime.value = now * 0.001;
     mathHall(p);
     libraryHall.update(p);
@@ -2490,6 +2495,7 @@ async function init() {
     .then((models) => {
       dress(world, models);
       boards.bikes(world.bikes);
+      precompile?.(world.fleet.cabins)?.catch?.(() => {});
       traffic.models(models[1], models[2]);
     })
     .catch(console.error);
@@ -2552,6 +2558,7 @@ async function init() {
         stopFence();
         mendAll();
       },
+      buses: traffic.share,
     },
   );
   talk = chatBox({

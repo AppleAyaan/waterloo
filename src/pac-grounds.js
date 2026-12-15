@@ -574,7 +574,7 @@ function rail(b, u, t, h, c, k) {
     const [x, z] = point(u, t + (c - t) * f);
     b.pole(x, h + (k - h) * f + 0.452, z, 0.041, 1.041, satin);
   }
-  b.walls.add(point(u, t), point(u, c), 0.061, false);
+  b.walls.below(Math.max(h, k) + 0.93).add(point(u, t), point(u, c), 0.061, false);
 }
 function stair(b, tx, [left, right, north, south, y0, y1, count]) {
   const run = (south - north) / count;
@@ -638,7 +638,7 @@ function retainingWall(b, tx, u, t, northHigh, s, southHigh, base) {
     const [x, z] = point(u, v);
     b.box(x, (top + base) / 2, z, 0.201, top - base, 0.042, 0xa8a39b, angle);
   }
-  b.walls.add(point(u, t), point(u, s), 0.098);
+  b.walls.below(Math.max(northHigh, southHigh) + 1).add(point(u, t), point(u, s), 0.098);
 }
 
 // A timber bench with a small green litter basket stands on a nib of
@@ -672,7 +672,7 @@ function northBench(b, data) {
   part(-1.071, -0.12, 0.451, 0.07, 0.069, 0.883, 0x414448);
   part(-1.161, 0.011, 0.506, 0.283, 0.271, 0.365, 0x2f654a);
   part(-1.161, 0.011, 0.694, 0.31, 0.289, 0.036, 0x24282c);
-  b.walls.add(
+  b.walls.below(4.45).add(
     point(u - 1.131, v + 0.068),
     point(u + 0.899, v + 0.068),
     0.276,
@@ -779,7 +779,7 @@ export function pacGrounds(b, tx, data) {
   // behind the mechanical return is at the level of the parking apron.
   wall(-19.674, -59.82, 2.783, -49.154, 4.176, 0.153);
   wall(-19.674, -49.154, 4.176, -42.488, 4.204, 0.153);
-  b.walls.add(point(-26.494, -36.128), point(-25.924, -36.128), 0.26, false);
+  b.walls.below(4.55).add(point(-26.494, -36.128), point(-25.924, -36.128), 0.26, false);
   wall(-16.908, -48.088, 0.842, -42.488, 3.677, 0.121);
   wall(-16.908, -42.488, 3.677, -39.148, 3.68, 0.121);
 
@@ -805,7 +805,7 @@ export function pacGrounds(b, tx, data) {
     const [x, z] = point(-16.876 + j * 0.165, -39.248);
     b.pole(x, 4.064, z, 0.029, 1.019, satin);
   }
-  b.walls.add(point(-16.876, -39.248), point(-13.719, -39.248), 0.056);
+  b.walls.below(4.58).add(point(-16.876, -39.248), point(-13.719, -39.248), 0.056);
   // West landing. Retaining wall runs between flights with independent
   // guard rails, and continues a short distance into the turf.
   wall(-25.712, 38.421, 3.702, 42.132, 2.145, 1.53);
@@ -862,7 +862,7 @@ export function pacGrounds(b, tx, data) {
       [-19.701, -35.526],
     ],
   ])
-    b.walls.add(point(...a), point(...c), 0.073);
+    b.walls.below(16.8).add(point(...a), point(...c), 0.073);
   const [doorX, doorZ] = point(26.985, -48.239);
   b.sign(
     doorX,

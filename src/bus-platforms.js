@@ -47,7 +47,7 @@ export function busPlatforms(b) {
       0.292 * side,
     );
     b.box(x, h + 5.915, z + side * 2.487, 0.349, 0.133, 0.798, 0x434e55);
-    b.walls.add([x, z], [x, z], 0.086, false);
+    b.walls.below(h + 6.1).add([x, z], [x, z], 0.086, false);
   }
   const paint = (c) => {
     const m = t.painted.clone();
@@ -281,6 +281,6 @@ function flags(b) {
       },
       96,
     );
-    b.walls.add([x, z], [x, z], 0.063, false);
+    b.walls.below(h + 3.11).add([x, z], [x, z], 0.063, false);
   }
 }

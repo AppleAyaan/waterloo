@@ -78,7 +78,7 @@ function lower(b) {
       [w / 0.485, 1],
       [0, 1],
     ]);
-    b.walls.add(a, c, 0.092);
+    b.walls.below(H + 1.14).add(a, c, 0.092);
   }
   // The stair runs split at the garden. The left descends to the
   // garage entrance and the right climbs to the terrace.
@@ -111,7 +111,7 @@ function lower(b) {
         const [x, z] = q(k);
         b.box(x, f.surface(f.run * k) + 0.408, z, 0.067, 1.139, 0.063, zinc);
       }
-      b.walls.add(q(0), q(1), 0.044);
+      b.walls.below(f.high + 1.01).add(q(0), q(1), 0.044);
     }
   }
   const { west, east, north, south, y } = landing;
@@ -180,7 +180,7 @@ function lower(b) {
       );
     }
     b.box(654.284, 5.61, z, 0.084, 3.048, 0.245, concrete);
-    b.walls.add([654.267, z], [660.068, z], 0.112);
+    b.walls.below(H + 1.1).add([654.267, z], [660.068, z], 0.112);
   }
   for (const f of gardenStairs.slice(0, 2)) {
     for (const side of [-1, 1]) {
@@ -215,17 +215,17 @@ function lower(b) {
     t.stone,
   );
   // The garage jambs and sealed recessed leaf are in the Fenwick model.
-  b.walls.add([659.9, -193.938], [659.9, -192.587], 0.057);
+  b.walls.below(H + 1.1).add([659.9, -193.938], [659.9, -192.587], 0.057);
   // High side of the stair above the retaining wall. The top gallery
   // continues into the landing. Keep this solid only on the parking side.
   b.box(659.937, 6.115, -191.707, 0.248, 2.331, 1.468, concrete);
   b.box(659.033, H - 0.094, -191.696, 2.05, 0.166, 1.521, concrete);
   b.box(658.446, 5.893, -194.553, 3.206, 2.942, 0.973, concrete);
   b.box(658.391, 5.869, -196.203, 3.397, 2.933, 2.262, concrete);
-  b.walls.rect(658.421, -195.701, 3.279, 3.153);
+  b.walls.below(H + 1.1).rect(658.421, -195.701, 3.279, 3.153);
   b.box(658.413, 6.169, -188.93, 3.312, 0.683, 3.706, concrete);
   b.box(658.413, 6.499, -188.93, 3.374, 0.115, 3.728, 0xccc5bb);
-  b.walls.rect(658.413, -188.93, 3.337, 3.714, false);
+  b.walls.below(H + 1.1).rect(658.413, -188.93, 3.337, 3.714, false);
 }
 // The raised garden is paved in a square grid. The rectangular strip
 // west of the lobby and the smaller elbow at the north are turf.
@@ -276,7 +276,7 @@ function garden(b, data) {
     grass,
   );
   for (let i = 0; i < 8; i++)
-    if (i !== 3 && i !== 7) b.walls.add(gazebo[i], gazebo[(i + 1) % 8], 0.087);
+    if (i !== 3 && i !== 7) b.walls.below(H + 3.1).add(gazebo[i], gazebo[(i + 1) % 8], 0.087);
   const cedar = 0xe8d8c7;
   function bed(l, n, r, s, bench) {
     const x = (l + r) / 2,
@@ -284,7 +284,7 @@ function garden(b, data) {
       w = r - l,
       d = s - n;
     panel(l + 0.074, n + 0.074, r - 0.074, s - 0.074, H + 0.603, t.humus);
-    b.walls.rect(x, z, w, d, false);
+    b.walls.below(H + 0.66).rect(x, z, w, d, false);
     for (let k = 0; k < 4; k++) {
       const y = H + 0.093 + k * 0.165;
       // Alternate the through plank at each corner.
@@ -336,7 +336,7 @@ function garden(b, data) {
         );
       for (const a of [-0.333, 0.333])
         b.box(x + a * run, H + 0.274, v, 0.147, 0.334, 0.314, 0x816141);
-      b.walls.rect(x, v, run, 0.447, false);
+      b.walls.below(H + 0.49).rect(x, v, run, 0.447, false);
     }
   }
   for (const params of [
@@ -367,7 +367,7 @@ function garden(b, data) {
     b.pole(x, H + 0.461, z, 0.162, 0.851, 0x333332);
     b.pole(x, H + 0.851, z, 0.154, 0.096, 0xe6e8d4, 0, 0, 0, t.lit);
     b.pole(x, H + 0.94, z, 0.181, 0.088, 0x252c2f);
-    b.walls.add([x, z], [x, z], 0.078, false);
+    b.walls.below(H + 0.99).add([x, z], [x, z], 0.078, false);
   }
   data.trees.push(
     [666.25, -203.906, 1, 0.371, 2.11],

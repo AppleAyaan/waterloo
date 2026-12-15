@@ -120,6 +120,9 @@ export class Walls {
     Object.assign(layer, { cells: this.cells, lowY, highY });
     return layer;
   }
+  below(top) {
+    return this.between(this.lowY, top);
+  }
   // Index the entire travel of a moving panel once. All touched cells
   // reference the same segment so the camera and feet see the same edge.
   add(a, b, r = 0, high = true, travel = 0) {

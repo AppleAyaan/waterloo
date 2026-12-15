@@ -80,10 +80,8 @@ export function train(b, data, city) {
     service.tick(time, player, sound);
     riders.solid(player, b.group.pedestrians);
     streetSignals(time, service.trips);
-    if (city) {
-      allenSignals(time, service.trips);
-      setJunctionTime(time);
-    }
+    setJunctionTime(time);
+    if (city) allenSignals(time, service.trips);
     signals?.(time, service.trips, player);
   };
   return Object.assign(update, riders, {

@@ -177,7 +177,7 @@ export function station(b, world, lines, paths = [], city = false) {
     const x = 310.88 + i * 0.81;
     for (const z of [-81.17, -81.96]) b.pole(x, 0.44, z, 0.054, 0.88, metal);
     b.tube([x, 0.88, -81.17], [x, 0.88, -81.96], 0.054, metal);
-    b.walls.add([x, -81.17], [x, -81.96], 0.036, false);
+    b.walls.below(0.91).add([x, -81.17], [x, -81.96], 0.036, false);
   }
   approach(b, world, lines, paths);
   uptownWalls(world);
@@ -288,7 +288,7 @@ function approach(b, world, lines, paths) {
       const [x, z] = point(u, lateral);
       b.pole(x, 0.83, z, 0.061, 1.66, 0x242628);
     }
-    b.walls.add(a, c, 0.09, false).top = 1.66;
+    b.walls.below(1.66).add(a, c, 0.09, false).top = 1.66;
   }
   // The fences turn on different radii to clear Laurel Trail and the bank.
   // Leave breaks for the Ring Road steps and the lower E5 approach.

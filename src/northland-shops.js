@@ -4,31 +4,32 @@ import { depot, depotFloor } from "./northfield-floor.js";
 import { northland, northlandFixtures, northlandLot as lot } from "./northland-floor.js";
 
 export function northlandShops(walls, actions) {
-  const parcel = floorWalls(walls, depot);
-  for (const [plan, openings] of [
-    [lot.staples, [5]], [lot.king624, []], [lot.king622, [2]], [lot.king628, [7, 9]],
+  const under = (top) => floorWalls(walls.below(top), depot);
+  for (const [plan, top, openings] of [
+    [lot.staples, 8.43, [5]], [lot.king624, 7.87, []], [lot.king622, 5.61, [2]], [lot.king628, 8.08, [7, 9]],
   ]) {
     plan.forEach((a, i) => {
-      if (!openings.includes(i)) parcel.add(a, plan[(i + 1) % plan.length], .049, true);
+      if (!openings.includes(i)) under(top).add(a, plan[(i + 1) % plan.length], .049, true);
     });
   }
-  parcel.add([56.86, -280.34], [56.86, -269.37], .049, true);
-  for (const [x, z] of lot.poles) parcel.rect(x, z, .51, .51);
-  for (const z of [-317.04, -307.34]) parcel.rect(.19, z, .31, .31);
-  parcel.rect(.27, -266.36, .83, 3.78);
-  parcel.rect(61.93, -328.91, 3.78, .83);
-  parcel.rect(89.97, -306.56, .34, 2.74);
-  parcel.rect(27.26, -216.93, 13.29, .19, false);
-  for (const z of [-236.9, -234.64, -212.05, -209.82]) parcel.rect(54.78, z, .18, .18, false);
-  for (const x of [60.68, 63.81]) parcel.rect(x, -301.41, .14, .14, false);
-  for (const z of [-286.51, -281.57, -228.18, -224.44]) parcel.rect(54, z, .05, .05, false);
-  for (const z of [-232.63, -228.43]) parcel.rect(17.44, z, .05, .05, false);
-  parcel.add([49.01, -302], [49.01, -295.16], .046, true);
-  parcel.add([49.01, -295.16], [54.23, -295.16], .046, true);
-  parcel.add([49.01, -302], [56.09, -302], .046, true);
+  under(7.3).add([56.86, -280.34], [56.86, -269.37], .049, true);
+  for (const [x, z] of lot.poles) under(9.64).rect(x, z, .51, .51);
+  for (const z of [-317.04, -307.34]) under(4.93).rect(.19, z, .31, .31);
+  under(7.92).rect(.27, -266.36, .83, 3.78);
+  under(7.92).rect(61.93, -328.91, 3.78, .83);
+  under(2.51).rect(89.97, -306.56, .34, 2.74);
+  under(1.28).rect(27.26, -216.93, 13.29, .19, false);
+  for (const z of [-236.9, -234.64, -212.05, -209.82]) under(9.06).rect(54.78, z, .18, .18, false);
+  for (const x of [60.68, 63.81]) under(7.34).rect(x, -301.41, .14, .14, false);
+  for (const z of [-286.51, -281.57, -228.18, -224.44]) under(10.56).rect(54, z, .05, .05, false);
+  for (const z of [-232.63, -228.43]) under(6.36).rect(17.44, z, .05, .05, false);
+  const screen = under(1.21);
+  screen.add([49.01, -302], [49.01, -295.16], .046, true);
+  screen.add([49.01, -295.16], [54.23, -295.16], .046, true);
+  screen.add([49.01, -302], [56.09, -302], .046, true);
   for (const unit of northland) {
     const { id, door, world, left, right, depth } = unit;
-    const { add, rect } = floorWalls(walls, world);
+    const { add, rect } = floorWalls(walls.below(id === "STP" ? 8.43 : 7.34), world);
     const store = storefronts.find((p) => p.id === id).store;
     for (const side of [-1, 1]) {
       const edge = side < 0 ? left : right;

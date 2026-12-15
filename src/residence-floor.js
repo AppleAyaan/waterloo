@@ -87,7 +87,8 @@ export function residenceLots(p) {
   return p.length > 0 && p.every(onSquare);
 }
 export function residenceWalls(walls) {
-  const f = floorWalls(walls, blair);
+  const f = floorWalls(walls.below(64.01), blair);
+  const furniture = floorWalls(walls.below(10), blair);
   const wall = (x, z, u, v, r = 0.046) => f.add([x, z], [u, v], r);
   for (const [, l, r, u] of tenants) {
     wall(l, front, u - 0.977, front);
@@ -111,7 +112,7 @@ export function residenceWalls(walls) {
     for (const v of [-2.343, -6.35, -10.551]) f.rect(u, v, 0.475, 0.475);
   for (const u of [-30.712, -22.656, 2.933, 6.263])
     f.rect(u, -23.217, 0.502, 0.502);
-  f.rect(-6.224, -24.727, 1.806, 0.54, false);
+  furniture.rect(-6.224, -24.727, 1.806, 0.54, false);
   for (const u of [-16.013, -8.041]) f.rect(u, -24.521, 0.512, 0.512);
   for (const [u, v, w, d] of [
     [-25.367, -7.236, 6.572, 0.841],
@@ -134,9 +135,9 @@ export function residenceWalls(walls) {
     [-3.915, -1.962, 1.501, 4.51],
     [2.762, -5.299, 5.04, 8.351],
   ])
-    f.rect(u, v, w, d, false);
+    furniture.rect(u, v, w, d, false);
   for (const frame of [fergus, hespeler]) {
-    const h = floorWalls(walls, frame);
+    const h = floorWalls(walls.below(69.46), frame);
     h.rect(0, -13.427, 42.919, 23.515);
     const left = frame === fergus ? -20.635 : 20.635;
     h.rect(left, -0.65, 2.239, 2.123);

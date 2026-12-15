@@ -7,6 +7,7 @@ import { accessDistance, alight, drive, parkCollider } from "./driving.js";
 import { Player, clamp, groundY } from "./motion.js";
 import { entryLength, entryPose, entrySpots } from "./car-entry.js";
 import { axlePlane } from "./parking-grade.js";
+import { showroom } from "./car-showroom.js";
 
 // Keep parked cars in their original instanced sets even if someone
 // leaves a car on the other side of campus. Only drivers need a separate
@@ -28,7 +29,12 @@ export function garage(world, material, mobile = false) {
   const gone = new T.Matrix4().makeScale(0, 0, 0);
   const still = { x: 0, y: 0, run: false, brake: true };
   const active = new Set();
-  let contacts;
+  const limit = mobile ? 3 : 10,
+    reach = mobile ? 6 : 16;
+  const rooms = showroom(limit),
+    shown = new Set();
+  let contacts,
+    staged = -Infinity;
   function register(model, poses, length, batch) {
     const part = batch.children[0];
     // Keep the exact glTF floor offset and scale for a round trip to
@@ -80,6 +86,8 @@ export function garage(world, material, mobile = false) {
     contacts.instanceMatrix.setUsage(T.DynamicDrawUsage);
     for (const car of cars) contact(car);
     group.add(contacts);
+    for (const car of cars) rooms.add(car.model);
+    group.add(rooms.group);
     for (const [id, packet] of waiting)
       if (packet) parkAt(packet);
       else hold(id);
@@ -109,7 +117,51 @@ export function garage(world, material, mobile = false) {
     car.held = true;
     if (!car.driver) hide(car);
   }
+  function standing(car) {
+    placement.makeRotationY(car.angle);
+    if (car.slope) placement.premultiply(car.slope);
+    return placement.setPosition(car.x, car.y, car.z).multiply(car.base);
+  }
+  // Swap the nearest parked cars for ones with a cabin, and back.
+  function stage(eye, now) {
+    if (!contacts || now - staged < 100) return;
+    staged = now;
+    const near = [];
+    for (const car of parked.near(eye)) {
+      if (!rooms.has(car.model)) continue;
+      const d = Math.hypot(car.x - eye.x, car.y - eye.y, car.z - eye.z);
+      if (d < reach + (shown.has(car) ? 1.5 : 0)) near.push([d, car]);
+    }
+    near.sort((a, b) => a[0] - b[0]);
+    const count = new Map(),
+      next = new Set();
+    for (const [, car] of near) {
+      const n = count.get(car.model) ?? 0;
+      if (n === limit) continue;
+      count.set(car.model, n + 1);
+      next.add(car);
+    }
+    let changed = false;
+    for (const car of shown)
+      if (!next.has(car)) {
+        shown.delete(car);
+        car.batch.userData.setParked(car.index, true);
+        changed = true;
+      }
+    for (const car of next)
+      if (!shown.has(car)) {
+        shown.add(car);
+        car.batch.userData.setParked(car.index, false);
+        changed = true;
+      }
+    if (changed) rooms.show([...shown], standing);
+  }
+  function unstage(car) {
+    staged = -Infinity;
+    if (shown.delete(car)) rooms.show([...shown], standing);
+  }
   function hide(car) {
+    unstage(car);
     if (car.edge) walls.remove(car.edge);
     car.edge = null;
     car.batch.userData.setParked(car.index, false);
@@ -118,6 +170,7 @@ export function garage(world, material, mobile = false) {
     contacts.instanceMatrix.needsUpdate = true;
   }
   function take(car, driver) {
+    unstage(car);
     if (car.edge) walls.remove(car.edge);
     car.edge = null;
     car.batch.userData.setParked(car.index, false);
@@ -293,6 +346,7 @@ export function garage(world, material, mobile = false) {
   }
   function park(car, resting) {
     vacate(car);
+    unstage(car);
     car.held = false;
     if (car.edge) walls.remove(car.edge);
     if (resting) Object.assign(car, resting);
@@ -301,10 +355,7 @@ export function garage(world, material, mobile = false) {
       moved.add(car);
       car.left = Date.now();
     }
-    placement.makeRotationY(car.angle);
-    if (car.slope) placement.premultiply(car.slope);
-    placement.setPosition(car.x, car.y, car.z).multiply(car.base);
-    car.batch.userData.setParked(car.index, true, placement);
+    car.batch.userData.setParked(car.index, true, standing(car));
     car.edge = parkCollider(walls, car);
     parked.add(car);
     contact(car);
@@ -505,6 +556,8 @@ export function garage(world, material, mobile = false) {
     },
     register,
     finish,
+    stage,
+    cabins: rooms.group,
     nearest,
     enter,
     leave,

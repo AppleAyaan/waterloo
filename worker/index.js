@@ -16,6 +16,8 @@ import {
   validCut,
   validBend,
   canSteal,
+  validBuses,
+  rideOf,
   carOf,
   vehicleOf,
   withoutVehicle,
@@ -23,6 +25,7 @@ import {
   relayTick,
   states,
 } from "../src/session.js";
+import { Buses } from "./buses.js";
 import { Vehicles } from "./vehicles.js";
 import { updateAccount } from "../src/account.js";
 import { cents } from "../src/economy.js";
@@ -290,6 +293,10 @@ export class CampusRoom extends DurableObject {
   listed = 0;
   waiting = false;
   timer = null;
+  buses = new Buses();
+  busNews = [];
+  busTimer = null;
+  busSent = 0;
   constructor(ctx, env) {
     super(ctx, env);
     this.vehicles = new Vehicles(ctx.storage.kv);
@@ -430,6 +437,19 @@ export class CampusRoom extends DurableObject {
     for (const target of this.clients.keys())
       if (target !== except) this.post(target, message);
   }
+  // Bus reports from everyone go out together, at most five times a second.
+  shareBuses(report) {
+    if (!report[2].length) return;
+    this.busNews.push(report);
+    this.busTimer ??= setTimeout(
+      () => {
+        this.busTimer = null;
+        this.busSent = Date.now();
+        this.tell(["buses", this.busNews.splice(0)]);
+      },
+      Math.max(0, this.busSent + 200 - Date.now()),
+    );
+  }
   park(state) {
     this.tell(["park", this.vehicles.leave(state, Date.now())]);
   }
@@ -508,6 +528,7 @@ export class CampusRoom extends DurableObject {
       ["parked", parked],
       ["held", held],
       ["cuts", cuts],
+      ["buses", this.buses.list(now)],
     ]);
     this.census();
     return new Response(null, { status: 101, webSocket: pair[0] });
@@ -568,7 +589,12 @@ export class CampusRoom extends DurableObject {
     peer.time = now;
     if (
       typeof message !== "string" ||
-      message.length > (message.startsWith('["chat"') ? 600 : 180)
+      message.length >
+        (message.startsWith('["chat"')
+          ? 600
+          : message.startsWith('["buses"')
+            ? 1600
+            : 180)
     ) {
       this.reject(peer, "Invalid packet", message);
       return;
@@ -582,6 +608,20 @@ export class CampusRoom extends DurableObject {
     try {
       state = JSON.parse(message);
     } catch {}
+    if (validBuses(state, peer.state)) {
+      const [, clock, list] = state;
+      const riding = (id, code) => {
+        for (const other of this.clients.values())
+          if (other.id === id) return rideOf(other.state)?.code === code;
+        return false;
+      };
+      this.shareBuses([
+        peer.id,
+        Math.abs(clock - now / 1000) < 3 ? clock : now / 1000,
+        this.buses.report(peer.id, clock, list, now, riding),
+      ]);
+      return;
+    }
     // A stalled connection can deliver a burst. The newest state always
     // counts. Only events have an allowance.
     const event = events.has(state?.[0]) && state.length < 6;
@@ -755,6 +795,7 @@ export class CampusRoom extends DurableObject {
     this.clients.delete(ws);
     this.announce(ws, "left", peer);
     if (vehicleOf(peer.state) >= 0) this.park(peer.state);
+    this.shareBuses([peer.id, Date.now() / 1000, this.buses.leave(peer.id)]);
     if (!this.clients.size)
       this.ctx.storage.setAlarm(Date.now() + mendTime * 1000);
     else this.schedule();

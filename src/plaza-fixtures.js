@@ -172,7 +172,7 @@ function directoryPost(b, x, z, angle, top, east) {
       );
     }
   }
-  b.walls.add(frame.point(-0.3, 0), frame.point(0.3, 0), 0.375);
+  b.walls.below(top).add(frame.point(-0.3, 0), frame.point(0.3, 0), 0.375);
 }
 
 function pathLamp(b) {
@@ -183,7 +183,7 @@ function pathLamp(b) {
   b.pole(x, (10.47 + y) * 0.5, z, 0.119, 10.47 - y, dark);
   b.box(x + 0.236, 10.427, z, 0.674, 0.097, 0.248, dark);
   b.box(x + 0.316, 10.365, z, 0.433, 0.037, 0.204, 0xf8f0dc);
-  b.walls.add([x, z], [x, z], 0.21);
+  b.walls.below(10.48).add([x, z], [x, z], 0.21);
   board(
     b,
     axes(x, z, Math.PI),
@@ -225,7 +225,7 @@ function lotLamp(b) {
     0.059,
     (g, w, h) => marketPrint(g, w, h, "permit"),
   );
-  b.walls.add([x, z], [x, z], 0.35);
+  b.walls.below(16.24).add([x, z], [x, z], 0.35);
 }
 
 // The two green skips sit at angles to the return. One has a pair of black
@@ -255,7 +255,7 @@ function skip(b, x, z, yaw, open) {
     [1, 0.71],
     [-1, 0.71],
   ].map((a) => f.point(...a));
-  b.walls.poly([...p, p[0]]);
+  b.walls.below(y + h + 0.2).poly([...p, p[0]]);
 }
 
 // The black-and-gold café blade is still visible from the service lane.

@@ -1,3 +1,4 @@
+import { campusAspect, campusBars } from "./campus-signals.js";
 import { kingJunctionBars } from "./king-junction-sites.js";
 import { junctionAspect, universityEastBars } from "./king-university-signals.js";
 import { streetSignals } from "./ion-uptown-signals.js";
@@ -19,6 +20,17 @@ const bars = [
   ["erbCaroline", 0, 1003.56, 1341.35, 1, -0.09, 62],
   ["erbCaroline", 1, 1030.45, 1316.29, 0.07, 1, 54],
   ["erbCaroline", 1, 1040.42, 1367.41, -0.07, -1, 71],
+  ["erbKing", 0, 1277.4, 1346.9, -0.24, 0.97, 46],
+  ["erbKing", 0, 1275.8, 1374.6, 0.24, -0.97, 46],
+  ["kingWillis", 0, 1229.8, 1517.1, -0.22, 0.975, 46],
+  ["kingWillis", 0, 1227.4, 1545.5, 0.24, -0.97, 46],
+  ["kingWilliam", 0, 1172, 1731.7, -0.255, 0.967, 50],
+  ["kingWilliam", 0, 1177.6, 1760, -0.398, -0.917, 48],
+  ["kingWilliam", 1, 1158.2, 1756, 0.92, -0.39, 50],
+  ["carolineWilliam", 0, 1065.3, 1768.7, 0.05, 1, 44],
+  ["carolineWilliam", 1, 1087, 1782.6, -0.91, 0.41, 44],
+  ["kingJohn", 0, 1322.4, 2101.6, 0.42, 0.91, 46],
+  ["kingJohn", 0, 1348.6, 2121.3, -0.42, -0.91, 46],
   ["kingSpur", 0, 1252.92, 1443.37, -0.24, 0.97, 41],
   ["kingSpur", 0, 1242.23, 1490.4, 0.27, -0.96, 44],
   ["kingAllen", 0, 1255.67, 1953.44, 0.42, 0.91, 46],
@@ -37,21 +49,34 @@ const bars = [
   ...king("kingWellington", [828.38, -2.1], [875.17, 16.4]),
   ...universityEastBars,
   ...kingJunctionBars,
+  ...campusBars,
 ];
+
+const reach = 9, size = 64;
+const cell = (x, z) => Math.floor(x / size) + "," + Math.floor(z / size);
+const cells = new Map();
+for (const bar of bars) {
+  const [, , x, z] = bar;
+  const near = new Set();
+  for (const a of [-reach, reach])
+    for (const b of [-reach, reach]) near.add(cell(x + a, z + b));
+  for (const key of near) {
+    if (!cells.has(key)) cells.set(key, []);
+    cells.get(key).push(bar);
+  }
+}
 
 const approaches = new WeakMap();
 function locate(line) {
   const result = [];
   const { x, z, arc } = line;
   for (let i = 0; i + 1 < x.length; i++) {
-    const uptown = x[i] >= 960 && x[i] <= 2200 && z[i] >= 1300 && z[i] <= 3200;
-    const university = x[i] >= 1680 && x[i] <= 2500 && z[i] >= 120 && z[i] <= 230;
-    const north = x[i] >= 1310 && x[i] <= 1880 && z[i] >= -480 && z[i] <= 1140;
-    if (!uptown && !university && !north) continue;
-    for (const [key, column, u, v, dx, dz, clear] of bars) {
+    const near = cells.get(cell(x[i], z[i]));
+    if (!near) continue;
+    for (const [key, column, u, v, dx, dz, clear] of near) {
       const a = u - x[i],
         b = v - z[i];
-      if (Math.abs(a) > 9 || Math.abs(b) > 9) continue;
+      if (Math.abs(a) > reach || Math.abs(b) > reach) continue;
       const start = a * dx + b * dz;
       const end = (u - x[i + 1]) * dx + (v - z[i + 1]) * dz;
       if (start < 0 || end >= 0 || Math.abs(a * dz - b * dx) > 5) continue;
@@ -79,16 +104,13 @@ function locate(line) {
 }
 
 function controls(bus, trips) {
-  const uptown = bus.z >= 1230 && bus.z <= 3295 && bus.x >= 910 && bus.x <= 2290;
-  const university = bus.x >= 1590 && bus.x <= 2580 && bus.z >= 30 && bus.z <= 326;
-  const north = bus.x >= 1230 && bus.x <= 1960 && bus.z >= -560 && bus.z <= 1210;
-  if (!uptown && !university && !north) return;
   if (!trips?.[0]?.line?.allenAt) return;
   return approaches.get(bus.line) ?? locate(bus.line);
 }
 
 function light(bar, clock, trips) {
   const state =
+    campusAspect(bar.key, clock) ??
     junctionAspect(bar.key, clock) ??
     allenSignals(clock, trips)[bar.key] ??
     streetSignals(clock, trips)[bar.key];

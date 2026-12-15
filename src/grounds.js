@@ -685,7 +685,7 @@ function bench(b, x, z) {
     b.box(x + s, foot + height / 2, z, 0.085, height, 0.44, 0x303233);
     b.box(x + s, y + 0.67, z - 0.27, 0.07, 0.6, 0.055, 0x303233, 0, -0.12);
   }
-  b.walls.rect(x, z, 1.9, 0.58, false);
+  b.walls.below(y + 0.97).rect(x, z, 1.9, 0.58, false);
 }
 
 export function outdoors(data, { city = false } = {}) {
@@ -801,7 +801,7 @@ export function outdoors(data, { city = false } = {}) {
   for (const p of data.water) {
     b.floor(p, p[0][0] === 324.64 ? pondLevel : 0.002, tx.water);
     for (let i = 1; i < p.length; i++)
-      b.walls.add(p[i - 1], p[i]).water = true;
+      b.walls.below(1).add(p[i - 1], p[i]).water = true;
   }
   laurel(b, data, shore);
   northwest(b);
@@ -927,7 +927,7 @@ export function outdoors(data, { city = false } = {}) {
     b.pole(x, grade + 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, grade + 5.1, z, 0.53, 0.23, 0xfdf5d4);
     b.pole(x, grade + 5.24, z, 0.71, 0.085, 0x273033);
-    b.walls.add([x, z], [x, z], 0.085);
+    b.walls.below(grade + 5.28).add([x, z], [x, z], 0.085);
   }
   for (let i = 0; i < 9; i++) {
     const x = 243 + i * 1.31;

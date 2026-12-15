@@ -37,6 +37,10 @@ export function setJunctionTime(clock) {
   now = clock;
 }
 
+export function junctionTime() {
+  return now;
+}
+
 export function junctionAspect(key, clock = now) {
   const row = timing[key];
   if (!row) return;

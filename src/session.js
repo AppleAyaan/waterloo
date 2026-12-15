@@ -2,7 +2,7 @@ import { validLook } from "./appearance.js";
 import { cityExtent } from "./city-extent.js";
 import { carCount } from "./parking-count.js";
 import { bayDistance, fenceLines } from "./fence-lines.js";
-import { boardLimit, limeCode, rideLimit } from "./ride-code.js";
+import { boardLimit, limeCode, rideLimit, trainCode } from "./ride-code.js";
 // A private room is addressed by an unlisted 128-bit invite. The public room
 // is split into numbered shards. The server assigns the slot. Players choose
 // a display name: letters, digits, spaces and . _ ' - only.
@@ -294,6 +294,32 @@ export function validTraffic(event, state) {
     Number.isFinite(event[4]) &&
     onFoot(state) &&
     state[0] === "world"
+  );
+}
+// How late each bus near the sender is, and how fast that changes. A bus
+// on its own is one they no longer have.
+export function validBuses(event, state) {
+  return (
+    Array.isArray(event) &&
+    event.length === 3 &&
+    event[0] === "buses" &&
+    Number.isFinite(event[1]) &&
+    Array.isArray(event[2]) &&
+    event[2].length <= 64 &&
+    event[2].every(
+      (bus) =>
+        Array.isArray(bus) &&
+        Number.isInteger(bus[0]) &&
+        bus[0] >= 0 &&
+        bus[0] < trainCode &&
+        (bus.length === 1 ||
+          (bus.length === 3 &&
+            Number.isFinite(bus[1]) &&
+            bus[1] >= 0 &&
+            bus[1] < 20000 &&
+            Math.abs(bus[2]) <= 1)),
+    ) &&
+    state?.[0] === "world"
   );
 }
 // The saw must be running beside a bay the client can reach. Steel bars

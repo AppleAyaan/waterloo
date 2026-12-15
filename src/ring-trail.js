@@ -214,7 +214,7 @@ export function trailEntrance(b, data) {
       g.fillText("←     →", w * 0.5, 695);
     },
   );
-  b.walls.add([x, z - 0.411], [x, z + 0.411], 0.096);
+  b.walls.below(y + 2.76).add([x, z - 0.411], [x, z + 0.411], 0.096);
   for (const [x, z, s, a, k] of [
     [345.98, -155.17, 0.699, 1.71, 2],
     [344.69, -150.27, 0.578, 2.34, 2],

@@ -16,7 +16,7 @@ const white = 0xe4e0d7,
 // to the south EXP door, in between the separate ground footprints.
 export function health(b, data) {
   const w = b.walls;
-  const edge = (...p) => w.poly(p);
+  const edge = (...p) => w.below(20.09).poly(p);
   expansion(b);
   hallmanNorth(b);
   hallmanSouth(b);
@@ -107,7 +107,7 @@ function court(b, data) {
       b.pole(x, columbia + 0.478, -361.517 + d, 0.052, 0.931, steel);
     b.box(x, columbia + 0.924, -361.517, 0.053, 0.051, 0.729, steel);
   }
-  b.walls.rect(-29.121, -361.51, 4.487, 0.803, false);
+  b.walls.below(columbia + 0.95).rect(-29.121, -361.51, 4.487, 0.803, false);
   // The seats along the shade face the gallery from the other side of the court.
   for (const [x, z, a] of [
     [22.657, -328.663, 0.836],
@@ -140,7 +140,7 @@ function court(b, data) {
         0.131,
       );
     }
-    b.walls.add(
+    b.walls.below(0.58).add(
       [x - 0.92 * Math.cos(a), z + 0.92 * Math.sin(a)],
       [x + 0.92 * Math.cos(a), z - 0.92 * Math.sin(a)],
       0.234,
@@ -157,7 +157,7 @@ function court(b, data) {
     b.box(x, 0.797, -338.783, 1.821, 0.459, 0.066, 0x373e41);
     for (const s of [-0.709, 0.709])
       b.box(x + s, 0.258, -338.565, 0.071, 0.457, 0.295, metal);
-    b.walls.rect(x, -338.58, 1.84, 0.46, false);
+    b.walls.below(1.03).rect(x, -338.58, 1.84, 0.46, false);
   }
   for (const [x, z, tree, scale] of [
     [-41.1, -363.92, 1, 0.373],
@@ -222,7 +222,7 @@ function court(b, data) {
     b.pole(x, 2.307, z, 0.101, 4.617, metal);
     b.pole(x, 4.651, z, 0.618, 0.189, metal);
     b.pole(x, 4.568, z, 0.531, 0.063, 0xe1d8bb);
-    b.walls.rect(x, z, 0.17, 0.17);
+    b.walls.below(4.75).rect(x, z, 0.17, 0.17);
   }
   for (const [x, z] of [
     [12.052, -332.107],
@@ -232,7 +232,7 @@ function court(b, data) {
     b.pole(x, 0.54 + (z < -356 ? columbia : 0), z, 0.557, 1.04, 0x353735);
     b.pole(x, 1.072 + (z < -356 ? columbia : 0), z, 0.601, 0.092, steel);
     b.pole(x, 1.126 + (z < -356 ? columbia : 0), z, 0.279, 0.019, 0x151515);
-    b.walls.rect(x, z, 0.58, 0.58, false);
+    b.walls.below(1.14 + (z < -356 ? columbia : 0)).rect(x, z, 0.58, 0.58, false);
   }
   for (const [x, z] of [
     [-26.418, -359.028],
@@ -281,16 +281,16 @@ function court(b, data) {
         0,
         PI / 2,
       );
-    b.walls.rect(x, z, 0.697, 0.735, false);
+    b.walls.below(1.2 + (z < -356 ? columbia : 0)).rect(x, z, 0.697, 0.735, false);
   }
   b.box(33.499, 0.56, -302.023, 1.567, 0.135, 0.476, 0x994638);
   for (const x of [32.898, 34.112])
     b.box(x, 0.309, -302.021, 0.213, 0.496, 0.396, metal);
-  b.walls.rect(33.499, -302.023, 1.572, 0.476, false);
-  b.walls.rect(29.173, -300.783, 2.641, 1.774, false);
-  b.walls.rect(74.679, -321.013, 2.085, 5.261, false);
+  b.walls.below(0.63).rect(33.499, -302.023, 1.572, 0.476, false);
+  b.walls.below(1.06).rect(29.173, -300.783, 2.641, 1.774, false);
+  b.walls.below(1.06).rect(74.679, -321.013, 2.085, 5.261, false);
   // Freestanding BMH name pylon set back from the path.
-  b.walls.rect(32.25, -290.574, 1.206, 0.274);
+  b.walls.below(2.92).rect(32.25, -290.574, 1.206, 0.274);
   b.box(32.25, 1.47, -290.574, 1.231, 2.891, 0.177, 0x323638, 0.16);
   b.panel(32.27, 1.47, -290.466, 1.179, 2.841, 0.16, (g, W, H) => {
     g.fillStyle = "#272933";
@@ -317,7 +317,7 @@ function court(b, data) {
       g.fillText(text, 48, H * 0.407 + i * 54);
   });
 
-  b.walls.rect(32.25, -290.57, 1.32, 0.292);
+  b.walls.below(2.92).rect(32.25, -290.57, 1.32, 0.292);
   const [x, z] = hFrame.point(-14.919, 27.722);
   b.panel(x, 2.326, z, 5.983, 1.058, hFrame.angle, (g, W, H) => {
     g.fillStyle = "#352e29";
