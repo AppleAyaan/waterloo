@@ -1,3 +1,4 @@
+import { hagey300 } from "./hagey-300.js";
 import { accelerator } from "./accelerator.js";
 import { rtCommunity } from "./rt-community.js";
 import { cora } from "./cora.js";
@@ -41,6 +42,7 @@ const sections = [
   evolv1,
   openText,
   accelerator,
+  hagey300,
   cora,
   rtCommunity,
   wesGraham,
