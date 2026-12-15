@@ -167,6 +167,8 @@ function library(f, kind) {
     f.panel(0, 25.54, 11.61, 12.27, "shade");
     f.box(0, w + 0.1, 12.27, 12.96, 0, 0.51, "flashing");
     f.box(w - 0.81, w + 0.08, foot, 12.32, 0, 0.46, "flashing");
+    f.panel(w + 0.08, w, foot, 12.27, "flashing");
+    f.panel(w + 0.1, w, 12.27, 12.96, "flashing");
     f.stop(w - 0.81, w + 0.1, 0.4);
   } else {
     f.bays(0, 2.88, foot, 12.27, 1, 3, "tower");
@@ -273,23 +275,23 @@ function stoneRings(m) {
 }
 
 function forecourt(m, road, path) {
-  // Endpoints coincide with the back of the public walk in laurelwood.py.
+  // Both driveways meet the Float32 back edge of the walk in laurelwood.py.
   const mainWalk = [
     [-96.4787, 42.567], [-95.5692, 41.9484], [-91.92, 41.35], [6.7, 41.35],
     [6.7, 30.9], [15.55, 30.9], [15.55, 40], [18.7, 40], [18.7, 45.2],
     [54.85, 55.04], [55.34, 52.1], [57.9, 44.52], [57.9, 24], [65.2, 24],
     [65.2, 7.7], [71.1, 7.7], [71.1, 54.3], [77.1, 54.3], [77.1, 62.90945],
-    [43.52033, 62.63023], [39.52167, 63.25408], [2.46, 62.853744],
+    [43.52033, 62.63023], [39.52167, 63.25408], [2.46017, 62.85369],
   ];
   const bend = [[-1.14, 56.95], [-5.89, 50.67], [-8.32, 48.52], [-11.93, 46.62],
     [-16.88, 45.49], [-60.15, 45.49]];
   const apron = [
-    [-80.89, 61.953412], [-79.89, 58.03], [-78.65, 55.73], [-76.37, 53.04],
+    [-80.89036, 61.95337], [-79.89, 58.03], [-78.65, 55.73], [-76.37, 53.04],
     [-73.7, 50.96], [-69.78, 48.66], [-67.4, 48.03], [-64.48, 47.97],
-    ...bend.slice().reverse(), [2.46, 62.853744], [-7, 62.751558], [-11.88, 57.74],
+    ...bend.slice().reverse(), [2.46017, 62.85369], [-7.00034, 62.75152], [-11.88, 57.74],
     [-13.2, 58.02], [-14.71, 58.02], [-15.56, 58.54], [-15.56, 60.17],
     [-63.99, 60.17], [-63.99, 54.33], [-67.42, 54.33], [-69.97, 55.17],
-    [-72.31, 57.15], [-73.75, 59.62], [-74.3, 62.024596],
+    [-72.31, 57.15], [-73.75, 59.62], [-74.29993, 62.02454],
   ];
   path.polygon([...mainWalk, ...bend, [-89.83, 45.49], [-96.7705, 43.6276]].map(world), 0.019);
   road.polygon(apron.map(world), 0.022);
@@ -322,7 +324,8 @@ export function laurelHeights(key, data, group, edges, details, road, path) {
   roofPlant(school);
   if (road && path) forecourt(school, road, path);
   const mesh = school.finish("Laurel Heights Secondary School");
-  mesh.position.set(-3657, 0, -1843);
+  const [x0, z0] = laurelSchool.point(0, 0);
+  mesh.position.set(x0, 0, z0);
   mesh.rotation.y = laurelSchool.angle;
   for (const [x, z, u, v, ...range] of walls) edges.push([...world([x, z]), ...world([u, v]), ...range]);
   return { ...data, b: data.b.filter(row => row !== block) };
