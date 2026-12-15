@@ -52,6 +52,8 @@ Veterans’ Green and 245 Hazel draw on the [region’s site inventory](https://
 
 ## University Avenue East
 
+The lights at Regina, Weber and Marsland use the 2018 Lake Erie CanElevation survey, aerials, [regional field photographs](https://www.regionofwaterloo.ca/media/gx1ogv3f/dc_06759_appendixe.pdf#page=84), [Marsland views](https://kitchener.citynews.ca/wp-content/blogs.dir/sites/3/2026/06/03/Screenshot-236.png) and [Tibbits campus photographs](https://collaborativestructures.com/project/john-w-tibbits-waterloo-campus/). Wires and street blades are simplified, and some poles move slightly to keep footpaths clear. Signal timings are simulated.
+
 Forwell Trail, Carter, Mayfield and Glenridge use the [Region’s road, cycling and sidewalk data](https://services.arcgis.com/ZpeBVw5o1kjit7LT/ArcGIS/rest/services/), [regional project plans](https://www.regionofwaterloo.ca/en/regional-government/resources/Council/ACA2014-0319.pdf#page=28), 2024 aerials and GRT shapes 2020021 and 2020023.
 
 The businesses facing the college use street photographs of [Johnny Fresco](https://www.restaurantji.com/on/waterloo/johnny-fresco-/), [Dairy Queen](https://www.restaurantji.com/on/waterloo/dairy-queen-treat-/), [Popeyes](https://halalfinds.ca/waterloo/popeyes-louisiana-kitchen), [Canadian Istanbul](https://www.restaurantji.com/on/waterloo/canadian-istanbul-turkish-cuisine-/) and [Tire Team](https://www.tireteam.ca/About). [K-W Habilitation](https://kwhab.ca/progress-continues-at-115-university-avenue-east/) shows the brickwork and upper windows at 115. [Puptown](https://puptownwaterloo.ca/) identifies the building at 140. Where storefront names were uncertain the game keeps street numbers.
