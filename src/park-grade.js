@@ -1,6 +1,7 @@
 import { seagramName, seagramHeight } from "./seagram-east.js";
 import { parkBallast, parkTable } from "./park-rail.js";
 import land from "./park-land.json" with { type: "json" };
+import { bauerLevel } from "./bauer-grade.js";
 import { southParkStations } from "./south-grade.js";
 
 // X, Z in centimetres and height in millimetres. Vertices run in 24 m
@@ -235,6 +236,10 @@ export function parkLevel(x, z) {
     if (Math.abs(u) < 78.5 && Math.abs(v) < 42) return 0.013;
   }
   if (z < 550 || x < -127 || x > 1181 || z > 1350) return;
+  if (x > 484 && x < 514 && z > 902 && z < 956) {
+    const level = bauerLevel(x, z, parkGrade);
+    if (level !== undefined) return level;
+  }
   // The east playground ramp has a landing and a shallow return.
   if (x > 938 && x < 953 && z > 958 && z < 967) {
     for (const [a, b, c, d, left, right] of eastPlayWalk) {
