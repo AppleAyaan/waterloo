@@ -1,4 +1,7 @@
-import { onPlan } from "./plan.js";
+import { axes, onPlan } from "./plan.js";
+
+export const eight = axes(1753.48, -459.69, Math.atan2(-1.7, 9.2));
+export const stoop = { left: 3.68, right: 5.57, depth: 1.21, run: 0.34, rise: 0.164, steps: 5 };
 
 export const lobby = 2.78;
 
@@ -31,7 +34,16 @@ function ratio(a, b, c, x, z) {
 }
 
 export function kingWeberLevel(x, z) {
-  if (x < 1756 || x > 1850 || z < -555 || z > -492) return;
+  if (x < 1756 || x > 1850 || z < -555 || z > -456) return;
+  if (z > -492) {
+    if (z < -460 || x > 1761) return;
+    const [u, d] = eight.local(x, z);
+    const { left, right, depth, run, rise, steps } = stoop;
+    if (u < left || d < 0 || d > depth) return;
+    const step = Math.max(0, Math.floor((u - right) / run) + 1);
+    if (step < steps) return (steps - step) * rise;
+    return;
+  }
   for (const [a, b, c, d] of slopes) {
     const up = ratio(a, b, c, x, z);
     if (up !== undefined) return lobby * up;
