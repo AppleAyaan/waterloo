@@ -10,7 +10,7 @@ import { square, willis } from "./ion-uptown.js";
 import { parkPoint, parkLength } from "./ion-park.js";
 import { mobileGraphics } from "./render-budget.js";
 import { outlets } from "./directory";
-import { byId, places, distance, counterAction } from "./places";
+import { byId, places, iconTowers, distance, counterAction } from "./places";
 import { width } from "./grounds";
 import { tileSize } from "./city-plan.js";
 export function maps(
@@ -27,6 +27,7 @@ export function maps(
 ) {
   const directory = [
     ...places,
+    ...iconTowers,
     ...parkStops,
     ...[...places, byId.SLCB].flatMap((host) =>
       (outlets[host.id] || []).map((store, counter) => {

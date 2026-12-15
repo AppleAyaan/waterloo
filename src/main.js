@@ -1,4 +1,5 @@
 import { scooterGrid } from "./vehicle-grid.js";
+import { residence } from "./icon-housing.js";
 import { laurierName } from "./laurier.js";
 import { cifLocation, cifCeiling, cifCameraFloor, inCif } from "./cif-floor.js";
 import { uwpCourtRoom } from "./uwp-court-floor.js";
@@ -158,6 +159,7 @@ let network,
   libraryHall,
   elevators,
   coffee,
+  housing,
   studentHall,
   athletics,
   recreationStaff,
@@ -280,6 +282,16 @@ function planLocation({ x, z, y }) {
   );
 }
 function setScene(inside) {
+  const key = inside?.cacheKey ?? inside?.id;
+  const next = inside &&
+    (cache.get(key) ?? (inside.makeRoom ? inside.makeRoom() : room(inside, data)));
+  if (p.board) {
+    p.board.x = p.x;
+    p.board.z = p.z;
+    p.board.angle = p.angle;
+    p.board.y = p.y;
+    if (scooterGrid.has(p.board)) scooterGrid.add(p.board);
+  }
   if (p.ion) {
     world.track.leave(p);
     canvas.style.opacity = "";
@@ -292,10 +304,11 @@ function setScene(inside) {
   movingLift()?.cancel();
   clearPads();
   if (active !== world) active.group.visible = false;
+  network.home(inside?.home);
   interior = inside;
   p.indoor = !!inside;
   if (inside) wearJetpack(false);
-  if (inside && !cache.has(inside.id)) {
+  if (inside && !cache.has(key)) {
     if (cache.size >= (mobileGraphics ? 2 : 5)) {
       const oldest = cache.keys().next().value;
       const { group } = cache.get(oldest);
@@ -321,12 +334,11 @@ function setScene(inside) {
         }
       });
     }
-    const r = room(inside, data);
-    cache.set(inside.id, r);
-    scene.add(r.group);
+    cache.set(key, next);
+    scene.add(next.group);
   }
-  active = inside ? cache.get(inside.id) : world;
-  if (inside)
+  active = next || world;
+  if (inside && !inside.tower)
     active.group.traverse((o) => {
       if (o.isMesh && o.geometry?.type === "BoxGeometry") o.castShadow = false;
     });
@@ -343,13 +355,6 @@ function setScene(inside) {
 }
 function travel(place, exit = false) {
   $("toast").style.opacity = 0;
-  if (p.board) {
-    p.board.x = p.x;
-    p.board.z = p.z;
-    p.board.angle = p.angle;
-    p.board.y = p.y;
-    if (scooterGrid.has(p.board)) scooterGrid.add(p.board);
-  }
   setScene(null);
   if (place.counter !== undefined) {
     enter(place.host, place.counter);
@@ -376,9 +381,14 @@ function enter(place, counter) {
     yaw = view.yaw;
     pitch = 0.036;
     p.place(view.x, view.z, yaw + PI, view.y);
+  } else if (place.fromLift && active.liftStart) {
+    yaw = PI;
+    p.place(...active.liftStart, yaw + PI);
   } else if (place.walkIn)
     p.place(...place.walkIn, yaw + PI, place.walkHeight ?? 0);
   else p.place(...active.start, yaw + PI);
+  if (place.tower)
+    canvas.animate([{ opacity: 0.1 }, { opacity: 1 }], { duration: 250, easing: "ease-out" });
   proximity();
   hud();
   $("toast").style.opacity = 0;
@@ -433,6 +443,8 @@ function pause() {
         }
       },
     );
+  if (funds.home && funds.home.room !== interior?.home?.room)
+    button("Go home", () => housing.visitHome(funds.home));
   if (interior)
     button("Return outside", () => {
       travel(interior, true);
@@ -726,6 +738,8 @@ function proximity() {
     Math.hypot(p.x - sawSpot.x, p.z - sawSpot.z) < sawSpot.reach
   ) {
     offer("Pick up chainsaw", takeSaw);
+  } else if (interior?.tower) {
+    housing.nearby(interior, active);
   } else if (interior) {
     if (Math.hypot(p.x - active.entrance[0], p.z - active.entrance[1]) < 2.14)
       offer("Go outside", () => travel(interior, true));
@@ -755,6 +769,7 @@ function proximity() {
     );
     if (place && distance(place, p) < (place.store ? 2.44 : 3.6))
       offer("Enter " + place.interior, () => enter(place));
+    if (!action) housing.nearby();
     if (!action) {
       let closest = Infinity;
       for (const zone of world.actions) {
@@ -1369,6 +1384,8 @@ function view(dt, now) {
     ),
     fz + cos * cp * r,
   );
+  if (active.eyeCeiling)
+    camera.position.y = Math.min(camera.position.y, active.eyeCeiling);
   if (
     !interior &&
     (shopAt(p.x, p.z) || shopAt(camera.position.x, camera.position.z) ||
@@ -1812,6 +1829,10 @@ function frame(now) {
     else {
       const x = p.x, z = p.z;
       p.step(fixed, input, yaw, active.walls, !!interior);
+      if (active.eyeCeiling && p.y > active.eyeCeiling - 1.68) {
+        p.y = active.eyeCeiling - 1.68;
+        p.vy = Math.min(0, p.vy);
+      }
       if (!interior) world.track.cross(p, x, z, notify);
     }
     const kind = p.action;
@@ -2168,6 +2189,9 @@ async function init() {
   });
   cast.preload();
   campus.bind?.(wash.register);
+  housing = residence({
+    p, funds, signedIn, panel, open, close, button, enter, travel, study, notify, offer,
+  });
   map = maps(
     data,
     p,
@@ -2243,7 +2267,10 @@ async function init() {
         new Promise((done) => setTimeout(done, 2500)),
       ]).then(() => {
         choosing = null;
-        network.join(name);
+        network.join(name, housing.visitHome, () => {
+          travel(interior, true);
+          close();
+        });
         talk.hint();
         help("walk");
       });

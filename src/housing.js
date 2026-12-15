@@ -1,9 +1,9 @@
 import { roomKey } from "./session.js";
 
 export const suites = [
-  { id: "bond", name: "Bond", beds: 2, baths: 1, price: 50 },
-  { id: "rubix", name: "Rubix", beds: 3, baths: 2, price: 75 },
-  { id: "quad", name: "Quad", beds: 4, baths: 3, price: 100 },
+  { id: "bond", name: "Bond", occupants: 2, baths: 1, price: 50 },
+  { id: "rubix", name: "Rubix", occupants: 3, baths: 2, price: 75 },
+  { id: "quad", name: "Quad", occupants: 4, baths: 3, price: 100 },
 ];
 
 export function suiteOf(home) {
