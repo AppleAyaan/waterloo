@@ -38,9 +38,15 @@ King West bus stops use [GRT open data](https://www.grt.ca/about-grt/open-data/)
 - [Factory Square photographs](https://factorysquare.ca/portfolio-item/factory-square-451/) and the [451 Phillip Street brochure](https://factorysquare.s3.amazonaws.com/uploads/2023/06/451-Philip-St-Waterloo-Brochure-June-23.pdf) for the entrances, glazing, courtyard and signage. Roof heights use the 2018 CanElevation survey.
 - [245 Lester Street exterior](https://www.pmiproperties.ca/home-2-1-1-1-1) for the front lawn and side steps.
 
-## Laurel Heights
+## Laurelwood
 
 The school exterior follows [the architect’s entrance photo](https://www.mssarchitects.ca/portfolio/laurel-heights-secondary-school), Tabercil’s [panorama](https://commons.wikimedia.org/wiki/File:Sir_John_A._Macdonald_SS_in_Waterloo_panorama.jpg) and [corner view](https://commons.wikimedia.org/wiki/File:Sir_John_A._Macdonald_SS_in_Waterloo.jpg), and the [school board’s 2022 renaming announcement](https://lhs.wrdsb.ca/2022/04/08/trustees-approve-renaming-of-waterloo-high-school/). The forecourt and Laurelwood turnaround use the [municipal orthophoto](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44), [CanElevation survey](https://canelevation-lidar-point-clouds.s3.ca-central-1.amazonaws.com/pointclouds_nuagespoints/ON/Lake_Erie_2018/1km175320481302018LLAKEERIE.copc.laz) and [school drop-off guidance](https://lhs.wrdsb.ca/2026/09/21/student-drop-off-pick-up-and-parking-reminders/).
+
+[Teeple Architects](https://teeplearch.com/portfolio/john-m-harper-branch-library-stork-family-ymca/) and [ArchDaily](https://www.archdaily.com/619073/john-m-harper-branch-library-and-stork-family-ymca-teeple-architects) supplied views of the library and YMCA. The [Waterloo Public Library](https://www.wpl.ca/your-library/locations-hours/john-m-harper-branch/) identifies the outdoor book return and Jyhling Lee’s *Origami Goose*.
+
+The shopping centre uses [First Capital’s directory](https://fcr.ca/properties/ontario/cambridge-guelph-kitchener-waterloo/laurelwood-shopping-centre/) and [site plan](https://fcr.propertycapsule.com/property/output/document/view/id%3A71073), [Sobeys Columbia](https://www.sobeys.com/stores/sobeys-columbia) and [Petro-Canada](https://www.petro-canada.ca/en/personal/car-wash/superfoam).
+
+The [Fischer-Hallman and Bearinger project](https://www.regionofwaterloo.ca/programs-and-services/roads-and-transportation/road-construction/construction-projects/fischer-hallmanbearinger-road/), [City of Waterloo aerials](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44), the municipal walking and cycling layers and GRT stop data informed the road and platform layouts. Trees obscure portions of the curbs at Brookmill. The shelters at [Fischer-Hallman](https://www.openstreetmap.org/changeset/162733458) and [Laurelwood](https://www.openstreetmap.org/changeset/189798484) use standard dimensions.
 
 ## Westside Marketplace
 

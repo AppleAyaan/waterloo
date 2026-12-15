@@ -31,6 +31,8 @@ export const streetStops = [
   ["GRH","Grand River Hospital",1616.9023,2621.1128,1590.0889,2620.4614,"WRHN Midtown Waterloo Regional Health Network 835 King Street West Kitchener Mount Hope Pine Street GRT 4 7 16"],
   ["LMC","Landmark Cinemas Waterloo",-3207.90275,2372.67869,-3215.23603,2374.10134,"415 The Boardwalk Waterloo IMAX movie theatre"],
   ["LHS","Laurel Heights Secondary School",-3629.5,-1786.33,-3638.01,-1815.49,"Laurelwood Drive Sir John A. Macdonald SJAM GRT 13"],
+  ["JMH","John M. Harper Branch Library and Stork Family YMCA",-1813.39,-1358.79,-1810.72,-1347.13,"WPL Laurelwood 500 Fischer-Hallman Road North book return"],
+  ["LSC","Laurelwood Shopping Centre",-1871.41,-611.115,-1872.684,-623.047,"Sobeys LCBO TD CIBC Petro-Canada Columbia Street West Fischer-Hallman"],
   ["WSM","Westside Marketplace",-3445.69196,1266.527052,-3448.991859,1266.552792,"Goodness Me! Erb Street West Erbsville Road"],
   ["BSP","Splash Circle at The Boardwalk",-3034.05,2827.9,-3027.564,2822.237,"Water play splash pad GRT playground"],
   ["BMC","Boardwalk Medical Centre",-3045.19,2317.24,-3045.11,2311.24,"430 The Boardwalk clinic"],

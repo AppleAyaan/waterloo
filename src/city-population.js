@@ -1,3 +1,5 @@
+import { laurelShoppingParking } from "./laurel-shopping-city.js";
+import { harperParking } from "./harper-site.js";
 import data from "./city-population.json" with { type: "json" };
 import { tileSize } from "./city-plan.js";
 import { farmersMarketWalks } from "./farmers-market-seats.js";
@@ -54,6 +56,8 @@ export function cityParking(colors) {
     ...midtownParking(colors),
     ...westsideBays().map((poses, type) => ({ type, poses })),
     ...laurelHeightsParking(colors),
+    ...harperParking(colors),
+    ...laurelShoppingParking(colors),
   ];
 }
 
