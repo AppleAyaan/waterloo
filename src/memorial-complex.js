@@ -10,8 +10,7 @@ import { mainEntrance } from "./memorial-complex-entrance.js";
 
 const images = {
   white: [31, 31, 1, 1],
-  entry: [0, 0, 13, 8],
-  blue: [13, 0, 9, 8],
+  blue: [13, 0, 4.5625, 8],
   court: [22, 0, 10, 8],
   entryB: [0, 8, 7, 6],
   entryC: [7, 8, 7, 6],
@@ -23,6 +22,7 @@ const images = {
   gold: [0, 20, 8, 5],
   emerald: [8, 20, 8, 5],
   smoke: [16, 20, 8, 5],
+  sidelight: [16, 20, 1.7, 5],
   stone: [24, 20, 8, 5],
   pv: [0, 25, 6, 4],
   roof: [6, 25, 8, 4],
@@ -34,12 +34,16 @@ const images = {
   cement: [4, 29, 4, 3],
   tread: [8, 29, 4, 3],
   wood: [12, 29, 4, 3],
-  canada: [16, 29, 5, 3],
-  ontario: [21, 29, 5, 3],
-  city: [26, 29, 5, 3],
 };
+for (let i = 0; i < 3; i++) {
+  const pair = 12.875 / 3;
+  images["entry" + i] = [i * pair, 0, pair + 0.125, 8];
+  for (const [j, flag] of ["canada", "ontario", "city"].entries()) {
+    images[flag + i] = [16 + 5 * j + 1.625 * i, 29, 1.75, 3];
+  }
+}
 
-// Metres along the arena's west and south axes, from the 2018 Lake Erie survey.
+// Metres along the arena's east and south axes, from the 2018 Lake Erie survey.
 const x = 447,
   z = 1038,
   angle = 0.0719,
@@ -77,7 +81,27 @@ function parts(mesh, edges) {
     deck(l, t, r, b, h, cap);
     if (closed) deck(l, b, r, t, y, skin);
   }
-  return { ...mesh, side, stop, run: wall, deck, block };
+  function rail(a, b, h, y, tint) {
+    const f = mesh.face(a, b),
+      u = f.length;
+    const n = Math.ceil(u / 2.28);
+    for (let i = 0; i <= n; i++) {
+      const x = (u * i) / n,
+        top = h + ((y - h) * i) / n;
+      f.box(x - 0.019, x + 0.019, top - 1, top - 0.032, -0.019, 0.019, tint, tint, true);
+    }
+    const p = f.point(0, -0.027),
+      q = f.point(0, 0.027),
+      r = f.point(u, 0.027),
+      s = f.point(u, -0.027);
+    mesh.wall(q, r, [h - 0.07, y - 0.07], [y, h], tint);
+    mesh.wall(s, p, [y - 0.07, h - 0.07], [h, y], tint);
+    mesh.quad(p, q, r, s, h, y, tint);
+    mesh.quad(q, p, s, r, h - 0.07, y - 0.07, 0x41474a);
+    mesh.wall(p, q, h - 0.07, h, tint);
+    mesh.wall(r, s, y - 0.07, y, tint);
+  }
+  return { ...mesh, side, stop, run: wall, deck, block, rail };
 }
 
 export function memorialComplex(key, data, group, edges) {

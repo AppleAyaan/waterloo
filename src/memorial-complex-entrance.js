@@ -24,9 +24,14 @@ function facade(g) {
     const a = wall[i],
       b = wall[i - 1];
 
-    const skin = i === 6 ? "entry" : "smoke";
+    const skin = i >= 5 ? "entry" + (7 - i) : "smoke";
     g.wall(a, b, -1.35, 0.27, "cement");
-    g.wall(a, b, 0.27, 3.5, skin);
+    if (i === 6) {
+      const f = g.face(a, b);
+      f.panel(0, 0.75, 0.27, 3.5, "sidelight");
+      f.panel(0.75, f.length - 0.75, 0.27, 3.5, skin);
+      f.panel(f.length - 0.75, f.length, 0.27, 3.5, "sidelight");
+    } else g.wall(a, b, 0.27, 3.5, skin);
     g.stop(a, b);
     g.wall(a, b, 3.5, 7.17, "blue");
     g.wall(a, b, 7.17, 7.53, ink);
@@ -74,13 +79,21 @@ function poles(g) {
     [49.62, "city", 1.42],
   ]) {
     const x = 77.62;
-    g.block(x - 0.065, v - 0.065, x + 0.065, v + 0.065, 0.28, 10.83, steel, steel);
+    g.block(x - 0.065, v - 0.065, x + 0.065, v + 0.065, 0.28, 9.44, steel, steel);
     g.block(x - 0.16, v - 0.16, x + 0.16, v + 0.16, 0.26, 0.51, 0x696f72, 0x808480);
-    g.stop([x, v], [x, v], 10.83, 0.148);
-    const a = [x, v + 0.065],
-      b = [x + drift, v + 2.46 - drift * 0.26];
-    g.wall(a, b, [9.24, 8.93], [10.35, 10.66], skin);
-    g.wall(b, a, [8.93, 9.24], [10.66, 10.35], skin);
+    g.stop([x, v], [x, v], 9.44, 0.148);
+    const points = [0, 0.14, -0.07, 0.1].map((fold, i) => [
+      x + fold + drift * i * 0.31,
+      v + 0.065 + i * (0.67 - 0.11 * drift),
+    ]);
+    for (let i = 0; i < 3; i++) {
+      const a = points[i],
+        b = points[i + 1];
+      const y = 8.06 - i * i * 0.097,
+        h = 8.06 - (i + 1) ** 2 * 0.097;
+      g.wall(a, b, [y, h], [h + 1.18, y + 1.18], skin + i);
+      g.wall(b, a, [h, y], [y + 1.18, h + 1.18], skin + (2 - i));
+    }
   }
 }
 
@@ -97,30 +110,11 @@ function stairs(g) {
     g.wall(a, d, [height - 0.018, height - 0.118], height, "cement");
     g.wall(c, b, [height - 0.118, height - 0.018], height, "cement");
   }
-  for (const z of [32.4, 39.88, 44.62, 50]) {
-    const f = g.face([78, z], [80, z]);
-    for (const [x, y] of [
-      [0.02, 0.26],
-      [1.54, -0.03],
-    ]) {
-      f.box(x - 0.019, x + 0.019, y, 0.905 + y, -0.019, 0.019, 0x5d6060, steel, true);
-    }
-    for (const d of [-0.027, 0.027]) {
-      const l = f.point(0.018, d),
-        r = f.point(1.54, d);
-      if (d > 0) g.wall(l, r, [1.16, 0.87], [0.94, 1.23], steel);
-      else g.wall(r, l, [0.87, 1.16], [1.23, 0.94], steel);
-    }
-    g.quad(
-      f.point(0.018, -0.027),
-      f.point(0.018, 0.027),
-      f.point(1.54, 0.027),
-      f.point(1.54, -0.027),
-      1.23,
-      0.94,
-      steel,
-    );
-    g.stop(f.point(0.018), f.point(1.54), 1.23, 0.045);
+  for (const z of [32.4, 39.88, 46.25, 50]) {
+    const a = [78.018, z],
+      b = [79.54, z];
+    g.rail(a, b, 1.23, 0.94, steel);
+    g.stop(a, b, 1.23, 0.045);
   }
 }
 

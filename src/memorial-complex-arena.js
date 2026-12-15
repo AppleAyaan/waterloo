@@ -50,11 +50,11 @@ function loading(g) {
   f.panel(8.74, 9.51, -1.48, 8.32, "base");
   f.panel(56.77, 57.32, -1.48, 8.32, "base");
   f.panel(19.28, 28.89, -1.48, 4.34, "base");
-  f.panel(28.89, 33.97, -1.48, 4.34, "garage");
+  f.panel(28.89, 33.97, -0.04, 4.34, "garage");
   f.panel(33.97, 35.77, -1.48, 4.34, "base");
-  f.panel(35.77, 37.89, -1.48, 2.41, "service");
+  f.panel(35.77, 37.89, -0.04, 2.41, "service");
   f.panel(37.89, 41.67, -1.48, 2.41, "stone");
-  f.panel(41.67, 44.14, -1.48, 2.41, "service");
+  f.panel(41.67, 44.14, -0.04, 2.41, "service");
   f.panel(35.77, 44.14, 2.41, 4.34, "stone");
   f.panel(44.14, 47, -1.48, 4.34, "base");
   f.bays(19.28, 47, 4.34, 5.16, 4, 1, "stone");
@@ -119,11 +119,19 @@ function exits(g, sign) {
     for (let i = 0; i < 2; i++) {
       const [p, q] = directed(far[i], far[i + 1]);
       const [r, s] = directed(inner[i], inner[i + 1]);
-      wall(p, q, y - 0.162, y, "cement");
+      wall(p, q, j === 9 ? -0.04 : y - 0.162, y, "cement");
       g.quad(r, p, q, s, y, y, "tread");
     }
   }
-  for (let i = 0; i < 2; i++) stop(outer[i], outer[i + 1], 1.67);
+  for (let i = 0; i < 2; i++) {
+    stop(outer[i], outer[i + 1], 1.67);
+    const end = (n) => {
+      const row = stair(n),
+        t = i === 0 ? 0.15 : 0.85;
+      return row[i].map((v, j) => v * (1 - t) + row[i + 1][j] * t);
+    };
+    g.rail(end(0.05), end(0.95), 2.56, 1.1, trim);
+  }
 }
 
 export function arena(g) {
@@ -190,6 +198,10 @@ export function civic(g) {
     }
     run(a, b, 9.86, 10.22, edge);
   }
-  deck(76.22, 67.09, 95.65, 102.9, 10.22, "pv", 2, 4);
+  deck(76.22, 67.09, 95.65, 68.06, 10.22, "metal", 3);
+  deck(76.22, 101.93, 95.65, 102.9, 10.22, "metal", 3);
+  deck(76.22, 68.06, 77.19, 101.93, 10.22, "metal", 1, 4);
+  deck(94.68, 68.06, 95.65, 101.93, 10.22, "metal", 1, 4);
+  deck(77.19, 68.06, 94.68, 101.93, 10.22, "pv", 2, 4);
   for (const x of [80.26, 89.41]) block(x, 104.13, x + 1.28, 105.23, 5.89, 6.61, "vent", edge);
 }
