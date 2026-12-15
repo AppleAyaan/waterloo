@@ -1,7 +1,7 @@
 // Use the upcoming curve, including both overhangs. A tangent projected
 // straight through a turn can strand the bus opposite an unobstructed lane.
 function preview(bus) {
-  const { samples, length } = bus.line;
+  const { x, z, angle, arc, length } = bus.line;
   const poses = (bus.poses ??= []);
   const distance = (bus.distances ??= []);
   let n = 1;
@@ -10,13 +10,19 @@ function preview(bus) {
   bus.dx = Math.sin(bus.angle);
   bus.dz = Math.cos(bus.angle);
   let i = bus.index;
-  for (let j = 1; j < samples.length; j++) {
-    if (++i === samples.length) i = 0;
-    const p = samples[i];
-    const d = p.u - bus.travel;
+  for (let j = 1; j < x.length; j++) {
+    if (++i === x.length) i = 0;
+    const d = arc[i] - bus.travel;
     const gap = d >= 0 ? d : d + length;
     if (gap > 56) break;
-    poses[n] = p;
+    const p = (poses[n] ??= {});
+    if (p.index !== i) {
+      p.index = i;
+      p.x = x[i];
+      p.z = z[i];
+      p.dx = Math.sin(angle[i]);
+      p.dz = Math.cos(angle[i]);
+    }
     distance[n++] = gap;
   }
   bus.n = n;

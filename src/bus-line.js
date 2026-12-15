@@ -22,6 +22,7 @@ function path(points, stops) {
     }
   }
   const n = knots.length;
+  let size = 0;
   const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   function tangent(a, b, c, u, v) {
     return (b - a) / u - (c - a) / (u + v) + (c - b) / v;
@@ -35,12 +36,18 @@ function path(points, stops) {
     b.tx = tangent(a.x, b.x, c.x, u, v);
     b.tz = tangent(a.z, b.z, c.z, u, v);
     b.t = v;
+    b.count = Math.ceil((v * v) / 3);
+    size += b.count;
   }
-  const samples = [];
+  const xs = new Float64Array(size),
+    zs = new Float64Array(size);
+  const angles = new Float32Array(size);
+  let index = 0;
   for (let i = 0; i < n; i++) {
     const a = knots[i],
       b = knots[(i + 1) % n],
-      count = Math.ceil((a.t * a.t) / 3);
+      count = a.count;
+    if (a.here) a.here.sample = index;
     for (let j = 0; j < count; j++) {
       const t = j / count,
         k = t * t * (3 - 2 * t),
@@ -55,18 +62,12 @@ function path(points, stops) {
         (b.x - a.x) * w + g * a.tx + h * b.tx,
         (b.z - a.z) * w + g * a.tz + h * b.tz,
       );
-      const here = j === 0 ? a.here : null;
-      samples.push({
-        x,
-        z,
-        angle,
-        here,
-        dx: Math.sin(angle),
-        dz: Math.cos(angle),
-      });
+      xs[index] = x;
+      zs[index] = z;
+      angles[index++] = angle;
     }
   }
-  return samples;
+  return { x: xs, z: zs, angle: angles };
 }
 
 export function busLine({ points, calls, interval, offset }, names) {
@@ -87,84 +88,76 @@ export function busLine({ points, calls, interval, offset }, names) {
       hold: number ? 19 : 13,
     });
   }
-  const samples = path(points, stops);
-  const n = samples.length;
-  let length = 0;
+  const { x, z, angle } = path(points, stops);
+  const n = x.length;
+  const arc = new Float64Array(n + 1);
+  const time = new Float64Array(n);
+  const turn = new Float32Array(n);
+  const steer = new Float32Array(n);
+  const speed = new Float32Array(n);
+  const accel = new Float32Array(n);
+  const service = new Uint16Array(n);
+  const curvature = new Float32Array(n);
   for (let i = 0; i < n; i++) {
-    const p = samples[i],
-      q = samples[(i + 1) % n];
-    p.u = length;
-    p.ds = Math.hypot(q.x - p.x, q.z - p.z);
-    length += p.ds;
-    const angle = q.angle - p.angle;
-    p.turn = Math.atan2(Math.sin(angle), Math.cos(angle));
-    p.k = p.turn / p.ds;
+    const j = (i + 1) % n;
+    const ds = Math.hypot(x[j] - x[i], z[j] - z[i]);
+    arc[i + 1] = arc[i] + ds;
+    const a = angle[j] - angle[i];
+    turn[i] = Math.atan2(Math.sin(a), Math.cos(a));
+    curvature[i] = turn[i] / ds;
   }
-  for (let i = 0; i < n; i++) {
-    const p = samples[i];
-    const before = samples[(i + n - 1) % n],
-      after = samples[(i + 1) % n];
-    p.steer = Math.atan((6.1976 * (before.k + 2 * p.k + after.k)) / 4);
-    const bend = Math.max(0.001, Math.abs(p.k), Math.abs(before.k));
-    p.speed = p.here
-      ? 0
-      : Math.min(cruise, Math.max(2.65, Math.sqrt(1.45 / bend)));
-  }
-  // A line begins at a terminal with zero velocity, so one pass in
-  // each direction gives the braking and acceleration limits for a lap.
-  for (let i = n - 1; i > 0; i--) {
-    const p = samples[i];
-    p.speed = Math.min(
-      p.speed,
-      Math.sqrt(samples[(i + 1) % n].speed ** 2 + 2 * braking * p.ds),
-    );
-  }
-  for (let i = 1; i < n; i++) {
-    const p = samples[i - 1],
-      q = samples[i];
-    q.speed = Math.min(
-      q.speed,
-      Math.sqrt(p.speed ** 2 + 2 * acceleration * p.ds),
-    );
-  }
-  let lap = 0;
   let current = 0;
   for (let i = 0; i < n; i++) {
-    const p = samples[i],
-      q = samples[(i + 1) % n];
-    p.time = lap;
-    if (p.here) {
-      p.here.arrival = lap;
-      p.here.sample = i;
-      lap += p.here.hold;
-      current++;
-    }
-    p.next = stops[current % stops.length];
-    p.service = stops[current - 1];
-    p.leave = lap;
-    const span = (2 * p.ds) / (p.speed + q.speed);
-    p.accel = (q.speed - p.speed) / span;
+    const before = curvature[(i + n - 1) % n],
+      after = curvature[(i + 1) % n];
+    steer[i] = Math.atan((6.1976 * (before + 2 * curvature[i] + after)) / 4);
+    const bend = Math.max(0.001, Math.abs(curvature[i]), Math.abs(before));
+    if (stops[current]?.sample === i) current++;
+    else speed[i] = Math.min(cruise, Math.max(2.65, Math.sqrt(1.45 / bend)));
+    service[i] = current - 1;
+  }
+  // The first knot is a terminal, so one backward and one forward pass
+  // enforce the braking and acceleration limits around the full loop.
+  for (let i = n - 1; i > 0; i--)
+    speed[i] = Math.min(
+      speed[i],
+      Math.sqrt(speed[(i + 1) % n] ** 2 + 2 * braking * (arc[i + 1] - arc[i])),
+    );
+  for (let i = 1; i < n; i++)
+    speed[i] = Math.min(
+      speed[i],
+      Math.sqrt(speed[i - 1] ** 2 + 2 * acceleration * (arc[i] - arc[i - 1])),
+    );
+  let lap = 0;
+  for (let i = 0; i < n; i++) {
+    const stop = stops[service[i]];
+    time[i] = lap;
+    if (stop.sample === i) lap += stop.hold;
+    const v = speed[(i + 1) % n];
+    const span = (2 * (arc[i + 1] - arc[i])) / (speed[i] + v);
+    accel[i] = (v - speed[i]) / span;
     lap += span;
   }
-  // Every change of destination is made at rest. Match each block of
-  // stops to its running time without changing door positions or skipping stops.
+  // The vehicle changes destination at rest. Match the running times
+  // between terminals while preserving each door position at the kerb.
   const legs = stops.filter((s) => s.duration);
   let clock = 0;
   for (let i = 0; i < legs.length; i++) {
     const start = legs[i],
       end = legs[i + 1];
-    const rest = end?.arrival ?? lap;
-    const time = start.arrival;
-    const rate = (rest - time) / start.duration;
+    const origin = time[start.sample];
+    const rate = ((end ? time[end.sample] : lap) - origin) / start.duration;
     for (let j = start.sample; j < (end?.sample ?? n); j++) {
-      const p = samples[j];
-      p.time = clock + (p.time - time) / rate;
-      p.leave = clock + (p.leave - time) / rate;
-      p.speed *= rate;
-      p.accel *= rate * rate;
-      if (p.here) {
-        p.here.hold /= rate;
-        p.here.arrival = p.time;
+      time[j] = clock + (time[j] - origin) / rate;
+      speed[j] *= rate;
+      accel[j] *= rate * rate;
+      const stop = stops[service[j]];
+      if (stop.sample === j) {
+        stop.hold /= rate;
+        stop.arrival = time[j];
+        stop.x = x[j];
+        stop.z = z[j];
+        stop.angle = angle[j];
       }
     }
     clock += start.duration;
@@ -172,49 +165,54 @@ export function busLine({ points, calls, interval, offset }, names) {
   lap = clock;
   const count = lap / interval;
 
-  function at(time) {
+  function at(t) {
     let lo = 0,
       hi = n;
     while (hi - lo > 1) {
       const mid = (hi + lo) >> 1;
-      if (samples[mid].time > time) hi = mid;
+      if (time[mid] > t) hi = mid;
       else lo = mid;
     }
     return lo;
   }
 
   function sample(car, clock) {
-    const time = mod(clock - car.phase - car.delay, lap);
-    const i = at(time);
-    const p = samples[i],
-      q = samples[(i + 1) % n];
-    const t = Math.max(0, time - p.leave);
-    const ds = t * (p.speed + 0.5 * p.accel * t);
-    const f = ds / p.ds;
+    const t = mod(clock - car.phase - car.delay, lap);
+    const i = at(t),
+      j = (i + 1) % n;
+    const last = stops[service[i]];
+    const leave = time[i] + (last.sample === i ? last.hold : 0);
+    const elapsed = Math.max(0, t - leave);
+    const ds = elapsed * (speed[i] + 0.5 * accel[i] * elapsed);
+    const f = ds / (arc[i + 1] - arc[i]);
     car.index = i;
-    car.x = p.x + f * (q.x - p.x);
-    car.z = p.z + f * (q.z - p.z);
-    car.angle = p.angle + f * p.turn;
-    car.steer = p.steer + f * (q.steer - p.steer);
-    car.v = p.speed + p.accel * t;
-    car.brake = p.accel < -0.28 || time < p.leave;
-    car.travel = p.u + ds;
-    car.stop = time < p.leave ? p.here : null;
-    car.next = p.next;
+    car.x = x[i] + f * (x[j] - x[i]);
+    car.z = z[i] + f * (z[j] - z[i]);
+    car.angle = angle[i] + f * turn[i];
+    car.steer = steer[i] + f * (steer[j] - steer[i]);
+    car.v = speed[i] + accel[i] * elapsed;
+    car.brake = accel[i] < -0.28 || t < leave;
+    car.travel = arc[i] + ds;
+    car.stop = t < leave ? last : null;
+    car.next = stops[(service[i] + 1) % stops.length];
     car.served = !car.stop;
     car.hold = car.stop?.hold ?? 0;
-    car.dwell = car.stop ? time - p.time : 0;
+    car.dwell = car.stop ? t - time[i] : 0;
     car.open = car.stop
       ? ease(Math.min(car.dwell - 0.35, car.hold - car.dwell - 0.45) / 1.08)
       : 0;
-    car.route = p.service.route;
-    car.destination = p.service.destination;
+    car.route = last.route;
+    car.destination = last.destination;
   }
   return {
-    samples,
+    x,
+    z,
+    angle,
+    arc,
+    time,
     stops,
     lap,
-    length,
+    length: arc[n],
     interval,
     count,
     offset,

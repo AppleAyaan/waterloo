@@ -22,16 +22,18 @@ export function busService(data, active, make, release, signal) {
       active: false,
     }));
     let key, span;
-    for (let i = 0; i < line.samples.length; i++) {
-      const p = line.samples[i];
-      const next = cell(Math.floor(p.x / size), Math.floor(p.z / size));
+    for (let i = 0; i < line.time.length; i++) {
+      const next = cell(
+        Math.floor(line.x[i] / size),
+        Math.floor(line.z[i] / size),
+      );
       if (key !== next) {
         key = next;
-        span = { from: p.time, cars, step: line.interval };
+        span = { from: line.time[i], cars, step: line.interval };
         if (!cells.has(key)) cells.set(key, []);
         cells.get(key).push(span);
       }
-      span.to = line.samples[i + 1]?.time ?? line.lap;
+      span.to = line.time[i + 1] ?? line.lap;
     }
   }
   const available = [];
