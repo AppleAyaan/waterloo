@@ -4,6 +4,8 @@ function preview(bus) {
   const { x, z, angle, arc, length } = bus.line;
   const poses = (bus.poses ??= []);
   const distance = (bus.distances ??= []);
+  // Give an express bus catching up to a queue its full braking distance.
+  bus.reach = Math.max(56, 6 + (bus.v * bus.v) / 3.6);
   let n = 1;
   poses[0] = bus;
   distance[0] = 0;
@@ -14,7 +16,7 @@ function preview(bus) {
     if (++i === x.length) i = 0;
     const d = arc[i] - bus.travel;
     const gap = d >= 0 ? d : d + length;
-    if (gap > 56) break;
+    if (gap > bus.reach) break;
     const p = (poses[n] ??= {});
     if (p.index !== i) {
       p.index = i;
@@ -37,7 +39,7 @@ function obstacles(bus, objects) {
   for (const p of objects) {
     const x = p.x - bus.x,
       z = p.z - bus.z;
-    if (x * x + z * z > 66 * 66) continue;
+    if (x * x + z * z > (bus.reach + 10) ** 2) continue;
     if (p.y != null && Math.abs(p.y - bus.y) > 2.1) continue;
     for (let i = 0; i < bus.n; i++) {
       const q = bus.poses[i];
@@ -63,7 +65,7 @@ function obstacles(bus, objects) {
 function conflict(a, b) {
   const dx = a.x - b.x,
     dz = a.z - b.z;
-  if (dx * dx + dz * dz > 82 * 82) return;
+  if (dx * dx + dz * dz > (Math.max(a.reach, b.reach) + 26) ** 2) return;
   if (!a.n || !b.n || (a.stop && b.stop)) return;
   let da = Infinity,
     db = Infinity;
@@ -97,16 +99,17 @@ function conflict(a, b) {
   if (da === Infinity) return;
   // The vehicle already occupying the shared strip clears it first.
   // Otherwise yield to the earlier arrival, even on simultaneous approaches.
-  const same = a.dx * b.dx + a.dz * b.dz > 0.88;
+  // Retain the part of the leading bus's speed that opens a gap as it turns.
+  const alignment = Math.max(0, a.dx * b.dx + a.dz * b.dz);
   const arrival = (bus, d) =>
     d === 0 ? 0 : bus.cap === 0 ? Infinity : d / Math.max(3, bus.v);
   if (da === 0 && db === 0) {
     if (dx * a.dx + dz * a.dz > 0) brake(b, 0);
     else brake(a, 0);
   } else if (arrival(a, da) <= arrival(b, db)) {
-    brake(b, db, same && !da ? a.v : 0);
+    brake(b, db, da ? 0 : a.v * alignment);
   } else {
-    brake(a, da, same && !db ? b.v : 0);
+    brake(a, da, db ? 0 : b.v * alignment);
   }
 }
 
