@@ -1,3 +1,4 @@
+import { caseRooms } from "./lazaridis-teaching.js";
 import { outlets } from "./directory.js";
 import { laz } from "./laurier.js";
 import { coffeeAngle, coffeeBar } from "./lazaridis-cafe.js";
@@ -30,6 +31,11 @@ function study(b, u, v, name, y = 0.08) {
 }
 
 export function lazaridis(b) {
+  caseRooms.forEach((center, i) => {
+    const [x, z] = laz.point(center, -13.641);
+    b.panel(x, 2.434, z, 5.298, 2.47, laz.angle + Math.PI, lecture(i), 768);
+    study(b, center + 1.34, -14.94, "Study in LH" + (1009 + i));
+  });
   study(b, 27.74, 22.24, "Study at the café");
   const store = outlets.LAZ[0];
   const face = laz.angle + Math.PI / 2 - coffeeAngle;
@@ -45,4 +51,71 @@ export function lazaridis(b) {
   });
   const [u, v] = laz.point(...coffeeBar(coffeeAngle, -0.148));
   b.panel(u, 2.662, v, 3.32, 1.027, face, coffeeMenu, 768);
+}
+
+const classes = [
+  [
+    "Market equilibrium",
+    "Price",
+    "Quantity",
+    [
+      ["Demand", (t) => 0.92 - 0.84 * t],
+      ["Supply", (t) => 0.12 + 0.73 * t],
+    ],
+  ],
+  [
+    "Break-even point",
+    "Dollars",
+    "Sales volume",
+    [
+      ["Revenue", (t) => 0.95 * t],
+      ["Costs", (t) => 0.32 + 0.44 * t],
+    ],
+  ],
+  [
+    "Learning curves",
+    "Minutes per unit",
+    "Units produced",
+    [
+      ["Process A", (t) => 0.84 / Math.sqrt(1 + 7 * t)],
+      ["Process B", (t) => 0.73 / Math.sqrt(1 + 12 * t)],
+    ],
+  ],
+];
+
+function lecture(i) {
+  return (g, w, h) => {
+    const [topic, vertical, horizontal, series] = classes[i];
+    g.scale(w / 900, h / 420);
+    g.fillStyle = "#f1f0e9";
+    g.fillRect(0, 0, 900, 420);
+    g.fillStyle = "#36245a";
+    g.fillRect(0, 0, 900, 8);
+    g.font = "500 24px Jost";
+    g.fillText("Lazaridis Hall", 45, 67);
+    g.font = "600 36px Jost";
+    g.fillText(topic, 45, 137);
+    g.fillStyle = "#534c60";
+    g.font = "400 22px Jost";
+    g.fillText("LH" + (1009 + i), 45, 378);
+    g.fillText(vertical, 432, 62);
+    g.fillText(horizontal, 432, 378);
+    g.fillRect(433, 81, 2, 253);
+    g.fillRect(433, 334, 404, 2);
+    for (let j = 0; j < series.length; j++) {
+      const [name, value] = series[j];
+      g.fillStyle = "#282035";
+      g.font = "500 26px Jost";
+      g.fillText(name, 115, 226 + j * 51);
+      g.strokeStyle = g.fillStyle = j ? "#b75521" : "#207586";
+      g.fillRect(46, 214 + j * 51, 48, 6);
+      g.lineWidth = 6;
+      g.beginPath();
+      for (let k = 0; k <= 48; k++) {
+        const t = k / 48;
+        g.lineTo(435 + 398 * t, 333 - 249 * value(t));
+      }
+      g.stroke();
+    }
+  };
 }

@@ -22,6 +22,7 @@ import { wllLevel, wllName } from "./laurier-library.js";
 import { ksrLevel, ksrName } from "./king-residence.js";
 import { musicLevel, musicName } from "./music-building.js";
 import { athleticLevel, athleticName } from "./athletic-complex.js";
+import { caseLevel } from "./lazaridis-teaching.js";
 import { axes } from "./plan.js";
 
 const sites = [
@@ -94,6 +95,8 @@ function lazLevel(x, z) {
   const p = local(x, z);
   if (!p) return;
   const [u, v] = p;
+  const classroom = caseLevel(u, v);
+  if (classroom !== undefined) return classroom;
   if (auditorium(u, v)) {
     if (u < -39.14 && v > -1.73 && v < 10.69) return 0.414;
     const dx = u + 44,

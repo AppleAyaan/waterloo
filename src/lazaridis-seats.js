@@ -1,3 +1,4 @@
+import { caseChairs } from "./lazaridis-teaching.js";
 import { laz } from "./laurier.js";
 import { cafeStools, cafeTables } from "./lazaridis-cafe.js";
 
@@ -48,6 +49,7 @@ function places() {
         27.74 + k * 1.73,
         v,
       );
+  caseChairs(chair);
   return seats;
 }
 
