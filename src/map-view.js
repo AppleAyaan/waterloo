@@ -29,6 +29,7 @@ export const parkStops = [
 export const streetStops = [
   ["KCI","Kitchener-Waterloo Collegiate and Vocational School",1825.9343,2775.2905,1819.706,2780.375,"KCI 787 King Street West Kitchener GRT 7 2542"],
   ["GRH","Grand River Hospital",1616.9023,2621.1128,1590.0889,2620.4614,"WRHN Midtown Waterloo Regional Health Network 835 King Street West Kitchener Mount Hope Pine Street GRT 4 7 16"],
+  ["LMC","Landmark Cinemas Waterloo",-3207.90275,2372.67869,-3215.23603,2374.10134,"415 The Boardwalk Waterloo IMAX movie theatre"],
   ["SJM","St. Jacobs Farmers’ Market",1157.92,-4383.12,1181.54,-4366.5,"Farmers Market Road Weber Street Peddler’s Village Market Tent Market Building"],
   ["SJB","Farmers Market Road",1073.39,-4293.24,1122.56,-4276.55,"GRT 19A 21 3833 St. Jacobs Market bus stop"],
   ["FRE","Frederick Station",3009.37,4178.68,3029.62,4180.29,"Kitchener King Street East Queen GRT ION 1088 1000"],
