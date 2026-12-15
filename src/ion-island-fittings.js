@@ -3,9 +3,10 @@ const iron = 0x626467,
   pewter = 0x898989,
   trim = 0x45474a;
 
-export function outriggers({ frame: f, detail: d }, at, deck, s, r, span = 1.448) {
+export function outriggers({ frame: f, detail: d }, at, deck, s, r, span = 1.448, west = true) {
   // The galvanized outriggers flare up towards the two glass edges.
   for (const side of [-1, 1]) {
+    if (side < 0 && !west) continue;
     const a = s - 0.077,
       b = s + 0.077;
     const v = side === -1 && r ? -0.588 : r;
@@ -142,7 +143,7 @@ export function platformLamp(f, d, s, h) {
   }
 }
 
-export function windbreak({ frame: f, glass: g, detail: d }, at, deck, a, b) {
+export function windbreak({ frame: f, glass: g, detail: d }, at, deck, a, b, bracket = 0.017) {
   const l = -0.547,
     r = 0.17;
   for (let k = 0; k < 4; k++) {
@@ -160,7 +161,7 @@ export function windbreak({ frame: f, glass: g, detail: d }, at, deck, a, b) {
   }
   for (const s of [a + 0.97, a + 1.937, b - 0.97]) d.post(s, r + 0.023, -0.002, 2.334, 0.016, silver, 6);
   f.box(a - 0.018, b + 0.018, l - 0.018, r + 0.018, 2.324, 2.384, trim, trim, iron, iron, "top");
-  for (const s of [a - 0.031, b - 0.031]) f.box(s, s + 0.062, r - 0.087, r + 0.017, 2.382, 2.712, iron);
+  for (const s of [a - 0.031, b - 0.031]) f.box(s, s + 0.062, r - 0.087, r + bracket, 2.382, 2.712, iron);
 }
 
 export function stationCabinet(f, s) {
