@@ -68,19 +68,17 @@ export function allenPlatform(sheet, colours) {
       to = edge(b);
     // AllenApproach ends on two slightly skewed concrete panels.
     if (a === deck[0]) {
+      from[2] = from[1];
       from[3] = [0.643653, 20.71071, a[3]];
       from[4][1] = from[5][1] = 20.71136;
     }
     face(from, to, 0, 1, kerb);
     face(from, to, 4, 5, kerb);
-    if (a === deck[0]) {
-      face(from, to, 1, 3, concrete);
-      face(from, to, 3, 4, concrete);
-    } else if (warning) {
-      face(from, to, 1, 2, tactile);
-      face(from, to, 2, 3, join ? joint : concrete);
-      face(from, to, 3, 4, tactile);
-    } else face(from, to, 1, 4, join ? joint : concrete);
+    // Carry the tactile edge vertices through each neighbouring joint.
+    const paving = join ? joint : concrete;
+    face(from, to, 1, 2, warning ? tactile : paving);
+    face(from, to, 2, 3, paving);
+    face(from, to, 3, 4, warning ? tactile : paving);
   }
   for (let i = 1; i < deck.length; i++) {
     const a = deck[i - 1],

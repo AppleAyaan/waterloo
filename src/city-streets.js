@@ -22,20 +22,25 @@ export function streetWidths(rows, detail) {
   return rows.map((r) => (byLine.get(wayID(r)) || 0) / 100);
 }
 
-// Use local two-centimetre coordinates so neighbouring tiles meet at the
-// exact same float. Triangulate holes before clipping to the terrain grid.
+// Triangulate in the final vertex precision. On long kerbs and parking
+// stripes a nearly collinear corner can change sides at Float32 precision.
 export function streetFaces(detail, [x, z], draw) {
   function ring(flat) {
     const points = [];
     for (let i = 0; i < flat.length; i += 2)
-      points.push(new Vector2(flat[i], flat[i + 1]));
+      points.push(
+        new Vector2(
+          Math.fround(x + flat[i] / 50),
+          Math.fround(z + flat[i + 1] / 50),
+        ),
+      );
     return points;
   }
   for (const [layer, polys] of detail.surfaces.entries()) {
     for (const poly of polys) {
       const rings = Array.isArray(poly[0]) ? poly.map(ring) : [ring(poly)];
       const triangles = ShapeUtils.triangulateShape(rings[0], rings.slice(1));
-      const points = rings.flat().map((p) => [x + p.x / 50, z + p.y / 50]);
+      const points = rings.flat().map((p) => [p.x, p.y]);
       draw(layer, points, triangles);
     }
   }
