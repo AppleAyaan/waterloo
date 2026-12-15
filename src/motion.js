@@ -4,6 +4,7 @@ import { highwayLevel } from "./king-highway.js";
 import { kingFrontageLevel } from "./king-frontage-grade.js";
 import { kingUniversityLevel } from "./king-university.js";
 import { conestogaLevel as conestogaStationLevel } from "./conestoga-station.js";
+import { northfieldLevel } from "./ion-northfield.js";
 import { laurierLevel } from "./laurier.js";
 import { columbiaInterior } from "./columbia-rooms.js";
 import { cifLevel } from "./cif-floor.js";
@@ -824,6 +825,10 @@ export function groundY(x, z, height = 0) {
   if (x > 2000 && z < -1500) {
     const highway = highwayLevel(x, z, height);
     if (highway !== undefined) return highway;
+  }
+  if (z < -2530) {
+    const station = northfieldLevel(x, z);
+    if (station !== undefined) return station;
   }
   if (nearConestoga(x, z)) {
     const slab = conestogaLevel(x, z);

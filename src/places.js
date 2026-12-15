@@ -34,6 +34,7 @@ import { towerFrame, towerFloor, towerDoors } from "./uwp-floor.js";
 import { revFrame } from "./village-floor.js";
 import { cigi } from "./cigi-floor.js";
 import { depotPlace } from "./northfield-floor.js";
+import { northfield as northfieldStop } from "./ion-north-route.js";
 import { square, willis } from "./ion-uptown.js";
 import { entrance as cifEntrance } from "./cif-floor.js";
 import { optEntrance } from "./opt-floor.js";
@@ -250,6 +251,7 @@ export const places = [
   ["CMG", "Galaxy Cinemas", movies.x, movies.z, movies.angle, "Conestoga Mall"],
   ["CMM", "City of Waterloo Museum", cityMuseum.x, cityMuseum.z, cityMuseum.angle, "Conestoga Mall"],
   ["ION-CON", "Conestoga Station", 2409.688, -2197.453, -0.119],
+  ["ION-NF", "Northfield Station", ...northfieldStop.point(9.752, -1.101), northfieldStop.angle + Math.PI],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
@@ -290,6 +292,7 @@ byId.CM.aliases = "Conestoga shopping centre food court Indigo UNIQLO Apple Zehr
 byId.CMM.aliases = "Conestoga Mall history gallery ceramics collection";
 byId.CMG.aliases = "Cineplex Galaxy Waterloo cinema movie theatre";
 byId["ION-CON"].aliases = "ION Grand River Transit GRT Conestoga Mall 550 King Street North";
+byId["ION-NF"].aliases = "ION 301 GRT Grand River Transit Northfield Drive West Kumpf Drive Parkside Drive";
 byId.LAZ.aliases = "WLU Wilfrid Laurier University LH1001 LH1009 LH1010 LH1011";
 byId.LAZ.walkIn = laz.point(-11.31, 28.6);
 byId.LAZ.walkHeight = 0.08;
@@ -649,7 +652,7 @@ export function arrival(place, exit = false) {
   }
   if (place.id === "BWP")
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.146 };
-  if (place.id === "WWS" || place.id === "ION-WPS" || place.id === "ION-CON")
+  if (place.id === "WWS" || place.id === "ION-WPS" || place.id === "ION-CON" || place.id === "ION-NF")
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.09 };
   if (place.parkStop || place.streetStop)
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.13 };
