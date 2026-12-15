@@ -354,7 +354,11 @@ export function studentPose(
     landDepth = 0,
     guardTime = 0,
     guard = 0,
-    crouch = 0;
+    crouch = 0,
+    sawTime = 0,
+    bite = 0,
+    bars = null,
+    grip = 0;
   function cue(name, time, weight) {
     if (weight > 0.001) want.set(name, { time, weight });
   }
@@ -417,8 +421,6 @@ export function studentPose(
     gesture("guard", 0.87, guard * (1 - amount));
     if (holding(p))
       cue("carry_upper", ((p.stride ?? 0) % 1) * moveLength.carry, 1 - amount);
-    if (p.bending === true || p.bending?.pull)
-      cue("push_upper", 0.25, 1 - amount);
   }
   // Whole-body clips share one unit of weight with locomotion. An upper
   // layer is weighted against that unit so it owns its share of the torso.
@@ -576,6 +578,16 @@ export function studentPose(
       if (p.tap) contacts.tap(p);
       if (p.serve) contacts.serve(p.serve);
     }
+    if (holding(p)) {
+      sawTime += dt;
+      bite = damp(bite, p.sawing ? 1 : 0, 7, dt);
+      p.saw ??= { position: new Vector3(), quaternion: new Quaternion() };
+      contacts.saw(p.saw, bite, sawTime, knocked);
+    } else bite = 0;
+    if (p.bars) bars = p.bars;
+    grip = damp(grip, p.bars ? 1 : 0, 12, dt);
+    if (bars && grip > 0.01)
+      contacts.bars(bars.points, grip, p.bars ? bars.effort : 0);
     if (p.reach)
       contacts.hold(p.reach.side, p.reach.point, p.reach.w, 0.7, p.reach.prop);
     updateBounds?.(bones);

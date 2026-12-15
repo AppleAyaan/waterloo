@@ -269,6 +269,8 @@ function steelBay() {
 // Six rods either side of the middle can be pulled apart by hand. Each is
 // a strip of short rings so the morph target can bow it between the rails.
 const spread = { 7: -0.05, 8: -0.11, 9: -0.16, 10: 0.16, 11: 0.11, 12: 0.05 };
+const bow = (y) =>
+  Math.sin(Math.PI * Math.min(1, Math.max(0, (y - 0.16) / 1.46))) ** 1.5;
 function bendableBay(amount) {
   const { box, done, strip } = geometry();
   for (const y of [0.12, 1.62])
@@ -294,8 +296,7 @@ function bendableBay(amount) {
     }
     strip(
       levels.map((y) => {
-        const u = Math.min(1, Math.max(0, (y - 0.16) / 1.46));
-        return [x + spread[i] * amount * Math.sin(Math.PI * u) ** 1.5, y, 0];
+        return [x + spread[i] * amount * bow(y), y, 0];
       }),
       0.008,
     );
@@ -549,6 +550,38 @@ export function bendFence(bay, amount) {
   if (!bay.cut) place(bay, bay.matrix);
 }
 
+// One step of a pull. Bends the bay and keeps p.bars on the middle two bars,
+// right hand first, in the frame of the avatar.
+const grips = new T.Vector3();
+export function pullBars(p, bend, dt) {
+  const bay = bend.bay;
+  bend.pull = Math.min(1, bend.pull + dt / 1.6);
+  const amount = bend.pull * bend.pull * (3 - 2 * bend.pull);
+  if (!bay.bent && !bay.cut) {
+    bay.pull = amount;
+    bay.touched = performance.now();
+    bendFence(bay, Math.max(0.001, amount));
+  }
+  const foot = grips.set(0.5, 0, 0).applyMatrix4(bay.matrix).y,
+    y = Math.min(1.45, Math.max(0.35, p.y + 1.12 - foot)),
+    s = Math.sin(p.angle),
+    c = Math.cos(p.angle);
+  const bars = (bend.bars ??= {
+    points: [new T.Vector3(), new T.Vector3()],
+    effort: 0,
+  });
+  for (const i of [9, 10]) {
+    const x = ((i + 0.5) / steel.rods) * steel.pitch + spread[i] * amount * bow(y);
+    grips.set(x / steel.pitch, y, 0).applyMatrix4(bay.matrix);
+    const dx = grips.x - p.x,
+      dz = grips.z - p.z;
+    bars.points[i - 9].set(c * dx - s * dz, grips.y - p.y, s * dx + c * dz);
+  }
+  if (bars.points[0].x > bars.points[1].x) bars.points.reverse();
+  bars.effort = 4 * bend.pull * (1 - bend.pull);
+  p.bars = bars;
+}
+
 // A bent bay keeps its wall. Whoever squeezes through opens it for the pass.
 export function squeeze(bay, through) {
   if (bay.cut) return;
@@ -657,6 +690,9 @@ export function fenceTick(dt, p) {
     bendFence(bay, bay.pull);
     if (bay.pull === 1) bending.delete(bay);
   }
+  if (pulled.length)
+    for (const bay of pulled.slice())
+      if (!bay.bent && performance.now() - bay.touched > 400) bendFence(bay, 0);
   if (!down.size) return;
   const now = performance.now() / 1000;
   for (const bay of down)
