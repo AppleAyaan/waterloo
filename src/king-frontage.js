@@ -1,3 +1,13 @@
+import { kingDupontWest } from "./king-dupont-west.js";
+import { kingBridgeFronts } from "./king-bridge-fronts.js";
+import { kingAllenFronts } from "./king-allen-fronts.js";
+import { kingNoecker } from "./king-noecker.js";
+import { kingDupontEast } from "./king-dupont-east.js";
+import { kingYoung } from "./king-young.js";
+import { kingCentralFronts } from "./king-central-fronts.js";
+import { kingHickoryFronts } from "./king-hickory-fronts.js";
+import { kingBricker } from "./king-bricker.js";
+import { kingWilliamFronts } from "./king-william-fronts.js";
 import { marslandCampus } from "./marsland-campus.js";
 import { tibbitsCampus } from "./tibbits-campus.js";
 import { rtStationGarden } from "./rt-station-garden.js";
@@ -55,11 +65,21 @@ const sections = [
   rtStationGarden,
   wesGraham,
   kciSchool,
+  kingNoecker,
   kingStudent,
+  kingHickoryFronts,
+  kingBricker,
+  kingCentralFronts,
+  kingYoung,
+  kingDupontEast,
+  kingDupontWest,
   kingSouth,
+  kingAllenFronts,
+  kingWilliamFronts,
   kingWeber,
   kingUptown,
   kingNorthShops,
+  kingBridgeFronts,
   laurelHeights,
   harperLibrary,
   columbiaHall,
