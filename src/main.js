@@ -5,6 +5,7 @@ import { cifLocation, cifCeiling, cifCameraFloor, inCif } from "./cif-floor.js";
 import { uwpCourtRoom } from "./uwp-court-floor.js";
 import { optLocation, optCeiling, optCameraFloor } from "./opt-floor.js";
 import { brhLocation, brhCeiling } from "./brh-floor.js";
+import { schoolCeiling } from "./park-schoolhouse.js";
 import { ec1Location } from "./ec1-floor.js";
 import { ec2Location } from "./ec2-floor.js";
 import { millarLocation } from "./cmh-floor.js";
@@ -1411,6 +1412,7 @@ function view(dt, now) {
         inCif(p.x, p.z) ||
         optLocation(p.x, p.z, p.y) ||
         brhLocation(p.x, p.z, p.y) ||
+        schoolCeiling(p.x, p.z) !== undefined ||
         studentLocation(p.x, p.z, p.y) ||
         upperLabel(p.x, p.z, p.y) ||
         inMath(p.x, p.z) ||
@@ -1516,6 +1518,7 @@ function view(dt, now) {
       pacCeiling(cam.x, cam.z, p.y) ??
       cifCeiling(cam.x, cam.z) ??
       optCeiling(cam.x, cam.z, p.y) ??
+      schoolCeiling(cam.x, cam.z) ??
       brhCeiling(cam.x, cam.z, p.y);
     if (roof !== undefined)
       camera.position.y = Math.min(camera.position.y, roof);

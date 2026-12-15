@@ -56,6 +56,12 @@ const palette = {
   shake: ["shingle", 0.72, 0.52, 0.43, 0.48],
   pavers: ["pavers", 1.06, 1.01, 0.99, 0.4],
 };
+export const schoolJoinery = new T.MeshStandardMaterial({
+  name: "Park • heritage joinery",
+  color: 0x716150,
+  roughness: 0.81,
+});
+
 // Perforations and narrow pickets are cutouts. They cost two triangles
 // between supports, including the view back through the guard from shore.
 const screens = new Map();
@@ -141,6 +147,22 @@ export function finishPark(o, name, t) {
     m.map = screen(kind);
     m.side = T.DoubleSide;
     m.alphaTest = 0.39;
+  } else if (kind === "heritage joinery" || kind === "heritage lattice") {
+    if (!schoolJoinery.map) {
+      const map = texture("art/EastPicnic");
+      map.flipY = false;
+      map.userData.sharedCampus = true;
+      schoolJoinery.map = map;
+      schoolJoinery.color.setHex(0xffffff);
+      schoolJoinery.needsUpdate = true;
+    }
+    if (kind === "heritage joinery") o.material = schoolJoinery;
+    else {
+      o.material.map = schoolJoinery.map;
+      o.material.side = T.DoubleSide;
+      o.material.color.setHex(0xffffff);
+      o.material.alphaTest = 0.4;
+    }
   } else if (["rills", "spillway"].includes(kind)) {
     const m = (o.material = waterSurface(t.water));
     m.name = name;
