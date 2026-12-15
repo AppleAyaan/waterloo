@@ -1,6 +1,7 @@
 import { northVillageTile } from "./clvn-city.js";
 import { northfieldTile } from "./northfield-city.js";
 import { midtownHospitalTile } from "./midtown-hospital-city.js";
+import { kciTile } from "./kci-grade.js";
 import { kingUniversityTile } from "./king-university.js";
 import { conestogaTile } from "./conestoga-city.js";
 import { trimTile } from "./city-overlap.js";
@@ -141,6 +142,7 @@ export function cityLayout(key, raw) {
   }
   data = conestogaTile(key, data);
   data = midtownHospitalTile(key, data);
+  data = kciTile(key, data);
   data = kingUniversityTile(key, data);
   data = northfieldTile(key, data);
   data = kingTile(key, data);

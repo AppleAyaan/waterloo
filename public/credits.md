@@ -20,6 +20,8 @@ Grand River Hospital Station and King West use the [GRT station plan](https://ww
 
 The WRHN Midtown exterior follows [main entrance photographs](https://commons.wikimedia.org/wiki/File:Grand_River_Hospital_2014.jpg), [emergency entrance photographs](https://commons.wikimedia.org/wiki/File:Grand-River-Hospital.JPG), [hospital foundation images](https://wrhnf.ca/donor-spotlight/wrhn-foundation-receives-750000-donation-from-rbc-foundation-program/) and the same aerial and elevation surveys. The rear walls and some lettering are approximate.
 
+Kitchener-Waterloo Collegiate follows the [school facade](https://schools.wrdsb.ca/kci/files/2018/10/cropped-kci-website.jpg), [Mappedin photographs](https://www.mappedin.com/industries/schools/), [window detail](https://explorewaterloo.ca/2021/06/a-more-inclusive-pride-for-everyone/) and [ION footage at the school](https://www.youtube.com/watch?v=ydc1gyhKNh8&t=141s). The wing windows, south ramp gradients and some roof sections are approximate. The public walk and tracks to Wellington use the same aerial survey, [regional road centre lines](https://services1.arcgis.com/qAo1OsXi67t7XgmS/arcgis/rest/services/Roads/FeatureServer/0) and [CanElevation survey](https://canelevation-lidar-point-clouds.s3.ca-central-1.amazonaws.com/pointclouds_nuagespoints/ON/Lake_Erie_2018/1km175400481102018LLAKEERIE.copc.laz).
+
 ## Buildings
 
 - [University of Waterloo campus map](https://uwaterloo.ca/map/) and [campus landmarks](https://uwaterloo.ca/news/10-waterloo-landmarks-shape-student-experience) for the Davis Centre, SLC, Dana Porter, Ring Road and Pearl Sullivan Engineering.
