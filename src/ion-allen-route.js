@@ -24,7 +24,6 @@ const scale = Math.hypot(1, slope);
 const angle = bearing - Math.atan(slope);
 const dx = Math.sin(angle);
 const dz = Math.cos(angle);
-const centre = 37 * scale;
 const [x, z] = kingSouthPoint(40, 0.28 + 37 * slope);
 
 export const allen = {
@@ -34,8 +33,9 @@ export const allen = {
   angle,
   dx,
   dz,
-  centre,
-  length: centre * 2,
+  // The four tactile fields are grouped at the north end of the deck.
+  centre: (62.45 - 40) * scale,
+  length: 74 * scale,
   width: 3.76 / scale,
   edge: 1.88 / scale,
   offset: 3.39 / scale,
