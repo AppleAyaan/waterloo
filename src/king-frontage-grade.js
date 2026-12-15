@@ -1,3 +1,4 @@
+import { kingAllenLevel, kingAllenLot } from "./king-allen-fronts-grade.js";
 import { kingYoungLevel } from "./king-young-grade.js";
 import { kingCentralLevel } from "./king-central-fronts-grade.js";
 import { kingHickoryLevel, kingHickoryLot } from "./king-hickory-fronts-grade.js";
@@ -34,14 +35,14 @@ export function kingFrontageLevel(x, z, height) {
   if (z > 4100) return frederickLevel(x, z);
   if (z > -1100 && z < -1075 && x > 374 && x < 405) return rtStationLevel(x, z);
   if (z > -1096 && z < -1010 && x > 230 && x < 359) return evolv1Level(x, z);
-  return harperSkateLevel(x, z) ?? centralLevel(x, z) ?? kciLevel(x, z) ??
+  return kingAllenLevel(x, z) ?? harperSkateLevel(x, z) ?? centralLevel(x, z) ?? kciLevel(x, z) ??
     kingHickoryLevel(x, z) ?? kingStudentLevel(x, z, height) ??
     kingCentralLevel(x, z) ?? kingWeberLevel(x, z) ?? kingYoungLevel(x, z) ??
     kingUptownLevel(x, z, height);
 }
 
 export function kingFrontageLot(x, z) {
-  if (kciLot(x, z) || wesGrahamLot(x, z) || coraLot(x, z)) return true;
+  if (kingAllenLot(x, z) || kciLot(x, z) || wesGrahamLot(x, z) || coraLot(x, z)) return true;
   if (rtCommunityLot(x, z) || hagey300Lot(x, z) || tobyJenkinsLot(x, z)) return true;
   if (harperLot(x, z) || columbiaHallLot(x, z)) return true;
   if (laurelHeightsLot(x, z) || laurelShoppingLot(x, z)) return true;
