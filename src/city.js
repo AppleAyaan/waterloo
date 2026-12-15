@@ -348,7 +348,7 @@ function trees(data, origin, seed, limit, widths, verge = []) {
 }
 
 const VillageSheet = villageSheet(Sheet);
-function build(key, raw, limit, models, streets) {
+export function buildCityTile(key, raw, limit, models, streets) {
   const data = cityLayout(key, raw);
   const Surface = /^-[34]_-[23]$/.test(key)
     ? VillageSheet
@@ -494,7 +494,7 @@ export function city(scene, walls, { mobile = false, trees: models } = {}) {
   }
   function settle([tile, raw, streets]) {
     const data = parkTile(tile.key, raw);
-    const { group, edges, details } = build(
+    const { group, edges, details } = buildCityTile(
       tile.key,
       data,
       mobile ? 400 : 1400,
