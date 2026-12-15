@@ -34,7 +34,7 @@ import { needlesSeatNear } from "./needles-seats.js";
 import { e2SeatNear } from "./e2-floor.js";
 import { quadSeatNear } from "./laurier-quad-seats.js";
 import { northlandSeatNear } from "./northland-seats.js";
-import { marketSeatNear } from "./grt-market.js";
+import { marketSeatNear } from "./grt-market-seats.js";
 import { e3SeatNear } from "./e3-floor.js";
 import { lakeSeatNear } from "./silver-lake-seats.js";
 import { researchSeatNear } from "./ion-research.js";
