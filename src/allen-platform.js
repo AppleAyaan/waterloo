@@ -16,6 +16,9 @@ const deck = [
   [146.82, -1.89, 0.98, 0.025],
 ];
 
+// Black tactile bands opposite the four ION doors in the northern berth.
+const doorBands = [49.325, 50.575, 56.475, 58.175, 66.725, 68.425, 74.325, 75.575];
+
 function section(a, b, at) {
   const t = (at - a[0]) / (b[0] - a[0]);
   return a.map((value, i) => value + (b[i] - value) * t);
@@ -37,6 +40,7 @@ export function allenHeight(x, z) {
 export function allenPlatform(sheet, colours) {
   const concrete = [2.39, 2.54, 2.96];
   const tactile = [4.59, 2.86, 0.12];
+  const boarding = [0.2, 0.23, 0.27];
   const joint = [0.75, 0.8, 0.91];
   const kerb = [1.28, 1.33, 1.49];
   function face(a, b, i, j, colour) {
@@ -63,7 +67,7 @@ export function allenPlatform(sheet, colours) {
       [right + 0.04, v, 0.023],
     ];
   }
-  function panel(a, b, warning, join) {
+  function span(a, b, stripe, paving) {
     const from = edge(a),
       to = edge(b);
     // AllenApproach ends on two slightly skewed concrete panels.
@@ -75,10 +79,24 @@ export function allenPlatform(sheet, colours) {
     face(from, to, 0, 1, kerb);
     face(from, to, 4, 5, kerb);
     // Carry the tactile edge vertices through each neighbouring joint.
-    const paving = join ? joint : concrete;
-    face(from, to, 1, 2, warning ? tactile : paving);
+    face(from, to, 1, 2, stripe);
     face(from, to, 2, 3, paving);
-    face(from, to, 3, 4, warning ? tactile : paving);
+    face(from, to, 3, 4, stripe);
+  }
+  function panel(a, b, warning, join) {
+    const paving = join ? joint : concrete;
+    if (!warning) return span(a, b, paving, paving);
+    let stripe = tactile;
+    for (const at of doorBands) {
+      if (at >= b[0]) break;
+      if (at > a[0]) {
+        const end = section(a, b, at);
+        span(a, end, stripe, paving);
+        a = end;
+      }
+      stripe = stripe === tactile ? boarding : tactile;
+    }
+    span(a, b, stripe, paving);
   }
   for (let i = 1; i < deck.length; i++) {
     const a = deck[i - 1],
