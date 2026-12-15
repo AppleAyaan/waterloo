@@ -48,3 +48,13 @@ export function site(mesh, frame) {
   }
   return { p, rect, sides, block, pitch };
 }
+
+export function balcony(mesh, face, a, b, h, depth) {
+  face.box(a, b, h - 0.272, h, 0, depth, "alum", 0xdeddd7);
+  face.bays(a, b, h, h + 1.057, Math.ceil((b - a) / 5), 1, "balcony", depth - 0.046);
+  for (const x of [a, b]) {
+    const low = face.point(x, x === a ? 0 : depth - 0.046);
+    const end = face.point(x, x === a ? depth - 0.046 : 0);
+    mesh.wall(low, end, h, h + 1.057, "balcony", 0xc9d0d3);
+  }
+}
