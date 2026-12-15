@@ -282,8 +282,10 @@ kbd {
   background: #0c151de0;
   border-radius: 5px;
   font-weight: 600;
+  white-space: nowrap;
 }
 #ride-action kbd {
+  margin: 0;
   font: 750 14px Jost, sans-serif;
   color: #11171b;
   background: white;

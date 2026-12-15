@@ -818,7 +818,7 @@ function proximity() {
   } else if (!interior && (lift = elevators?.at(p))) {
     // Davis has two stops. Other buildings use the floor chooser.
     if (lift === elevators.cars.davisLift)
-      offer("Elevator to " + lift.at(p), () => lift.call(p, tone));
+      offer("Use elevator to " + lift.at(p).toLowerCase(), () => lift.call(p, tone));
     else offer("Use elevator", () => lift.call(p, open, button, close, tone));
   } else if (p.board) {
     if (p.state !== "mount" && p.state !== "dismount")
@@ -976,6 +976,8 @@ function proximity() {
   $("use").hidden = !!(p.ion || p.bus) && !label;
   if (shownAction !== label) {
     shownAction = label;
+    $("ride-action").lastElementChild.textContent =
+      "to " + label.charAt(0).toLowerCase() + label.slice(1);
     const verb = label.split(" ")[0];
     const use = $("use");
     use.disabled = !!p.tap || (!!p.board && (!label || verb === "Brake"));
@@ -983,7 +985,6 @@ function proximity() {
       ? {
           Go: "Exit",
           Take: "Rest",
-          Elevator: "Lift",
           Meet: "Meet",
           Work: "Study",
           Order: "Order",
