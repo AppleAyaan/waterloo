@@ -26,6 +26,7 @@ import grt_northfield_pads
 import grt_pads
 import grt_university_pads
 import hagey_circles
+import ira_needles
 import king_central
 import king_hospital
 import king_north
@@ -788,6 +789,7 @@ def main():
     king_central.apply(scene, district, result, encode)
     king_hospital.apply(scene, district, result, encode)
     boardwalk_north.apply(scene, district, result, encode)
+    ira_needles.apply(scene, district, result, encode)
     king_north.apply(district, result, encode)
     conestoga_drives(result["6_-6"])
     grt_pads.add_pads(result, encode, grt_columbia_pads.pads)

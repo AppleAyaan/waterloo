@@ -31,6 +31,8 @@ export const streetStops = [
   ["GRH","Grand River Hospital",1616.9023,2621.1128,1590.0889,2620.4614,"WRHN Midtown Waterloo Regional Health Network 835 King Street West Kitchener Mount Hope Pine Street GRT 4 7 16"],
   ["LMC","Landmark Cinemas Waterloo",-3207.90275,2372.67869,-3215.23603,2374.10134,"415 The Boardwalk Waterloo IMAX movie theatre"],
   ["BSP","Splash Circle at The Boardwalk",-3034.05,2827.9,-3027.564,2822.237,"Water play splash pad GRT playground"],
+  ["BMC","Boardwalk Medical Centre",-3045.19,2317.24,-3045.11,2311.24,"430 The Boardwalk clinic"],
+  ["BM2","Boardwalk Medical Centre 2",-3141.33,2316.19,-3142.47,2310.3,"435 The Boardwalk clinic"],
   ["SJM","St. Jacobs Farmers’ Market",1157.92,-4383.12,1181.54,-4366.5,"Farmers Market Road Weber Street Peddler’s Village Market Tent Market Building"],
   ["SJB","Farmers Market Road",1073.39,-4293.24,1122.56,-4276.55,"GRT 19A 21 3833 St. Jacobs Market bus stop"],
   ["FRE","Frederick Station",3009.37,4178.68,3029.62,4180.29,"Kitchener King Street East Queen GRT ION 1088 1000"],

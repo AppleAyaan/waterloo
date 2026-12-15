@@ -9,6 +9,7 @@ import { villageTile } from "./village-city.js";
 import { westmountTile } from "./westmount-city.js";
 import { universityTile } from "./university-city.js";
 import { townSquareTile } from "./uptown-city.js";
+import { boardwalkMedicalTile } from "./boardwalk-medical-city.js";
 import { kingTile } from "./king-city.js";
 import { uptownTile } from "./ion-uptown-city.js";
 import { bridgeportTile } from "./bridgeport-city.js";
@@ -145,6 +146,7 @@ export function cityLayout(key, raw) {
   data = kciTile(key, data);
   data = kingUniversityTile(key, data);
   data = northfieldTile(key, data);
+  data = boardwalkMedicalTile(key, data);
   data = kingTile(key, data);
   if (key === "1_-3")
     data = trimTile(key, data, {

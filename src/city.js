@@ -12,6 +12,7 @@ import { hospitalWire, kciWire } from "./hospital-wire.js";
 import { allenWire } from "./allen-wire.js";
 import { ionWayfinding } from "./ion-uptown-finish.js";
 import { boardwalkStation } from "./boardwalk-station.js";
+import { boardwalkShelters } from "./boardwalk-shelters.js";
 import { boardwalkPlaza } from "./boardwalk-plaza.js";
 import { boardwalkPlazaLevel, boardwalkPlazaPlanting, boardwalkPlazaTile } from "./boardwalk-plaza-plan.js";
 import { cityLayout } from "./city-layout.js";
@@ -469,6 +470,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
   if (key === "3_5" && streets?.allen) allenStation(group, frontage, host.details);
   kingWestShelters(key, group, frontage, host.details);
   if (key === "4_6") hospitalStation(group, frontage, host.details);
+  boardwalkShelters(key, group, frontage, host.details);
   if (key === "-8_7") {
     boardwalkStation(group, frontage, host.details);
     boardwalkPlaza(group, frontage, host.details);
