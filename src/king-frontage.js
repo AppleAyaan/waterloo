@@ -1,3 +1,4 @@
+import { universityWeberFronts } from "./university-weber-fronts.js";
 import { universityKeatsFronts } from "./university-keats-fronts.js";
 import { kingDupontWest } from "./king-dupont-west.js";
 import { kingBridgeFronts } from "./king-bridge-fronts.js";
@@ -75,6 +76,7 @@ const sections = [
   kingDupontEast,
   kingDupontWest,
   kingSouth,
+  universityWeberFronts,
   kingAllenFronts,
   kingWilliamFronts,
   kingWeber,
