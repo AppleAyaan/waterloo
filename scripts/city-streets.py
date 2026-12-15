@@ -22,6 +22,8 @@ import bridgeport_streets
 import erb_circle
 import erb_court
 import erbsville
+import fischer_columbia
+import fischer_north
 import grt_columbia_pads
 import grt_daniel
 import grt_market_pads
@@ -35,8 +37,10 @@ import ira_station
 import king_central
 import king_hospital
 import king_north
-import laurelwood
 import laurel_erbsville
+import laurel_fischer
+import laurelwood
+import laurelwood_east
 from king_street import decode as decode_surface
 import university_avenue as university
 
@@ -797,7 +801,7 @@ def main():
     king_hospital.apply(scene, district, result, encode)
     # Boardwalk buildings have their own surveyed streets. Feeding those
     # replacements into District would also pave the old terminal loop.
-    west = {**scene, "tiles": scene["boardwalk"]}
+    west = {**scene, "tiles": scene["west"]}
     boardwalk_north.apply(west, district, result, encode)
     ira_needles.apply(west, district, result, encode)
     ira_south.apply(west, district, result, encode)
@@ -814,6 +818,11 @@ def main():
     grt_daniel.apply(result, encode)
     laurelwood.apply(result, encode)
     laurel_erbsville.apply(result, encode)
+    north = {**scene, "tiles": scene["tiles"] | scene["west"]}
+    laurel_fischer.apply(north, district, result, encode)
+    laurelwood_east.apply(result, encode)
+    fischer_north.apply(north, district, result, encode)
+    fischer_columbia.apply(north, district, result, encode)
     OUT.mkdir(parents=True, exist_ok=True)
     for key, value in result.items():
         (OUT / (key + ".json")).write_text(json.dumps(value, separators=(",", ":")) + "\n")
