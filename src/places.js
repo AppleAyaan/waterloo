@@ -11,6 +11,7 @@ import { theatre } from "./theatre-auditorium.js";
 import { mortys } from "./mortys-pub.js";
 import { quad } from "./laurier-quad.js";
 import { dining } from "./laurier-dining.js";
+import { marketPlace } from "./bridgeport-floor.js";
 import { schlegel } from "./schlegel-building.js";
 import { peters } from "./peters-building.js";
 import { king192 } from "./king-192.js";
@@ -258,6 +259,10 @@ export const iconTowers = iconEntries.map((door) => ({
   name: door.tower === "north" ? "ICON North Tower" : "ICON South Tower",
   aliases: "330 Phillip Street student housing apartments residence lobby Bond Rubix Quad",
 }));
+places.push(
+  marketPlace(0, "Walmart Supercentre", "Bridgeport Plaza 70 Bridgeport Road East groceries"),
+  marketPlace(1, "Sobeys Bridgeport", "Bridgeport Plaza 94 Bridgeport Road East groceries"),
+);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 for (const tower of iconTowers) {
   byId[tower.id] = tower;
@@ -671,6 +676,8 @@ export function arrival(place, exit = false) {
       K232: [10.028, -0.081],
       PHIL: [11.12, -0.065],
       KPK: [5.3, -0.17],
+      WMT: [16.8, -0.11],
+      SBY: [8.7, -0.088],
       WP: [14.1, -0.088],
       CIGI: [17.32, -0.137],
       CCGG: [3.74, -0.086],

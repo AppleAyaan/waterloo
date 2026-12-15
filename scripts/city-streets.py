@@ -17,6 +17,7 @@ from urllib.request import urlopen
 import numpy as np
 import shapely as geo
 from shapely.ops import substring
+import bridgeport_streets
 
 import king_central
 import university_avenue as university
@@ -394,7 +395,7 @@ def crossings(district):
     crossings = []
     bars, gaps, entries = [], [], []
     for group in ("controlled", "crossings", "stops"):
-        for x, z, flag in controls[group]:
+        for x, z, flag in controls[group] + bridgeport_streets.CONTROLS.get(group, []):
             point = geo.Point(x, z)
             candidates = sorted(district.index.query(point, predicate="dwithin", distance=1.4))
             if not candidates or district.hand.distance(point) < 2.5:
@@ -723,6 +724,7 @@ def generate(scene, district, original):
     affected, surveyed = university_layers(scene, district, original)
     result = {}
     size = scene["tileSize"]
+    plaza = bridgeport_streets.surface(scene["plaza"], layers)
     for key, tile in scene["tiles"].items():
         x, z = [int(k) * size for k in key.split("_")]
         box = geo.box(x, z, x + size, z + size)
@@ -731,10 +733,11 @@ def generate(scene, district, original):
         indices.extend(district.links[key])
         if not indices and not any(p.intersects(box) for p in [*layers[:2], layers[7]]):
             continue
-        surfaces = [encode(p.intersection(box), x, z) for p in layers]
+        ground = plaza if key in bridgeport_streets.TILES else layers
+        surfaces = [encode(p.intersection(box), x, z) for p in ground]
         # Keep a tree trunk clear even at the far corner of the grid cell.
         # Mark cells using the same 3 m grid as the game's foliage pass.
-        free = combine(layer.intersection(box.buffer(5)) for layer in [*layers[:2], layers[7]]).buffer(2.33)
+        free = combine(layer.intersection(box.buffer(5)) for layer in [*ground[:2], ground[7]]).buffer(2.33)
         step = np.arange(-1, ceil(size / 3) + 1) * 3 + 1.5
         busy = geo.intersects_xy(free, x + step[None, :], z + step[:, None])
         changes = np.flatnonzero(np.diff(np.r_[False, busy.ravel(), False]))
