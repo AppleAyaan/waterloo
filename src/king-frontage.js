@@ -1,3 +1,4 @@
+import { universityKeatsFronts } from "./university-keats-fronts.js";
 import { kingDupontWest } from "./king-dupont-west.js";
 import { kingBridgeFronts } from "./king-bridge-fronts.js";
 import { kingAllenFronts } from "./king-allen-fronts.js";
@@ -89,6 +90,7 @@ const sections = [
   midtownHospital,
   tibbitsCampus,
   marslandCampus,
+  universityKeatsFronts,
   stJacobsMarket,
   farmersMarketGrounds,
   visitorStation,
