@@ -38,6 +38,7 @@ import { wallet, loadAccount, signInUrl } from "./account.js";
 import { lazeez } from "./directory.js";
 import { moveLength } from "./pose.js";
 import { startScreen } from "./start.js";
+import { homeScreen } from "./home.js";
 import { chatBox } from "./chat.js";
 import { hitches } from "./telemetry.js";
 import { programGate } from "./program-gate.js";
@@ -1831,10 +1832,34 @@ function revealAll(fn) {
     for (const [o, visible] of dark) o.visible = visible;
   }
 }
+// Most objects share their shaders with others. Compile each look once.
 function compileAll() {
-  let done;
-  if (precompile) revealAll(() => (done = precompile(scene)));
-  return Promise.resolve(done).catch(() => {});
+  if (!precompile) return Promise.resolve();
+  const looks = new T.Group(),
+    seen = new Set();
+  scene.traverse((o) => {
+    if (!o.material) return;
+    const { attributes, morphAttributes } = o.geometry,
+      key = [
+        [o.material].flat().map((m) => m.id),
+        Object.entries(attributes).map(([name, a]) => name + a.itemSize),
+        Object.entries(morphAttributes).map(([name, a]) => name + a.length),
+        o.type,
+        o.isSkinnedMesh,
+        o.isInstancedMesh,
+        o.isBatchedMesh,
+        !!o.instanceColor,
+        !!o.morphTexture,
+        !!o._colorsTexture,
+      ].join();
+    if (seen.has(key)) return;
+    seen.add(key);
+    const look = Object.create(o);
+    look.children = [];
+    look.visible = true;
+    looks.children.push(look);
+  });
+  return Promise.resolve(precompile(looks)).catch(() => {});
 }
 const primer = new T.WebGLRenderTarget(16, 16);
 function primeShadows() {
@@ -1861,8 +1886,8 @@ function refreshVisibility() {
       o.visible = inDetailRange(o.userData, focus);
     }
 }
-// While the player picks a name, draw the campus around the spawn point
-// off screen in eight directions. The studio clears the canvas afterwards.
+// Before the player spawns, draw the campus around the spawn point
+// off screen in eight directions. The next draw covers the canvas.
 // The first steps then reuse these shader pipelines and sign textures.
 let warmTurn = 0,
   warmHeld = 0;
@@ -2376,42 +2401,106 @@ async function init() {
   world.city.root.updateMatrixWorld = updateVisibleBranches;
   world.track(0, p, tone);
   signs.begin(camera.position);
-  if (gate) gate.paused = true;
   renderFrame(scene);
   uploads?.finish();
   signs.finish(renderer.initTexture);
-  $("loading").style.opacity = 0;
-  setTimeout(() => $("loading").remove(), 400);
+  const eye = camera.position.clone(),
+    aim = camera.quaternion.clone();
+  const began = performance.now();
+  let shown = false,
+    compiled = false,
+    turn = 0,
+    missed = 0;
+  const reveal = () => {
+    if (shown) return;
+    shown = true;
+    $("loading").style.opacity = 0;
+    setTimeout(() => $("loading").remove(), 400);
+  };
+  // The loading screen covers this work. A shader that links later makes
+  // the surfaces that use its material blink.
+  warmTurn = 600;
+  compileAll().then(() => {
+    primeShadows();
+    compiled = true;
+    turn = missed = 0;
+  });
+  const orbit = homeScreen(new T.Vector3(p.x, p.y + 8, p.z), () => {
+    reveal();
+    resize();
+    // The character studio compiles its own shaders first. Then start on
+    // the campus behind it.
+    warmTurn = 0;
+    if (gate) gate.paused = true;
+    setTimeout(() => gate && (gate.paused = false), 1200);
+    choosing = startScreen(
+      profile,
+      { renderer, cast, avatar, pose },
+      (name, look) => {
+        choose(name, look);
+        remember();
+        warmTurn = 600;
+        choosing = () => {};
+        Promise.race([
+          Promise.resolve(precompile?.(pose.root)).catch(() => {}),
+          new Promise((done) => setTimeout(done, 2500)),
+        ]).then(() => {
+          choosing = null;
+          network.join(name, housing.visitHome, () => {
+            travel(interior, true);
+            close();
+          });
+          talk.hint();
+          help("walk");
+        });
+      },
+      { signIn: signedIn ? null : signInLink },
+    );
+  });
+  const near = camera.near;
+  choosing = (dt) => {
+    const sharp = !shown
+      ? 0.2
+      : mobileGraphics
+        ? px
+        : Math.max(px, Math.sqrt(5e6 / (innerWidth * innerHeight)));
+    if (canvas.width !== Math.floor(innerWidth * sharp))
+      renderer.setDrawingBufferSize(innerWidth, innerHeight, sharp);
+    // Behind the loading screen, draw 16 sides of the orbit and 8 views
+    // from the spawn point until nothing waits for a shader.
+    const ground = !shown && turn % 24 > 15;
+    if (ground) {
+      camera.rotateOnWorldAxis(warmAxis, (turn * PI) / 4);
+      camera.updateMatrixWorld();
+      signs.begin(camera.position);
+    } else {
+      orbit(dt, camera, shown ? 0 : ((turn % 24) * PI) / 8);
+      camera.near = 30;
+      camera.updateProjectionMatrix();
+    }
+    creekTime.value = performance.now() * 0.001;
+    traffic(dt, p, network.clock(), network.peers);
+    walkers(dt, p);
+    world.sight(mobileGraphics, focus, true);
+    uploads?.begin(p, precompile);
+    renderFrame(scene);
+    uploads?.finish();
+    if (ground) signs.finish(renderer.initTexture);
+    if (!shown) {
+      missed += gate?.held ?? 0;
+      if (++turn % 24 === 0) {
+        if (performance.now() - began > 15000 || (compiled && !missed)) reveal();
+        missed = 0;
+      }
+    }
+    camera.near = near;
+    camera.updateProjectionMatrix();
+    camera.position.copy(eye);
+    camera.quaternion.copy(aim);
+    camera.updateMatrixWorld();
+  };
   last = performance.now();
   requestAnimationFrame(frame);
-  // The avatar studio compiles its own shaders on its first frames. Let
-  // those go first, then start on the campus behind the start screen.
-  setTimeout(() => {
-    if (gate) gate.paused = false;
-    compileAll().then(primeShadows);
-  }, gate ? 1200 : 300);
-  choosing = startScreen(
-    profile,
-    { renderer, cast, avatar, pose },
-    (name, look) => {
-      choose(name, look);
-      remember();
-      choosing = () => {};
-      Promise.race([
-        Promise.resolve(precompile?.(pose.root)).catch(() => {}),
-        new Promise((done) => setTimeout(done, 2500)),
-      ]).then(() => {
-        choosing = null;
-        network.join(name, housing.visitHome, () => {
-          travel(interior, true);
-          close();
-        });
-        talk.hint();
-        help("walk");
-      });
-    },
-    { signIn: signedIn ? null : signInLink },
-  );
   if (import.meta.env.DEV)
     window.debugGame = {
       Raycaster: T.Raycaster,
