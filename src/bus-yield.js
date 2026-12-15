@@ -62,6 +62,49 @@ function obstacles(bus, objects) {
   }
 }
 
+function overlap(x, z, ax, az, bx, bz, half) {
+  const c = Math.abs(ax * bx + az * bz);
+  const s = Math.abs(ax * bz - az * bx);
+  const side = 1.33 * (1 + c) + half * s;
+  if (Math.abs(x * az - z * ax) > side || Math.abs(x * bz - z * bx) > side)
+    return false;
+  const front = half * (1 + c) + 1.33 * s;
+  return (
+    Math.abs(x * ax + z * az) <= front && Math.abs(x * bx + z * bz) <= front
+  );
+}
+
+// A timetable can put a newly visible bus inside a queue. Follow its own
+// path back to the first free space before showing it or opening its doors.
+export function joinQueue(bus, active, clock) {
+  for (let back = 0; back < 56; back += 2) {
+    let occupied = false;
+    for (const other of active) {
+      if (other === bus) break;
+      if (!other.line) continue;
+      const x = bus.x - other.x,
+        z = bus.z - other.z;
+      if (x * x + z * z > 225) continue;
+      if (
+        overlap(
+          x, z,
+          Math.sin(bus.angle), Math.cos(bus.angle),
+          Math.sin(other.angle), Math.cos(other.angle),
+          7.2,
+        )
+      ) {
+        occupied = true;
+        break;
+      }
+    }
+    if (!occupied) return true;
+    bus.delay += bus.dwell + 2 / Math.max(1, bus.v);
+    bus.line.sample(bus, clock);
+  }
+  bus.delay = 0;
+  return false;
+}
+
 function conflict(a, b) {
   const dx = a.x - b.x,
     dz = a.z - b.z;
@@ -76,20 +119,7 @@ function conflict(a, b) {
       const x = p.x - q.x,
         z = p.z - q.z;
       if (x * x + z * z > 161) continue;
-      const c = Math.abs(p.dx * q.dx + p.dz * q.dz);
-      const s = Math.abs(p.dx * q.dz - p.dz * q.dx);
-      const side = 1.33 * (1 + c) + 6.17 * s;
-      if (
-        Math.abs(x * p.dz - z * p.dx) > side ||
-        Math.abs(x * q.dz - z * q.dx) > side
-      )
-        continue;
-      const front = 6.17 * (1 + c) + 1.33 * s;
-      if (
-        Math.abs(x * p.dx + z * p.dz) > front ||
-        Math.abs(x * q.dx + z * q.dz) > front
-      )
-        continue;
+      if (!overlap(x, z, p.dx, p.dz, q.dx, q.dz, 6.17)) continue;
       if (da === Infinity) da = a.distances[i];
       db = b.distances[j];
       break;

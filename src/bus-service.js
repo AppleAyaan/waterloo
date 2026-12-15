@@ -1,5 +1,5 @@
 import { busGuide } from "./bus-guide.js";
-import { yieldBuses } from "./bus-yield.js";
+import { joinQueue, yieldBuses } from "./bus-yield.js";
 import { busLine } from "./bus-line.js";
 import { lfs } from "./bus-model.js";
 
@@ -42,6 +42,15 @@ export function busService(data, active, make, release, signal) {
   }
   const available = [];
   function tick(clock, player, objects) {
+    if (clock < now || clock - now > 0.4) {
+      for (const bus of active) {
+        if (!bus.line) continue;
+        bus.delay = 0;
+        bus.line.sample(bus, clock);
+        if (!bus.stop) signal.enter?.(bus, clock);
+        joinQueue(bus, active, clock);
+      }
+    }
     now = clock;
     const rider = player.bus?.car;
     const focus = rider?.line ? rider : player;
@@ -61,6 +70,7 @@ export function busService(data, active, make, release, signal) {
             bus.line.sample(bus, clock);
             if (Math.hypot(bus.x - focus.x, bus.z - focus.z) > size) continue;
             if (!bus.stop) signal.enter?.(bus, clock);
+            if (!joinQueue(bus, active, clock)) continue;
             bus.active = true;
             bus.last = clock;
             active.push(bus);
@@ -71,7 +81,6 @@ export function busService(data, active, make, release, signal) {
     for (const bus of active) {
       if (!bus.line) continue;
       const elapsed = clock - bus.last;
-      if (elapsed < 0 || elapsed > 0.4) bus.delay = 0;
       bus.last = clock;
       bus.rate = 1;
       bus.step = elapsed > 0 && elapsed <= 0.4 ? elapsed : 0;
@@ -97,9 +106,10 @@ export function busService(data, active, make, release, signal) {
       bus.nominal = bus.v;
       bus.brake ||= bus.rate < 0.93;
       bus.v *= bus.rate;
+      const margin = bus.delay > 0 ? 40 : 5;
       if (
         bus !== rider &&
-        Math.hypot(bus.x - focus.x, bus.z - focus.z) > size + 5
+        Math.hypot(bus.x - focus.x, bus.z - focus.z) > size + margin
       ) {
         if (bus.mesh) {
           release(bus);
