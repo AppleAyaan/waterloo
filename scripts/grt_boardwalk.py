@@ -1,6 +1,8 @@
 """The Boardwalk Station. Local coordinates follow the two roundabout centres."""
 from math import hypot
 
+from grt_ira import approaches
+
 _SCALE = 1 / hypot(1, .194)
 
 # North circle at University Avenue. Buses from Ira Needles to the east
@@ -71,8 +73,7 @@ _MEDICAL_OUT = [
 
 
 def boardwalk(route):
-    if route not in (4, 5, 13, 29, 202):
-        raise ValueError(route)
+    entry, exit = approaches(route)
     via_medical = route in (13, 29)
     if route == 202:
         path = _SOUTH_IN.copy()
@@ -83,4 +84,4 @@ def boardwalk(route):
     path += _MEDICAL_OUT if via_medical else _UNIVERSITY_OUT
     return [[round(-2989.35 + (u + .194 * v) * _SCALE, 3),
              round(2815.75 + (v - .194 * u) * _SCALE, 3), *stop]
-            for u, v, *stop in path]
+            for u, v, *stop in entry + path + exit]

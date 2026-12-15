@@ -20,6 +20,7 @@ from shapely.ops import substring
 import boardwalk_north
 import bridgeport_streets
 import erb_circle
+import erb_court
 import erbsville
 import grt_columbia_pads
 import grt_daniel
@@ -30,6 +31,7 @@ import grt_university_pads
 import hagey_circles
 import ira_needles
 import ira_south
+import ira_station
 import king_central
 import king_hospital
 import king_north
@@ -791,11 +793,16 @@ def main():
     hagey_circles.apply(scene, district, result, encode)
     king_central.apply(scene, district, result, encode)
     king_hospital.apply(scene, district, result, encode)
-    boardwalk_north.apply(scene, district, result, encode)
-    ira_needles.apply(scene, district, result, encode)
-    ira_south.apply(scene, district, result, encode)
-    erb_circle.apply(scene, district, result, encode)
-    erbsville.apply(scene, district, result, encode)
+    # Boardwalk buildings have their own surveyed streets. Feeding those
+    # replacements into District would also pave the old terminal loop.
+    west = {**scene, "tiles": scene["boardwalk"]}
+    boardwalk_north.apply(west, district, result, encode)
+    ira_needles.apply(west, district, result, encode)
+    ira_south.apply(west, district, result, encode)
+    ira_station.apply(west, district, result, encode)
+    erb_circle.apply(west, district, result, encode)
+    erb_court.apply(west, district, result, encode)
+    erbsville.apply(west, district, result, encode)
     king_north.apply(district, result, encode)
     conestoga_drives(result["6_-6"])
     grt_pads.add_pads(result, encode, grt_columbia_pads.pads)

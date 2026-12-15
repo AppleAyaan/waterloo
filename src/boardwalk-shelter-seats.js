@@ -47,12 +47,6 @@ export const shelterGroups = {
       stop(3687, -2662.97, 1469.293, -0.04, long, undefined, [9.073, -0.827]),
     ]],
   ],
-  "-9_-5": [
-    ["Laurelwood at Erbsville", [
-      stop(1107, -3488.149, -1791.981, Math.PI + 0.206,
-        { bays: 3, half: 1.553, dark: true }, null, [2.02, 0.23]),
-    ]],
-  ],
   "-7_6": [["Baker bench", [stop(3662, ...atBoardwalk(277.1, 23.88), boardwalkAngle + 0.289)]]],
   "-7_7": [["Countrystone bench", [stop(3663, ...atBoardwalk(275.85, 43.35), boardwalkAngle + 0.235 + Math.PI)]]],
   "-9_3": [["Westside Marketplace west bench", [stop(3685, -3225.062, 1261.821, 1.464)]]],

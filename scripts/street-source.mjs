@@ -22,16 +22,23 @@ const read = (file) =>
   );
 const index = read("city/index");
 const tiles = {};
+const boardwalk = {};
 const kingNorth = process.argv.includes("--king-north");
 for (const key of index.tiles) {
   const [x, z] = key.split("_").map((v) => +v * tileSize);
   // Include the surrounding blocks for joins, even when the tile holding
   // a long approach is well beyond the edge of the detailed street area.
+  let target = tiles;
   if (kingNorth) {
     if (x < 1200 || x > 2800 || z < -4400 || z > 0) continue;
   } else if (
-    !(x === -3200 && z >= 400 && z <= 2400) &&
-    !(x === -3600 && (z === 800 || z === 1200)) &&
+    (x === -3200 && z >= 400 && z <= 2800) ||
+    (x === -2800 && (z === 1200 || z === 2400 || z === 2800)) ||
+    key === "-6_6" ||
+    (x === -3600 && (z === 800 || z === 1200))
+  ) {
+    target = boardwalk;
+  } else if (
     key !== "4_7" &&
     key !== "5_7" &&
     key !== "5_8" && // The walks past Wellington end at the next mapped paths.
@@ -45,8 +52,11 @@ for (const key of index.tiles) {
   )
     continue;
   const raw = read("city/t/" + key);
-  const data = boardwalkPlazaTile(key, boardwalkTile(key, cityLayout(key, parkTile(key, raw))));
-  tiles[key] = {
+  const layout = cityLayout(key, parkTile(key, raw));
+  const data = target === boardwalk
+    ? boardwalkPlazaTile(key, boardwalkTile(key, layout))
+    : layout;
+  target[key] = {
     b: data.b,
     buildings: data.b.map(wayID),
     entrances: cityEntrances(key, data, [x, z]),
@@ -77,5 +87,5 @@ const plaza = {
   parkingRows, stallWidth, stallDepth, centre, apron, pads,
 };
 process.stdout.write(
-  JSON.stringify({ models, tiles, tileSize, roadWidths, reserves, junction, plaza }),
+  JSON.stringify({ models, tiles, boardwalk, tileSize, roadWidths, reserves, junction, plaza }),
 );
