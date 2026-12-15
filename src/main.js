@@ -1,4 +1,5 @@
 import { scooterGrid } from "./vehicle-grid.js";
+import { lobbyAt, galleryHeight } from "./icon-floor.js";
 import { residence } from "./icon-housing.js";
 import { laurierName } from "./laurier.js";
 import { cifLocation, cifCeiling, cifCameraFloor, inCif } from "./cif-floor.js";
@@ -415,9 +416,6 @@ function enter(place, counter) {
     yaw = view.yaw;
     pitch = 0.036;
     p.place(view.x, view.z, yaw + PI, view.y);
-  } else if (place.fromLift && active.liftStart) {
-    yaw = PI;
-    p.place(...active.liftStart, yaw + PI);
   } else if (place.walkIn)
     p.place(...place.walkIn, yaw + PI, place.walkHeight ?? 0);
   else p.place(...active.start, yaw + PI);
@@ -1429,6 +1427,7 @@ function view(dt, now) {
   let d = driving
     ? Math.max(6.9, zoom + 2.2)
     : interior ||
+        lobbyAt(p.x, p.z, p.y) ||
         shopAt(p.x, p.z) ||
         retailRoom(p.x, p.z, p.y) ||
         libraryLocation(p.x, p.z, p.y) ||
@@ -1540,6 +1539,10 @@ function view(dt, now) {
       cam.y = Math.max(cam.y, stands + 1.198);
     const field = cifCameraFloor(cam, p) ?? optCameraFloor(cam.x, cam.z);
     if (field !== undefined) cam.y = Math.max(cam.y, field);
+    if (lobbyAt(cam.x, cam.z, p.y) || lobbyAt(p.x, p.z, p.y)) {
+      const floor = p.y > galleryHeight - 0.72 ? galleryHeight : p.y;
+      cam.y = Math.min(cam.y, floor + 2.153);
+    }
     const roof =
       pacCeiling(cam.x, cam.z, p.y) ??
       cifCeiling(cam.x, cam.z) ??
@@ -1738,8 +1741,10 @@ function hud() {
   const near = places.reduce((a, b) =>
     distance(p, a) < distance(p, b) ? a : b,
   );
+  const lobby = !interior && lobbyAt(p.x, p.z, p.y);
   const text =
     interior?.interior ||
+    (lobby && byId[lobby.id].name + (p.y >= galleryHeight - 0.1 ? " study lounge" : " lobby")) ||
     world.track.label(p) ||
     traffic?.label(p) ||
     byId[shopAt(p.x, p.z)]?.name ||
@@ -2370,7 +2375,7 @@ async function init() {
   cast.preload();
   campus.bind?.(wash.register);
   housing = residence({
-    p, funds, signedIn, panel, open, close, button, enter, travel, study, notify, offer,
+    p, funds, signedIn, panel, open, close, button, enter, lobbies: world.icon, study, notify, offer,
   });
   map = maps(
     data,
@@ -2466,10 +2471,15 @@ async function init() {
           new Promise((done) => setTimeout(done, 2500)),
         ]).then(() => {
           choosing = null;
-          network.join(name, housing.visitHome, () => {
-            travel(interior, true);
-            close();
-          });
+          network.join(
+            name,
+            housing.visitHome,
+            () => {
+              travel(interior, true);
+              close();
+            },
+            () => funds.home,
+          );
           talk.hint();
           help("walk");
         });

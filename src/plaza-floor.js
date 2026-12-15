@@ -1,3 +1,4 @@
+import { bridgeportAt } from "./bridgeport-floor.js";
 import { campusCourtAt, campusCourtFront } from "./campus-court-floor.js";
 import { eloraFront, eloraAt } from "./elora-floor.js";
 import { cornerAt, cornerFront } from "./corner-floor.js";
@@ -67,6 +68,7 @@ export function shopFront(id) {
   };
 }
 export function shopAt(x, z) {
+  if (x > 1880 && z > 1000) return bridgeportAt(x, z);
   if (x > 600) return iconAt(x, z) ?? societyAt(x, z) ?? residenceAt(x, z) ?? eloraAt(x, z) ?? campusCourtAt(x, z);
   if (z >= 118 && x >= 538) return cornerAt(x,z);
   if (z > 72) return x > 479 ? courtAt(x, z) : westAt(x, z);

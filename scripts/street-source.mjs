@@ -7,6 +7,7 @@ import { roadWidths, tileSize, wayID } from "../src/city-plan.js";
 import { parkTile } from "../src/park-city.js";
 import { parkBoundary } from "../src/park-grade.js";
 import { models } from "../src/model-list.js";
+import { bridgeport, parkingRows, stallWidth, stallDepth, centre, apron, pads } from "../src/bridgeport-lot.js";
 import { paving } from "../src/king-university-walls.js";
 import { kingUniversity } from "../src/king-university.js";
 import { site, northLot } from "../src/uptown-plan.js";
@@ -60,6 +61,11 @@ const reserves = [
       ]),
     ),
 ];
+const plaza = {
+  origin: bridgeport.point(0, 0),
+  angle: bridgeport.angle,
+  parkingRows, stallWidth, stallDepth, centre, apron, pads,
+};
 process.stdout.write(
-  JSON.stringify({ models, tiles, tileSize, roadWidths, reserves, junction }),
+  JSON.stringify({ models, tiles, tileSize, roadWidths, reserves, junction, plaza }),
 );

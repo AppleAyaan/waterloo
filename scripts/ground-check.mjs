@@ -18,7 +18,10 @@ const [x0, z0, x1, z1] = values.area.split(",").map(Number);
 const step = Number(values.step);
 const tolerance = Number(values.tolerance);
 
-const { world } = await offlineWorld({ withBuildings: true });
+const { world } = await offlineWorld({
+  withBuildings: true,
+  cityArea: [x0, z0, x1, z1],
+});
 const rays = sceneRays(world.group, { layers: 0b101 });
 const nx = Math.floor((x1 - x0) / step) + 1;
 const nz = Math.floor((z1 - z0) / step) + 1;
