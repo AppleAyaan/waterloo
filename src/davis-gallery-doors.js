@@ -265,13 +265,15 @@ export function galleryDoors(pivot, d) {
     );
   }
   if (hall) {
-    const excess = (d.width - d.clear) / 2;
+    const jamb = 0.069,
+      end = 0.033;
+    const opening = (d.width - d.clear) / 2 - jamb - end;
     for (const s of [-1, 1])
       frame.box(
-        (s * (d.width - excess)) / 2,
+        s * ((d.width - opening) / 2 - end),
         1.011,
         0,
-        excess,
+        opening,
         0.055,
         0.087,
         ivory,
