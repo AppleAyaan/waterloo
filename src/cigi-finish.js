@@ -1,5 +1,6 @@
 import { ClampToEdgeWrapping, DoubleSide } from "three";
 import { texture } from "./build.js";
+import { waterSurface } from "./water-surface.js";
 
 let sheet;
 
@@ -31,10 +32,9 @@ export function finishCigi(o, name, t) {
     const soil = (o.material = t.stone.clone());
     soil.color.setRGB(0.382, 0.278, 0.199);
   } else if (name === "CIGI pool") {
-    const water = (o.material = t.water.clone());
+    const water = (o.material = waterSurface(t.water));
     water.color.set(0x263834);
     water.normalScale.setScalar(0.064);
-    water.onBeforeCompile = t.water.onBeforeCompile;
   } else if (name === "CIGI textiles") {
     const fabric = (o.material = t.broadloom.clone());
     fabric.color.setRGB(0.358, 0.322, 0.278);
