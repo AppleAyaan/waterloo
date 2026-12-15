@@ -95,12 +95,10 @@ export function programGate(renderer, scene, lights = []) {
     frame = 0,
     held = 0,
     fresh = 0,
-    budget = 2,
     calm = true,
     paused = false,
     fence = null,
     lastAdmit = 0,
-    waiters = [],
     compiles = [];
   function mark(material, object, screen) {
     let shapes = known.get(material);
@@ -184,7 +182,7 @@ export function programGate(renderer, scene, lights = []) {
       (material.transparent ? material.blending * 2 + 1 : 0) +
       (material.colorWrite ? 0 : 32);
     if (seen.has(key)) return false;
-    if (!calm || fresh >= budget) return true;
+    if (!calm || fresh >= 2) return true;
     fresh++;
     seen.add(key);
     return false;
@@ -212,7 +210,7 @@ export function programGate(renderer, scene, lights = []) {
     const program = properties.get(material).currentProgram;
     if (!program) {
       if (parallel) return false;
-      if (!calm || fresh >= budget) return hold(camera);
+      if (!calm || fresh >= 2) return hold(camera);
       fresh++;
       return false;
     }
@@ -316,10 +314,6 @@ export function programGate(renderer, scene, lights = []) {
       build(shadowQueue, bare, camera);
     }
     if (!fence) fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-    if (!held && waiters.length) {
-      for (const done of waiters) done();
-      waiters = [];
-    }
   }
   const render = renderer.render;
   renderer.render = function (target, camera) {
@@ -337,8 +331,6 @@ export function programGate(renderer, scene, lights = []) {
     flush(camera);
   };
   return {
-    // Resolves after a frame of the game scene draws without holding back.
-    idle: () => new Promise((done) => waiters.push(done)),
     // Keep held draws queued without compiling them, so another view's
     // first shaders are not stuck behind the whole campus.
     set paused(value) {
@@ -346,12 +338,6 @@ export function programGate(renderer, scene, lights = []) {
     },
     get held() {
       return held;
-    },
-    get budget() {
-      return budget;
-    },
-    set budget(n) {
-      budget = n;
     },
   };
 }

@@ -2,6 +2,7 @@ import { leafKinds } from "./distant-mesh.js";
 import { maskLeaves } from "./leaf-cards.js";
 import * as T from "three";
 import { materialPath } from "./render-budget.js";
+import { loadTexture } from "./image-texture.js";
 
 // The GLBs carry the target diffuse colours. Compensate for the mean
 // albedo of each shared scan while preserving its mortar and surface wear.
@@ -202,7 +203,7 @@ export function finishKing(o, code, name, textures) {
     // Load only with the nearby block. Lettering and glass are UV islands
     // of the actual recessed faces, including both sides of the corner.
     if (!shopfronts.has(code)) {
-      const map = new T.TextureLoader().load(materialPath("art/" + code));
+      const map = loadTexture(materialPath("art/" + code));
       map.colorSpace = T.SRGBColorSpace;
       map.flipY = false;
       map.anisotropy = 4;
