@@ -11,6 +11,7 @@ import { surveyLimit } from "./university-grade.js";
 import * as T from "three";
 import { asset } from "./asset.js";
 import { cityBlocks, cityBuildingMaterial } from "./city-buildings.js";
+import { kingFrontageLot } from "./king-frontage-grade.js";
 import { kingFrontage } from "./king-frontage.js";
 import { texture, kingStreetAtlas, textures } from "./build.js";
 import { tileSize, roadWidths, wayID } from "./city-plan.js";
@@ -283,6 +284,7 @@ function trees(data, origin, seed, limit, widths, verge = []) {
     if (parkArea(x, z) || seagramPlanting(x, z) || villagePlanting(x, z)) return;
     if (villageGrade(x, z) !== undefined) return;
     if (kingGrade(x, z) !== undefined || kingUniversityLevel(x, z) !== undefined) return;
+    if (kingFrontageLot(x, z)) return;
     busy[k] = 1;
     spots.push([x, z, size, wood]);
   };
@@ -392,6 +394,9 @@ function build(key, raw, limit, models, streets) {
       for (const run of tails) sheet.ribbon(unpack(run, origin), half, height);
     } else sheet.ribbon(unpack(flat, origin), half, height);
   }
+  const host = { details: [] };
+  const frontage = [];
+  const blocks = kingFrontage(key, data, group, frontage, host.details, road);
   for (const [sheet, mat] of [
     [rail, mats.rail],
     [path, mats.path],
@@ -400,9 +405,6 @@ function build(key, raw, limit, models, streets) {
     const m = sheet.mesh(mat);
     if (m) group.add(m);
   }
-  const host = { details: [] };
-  const frontage = [];
-  const blocks = kingFrontage(key, data, group, frontage, host.details);
   const { mesh, edges } = cityBlocks(key, blocks, origin, tileHeight, mats.building);
   for (const edge of frontage) edges.push(edge);
   if (mesh) group.add(mesh);
