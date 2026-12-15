@@ -22,7 +22,7 @@ const read = (file) =>
   );
 const index = read("city/index");
 const tiles = {};
-const boardwalk = {};
+const west = {};
 const kingNorth = process.argv.includes("--king-north");
 for (const key of index.tiles) {
   const [x, z] = key.split("_").map((v) => +v * tileSize);
@@ -32,12 +32,14 @@ for (const key of index.tiles) {
   if (kingNorth) {
     if (x < 1200 || x > 2800 || z < -4400 || z > 0) continue;
   } else if (
-    (x === -3200 && z >= 400 && z <= 2800) ||
+    (x >= -4800 && x <= -4400 && (z === 0 || z === 400)) ||
+    (x >= -4000 && x <= -2800 && z >= -2400 && z <= 400) ||
+    (x === -3200 && z >= 800 && z <= 2800) ||
     (x === -2800 && (z === 1200 || z === 2400 || z === 2800)) ||
     key === "-6_6" ||
     (x === -3600 && (z === 800 || z === 1200))
   ) {
-    target = boardwalk;
+    target = west;
   } else if (
     key !== "4_7" &&
     key !== "5_7" &&
@@ -53,7 +55,7 @@ for (const key of index.tiles) {
     continue;
   const raw = read("city/t/" + key);
   const layout = cityLayout(key, parkTile(key, raw));
-  const data = target === boardwalk
+  const data = target === west
     ? boardwalkPlazaTile(key, boardwalkTile(key, layout))
     : layout;
   target[key] = {
@@ -87,5 +89,5 @@ const plaza = {
   parkingRows, stallWidth, stallDepth, centre, apron, pads,
 };
 process.stdout.write(
-  JSON.stringify({ models, tiles, boardwalk, tileSize, roadWidths, reserves, junction, plaza }),
+  JSON.stringify({ models, tiles, west, tileSize, roadWidths, reserves, junction, plaza }),
 );

@@ -1,3 +1,6 @@
+import { columbiaHallLot } from "./columbia-hall-city.js";
+import { harperSkateLevel } from "./harper-skate-grade.js";
+import { harperLot } from "./harper-site.js";
 import { evolv1Level } from "./evolv1-walks.js";
 import { farmersMarketLevel } from "./farmers-market-seats.js";
 import { frederickLevel } from "./frederick-floor.js";
@@ -7,18 +10,22 @@ import { kingNorthPavement } from "./king-north-lots.js";
 import { kingStudentLevel } from "./king-student-grade.js";
 import { kingUptownLevel } from "./king-uptown-grade.js";
 import { kingWeberLevel, weberPavement } from "./king-weber-grade.js";
+import { laurelHeightsLot } from "./laurel-heights-parking.js";
+import { laurelShoppingLot } from "./laurel-shopping-city.js";
 import { midtownHospitalLot } from "./midtown-hospital-city.js";
 
 export function kingFrontageLevel(x, z, height) {
   if (z < -4286) return farmersMarketLevel(x, z);
   if (z > 4100) return frederickLevel(x, z);
   if (z > -1096 && z < -1010 && x > 230 && x < 359) return evolv1Level(x, z);
-  return centralLevel(x, z) ?? kciLevel(x, z) ?? kingStudentLevel(x, z, height) ??
+  return harperSkateLevel(x, z) ?? centralLevel(x, z) ?? kciLevel(x, z) ?? kingStudentLevel(x, z, height) ??
     kingWeberLevel(x, z) ?? kingUptownLevel(x, z, height);
 }
 
 export function kingFrontageLot(x, z) {
   if (kciLot(x, z)) return true;
+  if (harperLot(x, z) || columbiaHallLot(x, z)) return true;
+  if (laurelHeightsLot(x, z) || laurelShoppingLot(x, z)) return true;
   if (midtownHospitalLot(x, z)) return true;
   if (z > 4100) return frederickLevel(x, z) !== undefined;
   if (x > -7 && x < 2 && z > 1199 && z < 1205) return true;

@@ -62,6 +62,49 @@ function obstacles(bus, objects) {
   }
 }
 
+function overlap(x, z, ax, az, bx, bz, half) {
+  const c = Math.abs(ax * bx + az * bz);
+  const s = Math.abs(ax * bz - az * bx);
+  const side = 1.33 * (1 + c) + half * s;
+  if (Math.abs(x * az - z * ax) > side || Math.abs(x * bz - z * bx) > side)
+    return false;
+  const front = half * (1 + c) + 1.33 * s;
+  return (
+    Math.abs(x * ax + z * az) <= front && Math.abs(x * bx + z * bz) <= front
+  );
+}
+
+// A timetable can put a newly visible bus inside a queue. Follow its own
+// path back to the first free space before showing it or opening its doors.
+export function joinQueue(bus, active, clock) {
+  for (let back = 0; back < 56; back += 2) {
+    let occupied = false;
+    for (const other of active) {
+      if (other === bus) break;
+      if (!other.line) continue;
+      const x = bus.x - other.x,
+        z = bus.z - other.z;
+      if (x * x + z * z > 225) continue;
+      if (
+        overlap(
+          x, z,
+          Math.sin(bus.angle), Math.cos(bus.angle),
+          Math.sin(other.angle), Math.cos(other.angle),
+          7.2,
+        )
+      ) {
+        occupied = true;
+        break;
+      }
+    }
+    if (!occupied) return true;
+    bus.delay += bus.dwell + 2 / Math.max(1, bus.v);
+    bus.line.sample(bus, clock);
+  }
+  bus.delay = 0;
+  return false;
+}
+
 function conflict(a, b) {
   const dx = a.x - b.x,
     dz = a.z - b.z;
@@ -76,20 +119,7 @@ function conflict(a, b) {
       const x = p.x - q.x,
         z = p.z - q.z;
       if (x * x + z * z > 161) continue;
-      const c = Math.abs(p.dx * q.dx + p.dz * q.dz);
-      const s = Math.abs(p.dx * q.dz - p.dz * q.dx);
-      const side = 1.33 * (1 + c) + 6.17 * s;
-      if (
-        Math.abs(x * p.dz - z * p.dx) > side ||
-        Math.abs(x * q.dz - z * q.dx) > side
-      )
-        continue;
-      const front = 6.17 * (1 + c) + 1.33 * s;
-      if (
-        Math.abs(x * p.dx + z * p.dz) > front ||
-        Math.abs(x * q.dx + z * q.dz) > front
-      )
-        continue;
+      if (!overlap(x, z, p.dx, p.dz, q.dx, q.dz, 6.17)) continue;
       if (da === Infinity) da = a.distances[i];
       db = b.distances[j];
       break;
@@ -102,16 +132,23 @@ function conflict(a, b) {
   // A crossing bus can swing its rear into the gap while moving away.
   const forward = a.dx * b.dx + a.dz * b.dz;
   const across = Math.abs(a.dx * b.dz - a.dz * b.dx);
-  const alignment = Math.max(0, forward - across);
+  // A bus passing in the next lane can still turn across the exit of a bay.
+  // Match its speed only once the queue is following the same lane.
+  const following =
+    Math.abs(dx * a.dz - dz * a.dx) < 2.6 &&
+    Math.abs(dx * b.dz - dz * b.dx) < 2.6;
+  const alignment = following ? Math.max(0, forward - across) : 0;
+  // Allow half a 3 m preview interval for a crossing between samples.
+  const margin = 1.5 * across;
   const arrival = (bus, d) =>
     d === 0 ? 0 : bus.cap === 0 ? Infinity : d / Math.max(3, bus.v);
   if (da === 0 && db === 0) {
     if (dx * a.dx + dz * a.dz > 0) brake(b, 0);
     else brake(a, 0);
   } else if (arrival(a, da) <= arrival(b, db)) {
-    brake(b, db, da ? 0 : a.v * alignment);
+    brake(b, db - margin, da ? 0 : a.v * alignment);
   } else {
-    brake(a, da, db ? 0 : b.v * alignment);
+    brake(a, da - margin, db ? 0 : b.v * alignment);
   }
 }
 

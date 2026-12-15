@@ -47,15 +47,75 @@ export const shelterGroups = {
       stop(3687, -2662.97, 1469.293, -0.04, long, undefined, [9.073, -0.827]),
     ]],
   ],
+  "-9_-5": [
+    ["Laurelwood at Erbsville", [
+      stop(1107, -3488.149, -1791.981, Math.PI + 0.206,
+        { bays: 3, half: 1.553, dark: true }, null, [2.02, 0.23]),
+    ]],
+  ],
   "-7_6": [["Baker bench", [stop(3662, ...atBoardwalk(277.1, 23.88), boardwalkAngle + 0.289)]]],
   "-7_7": [["Countrystone bench", [stop(3663, ...atBoardwalk(275.85, 43.35), boardwalkAngle + 0.235 + Math.PI)]]],
   "-9_3": [["Westside Marketplace west bench", [stop(3685, -3225.062, 1261.821, 1.464)]]],
   "-8_1": [["Erbsville Court path bench", [stop(3691, -2896.554, 757.402, -1.809)]]],
 };
 
+const northernStops = [
+  ["Columbia at Fischer-Hallman", [
+    stop(4026, -1731.38, -484.17, -0.026, { bays: 3, half: 1.8 }, null),
+    stop(4026, -1725.686, -483.112, 0.34),
+    stop(3890, -1745.88, -415.64, -1.4583, { bays: 5, half: 2.57, wide: true }, null),
+    stop(3890, -1745.012, -408.311, -1.35),
+    stop(3445, -1783.62, -419.52, 1.7197, { bays: 6, half: 2.89, wide: true }, null),
+  ]],
+  ["Columbia westbound shelter", [
+    stop(1100, -1947.8, -485.38, -0.0125, short, null),
+    stop(1100, -1941.682, -485.184, 0.45),
+  ]],
+  ["Fischer-Hallman southbound bench", [stop(1115, -1809.705, -663.12, 2.155)]],
+  ["Gatestone bench", [stop(4076, -1807.836, -871.849, -0.699)]],
+  ["Laurel Gate shelter", [stop(4077, -1856.7, -1111.54, -1.3908, short)]],
+  ["Fischer-Hallman at Laurelwood", [stop(4254, -1873.134, -1371.298, 1.2808, short)]],
+  ["Beaver Creek bench", [stop(1111, -2462.45, -1405.864, 3.432)]],
+  ["Birchmount bench", [stop(4082, -3257.34, -1846.12, 0.335)]],
+  ["White Elm shelters", [
+    stop(3392, -3271.311, -1123.329, -1.1135, { bays: 3, half: 1.67, wide: true }, null),
+    stop(3392, -3268.682, -1118.099, -0.7626),
+    stop(4086, -3270.94, -1066.769, 1.9414, { bays: 5, half: 2.56, wide: true }, null),
+    stop(4086, -3272.382, -1070.834, 2.4149),
+  ]],
+  ["Columbia Forest bench", [stop(3454, -3216.859, -861.986, 2.0439)]],
+  ["Willow Wood shelter", [
+    stop(1106, -3194.917, -871.605, -1.3576, short, null),
+    stop(1106, -3195.336, -868.107, -1.0226),
+  ]],
+  ["Erbsville at Columbia", [
+    stop(3453, -3121.777, -511.847, -1.3698, { bays: 2, half: 1.344, dark: true }, null),
+    stop(3453, -3121.781, -508.662, -1.005),
+  ]],
+  ["Cornridge bench", [stop(4087, -3061.914, -125.879, 2.153)]],
+  ["Leighland bench", [stop(3456, -3014.787, 103.59, 2.157)]],
+  ["Keats Way shelter", [stop(3692, -2872.804, 456.885, Math.PI - 0.015, wide, [0, -0.356])]],
+  ["Chancery bench", [stop(1102, -2433.3, -488.25, 0.59)]],
+  ["Columbia west of Cavendish", [stop("Cavendish", -2767.47, -496.17, 0.36)]],
+  ["Salzburg bench", [stop(4017, -3335.516, -358.613, 1.254)]],
+  ["Sundew shelter", [
+    stop(4023, -4435.764, 487.113, -1.0608, { bays: 2, half: 1.727, narrow: true }, null),
+  ]],
+];
+
+function tile(x, z) {
+  return Math.floor(x / 400) + "_" + Math.floor(z / 400);
+}
+
+for (const group of northernStops) {
+  const { x, z } = group[1][0];
+  (shelterGroups[tile(x, z)] ??= []).push(group);
+}
+
 export function boardwalkShelterSeatNear(x, z, y) {
-  if (x < -3230 || x > -2650 || z < 752 || z > 2810 || Math.abs(y - 0.019) > 0.13) return;
-  const groups = shelterGroups[Math.floor(x / 400) + "_" + Math.floor(z / 400)];
+  if (x < -3340 || x > -1720 || z < -1850 || z > 2810 || Math.abs(y - 0.019) > 0.13) return;
+  if (z > -400 && x > -2650) return;
+  const groups = shelterGroups[tile(x, z)];
   if (!groups) return;
   for (const [, stops] of groups) {
     for (const stop of stops) {

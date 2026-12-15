@@ -1,3 +1,5 @@
+import { columbiaHallTile } from "./columbia-hall-city.js";
+import { harperTile } from "./harper-site.js";
 import { northVillageTile } from "./clvn-city.js";
 import { northfieldTile } from "./northfield-city.js";
 import { midtownHospitalTile } from "./midtown-hospital-city.js";
@@ -10,6 +12,7 @@ import { westmountTile } from "./westmount-city.js";
 import { universityTile } from "./university-city.js";
 import { townSquareTile } from "./uptown-city.js";
 import { boardwalkMedicalTile } from "./boardwalk-medical-city.js";
+import { laurelShoppingTile } from "./laurel-shopping-city.js";
 import { kingTile } from "./king-city.js";
 import { uptownTile } from "./ion-uptown-city.js";
 import { bridgeportTile } from "./bridgeport-city.js";
@@ -144,9 +147,12 @@ export function cityLayout(key, raw) {
   data = conestogaTile(key, data);
   data = midtownHospitalTile(key, data);
   data = kciTile(key, data);
+  data = harperTile(key, data);
+  data = columbiaHallTile(key, data);
   data = kingUniversityTile(key, data);
   data = northfieldTile(key, data);
   data = boardwalkMedicalTile(key, data);
+  data = laurelShoppingTile(key, data);
   data = kingTile(key, data);
   if (key === "1_-3")
     data = trimTile(key, data, {

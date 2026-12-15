@@ -3,13 +3,16 @@ import json
 import math
 import sys
 import subprocess
+import grt_erbsville as erbsville
 from grt_boardwalk import boardwalk
 from grt_central import central, city_hall
 from grt_columbia import columbia
 from grt_frederick import frederick
+from grt_laurel import columbia_east, columbia_west, express_north, express_south, laurelwood
 from grt_market import market
 from grt_midtown import king_west, mount_hope
 from grt_northfield import northfield
+from grt_sundew import from_sundew, to_sundew
 from grt_west import west
 from grt_king import king, union_east
 from grt_university import university
@@ -115,11 +118,10 @@ class Network:
         terminal = conestoga(31)
         a, b = columbia(31, 0)
         c, d = columbia(31, 1)
-        east = join(self.lanes.section(310046, end=a[0]), a, waterloo(31, 0), b,
+        east = join(from_sundew, columbia_east, a, waterloo(31, 0), b,
                     self.lanes.section(310046, b[-1], terminal[0]))
         west = join(self.lanes.section(310060, terminal[-1], c[0]), c, waterloo(31, 1), d,
-                    self.lanes.section(310060, start=d[-1]))
-        self.through(west, east, 4023)
+                    columbia_west, to_sundew)
         self.block(join(terminal, west, east), [
             (4005, 31, "Columbia / Sundew"),
             (4023, 31, "Conestoga Station"),
@@ -127,6 +129,8 @@ class Network:
 
     def university(self, route, east, west, mall, board):
         c, b = conestoga(route), boardwalk(route)
+        if route == 29:
+            b = join(erbsville.keats_west, b, erbsville.keats_east)
         i, j = university(route, 0), university(route, 1)
         section = self.lanes.section
         self.block(join(c, section(west, c[-1], j[0]), j, section(west, j[-1], b[0]),
@@ -140,6 +144,7 @@ class Network:
         # pole at UW. The west and east terminal throats are not turnarounds.
         section = self.lanes.section
         c9, b13 = conestoga(9), boardwalk(13)
+        toward, away = laurelwood()
         _, nine = columbia(9, 0)
         back, _ = columbia(9, 1)
         _, thirteen = columbia(13, 1)
@@ -150,7 +155,7 @@ class Network:
                       section(90020, east[-1], c9[0]), c9, section(90004, c9[-1], westbound[0]),
                       westbound, section(90004, westbound[-1], back[0]), back,
                       interline(9, 13), thirteen,
-                      section(130025, thirteen[-1], b13[0]), b13, section(130029, b13[-1], lake[0]),
+                      toward, erbsville.south, b13, erbsville.north, away,
                       lake, interline(13, 19), up)
         ring = json.loads(subprocess.check_output(["node", "scripts/grt-ring.mjs"]))
         for outward, inward, code, label, terminus in [
@@ -236,8 +241,8 @@ class Network:
         a, b = columbia(201, 1)
         c, d = columbia(201, 0)
         self.block(join(mall, king(201, 1), a, waterloo(201, 1), b,
-                        section(2010062, b[-1], turn[0]), turn,
-                        section(2010006, turn[-1], c[0]), c,
+                        express_south, section(2010062, express_south[-1], turn[0]), turn,
+                        section(2010006, turn[-1], express_north[0]), express_north, c,
                         waterloo(201, 0), d, king(201, 0)), [
             (1127, 201, "Ottawa / Fischer-Hallman"),
             (4095, 201, "Conestoga Station"),

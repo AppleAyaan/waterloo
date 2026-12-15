@@ -1,3 +1,4 @@
+import { columbiaHallPlanting } from "./columbia-hall-city.js";
 import { evolv1Planting } from "./evolv1.js";
 import { factoryPlanting } from "./factory-square.js";
 import { midtownPlanting } from "./midtown-hospital-city.js";
@@ -50,6 +51,7 @@ import { offsetLine } from "./ring-paving.js";
 import { seagramPlanting } from "./seagram-east.js";
 import { kingHighway } from "./king-highway-mesh.js";
 import { highwayLevel } from "./king-highway.js";
+import { harperSkateCuts } from "./harper-skate-grade.js";
 import { northfieldCut, northfieldLevel } from "./northfield-bridge.js";
 import { farmersMarketLanes, farmersMarketLot } from "./farmers-market-grounds.js";
 import { northfieldApproaches } from "./northfield-bridge-city.js";
@@ -126,7 +128,7 @@ class Sheet {
     return this.position.length / 3 - 1;
   }
   polygon(ring, y) {
-    const flat = ring.map(([x, z]) => new T.Vector2(x, z));
+    const flat = ring.map(([x, z]) => new T.Vector2(Math.fround(x), Math.fround(z)));
     const tris = T.ShapeUtils.triangulateShape(flat, []);
     const base = this.position.length / 3;
     for (const [x, z] of ring) this.point(x, y, z);
@@ -376,6 +378,7 @@ function trees(data, origin, seed, limit, widths, streets) {
   }
   if (limit && origin[0] === 0 && origin[1] === -1200) evolv1Planting(spots, limit);
   if (limit && origin[0] === 400 && origin[1] === -1200) factoryPlanting(spots, limit);
+  if (limit && origin[0] === -2400 && origin[1] === -800) columbiaHallPlanting(spots, limit);
   if (limit && origin[0] === 1600 && origin[1] === 2400) midtownPlanting(spots, limit);
   if (limit && origin[0] === -3200 && origin[1] === 2800) boardwalkPlazaPlanting(spots, limit);
   // Street trees are maples and birches. Woods and parks add spruce.
@@ -521,6 +524,9 @@ export function outskirts() {
     new T.Path(athleticCut.map(([x, z]) => new T.Vector2(x, z))),
     new T.Path(philsCut.map(([x, z]) => new T.Vector2(x, z))),
     new T.Path(northfieldCut.map(([x, z]) => new T.Vector2(x, z))),
+    ...harperSkateCuts.map((ring) =>
+      new T.Path(ring.map(([x, z]) => new T.Vector2(x, z))),
+    ),
   );
   const g = new T.ShapeGeometry(shape);
   g.rotateX(Math.PI / 2);
