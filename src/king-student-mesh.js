@@ -11,6 +11,13 @@ const studentImages = {
   ribbon: [7, 4, 2, 4], kingDoor: [9, 4, 4, 5], kingSign: [13, 3, 3, 1],
   kingDouble: [13, 4, 3, 5], balcony: [0, 8, 4, 2], silver: [4, 8, 3, 2],
   kingShop: [7, 9, 5, 3], kingCorner: [12, 9, 4, 3], copper: [7, 8, 2, 1],
+  asphalt: [0, 12, 4, 4], retaining: [0, 16, 4, 2], office: [4, 12, 4, 3],
+  silverOffice: [4, 15, 4, 3], directory: [8, 12, 5, 10], shop: [13, 12, 4, 4],
+  food: [17, 12, 4, 4], takeout: [21, 12, 3, 4], yellow: [24, 12, 3, 3],
+  wine: [0, 30, 4, 1], melt: [4, 30, 4, 1], poke: [8, 30, 4, 1], sub: [12, 30, 4, 1],
+  fresh: [16, 30, 4, 1], burrito: [20, 30, 4, 1], kajun: [24, 30, 4, 1], tea: [28, 30, 4, 1],
+  chef: [0, 29, 4, 1], owl: [4, 29, 4, 1], loop: [8, 29, 4, 1], thai: [12, 29, 4, 1],
+  lazeez: [16, 29, 4, 1], smoke: [20, 29, 4, 1], commons: [24, 29, 6, 1],
   gc: [0, 31, 4, 1], tut: [4, 31, 4, 1], aisle: [8, 31, 4, 1], shelby: [12, 31, 4, 1],
   egg: [16, 31, 4, 1], ice: [20, 31, 4, 1], aca: [24, 31, 4, 1], puff: [28, 31, 4, 1],
 };
@@ -38,7 +45,9 @@ export function frontageMesh(group, edges, { images = studentImages, material } 
     const t = (z + 0.0625) / 32, bottom = t + ((h - 0.125) * v) / 32;
     const i = positions.length / 3;
     positions.push(
-      a[0], y, a[1], b[0], y, b[1], c[0], top, c[1], d[0], top, d[1],
+      a[0], y, a[1], b[0], y, b[1],
+      c[0], Array.isArray(top) ? top[0] : top, c[1],
+      d[0], Array.isArray(top) ? top[1] : top, d[1],
     );
     uv.push(l, bottom, r, bottom, r, t, l, t);
     index.push(i, i + 1, i + 2, i, i + 2, i + 3);
