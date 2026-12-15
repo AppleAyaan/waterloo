@@ -1,10 +1,12 @@
 import { evolv1Planting } from "./evolv1.js";
 import { factoryPlanting } from "./factory-square.js";
+import { midtownPlanting } from "./midtown-hospital-city.js";
 import { updateVisibleBranches } from "./render-budget.js";
 import { reserveCitySpace } from "./city-population.js";
 import { cyclePrints, groundIndices, layStreets, streetTile, streetWidths } from "./city-streets.js";
 import { boardwalkTile, boardwalkClear } from "./boardwalk-city.js";
 import { allenStation } from "./allen-station.js";
+import { hospitalStation } from "./hospital-station.js";
 import { allenWire } from "./allen-wire.js";
 import { ionWayfinding } from "./ion-uptown-finish.js";
 import { boardwalkStation } from "./boardwalk-station.js";
@@ -367,6 +369,7 @@ function trees(data, origin, seed, limit, widths, streets) {
   }
   if (limit && origin[0] === 0 && origin[1] === -1200) evolv1Planting(spots, limit);
   if (limit && origin[0] === 400 && origin[1] === -1200) factoryPlanting(spots, limit);
+  if (limit && origin[0] === 1600 && origin[1] === 2400) midtownPlanting(spots, limit);
   // Street trees are maples and birches. Woods and parks add spruce.
   const groups = new Map();
   const up = new T.Vector3(0, 1, 0),
@@ -453,6 +456,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
   westStopPad(key, path);
   const host = { details: [] };
   if (key === "3_5" && streets?.allen) allenStation(group, frontage, host.details);
+  if (key === "4_6") hospitalStation(group, frontage, host.details);
   if (key === "-8_7") boardwalkStation(group, frontage, host.details);
   if (key === "1_2") bauerDrive(group, frontage);
   const blocks = kingFrontage(key, data, group, frontage, host.details, road, path);

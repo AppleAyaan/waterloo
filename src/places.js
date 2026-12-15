@@ -37,6 +37,7 @@ import { cigi } from "./cigi-floor.js";
 import { depotPlace } from "./northfield-floor.js";
 import { northfield as northfieldStop } from "./ion-north-route.js";
 import { allen } from "./ion-allen-route.js";
+import { hospital } from "./hospital-platform.js";
 import { square, willis } from "./ion-uptown.js";
 import { entrance as cifEntrance } from "./cif-floor.js";
 import { optEntrance } from "./opt-floor.js";
@@ -150,6 +151,7 @@ export const places = [
   ["ION-RT", "Research & Technology Station", ...research.point(71.3, -1.19), research.angle - 0.127],
   ["WWS", "Willis Way Station", ...willis.point(11.48, -0.968), Math.atan2(-willis.dx, -willis.dz)],
   ["ION-ALL", "Allen Station", ...allen.point(8.47, 1.12), allen.angle + Math.PI],
+  ["ION-GRH", "Grand River Hospital Station", ...hospital.point(41.6, 1.12), hospital.angle + Math.PI],
   ["ION-WPS", "Waterloo Public Square Station", ...square.point(65.75, 0.968), Math.atan2(square.dx, square.dz)],
   ["WP", "Waterloo Park West", 263.71, 696.66, -3.016],
   ["SL", "Waterloo Park · Silver Lake", 890.81, 970.43, -3.014],
@@ -297,6 +299,7 @@ byId.CM.aliases = "Conestoga shopping centre food court Indigo UNIQLO Apple Zehr
 byId.CMM.aliases = "Conestoga Mall history gallery ceramics collection";
 byId.CMG.aliases = "Cineplex Galaxy Waterloo cinema movie theatre";
 byId["ION-ALL"].aliases = "ION 301 GRT Grand River Transit 6007 6117 King Street South Allen Street John Street";
+byId["ION-GRH"].aliases = "ION 301 GRT Grand River Transit 6008 6116 King Street West Pine Street WRHN Midtown Kitchener";
 byId["ION-RT"].aliases = "ION GRT Research and Technology R&T Park Wes Graham Way Laurel Trail Phillip Street";
 byId["GRT-BW"].aliases = "Grand River Transit GRT 4 5 13 29 202 The Boardwalk Coffee Culture South St. Burger";
 byId["ION-CON"].aliases = "ION Grand River Transit GRT Conestoga Mall 550 King Street North";
@@ -660,7 +663,7 @@ export function arrival(place, exit = false) {
   }
   if (place.id === "BWP")
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.146 };
-  if (["WWS", "ION-ALL", "ION-WPS", "ION-RT", "ION-NF", "ION-CON", "GRT-BW"].includes(place.id))
+  if (["WWS", "ION-ALL", "ION-GRH", "ION-WPS", "ION-RT", "ION-NF", "ION-CON", "GRT-BW"].includes(place.id))
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.09 };
   if (place.parkStop || place.streetStop)
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.13 };

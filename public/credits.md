@@ -16,6 +16,10 @@ The northern ION line follows [Waterloo’s 2024 orthophotos](https://maps.water
 
 Allen Station follows the [GRT connection map](https://www.grt.ca/media/y2nhaoud/allen-station.pdf), [Stella glass fabrication photos](https://www.stellaglasshardware.com/our-projects/waterloo-lrt/) and [platform photographs](https://commons.wikimedia.org/wiki/File:Allen_Station_Oct_2017.jpg). The [King Street cab view](https://www.youtube.com/watch?v=ydc1gyhKNh8&t=125s), Waterloo orthophotos and CanElevation survey informed the overhead wires and lights to Union. Mast arms fit the in-game tracks. The signal phases follow the game clock and the train returns after Union.
 
+Grand River Hospital Station and King West use the [GRT station plan](https://www.grt.ca/media/tvldecya/grand-river-hospital-station.pdf), [platform photographs](https://commons.wikimedia.org/wiki/Category:Grand_River_Hospital_station), [cab view](https://www.youtube.com/watch?v=ydc1gyhKNh8&t=134s), [2024 aerial imagery](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44) and [CanElevation returns](https://canelevation-lidar-point-clouds.s3.ca-central-1.amazonaws.com/pointclouds_nuagespoints/ON/Lake_Erie_2018/1km175390481102018LLAKEERIE.copc.laz). The game uses the crossover beyond the station as a turnback and keeps the street level with King South.
+
+The WRHN Midtown exterior follows [main entrance photographs](https://commons.wikimedia.org/wiki/File:Grand_River_Hospital_2014.jpg), [emergency entrance photographs](https://commons.wikimedia.org/wiki/File:Grand-River-Hospital.JPG), [hospital foundation images](https://wrhnf.ca/donor-spotlight/wrhn-foundation-receives-750000-donation-from-rbc-foundation-program/) and the same aerial and elevation surveys. The rear walls and some lettering are approximate.
+
 ## Buildings
 
 - [University of Waterloo campus map](https://uwaterloo.ca/map/) and [campus landmarks](https://uwaterloo.ca/news/10-waterloo-landmarks-shape-student-experience) for the Davis Centre, SLC, Dana Porter, Ring Road and Pearl Sullivan Engineering.

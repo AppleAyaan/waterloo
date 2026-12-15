@@ -5,6 +5,7 @@ import { kingNorthPavement } from "./king-north-lots.js";
 import { kingStudentLevel } from "./king-student-grade.js";
 import { kingUptownLevel } from "./king-uptown-grade.js";
 import { kingWeberLevel, weberPavement } from "./king-weber-grade.js";
+import { midtownHospitalLot } from "./midtown-hospital-city.js";
 
 export function kingFrontageLevel(x, z, height) {
   if (z > 4100) return frederickLevel(x, z);
@@ -14,6 +15,7 @@ export function kingFrontageLevel(x, z, height) {
 }
 
 export function kingFrontageLot(x, z) {
+  if (midtownHospitalLot(x, z)) return true;
   if (z > 4100) return frederickLevel(x, z) !== undefined;
   if (x > -7 && x < 2 && z > 1199 && z < 1205) return true;
   return centralLevel(x, z) !== undefined || weberPavement(x, z) || kingNorthPavement(x, z);
