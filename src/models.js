@@ -5,6 +5,7 @@ import { columbiaFinish } from "./columbia-finishes.js";
 import { finishHouses } from "./house-finish.js";
 import { finishResurrection } from "./resurrection-finish.js";
 import { lesterPanel } from "./lester-panels.js";
+import { northfieldFinish } from "./northfield-finish.js";
 import { grebelFinish } from "./grebel-finish.js";
 import { stjFinish } from "./stj-finish.js";
 import { finishCif } from "./cif-finish.js";
@@ -152,6 +153,7 @@ export async function loadModels(
           phillipFinish(o, name);
         if (code.startsWith("WCRI-"))
           o.material = wcriMaterial(name, o.material, textures);
+        if (code === "HDP") northfieldFinish(o, name, textures);
         if (name === "WCRI legends") o.material = wcriLetters().clone();
         if (name === "Phillip joinery") o.material = phillipJoinery().clone();
         if (name === "Phillip film") o.material = phillipFilm().clone();

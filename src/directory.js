@@ -846,6 +846,14 @@ export const outlets = {
     desk("DC Bytes", "263a41", "f0b946", "Closed during construction"),
   ],
   SLC: slc,
+  HDP: [
+    shop("The Home Depot", "retail", "e85914", "ffffff", [
+      ["Moving box", 2],
+      ["Packing tape", 3],
+      ["LED light bulb", 4],
+      ["Tape measure", 8],
+    ], "600 King Street North"),
+  ],
   SLCB: [
     retail(
       "Bike Centre",
