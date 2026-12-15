@@ -1,5 +1,5 @@
 import { axes, onPlan } from "./plan.js";
-import { bridgeport } from "./bridgeport-lot.js";
+import { apron, bridgeport } from "./bridgeport-lot.js";
 
 export const marketFloor = 0.084;
 
@@ -38,6 +38,19 @@ export function bridgeportAt(x, z) {
   if (x < 1890 || x > 2090 || z < 1020 || z > 1150) return;
   const [u, v] = bridgeport.local(x, z);
   return markets.find((m) => onPlan(u, v, m.plan))?.door.building;
+}
+
+// Street layer heights at the two crossings and the shared shop walk.
+const forecourt = [
+  [1.3, 3.72], [95, 3.72], [100.7, -2.1], [105.4, -2.1],
+  [142.6, -4.9], [164, -25.8], [172.1, -17.7], [144.3, 11.8], [1.3, 11.8],
+];
+export function bridgeportGrade(x, z) {
+  if (x > 2175 || z > 1170) return;
+  const [u, v] = bridgeport.local(x, z);
+  if (markets.some((m) => onPlan(u, v, m.plan))) return marketFloor;
+  if (onPlan(u, v, apron)) return 0.019;
+  if (onPlan(u, v, forecourt)) return 0.022;
 }
 
 export function marketFurniture(add) {

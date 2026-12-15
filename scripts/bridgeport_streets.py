@@ -114,10 +114,7 @@ def surface(layout, street_layers):
     lot = lot.difference(islands)
     pads = [geo.Polygon(p) for p in layout["pads"]]
     blocks = merged([geo.Polygon(layout["centre"]), *pads])
-    apron = geo.Polygon([*layout["shopfront"], (251.8, -61.26), (187.8, -61.26),
-                         (178.4, -51.8), (164, -51.8), (164, -25.8), (142.6, -4.9),
-                         (105.4, -5), (105.4, -2.1), (100.7, -2.1), (95, 3.72),
-                         (1.3, 3.72)])
+    apron = geo.Polygon(layout["apron"])
     walks = merged([apron, *(p.buffer(1.84, join_style="mitre") for p in pads),
                     stripe([(94.4, 3.5), (93.7, 11), (93.7, 68.9), (91.2, 86.9)], 2.05),
                     stripe([(-2.8, 49.2), (-4.1, 74.6)], 1.68),

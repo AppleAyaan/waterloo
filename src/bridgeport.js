@@ -1,6 +1,6 @@
 import { outlets } from "./directory.js";
 import { floorWalls } from "./plan.js";
-import { bridgeport, centre, pads } from "./bridgeport-lot.js";
+import { bridgeport, centre, pads, cartReturns, lotLights, plazaSign, nursery } from "./bridgeport-lot.js";
 import { marketFloor, marketFurniture, markets } from "./bridgeport-floor.js";
 
 export function bridgeportPlaza(walls, actions) {
@@ -12,6 +12,13 @@ export function bridgeportPlaza(walls, actions) {
   }
   loop(centre, [4, 13]);
   for (const ring of pads) loop(ring);
+  for (const [u, v] of cartReturns) rect(u, v, 8.73, 2.18);
+  for (const [u, v] of lotLights) rect(u, v, 0.47, 0.47);
+  rect(...plazaSign, 4.56, 0.72);
+  for (const [u, width] of nursery) {
+    const front = markets[1].frame.point;
+    add(front(u - width / 2, 0.78), front(u + width / 2, 0.78), 0.42, false);
+  }
   for (const side of [-1, 1]) {
     const u = 59 + side * 9.215;
     rect(u, 1.34, 3.3, 4.14);

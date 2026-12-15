@@ -51,7 +51,6 @@ import { dweGrade } from "./dwe-grade.js";
 import { tcLevel } from "./tatham-floor.js";
 import { schLevel } from "./sch-floor.js";
 import { kingGrade } from "./king-floor.js";
-import { bridgeportAt, marketFloor } from "./bridgeport-floor.js";
 import { parkLevel } from "./park-grade.js";
 import { uptownLevel } from "./uptown-floor.js";
 import { environmentGrade } from "./environment-grade.js";
@@ -818,7 +817,6 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
-  if (x > 1880 && z > 1000 && bridgeportAt(x, z)) return marketFloor;
   if (x <= -1000 && z <= -400) {
     const village = lakeLevel(x, z) ?? lakeGrade(x, z);
     if (village !== undefined) return village;
