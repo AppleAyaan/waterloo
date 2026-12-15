@@ -1,0 +1,125 @@
+import * as T from "three";
+import { texture } from "./build.js";
+
+// Atlas coordinates are in 64 px cells. Each island has an extruded gutter.
+const images = {
+  white: [0, 0, 1, 1], metal: [1, 0, 2, 2], concrete: [3, 0, 2, 2],
+  paving: [5, 0, 4, 4], soil: [9, 0, 2, 2], roof: [11, 0, 2, 2],
+  brick: [13, 0, 3, 3], louvers: [0, 1, 1, 1], base: [0, 2, 3, 2],
+  cladding: [3, 2, 2, 2], guard: [9, 2, 4, 1], soffit: [9, 3, 4, 1],
+  blue: [0, 4, 3, 4], whiteGlass: [3, 4, 2, 4], pale: [5, 4, 2, 4],
+  ribbon: [7, 4, 2, 4], kingDoor: [9, 4, 4, 5], kingSign: [13, 3, 3, 1],
+  kingDouble: [13, 4, 3, 5], balcony: [0, 8, 4, 2], silver: [4, 8, 3, 2],
+  kingShop: [7, 9, 5, 3], kingCorner: [12, 9, 4, 3], copper: [7, 8, 2, 1],
+  gc: [0, 31, 4, 1], tut: [4, 31, 4, 1], aisle: [8, 31, 4, 1], shelby: [12, 31, 4, 1],
+  egg: [16, 31, 4, 1], ice: [20, 31, 4, 1], aca: [24, 31, 4, 1], puff: [28, 31, 4, 1],
+};
+
+const white = 0xffffff;
+let material;
+
+export function frontageMesh(group, edges) {
+  const positions = [], uv = [], index = [], colors = [];
+  const tone = new T.Color();
+
+  function quad(a, b, c, d, y, top, skin, tint, v = 1) {
+    const solid = typeof skin === "number";
+    const [x, z, w, h] = images[solid ? "white" : skin];
+    const l = (x + 0.0625) / 32, r = (x + w - 0.0625) / 32;
+    const t = (z + 0.0625) / 32, bottom = t + ((h - 0.125) * v) / 32;
+    const i = positions.length / 3;
+    positions.push(
+      a[0], y, a[1], b[0], y, b[1], c[0], top, c[1], d[0], top, d[1],
+    );
+    uv.push(l, bottom, r, bottom, r, t, l, t);
+    index.push(i, i + 1, i + 2, i, i + 2, i + 3);
+    tone.setHex(solid ? skin : tint ?? white);
+    for (let j = 0; j < 4; j++) colors.push(tone.r, tone.g, tone.b);
+  }
+
+  function wall(a, b, y, top, skin, tint, v) {
+    quad(a, b, b, a, y, top, skin, tint, v);
+  }
+
+  function cap(ring, y, skin = "roof", tint) {
+    const p = ring.map(([x, z]) => new T.Vector2(x, z));
+    const triangles = T.ShapeUtils.triangulateShape(p, []);
+    const i = positions.length / 3;
+    const solid = typeof skin === "number";
+    const [u, v, w, h] = images[solid ? "white" : skin];
+    const rect = new T.Box2().setFromPoints(p);
+    const { x, y: z } = rect.min, size = rect.getSize(new T.Vector2());
+    tone.setHex(solid ? skin : tint ?? white);
+    for (const point of p) {
+      positions.push(point.x, y, point.y);
+      uv.push(
+        (u + 0.0625 + (w - 0.125) * (point.x - x) / size.x) / 32,
+        (v + 0.0625 + (h - 0.125) * (point.y - z) / size.y) / 32,
+      );
+      colors.push(tone.r, tone.g, tone.b);
+    }
+    for (const [a, b, c] of triangles) index.push(i + c, i + b, i + a);
+  }
+
+  function collision(a, b, r = 0.04) {
+    edges.push([...a, ...b, r, -0.2]);
+  }
+
+  // Read each elevation left to right from the street. A positive
+  // projection comes towards the viewer, including on a skewed footprint.
+  function face(a, b) {
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const dx = (b[0] - a[0]) / length, dz = (b[1] - a[1]) / length;
+    function point(u, d = 0) {
+      return [a[0] + u * dx - d * dz, a[1] + u * dz + d * dx];
+    }
+    function panel(l, r, y, top, skin, d = 0, tint, v) {
+      wall(point(l, d), point(r, d), y, top, skin, tint, v);
+    }
+    function deck(l, r, back, front, y, skin, tint) {
+      quad(point(l, back), point(l, front), point(r, front), point(r, back), y, y, skin, tint);
+    }
+    function box(l, r, y, top, back, front, skin, trim = skin, closed = false) {
+      panel(l, r, y, top, skin, front);
+      wall(point(l, back), point(l, front), y, top, trim);
+      wall(point(r, front), point(r, back), y, top, trim);
+      deck(l, r, back, front, top, trim);
+      deck(l, r, front, back, y, trim);
+      if (closed) panel(r, l, y, top, trim, back);
+    }
+    function bays(l, r, y, top, n, rows, skin, d = 0, tint) {
+      const w = (r - l) / n, h = (top - y) / rows;
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < rows; j++) {
+          const color = Array.isArray(tint) ? tint[(i * 13 + j * 7) % tint.length] : tint;
+          panel(l + w * i, l + w * (i + 1), y + h * j, y + h * (j + 1), skin, d, color);
+        }
+      }
+    }
+    function stop(l, r, d = 0, radius) {
+      collision(point(l, d), point(r, d), radius);
+    }
+    return { point, panel, deck, box, bays, stop, length };
+  }
+
+  function finish(name) {
+    if (!index.length) return;
+    if (!material) {
+      const map = texture("art/KingStudent");
+      map.flipY = false;
+      material = new T.MeshStandardMaterial({ map, roughness: 0.68, vertexColors: true });
+    }
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+    geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+    geometry.setIndex(index);
+    geometry.computeVertexNormals();
+    const mesh = new T.Mesh(geometry, material);
+    mesh.name = name;
+    mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
+    return mesh;
+  }
+  return { wall, cap, face, collision, finish, quad };
+}
