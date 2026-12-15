@@ -13,6 +13,7 @@ import {
   cleanChat,
   carReturn,
   validSteal,
+  validCut,
   canSteal,
   carOf,
   nearest,
@@ -20,10 +21,11 @@ import {
   states,
 } from "../src/session.js";
 import { settle } from "../src/account.js";
+import { mendTime } from "../src/fence-lines.js";
 import { getUser, handleAuth } from "./hanzpo-auth.js";
 import { adminPage } from "./admin-page.js";
 
-const events = new Set(["gesture", "chat", "steal", "open"]);
+const events = new Set(["gesture", "chat", "steal", "open", "cut"]);
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -377,6 +379,15 @@ export class CampusRoom extends DurableObject {
       else this.ctx.storage.delete(key);
     }
     if (parked.length) this.post(ws, ["parked", parked]);
+    const cuts = [];
+    for (const [key, [side, at]] of await this.ctx.storage.list({
+      prefix: "cut:",
+    })) {
+      const age = (Date.now() - at) / 1000;
+      if (age < mendTime) cuts.push([key.slice(4), side, age]);
+      else this.ctx.storage.delete(key);
+    }
+    if (cuts.length) this.post(ws, ["cuts", cuts]);
     this.census();
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
@@ -493,12 +504,22 @@ export class CampusRoom extends DurableObject {
           this.post(target, ["stolen", [peer.id, state[1]]]);
       return;
     }
+    if (validCut(state, peer.state)) {
+      if (now - (peer.sawed ?? 0) < 1500) return;
+      peer.sawed = now;
+      this.ctx.storage.put("cut:" + state[1], [state[2], now]);
+      const out = JSON.stringify(["cut", [state[1], state[2]]]);
+      for (const target of this.clients.keys())
+        if (target !== ws) this.post(target, out);
+      return;
+    }
     if (validDoorRequest(state, peer.state)) {
       const out = JSON.stringify(["open", [state[1], peer.state]]);
       for (const [target] of this.watchers(ws, peer)) this.post(target, out);
       return;
     }
-    if (state?.length === 2 && events.has(state[0])) return;
+    if ((state?.length === 2 || state?.length === 3) && events.has(state[0]))
+      return;
     if (!validSnapshot(state)) {
       this.reject(peer, "Invalid state", message);
       return;

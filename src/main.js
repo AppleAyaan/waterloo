@@ -128,6 +128,11 @@ import { outdoors, forest } from "./grounds";
 import { human, crowd } from "./people";
 import { parkedBikes } from "./bike-model.js";
 import { Player, delta, clamp, damp } from "./motion";
+import { itemWheel } from "./item-wheel.js";
+import { restingSaw, sawSound, sawSpot, sawTime } from "./chainsaw.js";
+import { cutFence, fenceBayAt, fenceById, fenceTick } from "./lot-fence.js";
+import { mendTime } from "./fence-lines.js";
+import { holding } from "./session.js";
 import {
   places,
   entries,
@@ -574,6 +579,54 @@ function respawn() {
   proximity();
   hud();
 }
+const owned = new Set(JSON.parse(localStorage.getItem("items") || "[]"));
+let wheel, engine, engineState = "";
+function equip(id) {
+  if (id && !owned.has(id)) return;
+  p.item = id;
+  p.sawing = null;
+  tone(id ? 82 : 300, 0.14, 0.04, "triangle");
+}
+function takeSaw() {
+  owned.add("chainsaw");
+  localStorage.setItem("items", JSON.stringify([...owned]));
+  equip("chainsaw");
+}
+function startCut(bay) {
+  const [ax, az] = bay.a,
+    dx = bay.c[0] - ax,
+    dz = bay.c[1] - az,
+    L = Math.hypot(dx, dz);
+  const across = ((p.x - ax) * -dz + (p.z - az) * dx) / L,
+    side = across > 0 ? -1 : 1;
+  p.sawing = {
+    bay,
+    side,
+    time: 0,
+    face: Math.atan2((-dz / L) * side, (dx / L) * side),
+  };
+}
+function saw(dt) {
+  const cut = p.sawing;
+  if (cut) {
+    if (!holding(p) || p.down || p.air || interior || cut.bay.cut) p.sawing = null;
+    else {
+      cut.time += dt;
+      p.angle += delta(p.angle, cut.face) * Math.min(1, dt * 10);
+      if (cut.time >= sawTime) {
+        p.sawing = null;
+        cutFence(cut.bay, true, cut.side);
+        network.cut(cut.bay.id, cut.side);
+        tone(64, 0.5, 0.05, "triangle");
+      }
+    }
+  }
+  const state = muted || !audio ? "" : holding(p) ? (p.sawing ? "cut" : "idle") : "";
+  if (state === engineState) return;
+  engineState = state;
+  if (state) engine ??= sawSound(audio);
+  engine?.set(!!state, state === "cut");
+}
 function interact() {
   if (!panel.open && action) {
     action.fn();
@@ -646,7 +699,7 @@ function proximity() {
     !interior && (world.track.prompt(p) || traffic?.prompt(p, network.peers));
   const validator = !interior && (athletics.reader(p) || readerAt(p));
   const counter = !interior && coffee?.label();
-  let lift;
+  let lift, bay;
   if (p.tap) {
     // Complete the reach before offering a second interaction.
   } else if (ride) {
@@ -675,6 +728,16 @@ function proximity() {
   } else if (p.board) {
     if (p.state !== "mount" && p.state !== "dismount")
       offer("Get off", getOffLime);
+  } else if (p.sawing) {
+    // The saw is in the fence.
+  } else if (!interior && holding(p) && (bay = fenceBayAt(p.x, p.z, 0.95, "board"))) {
+    offer("Cut fence", () => startCut(bay));
+  } else if (
+    !interior &&
+    p.item !== "chainsaw" &&
+    Math.hypot(p.x - sawSpot.x, p.z - sawSpot.z) < sawSpot.reach
+  ) {
+    offer("Pick up chainsaw", takeSaw);
   } else if (interior) {
     if (Math.hypot(p.x - active.entrance[0], p.z - active.entrance[1]) < 2.14)
       offer("Go outside", () => travel(interior, true));
@@ -1008,7 +1071,31 @@ function controls() {
     e.preventDefault();
     close();
   };
+  wheel = itemWheel(
+    $("hud"),
+    [
+      { id: null, name: "Unarmed", icon: "hands", owned: () => true },
+      {
+        id: "chainsaw",
+        name: "Chainsaw",
+        icon: "chainsaw",
+        owned: () => owned.has("chainsaw"),
+      },
+    ],
+    equip,
+    () => p.item ?? null,
+  );
+  $("items").onpointerdown = (e) => {
+    e.preventDefault();
+    if (wheel.shown) wheel.close(false);
+    else if (!panel.open) wheel.open();
+  };
   addEventListener("keydown", (e) => {
+    if (e.code === "Tab" && e.target.tagName !== "INPUT") {
+      e.preventDefault();
+      if (!e.repeat && !choosing && !panel.open) wheel.open();
+      return;
+    }
     if (e.repeat || choosing) return;
     if (panel.open) {
       if (e.code === "KeyM" && e.target.tagName !== "INPUT") close();
@@ -1055,9 +1142,13 @@ function controls() {
         break;
     }
   });
-  addEventListener("keyup", (e) => keys.delete(e.code));
+  addEventListener("keyup", (e) => {
+    keys.delete(e.code);
+    if (e.code === "Tab") wheel.close();
+  });
   addEventListener("blur", () => {
     keys.clear();
+    wheel.close(false);
     clearPads();
     orbit = null;
   });
@@ -1458,6 +1549,7 @@ const controlList = {
     ["R Click", "Punch"],
     ["G", "Wave"],
     ["J", "Jetpack"],
+    ["Tab", "Items"],
     ["/", "Chat"],
     ["M", "Map"],
     ["Esc", "Pause"],
@@ -1703,9 +1795,10 @@ function frame(now) {
   if (stopping && !p.car && !p.board) stopping = null;
   if (stopping) stopping();
   if (p.speed < 0.1) keys.delete("autoBrake");
+  const still = !!p.sawing;
   const input = {
-    x: stick.x + down("KeyD", "ArrowRight") - down("KeyA", "ArrowLeft"),
-    y: stick.y + down("KeyW", "ArrowUp") - down("KeyS", "ArrowDown"),
+    x: still ? 0 : stick.x + down("KeyD", "ArrowRight") - down("KeyA", "ArrowLeft"),
+    y: still ? 0 : stick.y + down("KeyW", "ArrowUp") - down("KeyS", "ArrowDown"),
     run: touchRun || down("ShiftLeft", "ShiftRight"),
     crouch: touchCrouch || down("KeyC"),
     brake: touchBrake || down("Space", "autoBrake"),
@@ -1769,6 +1862,8 @@ function frame(now) {
     lastStep = Math.floor(p.stride * 2);
     tone(90 + Math.random() * 18, 0.096, 0.052, "triangle");
   }
+  saw(dt);
+  fenceTick(dt, interior ? null : p);
   proximity();
   wash(p, interior, dt);
   hitch.lap("actions");
@@ -1958,6 +2053,7 @@ async function init() {
   data = campusPlan(geo);
   scene.environment = sky.environment;
   world = outdoors(data);
+  scene.add(restingSaw(groundY(sawSpot.x, sawSpot.z, 20)));
   installBreak(world, loader);
   const train = world.track.load(loader).catch((error) => {
     console.error("ION vehicle unavailable", error);
@@ -2046,6 +2142,9 @@ async function init() {
       notify(censor(name) + " stole your car");
     },
     (text) => talk.event(text),
+    (id, side, age, late) => {
+      if (age < mendTime) cutFence(fenceById(id), true, side, !late, mendTime - age);
+    },
   );
   talk = chatBox({
     say: network.say,

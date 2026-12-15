@@ -406,8 +406,45 @@ footer button {
 #jump,
 #crouch,
 #jet,
+#items,
 #use {
   display: none;
+}
+#wheel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  background: #0000002e;
+  text-shadow: none;
+}
+#wheel svg {
+  width: min(400px, 84vmin);
+  overflow: visible;
+}
+#wheel [data-slot] > path {
+  fill: #12181cd9;
+}
+#wheel .empty > path {
+  fill: #12181c80;
+}
+#wheel .on > path {
+  fill: var(--gold);
+}
+#wheel .icon {
+  fill: none;
+  stroke: white;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#wheel .on .icon {
+  stroke: #151815;
+}
+#wheel text {
+  fill: white;
+  font: 600 19px Jost, sans-serif;
 }
 #speed {
   position: absolute;
@@ -512,6 +549,7 @@ body {
   #jump,
   #crouch,
   #jet,
+  #items,
   #run,
   #use {
     position: absolute;
@@ -559,6 +597,7 @@ body {
   #jump,
   #crouch,
   #jet,
+  #items,
   #run,
   #use {
     right: calc(var(--right) + var(--inset) + var(--diam) + 12px);
@@ -581,8 +620,12 @@ body {
     right: calc(var(--right) + var(--inset) + (var(--diam) - var(--key)) / 2);
     bottom: calc(var(--bottom) + var(--diam) + 10px);
   }
-  #crouch {
+  #crouch,
+  #items {
     right: calc(var(--right) + var(--inset) + var(--diam) + var(--key) + 22px);
+  }
+  #items {
+    bottom: calc(var(--bottom) + var(--key) + 10px);
   }
   #crouch.pressed,
   #strike:active,
