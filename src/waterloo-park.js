@@ -1,6 +1,7 @@
 import { driveTrees, driveWest } from "./seagram-west.js";
 import * as T from "three";
 import { parkTrees } from "./park-trees.js";
+import { trailApproaches } from "./park-trails.js";
 import { planWalls } from "./plan-walk.js";
 import { parkWalls } from "./park-walls.js";
 import { parkBallast } from "./park-rail.js";
@@ -151,6 +152,7 @@ export function waterlooPark(b, t, data) {
   parkTrees(data);
   driveTrees(data);
   drawTerrain(b, t);
+  trailApproaches(b, t);
   banks(b.walls);
   planWalls(b.walls, parkWalls);
   silverFountains(b.group);
