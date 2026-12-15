@@ -37,6 +37,7 @@ export const streetStops = [
   ["GR201","Ottawa and Fischer-Hallman",-218.923,6527.766,-201.944,6525.431,"GRT 201 4095 iXpress Ottawa Street South Fischer-Hallman Road Kitchener"],
   ["WCH","Waterloo City Hall",1362,1603,1351.3,1617.9,"Waterloo City Centre Regina Street South William Street"],
   ["SUN","Sun Life",1392.486,2257.801,1375.294,2272.404,"King Street South Union"],
+  ["WMP","Westmount Place",-45.18,1266,-22.46,1240.97,"50 Westmount Road North Michaels plaza glass tower"],
   ["FSQ","Factory Square",739.168,-1113.483,729.608,-1125.042,"451 Phillip Street Research and Technology Park"],
   ["KCOL","King and Columbia",1836.264,-486.461,1840.828,-497.605,"King Street North Columbia Street"],
   ["KWEB","King and Weber",1940.29,-817.503,1927.754,-787.921,"King Street North Weber Street Farm Boy Goodwill"],
