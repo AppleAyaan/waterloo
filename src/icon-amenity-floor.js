@@ -1,4 +1,4 @@
-import { iconFrame } from "./icon-floor.js";
+import { iconFrame } from "./icon-grade.js";
 import { axes } from "./plan.js";
 
 export const amenityLevel = 23.396;

@@ -1,4 +1,5 @@
 import { scooterGrid } from "./vehicle-grid.js";
+import { amenitiesAt } from "./icon-amenity-floor.js";
 import { lobbyAt, galleryHeight } from "./icon-floor.js";
 import { residence } from "./icon-housing.js";
 import { laurierName } from "./laurier.js";
@@ -1428,6 +1429,7 @@ function view(dt, now) {
     ? Math.max(6.9, zoom + 2.2)
     : interior ||
         lobbyAt(p.x, p.z, p.y) ||
+        amenitiesAt(p.x, p.z, p.y) ||
         shopAt(p.x, p.z) ||
         retailRoom(p.x, p.z, p.y) ||
         libraryLocation(p.x, p.z, p.y) ||
@@ -1539,6 +1541,7 @@ function view(dt, now) {
       cam.y = Math.max(cam.y, stands + 1.198);
     const field = cifCameraFloor(cam, p) ?? optCameraFloor(cam.x, cam.z);
     if (field !== undefined) cam.y = Math.max(cam.y, field);
+    if (amenitiesAt(p.x, p.z, p.y)) cam.y = Math.min(cam.y, p.y + 2.35);
     if (lobbyAt(cam.x, cam.z, p.y) || lobbyAt(p.x, p.z, p.y)) {
       const floor = p.y > galleryHeight - 0.72 ? galleryHeight : p.y;
       cam.y = Math.min(cam.y, floor + 2.153);
@@ -1744,6 +1747,7 @@ function hud() {
   const lobby = !interior && lobbyAt(p.x, p.z, p.y);
   const text =
     interior?.interior ||
+    (amenitiesAt(p.x, p.z, p.y) && "ICON amenities") ||
     (lobby && byId[lobby.id].name + (p.y >= galleryHeight - 0.1 ? " study lounge" : " lobby")) ||
     world.track.label(p) ||
     traffic?.label(p) ||
