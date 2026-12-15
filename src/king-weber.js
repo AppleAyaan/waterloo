@@ -5,6 +5,7 @@ import { kingLots } from "./king-lots.js";
 import { frontageMesh } from "./king-student-mesh.js";
 import { columbiaPlace, bianca } from "./king-weber-columbia.js";
 import { billiards, sleepCountry, curex } from "./king-weber-shops.js";
+import { assembly, ennios, timHortons } from "./king-weber-assembly.js";
 
 // prettier-ignore
 const images = {
@@ -20,6 +21,9 @@ const images = {
   sleep:[0,8,6,1], physio:[6,8,5,1], cheez:[11,8,5,1],
   clinic:[16,8,6,3], slats:[22,8,3,3], health:[25,8,4,1], restore:[25,9,4,1],
   dessert:[25,10,4,1], poolID:[29,6,2,1],
+  tim:[0,11,5,2], timGlass:[5,11,4,2], timWall:[9,11,3,3], stone:[12,11,3,2],
+  ennios:[15,11,4,2], patio:[19,11,4,2], cross:[23,11,3,3], pale:[26,11,3,3],
+  wpa:[15,13,4,2], herring:[19,13,3,3], darkBrick:[29,8,3,3],
   door:[17,6,2,2], id375:[30,0,2,2], louver:[23,3,3,1],
 };
 
@@ -30,6 +34,9 @@ const sites = {
     [1901.3, -467.5, sleepCountry],
     [1906.5, -496.7, billiards],
     [1921.2, -555.9, curex],
+    [1917.7, -594.1, ennios],
+    [1946.2, -617.4, timHortons],
+    [1851.7, -686.1, assembly],
   ],
 };
 
