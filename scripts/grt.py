@@ -4,7 +4,11 @@ import math
 import sys
 import subprocess
 from grt_boardwalk import boardwalk
+from grt_central import central
 from grt_columbia import columbia
+from grt_frederick import frederick
+from grt_market import market
+from grt_west import west
 from grt_king import king
 from grt_university import university
 from grt_conestoga import conestoga
@@ -86,7 +90,7 @@ class Network:
         self.block(join(terminal, east, west), [
             (4003, 5, "Daniel / Bloomingdale"),
             (2434, 5, "The Boardwalk"),
-        ], 212, 19)
+        ], 212, 173)
 
     def bathurst(self):
         terminal = conestoga(14)
@@ -96,7 +100,7 @@ class Network:
         self.block(join(terminal, out, back), [
             (3800, 14, "Northland / Rupert"),
             (1219, 14, "Conestoga Station"),
-        ], 212, 73)
+        ], 212, 153)
 
     def columbia(self):
         terminal = conestoga(31)
@@ -110,7 +114,7 @@ class Network:
         self.block(join(terminal, west, east), [
             (4005, 31, "Columbia / Sundew"),
             (4023, 31, "Conestoga Station"),
-        ], 212, 30)
+        ], 212, 157)
 
     def university(self, route, east, west, mall, board):
         c, b = conestoga(route), boardwalk(route)
@@ -120,7 +124,7 @@ class Network:
                         b, section(east, b[-1], i[0]), i, section(east, i[-1], c[0])), [
             (mall, route, "The Boardwalk"),
             (board, route, "Conestoga Station"),
-        ], 212, 107 if route == 202 else 5)
+        ], 212, 187 if route == 202 else 10)
 
     def campus(self):
         # Four pairs in the weekday GRT block data serve a common boarding
@@ -166,7 +170,83 @@ class Network:
                             (1262, 13, "The Boardwalk"), (4002, 13, "University of Waterloo"),
                             (1223, code, label), (terminus, code, "University of Waterloo"),
                             (1264, 30, "Ring Road")])
-        self.block(rows, changes, 212, 95)
+        self.block(rows, changes, 212, 22)
+
+    def downtown(self):
+        section = self.lanes.section
+        k, f = conestoga(7), frederick(7)
+        south, north = king(7, 1), king(7, 0)
+        self.block(join(k, south, section(70116, south[-1], f[0]), f,
+                        section(70114, f[-1], north[0]), north), [
+            (1130, 7, "Frederick Station"),
+            (1088, 7, "Conestoga Station"),
+        ], 212, 7)
+        b, d = boardwalk(4), frederick(4)
+        self.block(join(b, section(40038, b[-1], d[0]), d,
+                        section(40014, d[-1], b[0])), [
+            (4003, 4, "Frederick Station"),
+            (1088, 4, "The Boardwalk"),
+        ], 212, 14)
+        c, v = conestoga(6), central(6)
+        self.block(join(c, section(60126, c[-1], v[0]), v,
+                        section(60127, v[-1], c[0])), [
+            (1126, 6, "Central Station"),
+            (3226, 6, "Conestoga Station"),
+        ], 212, 117)
+
+    def westmount(self):
+        section = self.lanes.section
+        w, d = west(12), central(8)
+        a, b = university(8, 0), university(12, 1)
+        c, e = university(12, 0), university(8, 1)
+        self.block(join(d, section(80055, d[-1], a[0]), a, b,
+                        section(120045, b[-1], w[0]), w, section(120044, w[-1], c[0]),
+                        c, e, section(80065, e[-1], d[0])), [
+            (1375, 8, "University / King"),
+            (3621, 12, "Westmount / Ottawa"),
+            (3183, 12, "University / King"),
+            (2785, 8, "Frederick Station"),
+        ], 212, 144)
+
+    def express(self):
+        section = self.lanes.section
+        mall, turn = conestoga(201), west(201)
+        a, b = columbia(201, 1)
+        c, d = columbia(201, 0)
+        self.block(join(mall, king(201, 1), a, waterloo(201, 1), b,
+                        section(2010062, b[-1], turn[0]), turn,
+                        section(2010006, turn[-1], c[0]), c,
+                        waterloo(201, 0), d, king(201, 0)), [
+            (1127, 201, "Ottawa / Fischer-Hallman"),
+            (4095, 201, "Conestoga Station"),
+        ], 212, 97)
+
+    def public_square(self):
+        section = self.lanes.section
+        turn = west(16)
+        north = [p for p in king(7, 0) if 1115 < p[1] < 2240]
+        south = [p for p in king(7, 1) if p[1] > 1762]
+        bridgeport = [
+            [1348.78, 1102.10], [1349.14, 1096.96], [1347.48, 1092.92],
+            [1344.43, 1089.97], [1338.93, 1087.40],
+        ]
+        william = [
+            [1147.24, 1761.64], [1154.90, 1758.0], [1159.56, 1757.38],
+            [1163.97, 1758.23], [1167.48, 1760.12], [1170.22, 1763.27],
+        ]
+        self.block(join(north, bridgeport, section(160040, bridgeport[-1], caroline_south[7]),
+                        caroline_south[7:], william, south,
+                        section(160040, south[-1], turn[0]), turn,
+                        section(160032, turn[-1], north[0])), [
+            (1907, 16, "Block Line / Kingswood"),
+            (1028, 16, "Waterloo Public Square"),
+        ], 212, 121)
+
+    def market(self):
+        self.block(join(conestoga(21), market(21)), [
+            (3798, 21, "St. Jacobs Market"),
+            (3833, 21, "Conestoga Station"),
+        ], 212, 49)
 
     def save(self, file):
         payload = dict(names=self.names, lines=self.lines)
@@ -177,11 +257,17 @@ class Network:
 if __name__ == "__main__":
     net = Network(sys.argv[1], {50024, 50021, 90020, 90004, 130025, 130029,
         140012, 140014, 190039, 190041, 190040, 190042, 290039, 290040,
-        310046, 310060, 2020021, 2020023})
+        310046, 310060, 2020021, 2020023, 70116, 70114, 40038, 40014, 60126, 60127,
+        80055, 80065, 120045, 120044, 2010062, 2010006, 160040, 160032})
     net.erb()
     net.bathurst()
     net.columbia()
     net.university(29, 290039, 290040, 1129, 4003)
     net.university(202, 2020021, 2020023, 3799, 4001)
     net.campus()
+    net.downtown()
+    net.westmount()
+    net.express()
+    net.public_square()
+    net.market()
     net.save("public/grt.json")
