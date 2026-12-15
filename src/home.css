@@ -25,7 +25,8 @@ body.home #hud {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  justify-content: center;
+  min-width: clamp(180px, 16vw, 260px);
   height: clamp(56px, 8dvh, 74px);
   padding: 0 clamp(30px, 3vw, 48px);
   border-radius: 4px;
@@ -37,16 +38,9 @@ body.home #hud {
 #home button:hover {
   background: #ffdf74;
 }
-#home svg {
-  width: 1.1em;
-  height: 1.1em;
-}
 @media (max-width: 680px) {
   #home {
     flex-direction: column;
     align-items: stretch;
-  }
-  #home button {
-    justify-content: center;
   }
 }

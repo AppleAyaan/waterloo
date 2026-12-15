@@ -1,15 +1,12 @@
 import "./home.css";
 
-const arrow =
-  '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>';
-
 const height = 100,
   reach = 360;
 
 export function homeScreen(center, enter) {
   const root = document.createElement("section");
   root.id = "home";
-  root.innerHTML = `<h1>Virtual Waterloo</h1><button type="button">Enter ${arrow}</button>`;
+  root.innerHTML = `<h1>Virtual Waterloo</h1><button type="button">Enter</button>`;
   document.body.classList.add("home");
   document.body.insertBefore(root, document.getElementById("loading"));
   const button = root.querySelector("button");
