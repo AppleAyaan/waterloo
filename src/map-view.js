@@ -37,6 +37,7 @@ export const streetStops = [
   ["GR201","Ottawa and Fischer-Hallman",-218.923,6527.766,-201.944,6525.431,"GRT 201 4095 iXpress Ottawa Street South Fischer-Hallman Road Kitchener"],
   ["WCH","Waterloo City Hall",1362,1603,1351.3,1617.9,"Waterloo City Centre Regina Street South William Street"],
   ["SUN","Sun Life",1392.486,2257.801,1375.294,2272.404,"King Street South Union"],
+  ["WMRC","Waterloo Memorial Recreation Complex",531.95817,1076.05681,524.282873,1076.673067,"101 Father David Bauer Drive Swimplex arena skating Community Pavilion Siskins"],
   ["BY","Barrel Yards",712.273,1138.737,715.819,1143.426,"Cooperage Onyx Staves 16 17 20 23 29 Barrel Yards Boulevard Silver Lake"],
   ["WMP","Westmount Place",-45.18,1266,-22.46,1240.97,"50 Westmount Road North Michaels plaza glass tower"],
   ["EVOLV1","evolv1",319.210,-1052.450,319.25373,-1058.32942,"420 Wes Graham Way Research and Technology Park R&T solar carports"],

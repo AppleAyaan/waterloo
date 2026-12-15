@@ -1,8 +1,8 @@
+import { memorial } from "./memorial-complex-grade.js";
 import { frontageMesh } from "./king-student-mesh.js";
 import { parkGrade } from "./park-grade.js";
 
-const c = Math.cos(0.0719), s = Math.sin(0.0719);
-const point = (u, v) => [447 + c * u + s * v, 1038 - s * u + c * v];
+const { point } = memorial;
 const graphite = 0x313335;
 
 function rim(x, z, radius, n, angle = 0) {

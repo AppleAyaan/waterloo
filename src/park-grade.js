@@ -1,5 +1,6 @@
 import { galleryGround } from "./clay-glass-floor.js";
 import { seagramName, seagramHeight } from "./seagram-east.js";
+import { memorialHeight } from "./memorial-complex-grade.js";
 import { perimeterLevel } from "./perimeter-floor.js";
 import { parkBallast, parkTable } from "./park-rail.js";
 import { schoolLevel } from "./park-schoolhouse.js";
@@ -255,6 +256,10 @@ export function parkLevel(x, z) {
     if (Math.abs(u) < 78.5 && Math.abs(v) < 42) return 0.013;
   }
   if (z < 550 || x < -127 || x > eastEdge || z > 1350) return;
+  if (x > 526 && x < 531 && z > 1063 && z < 1084) {
+    const step = memorialHeight(x, z);
+    if (step !== undefined) return step;
+  }
   const room = schoolLevel(x, z) ?? workshopLevel(x, z);
   if (room !== undefined) return room;
   const perimeter = perimeterLevel(x, z);

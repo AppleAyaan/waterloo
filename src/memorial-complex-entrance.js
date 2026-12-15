@@ -1,3 +1,5 @@
+import { entranceSteps, entranceSpan } from "./memorial-complex-grade.js";
+
 const ink = 0x353d43;
 const steel = 0xaeb3b1;
 const wall = [
@@ -98,13 +100,12 @@ function poles(g) {
 }
 
 function stairs(g) {
-  for (let i = 0; i < 3; i++) {
-    const x = 78.1 + 0.45 * i,
-      height = (3 - i) * 0.1;
-    const a = [x, 50.15],
-      b = [x, 32.2],
-      c = [x + 0.45, 32.2],
-      d = [x + 0.45, 50.15];
+  const [front, back] = entranceSpan;
+  for (const [x, end, height] of entranceSteps) {
+    const a = [x, back],
+      b = [x, front],
+      c = [end, front],
+      d = [end, back];
     g.quad(a, d, c, b, height, height, "tread");
     g.wall(d, c, height - 0.118, height, "cement");
     g.wall(a, d, [height - 0.018, height - 0.118], height, "cement");

@@ -2,7 +2,7 @@ import { MeshStandardMaterial } from "three";
 import { texture } from "./build.js";
 import { wayID } from "./city-plan.js";
 import { frontageMesh } from "./king-student-mesh.js";
-import { axes } from "./plan.js";
+import { memorial } from "./memorial-complex-grade.js";
 import { arena, civic } from "./memorial-complex-arena.js";
 import { pavilion } from "./memorial-complex-pavilion.js";
 import { swimplex } from "./memorial-complex-pool.js";
@@ -43,12 +43,7 @@ for (let i = 0; i < 3; i++) {
   }
 }
 
-// Metres along the arena's east and south axes, from the 2018 Lake Erie survey.
-const x = 447,
-  z = 1038,
-  angle = 0.0719,
-  base = -6.2;
-const { point } = axes(x, z, angle);
+const { x, z, angle, base, point } = memorial;
 let material;
 
 function parts(mesh, edges) {
