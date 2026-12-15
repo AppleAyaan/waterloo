@@ -16,6 +16,7 @@ import { king247Doors } from "./king-247.js";
 import { king232Doors } from "./king-232.js";
 import { philsDoor } from "./phils.js";
 import { fnccDoors } from "./fred-nichols.js";
+import { bridgeportDoors } from "./bridgeport-floor.js";
 import { wllDoors } from "./laurier-library.js";
 import { ksrDoors } from "./king-residence.js";
 import { musicDoors } from "./music-building.js";
@@ -103,6 +104,7 @@ export const openings = [
   parkadeDoor,
   seedDoor,
   ...pizzaDoors,
+  ...bridgeportDoors,
   bookDoor,
   coffeeDoor,
   ...churchDoors,

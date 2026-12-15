@@ -9,6 +9,7 @@ import { theatre } from "./theatre-auditorium.js";
 import { mortys } from "./mortys-pub.js";
 import { quad } from "./laurier-quad.js";
 import { dining } from "./laurier-dining.js";
+import { marketPlace } from "./bridgeport-floor.js";
 import { schlegel } from "./schlegel-building.js";
 import { peters } from "./peters-building.js";
 import { king192 } from "./king-192.js";
@@ -245,6 +246,10 @@ export const places = [
 }));
 places.push(...storefronts);
 places.push(...courtArrivals);
+places.push(
+  marketPlace(0, "Walmart Supercentre", "Bridgeport Plaza 70 Bridgeport Road East groceries"),
+  marketPlace(1, "Sobeys Bridgeport", "Bridgeport Plaza 94 Bridgeport Road East groceries"),
+);
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
 Object.assign(byId.LZ, lazeez);
 byId.LAZ.aliases = "WLU Wilfrid Laurier University LH1001 LH1009 LH1010 LH1011";
@@ -639,6 +644,8 @@ export function arrival(place, exit = false) {
       K232: [10.028, -0.081],
       PHIL: [11.12, -0.065],
       KPK: [5.3, -0.17],
+      WMT: [16.8, -0.11],
+      SBY: [8.7, -0.088],
       WP: [14.1, -0.088],
       WPL: [9.22, -0.095],
       WPS: [0, -0.097],

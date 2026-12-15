@@ -35,6 +35,7 @@ import { finishCaroline } from "./caroline-finish.js";
 import { finishIon } from "./ion-uptown-finish.js";
 import { finishPark } from "./park-finish.js";
 import { finishUptown } from "./uptown-finish.js";
+import { bridgeportFinish } from "./bridgeport-finish.js";
 import { finishSouthRing } from "./south-finish.js";
 import { finishTatham } from "./tatham.js";
 import { finishSouthHall } from "./sch-finish.js";
@@ -951,6 +952,7 @@ export async function loadModels(
         if (name.startsWith("Caroline • ")) finishCaroline(o, name, textures);
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
         if (name.startsWith("Mall • ")) finishUptown(o, name, textures);
+        if (code === "Bridgeport") bridgeportFinish(o, name, textures);
         if (name.startsWith("CIF • ")) finishCif(o, name, textures);
         if (name.startsWith("OPT • ")) finishOpt(o, name, textures);
         if (name.startsWith("BRH • ")) finishBrh(o, name, textures);
@@ -967,6 +969,7 @@ export async function loadModels(
         o.castShadow = ![
           ...visionNames,
           "Phillip film",
+          "Bridgeport • film",
           "Plaza storefront",
           "Amber film",
           "E3 bridge glass",
