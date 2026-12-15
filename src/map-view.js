@@ -29,6 +29,10 @@ export const parkStops = [
 export const streetStops = [
   ["SJM","St. Jacobs Farmers’ Market",1073.39,-4293.24,1070,-4299,"GRT 19A 21 3833 Farmers Market Road Weber Street"],
   ["FRE","Frederick Station",3009.37,4178.68,3029.62,4180.29,"Kitchener King Street East Queen GRT ION 1088 1000"],
+  ["GR31","Columbia and Sundew",-4435.97,489.27,-4433.27,507.49,"GRT 31 4023 Columbia Street West Sundew Drive Laurelwood"],
+  ["GR12","Westmount and Ottawa",491.917,6667.108,499.378,6651.717,"GRT 12 3183 Westmount Road East Ottawa Street South Kitchener"],
+  ["GR16","Block Line and Kingswood",2465.514,7850.027,2449.062,7845.370,"GRT 16 1028 Block Line Road Kingswood Drive Kitchener"],
+  ["GR201","Ottawa and Fischer-Hallman",-218.923,6527.766,-201.944,6525.431,"GRT 201 4095 iXpress Ottawa Street South Fischer-Hallman Road Kitchener"],
   ["WCH","Waterloo City Hall",1362,1603,1351.3,1617.9,"Waterloo City Centre Regina Street South William Street"],
   ["SUN","Sun Life",1392.486,2257.801,1375.294,2272.404,"King Street South Union"],
   ["KCOL","King and Columbia",1836.264,-486.461,1840.828,-497.605,"King Street North Columbia Street"],
