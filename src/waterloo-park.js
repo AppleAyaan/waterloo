@@ -6,6 +6,7 @@ import { parkWalls } from "./park-walls.js";
 import { schoolhouse } from "./park-schoolhouse.js";
 import { perimeterActions } from "./perimeter-floor.js";
 import { outlets } from "./directory.js";
+import { potteryWorkshop } from "./park-workshop.js";
 import { parkBallast } from "./park-rail.js";
 import { silverFountains } from "./park-finish.js";
 import {
@@ -158,6 +159,7 @@ export function waterlooPark(b, t, data) {
   perimeterActions(b.actions, outlets.PI[0]);
   planWalls(b.walls, parkWalls);
   schoolhouse(b);
+  potteryWorkshop(b);
   silverFountains(b.group);
 }
 
