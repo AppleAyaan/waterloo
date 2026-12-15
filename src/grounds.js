@@ -965,6 +965,7 @@ export function outdoors(data) {
   return {
     group,
     walls: b.walls,
+    icon: b.icon,
     track,
     avenueSignals: avenueFittings,
     visibility,
