@@ -5,6 +5,7 @@ import { groundY } from "./motion.js";
 // Region of Waterloo stop ID, pole, approaching bus heading and route plates.
 // prettier-ignore
 const stops = [
+  [2434, 6401.27, 1423.88, -0.04882, -0.99881, 5],
   // Columbia and Hagey
   [1094, 196.34, -466.76, -0.9998, -0.0188, 9],
   [1096, -397.15, -473.39, -1.0, -0.0083, 13, 31],
