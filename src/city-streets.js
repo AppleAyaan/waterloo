@@ -22,18 +22,25 @@ export function streetWidths(rows, detail) {
   return rows.map((r) => (byLine.get(wayID(r)) || 0) / 100);
 }
 
-// Triangulate in the final vertex precision. On long kerbs and parking
-// stripes a nearly collinear corner can change sides at Float32 precision.
+// Drop straight-through vertices on the exact survey grid first. Rounding
+// can turn a straight curb into a sliver or flip a narrow parking stripe.
 export function streetFaces(detail, [x, z], draw) {
   function ring(flat) {
     const points = [];
-    for (let i = 0; i < flat.length; i += 2)
+    for (let i = 0; i < flat.length; i += 2) {
+      const u = flat[i],
+        v = flat[i + 1];
+      const a = i ? i - 2 : flat.length - 2;
+      const b = i + 2 === flat.length ? 0 : i + 2;
+      if (
+        (u - flat[a]) * (flat[b + 1] - v) ===
+        (v - flat[a + 1]) * (flat[b] - u)
+      )
+        continue;
       points.push(
-        new Vector2(
-          Math.fround(x + flat[i] / 50),
-          Math.fround(z + flat[i + 1] / 50),
-        ),
+        new Vector2(Math.fround(x + u / 50), Math.fround(z + v / 50)),
       );
+    }
     return points;
   }
   for (const [layer, polys] of detail.surfaces.entries()) {
