@@ -241,6 +241,21 @@ export function parkLevel(x, z) {
   if (z < 550 || x < -127 || x > 1181 || z > 1350) return;
   const room = schoolLevel(x, z) ?? workshopLevel(x, z);
   if (room !== undefined) return room;
+  if (x > 812 && x < 823 && z > 848 && z < 861) {
+    const dx = x - 817.56,
+      dz = z - 852.45;
+    const u = 0.793047928 * dx + 0.609159243 * dz;
+    const v = 0.793047928 * dz - 0.609159243 * dx;
+    // The two stair runs reflect across the covered washroom landing.
+    const a = u + v < 1.08 ? 1.08 - v : u;
+    const b = u + v < 1.08 ? 1.08 - u : v;
+    if (b >= 2.479 && b <= 4.416 && a >= 0.601 && a < 1.549)
+      return 2.057 - 0.16 * Math.ceil((1.549 - a) / 0.316);
+    if (a - b >= 0.208 && a - b <= 2.502 && b >= -1.18 && b < 1.342)
+      return 2.057;
+    if (a >= 1.549 && a <= 4.799 && b >= 1.342 && b <= 5.4)
+      return 2.057;
+  }
   // The east playground ramp has a landing and a shallow return.
   if (x > 938 && x < 953 && z > 958 && z < 967) {
     for (const [a, b, c, d, left, right] of eastPlayWalk) {
