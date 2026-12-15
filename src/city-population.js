@@ -4,6 +4,7 @@ import { farmersMarketWalks } from "./farmers-market-seats.js";
 import { weberDeck } from "./weber-bridge.js";
 import { memorialBays } from "./bauer-drive-parking.js";
 import { midtownParking } from "./midtown-hospital-city.js";
+import { laurelHeightsParking } from "./laurel-heights-parking.js";
 import { westsideBays } from "./westside-market-parking.js";
 import { northfieldParking } from "./northfield-parking.js";
 import { kingNorthParking } from "./king-north-parking.js";
@@ -52,6 +53,7 @@ export function cityParking(colors) {
     ...memorialBays().map((poses, type) => ({ type, poses })),
     ...midtownParking(colors),
     ...westsideBays().map((poses, type) => ({ type, poses })),
+    ...laurelHeightsParking(colors),
   ];
 }
 

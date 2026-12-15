@@ -17,6 +17,7 @@ import { kingSouth } from "./king-south.js";
 import { lutherVillage } from "./luther-village.js";
 import { memorialComplex } from "./memorial-complex.js";
 import { midtownHospital } from "./midtown-hospital.js";
+import { laurelHeights } from "./laurel-heights.js";
 import { westmountPlace } from "./westmount-place.js";
 import { kingWeber } from "./king-weber.js";
 
@@ -33,6 +34,7 @@ const sections = [
   kingWeber,
   kingUptown,
   kingNorthShops,
+  laurelHeights,
   lutherVillage,
   memorialComplex,
   midtownHospital,

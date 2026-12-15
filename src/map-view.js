@@ -30,6 +30,7 @@ export const streetStops = [
   ["KCI","Kitchener-Waterloo Collegiate and Vocational School",1825.9343,2775.2905,1819.706,2780.375,"KCI 787 King Street West Kitchener GRT 7 2542"],
   ["GRH","Grand River Hospital",1616.9023,2621.1128,1590.0889,2620.4614,"WRHN Midtown Waterloo Regional Health Network 835 King Street West Kitchener Mount Hope Pine Street GRT 4 7 16"],
   ["LMC","Landmark Cinemas Waterloo",-3207.90275,2372.67869,-3215.23603,2374.10134,"415 The Boardwalk Waterloo IMAX movie theatre"],
+  ["LHS","Laurel Heights Secondary School",-3629.5,-1786.33,-3638.01,-1815.49,"Laurelwood Drive Sir John A. Macdonald SJAM GRT 13"],
   ["WSM","Westside Marketplace",-3445.69196,1266.527052,-3448.991859,1266.552792,"Goodness Me! Erb Street West Erbsville Road"],
   ["BSP","Splash Circle at The Boardwalk",-3034.05,2827.9,-3027.564,2822.237,"Water play splash pad GRT playground"],
   ["SJM","St. Jacobs Farmers’ Market",1157.92,-4383.12,1181.54,-4366.5,"Farmers Market Road Weber Street Peddler’s Village Market Tent Market Building"],
