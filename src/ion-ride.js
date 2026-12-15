@@ -18,7 +18,6 @@ import {
 import { delta } from "./motion.js";
 import { cabin } from "./cabin.js";
 import { pushOut, shell, shove } from "./hull.js";
-import { trainCode } from "./ride-code.js";
 
 const stops = {
   research,
@@ -362,13 +361,8 @@ export function passengerActions(trips, walls) {
     if (!Number.isFinite(wait)) return stops[at.stop].name;
     return "Train to " + name + " in " + Math.ceil(wait) + " s";
   }
-  // A train that has just turned back runs under its return trip.
   function carry(o, ride) {
-    const own = trips[ride.code - trainCode];
-    const trip = [own, own?.returnTrip].find(
-      (t) =>
-        t?.visible && Math.hypot(t.position.x - o.x, t.position.z - o.z) < 45,
-    );
+    const trip = trips.find((t) => t.visible && t.code === ride.code);
     if (!trip) return false;
     place(o, { ...ride, trip });
     return true;

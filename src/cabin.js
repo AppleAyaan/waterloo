@@ -8,6 +8,7 @@ import { clamp, delta, groundY, Player } from "./motion.js";
 const mix = (a, b, t) => a + (b - a) * t;
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const indoorTop = 2.4;
+const open = { resolve() {} };
 
 export function halt(p) {
   p.vx = p.vz = p.turn = p.lean = p.speed = p.pushX = p.pushZ = p.waving = 0;
@@ -231,6 +232,38 @@ export function cabin(it) {
     r.sill = r.side * r.x > body ? doorstep(r) : null;
   }
 
+  // Getting on and off works as it does on the street, in the local frame.
+  // A parked one stays on the floor where it was left and travels along.
+  function lend(p, r, run) {
+    [p.x, p.z, p.angle] = [r.x, r.z, r.heading];
+    run();
+    [r.x, r.z, r.heading] = [p.x, p.z, p.angle];
+  }
+  function mounting(p, r, dt) {
+    const { board } = p;
+    const spot = board.aboard;
+    if (!r.mounting) {
+      r.mounting = true;
+      p.mountStart = { x: r.x, z: r.z, angle: r.heading };
+    }
+    r.vx = r.vz = 0;
+    p.board = { x: spot.x, z: spot.z, angle: spot.heading };
+    lend(p, r, () => p.stepOn(dt, open));
+    p.board = board;
+    if (p.state === "mount") return;
+    r.mounting = false;
+    board.aboard = null;
+  }
+  function dismounting(p, r) {
+    r.vx = r.vz = 0;
+    const { board } = p;
+    const { x, z, heading } = r;
+    lend(p, r, () => p.stepOff(open));
+    if (p.board) return;
+    board.aboard = { code: it.code(r), x, y: it.floor(z), z, heading };
+    [r.x, r.z] = it.clamp(r, r.x, r.z, p);
+  }
+
   function step(p, dt, input, yaw) {
     const r = p[key];
     if (dt <= 0 || !r) return;
@@ -252,7 +285,9 @@ export function cabin(it) {
     const sitting = !!p.seated;
     if (sitting) seating(p, dt, input);
     else {
-      if (r.walk) transfer(p, dt);
+      if (p.state === "mount" && p.board) mounting(p, r, dt);
+      else if (p.state === "dismount" && p.board) dismounting(p, r);
+      else if (r.walk) transfer(p, dt);
       else {
         if (p.board) roll(p, r, input, dt);
         else stroll(r, input, yaw, dt);
@@ -265,7 +300,7 @@ export function cabin(it) {
     p.time += dt;
     const moving = sitting ? 0 : Math.hypot(r.x - x, r.z - z);
     if (p.board) p.speed = Math.hypot(r.vx, r.vz);
-    else {
+    else if (p.state !== "dismount") {
       p.speed = Math.min(2.78, moving / dt);
       p.change(p.speed < 0.095 ? "idle" : "walk");
       if (moving)
@@ -317,6 +352,7 @@ export function cabin(it) {
     if (target)
       return {
         label: "Sit down",
+        gap: Math.hypot(target.approach[0] - r.x, target.approach[1] - r.z),
         use() {
           if (p[key] !== r || r.walk || p.seated) return;
           r.vx = r.vz = 0;

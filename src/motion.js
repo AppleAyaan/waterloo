@@ -501,7 +501,8 @@ export class Player {
     this.vx = this.vz = this.speed = 0;
   }
   park() {
-    if (this.ion || this.bus) return;
+    // Not in a doorway.
+    if ((this.ion ?? this.bus)?.sill) return;
     if (this.board && this.state !== "mount" && this.speed < 1.5) {
       this.speed = this.vx = this.vz = 0;
       this.change("dismount");

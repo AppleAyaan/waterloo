@@ -865,20 +865,51 @@ function acceptPass(reader) {
   tone(1036, 0.28, 0.046);
   notify("U-Pass accepted");
 }
+const rideOffer = (near) => [
+  near.kind === "bike" ? "Ride bike" : "Ride Lime",
+  () => {
+    if (!network.ready()) return notify("Connecting to the server");
+    p.mount(near);
+    if (p.board !== near) return;
+    network.flush();
+    tone(760, 0.22);
+    if (near.kind === "bike" && !near.moved) {
+      near.moved = true;
+      near.batch.userData.setParked?.(near.index, false);
+    }
+  },
+];
 function proximity() {
   action = null;
   const ride =
     !interior &&
     (world.track.prompt(p, network.peers) || traffic?.prompt(p, network.peers));
+  const parkedNear =
+    (p.ion || p.bus) &&
+    !p.seated &&
+    !p.board &&
+    !(p.ion ?? p.bus).walk &&
+    boards.nearest(p, world.bikes);
   const validator = !interior && (athletics.reader(p) || readerAt(p));
   const counter = !interior && coffee?.label();
   let lift, bay;
   if (p.tap) {
     // Complete the reach before offering a second interaction.
-  } else if (ride) {
+  } else if (
+    ride &&
+    !(parkedNear && Math.hypot(parkedNear.x - p.x, parkedNear.z - p.z) < (ride.gap ?? 0))
+  ) {
     offer(ride.label, () => ride.use(notify));
   } else if (p.ion || p.bus) {
     // Only cabin actions apply here, even while beside a platform reader.
+    if (parkedNear) offer(...rideOffer(parkedNear));
+    else if (
+      p.board &&
+      !(p.ion ?? p.bus).sill &&
+      p.state !== "mount" &&
+      p.state !== "dismount"
+    )
+      offer("Get off", getOffLime);
   } else if (p.seated?.kind === "campus") {
     if (!p.seated.leaving) offer("Stand up", () => leaveSeat(p));
   } else if (seatNear(p)) {
@@ -1026,18 +1057,7 @@ function proximity() {
       !p.hop &&
       !p.down &&
       boards.nearest(p, world.bikes);
-    if (near)
-      offer(near.kind === "bike" ? "Ride bike" : "Ride Lime", () => {
-        if (!network.ready()) return notify("Connecting to the server");
-        p.mount(near);
-        if (p.board !== near) return;
-        network.flush();
-        tone(760, 0.22);
-        if (near.kind === "bike" && !near.moved) {
-          near.moved = true;
-          near.batch.userData.setParked?.(near.index, false);
-        }
-      });
+    if (near) offer(...rideOffer(near));
   }
   const label = action?.name?.replaceAll(" · ", " ") || "";
   $("ride-action").hidden = !label;
@@ -2125,7 +2145,7 @@ function frame(now) {
   if (stick.run && touchCrouch) standUp();
   acc += dt;
   const down = (a, b) => +(keys.has(a) || keys.has(b));
-  if (stopping && ((!p.car && !p.board) || p.ion || p.bus)) stopping = null;
+  if (stopping && !p.car && !p.board) stopping = null;
   if (stopping) stopping();
   if (p.speed < 0.1) keys.delete("autoBrake");
   const goal = guide(),
@@ -2201,6 +2221,10 @@ function frame(now) {
   hitch.lap("step");
   if (p.ion) world.track.sync(p);
   if (p.bus) yaw += traffic.sync(p);
+  if (!interior)
+    boards.travel((board, ride) =>
+      (ride.code < trainCode ? traffic : world.track).carry(board, ride),
+    );
   if (!p.down) respawning = false;
   else if (!respawning && p.down <= moveLength.get_up) {
     respawning = true;
