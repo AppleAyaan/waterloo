@@ -1,5 +1,6 @@
 import data from "./city-population.json" with { type: "json" };
 import { tileSize } from "./city-plan.js";
+import { weberDeck } from "./weber-bridge.js";
 import { northfieldParking } from "./northfield-parking.js";
 import { kingNorthParking } from "./king-north-parking.js";
 import { bridgeportParking } from "./bridgeport-parking.js";
@@ -57,9 +58,15 @@ function* around(x, z, radius) {
         const [walks, stops, bays] = data[key];
         const ox = i * tileSize, oz = j * tileSize;
         const routes = [];
-        for (let k = 0; k < walks.length; k += 4)
-          routes.push([ox + walks[k] / 8, oz + walks[k + 1] / 8,
-            ox + walks[k + 2] / 8, oz + walks[k + 3] / 8]);
+        for (let k = 0; k < walks.length; k += 4) {
+          const route = [ox + walks[k] / 8, oz + walks[k + 1] / 8,
+            ox + walks[k + 2] / 8, oz + walks[k + 3] / 8];
+          if (key === "3_-6") {
+            const deck = weberDeck(route[0], route[1]);
+            if (deck !== undefined) route.push(deck);
+          }
+          routes.push(route);
+        }
         decoded.set(key, { ox, oz, routes, stops, bays });
       }
       yield decoded.get(key);
