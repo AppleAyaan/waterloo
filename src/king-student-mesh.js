@@ -11,6 +11,22 @@ const studentImages = {
   ribbon: [7, 4, 2, 4], kingDoor: [9, 4, 4, 5], kingSign: [13, 3, 3, 1],
   kingDouble: [13, 4, 3, 5], balcony: [0, 8, 4, 2], silver: [4, 8, 3, 2],
   kingShop: [7, 9, 5, 3], kingCorner: [12, 9, 4, 3], copper: [7, 8, 2, 1],
+  asphalt: [0, 12, 4, 4], retaining: [0, 16, 4, 2], office: [4, 12, 4, 3],
+  silverOffice: [4, 15, 4, 3], directory: [8, 12, 5, 10], shop: [13, 12, 4, 4],
+  food: [17, 12, 4, 4], takeout: [21, 12, 3, 4], yellow: [24, 12, 3, 3],
+  storeBrick: [27, 12, 3, 3], bmo: [0, 18, 4, 1], eleven: [30, 12, 2, 3],
+  tattoo: [0, 19, 4, 2], parlour: [4, 18, 4, 4], studio: [13, 16, 3, 4],
+  pizza: [16, 16, 7, 4], kim: [23, 16, 2, 3], bank: [25, 16, 4, 3],
+  gyubee: [13, 20, 7, 1], gyuDoor: [20, 20, 4, 4], market: [29, 16, 3, 2],
+  vr: [29, 18, 3, 3], seven: [24, 19, 5, 1], open: [0, 21, 4, 1],
+  gino: [0, 28, 4, 1], penny: [4, 28, 4, 1], sultan: [8, 28, 4, 1], bowl: [12, 28, 4, 1],
+  dice: [16, 28, 4, 1], boys: [20, 28, 4, 1], kitchen: [24, 28, 4, 1], number: [28, 28, 4, 1],
+  dental: [0, 27, 6, 1], health: [6, 27, 5, 1], esc: [11, 27, 5, 1], perfect: [16, 27, 6, 1],
+  bankID: [22, 27, 3, 1], pizzaID: [25, 27, 4, 1], address: [29, 27, 3, 1],
+  wine: [0, 30, 4, 1], melt: [4, 30, 4, 1], poke: [8, 30, 4, 1], sub: [12, 30, 4, 1],
+  fresh: [16, 30, 4, 1], burrito: [20, 30, 4, 1], kajun: [24, 30, 4, 1], tea: [28, 30, 4, 1],
+  chef: [0, 29, 4, 1], owl: [4, 29, 4, 1], loop: [8, 29, 4, 1], thai: [12, 29, 4, 1],
+  lazeez: [16, 29, 4, 1], smoke: [20, 29, 4, 1], commons: [24, 29, 6, 1],
   gc: [0, 31, 4, 1], tut: [4, 31, 4, 1], aisle: [8, 31, 4, 1], shelby: [12, 31, 4, 1],
   egg: [16, 31, 4, 1], ice: [20, 31, 4, 1], aca: [24, 31, 4, 1], puff: [28, 31, 4, 1],
 };
@@ -38,7 +54,10 @@ export function frontageMesh(group, edges, { images = studentImages, material } 
     const t = (z + 0.0625) / 32, bottom = t + ((h - 0.125) * v) / 32;
     const i = positions.length / 3;
     positions.push(
-      a[0], y, a[1], b[0], y, b[1], c[0], top, c[1], d[0], top, d[1],
+      a[0], Array.isArray(y) ? y[0] : y, a[1],
+      b[0], Array.isArray(y) ? y[1] : y, b[1],
+      c[0], Array.isArray(top) ? top[0] : top, c[1],
+      d[0], Array.isArray(top) ? top[1] : top, d[1],
     );
     uv.push(l, bottom, r, bottom, r, t, l, t);
     index.push(i, i + 1, i + 2, i, i + 2, i + 3);
@@ -70,8 +89,8 @@ export function frontageMesh(group, edges, { images = studentImages, material } 
     for (const [a, b, c] of triangles) index.push(i + c, i + b, i + a);
   }
 
-  function collision(a, b, r = 0.04) {
-    edges.push([...a, ...b, r, -0.2]);
+  function collision(a, b, r = 0.04, foot = -0.2, ceiling = 300) {
+    edges.push([...a, ...b, r, foot, ceiling]);
   }
 
   // Read each elevation left to right from the street. A positive
@@ -105,8 +124,8 @@ export function frontageMesh(group, edges, { images = studentImages, material } 
         }
       }
     }
-    function stop(l, r, d = 0, radius) {
-      collision(point(l, d), point(r, d), radius);
+    function stop(l, r, d = 0, radius, foot, ceiling) {
+      collision(point(l, d), point(r, d), radius, foot, ceiling);
     }
     return { point, panel, deck, box, bays, stop, length };
   }

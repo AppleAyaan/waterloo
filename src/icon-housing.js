@@ -52,8 +52,8 @@ export function residence({
       ...tower,
       id: key === "lobby" ? tower.id : tower.id + "-" + key,
       interior: name,
-      cacheKey: "ICON-" + key,
-      makeRoom: () => build(key),
+      cacheKey: key === "lobby" ? tower.id : "ICON-" + key,
+      makeRoom: () => build(key, tower.tower),
       key,
       fromLift,
       home,
@@ -111,7 +111,7 @@ export function residence({
             " more. Study to earn $5.",
         );
       } else {
-        if (!signedIn) note("Guest homes are saved on this device only.");
+        if (!signedIn) note("You are a guest, so this suite is saved on this device only. Sign in to keep it on your account.");
         const label = !current
           ? "Buy suite"
           : cost < 0
@@ -188,7 +188,7 @@ export function residence({
     const lobby = place.key === "lobby";
     if (
       Math.hypot(p.x - active.entrance[0], p.z - active.entrance[1]) <
-      (lobby ? 1.97 : 1.35)
+      (lobby ? 1.45 : 1.35)
     ) {
       if (lobby) offer("Go outside", () => travel(place, true));
       else offer("Use elevator", () => lift(place));
@@ -208,6 +208,8 @@ export function residence({
       offer(point.name, () => {
         if (point.kind === "lift") lift(place);
         else if (point.kind === "desk") desk(towerByName(place.tower));
+        else if (point.kind === "stairs")
+          visit(towerByName(place.tower), "amenities");
         else if (point.kind === "study") study("ICON");
       });
     } else if (p.speed <= 2.8) {

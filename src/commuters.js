@@ -2,6 +2,7 @@ import { cityWalks } from "./city-population.js";
 import { davisLine } from "./davis-line.js";
 import { teaLine } from "./tea-line.js";
 import { quadLane, quadWalks } from "./laurier-quad-walks.js";
+import { uptownWalks } from "./uptown-walks.js";
 const rand = Math.random;
 import { byId } from "./places.js";
 import { damp, delta } from "./motion.js";
@@ -516,7 +517,8 @@ export function commuters({
     let left = (phone ? 7 : 14) - count("city");
     let local =
       (phone ? 4 : 7) - slots.filter((s) => s.on && s.lane.quad).length;
-    for (const { route } of quadWalks(player)) {
+    const nearby = player.z > 1000 ? uptownWalks(player) : quadWalks(player);
+    for (const { route } of nearby) {
       if (!left || !local) break;
       if (slots.some((s) => s.route === route)) continue;
       const slot = free();

@@ -18,7 +18,7 @@ import { renisonDoor } from "./ren-door.js";
 import { icefieldDoors } from "./cif-doors.js";
 import { accountingLeaf } from "./hagey.js";
 import { museumDoor } from "./brh-door.js";
-import { schoolDoor } from "./park-school-door.js";
+import { parkDoor } from "./park-doors.js";
 import { grebelDoors } from "./grebel-doors.js";
 import { clinicSliders } from "./hs-entrance.js";
 import { echDoor } from "./ech-door.js";
@@ -90,15 +90,15 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: museumDoor(pivot, d), d, opening: 0 });
       continue;
     }
-    if (d.building === "SH") {
-      frames.push({ pivot, leaves: schoolDoor(pivot, d), d, opening: 0 });
+    if (d.building === "SH" || d.building === "FARM") {
+      frames.push({ pivot, leaves: parkDoor(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "CGR") {
       frames.push({ pivot, leaves: grebelDoors(pivot, d), d, opening: 0 });
       continue;
     }
-    if (d.building === "HS") {
+    if (d.building === "HS" || d.building === "PI") {
       frames.push({ pivot, leaves: clinicSliders(pivot, d), d, opening: 0 });
       continue;
     }
@@ -163,7 +163,7 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: libraryDoors(pivot, d), d, opening: 0 });
       continue;
     }
-    if (d.kind === "slide" && d.building === "DC") {
+    if (d.kind === "slide" && d.vestibule) {
       frames.push({ pivot, leaves: davisSliders(pivot, d), d, opening: 0 });
       continue;
     }

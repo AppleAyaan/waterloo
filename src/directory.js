@@ -697,6 +697,11 @@ shopUnit("machi",tea("Machi Machi","27292e","fffcf2","Crème brûlée milk tea",
 shopUnit("uniclaw",shop("UniClaw","arcade","de608e","fff9e7",[],"Claw machine arcade"));
 shopUnit("bbq",dine("bb.q Village","145646","f3d18f","Golden fried chicken","Soy garlic wings","Korean fried chicken"));
 export const storefronts = plaza;
+export const lazeez = shop("Lazeez Shawarma", "kitchen", "171717", "ffffff", [
+  ["On the Rocks", 12.5],
+  ["On the Sticks", 13],
+  ["Chicken wrap", 9.5],
+]);
 const tim = shop(
   "Tim Hortons",
   "tim",
@@ -820,6 +825,12 @@ const slc = [
   ),
   desk("Turnkey Desk", "222526", "ffcc36", "Campus information"),
 ];
+function groceries(name, paint, a, b) {
+  const market = retail(name, paint, "ffffff", a, b, "Groceries");
+  market.menu.push({ title: "Bread for the geese", cost: 3, bread: 8 });
+  return market;
+}
+
 export const outlets = {
   LAZ: [
     shop(
@@ -836,6 +847,8 @@ export const outlets = {
       "Lazaridis Hall",
     ),
   ],
+  WMT: [groceries("Walmart Supercentre", "0053a0", "Trail mix", "Apple juice")],
+  SBY: [groceries("Sobeys Bridgeport", "006941", "Fresh berries", "Croissant")],
   DC: [
     davisTim,
     desk("DC Bytes", "263a41", "f0b946", "Closed during construction"),
@@ -952,6 +965,15 @@ export const outlets = {
       "Protein smoothie",
       "Berry shake",
       "Athletics",
+    ),
+  ],
+  PI: [
+    dine(
+      "Black Hole Bistro",
+      "283a40",
+      "efe6d1",
+      "Chicken and rice",
+      "Soup and bread",
     ),
   ],
   ML: [

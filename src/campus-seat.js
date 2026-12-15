@@ -1,9 +1,12 @@
 import { lazSeatNear } from "./lazaridis-seats.js";
+import { cigiSeatNear } from "./cigi-seats.js";
 import { cifSeatNear } from "./cif-floor.js";
 import { uwpCourtSeat } from "./uwp-court-floor.js";
 import { optSeatNear } from "./opt-floor.js";
 import { brhSeatNear } from "./brh-floor.js";
 import { schoolSeatNear } from "./park-schoolhouse.js";
+import { gallerySeatNear } from "./clay-glass-floor.js";
+import { workshopSeatNear } from "./park-workshop.js";
 import { ec2SeatNear } from "./ec2-floor.js";
 import { ec4SeatNear } from "./ec4-floor.js";
 import { towerSeatNear } from "./uwp-floor.js";
@@ -16,6 +19,7 @@ import { ev2SeatNear } from "./ev2-floor.js";
 import { ev3SeatNear } from "./environment-three-floor.js";
 import { environmentSeatNear } from "./environment-seats.js";
 import { westParkSeat } from "./park-west-seats.js";
+import { perimeterSeatNear } from "./perimeter-floor.js";
 import { gardenSeatNear } from "./rock-seats.js";
 import { pavilionSeatNear } from "./gathering.js";
 import { couttsSeatNear } from "./coutts-floor.js";
@@ -68,12 +72,16 @@ export function seatNear(p) {
   return (
     lazSeatNear(p.x, p.z, p.y) ??
     pavilionSeatNear(p.x, p.z, p.y) ??
+    perimeterSeatNear(p.x, p.z, p.y) ??
     gardenSeatNear(p.x, p.z, p.y) ??
     westParkSeat(p.x, p.z, p.y) ??
     arenaSeatNear(p.x, p.z, p.y) ??
+    cigiSeatNear(p.x, p.z, p.y) ??
     cifSeatNear(p.x, p.z, p.y) ??
     brhSeatNear(p.x, p.z, p.y) ??
     schoolSeatNear(p.x, p.z, p.y) ??
+    gallerySeatNear(p.x, p.z, p.y) ??
+    workshopSeatNear(p.x, p.z, p.y) ??
     optSeatNear(p.x, p.z, p.y) ??
     poolSeatNear(p.x, p.z, p.y) ??
     scienceSeatNear(p.x, p.z, p.y) ??

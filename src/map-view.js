@@ -12,7 +12,7 @@ export const parkStops = [
   ["D1","West baseball diamonds",433.3,891,427.6,875.1],
   ["D3","East baseball diamonds",703,703,695,688.8],
   ["HT","Hilltop Pavilion",267.9,873,253,850],
-  ["PI","Perimeter Institute",896.9,1206.4,899,1174],
+  ["PI","Perimeter Institute",944.425,1161.402,937.058,1157.824,"Stephen Hawking Centre Black Hole Bistro 31 Caroline Street North"],
   ["CRI","Cricket field",927.3,733.5,993,775],
   ["SH","Waterloo Park schoolhouse",834.9,917.1,832,898],
   ["WPF","Waterloo Park west fields",136,738,98,738],
@@ -21,8 +21,8 @@ export const parkStops = [
   ["MILL","Grist Mill",979,1151,992,1158],
   ["GAZ","West gazebo",175,879,164,876],
   ["SPL","Splash pad",500,922.8,495,910],
-].map(([id, name, x, z, u, v]) => ({
-  id, name, x, z, angle: Math.atan2(x-u, z-v), parkStop: true,
+].map(([id, name, x, z, u, v, aliases]) => ({
+  id, name, x, z, aliases, angle: Math.atan2(x-u, z-v), parkStop: true,
 }));
 
 // A frame has a centre and the width and height to fit, in metres.

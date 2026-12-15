@@ -1,6 +1,7 @@
 import * as T from "three";
 import { glazing } from "./glazing.js";
 import { canvas, texture } from "./build.js";
+import { perimeterBubblers } from "./perimeter-floor.js";
 import { waterSurface, creekTime } from "./water-surface.js";
 
 // Existing scanned materials use metre repeats. The GLBs contain no
@@ -23,6 +24,7 @@ const palette = {
   "moss rubber": ["pebbled", 0.427, 1.113, 0.809, 0.196],
   "sunflower rubber": ["pebbled", 2.918, 1.874, 0.53, 0.166],
   corn: ["wood", 1.418, 1.22, 0.681, 0.202],
+  "bronze patina": ["pebbled", 0.33, 0.43, 0.399, 0.65],
   "artificial grass": ["grass", 0.43, 0.856, 0.858, 0.27],
   "wet apron": ["road", 0.591, 0.691, 0.847, 0.141],
   "buff edging": ["stone", 1.486, 0.972, 0.692, 0.308],
@@ -36,7 +38,8 @@ const palette = {
   "tensile white": ["pebbled", 3.231, 3.809, 3.814, 0.065],
   windscreen: ["pebbled", 0.144, 2.047, 1.73, 0.099],
   "ivory block": ["stone", 1.853, 1.786, 1.421, 0.211],
-  "butter brick": ["stone", 2.06, 1.935, 1.414, 0.139],
+  "butter brick": ["buff", 1.546, 1.635, 1.674, 0.126],
+  "chimney clay": ["clay", 0.821, 0.715, 0.704, 0.328],
   "terracotta roof": ["shingle", 2.8, 1.62, 1.86, 0.29],
   "auburn oak": ["wood", 0.811, 0.572, 0.408, 0.418],
   "enamel green": ["shingle", 0.128, 1.034, 0.917, 0.322],
@@ -61,6 +64,29 @@ export const schoolJoinery = new T.MeshStandardMaterial({
   color: 0x716150,
   roughness: 0.81,
 });
+export const workshopJoinery = new T.MeshStandardMaterial({
+  name: "Park • workshop joinery",
+  color: 0x3e564d,
+  roughness: 0.76,
+});
+
+function joinery(o, name, material, file) {
+  if (!material.map) {
+    const map = texture(file);
+    map.flipY = false;
+    map.userData.sharedCampus = true;
+    material.map = map;
+    material.color.setHex(0xffffff);
+    material.needsUpdate = true;
+  }
+  if (name === material.name) o.material = material;
+  else {
+    o.material.map = material.map;
+    o.material.side = T.DoubleSide;
+    o.material.color.setHex(0xffffff);
+    o.material.alphaTest = 0.4;
+  }
+}
 
 // Perforations and narrow pickets are cutouts. They cost two triangles
 // between supports, including the view back through the guard from shore.
@@ -120,6 +146,11 @@ export function finishPark(o, name, t) {
       m.roughness = 0.287;
     }
     if (kind === "granite") m.roughness = 0.29;
+    if (kind === "bronze patina") {
+      m.envMap = t.windows.envMap;
+      m.metalness = 0.59;
+      m.roughness = 0.44;
+    }
     if (kind === "weathered steel") {
       m.metalness = 0.26;
       m.roughness = 0.63;
@@ -148,21 +179,16 @@ export function finishPark(o, name, t) {
     m.side = T.DoubleSide;
     m.alphaTest = 0.39;
   } else if (kind === "heritage joinery" || kind === "heritage lattice") {
-    if (!schoolJoinery.map) {
-      const map = texture("art/EastPicnic");
-      map.flipY = false;
-      map.userData.sharedCampus = true;
-      schoolJoinery.map = map;
-      schoolJoinery.color.setHex(0xffffff);
-      schoolJoinery.needsUpdate = true;
-    }
-    if (kind === "heritage joinery") o.material = schoolJoinery;
-    else {
-      o.material.map = schoolJoinery.map;
-      o.material.side = T.DoubleSide;
-      o.material.color.setHex(0xffffff);
-      o.material.alphaTest = 0.4;
-    }
+    joinery(o, name, schoolJoinery, "art/EastPicnic");
+  } else if (kind === "workshop joinery" || kind === "workshop sash") {
+    joinery(o, name, workshopJoinery, "art/EbyWorkshop");
+  } else if (kind === "Perimeter") {
+    const m = o.material;
+    m.map = texture("art/Perimeter");
+    m.map.flipY = false;
+    m.emissiveMap = m.map;
+    m.emissive.setScalar(0.35);
+    m.alphaTest = 0.41;
   } else if (["rills", "spillway"].includes(kind)) {
     const m = (o.material = waterSurface(t.water));
     m.name = name;
@@ -200,19 +226,23 @@ export function finishPark(o, name, t) {
 export function silverFountains(group) {
   const sprays = (name) => {
     const p = [],
-      v = [];
-    const spray = (x, y, z, h, r, n) => {
+      v = [],
+      drop = [];
+    const spray = (x, y, z, h, r, n, heading, fall = 0) => {
+      const duration =
+        Math.sqrt((2 * h) / 9.81) + Math.sqrt((2 * (h + fall)) / 9.81);
       for (let i = 0; i < n; i++) {
         p.push(x, y, z);
+        drop.push(fall);
         v.push(
           i / n,
-          Math.sqrt((8 * h) / 9.81) * (0.83 + 0.17 * Math.sin(i * 3.851)),
-          i * 2.3999,
+          duration * (fall ? 1 : 0.83 + 0.17 * Math.sin(i * 3.851)),
+          heading ?? i * 2.3999,
           r,
         );
       }
     };
-    return { spray, add: () => drawJets(group, name, p, v) };
+    return { spray, add: () => drawJets(group, name, p, v, drop) };
   };
   // The splash pad sits 400 m away. Give it its own culling bounds.
   const pad = sprays("Bauer splash pad");
@@ -223,7 +253,21 @@ export function silverFountains(group) {
   pad.spray(493.7, -8.096, 911.73, 0.47, 0.29, 22);
   pad.spray(506.47, -8.187, 912.63, 0.68, 0.203, 32);
   pad.spray(505.11, -8.303, 901.93, 0.54, 0.24, 26);
+  for (const [heading, reach, fall] of [
+    [0.318, 1.647, 0.4544],
+    [2.731, 1.05, 0.4362],
+    [-2.5072, 1.57, 0.4332],
+    [-1.4182, 1.61, 0.436],
+    [-0.5662, 1.68, 0.4574],
+  ])
+    pad.spray(491.58, -7.6603, 912.14, 0.173, reach, 22, heading, fall);
+  pad.spray(489.0758, -7.0564, 904.023, 0.204, 3.061, 36, 0.1698, 1.0702);
+  pad.spray(496.8659, -7.2225, 902.6867, 0.204, 3.061, 36, 0.6098, 0.9892);
   pad.add();
+  const pool = sprays("Perimeter reflecting pool");
+  for (const [x, z, y] of perimeterBubblers)
+    pool.spray(x, y, z, 0.116, 0.097, 11);
+  pool.add();
   const lake = sprays("Silver Lake fountain jets");
   const cx = 889.77,
     cz = 970.1,
@@ -252,12 +296,13 @@ export function silverFountains(group) {
   }
   lake.add();
 }
-function drawJets(group, name, p, v) {
+function drawJets(group, name, p, v, drop) {
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute(p, 3));
   geometry.setAttribute("flight", new T.Float32BufferAttribute(v, 4));
+  geometry.setAttribute("drop", new T.Float32BufferAttribute(drop, 1));
   geometry.computeBoundingSphere();
-  geometry.boundingSphere.radius += 1.3;
+  geometry.boundingSphere.radius += drop.some(Boolean) ? 3.3 : 1.3;
   const material = new T.PointsMaterial({
     color: 0xd4e7ec,
     size: 0.081,
@@ -268,14 +313,19 @@ function drawJets(group, name, p, v) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.creekTime = creekTime;
     shader.vertexShader =
-      "uniform float creekTime; attribute vec4 flight;\n" +
+      "uniform float creekTime; attribute vec4 flight; attribute float drop;\n" +
       shader.vertexShader.replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
      float phase=fract(flight.x+creekTime/flight.y);
-     transformed.y+=4.905*flight.y*flight.y*phase*(1.-phase);
+     transformed.y+=4.905*flight.y*flight.y*phase*(1.-phase)-drop*phase;
      transformed.xz+=vec2(cos(flight.z),sin(flight.z))*flight.w*phase;`,
       );
+    shader.vertexShader = shader.vertexShader.replace(
+      "#include <logdepthbuf_vertex>",
+      `if(drop>0.) gl_PointSize*=.48;
+       #include <logdepthbuf_vertex>`,
+    );
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <map_particle_fragment>",
       `#include <map_particle_fragment>

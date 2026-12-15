@@ -1,6 +1,7 @@
 import { kingStudent } from "./king-student.js";
+import { kingSouth } from "./king-south.js";
 
-const sections = [kingStudent];
+const sections = [kingStudent, kingSouth];
 
 // A section replaces only the rendered blocks. Keep the original outlines
 // for the chart, street compiler and tree clearance.

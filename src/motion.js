@@ -1,4 +1,5 @@
 import { scooterGrid } from "./vehicle-grid.js";
+import { kingFrontageLevel } from "./king-frontage-grade.js";
 import { kingUniversityLevel } from "./king-university.js";
 import { laurierLevel } from "./laurier.js";
 import { columbiaInterior } from "./columbia-rooms.js";
@@ -964,6 +965,8 @@ export function groundY(x, z, height = 0) {
     const level = platformHeight(x, z) ?? streetHeight(x, z);
     if (level !== undefined) return level;
   }
+  const shops = kingFrontageLevel(x, z, height);
+  if (shops !== undefined) return shops;
   // The raised cycleway crosses the Athletic Complex and King Street
   // Residence forecourts. Keep the rider on the higher of the two slabs.
   const junction = kingUniversityLevel(x, z);

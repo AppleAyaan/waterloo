@@ -8,6 +8,7 @@ import { universityTile } from "./university-city.js";
 import { townSquareTile } from "./uptown-city.js";
 import { kingTile } from "./king-city.js";
 import { uptownTile } from "./ion-uptown-city.js";
+import { bridgeportTile } from "./bridgeport-city.js";
 
 // Keep the map footprints available for navigation. These features have
 // surveyed replacements in the Community Centre and townhouse models.
@@ -131,6 +132,7 @@ export function cityLayout(key, raw) {
   data = conestogaTile(key, data);
   data = kingUniversityTile(key, data);
   data = kingTile(key, data);
+  data = bridgeportTile(key, data);
   data = uptownTile(key, data);
   return townSquareTile(key, data);
 }

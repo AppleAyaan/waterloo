@@ -124,6 +124,20 @@ h2 {
   line-height: 34px;
   font-variant-numeric: tabular-nums;
 }
+#save {
+  position: absolute;
+  top: calc(var(--pad) + 36px);
+  right: var(--pad);
+  padding: 6px 0;
+  background: none;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#save:hover {
+  background: none;
+  color: var(--gold);
+}
 #party {
   position: absolute;
   top: calc(var(--pad) + 6px);
@@ -520,6 +534,14 @@ body {
   #cash {
     font-size: 24px;
     line-height: 38px;
+  }
+  #save {
+    top: calc(var(--top) + 38px);
+    right: var(--right);
+    font-size: 12px;
+  }
+  #hud:has(#speed:not([hidden])) #save {
+    display: none;
   }
   #party {
     top: var(--top);

@@ -229,7 +229,7 @@ export function counterService({
       const order = till.order;
       const delay = order.left;
       order.left = Infinity;
-      if (!(await pay(pad.item.cost))) return till.cancel(order);
+      if (!(await pay(store.name, pad.item.title))) return till.cancel(order);
       order.left = delay;
       tone(846, 0.17);
       notify("Paid for order #" + till.order.number);

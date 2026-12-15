@@ -16,6 +16,7 @@ import { king247Doors } from "./king-247.js";
 import { king232Doors } from "./king-232.js";
 import { philsDoor } from "./phils.js";
 import { fnccDoors } from "./fred-nichols.js";
+import { bridgeportDoors } from "./bridgeport-floor.js";
 import { wllDoors } from "./laurier-library.js";
 import { ksrDoors } from "./king-residence.js";
 import { musicDoors } from "./music-building.js";
@@ -28,10 +29,13 @@ import { uwpCourtDoors } from "./uwp-court-floor.js";
 import { optDoors } from "./opt-floor.js";
 import { museumDoors } from "./brh-floor.js";
 import { schoolDoorway } from "./park-schoolhouse.js";
+import { potteryDoors } from "./park-workshop.js";
 import { ec2Doors } from "./ec2-floor.js";
 import { ec4Doors } from "./ec4-frame.js";
 import { millarDoors } from "./cmh-floor.js";
 import { towerDoors } from "./uwp-floor.js";
+import { cigiDoors } from "./cigi-floor.js";
+import { galleryDoors as clayGlassDoors } from "./clay-glass-floor.js";
 import { uptownDoors } from "./uptown-plan.js";
 import { lakeDoors } from "./clv-centre.js";
 import { collegeDoors } from "./college-halls.js";
@@ -44,6 +48,7 @@ import { lesterLobbies } from "./lester-lobbies.js";
 import { eloraDoors } from "./elora-floor.js";
 import { wcriDoors } from "./wcri-floor.js";
 import { societyDoors } from "./society-floor.js";
+import { perimeterDoors } from "./perimeter-floor.js";
 import { iconDoors } from "./icon-floor.js";
 import { residenceDoors } from "./residence-floor.js";
 import { ev1Doors } from "./ev1-floor.js";
@@ -104,6 +109,7 @@ export const openings = [
   parkadeDoor,
   seedDoor,
   ...pizzaDoors,
+  ...bridgeportDoors,
   bookDoor,
   coffeeDoor,
   ...churchDoors,
@@ -200,6 +206,10 @@ export const openings = [
   ...optDoors,
   ...museumDoors,
   schoolDoorway,
+  ...cigiDoors,
+  ...perimeterDoors,
+  ...clayGlassDoors,
+  ...potteryDoors,
 ].map((d) => ({
   ...d,
   nx: Math.sin(d.angle),
