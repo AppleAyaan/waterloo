@@ -76,6 +76,7 @@ export function multiplayer(
   heard,
   robbed,
   noticed,
+  sawed,
 ) {
   const pool = new Map(),
     peers = new Map(),
@@ -260,6 +261,12 @@ export function multiplayer(
     heard(self, text, true);
     return true;
   }
+  function cut(id, side) {
+    if (slot < 0 || socket?.readyState !== 1) return;
+    next = 0;
+    send(performance.now());
+    socket.send(JSON.stringify(["cut", id, side]));
+  }
   function steal(car) {
     if (slot < 0 || socket?.readyState !== 1) return;
     next = 0;
@@ -326,6 +333,15 @@ export function multiplayer(
       }
       if (id === "park") {
         parked(data);
+        return;
+      }
+      if (id === "cut") {
+        if (Array.isArray(data)) sawed(data[0], data[1], 0);
+        return;
+      }
+      if (id === "cuts") {
+        if (Array.isArray(data))
+          for (const [bay, side, age] of data) sawed(bay, side, age, true);
         return;
       }
       if (id === "parked") {
@@ -534,6 +550,8 @@ export function multiplayer(
           : Math.min(1, Math.max(0, (packet[6] - (other.jet ? 0.5 : 0)) / 0.2));
       other.lean = blend(7);
       const cycle = packet.length === 12 && packet[11] === 1;
+      other.item = packet.length === 12 && packet[11] >= 2 ? "chainsaw" : null;
+      other.sawing = packet.length === 12 && packet[11] === 3;
       if (!(packet[4] >= 3 && packet[4] <= 7)) other.board = null;
       else if (
         !other.board ||
@@ -639,6 +657,7 @@ export function multiplayer(
     say,
     crowd,
     steal,
+    cut,
     openDoor,
     gesture,
     clock: () => (slot < 0 ? null : (performance.now() + offset) / 1000),

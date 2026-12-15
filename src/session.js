@@ -1,6 +1,7 @@
 import { validLook } from "./appearance.js";
 import { cityExtent } from "./city-extent.js";
 import { carCount } from "./parking-count.js";
+import { bayDistance, boardBays } from "./fence-lines.js";
 // A private room is addressed by an unlisted 128-bit invite. The public room
 // is split into numbered shards. The server assigns the slot. Players choose
 // a display name: letters, digits, spaces and . _ ' - only.
@@ -95,7 +96,10 @@ export const states = [
 ];
 const round = (x, low = -Infinity, high = Infinity) =>
   Number.isFinite(x) ? Math.round(clamp(x, low, high) * 1000) / 1000 : 0;
+export const holding = (p) =>
+  p.item === "chainsaw" && !p.car && !p.board && !p.seated && !p.ion && !p.bus;
 // A driver adds the car, the steering and the brake and reverse lamps.
+// A bike adds 1, a chainsaw 2, or 3 while it cuts.
 export function snapshot(p, zone) {
   const state = [
     /^[A-Za-z0-9_-]{1,20}$/.test(zone) ? zone : "world",
@@ -128,6 +132,7 @@ export function snapshot(p, zone) {
         (p.car.entry ? (p.car.entry.mode === "in" ? 4 : 8) : 0),
     );
   else if (p.board?.kind === "bike") state.push(1);
+  else if (holding(p)) state.push(p.sawing ? 3 : 2);
   return state;
 }
 export const carOf = (s) => (s?.length === 14 ? s[11] : -1);
@@ -139,7 +144,7 @@ export function validSnapshot(s) {
     (s.length === 9 ||
       ((s.length === 10 ||
         s.length === 11 ||
-        (s.length === 12 && s[11] === 1) ||
+        (s.length === 12 && [1, 2, 3].includes(s[11])) ||
         (s.length === 14 &&
           validCar(s[11]) &&
           Math.abs(s[12]) <= 1 &&
@@ -211,6 +216,21 @@ export function validSteal(event, state) {
     event[0] === "steal" &&
     validCar(event[1]) &&
     onFoot(state)
+  );
+}
+// The saw must be running beside a board bay that the client can reach.
+export function validCut(event, state) {
+  const bay = Array.isArray(event) && boardBays().get(event[1]);
+  return (
+    !!bay &&
+    event.length === 3 &&
+    event[0] === "cut" &&
+    (event[2] === 1 || event[2] === -1) &&
+    onFoot(state) &&
+    state[0] === "world" &&
+    state.length === 12 &&
+    state[11] >= 2 &&
+    bayDistance(bay, state[1], state[2]) < 2.5
   );
 }
 export function canSteal(thief, driver, car) {

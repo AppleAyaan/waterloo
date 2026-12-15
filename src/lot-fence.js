@@ -1,33 +1,21 @@
 import * as T from "three";
 import { canvas, textures as t } from "./build.js";
 import { eastGrade } from "./east-grade.js";
+import { groundY } from "./motion.js";
+import {
+  bays,
+  bayDistance,
+  icon,
+  lester,
+  mendTime,
+  societyRear,
+} from "./fence-lines.js";
 
-// City of Waterloo property fabric. The board fences follow the rear
-// lines of the Lester lots and close 143 Columbia from ICON and Society.
-// The steel fence runs from Phillip along the ICON and 143 Columbia lines
-// to the Lester fence, with posts at the foot and crest of the bank
-// beside the ICON ramp.
-const lester = [
-  [748.42, -404.13],
-  [752.21, -252.57],
-  [752.27, -198.73],
-  [762.79, 77.13],
-];
-const societyRear = [
-  [682.2, -254.26],
-  [680.95, -299.63],
-  [715.84, -299.34],
-];
 const lesterLots = [
   -388.9, -373.67, -358.44, -343.2, -327.95, -312.71, -297.47, -282.24, -267.0,
   -251.76, -139.66, -124.12, -108.59, -93.05, -60.87, -46.5, -30.94, 0.1, 16.29,
   33,
 ];
-const iconLine = (x) =>
-  x <= 681.98
-    ? [x, -253.54 - 0.00805 * (x - 607.41)]
-    : [x, -254.14 + 0.02236 * (x - 681.98)];
-const icon = [[618.6, 679.8, 682.2, 752.05].map(iconLine)];
 
 const stains = [0xe8ddd0, 0xd2cdc6, 0xf5e2c8, 0xb9a48f, 0xdcd3c6, 0xa89784];
 const board = { height: 1.83, clear: 0.05, post: 0.089, pitch: 2.44 };
@@ -240,27 +228,6 @@ function steelBay() {
   return done();
 }
 
-function bays(line, pitch) {
-  const out = [];
-  for (let j = 1; j < line.length; j++) {
-    const [a, b] = [line[j - 1], line[j]];
-    const n = Math.max(
-      1,
-      Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / pitch),
-    );
-    for (let i = 0; i < n; i++) {
-      const at = (f) =>
-        f === 0
-          ? a
-          : f === 1
-            ? b
-            : [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-      out.push([at(i / n), at((i + 1) / n)]);
-    }
-  }
-  return out;
-}
-
 function frame(a, c, y0, y1, lift) {
   const dx = c[0] - a[0],
     dz = c[1] - a[1],
@@ -425,21 +392,18 @@ export function lotFences(b) {
     }
 }
 
-const hidden = new T.Matrix4().makeScale(0, 0, 0);
+const falling = new Set(),
+  down = new Set();
+const turn = new T.Matrix4(),
+  pivot = new T.Matrix4(),
+  back = new T.Matrix4();
 
-export function fenceBayAt(x, z, reach = 1.2) {
+export function fenceBayAt(x, z, reach = 1.2, kind) {
   let best,
     near = reach;
   for (const bay of fenceBays) {
-    if (bay.cut) continue;
-    const [ax, az] = bay.a,
-      dx = bay.c[0] - ax,
-      dz = bay.c[1] - az;
-    const f = Math.max(
-      0,
-      Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)),
-    );
-    const d = Math.hypot(x - ax - dx * f, z - az - dz * f);
+    if (bay.cut || (kind && bay.kind !== kind)) continue;
+    const d = bayDistance([bay.a, bay.c], x, z);
     if (d < near) {
       near = d;
       best = bay;
@@ -448,14 +412,88 @@ export function fenceBayAt(x, z, reach = 1.2) {
   return best;
 }
 
-export function cutFence(bay, cut = true) {
+function lay(bay, u) {
+  const side = bay.side,
+    z = side > 0 ? 0.008 : -0.05;
+  pivot.makeTranslation(0, -board.clear * u, z);
+  turn.makeRotationX(side * bay.tilt * u * u);
+  back.makeTranslation(0, 0, -z);
+  bay.mesh.setMatrixAt(
+    bay.index,
+    bay.lying.copy(bay.matrix).multiply(pivot).multiply(turn).multiply(back),
+  );
+  bay.mesh.instanceMatrix.needsUpdate = true;
+}
+
+// The panel turns about its foot until its face first meets the ground.
+function settle(bay) {
+  const [ax, az] = bay.a,
+    [cx, cz] = bay.c,
+    L = Math.hypot(cx - ax, cz - az);
+  const ux = (-(cz - az) / L) * bay.side,
+    uz = ((cx - ax) / L) * bay.side;
+  const ga = groundY(ax, az, 20),
+    gc = groundY(cx, cz, 20);
+  let tilt = 2.2;
+  for (const f of [0.04, 0.5, 0.96]) {
+    const x = ax + (cx - ax) * f,
+      z = az + (cz - az) * f,
+      g = ga + (gc - ga) * f;
+    for (let d = 0.2; d < board.height + 0.05; d += 0.2)
+      tilt = Math.min(
+        tilt,
+        Math.atan2(d, groundY(x + ux * d, z + uz * d, 20) - g),
+      );
+  }
+  bay.tilt = tilt;
+}
+
+// A cut panel falls away from the saw and lies on the grass until it is
+// put back. side is +1 or -1 along the bay normal.
+export function cutFence(
+  bay,
+  cut = true,
+  side = 1,
+  fall = true,
+  mendIn = mendTime,
+) {
   if (!bay || bay.cut === cut) return;
   bay.cut = cut;
-  bay.mesh.setMatrixAt(bay.index, cut ? hidden : bay.matrix);
-  bay.mesh.instanceMatrix.needsUpdate = true;
-  if (cut) bay.walls.remove(bay.edge);
-  else {
+  if (cut) {
+    bay.walls.remove(bay.edge);
+    bay.side = side;
+    bay.lying ??= new T.Matrix4();
+    bay.fall = fall ? 0 : 1;
+    bay.mendAt = performance.now() / 1000 + mendIn;
+    settle(bay);
+    lay(bay, bay.fall);
+    if (fall) falling.add(bay);
+    down.add(bay);
+  } else {
+    falling.delete(bay);
+    down.delete(bay);
+    bay.mesh.setMatrixAt(bay.index, bay.matrix);
+    bay.mesh.instanceMatrix.needsUpdate = true;
     bay.edge = bay.walls.add(bay.a, bay.c, bay.r, bay.high);
     bay.edge.top = bay.top;
   }
+}
+export function fenceTick(dt, p) {
+  for (const bay of falling) {
+    bay.fall = Math.min(1, bay.fall + dt * 1.25);
+    lay(bay, bay.fall);
+    if (bay.fall === 1) falling.delete(bay);
+  }
+  if (!down.size) return;
+  const now = performance.now() / 1000;
+  for (const bay of down)
+    if (now > bay.mendAt) {
+      if (p && bayDistance([bay.a, bay.c], p.x, p.z) < 2.6)
+        bay.mendAt = now + 5;
+      else cutFence(bay, false);
+    }
+}
+
+export function fenceById(id) {
+  return fenceBays.find((bay) => bay.id === id);
 }
