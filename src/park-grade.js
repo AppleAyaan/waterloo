@@ -5,7 +5,8 @@ import { southParkStations } from "./south-grade.js";
 
 // X, Z in centimetres and height in millimetres. Vertices run in 24 m
 // squares. Each integer is a difference from the same column on the
-// preceding row. Indices restart at zero for each surface.
+// preceding row. Indices restart at zero for each surface. The lawn
+// follows the exact perimeter vertices, including centimetre rounding.
 function unpack(rows, ArrayType) {
   const values = new ArrayType(rows.length);
   for (let i = 0; i < rows.length; i++)
@@ -18,9 +19,13 @@ export function joinSouthPark(cut) {
   // triangulate two holes sharing a 405 metre edge behind Lot A.
   const [x, z] = parkBoundary[1];
   const seam = cut.findIndex(([a, b]) => a === x && b === z) + 1;
+  const { points } = parkTerrain();
   return [
     ...cut.slice(0, seam),
-    ...parkBoundary.slice(2),
+    ...land.lawn.map((id) => {
+      const [u, v] = points[id];
+      return [Math.fround(u), Math.fround(v)];
+    }),
     parkBoundary[0],
     ...cut.slice(seam),
   ];
