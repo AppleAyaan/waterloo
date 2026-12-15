@@ -18,6 +18,7 @@ export const parkStops = [
   ["WPF","Waterloo Park west fields",136,738,98,738],
   ["BKT","Basketball courts",532,905.8,545,896],
   ["FARM","Eby Farmhouse",875,856.7,883,841],
+  ["WVIC","Waterloo Visitor Information Centre",915.07064,1260.19904,912.56402,1262.85223,"10 Father David Bauer Drive Waterloo train station railway depot visitor centre"],
   ["MILL","Grist Mill",979,1151,992,1158],
   ["GAZ","West gazebo",175,879,164,876],
   ["SPL","Splash pad",500,922.8,495,910],

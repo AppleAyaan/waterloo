@@ -4,6 +4,7 @@ import { memorialHeight } from "./memorial-complex-grade.js";
 import { perimeterLevel } from "./perimeter-floor.js";
 import { parkBallast, parkTable } from "./park-rail.js";
 import { schoolLevel } from "./park-schoolhouse.js";
+import { visitorSurface } from "./visitor-station-grade.js";
 import { workshopLevel } from "./park-workshop.js";
 import land from "./park-land.json" with { type: "json" };
 import { bauerLevel } from "./bauer-grade.js";
@@ -151,7 +152,7 @@ export function parkTerrain() {
   const cells = new Map(),
     faces = {};
   for (const [kind, indices] of Object.entries(land.faces)) {
-    const row = unpack(indices, Uint16Array);
+    const row = visitorSurface(kind, points, unpack(indices, Uint16Array));
     faces[kind] = row;
     for (let j = 0; j < row.length; j += 3) {
       const i = row[j],
