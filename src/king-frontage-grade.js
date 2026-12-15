@@ -1,3 +1,5 @@
+import { coraLot } from "./cora-city.js";
+import { wesGrahamLot } from "./wes-graham-city.js";
 import { columbiaHallLot } from "./columbia-hall-city.js";
 import { harperSkateLevel } from "./harper-skate-grade.js";
 import { harperLot } from "./harper-site.js";
@@ -23,7 +25,7 @@ export function kingFrontageLevel(x, z, height) {
 }
 
 export function kingFrontageLot(x, z) {
-  if (kciLot(x, z)) return true;
+  if (kciLot(x, z) || wesGrahamLot(x, z) || coraLot(x, z)) return true;
   if (harperLot(x, z) || columbiaHallLot(x, z)) return true;
   if (laurelHeightsLot(x, z) || laurelShoppingLot(x, z)) return true;
   if (midtownHospitalLot(x, z)) return true;

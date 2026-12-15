@@ -1,3 +1,5 @@
+import { cora } from "./cora.js";
+import { wesGraham } from "./wes-graham.js";
 import { barrelYards } from "./barrel-yards.js";
 import { boardwalkCinema } from "./boardwalk-cinema.js";
 import { boardwalkMedical } from "./boardwalk-medical.js";
@@ -36,6 +38,8 @@ const sections = [
   factorySquare,
   evolv1,
   openText,
+  cora,
+  wesGraham,
   kciSchool,
   kingStudent,
   kingSouth,

@@ -1,3 +1,4 @@
+import { coraParking } from "./cora-city.js";
 import { laurelShoppingParking } from "./laurel-shopping-city.js";
 import { harperParking } from "./harper-site.js";
 import data from "./city-population.json" with { type: "json" };
@@ -58,6 +59,7 @@ export function cityParking(colors) {
     ...laurelHeightsParking(colors),
     ...harperParking(colors),
     ...laurelShoppingParking(colors),
+    ...coraParking(colors),
   ];
 }
 
