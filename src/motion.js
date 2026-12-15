@@ -1,4 +1,5 @@
 import { conestogaLevel, nearConestoga } from "./conestoga-floor.js";
+import { northfieldLevel } from "./northfield-bridge.js";
 import { scooterGrid } from "./vehicle-grid.js";
 import { highwayLevel } from "./king-highway.js";
 import { kingFrontageLevel } from "./king-frontage-grade.js";
@@ -821,6 +822,10 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  if (z < -2479) {
+    const northfield = northfieldLevel(x, z, height);
+    if (northfield !== undefined) return northfield;
+  }
   if (x > 2000 && z < -1500) {
     const highway = highwayLevel(x, z, height);
     if (highway !== undefined) return highway;
