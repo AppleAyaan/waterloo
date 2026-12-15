@@ -12,7 +12,7 @@ const searchKey = (s) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f’']/g, "");
 const label = (p) =>
-  p.store ? "Shop" : p.host ? p.host.id : p.parkStop ? "Park" : p.streetStop ? "King" : p.id;
+  p.store ? "Shop" : p.host ? p.host.id : p.parkStop ? "Park" : p.streetStop ? "City" : p.id;
 const zoomStep = 1.65;
 
 export function openAtlas(
