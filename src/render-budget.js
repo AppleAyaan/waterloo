@@ -14,11 +14,16 @@ export function updateVisibleBranches(force) {
 // A nearby group may sit behind a whole concrete floor. Use the player's
 // focus (feet + 1.36 m), so an orbit cannot pull in a storey of desks.
 // Leave atria and other spaces with long vertical views unrestricted.
-export function inDetailRange({ eyeMin, eyeMax, views, center, range }, focus) {
+export function inDetailRange(
+  { eyeMin, eyeMax, views, center, range, rangeDistance },
+  focus,
+) {
   if (
     (eyeMin !== undefined && focus.y < eyeMin) ||
     (eyeMax !== undefined && focus.y > eyeMax) ||
-    center.distanceToSquared(focus) >= range * range
+    (rangeDistance
+      ? rangeDistance(focus) >= range
+      : center.distanceToSquared(focus) >= range * range)
   )
     return false;
   // Only for rooms with known lines of sight. Include the entire approach

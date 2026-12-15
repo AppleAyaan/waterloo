@@ -1,6 +1,6 @@
 dialog.map {
   width: min(1152px, 96vw);
-  --map-h: clamp(250px, 100dvh - 230px, 664px);
+  --map-h: clamp(250px, 91dvh - 202px, 664px);
   --map-glass: #0c171aee;
   overflow: hidden;
 }

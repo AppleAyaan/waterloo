@@ -1,7 +1,9 @@
+import { conestogaLevel, nearConestoga } from "./conestoga-floor.js";
 import { scooterGrid } from "./vehicle-grid.js";
 import { highwayLevel } from "./king-highway.js";
 import { kingFrontageLevel } from "./king-frontage-grade.js";
 import { kingUniversityLevel } from "./king-university.js";
+import { conestogaLevel as conestogaStationLevel } from "./conestoga-station.js";
 import { laurierLevel } from "./laurier.js";
 import { columbiaInterior } from "./columbia-rooms.js";
 import { cifLevel } from "./cif-floor.js";
@@ -822,6 +824,14 @@ export function groundY(x, z, height = 0) {
   if (x > 2000 && z < -1500) {
     const highway = highwayLevel(x, z, height);
     if (highway !== undefined) return highway;
+  }
+  if (nearConestoga(x, z)) {
+    const slab = conestogaLevel(x, z);
+    if (slab !== undefined) return slab;
+  }
+  if (x >= 2380 && x <= 2487 && z >= -2290 && z <= -2108) {
+    const station = conestogaStationLevel(x, z);
+    if (station !== undefined) return station;
   }
   if (x <= -1000 && z <= -400) {
     const village = lakeLevel(x, z) ?? lakeGrade(x, z);

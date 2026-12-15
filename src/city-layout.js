@@ -1,4 +1,5 @@
 import { northVillageTile } from "./clvn-city.js";
+import { northfieldTile } from "./northfield-city.js";
 import { kingUniversityTile } from "./king-university.js";
 import { conestogaTile } from "./conestoga-city.js";
 import { trimTile } from "./city-overlap.js";
@@ -78,6 +79,13 @@ export function cityLayout(key, raw) {
   let data = universityTile(key, raw);
   data = westmountTile(key, data);
   data = lakeTile(key, data);
+  if (key === "6_-6")
+    data = trimTile(key, data, {
+      buildings: [
+        [2420.4, -2245.7], [2423.7, -2207.1], [2415.9, -2194.5],
+        [2462.3, -2132.7], [2446.9, -2140.7], [2431.6, -2148.8],
+      ],
+    });
   data = villageTile(key, data);
   // Keep the map outlines, but use the surveyed Laurier buildings in 3D.
   if (key === "2_0")
@@ -131,6 +139,7 @@ export function cityLayout(key, raw) {
   }
   data = conestogaTile(key, data);
   data = kingUniversityTile(key, data);
+  data = northfieldTile(key, data);
   data = kingTile(key, data);
   data = bridgeportTile(key, data);
   data = uptownTile(key, data);

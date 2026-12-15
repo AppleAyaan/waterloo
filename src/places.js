@@ -1,3 +1,4 @@
+import { conestogaDoors, conestogaSlab } from "./conestoga-floor.js";
 import { iconEntries } from "./icon-floor.js";
 import { suites } from "./housing.js";
 import { scooterGrid } from "./vehicle-grid.js";
@@ -32,6 +33,7 @@ import { courtArrivals } from "./uwp-court-floor.js";
 import { towerFrame, towerFloor, towerDoors } from "./uwp-floor.js";
 import { revFrame } from "./village-floor.js";
 import { cigi } from "./cigi-floor.js";
+import { depotPlace } from "./northfield-floor.js";
 import { square, willis } from "./ion-uptown.js";
 import { entrance as cifEntrance } from "./cif-floor.js";
 import { optEntrance } from "./opt-floor.js";
@@ -72,6 +74,9 @@ const eby = towerDoors.find((d) => d.name === "Eby Hall");
 const beck = towerDoors.find((d) => d.name === "Beck Hall");
 const pac = studentDoors.find((door) => door.name === "PAC");
 const bioNorth = biologyDoors.find((door) => door.name === "118");
+const mall = conestogaDoors[0];
+const movies = conestogaDoors[6];
+const cityMuseum = conestogaDoors[7];
 export const places = [
   ["DC", "Davis Centre", 237.4, -108.95, Math.PI / 2, "Davis Centre Library"],
   ["MC", "Mathematics & Computer", 63.45, -58.46, 0, "MC third floor"],
@@ -140,6 +145,7 @@ export const places = [
   ["ION", "University of Waterloo Station", 312.94, -137.96, -2.994],
   ["BWP", "Barrel Warehouse Park", 1031.444, 1544, 1.691],
   ["WWS", "Willis Way Station", ...willis.point(11.48, -0.968), Math.atan2(-willis.dx, -willis.dz)],
+  ["ION-CON", "Conestoga Station", 2409.688, -2197.453, -0.53],
   ["ION-WPS", "Waterloo Public Square Station", ...square.point(65.75, 0.968), Math.atan2(square.dx, square.dz)],
   ["WP", "Waterloo Park West", 263.71, 696.66, -3.016],
   ["SL", "Waterloo Park · Silver Lake", 890.81, 970.43, -3.014],
@@ -175,6 +181,7 @@ export const places = [
   ["CIGI", "CIGI Campus", ...cigi.point(24.65, -26.57), cigi.angle + Math.PI, "67 Erb Street West"],
   ["CCGG", "Canadian Clay & Glass Gallery", galleryDoors[0].x, galleryDoors[0].z, gallery.angle, "Canadian Clay & Glass Gallery"],
   ["WPL", "Waterloo Public Library", 1179.31355, 1193.45642, 1.694156, "Main Library · 35 Albert Street"],
+  ["BMO", "BMO Nesbitt Burns", 1169.4841, 1284.95972, 3.212593],
   ["WPS", "Waterloo Public Square", 1211.753, 1485.805, 1.094],
   ["WTS", "Waterloo Town Square", 1186.197, 1483.327, 1.302796, "Waterloo Town Square · 75 King Street South"],
   ["OPT", "School of Optometry & Vision Science", ...optEntrance, "WEI · Reception"],
@@ -240,6 +247,9 @@ export const places = [
   ["DAWB", "Dr. Alvin Woods Building", ...woods.point(2.618, 17.882), 0, "Wilfrid Laurier University · Lot 42"],
   ["K262", "Bhima’s Warung", ...bhimas.point(-11.323, -1.519), bhimas.angle - Math.PI / 2, "262 King Street North · Waterloo"],
   ["K210", "Osmow’s Shawarma", ...osmows.point(-9.34, 0), osmows.angle - Math.PI / 2, "210 King Street North · Waterloo"],
+  ["CM", "Conestoga Mall", mall.x, mall.z, mall.angle, "550 King Street North"],
+  ["CMG", "Galaxy Cinemas", movies.x, movies.z, movies.angle, "Conestoga Mall"],
+  ["CMM", "City of Waterloo Museum", cityMuseum.x, cityMuseum.z, cityMuseum.angle, "Conestoga Mall"],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
@@ -252,6 +262,7 @@ export const places = [
 }));
 places.push(...storefronts);
 places.push(...courtArrivals);
+places.push(depotPlace);
 export const iconTowers = iconEntries.map((door) => ({
   ...door,
   id: door.tower === "north" ? "ICON-N" : "ICON-S",
@@ -269,6 +280,17 @@ for (const tower of iconTowers) {
     byId[tower.id + "-" + key] = tower;
 }
 Object.assign(byId.LZ, lazeez);
+for (const place of [byId.CM, byId.CMG, byId.CMM]) {
+  place.walkIn = [
+    place.x - Math.sin(place.angle) * 4.718,
+    place.z - Math.cos(place.angle) * 4.718,
+  ];
+  place.walkHeight = conestogaSlab;
+}
+byId.CM.aliases = "Conestoga shopping centre food court Indigo UNIQLO Apple Zehrs Winners Old Navy";
+byId.CMM.aliases = "Conestoga Mall history gallery ceramics collection";
+byId.CMG.aliases = "Cineplex Galaxy Waterloo cinema movie theatre";
+byId["ION-CON"].aliases = "ION Grand River Transit GRT Conestoga Mall 550 King Street North";
 byId.LAZ.aliases = "WLU Wilfrid Laurier University LH1001 LH1009 LH1010 LH1011";
 byId.LAZ.walkIn = laz.point(-11.31, 28.6);
 byId.LAZ.walkHeight = 0.08;
@@ -373,6 +395,7 @@ Object.assign(byId.CCGG, {
 });
 byId.WPL.walkIn = [1174.65026, 1194.03462];
 byId.WPL.walkHeight = 4.544;
+byId.BMO.aliases = "Marsland Centre Bank of Montreal 20 Erb Street West";
 byId.WTS.walkIn = [1183.274, 1482.527];
 byId.WTS.walkHeight = 1.456;
 byId.CIF.walkIn = [-89.45, -599.055];
@@ -627,7 +650,7 @@ export function arrival(place, exit = false) {
   }
   if (place.id === "BWP")
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.146 };
-  if (place.id === "WWS" || place.id === "ION-WPS")
+  if (place.id === "WWS" || place.id === "ION-WPS" || place.id === "ION-CON")
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.09 };
   if (place.parkStop)
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.13 };
@@ -648,6 +671,9 @@ export function arrival(place, exit = false) {
       WWB: [3.916, -0.143],
       FAM: [3.376, -0.15],
       OSC: [5.332, -0.155],
+      CM: [11.84, -0.121],
+      CMG: [9.13, -0.114],
+      CMM: [7.91, -0.102],
       LAZ: [10.15, -0.135],
       WAC: [12.46, -0.122],
       SCM: [13.6, -0.106],
@@ -680,6 +706,7 @@ export function arrival(place, exit = false) {
       CIGI: [17.32, -0.137],
       CCGG: [3.74, -0.086],
       WPL: [9.22, -0.095],
+      BMO: [5.83, -0.076],
       WPS: [0, -0.097],
       WTS: [7.7, -0.09],
       SL: [14.3, -0.134],

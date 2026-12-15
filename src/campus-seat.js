@@ -1,5 +1,6 @@
 import { lazSeatNear } from "./lazaridis-seats.js";
 import { cigiSeatNear } from "./cigi-seats.js";
+import { conestogaSeat } from "./conestoga-actions.js";
 import { cifSeatNear } from "./cif-floor.js";
 import { uwpCourtSeat } from "./uwp-court-floor.js";
 import { optSeatNear } from "./opt-floor.js";
@@ -7,6 +8,7 @@ import { brhSeatNear } from "./brh-floor.js";
 import { schoolSeatNear } from "./park-schoolhouse.js";
 import { gallerySeatNear } from "./clay-glass-floor.js";
 import { workshopSeatNear } from "./park-workshop.js";
+import { picnicSeatNear } from "./park-picnic.js";
 import { ec2SeatNear } from "./ec2-floor.js";
 import { ec4SeatNear } from "./ec4-floor.js";
 import { towerSeatNear } from "./uwp-floor.js";
@@ -21,6 +23,7 @@ import { environmentSeatNear } from "./environment-seats.js";
 import { westParkSeat } from "./park-west-seats.js";
 import { perimeterSeatNear } from "./perimeter-floor.js";
 import { gardenSeatNear } from "./rock-seats.js";
+import { marslandSeatNear } from "./marsland.js";
 import { pavilionSeatNear } from "./gathering.js";
 import { couttsSeatNear } from "./coutts-floor.js";
 import { m3SeatNear } from "./math-three-seats.js";
@@ -31,6 +34,7 @@ import { e2SeatNear } from "./e2-floor.js";
 import { quadSeatNear } from "./laurier-quad-seats.js";
 import { e3SeatNear } from "./e3-floor.js";
 import { lakeSeatNear } from "./silver-lake-seats.js";
+import { conestogaSeatNear } from "./conestoga-station.js";
 import { southBench } from "./south-benches.js";
 import { ercSeatNear } from "./erc-floor.js";
 import { nrbSeatNear } from "./nrb-floor.js";
@@ -71,9 +75,11 @@ export function seatNear(p) {
     return;
   return (
     lazSeatNear(p.x, p.z, p.y) ??
+    conestogaSeat(p.x, p.z, p.y) ??
     pavilionSeatNear(p.x, p.z, p.y) ??
     perimeterSeatNear(p.x, p.z, p.y) ??
     gardenSeatNear(p.x, p.z, p.y) ??
+    marslandSeatNear(p.x, p.z, p.y) ??
     westParkSeat(p.x, p.z, p.y) ??
     arenaSeatNear(p.x, p.z, p.y) ??
     cigiSeatNear(p.x, p.z, p.y) ??
@@ -82,6 +88,7 @@ export function seatNear(p) {
     schoolSeatNear(p.x, p.z, p.y) ??
     gallerySeatNear(p.x, p.z, p.y) ??
     workshopSeatNear(p.x, p.z, p.y) ??
+    picnicSeatNear(p.x, p.z, p.y) ??
     optSeatNear(p.x, p.z, p.y) ??
     poolSeatNear(p.x, p.z, p.y) ??
     scienceSeatNear(p.x, p.z, p.y) ??
@@ -120,6 +127,7 @@ export function seatNear(p) {
     tcSeatNear(p.x, p.z, p.y) ??
     schSeatNear(p.x, p.z, p.y) ??
     lakeSeatNear(p.x, p.z, p.y) ??
+    conestogaSeatNear(p.x, p.z, p.y) ??
     southBench(p.x,p.z,p.y) ??
     physicsSeatNear(p.x, p.z, p.y) ??
     e2SeatNear(p.x, p.z, p.y) ??
