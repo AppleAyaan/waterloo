@@ -16,7 +16,7 @@ import {
 
 export const headway = 106,
   northArrival = 64;
-// Both services share the same campus gates and run to the Allen turn.
+// Keep the UW crossing times fixed as the running lines extend beyond Uptown.
 const approach = northArrival / 2 + 3 * headway;
 const mod = (a, n) => a - Math.floor(a / n) * n;
 export const gateTime = (t) => mod(t + headway / 2, headway) - headway / 2;
@@ -116,7 +116,9 @@ function northRun(line, south, start) {
   };
 }
 
-function allenRun(line, street, south, end) {
+const cabHold = 4;
+
+function kingRun(line, street, south, end) {
   const start = street.distance(approach);
   const at = line.allen;
   // Follow the 20 s and 30 s stops on trips 168 and 299. The southbound
@@ -138,17 +140,41 @@ function allenRun(line, street, south, end) {
         ]
       : [[start, 6.2], [start + 14], [at - 24], [at, 0]],
   );
-  const depart = leg(time + half, end, [
+  const visit = south ? 506.5 : 493.5;
+  const platform = line.hospital;
+  const through = leg(time + half, visit - 12.5, [
     [at, 0],
-    [at + 70],
-    [at + 245],
-    [line.fade - 19, 4.5],
-    [line.fade + 4, 4.5],
+    [at + 65],
+    [platform - 65],
+    [platform, 0],
   ]);
+  // Change cabs on the west track. The returning train takes the
+  // crossover slowly before accelerating toward the island.
+  const reverse = leg(
+    visit + 12.5,
+    end - cabHold,
+    south
+      ? [
+          [platform, 0],
+          [platform + 75],
+          [line.turnback - 75],
+          [line.turnback, 0],
+        ]
+      : [
+          [platform, 0],
+          [platform + 58],
+          [platform + 135],
+          [line.hospitalAt(265), 5.2],
+          [line.hospitalAt(320), 5.2],
+          [line.turnback, 0],
+        ],
+  );
   return {
     start,
-    times: { allen: [time, half] },
-    distance: (phase) => (phase < time ? arrive(phase) : depart(phase)),
+    times: { allen: [time, half], hospital: [visit, 12.5] },
+    stop: (t) => (t < (time + visit) / 2 ? "allen" : "hospital"),
+    distance: (t) =>
+      t < time ? arrive(t) : t < visit ? through(t) : reverse(t),
   };
 }
 
@@ -159,7 +185,7 @@ function route(base, south, start, end) {
   const north = city ? northRun(line, south, start) : null;
   const parkTime = parkArrival(line);
   const street = streetRun(uptown, south, parkTime, approach);
-  const king = city ? allenRun(line, street, south, end) : null;
+  const king = city ? kingRun(line, street, south, end) : null;
   const terminal = south ? "willis" : "square";
   const times = {
     ...north?.times,
@@ -180,12 +206,12 @@ function route(base, south, start, end) {
     solve: articulated(line),
     stop(phase) {
       if (north && phase < -campusDwell / 2) return north.stop(phase);
-      if (king && phase >= approach) return "allen";
+      if (king && phase >= approach) return king.stop(phase);
       return phase > street.start ? terminal : phase > middle ? "park" : "uw";
     },
     distance(phase, stop, time, half) {
       if (north && phase < -campusDwell / 2) return north.distance(phase);
-      if (stop === "allen") return king.distance(phase);
+      if (king && phase >= approach) return king.distance(phase);
       if (stop === terminal) return street.distance(phase);
       return (
         (stop === "park" ? line.park : line.station) +
@@ -196,11 +222,7 @@ function route(base, south, start, end) {
 }
 
 function run(routes, direction, index, start, end) {
-  // Each of the ten slots returns to the same Conestoga platform each
-  // cycle. The two directions change cabs together without changing tracks.
-  const west = routes.length > 1 && index % 2 === 1;
-  const active = routes[west ? 1 : 0];
-  const { times, north, terminal, parkTime, uptownTime } = active;
+  const { times, north, terminal, parkTime, uptownTime } = routes[0];
   const order = Object.keys(times).sort(
     (a, b) => direction * (times[a][0] - times[b][0]),
   );
@@ -215,9 +237,9 @@ function run(routes, direction, index, start, end) {
     terminal,
     uptownTime,
     position: new Vector3(),
-    solve: active.solve,
-    line: active.line,
-    platformSide: west ? 1 : -1,
+    solve: routes[0].solve,
+    line: routes[0].line,
+    platformSide: -1,
     sample(clock) {
       const cycle = Math.floor((clock - offset - start) / period);
       const south = clock - offset - cycle * period;
@@ -225,10 +247,20 @@ function run(routes, direction, index, start, end) {
       this.wrapped = Math.abs((cycle - this.cycle) % 2) === 1;
       this.cycle = cycle;
       this.phase = phase;
-      const boundary = north
-        ? end - phase
-        : Math.min(phase - start, end - phase);
-      this.fade = 1 - ease((boundary - 0.23) / 0.89);
+      // Count arrivals across the odd-length cycle so consecutive trains
+      // keep alternating Conestoga platforms, including the last and first.
+      const slot = index + cycle + (direction < 0 ? 1 : 0);
+      const west = routes.length > 1 && (slot & 1);
+      const active = routes[west ? 1 : 0];
+      this.solve = active.solve;
+      this.line = active.line;
+      this.platformSide = west ? 1 : -1;
+      const boundary = Math.min(phase - start, end - phase);
+      this.fade = north ? 0 : 1 - ease((boundary - 0.23) / 0.89);
+      this.cabTurn =
+        north && end - phase < cabHold
+          ? direction * ease((1 - (end - phase) / cabHold) / 2)
+          : 0;
       const stop = active.stop(phase);
       const [time, half] = times[stop];
       this.distance = active.distance(phase, stop, time, half);
@@ -255,6 +287,7 @@ function run(routes, direction, index, start, end) {
       let a, b, section;
       if (distance >= route.king.start) {
         if (distance === line.allen) return times.allen[0];
+        if (distance === line.hospital) return times.hospital[0];
         a = approach;
         b = end;
         section = route.king;
@@ -278,8 +311,11 @@ function run(routes, direction, index, start, end) {
       if (!times[stop]) return Infinity;
       const [time, half] = times[stop];
       const wait = direction * (time - this.phase) - half;
-      if (stop === "conestoga" && side && side !== this.platformSide)
-        return Infinity;
+      if (stop === "conestoga" && side) {
+        const next =
+          wait < 0 && routes.length > 1 ? -this.platformSide : this.platformSide;
+        if (side !== next) return Infinity;
+      }
       return mod(wait, period);
     },
   };
@@ -287,8 +323,8 @@ function run(routes, direction, index, start, end) {
 
 export function timetable(lines) {
   const city = lines[0].conestoga != null;
-  const services = city ? 10 : 4;
-  const end = city ? approach + headway : approach;
+  const services = city ? 11 : 4;
+  const end = city ? approach + 2 * headway : approach;
   const start = end - services * headway;
   const routes = lines.map((line, i) => {
     const pair = [route(line, !i, start, end)];

@@ -7,6 +7,7 @@ import { drawBusRoute } from "./bus-map.js";
 import { openAtlas, atlasLabels } from "./large-map.js";
 import { lotB } from "./lot-b.js";
 import { point, length as islandLength } from "./island.js";
+import { hospital } from "./hospital-platform.js";
 import { allen } from "./ion-allen-route.js";
 import { square, willis } from "./ion-uptown.js";
 import { research, northfield, conestoga } from "./ion-north-route.js";
@@ -80,7 +81,7 @@ export function maps(
     platforms.lineTo(...site.point(site.length));
   }
   if (tracks[0]?.conestoga != null) {
-    for (const site of [research, northfield, allen]) {
+    for (const site of [research, northfield, allen, hospital]) {
       platforms.moveTo(...site.point(0));
       platforms.lineTo(...site.point(site.length));
     }

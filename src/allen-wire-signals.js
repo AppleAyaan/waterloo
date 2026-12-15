@@ -14,7 +14,7 @@ const side = [0, 2, 0, 1],
 function junction(south, north, a, b) {
   function pass(trip, v, offset) {
     const { line } = trip;
-    return trip.phaseAt(Math.min(line.allenAt(v) + offset, line.fade + 4));
+    return trip.phaseAt(line.allenAt(v) + offset);
   }
   const first = pass(south, a, -halfLength);
   const last = pass(south, b, halfLength);
