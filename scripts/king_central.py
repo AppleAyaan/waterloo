@@ -6,7 +6,7 @@ from math import dist
 
 import shapely as geo
 from king_hickory import columbia
-from king_street import Encoder, Survey, pair_of_walks, swath
+from king_street import Encoder, Survey, decode, pair_of_walks, swath
 from king_uptown import laurier
 from street_rails import rail_layers
 from university_avenue import strip
@@ -209,6 +209,21 @@ def allen_joint(survey: Survey, tile: dict) -> None:
         pavement.append(patch)
 
 
+def ezra_drive(scene: dict, tile: dict, encode: Encoder) -> None:
+    # The service drive ends at the centre of Ezra Avenue. Merge the
+    # asphalt at its mouth so both surfaces share the long curb edge.
+    source = scene["tiles"]["3_1"]
+    for way, row in zip(source["ids"], source["r"]):
+        if row != [5, 2315, 1340, 2325, 1926]:
+            continue
+        width = scene["roadWidths"][5]
+        points = [(1200 + x / 10, 400 + z / 10) for x, z in zip(row[1::2], row[2::2])]
+        drive = geo.LineString(points).buffer(width / 2, cap_style="flat")
+        tile["ways"].append([way, round(width * 100)])
+        bed = decode(tile["surfaces"][0], 1200, 400)
+        tile["surfaces"][0] = encode(bed.union(drive), 1200, 400)
+
+
 def apply(scene: dict, district: object, result: dict, encode: Encoder) -> None:
     south = king_south()
     south.apply(scene, district, result, encode)
@@ -216,3 +231,4 @@ def apply(scene: dict, district: object, result: dict, encode: Encoder) -> None:
     result["3_5"]["allen"] = True
     columbia().apply(scene, district, result, encode)
     laurier().apply(scene, district, result, encode)
+    ezra_drive(scene, result["3_1"], encode)
