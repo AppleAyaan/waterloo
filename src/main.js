@@ -6,6 +6,7 @@ import { uwpCourtRoom } from "./uwp-court-floor.js";
 import { optLocation, optCeiling, optCameraFloor } from "./opt-floor.js";
 import { brhLocation, brhCeiling } from "./brh-floor.js";
 import { schoolCeiling } from "./park-schoolhouse.js";
+import { perimeterLocation } from "./perimeter-floor.js";
 import { ec1Location } from "./ec1-floor.js";
 import { ec2Location } from "./ec2-floor.js";
 import { millarLocation } from "./cmh-floor.js";
@@ -274,6 +275,7 @@ function movingLift() {
 // both camera adjustments on the same set of floor plans.
 function planLocation({ x, z, y }) {
   return (
+    perimeterLocation(x, z, y) ||
     ec1Location(x, z, y) ||
     ec2Location(x, z, y) ||
     millarLocation(x, z, y) ||

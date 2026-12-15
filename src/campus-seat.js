@@ -17,6 +17,7 @@ import { ev2SeatNear } from "./ev2-floor.js";
 import { ev3SeatNear } from "./environment-three-floor.js";
 import { environmentSeatNear } from "./environment-seats.js";
 import { westParkSeat } from "./park-west-seats.js";
+import { perimeterSeatNear } from "./perimeter-floor.js";
 import { gardenSeatNear } from "./rock-seats.js";
 import { pavilionSeatNear } from "./gathering.js";
 import { couttsSeatNear } from "./coutts-floor.js";
@@ -69,6 +70,7 @@ export function seatNear(p) {
   return (
     lazSeatNear(p.x, p.z, p.y) ??
     pavilionSeatNear(p.x, p.z, p.y) ??
+    perimeterSeatNear(p.x, p.z, p.y) ??
     gardenSeatNear(p.x, p.z, p.y) ??
     westParkSeat(p.x, p.z, p.y) ??
     arenaSeatNear(p.x, p.z, p.y) ??

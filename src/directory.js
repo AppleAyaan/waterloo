@@ -954,6 +954,15 @@ export const outlets = {
       "Athletics",
     ),
   ],
+  PI: [
+    dine(
+      "Black Hole Bistro",
+      "283a40",
+      "efe6d1",
+      "Chicken and rice",
+      "Soup and bread",
+    ),
+  ],
   ML: [
     tim,
     dine(

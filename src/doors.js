@@ -98,7 +98,7 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: grebelDoors(pivot, d), d, opening: 0 });
       continue;
     }
-    if (d.building === "HS") {
+    if (d.building === "HS" || d.building === "PI") {
       frames.push({ pivot, leaves: clinicSliders(pivot, d), d, opening: 0 });
       continue;
     }
