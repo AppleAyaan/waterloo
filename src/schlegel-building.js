@@ -5,7 +5,7 @@ export const schlegel = axes(1106, 268, 0);
 const main = 0.163, second = 4.624, third = 8.791;
 export const schlegelDoors = [
   schlegel.door("WSB", 12.89349, -12.55239, 3 * Math.PI / 4, 2.233, main),
-  schlegel.door("WSB", 6.44255, -19.00332, -Math.PI / 4, 2.302, main, true),
+  schlegel.door("WSB", 6.44255, -19.00332, -Math.PI / 4, 2.296, main, true),
 ].map((door) => ({ ...door, hardware: 0x393735 }));
 export const schlegelCut = gradeCut.map(([u, v]) => schlegel.point(u, v));
 

@@ -395,7 +395,7 @@ export function installDoors(world) {
         leaves.push([group, side, { bank, width: w, depth: 0 }]);
       }
     }
-    posts.box(0, 2.509, 0, d.width, 0.144, 0.185, hardware);
+    posts.box(0, 2.509, 0, d.width, 0.144, d.headerDepth ?? 0.185, hardware);
     pivot.add(posts.finish());
 
     frames.push({ pivot, leaves, d, opening: 0 });

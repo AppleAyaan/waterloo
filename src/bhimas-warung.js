@@ -6,7 +6,7 @@ const floor = 0.423;
 const gallery = 3.908;
 export const bhimasDoors = [
   { ...bhimas.door("K262", -11.323, -1.519, -Math.PI / 2, 2.089, floor), restaurant: true },
-  bhimas.door("K262", -10.857, 6.518, 0, 2.148, floor),
+  { ...bhimas.door("K262", -10.857, 6.518, 0, 2.148, floor), headerDepth: 0.173 },
   bhimas.door("K262", -10.999, -2.411, -Math.PI / 2, 2.175, gallery),
 ].map((door) => ({ ...door, hardware: 0x514538 }));
 
