@@ -20,7 +20,9 @@ import { lakeLevel } from "../src/clv-centre.js";
 import { Player, Walls, groundY } from "../src/motion.js";
 import { parkLocation, parkLength } from "../src/ion-park.js";
 import { conestogaLot } from "../src/conestoga-city.js";
-import { conestogaLevel as stationLevel } from "../src/conestoga-station.js";
+import { conestogaLevel as terminalLevel } from "../src/conestoga-station.js";
+import { northfieldLevel } from "../src/ion-northfield.js";
+import { researchLevel } from "../src/ion-research.js";
 import { eastGrade } from "../src/east-grade.js";
 const data = JSON.parse(
   fs.readFileSync(new URL("../public/campus.json", import.meta.url)),
@@ -256,6 +258,11 @@ test("hills slow the Lime going up and speed it up going down", () => {
   assert.ok(Math.abs(parked.p.z + 370) < 1e-6);
 });
 test("all doors, spawns and exits are in the walkable region", () => {
+  const stationFloors = {
+    "ION-CON": terminalLevel,
+    "ION-NF": northfieldLevel,
+    "ION-RT": researchLevel,
+  };
   for (const place of places)
     for (const { x, z } of [place, arrival(place), arrival(place, true)]) {
       // The park island extends beyond the original campus square. Check
@@ -264,7 +271,8 @@ test("all doors, spawns and exits are in the walkable region", () => {
       player.place(x, z, 0);
       player.bounds();
       assert.ok(Math.hypot(player.x - x, player.z - z) < 1e-6, place.id);
-      if (place.id === "ION-CON") {
+      const stationLevel = stationFloors[place.id];
+      if (stationLevel) {
         assert.ok(Number.isFinite(stationLevel(x, z)), place.id);
         assert.equal(groundY(x, z), stationLevel(x, z));
         continue;
