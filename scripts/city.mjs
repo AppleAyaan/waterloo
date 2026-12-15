@@ -5,6 +5,7 @@ import { createReadStream, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createInterface } from "node:readline";
 import { tileSize, campusRect, onCampus as inside, wayID } from "../src/city-plan.js";
+import { cityPlans } from "../src/city-buildings.js";
 
 const source = process.argv[2] || ".refs/city.geojsonseq";
 const out = "public/city";
@@ -162,11 +163,11 @@ const outerRings = (g) =>
 
 // Keep the original rings for way IDs, doors and navigation. Independent
 // simplification can pull a shared wall up to 3 decimetres into its neighbour.
-function joinBuildings(tile) {
+function joinBuildings(tile, rows) {
   const corners = new Map();
   const edges = new Map();
   const stacked = new Set();
-  for (const row of tile.b) {
+  for (const row of rows) {
     const id = wayID(row), n = (row.length - 1) / 2;
     const point = (i) => [row[2 * i + 1], row[2 * i + 2]];
     for (let i = 0; i < n; i++) {
@@ -212,6 +213,104 @@ function joinBuildings(tile) {
     const f = a.dir > 0 ? s : 1 - s;
     if (stack) (tile.walls ??= []).push([a.id, b.id, a.edge, ...(a.dir > 0 ? [f, 1] : [0, f])]);
     else (tile.seams ??= []).push([b.id, a.id, b.j, a.edge, f, a.dir]);
+  }
+}
+
+// Look for corners which land just inside an equal-height neighbour, even
+// across tile boundaries. Coordinates in this pass are integer decimetres.
+function joinCorners(tiles) {
+  const list = [];
+  for (const [key, tile] of tiles) {
+    const rows = [];
+    for (const [row, plan] of cityPlans(key, tile, origin(key))) {
+      if (plan.eave !== plan.top) continue;
+      rows.push(row);
+      const p = plan.ring.map(([x, z]) => [Math.round(x * 10), Math.round(z * 10)]);
+      const xs = p.map(([u]) => u), zs = p.map(([, v]) => v);
+      list.push({
+        tile, id: wayID(row), h: plan.top, p,
+        x: Math.min(...xs), z: Math.min(...zs), u: Math.max(...xs), v: Math.max(...zs),
+      });
+    }
+    joinBuildings(tile, rows);
+  }
+  function cuts(a, b, contacts) {
+    for (let i = 0; i < a.p.length; i++) {
+      const [x, z] = a.p[i];
+      if (x <= b.x || z <= b.z || x >= b.u || z >= b.v) continue;
+      let inside = false, best = 3 ** 2, edge = -1;
+      for (let j = 0; j < b.p.length; j++) {
+        const [u, v] = b.p[j], [r, s] = b.p[(j + 1) % b.p.length];
+        const dx = r - u, dz = s - v;
+        if ((v > z) !== (s > z) && x < u + ((z - v) * dx) / dz) inside = !inside;
+        const t = ((x - u) * dx + (z - v) * dz) / (dx * dx + dz * dz);
+        if (!(t >= 0 && t <= 1)) continue;
+        const px = u + dx * t, pz = v + dz * t;
+        const d = (px - x) ** 2 + (pz - z) ** 2;
+        if (d >= best) continue;
+        best = d;
+        edge = t > 0 && t < 1 ? j : -1;
+      }
+      if (inside && edge >= 0 && best > 1e-12) contacts.push({ a, i, b, j: edge });
+    }
+  }
+  function farEnd(p, j, i) {
+    const next = (j + 1) % p.length;
+    return i === j ? p[next] : i === next ? p[j] : null;
+  }
+  function snap(contacts) {
+    for (const c of contacts) {
+      const { a, i, b, j } = c;
+      // Staggered ends sometimes poke into each other. Anchor their common
+      // line at the two outer corners so both walls stay straight.
+      const pair = contacts.find((other) =>
+        other.a === b && farEnd(b.p, j, other.i) && farEnd(a.p, other.j, i),
+      );
+      const [u, v] = pair ? farEnd(b.p, j, pair.i) : b.p[j];
+      const [r, s] = pair ? farEnd(a.p, pair.j, i) : b.p[(j + 1) % b.p.length];
+      const [x, z] = a.p[i], dx = r - u, dz = s - v;
+      const t = ((x - u) * dx + (z - v) * dz) / (dx * dx + dz * dz);
+      if (!(t > 0 && t < 1) || Math.hypot(u + t * dx - x, v + t * dz - z) > 3) return;
+      c.t = t;
+      c.pair = pair;
+      c.x = (u + t * dx) / 10;
+      c.z = (v + t * dz) / 10;
+    }
+    if (contacts.some(({ pair, t }) => pair && t + pair.t >= 1)) return;
+    for (const { a, i, b, j, pair, t, x, z } of contacts) {
+      let along = t;
+      if (pair) {
+        const ratio = t / (1 - pair.t);
+        along = j === pair.i ? 1 - ratio : ratio;
+        if (a.tile === b.tile)
+          (b.tile.walls ??= []).push([b.id, a.id, j, ...(j === pair.i ? [along, 1] : [0, along])]);
+      }
+      (a.tile.joints ??= []).push([a.id, i, 0, x, z]);
+      (b.tile.joints ??= []).push([b.id, j, along, x, z]);
+    }
+    // A short wall can meet the middle of a longer one at both ends.
+    // Keep the two exposed spans and omit both interior faces.
+    for (const { a, i, b, j, t } of contacts) {
+      if (a.tile !== b.tile) continue;
+      const end = contacts.find((c) => c.a === a && c.j === j && c.i === (i + 1) % a.p.length);
+      if (!end || end.t >= t) continue;
+      (a.tile.walls ??= []).push([a.id, b.id, i, 0, 0], [b.id, a.id, j, 0, end.t, t, 1]);
+    }
+  }
+  list.sort((a, b) => a.x - b.x || a.id - b.id);
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i];
+    for (let j = i + 1; j < list.length && list[j].x < a.u; j++) {
+      const b = list[j];
+      if (a.h !== b.h || a.v <= b.z || b.v <= a.z) continue;
+      if (a.tile === b.tile && a.tile.seams?.some(([c, d]) =>
+        (c === a.id && d === b.id) || (c === b.id && d === a.id),
+      )) continue;
+      const contacts = [];
+      cuts(a, b, contacts);
+      cuts(b, a, contacts);
+      if (contacts.length) snap(contacts);
+    }
   }
 }
 
@@ -289,15 +388,15 @@ for await (const line of lines) {
   }
 }
 
+for (const t of tiles.values()) t.b = [...new Map(t.b.map((row) => [row.join(), row])).values()];
+joinCorners(tiles);
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out + "/t", { recursive: true });
 const index = [],
   digest = createHash("sha256");
 for (const [k, t] of [...tiles].sort(([a], [b]) => (a < b ? -1 : 1))) {
   if (!t.b.length && !t.r.length && !t.a.length) continue;
-  t.b = [...new Map(t.b.map((row) => [row.join(), row])).values()];
   counts.buildings += t.b.length;
-  joinBuildings(t);
   t.a.sort((a, b) => a[0] - b[0]);
   const text = JSON.stringify(t);
   writeFileSync(`${out}/t/${k}.json`, text);
