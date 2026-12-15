@@ -8,6 +8,7 @@ import { layers as pizzaWalls } from "./king-pizza-walls.js";
 import { layers as bankWalls } from "./king-bank-walls.js";
 import { layers as erbWalls } from "./king-erb-walls.js";
 import { layers as seedWalls } from "./king-seed-walls.js";
+import { hallWalls } from "./city-hall-walls.js";
 import { planWalls } from "./plan-walk.js";
 import { layers as squareWalls } from "./king-square-walls.js";
 import { king, kingDecks } from "./king-floor.js";
@@ -24,6 +25,7 @@ export function kingStreet(walls, data) {
   planWalls(walls, booksWalls);
   planWalls(walls, pizzaWalls);
   planWalls(walls, seedWalls);
+  planWalls(walls, hallWalls);
   // Street maples, the Regina exit and the mature trees on the church lawn.
   for (const [u, v, species, scale, base = 0.16] of [
     [-6.847, -130.416, 0, 0.271, 2.211],
