@@ -1,7 +1,11 @@
 import { validLook } from "./appearance.js";
 import {
+  breadIn,
   cents,
+  coffeeCounter,
+  coffees,
   firstCarry,
+  freeItems,
   maxMoney,
   priceOf,
   startingMoney,
@@ -47,15 +51,51 @@ function order(profile, { store, item }) {
   if (cost === undefined) return { error: "That item is not for sale" };
   const left = cents(profile.money) - cents(cost);
   if (left < 0) return { error: tooPoor };
+  const bread = breadIn(store, item);
   return {
-    profile: { ...profile, money: left / 100 },
+    profile: {
+      ...profile,
+      money: left / 100,
+      ...(bread && { bread: (profile.bread ?? 0) + bread }),
+    },
     item: store + "/" + item,
   };
+}
+
+function coffee(profile, { item }) {
+  if (!coffees.has(item)) return { error: "That item is not for sale" };
+  if (coffees.has(profile.coffee))
+    return { error: "Pick up your last order first" };
+  const paid = order(profile, { store: coffeeCounter.name, item });
+  if (paid.error) return paid;
+  return { ...paid, profile: { ...paid.profile, coffee: item } };
+}
+
+function collect(profile) {
+  const { coffee: item, ...rest } = profile;
+  if (!item) return { error: "You already picked up that order" };
+  return { profile: rest, item };
+}
+
+function feed(profile) {
+  if (!profile.bread) return { error: "You have no bread left" };
+  return { profile: { ...profile, bread: profile.bread - 1 } };
+}
+
+function take(profile, { item }) {
+  if (!freeItems.has(item)) return { error: "You cannot take that" };
+  const items = profile.items ?? [];
+  if (items.includes(item)) return { profile };
+  return { profile: { ...profile, items: [...items, item] }, item };
 }
 
 const actions = new Map([
   ["study", study],
   ["order", order],
+  ["coffee", coffee],
+  ["collect", collect],
+  ["feed", feed],
+  ["take", take],
 ]);
 
 // The only way money moves. The server runs it for accounts and the browser
@@ -65,7 +105,7 @@ export function updateAccount(saved, input, now) {
   const act = actions.get(input.action);
   if (!act) return { error: "Unknown transaction" };
   const before = saved ?? settle(null, {}, now);
-  const { profile, item, error } = act(before, input, now);
+  const { profile, item = null, error } = act(before, input, now);
   if (error) return { error };
   if (profile === before) return { profile };
   return {
@@ -138,9 +178,16 @@ export function wallet(display, expired, notify) {
     profile = null,
     opening = false,
     stuck = false,
+    feeding = 0,
+    collecting = false,
     queue = Promise.resolve();
   const orders = new Set();
-  const show = () => display({ money: profile?.money ?? null });
+  const show = () =>
+    display({
+      money: profile?.money ?? null,
+      bread: Math.max(0, (profile?.bread ?? 0) - feeding),
+      items: profile?.items ?? [],
+    });
   function connect(answer) {
     account = answer;
     opening = account.signedIn && !account.profile;
@@ -166,7 +213,7 @@ export function wallet(display, expired, notify) {
       () => {
         stuck = true;
         notify(
-          input.action === "order"
+          input.action === "order" || input.action === "coffee"
             ? "Your account is not answering. Your order will arrive when it does."
             : "Your account is not answering. The game keeps trying.",
         );
@@ -216,12 +263,26 @@ export function wallet(display, expired, notify) {
     queue = queue.then(refresh);
     return (await queue) || (profile.money < cost ? tooPoor : undefined);
   }
-  async function order(store, item) {
-    const key = store + "/" + item;
+  async function purchase(input) {
+    const key = JSON.stringify(input);
     if (orders.has(key)) return "That order is still on its way";
     orders.add(key);
-    const error = await send({ action: "order", store, item });
+    const error = await send(input);
     orders.delete(key);
+    return error;
+  }
+  async function feed() {
+    feeding++;
+    show();
+    const error = await send({ action: "feed" });
+    feeding--;
+    show();
+    return error;
+  }
+  async function collect() {
+    collecting = true;
+    const error = await send({ action: "collect" });
+    collecting = false;
     return error;
   }
   show();
@@ -235,7 +296,14 @@ export function wallet(display, expired, notify) {
     },
     save: (name, look) => send({ name, look, money: profile?.money }),
     study: (site) => send({ action: "study", site }),
-    order,
+    order: (store, item) => purchase({ action: "order", store, item }),
+    buyCoffee: (item) => purchase({ action: "coffee", item }),
+    get coffee() {
+      return (!collecting && profile?.coffee) || null;
+    },
+    collect,
+    feed,
+    take: (item) => send({ action: "take", item }),
     lacks,
   };
 }

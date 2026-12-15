@@ -232,11 +232,12 @@ async function remember() {
   const error = await funds.save(myName, p.appearance);
   if (error) notify(error);
 }
-async function pay(store, item) {
-  const error = await funds.order(store, item);
+async function accepted(request) {
+  const error = await request;
   if (error) notify(error);
   return !error;
 }
+const pay = (store, item) => accepted(funds.order(store, item));
 function signInLink() {
   if (funds.money !== null)
     sessionStorage.setItem("guestMoney", String(funds.money));
@@ -259,6 +260,7 @@ function meetAccount(saved, profile) {
     }
     p.appearance = profile.look;
   }
+  claimItems();
   if (myName) remember();
 }
 function saveProgress() {
@@ -586,7 +588,6 @@ function order(store) {
       close();
       if (!(await pay(store.name, title))) return;
       if (store.kind !== "retail") p.boost = 60;
-      if (bread) p.bread = (p.bread || 0) + bread;
       notify(
         bread
           ? "Bought bread for the geese"
@@ -645,6 +646,12 @@ function takeSaw() {
   owned.add("chainsaw");
   localStorage.setItem("items", JSON.stringify([...owned]));
   equip("chainsaw");
+  claimItems();
+}
+// The browser holds an item only until the account has it.
+async function claimItems() {
+  if (!signedIn || !localStorage.getItem("items")) return;
+  if (!(await funds.take("chainsaw"))) localStorage.removeItem("items");
 }
 // The bay's normal, the player's side of it and the middle of the bay.
 function across(bay) {
@@ -1153,8 +1160,10 @@ function health() {
   $("health").classList.toggle("low", value < 30);
 }
 function feed() {
-  if (p.action || p.air || !p.bread || !startGesture(p, "toss", 1)) return;
-  p.bread--;
+  if (p.action || p.air || !p.bread) return;
+  if (funds.trouble) return notify(funds.trouble);
+  if (!startGesture(p, "toss", 1)) return;
+  accepted(funds.feed());
   flock.toss(p);
   network?.gesture(3);
 }
@@ -2254,8 +2263,10 @@ async function init() {
   const profile = savedProfile();
   const saved = await accountLoad;
   funds = wallet(
-    ({ money }) => {
+    ({ money, bread, items }) => {
       $("cash").textContent = money === null ? "$--" : "$" + money.toFixed(2);
+      p.bread = bread;
+      for (const item of items) owned.add(item);
     },
     () => ($("save").hidden = false),
     notify,
@@ -2415,7 +2426,9 @@ async function init() {
     balance: () => funds.money,
     trouble: () => funds.trouble,
     lacks: funds.lacks,
-    pay,
+    pay: (item) => accepted(funds.buyCoffee(item)),
+    waiting: () => funds.coffee,
+    collect: () => accepted(funds.collect()),
     light: wash.register,
   });
   cast.preload();

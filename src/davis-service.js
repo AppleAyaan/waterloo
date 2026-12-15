@@ -1,6 +1,6 @@
 import * as T from "three";
 import { canvas } from "./build";
-import { outlets } from "./directory.js";
+import { coffeeCounter } from "./economy.js";
 import { appearance } from "./appearance.js";
 import { Player, delta } from "./motion.js";
 import { lerp, smoothstep } from "./ease.js";
@@ -176,9 +176,11 @@ export function counterService({
   trouble,
   lacks,
   pay,
+  waiting,
+  collect,
   light,
 }) {
-  const store = outlets.DC[0],
+  const store = coffeeCounter,
     till = coffeeTill(store);
   const orders = new Map();
   const wardrobe = {};
@@ -232,17 +234,21 @@ export function counterService({
       const order = till.order;
       const delay = order.left;
       order.left = Infinity;
-      if (!(await pay(store.name, pad.item.title))) return till.cancel(order);
+      if (!(await pay(pad.item.title))) return till.cancel(order);
       order.left = delay;
       tone(846, 0.17);
       notify("Paid for order #" + till.order.number);
     }
     if (result === "picked") {
+      if (!(await collect())) return;
+      p.boost = Math.max(p.boost, 60);
       tone(613, 0.156);
       notify(pad.item.title + ". You run faster for 60 seconds.");
     }
   }
   function update(dt) {
+    const owed = !till.order && waiting();
+    if (owed) till.restore(owed);
     const ready = till.step(dt);
     const range =
       p.indoor || p.y < -1.36
