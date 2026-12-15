@@ -76,6 +76,13 @@ export function cityLayout(key, raw) {
   let data = universityTile(key, raw);
   data = westmountTile(key, data);
   data = lakeTile(key, data);
+  if (key === "6_-6")
+    data = trimTile(key, data, {
+      buildings: [
+        [2420.4, -2245.7], [2423.7, -2207.1], [2415.9, -2194.5],
+        [2462.3, -2132.7], [2446.9, -2140.7], [2431.6, -2148.8],
+      ],
+    });
   data = villageTile(key, data);
   // Keep the map outlines, but use the surveyed Laurier buildings in 3D.
   if (key === "2_0")
