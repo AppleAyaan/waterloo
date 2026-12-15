@@ -1,7 +1,5 @@
 import { Sprite, SpriteMaterial, SRGBColorSpace } from "three";
 import { startGesture, tickGesture, inReach } from "./gestures.js";
-import { homeInvite } from "./housing.js";
-import { homeInvitations, inviteLink, suiteHash } from "./home-invitations.js";
 import { dyes } from "./appearance.js";
 import { canvas } from "./build";
 import { human } from "./people";
@@ -85,7 +83,6 @@ export function multiplayer(
     peers = new Map(),
     far = new Map();
   const badge = document.getElementById("party");
-  let visiting, returnRoom, visitHome, leaveHome, ownedHome;
   let room = "",
     socket,
     slot = -1,
@@ -99,18 +96,6 @@ export function multiplayer(
     self = "",
     status = "";
   const crowd = () => publicKey.test(room);
-  const invitations = homeInvitations({
-    now: () => performance.now() + offset,
-    visit: (home) => visitHome(home),
-    notify,
-    refresh,
-    send(packet) {
-      if (slot < 0 || socket?.readyState !== 1 || socket.bufferedAmount > 8192)
-        return false;
-      socket.send(JSON.stringify(packet));
-      return true;
-    },
-  });
   // Joins are grouped for a moment. A leave waits so a quick reconnect
   // shows nothing at all.
   const arriving = [],
@@ -177,7 +162,7 @@ export function multiplayer(
           ? count + " online"
           : "Private room, " + count + " of " + roomCapacity(room);
     badge.hidden = !room;
-    badge.textContent = invitations.pending ? "Suite invitation" : summary;
+    badge.textContent = summary;
     const menu = document.getElementById("party-status");
     if (menu)
       menu.textContent =
@@ -221,7 +206,6 @@ export function multiplayer(
     slot = -1;
     last = "";
     next = 0;
-    invitations.reset();
   }
   function send(now) {
     if (
@@ -302,9 +286,7 @@ export function multiplayer(
       if (Array.isArray(packet[0])) packet.forEach(receive);
       else receive(packet);
     };
-    function receive([id, data, time, label, roster]) {
-      if (id === "offer" || id === "visit" || id === "invited")
-        return invitations.receive(id, data);
+    function receive([id, data, time, label]) {
       if (id === "gesture") {
         const [who, hand] = data,
           peer = peers.get(who);
@@ -332,7 +314,6 @@ export function multiplayer(
       }
       if (id === "joined" || id === "left") {
         if (!Array.isArray(data)) return;
-        invitations.roster([data], id === "left");
         const [who, name] = data,
           clean = cleanName(name) || playerName(who);
         if (who !== slot && clean !== self)
@@ -400,7 +381,6 @@ export function multiplayer(
         slot = data;
         self = cleanName(label) || self;
         offset = time - performance.now();
-        if (Array.isArray(roster)) invitations.roster(roster);
         retries = 0;
         refresh();
         send(performance.now());
@@ -454,11 +434,6 @@ export function multiplayer(
         connect();
         return;
       }
-      if (e.code === 4001 && visiting) {
-        leaveHome();
-        notify("That suite is full.");
-        return;
-      }
       if (e.code === 4001 || (e.code === 1008 && e.reason === "Kicked")) {
         status = e.code === 4001 ? "Room full" : "Session ended";
         refresh();
@@ -474,36 +449,18 @@ export function multiplayer(
   }
   function select(key) {
     disconnect();
-    room = key || publicRoom(0);
-    shard = crowd() ? Number(room.slice(7)) : 0;
+    shard = 0;
+    room = key || publicRoom(shard);
     retries = 0;
     count = 0;
-    const hash = visiting
-      ? suiteHash(visiting)
-      : crowd()
-        ? ""
-        : "#room=" + room;
-    if (location.hash !== hash || visiting)
+    const hash = key ? "#room=" + key : "";
+    if (location.hash !== hash)
       history.replaceState(
-        visiting ? { returnRoom } : null,
+        null,
         "",
         location.pathname + location.search + hash,
       );
     connect();
-  }
-  function home(destination) {
-    if (destination) {
-      if (!visiting) {
-        const previous = room || history.state?.returnRoom;
-        returnRoom =
-          roomKey.test(previous) || publicKey.test(previous) ? previous : "";
-      }
-      visiting = destination;
-      select(destination.room);
-    } else if (visiting) {
-      visiting = null;
-      select(returnRoom);
-    }
   }
   function tick(dt, now) {
     if (slot < 0) return;
@@ -635,14 +592,34 @@ export function multiplayer(
     summary.id = "party-status";
     section.append(summary);
     panel.append(section);
-    invitations.menu(section, ownedHome?.(), room);
     if (crowd()) {
       button("Create private room", () => {
         select(crypto.randomUUID().replaceAll("-", ""));
         panel.close();
       });
-    } else if (!visiting) {
-      inviteLink(section);
+    } else {
+      const hint = document.createElement("p");
+      hint.textContent =
+        "Anyone with this link can join your room and see your in-game location.";
+      const input = document.createElement("input");
+      input.readOnly = true;
+      input.value = location.href;
+      input.setAttribute("aria-label", "Room invite");
+      input.onclick = () => input.select();
+      section.append(hint, input);
+      button(
+        "Copy invite link",
+        async () => {
+          try {
+            await navigator.clipboard.writeText(location.href);
+            hint.textContent = "Invite link copied.";
+          } catch {
+            input.select();
+            hint.textContent = "Copy the selected invite link.";
+          }
+        },
+        true,
+      );
       button("Leave private room", () => {
         select("");
         panel.close();
@@ -661,29 +638,13 @@ export function multiplayer(
       connect();
     }
   }
-  async function followLink() {
-    const hash = location.hash;
-    const destination = homeInvite(hash);
-    if (destination && visitHome) {
-      if (!(await visitHome(destination)) && location.hash === hash)
-        select(room);
-      return;
-    }
-    const key = invite();
-    if (visiting) {
-      returnRoom = key;
-      leaveHome();
-    } else if (!room || (key !== room && (key || !crowd()))) select(key);
-  }
-  function join(name, visit, leave, owned) {
+  function join(name) {
     self = cleanName(name) || self;
-    visitHome = visit;
-    leaveHome = leave;
-    ownedHome = owned;
-    if (!room) followLink();
+    if (!room) select(invite());
   }
   addEventListener("hashchange", () => {
-    if (self) followLink();
+    const key = invite();
+    if (room && key !== room && (key || !crowd())) select(key);
   });
   addEventListener("pagehide", disconnect);
   addEventListener("pageshow", () => {
@@ -691,7 +652,6 @@ export function multiplayer(
   });
   return {
     join,
-    home,
     rename,
     tick,
     peers,

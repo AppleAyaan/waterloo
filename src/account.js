@@ -10,10 +10,7 @@ import {
   studyRest,
   studySites,
 } from "./economy.js";
-import { buyHome, suiteOf } from "./housing.js";
-import { cleanName, roomKey } from "./session.js";
-
-const validHome = (home) => !!suiteOf(home) && roomKey.test(home.room);
+import { cleanName } from "./session.js";
 
 // A new account keeps what the guest had, up to a limit. After that the
 // browser can only change the name and the look.
@@ -24,12 +21,7 @@ export function settle(saved, input, now) {
   const carried = Number(input?.money ?? startingMoney);
   const money =
     carried >= 0 ? cents(Math.min(carried, firstCarry)) / 100 : startingMoney;
-  const profile = { name, look, money, at: now };
-  if (validHome(input?.home)) {
-    const { tower, suite, room } = input.home;
-    profile.home = { tower, suite, room };
-  }
-  return profile;
+  return { name, look, money, at: now };
 }
 
 function study(profile, { site }, now) {
@@ -59,17 +51,9 @@ function order(profile, { store, item }) {
   };
 }
 
-function moveHome(profile, input) {
-  const result = buyHome(profile, input);
-  if (result.profile?.money > maxMoney)
-    return { error: "Spend some of your balance before moving" };
-  return { ...result, item: input.tower + "/" + input.suite };
-}
-
 const actions = new Map([
   ["study", study],
   ["order", order],
-  ["buyHome", moveHome],
 ]);
 
 // The only way money moves. The server runs it for accounts and the browser
@@ -101,19 +85,6 @@ export async function loadAccount() {
   }
 }
 
-function guestProfile() {
-  try {
-    const guest = JSON.parse(localStorage.getItem("guestHome"));
-    if (
-      validHome(guest?.home) &&
-      Number.isFinite(guest.money) &&
-      guest.money >= 0 &&
-      guest.money <= maxMoney
-    )
-      return guest;
-  } catch {}
-}
-
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // Retries reuse the request id, so a lost reply never pays or charges twice.
@@ -135,35 +106,19 @@ async function post(input) {
 
 export function wallet(account, display, expired) {
   const { signedIn } = account;
-  const guest = guestProfile();
-  let profile = signedIn ? account.profile : guest;
-  const opening = signedIn && !profile;
-  if (!profile)
-    profile = settle(
-      null,
-      {
-        money: signedIn
-          ? (sessionStorage.getItem("guestMoney") ?? guest?.money)
-          : startingMoney,
-        home: guest?.home,
-      },
-      Date.now(),
-    );
+  const opening = signedIn && !account.profile;
+  let profile = account.profile ?? settle(
+    null,
+    { money: opening ? sessionStorage.getItem("guestMoney") : startingMoney },
+    Date.now(),
+  );
   if (signedIn && !opening) sessionStorage.removeItem("guestMoney");
   display(profile.money);
   let queue = Promise.resolve(),
     unanswered;
   function keepOnDevice(input) {
-    const current = guestProfile() ?? profile;
-    const { profile: next, error } = updateAccount(current, input, Date.now());
-    profile = current;
+    const { profile: next, error } = updateAccount(profile, input, Date.now());
     if (error) return error;
-    if (next.home)
-      try {
-        localStorage.setItem("guestHome", JSON.stringify(next));
-      } catch {
-        return "Could not save your home on this device";
-      }
     profile = next;
   }
   async function keepOnAccount(input) {
@@ -183,10 +138,7 @@ export function wallet(account, display, expired) {
       return saved.error || "Could not update your account";
     }
     profile = saved;
-    if (opening) {
-      sessionStorage.removeItem("guestMoney");
-      localStorage.removeItem("guestHome");
-    }
+    if (opening) sessionStorage.removeItem("guestMoney");
   }
   async function submit(input) {
     const error = await (signedIn ? keepOnAccount : keepOnDevice)(input);
@@ -201,15 +153,9 @@ export function wallet(account, display, expired) {
     get money() {
       return profile.money;
     },
-    get home() {
-      return profile.home;
-    },
-    save: (name, look) =>
-      send({ name, look, money: profile.money, home: profile.home }),
+    save: (name, look) => send({ name, look, money: profile.money }),
     study: (site) => send({ action: "study", site }),
     order: (store, item) => send({ action: "order", store, item }),
-    buy: (tower, suite, previous) =>
-      send({ action: "buyHome", tower, suite, previous }),
   };
 }
 
