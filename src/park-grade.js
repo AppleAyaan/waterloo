@@ -2,6 +2,7 @@ import { seagramName, seagramHeight } from "./seagram-east.js";
 import { parkBallast, parkTable } from "./park-rail.js";
 import land from "./park-land.json" with { type: "json" };
 import { southParkStations } from "./south-grade.js";
+import { axes } from "./plan.js";
 
 // X, Z in centimetres and height in millimetres. Vertices run in 24 m
 // squares. Each integer is a difference from the same column on the
@@ -196,6 +197,12 @@ export const boardwalks = [
 ];
 export const boardwalkY = -8.136,
   boardwalkWidth = 2.19;
+export const shoreY = -8.753;
+export const shoreLookouts = [
+  [789.4, 969, -0.138, 2.4, 1.96],
+  [814.39, 976.16, -0.441, 3.35, 1.96],
+  [948.33, 993.36, -0.226, 3.37, 3.26],
+].map(([x, z, a, radius, depth]) => ({ x, radius, depth, ...axes(x, z, a) }));
 function onDeck(x, z, [a, b], [u, v], r) {
   const dx = u - a,
     dz = v - b;
@@ -270,6 +277,14 @@ export function parkLevel(x, z) {
   if (x > 696 && x < 755 && z > 972 && z < 1074) {
     const table = parkTable(x, z);
     if (table !== undefined) return table;
+  }
+  if (x > 786 && x < 953 && z > 965 && z < 998) {
+    for (const deck of shoreLookouts) {
+      if (Math.abs(x - deck.x) > 5) continue;
+      const [u, v] = deck.local(x, z);
+      if (v >= -deck.depth && u * u + Math.max(0, v) ** 2 <= deck.radius ** 2)
+        return shoreY;
+    }
   }
   if (x >= 882 && x <= 900 && z >= 946 && z < 996) {
     // The survey beneath the cascades is cut down for the stair nosings.

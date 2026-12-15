@@ -156,6 +156,7 @@ export function finishPark(o, name, t) {
       "monarch orange",
       "monarch red",
       "soft white",
+      "woven sail",
     ].includes(kind)
   ) {
     o.material.side = T.DoubleSide;
@@ -208,6 +209,10 @@ export function silverFountains(group) {
   for (let i = 0; i < 11; i++) {
     const t = (i * 2 * Math.PI) / 11;
     jet(2.23 * Math.sin(t), -8.43, 36.48 + 2.23 * Math.cos(t), 0.41, 0.145, 15);
+  }
+  for (let i = -3; i <= 3; i++) {
+    const height = 1.43 - Math.abs(i) * 0.18;
+    jet(i * 0.906, -8.742, 31.41, height, 0.117, 25);
   }
   for (const z of [7.04, 12.14, 17.4]) {
     const y = z < 9 ? -7.26 : z < 14 ? -7.88 : -8.49;
