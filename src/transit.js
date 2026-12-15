@@ -1,6 +1,7 @@
 import { stationDatum } from "./east-grade";
 import { station } from "./station";
 import { carolineTrees } from "./caroline-street.js";
+import { allenSignals } from "./allen-wire-signals.js";
 import { streetSignals } from "./ion-uptown-signals.js";
 import { parkTrees } from "./ion-park-station.js";
 import { ionService, gateTime, northArrival } from "./ion.js";
@@ -76,6 +77,7 @@ export function train(b, data, city) {
     );
     service.tick(time, player, sound);
     streetSignals(time, service.trips);
+    if (city) allenSignals(time, service.trips);
     signals?.(time, service.trips, player);
   };
   return Object.assign(update, passengerActions(service.trips), {

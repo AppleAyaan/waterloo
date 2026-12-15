@@ -14,6 +14,8 @@ Bus service uses the December 2026 GRT routes, local roads and the [Waterloo](ht
 
 The northern ION line follows [Waterloo’s 2024 orthophotos](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44) and CanElevation’s Lake Erie 2018 point cloud. The [Research & Technology](https://www.grt.ca/media/fd4i2kdt/rt-station.pdf), [Northfield](https://www.grt.ca/media/dc0ljvae/northfield-station.pdf) and [Conestoga](https://www.grt.ca/media/k1zjxzne/conestoga-station.pdf) station plans, [line photos](https://lrt.daxack.ca/Cities/RegionOfWaterloo/index.html) and [cab video](https://www.youtube.com/watch?v=ydc1gyhKNh8&t=44s) informed the platforms, wire supports and crossing equipment.
 
+Allen Station follows the [GRT connection map](https://www.grt.ca/media/y2nhaoud/allen-station.pdf), [Stella glass fabrication photos](https://www.stellaglasshardware.com/our-projects/waterloo-lrt/) and [platform photographs](https://commons.wikimedia.org/wiki/File:Allen_Station_Oct_2017.jpg). The [King Street cab view](https://www.youtube.com/watch?v=ydc1gyhKNh8&t=125s), Waterloo orthophotos and CanElevation survey informed the overhead wires and lights to Union. Mast arms fit the in-game tracks. The signal phases follow the game clock and the train returns after Union.
+
 ## Buildings
 
 - [University of Waterloo campus map](https://uwaterloo.ca/map/) and [campus landmarks](https://uwaterloo.ca/news/10-waterloo-landmarks-shape-student-experience) for the Davis Centre, SLC, Dana Porter, Ring Road and Pearl Sullivan Engineering.
