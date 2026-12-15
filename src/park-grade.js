@@ -80,16 +80,15 @@ export function parkName(x, z) {
     return "Waterloo Park · Picnic Orchard";
   if (x > 982 && z > 1130 && z < 1192) return "Waterloo Park · Grist Mill";
   if (x > 810 && z > 1091 && z < 1195) return "Perimeter Institute";
-  if (x > 949 && x < 961 && z > 972 && z < 985)
-    return "Waterloo Park · East Gazebo";
+  if (x > 968 && x < 980 && z > 983 && z < 994) return "East gazebo";
   if (x > 870 && x < 901 && z > 827 && z < 854)
     return workshopLevel(x, z) === undefined
       ? "Eby Farmhouse"
       : "Waterloo Potters’ Workshop";
   if (x > 825 && x < 839 && z > 891 && z < 905)
     return "Log schoolhouse";
-  if (x > 834 && x < 874 && z > 742 && z < 805)
-    return "Waterloo Park · Cookhouses";
+  if (x > 834 && x < 867 && z > 750 && z < 812)
+    return z > 775 ? "Cookhouse A" : "Cookhouse B";
   if (x > 237 && x < 318 && z > 775 && z < 861)
     return "Waterloo Park · Hilltop";
   if (x > 600 && z > 945 && z < 1188) return "Waterloo Park · Silver Lake";
