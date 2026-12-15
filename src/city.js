@@ -1,3 +1,4 @@
+import { onPlan } from "./plan.js";
 import { universityHazelPlanting } from "./university-hazel-fronts.js";
 import { brickerPlanting } from "./king-bricker.js";
 import { tibbitsTrees } from "./tibbits-city.js";
@@ -265,6 +266,15 @@ function chart(data, origin, px) {
   return c;
 }
 
+// University Avenue crosses tile boundaries. The neighbouring tile can own
+// the road, so keep the curbs clear even without its detailed street data.
+const universityRoad = [
+  [1022, 163], [1190, 163], [1510, 164], [1690, 164], [1890, 168],
+  [2100, 165], [2345, 169], [2550, 147], [2690, 131], [2800, 117],
+  [2985, 89], [2985, 104], [2860, 131], [2600, 166], [2445, 184],
+  [2360, 190], [2020, 190], [1740, 189], [1490, 188], [1022, 188],
+];
+
 // Street trees along the verges and in woods and parks, kept off roads
 // and out of buildings by a coarse occupancy grid of the tile.
 const cell = 3,
@@ -331,6 +341,10 @@ function trees(data, origin, seed, limit, widths, streets) {
     if (x >= 453 && x < 1024 && z > -559 && z < columbiaEnd) return;
     // The avenue has individual tree pits along the measured curbs.
     if (x > 642 && x < 1022 && z > 147 && z < 212) return;
+    if (x >= 1022 && x < 2985 && z > 88 && z < 191 && onPlan(x, z, universityRoad)) return;
+    // Access lanes east of Marsland and behind the Carter walk-ups.
+    if (x > 2451 && x < 2458 && z > 117 && z < 138) return;
+    if (x > 2708 && x < 2744 && z > 171 && z < 189) return;
     if (x > 675 && x < 785 && z >= 212 && z < 294) return;
     if (x >= 785 && x < 916 && z >= 212 && z < 278) return;
     if (highwayLevel(x, z, 8) !== undefined) return;
