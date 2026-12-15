@@ -3,6 +3,7 @@ import "./atlas.css";
 import { censor } from "./moderation.js";
 import { parkChart } from "./waterloo-park.js";
 import { parkStops, streetStops } from "./map-view.js";
+import { drawBusRoute } from "./bus-map.js";
 import { openAtlas, atlasLabels } from "./large-map.js";
 import { lotB } from "./lot-b.js";
 import { point, length as islandLength } from "./island.js";
@@ -25,6 +26,7 @@ export function maps(
   preview,
   tracks,
   city,
+  busRoutes,
 ) {
   const directory = [
     ...places,
@@ -145,10 +147,11 @@ export function maps(
     g.lineWidth = 4.1;
     g.stroke(platforms);
     if (atlas) {
+      if (atlas.route) drawBusRoute(g, atlas.route, scale / atlas.ratio);
       atlasLabels(
         g,
         atlas,
-        directory,
+        atlas.route?.points ?? directory,
         selected,
         target,
         player,
@@ -281,6 +284,7 @@ export function maps(
       interior,
       target,
       city,
+      routes: busRoutes?.(),
       select(p, request) {
         selected = p;
         if (request) preview?.(p);

@@ -1002,6 +1002,8 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
   update.plan = plan;
   const ride = busActions(plan, nearby);
   Object.assign(update, ride);
+  update.routes = () => service?.routes;
+  update.label = (player) => ride.label(player) ?? service?.label(player);
   update.models = (sedan, suv) => {
     let i = 0;
     for (const car of vehicles) {

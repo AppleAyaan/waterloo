@@ -10,6 +10,8 @@ This is an independent game. Locations, operating details, transit timing, activ
 
 Contains information licensed under the [Region of Waterloo Open Data Licence](https://www.regionofwaterloo.ca/government-and-council/transparency-and-accountability/open-data/). Route alignments, connections and stop locations use the [Grand River Transit open data feeds](https://www.grt.ca/about-grt/open-data/). The game uses its own timetable and turns some services back at the edge of the playable area.
 
+Bus service uses the December 2026 GRT routes, local roads and the [Waterloo](https://www.grt.ca/media/z1vbothz/uw-station.pdf), [Conestoga](https://www.grt.ca/media/k1zjxzne/conestoga-station.pdf), [Boardwalk](https://www.grt.ca/media/x5glnq4a/the-boardwalk-station.pdf) and [Frederick](https://www.grt.ca/media/cjdemfwx/frederick-and-queen-station.pdf) station diagrams. [Regional marker photos](https://www.grt.ca/rider-information/how-to-ride/riding-the-bus/) informed the stop signs. Routes 6, 7, 8, 12, 16, 21 and 201 turn back within the map. Times on the map and at stops refer to in-game vehicles.
+
 The northern ION line follows [Waterloo’s 2024 orthophotos](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44) and CanElevation’s Lake Erie 2018 point cloud. The [Research & Technology](https://www.grt.ca/media/fd4i2kdt/rt-station.pdf), [Northfield](https://www.grt.ca/media/dc0ljvae/northfield-station.pdf) and [Conestoga](https://www.grt.ca/media/k1zjxzne/conestoga-station.pdf) station plans, [line photos](https://lrt.daxack.ca/Cities/RegionOfWaterloo/index.html) and [cab video](https://www.youtube.com/watch?v=ydc1gyhKNh8&t=44s) informed the platforms, wire supports and crossing equipment.
 
 ## Buildings

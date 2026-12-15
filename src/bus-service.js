@@ -1,3 +1,4 @@
+import { busGuide } from "./bus-guide.js";
 import { yieldBuses } from "./bus-yield.js";
 import { busLine } from "./bus-line.js";
 import { lfs } from "./bus-model.js";
@@ -10,6 +11,8 @@ const mod = (x, n) => ((x % n) + n) % n;
 // Each active duty keeps its own identity when the destination changes.
 export function busService(data, active, make, release, signal) {
   const cells = new Map();
+  const guide = busGuide();
+  let now = 0;
   for (const row of data.lines) {
     const line = busLine(row, data.names);
     const cars = Array.from({ length: line.count }, (_, i) => ({
@@ -21,6 +24,7 @@ export function busService(data, active, make, release, signal) {
       v: 0,
       active: false,
     }));
+    guide.add(line, cars);
     let key, span;
     for (let i = 0; i < line.time.length; i++) {
       const next = cell(
@@ -38,6 +42,7 @@ export function busService(data, active, make, release, signal) {
   }
   const available = [];
   function tick(clock, player, objects) {
+    now = clock;
     const rider = player.bus?.car;
     const focus = rider?.line ? rider : player;
     const cx = Math.floor(focus.x / size),
@@ -115,5 +120,7 @@ export function busService(data, active, make, release, signal) {
       }
     }
   }
+  tick.routes = guide.routes;
+  tick.label = (player) => guide.label(player, now);
   return tick;
 }

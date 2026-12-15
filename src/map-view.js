@@ -27,6 +27,7 @@ export const parkStops = [
 
 // prettier-ignore
 export const streetStops = [
+  ["SJM","St. Jacobs Farmers’ Market",1073.39,-4293.24,1070,-4299,"GRT 19A 21 3833 Farmers Market Road Weber Street"],
   ["FRE","Frederick Station",3009.37,4178.68,3029.62,4180.29,"Kitchener King Street East Queen GRT ION 1088 1000"],
   ["WCH","Waterloo City Hall",1362,1603,1351.3,1617.9,"Waterloo City Centre Regina Street South William Street"],
   ["SUN","Sun Life",1392.486,2257.801,1375.294,2272.404,"King Street South Union"],
