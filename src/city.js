@@ -15,6 +15,7 @@ import { texture, kingStreetAtlas, textures } from "./build.js";
 import { tileSize, roadWidths } from "./city-plan.js";
 import { lakeGrade } from "./clv-grade.js";
 import { villagePlanting, villageSheet } from "./clv-city.js";
+import { conestogaLot } from "./conestoga-city.js";
 import { cityExtent } from "./city-extent.js";
 import { inUptown } from "./uptown-floor.js";
 import { eastGrade } from "./east-grade.js";
@@ -279,7 +280,7 @@ function trees(data, origin, seed, limit, widths, verge = []) {
     if (streetHeight(x, z) !== undefined) return;
     if (inUptown(x, z)) return;
     if (underAird(x, z) || laurierLevel(x, z) !== undefined) return;
-    if (parkArea(x, z) || seagramPlanting(x, z) || villagePlanting(x, z)) return;
+    if (conestogaLot(x, z) || parkArea(x, z) || seagramPlanting(x, z) || villagePlanting(x, z)) return;
     if (villageGrade(x, z) !== undefined) return;
     if (kingGrade(x, z) !== undefined || kingUniversityLevel(x, z) !== undefined) return;
     busy[k] = 1;

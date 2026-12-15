@@ -1,5 +1,6 @@
 import { northVillageTile } from "./clvn-city.js";
 import { kingUniversityTile } from "./king-university.js";
+import { conestogaTile } from "./conestoga-city.js";
 import { trimTile } from "./city-overlap.js";
 import { villageTile } from "./village-city.js";
 import { westmountTile } from "./westmount-city.js";
@@ -127,6 +128,7 @@ export function cityLayout(key, raw) {
         : row,
     );
   }
+  data = conestogaTile(key, data);
   data = kingUniversityTile(key, data);
   data = kingTile(key, data);
   data = uptownTile(key, data);
