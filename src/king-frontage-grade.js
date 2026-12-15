@@ -1,3 +1,4 @@
+import { marslandCampusLot } from "./marsland-campus-city.js";
 import { tibbitsLevel } from "./tibbits-campus-grade.js";
 import { tibbitsLot } from "./tibbits-city.js";
 import { rtStationLevel } from "./rt-station-site.js";
@@ -39,7 +40,7 @@ export function kingFrontageLot(x, z) {
   if (rtCommunityLot(x, z) || hagey300Lot(x, z) || tobyJenkinsLot(x, z)) return true;
   if (harperLot(x, z) || columbiaHallLot(x, z)) return true;
   if (laurelHeightsLot(x, z) || laurelShoppingLot(x, z)) return true;
-  if (midtownHospitalLot(x, z) || tibbitsLot(x, z)) return true;
+  if (midtownHospitalLot(x, z) || tibbitsLot(x, z) || marslandCampusLot(x, z)) return true;
   if (z > 4100) return frederickLevel(x, z) !== undefined;
   if (x > -7 && x < 2 && z > 1199 && z < 1205) return true;
   return centralLevel(x, z) !== undefined || weberPavement(x, z) || kingNorthPavement(x, z);

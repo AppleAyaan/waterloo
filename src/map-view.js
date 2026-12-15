@@ -69,6 +69,7 @@ export const streetStops = [
   ["UWEB","University and Weber",2065.12,164.98,2098.87,178.22,"University Avenue East Weber Street North GRT 8 29 202"],
   ["CCW","Conestoga College Waterloo",2271.80664,165.35598,2272.06167,149.41751,"John W Tibbits campus Cowan 108 University Avenue East Marsland Drive GRT 202"],
   ["CCT","Masonry Centre",2388.29,10.72,2387.75,-2.21,"Conestoga College Waterloo trades roofing centre Marsland Drive"],
+  ["CCM","Conestoga College Marsland",2498.59,-219.37,2512.72,-242.15,"330 332 Marsland Drive Waterloo campus test centre"],
   ["KCOL","King and Columbia",1836.264,-486.461,1840.828,-497.605,"King Street North Columbia Street"],
   ["KWEB","King and Weber",1940.29,-817.503,1927.754,-787.921,"King Street North Weber Street Farm Boy Goodwill"],
   ["KDL","King Street dealerships",2044.474,-1150.398,2042.332,-1186.717,"King Street North car lots"],

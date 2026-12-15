@@ -1,3 +1,4 @@
+import { marslandCampusTile } from "./marsland-campus-city.js";
 import { tibbitsTile } from "./tibbits-city.js";
 import { hagey300Tile } from "./hagey-300-city.js";
 import { wesGrahamTile } from "./wes-graham-city.js";
@@ -160,6 +161,7 @@ export function cityLayout(key, raw) {
   data = wesGrahamTile(key, data);
   data = hagey300Tile(key, data);
   data = tibbitsTile(key, data);
+  data = marslandCampusTile(key, data);
   data = kingTile(key, data);
   if (key === "1_-3")
     data = trimTile(key, data, {

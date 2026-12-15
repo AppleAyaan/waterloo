@@ -1,3 +1,4 @@
+import { marslandCampus } from "./marsland-campus.js";
 import { tibbitsCampus } from "./tibbits-campus.js";
 import { rtStationGarden } from "./rt-station-garden.js";
 import { tobyJenkins } from "./toby-jenkins.js";
@@ -67,6 +68,7 @@ const sections = [
   memorialComplex,
   midtownHospital,
   tibbitsCampus,
+  marslandCampus,
   stJacobsMarket,
   farmersMarketGrounds,
   visitorStation,
