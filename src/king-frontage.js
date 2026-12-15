@@ -1,3 +1,4 @@
+import { universityCarterFronts } from "./university-carter-fronts.js";
 import { universityReginaFronts } from "./university-regina-fronts.js";
 import { universityEastFixtures } from "./university-east-fixtures.js";
 import { universitySunviewFronts } from "./university-sunview-fronts.js";
@@ -81,6 +82,7 @@ const sections = [
   kingDupontWest,
   kingSouth,
   universityWeberFronts,
+  universityCarterFronts,
   kingAllenFronts,
   kingWilliamFronts,
   kingWeber,
