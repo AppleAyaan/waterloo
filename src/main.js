@@ -2160,6 +2160,7 @@ async function init() {
       (name, look) => {
         choose(name, look);
         remember(true);
+        warmTurn = 600;
         choosing = () => {};
         Promise.race([
           Promise.resolve(precompile?.(pose.root)).catch(() => {}),
