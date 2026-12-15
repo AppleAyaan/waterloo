@@ -1,3 +1,4 @@
+import { evolv1 } from "./evolv1.js";
 import { factorySquare } from "./factory-square.js";
 import { frederickStation } from "./frederick-station.js";
 import { frederickCorners } from "./frederick-corners.js";
@@ -8,7 +9,7 @@ import { kingUptown } from "./king-uptown.js";
 import { kingSouth } from "./king-south.js";
 import { kingWeber } from "./king-weber.js";
 
-const sections = [factorySquare, kingStudent, kingSouth, kingWeber, kingUptown, kingNorthShops];
+const sections = [factorySquare, kingStudent, kingSouth, kingWeber, kingUptown, kingNorthShops, evolv1];
 
 // A section replaces only the rendered blocks. Keep the original outlines
 // for the chart, street compiler and tree clearance.
