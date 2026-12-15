@@ -5,8 +5,9 @@ hospital frame on the Region's 2024 spring orthophoto and ION cab view.
 from math import hypot
 
 import shapely as geo
+from grt_pads import add_pads
 from king_central import side_street
-from king_street import Survey, swath
+from king_street import Encoder, Survey, decode, empty_tile, swath
 from university_avenue import strip
 
 AXES = [
@@ -93,6 +94,36 @@ def walks():
         strip(((20.49, 846.28), (34.62, 858.51)), 2.18),
         strip(((19.84, 871.32), (23.5, 867.9), (28.19, 869.2), (36, 875.45)), 2.17),
     ]
+
+
+def walk_joins(p: Survey, scene: dict, result: dict, encode: Encoder) -> None:
+    # The King survey ends at 880. The split OSM carriageways
+    # beyond it are wider and would bury both sidewalks up to Breithaupt.
+    west = swath([(880, -2.6, -.81), (883.6, -3.67, -1.59), (889.4, -4.57, -2.36),
+                  (902.56, -4.31, -2.04), (924.76, -3.95, -1.62), (937.74, -4.25, -2.01),
+                  (954.66, -4.17, -1.88), (970.05, -3.98, -1.78)])
+    east = swath([(880, 18.53, 21.16), (882.55, 19.1, 21.96), (889.4, 20.19, 22.51),
+                  (913.36, 19.92, 22.38), (931.62, 19.66, 22.09), (942.5, 19.62, 21.94),
+                  (970, 19.51, 21.90), (998.23, 19.39, 22.18), (1003.7, 19.9, 22.48),
+                  (1008.49, 21.45, 23.65)])
+    # Follow the residential spur into the west walk. Its first point
+    # adjoins the path around the forecourt.
+    spur = geo.Polygon([(-8.71, 901.72), (-3.51, 901.46), (-3.51, 903.66),
+                        (-9.69, 903.97), (-9.74, 902.87), (-8.65, 902.82)])
+    walk = [p.world(west.union(spur)), p.world(east)]
+    tile = result["5_7"]
+    tile["tails"].update({578730239: [], 774101055: [], 2881883559: []})
+    # Only the last nine metres of generated asphalt taper. Leave the
+    # street centre lines and shared OSM ribbon endpoints untouched.
+    bed = decode(tile["surfaces"][0], 2000, 2800)
+    tile["surfaces"][0] = encode(bed.difference(geo.union_all(walk)), 2000, 2800)
+    src = scene["tiles"]["5_8"]
+    tails = result.setdefault("5_8", empty_tile()).setdefault("tails", {})
+    for way, row in zip(src["ids"], src["r"]):
+        if way in (3126603359, 2030167743):
+            tails[way] = [row[1:5]]
+    add_pads(result, encode, [w.exterior.coords for w in walk])
+    tile["surfaces"][1] = encode(decode(tile["surfaces"][1], 2000, 2800), 2000, 2800)
 
 
 def markings(p: Survey) -> None:

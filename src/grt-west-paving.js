@@ -5,6 +5,8 @@ import { offsetLine } from "./ring-paving.js";
 const runs = [
   [2, [2166.703, 3172.13], [2189.7, 3199.1], [2197.6, 3209.4], [2236.3, 3256.1], [2250.1, 3269.3], [2270.8, 3292.8]],
   [2, [2177.273, 3163.507], [2203.6, 3196.6], [2257.2, 3262.8], [2410, 3446.9]],
+  [7, [2213.9, 3237.8], [2234.3, 3263.5], [2250.5, 3281.7]],
+  [7, [2257.9, 3251.5], [2259.2, 3253.1], [2268.3, 3263.8]],
   [4, [600.5, 6945.4], [668, 6947.3], [871.3, 6952.1], [882.1, 6953.3]],
   [4, [897, 6804.3], [886.2, 6680.6], [887.4, 6664.7]],
   [2, [701.9, 6595.3], [724, 6600.7], [892.5, 6643.2]],
@@ -30,7 +32,8 @@ for (const [kind, ...road] of runs) {
 }
 
 export function westRoadOutline(key, kind, line, half) {
-  if (kind < 2 || kind > 4 || !tiles.has(key) || line.length < 2) return;
+  if ((kind < 2 || kind > 4) && !(kind === 7 && key === "5_8")) return;
+  if (!tiles.has(key) || line.length < 2) return;
   const head = joins.get(id(kind, line[0], line[1]));
   const tail = joins.get(id(kind, line.at(-1), line.at(-2)));
   if (!head && !tail) return;
