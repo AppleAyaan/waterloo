@@ -184,7 +184,7 @@ function study(b) {
     }
     b.actions.push({
       kind: "study",
-      name: "Study room",
+      name: "Study in the study room",
       x: 7.631 + s * 2.344,
       z: 6.432,
       reach: 1.378,
@@ -202,7 +202,7 @@ function study(b) {
   for (const u of [-1.501, 0, 1.501]) chair(b, -5.697 + u, 7.914, 0);
   b.actions.push({
     kind: "study",
-    name: "Study lounge",
+    name: "Study in the lounge",
     x: -5.697,
     z: 7.224,
     reach: 1.844,

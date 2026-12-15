@@ -50,7 +50,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 ## UI and copy
 
 - The font is Jost, self-hosted in `public/fonts`. Do not use the system font.
-- No AI tells: no helper tooltips, no pills with action names, no "·" separators, no names on skin tones, no glows, no gradients, no emoji. Use sentence case. The interact chip says only "Press F".
+- No AI tells: no helper tooltips, no "·" separators, no names on skin tones, no glows, no gradients, no emoji. Use sentence case. The interact chip says "Press F to" and the action, such as "Press F to open door". Action names start with a verb.
 - A place name shows for a short time when you enter, then fades.
 - No code comments unless they are necessary.
 
