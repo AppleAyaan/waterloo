@@ -62,31 +62,43 @@ export function marios(ctx, ring) {
 }
 
 export function waterford(ctx, ring) {
-  const sides = shell(ctx, ring, 21.5, (f, i, y, top) => {
-    strip(f, y, 2.66, "concrete");
-    if (i === 0 || i === 11) strip(f, 2.66, top, "clad", 4, 0xe9e4da, 5);
-    else if (f.length < 13 || i === 4) glass(f, 2.66, top, "apartmentGlass", 6.8, 4);
+  const { mesh, trim } = ctx;
+  const sides = ring.map((a, i) => {
+    const b = ring[(i + 1) % ring.length], f = mesh.face(a, b);
+    const height = i >= 2 && i < 8 ? 24.27 : 21.5;
+    const floor = (height - 0.24) / 8;
+    mesh.collision(a, b);
+    strip(f, -0.04, 0.12, "concrete");
+    if (i === 0 || i === 11) strip(f, 0.12, height - 0.12, "clad", 4, 0xe9e4da, 6);
+    else if (f.length < 13 || i === 4) glass(f, 0.12, height - 0.12, "apartmentGlass", 6.8, 4);
     else {
-      strip(f, 2.66, top, "apartments", 7.8, 0xf8ede9, 4);
-      const span = f.length / 4;
+      const w = f.length / 4;
       for (let j = 0; j < 4; j++) {
-        const u = span * (j + 0.5);
-        f.bays(u - 3.45, u + 3.45, 2.66, top, 1, 4, "apartmentGlass", 0.045);
-        for (let k = 1; k <= 6; k++) {
-          const a = 2.67 * k;
-          f.box(u - 2.25, u + 2.25, a - 0.15, a, 0, 1.08, "concrete");
-          f.panel(u - 2.21, u + 2.21, a, a + 1, "rail", 1.04);
-          ctx.trim.wall(f.point(u - 2.21), f.point(u - 2.21, 1.04), a, a + 1, "rail");
-          ctx.trim.wall(f.point(u + 2.21, 1.04), f.point(u + 2.21), a, a + 1, "rail");
+        const u = w * (j + 0.5);
+        f.bays(u - 3.45, u + 3.45, 0.12, height - 0.12, 1, 4, "apartmentGlass");
+        f.bays(u - w / 2, u - 3.45, 0.12, height - 0.12, 1, 4, "apartments");
+        f.bays(u + 3.45, u + w / 2, 0.12, height - 0.12, 1, 4, "apartments");
+        for (let k = 1; k < 8; k++) {
+          const y = 0.12 + floor * k;
+          f.box(u - 2.25, u + 2.25, y - 0.15, y, 0, 1.08, "concrete");
+          f.panel(u - 2.21, u + 2.21, y, y + 1, "rail", 1.04);
+          trim.wall(f.point(u - 2.21), f.point(u - 2.21, 1.04), y, y + 1, "rail");
+          trim.wall(f.point(u + 2.21, 1.04), f.point(u + 2.21), y, y + 1, "rail");
         }
       }
     }
-    if (f.length > 8) f.bays(0, f.length, 0.35, 2.63, Math.ceil(f.length / 5), 1, "mirror", 0.034);
+    f.panel(0, f.length, height - 0.12, height, "metal");
+    if (i === 7 || i === 8 || i === 9)
+      f.bays(0, f.length, 0.12, 2.75, Math.ceil(f.length / 5), 1, "mirror", 0.035);
+    return f;
   });
-  shell(ctx, steps.southWing, 24.27, (f, i, y, top) => {
-    glass(f, y, 23.58, "office", 6);
-    strip(f, 23.58, top, "clad");
-  }, 21.5);
+  mesh.cap([ring[2], ...ring.slice(8), ring[0], ring[1]], 21.5);
+  mesh.cap(steps.southWing, 24.27);
+  mesh.wall(ring[8], ring[2], 21.5, 24.27, "clad");
+  shell(ctx, steps.waterfordCore, 27.06, (f, i, y, top) =>
+    strip(f, y, top, "clad", 5, 0xe2dfd6, 2), 21.46);
+  shell(ctx, steps.waterfordLift, 30, (f, i, y, top) =>
+    strip(f, y, top, i === 4 || i === 0 ? "louvres" : "metal", 4.2), 27.06);
   const door = sides[7];
   entrance(door, 4, 3.5, 2.67);
   porch(door, 4, 7.23, 3.21, 2.89);
