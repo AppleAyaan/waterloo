@@ -798,7 +798,8 @@ export function outdoors(data, { city = false } = {}) {
   rockCourt(b, data);
   for (const p of data.water) {
     b.floor(p, p[0][0] === 324.64 ? pondLevel : 0.002, tx.water);
-    b.walls.poly(p);
+    for (let i = 1; i < p.length; i++)
+      b.walls.add(p[i - 1], p[i]).water = true;
   }
   laurel(b, data, shore);
   northwest(b);

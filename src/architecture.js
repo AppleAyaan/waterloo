@@ -127,6 +127,8 @@ function shell(b, p, levels, code, material, base = 0) {
         code !== "DC" &&
         code !== "LIB" &&
         code !== "PAC");
+  if (code !== "SLC" && code !== "PAC")
+    b.walls.between(-Infinity, base + h + 0.17).poly(p);
   b.floor(p, base + h, tx.stone);
   for (let i = 1; i < p.length; i++) {
     const a = p[i - 1],
@@ -425,11 +427,14 @@ export function architecture(b, data) {
     // The surveyed shop walls and doors are registered by marketCourt.
     // A second perimeter here seals both the arcade and the covered walk.
     if (!code && plazaShell(name, p)) continue;
+    if (name === "Univ of Waterloo Interlocking") {
+      b.walls.poly(p);
+      continue;
+    }
     if (code === "MC") mathPerimeter(b.walls.between(-1.36, 3.927), p);
     else if (code === "SLC") studentPerimeter(b.walls);
     else if (code === "PAC") pacWalls(b.walls);
-    else if (code !== "DC") b.walls.poly(p);
-    if (name === "Univ of Waterloo Interlocking") continue;
+    else if (code !== "DC" && models[code]) b.walls.poly(p);
     if (code === "SLC") slc(b);
     if (code === "MC") math(b);
     else if (code === "DC") {

@@ -125,6 +125,7 @@ export function station(b, world, lines, paths = [], city = false) {
         : "↙ To Fairway     To Conestoga ↘",
     );
   }
+  const platform = b.walls.between(-Infinity, 5.17);
   for (const [from, to, r, low] of [
     [6.196, 6.196, 0.144, true],
     [9.53, 9.53, 0.122],
@@ -148,9 +149,9 @@ export function station(b, world, lines, paths = [], city = false) {
     [64.935, 65.421, 0.312, true],
     [70.871, 70.871, 0.144, true],
   ])
-    b.walls.add(point(from), point(to), r, !low);
+    platform.add(point(from), point(to), r, !low);
   for (const u of [20.117, 24.167])
-    b.walls.add(point(u, -1.036), point(u, 1.036), 0.031);
+    platform.add(point(u, -1.036), point(u, 1.036), 0.031);
   for (const k of [-1, 1]) {
     const [x, z] = point(45.872, k * 0.119);
     b.panel(x, 1.683, z, 1.714, 1.556, angle + (k > 0 ? PI : 0), (g, w, h) => {

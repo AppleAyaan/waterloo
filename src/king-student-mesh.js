@@ -127,7 +127,8 @@ export function frontageMesh(group, edges, { images = studentImages, material } 
     for (const [a, b, c] of triangles) index.push(i + c, i + b, i + a);
   }
 
-  function collision(a, b, r = 0.04, foot = -0.2, ceiling = 300) {
+  const unbounded = 300;
+  function collision(a, b, r = 0.04, foot = -0.2, ceiling = unbounded) {
     edges.push([...a, ...b, r, foot, ceiling]);
   }
 
@@ -168,6 +169,16 @@ export function frontageMesh(group, edges, { images = studentImages, material } 
     return { point, panel, deck, box, bays, stop, length };
   }
 
+  let nextY = 1;
+  function boundLot(firstEdge) {
+    let top = -Infinity;
+    for (; nextY < positions.length; nextY += 3)
+      top = Math.max(top, positions[nextY]);
+    if (top <= 0) return;
+    for (let i = firstEdge; i < edges.length; i++)
+      if (edges[i][6] === unbounded) edges[i][6] = top;
+  }
+
   function finish(name) {
     if (!index.length) return;
     const geometry = new T.BufferGeometry();
@@ -182,5 +193,5 @@ export function frontageMesh(group, edges, { images = studentImages, material } 
     group.add(mesh);
     return mesh;
   }
-  return { wall, cap, face, collision, finish, quad };
+  return { wall, cap, face, collision, boundLot, finish, quad };
 }

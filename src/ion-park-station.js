@@ -129,6 +129,7 @@ function furniture(b, routeDiagram) {
         : "↙ To Fairway     To Conestoga ↘",
     );
   }
+  const platform = b.walls.between(-Infinity, 5.18);
   // prettier-ignore
   for (const [lo,hi,r,low] of [
     [5.41,5.41,0.146,true],
@@ -152,10 +153,10 @@ function furniture(b, routeDiagram) {
     [60.837,60.837,0.069],
     [64.94,65.42,0.312,true],
     [70.81,70.81,0.146,true],
-  ]) b.walls.add(at(lo),at(hi),r,!low);
+  ]) platform.add(at(lo),at(hi),r,!low);
   b.walls.add(at(12.572, -0.564), at(14.67, -0.564), 0.225, false);
   for (const s of [19.597, 23.647])
-    b.walls.add(at(s, -1.036), at(s, 1.036), 0.031);
+    platform.add(at(s, -1.036), at(s, 1.036), 0.031);
 }
 
 function fence(b, mesh, start, end, r) {

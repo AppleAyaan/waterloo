@@ -79,6 +79,7 @@ export function kingSouth(key, data, group, edges, details) {
     return trim.get(id);
   }
   const rest = kingLots(key, data, sites, (id) => {
+    const firstEdge = edges.length;
     if (id === 187 || id === 150) bauerMarket(mesh, detail("Bauer"), id);
     else if (id === 191) bauerLofts(mesh, detail("Bauer"));
     else if (id === 188) redCondo(mesh, detail("RED", foliage()));
@@ -88,6 +89,7 @@ export function kingSouth(key, data, group, edges, details) {
       mutualLife(mesh, detail("Mutual Life"), iron);
       iron.finish("Mutual Life gates");
     } else unionCorner(mesh, detail("Union"), id);
+    mesh.boundLot(firstEdge);
   });
   mesh.finish("King South");
   for (const [name, batch] of trim) {
