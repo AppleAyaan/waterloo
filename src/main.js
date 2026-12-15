@@ -1648,14 +1648,24 @@ function primeShadows() {
     if (farSun) farSun.shadow.needsUpdate = true;
   });
 }
+let ranged = [],
+  rangedAmong = -1,
+  rangedAge = 0;
 function refreshVisibility() {
   focus.set(p.x, p.y + 1.36, p.z);
   world.visibility(focus, mobileGraphics);
   for (const group of world.details) group(focus, mobileGraphics);
-  for (const o of world.group.children)
-    if (o.userData.range && !o.userData.perInstance) {
-      o.visible = inDetailRange(o.userData, focus);
-    }
+  // Most children have no range of their own. Look for new ones when the
+  // group changes, and every two seconds in case one replaced another.
+  const { children } = world.group;
+  if (children.length !== rangedAmong || ++rangedAge > 20) {
+    rangedAmong = children.length;
+    rangedAge = 0;
+    ranged = children.filter(
+      (o) => o.userData.range && !o.userData.perInstance,
+    );
+  }
+  for (const o of ranged) o.visible = inDetailRange(o.userData, focus);
 }
 // While the player picks a name, draw the campus around the spawn point
 // off screen in eight directions. The studio clears the canvas afterwards.
