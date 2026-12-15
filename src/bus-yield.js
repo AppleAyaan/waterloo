@@ -133,15 +133,17 @@ function conflict(a, b) {
   const forward = a.dx * b.dx + a.dz * b.dz;
   const across = Math.abs(a.dx * b.dz - a.dz * b.dx);
   const alignment = Math.max(0, forward - across);
+  // Allow half a 3 m preview interval for a crossing between samples.
+  const margin = 1.5 * across;
   const arrival = (bus, d) =>
     d === 0 ? 0 : bus.cap === 0 ? Infinity : d / Math.max(3, bus.v);
   if (da === 0 && db === 0) {
     if (dx * a.dx + dz * a.dz > 0) brake(b, 0);
     else brake(a, 0);
   } else if (arrival(a, da) <= arrival(b, db)) {
-    brake(b, db, da ? 0 : a.v * alignment);
+    brake(b, db - margin, da ? 0 : a.v * alignment);
   } else {
-    brake(a, da, db ? 0 : b.v * alignment);
+    brake(a, da - margin, db ? 0 : b.v * alignment);
   }
 }
 
