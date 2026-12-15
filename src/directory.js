@@ -1,3 +1,4 @@
+import { conestogaShops } from "./conestoga-shops.js";
 import { shopFront } from "./plaza-floor.js";
 // Placements in metres, measured at the frontage. Angles point out of the
 // doorway. Names follow the plaza survey snapshot. Prices are game values.
@@ -849,11 +850,20 @@ export const outlets = {
   ],
   WMT: [groceries("Walmart Supercentre", "0053a0", "Trail mix", "Apple juice")],
   SBY: [groceries("Sobeys Bridgeport", "006941", "Fresh berries", "Croissant")],
+  ...conestogaShops(retail, dine, cafe, desk, shop),
   DC: [
     davisTim,
     desk("DC Bytes", "263a41", "f0b946", "Closed during construction"),
   ],
   SLC: slc,
+  HDP: [
+    shop("The Home Depot", "retail", "e85914", "ffffff", [
+      ["Moving box", 2],
+      ["Packing tape", 3],
+      ["LED light bulb", 4],
+      ["Tape measure", 8],
+    ], "600 King Street North"),
+  ],
   SLCB: [
     retail(
       "Bike Centre",

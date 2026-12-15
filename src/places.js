@@ -1,3 +1,4 @@
+import { conestogaDoors, conestogaSlab } from "./conestoga-floor.js";
 import { iconEntries } from "./icon-floor.js";
 import { suites } from "./housing.js";
 import { scooterGrid } from "./vehicle-grid.js";
@@ -32,6 +33,7 @@ import { courtArrivals } from "./uwp-court-floor.js";
 import { towerFrame, towerFloor, towerDoors } from "./uwp-floor.js";
 import { revFrame } from "./village-floor.js";
 import { cigi } from "./cigi-floor.js";
+import { depotPlace } from "./northfield-floor.js";
 import { square, willis } from "./ion-uptown.js";
 import { entrance as cifEntrance } from "./cif-floor.js";
 import { optEntrance } from "./opt-floor.js";
@@ -72,6 +74,9 @@ const eby = towerDoors.find((d) => d.name === "Eby Hall");
 const beck = towerDoors.find((d) => d.name === "Beck Hall");
 const pac = studentDoors.find((door) => door.name === "PAC");
 const bioNorth = biologyDoors.find((door) => door.name === "118");
+const mall = conestogaDoors[0];
+const movies = conestogaDoors[6];
+const cityMuseum = conestogaDoors[7];
 export const places = [
   ["DC", "Davis Centre", 237.4, -108.95, Math.PI / 2, "Davis Centre Library"],
   ["MC", "Mathematics & Computer", 63.45, -58.46, 0, "MC third floor"],
@@ -241,6 +246,10 @@ export const places = [
   ["DAWB", "Dr. Alvin Woods Building", ...woods.point(2.618, 17.882), 0, "Wilfrid Laurier University · Lot 42"],
   ["K262", "Bhima’s Warung", ...bhimas.point(-11.323, -1.519), bhimas.angle - Math.PI / 2, "262 King Street North · Waterloo"],
   ["K210", "Osmow’s Shawarma", ...osmows.point(-9.34, 0), osmows.angle - Math.PI / 2, "210 King Street North · Waterloo"],
+  ["CM", "Conestoga Mall", mall.x, mall.z, mall.angle, "550 King Street North"],
+  ["CMG", "Galaxy Cinemas", movies.x, movies.z, movies.angle, "Conestoga Mall"],
+  ["CMM", "City of Waterloo Museum", cityMuseum.x, cityMuseum.z, cityMuseum.angle, "Conestoga Mall"],
+  ["ION-CON", "Conestoga Station", 2409.688, -2197.453, -0.119],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
@@ -253,6 +262,7 @@ export const places = [
 }));
 places.push(...storefronts);
 places.push(...courtArrivals);
+places.push(depotPlace);
 export const iconTowers = iconEntries.map((door) => ({
   ...door,
   name: door.tower === "north" ? "ICON North Tower" : "ICON South Tower",
@@ -269,6 +279,17 @@ for (const tower of iconTowers) {
     byId[tower.id + "-" + key] = tower;
 }
 Object.assign(byId.LZ, lazeez);
+for (const place of [byId.CM, byId.CMG, byId.CMM]) {
+  place.walkIn = [
+    place.x - Math.sin(place.angle) * 4.718,
+    place.z - Math.cos(place.angle) * 4.718,
+  ];
+  place.walkHeight = conestogaSlab;
+}
+byId.CM.aliases = "Conestoga shopping centre food court Indigo UNIQLO Apple Zehrs Winners Old Navy";
+byId.CMM.aliases = "Conestoga Mall history gallery ceramics collection";
+byId.CMG.aliases = "Cineplex Galaxy Waterloo cinema movie theatre";
+byId["ION-CON"].aliases = "ION Grand River Transit GRT Conestoga Mall 550 King Street North";
 byId.LAZ.aliases = "WLU Wilfrid Laurier University LH1001 LH1009 LH1010 LH1011";
 byId.LAZ.walkIn = laz.point(-11.31, 28.6);
 byId.LAZ.walkHeight = 0.08;
@@ -628,9 +649,9 @@ export function arrival(place, exit = false) {
   }
   if (place.id === "BWP")
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.146 };
-  if (place.id === "WWS" || place.id === "ION-WPS")
+  if (place.id === "WWS" || place.id === "ION-WPS" || place.id === "ION-CON")
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.09 };
-  if (place.parkStop)
+  if (place.parkStop || place.streetStop)
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.13 };
   // Approach Biology 1 through the northern cross-hall. Its east
   // vestibule faces the unfinished connection to Earth Sciences.
@@ -649,6 +670,9 @@ export function arrival(place, exit = false) {
       WWB: [3.916, -0.143],
       FAM: [3.376, -0.15],
       OSC: [5.332, -0.155],
+      CM: [7.68, -0.121],
+      CMG: [2.16, -0.149],
+      CMM: [2.09, -0.113],
       LAZ: [10.15, -0.135],
       WAC: [12.46, -0.122],
       SCM: [13.6, -0.106],
@@ -675,8 +699,8 @@ export function arrival(place, exit = false) {
       K232: [10.028, -0.081],
       PHIL: [11.12, -0.065],
       KPK: [5.3, -0.17],
-      WMT: [16.8, -0.11],
-      SBY: [8.7, -0.088],
+      WMT: [11.7, -0.11],
+      SBY: [2.91, -0.108],
       WP: [14.1, -0.088],
       CIGI: [17.32, -0.137],
       CCGG: [3.74, -0.086],

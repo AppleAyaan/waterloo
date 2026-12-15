@@ -5,7 +5,7 @@ const s = 113.4 / length;
 // Station, west edge, east edge and height above the King South slab.
 // Both tactile strips flare with the approach ramps.
 const deck = [
-  [20.7, -1.02, 1.61, 0.16],
+  [20.696497, -1.019622, 1.612035, 0.161112],
   [30, -0.92, 2.02, 0.16],
   [40, -0.74, 1.98, 0.16],
   [46.52, -1.32, 2.44, 0.362],
@@ -66,9 +66,17 @@ export function allenPlatform(sheet, colours) {
   function panel(a, b, warning, join) {
     const from = edge(a),
       to = edge(b);
+    // AllenApproach ends on two slightly skewed concrete panels.
+    if (a === deck[0]) {
+      from[3] = [0.643653, 20.71071, a[3]];
+      from[4][1] = from[5][1] = 20.71136;
+    }
     face(from, to, 0, 1, kerb);
     face(from, to, 4, 5, kerb);
-    if (warning) {
+    if (a === deck[0]) {
+      face(from, to, 1, 3, concrete);
+      face(from, to, 3, 4, concrete);
+    } else if (warning) {
       face(from, to, 1, 2, tactile);
       face(from, to, 2, 3, join ? joint : concrete);
       face(from, to, 3, 4, tactile);

@@ -19,6 +19,8 @@ import { brhLevel } from "../src/brh-floor.js";
 import { lakeLevel } from "../src/clv-centre.js";
 import { Player, Walls, groundY } from "../src/motion.js";
 import { parkLocation, parkLength } from "../src/ion-park.js";
+import { conestogaLot } from "../src/conestoga-city.js";
+import { conestogaLevel as stationLevel } from "../src/conestoga-station.js";
 import { eastGrade } from "../src/east-grade.js";
 const data = JSON.parse(
   fs.readFileSync(new URL("../public/campus.json", import.meta.url)),
@@ -262,6 +264,16 @@ test("all doors, spawns and exits are in the walkable region", () => {
       player.place(x, z, 0);
       player.bounds();
       assert.ok(Math.hypot(player.x - x, player.z - z) < 1e-6, place.id);
+      if (place.id === "ION-CON") {
+        assert.ok(Number.isFinite(stationLevel(x, z)), place.id);
+        assert.equal(groundY(x, z), stationLevel(x, z));
+        continue;
+      }
+      if (["CM", "CMM", "CMG"].includes(place.id)) {
+        assert.ok(conestogaLot(x, z), place.id);
+        assert.equal(groundY(...place.walkIn), place.walkHeight, place.id);
+        continue;
+      }
       if (["WWS", "ION-WPS", "BWP"].includes(place.id)) {
         assert.ok(Number.isFinite(platformHeight(x, z) ?? streetHeight(x, z)), place.id);
         continue;
