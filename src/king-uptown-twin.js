@@ -1,3 +1,5 @@
+import { twin, foyer as lobby } from "./king-uptown-grade.js";
+
 const cornice = 4.19;
 const stone = 0xd7cec0;
 const iron = 0x343338;
@@ -65,7 +67,8 @@ function cafeAwning(g, f) {
 }
 
 function foyer(g, trim, f, t) {
-  const l = 8.32, r = 11.46, depth = 6.08, height = 2.9;
+  const { left: l, right: r, depth, floor } = lobby;
+  const height = 2.9;
   const p = f.point;
   const left = g.face(p(l), p(l, -depth)), right = g.face(p(r, -depth), p(r));
   for (const side of [left, right]) {
@@ -86,7 +89,7 @@ function foyer(g, trim, f, t) {
   f.panel(r, l, 2.36, height, iron, -0.064);
   f.deck(l + 0.57, r - 0.57, 0, -0.064, 2.36, "metal");
   for (let i = 0; i < 6; i++)
-    f.deck(l, r, -depth * (i + 1) / 6, -depth * i / 6, 0.028, "lobbyTile");
+    f.deck(l, r, -depth * (i + 1) / 6, -depth * i / 6, floor, "lobbyTile");
   f.deck(l, r, -0.064, -depth, height, "render", 0xe4dacb);
   f.panel(l, r, -0.06, height, "walnut", -depth);
   f.panel(r - 1.08, r - 0.04, 0.02, 2.27, "exitDoor", 0.04 - depth);
@@ -161,9 +164,8 @@ function shell(g, trim, f, w) {
   detail.box(7.04, 7.94, 4.07, 5.31, -33.1, -29.2, "metal", "metal", true);
 }
 
-export function princessTwin(g, trim, ring) {
-  const survey = g.face(ring[3], ring[2]);
-  const a = survey.point(-0.68, -0.4), b = survey.point(survey.length + 0.01, -0.36);
+export function princessTwin(g, trim) {
+  const a = twin.point(0, 0), b = twin.point(lobby.width, 0);
   const f = g.face(a, b), t = trim.face(a, b);
   const w = f.length;
   shell(g, trim, f, w);
