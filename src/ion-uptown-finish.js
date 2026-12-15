@@ -3,6 +3,16 @@ import { animatedSigns } from "./ion-uptown-signals.js";
 import { canvas, kingStreetAtlas, texture } from "./build.js";
 
 let graphics, frit, terminal, railing, northfield, research;
+
+export function ionWayfinding() {
+  if (!graphics) {
+    graphics = texture("art/ion-wayfinding");
+    // The atlas uses the GLB UV origin at the upper-left corner.
+    graphics.flipY = false;
+  }
+  return graphics;
+}
+
 function canopy() {
   const map = canvas(128, 128, (g) => {
     g.fillStyle = "#777";
@@ -65,9 +75,7 @@ export function finishIon(mesh, name, textures) {
     m.alphaTest = 0.38;
     mesh.castShadow = false;
   } else if (name === "ION • wayfinding") {
-    m.map = graphics ??= texture("art/ion-wayfinding");
-    // The atlas uses the GLB UV origin at the upper-left corner.
-    m.map.flipY = false;
+    m.map = ionWayfinding();
     m.color.set(0xffffff);
     m.roughness = 0.61;
     m.metalness = 0.03;
