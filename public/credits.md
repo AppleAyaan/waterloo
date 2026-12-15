@@ -301,6 +301,8 @@ The [Waterloo Garage photograph](https://www.historicwaterloo.ca/buildings/56kin
 
 ## Waterloo Park
 
+The Barrel Yards skyline follows [Onyx North](https://stoneriseconstruction.com/project/onyx-north/), [Cooperage South](https://stoneriseconstruction.com/project/cooperage-south/), [The Staves](https://stoneriseconstruction.com/project/the-staves/) and [the view across Silver Lake](https://unsplash.com/photos/modern-high-rise-buildings-reflected-in-a-calm-lake-XW5DZBGAXWk). The Staves opened after the 2018 LiDAR survey. Its height is an estimate.
+
 The 1820 log schoolhouse draws on [Historic Waterloo](https://www.historicwaterloo.ca/buildings/waterloopark), [the gable sign](https://waterlooheritage.com/wp-content/uploads/2016/12/building_sign.jpg), a [walk past the building](https://www.youtube.com/watch?v=qXcNIXEloeo&t=224s) and the [schoolhouse interior photographs](https://logschoolhouse.blogspot.com/search/label/school). The benches and teacher’s table are placed by eye. The wood textures incorporate [Rough Wood](https://polyhaven.com/a/rough_wood) and [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks) from Poly Haven under [CC0](https://polyhaven.com/license).
 
 [Historic Waterloo](https://www.historicwaterloo.ca/buildings/waterloopark1) and [Doors Open Ontario](https://www.doorsopenontario.on.ca/waterloo-region/waterloo-potters-workshop) show the Jacob Eby Farmhouse, its east veranda and the public classes run by the [Waterloo Potters’ Workshop](https://www.waterloopotters.ca/). The game uses an approximate teaching layout based on the published photos. [Rock Wall 15](https://polyhaven.com/a/rock_wall_15) from Poly Haven, CC0, supplies the fieldstone on the terrace.
