@@ -1,6 +1,7 @@
 import { barrelYards } from "./barrel-yards.js";
 import { boardwalkCinema } from "./boardwalk-cinema.js";
 import { boardwalkMedical } from "./boardwalk-medical.js";
+import { westsideMarket } from "./westside-market.js";
 import { deltaHotel } from "./delta-hotel.js";
 import { evolv1 } from "./evolv1.js";
 import { factorySquare } from "./factory-square.js";
@@ -24,6 +25,7 @@ const sections = [
   barrelYards,
   boardwalkCinema,
   boardwalkMedical,
+  westsideMarket,
   deltaHotel,
   factorySquare,
   evolv1,
