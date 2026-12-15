@@ -84,7 +84,6 @@ export function programGate(renderer, scene, lights = []) {
     admitted = new WeakSet(),
     pending = new Set(),
     pipelines = new WeakMap(),
-    drawn = new WeakMap(),
     surfaces = new WeakMap(),
     queued = new Map(),
     shadowQueue = new Map(),
@@ -227,20 +226,12 @@ export function programGate(renderer, scene, lights = []) {
     object,
     group,
   ) {
-    if (active && !object.userData.query) {
-      // A background compile can add a variant to a material already on
-      // screen. Its existing draws use a linked program, so never hold them.
-      const surface = renderer.getRenderTarget(),
-        key =
-          shapeOf(object, surface === null, geometry, material) * 4096 +
-          surfaceId(surface);
-      let seen = drawn.get(material);
-      if (!seen?.has(key)) {
-        if (blocked(camera, target, geometry, material, object)) return;
-        if (!seen) drawn.set(material, (seen = new Set()));
-        seen.add(key);
-      }
-    }
+    if (
+      active &&
+      !object.userData.query &&
+      blocked(camera, target, geometry, material, object)
+    )
+      return;
     return draw.call(this, camera, target, geometry, material, object, group);
   };
   const compile = renderer.compile;
