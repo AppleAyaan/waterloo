@@ -22,6 +22,8 @@ The WRHN Midtown exterior follows [main entrance photographs](https://commons.wi
 
 Kitchener-Waterloo Collegiate follows the [school facade](https://schools.wrdsb.ca/kci/files/2018/10/cropped-kci-website.jpg), [Mappedin photographs](https://www.mappedin.com/industries/schools/), [window detail](https://explorewaterloo.ca/2021/06/a-more-inclusive-pride-for-everyone/) and [ION footage at the school](https://www.youtube.com/watch?v=ydc1gyhKNh8&t=141s). The wing windows, south ramp gradients and some roof sections are approximate. The public walk and tracks to Wellington use the same aerial survey, [regional road centre lines](https://services1.arcgis.com/qAo1OsXi67t7XgmS/arcgis/rest/services/Roads/FeatureServer/0) and [CanElevation survey](https://canelevation-lidar-point-clouds.s3.ca-central-1.amazonaws.com/pointclouds_nuagespoints/ON/Lake_Erie_2018/1km175400481102018LLAKEERIE.copc.laz).
 
+King West bus stops use [GRT open data](https://www.grt.ca/about-grt/open-data/), [shelter surveys on OpenStreetMap](https://www.openstreetmap.org/node/1613316367) and the same cab footage and elevation surveys. At Victoria, the [Central Station plan](https://www.grt.ca/media/rcrf11cv/central-station.pdf), [regional aerial imagery](https://gis.regionofwaterloo.ca/waimagery/rest/services/Imagery_2024/ImageServer) and [GRT intersection footage](https://www.youtube.com/watch?v=iffpTTi48rs) informed the boarding islands. The northbound island is narrower to fit the in-game street.
+
 ## Buildings
 
 - [University of Waterloo campus map](https://uwaterloo.ca/map/) and [campus landmarks](https://uwaterloo.ca/news/10-waterloo-landmarks-shape-student-experience) for the Davis Centre, SLC, Dana Porter, Ring Road and Pearl Sullivan Engineering.
