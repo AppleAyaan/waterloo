@@ -1,3 +1,5 @@
+import { approaches } from "./evolv1-walks.js";
+import { carports } from "./evolv1-carports.js";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.js";
 import { wayID } from "./city-plan.js";
@@ -37,7 +39,7 @@ const images = {
 
 // Lake Erie 2018 returns put the parapets at 358.3 and 363.2 m.
 // The local origin is the upper north-west corner on Wes Graham Way.
-const { point: at } = axes(251.3, -1091.42, -0.0075);
+const { point: at, local } = axes(251.3, -1091.42, -0.0075);
 const sill = 3.76;
 const rim = 13.91;
 const silver = 0xc6cdd0;
@@ -46,9 +48,18 @@ const ground = -0.06;
 const shades = [0xe8ecef, 0xd2d8db, 0xffffff, 0xf7efea, 0xdce8ee];
 
 function base(mesh, f) {
-  function step(l, r, d) {
-    f.deck(l, r, 0, d, sill, "soffit");
-    f.stop(l, r, d, 0.04, ground, sill);
+  function step(l, r, d, start = l, end = r) {
+    if (start > l) f.deck(l, start, 0, d, sill, "wood");
+    if (end < r) f.deck(end, r, 0, d, sill, "wood");
+    const n = Math.ceil((end - start) / 4.5);
+    const span = (end - start) / n;
+    const edge = Math.max(-0.36, d);
+    for (let i = 0; i < n; i++) {
+      const x = start + span * i;
+      f.deck(x, x + span, 0, edge, sill, "wood");
+      if (d < edge) f.deck(x, x + span, edge, d, sill, "soffit");
+    }
+    f.stop(start, end, d, 0.04, ground, sill);
   }
   function returnWall(u, front, back) {
     const a = f.point(u, front),
@@ -91,9 +102,9 @@ function longBase(mesh, f, south) {
   const inset = -2.42;
   const start = south ? 0.34 : 2.3;
   const end = 99.66;
-  step(0, l, left);
+  step(0, l, left, start);
   step(l, r, inset);
-  step(r, 100, right);
+  step(r, 100, right, r, end);
   returnWall(l, left, inset);
   returnWall(r, inset, right);
   pier(l, l + 1.44, inset);
@@ -321,6 +332,34 @@ export function evolv1(key, data, group, edges, details, road) {
   fins(mesh, east, true);
   fins(mesh, west, false);
   roof(mesh);
+  carports(mesh, at);
+  approaches(mesh, at, road);
   mesh.finish("evolv1");
   return { ...data, b: data.b.filter((row) => wayID(row) !== 977456623) };
+}
+
+export function evolv1Planting(spots, limit) {
+  for (let i = spots.length - 1; i >= 0; i--) {
+    const [x, z] = local(spots[i][0], spots[i][1]);
+    if (x > -21 && x < 122 && z > 2 && z < 92) spots.splice(i, 1);
+  }
+  for (const [x, z, size] of [
+    [104.1, 6.7, 0.69],
+    [104.6, 15.8, 0.62],
+    [104.1, 24.42, 0.68],
+    [104.2, 31.2, 0.61],
+    [65.28, 52.56, 0.54],
+    [71.33, 52.73, 0.56],
+    [65.28, 59.98, 0.56],
+    [71.33, 60.19, 0.51],
+    [65.12, 69.53, 0.48],
+    [71.55, 69.7, 0.52],
+    [65.19, 76.72, 0.55],
+    [71.41, 77.1, 0.52],
+    [-9.02, 4.5, 0.6],
+    [-8.93, 13.84, 0.58],
+  ]) {
+    if (spots.length >= limit) return;
+    spots.push([...at(x, z), size]);
+  }
 }

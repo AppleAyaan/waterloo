@@ -1,3 +1,4 @@
+import { evolv1Planting } from "./evolv1.js";
 import { factoryPlanting } from "./factory-square.js";
 import { updateVisibleBranches } from "./render-budget.js";
 import { reserveCitySpace } from "./city-population.js";
@@ -360,6 +361,7 @@ function trees(data, origin, seed, limit, widths, streets) {
       if (inside) plant(x, z, 0.9 + random() * 0.6, true);
     }
   }
+  if (limit && origin[0] === 0 && origin[1] === -1200) evolv1Planting(spots, limit);
   if (limit && origin[0] === 400 && origin[1] === -1200) factoryPlanting(spots, limit);
   // Street trees are maples and birches. Woods and parks add spruce.
   const groups = new Map();
