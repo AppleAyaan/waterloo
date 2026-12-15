@@ -28,6 +28,9 @@ export function installEc5Lift(world) {
     call: (p, ...args) => cars.find((car) => car.at(p))?.call(p, ...args),
     advance: (p, dt) => active()?.advance(p, dt),
     cancel: () => active()?.cancel(),
+    watch(peers, dt) {
+      for (const car of cars) car.watch(peers, dt);
+    },
     get moving() {
       return !!active();
     },
