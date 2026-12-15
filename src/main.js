@@ -130,7 +130,15 @@ import { parkedBikes } from "./bike-model.js";
 import { Player, delta, clamp, damp } from "./motion";
 import { itemWheel } from "./item-wheel.js";
 import { restingSaw, sawSound, sawSpot, sawTime } from "./chainsaw.js";
-import { cutFence, fenceBayAt, fenceById, fenceTick } from "./lot-fence.js";
+import {
+  bendDone,
+  bendFence,
+  cutFence,
+  fenceBayAt,
+  fenceById,
+  fenceTick,
+  squeeze,
+} from "./lot-fence.js";
 import { mendTime } from "./fence-lines.js";
 import { holding } from "./session.js";
 import {
@@ -592,19 +600,84 @@ function takeSaw() {
   localStorage.setItem("items", JSON.stringify([...owned]));
   equip("chainsaw");
 }
-function startCut(bay) {
+// The bay's normal, the player's side of it and the middle of the bay.
+function across(bay) {
   const [ax, az] = bay.a,
     dx = bay.c[0] - ax,
     dz = bay.c[1] - az,
     L = Math.hypot(dx, dz);
-  const across = ((p.x - ax) * -dz + (p.z - az) * dx) / L,
-    side = across > 0 ? -1 : 1;
-  p.sawing = {
+  const nx = -dz / L,
+    nz = dx / L,
+    side = (p.x - ax) * nx + (p.z - az) * nz > 0 ? 1 : -1;
+  return { nx, nz, side, mx: ax + dx / 2, mz: az + dz / 2 };
+}
+function startCut(bay) {
+  const { nx, nz, side } = across(bay);
+  p.sawing = { bay, side: -side, time: 0, face: Math.atan2(-nx * side, -nz * side) };
+}
+function startBend(bay) {
+  const { nx, nz, side, mx, mz } = across(bay);
+  p.bending = {
     bay,
-    side,
+    goal: [mx + nx * side * 0.55, mz + nz * side * 0.55],
+    face: Math.atan2(-nx * side, -nz * side),
     time: 0,
-    face: Math.atan2((-dz / L) * side, (dx / L) * side),
+    pull: 0,
   };
+}
+function startSqueeze(bay) {
+  const { nx, nz, side, mx, mz } = across(bay);
+  squeeze(bay, true);
+  p.squeezing = {
+    bay,
+    goals: [
+      [mx + nx * side * 0.45, mz + nz * side * 0.45],
+      [mx - nx * side * 0.8, mz - nz * side * 0.8],
+    ],
+    time: 0,
+  };
+}
+// Where the player is being walked to, if anywhere.
+function guide() {
+  if (p.squeezing) return p.squeezing.goals[0];
+  if (p.bending && !p.bending.pull) return p.bending.goal;
+  return null;
+}
+function pull(dt) {
+  const bend = p.bending;
+  if (bend) {
+    const bay = bend.bay;
+    if (p.down || p.air || interior || bay.cut || bay.bent || bend.time > 6) {
+      if (!bay.bent) bendFence(bay, 0);
+      p.bending = null;
+    } else {
+      bend.time += dt;
+      if (!bend.pull && Math.hypot(p.x - bend.goal[0], p.z - bend.goal[1]) < 0.12)
+        bend.pull = 0.001;
+      if (bend.pull) {
+        p.angle += delta(p.angle, bend.face) * Math.min(1, dt * 10);
+        bend.pull = Math.min(1, bend.pull + dt / 1.6);
+        bay.pull = bend.pull * bend.pull * (3 - 2 * bend.pull);
+        bendFence(bay, Math.max(0.001, bay.pull));
+        if (bend.pull === 1) {
+          p.bending = null;
+          bendDone(bay);
+          network.cut(bay.id, 0);
+          tone(150, 0.3, 0.04, "triangle");
+        }
+      }
+    }
+  }
+  const pass = p.squeezing;
+  if (pass) {
+    pass.time += dt;
+    if (Math.hypot(p.x - pass.goals[0][0], p.z - pass.goals[0][1]) < 0.15)
+      pass.goals.shift();
+    if (!pass.goals.length || pass.time > 5 || p.down || interior) {
+      squeeze(pass.bay, false);
+      p.squeezing = null;
+    }
+  }
 }
 function saw(dt) {
   const cut = p.sawing;
@@ -728,9 +801,9 @@ function proximity() {
   } else if (p.board) {
     if (p.state !== "mount" && p.state !== "dismount")
       offer("Get off", getOffLime);
-  } else if (p.sawing) {
-    // The saw is in the fence.
-  } else if (!interior && holding(p) && (bay = fenceBayAt(p.x, p.z, 0.95, "board"))) {
+  } else if (p.sawing || p.bending || p.squeezing) {
+    // The player is busy at the fence.
+  } else if (!interior && holding(p) && (bay = fenceBayAt(p.x, p.z, 0.95))) {
     offer("Cut fence", () => startCut(bay));
   } else if (
     !interior &&
@@ -738,6 +811,18 @@ function proximity() {
     Math.hypot(p.x - sawSpot.x, p.z - sawSpot.z) < sawSpot.reach
   ) {
     offer("Pick up chainsaw", takeSaw);
+  } else if (
+    !interior &&
+    !holding(p) &&
+    (bay = fenceBayAt(p.x, p.z, 1.1, (b) => b.kind === "steel")) &&
+    (!bay.bent ||
+      Math.hypot(
+        p.x - (bay.a[0] + bay.c[0]) / 2,
+        p.z - (bay.a[1] + bay.c[1]) / 2,
+      ) < 1.3)
+  ) {
+    if (bay.bent) offer("Squeeze through", () => startSqueeze(bay));
+    else offer("Bend bars", () => startBend(bay));
   } else if (interior) {
     if (Math.hypot(p.x - active.entrance[0], p.z - active.entrance[1]) < 2.14)
       offer("Go outside", () => travel(interior, true));
@@ -1074,7 +1159,7 @@ function controls() {
   wheel = itemWheel(
     $("hud"),
     [
-      { id: null, name: "Unarmed", icon: "hands", owned: () => true },
+      { id: null, name: "Hands", icon: "hands", owned: () => true },
       {
         id: "chainsaw",
         name: "Chainsaw",
@@ -1795,12 +1880,17 @@ function frame(now) {
   if (stopping && !p.car && !p.board) stopping = null;
   if (stopping) stopping();
   if (p.speed < 0.1) keys.delete("autoBrake");
-  const still = !!p.sawing;
+  const goal = guide(),
+    still = !!p.sawing || !!p.bending?.pull || !!goal;
   const input = {
     x: still ? 0 : stick.x + down("KeyD", "ArrowRight") - down("KeyA", "ArrowLeft"),
-    y: still ? 0 : stick.y + down("KeyW", "ArrowUp") - down("KeyS", "ArrowDown"),
-    run: touchRun || down("ShiftLeft", "ShiftRight"),
-    crouch: touchCrouch || down("KeyC"),
+    y: goal
+      ? Math.max(0.35, Math.min(1, Math.hypot(goal[0] - p.x, goal[1] - p.z) * 3))
+      : still
+        ? 0
+        : stick.y + down("KeyW", "ArrowUp") - down("KeyS", "ArrowDown"),
+    run: !still && (touchRun || down("ShiftLeft", "ShiftRight")),
+    crouch: !!p.squeezing || (!still && (touchCrouch || down("KeyC"))),
     brake: touchBrake || down("Space", "autoBrake"),
     up: touchLift || down("Space", "Space"),
   };
@@ -1823,7 +1913,14 @@ function frame(now) {
     else if (p.car) world.fleet.step(p, input, fixed);
     else {
       const x = p.x, z = p.z;
-      p.step(fixed, input, yaw, active.walls, !!interior);
+      const to = guide();
+      p.step(
+        fixed,
+        input,
+        to ? Math.atan2(to[0] - p.x, to[1] - p.z) - PI : yaw,
+        active.walls,
+        !!interior,
+      );
       if (!interior) world.track.cross(p, x, z, notify);
     }
     const kind = p.action;
@@ -1863,6 +1960,7 @@ function frame(now) {
     tone(90 + Math.random() * 18, 0.096, 0.052, "triangle");
   }
   saw(dt);
+  pull(dt);
   fenceTick(dt, interior ? null : p);
   proximity();
   wash(p, interior, dt);
@@ -2142,8 +2240,10 @@ async function init() {
       notify(censor(name) + " stole your car");
     },
     (text) => talk.event(text),
-    (id, side, age, late) => {
-      if (age < mendTime) cutFence(fenceById(id), true, side, !late, mendTime - age);
+    (id, side, age, late, mode) => {
+      if (age >= mendTime) return;
+      if (mode === "bend") bendDone(fenceById(id), !late, mendTime - age);
+      else cutFence(fenceById(id), true, side, !late, mendTime - age);
     },
   );
   talk = chatBox({

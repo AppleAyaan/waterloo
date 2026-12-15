@@ -175,6 +175,44 @@ function geometry() {
       index.push(base, base + 1, base + 2, base, base + 2, base + 3);
     }
   };
+  const strip = (centers, r) => {
+    const P = steel.pitch;
+    for (const [sx, sz] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const base = pos.length / 3;
+      centers.forEach(([x, y, z], k) => {
+        const [px, py] = centers[Math.max(0, k - 1)],
+          [nx, ny] = centers[Math.min(centers.length - 1, k + 1)];
+        const tx = nx - px,
+          ty = ny - py,
+          tl = Math.hypot(tx, ty);
+        const dot = (sx * tx) / tl;
+        let mx = sx - (dot * tx) / tl,
+          my = -(dot * ty) / tl,
+          mz = sz;
+        mx *= P;
+        const ml = Math.hypot(mx, my, mz);
+        for (const e of [-1, 1]) {
+          pos.push((x + r * (sx || e * sz)) / P, y, z + r * (sz || -e * sx));
+          nor.push(mx / ml, my / ml, mz / ml);
+          uv.push(0, 0);
+        }
+        if (k)
+          index.push(
+            base + 2 * k - 2,
+            base + 2 * k - 1,
+            base + 2 * k + 1,
+            base + 2 * k - 2,
+            base + 2 * k + 1,
+            base + 2 * k,
+          );
+      });
+    }
+  };
   const group = (material) => {
     const last = groups.at(-1);
     if (last) last.count = index.length - last.start;
@@ -194,7 +232,7 @@ function geometry() {
     g.computeBoundingSphere();
     return g;
   };
-  return { box, group, done };
+  return { box, group, done, strip };
 }
 
 function boardBay(variant, variants) {
@@ -224,6 +262,43 @@ function steelBay() {
     const x = (i + 0.5) / steel.rods,
       w = 0.008 / steel.pitch;
     box(x - w, x + w, 0.05, steel.height, -0.008, 0.008, null, "ny");
+  }
+  return done();
+}
+
+// Six rods either side of the middle can be pulled apart by hand. Each is
+// a strip of short rings so the morph target can bow it between the rails.
+const spread = { 7: -0.05, 8: -0.11, 9: -0.16, 10: 0.16, 11: 0.11, 12: 0.05 };
+function bendableBay(amount) {
+  const { box, done, strip } = geometry();
+  for (const y of [0.12, 1.62])
+    box(0, 1, y, y + 0.04, -0.0125, 0.0125, null, "pxnx");
+  const levels = [0.05, 0.16];
+  for (let k = 1; k < 14; k++) levels.push(0.16 + (1.46 * k) / 14);
+  levels.push(1.62, 1.8);
+  for (let i = 0; i < steel.rods; i++) {
+    const x = ((i + 0.5) / steel.rods) * steel.pitch;
+    if (!(i in spread)) {
+      const w = 0.008 / steel.pitch;
+      box(
+        x / steel.pitch - w,
+        x / steel.pitch + w,
+        0.05,
+        steel.height,
+        -0.008,
+        0.008,
+        null,
+        "ny",
+      );
+      continue;
+    }
+    strip(
+      levels.map((y) => {
+        const u = Math.min(1, Math.max(0, (y - 0.16) / 1.46));
+        return [x + spread[i] * amount * Math.sin(Math.PI * u) ** 1.5, y, 0];
+      }),
+      0.008,
+    );
   }
   return done();
 }
@@ -353,6 +428,16 @@ export function lotFences(b) {
   });
   rods.computeBoundingBox();
   rods.computeBoundingSphere();
+  const straight = bendableBay(0);
+  straight.morphAttributes.position = [bendableBay(1).getAttribute("position")];
+  straight.morphAttributes.normal = [bendableBay(1).getAttribute("normal")];
+  bent = new T.InstancedMesh(straight, metal, steelBays.length);
+  bent.setMorphAt(0, weights);
+  bent.count = 0;
+  bent.castShadow = bent.receiveShadow = true;
+  bent.boundingSphere = rods.boundingSphere.clone();
+  bent.boundingBox = rods.boundingBox.clone();
+  rods.add(bent);
   install(b, rods, steelBays, "steel", {
     r: 0.04,
     high: false,
@@ -392,17 +477,22 @@ export function lotFences(b) {
     }
 }
 
+let bent;
 const falling = new Set(),
-  down = new Set();
+  bending = new Set(),
+  down = new Set(),
+  pulled = [];
 const turn = new T.Matrix4(),
   pivot = new T.Matrix4(),
-  back = new T.Matrix4();
+  back = new T.Matrix4(),
+  hidden = new T.Matrix4().makeScale(0, 0, 0),
+  weights = { morphTargetInfluences: [0] };
 
-export function fenceBayAt(x, z, reach = 1.2, kind) {
+export function fenceBayAt(x, z, reach = 1.2, test = () => true) {
   let best,
     near = reach;
   for (const bay of fenceBays) {
-    if (bay.cut || (kind && bay.kind !== kind)) continue;
+    if (bay.cut || !test(bay)) continue;
     const d = bayDistance([bay.a, bay.c], x, z);
     if (d < near) {
       near = d;
@@ -412,10 +502,75 @@ export function fenceBayAt(x, z, reach = 1.2, kind) {
   return best;
 }
 
+function shut(bay) {
+  if (bay.edge) return;
+  bay.edge = bay.walls.add(bay.a, bay.c, bay.r, bay.high);
+  bay.edge.top = bay.top;
+}
+function open(bay) {
+  if (!bay.edge) return;
+  bay.walls.remove(bay.edge);
+  bay.edge = null;
+}
+function place(bay, matrix) {
+  bay.mesh.setMatrixAt(bay.index, matrix);
+  bay.mesh.instanceMatrix.needsUpdate = true;
+}
+
+// A pulled steel bay moves to the bendable mesh. amount 0 puts it back.
+export function bendFence(bay, amount) {
+  if (amount > 0) {
+    if (bay.slot === undefined) {
+      bay.slot = pulled.push(bay) - 1;
+      bent.count = pulled.length;
+      bent.setMatrixAt(bay.slot, bay.matrix);
+      bent.instanceMatrix.needsUpdate = true;
+      place(bay, hidden);
+    }
+    weights.morphTargetInfluences[0] = amount;
+    bent.setMorphAt(bay.slot, weights);
+    bent.morphTexture.needsUpdate = true;
+    return;
+  }
+  if (bay.slot === undefined) return;
+  const last = pulled.pop();
+  if (last !== bay) {
+    pulled[bay.slot] = last;
+    last.slot = bay.slot;
+    bent.setMatrixAt(last.slot, last.matrix);
+    weights.morphTargetInfluences[0] = last.pull ?? 1;
+    bent.setMorphAt(last.slot, weights);
+    bent.morphTexture.needsUpdate = true;
+  }
+  bent.count = pulled.length;
+  bent.instanceMatrix.needsUpdate = true;
+  bay.slot = undefined;
+  bay.pull = 0;
+  if (!bay.cut) place(bay, bay.matrix);
+}
+
+// A bent bay keeps its wall. Whoever squeezes through opens it for the pass.
+export function squeeze(bay, through) {
+  if (bay.cut) return;
+  if (through) open(bay);
+  else shut(bay);
+}
+
+export function bendDone(bay, fall = true, mendIn = mendTime) {
+  if (!bay || bay.cut || bay.bent) return;
+  bay.bent = true;
+  bay.pull = fall ? (bay.pull ?? 0) : 1;
+  bendFence(bay, Math.max(bay.pull, 0.001));
+  if (fall) bending.add(bay);
+  bay.mendAt = performance.now() / 1000 + mendIn;
+  down.add(bay);
+}
+
 function lay(bay, u) {
   const side = bay.side,
-    z = side > 0 ? 0.008 : -0.05;
-  pivot.makeTranslation(0, -board.clear * u, z);
+    steelBay = bay.kind === "steel",
+    z = steelBay ? side * 0.0125 : side > 0 ? 0.008 : -0.05;
+  pivot.makeTranslation(0, -(steelBay ? 0 : board.clear) * u, z);
   turn.makeRotationX(side * bay.tilt * u * u);
   back.makeTranslation(0, 0, -z);
   bay.mesh.setMatrixAt(
@@ -435,11 +590,12 @@ function settle(bay) {
   const ga = groundY(ax, az, 20),
     gc = groundY(cx, cz, 20);
   let tilt = 2.2;
+  const height = bay.kind === "steel" ? steel.height : board.height;
   for (const f of [0.04, 0.5, 0.96]) {
     const x = ax + (cx - ax) * f,
       z = az + (cz - az) * f,
       g = ga + (gc - ga) * f;
-    for (let d = 0.2; d < board.height + 0.05; d += 0.2)
+    for (let d = 0.2; d < height + 0.05; d += 0.2)
       tilt = Math.min(
         tilt,
         Math.atan2(d, groundY(x + ux * d, z + uz * d, 20) - g),
@@ -448,7 +604,7 @@ function settle(bay) {
   bay.tilt = tilt;
 }
 
-// A cut panel falls away from the saw and lies on the grass until it is
+// A cut panel falls away from the saw and lies on the ground until it is
 // put back. side is +1 or -1 along the bay normal.
 export function cutFence(
   bay,
@@ -460,7 +616,10 @@ export function cutFence(
   if (!bay || bay.cut === cut) return;
   bay.cut = cut;
   if (cut) {
-    bay.walls.remove(bay.edge);
+    bendFence(bay, 0);
+    bay.bent = false;
+    bending.delete(bay);
+    open(bay);
     bay.side = side;
     bay.lying ??= new T.Matrix4();
     bay.fall = fall ? 0 : 1;
@@ -471,18 +630,32 @@ export function cutFence(
     down.add(bay);
   } else {
     falling.delete(bay);
-    down.delete(bay);
-    bay.mesh.setMatrixAt(bay.index, bay.matrix);
-    bay.mesh.instanceMatrix.needsUpdate = true;
-    bay.edge = bay.walls.add(bay.a, bay.c, bay.r, bay.high);
-    bay.edge.top = bay.top;
+    place(bay, bay.matrix);
+    shut(bay);
   }
 }
+
+function mend(bay) {
+  down.delete(bay);
+  bending.delete(bay);
+  if (bay.cut) cutFence(bay, false);
+  else {
+    bay.bent = false;
+    bendFence(bay, 0);
+    shut(bay);
+  }
+}
+
 export function fenceTick(dt, p) {
   for (const bay of falling) {
     bay.fall = Math.min(1, bay.fall + dt * 1.25);
     lay(bay, bay.fall);
     if (bay.fall === 1) falling.delete(bay);
+  }
+  for (const bay of bending) {
+    bay.pull = Math.min(1, bay.pull + dt * 2);
+    bendFence(bay, bay.pull);
+    if (bay.pull === 1) bending.delete(bay);
   }
   if (!down.size) return;
   const now = performance.now() / 1000;
@@ -490,7 +663,7 @@ export function fenceTick(dt, p) {
     if (now > bay.mendAt) {
       if (p && bayDistance([bay.a, bay.c], p.x, p.z) < 2.6)
         bay.mendAt = now + 5;
-      else cutFence(bay, false);
+      else mend(bay);
     }
 }
 
