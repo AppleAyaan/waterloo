@@ -89,7 +89,8 @@ function pickets() {
 export function squareCourt(b) {
   const f = playCourt,
     h = floor;
-  const walls = floorWalls(b.walls, f);
+  const walls = floorWalls(b.walls.below(h + 3.7), f);
+  const rails = floorWalls(b.walls.below(h + 2.35), f);
   const part = (u, y, v, w, tall, d, c = metal, m) => {
     const [x, z] = f.point(u, v);
     b.box(x, h + y, z, w, tall, d, c, f.angle, 0, 0, m);
@@ -102,7 +103,7 @@ export function squareCourt(b) {
   surface(b);
   const fence = pickets();
   function side(a, c) {
-    walls.add(a, c, 0.043);
+    rails.add(a, c, 0.043);
     const run = Math.hypot(c[0] - a[0], c[1] - a[1]),
       bays = Math.ceil(run / 2.84);
     const [x, z] = a,

@@ -263,7 +263,7 @@ function forecourt(b) {
     b.box(x, 0.458, z, 1.924, 0.072, 0.432, 0x8e8166);
     b.box(x, 0.706, z + 0.19, 1.922, 0.11, 0.037, 0x8e8166, 0, 0.127);
     b.box(x, 0.842, z + 0.207, 1.922, 0.11, 0.037, 0x9b8e72, 0, 0.127);
-    b.walls.rect(x, z, 1.924, 0.443, false);
+    b.walls.below(0.9).rect(x, z, 1.924, 0.443, false);
   }
 }
 function avenues(data) {

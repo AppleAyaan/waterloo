@@ -344,7 +344,7 @@ export function nrbGround(b, t, data) {
       y = bank.height(u, 19.82);
     b.pole(x, y + 0.461, z, 0.143, 0.934, 0x505258);
     b.pole(x, y + 0.837, z, 0.148, 0.068, 0xded7bd);
-    b.walls.add([x, z], [x, z], 0.081);
+    b.walls.below(y + 0.93).add([x, z], [x, z], 0.081);
   }
   // Timber benches shelter under the entrance canopy and face the garden.
   for (const [u, v, a, w] of [

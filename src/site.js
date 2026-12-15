@@ -1,10 +1,10 @@
 // Place built-in geometry and the matching collision edges in drawing metres.
-export function site(b, frame) {
+export function site(b, frame, roof = Infinity) {
   const { point, angle } = frame;
   const points = (list) => list.map((q) => point(...q));
-  const barrier = (a, c, r = 0, high = true) =>
-    b.walls.add(point(...a), point(...c), r, high);
-  const path = (...ps) => b.walls.poly(points(ps));
+  const barrier = (a, c, r = 0, high = true, top = roof) =>
+    b.walls.below(top).add(point(...a), point(...c), r, high);
+  const path = (...ps) => b.walls.below(roof).poly(points(ps));
   const floor = (outline, y, material) => b.floor(points(outline), y, material);
   const quad = (l, r, n, s) => [
     [l, n],

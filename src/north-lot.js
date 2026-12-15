@@ -214,7 +214,7 @@ export function northLot(world) {
       0xd6d2be,
       -angle,
     );
-    world.walls.add([x, z], [x, z], 0.272);
+    world.walls.below(y + 13).add([x, z], [x, z], 0.272);
   }
   // Five bays on the patio side. The final one is wider.
   for (let i = 0; i <= 4; i++)

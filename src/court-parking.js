@@ -226,6 +226,6 @@ export function courtPaving(b, data, panel) {
     b.pole(x, y + 2.115, z, 0.051, 4.23, 0x413830);
     b.box(x, y + 4.15, z, 0.427, 0.208, 0.691, 0x463b33);
     b.box(x, y + 4.042, z, 0.383, 0.052, 0.616, 0xddd7cf);
-    b.walls.add([x, z], [x, z], 0.078);
+    b.walls.below(y + 4.26).add([x, z], [x, z], 0.078);
   }
 }

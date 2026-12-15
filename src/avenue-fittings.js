@@ -2,7 +2,7 @@
 // Heads and street plates use quarter turns. Panels use radians.
 // prettier-ignore
 export const avenueFittings = [
-  { name: "University & Phillip", offset: 17,
+  { name: "University & Phillip", key: "universityPhillip",
     signals: [
       [596.21,171.12,11.3904,1],
       [606.58,163.52,11.3904,0],
@@ -37,7 +37,7 @@ export const avenueFittings = [
     stops: [
     ],
   },
-  { name: "University & Lester", offset: 35,
+  { name: "University & Lester", key: "universityLester",
     signals: [
       [804.31,173.21,10.1884,1],
       [827.39,173.38,9.767,3],

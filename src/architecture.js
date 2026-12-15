@@ -428,7 +428,7 @@ export function architecture(b, data) {
     // A second perimeter here seals both the arcade and the covered walk.
     if (!code && plazaShell(name, p)) continue;
     if (name === "Univ of Waterloo Interlocking") {
-      b.walls.poly(p);
+      b.walls.below(4.98).poly(p);
       continue;
     }
     if (code === "MC") mathPerimeter(b.walls.between(-1.36, 3.927), p);

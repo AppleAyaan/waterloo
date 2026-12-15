@@ -242,7 +242,7 @@ function lamp(b, x, z) {
       coal,
     );
   }
-  b.walls.add([x, z], [x, z], 0.106);
+  b.walls.below(5.36).add([x, z], [x, z], 0.106);
 }
 export function laurel(b, data, shore) {
   banks(b, shore);
@@ -423,7 +423,7 @@ export function laurel(b, data, shore) {
   }
   for (const v of [-0.288, -0.096, 0.096, 0.288])
     lawn.box(0, 0.789, v, 2.072, 0.082, 0.184, 0x897865);
-  lawn.barrier([-0.922, 0], [0.922, 0], 0.721, false);
+  lawn.barrier([-0.922, 0], [0.922, 0], 0.721, false, 0.83);
   b.contact(-99.916, 57.086, 3.885, 2.694, 0.015, -0.399);
   data.water.push(shore);
 }

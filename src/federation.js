@@ -10,7 +10,9 @@ export function federation(b, data) {
   const { point, floor, quad, slope, box, pole, path, barrier, sign } = site(
     b,
     fed,
+    9.88,
   );
+  const { path: wing } = site(b, fed, 4.82);
   // The two entrance doors meet at the same crown, with a third set
   // separating the outer vestibule from the long interior ramp.
   path([26.33, 2.47], [28.169, 2.47], [28.169, -1.48]);
@@ -24,16 +26,18 @@ export function federation(b, data) {
     [25.943, 2.378],
     [26.35, 2.378],
     [26.357, 11.87],
-    ...fedArc,
-    [21.532, 32.154],
   );
-  path(
+  wing([26.357, 11.87], ...fedArc, [21.532, 32.154]);
+  wing(
     [21.34, 34.337],
     [21.238, 39.739],
     [19.994, 39.85],
     [19.338, 42.65],
     [9.557, 41.056],
     [-7.734, 37.81],
+    [-28.345, 33.246],
+  );
+  path(
     [-28.345, 33.246],
     [-20.743, -6.95],
     [-11.527, -5.029],
@@ -58,12 +62,12 @@ export function federation(b, data) {
   path([-6.129, 22.817], [-4.375, 22.817]);
   path([-2.879, 23.02], [2.728, 23.24]);
   path([5.726, 23.228], [5.57, 30.914]);
-  path([-4.144, 23.894], [-4.829, 29.735], [5.537, 31.757], [6.027, 31.849]);
-  path([7.799, 32.022], [15.326, 33.938], [15.673, 30.822]);
+  wing([-4.144, 23.894], [-4.829, 29.735], [5.537, 31.757], [6.027, 31.849]);
+  wing([7.799, 32.022], [15.326, 33.938], [15.673, 30.822]);
   path([17.295, 30.904], [18.543, 31.052], [19.557, 24.876]);
-  path([-7.153, 31.337], [-6.378, 31.487]);
-  path([-4.528, 31.77], [5.382, 33.755], [4.071, 39.893]);
-  path([5.382, 33.755], [16.009, 35.701], [20.994, 35.686]);
+  wing([-7.153, 31.337], [-6.378, 31.487]);
+  wing([-4.528, 31.77], [5.382, 33.755], [4.071, 39.893]);
+  wing([5.382, 33.755], [16.009, 35.701], [20.994, 35.686]);
   barrier([19.379, 23.239], [21.179, 23.239], 0.075);
   for (const [u, v] of [
     [5.57, 23.245],
@@ -263,7 +267,7 @@ export function federation(b, data) {
         [0, h0],
       ],
     );
-    barrier(a, c, 0.036, false);
+    barrier(a, c, 0.036, false, Math.max(h0, h1) + 0.75);
   };
   floor(
     [
@@ -290,7 +294,7 @@ export function federation(b, data) {
     [landing, 0.031, 0.031, landing],
     t.court,
   );
-  barrier([29.027, -4.701], [46.155, -4.701], 0.078, false);
+  barrier([29.027, -4.701], [46.155, -4.701], 0.078, false, landing + 0.95);
   side([29.027, -5.629], [46.26, -5.629], landing, 0.031);
   side([29.027, -0.553], [46.26, -0.553], landing, 0.031);
   // Tapered turf meets the long edge. The concrete return keeps the short cut to the doors open.
@@ -303,7 +307,7 @@ export function federation(b, data) {
   pole(45.523, 2.331, -4.671, 0.194, 4.529, 0x878377);
   pole(45.523, 4.677, -4.671, 0.307, 0.152, iron);
   pole(45.523, 4.907, -4.671, 0.423, 0.411, 0xf1eddb);
-  barrier([45.523, -4.671], [45.524, -4.671], 0.153);
+  barrier([45.523, -4.671], [45.524, -4.671], 0.153, true, 5.11);
   // Direction pylon on the outside of the semicircle.
   box(45.062, 1.363, 15.703, 0.167, 2.696, 1.494, iron);
   sign(
@@ -328,7 +332,7 @@ export function federation(b, data) {
     "#21232a",
   );
   box(45.161, 2.62, 15.703, 0.063, 0.185, 1.503, 0xedd141);
-  barrier([45.062, 14.962], [45.062, 16.446], 0.119);
+  barrier([45.062, 14.962], [45.062, 16.446], 0.119, true, 2.71);
   // Service apron and bin opposite the recessed loading canopy.
   floor(
     [
@@ -357,8 +361,8 @@ export function federation(b, data) {
     "#dbd8ce",
     "#2e5149",
   );
-  barrier([-12.419, 46.931], [-9.554, 48.172], 0.909);
-  barrier([-24.091, 42.85], [-14.797, 46.948], 0.07);
+  barrier([-12.419, 46.931], [-9.554, 48.172], 0.909, true, 1.9);
+  barrier([-24.091, 42.85], [-14.797, 46.948], 0.07, true, 2.14);
   b.contact(...point(-10.984, 47.546), 4.46, 2.913, 0.049, fed.angle - 0.412);
 
   slope(
@@ -373,7 +377,7 @@ export function federation(b, data) {
   side([29.023, 0.836], [29.023, -0.541], landing, landing);
   side([29.021, -4.761], [29.021, -7.949], landing, landing);
   for (const u of [21.04, 22.703])
-    barrier([u, -9.571], [u, -7.934], 0.042, false);
+    barrier([u, -9.571], [u, -7.934], 0.042, false, 1.39);
   floor(quad(-1.042, 21.032, -2.101, -0.001), 0.027, t.path);
   for (const [u, v, s] of [
     [31.76, 2.217, 0.442],

@@ -77,7 +77,8 @@ export const flowerBeds = [
   [26.68, 38.916, 5.186, 8.236], [52.505, 63.791, 5.183, 8.21],
 ];
 export function eloraWalls(walls) {
-  const floor = floorWalls(walls, elora);
+  const floor = floorWalls(walls.below(64.63), elora);
+  const furniture = floorWalls(walls.below(9.6), elora);
   const wall = (u, v, s, t) => floor.add([u,v],[s,t],0.062);
   let start = 29.02;
   for (const d of [...eloraDoors].sort((a,b) => a.u - b.u)) {
@@ -97,10 +98,10 @@ export function eloraWalls(walls) {
     [66.732,-3.001,63.77,-3.001],
   ]) wall(a,b,c,d);
   for (const u of [27.618,37.677,57.225,66.038]) floor.rect(u,-22.915,.502,.502);
-  floor.rect(39.907,-23.509,1.806,.54,false);
+  furniture.rect(39.907,-23.509,1.806,.54,false);
   for (const u of [42.55,50.336]) floor.rect(u,-23.264,.512,.512);
   for (const [u,v] of eloraPiers) floor.rect(u, v, 0.56, 0.56);
-  for (const piece of cafeFurniture) floor.rect(...piece, false);
+  for (const piece of cafeFurniture) furniture.rect(...piece, false);
   for (const [a,b,v,w] of flowerBeds)
-    floor.rect((a+b)/2, (v+w)/2, b-a, w-v, false);
+    floorWalls(walls.below(5.9), elora).rect((a+b)/2, (v+w)/2, b-a, w-v, false);
 }

@@ -301,7 +301,7 @@ function identity(b) {
     y = wcriGrade(x, z);
   for (const u of [-1.268, 1.268]) {
     b.box(x, y + 0.871, z + u, 0.131, 1.77, 0.133, 0x344848);
-    b.walls.add([x, z + u], [x, z + u], 0.077);
+    b.walls.below(y + 1.77).add([x, z + u], [x, z + u], 0.077);
   }
   b.box(x, y + 1.332, z, 0.112, 0.701, 2.472, 0x2d4844);
   b.panel(x - 0.064, y + 1.34, z, 2.352, 0.661, -PI / 2, (g, w, h) => {
@@ -317,7 +317,7 @@ function identity(b) {
     g.font = "bold " + h * 0.242 + "px Arial";
     g.fillText("Phillip Street", 0.349 * w, h * 0.446, 0.59 * w);
   });
-  b.walls.add([x, z - 1.329], [x, z + 1.33], 0.09);
+  b.walls.below(y + 1.69).add([x, z - 1.329], [x, z + 1.33], 0.09);
 }
 export function houses(b, data) {
   const walls = b.walls.between(3.281, 16.754);

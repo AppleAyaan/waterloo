@@ -103,7 +103,7 @@ function twinLights(b) {
       b.box(x + 0.686 * s, y + 8.296, z, 0.468, 0.113, 0.314, metal);
       b.box(x + 0.686 * s, y + 8.229, z, 0.414, 0.028, 0.257, 0xe0d8ba);
     }
-    b.walls.add([x, z], [x, z], 0.261);
+    b.walls.below(y + 8.36).add([x, z], [x, z], 0.261);
   }
 }
 

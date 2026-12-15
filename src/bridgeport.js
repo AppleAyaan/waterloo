@@ -4,17 +4,19 @@ import { bridgeport, centre, pads, cartReturns, lotLights, plazaSign, nursery } 
 import { marketFloor, marketFurniture, markets } from "./bridgeport-floor.js";
 
 export function bridgeportPlaza(walls, actions) {
-  const { add, rect } = floorWalls(walls, bridgeport);
-  function loop(ring, gaps = []) {
+  const under = (top) => floorWalls(walls.below(top), bridgeport);
+  function loop(ring, top, gaps = []) {
+    const { add } = under(top);
     ring.forEach((a, i) => {
       if (!gaps.includes(i)) add(a, ring[(i + 1) % ring.length], 0.038, true);
     });
   }
-  loop(centre, [4, 13]);
-  for (const ring of pads) loop(ring);
-  for (const [u, v] of cartReturns) rect(u, v, 8.73, 2.18);
-  for (const [u, v] of lotLights) rect(u, v, 0.47, 0.47);
-  rect(...plazaSign, 4.56, 0.72);
+  loop(centre, 9.01, [4, 13]);
+  pads.forEach((ring, i) => loop(ring, [5.27, 5.22, 7.07, 3.9][i]));
+  for (const [u, v] of cartReturns) under(1.96).rect(u, v, 8.73, 2.18);
+  for (const [u, v] of lotLights) under(10.67).rect(u, v, 0.47, 0.47);
+  under(7.44).rect(...plazaSign, 4.56, 0.72);
+  const { add, rect } = under(8.93);
   for (const [u, width] of nursery) {
     const front = markets[1].frame.point;
     add(front(u - width / 2, 0.78), front(u + width / 2, 0.78), 0.42, false);
@@ -32,7 +34,8 @@ export function bridgeportPlaza(walls, actions) {
       rect(u + 0.495 + (i * (width - 0.79)) / count, 1.503, 0.49, 0.52);
   }
   for (const { plan, frame, door } of markets) {
-    loop(plan, [0]);
+    const { add } = under(7.29);
+    loop(plan, 7.29, [0]);
     for (const side of [-1, 1]) {
       const end = plan[side === 1 ? 1 : 0];
       const jamb = (door.width / 2) * side;
@@ -42,7 +45,7 @@ export function bridgeportPlaza(walls, actions) {
     }
   }
   marketFurniture((building, kind, i, u, v, w, d) => {
-    rect(u, v, w, d, kind === "aisle");
+    under(7.29).rect(u, v, w, d, kind === "aisle");
     if (kind !== "register") return;
     const [x, z] = bridgeport.point(u + w / 2, v + 0.57);
     const store = outlets[building][0];
