@@ -1,3 +1,5 @@
+import { kingNoecker } from "./king-noecker.js";
+import { kingDupontEast } from "./king-dupont-east.js";
 import { kingYoung } from "./king-young.js";
 import { kingCentralFronts } from "./king-central-fronts.js";
 import { kingHickoryFronts } from "./king-hickory-fronts.js";
@@ -60,11 +62,13 @@ const sections = [
   rtStationGarden,
   wesGraham,
   kciSchool,
+  kingNoecker,
   kingStudent,
   kingHickoryFronts,
   kingBricker,
   kingCentralFronts,
   kingYoung,
+  kingDupontEast,
   kingSouth,
   kingWilliamFronts,
   kingWeber,
