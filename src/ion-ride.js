@@ -14,6 +14,7 @@ import {
   ionFloor,
 } from "./ion-model.js";
 import { delta, Player } from "./motion.js";
+import { trainCode } from "./ride-code.js";
 
 const stops = {
   research,
@@ -105,8 +106,7 @@ const pos = new Vector3(),
 // Coordinates are relative to each rigid body, including its pitch. Only the
 // flexible gangway interpolates two frames. Motion of the whole train must
 // never contribute to the passenger's stride or steering.
-function place(p) {
-  const r = p.ion;
+function place(p, r = p.ion) {
   const { trip, x, z, y } = r;
   const car = section(z);
   const cars = trip.model.cars;
@@ -507,9 +507,21 @@ export function passengerActions(trips) {
     if (!Number.isFinite(wait)) return stops[at.stop].name;
     return "Train to " + name + " in " + Math.ceil(wait) + " s";
   }
+  // A train that has just turned back runs under its return trip.
+  function carry(o, ride) {
+    const own = trips[ride.code - trainCode];
+    const trip = [own, own?.returnTrip].find(
+      (t) =>
+        t?.visible && Math.hypot(t.position.x - o.x, t.position.z - o.z) < 45,
+    );
+    if (!trip) return false;
+    place(o, { ...ride, trip });
+    return true;
+  }
   return {
     prompt,
     cross,
+    carry,
     step,
     label,
     camera,

@@ -36,6 +36,7 @@ import { garage } from "./garage.js";
 import { needlesName, needlesCeiling } from "./needles-floor.js";
 import { roadTraffic } from "./traffic.js";
 import { transitView } from "./transit-view.js";
+import { trainCode } from "./ride-code.js";
 import { actorLibrary, loadRig } from "./actor-library.js";
 import { loadMoves } from "./moves.js";
 import { savedProfile, saveProfile } from "./appearance.js";
@@ -1094,7 +1095,7 @@ function separate(dt) {
   }
   const zone = interior?.id || "world";
   for (const peer of network.peers.values())
-    if (peer.zone === zone && peer.pose?.root.visible && peer.state !== "down")
+    if (peer.zone === zone && !peer.aboard && peer.pose?.root.visible && peer.state !== "down")
       touched = !!push(peer, 0.55) || touched;
   if (touched) active.walls.resolve(p, 0.31);
 }
@@ -1146,7 +1147,7 @@ function punch() {
       ? []
       : world.group.pedestrians.filter((n) => n.object?.visible)),
     ...[...network.peers.values()].filter(
-      (o) => o.zone === zone && o.pose?.root.visible,
+      (o) => o.zone === zone && !o.aboard && o.pose?.root.visible,
     ),
   ]);
   if (target) closeIn(p, target);
@@ -2358,6 +2359,8 @@ async function init() {
       if (mode === "bend") bendDone(fenceById(id), !late, mendTime - age);
       else cutFence(fenceById(id), true, side, !late, mendTime - age);
     },
+    (peer, ride) =>
+      (ride.code < trainCode ? traffic : world.track).carry(peer, ride),
   );
   talk = chatBox({
     say: network.say,

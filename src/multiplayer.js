@@ -16,6 +16,7 @@ import {
   snapshot,
   states,
   carOf,
+  rideOf,
   validSnapshot,
   cleanChat,
 } from "./session";
@@ -63,6 +64,8 @@ function nameTag(name) {
   return label;
 }
 
+const passenger = { kind: "passenger" };
+
 export function multiplayer(
   scene,
   cast,
@@ -78,6 +81,7 @@ export function multiplayer(
   robbed,
   noticed,
   sawed,
+  carry,
 ) {
   const pool = new Map(),
     peers = new Map(),
@@ -411,9 +415,10 @@ export function multiplayer(
         peers.set(id, peer);
         refresh();
       } else if (cleanName(time)) peer.name = cleanName(time);
+      const sent = peer.samples.at(-1)?.data ?? data;
       if (
         peer.zone !== data[0] ||
-        Math.hypot(peer.x - data[1], peer.z - data[2]) > 7 ||
+        Math.hypot(sent[1] - data[1], sent[2] - data[2]) > 7 ||
         now - peer.last > 600
       ) {
         peer.samples.length = 0;
@@ -473,18 +478,51 @@ export function multiplayer(
         b = q[1] || a;
       const t = clamp((at - a.at) / Math.max(1, b.at - a.at), 0, 1);
       const blend = (i) => a.data[i] + (b.data[i] - a.data[i]) * t;
-      const x = blend(1),
-        z = blend(2);
-      const dist = Math.hypot(p.x - x, p.z - z);
-      p.x = x;
-      p.z = z;
+      const packet = t > 0.5 ? b.data : a.data;
+      const { x: fromX, y: fromY, z: fromZ, aboard: seat } = p;
+      p.x = blend(1);
+      p.z = blend(2);
+      p.y = (a.data[9] ?? 0) * (1 - t) + (b.data[9] ?? 0) * t;
       p.angle = a.data[3] + delta(a.data[3], b.data[3]) * t;
+      // Each browser runs its own buses, so a passenger follows the local
+      // copy of the vehicle instead of the position on their own screen.
+      const ride = rideOf(packet);
+      if (
+        ride &&
+        a.data.length === b.data.length &&
+        a.data[11] === b.data[11]
+      ) {
+        ride.x = blend(12);
+        ride.y = blend(13);
+        ride.z = blend(14);
+        ride.heading = a.data[15] + delta(a.data[15], b.data[15]) * t;
+        ride.seat = blend(16);
+      }
+      const carried = !!ride && carry(p, ride);
+      const vehicle = carried ? ride.code : -1;
+      p.aboard = ride;
+      let dist = 0;
+      if (p.vehicle !== vehicle) {
+        const shift = [fromX - p.x, fromY - p.y, fromZ - p.z];
+        p.shift =
+          p.vehicle !== undefined && Math.hypot(...shift) < 3 ? shift : null;
+        p.vehicle = vehicle;
+      } else if (carried) dist = Math.hypot(ride.x - seat.x, ride.z - seat.z);
+      else dist = Math.hypot(p.x - fromX, p.z - fromZ);
+      if (p.shift) {
+        const fade = Math.exp(-9 * dt);
+        p.shift = p.shift.map((v) => v * fade);
+        p.x += p.shift[0];
+        p.y += p.shift[1];
+        p.z += p.shift[2];
+        if (Math.hypot(...p.shift) < 0.005) p.shift = null;
+      }
+      const { x, z } = p;
       p.speed = now - p.last > 450 ? 0 : blend(5);
       // Let automatic doors anticipate an approaching friend even when
       // their character is outside the current visibility radius.
       p.vx = Math.sin(p.angle) * p.speed;
       p.vz = Math.cos(p.angle) * p.speed;
-      p.y = (a.data[9] ?? 0) * (1 - t) + (b.data[9] ?? 0) * t;
       const swing = p.action === "punch";
       if (
         tickGesture(p, dt) &&
@@ -500,8 +538,7 @@ export function multiplayer(
       }
       const range = Math.hypot(player.x - x, player.z - z, player.y - p.y);
       // Remote rigs are allocated on first sight and reused by room slot.
-      const packet = t > 0.5 ? b.data : a.data;
-      if (p.zone !== zone() || range > 78) {
+      if (p.zone !== zone() || range > 78 || (ride && !carried)) {
         if (p.pose) p.pose.root.visible = false;
         const rig = pool.get(id);
         if (rig?.other.car) {
@@ -577,6 +614,13 @@ export function multiplayer(
       if (carOf(packet) >= 0 && fleet)
         fleet.remote(other, packet[11], packet[12], packet[13], range);
       else if (other.car) release(other);
+      if (ride) {
+        other.seated = ride.seat > 0 ? passenger : null;
+        other.seatBlend = ride.seat;
+      } else if (other.seated === passenger) {
+        other.seated = null;
+        other.seatBlend = 0;
+      }
       if (!other.board) other.stride += dist / Player.strideLength(other.speed);
       pose(dt);
       const width = clamp(range * 0.108, 0.814, 3.2);

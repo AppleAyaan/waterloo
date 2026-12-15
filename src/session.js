@@ -2,6 +2,7 @@ import { validLook } from "./appearance.js";
 import { cityExtent } from "./city-extent.js";
 import { carCount } from "./parking-count.js";
 import { bayDistance, fenceLines } from "./fence-lines.js";
+import { rideLimit } from "./ride-code.js";
 // A private room is addressed by an unlisted 128-bit invite. The public room
 // is split into numbered shards. The server assigns the slot. Players choose
 // a display name: letters, digits, spaces and . _ ' - only.
@@ -100,6 +101,8 @@ export const holding = (p) =>
   p.item === "chainsaw" && !p.car && !p.board && !p.seated && !p.ion && !p.bus;
 // A driver adds the car, the steering and the brake and reverse lamps.
 // A bike adds 1, a chainsaw 2, or 3 while it cuts, 4 while pulling bars.
+// A passenger adds the bus or train, the position and heading inside it,
+// and how far they have sat down.
 export function snapshot(p, zone) {
   const state = [
     /^[A-Za-z0-9_-]{1,20}$/.test(zone) ? zone : "world",
@@ -123,6 +126,8 @@ export function snapshot(p, zone) {
     round(p.y ?? 0, -20, 300),
     validLook(p.appearance) ? p.appearance : 0,
   ];
+  const ride = p.bus ?? p.ion;
+  const code = (ride?.car ?? ride?.trip)?.code;
   if (p.car)
     state.push(
       p.car.id,
@@ -131,12 +136,37 @@ export function snapshot(p, zone) {
         (p.car.reverse ? 2 : 0) |
         (p.car.entry ? (p.car.entry.mode === "in" ? 4 : 8) : 0),
     );
+  else if (code !== undefined)
+    state.push(
+      code,
+      round(ride.x, -4, 4),
+      round(ride.y, 0, 3),
+      round(ride.z, -16, 16),
+      round(ride.heading % (Math.PI * 2)),
+      p.seated ? round(p.seatBlend, 0, 1) : 0,
+    );
   else if (p.board?.kind === "bike") state.push(1);
   else if (holding(p)) state.push(p.sawing ? 3 : 2);
   else if (p.bending?.pull) state.push(4);
   return state;
 }
 export const carOf = (s) => (s?.length === 14 ? s[11] : -1);
+export function rideOf(s) {
+  if (s?.length !== 17) return null;
+  const [code, x, y, z, heading, seat] = s.slice(11);
+  return { code, x, y, z, heading, seat };
+}
+const validRide = (s) =>
+  Number.isInteger(s[11]) &&
+  s[11] >= 0 &&
+  s[11] < rideLimit &&
+  Math.abs(s[12]) <= 4 &&
+  s[13] >= 0 &&
+  s[13] <= 3 &&
+  Math.abs(s[14]) <= 16 &&
+  Math.abs(s[15]) <= 6.284 &&
+  s[16] >= 0 &&
+  s[16] <= 1;
 const validCar = (id) => Number.isInteger(id) && id >= 0 && id < carCount;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export function validSnapshot(s) {
@@ -146,6 +176,7 @@ export function validSnapshot(s) {
       ((s.length === 10 ||
         s.length === 11 ||
         (s.length === 12 && [1, 2, 3, 4].includes(s[11])) ||
+        (s.length === 17 && validRide(s)) ||
         (s.length === 14 &&
           validCar(s[11]) &&
           Math.abs(s[12]) <= 1 &&
@@ -179,7 +210,8 @@ const onFoot = (state) =>
   validSnapshot(state) &&
   !(state[4] >= 3 && state[4] <= 7) &&
   states[state[4]] !== "drive" &&
-  carOf(state) < 0;
+  carOf(state) < 0 &&
+  !rideOf(state);
 
 // The server supplies the sender's last accepted pose, never a second
 // position in the request. Clients also check reach against their own jamb.

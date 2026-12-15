@@ -2,6 +2,7 @@ import { busGuide } from "./bus-guide.js";
 import { joinQueue, yieldBuses } from "./bus-yield.js";
 import { busLine } from "./bus-line.js";
 import { lfs } from "./bus-model.js";
+import { busCode } from "./ride-code.js";
 
 const size = 208;
 const cell = (x, z) => (x + 128) * 256 + z;
@@ -13,11 +14,12 @@ export function busService(data, active, make, release, signal) {
   const cells = new Map();
   const guide = busGuide();
   let now = 0;
-  for (const row of data.lines) {
+  for (const [index, row] of data.lines.entries()) {
     const line = busLine(row, data.names);
     const cars = Array.from({ length: line.count }, (_, i) => ({
       ...lfs,
       kind: "bus",
+      code: busCode(index, i),
       line,
       phase: line.offset + i * line.interval,
       delay: 0,
