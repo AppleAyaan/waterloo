@@ -86,7 +86,7 @@ export function halves(ring, offset) {
     if (s * h < 0) {
       const f = s / (s - h),
         r = [p[0] + f * (q[0] - p[0]), p[1] + f * (q[1] - p[1])];
-      if (p.length > 2) r.push(p[2] + f * (q[2] - p[2]));
+      for (let i = 2; i < p.length; i++) r.push(p[i] + f * (q[i] - p[i]));
       a.push(r);
       b.push(r);
     }
