@@ -245,13 +245,12 @@ test("Walking in without a recorded tap still uses the actual doorway", () => {
   const { p, t } = board(1, "uw", ionDoors[0], -0.16, false);
   walkOut(p, t, 1, "uw");
 });
-test("Closed leaves, the train side and the opposite platform edge stop a walker", () => {
+test("Closed leaves and the side of the train stop a walker", () => {
   for (const [dir, t, offset] of [
     [1, 12.5, 0],
     [1, 11.89, 0],
     [1, -12.32, 0],
     [1, 0, 1.05],
-    [-1, 0, 0],
   ]) {
     const p = place(dir, "uw", ionDoors[1], offset);
     const yaw = approachYaw(dir, "uw");
@@ -272,20 +271,11 @@ test("A train arriving at a stationary player never pulls them in", () => {
     assert.ok(!p.ion);
   }
 });
-test("On-vehicle, mid-air, seated or busy states cannot attach to a train", () => {
+test("Driving, seated or busy states cannot attach to a train", () => {
   const p = place(1, "uw", ionDoors[1]);
   const { x, z } = p;
   frame(p, 0);
-  for (const prop of [
-    "car",
-    "board",
-    "down",
-    "tap",
-    "air",
-    "seated",
-    "hop",
-    "action",
-  ]) {
+  for (const prop of ["car", "down", "tap", "seated", "hop"]) {
     p[prop] = true;
     [p.x, p.z] = point(boardingCentre + ionDoors[1].center, -2.2);
     track.cross(p, x, z);

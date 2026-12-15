@@ -7,7 +7,7 @@ import {
   publicFloors,
   directory,
 } from "./library-floor";
-import { trip } from "./lift-trip";
+import { followRiders, trip } from "./lift-trip";
 import { clamp, delta } from "./motion";
 const steel = 0xb1aca6,
   jamb = 0x756d64;
@@ -220,12 +220,27 @@ export function libraryLift(world) {
       publicFloors.some((n) => Math.abs(p.y - levels[n]) < 0.08)
     );
   }
+  const heights = publicFloors.map((n) => levels[n]);
+  const shafts = liftSlots.map((z, slot) =>
+    followRiders(
+      heights,
+      (p) => [p.x - liftX, p.z - z],
+      (i, amount) => doors[publicFloors[i]]?.[slot]?.(amount),
+      (y, amount) => {
+        if (y === null) cabin.mesh.visible = false;
+        else cabin.move(y, z, amount, closestFloor(y));
+      },
+    ),
+  );
   return {
     landing,
     call,
     cancel,
     at,
     advance,
+    watch(peers, dt) {
+      for (const shaft of shafts) shaft(peers, dt);
+    },
     get moving() {
       return !!tripState;
     },

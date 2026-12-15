@@ -11,23 +11,34 @@ import {
   validGesture,
   validChat,
   cleanChat,
-  carReturn,
   validSteal,
+  validTraffic,
   validCut,
   validBend,
   canSteal,
   carOf,
+  vehicleOf,
+  withoutVehicle,
   nearest,
   relayTick,
   states,
 } from "../src/session.js";
+import { Vehicles } from "./vehicles.js";
 import { updateAccount } from "../src/account.js";
 import { cents } from "../src/economy.js";
 import { mendTime } from "../src/fence-lines.js";
-import { getUser, handleAuth } from "./hanzpo-auth.js";
+import { findUser, getUser, handleAuth } from "./hanzpo-auth.js";
 import { adminPage } from "./admin-page.js";
 
-const events = new Set(["gesture", "chat", "steal", "open", "cut", "bend"]);
+const events = new Set([
+  "gesture",
+  "chat",
+  "steal",
+  "traffic",
+  "open",
+  "cut",
+  "bend",
+]);
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -38,7 +49,12 @@ const json = (data, status = 200) =>
   });
 
 async function account(request, env, ctx) {
-  const user = await getUser(request, env.DEV_EMAIL);
+  let user;
+  try {
+    user = await findUser(request, env.DEV_EMAIL);
+  } catch {
+    return json({ error: "Could not check your sign-in" }, 503);
+  }
   if (request.method === "GET") {
     if (!user) return json({ signedIn: false });
     const profile = await ctx.exports.Profile.getByName(user.sub).load();
@@ -276,10 +292,11 @@ export class CampusRoom extends DurableObject {
   timer = null;
   constructor(ctx, env) {
     super(ctx, env);
+    this.vehicles = new Vehicles(ctx.storage.kv);
     for (const ws of ctx.getWebSockets()) {
-      const { id, state, key, name, admin } = ws.deserializeAttachment();
+      const { key, ...saved } = ws.deserializeAttachment();
       this.key = key;
-      this.clients.set(ws, client(id, state, name, admin));
+      this.clients.set(ws, client(saved));
     }
     // After a wake, assume each client still shows everyone in sight. The
     // next relay sends them fresh states and drops the extras.
@@ -334,9 +351,28 @@ export class CampusRoom extends DurableObject {
     const message = JSON.stringify(["where", list]);
     for (const target of this.clients.keys()) this.post(target, message);
   }
+  // An empty room keeps its cars and fences long enough for a dropped
+  // player to come back to them.
   alarm() {
     this.waiting = false;
-    this.roster(Date.now());
+    if (this.clients.size) this.roster(Date.now());
+    else {
+      this.vehicles.records.clear();
+      this.ctx.storage.deleteAll();
+    }
+  }
+  attach(ws, peer) {
+    const { id, state, name, admin, tab, active, joined } = peer;
+    ws.serializeAttachment({
+      key: this.key,
+      id,
+      state,
+      name,
+      admin,
+      tab,
+      active,
+      joined,
+    });
   }
   note(kind, peer, text) {
     this.ctx.waitUntil(
@@ -389,18 +425,54 @@ export class CampusRoom extends DurableObject {
       }
     return false;
   }
-  // Where drivers left cars in this room, for everyone and for late joiners.
+  tell(packet, except) {
+    const message = JSON.stringify(packet);
+    for (const target of this.clients.keys())
+      if (target !== except) this.post(target, message);
+  }
   park(state) {
-    const packet = [state[11], state[1], state[2], state[3], state[9]];
-    this.ctx.storage.put("car:" + state[11], [...packet, Date.now()]);
-    const message = JSON.stringify(["park", packet]);
-    for (const target of this.clients.keys()) this.post(target, message);
+    this.tell(["park", this.vehicles.leave(state, Date.now())]);
+  }
+  tidy(now) {
+    if (now - (this.tidied ?? 0) < 5000) return;
+    this.tidied = now;
+    for (const id of this.vehicles.tidy([...this.clients.values()], now))
+      this.tell(["home", id]);
+  }
+  // A state can only put a player in a vehicle that nobody else has.
+  board(ws, peer, state, now) {
+    const had = vehicleOf(peer.state);
+    let want = vehicleOf(state);
+    if (want === had) return state;
+    if (
+      want >= 0 &&
+      this.vehicles.taken(want, peer, this.clients.values(), now)
+    ) {
+      this.post(ws, ["refused", want]);
+      state = withoutVehicle(state);
+      want = -1;
+    }
+    if (had >= 0) this.park(peer.state);
+    if (want >= 0) {
+      peer.claim = null;
+      this.vehicles.start(want, state, now);
+      this.tell(["held", [want]], ws);
+    }
+    return state;
   }
   async fetch(request) {
     const url = new URL(request.url);
     this.key = url.searchParams.get("room");
     const pair = new WebSocketPair(),
       ws = pair[1];
+    const tab = url.searchParams.get("tab");
+    // A dropped connection can stay open here after the player is back.
+    if (tab)
+      for (const [old, peer] of this.clients)
+        if (peer.tab === tab) {
+          old.close(1000, "Replaced");
+          this.webSocketClose(old);
+        }
     const used = new Set(Array.from(this.clients.values(), (c) => c.id));
     let id = 0;
     while (used.has(id)) id++;
@@ -412,29 +484,31 @@ export class CampusRoom extends DurableObject {
     const name = cleanName(url.searchParams.get("name")) || playerName(id);
     const admin = request.headers.get("x-admin") === "1";
     this.ctx.acceptWebSocket(ws);
-    ws.serializeAttachment({ id, state: null, key: this.key, name, admin });
-    this.clients.set(ws, client(id, null, name, admin));
+    const now = Date.now();
+    this.tidied = 0;
+    this.tidy(now);
+    const { held, parked } = this.vehicles.list(
+      [...this.clients.values()],
+      now,
+    );
+    const peer = client({ id, state: null, name, admin, tab });
+    this.clients.set(ws, peer);
+    this.attach(ws, peer);
     this.note("join", { id, name });
     this.announce(ws, "joined", { id, name });
-    ws.send(JSON.stringify(["hello", id, Date.now(), name]));
-    const parked = [];
-    for (const [key, packet] of await this.ctx.storage.list({
-      prefix: "car:",
-    })) {
-      const age = (Date.now() - (packet[5] ?? 0)) / 1000;
-      if (age < carReturn) parked.push([...packet.slice(0, 5), age]);
-      else this.ctx.storage.delete(key);
-    }
-    if (parked.length) this.post(ws, ["parked", parked]);
+    const { kv } = this.ctx.storage;
     const cuts = [];
-    for (const [key, [side, at, mode]] of await this.ctx.storage.list({
-      prefix: "cut:",
-    })) {
-      const age = (Date.now() - at) / 1000;
+    for (const [key, [side, at, mode]] of [...kv.list({ prefix: "cut:" })]) {
+      const age = (now - at) / 1000;
       if (age < mendTime) cuts.push([key.slice(4), side, age, mode]);
-      else this.ctx.storage.delete(key);
+      else kv.delete(key);
     }
-    if (cuts.length) this.post(ws, ["cuts", cuts]);
+    this.post(ws, [
+      ["hello", id, now, name],
+      ["parked", parked],
+      ["held", held],
+      ["cuts", cuts],
+    ]);
     this.census();
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
@@ -456,13 +530,7 @@ export class CampusRoom extends DurableObject {
       live.push(peer);
       if (!peer.dirty) continue;
       peer.dirty = false;
-      ws.serializeAttachment({
-        id: peer.id,
-        state: peer.state,
-        key: this.key,
-        name: peer.name,
-        admin: peer.admin,
-      });
+      this.attach(ws, peer);
     }
     const crowd = publicKey.test(this.key);
     for (const [target, me] of this.clients) {
@@ -505,16 +573,23 @@ export class CampusRoom extends DurableObject {
       this.reject(peer, "Invalid packet", message);
       return;
     }
-    // A stalled connection can deliver a burst. Drop the excess and close
-    // only a client that keeps flooding.
-    if (peer.credit < 0) {
-      if (peer.credit < -2000) ws.close(1008, "Too many packets");
+    // Close only a client that keeps flooding.
+    if (peer.credit < -2000) {
+      ws.close(1008, "Too many packets");
       return;
     }
     let state;
     try {
       state = JSON.parse(message);
     } catch {}
+    // A stalled connection can deliver a burst. The newest state always
+    // counts. Only events have an allowance.
+    const event = events.has(state?.[0]) && state.length < 6;
+    if (event) {
+      peer.events = Math.min(20, peer.events + (now - peer.acted) * 0.018) - 1;
+      peer.acted = now;
+      if (peer.events < 0) return;
+    }
     if (validGesture(state, peer.state)) {
       const hand = state[1];
       const key = Math.abs(hand) === 2 ? "reaction" : "swing";
@@ -546,9 +621,29 @@ export class CampusRoom extends DurableObject {
     if (validSteal(state, peer.state)) {
       if (now - (peer.stole ?? 0) < 1000) return;
       peer.stole = now;
-      for (const [target, other] of this.clients)
-        if (other !== peer && canSteal(peer.state, other.state, state[1]))
-          this.post(target, ["stolen", [peer.id, state[1]]]);
+      const id = state[1];
+      for (const [target, other] of this.clients) {
+        if (other === peer || !canSteal(peer.state, other.state, id)) continue;
+        this.park(other.state);
+        other.state = withoutVehicle(other.state);
+        this.changed(other);
+        this.vehicles.claim(peer, id, now);
+        this.post(target, ["stolen", [peer.id, id]]);
+        this.post(ws, ["yours", id]);
+        return;
+      }
+      this.post(ws, ["refused", id]);
+      return;
+    }
+    if (validTraffic(state, peer.state)) {
+      const [, vehicle, id, x, z] = state;
+      if (this.vehicles.taken(id, peer, this.clients.values(), now)) {
+        this.post(ws, ["refused", id]);
+        return;
+      }
+      this.vehicles.claim(peer, id, now);
+      this.vehicles.start(id, peer.state, now, [x, z]);
+      this.tell(["traffic", vehicle], ws);
       return;
     }
     if (validCut(state, peer.state)) {
@@ -578,14 +673,12 @@ export class CampusRoom extends DurableObject {
       for (const [target] of this.watchers(ws, peer)) this.post(target, out);
       return;
     }
-    if ((state?.length === 2 || state?.length === 3) && events.has(state[0]))
-      return;
+    if (event) return;
     if (!validSnapshot(state)) {
       this.reject(peer, "Invalid state", message);
       return;
     }
-    const car = carOf(peer.state);
-    if (car >= 0 && carOf(state) !== car) this.park(peer.state);
+    state = this.board(ws, peer, state, now);
     if (
       !peer.state ||
       peer.state[0] !== state[0] ||
@@ -594,11 +687,15 @@ export class CampusRoom extends DurableObject {
     )
       peer.active = now;
     peer.state = state;
+    this.changed(peer);
+    this.roster(now);
+    this.tidy(now);
+  }
+  changed(peer) {
     peer.version++;
     peer.packed = "";
     peer.dirty = true;
     this.schedule();
-    this.roster(now);
   }
   // Replies reach only the admin who typed the command.
   command(ws, text, now) {
@@ -657,8 +754,9 @@ export class CampusRoom extends DurableObject {
     }
     this.clients.delete(ws);
     this.announce(ws, "left", peer);
-    if (carOf(peer.state) >= 0) this.park(peer.state);
-    if (!this.clients.size) this.ctx.storage.deleteAll();
+    if (vehicleOf(peer.state) >= 0) this.park(peer.state);
+    if (!this.clients.size)
+      this.ctx.storage.setAlarm(Date.now() + mendTime * 1000);
     else this.schedule();
     this.census();
   }
@@ -666,20 +764,20 @@ export class CampusRoom extends DurableObject {
     this.webSocketClose(ws);
   }
 }
-function client(id, state, name, admin = false) {
+function client(saved) {
   return {
-    id,
-    state,
-    name,
-    admin,
+    admin: false,
     active: Date.now(),
     joined: Date.now(),
+    ...saved,
     known: new Map(),
     version: 0,
     packed: "",
     dirty: false,
     credit: 20,
     time: Date.now(),
+    events: 20,
+    acted: Date.now(),
     words: 5,
     spoke: Date.now(),
   };

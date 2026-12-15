@@ -1,6 +1,7 @@
 import { openTextParkingCeiling } from "./open-text-parking-grade.js";
 import { conestogaName } from "./conestoga-floor.js";
 import { scooterGrid } from "./vehicle-grid.js";
+import { boardFleet } from "./board-fleet.js";
 import { amenitiesAt } from "./icon-amenity-floor.js";
 import { lobbyAt, galleryHeight } from "./icon-floor.js";
 import { iconActions } from "./icon-actions.js";
@@ -40,7 +41,7 @@ import { trainCode } from "./ride-code.js";
 import { actorLibrary, loadRig } from "./actor-library.js";
 import { loadMoves } from "./moves.js";
 import { savedProfile, saveProfile } from "./appearance.js";
-import { wallet, loadAccount, signInUrl } from "./account.js";
+import { awaitAccount, loadAccount, signInUrl, wallet } from "./account.js";
 import { lazeez } from "./directory.js";
 import { moveLength } from "./pose.js";
 import { startScreen } from "./start.js";
@@ -153,6 +154,7 @@ import {
   fenceBayAt,
   fenceById,
   fenceTick,
+  mendAll,
   squeeze,
 } from "./lot-fence.js";
 import { mendTime } from "./fence-lines.js";
@@ -219,22 +221,49 @@ let yaw,
   funds,
   myName = "",
   signedIn = null,
+  unsaved = true,
   studioCast,
   respawning = false;
 const accountLoad = loadAccount();
 async function remember() {
-  if (!signedIn) return;
+  if (funds.money === null)
+    return notify(
+      "Your account is not answering. You cannot earn or spend money yet.",
+    );
+  if (!signedIn || !unsaved) return;
   const error = await funds.save(myName, p.appearance);
   if (error) notify(error);
 }
-async function pay(store, item) {
-  const error = await funds.order(store, item);
+async function accepted(request) {
+  const error = await request;
   if (error) notify(error);
   return !error;
 }
+const pay = (store, item) => accepted(funds.order(store, item));
 function signInLink() {
-  sessionStorage.setItem("guestMoney", String(funds.money));
+  if (funds.money !== null)
+    sessionStorage.setItem("guestMoney", String(funds.money));
   return signInUrl();
+}
+// The creator may open before the account answers. A character that the
+// player did not change there must not replace the one in the account.
+function meetAccount(saved, profile) {
+  funds.connect(saved);
+  $("save").hidden = saved.signedIn;
+  if (!saved.signedIn) return;
+  signedIn = saved.email;
+  if (!saved.profile) unsaved = true;
+  else if (!profile.shown) {
+    unsaved = true;
+    if (saved.profile.name) profile.name = saved.profile.name;
+    if (saved.profile.look !== null) {
+      profile.look = saved.profile.look;
+      profile.fresh = false;
+    }
+    p.appearance = profile.look;
+  }
+  claimItems();
+  if (myName) remember();
 }
 function saveProgress() {
   open("Save your progress");
@@ -322,6 +351,8 @@ function planLocation({ x, z, y }) {
 }
 function setScene(inside) {
   const next = inside && (cache.get(inside.id) ?? room(inside, data));
+  stopFence();
+  if (p.car || p.board) network?.flush();
   if (p.board) {
     p.board.x = p.x;
     p.board.z = p.z;
@@ -334,10 +365,7 @@ function setScene(inside) {
     canvas.style.opacity = "";
   }
   traffic?.leave(p);
-  if (p.car) {
-    network.flush?.();
-    world.fleet.leave(p, true);
-  }
+  if (p.car) world.fleet.leave(p, true);
   movingLift()?.cancel();
   clearPads();
   if (active !== world) active.group.visible = false;
@@ -442,7 +470,6 @@ function open(title = "") {
     (title ? "<h2>" + title + "</h2>" : "");
   $("close").onclick = close;
   panel.showModal();
-  network?.send(performance.now());
 }
 function button(label, fn, gold = false) {
   const el = document.createElement("button");
@@ -491,7 +518,7 @@ function pause() {
     button("Sign out", () => {
       location.href = "/.auth/logout";
     });
-  } else
+  } else if (!funds.trouble)
     button("Sign in to save your progress", saveProgress);
   button("Back to Davis Centre", () => {
     travel(byId.DC);
@@ -503,6 +530,7 @@ function pause() {
   );
 }
 function buy() {
+  if (funds.trouble) return notify(funds.trouble);
   open(lazeez.name);
   panel.insertAdjacentHTML(
     "beforeend",
@@ -511,12 +539,10 @@ function buy() {
       " in your wallet</p>",
   );
   for (const { title: item, cost } of lazeez.menu) {
-    button(item + " <b>$" + cost.toFixed(2) + "</b>", () => {
-      if (funds.money < cost) {
-        close();
-        notify("Not enough money. Study in a building to earn $5.");
-        return;
-      }
+    button(item + " <b>$" + cost.toFixed(2) + "</b>", async () => {
+      close();
+      const problem = await funds.lacks(cost);
+      if (problem) return notify(problem);
       open("Hot sauce?");
       for (const lines of [0, 2, 4, 8, 12])
         button(lines ? lines + " lines" : "No hot sauce", async () => {
@@ -549,6 +575,7 @@ function order(store) {
     button("Leave", close);
     return;
   }
+  if (funds.trouble) return notify(funds.trouble);
   open(store.name);
   panel.insertAdjacentHTML(
     "beforeend",
@@ -559,13 +586,8 @@ function order(store) {
   for (const { title, cost, bread } of store.menu)
     button(title + " <b>$" + cost.toFixed(2) + "</b>", async () => {
       close();
-      if (funds.money < cost) {
-        notify("Not enough money. Study in a building to earn $5.");
-        return;
-      }
       if (!(await pay(store.name, title))) return;
       if (store.kind !== "retail") p.boost = 60;
-      if (bread) p.bread = (p.bread || 0) + bread;
       notify(
         bread
           ? "Bought bread for the geese"
@@ -589,8 +611,12 @@ function editCharacter() {
     },
     { editing: true },
   );
+  network.flush();
 }
 function choose(name, look) {
+  const before = savedProfile();
+  if (!before.fresh && (before.name !== name || before.look !== look))
+    unsaved = true;
   saveProfile(name, look);
   p.appearance = look;
   if (name !== myName && myName) network.rename(name);
@@ -621,6 +647,12 @@ function takeSaw() {
   owned.add("chainsaw");
   localStorage.setItem("items", JSON.stringify([...owned]));
   equip("chainsaw");
+  claimItems();
+}
+// The browser holds an item only until the account has it.
+async function claimItems() {
+  if (!signedIn || !localStorage.getItem("items")) return;
+  if (!(await funds.take("chainsaw"))) localStorage.removeItem("items");
 }
 // The bay's normal, the player's side of it and the middle of the bay.
 function across(bay) {
@@ -660,6 +692,11 @@ function startSqueeze(bay) {
   };
 }
 // Where the player is being walked to, if anywhere.
+function stopFence() {
+  if (p.bending && !p.bending.bay.bent) bendFence(p.bending.bay, 0);
+  if (p.squeezing) squeeze(p.squeezing.bay, false);
+  p.sawing = p.bending = p.squeezing = p.bars = null;
+}
 function guide() {
   if (p.squeezing) return p.squeezing.goals[0];
   if (p.bending && !p.bending.pull) return p.bending.goal;
@@ -744,6 +781,7 @@ async function study(id) {
   reminded = true;
 }
 // Like GTA, asking to get out while moving brakes first and then gets out.
+const boards = boardFleet(scooters, scooterGrid);
 let stopping = null,
   bikeStands;
 function getOutOfCar() {
@@ -753,7 +791,6 @@ function getOutOfCar() {
     stopping = getOutOfCar;
   } else if (!exitDriver()) notify("The door is blocked. Park somewhere open.");
   else {
-    network.flush?.();
     clearPads();
     tone(117, 0.12, 0.049, "triangle");
   }
@@ -771,7 +808,7 @@ function horn() {
   tone(466, 0.32, 0.04, "sawtooth");
 }
 function exitDriver() {
-  network.flush?.();
+  network.flush();
   return world.fleet.leave(p);
 }
 function acceptPass(reader) {
@@ -791,7 +828,8 @@ function acceptPass(reader) {
 function proximity() {
   action = null;
   const ride =
-    !interior && (world.track.prompt(p) || traffic?.prompt(p, network.peers));
+    !interior &&
+    (world.track.prompt(p, network.peers) || traffic?.prompt(p, network.peers));
   const validator = !interior && (athletics.reader(p) || readerAt(p));
   const counter = !interior && coffee?.label();
   let lift, bay;
@@ -900,7 +938,10 @@ function proximity() {
           zone.message
             ? notify(zone.message)
             : zone.balance
-              ? notify("Your WatCard has $" + funds.money.toFixed(2))
+              ? notify(
+                  funds.trouble ??
+                    "Your WatCard has $" + funds.money.toFixed(2),
+                )
             : zone.building === "LZ"
               ? buy()
               : zone.store
@@ -912,56 +953,45 @@ function proximity() {
     const car = !action && world.fleet.nearest(p);
     if (car)
       offer("Drive " + car.label, () => {
-        if (network.ready?.() === false)
-          return notify("Connecting to the server");
-        network.flush?.();
-        if (!world.fleet.enter(p, car)) return;
-        clearPads();
-        lastDrag = -Infinity;
-        network.flush?.();
-        tone(154, 0.2, 0.032, "triangle");
+        if (!network.ready()) return notify("Connecting to the server");
+        if (world.fleet.enter(p, car)) takeWheel();
       });
     const parked = !action && !interior && traffic?.parked(p, active.walls);
     if (parked)
       offer("Steal " + parked.label, () => {
-        if (network.ready?.() === false)
-          return notify("Connecting to the server");
-        network.flush?.();
+        if (!network.ready()) return notify("Connecting to the server");
+        const others = [...network.everyone.values()].filter(
+          (o) => o.zone === "world",
+        );
         traffic.take(parked);
-        if (!world.fleet.hijack(p, parked)) {
+        const car = world.fleet.hijack(p, parked, others);
+        if (!car) {
           parked.gone = false;
           return;
         }
-        clearPads();
-        lastDrag = -Infinity;
-        network.flush?.();
-        tone(154, 0.2, 0.032, "triangle");
+        network.stealTraffic(traffic.plan.vehicles.indexOf(parked), car);
+        takeWheel();
       });
     const taken = !action && !interior && world.fleet.held(p);
     if (taken)
       offer("Steal " + taken.label, () => {
+        if (!network.ready()) return notify("Connecting to the server");
+        asked = taken.id;
         network.steal(taken.id);
-        if (!world.fleet.snatch(p, taken)) return;
-        clearPads();
-        lastDrag = -Infinity;
-        network.flush?.();
-        tone(154, 0.2, 0.032, "triangle");
       });
-    let near;
-    if (!action && p.speed <= 3) {
-      let best = 2.5 ** 2;
-      for (const s of [...scooterGrid.near(p), ...(world.bikes ?? [])]) {
-        const gap = (p.x - s.x) ** 2 + (p.z - s.z) ** 2;
-        if (gap >= best || Math.abs((s.y ?? groundY(s.x, s.z)) - p.y) >= 1.2)
-          continue;
-        near = s;
-        best = gap;
-      }
-    }
+    const near =
+      !action &&
+      p.speed <= 3 &&
+      !p.air &&
+      !p.hop &&
+      !p.down &&
+      boards.nearest(p, world.bikes);
     if (near)
       offer(near.kind === "bike" ? "Ride bike" : "Ride Lime", () => {
+        if (!network.ready()) return notify("Connecting to the server");
         p.mount(near);
         if (p.board !== near) return;
+        network.flush();
         tone(760, 0.22);
         if (near.kind === "bike" && !near.moved) {
           near.moved = true;
@@ -1001,6 +1031,30 @@ function proximity() {
     $("hud").classList.toggle("driving", !!p.car);
   }
 }
+let asked = -1;
+function takeWheel() {
+  clearPads();
+  lastDrag = -Infinity;
+  network.flush();
+  tone(154, 0.2, 0.032, "triangle");
+}
+// The server decides who has a vehicle. True if this player had to get off.
+function refused(id) {
+  const riding = p.car?.id === id || p.board?.code === id;
+  if (riding || asked === id) notify("Someone else has it");
+  asked = -1;
+  if (!riding) return false;
+  if (p.car) world.fleet.leave(p, true);
+  else p.place(p.x, p.z, p.angle, p.y);
+  clearPads();
+  return true;
+}
+function stolen(id) {
+  asked = -1;
+  if (interior || !world.fleet.snatch(p, world.fleet.cars[id])) return false;
+  takeWheel();
+  return true;
+}
 let nextHand = 1,
   choosing,
   avatar;
@@ -1033,7 +1087,7 @@ function wearJetpack(on = !p.jet) {
     (interior || p.car || p.board || p.seated || p.ion || p.bus || p.tap || p.down || movingLift())
   )
     return;
-  if (!on && p.air) return;
+  if (!on && p.air && !interior) return;
   p.jet = on;
   p.thrust = false;
   $("jet").setAttribute("aria-pressed", String(on));
@@ -1105,8 +1159,13 @@ function struck(knocked) {
   if (!interior) walkers?.alarm(p.x, p.z, 10);
 }
 function hitByVehicle(from, speed, side) {
-  if (interior || p.ion || p.bus || p.seated || p.board || p.car || p.tap || p.down)
+  if (interior || p.ion || p.bus || p.seated || p.car || p.tap || p.down)
     return;
+  if (p.board) {
+    if (speed <= 4.5) return;
+    p.fallOff();
+    network?.flush?.();
+  }
   if (startGesture(p, "react", side)) network?.gesture(2 * side);
   p.knock(from.x, from.z, 1.6 + speed * 0.45);
   struck(p.hurt(speed > 4.5 ? 100 : 10 + speed * 8));
@@ -1126,8 +1185,10 @@ function health() {
   $("health").classList.toggle("low", value < 30);
 }
 function feed() {
-  if (p.action || p.air || !p.bread || !startGesture(p, "toss", 1)) return;
-  p.bread--;
+  if (p.action || p.air || !p.bread) return;
+  if (funds.trouble) return notify(funds.trouble);
+  if (!startGesture(p, "toss", 1)) return;
+  accepted(funds.feed());
   flock.toss(p);
   network?.gesture(3);
 }
@@ -1137,6 +1198,7 @@ function punch() {
     p.ion ||
     p.bus ||
     p.tap ||
+    holding(p) ||
     movingLift() ||
     !startGesture(p, "punch", nextHand)
   )
@@ -1382,6 +1444,8 @@ function controls() {
     if (document.hidden) {
       keys.clear();
       clearPads();
+      if (p.car) p.car.velocity = 0;
+      network?.flush();
     }
   });
   window.addEventListener("orientationchange", clearPads);
@@ -1831,7 +1895,7 @@ function hud() {
     movingLift()
   );
   $("run").textContent = p.board || p.car ? "Brake" : "Run";
-  $("run").hidden = !!(interior || p.ion || p.bus);
+  $("run").hidden = !!(interior || ((p.ion || p.bus) && !p.board));
   $("speed").hidden = !(p.board || p.car);
   if (p.board || p.car) $("speed").textContent = speed;
 }
@@ -1964,16 +2028,43 @@ function warmSpawn() {
   camera.quaternion.copy(warmView);
   camera.updateMatrixWorld();
 }
+// A menu stops the world only for a player who is standing still. Everyone
+// else first lands, brakes or finishes the ride, as others see them do.
+function underway() {
+  return (
+    p.air ||
+    p.hop ||
+    p.leap ||
+    p.down ||
+    p.action ||
+    p.tap ||
+    p.ion ||
+    p.bus ||
+    p.car?.entry ||
+    p.squeezing ||
+    p.bending ||
+    p.sawing ||
+    p.state === "mount" ||
+    p.state === "dismount" ||
+    p.speed > 0.05 ||
+    movingLift()
+  );
+}
 function frame(now) {
   requestAnimationFrame(frame);
   if (now - last < 11) return;
   const dt = Math.min(0.1, (now - last) * 0.001);
   last = now;
-  if (panel.open || document.hidden || choosing) hitch?.pause();
-  if (panel.open || document.hidden) return;
+  const menu = panel.open;
+  if (document.hidden || choosing || (menu && !underway())) hitch?.pause();
+  if (document.hidden || (menu && choosing)) return;
   if (choosing) {
     warmSpawn();
     return choosing(dt);
+  }
+  if (menu && !underway()) {
+    network.tick(dt, now);
+    return;
   }
   const gap = hitch.begin(now);
   // A full-resolution selection can finish loading after Play.
@@ -1983,7 +2074,7 @@ function frame(now) {
   }
   acc += dt;
   const down = (a, b) => +(keys.has(a) || keys.has(b));
-  if (stopping && !p.car && !p.board) stopping = null;
+  if (stopping && ((!p.car && !p.board) || p.ion || p.bus)) stopping = null;
   if (stopping) stopping();
   if (p.speed < 0.1) keys.delete("autoBrake");
   const goal = guide(),
@@ -1997,7 +2088,7 @@ function frame(now) {
         : stick.y + down("KeyW", "ArrowUp") - down("KeyS", "ArrowDown"),
     run: !still && (touchRun || down("ShiftLeft", "ShiftRight")),
     crouch: !!p.squeezing || (!still && (touchCrouch || down("KeyC"))),
-    brake: touchBrake || down("Space", "autoBrake"),
+    brake: menu || touchBrake || down("Space", "autoBrake"),
     up: touchLift || down("Space", "Space"),
   };
   // Evaluate the train once before stepping the passenger in its local frame.
@@ -2011,12 +2102,21 @@ function frame(now) {
       athletics.step(p, fixed);
     }
     const lift = movingLift();
+    if (p.ion || p.bus || lift || p.tap || p.seated) {
+      p.recover(fixed);
+      p.crouching = false;
+      p.crouch = damp(p.crouch, 0, 10, fixed);
+    }
     if (p.ion) world.track.step(p, fixed, input, rideView.yaw ?? yaw);
-    else if (p.bus) traffic.step(p, fixed);
+    else if (p.bus) traffic.step(p, fixed, input, rideView.yaw ?? yaw);
     else if (lift) lift.advance(p, fixed);
     else if (p.tap) advanceTap(p, fixed, groundY, acceptPass);
     else if (p.seated?.kind === "campus") advanceSeat(p, fixed, input);
-    else if (p.car) world.fleet.step(p, input, fixed);
+    else if (p.car) {
+      const force = Math.max(world.track.ram(p.car), traffic.ram(p.car));
+      if (force > 1.5) tone(74, 0.3, Math.min(0.12, force * 0.015), "sawtooth");
+      world.fleet.step(p, input, fixed);
+    }
     else {
       const x = p.x, z = p.z;
       const to = guide();
@@ -2027,7 +2127,10 @@ function frame(now) {
         active.walls,
         !!interior,
       );
-      if (!interior) world.track.cross(p, x, z, notify);
+      if (!interior) {
+        world.track.cross(p, x, z, notify, hitByVehicle);
+        traffic.cross(p, x, z);
+      }
     }
     const kind = p.action;
     if (!p.ion && !p.bus && tickGesture(p, fixed) && !interior) {
@@ -2055,7 +2158,7 @@ function frame(now) {
   if (!p.ion && !p.bus && !p.car && !p.board && !p.seated) separate(dt);
   health();
   if (p.car) world.fleet.sync(p.car);
-  world.fleet.restock(p);
+  if (!network.online()) world.fleet.restock(p);
   if (
     !p.board &&
     !p.seated &&
@@ -2072,6 +2175,11 @@ function frame(now) {
   wash(p, interior, dt);
   hitch.lap("actions");
   network.tick(dt, now);
+  if (!interior)
+    elevators?.watch(
+      [...network.peers.values()].filter((o) => o.zone === "world" && !o.car),
+      dt,
+    );
   hitch.lap("players");
   pose(dt);
   if (world.bikes)
@@ -2227,25 +2335,21 @@ async function init() {
   const profile = savedProfile();
   const saved = await accountLoad;
   funds = wallet(
-    saved,
-    (balance) => {
-      $("cash").textContent = "$" + balance.toFixed(2);
+    ({ money, bread, items }) => {
+      $("cash").textContent = money === null ? "$--" : "$" + money.toFixed(2);
+      p.bread = bread;
+      for (const item of items) owned.add(item);
     },
     () => ($("save").hidden = false),
+    notify,
   );
   $("save").onclick = saveProgress;
-  $("save").hidden = saved.signedIn;
-  if (saved.signedIn) {
-    signedIn = saved.email;
-    if (saved.profile) {
-      if (saved.profile.name) profile.name = saved.profile.name;
-      if (saved.profile.look !== null) {
-        profile.look = saved.profile.look;
-        profile.fresh = false;
-      }
-    }
-  }
   p.appearance = profile.look;
+  if (saved) meetAccount(saved, profile);
+  else {
+    unsaved = false;
+    awaitAccount().then((late) => meetAccount(late, profile));
+  }
   const [geo, campus, rig, moves, portrait, lime, ...trees] = await Promise.all([
     fetch(asset("/campus.json")).then((r) => r.json()),
     window.DecompressionStream
@@ -2310,6 +2414,7 @@ async function init() {
   furniture
     .then((models) => {
       dress(world, models);
+      boards.bikes(world.bikes);
       traffic.models(models[1], models[2]);
     })
     .catch(console.error);
@@ -2339,7 +2444,7 @@ async function init() {
     cast,
     p,
     () => interior?.id || "world",
-    () => panel.open || document.hidden,
+    () => document.hidden || !!choosing,
     notify,
     doors.use,
     () => active.walls,
@@ -2350,7 +2455,6 @@ async function init() {
       if (p.car?.id !== id) return;
       world.fleet.leave(p, true);
       clearPads();
-      network.flush?.();
       notify(censor(name) + " stole your car");
     },
     (text) => talk.event(text),
@@ -2361,6 +2465,19 @@ async function init() {
     },
     (peer, ride) =>
       (ride.code < trainCode ? traffic : world.track).carry(peer, ride),
+    {
+      boards,
+      refused,
+      yours: stolen,
+      traffic: (i) => {
+        const car = traffic.plan.vehicles[i];
+        if (car?.kind === "car" && car.mesh && !car.gone) traffic.take(car);
+      },
+      joined: () => {
+        stopFence();
+        mendAll();
+      },
+    },
   );
   talk = chatBox({
     say: network.say,
@@ -2392,7 +2509,11 @@ async function init() {
     tone,
     notify,
     balance: () => funds.money,
-    pay,
+    trouble: () => funds.trouble,
+    lacks: funds.lacks,
+    pay: (item) => accepted(funds.buyCoffee(item)),
+    waiting: () => funds.coffee,
+    collect: () => accepted(funds.collect()),
     light: wash.register,
   });
   cast.preload();
@@ -2439,7 +2560,7 @@ async function init() {
       paths: data.paths,
       buildings: data.buildings,
       trips: world.track.trips,
-      clock: () => network.clock() ?? Date.now() / 1000,
+      clock: network.clock,
       openDoor: (n) => !interior && doors.use(n),
     },
   );
@@ -2448,7 +2569,7 @@ async function init() {
   await train;
   world.group.updateMatrixWorld = updateVisibleBranches;
   world.city.root.updateMatrixWorld = updateVisibleBranches;
-  world.track(0, p, tone);
+  world.track(0, p, tone, network.clock());
   signs.begin(camera.position);
   renderFrame(scene);
   uploads?.finish();
@@ -2482,6 +2603,7 @@ async function init() {
     warmTurn = 0;
     if (gate) gate.paused = true;
     setTimeout(() => gate && (gate.paused = false), 1200);
+    profile.shown = true;
     choosing = startScreen(
       profile,
       { renderer, cast, avatar, pose },
@@ -2500,7 +2622,7 @@ async function init() {
           help("walk");
         });
       },
-      { signIn: signedIn ? null : signInLink },
+      { signIn: signedIn || funds.trouble ? null : signInLink },
     );
   });
   const near = camera.near;
