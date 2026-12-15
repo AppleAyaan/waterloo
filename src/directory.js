@@ -821,6 +821,21 @@ const slc = [
   desk("Turnkey Desk", "222526", "ffcc36", "Campus information"),
 ];
 export const outlets = {
+  LAZ: [
+    shop(
+      "Byte 75 Coffee and Social",
+      "coffee",
+      "252332",
+      "ecc18b",
+      [
+        ["Coffee", 2],
+        ["Cappuccino", 3.5],
+        ["Muffin", 2.5],
+        ["Grilled cheese", 6],
+      ],
+      "Lazaridis Hall",
+    ),
+  ],
   DC: [
     davisTim,
     desk("DC Bytes", "263a41", "f0b946", "Closed during construction"),

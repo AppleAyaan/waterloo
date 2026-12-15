@@ -185,6 +185,10 @@ export async function loadModels(
         }
         if (leafKind(code, name) === leafKinds.canopy)
           maskLeaves(o.material, leafKinds.canopy);
+        if (code === "LAZ" && /• (lime upholstery|aubergine|blue grey)$/.test(name)) {
+          o.material.normalMap = textures.broadloom.normalMap;
+          o.material.normalScale.setScalar(0.21);
+        }
         if (name === "LAZ • grasses") o.material.side = T.DoubleSide;
         if (hasDistant) o.layers.set(2);
         if (
