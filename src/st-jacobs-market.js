@@ -42,6 +42,7 @@ function post(m, f, x, y, width = 0.21) {
   const p = f.point(x, -width * 0.5);
   m.collision(p, p, width * 0.61, foot, y);
   for (const d of [-1, 1]) {
+    if ((d < 0 ? x : f.length - x) < 0.87) continue;
     const u = d < 0 ? a - 0.76 : b, v = u + 0.76;
     const h = d < 0 ? y : y - 0.74, t = d < 0 ? y - 0.74 : y;
     const l = f.point(u, -0.024), r = f.point(v, -0.024), q = f.point(v, -0.16), s = f.point(u, -0.16);
@@ -294,7 +295,108 @@ function hall(m) {
   dormer(m);
 }
 
+const tentWest = -121.15, tentEast = -40.85;
+const tentNorth = -126.55, tentSouth = -106.27;
+
+function tentSide(m, north) {
+  const z = north ? tentNorth : tentSouth;
+  const f = north ? face(m, tentEast, z, tentWest, z) : face(m, tentWest, z, tentEast, z);
+  const doorsAt = north ? [-54.8, -82.84, -106.85] : [-106.85, -54.8];
+  function curtain(l, r) {
+    boards(f, l, r, foot, 0.69, "concrete", 7.2);
+    boards(f, l, r, 0.69, 4.05, "vinyl", 3.7);
+    f.stop(l, r, 0, 0.05, foot, 4.05);
+  }
+  let left = 0;
+  for (const x of doorsAt) {
+    const c = north ? tentEast - x : x - tentWest;
+    const w = 2.13, d = 2.85;
+    curtain(left, c - w);
+    const a = f.point(c - w, d), b = f.point(c + w, d);
+    const door = m.face(a, b);
+    door.stop(0, 2 * w, 0, 0.04, foot, 2.7);
+    doors(door, w, foot, 2.49);
+    door.panel(0, w - 1, foot, 2.49, "batten");
+    door.panel(w + 1, 2 * w, foot, 2.49, "batten");
+    door.panel(w - 1, w + 1, 2.34, 2.49, "fascia");
+    gable(m, door, 2.49, 2.79, 3.7, "siding");
+    for (const sign of [-1, 1]) {
+      const h = c + w * sign, edge = f.point(h), tip = f.point(h, d);
+      m.wall(sign < 0 ? edge : tip, sign < 0 ? tip : edge, foot, 2.79, "siding");
+      m.collision(edge, tip, 0.04, foot, 2.79);
+      const u = f.point(c), v = f.point(c, d);
+      pitch(m, [...edge, 2.79], [...tip, 2.79], [...v, 3.7], [...u, 3.7]);
+      const l = Math.min(h, c), r = Math.max(h, c);
+      m.quad(f.point(l), f.point(r), f.point(r), f.point(l),
+        sign < 0 ? [2.79, 3.7] : [3.7, 2.79], 4.05, "vinyl");
+    }
+    left = c + w;
+  }
+  curtain(left, f.length);
+}
+
+function tentEnd(m, west) {
+  const x = west ? tentWest : tentEast;
+  const f = west ? face(m, x, tentNorth, x, tentSouth) : face(m, x, tentSouth, x, tentNorth);
+  f.stop(0, f.length, 0, 0.05, foot, 4.05);
+  const c = 10.14, d = west ? 5.1 : 5.5;
+  for (const sign of [-1, 1]) {
+    const u = c + 4.67 * sign;
+    const l = sign < 0 ? 0 : c + 2.14, r = sign < 0 ? c - 2.14 : 2 * c;
+    doors(f, u, foot, 2.53);
+    for (const [a, b] of [[l, u - 1], [u + 1, r]]) {
+      f.panel(a, b, foot, 0.55, "concrete");
+      boards(f, a, b, 0.55, 2.38, "siding");
+    }
+    boards(f, l, r, 2.38, 3.94, "siding");
+  }
+  f.panel(c - 2.14, c + 2.14, foot, 3.94, "roll");
+  const l = 1.38, r = c * 2 - l;
+  const header = m.face(f.point(l, d), f.point(r, d)), w = header.length;
+  header.panel(0, w, 4.77, 5.05, "fascia");
+  header.panel(0, w, 5.05, 7.13, west ? "tent" : "summer");
+  header.panel(0, w, 7.13, 7.3, "fascia");
+  if (west) header.box(5.9, w - 5.9, 7.25, 7.98, -0.37, -0.04, "batten", frame, true);
+  f.deck(l, r, d, 0, 4.77, "soffit");
+  f.deck(l, r, 0, d, 7.3, "fascia");
+  m.wall(f.point(l), f.point(l, d), 4.77, 7.3, "siding");
+  m.wall(f.point(r, d), f.point(r), 4.77, 7.3, "siding");
+  f.panel(r, l, 4.77, 7.3, "siding", 0.05);
+  const legs = m.face(f.point(l, d - 0.18), f.point(r, d - 0.18));
+  for (const u of [0.16, w / 3, 2 * w / 3, w - 0.16]) post(m, legs, u, 4.77, 0.25);
+}
+
+function marketTent(m) {
+  tentSide(m, true);
+  tentSide(m, false);
+  tentEnd(m, true);
+  tentEnd(m, false);
+  const span = tentSouth - tentNorth, height = 5.55;
+  const radius = (span * span / 4 + height * height) / (2 * height);
+  const arc = t => 9.6 + Math.sqrt(radius * radius - (t - span / 2) ** 2) - radius;
+  const ends = [face(m, tentWest, tentNorth, tentWest, tentSouth),
+    face(m, tentEast, tentSouth, tentEast, tentNorth)];
+  for (let i = 0; i < 16; i++) {
+    const l = span * i / 16, r = span * (i + 1) / 16;
+    const a = arc(l), b = arc(r);
+    for (let j = 0; j < 13; j++) {
+      const x = tentWest + (tentEast - tentWest) * j / 13, y = x + (tentEast - tentWest) / 13;
+      pitch(m, [x, tentNorth + l, a], [y, tentNorth + l, a], [y, tentNorth + r, b],
+        [x, tentNorth + r, b], "vinyl", 0, j % 3 ? 0xf4f2ee : 0xf9f9f5);
+    }
+    for (const f of ends) {
+      const u = f.point(l), v = f.point(r);
+      if (i > 0 && i < 15) {
+        m.quad(u, v, v, u, 3.94, [b - 0.38, a - 0.38], "red");
+        m.quad(u, v, v, u, [a - 0.38, b - 0.38], [b, a], "vinyl");
+      } else m.quad(u, v, v, u, 3.94, [b, a], "vinyl");
+    }
+  }
+}
+
+
 const blocks = {
+  "2_-12": [2735050947, marketTent, "Market Tent"],
   "2_-11": [2928370375, hall, "Market Building"],
 };
 
