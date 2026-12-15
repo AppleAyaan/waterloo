@@ -2249,7 +2249,7 @@ async function init() {
   rig.model.animations.push(...Object.values(moves));
   data = campusPlan(geo);
   scene.environment = sky.environment;
-  world = outdoors(data);
+  world = outdoors(data, { city: true });
   scene.add(restingSaw((x, z) => groundY(x, z, 20)));
   installBreak(world, loader);
   const train = world.track.load(loader).catch((error) => {

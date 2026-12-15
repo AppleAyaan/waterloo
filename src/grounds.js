@@ -676,7 +676,7 @@ function bench(b, x, z) {
   b.walls.rect(x, z, 1.9, 0.58, false);
 }
 
-export function outdoors(data) {
+export function outdoors(data, { city = false } = {}) {
   const b = new Build(75);
   b.faceSize = 246;
   const shore = shoreline(data.water.find(isLake), data.water.find(isPond));
@@ -953,7 +953,7 @@ export function outdoors(data) {
   southTrees(data);
   trailEntrance(b, data);
   architecture(b, data);
-  const track = train(b, data);
+  const track = train(b, data, city);
   joinResidenceGrass(b, tx.grass);
   const group = b.finish();
   // Static geometry is batched in campus coordinates. Keep distant silhouettes
