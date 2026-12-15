@@ -417,6 +417,8 @@ export function studentPose(
     gesture("guard", 0.87, guard * (1 - amount));
     if (holding(p))
       cue("carry_upper", ((p.stride ?? 0) % 1) * moveLength.carry, 1 - amount);
+    if (p.bending === true || p.bending?.pull)
+      cue("push_upper", 0.25, 1 - amount);
   }
   // Whole-body clips share one unit of weight with locomotion. An upper
   // layer is weighted against that unit so it owns its share of the torso.

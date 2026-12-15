@@ -267,7 +267,7 @@ export function multiplayer(
     if (slot < 0 || socket?.readyState !== 1) return;
     next = 0;
     send(performance.now());
-    socket.send(JSON.stringify(["cut", id, side]));
+    socket.send(JSON.stringify(side ? ["cut", id, side] : ["bend", id]));
   }
   function steal(car) {
     if (slot < 0 || socket?.readyState !== 1) return;
@@ -338,12 +338,13 @@ export function multiplayer(
         return;
       }
       if (id === "cut") {
-        if (Array.isArray(data)) sawed(data[0], data[1], 0);
+        if (Array.isArray(data)) sawed(data[0], data[1], 0, false, data[2]);
         return;
       }
       if (id === "cuts") {
         if (Array.isArray(data))
-          for (const [bay, side, age] of data) sawed(bay, side, age, true);
+          for (const [bay, side, age, mode] of data)
+            sawed(bay, side, age, true, mode);
         return;
       }
       if (id === "parked") {
@@ -565,6 +566,7 @@ export function multiplayer(
       const cycle = packet.length === 12 && packet[11] === 1;
       other.item = packet.length === 12 && packet[11] >= 2 ? "chainsaw" : null;
       other.sawing = packet.length === 12 && packet[11] === 3;
+      other.bending = packet.length === 12 && packet[11] === 4;
       if (!(packet[4] >= 3 && packet[4] <= 7)) other.board = null;
       else if (
         !other.board ||

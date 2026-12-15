@@ -21,6 +21,7 @@ import { pasSeatNear } from "./pas-seats.js";
 import { modernSeatNear } from "./modern-seats.js";
 import { needlesSeatNear } from "./needles-seats.js";
 import { e2SeatNear } from "./e2-floor.js";
+import { quadSeatNear } from "./laurier-quad-seats.js";
 import { e3SeatNear } from "./e3-floor.js";
 import { southBench } from "./south-benches.js";
 import { ercSeatNear } from "./erc-floor.js";
@@ -105,7 +106,8 @@ export function seatNear(p) {
     schSeatNear(p.x, p.z, p.y) ??
     southBench(p.x,p.z,p.y) ??
     physicsSeatNear(p.x, p.z, p.y) ??
-    e2SeatNear(p.x, p.z, p.y)
+    e2SeatNear(p.x, p.z, p.y) ??
+    quadSeatNear(p.x, p.z, p.y)
   );
 }
 

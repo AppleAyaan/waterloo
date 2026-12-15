@@ -14,6 +14,7 @@ import {
   carReturn,
   validSteal,
   validCut,
+  validBend,
   canSteal,
   carOf,
   nearest,
@@ -25,7 +26,7 @@ import { mendTime } from "../src/fence-lines.js";
 import { getUser, handleAuth } from "./hanzpo-auth.js";
 import { adminPage } from "./admin-page.js";
 
-const events = new Set(["gesture", "chat", "steal", "open", "cut"]);
+const events = new Set(["gesture", "chat", "steal", "open", "cut", "bend"]);
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -385,11 +386,11 @@ export class CampusRoom extends DurableObject {
     }
     if (parked.length) this.post(ws, ["parked", parked]);
     const cuts = [];
-    for (const [key, [side, at]] of await this.ctx.storage.list({
+    for (const [key, [side, at, mode]] of await this.ctx.storage.list({
       prefix: "cut:",
     })) {
       const age = (Date.now() - at) / 1000;
-      if (age < mendTime) cuts.push([key.slice(4), side, age]);
+      if (age < mendTime) cuts.push([key.slice(4), side, age, mode]);
       else this.ctx.storage.delete(key);
     }
     if (cuts.length) this.post(ws, ["cuts", cuts]);
@@ -512,8 +513,21 @@ export class CampusRoom extends DurableObject {
     if (validCut(state, peer.state)) {
       if (now - (peer.sawed ?? 0) < 1500) return;
       peer.sawed = now;
-      this.ctx.storage.put("cut:" + state[1], [state[2], now]);
-      const out = JSON.stringify(["cut", [state[1], state[2]]]);
+      this.ctx.storage.put("cut:" + state[1], [state[2], now, "cut"]);
+      const out = JSON.stringify(["cut", [state[1], state[2], "cut"]]);
+      for (const target of this.clients.keys())
+        if (target !== ws) this.post(target, out);
+      return;
+    }
+    if (validBend(state, peer.state)) {
+      if (now - (peer.sawed ?? 0) < 1500) return;
+      peer.sawed = now;
+      const key = "cut:" + state[1];
+      this.ctx.storage.get(key).then((held) => {
+        if (held && (now - held[1]) / 1000 < mendTime) return;
+        this.ctx.storage.put(key, [0, now, "bend"]);
+      });
+      const out = JSON.stringify(["cut", [state[1], 0, "bend"]]);
       for (const target of this.clients.keys())
         if (target !== ws) this.post(target, out);
       return;

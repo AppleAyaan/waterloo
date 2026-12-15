@@ -991,4 +991,19 @@ export const outlets = {
   CPH: [
     cafe("Engineering C&D", "452555", "ead1ff", "Blueberry muffin", "EngSoc"),
   ],
+  FNCC: [
+    oven("Pizza Pizza", "ec631f", "ffffff", "Pepperoni slice", "Panzerotti"),
+    dine("Harvey’s", "1b3458", "f5bd52", "Cheeseburger", "Veggie burger"),
+    dine("Zoca", "a02a21", "fff5dc", "Burrito bowl", "Tacos"),
+    dine("Ah So Korea", "242326", "ffffff", "Bulgogi bowl", "Bibimbap"),
+    cafe("1911 Coffee Company", "3a2b20", "fefbf0", "Flat white"),
+    cafe("Union Market", "412a65", "ffffff", "Chai tea"),
+    pub("Wilf’s", "66352b", "ffe9cd", "Chicken wrap", "Spinach dip"),
+    retail("International News", "222224", "ffffff", "Notebook", "Pen"),
+  ],
+  WDH: [
+    dine("Farm Stand", "435a34", "fff8df", "Quinoa bowl", "Chickpea salad"),
+    dine("The Grill", "8e4321", "fff8df", "Chicken breast", "Bean burger"),
+    oven("Bakeshop", "8c6525", "fff8df", "Blueberry muffin", "Cinnamon bun"),
+  ],
 };
