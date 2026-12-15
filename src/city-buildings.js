@@ -392,6 +392,32 @@ export function cityEntrances(key, data, origin) {
   return entries;
 }
 
+// Resolve both IDs after any hand-modelled replacements. Leave the original
+// facade layout and collision edges on a podium hidden behind a tower.
+function joinPlans(data, makePlan) {
+  const plans = new Map(data.b.map((row) => [wayID(row), makePlan(row)]));
+  const flat = (plan) => plan && plan.top === plan.eave;
+  for (const [low, high, edge, from, to] of data.walls ?? []) {
+    const base = plans.get(low), tower = plans.get(high);
+    if (!flat(base) || !flat(tower) || tower.top < base.top) continue;
+    (base.visible ??= [])[edge] = [from, to];
+  }
+  for (const [id, other, corner, edge, fraction, dir] of data.seams ?? []) {
+    const plan = plans.get(id), next = plans.get(other);
+    if (!flat(plan) || !flat(next)) continue;
+    const ring = next.ring;
+    const p = mix(ring[edge], ring[(edge + 1) % ring.length], fraction);
+    plan.ring[corner] = p;
+    (next.splits ??= [])[edge] = p;
+    if (plan.top === next.top && plan.foot === next.foot) {
+      const n = plan.ring.length;
+      (plan.visible ??= [])[dir > 0 ? corner : (corner + n - 1) % n] = [0, 0];
+      (next.visible ??= [])[edge] = dir > 0 ? [fraction, 1] : [0, fraction];
+    }
+  }
+  return plans;
+}
+
 // One indexed mesh per tile. A complete storey of glazing, door hardware
 // and trim is resolved from UVs on the wall itself.
 export function cityBlocks(key, data, origin, grade, material) {
@@ -414,8 +440,10 @@ export function cityBlocks(key, data, origin, grade, material) {
     );
   }
   const hints = profiles[key];
+  const makePlan = (row) => planOf(row, origin, streets, hints?.[wayID(row)], grade);
+  const plans = data.walls || data.seams ? joinPlans(data, makePlan) : null;
   for (const row of data.b) {
-    const plan = planOf(row, origin, streets, hints?.[wayID(row)], grade);
+    const plan = plans ? plans.get(wayID(row)) : makePlan(row);
     if (!plan) continue;
     const {
       ring,
@@ -431,6 +459,8 @@ export function cityBlocks(key, data, origin, grade, material) {
       service,
     } = plan;
     const roof = roofOf(plan);
+    if (plan.splits)
+      roof.panels = [ring.flatMap((p, i) => plan.splits[i] ? [p, plan.splits[i]] : [p])];
     const floors =
       roof.eave === plan.eave
         ? plan.floors
@@ -455,14 +485,23 @@ export function cityBlocks(key, data, origin, grade, material) {
             : HOME;
       const phase = mode + 8 * ((seed + i * 7) % 97);
       edges.push([...a, ...b, 0.04, foot]);
+      let start = a, end = b, u0 = count, u1 = 0;
+      if (plan.visible?.[i]) {
+        const [from, to] = plan.visible[i];
+        if (from === to) continue;
+        start = mix(a, b, from);
+        end = mix(a, b, to);
+        u0 = count * (1 - from);
+        u1 = count * (1 - to);
+      }
       // The positive XZ outline runs right to left from the street.
       const first = position.length / 3;
       const wall = (pt, y, u) =>
         vertex(pt, y, u, (y - datum) * scale, skin, floors, phase, doorBay);
-      wall(a, foot, count);
-      wall(a, roof.level(a), count);
-      wall(b, roof.level(b), 0);
-      wall(b, foot, 0);
+      wall(start, foot, u0);
+      wall(start, roof.level(start), u0);
+      wall(end, roof.level(end), u1);
+      wall(end, foot, u1);
       indices.push(first, first + 1, first + 2, first, first + 2, first + 3);
       const cut = roof.cuts.get(i);
       if (cut) {
