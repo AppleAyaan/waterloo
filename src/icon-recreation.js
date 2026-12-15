@@ -1,24 +1,47 @@
-import { MeshStandardMaterial, TorusGeometry } from "three";
+import { CylinderGeometry, DoubleSide, MeshStandardMaterial, TorusGeometry } from "three";
 import { PI, textures as t, canvas } from "./build.js";
 import { finish, graphite, nickel, plaster, quarter } from "./icon-interior.js";
 
 const black = 0x191c23;
+const courtWidth = 11.7824;
 const ring = new TorusGeometry(0.228, 0.012, 7, 36);
-let basketball;
+const web = new CylinderGeometry(0.223, 0.143, 0.395, 24, 1, true);
+let basketball, cord;
+
+function net() {
+  if (!cord) {
+    const map = canvas(384, 128, (g) => {
+      g.strokeStyle = "#fff";
+      g.lineWidth = 2.15;
+      g.lineJoin = "round";
+      g.beginPath();
+      for (let i = -1; i <= 12; i++) {
+        for (const s of [-1, 1]) {
+          g.moveTo(i * 32, 0);
+          for (let j = 1; j <= 5; j++)
+            g.lineTo(i * 32 + (j % 2) * 16 * s, j * 25.6);
+        }
+      }
+      g.stroke();
+    });
+    cord = new MeshStandardMaterial({ map, alphaTest: 0.32, side: DoubleSide });
+  }
+  return cord;
+}
 
 function surface() {
   if (basketball) return basketball;
-  const map = canvas(1536, 1314, (g, w, h) => {
-    g.scale(w / 12.82, h / 10.998);
+  const map = canvas(1024, 956, (g, w, h) => {
+    g.scale(w / courtWidth, h / 10.998);
     g.fillStyle = "#38383b";
-    g.fillRect(0, 0, 12.82, 10.998);
+    g.fillRect(0, 0, courtWidth, 10.998);
     g.fillStyle = "#d3cfc3";
-    g.fillRect(0.613, 0.53, 11.594, 9.876);
+    g.fillRect(0.437, 0.53, courtWidth - 0.874, 9.876);
     g.lineWidth = 0.052;
     g.strokeStyle = "#202126";
-    g.strokeRect(0.613, 0.53, 11.594, 9.876);
-    g.strokeRect(4.045, 0.53, 4.73, 5.2);
-    g.translate(6.41, 0);
+    g.strokeRect(0.437, 0.53, courtWidth - 0.874, 9.876);
+    g.translate(courtWidth / 2, 0);
+    g.strokeRect(-2.365, 0.53, 4.73, 5.2);
     function arc(z, r, l = 0, u = 2 * PI) {
       g.beginPath();
       g.arc(0, z, r, l, u);
@@ -50,10 +73,10 @@ function surface() {
 export function court(b) {
   b.face(
     [
-      [-6.41, 0, -8.818],
-      [-6.41, 0, 2.18],
-      [6.41, 0, 2.18],
-      [6.41, 0, -8.818],
+      [-courtWidth / 2, 0, -8.818],
+      [-courtWidth / 2, 0, 2.18],
+      [courtWidth / 2, 0, 2.18],
+      [courtWidth / 2, 0, -8.818],
     ],
     surface(),
     [
@@ -67,12 +90,12 @@ export function court(b) {
   for (const s of [-1, 1]) {
     for (const h of [0.21, 3.479])
       f.tube(
-        [-s * 6.401, h, 0.052],
-        [s * 6.401, h + 3.088, 0.052],
+        [-s * 5.891, h, 0.052],
+        [s * 5.891, h + 3.088, 0.052],
         0.055,
         graphite,
       );
-    f.box(0, 3.31, 0.193 + s * 0.091, 12.81, 0.243, 0.182, graphite, t.painted);
+    f.box(0, 3.31, 0.193 + s * 0.091, 11.779, 0.243, 0.182, graphite, t.painted);
     f.tube([s * 0.57, 3.31, 0.36], [s * 0.57, 3.1, 1.344], 0.072, graphite);
     f.tube([s * 0.57, 3.31, 0.36], [s * 0.57, 3.926, 1.344], 0.073, graphite);
     f.box(s * 0.883, 3.428, 1.35, 0.044, 1.048, 0.066, graphite);
@@ -89,20 +112,7 @@ export function court(b) {
   }
   f.box(0, 3.033, 1.455, 0.166, 0.07, 0.167, 0xa43d23);
   f.shape(ring, 0, 3.05, 1.741, 1, 1, 1, 0xc6421e, t.painted, quarter);
-  const knot = (i, r) => [
-    Math.sin((i * PI) / 12) * (0.223 - r * 0.016),
-    3.048 - r * 0.079,
-    1.741 + Math.cos((i * PI) / 12) * (0.223 - r * 0.016),
-  ];
-  for (let i = 0; i < 24; i += 2)
-    for (let j = 0; j < 5; j++)
-      for (const s of [-1, 1])
-        f.tube(
-          knot(i + (j % 2), j),
-          knot(i + (j % 2) + s, j + 1),
-          0.005,
-          plaster,
-        );
+  f.shape(web, 0, 2.852, 1.741, 1, 1, 1, plaster, net());
 }
 
 function treadmill(f) {
@@ -124,7 +134,7 @@ function treadmill(f) {
   f.box(0, 1.137, -0.315, 0.071, 0.043, 0.023, 0xc7432a);
 }
 
-function cycle(f) {
+export function cycle(f) {
   f.block(0, 0, 0.57, 1.196);
   f.contact(0, 0, 1.003, 1.866);
   for (const s of [-1, 1]) {
@@ -166,16 +176,52 @@ function bench(f) {
   f.pad(0, 0.479, -0.039, 0.429, 0.112, 1.378, graphite, finish().leather);
 }
 
+function weights(f) {
+  const { oak } = finish();
+  f.block(0, 0, 3.809, 0.58);
+  for (const s of [-1, 1]) {
+    f.box(s * 1.718, 0.547, 0, 0.074, 0.878, 0.364, graphite, t.painted);
+    f.box(s * 1.718, 0.057, 0, 0.092, 0.114, 0.557, graphite);
+  }
+  for (let j = 0; j < 2; j++) {
+    const y = 0.379 + j * 0.561;
+    f.box(0, y, 0, 3.79, 0.076, 0.494, 0x4e4a45, oak);
+    for (let i = 0; i < 8; i++) {
+      const x = (i - 3.5) * 0.46, d = 0.164 + Math.floor(i / 2) * 0.023;
+      f.pole(x, y + 0.038 + d / 2, 0, 0.039, 0.363, nickel, t.zinc, 0, quarter);
+      for (const s of [-1, 1])
+        f.pole(x + s * 0.131, y + 0.038 + d / 2, 0, d, 0.084, 0x23232a, t.painted, 0, quarter);
+    }
+  }
+}
+
 export function gym(b) {
-  for (const x of [-15.911, -14.176, -12.441, -10.706, -8.971])
+  for (const x of [-16.211, -14.476, -12.741, -11.006, -9.271, -7.536])
     treadmill(b.frame(x, -7.128));
-  for (const x of [-15.141, -12.48]) bench(b.frame(x, -3.604));
-  for (const x of [-15.753, -14.353, -12.953, -11.553])
-    cycle(b.frame(x, 0.453, PI));
-  const west = b.frame(-17.69, -3.399, quarter);
-  west.box(0, 3.325, 0.036, 10.748, 6.65, 0.072, 0x855034, finish().oak);
-  for (const u of [-3.479, 0, 3.479])
-    west.glass(u, 1.504, 0.078, 3.461, 2.635, t.glass, 0x9d9a96);
-  for (const z of [-4.262, -0.031])
-    b.box(-12.13, 6.286, z, 10.84, 0.28, 0.209, graphite);
+  for (const x of [-19, -16.682, -14.32]) bench(b.frame(x, -3.235));
+  for (const x of [-22.805, -21.39, -19.975])
+    cycle(b.frame(x, -7.055, PI));
+  const { oak } = finish();
+  const truss = b.frame(-20.553, -8.757);
+  for (const s of [-1, 1])
+    truss.tube([s * 3.251, 0.156, 0], [-s * 3.251, 3.283, 0], 0.038, graphite);
+  truss.box(0, 3.296, 0.136, 6.489, 0.302, 0.335, 0xaa7955, oak);
+  b.box(-17.287, 3.269, -6.422, 0.235, 6.538, 4.752, 0x9b6c4d, 0, 0, 0, oak);
+  b.block(-17.287, -6.422, 0.235, 4.752, true);
+  for (const sign of [-1, 1]) {
+    const f = b.frame(-17.287 + sign * 0.126, -6.404, sign * quarter);
+    f.glass(0, 1.458, 0, 4.374, 2.647, t.glass, 0x989999);
+  }
+  for (const z of [-7.887, -4.992, -2.097, 0.798, 2.958]) {
+    b.box(-14.928, 6.424, z, 17.724, 0.252, 0.152, graphite);
+    for (const x of [-21.605, -17.076, -12.547, -8.018]) b.downlight(x, z, 6.298);
+  }
+  for (const x of [-21.746, -17.431, -12.113, -7.878]) {
+    weights(b.frame(x, 8.701, PI));
+    bench(b.frame(x, 6.115));
+    b.downlight(x, 5.238, 3.266);
+  }
+  const back = b.frame(-14.92, 9.269, PI);
+  for (let i = -2; i <= 2; i++)
+    back.glass(i * 3.537, 1.683, 0, 3.509, 2.908, t.glass, 0x999b9c);
 }
