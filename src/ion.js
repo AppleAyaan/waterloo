@@ -248,6 +248,9 @@ function run(route, direction, index, start, end) {
       const phase = direction > 0 ? south : start + end - south;
       this.wrapped = Math.abs((cycle - this.cycle) % 2) === 1;
       this.cycle = cycle;
+      // A train runs its return trip after each turn. Number the train, so a
+      // passenger or a parked scooter keeps one code for good.
+      this.code = trainCode + 2 * index + (mod(cycle, 2) ^ (direction < 0));
       this.phase = phase;
       const boundary = Math.min(phase - start, end - phase);
       this.fade = north ? 0 : 1 - ease((boundary - 0.23) / 0.89);
@@ -324,7 +327,6 @@ export function timetable(lines) {
     north.returnTrip = south;
     trips.push(south, north);
   }
-  trips.forEach((trip, i) => (trip.code = trainCode + i));
   return trips;
 }
 

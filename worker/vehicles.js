@@ -1,10 +1,11 @@
-import { carReturn, carSight, vehicleOf } from "../src/session.js";
+import { carReturn, carSight, rideOf, vehicleOf } from "../src/session.js";
 
 const claimTime = 3000;
 
 // Who has each car, scooter and bike follows from the players' own states.
 // A record is kept for each one away from its bay: its number, position,
-// heading and height where it was last left, when, and where it belongs.
+// heading and height where it was last left, when, and where it belongs. One
+// left on a train or bus adds the vehicle and its place and heading inside.
 export class Vehicles {
   records = new Map();
   constructor(kv) {
@@ -36,26 +37,39 @@ export class Vehicles {
   leave(state, now) {
     const id = vehicleOf(state);
     const [, x, z, angle] = state;
-    const home = this.records.get(id)?.slice(6) ?? [];
-    this.keep([id, x, z, angle, state[9], now, ...home]);
-    return [id, x, z, angle, state[9]];
+    const [, , , , , , hx, hz] = this.records.get(id) ?? [];
+    const record = [id, x, z, angle, state[9], now, hx, hz];
+    const packet = [id, x, z, angle, state[9]];
+    if (rideOf(state)) {
+      const inside = state.slice(11, 16);
+      record.push(inside);
+      packet.push(0, inside);
+    }
+    this.keep(record);
+    return packet;
   }
   // A vehicle goes back to its bay a while after it was left, once neither
   // place is in anyone's view and nothing else stands in the bay.
   tidy(peers, now) {
     const outside = [];
-    for (const { state } of peers) if (state?.[0] === "world") outside.push(state);
+    for (const { state } of peers)
+      if (state?.[0] === "world") outside.push(state);
     const unseen = (x, z) =>
       x === undefined ||
       outside.every((s) => Math.hypot(s[1] - x, s[2] - z) > carSight);
     const done = [];
-    for (const [id, [, x, z, , , at, hx, hz]] of this.records) {
-      if (now - at < carReturn * 1000 || !unseen(x, z) || !unseen(hx, hz))
-        continue;
+    const riding = new Set(peers.map(({ state }) => rideOf(state)?.code));
+    for (const [id, [, x, z, , , at, hx, hz, inside]] of this.records) {
+      const seen = inside ? riding.has(inside[0]) : !unseen(x, z);
+      if (now - at < carReturn * 1000 || seen || !unseen(hx, hz)) continue;
       if (this.taken(id, null, peers, now)) continue;
       let clear = true;
       for (const [other, record] of this.records)
-        if (other !== id && Math.hypot(record[1] - hx, record[2] - hz) < 3)
+        if (
+          other !== id &&
+          !record[8] &&
+          Math.hypot(record[1] - hx, record[2] - hz) < 3
+        )
           clear = false;
       if (!clear) continue;
       this.records.delete(id);
@@ -71,7 +85,11 @@ export class Vehicles {
     const parked = [];
     for (const [id, record] of this.records)
       if (!held.includes(id))
-        parked.push([...record.slice(0, 5), (now - record[5]) / 1000]);
+        parked.push([
+          ...record.slice(0, 5),
+          (now - record[5]) / 1000,
+          ...record.slice(8),
+        ]);
     return { held, parked };
   }
 }

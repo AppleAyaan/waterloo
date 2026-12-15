@@ -1,4 +1,5 @@
 import { bikeCode, limeCode } from "./ride-code.js";
+import { localFrame } from "./cabin.js";
 import { groundY } from "./motion.js";
 
 // Every scooter and bike has one number in the whole room. A held one is
@@ -15,7 +16,8 @@ export function boardFleet(scooters, grid) {
   scooters.forEach((board, i) => add(board, limeCode + i));
   function show(board, at) {
     const home = at === board.home;
-    board.held = false;
+    board.held = board.away = false;
+    board.aboard = at.aboard ?? null;
     Object.assign(board, at);
     if (board.kind !== "bike") return grid.add(board);
     board.moved = !home;
@@ -29,10 +31,27 @@ export function boardFleet(scooters, grid) {
     else board.batch.userData.setParked?.(board.index, false);
   }
   function parkAt(packet) {
-    const [code, x, z, angle, y] = packet;
+    const [code, x, z, angle, y, , inside] = packet;
     const board = boards.get(code);
-    if (board) show(board, { x, z, angle, y });
-    else waiting.set(code, () => parkAt(packet));
+    if (!board) return void waiting.set(code, () => parkAt(packet));
+    let aboard = null;
+    if (inside) {
+      const [ride, u, h, v, heading] = inside;
+      aboard = { code: ride, x: u, y: h, z: v, heading };
+    }
+    show(board, { x, z, angle, y, aboard });
+  }
+  // Move everything parked on a train or bus along with it. One on a vehicle
+  // that is out of range has no place to be drawn.
+  function travel(carry) {
+    for (const board of boards.values()) {
+      if (!board.aboard) continue;
+      const seen = carry(board, board.aboard);
+      board.away = !seen;
+      if (board.kind === "bike") board.moved = true;
+      else if (board.held || !seen) grid.remove(board);
+      else grid.add(board);
+    }
   }
   function goHome(code) {
     const board = boards.get(code);
@@ -43,6 +62,7 @@ export function boardFleet(scooters, grid) {
     get: (code) => boards.get(code),
     hold,
     parkAt,
+    travel,
     goHome,
     bikes(list) {
       list.forEach((bike, i) => add(bike, bikeCode + i));
@@ -50,11 +70,15 @@ export function boardFleet(scooters, grid) {
       waiting.clear();
     },
     nearest(p, bikes = []) {
+      const inner = localFrame(p);
+      const vehicle = inner && (inner.trip ?? inner.car).code;
       let found,
         best = 2.5 ** 2;
       for (const list of [grid.near(p), bikes])
         for (const board of list) {
-          if (board.held) continue;
+          if (board.held || board.away) continue;
+          // Not through the side of a vehicle.
+          if (board.aboard?.code !== vehicle) continue;
           const gap = (p.x - board.x) ** 2 + (p.z - board.z) ** 2;
           if (
             gap >= best ||

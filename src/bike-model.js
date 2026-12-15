@@ -185,6 +185,7 @@ export function parkedBikes(scene, bikes) {
       const keep =
         bike.moved &&
         !bike.held &&
+        !bike.away &&
         bike !== p.board &&
         !p.indoor &&
         (bike.x - eye.x) ** 2 + (bike.z - eye.z) ** 2 < range * range;

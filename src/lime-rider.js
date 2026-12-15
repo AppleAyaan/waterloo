@@ -72,7 +72,8 @@ export function limeRigs(scene, root, { lime, phone }, parked, camera) {
     for (const [s, model] of active) {
       if (
         !p.indoor && s !== p.board && !s.held &&
-        model.spot === s.x + "," + s.z &&
+        (s.aboard || model.spot === s.x + "," + s.z) &&
+        !s.away &&
         (s.x - eye.x) ** 2 + (s.z - eye.z) ** 2 < range2
       ) continue;
       model.root.visible = false;
@@ -91,8 +92,12 @@ export function limeRigs(scene, root, { lime, phone }, parked, camera) {
         active.set(s, model);
         scene.add(model.root);
         model.root.visible = true;
-        model.spot = x + "," + z;
-        align(model.root, x, z, angle, groundY(x, z), 0);
+        model.spot = s.aboard ? null : x + "," + z;
+        if (!s.aboard) align(model.root, x, z, angle, groundY(x, z), 0);
+      }
+      if (s.aboard) {
+        model.root.position.set(x, s.y, z);
+        model.root.rotation.set(0, angle, 0);
       }
       const d = camera
         ? camera.position.distanceTo(model.root.position)
@@ -124,7 +129,10 @@ export function limeRigs(scene, root, { lime, phone }, parked, camera) {
       // Until the rider reaches it, leave the scooter on its original patch
       // of pavement. Only the avatar turns and advances during the approach.
       const { x, z, angle } = p.board;
-      align(bike, x, z, angle, groundY(x, z), 0);
+      if (localFrame(p)) {
+        bike.position.set(x, p.y, z);
+        bike.rotation.set(0, angle, 0);
+      } else align(bike, x, z, angle, groundY(x, z), 0);
       // On a grade the rider and handlebars need a common frame before
       // the first shoe lands. Keep the wheels fixed during that weight shift.
       if (p.ride > 0) {
