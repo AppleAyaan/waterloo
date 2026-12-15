@@ -249,9 +249,53 @@ export function programGate(renderer, scene, lights = []) {
     return materials;
   };
   // The stock version polls every 10 ms with calls that wait for the GPU.
+  // It also hands the GPU process every new shader at once, and any upload
+  // or query then waits behind the whole batch. Take the objects now, while
+  // the caller has them shown, and compile a few new programs at a time,
+  // each step once the GPU process has caught up.
   renderer.compileAsync = function (root, camera, targetScene = null) {
-    const materials = this.compile(root, camera, targetScene);
-    return new Promise((done) => compiles.push({ materials, done }));
+    const scope = targetScene ?? root,
+      surface = renderer.getRenderTarget(),
+      screen = surface === null,
+      objects = [],
+      materials = new Set();
+    root.traverseVisible((o) => o.material && objects.push(o));
+    let next = 0;
+    return new Promise((done) => {
+      const step = () => {
+        if (next >= objects.length) {
+          compiles.push({ materials, done });
+          return;
+        }
+        if (!settle()) return void setTimeout(step, 20);
+        const previous = renderer.getRenderTarget(),
+          programs = renderer.info.programs.length,
+          start = performance.now();
+        renderer.setRenderTarget(surface);
+        while (
+          next < objects.length &&
+          renderer.info.programs.length - programs < 8 &&
+          performance.now() - start < 6
+        ) {
+          for (const o of objects.slice(next, (next += 32))) {
+            const proxy = Object.create(o);
+            proxy.children = [];
+            proxy.visible = true;
+            batch.children.push(proxy);
+          }
+          for (const m of compile.call(renderer, batch, camera, scope))
+            materials.add(m);
+          if (scope === scene)
+            for (const o of batch.children)
+              for (const m of [o.material].flat()) mark(m, o, screen);
+          batch.children.length = 0;
+        }
+        renderer.setRenderTarget(previous);
+        if (!fence) fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        setTimeout(step, 20);
+      };
+      step();
+    });
   };
   // Keep admitting while the game scene is not drawn, as on the start screen.
   setInterval(() => {
@@ -282,6 +326,7 @@ export function programGate(renderer, scene, lights = []) {
           proxy.material = material;
           proxy.geometry = geometry;
           proxy.children = [];
+          proxy.visible = true;
           batch.children.push(proxy);
         }
         compile.call(renderer, batch, camera, target);
