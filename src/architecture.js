@@ -1,4 +1,5 @@
 import { columbiaSite, columbiaTrees } from "./columbia-courts.js";
+import { lotFences } from "./lot-fence.js";
 import { icefield } from "./cif.js";
 import { optWalls } from "./opt-floor.js";
 import { brhWalls } from "./brh-floor.js";
@@ -293,6 +294,7 @@ export function architecture(b, data) {
   wcri(b, data);
   icon(b, data);
   society(b);
+  lotFences(b);
   residence(b);
   newResidence(b);
   eloraHouse(b);
