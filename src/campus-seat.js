@@ -38,6 +38,7 @@ import { e3SeatNear } from "./e3-floor.js";
 import { lakeSeatNear } from "./silver-lake-seats.js";
 import { conestogaSeatNear } from "./conestoga-station.js";
 import { southBench } from "./south-benches.js";
+import { kingUptownSeatNear } from "./king-uptown-seats.js";
 import { ercSeatNear } from "./erc-floor.js";
 import { nrbSeatNear } from "./nrb-floor.js";
 import { gradSeatNear } from "./grad-floor.js";
@@ -132,6 +133,7 @@ export function seatNear(p) {
     lakeSeatNear(p.x, p.z, p.y) ??
     conestogaSeatNear(p.x, p.z, p.y) ??
     southBench(p.x,p.z,p.y) ??
+    kingUptownSeatNear(p.x, p.z, p.y) ??
     physicsSeatNear(p.x, p.z, p.y) ??
     e2SeatNear(p.x, p.z, p.y) ??
     northlandSeatNear(p.x, p.z, p.y) ??
