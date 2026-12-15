@@ -3,7 +3,8 @@ import { texture } from "./build.js";
 import { wayID } from "./city-plan.js";
 import { axes } from "./plan.js";
 import { frontageMesh } from "./king-student-mesh.js";
-import { medicalSite } from "./boardwalk-medical-city.js";
+import { medicalGrounds } from "./boardwalk-medical-grounds.js";
+import { firstCentre, medicalSite } from "./boardwalk-medical-city.js";
 
 const images = {
   first: [0, 0, 20, 12], second: [0, 12, 20, 14],
@@ -12,17 +13,16 @@ const images = {
   precast: [20, 4, 5, 4], punch: [25, 4, 4, 4], stone: [29, 4, 3, 4],
   glass: [20, 8, 9, 6], metal: [29, 8, 3, 3], blank: [29, 11, 3, 3],
   low: [20, 14, 8, 3], ac: [28, 14, 4, 4], soffit: [20, 17, 5, 3],
-  mullion: [25, 17, 3, 3], riser: [28, 18, 3, 2], white: [31, 18, 1, 1],
+  mullion: [25, 17, 3, 3], white: [31, 18, 1, 1],
   charcoal: [31, 19, 1, 1], roof: [20, 20, 6, 6], vent: [26, 20, 3, 2],
   sign1: [26, 22, 3, 4], sign2: [29, 22, 3, 4], siding: [29, 20, 3, 2],
   wood: [20, 26, 4, 2], steel: [24, 26, 2, 2], accent: [26, 26, 6, 2],
-  boards: [20, 28, 5, 4], walkway: [25, 28, 4, 4], mulch: [29, 28, 3, 4],
 };
 
 const arcCount = 24, half = 16.45, depth = 14.4, soffit = 3.58;
 const wing = 28.55, step = 23.6, end = 32.15, side = 9.65;
-const centers = [
-  { frame: axes(...medicalSite.point(34.23, 24.52), -0.0129), top: 19.51, roof: 17.68, number: 1, colour: 0xf17a3b },
+const centres = [
+  { frame: firstCentre, top: 19.51, roof: 17.68, number: 1, colour: 0xf17a3b },
   { frame: axes(...medicalSite.point(-64.25, -3.2), medicalSite.angle), top: 23.55, roof: 21.78, number: 2, colour: 0xbada47 },
 ];
 let material;
@@ -79,12 +79,12 @@ function bow(u) {
   return 19.87 - 4.22 * (u / half) ** 2;
 }
 
-function curtain(m, face, rear, center) {
-  const { top, roof, number } = center;
+function curtain(m, face, rear, site) {
+  const { top, roof, number } = site;
   const name = number === 1 ? "first" : "second";
   const sill = roof - 0.63;
   for (let i = 0; i < arcCount; i++) {
-    const l = half * (i / 12 - 1), r = half * ((i + 1) / 12 - 1);
+    const l = half * ((2 * i) / arcCount - 1), r = half * ((2 * i + 2) / arcCount - 1);
     const a = face.point(l, bow(l)), b = face.point(r, bow(r));
     const c = face.point(l, bow(l) - 0.46), d = face.point(r, bow(r) - 0.46);
     m.wall(a, b, soffit, top, name + i);
@@ -126,7 +126,7 @@ function porteCochere(m, face, { number, colour }) {
   }
   for (const s of [-1, 1]) {
     column(m, face, s * 4.77, 32.61, 0.52, base);
-    for (const x of [1.68, 3.32]) column(m, face, s * x, 22.15, 0.095, 0.98, true);
+    for (const x of [1.21, 3.32]) column(m, face, s * x, 22.15, 0.095, 0.98, true);
   }
 }
 
@@ -148,12 +148,11 @@ function wingBays(m, f, { number, colour, roof }) {
     f.deck(...offset(step, wing), side, depth, 9.44, "roof");
     f.deck(...offset(half, step), side, depth, 17.68, "roof");
 
-    const limit = end;
     const low = number === 2 ? 5.02 : 0;
-    f.panel(...offset(wing, limit), low, 13.42, "glass", side);
+    f.panel(...offset(wing, end), low, 13.42, "glass", side);
     f.panel(...offset(step, wing), 9.44, 13.42, "low", side);
-    f.panel(...offset(step, limit), 13.42, 13.66, "blank", side);
-    f.deck(...offset(wing, limit), 0, side, 13.66, "roof");
+    f.panel(...offset(step, end), 13.42, 13.66, "blank", side);
+    f.deck(...offset(wing, end), 0, side, 13.66, "roof");
     f.panel(...offset(step, wing), 13.66, roof - 1.49, "low", side);
     if (number === 2) f.panel(...offset(half, step), 17.68, roof - 1.49, "low", side);
     f.panel(...offset(number === 2 ? half : step, wing), roof - 1.49, roof, "accent", side, colour);
@@ -161,7 +160,7 @@ function wingBays(m, f, { number, colour, roof }) {
     if (number === 2) {
       f.panel(...offset(wing, 38.05), 0, 3.22, "store", side);
       f.panel(...offset(wing, 38.05), 3.22, low, "blank", side);
-      f.deck(...offset(limit, 38.05), 0, side, low, "roof");
+      f.deck(...offset(end, 38.05), 0, side, low, "roof");
     }
     f.stop(...offset(wing, number === 2 ? 38.05 : end), side);
   }
@@ -169,7 +168,7 @@ function wingBays(m, f, { number, colour, roof }) {
 
 function endWall(face, { number, roof, colour }, west) {
   const taller = number === 2;
-  const wall = taller ? 38.05 : end, core = end;
+  const wall = taller ? 38.05 : end;
   const base = taller ? 5.02 : 3.33;
   face.stop(-side, side, wall);
   face.panel(-side, -3.2, 0, 3.33, "store", wall);
@@ -178,13 +177,13 @@ function endWall(face, { number, roof, colour }, west) {
   if (taller) face.panel(-side, side, 3.33, base, "blank", wall);
   for (const s of [-1, 1]) {
     const a = s * side, b = s * (side - 1.07);
-    face.panel(Math.min(a, b), Math.max(a, b), base, 13.66, "blank", core);
+    face.panel(Math.min(a, b), Math.max(a, b), base, 13.66, "blank", end);
     face.panel(Math.min(a, b), Math.max(a, b), 13.66, roof, "metal", wing, colour);
   }
   const w = side - 1.07;
-  face.panel(-w, w, base, base + 1.16, "blank", core);
-  face.panel(-w, w, base + 1.16, 12.27, "glass", core);
-  face.panel(-w, w, 12.27, 13.66, "blank", core);
+  face.panel(-w, w, base, base + 1.16, "blank", end);
+  face.panel(-w, w, base + 1.16, 12.27, "glass", end);
+  face.panel(-w, w, 12.27, 13.66, "blank", end);
   face.panel(-w, w, 13.66, roof - 1.68, "low", wing);
   face.panel(-w, w, roof - 1.68, roof, "accent", wing, colour);
 }
@@ -195,8 +194,10 @@ function mechanical(m, face, { roof, number }) {
   const top = base + (number === 1 ? 4.99 : 4.45);
   face.box(-width, width, base, top, back, 8.87, "siding", "metal", true);
   for (const x of [-2.44, 0, 2.44]) {
-    const plenum = [face.point(x - 1.09, 0.32), face.point(x - 1.09, 3.18),
-      face.point(x + 1.09, 3.18), face.point(x + 1.09, 0.32)];
+    const plenum = [
+      face.point(x - 1.09, 0.32), face.point(x - 1.09, 3.18),
+      face.point(x + 1.09, 3.18), face.point(x + 1.09, 0.32),
+    ];
     for (let i = 0; i < 4; i++) m.wall(plenum[i], plenum[(i + 1) % 4], top, top + 0.64, "vent");
     face.deck(x - 1.09, x + 1.09, 0.32, 3.18, top + 0.64, "ac");
   }
@@ -206,18 +207,18 @@ function mechanical(m, face, { roof, number }) {
   }
 }
 
-function centre(m, center) {
-  const { point } = center.frame;
+function centre(m, site) {
+  const { point } = site.frame;
   const front = m.face(point(0, 0), point(1, 0));
   const back = m.face(point(0, 0), point(-1, 0));
-  curtain(m, front, false, center);
-  curtain(m, back, true, center);
-  porteCochere(m, back, center);
-  wingBays(m, front, center);
-  wingBays(m, back, center);
-  endWall(m.face(point(0, 0), point(0, 1)), center, true);
-  endWall(m.face(point(0, 0), point(0, -1)), center, false);
-  mechanical(m, front, center);
+  curtain(m, front, false, site);
+  curtain(m, back, true, site);
+  porteCochere(m, back, site);
+  wingBays(m, front, site);
+  wingBays(m, back, site);
+  endWall(m.face(point(0, 0), point(0, 1)), site, true);
+  endWall(m.face(point(0, 0), point(0, -1)), site, false);
+  mechanical(m, front, site);
 }
 
 export function boardwalkMedical(key, data, group, edges, details, road, path) {
@@ -228,10 +229,14 @@ export function boardwalkMedical(key, data, group, edges, details, road, path) {
     material = new MeshStandardMaterial({ map, roughness: 0.52, vertexColors: true });
   }
   const m = frontageMesh(group, edges, { images, material });
-  for (const c of centers) centre(m, c);
+  for (const c of centres) {
+    centre(m, c);
+    medicalGrounds(m, path, c);
+  }
   m.finish("Boardwalk Medical Centres");
-  return { ...data, b: data.b.filter((row) => {
+  const b = data.b.filter((row) => {
     const id = wayID(row);
     return id !== 472213711 && id !== 3544114903;
-  }) };
+  });
+  return { ...data, b };
 }
