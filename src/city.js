@@ -2,6 +2,7 @@ import { updateVisibleBranches } from "./render-budget.js";
 import { reserveCitySpace } from "./city-population.js";
 import { cyclePrints, groundIndices, layStreets, streetTile, streetWidths } from "./city-streets.js";
 import { cityLayout } from "./city-layout.js";
+import { northTrackRibbon } from "./ion-north-track-city.js";
 import { kingUniversityLevel } from "./king-university.js";
 import { philsCut } from "./phils.js";
 import { underAird } from "./music-building.js";
@@ -29,6 +30,9 @@ import { offsetLine } from "./ring-paving.js";
 import { seagramPlanting } from "./seagram-east.js";
 import { kingHighway } from "./king-highway-mesh.js";
 import { highwayLevel } from "./king-highway.js";
+import { northfieldCut, northfieldLevel } from "./northfield-bridge.js";
+import { northfieldApproaches } from "./northfield-bridge-city.js";
+import { northfieldBridge } from "./northfield-bridge-mesh.js";
 import { kingGrade } from "./king-floor.js";
 import { streetHeight } from "./ion-uptown-city.js";
 import { parkTile } from "./park-city.js";
@@ -253,6 +257,11 @@ function trees(data, origin, seed, limit, widths, streets) {
       }
   };
   reserveCitySpace(origin, mark);
+  // Rebuilt Laurel Trail forks at Research & Technology station.
+  if (origin[0] === 400 && origin[1] === -1200) {
+    mark(422.16, -1132.4, 3);
+    mark(414.45, -1067.99, 3);
+  }
   const lines = data.r.map(([cls, ...flat], i) => [cls, unpack(flat, origin), widths?.[i] || roadWidths[cls]]);
   for (const [cls, line, width] of lines)
     for (let i = 0; i < line.length - 1; i++) {
@@ -286,6 +295,8 @@ function trees(data, origin, seed, limit, widths, streets) {
   const plant = (x, z, size, wood = false) => {
     const k = at(x, z);
     if (k < 0 || busy[k] || spots.length >= limit) return;
+    // The long Northfield rail way begins in the neighbouring tile.
+    if (x >= 1598 && x < 2230.4 && z >= -2669 && z <= -2657) return;
     if (x >= 453 && x < 1024 && z > -559 && z < columbiaEnd) return;
     // The avenue has individual tree pits along the measured curbs.
     if (x > 642 && x < 1022 && z > 147 && z < 212) return;
@@ -294,6 +305,7 @@ function trees(data, origin, seed, limit, widths, streets) {
     if (highwayLevel(x, z, 8) !== undefined) return;
     if (streetHeight(x, z) !== undefined) return;
     if (inUptown(x, z)) return;
+    if (northfieldLevel(x, z) !== undefined) return;
     if (underAird(x, z) || laurierLevel(x, z) !== undefined) return;
     if (conestogaLot(x, z) || parkArea(x, z) || seagramPlanting(x, z) || villagePlanting(x, z)) return;
     if (villageGrade(x, z) !== undefined) return;
@@ -380,6 +392,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
     rail = new Surface(textures.ballast.userData.scale);
   const frontage = [];
   if (streets?.highway) group.add(kingHighway(road, areas[0], path, mats.paint, frontage));
+  if (key === "4_-7") group.add(northfieldBridge(road, areas[0], path, mats.paint, frontage));
   areas.forEach((sheet, i) => {
     const m = sheet.mesh(mats.areas[i]);
     if (m) group.add(m);
@@ -397,9 +410,11 @@ export function buildCityTile(key, raw, limit, models, streets) {
       group.add(cyclePrints(streets.cycles, origin, Sheet, tileHeight, mats.cycle));
     }
   }
-  for (let i = 0; i < data.r.length; i++) {
-    if (widths?.[i]) continue;
-    const [cls, ...flat] = data.r[i];
+  const ribbons = northfieldApproaches(key, data.r);
+  for (let i = 0; i < ribbons.length; i++) {
+    if (!ribbons[i] || widths?.[i]) continue;
+    const [cls, ...flat] = ribbons[i];
+    if (cls === 9 && northTrackRibbon(data.r[i])) continue;
     const tails = streets?.tails?.[wayID(data.r[i])];
     // The footway follows the Waterloo Spur east of King. Keep the surface
     // heights in the same order as the depth offsets, even at crossings.
@@ -454,6 +469,7 @@ export function outskirts() {
     ]),
     new T.Path(athleticCut.map(([x, z]) => new T.Vector2(x, z))),
     new T.Path(philsCut.map(([x, z]) => new T.Vector2(x, z))),
+    new T.Path(northfieldCut.map(([x, z]) => new T.Vector2(x, z))),
   );
   const g = new T.ShapeGeometry(shape);
   g.rotateX(Math.PI / 2);

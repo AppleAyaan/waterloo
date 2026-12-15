@@ -7,6 +7,7 @@ import { openAtlas, atlasLabels } from "./large-map.js";
 import { lotB } from "./lot-b.js";
 import { point, length as islandLength } from "./island.js";
 import { square, willis } from "./ion-uptown.js";
+import { research, northfield, conestoga } from "./ion-north-route.js";
 import { parkPoint, parkLength } from "./ion-park.js";
 import { mobileGraphics } from "./render-budget.js";
 import { outlets } from "./directory";
@@ -69,10 +70,32 @@ export function maps(
   // Share the running lines with the bogies. The street tracks extend
   // beyond the campus and park canvases, so cache them in map coordinates.
   const streetRails = new Path2D();
+  const northRails = new Path2D();
   const platforms = new Path2D();
   for (const site of [willis, square]) {
     platforms.moveTo(...site.point(0));
     platforms.lineTo(...site.point(site.length));
+  }
+  if (tracks[0]?.conestoga != null) {
+    for (const site of [research, northfield]) {
+      platforms.moveTo(...site.point(0));
+      platforms.lineTo(...site.point(site.length));
+    }
+    for (const side of [-1, 1]) {
+      const r = side * (conestoga.edge + conestoga.width / 2);
+      platforms.moveTo(...conestoga.point(0, r));
+      platforms.lineTo(...conestoga.point(conestoga.length, r));
+    }
+    for (const rail of [tracks[0], tracks[1].west]) {
+      const end = rail.sample(rail.start);
+      northRails.moveTo(end.x, end.z);
+      for (let s = rail.start + 5; s < 0; s += 5) {
+        const { x, z } = rail.sample(s);
+        northRails.lineTo(x, z);
+      }
+      const start = rail.sample(0);
+      northRails.lineTo(start.x, start.z);
+    }
   }
   for (const rail of tracks) {
     const path = [];
@@ -117,6 +140,7 @@ export function maps(
     g.strokeStyle = "#75c6df";
     g.lineWidth = 2;
     g.stroke(streetRails);
+    if (atlas || z - (w + h) / (2 * scale) < 0) g.stroke(northRails);
     g.strokeStyle = "#f8d671";
     g.lineWidth = 4.1;
     g.stroke(platforms);

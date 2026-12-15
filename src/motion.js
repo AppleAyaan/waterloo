@@ -1,9 +1,11 @@
 import { conestogaLevel, nearConestoga } from "./conestoga-floor.js";
+import { northfieldLevel } from "./northfield-bridge.js";
 import { scooterGrid } from "./vehicle-grid.js";
 import { highwayLevel } from "./king-highway.js";
 import { kingFrontageLevel } from "./king-frontage-grade.js";
 import { kingUniversityLevel } from "./king-university.js";
 import { conestogaLevel as conestogaStationLevel } from "./conestoga-station.js";
+import { northfieldLevel } from "./ion-northfield.js";
 import { laurierLevel } from "./laurier.js";
 import { columbiaInterior } from "./columbia-rooms.js";
 import { cifLevel } from "./cif-floor.js";
@@ -79,6 +81,7 @@ import { healthHeight } from "./health-floor.js";
 import { northGrade } from "./north-grade.js";
 import { pacGrade } from "./pac-grounds.js";
 import { pacLevel } from "./pac-entry.js";
+import { researchLevel } from "./ion-research.js";
 import { stationHeight } from "./island.js";
 import { engineeringHeight } from "./engineering.js";
 import { earthLevel } from "./earth-floor.js";
@@ -821,9 +824,17 @@ export class Player {
 }
 
 export function groundY(x, z, height = 0) {
+  if (z < -2479) {
+    const northfield = northfieldLevel(x, z, height);
+    if (northfield !== undefined) return northfield;
+  }
   if (x > 2000 && z < -1500) {
     const highway = highwayLevel(x, z, height);
     if (highway !== undefined) return highway;
+  }
+  if (z < -2530) {
+    const station = northfieldLevel(x, z);
+    if (station !== undefined) return station;
   }
   if (nearConestoga(x, z)) {
     const slab = conestogaLevel(x, z);
@@ -832,6 +843,10 @@ export function groundY(x, z, height = 0) {
   if (x >= 2380 && x <= 2487 && z >= -2290 && z <= -2108) {
     const station = conestogaStationLevel(x, z);
     if (station !== undefined) return station;
+  }
+  if (z >= -1143 && z <= -1053 && x >= 416 && x <= 471) {
+    const platform = researchLevel(x, z);
+    if (platform !== undefined) return platform;
   }
   if (x <= -1000 && z <= -400) {
     const village = lakeLevel(x, z) ?? lakeGrade(x, z);

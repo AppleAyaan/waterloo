@@ -1,6 +1,10 @@
 import { conestogaCounters } from "./conestoga-actions.js";
 import { conestoga } from "./conestoga-floor.js";
+import { research } from "./ion-research.js";
+import { layers as researchWalls } from "./ion-research-walls.js";
 import { layers as stationWalls } from "./conestoga-station-walls.js";
+import { layers as northfieldWalls } from "./ion-northfield-walls.js";
+import { northfield } from "./ion-north-route.js";
 import { osmows } from "./osmows.js";
 import { layers as osmowsWalls } from "./osmows-walls.js";
 import { bhimas } from "./bhimas-warung.js";
@@ -681,7 +685,7 @@ function bench(b, x, z) {
   b.walls.rect(x, z, 1.9, 0.58, false);
 }
 
-export function outdoors(data) {
+export function outdoors(data, { city = false } = {}) {
   const b = new Build(75);
   b.faceSize = 246;
   const shore = shoreline(data.water.find(isLake), data.water.find(isPond));
@@ -748,6 +752,8 @@ export function outdoors(data) {
   conestogaCounters(b.actions);
   planWalls(b.walls, conestogaWalls, conestoga.point);
   planWalls(b.walls, stationWalls);
+  planWalls(b.walls, researchWalls, research.point);
+  planWalls(b.walls, northfieldWalls, northfield.point);
   planWalls(b.walls, lazWalls, laz.point);
   planWalls(b.walls, athleticWalls, athletic.point);
   planWalls(b.walls, musicWalls, music.point);
@@ -958,7 +964,7 @@ export function outdoors(data) {
   southTrees(data);
   trailEntrance(b, data);
   architecture(b, data);
-  const track = train(b, data);
+  const track = train(b, data, city);
   joinResidenceGrass(b, tx.grass);
   const group = b.finish();
   // Static geometry is batched in campus coordinates. Keep distant silhouettes
