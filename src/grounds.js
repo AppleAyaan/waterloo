@@ -107,6 +107,7 @@ import { sitePath } from "./m4-site.js";
 import { parkArea, parkGrade, joinSouthPark } from "./park-grade.js";
 import { kingStreet } from "./king-street.js";
 import { bridgeportPlaza } from "./bridgeport.js";
+import { grtFlags } from "./grt-flags.js";
 import { cityHallFlags } from "./city-hall-court.js";
 import { campusFlags } from "./south-gateway.js";
 import { waterlooPark } from "./waterloo-park.js";
@@ -966,6 +967,7 @@ export function outdoors(data, { city = false } = {}) {
   architecture(b, data);
   const track = train(b, data, city);
   joinResidenceGrass(b, tx.grass);
+  const flags = city ? grtFlags(b) : null;
   const group = b.finish();
   // Static geometry is batched in campus coordinates. Keep distant silhouettes
   // while omitting small trim, furniture and sign text as they recede into fog.
@@ -997,6 +999,7 @@ export function outdoors(data, { city = false } = {}) {
     ranges[1][i] = near * near;
   });
   function visibility({ x, y, z }, mobile) {
+    flags?.(x, z, mobile);
     const range = ranges[+!!mobile];
     for (let i = 0, j = 0; i < cells.length; i++, j += 6) {
       const dx = Math.max(bounds[j] - x, 0, x - bounds[j + 3]),
