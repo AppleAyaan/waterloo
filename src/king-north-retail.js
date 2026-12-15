@@ -58,7 +58,8 @@ export function titan(ctx, ring) {
     if (i === 6) shutters(f, 2, 3.06, "bay");
   });
   entrance(sides[1], 7, 2.41, 2.75);
-  for (const i of [0, 1, 6]) board(sides[i], sides[i].length / 2, 7.3, 3.1, 3.89, "titan");
+  board(sides[1], 4.18, 6.72, 3.07, 3.87, "waterworks");
+  for (const i of [0, 6]) board(sides[i], sides[i].length / 2, 7.3, 3.1, 3.89, "titan");
 }
 
 export function tunnel(ctx, ring) {
@@ -68,19 +69,54 @@ export function tunnel(ctx, ring) {
     if (i === 4 || i === 10) shutters(f, 1, 3.32, "baydoor", 4.71);
     if (i === 13) f.bays(2, 19, 0.79, 2.91, 4, 1, "ribbon", 0.037);
   });
-  board(sides[13], 10, 8.91, 3.12, 4.2, "waterworks");
+  board(sides[13], 10, 8.91, 3.12, 4.2, "auto");
   board(sides[10], 4.3, 4.28, 3.46, 4.19, "washIn");
 }
 
-export function wash(ctx, ring) {
-  const sides = shell(ctx, ring, 4.47, (f, i, y, top) => {
-    strip(f, y, top, "bulk", 6, 0xf5dfc6);
-    if (i === 3 || i === 7 || i === 5) shutters(f, i === 5 ? 9 : 4, 3.52, "baydoor", 4.26);
-    f.panel(0, f.length, 3.74, top, "rib", 0.024, 0x315d90);
-  });
-  const f = sides[1];
-  f.box(0.09, 6.66, 3.59, 6.02, -1.14, 0.15, "wash", "metal", true);
-  entrance(f, 3.34, 2.2, 2.86);
+function washWing(mesh, trim, f) {
+  const pitch = f.length / 4, rear = -11.64;
+  f.panel(0, f.length, 3.53, 3.77, "concrete");
+  f.bays(0, f.length, 3.77, 4.33, 4, 1, "rib", 0, 0x2e598f);
+  f.panel(0, f.length, 4.33, 4.47, "metal");
+  f.deck(0, f.length, 0, rear, 3.53, "rib", 0x797d78);
+  f.stop(0, f.length, rear, 0.13);
+  for (let i = 0; i < 4; i++) {
+    const l = i * pitch, r = l + pitch, c = (l + r) / 2;
+    f.deck(l, r, rear, -0.04, 0.039, "wetFloor");
+    f.panel(l, r, -0.05, 3.56, "washGear", rear);
+    trim.deck(l + 0.44, r - 0.44, -6.81, -6.47, 0.046, "drain");
+    for (const d of [-2.6, -7.4]) trim.deck(c - 1.18, c + 1.18, d, d - 0.24, 3.5, 0xe2e1cc);
+    for (const [x, sign] of [[l + 0.17, 1], [r - 0.17, -1]]) {
+      const a = f.point(x), b = f.point(x, rear);
+      const side = sign === 1 ? mesh.face(a, b) : mesh.face(b, a);
+      side.bays(0, side.length, -0.03, 3.56, 3, 1, "wetTile");
+    }
+  }
+  for (let j = 0; j <= 4; j++) {
+    const x = pitch * j, a = Math.max(0, x - 0.17), b = Math.min(f.length, x + 0.17);
+    f.panel(a, b, -0.04, 3.53, "bulk");
+    f.panel(a + 0.018, b - 0.018, 0.22, 1.34, "hazard", 0.022);
+    mesh.collision(f.point(x), f.point(x, rear), 0.17);
+  }
+}
+
+export function wash({ mesh, trim }, ring) {
+  mesh.cap(ring, 4.47);
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length], f = mesh.face(a, b);
+    if (i === 3 || i === 7) {
+      washWing(mesh, trim.face(a, b), f);
+      continue;
+    }
+    mesh.collision(a, b);
+    strip(f, -0.04, 3.77, "bulk", 5.6, 0xf5dfc6);
+    strip(f, 3.77, 4.33, "rib", 5, 0x315d90);
+    f.panel(0, f.length, 4.33, 4.47, "metal");
+    if (i === 1) {
+      f.box(0.09, 6.66, 3.59, 6.02, -1.14, 0.15, "wash", "metal", true);
+      entrance(f, 3.34, 2.2, 2.86);
+    }
+  }
 }
 
 function fuelIsland(f, x, d) {
