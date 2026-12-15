@@ -1,3 +1,4 @@
+import { wesGrahamTile } from "./wes-graham-city.js";
 import { columbiaHallTile } from "./columbia-hall-city.js";
 import { harperTile } from "./harper-site.js";
 import { northVillageTile } from "./clvn-city.js";
@@ -86,6 +87,7 @@ export function cityLayout(key, raw) {
   let data = universityTile(key, raw);
   data = westmountTile(key, data);
   data = lakeTile(key, data);
+  if (key === "0_-3") data = trimTile(key, data, { roads: [[3.5, -1036]] });
   if (key === "6_-6")
     data = trimTile(key, data, {
       buildings: [
@@ -153,6 +155,7 @@ export function cityLayout(key, raw) {
   data = northfieldTile(key, data);
   data = boardwalkMedicalTile(key, data);
   data = laurelShoppingTile(key, data);
+  data = wesGrahamTile(key, data);
   data = kingTile(key, data);
   if (key === "1_-3")
     data = trimTile(key, data, {

@@ -1,3 +1,4 @@
+import { wesGrahamPlanting } from "./wes-graham-city.js";
 import { columbiaHallPlanting } from "./columbia-hall-city.js";
 import { evolv1Planting } from "./evolv1.js";
 import { factoryPlanting } from "./factory-square.js";
@@ -39,6 +40,7 @@ import { westRoadOutline } from "./grt-west-paving.js";
 import { texture, kingStreetAtlas, textures } from "./build.js";
 import { tileSize, roadWidths, wayID } from "./city-plan.js";
 import { lakeGrade } from "./clv-grade.js";
+import { tompaSheet } from "./hagey-tompa.js";
 import { villagePlanting, villageSheet } from "./clv-city.js";
 import { conestogaLot, conestogaPaving } from "./conestoga-city.js";
 import { cityExtent } from "./city-extent.js";
@@ -378,6 +380,7 @@ function trees(data, origin, seed, limit, widths, streets) {
   }
   if (limit && origin[0] === 0 && origin[1] === -1200) evolv1Planting(spots, limit);
   if (limit && origin[0] === 400 && origin[1] === -1200) factoryPlanting(spots, limit);
+  if (limit && origin[0] === -400 && origin[1] === -1200) wesGrahamPlanting(spots, limit);
   if (limit && origin[0] === -2400 && origin[1] === -800) columbiaHallPlanting(spots, limit);
   if (limit && origin[0] === 1600 && origin[1] === 2400) midtownPlanting(spots, limit);
   if (limit && origin[0] === -3200 && origin[1] === 2800) boardwalkPlazaPlanting(spots, limit);
@@ -403,6 +406,7 @@ function trees(data, origin, seed, limit, widths, streets) {
 }
 
 const VillageSheet = villageSheet(Sheet);
+const TompaSheet = tompaSheet(Sheet);
 function layRibbon(sheet, key, cls, line, half, height) {
   const outline = westRoadOutline(key, cls, line, half);
   if (outline) sheet.polygon(outline, height);
@@ -411,7 +415,7 @@ function layRibbon(sheet, key, cls, line, half, height) {
 
 export function buildCityTile(key, raw, limit, models, streets) {
   const data = boardwalkPlazaTile(key, boardwalkTile(key, cityLayout(key, raw)));
-  const Surface = /^-[34]_-[23]$/.test(key)
+  const Surface = key === "0_-2" ? TompaSheet : /^-[34]_-[23]$/.test(key)
     ? VillageSheet
     : /^[12]_(0|-1|-2)$/.test(key)
       ? UniversitySheet
@@ -440,7 +444,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
   });
   const widths = streetWidths(data.r, streets);
   if (streets) {
-    const paint = layStreets(streets, origin, Surface, Surface === Sheet, road, path, mats.paint, tileHeight);
+    const paint = layStreets(streets, origin, Surface, Surface === Sheet || Surface === TompaSheet, road, path, mats.paint, tileHeight);
     if (paint) group.add(paint);
   }
   if (streets?.cycles?.length || weber) {

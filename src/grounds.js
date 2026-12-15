@@ -166,6 +166,7 @@ import { isPond, isLake, shoreline, isCreekSpan } from "./creek-floor.js";
 import { apronCut } from "./science-court-floor.js";
 import { healthGrade, healthGrounds, hallmanCut, healthPath } from "./health-grade";
 import { basementCut } from "./science-floor.js";
+import { tompaApproaches } from "./hagey-tompa.js";
 import { train } from "./transit";
 import { plazaFloor } from "./set-dressing";
 import * as T from "three";
@@ -848,7 +849,7 @@ export function outdoors(data, { city = false } = {}) {
     if (p[0][0] === 623.39 || p[0][0] === 623.41) continue;
     if (!uwpLot(p) && p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(lawn, p, 0.006, tx.road);
   }
-  streets(lawn, data.paths);
+  streets(lawn, city ? tompaApproaches(data.paths) : data.paths);
   drape(
     b,
     [
@@ -967,6 +968,7 @@ export function outdoors(data, { city = false } = {}) {
   architecture(b, data);
   const track = train(b, data, city);
   joinResidenceGrass(b, tx.grass);
+  if (city) data.trees = data.trees.filter(([x, z]) => x !== 28.78 || z !== -697.68);
   const flags = city ? grtFlags(b) : null;
   const group = b.finish();
   // Static geometry is batched in campus coordinates. Keep distant silhouettes

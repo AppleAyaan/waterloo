@@ -37,6 +37,8 @@ import grt_northfield_pads
 import grt_pads
 import grt_university_pads
 import hagey_circles
+import hagey_tompa
+import wes_graham
 import ira_needles
 import ira_south
 import ira_station
@@ -803,6 +805,8 @@ def main():
     layers = surfacing(district)
     result = generate(scene, district, layers)
     hagey_circles.apply(scene, district, result, encode)
+    hagey_tompa.apply(scene, district, result, encode)
+    wes_graham.apply(scene, district, result, encode)
     king_central.apply(scene, district, result, encode)
     king_hospital.apply(scene, district, result, encode)
     # Boardwalk buildings have their own surveyed streets. Feeding those

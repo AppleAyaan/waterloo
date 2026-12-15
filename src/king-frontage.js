@@ -1,8 +1,11 @@
+import { cora } from "./cora.js";
+import { wesGraham } from "./wes-graham.js";
 import { barrelYards } from "./barrel-yards.js";
 import { boardwalkCinema } from "./boardwalk-cinema.js";
 import { boardwalkMedical } from "./boardwalk-medical.js";
 import { westsideMarket } from "./westside-market.js";
 import { deltaHotel } from "./delta-hotel.js";
+import { openText } from "./open-text.js";
 import { evolv1 } from "./evolv1.js";
 import { factorySquare } from "./factory-square.js";
 import { farmersMarketGrounds } from "./farmers-market-grounds.js";
@@ -34,6 +37,9 @@ const sections = [
   deltaHotel,
   factorySquare,
   evolv1,
+  openText,
+  cora,
+  wesGraham,
   kciSchool,
   kingStudent,
   kingSouth,

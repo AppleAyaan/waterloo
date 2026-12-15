@@ -173,13 +173,14 @@ function shell(b, p, levels, code, material, base = 0) {
           );
           trim(y - 1, 0.31, 0.12, cream);
         }
+        const postHeight = h - 0.1;
         for (let k = 1; k < n; k++)
           b.box(
             a[0] + (dx * k) / n,
-            base + h / 2,
+            base + postHeight / 2,
             a[1] + (dz * k) / n,
             0.2,
-            h,
+            postHeight,
             0.24,
             steel,
             angle,
@@ -225,6 +226,7 @@ export function architecture(b, data) {
       optWalls(b.walls);
       continue;
     }
+    if (name === "OpenText Building 2") continue;
     if (name === "Bright Starts Co-operative Early Learning Centre") continue;
     if (code === "CIF") {
       icefield(b);
