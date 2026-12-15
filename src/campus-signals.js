@@ -93,15 +93,48 @@ function university(t) {
   return 4;
 }
 
-// Cycle offset and length, phase at each second and the two pedestrian clearances.
+// A left turn can go on its arrow or on the green for its approach.
+const lamp = (letter) => "RAG".indexOf(letter);
+const region = states.map((s) => {
+  const through = [...s.slice(0, 3)].map(lamp);
+  return [
+    ...through,
+    ...through.map((aspect, i) => Math.max(aspect, lamp(s[i + 3]))),
+  ];
+});
+// University Avenue, cross street.
+const avenue = [
+  [2, 0], [2, 0], [2, 0], [1, 0], [0, 0], [0, 2], [0, 2], [0, 2], [0, 1],
+];
+
+// Cycle offset and length, phase at each second, aspects in that phase and
+// the two pedestrian clearances.
 const junctions = {
-  columbiaHagey: [0, 110, hagey, [33.8, 57.8], [86, 100]],
-  columbiaPhillip: [84, 100, phillip, [37, 50], [81, 94]],
-  westmountLongfellow: [0, 95, longfellow, null, [73, 92]],
-  universitySeagram: [0, 80, university],
-  universityPhillip: [17, 80, university],
-  universityLester: [35, 80, university],
+  columbiaHagey: [0, 110, hagey, region, [33.8, 57.8], [86, 100]],
+  columbiaPhillip: [84, 100, phillip, region, [37, 50], [81, 94]],
+  westmountLongfellow: [0, 95, longfellow, region, null, [73, 92]],
+  universitySeagram: [0, 80, university, avenue],
+  universityPhillip: [17, 80, university, avenue],
+  universityLester: [35, 80, university, avenue],
 };
+
+// Junction, column, stop line, inward normal and distance to clear.
+export const campusBars = [
+  ["columbiaHagey", 0, -10.4, -449, 1, 0, 44],
+  ["columbiaHagey", 1, 40.95, -463, -1, 0, 46],
+  ["columbiaHagey", 5, 6, -476.8, 0, 1, 58],
+  ["columbiaHagey", 5, 18, -438.5, 0, -1, 58],
+  ["columbiaPhillip", 0, 572.35, -443, 1, 0.04, 48],
+  ["columbiaPhillip", 4, 611.1, -450, -1, 0, 58],
+  ["columbiaPhillip", 5, 593.3, -426.1, 0.05, -1, 54],
+  ["universitySeagram", 0, 251.3, 387.1, -0.745, 0.667, 58],
+  ["universitySeagram", 0, 234, 422.3, 0.729, -0.684, 58],
+  ["universityPhillip", 0, 626.5, 170, -1, 0, 50],
+  ["universityPhillip", 0, 598.4, 181, 0.99, -0.13, 50],
+  ["universityPhillip", 1, 606.8, 159, 0, 1, 50],
+  ["universityLester", 0, 828, 171.5, -1, 0, 42],
+  ["universityLester", 0, 809, 182, 0.93, -0.36, 42],
+];
 
 function into(junction, clock) {
   const [offset, period] = junction;
@@ -114,9 +147,14 @@ export function campusPhase(key, clock = junctionTime()) {
   return junction[2](into(junction, clock));
 }
 
+export function campusAspect(key, clock) {
+  const junction = junctions[key];
+  return junction?.[3][junction[2](into(junction, clock))];
+}
+
 // Seconds left on one of the two pedestrian countdowns.
 export function campusCount(key, side, clock = junctionTime()) {
-  const span = junctions[key][3 + side];
+  const span = junctions[key][4 + side];
   if (!span) return 0;
   const t = into(junctions[key], clock);
   return t >= span[0] && t < span[1] ? Math.ceil(span[1] - t) : 0;

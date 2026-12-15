@@ -13,7 +13,15 @@ const mod = (x, n) => ((x % n) + n) % n;
 export function busService(data, active, make, release, signal) {
   const cells = new Map();
   const guide = busGuide();
+  const due = { delay: 0 };
   let now = 0;
+  // A late bus put back on its timetable here would appear further along.
+  function returns(bus, clock, focus) {
+    if (!bus.delay) return false;
+    due.phase = bus.phase;
+    bus.line.sample(due, clock);
+    return Math.hypot(due.x - focus.x, due.z - focus.z) <= size;
+  }
   for (const [index, row] of data.lines.entries()) {
     const line = busLine(row, data.names);
     const cars = Array.from({ length: line.count }, (_, i) => ({
@@ -98,6 +106,9 @@ export function busService(data, active, make, release, signal) {
           bus.cap / bus.nominal,
           1 + Math.min(0.095, bus.delay / 1.6),
         );
+      } else if (bus.stop && bus.dwell > 1.6 && bus.hold - bus.dwell > 2) {
+        // A late bus keeps its doors open for less time.
+        bus.rate = 1 + Math.min(0.8, bus.delay / 40);
       }
     }
     for (let i = active.length - 1; i >= 0; i--) {
@@ -111,7 +122,8 @@ export function busService(data, active, make, release, signal) {
       const margin = bus.delay > 0 ? 40 : 5;
       if (
         bus !== rider &&
-        Math.hypot(bus.x - focus.x, bus.z - focus.z) > size + margin
+        Math.hypot(bus.x - focus.x, bus.z - focus.z) > size + margin &&
+        !returns(bus, clock, focus)
       ) {
         if (bus.mesh) {
           release(bus);
