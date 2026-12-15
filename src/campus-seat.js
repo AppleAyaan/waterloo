@@ -7,6 +7,7 @@ import { brhSeatNear } from "./brh-floor.js";
 import { schoolSeatNear } from "./park-schoolhouse.js";
 import { gallerySeatNear } from "./clay-glass-floor.js";
 import { workshopSeatNear } from "./park-workshop.js";
+import { picnicSeatNear } from "./park-picnic.js";
 import { ec2SeatNear } from "./ec2-floor.js";
 import { ec4SeatNear } from "./ec4-floor.js";
 import { towerSeatNear } from "./uwp-floor.js";
@@ -84,6 +85,7 @@ export function seatNear(p) {
     schoolSeatNear(p.x, p.z, p.y) ??
     gallerySeatNear(p.x, p.z, p.y) ??
     workshopSeatNear(p.x, p.z, p.y) ??
+    picnicSeatNear(p.x, p.z, p.y) ??
     optSeatNear(p.x, p.z, p.y) ??
     poolSeatNear(p.x, p.z, p.y) ??
     scienceSeatNear(p.x, p.z, p.y) ??
