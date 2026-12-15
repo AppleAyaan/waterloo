@@ -79,15 +79,24 @@ export function highNine(main) {
     line.panel(0, line.length, 0, 0.87, "panels", 0.022);
     line.panel(0, line.length, 6.61, 6.88, "dark", 0.025);
     for (let j = 0; j < n; j++) {
-      const x = w * (j + 0.5);
+      const balcony = n === 5 && (j === 1 || j === 3);
+      const x = balcony ? (j === 1 ? 5.63 : 16.62) : w * (j + 0.5);
       if (i % 2 === 0 && j === 2) {
         line.panel(x - 0.96, x + 0.96, 0.032, 2.42, "entry", 0.043);
         line.panel(x - 0.8, x + 0.8, 3.13, 5.98, "landing", 0.04);
         line.box(x - 1.56, x + 1.56, 2.48, 2.72, 0.015, 1.37, "metal", "dark");
         line.deck(x - 1.56, x + 1.56, 0, i ? 0.91 : 1.91, apron, "paving");
       } else {
-        for (const y of [1.53, 4.27])
-          line.panel(x - 1.25, x + 1.25, y, y + 1.38, "whiteWindow", 0.031, shades[(j + i) % 5]);
+        const tint = shades[(j + i) % 5];
+        line.panel(x - 1.25, x + 1.25, 1.53, 2.91, "whiteWindow", 0.031, tint);
+        if (balcony) {
+          const d = i ? 0.84 : 1.06, l = x - 1.53, r = x + 1.53;
+          line.panel(x - 1.25, x + 1.25, 4.04, 6.11, "whiteWindow", 0.031, tint);
+          line.box(l, r, 3.86, 4.03, 0, d, "concrete");
+          line.panel(l, r, 4.03, 5.04, "guard", d);
+          main.wall(line.point(l), line.point(l, d), 4.03, 5.04, "guard");
+          main.wall(line.point(r, d), line.point(r), 4.03, 5.04, "guard");
+        } else line.panel(x - 1.25, x + 1.25, 4.27, 5.65, "whiteWindow", 0.031, tint);
         line.panel(x - 0.64, x + 0.64, 0.15, 0.74, "smallWindow", 0.037);
       }
     }
