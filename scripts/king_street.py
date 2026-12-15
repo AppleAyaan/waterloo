@@ -57,6 +57,7 @@ class Survey(Markings):
         self.x, self.z = x, z
         self.u, self.v = dz / length, dx / length
         self.zone = geo.Polygon()
+        self.extent: geo.Polygon | None = None
         self.bed = geo.Polygon()
         self.walk = geo.Polygon()
         self.guide = geo.Polygon()
@@ -106,10 +107,13 @@ class Survey(Markings):
                 if not geo.dwithin(line, zone, width/2):
                     continue
                 if kind not in masks:
-                    masks[kind] = zone.buffer(width+2.75,quad_segs=3).buffer(-2.4,quad_segs=3)
+                    mask = zone.buffer(width+2.75,quad_segs=3).buffer(-2.4,quad_segs=3)
+                    masks[kind] = mask if self.extent is None else mask.intersection(self.extent)
                 cut = masks[kind]
                 end = line.intersection(cut)
                 panel = end.buffer(width/2, cap_style="flat", join_style="mitre")
+                if self.extent is not None:
+                    panel = panel.intersection(self.extent)
                 if not panel.intersects(zone):
                     continue
                 if way not in claimed:
@@ -119,6 +123,8 @@ class Survey(Markings):
                 elif kind >= 6:
                     # Keep the last few metres of paths to front doors but
                     # remove map footways running lengthwise under the walk.
+                    if self.extent is not None:
+                        panel = panel.difference(self.extent.boundary.buffer(width + 1.2))
                     attachment = end.intersection(zone.boundary)
                     panel = panel.difference(zone.difference(attachment.buffer(3.8, quad_segs=3)))
                 pieces[int(kind >= 6)].append(panel)
@@ -129,6 +135,8 @@ class Survey(Markings):
         ground = district.ground.intersection(zone.envelope)
         render = zone.difference(ground)
         bed = self.world(self.bed).intersection(render)
+        if bed.geom_type == "GeometryCollection":
+            bed = bed.buffer(0)
         guide = self.world(self.guide).intersection(bed)
         tracks = self.world(self.tracks).intersection(render).difference(bed)
         side = self.world(self.walk).intersection(render).union(tracks)
@@ -172,7 +180,7 @@ class Survey(Markings):
         for key in scene["tiles"]:
             x, z = tile_origin(key, size)
             cell = geo.box(x, z, x+size, z+size)
-            if not limits.intersects(cell):
+            if not limits.intersects(cell) or not limits.intersection(cell).area:
                 continue
             info = result.setdefault(key, empty_tile())
             rows = info["surfaces"]
@@ -206,6 +214,6 @@ class Survey(Markings):
             for a,b in self.separators():
                 p,q = self.point(*a), self.point(*b)
                 if x <= (p[0]+q[0])/2 < x+size and z <= (p[1]+q[1])/2 < z+size:
-                    blocks.append([round(v/GRID) for v in (p[0]-x, p[1]-z, q[0]-x, q[1]-z)])
+                    blocks.append([round(v/GRID) for v in (p[0]-x, p[1]-z, q[0]-x, q[1]-z)] + [1])
             if blocks:
                 info["separators"] = blocks
