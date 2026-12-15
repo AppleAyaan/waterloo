@@ -19,6 +19,7 @@ import shapely as geo
 from shapely.ops import substring
 import bridgeport_streets
 
+import hagey_circles
 import king_central
 import king_north
 import university_avenue as university
@@ -760,6 +761,7 @@ def main():
     district = District(scene)
     layers = surfacing(district)
     result = generate(scene, district, layers)
+    hagey_circles.apply(scene, district, result, encode)
     king_central.apply(scene, district, result, encode)
     king_north.apply(district, result, encode)
     OUT.mkdir(parents=True, exist_ok=True)
