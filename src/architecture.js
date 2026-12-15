@@ -225,6 +225,7 @@ export function architecture(b, data) {
       optWalls(b.walls);
       continue;
     }
+    if (name === "OpenText Building 2") continue;
     if (name === "Bright Starts Co-operative Early Learning Centre") continue;
     if (code === "CIF") {
       icefield(b);
