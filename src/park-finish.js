@@ -1,6 +1,6 @@
 import * as T from "three";
 import { glazing } from "./glazing.js";
-import { canvas } from "./build.js";
+import { canvas, texture } from "./build.js";
 import { waterSurface, creekTime } from "./water-surface.js";
 
 // Existing scanned materials use metre repeats. The GLBs contain no
@@ -37,6 +37,7 @@ const palette = {
   windscreen: ["pebbled", 0.144, 2.047, 1.73, 0.099],
   "ivory block": ["stone", 1.853, 1.786, 1.421, 0.211],
   "butter brick": ["stone", 2.06, 1.935, 1.414, 0.139],
+  "terracotta roof": ["shingle", 2.8, 1.62, 1.86, 0.29],
   "auburn oak": ["wood", 0.811, 0.572, 0.408, 0.418],
   "enamel green": ["shingle", 0.128, 1.034, 0.917, 0.322],
   "smoke shingle": ["shingle", 0.398, 0.728, 0.872, 0.31],
@@ -90,6 +91,7 @@ function screen(label) {
   screens.set(label, map);
   return map;
 }
+let pavilion;
 export function finishPark(o, name, t) {
   const kind = name.slice("Park • ".length);
   const p = palette[kind];
@@ -117,6 +119,14 @@ export function finishPark(o, name, t) {
       m.roughness = 0.63;
     }
     if (kind === "shake" || kind === "enamel green") m.side = T.DoubleSide;
+  } else if (kind === "pavilion fittings") {
+    const m = o.material;
+    m.map = pavilion ??= texture("art/Hilltop");
+    m.map.flipY = false;
+    m.map.userData.sharedCampus = true;
+    m.color.setHex(0xffffff);
+    m.alphaTest = 0.35;
+    m.side = T.DoubleSide;
   } else if (
     [
       "balusters",
