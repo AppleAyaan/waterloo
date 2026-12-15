@@ -15,6 +15,7 @@ import { overhead } from "./track-wire.js";
 import { crossingDecks } from "./track-crossings.js";
 import { northLine } from "./ion-north-route.js";
 import { northTrack } from "./ion-north-track.js";
+import { northSignals } from "./ion-north-signals.js";
 
 export function train(b, data, city) {
   const line = railLine(data.rail, -trackSpacing);
@@ -59,6 +60,7 @@ export function train(b, data, city) {
   const pads = station(b.raised(stationDatum), b, lines, data.paths, city);
   const gates = trackGates(b, line, lines[1]);
   const service = ionService(serviceLines, b.group);
+  const signals = city ? northSignals(b) : null;
   const westPark = parkTime(line),
     eastPark = parkTime(lines[1]);
   let time = -9;
@@ -74,6 +76,7 @@ export function train(b, data, city) {
     );
     service.tick(time, player, sound);
     streetSignals(time, service.trips);
+    signals?.(time, service.trips, player);
   };
   return Object.assign(update, passengerActions(service.trips), {
     lines: service.lines,
