@@ -1,3 +1,4 @@
+import { universityReginaLot } from "./university-regina-fronts-site.js";
 import { universitySunviewLevel } from "./university-sunview-fronts-grade.js";
 import { kingDupontWestLevel } from "./king-dupont-west-grade.js";
 import { kingBridgeLot } from "./king-bridge-fronts-lots.js";
@@ -45,7 +46,7 @@ export function kingFrontageLevel(x, z, height) {
 }
 
 export function kingFrontageLot(x, z) {
-  if (kingBridgeLot(x, z)) return true;
+  if (kingBridgeLot(x, z) || universityReginaLot(x, z)) return true;
   if (kingAllenLot(x, z) || kciLot(x, z) || wesGrahamLot(x, z) || coraLot(x, z)) return true;
   if (rtCommunityLot(x, z) || hagey300Lot(x, z) || tobyJenkinsLot(x, z)) return true;
   if (harperLot(x, z) || columbiaHallLot(x, z)) return true;

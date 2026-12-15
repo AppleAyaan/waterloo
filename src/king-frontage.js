@@ -1,3 +1,4 @@
+import { universityReginaFronts } from "./university-regina-fronts.js";
 import { universityEastFixtures } from "./university-east-fixtures.js";
 import { universitySunviewFronts } from "./university-sunview-fronts.js";
 import { universityHazelFronts } from "./university-hazel-fronts.js";
@@ -99,6 +100,7 @@ const sections = [
   universityKeatsFronts,
   universitySunviewFronts,
   universityHazelFronts,
+  universityReginaFronts,
   stJacobsMarket,
   farmersMarketGrounds,
   visitorStation,
