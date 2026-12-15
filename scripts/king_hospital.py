@@ -207,4 +207,6 @@ def king_west() -> Survey:
 
 
 def apply(scene: dict, district: object, result: dict, encode: Encoder) -> None:
-    king_west().apply(scene, district, result, encode)
+    survey = king_west()
+    survey.apply(scene, district, result, encode)
+    king_kci.walk_joins(survey, scene, result, encode)
