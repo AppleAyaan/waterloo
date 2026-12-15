@@ -17,6 +17,7 @@ import { layers as quadWalls } from "./laurier-quad-walls.js";
 import { dining } from "./laurier-dining.js";
 import { layers as diningWalls } from "./laurier-dining-walls.js";
 import { laurierDining } from "./laurier-dining-actions.js";
+import { foodCourtChairs } from "./laurier-quad-seats.js";
 import { schlegel, schlegelCut } from "./schlegel-building.js";
 import { layers as schlegelWalls } from "./schlegel-building-walls.js";
 import { peters } from "./peters-building.js";
@@ -745,6 +746,7 @@ export function outdoors(data) {
   planWalls(b.walls, quadWalls, quad.point);
   planWalls(b.walls, diningWalls, dining.point);
   laurierDining(b.actions);
+  foodCourtChairs(b.walls);
   planWalls(b.walls, schlegelWalls, schlegel.point);
   planWalls(b.walls, petersWalls, peters.point);
   planWalls(b.walls, king192Walls, king192.point);
