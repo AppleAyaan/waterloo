@@ -10,7 +10,7 @@ from grt_frederick import frederick
 from grt_market import market
 from grt_northfield import northfield
 from grt_west import west
-from grt_king import king
+from grt_king import king, union_east
 from grt_university import university
 from grt_conestoga import conestoga
 from grt_waterloo import interline, waterloo
@@ -201,8 +201,9 @@ class Network:
             (1088, 7, "Conestoga Station"),
         ], [131, 1223, 1109])
         b, d = boardwalk(4), frederick(4)
-        self.block(join(b, section(40038, b[-1], d[0]), d,
-                        section(40014, d[-1], b[0])), [
+        east = union_east(section(40038, b[-1], d[0]), 1902)
+        west = union_east(section(40014, d[-1], b[0]), 2538)
+        self.block(join(b, east, d, west), [
             (4003, 4, "Frederick Station"),
             (1088, 4, "The Boardwalk"),
         ], [174, 1558, 1622])
