@@ -17,6 +17,12 @@ const icons = {
     0.95,
     '<mask id="saw-cuts"><path fill="#fff" d="M0 0h124v52H0z"/><g fill="none" stroke="#000" stroke-width="1.3" stroke-linecap="round"><path d="M41 24.5h12M41 28h12M41 31.5h12M41 35h12M36 19.5h30M70.2 24v21M75 34h36"/><circle cx="62" cy="33" r="4.2"/></g></mask><g mask="url(#saw-cuts)"><path fill-rule="evenodd" d="M36 19 20 15.5Q8 13.5 6 22L3.5 37Q2.8 44 10 44.5H36ZM33 24.5 19 21.5Q13 20.5 12 25L10.3 35Q10 38.5 13.5 38.5H33Z"/><path d="M25.5 23.2 23.8 29.5 26.8 30 28.8 23.8Z"/><path d="M34 18.5 39 14H60L66 18.5H70Q72 18.5 72 21V43Q72 46 69 46H37Q34 46 34 43Z"/><path fill="none" stroke="#fff" stroke-width="3.6" stroke-linejoin="round" d="M43 16 46 5.5Q46.700 3 49.5 3H61Q64.3 3 63.6 6L61 17"/><path d="M66 20 70.5 4.5 73.8 5.2 72 22Z"/><path d="M70 27H112Q121 27.5 121 34 121 40.5 112 41H70Z"/><path d="M73 27.2l1.1-2.2h1.7l.5 2.2zM74.5 40.8l1.1 2.2h1.7l.5-2.2zM78 27.2l1.1-2.2h1.7l.5 2.2zM79.5 40.8l1.1 2.2h1.7l.5-2.2zM83 27.2l1.1-2.2h1.7l.5 2.2zM84.5 40.8l1.1 2.2h1.7l.5-2.2zM88 27.2l1.1-2.2h1.7l.5 2.2zM89.5 40.8l1.1 2.2h1.7l.5-2.2zM93 27.2l1.1-2.2h1.7l.5 2.2zM94.5 40.8l1.1 2.2h1.7l.5-2.2zM98 27.2l1.1-2.2h1.7l.5 2.2zM99.5 40.8l1.1 2.2h1.7l.5-2.2zM103 27.2l1.1-2.2h1.7l.5 2.2zM104.5 40.8l1.1 2.2h1.7l.5-2.2zM108 27.2l1.1-2.2h1.7l.5 2.2zM109.5 40.8l1.1 2.2h1.7l.5-2.2z"/></g>',
   ],
+  jetpack: [
+    44,
+    56,
+    1.35,
+    '<path d="M4 12a8 8 0 0 1 16 0v24H4ZM24 12a8 8 0 0 1 16 0v24H24ZM20 15h4v13h-4ZM7 38h10l2 6H5ZM27 38h10l2 6H25ZM8 46h8l-4 10ZM28 46h8l-4 10Z"/>',
+  ],
 };
 
 // Offsetting each side by the same distance keeps the gaps parallel.
@@ -62,7 +68,9 @@ export function itemWheel(root, items, equip, current) {
   const groups = [...box.querySelectorAll("[data-slot]")],
     label = box.querySelector("text"),
     ring = box.querySelector("svg");
-  let chosen = -1;
+  let chosen = -1,
+    tipX = 0,
+    tipY = 0;
   function usable(i) {
     return !!items[i] && items[i].owned();
   }
@@ -85,6 +93,17 @@ export function itemWheel(root, items, equip, current) {
       show();
     }
   }
+  // A locked cursor has no position, so add up its movement from the centre.
+  function nudge(dx, dy) {
+    const r = ring.getBoundingClientRect(),
+      reach = r.width * 0.3;
+    tipX += dx;
+    tipY += dy;
+    const far = Math.max(1, Math.hypot(tipX, tipY) / reach);
+    tipX /= far;
+    tipY /= far;
+    aim(r.left + r.width / 2 + tipX, r.top + r.height / 2 + tipY);
+  }
   box.addEventListener("pointermove", (e) => aim(e.clientX, e.clientY));
   box.addEventListener("pointerdown", (e) => {
     e.preventDefault();
@@ -100,6 +119,7 @@ export function itemWheel(root, items, equip, current) {
       items.findIndex((item) => item.id === current()),
     );
     show();
+    tipX = tipY = 0;
     box.hidden = false;
   }
   function close(apply = true) {
@@ -111,7 +131,7 @@ export function itemWheel(root, items, equip, current) {
   return {
     open,
     close,
-    aim,
+    nudge,
     get shown() {
       return !box.hidden;
     },

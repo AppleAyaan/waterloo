@@ -1,20 +1,24 @@
-// Keep pointer ownership separate for both thumbs, including during pointer capture.
-export function bindStick(base, value) {
-  const knob = base.firstElementChild;
-  let owner = null;
+// The stick appears under the thumb. Its centre is where the touch began.
+export function bindStick(zone, value) {
+  const base = zone.firstElementChild,
+    knob = base.firstElementChild;
+  let owner = null,
+    x = 0,
+    y = 0;
   function update(e) {
     if (owner !== e.pointerId) return;
-    const r = base.getBoundingClientRect(),
-      x = e.clientX - r.left - r.width / 2,
-      y = e.clientY - r.top - r.height / 2;
-    const travel = r.width * 0.315,
-      length = Math.hypot(x, y),
+    const dx = e.clientX - x,
+      dy = e.clientY - y,
+      travel = base.offsetWidth * 0.36,
+      length = Math.hypot(dx, dy),
       fraction = Math.min(1, length / travel);
-    const nx = x / (length || 1),
-      ny = y / (length || 1);
+    const nx = dx / (length || 1),
+      ny = dy / (length || 1);
     const amount = Math.max(0, (fraction - 0.14) / 0.86);
     value.x = nx * amount;
     value.y = -ny * amount;
+    value.run = length > travel * 1.6;
+    base.classList.toggle("run", value.run);
     knob.style.transform =
       "translate3d(" +
       nx * travel * fraction +
@@ -26,24 +30,28 @@ export function bindStick(base, value) {
     if (e && e.pointerId !== owner) return;
     const previous = owner;
     owner = null;
-    if (previous !== null && base.hasPointerCapture(previous))
-      base.releasePointerCapture(previous);
-    base.classList.remove("active");
+    if (previous !== null && zone.hasPointerCapture(previous))
+      zone.releasePointerCapture(previous);
+    zone.classList.remove("active");
+    base.classList.remove("run");
     value.x = value.y = 0;
+    value.run = false;
     knob.style.transform = "";
   }
-  base.onpointerdown = (e) => {
+  zone.onpointerdown = (e) => {
     if (owner !== null) return;
     e.preventDefault();
     owner = e.pointerId;
-    base.setPointerCapture(owner);
-    base.classList.add("active");
+    zone.setPointerCapture(owner);
+    const r = zone.getBoundingClientRect();
+    x = e.clientX;
+    y = e.clientY;
+    base.style.left = x - r.left + "px";
+    base.style.top = y - r.top + "px";
+    zone.classList.add("active");
     update(e);
   };
-  base.onpointermove = update;
-  base.onpointerup = base.onpointercancel = base.onlostpointercapture = reset;
+  zone.onpointermove = update;
+  zone.onpointerup = zone.onpointercancel = zone.onlostpointercapture = reset;
   return reset;
-}
-export function cameraRate(n) {
-  return n * (0.38 + 0.62 * Math.abs(n));
 }
