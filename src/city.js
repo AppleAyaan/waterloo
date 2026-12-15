@@ -59,7 +59,10 @@ function materials() {
     roughness: 0.18,
     metalness: 0.1,
   });
-  const paint = layer(textures.path, 9);
+  const road = layer(textures.road, 8);
+  road.color.setRGB(1.12, 1.1, 1.12);
+  const paint = layer(textures.pebbled, 9);
+  paint.normalScale.setScalar(0.24);
   paint.vertexColors = true;
   shared = {
     paint,
@@ -73,7 +76,7 @@ function materials() {
     ],
     rail: layer(textures.ballast, 6),
     path: layer(textures.path, 7),
-    road: layer(textures.road, 8),
+    road,
     building: cityBuildingMaterial(texture("art/CityFacades")),
   };
   return shared;

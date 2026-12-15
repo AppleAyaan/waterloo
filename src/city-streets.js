@@ -41,21 +41,21 @@ export function streetFaces(detail, [x, z], draw) {
 }
 
 // Height above the ground mesh and diffuse reflectance relative to the
-// concrete scan. Gutters, curb lips, both paint colours and cycle dividers
+// granular scan. Gutters, curb lips, both paint colours and cycle dividers
 // share one material and one draw per tile.
 const finish = [
   [0.022],
   [0.019],
-  [0.028, 1.04, 1.15, 1.32],
-  [0.055, 1.94, 2.08, 2.35],
-  [0.033, 3.63, 4.02, 4.71],
-  [0.033, 3.86, 2.06, 0.31],
-  [0.057, 2.54, 2.69, 2.91],
-  [0.061, 1.39, 1.39, 1.48],
-  [0.068, 2.42, 2.51, 2.87],
-  [0.069, 0.68, 2.04, 0.73],
-  [0.033, 0.68, 2.04, 0.73],
-  [0.033, 1.55, 0.72, 0.51],
+  [0.028, 1.59, 1.79, 2.05],
+  [0.055, 2.48, 2.73, 3.2],
+  [0.033, 4.45, 4.96, 6.03],
+  [0.033, 4.56, 3.04, 0.46],
+  [0.057, 3.06, 3.32, 3.92],
+  [0.061, 1.91, 1.86, 1.98],
+  [0.068, 3.32, 3.36, 3.84],
+  [0.069, 0.88, 2.56, 1.06],
+  [0.033, 0.88, 2.56, 1.06],
+  [0.033, 1.94, 0.86, 0.8],
 ];
 
 export function layStreets(
@@ -82,8 +82,18 @@ export function layStreets(
       for (const [i, j, k] of tris)
         sheet.polygon([points[i], points[j], points[k]], y);
     }
-    if (sheet === paint)
-      while (colours.length < paint.position.length) colours.push(r, g, b);
+    if (sheet === paint) {
+      const stripe = layer === 4 || layer === 5;
+      while (colours.length < paint.position.length) {
+        const i = colours.length;
+        const wear = stripe
+          ? 0.91 +
+            0.09 *
+              Math.sin(paint.position[i] * 0.29 + paint.position[i + 2] * 0.23)
+          : 1;
+        colours.push(r * wear, g * wear, b * wear);
+      }
+    }
   });
   if (detail.separators)
     cycleSeparators(detail.separators, origin, paint, colours, height);
@@ -101,8 +111,8 @@ export function layStreets(
 // Both the precast curb and the flexible post taper inwards. Every face
 // has a footprint, so the ground index pass keeps the sides in this batch.
 function cycleSeparators(rows, [ox, oz], sheet, colours, height) {
-  const concrete = [1.84, 1.93, 2.12];
-  const post = [3.57, 3.94, 4.54];
+  const concrete = [2.24, 2.52, 3.01];
+  const post = [4.42, 4.96, 6.03];
   for (const [a, b, c, d] of rows) {
     const x = ox + a / 50,
       z = oz + b / 50;
