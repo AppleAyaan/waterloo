@@ -1,3 +1,4 @@
+import { westStopLevel } from "./grt-west-pads.js";
 import { boardwalkLevel } from "./boardwalk-plan.js";
 import { conestogaLevel, nearConestoga } from "./conestoga-floor.js";
 import { northfieldLevel as northfieldBridgeLevel } from "./northfield-bridge.js";
@@ -829,6 +830,10 @@ export function groundY(x, z, height = 0) {
   if (z < -2479) {
     const northfield = northfieldBridgeLevel(x, z, height);
     if (northfield !== undefined) return northfield;
+  }
+  if (z > 6517 && z < 7859) {
+    const pad = westStopLevel(x, z);
+    if (pad !== undefined) return pad;
   }
   if (x < -2900 && z > 2770) {
     const platform = boardwalkLevel(x, z);
