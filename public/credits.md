@@ -275,6 +275,10 @@ The ivy on the Physics courtyard wall and the two planted bowls on Physics Walk 
 
 The wall behind the Alumni Hall screens uses [Rock Wall 15](https://polyhaven.com/a/rock_wall_15) by Dimitrios Savva under [CC0](https://polyhaven.com/license). See the [room guide](https://uwaterloo.ca/united-college/guest-rooms-conferences/conferences/room-rentals) and [student tour](https://www.youtube.com/watch?v=imDlrfdPCXM) for the main entrance and the teaching rooms.
 
+## King Street North
+
+The Princess Twin facade uses lettering and shop-window details from Stephanuniverse's [November 2025 exterior photograph](https://commons.wikimedia.org/wiki/File:Princess_Twin_exterior_taken_November_25,_2025.png), CC0. The [CityNews street view](https://kitchener.citynews.ca/2026/05/21/waterloo-theatre-to-undergo-upgrades-ahead-of-fall-anniversary/), [City of Waterloo aerial imagery](https://gis.waterloo.ca/maps/rest/services/Public/Public_Imagery_Current/MapServer) and CanElevation laser returns informed the bowed sign, storefronts and stepped roof. The foyer is an approximation based on [a photo of the café pickup window](https://s3-media0.fl.yelpcdn.com/bphoto/W0lDtvRCBxAMcaLKu1E6SQ/l.jpg). The film titles and posters were created for the game.
+
 ## Waterloo Park
 
 The 1820 log schoolhouse draws on [Historic Waterloo](https://www.historicwaterloo.ca/buildings/waterloopark), [the gable sign](https://waterlooheritage.com/wp-content/uploads/2016/12/building_sign.jpg), a [walk past the building](https://www.youtube.com/watch?v=qXcNIXEloeo&t=224s) and the [schoolhouse interior photographs](https://logschoolhouse.blogspot.com/search/label/school). The benches and teacher’s table are placed by eye. The wood textures incorporate [Rough Wood](https://polyhaven.com/a/rough_wood) and [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks) from Poly Haven under [CC0](https://polyhaven.com/license).
