@@ -55,6 +55,7 @@ export const models = {
   CCGG: [980, 1240],
   WPL: [1148, 1206],
   Knox: [1061, 1294],
+  Marsland: [1162, 1285],
   Dupont: [1148, 1222],
   TownSquare: [1123, 1475],
   PublicSquare: [1208, 1492],

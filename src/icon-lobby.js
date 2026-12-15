@@ -105,7 +105,7 @@ function reception(b, x) {
   for (const dx of [-1.42, 0, 1.42])
     b.actions.push({
       kind: "desk",
-      name: "Front desk",
+      name: "Ask at the front desk",
       x: x + dx,
       z: 3.55,
       reach: 1.325,

@@ -23,6 +23,8 @@ import { cigiWalls } from "./cigi-walls.js";
 import { gallery } from "./clay-glass-floor.js";
 import { galleryWalls } from "./clay-glass-walls.js";
 import { uptownTrees, townSquareWalls } from "./uptown-walls.js";
+import { memorialFlags } from "./marsland.js";
+import { campusFlags } from "./south-gateway.js";
 import { planWalls } from "./plan-walk.js";
 import { serviceOutlines } from "./campus-services-plan.js";
 import { wcri } from "./wcri.js";
@@ -297,6 +299,7 @@ export function architecture(b, data) {
   planWalls(b.walls, galleryWalls, gallery.point);
   data.trees.push(...uptownTrees);
   cigiWalls(b.walls, data);
+  campusFlags(b, "Waterloo Memorial Park", memorialFlags);
   wcri(b, data);
   icon(b, data);
   society(b);
