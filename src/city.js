@@ -2,6 +2,7 @@ import { updateVisibleBranches } from "./render-budget.js";
 import { reserveCitySpace } from "./city-population.js";
 import { cyclePrints, groundIndices, layStreets, streetTile, streetWidths } from "./city-streets.js";
 import { cityLayout } from "./city-layout.js";
+import { northTrackRibbon } from "./ion-north-track-city.js";
 import { kingUniversityLevel } from "./king-university.js";
 import { philsCut } from "./phils.js";
 import { underAird } from "./music-building.js";
@@ -286,6 +287,8 @@ function trees(data, origin, seed, limit, widths, streets) {
   const plant = (x, z, size, wood = false) => {
     const k = at(x, z);
     if (k < 0 || busy[k] || spots.length >= limit) return;
+    // The long Northfield rail way begins in the neighbouring tile.
+    if (x >= 1598 && x < 2230.4 && z >= -2669 && z <= -2657) return;
     if (x >= 453 && x < 1024 && z > -559 && z < columbiaEnd) return;
     // The avenue has individual tree pits along the measured curbs.
     if (x > 642 && x < 1022 && z > 147 && z < 212) return;
@@ -400,6 +403,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
   for (let i = 0; i < data.r.length; i++) {
     if (widths?.[i]) continue;
     const [cls, ...flat] = data.r[i];
+    if (cls === 9 && northTrackRibbon(data.r[i])) continue;
     const tails = streets?.tails?.[wayID(data.r[i])];
     // The footway follows the Waterloo Spur east of King. Keep the surface
     // heights in the same order as the depth offsets, even at crossings.
