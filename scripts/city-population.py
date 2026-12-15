@@ -233,6 +233,11 @@ def generate():
         add(1, a, b, atan2(-sign*dx, -sign*dz))
         counts["Lime"] += 1
 
+    # The two Hazel Street bays obstruct buses meeting at stop 1174.
+    # Keep the same vehicle IDs at the two curb spaces on Blythwood.
+    if "3_-4" in result and result["3_-4"][2] == [94, 3150, 244, 40, 2785, -2897]:
+        result["3_-4"][2] = [496, 2839, -1331, 700, 2827, 1810]
+
     print(dict(counts), "tiles", len(result),
           "walk/Lime/car coverage", [sum(bool(v[i]) for v in result.values()) for i in range(3)])
     rows = [json.dumps(k)+":"+json.dumps(result[k], separators=(",", ":")) for k in sorted(result)]
