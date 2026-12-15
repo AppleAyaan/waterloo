@@ -960,6 +960,10 @@ export async function loadModels(
         if (southRoad) finishSouthRing(o, name, textures);
         if (name.startsWith("King • ")) finishKing(o, code, name, textures);
         if (name.startsWith("Caroline • ")) finishCaroline(o, name, textures);
+        if (name === "Boardwalk plaque") {
+          o.material.map = texture("art/park-boardwalk");
+          o.material.map.flipY = false;
+        }
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
         if (code === "CIGI") finishCigi(o, name, textures);
         if (name.startsWith("Mall • ")) finishUptown(o, name, textures);
