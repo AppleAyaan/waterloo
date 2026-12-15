@@ -20,11 +20,14 @@ const read = (file) =>
   );
 const index = read("city/index");
 const tiles = {};
+const kingNorth = process.argv.includes("--king-north");
 for (const key of index.tiles) {
   const [x, z] = key.split("_").map((v) => +v * tileSize);
   // Include the surrounding blocks for joins, even when the tile holding
   // a long approach is well beyond the edge of the detailed street area.
-  if (
+  if (kingNorth) {
+    if (x < 1200 || x > 2800 || z < -4400 || z > 0) continue;
+  } else if (
     !Object.values(models).some(
       ([u, v]) =>
         Math.hypot(
