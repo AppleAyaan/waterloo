@@ -1,11 +1,11 @@
-"""King West from Union to the south crossover. City 2024 spring imagery,
+"""King West from Union to Wellington. City 2024 spring imagery,
 in metres east and south of the hospital island's north tactile strip.
 """
 
 from math import cos, sin
 
+import king_kci
 import shapely as geo
-
 from king_central import side_street
 from king_street import Encoder, Survey, swath
 from street_rails import rail_layers
@@ -13,10 +13,10 @@ from university_avenue import strip
 
 ANGLE = .68458
 FRAME = (1602.72, 2484.5, sin(ANGLE), cos(ANGLE))
-CORRIDOR = Survey(*FRAME).world(geo.box(-39, -211, 39, 390))
+CORRIDOR = Survey(*FRAME).world(geo.box(-39, -211, 39, 880))
 
 # Station, southbound axis and northbound axis. The first pair meet the
-# King South cut just beyond Union. The final tangent carries the switch.
+# King South cut just beyond Union. The switch is on the straight by KCI.
 AXES = [
     (-213, -.16, 4.69), (-209.77, -.18731, 4.69566), (-205, -.16, 4.64),
     (-197, -.09, 4.43), (-189, -.06, 4.27), (-181, -.05, 4.21),
@@ -30,7 +30,7 @@ AXES = [
     (150, -3, 3.375), (160, -2.75, 3.31), (170, -2.44, 3.26),
     (180, -2.14, 3.21), (190, -1.9, 3.15), (200, -1.7, 3.08),
     (210, -1.53, 3.01), (220, -1.44, 2.96), (230, -1.41, 2.89),
-    (240, -1.41, 2.86), (390, -1.41, 2.86),
+    (240, -1.41, 2.86), (390, -1.41, 2.86), *king_kci.AXES,
 ]
 SWITCH = [
     (272, 2.86), (276, 2.78), (280, 2.57), (284, 2.24), (288, 1.82),
@@ -50,7 +50,7 @@ CURBS = [
     (191, -9.81, 12.36), (208, -10.24, 12.15), (230, -10.29, 12.26),
     (248, -10.25, 12.36), (266, -10.34, 12.1), (290, -10.42, 10.73),
     (315, -10.3, 9.81), (343, -10.21, 9.24), (373, -10.17, 8.96),
-    (390, -10.04, 9.35),
+    (390, -10.04, 9.35), *king_kci.CURBS,
 ]
 
 
@@ -59,9 +59,10 @@ def guideway(p: Survey) -> None:
     switch = geo.LineString([(r, s) for s, r in SWITCH])
     bed = swath([(s, west - 1.65, east + 1.65) for s, west, east in AXES])
     p.guide, p.slots, p.steel, _ = rail_layers([*axes, switch], bed)
-    kerbs = geo.union_all([geo.box(-11, a, 11, b) for a, b in [
+    kerbs = geo.union_all([geo.box(-11, a, 13, b) for a, b in [
         (-213, -74.37), (-54.28, 81.56), (111.87, 148.17),
-        (175.32, 233.86), (255.14, 390),
+        (175.32, 233.86), (255.14, 393.01), (417.62, 647.09),
+        (667.69, 829.38), (874.45, 880),
     ]])
     seams = []
     for line, side in zip(axes, (1, -1)):
@@ -75,8 +76,8 @@ def guideway(p: Survey) -> None:
 
 
 def markings(p: Survey) -> None:
-    # Mount Hope uses parallel paint. The three southern nodes have
-    # individual white bars, interrupted at the track flangeways.
+    # Mount Hope has parallel lines. Pine, the second drive and Green
+    # have individual white bars interrupted at the track flangeways.
     for a, b in [
         ((-10.55, -73.33), (12.18, -73.31)),
         ((-10.68, -56.17), (12.34, -56.17)),
@@ -144,19 +145,24 @@ def king_west() -> Survey:
     # The hospital forecourt meets the street at the back of the west
     # sidewalk. Both public drives meet the loop at r = -12.72.
     lot = geo.box(-60, -55.97, -12.72, 178.5)
-    p.extent = p.world(geo.box(-78, -211, 78, 408).difference(lot))
+    p.extent = p.world(geo.box(-78, -211, 78, 897).difference(lot))
     corners = [
         geo.box(-30, -78.8, 18.5, -50.1),
         geo.box(-12.72, 78.13, 33, 113.72),
         geo.box(-12.72, 145.4, 18.8, 177),
         geo.box(-33.35, 229.23, 19.1, 259.83),
+        *king_kci.corners(),
     ]
-    p.zone = geo.union_all([geo.box(-17.47, -211, 18.13, 390), *corners]).difference(lot)
+    mount_hope = geo.box(-46.5, -74, -29, -57)
+    p.zone = geo.union_all([geo.box(-17.47, -211, 18.13, 390), mount_hope,
+                            king_kci.corridor(), *corners]).difference(lot)
     main = swath(CURBS)
     junctions = [
-        side_street([(-32, -68.67, -60.75), (-19, -68.55, -60.42), (-7, -68.15, -60.12)]),
+        side_street([(-49, -68.64, -60.64), (-32, -68.76, -60.75),
+                     (-19, -68.55, -60.42), (-7, -68.15, -60.12)]),
         side_street([(9, 92, 100.86), (16.44, 92.28, 100.31), (36, 93.83, 100.89)]),
         side_street([(-36, 242.36, 250.52), (-23, 241.82, 250.39), (-11, 239.33, 251.2), (-6, 239.31, 251.19)]),
+        *king_kci.junctions(),
     ]
     bed = geo.union_all([main, *junctions])
     returns = bed.buffer(4.94, quad_segs=5).buffer(-4.94, quad_segs=5)
@@ -183,15 +189,20 @@ def king_west() -> Survey:
                (256, 12.58, 15.94), (285, 11.08, 15.97), (315, 11.07, 14.12),
                (339, 12.22, 14.02), (361, 12.28, 14.31), (390, 12.44, 14.66)]),
         p.bed.buffer(2.2, quad_segs=2).intersection(geo.union_all(corners)),
-        strip(((-34, -71.19), (-17.2, -71.45), (-13.87, -74.81)), 2.15),
+        strip(((-49, -71.12), (-17.2, -71.45), (-13.87, -74.81)), 2.15),
+        geo.box(-44.5, -72.22, -31.68, -68.4),
+        geo.box(-38.3, -72.75, -31.68, -71.8),
+        geo.box(15.6, 121.6, 17.18, 128.85),
         strip(((-34, -59.23), (-18.3, -59.13), (-11.6, -56.5)), 2.17),
         strip(((12.94, 84.7), (17.57, 90.34), (34, 90.73)), 2.31),
         strip(((14.27, 107.71), (18.74, 102.43), (34, 102.36)), 2.17),
         strip(((-36, 240.65), (-15.65, 238.87), (-12.63, 235.65)), 2.26),
         strip(((-37, 253.59), (-14.73, 253.46), (-11.67, 255.16)), 2.17),
+        *king_kci.walks(),
     ])
     guideway(p)
     markings(p)
+    king_kci.markings(p)
     return p
 
 
