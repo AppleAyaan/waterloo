@@ -17,6 +17,7 @@ export const studySites = new Set([
   "DC",
   "DWE",
   "E6",
+  "FARM",
   "FNCC",
   "ICON",
   "LAZ",
