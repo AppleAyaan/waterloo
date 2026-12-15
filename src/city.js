@@ -3,6 +3,8 @@ import { updateVisibleBranches } from "./render-budget.js";
 import { reserveCitySpace } from "./city-population.js";
 import { cyclePrints, groundIndices, layStreets, streetTile, streetWidths } from "./city-streets.js";
 import { boardwalkTile, boardwalkClear } from "./boardwalk-city.js";
+import { allenWire } from "./allen-wire.js";
+import { ionWayfinding } from "./ion-uptown-finish.js";
 import { boardwalkStation } from "./boardwalk-station.js";
 import { cityLayout } from "./city-layout.js";
 import { northTrackRibbon } from "./ion-north-track-city.js";
@@ -401,6 +403,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
     path = new Surface(textures.path.userData.scale),
     rail = new Surface(textures.ballast.userData.scale);
   const frontage = [];
+  if (key === "3_5") allenWire(group, frontage, ionWayfinding());
   const weber = key === "3_-6";
   if (weber) group.add(weberBridge(road, areas[0], path, rail, mats.paint, frontage));
   if (streets?.highway) group.add(kingHighway(road, areas[0], path, mats.paint, frontage));
