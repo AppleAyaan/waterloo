@@ -28,6 +28,7 @@ for (const key of index.tiles) {
   if (kingNorth) {
     if (x < 1200 || x > 2800 || z < -4400 || z > 0) continue;
   } else if (
+    key !== "4_7" && // The west sidewalk on King reaches back across Green.
     !Object.values(models).some(
       ([u, v]) =>
         Math.hypot(
