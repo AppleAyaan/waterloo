@@ -7,29 +7,36 @@ const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 // Bake a centripetal Catmull-Rom path into short chords once. Every stop is
 // a knot so the stationary bus retains the exact door clearance at the kerb.
 function path(points, stops) {
-  const n = points.length / 2;
-  const knot = (i) => ({
-    x: points[mod(i, n) * 2] / 100,
-    z: points[mod(i, n) * 2 + 1] / 100,
-  });
+  const knots = [];
+  let stop = 0;
+  for (let i = 0; i < points.length; i += 2) {
+    const x = points[i] / 100,
+      z = points[i + 1] / 100;
+    const dx = points[(i + 2) % points.length] / 100 - x;
+    const dz = points[(i + 3) % points.length] / 100 - z;
+    // Limit the influence of a bend on the following straightaway.
+    const pieces = Math.ceil(Math.hypot(dx, dz) / 24);
+    for (let j = 0; j < pieces; j++) {
+      const here = !j && i === 2 * stops[stop]?.index ? stops[stop++] : null;
+      knots.push({ x: x + (dx * j) / pieces, z: z + (dz * j) / pieces, here });
+    }
+  }
+  const n = knots.length;
   const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   function tangent(a, b, c, u, v) {
     return (b - a) / u - (c - a) / (u + v) + (c - b) / v;
   }
-  const knots = [];
   for (let i = 0; i < n; i++) {
-    const a = knot(i - 1),
-      b = knot(i),
-      c = knot(i + 1);
+    const a = knots[(i + n - 1) % n],
+      b = knots[i],
+      c = knots[(i + 1) % n];
     const u = Math.sqrt(distance(a, b)),
       v = Math.sqrt(distance(b, c));
     b.tx = tangent(a.x, b.x, c.x, u, v);
     b.tz = tangent(a.z, b.z, c.z, u, v);
     b.t = v;
-    knots.push(b);
   }
   const samples = [];
-  let stop = 0;
   for (let i = 0; i < n; i++) {
     const a = knots[i],
       b = knots[(i + 1) % n],
@@ -48,7 +55,7 @@ function path(points, stops) {
         (b.x - a.x) * w + g * a.tx + h * b.tx,
         (b.z - a.z) * w + g * a.tz + h * b.tz,
       );
-      const here = j === 0 && i === stops[stop]?.index ? stops[stop++] : null;
+      const here = j === 0 ? a.here : null;
       samples.push({
         x,
         z,
@@ -65,7 +72,7 @@ function path(points, stops) {
 export function busLine({ points, calls, interval, offset }, names) {
   const stops = [];
   let route, destination;
-  for (const [index, id, number, to] of calls) {
+  for (const [index, id, number, to, duration] of calls) {
     if (number) {
       route = number;
       destination = to;
@@ -76,6 +83,7 @@ export function busLine({ points, calls, interval, offset }, names) {
       route,
       destination,
       name: names[id],
+      duration,
       hold: number ? 19 : 13,
     });
   }
@@ -127,6 +135,7 @@ export function busLine({ points, calls, interval, offset }, names) {
     p.time = lap;
     if (p.here) {
       p.here.arrival = lap;
+      p.here.sample = i;
       lap += p.here.hold;
       current++;
     }
@@ -137,21 +146,31 @@ export function busLine({ points, calls, interval, offset }, names) {
     p.accel = (q.speed - p.speed) / span;
     lap += span;
   }
-  const count = Math.max(1, Math.round(lap / interval));
-  // Keep clock offsets between shared bays from drifting. Distribute the
-  // rounding to whole vehicles over the trip, preserving every stop knot.
-  const rate = lap / (count * interval);
-  lap = count * interval;
-  for (const p of samples) {
-    p.time /= rate;
-    p.leave /= rate;
-    p.speed *= rate;
-    p.accel *= rate * rate;
-    if (p.here) {
-      p.here.hold /= rate;
-      p.here.arrival = p.time;
+  // Every change of destination is made at rest. Match each block of
+  // stops to its running time without changing door positions or skipping stops.
+  const legs = stops.filter((s) => s.duration);
+  let clock = 0;
+  for (let i = 0; i < legs.length; i++) {
+    const start = legs[i],
+      end = legs[i + 1];
+    const rest = end?.arrival ?? lap;
+    const time = start.arrival;
+    const rate = (rest - time) / start.duration;
+    for (let j = start.sample; j < (end?.sample ?? n); j++) {
+      const p = samples[j];
+      p.time = clock + (p.time - time) / rate;
+      p.leave = clock + (p.leave - time) / rate;
+      p.speed *= rate;
+      p.accel *= rate * rate;
+      if (p.here) {
+        p.here.hold /= rate;
+        p.here.arrival = p.time;
+      }
     }
+    clock += start.duration;
   }
+  lap = clock;
+  const count = lap / interval;
 
   function at(time) {
     let lo = 0,
