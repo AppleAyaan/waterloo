@@ -29,6 +29,7 @@ import king_central
 import king_hospital
 import king_north
 import laurelwood
+import laurel_erbsville
 from king_street import decode as decode_surface
 import university_avenue as university
 
@@ -795,6 +796,7 @@ def main():
     grt_northfield_pads.apply(result, encode)
     grt_daniel.apply(result, encode)
     laurelwood.apply(result, encode)
+    laurel_erbsville.apply(result, encode)
     OUT.mkdir(parents=True, exist_ok=True)
     for key, value in result.items():
         (OUT / (key + ".json")).write_text(json.dumps(value, separators=(",", ":")) + "\n")
