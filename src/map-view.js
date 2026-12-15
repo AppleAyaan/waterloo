@@ -38,6 +38,7 @@ export const streetStops = [
   ["WCH","Waterloo City Hall",1362,1603,1351.3,1617.9,"Waterloo City Centre Regina Street South William Street"],
   ["SUN","Sun Life",1392.486,2257.801,1375.294,2272.404,"King Street South Union"],
   ["WMP","Westmount Place",-45.18,1266,-22.46,1240.97,"50 Westmount Road North Michaels plaza glass tower"],
+  ["EVOLV1","evolv1",319.210,-1052.450,319.25373,-1058.32942,"420 Wes Graham Way Research and Technology Park R&T solar carports"],
   ["FSQ","Factory Square",739.168,-1113.483,729.608,-1125.042,"451 Phillip Street Research and Technology Park"],
   ["KCOL","King and Columbia",1836.264,-486.461,1840.828,-497.605,"King Street North Columbia Street"],
   ["KWEB","King and Weber",1940.29,-817.503,1927.754,-787.921,"King Street North Weber Street Farm Boy Goodwill"],

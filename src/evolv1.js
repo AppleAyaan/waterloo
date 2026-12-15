@@ -1,10 +1,9 @@
-import { approaches } from "./evolv1-walks.js";
+import { approaches, site } from "./evolv1-walks.js";
 import { carports } from "./evolv1-carports.js";
 import { MeshStandardMaterial } from "three";
 import { texture } from "./build.js";
 import { wayID } from "./city-plan.js";
 import { frontageMesh } from "./king-student-mesh.js";
-import { axes } from "./plan.js";
 
 const images = {
   white: [31, 31, 1, 1],
@@ -39,7 +38,7 @@ const images = {
 
 // Lake Erie 2018 returns put the parapets at 358.3 and 363.2 m.
 // The local origin is the upper north-west corner on Wes Graham Way.
-const { point: at, local } = axes(251.3, -1091.42, -0.0075);
+const { point: at, local } = site;
 const sill = 3.76;
 const rim = 13.91;
 const silver = 0xc6cdd0;

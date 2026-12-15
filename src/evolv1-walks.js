@@ -1,3 +1,49 @@
+import { axes } from "./plan.js";
+
+export const site = axes(251.3, -1091.42, -0.0075);
+const walks = [
+  [-0.34, -3.52, 64.8, 0.36, "concrete", 0.031, 12],
+  [64.8, -3.77, 71.6, 2.42, "paver", 0.035, 2, 2],
+  [71.6, -3.82, 97.7, 2.2, "concrete", 0.032, 5],
+  [97.7, -3.9, 102.04, 13.34, "concrete", 0.034, 1, 4],
+  [99.66, 13.34, 102.04, 33.35, "concrete", 0.034, 1, 5],
+  [98.58, 18.63, 99.66, 21.84, "concrete", 0.032],
+  [-0.34, 34.64, 64.8, 37.78, "concrete", 0.031, 12],
+  [64.8, 32.58, 71.6, 43.13, "paver", 0.033, 2, 3],
+  [71.6, 33.35, 106.6, 37.78, "concrete", 0.031, 7],
+  [-7.83, 1.7, -0.34, 15.85, "paver", 0.034, 2, 3],
+  [-2.61, -3.52, -0.34, 0.36, "concrete", 0.031],
+  [-2.61, 0.36, -0.34, 1.7, "concrete", 0.031],
+  [-2.61, 15.85, -0.34, 37.78, "concrete", 0.032, 1, 5],
+  [-19.94, 35.68, -2.61, 37.78, "concrete", 0.031, 4],
+];
+const beds = [];
+for (const [t, b] of [
+  [51.23, 62.32],
+  [68.36, 79.38],
+]) {
+  walks.push([66.68, t, 69.98, b, "paver", 0.032, 1, 3]);
+  beds.push([63.88, t, 66.64, b]);
+  beds.push([70.02, t, 72.69, b]);
+}
+beds.push([-10.05, 1.86, -7.86, 15.65]);
+beds.push([102.94, 4.9, 105.3, 33.42]);
+for (const [l, r] of [
+  [0.16, 61.51],
+  [75.42, 99.45],
+])
+  beds.push([l, 34.81, r, 35.72]);
+
+export function evolv1Level(x, z) {
+  const [u, v] = site.local(x, z);
+  for (const [l, t, r, b] of beds) {
+    if (u >= l && u <= r && v >= t && v <= b)
+      return Math.min(u - l, r - u, v - t, b - v) < 0.13 ? 0.12 : 0.082;
+  }
+  for (const [l, t, r, b, , height] of walks)
+    if (u >= l && u <= r && v >= t && v <= b) return height;
+}
+
 const concrete = 0xccc9be;
 const stripe = 0xf0eeea;
 
@@ -50,36 +96,8 @@ export function approaches(mesh, at, road) {
     }
   }
 
-  surface(-0.34, -3.52, 64.8, 0.36, "concrete", 0.031, 12);
-  surface(64.8, -3.77, 71.6, 2.42, "paver", 0.035, 2, 2);
-  surface(71.6, -3.82, 97.7, 2.2, "concrete", 0.032, 5);
-  surface(97.7, -3.9, 102.04, 13.34, "concrete", 0.034, 1, 4);
-  surface(99.66, 13.34, 102.04, 33.35, "concrete", 0.034, 1, 5);
-  surface(98.58, 18.63, 99.66, 21.84, "concrete", 0.032);
-  surface(-0.34, 34.64, 64.8, 37.78, "concrete", 0.031, 12);
-  surface(64.8, 32.58, 71.6, 43.13, "paver", 0.033, 2, 3);
-  surface(71.6, 33.35, 106.6, 37.78, "concrete", 0.031, 7);
-  surface(-7.83, 1.7, -0.34, 15.85, "paver", 0.034, 2, 3);
-  surface(-2.61, -3.52, -0.34, 0.36);
-  surface(-2.61, 0.36, -0.34, 1.7);
-  surface(-2.61, 15.85, -0.34, 37.78, "concrete", 0.032, 1, 5);
-  surface(-19.94, 35.68, -2.61, 37.78, "concrete", 0.031, 4);
-
-  for (const [t, b] of [
-    [51.23, 62.32],
-    [68.36, 79.38],
-  ]) {
-    surface(66.68, t, 69.98, b, "paver", 0.032, 1, 3);
-    plot(63.88, t, 66.64, b);
-    plot(70.02, t, 72.69, b);
-  }
-  plot(-10.05, 1.86, -7.86, 15.65);
-  plot(102.94, 4.9, 105.3, 33.42);
-  for (const [l, r] of [
-    [0.16, 61.51],
-    [75.42, 99.45],
-  ])
-    plot(l, 34.81, r, 35.72);
+  for (const walk of walks) surface(...walk);
+  for (const bed of beds) plot(...bed);
 
   // The mapped lot begins on a slight diagonal south of the sidewalk.
   for (const [x, u] of [
