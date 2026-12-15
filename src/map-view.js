@@ -63,6 +63,7 @@ export const streetStops = [
   ["CORA","The Cora Building",-52.7,-1006.54,-52.7,-1013,"375 Hagey Boulevard Agfa Research and Technology Park solar carports"],
   ["RTV","R+T Park volleyball court",-117.4,-1066.1,-132.6,-1065.1,"375 Hagey Boulevard Cora sand beach volleyball patio Research and Technology Park"],
   ["WG","445 Wes Graham Way",-26.6645,-1147.3888,-34.1128,-1152.2808,"SAP David Johnston Research and Technology Park Hagey Boulevard"],
+  ["RTG","R+T Park community space",403.83,-1070.54,393.13,-1070.17,"430 Wes Graham Way Research and Technology Park ION The Passenger Laurel Trail seating"],
   ["EVOLV1","evolv1",319.210,-1052.450,319.25373,-1058.32942,"420 Wes Graham Way Research and Technology Park R&T solar carports"],
   ["FSQ","Factory Square",739.168,-1113.483,729.608,-1125.042,"451 Phillip Street Research and Technology Park"],
   ["KCOL","King and Columbia",1836.264,-486.461,1840.828,-497.605,"King Street North Columbia Street"],
