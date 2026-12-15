@@ -50,6 +50,7 @@ import { offsetLine } from "./ring-paving.js";
 import { seagramPlanting } from "./seagram-east.js";
 import { kingHighway } from "./king-highway-mesh.js";
 import { highwayLevel } from "./king-highway.js";
+import { harperSkateCuts } from "./harper-skate-grade.js";
 import { northfieldCut, northfieldLevel } from "./northfield-bridge.js";
 import { farmersMarketLanes, farmersMarketLot } from "./farmers-market-grounds.js";
 import { northfieldApproaches } from "./northfield-bridge-city.js";
@@ -521,6 +522,9 @@ export function outskirts() {
     new T.Path(athleticCut.map(([x, z]) => new T.Vector2(x, z))),
     new T.Path(philsCut.map(([x, z]) => new T.Vector2(x, z))),
     new T.Path(northfieldCut.map(([x, z]) => new T.Vector2(x, z))),
+    ...harperSkateCuts.map((ring) =>
+      new T.Path(ring.map(([x, z]) => new T.Vector2(x, z))),
+    ),
   );
   const g = new T.ShapeGeometry(shape);
   g.rotateX(Math.PI / 2);

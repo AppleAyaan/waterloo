@@ -1,5 +1,6 @@
 import { wayID } from "./city-plan.js";
 import { harper } from "./harper-site.js";
+import { harperSkate } from "./harper-skate.js";
 import { harperMesh } from "./harper-mesh.js";
 import { grounds } from "./harper-approach.js";
 
@@ -209,6 +210,7 @@ export function harperLibrary(key, data, group, edges, details, road, path) {
   roofs(shell);
   plant(shell);
   grounds(shell, fine, road, path);
+  harperSkate(group, edges);
   shell.finish("Harper Branch Library and Stork Family YMCA");
   const close = fine.finish("Harper forecourt fittings", true);
   const [x, z] = harper.point(-22, 72);
