@@ -1,6 +1,6 @@
 import { allen } from "./ion-allen-route.js";
+import { islandReaders, islandSeat } from "./ion-island-seats.js";
 
-const { dx: sin, dz: cos } = allen;
 export const deck = allen.deck;
 
 // Fittings are surveyed south from King and Allen. The boarding frame
@@ -21,33 +21,9 @@ export const benches = [
   [93.45, 0.03, 1],
 ];
 
-export const allenReaders = [
-  ...validators.map(([s, r, dir]) => {
-    const [x, z] = at(s + dir * 0.007, r);
-    return { x, z, y: deck + 1.078, nx: dir * sin, nz: dir * cos, machine: false };
-  }),
-  ...machines.map(([s, dir]) => {
-    const [x, z] = at(s, dir * 0.345);
-    return { x, z, y: deck + 1.236, nx: dir * cos, nz: -dir * sin, machine: true };
-  }),
-];
+export const allenReaders = islandReaders(allen, at, validators, machines);
 
 export function allenSeatNear(x, z, y) {
   if (x < 1288 || x > 1310 || z < 2012 || z > 2054 || Math.abs(y - deck) > 0.2) return;
-  const [v, r] = allen.location(x, z);
-  for (const [i, [s, offset, side]] of benches.entries()) {
-    const along = v + origin - s,
-      depth = side * (r - offset);
-    if (Math.abs(along) > 0.93 || depth < 0.24 || depth > 1.06) continue;
-    const seat = along < 0 ? -1 : 1;
-    const [sx, sz] = at(s + seat * 0.461, offset);
-    return {
-      id: "Allen/" + i + "/" + seat,
-      x: sx,
-      y: deck + 0.462,
-      z: sz,
-      angle: allen.angle + (side * Math.PI) / 2,
-      approach: [x, z, y],
-    };
-  }
+  return islandSeat(allen, at, benches, x, z, y, origin);
 }
