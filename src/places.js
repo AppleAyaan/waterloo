@@ -1,3 +1,5 @@
+import { iconEntries } from "./icon-floor.js";
+import { suites } from "./housing.js";
 import { scooterGrid } from "./vehicle-grid.js";
 import { cityScooters } from "./city-population.js";
 import { osmows } from "./osmows.js";
@@ -245,7 +247,18 @@ export const places = [
 }));
 places.push(...storefronts);
 places.push(...courtArrivals);
+export const iconTowers = iconEntries.map((door) => ({
+  ...door,
+  id: door.tower === "north" ? "ICON-N" : "ICON-S",
+  name: door.tower === "north" ? "ICON North Tower" : "ICON South Tower",
+  aliases: "330 Phillip Street student housing apartments residence lobby Bond Rubix Quad",
+}));
 export const byId = Object.fromEntries(places.map((p) => [p.id, p]));
+for (const tower of iconTowers) {
+  byId[tower.id] = tower;
+  for (const key of ["amenities", ...suites.map((suite) => suite.id)])
+    byId[tower.id + "-" + key] = tower;
+}
 Object.assign(byId.LZ, lazeez);
 byId.LAZ.aliases = "WLU Wilfrid Laurier University LH1001 LH1009 LH1010 LH1011";
 byId.LAZ.walkIn = laz.point(-11.31, 28.6);
@@ -590,6 +603,10 @@ export function counterArrival(zone) {
 }
 
 export function arrival(place, exit = false) {
+  if (place.tower && place.arrival) {
+    const [x, z] = place.arrival;
+    return { x, z, yaw: place.angle + (exit ? Math.PI : 0), pitch: exit ? 0.08 : -0.10 };
+  }
   if (place.id === "BWP")
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.146 };
   if (place.id === "WWS" || place.id === "ION-WPS")

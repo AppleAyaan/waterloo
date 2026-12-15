@@ -18,6 +18,7 @@ import { renisonDoor } from "./ren-door.js";
 import { icefieldDoors } from "./cif-doors.js";
 import { accountingLeaf } from "./hagey.js";
 import { museumDoor } from "./brh-door.js";
+import { schoolDoor } from "./park-school-door.js";
 import { grebelDoors } from "./grebel-doors.js";
 import { clinicSliders } from "./hs-entrance.js";
 import { echDoor } from "./ech-door.js";
@@ -87,6 +88,10 @@ export function installDoors(world) {
     }
     if (d.building === "BRH") {
       frames.push({ pivot, leaves: museumDoor(pivot, d), d, opening: 0 });
+      continue;
+    }
+    if (d.building === "SH") {
+      frames.push({ pivot, leaves: schoolDoor(pivot, d), d, opening: 0 });
       continue;
     }
     if (d.building === "CGR") {
@@ -395,7 +400,7 @@ export function installDoors(world) {
         leaves.push([group, side, { bank, width: w, depth: 0 }]);
       }
     }
-    posts.box(0, 2.509, 0, d.width, 0.144, 0.185, hardware);
+    posts.box(0, 2.509, 0, d.width, 0.144, d.headerDepth ?? 0.185, hardware);
     pivot.add(posts.finish());
 
     frames.push({ pivot, leaves, d, opening: 0 });

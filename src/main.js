@@ -1,9 +1,11 @@
 import { scooterGrid } from "./vehicle-grid.js";
+import { residence } from "./icon-housing.js";
 import { laurierName } from "./laurier.js";
 import { cifLocation, cifCeiling, cifCameraFloor, inCif } from "./cif-floor.js";
 import { uwpCourtRoom } from "./uwp-court-floor.js";
 import { optLocation, optCeiling, optCameraFloor } from "./opt-floor.js";
 import { brhLocation, brhCeiling } from "./brh-floor.js";
+import { schoolCeiling } from "./park-schoolhouse.js";
 import { ec1Location } from "./ec1-floor.js";
 import { ec2Location } from "./ec2-floor.js";
 import { millarLocation } from "./cmh-floor.js";
@@ -29,7 +31,7 @@ import { roadTraffic } from "./traffic.js";
 import { actorLibrary, loadRig } from "./actor-library.js";
 import { loadMoves } from "./moves.js";
 import { savedProfile, saveProfile } from "./appearance.js";
-import { accountSaver, loadAccount, signInUrl } from "./account.js";
+import { wallet, loadAccount, signInUrl } from "./account.js";
 import { moveLength } from "./pose.js";
 import { startScreen } from "./start.js";
 import { chatBox } from "./chat.js";
@@ -167,6 +169,7 @@ let network,
   libraryHall,
   elevators,
   coffee,
+  housing,
   studentHall,
   athletics,
   recreationStaff,
@@ -199,24 +202,21 @@ let yaw,
   px = 1,
   action = null,
   shownAction,
-  money = 25,
+  funds,
   myName = "",
   signedIn = null,
   studioCast,
   respawning = false;
 const accountLoad = loadAccount();
-const store = accountSaver((saved) => {
-  if (saved.money < money - 0.001) {
-    money = saved.money;
-    $("cash").textContent = "$" + money.toFixed(2);
-  }
-});
-function remember(now = false) {
-  if (signedIn) store({ name: myName, look: p.appearance, money }, now);
+async function remember() {
+  if (!signedIn) return;
+  const error = await funds.save(myName, p.appearance);
+  if (error) notify(error);
 }
-function cash() {
-  $("cash").textContent = "$" + money.toFixed(2);
-  remember();
+async function pay(cost) {
+  const error = await funds.spend(cost);
+  if (error) notify(error);
+  return !error;
 }
 const keys = new Set(),
   stick = { x: 0, y: 0 },
@@ -292,6 +292,16 @@ function planLocation({ x, z, y }) {
   );
 }
 function setScene(inside) {
+  const key = inside?.cacheKey ?? inside?.id;
+  const next = inside &&
+    (cache.get(key) ?? (inside.makeRoom ? inside.makeRoom() : room(inside, data)));
+  if (p.board) {
+    p.board.x = p.x;
+    p.board.z = p.z;
+    p.board.angle = p.angle;
+    p.board.y = p.y;
+    if (scooterGrid.has(p.board)) scooterGrid.add(p.board);
+  }
   if (p.ion) {
     world.track.leave(p);
     canvas.style.opacity = "";
@@ -304,10 +314,11 @@ function setScene(inside) {
   movingLift()?.cancel();
   clearPads();
   if (active !== world) active.group.visible = false;
+  network.home(inside?.home);
   interior = inside;
   p.indoor = !!inside;
   if (inside) wearJetpack(false);
-  if (inside && !cache.has(inside.id)) {
+  if (inside && !cache.has(key)) {
     if (cache.size >= (mobileGraphics ? 2 : 5)) {
       const oldest = cache.keys().next().value;
       const { group } = cache.get(oldest);
@@ -333,12 +344,11 @@ function setScene(inside) {
         }
       });
     }
-    const r = room(inside, data);
-    cache.set(inside.id, r);
-    scene.add(r.group);
+    cache.set(key, next);
+    scene.add(next.group);
   }
-  active = inside ? cache.get(inside.id) : world;
-  if (inside)
+  active = next || world;
+  if (inside && !inside.tower)
     active.group.traverse((o) => {
       if (o.isMesh && o.geometry?.type === "BoxGeometry") o.castShadow = false;
     });
@@ -355,13 +365,6 @@ function setScene(inside) {
 }
 function travel(place, exit = false) {
   $("toast").style.opacity = 0;
-  if (p.board) {
-    p.board.x = p.x;
-    p.board.z = p.z;
-    p.board.angle = p.angle;
-    p.board.y = p.y;
-    if (scooterGrid.has(p.board)) scooterGrid.add(p.board);
-  }
   setScene(null);
   if (place.counter !== undefined) {
     enter(place.host, place.counter);
@@ -388,9 +391,14 @@ function enter(place, counter) {
     yaw = view.yaw;
     pitch = 0.036;
     p.place(view.x, view.z, yaw + PI, view.y);
+  } else if (place.fromLift && active.liftStart) {
+    yaw = PI;
+    p.place(...active.liftStart, yaw + PI);
   } else if (place.walkIn)
     p.place(...place.walkIn, yaw + PI, place.walkHeight ?? 0);
   else p.place(...active.start, yaw + PI);
+  if (place.tower)
+    canvas.animate([{ opacity: 0.1 }, { opacity: 1 }], { duration: 250, easing: "ease-out" });
   proximity();
   hud();
   $("toast").style.opacity = 0;
@@ -445,6 +453,8 @@ function pause() {
         }
       },
     );
+  if (funds.home && funds.home.room !== interior?.home?.room)
+    button("Go home", () => housing.visitHome(funds.home));
   if (interior)
     button("Return outside", () => {
       travel(interior, true);
@@ -458,12 +468,11 @@ function pause() {
     who.textContent = "Signed in as " + signedIn;
     panel.append(who);
     button("Sign out", () => {
-      remember(true);
       location.href = "/.auth/logout";
     });
   } else
     button("Sign in with Google", () => {
-      sessionStorage.setItem("guestMoney", String(money));
+      sessionStorage.setItem("guestMoney", String(funds.money));
       location.href = signInUrl();
     });
   button("Back to Davis Centre", () => {
@@ -480,7 +489,7 @@ function buy() {
   panel.insertAdjacentHTML(
     "beforeend",
     "<p>University Plaza &nbsp; / &nbsp; $" +
-      money.toFixed(2) +
+      funds.money.toFixed(2) +
       " in your wallet</p>",
   );
   for (const [item, cost] of [
@@ -489,18 +498,17 @@ function buy() {
     ["Chicken wrap", 9.5],
   ]) {
     button(item + " <b>$" + cost.toFixed(2) + "</b>", () => {
-      if (money < cost) {
+      if (funds.money < cost) {
         close();
         notify("Not enough money. Study in a building to earn $5.");
         return;
       }
       open("Hot sauce?");
       for (const lines of [0, 2, 4, 8, 12])
-        button(lines ? lines + " lines" : "No hot sauce", () => {
-          money -= cost;
-          cash();
-          p.boost = 90;
+        button(lines ? lines + " lines" : "No hot sauce", async () => {
           close();
+          if (!(await pay(cost))) return;
+          p.boost = 90;
           tone(830, 0.25);
           notify(
             item +
@@ -531,18 +539,17 @@ function order(store) {
   panel.insertAdjacentHTML(
     "beforeend",
     "<p>$" +
-      money.toFixed(2) +
+      funds.money.toFixed(2) +
       " in your wallet</p>",
   );
   for (const { title, cost, bread } of store.menu)
-    button(title + " <b>$" + cost.toFixed(2) + "</b>", () => {
+    button(title + " <b>$" + cost.toFixed(2) + "</b>", async () => {
       close();
-      if (money < cost) {
+      if (funds.money < cost) {
         notify("Not enough money. Study in a building to earn $5.");
         return;
       }
-      money -= cost;
-      cash();
+      if (!(await pay(cost))) return;
       if (store.kind !== "retail") p.boost = 60;
       if (bread) p.bread = (p.bread || 0) + bread;
       notify(
@@ -564,7 +571,7 @@ function editCharacter() {
     (name, look) => {
       choosing = null;
       choose(name, look);
-      remember(true);
+      remember();
     },
     { editing: true },
   );
@@ -707,18 +714,12 @@ function interact() {
     proximity();
   }
 }
-const studied = new Map();
 function offer(name, fn) {
   action = { name, fn };
 }
-function study(id, name) {
-  if (performance.now() - (studied.get(id) ?? -Infinity) < 60000) {
-    notify("Take a break and come back in a minute");
-    return;
-  }
-  studied.set(id, performance.now());
-  money += 5;
-  cash();
+async function study(id) {
+  const error = await funds.study(id);
+  if (error) return notify(error);
   tone(627, 0.3);
   notify("You studied and earned $5");
 }
@@ -824,6 +825,8 @@ function proximity() {
   ) {
     if (bay.bent) offer("Squeeze through", () => startSqueeze(bay));
     else offer("Bend bars", () => startBend(bay));
+  } else if (interior?.tower) {
+    housing.nearby(interior, active);
   } else if (interior) {
     if (Math.hypot(p.x - active.entrance[0], p.z - active.entrance[1]) < 2.14)
       offer("Go outside", () => travel(interior, true));
@@ -837,7 +840,7 @@ function proximity() {
           order(zone.store);
           return;
         }
-        study(interior.id, zone.name);
+        study(interior.id);
       });
   } else if (p.bread && !p.car && flock?.near(p)) {
     offer("Feed geese (" + p.bread + ")", feed);
@@ -853,6 +856,7 @@ function proximity() {
     );
     if (place && distance(place, p) < (place.store ? 2.44 : 3.6))
       offer("Enter " + place.interior, () => enter(place));
+    if (!action) housing.nearby();
     if (!action) {
       let closest = Infinity;
       for (const zone of world.actions) {
@@ -878,12 +882,12 @@ function proximity() {
           zone.message
             ? notify(zone.message)
             : zone.balance
-            ? notify("Your WatCard has $" + money.toFixed(2))
+              ? notify("Your WatCard has $" + funds.money.toFixed(2))
             : zone.building === "LZ"
               ? buy()
               : zone.store
                 ? order(zone.store)
-                : study(zone.building, zone.name),
+                : study(zone.building),
         );
       }
     }
@@ -1408,6 +1412,7 @@ function view(dt, now) {
         inCif(p.x, p.z) ||
         optLocation(p.x, p.z, p.y) ||
         brhLocation(p.x, p.z, p.y) ||
+        schoolCeiling(p.x, p.z) !== undefined ||
         studentLocation(p.x, p.z, p.y) ||
         upperLabel(p.x, p.z, p.y) ||
         inMath(p.x, p.z) ||
@@ -1467,6 +1472,8 @@ function view(dt, now) {
     ),
     fz + cos * cp * r,
   );
+  if (active.eyeCeiling)
+    camera.position.y = Math.min(camera.position.y, active.eyeCeiling);
   if (
     !interior &&
     (shopAt(p.x, p.z) || shopAt(camera.position.x, camera.position.z) ||
@@ -1511,6 +1518,7 @@ function view(dt, now) {
       pacCeiling(cam.x, cam.z, p.y) ??
       cifCeiling(cam.x, cam.z) ??
       optCeiling(cam.x, cam.z, p.y) ??
+      schoolCeiling(cam.x, cam.z) ??
       brhCeiling(cam.x, cam.z, p.y);
     if (roof !== undefined)
       camera.position.y = Math.min(camera.position.y, roof);
@@ -1922,6 +1930,10 @@ function frame(now) {
         active.walls,
         !!interior,
       );
+      if (active.eyeCeiling && p.y > active.eyeCeiling - 1.68) {
+        p.y = active.eyeCeiling - 1.68;
+        p.vy = Math.min(0, p.vy);
+      }
       if (!interior) world.track.cross(p, x, z, notify);
     }
     const kind = p.action;
@@ -2118,19 +2130,18 @@ async function init() {
   const spawn = firstArrival();
   const profile = savedProfile();
   const saved = await accountLoad;
+  funds = wallet(saved, (balance) => {
+    $("cash").textContent = "$" + balance.toFixed(2);
+  });
   if (saved.signedIn) {
     signedIn = saved.email;
-    const guest = Number(sessionStorage.getItem("guestMoney"));
-    sessionStorage.removeItem("guestMoney");
     if (saved.profile) {
       if (saved.profile.name) profile.name = saved.profile.name;
       if (saved.profile.look !== null) {
         profile.look = saved.profile.look;
         profile.fresh = false;
       }
-      money = saved.profile.money;
-    } else if (Number.isFinite(guest) && guest > 0) money = guest;
-    $("cash").textContent = "$" + money.toFixed(2);
+    }
   }
   p.appearance = profile.look;
   const [geo, campus, rig, moves, portrait, lime, ...trees] = await Promise.all([
@@ -2276,15 +2287,15 @@ async function init() {
     close,
     tone,
     notify,
-    balance: () => money,
-    pay: (cost) => {
-      money -= cost;
-      cash();
-    },
+    balance: () => funds.money,
+    pay,
     light: wash.register,
   });
   cast.preload();
   campus.bind?.(wash.register);
+  housing = residence({
+    p, funds, signedIn, panel, open, close, button, enter, travel, study, notify, offer,
+  });
   map = maps(
     data,
     p,
@@ -2353,14 +2364,17 @@ async function init() {
     { renderer, cast, avatar, pose },
     (name, look) => {
       choose(name, look);
-      remember(true);
+      remember();
       choosing = () => {};
       Promise.race([
         Promise.resolve(precompile?.(pose.root)).catch(() => {}),
         new Promise((done) => setTimeout(done, 2500)),
       ]).then(() => {
         choosing = null;
-        network.join(name);
+        network.join(name, housing.visitHome, () => {
+          travel(interior, true);
+          close();
+        });
         talk.hint();
         help("walk");
       });

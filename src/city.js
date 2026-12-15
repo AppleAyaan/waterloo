@@ -11,6 +11,7 @@ import { surveyLimit } from "./university-grade.js";
 import * as T from "three";
 import { asset } from "./asset.js";
 import { cityBlocks, cityBuildingMaterial } from "./city-buildings.js";
+import { kingFrontage } from "./king-frontage.js";
 import { texture, kingStreetAtlas, textures } from "./build.js";
 import { tileSize, roadWidths, wayID } from "./city-plan.js";
 import { lakeGrade } from "./clv-grade.js";
@@ -399,10 +400,13 @@ function build(key, raw, limit, models, streets) {
     const m = sheet.mesh(mat);
     if (m) group.add(m);
   }
-  const { mesh, edges } = cityBlocks(key, data, origin, tileHeight, mats.building);
+  const host = { details: [] };
+  const frontage = [];
+  const blocks = kingFrontage(key, data, group, frontage, host.details);
+  const { mesh, edges } = cityBlocks(key, blocks, origin, tileHeight, mats.building);
+  for (const edge of frontage) edges.push(edge);
   if (mesh) group.add(mesh);
   const grove = trees(data, origin, seed, models ? limit : 0, widths, streets?.verge);
-  const host = { details: [] };
   for (const batch of models ? treeBatches(grove.groups, models) : []) {
     group.add(batch);
     distanceBatches(host, batch, "tree");

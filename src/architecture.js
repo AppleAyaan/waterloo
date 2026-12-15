@@ -8,6 +8,7 @@ import { eastCampusFour } from "./ec4.js";
 import { westmountHouses, privateHouse } from "./westmount-homes.js";
 import { lakeVillage } from "./clv-centre.js";
 import { collegeHalls } from "./college-halls.js";
+import { lazaridis } from "./lazaridis.js";
 import { residenceCounters } from "./residence-counters.js";
 import { villages, villageShell } from "./villages.js";
 import { eastCampusHall } from "./ech.js";
@@ -300,6 +301,7 @@ export function architecture(b, data) {
   eloraHouse(b);
   campusCourt(b);
   villages(b, data);
+  lazaridis(b);
   residenceCounters(b);
   data.trees.push(...residenceTrees, ...columbiaTrees);
   data.trees.push(

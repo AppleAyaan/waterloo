@@ -1,7 +1,9 @@
+import { lazSeatNear } from "./lazaridis-seats.js";
 import { cifSeatNear } from "./cif-floor.js";
 import { uwpCourtSeat } from "./uwp-court-floor.js";
 import { optSeatNear } from "./opt-floor.js";
 import { brhSeatNear } from "./brh-floor.js";
+import { schoolSeatNear } from "./park-schoolhouse.js";
 import { ec2SeatNear } from "./ec2-floor.js";
 import { ec4SeatNear } from "./ec4-floor.js";
 import { towerSeatNear } from "./uwp-floor.js";
@@ -13,6 +15,7 @@ import { ev1SeatNear } from "./ev1-floor.js";
 import { ev2SeatNear } from "./ev2-floor.js";
 import { ev3SeatNear } from "./environment-three-floor.js";
 import { environmentSeatNear } from "./environment-seats.js";
+import { westParkSeat } from "./park-west-seats.js";
 import { gardenSeatNear } from "./rock-seats.js";
 import { pavilionSeatNear } from "./gathering.js";
 import { couttsSeatNear } from "./coutts-floor.js";
@@ -23,6 +26,7 @@ import { needlesSeatNear } from "./needles-seats.js";
 import { e2SeatNear } from "./e2-floor.js";
 import { quadSeatNear } from "./laurier-quad-seats.js";
 import { e3SeatNear } from "./e3-floor.js";
+import { lakeSeatNear } from "./silver-lake-seats.js";
 import { southBench } from "./south-benches.js";
 import { ercSeatNear } from "./erc-floor.js";
 import { nrbSeatNear } from "./nrb-floor.js";
@@ -62,11 +66,14 @@ export function seatNear(p) {
   )
     return;
   return (
+    lazSeatNear(p.x, p.z, p.y) ??
     pavilionSeatNear(p.x, p.z, p.y) ??
     gardenSeatNear(p.x, p.z, p.y) ??
+    westParkSeat(p.x, p.z, p.y) ??
     arenaSeatNear(p.x, p.z, p.y) ??
     cifSeatNear(p.x, p.z, p.y) ??
     brhSeatNear(p.x, p.z, p.y) ??
+    schoolSeatNear(p.x, p.z, p.y) ??
     optSeatNear(p.x, p.z, p.y) ??
     poolSeatNear(p.x, p.z, p.y) ??
     scienceSeatNear(p.x, p.z, p.y) ??
@@ -104,6 +111,7 @@ export function seatNear(p) {
     environmentSeatNear(p.x, p.z, p.y) ??
     tcSeatNear(p.x, p.z, p.y) ??
     schSeatNear(p.x, p.z, p.y) ??
+    lakeSeatNear(p.x, p.z, p.y) ??
     southBench(p.x,p.z,p.y) ??
     physicsSeatNear(p.x, p.z, p.y) ??
     e2SeatNear(p.x, p.z, p.y) ??
@@ -113,8 +121,7 @@ export function seatNear(p) {
 
 // Rotate in the aisle first, then lower the hips onto the cushion. Reverse
 // from the current phase on a second press, even partway through sitting.
-export function takeSeat(p) {
-  const target = seatNear(p);
+export function takeSeat(p, target = seatNear(p)) {
   if (!target) return;
   p.seated = {
     kind: "campus",

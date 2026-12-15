@@ -5,6 +5,17 @@ import { iconFloor } from "./icon-grade.js";
 // Levels are absolute. Keep the offset between the shopfronts at each end
 // and the inner row flanking the arch.
 export const iconFrame = axes(640, -322, 0.03235 - Math.PI / 2);
+export const iconEntries = [-59.305, 58.095].map((u, i) => {
+  const [x, z] = iconFrame.point(u, 26.817);
+  return {
+    x,
+    z,
+    y: iconFloor,
+    angle: iconFrame.angle,
+    tower: i ? "south" : "north",
+    arrival: iconFrame.point(u, 28.617),
+  };
+});
 export const units = [
   // id, left, right, storefront, back, entrance
   ["icon-ohime", -44.31, -35.13, 27.611, 18.314, -39.763],
@@ -130,8 +141,7 @@ export function iconWalls(walls) {
     f.rect(-27.746, v, 1.114, 0.706, false);
   for (const v of [15.338, 18.812, 22.132])
     f.rect(-19.584, v, 2.376, 2.543, false);
-  // Lobbies, service doors, the unoccupied shops and the residential
-  // wings stay closed. The parking court is open on both sides.
+  // The lobby doors lead to separate interior scenes.
   for (const pts of [
     [
       [-44.31, 27.611],

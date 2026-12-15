@@ -1,6 +1,6 @@
 import * as T from "three";
 import { glazing } from "./glazing.js";
-import { canvas } from "./build.js";
+import { canvas, texture } from "./build.js";
 import { waterSurface, creekTime } from "./water-surface.js";
 
 // Existing scanned materials use metre repeats. The GLBs contain no
@@ -37,6 +37,7 @@ const palette = {
   windscreen: ["pebbled", 0.144, 2.047, 1.73, 0.099],
   "ivory block": ["stone", 1.853, 1.786, 1.421, 0.211],
   "butter brick": ["stone", 2.06, 1.935, 1.414, 0.139],
+  "terracotta roof": ["shingle", 2.8, 1.62, 1.86, 0.29],
   "auburn oak": ["wood", 0.811, 0.572, 0.408, 0.418],
   "enamel green": ["shingle", 0.128, 1.034, 0.917, 0.322],
   "smoke shingle": ["shingle", 0.398, 0.728, 0.872, 0.31],
@@ -55,6 +56,12 @@ const palette = {
   shake: ["shingle", 0.72, 0.52, 0.43, 0.48],
   pavers: ["pavers", 1.06, 1.01, 0.99, 0.4],
 };
+export const schoolJoinery = new T.MeshStandardMaterial({
+  name: "Park • heritage joinery",
+  color: 0x716150,
+  roughness: 0.81,
+});
+
 // Perforations and narrow pickets are cutouts. They cost two triangles
 // between supports, including the view back through the guard from shore.
 const screens = new Map();
@@ -90,6 +97,7 @@ function screen(label) {
   screens.set(label, map);
   return map;
 }
+let pavilion;
 export function finishPark(o, name, t) {
   const kind = name.slice("Park • ".length);
   const p = palette[kind];
@@ -117,6 +125,14 @@ export function finishPark(o, name, t) {
       m.roughness = 0.63;
     }
     if (kind === "shake" || kind === "enamel green") m.side = T.DoubleSide;
+  } else if (kind === "pavilion fittings") {
+    const m = o.material;
+    m.map = pavilion ??= texture("art/Hilltop");
+    m.map.flipY = false;
+    m.map.userData.sharedCampus = true;
+    m.color.setHex(0xffffff);
+    m.alphaTest = 0.35;
+    m.side = T.DoubleSide;
   } else if (
     [
       "balusters",
@@ -131,6 +147,22 @@ export function finishPark(o, name, t) {
     m.map = screen(kind);
     m.side = T.DoubleSide;
     m.alphaTest = 0.39;
+  } else if (kind === "heritage joinery" || kind === "heritage lattice") {
+    if (!schoolJoinery.map) {
+      const map = texture("art/EastPicnic");
+      map.flipY = false;
+      map.userData.sharedCampus = true;
+      schoolJoinery.map = map;
+      schoolJoinery.color.setHex(0xffffff);
+      schoolJoinery.needsUpdate = true;
+    }
+    if (kind === "heritage joinery") o.material = schoolJoinery;
+    else {
+      o.material.map = schoolJoinery.map;
+      o.material.side = T.DoubleSide;
+      o.material.color.setHex(0xffffff);
+      o.material.alphaTest = 0.4;
+    }
   } else if (["rills", "spillway"].includes(kind)) {
     const m = (o.material = waterSurface(t.water));
     m.name = name;
@@ -156,6 +188,7 @@ export function finishPark(o, name, t) {
       "monarch orange",
       "monarch red",
       "soft white",
+      "woven sail",
     ].includes(kind)
   ) {
     o.material.side = T.DoubleSide;
@@ -208,6 +241,10 @@ export function silverFountains(group) {
   for (let i = 0; i < 11; i++) {
     const t = (i * 2 * Math.PI) / 11;
     jet(2.23 * Math.sin(t), -8.43, 36.48 + 2.23 * Math.cos(t), 0.41, 0.145, 15);
+  }
+  for (let i = -3; i <= 3; i++) {
+    const height = 1.43 - Math.abs(i) * 0.18;
+    jet(i * 0.906, -8.742, 31.41, height, 0.117, 25);
   }
   for (const z of [7.04, 12.14, 17.4]) {
     const y = z < 9 ? -7.26 : z < 14 ? -7.88 : -8.49;
