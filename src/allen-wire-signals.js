@@ -27,6 +27,10 @@ function junction(south, north, a, b, at) {
     end = Math.max(last, tail + shift);
   const centre = (start + end) / 2,
     width = Math.max(24, (end - start) / 2 + 4);
+  return cycle(centre, width);
+}
+
+function cycle(centre, width) {
   return (clock) => {
     const t = gateTime(clock - centre);
     if (t < -width - 15) return side;
@@ -47,12 +51,18 @@ const crossings = [
   ["kingPine", 81, 112, "hospitalAt"],
   ["kingHospital", 147, 176, "hospitalAt"],
   ["kingGarage", 232, 256, "hospitalAt"],
+  // Past the turnback, favour the two scheduled passes of route 7.
+  ["kingKci", 18, 28],
+  ["kingAgnes", 19, 30],
+  ["kingWellington", 65, 28],
 ];
 const states = Object.fromEntries(crossings.map(([key]) => [key, closed]));
 let version = 0, route, phases, last;
 export function allenSignals(clock, trips) {
   if (route !== trips) {
-    phases = crossings.map(([, a, b, at]) => junction(trips[0], trips[1], a, b, at));
+    phases = crossings.map(([, a, b, at]) =>
+      at ? junction(trips[0], trips[1], a, b, at) : cycle(a, b),
+    );
     route = trips;
   } else if (last === clock) return states;
   last = clock;

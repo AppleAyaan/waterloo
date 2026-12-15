@@ -30,6 +30,9 @@ const bars = [
   ...king("kingHospital", [146.7, -6.8], [176.34, 10.37]),
   ...king("kingGarage", [232.38, -8.3], [256.19, 10.1]),
   ["kingGarage", 1, ...point(248.23, -16.87), dz, -dx, 49],
+  ...king("kingKci", [391.66, -8.36], [418.81, 6.36]),
+  ...king("kingAgnes", [645.84, -4.59], [668.53, 8.56]),
+  ...king("kingWellington", [828.38, -2.1], [875.17, 16.4]),
 ];
 
 const approaches = new WeakMap();
@@ -37,7 +40,7 @@ function locate(line) {
   const result = [];
   const { x, z, arc } = line;
   for (let i = 0; i + 1 < x.length; i++) {
-    if (x[i] < 960 || x[i] > 1810 || z[i] < 1300 || z[i] > 2730) continue;
+    if (x[i] < 960 || x[i] > 2200 || z[i] < 1300 || z[i] > 3200) continue;
     for (const [key, column, u, v, dx, dz, clear] of bars) {
       const a = u - x[i],
         b = v - z[i];
@@ -69,7 +72,7 @@ function locate(line) {
 }
 
 function controls(bus, trips) {
-  if (bus.z < 1230 || bus.z > 2810 || bus.x < 910 || bus.x > 1880) return;
+  if (bus.z < 1230 || bus.z > 3295 || bus.x < 910 || bus.x > 2290) return;
   if (!trips?.[0]?.line?.allenAt) return;
   return approaches.get(bus.line) ?? locate(bus.line);
 }

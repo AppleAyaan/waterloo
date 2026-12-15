@@ -86,3 +86,64 @@ export function hospitalWire(group, edges, map) {
   junction("kingGarage", 245.22, garage, point(228.45, 0.76), post);
   kit.finish("King West overhead and signals");
 }
+
+// South of the crossover the masts divide tracks on 4.27 m centres.
+const kci = [
+  [418.48, 0.83, 11.41],
+  [457.56, 0.86, 10.24],
+  [489.26, 0.9, 10.31],
+  [520.75, 1.01, 10.35],
+  [553.74, 1.38, 10.37],
+  [585.79, 1.76, 10.28],
+  [617.74, 2.16, 10.33],
+];
+const wellington = [
+  [647.04, 2.54, 11.84],
+  [669.39, 2.82, 11.63],
+  [710.97, 3.42, 10.36],
+  [741.46, 4.19, 10.38],
+  [775.58, 5.32, 10.37],
+  [826.52, 7.02, 11.79],
+  [876.87, 8.05, 11.79],
+];
+const school = [
+  [-10.65, 391.83, 0, 0, 3.56, 0],
+  [11.09, 391.83, 14.4, 397.64, 4.57, 5.8],
+  [-10.69, 418.15, 0, 0, 3.89, 0],
+  [10.78, 418.3, 13.51, 412.2, 4.32, 5.16],
+];
+const agnes = [
+  [-6.82, 646.75, -12.12, 653.48, 2.72, 4.93],
+  [12.77, 647.34, 0, 0, 4.01, 0],
+  [-7.08, 668.32, -11.51, 665.48, 3.54, 5.17],
+  [12.42, 667.77, 0, 0, 3.61, 0],
+];
+const wellingtonArms = [
+  [-4.29, 827.72, -7.8, 834.63, 2.84, 5.35],
+  [18.46, 829.09, 24.39, 850.38, 4.12, 5.23],
+  [-2.97, 859.21, -6.37, 848.57, 3.71, 5.93],
+  [19.43, 874.03, 23.52, 868.6, 5.8, 6.26],
+];
+
+export function kciWire(key, group, edges, map) {
+  const first = key === "4_7";
+  const kit = wireBuilder(group, edges, map);
+  const [a, b] = first ? supports.at(-1) : kci.at(-1);
+  const last = first
+    ? [point(a, -1.41), point(a, 2.86)]
+    : [point(a, b - 2.135), point(a, b + 2.135)];
+  for (const [s, r, height] of first ? kci : wellington)
+    kit.carry(last, point(s, r), angle, -2.135, 2.135, height);
+
+  function junction(name, s, r, corners, north, south) {
+    const arms = corners.map(([u, v, x, y, w, e]) => [u - r, v - s, x - r, y - s, w, e]);
+    kit.junction(name, point(s, r), angle, arms, point(...north), point(...south));
+  }
+  if (first) {
+    junction("kingKci", 405, 0.8, school, supports.at(-1), kci[0]);
+  } else {
+    junction("kingAgnes", 657.7, 2.7, agnes, wellington[0], wellington[1]);
+    junction("kingWellington", 846, 7.6, wellingtonArms, wellington.at(-2), wellington.at(-1));
+  }
+  kit.finish(first ? "King at KCI" : "King at Agnes and Wellington");
+}

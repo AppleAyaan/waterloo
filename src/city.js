@@ -8,7 +8,7 @@ import { boardwalkTile, boardwalkClear } from "./boardwalk-city.js";
 import { allenStation } from "./allen-station.js";
 import { kingWestShelters } from "./king-west-shelters.js";
 import { hospitalStation } from "./hospital-station.js";
-import { hospitalWire } from "./hospital-wire.js";
+import { hospitalWire, kciWire } from "./hospital-wire.js";
 import { allenWire } from "./allen-wire.js";
 import { ionWayfinding } from "./ion-uptown-finish.js";
 import { boardwalkStation } from "./boardwalk-station.js";
@@ -420,6 +420,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
   const frontage = [];
   if (key === "3_5") allenWire(group, frontage, ionWayfinding());
   if (key === "4_6") hospitalWire(group, frontage, ionWayfinding());
+  if (key === "4_7" || key === "5_7") kciWire(key, group, frontage, ionWayfinding());
   const weber = key === "3_-6";
   if (weber) group.add(weberBridge(road, areas[0], path, rail, mats.paint, frontage));
   if (streets?.highway) group.add(kingHighway(road, areas[0], path, mats.paint, frontage));
