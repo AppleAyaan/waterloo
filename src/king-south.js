@@ -2,6 +2,7 @@ import { MeshStandardMaterial, DoubleSide } from "three";
 import { texture } from "./build.js";
 import { kingLots } from "./king-lots.js";
 import { frontageMesh } from "./king-student-mesh.js";
+import { bauerMarket } from "./king-south-market.js";
 import { redCondo } from "./king-south-red.js";
 import { mutualLife } from "./king-south-mutual.js";
 import { unionCorner } from "./king-south-union.js";
@@ -28,12 +29,17 @@ const images = {
   wine: [4, 18, 2, 2], redSash: [6, 16, 2, 4], glazed: [8, 16, 4, 3],
   alum: [12, 16, 4, 3], balcony: [8, 19, 4, 1], shopWalk: [0, 20, 4, 4],
   screen: [4, 20, 4, 4], redLobby: [8, 20, 4, 3], pavers: [12, 20, 4, 4],
+  mill: [0, 24, 4, 8], cafeWindow: [4, 24, 3, 4], cafeEntry: [7, 24, 3, 4],
+  loftOffice: [10, 24, 5, 3], marketCanopy: [10, 27, 5, 1],
+  kitchen: [4, 28, 5, 1], vine: [4, 29, 5, 1], gallery: [4, 30, 5, 1],
+  bakery: [4, 31, 5, 1], market: [9, 28, 5, 1], shops: [9, 29, 5, 1],
   petunia: [24, 16, 6, 3], garden: [30, 16, 2, 2], flag: [16, 19, 4, 2],
 };
 
 const sites = {
   "3_4": [[1316.1, 1956.9, 188]],
   "3_5": [
+    [1260.3, 1980.8, 187], [1215.9, 2001.4, 150],
     [1294.8, 2235.9, 227], [1454.8, 2229.6, 234], [1463.1, 2273.3, 236], [1475.8, 2278.8, 238],
     [1481.6, 2287, 242], [1488.7, 2294.7, 244], [1500.8, 2298.6, 246],
   ],
@@ -66,7 +72,8 @@ export function kingSouth(key, data, group, edges, details) {
     return trim.get(id);
   }
   const rest = kingLots(key, data, sites, (id) => {
-    if (id === 188) redCondo(mesh, detail("RED", foliage()));
+    if (id === 187 || id === 150) bauerMarket(mesh, detail("Bauer"), id);
+    else if (id === 188) redCondo(mesh, detail("RED", foliage()));
     else if (id === 227) {
       const iron = frontageMesh(group, edges, foliage());
       mutualLife(mesh, detail("Mutual Life"), iron);
