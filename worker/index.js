@@ -27,7 +27,7 @@ import { Vehicles } from "./vehicles.js";
 import { updateAccount } from "../src/account.js";
 import { cents } from "../src/economy.js";
 import { mendTime } from "../src/fence-lines.js";
-import { getUser, handleAuth } from "./hanzpo-auth.js";
+import { findUser, getUser, handleAuth } from "./hanzpo-auth.js";
 import { adminPage } from "./admin-page.js";
 
 const events = new Set([
@@ -49,7 +49,12 @@ const json = (data, status = 200) =>
   });
 
 async function account(request, env, ctx) {
-  const user = await getUser(request, env.DEV_EMAIL);
+  let user;
+  try {
+    user = await findUser(request, env.DEV_EMAIL);
+  } catch {
+    return json({ error: "Could not check your sign-in" }, 503);
+  }
   if (request.method === "GET") {
     if (!user) return json({ signedIn: false });
     const profile = await ctx.exports.Profile.getByName(user.sub).load();

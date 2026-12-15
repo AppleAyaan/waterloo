@@ -70,6 +70,12 @@ export function coffeeTill(store) {
       // or fast travelling before the tap will discard this pending request.
       return beginReach(p, { ...register, item });
     },
+    restore(title) {
+      const item = store.menu.find((entry) => entry.title === title);
+      if (!item) return;
+      serial = (serial % 99) + 1;
+      order = { item, number: serial, left: 0 };
+    },
     cancel(pending) {
       if (order === pending) order = null;
     },
@@ -107,7 +113,6 @@ export function coffeeTill(store) {
         )
           return;
         order = null;
-        p.boost = Math.max(p.boost, 60);
         return "picked";
       }
       if (
