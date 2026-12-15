@@ -1,5 +1,21 @@
 # Basketball motion
 
+Run `npm run basketball` and open [the PAC practice court](http://127.0.0.1:5191). Practice is local. You control the player with the ball, and a pass transfers control to the person catching it. A shot starts a new possession after the first rebound. Use **Moves** for repeat playback, slow motion, mirroring and scrubbing. Drag to orbit and scroll to zoom.
+
+| Action | Keys |
+| --- | --- |
+| Chest, bounce or overhead pass | F, B, O |
+| Jump shot | Hold Space and release at the gold mark |
+| Pull-up, layup or dunk | I, L, K |
+| Crossover, between the legs, behind the back | C, X, V |
+| Front to back or inside crossover | Z, H |
+| Attack, cut left or cut right | W, A, D |
+| Spin left or right | Q, E |
+| Hesitate, fake or pivot | S, G, T |
+| Pause or reset | P, R |
+
+`src/basketball.js` runs the possession in court-local metres. Supply two starting points, the rim centre and the unit vector pointing from the court to the backboard. Bind the two poses to the actors with `library.bind`. The controller works without the viewer or a WebGL renderer. Only the practice page currently calls `loadBasketball`.
+
 The committed motion pack runs on the game's student skeleton. Source video, the CMU archive and the detector stay out of the client. The pack starts with the little-endian byte offset of the sample data and a padded JSON index. Each frame stores the hip and ball centres in millimetres and local joint quaternions as signed 16-bit components in XYZW order. Forward is +Z. Mirror playback swaps the limbs, reflects the whole path and preserves the clock.
 
 ## Rebuilding the pack
