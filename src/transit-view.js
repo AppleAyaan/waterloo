@@ -1,10 +1,34 @@
 import { Vector3 } from "three";
 import { clamp, damp, delta } from "./motion.js";
 import { ionLengths } from "./ion-model.js";
-import { highwayLevel } from "./king-highway.js";
+import { highwayLevel, highwayPoint } from "./king-highway.js";
 import { bridgeLevel } from "./university-bridge.js";
 import { skyY } from "./skywalk-floor.js";
-import { weberDeck } from "./weber-bridge.js";
+import { weberDeck, weberPoint } from "./weber-bridge.js";
+
+// Leave enough distance to line up with the road or tracks before the
+// vehicle goes under a low span, even with a long side view in portrait.
+function approach(point, allowance) {
+  const [x, z] = point([0, 0]);
+  const [u, v] = point([0, 1]);
+  const dx = u - x,
+    dz = v - z;
+  return (a, b) => {
+    const along = (a - x) * dz - (b - z) * dx;
+    if (Math.abs(along) > 85) return Infinity;
+    return Math.abs((a - x) * dx + (b - z) * dz) - allowance;
+  };
+}
+const weberApproach = approach(weberPoint, 51);
+const highwayApproach = approach(highwayPoint, 48);
+
+function approachGap({ x, z }, bus) {
+  if (z < -1400) return bus ? highwayApproach(x, z) : weberApproach(x, z);
+  if (x < 210 || x > 480 || z < -110 || z > 406) return Infinity;
+  return bus
+    ? Math.hypot(x - 376, z - 260) - 29
+    : Math.hypot(x - 340, z - 22) - 57;
+}
 
 function ceiling(origin, sin, cos, reach) {
   const { x, y, z } = origin;
@@ -33,7 +57,13 @@ function clearReach(walls, origin, sin, cos, span, rise) {
       z = origin.z + cos * d;
     const y = origin.y + (rise * d) / span;
     for (const wall of walls.near(x, z)) {
-      if (!wall.high || wall.water || wall.vehicle || y < wall.lowY || y > wall.highY)
+      if (
+        !wall.high ||
+        wall.water ||
+        wall.vehicle ||
+        y < wall.lowY ||
+        y > wall.highY
+      )
         continue;
       const length = wall.dx * wall.dx + wall.dz * wall.dz;
       if (length < 0.0001 && wall.r < 0.8) continue;
@@ -57,12 +87,15 @@ export function transitView() {
     () => new Vector3(),
   );
   const eye = { x: 0, y: 0, z: 0, overCars: true };
-  let ride, yaw, pitch, zoom, distance, lift, last, reach;
+  const aim = new Vector3(),
+    offset = new Vector3();
+  let ride, yaw, pitch, zoom, distance, lift, last, reach, steering;
 
   function toggle(p) {
     const aboard = p.bus || p.ion;
     ride = ride === aboard ? null : aboard;
     yaw = distance = lift = reach = undefined;
+    steering = false;
     zoom = 1;
     last = -Infinity;
   }
@@ -99,6 +132,70 @@ export function transitView() {
     return fit;
   }
 
+  function steer(walls, dt, bus, count, horizontal, vertical) {
+    const old = Math.atan2(offset.x, offset.z);
+    const elevation = Math.atan2(offset.y, Math.hypot(offset.x, offset.z));
+    const target = Math.atan2(aim.x, aim.z);
+    const tilt = Math.atan2(aim.y, Math.hypot(aim.x, aim.z));
+    const length = offset.length();
+    const step = Math.max(0.002, dt * (bus ? 1.62 : 1.4));
+    const angle = old + clamp(delta(old, target), -step, step);
+    const pitch = elevation + clamp(tilt - elevation, -step, step);
+    const radius = clamp(
+      aim.length(),
+      (1 - step) * length,
+      (1 + step) * length,
+    );
+    let best = Infinity;
+
+    // Shorten the arm only as far as the body still fits. A view on the
+    // far side of a wall can be clear at both ends and blocked in between.
+    function tryView(a, incline) {
+      const v = clamp(incline, 0.006, 1.567);
+      const sin = Math.sin(a),
+        cos = Math.cos(a);
+      const up = Math.sin(v),
+        flat = Math.cos(v);
+      const fit = 0.923 * range(count, sin, cos, up, horizontal, vertical);
+      let distance = Math.max(radius, fit);
+      const span = distance * flat;
+      const clear = clearReach(walls, focus, sin, cos, span, distance * up);
+      if (clear < span) {
+        distance = clear / flat;
+        if (distance < fit) return;
+      }
+      const cost =
+        (v - pitch) ** 2 +
+        ((a - angle) * Math.max(0.33, flat)) ** 2 +
+        ((distance - radius) / length) ** 2;
+      if (cost >= best) return;
+      eye.x = focus.x + distance * flat * sin;
+      eye.y = focus.y + distance * up;
+      eye.z = focus.z + distance * flat * cos;
+      const roof =
+        weberDeck(eye.x, eye.z) ??
+        highwayLevel(eye.x, eye.z, 10) ??
+        bridgeLevel(eye.x, eye.z, 10) ??
+        skyY(eye.x, eye.z, 10);
+      if (roof > focus.y + 1.6 && eye.y > roof - 1.38) return;
+      if (walls.resolve(eye, 0.25, true)) return;
+      best = cost;
+      aim.copy(eye).sub(focus);
+    }
+    tryView(angle, pitch);
+    if (best <= step * step * 0.6) return;
+    tryView(old, elevation);
+    tryView(old, pitch);
+    tryView(angle, elevation);
+    for (let d = step * 0.6; d < 1.8 && d * d < best * 4; d *= 1.8) {
+      for (const side of [-d, d]) {
+        tryView(angle + side, pitch);
+        tryView(angle, pitch + side);
+        tryView(angle + side, pitch + d);
+      }
+    }
+  }
+
   // Keep the boom inside the street when widening the view. A distant
   // eye can swing to the other side of a block to avoid a single corner.
   function fieldOfView(base) {
@@ -131,8 +228,12 @@ export function transitView() {
       focus.y += 1.95;
     }
 
+    const manual = dragging || now - last <= 2400;
+    const gap =
+      steering || manual ? Math.max(0, approachGap(focus, bus)) : Infinity;
+    const follow = !manual && gap >= 36;
+    if (distance !== undefined && !follow) steering = true;
     const pan = 1.45 * dt;
-    const follow = !dragging && now - last > 2400;
     const rear = heading + Math.PI;
     // Use both halves of the cab change to turn. A narrow screen needs
     // more clearance over the buildings when all five cars are broadside.
@@ -167,9 +268,17 @@ export function transitView() {
       }
     }
 
-    const vertical = Math.tan((Math.min(camera.fov, base) * Math.PI) / 360) * 0.775;
+    const vertical =
+      Math.tan((Math.min(camera.fov, base) * Math.PI) / 360) * 0.775;
     const horizontal = vertical * camera.aspect;
-    const up = Math.sin(pitch);
+    let tilt = pitch;
+    if (gap < 66) {
+      const limit = (bus ? 0.15 : 0.11) + gap * 0.029;
+      const axis = Math.abs(delta(rear, yaw)) > Math.PI / 2 ? heading : rear;
+      yaw = axis + clamp(delta(axis, yaw), -limit, limit);
+      tilt = Math.min(pitch, 0.112 + gap * 0.022);
+    }
+    const up = Math.sin(tilt);
     const axial =
       !follow && Math.abs(delta(yaw, rear)) > Math.PI / 2 ? heading : rear;
     const correction = delta(yaw, axial);
@@ -243,9 +352,28 @@ export function transitView() {
           clear -= 0.32;
         } while (clear > 0.1 && walls.resolve(eye, 0.25, true));
       }
-      camera.position.copy(eye);
+      aim.copy(eye).sub(focus);
       break;
     }
+
+    if (steering && follow) {
+      const aligned = now - last > 7700 && Math.abs(delta(yaw, behind)) < 0.05;
+      if (
+        p.ion?.trip.fade === 1 ||
+        (aligned &&
+          aim.distanceToSquared(offset) < (dt * aim.length() * 1.6) ** 2)
+      )
+        steering = false;
+    }
+    if (steering) {
+      steer(walls, dt, bus, n, horizontal, vertical);
+      if (!follow) {
+        const actual = Math.atan2(aim.x, aim.z);
+        yaw = actual + clamp(delta(actual, yaw), -0.42, 0.42);
+      }
+    }
+    offset.copy(aim);
+    camera.position.copy(focus).add(offset);
     camera.lookAt(focus);
     return true;
   }
@@ -257,7 +385,9 @@ export function transitView() {
     orbit,
     scroll,
     get yaw() {
-      return yaw;
+      return steering && ride && yaw !== undefined
+        ? Math.atan2(offset.x, offset.z)
+        : yaw;
     },
     get active() {
       return !!ride;
