@@ -314,28 +314,22 @@ kbd {
     transform: scale(1);
   }
 }
-#loading .strip {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: #11171b;
-  padding: 12px max(env(safe-area-inset-right), var(--pad))
-    max(env(safe-area-inset-bottom), 12px)
-    max(env(safe-area-inset-left), var(--pad));
-}
 #loading p {
+  position: absolute;
+  right: max(env(safe-area-inset-right), var(--pad));
+  bottom: max(env(safe-area-inset-bottom), var(--pad));
   margin: 0;
-  color: #aab3bb;
-  font-size: 13px;
+  font-size: 15px;
+  font-weight: 600;
+  text-shadow: 0 1px 3px #0009;
 }
 #progress {
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
+  bottom: 0;
   height: 3px;
-  background: #353a3b;
+  background: #0006;
 }
 #progress:before {
   content: "";

@@ -51,23 +51,35 @@ for (const [name, id, turn] of shots) {
       [id, turn],
     );
     await page.waitForTimeout(4000);
-    const data = await page.evaluate(({ x, z, cx, cz }) => {
+    const files = await page.evaluate((spot) => {
       const g = debugGame;
       g.student.visible = false;
+      g.renderer.setDrawingBufferSize(3840, 2160, 1);
       const y = g.p.y;
-      g.camera.position.set(cx, y + 1.7, cz);
+      g.camera.position.set(spot.cx, y + 1.7, spot.cz);
+      g.camera.aspect = 16 / 9;
       g.camera.fov = 58;
       g.camera.updateProjectionMatrix();
-      g.camera.lookAt(x, y + 7, z);
+      g.camera.lookAt(spot.x, y + 7, spot.z);
       g.camera.updateMatrixWorld();
       g.renderFrame(g.scene);
       g.renderFrame(g.scene);
-      return document.querySelector("#game").toDataURL("image/webp", 0.7);
+      const source = document.querySelector("#game");
+      return [2560, 1280].map((width) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = (width * 9) / 16;
+        const context = canvas.getContext("2d");
+        context.imageSmoothingQuality = "high";
+        context.drawImage(source, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL("image/webp", 0.8);
+      });
     }, spot);
-    writeFileSync(
-      `public/loading/${name}.webp`,
-      Buffer.from(data.split(",")[1], "base64"),
-    );
+    for (const [i, data] of files.entries())
+      writeFileSync(
+        `public/loading/${name}${i ? "-small" : ""}.webp`,
+        Buffer.from(data.split(",")[1], "base64"),
+      );
     console.log(name);
   } finally {
     await browser.close();

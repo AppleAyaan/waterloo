@@ -2181,7 +2181,7 @@ async function init() {
     creekTime.value = performance.now() * 0.001;
     traffic(dt, p, network.clock(), network.peers);
     walkers(dt, p);
-    world.sight(mobileGraphics, focus);
+    world.sight(mobileGraphics, focus, true);
     uploads?.begin(p, precompile);
     renderFrame(scene);
     uploads?.finish();

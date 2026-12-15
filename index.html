@@ -109,25 +109,26 @@
     </div>
     <dialog id="panel"></dialog>
     <section id="loading">
-      <img src="/loading/dc.webp" alt="" fetchpriority="high" />
-      <img alt="" class="out" />
-      <div class="strip">
-        <div id="progress"></div>
-        <p>Loading</p>
-      </div>
+      <img alt="" sizes="max(100vw, 177.78vh)" fetchpriority="high" />
+      <img alt="" sizes="max(100vw, 177.78vh)" class="out" />
+      <p>Loading</p>
+      <div id="progress"></div>
     </section>
     <script>
       (() => {
-        const names = ["library", "e7", "sch", "e5", "cph", "qnc", "station", "laurier"];
+        const names = ["dc", "library", "e7", "sch", "e5", "cph", "qnc", "station", "laurier"];
         for (let i = names.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [names[i], names[j]] = [names[j], names[i]];
         }
         const box = document.getElementById("loading");
         const [front, back] = box.querySelectorAll("img");
+        const show = (image, name) =>
+          (image.srcset = `/loading/${name}-small.webp 1280w, /loading/${name}.webp 2560w`);
         let shown = front,
           next = back,
-          turn = 0;
+          turn = 1;
+        show(front, names[0]);
         const timer = setInterval(() => {
           if (!box.isConnected) return clearInterval(timer);
           const image = next;
@@ -139,7 +140,7 @@
             shown.classList.add("out");
             [shown, next] = [image, shown];
           };
-          image.src = "/loading/" + names[turn++ % names.length] + ".webp";
+          show(image, names[turn++ % names.length]);
         }, 5000);
       })();
     </script>
