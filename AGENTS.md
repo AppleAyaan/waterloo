@@ -42,6 +42,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 
 ## Gameplay
 
+- Add a quick spawn on the map for each new area far from existing spawn points. Put the player on a clear path facing the destination.
 - It plays like GTA: F does most actions. Animations come from Mixamo or a similar library, never hand-keyed. Transitions are smooth. Feet do not slide.
 - Performance comes first. Players complain about it. A change must not make the frame rate lower.
 - Never add or suggest TAA or any other temporal method.

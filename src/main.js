@@ -1,5 +1,6 @@
 import { conestogaName } from "./conestoga-floor.js";
 import { scooterGrid } from "./vehicle-grid.js";
+import { lobbyAt, galleryHeight } from "./icon-floor.js";
 import { residence } from "./icon-housing.js";
 import { laurierName } from "./laurier.js";
 import { cifLocation, cifCeiling, cifCameraFloor, inCif } from "./cif-floor.js";
@@ -42,6 +43,8 @@ import { startScreen } from "./start.js";
 import { homeScreen } from "./home.js";
 import { chatBox } from "./chat.js";
 import { hitches } from "./telemetry.js";
+import { listShown } from "./shown-children.js";
+import { cacheShadows } from "./shadow-cache.js";
 import { programGate } from "./program-gate.js";
 import { censor } from "./moderation.js";
 import {
@@ -414,9 +417,6 @@ function enter(place, counter) {
     yaw = view.yaw;
     pitch = 0.036;
     p.place(view.x, view.z, yaw + PI, view.y);
-  } else if (place.fromLift && active.liftStart) {
-    yaw = PI;
-    p.place(...active.liftStart, yaw + PI);
   } else if (place.walkIn)
     p.place(...place.walkIn, yaw + PI, place.walkHeight ?? 0);
   else p.place(...active.start, yaw + PI);
@@ -1428,6 +1428,7 @@ function view(dt, now) {
   let d = driving
     ? Math.max(6.9, zoom + 2.2)
     : interior ||
+        lobbyAt(p.x, p.z, p.y) ||
         shopAt(p.x, p.z) ||
         retailRoom(p.x, p.z, p.y) ||
         libraryLocation(p.x, p.z, p.y) ||
@@ -1539,6 +1540,10 @@ function view(dt, now) {
       cam.y = Math.max(cam.y, stands + 1.198);
     const field = cifCameraFloor(cam, p) ?? optCameraFloor(cam.x, cam.z);
     if (field !== undefined) cam.y = Math.max(cam.y, field);
+    if (lobbyAt(cam.x, cam.z, p.y) || lobbyAt(p.x, p.z, p.y)) {
+      const floor = p.y > galleryHeight - 0.72 ? galleryHeight : p.y;
+      cam.y = Math.min(cam.y, floor + 2.153);
+    }
     const roof =
       pacCeiling(cam.x, cam.z, p.y) ??
       cifCeiling(cam.x, cam.z) ??
@@ -1618,12 +1623,17 @@ function view(dt, now) {
   camera.updateProjectionMatrix();
   // Snap in the light's own XY plane so stationary edges keep the same shadow texels.
   const step = (2 * sun.shadow.camera.right) / sun.shadow.mapSize.x;
-  const aim = sun.target.position.set(p.x, p.y, p.z);
-  const along = aim.dot(lightX),
-    up = aim.dot(lightY);
-  aim.addScaledVector(lightX, Math.round(along / step) * step - along);
-  aim.addScaledVector(lightY, Math.round(up / step) * step - up);
-  sun.position.copy(aim).add(sunOffset);
+  const aim = sun.target.position;
+  // The still shadows are redrawn each time the light moves, so let the
+  // player walk a little way before it follows.
+  if (aim.distanceToSquared(p) > 6.25) {
+    aim.set(p.x, p.y, p.z);
+    const along = aim.dot(lightX),
+      up = aim.dot(lightY);
+    aim.addScaledVector(lightX, Math.round(along / step) * step - along);
+    aim.addScaledVector(lightY, Math.round(up / step) * step - up);
+    sun.position.copy(aim).add(sunOffset);
+  }
   if (!farSun) return;
   const far = farSun.target.position;
   if (Math.hypot(far.x - p.x, far.z - p.z) > 36) {
@@ -1732,8 +1742,10 @@ function hud() {
   const near = places.reduce((a, b) =>
     distance(p, a) < distance(p, b) ? a : b,
   );
+  const lobby = !interior && lobbyAt(p.x, p.z, p.y);
   const text =
     interior?.interior ||
+    (lobby && byId[lobby.id].name + (p.y >= galleryHeight - 0.1 ? " study lounge" : " lobby")) ||
     world.track.label(p) ||
     traffic?.label(p) ||
     byId[shopAt(p.x, p.z)]?.name ||
@@ -1879,14 +1891,24 @@ function primeShadows() {
     if (farSun) farSun.shadow.needsUpdate = true;
   });
 }
+let ranged = [],
+  rangedAmong = -1,
+  rangedAge = 0;
 function refreshVisibility() {
   focus.set(p.x, p.y + 1.36, p.z);
   world.visibility(focus, mobileGraphics);
   for (const group of world.details) group(focus, mobileGraphics);
-  for (const o of world.group.children)
-    if (o.userData.range && !o.userData.perInstance) {
-      o.visible = inDetailRange(o.userData, focus);
-    }
+  // Most children have no range of their own. Look for new ones when the
+  // group changes, and every two seconds in case one replaced another.
+  const { children } = world.group;
+  if (children.length !== rangedAmong || ++rangedAge > 20) {
+    rangedAmong = children.length;
+    rangedAge = 0;
+    ranged = children.filter(
+      (o) => o.userData.range && !o.userData.perInstance,
+    );
+  }
+  for (const o of ranged) o.visible = inDetailRange(o.userData, focus);
 }
 // Before the player spawns, draw the campus around the spawn point
 // off screen in eight directions. The next draw covers the canvas.
@@ -2130,6 +2152,7 @@ async function init() {
   sun.shadow.normalBias = 0.023;
   sun.shadow.radius = 2.15;
   sun.shadow.bias = -0.00015;
+  sun.position.copy(sunOffset);
   scene.add(hemi, sun, sun.target);
   if (!mobileGraphics) {
     farSun = new T.DirectionalLight(0xffffff, 0);
@@ -2159,7 +2182,9 @@ async function init() {
     .setMeshoptDecoder(MeshoptDecoder);
   prepare();
   renderFrame = film(renderer, camera, mobileGraphics);
+  listShown(renderer, scene);
   gate = programGate(renderer, scene, [sun, farSun].filter(Boolean));
+  cacheShadows(renderer, sun, gate);
   hitch = hitches(renderer, () => ({
     build: import.meta.url.split("/").pop(),
     zone: interior?.id || "world",
@@ -2352,7 +2377,7 @@ async function init() {
   cast.preload();
   campus.bind?.(wash.register);
   housing = residence({
-    p, funds, signedIn, panel, open, close, button, enter, travel, study, notify, offer,
+    p, funds, signedIn, panel, open, close, button, enter, lobbies: world.icon, study, notify, offer,
   });
   map = maps(
     data,
@@ -2448,10 +2473,15 @@ async function init() {
           new Promise((done) => setTimeout(done, 2500)),
         ]).then(() => {
           choosing = null;
-          network.join(name, housing.visitHome, () => {
-            travel(interior, true);
-            close();
-          });
+          network.join(
+            name,
+            housing.visitHome,
+            () => {
+              travel(interior, true);
+              close();
+            },
+            () => funds.home,
+          );
           talk.hint();
           help("walk");
         });

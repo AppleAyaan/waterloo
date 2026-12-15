@@ -1,5 +1,7 @@
 import { suites, suiteOf } from "./housing.js";
 import { iconTowers } from "./places.js";
+import { lobbyAt, galleryHeight } from "./icon-floor.js";
+import { iconFloor } from "./icon-grade.js";
 import { takeSeat } from "./campus-seat.js";
 
 const towerByName = (tower) => iconTowers.find((t) => t.tower === tower);
@@ -14,7 +16,7 @@ export function residence({
   close,
   button,
   enter,
-  travel,
+  lobbies,
   study,
   notify,
   offer,
@@ -26,13 +28,21 @@ export function residence({
     panel.append(el);
     return el;
   }
-  async function visit(tower, key, home, fromLift = false) {
+  async function visit(tower, key, home) {
+    if (key === "lobby" || key === "gallery") {
+      close();
+      enter({
+        ...tower,
+        walkIn: tower.frame.point(-3.29 * tower.side, -6.725),
+        walkHeight: key === "gallery" ? galleryHeight : iconFloor,
+        walkAngle: tower.angle + Math.PI,
+      });
+      return true;
+    }
     const suite = suites.find((s) => s.id === key);
     const name = suite
       ? "ICON " + suite.name + (home ? "" : " model suite")
-      : key === "lobby"
-        ? tower.name + " lobby"
-        : "ICON amenities";
+      : "ICON amenities";
     if (!build) {
       open(tower.name);
       const pending = note("Opening " + name + "…");
@@ -50,12 +60,11 @@ export function residence({
     close();
     enter({
       ...tower,
-      id: key === "lobby" ? tower.id : tower.id + "-" + key,
+      id: tower.id + "-" + key,
       interior: name,
-      cacheKey: key === "lobby" ? tower.id : "ICON-" + key,
-      makeRoom: () => build(key, tower.tower),
+      cacheKey: "ICON-" + key,
+      makeRoom: () => build(key),
       key,
-      fromLift,
       home,
     });
     return true;
@@ -111,7 +120,10 @@ export function residence({
             " more. Study to earn $5.",
         );
       } else {
-        if (!signedIn) note("You are a guest, so this suite is saved on this device only. Sign in to keep it on your account.");
+        if (!signedIn)
+          note(
+            "You are a guest, so this suite is saved on this device only. Sign in to keep it on your account.",
+          );
         const label = !current
           ? "Buy suite"
           : cost < 0
@@ -160,9 +172,11 @@ export function residence({
     open(tower.name);
     if (!place.home || place.home.room !== funds.home?.room) offerHome(tower);
     if (place.key !== "lobby")
-      button("Lobby <b>G</b>", () => visit(tower, "lobby", null, true));
+      button("Lobby <b>G</b>", () => visit(tower, "lobby"));
+    if (place.key !== "gallery")
+      button("Study lounge <b>2</b>", () => visit(tower, "gallery"));
     if (place.key !== "amenities")
-      button("Amenities <b>2</b>", () => visit(tower, "amenities"));
+      button("Amenities <b>8</b>", () => visit(tower, "amenities"));
     const suite = suites.find((s) => s.id === place.key);
     if (suite && !place.home)
       button("View " + suite.name + " price", () =>
@@ -171,32 +185,23 @@ export function residence({
     button("Model suites <b>15</b>", () => desk(tower));
   }
   function nearby(place, active) {
-    if (p.air || p.down || p.action || p.vault) return;
+    if (p.air || p.down || p.action || p.vault || p.car || p.board) return;
     if (!place) {
-      if (p.x < 607 || p.x > 619) return;
-      for (const tower of iconTowers) {
-        if (
-          Math.abs(p.y - tower.y) < 1.65 &&
-          Math.hypot(p.x - tower.x, p.z - tower.z) < 2.45
-        ) {
-          offer("Enter " + tower.name, () => visit(tower, "lobby"));
-          return true;
-        }
-      }
-      return;
-    }
-    const lobby = place.key === "lobby";
-    if (
-      Math.hypot(p.x - active.entrance[0], p.z - active.entrance[1]) <
-      (lobby ? 1.45 : 1.35)
+      const entry = lobbyAt(p.x, p.z, p.y);
+      if (!entry) return;
+      const key = p.y > galleryHeight - 0.5 ? "gallery" : "lobby";
+      place = { tower: entry.tower, key };
+      active = lobbies[entry.tower];
+    } else if (
+      Math.hypot(p.x - active.entrance[0], p.z - active.entrance[1]) < 1.35
     ) {
-      if (lobby) offer("Go outside", () => travel(place, true));
-      else offer("Use elevator", () => lift(place));
+      offer("Use elevator", () => lift(place));
       return true;
     }
     let nearest,
       best = Infinity;
     for (const point of active.actions) {
+      if (Math.abs((point.y ?? 0) - p.y) > 0.61) continue;
       const d = Math.hypot(p.x - point.x, p.z - point.z);
       if (d < point.reach && d < best) {
         nearest = point;
@@ -208,13 +213,12 @@ export function residence({
       offer(point.name, () => {
         if (point.kind === "lift") lift(place);
         else if (point.kind === "desk") desk(towerByName(place.tower));
-        else if (point.kind === "stairs")
-          visit(towerByName(place.tower), "amenities");
         else if (point.kind === "study") study("ICON");
       });
     } else if (p.speed <= 2.8) {
       best = 0.87;
       for (const chair of active.seats) {
+        if (Math.abs(chair.approach[2] - p.y) > 0.24) continue;
         const d = Math.hypot(p.x - chair.approach[0], p.z - chair.approach[1]);
         if (d < best) {
           best = d;

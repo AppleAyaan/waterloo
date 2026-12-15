@@ -2,6 +2,7 @@ import { parseArgs } from "node:util";
 import { offlineWorld } from "./offline-world.mjs";
 import { sceneRays } from "./overlaps.mjs";
 import { groundY } from "../src/motion.js";
+import { streetStops, parkStops } from "../src/map-view.js";
 import { byId, arrival } from "../src/places.js";
 
 const { values } = parseArgs({
@@ -18,7 +19,10 @@ const [x0, z0, x1, z1] = values.area.split(",").map(Number);
 const step = Number(values.step);
 const tolerance = Number(values.tolerance);
 
-const { world } = await offlineWorld({ withBuildings: true });
+const { world } = await offlineWorld({
+  withBuildings: true,
+  cityArea: [x0, z0, x1, z1],
+});
 const rays = sceneRays(world.group, { layers: 0b101 });
 const nx = Math.floor((x1 - x0) / step) + 1;
 const nz = Math.floor((z1 - z0) / step) + 1;
@@ -94,7 +98,7 @@ const level = new Float32Array(nx * nz);
 const queue = new Int32Array(nx * nz);
 let head = 0,
   tail = 0;
-for (const place of Object.values(byId)) {
+for (const place of [...Object.values(byId), ...parkStops, ...streetStops]) {
   const { x, z } = arrival(place);
   const i = Math.round((x - x0) / step),
     k = Math.round((z - z0) / step);

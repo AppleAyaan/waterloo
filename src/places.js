@@ -145,7 +145,6 @@ export const places = [
   ["ION", "University of Waterloo Station", 312.94, -137.96, -2.994],
   ["BWP", "Barrel Warehouse Park", 1031.444, 1544, 1.691],
   ["WWS", "Willis Way Station", ...willis.point(11.48, -0.968), Math.atan2(-willis.dx, -willis.dz)],
-  ["ION-CON", "Conestoga Station", 2409.688, -2197.453, -0.53],
   ["ION-WPS", "Waterloo Public Square Station", ...square.point(65.75, 0.968), Math.atan2(square.dx, square.dz)],
   ["WP", "Waterloo Park West", 263.71, 696.66, -3.016],
   ["SL", "Waterloo Park · Silver Lake", 890.81, 970.43, -3.014],
@@ -250,6 +249,7 @@ export const places = [
   ["CM", "Conestoga Mall", mall.x, mall.z, mall.angle, "550 King Street North"],
   ["CMG", "Galaxy Cinemas", movies.x, movies.z, movies.angle, "Conestoga Mall"],
   ["CMM", "City of Waterloo Museum", cityMuseum.x, cityMuseum.z, cityMuseum.angle, "Conestoga Mall"],
+  ["ION-CON", "Conestoga Station", 2409.688, -2197.453, -0.53],
   ["KPK", "Uptown Parkade", parkadeDoor.x, parkadeDoor.z, parkadeDoor.angle, "Uptown Parkade · King Street"],
   ["CPH", "Carl A. Pollock Hall", 337.806, 217.283, 0, "CPH · Main doors"],
 ].map(([id, name, x, z, angle, interior]) => ({
@@ -265,7 +265,6 @@ places.push(...courtArrivals);
 places.push(depotPlace);
 export const iconTowers = iconEntries.map((door) => ({
   ...door,
-  id: door.tower === "north" ? "ICON-N" : "ICON-S",
   name: door.tower === "north" ? "ICON North Tower" : "ICON South Tower",
   aliases: "330 Phillip Street student housing apartments residence lobby Bond Rubix Quad",
 }));
@@ -652,7 +651,7 @@ export function arrival(place, exit = false) {
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.146 };
   if (place.id === "WWS" || place.id === "ION-WPS" || place.id === "ION-CON")
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.09 };
-  if (place.parkStop)
+  if (place.parkStop || place.streetStop)
     return { x: place.x, z: place.z, yaw: place.angle, pitch: -0.13 };
   // Approach Biology 1 through the northern cross-hall. Its east
   // vestibule faces the unfinished connection to Earth Sciences.

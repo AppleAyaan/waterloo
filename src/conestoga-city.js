@@ -74,6 +74,10 @@ export async function conestogaPaving(key, street) {
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null),
   ]);
+  return mergeMallPaving(roads, lot);
+}
+
+export function mergeMallPaving(roads, lot) {
   if (!lot) return roads;
   if (!roads) return { ...lot, ways: [] };
   const surfaces = roads.surfaces.slice();

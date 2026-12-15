@@ -12,7 +12,7 @@ const searchKey = (s) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f’']/g, "");
 const label = (p) =>
-  p.store ? "Shop" : p.host ? p.host.id : p.parkStop ? "Park" : p.id;
+  p.store ? "Shop" : p.host ? p.host.id : p.parkStop ? "Park" : p.streetStop ? "King" : p.id;
 const zoomStep = 1.65;
 
 export function openAtlas(
@@ -24,7 +24,7 @@ export function openAtlas(
     "beforeend",
     `
     <h2>Waterloo</h2>
-    <input id="searchMap" type="search" autocomplete="off" placeholder="Find a building, shop or park" aria-label="Find a building, shop or park">
+    <input id="searchMap" type="search" autocomplete="off" placeholder="Find a place or street" aria-label="Find a place or street">
     <div class="atlas">
       <section class="map-sheet">
         <canvas id="large" aria-label="Map of Waterloo. Drag to move, scroll or pinch to zoom. Use arrow keys and plus or minus with the keyboard." tabindex="0"></canvas>
@@ -202,18 +202,22 @@ export function openAtlas(
     view.fit(here.x, here.z, 453, 453);
     custom();
   };
-  const defaults = { Campus: "DC", Park: "WP", Plaza: "LZ", Area: "SL" };
+  const defaults = {
+    Campus: "DC",
+    Plaza: "LZ",
+    Park: "WP",
+    Laurier: "WQD",
+    Uptown: "WPS",
+    Bridgeport: "WMT",
+    Conestoga: "CM",
+    Area: "SL",
+  };
   for (const b of tabs)
     b.onclick = () => {
       clear();
       const name = b.textContent;
       fit(name);
-      choose(
-        directory.find((p) => p.id === defaults[name]),
-        false,
-        true,
-        false,
-      );
+      choose(directory.find((p) => p.id === defaults[name]), false, true);
     };
   way.onclick = () => pin(selected);
   jump.onclick = () => travel(selected);
@@ -246,9 +250,9 @@ export function openAtlas(
       ? "Park"
       : inside(start, districts.Plaza)
         ? "Plaza"
-        : inside(start, districts.Campus)
-          ? "Campus"
-          : null;
+        : Object.keys(districts).find(
+            (name) => name !== "Area" && name !== "Park" && inside(start, districts[name]),
+          );
   if (area) fit(area);
   else view.fit(start.x, start.z, 880, 880);
   choose(
@@ -354,7 +358,7 @@ export function atlasLabels(
     if (!s) continue;
     const [x, z] = screen(s);
     if (!onScreen([x, z])) continue;
-    const name = s.store || s.host || s.parkStop || s.pin ? s.name : s.id;
+    const name = s.store || s.host || s.parkStop || s.streetStop || s.pin ? s.name : s.id;
     dot(x, z, 6, gold);
     label(s, name, gold, true);
   }
@@ -367,6 +371,9 @@ export function atlasLabels(
       [42, 74, "UNIVERSITY OF WATERLOO"],
       [596, 870, "WATERLOO PARK"],
       [1250, 1490, "UPTOWN WATERLOO"],
+      [1370, 276, "LAURIER"],
+      [2020, 1100, "BRIDGEPORT"],
+      [2550, -2040, "CONESTOGA MALL"],
     ])
       label({ x, z }, name, "#f0f5f0");
   } else
@@ -375,7 +382,7 @@ export function atlasLabels(
         continue;
       label(
         p,
-        p.parkStop || p.store || p.id === "LZ" ? p.name : p.id,
+        p.parkStop || p.streetStop || p.store || p.id === "LZ" ? p.name : p.id,
         p.parkStop ? "#afe8d3" : "#f9f9f6",
       );
     }

@@ -140,8 +140,8 @@ export function conestogaParking(colors) {
   bays.forEach(([x, z, a], i) => {
     const { poses } = cars[(i + Math.abs(a)) % 2];
     poses.push([
-      2500 + x / 100,
-      -2040 + z / 100,
+      Math.fround(2500 + x / 100),
+      Math.fround(-2040 + z / 100),
       a / 1000,
       1,
       colors[Math.abs(3 * i + x) % colors.length],
