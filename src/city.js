@@ -1,3 +1,4 @@
+import { tibbitsTrees } from "./tibbits-city.js";
 import { rtStationPlanting } from "./rt-station-site.js";
 import { tobyJenkinsPlanting } from "./toby-jenkins-city.js";
 import { rtCommunityGround, rtCommunityPlanting } from "./rt-community-city.js";
@@ -396,6 +397,8 @@ function trees(data, origin, seed, limit, widths, streets) {
   }
   if (limit && origin[0] === -2400 && origin[1] === -800) columbiaHallPlanting(spots, limit);
   if (limit && origin[0] === 1600 && origin[1] === 2400) midtownPlanting(spots, limit);
+  if (limit && origin[1] === 0 && (origin[0] === 2000 || origin[0] === 2400))
+    tibbitsTrees(spots, limit, origin[0] / 400);
   if (limit && origin[0] === -3200 && origin[1] === 2800) boardwalkPlazaPlanting(spots, limit);
   // Street trees are maples and birches. Woods and parks add spruce.
   const groups = new Map();

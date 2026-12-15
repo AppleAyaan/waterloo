@@ -1,3 +1,4 @@
+import { tibbitsCourts } from "./tibbits-campus-court.js";
 import { wayID } from "./city-plan.js";
 import { campusMesh, glass, whites } from "./tibbits-campus-mesh.js";
 import { perimeter, courtyard, threshold } from "./tibbits-campus-plan.js";
@@ -207,6 +208,7 @@ function mainBuilding(group, edges, details) {
   learningCentre(m, trim, walls);
   canopy(m, trim);
   tibbitsEntrance(m, trim);
+  tibbitsCourts(m, trim);
   plant(m);
   m.finish("Conestoga College, John W. Tibbits Campus");
   const close = trim.finish("Tibbits Campus sunshades and solar canopy lattice");

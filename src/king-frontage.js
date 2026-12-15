@@ -1,3 +1,4 @@
+import { tibbitsCampus } from "./tibbits-campus.js";
 import { rtStationGarden } from "./rt-station-garden.js";
 import { tobyJenkins } from "./toby-jenkins.js";
 import { openTextParking } from "./open-text-parking.js";
@@ -65,6 +66,7 @@ const sections = [
   lutherVillage,
   memorialComplex,
   midtownHospital,
+  tibbitsCampus,
   stJacobsMarket,
   farmersMarketGrounds,
   visitorStation,

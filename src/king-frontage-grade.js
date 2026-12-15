@@ -1,3 +1,5 @@
+import { tibbitsLevel } from "./tibbits-campus-grade.js";
+import { tibbitsLot } from "./tibbits-city.js";
 import { rtStationLevel } from "./rt-station-site.js";
 import { tobyJenkinsLot } from "./toby-jenkins-city.js";
 import { openTextParkingLevel } from "./open-text-parking-grade.js";
@@ -22,6 +24,7 @@ import { laurelShoppingLot } from "./laurel-shopping-city.js";
 import { midtownHospitalLot } from "./midtown-hospital-city.js";
 
 export function kingFrontageLevel(x, z, height) {
+  if (z > 143 && z < 164 && x > 2232 && x < 2292) return tibbitsLevel(x, z);
   if (z > -963 && z < -855 && x > -284 && x < -194) return openTextParkingLevel(x, z, height);
   if (z < -4286) return farmersMarketLevel(x, z);
   if (z > 4100) return frederickLevel(x, z);
@@ -36,7 +39,7 @@ export function kingFrontageLot(x, z) {
   if (rtCommunityLot(x, z) || hagey300Lot(x, z) || tobyJenkinsLot(x, z)) return true;
   if (harperLot(x, z) || columbiaHallLot(x, z)) return true;
   if (laurelHeightsLot(x, z) || laurelShoppingLot(x, z)) return true;
-  if (midtownHospitalLot(x, z)) return true;
+  if (midtownHospitalLot(x, z) || tibbitsLot(x, z)) return true;
   if (z > 4100) return frederickLevel(x, z) !== undefined;
   if (x > -7 && x < 2 && z > 1199 && z < 1205) return true;
   return centralLevel(x, z) !== undefined || weberPavement(x, z) || kingNorthPavement(x, z);
