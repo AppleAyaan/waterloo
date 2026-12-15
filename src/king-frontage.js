@@ -1,3 +1,5 @@
+import { tobyJenkins } from "./toby-jenkins.js";
+import { openTextParking } from "./open-text-parking.js";
 import { hagey300 } from "./hagey-300.js";
 import { accelerator } from "./accelerator.js";
 import { rtCommunity } from "./rt-community.js";
@@ -40,9 +42,11 @@ const sections = [
   deltaHotel,
   factorySquare,
   evolv1,
+  openTextParking,
   openText,
   accelerator,
   hagey300,
+  tobyJenkins,
   cora,
   rtCommunity,
   wesGraham,
