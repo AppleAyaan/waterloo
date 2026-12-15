@@ -1,4 +1,5 @@
 import { blockchain } from "./davis-blockchain";
+import { seLounge } from "./davis-lounge";
 import { rotunda } from "./davis-rotunda";
 import { rotundaCuts } from "./davis-rotunda-floor";
 import { lectureHalls } from "./davis-lectures";
@@ -18,6 +19,7 @@ const enamel = 0xe4ded2,
 export function davis(b, data) {
   davisWalls(b.walls);
   blockchain(b);
+  seLounge(b);
   const w = b.walls.between(-0.83, 2.211);
   // Bridges over the service lane, the C2 approach and the EIT passage
   // leave the ground free except where their support piers actually sit.

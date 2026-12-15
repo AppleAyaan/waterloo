@@ -16,6 +16,8 @@ import {
 // +Z points toward the A cab. The line solver is at grade. Rail heads are
 // 154 mm higher, the same datum used by the bogies and boarding deck.
 export const ionFloor = 0.48;
+export const ionCushion = 0.446;
+export const ionJointHalf = 0.299;
 export const ionLengths = [7.65, 5.25, 5, 5.25, 7.65];
 export const ionCenters = [11.575, 5.125, 0, -5.125, -11.575];
 export const ionDoors = [0, 1, 3, 4].map((car) => {
@@ -28,8 +30,9 @@ export const ionDoors = [0, 1, 3, 4].map((car) => {
 // pair narrows to one. The three-seat benches face the accessible bays.
 export const ionSeats = [];
 const seating = [];
-function row(car, x, z, yaw, style, count) {
-  seating.push({ car, x, z, yaw, style });
+const footwellRise = (i) => (i === 1 || i === 2 ? 0.056 : 0);
+function row(car, x, z, yaw, style, count, rise = 0) {
+  seating.push({ car, x, z, yaw, style, rise });
   const c = Math.round(Math.cos(yaw)),
     s = Math.round(Math.sin(yaw));
   for (let k = 0; k < count; k++) {
@@ -39,7 +42,7 @@ function row(car, x, z, yaw, style, count) {
     ionSeats.push({
       car,
       x: sx,
-      y: ionFloor + 0.446,
+      y: ionFloor + rise + ionCushion,
       z: sz,
       yaw,
       approach: [s ? Math.sign(sx) * 0.387 : Math.sign(sx) * 0.058, sz],
@@ -50,18 +53,13 @@ for (const side of [-1, 1]) {
   for (const [i, z] of [-2.68, -2.077, -0.746, -0.143].entries()) {
     const single = i === 3;
     const yaw = i % 2 ? 0 : Math.PI;
-    row(0, side * 0.748, z, yaw, single ? "Solo" : "Twin", single ? 1 : 2);
-    row(
-      4,
-      side * 0.748,
-      -z,
-      Math.PI - yaw,
-      single ? "Solo" : "Twin",
-      single ? 1 : 2,
-    );
+    const style = single ? "Solo" : "Twin";
+    const count = single ? 1 : 2;
+    row(0, side * 0.748, z, yaw, style, count, footwellRise(i));
+    row(4, side * 0.748, -z, Math.PI - yaw, style, count, footwellRise(i));
   }
   for (const [i, z] of [-1.28, -0.677, 0.677, 1.28].entries()) {
-    row(2, side * 0.748, z, i % 2 ? 0 : Math.PI, "Twin", 2);
+    row(2, side * 0.748, z, i % 2 ? 0 : Math.PI, "Twin", 2, footwellRise(i));
   }
   for (const car of [1, 3])
     row(car, side * 0.95, -side * 1.565, (-side * Math.PI) / 2, "Triple", 3);
@@ -129,7 +127,7 @@ function connectGangways(part, cars) {
     const offset = ionCenters[i] - ionLengths[i] / 2;
     for (let k = 0; k < n; k++) {
       v.fromBufferAttribute(position, k).applyMatrix4(part.matrix);
-      const a = limit((v.z + 0.281) / 0.562, 0, 1);
+      const a = limit((v.z + ionJointHalf) / (2 * ionJointHalf), 0, 1);
       p.push(v.x, v.y, v.z + offset);
       joints.push(i, i + 1, 0, 0);
       weights.push(a, 1 - a, 0, 0);
@@ -172,13 +170,13 @@ export function ionModel(scene) {
     return car;
   });
   const sets = new Map();
-  function put(name, car, x = 0, z = 0, yaw = 0, slide = 0) {
+  function put(name, car, x = 0, z = 0, yaw = 0, slide = 0, rise = 0) {
     const part = scene.getObjectByName(name);
     if (!part?.isMesh) throw new Error("Missing ION component " + name);
     if (!sets.has(name)) sets.set(name, { name, part, items: [] });
     const local = new Matrix4()
       .makeRotationY(yaw)
-      .setPosition(x, 0, z)
+      .setPosition(x, rise, z)
       .multiply(part.matrix);
     sets.get(name).items.push({ car, local, slide, side: Math.sign(x) });
   }
@@ -202,7 +200,8 @@ export function ionModel(scene) {
   for (const name of ["Centre", "CentreWindows", "Collector"]) put(name, 2);
   for (const car of [0, 2, 4])
     put("Bogie", car, 0, car === 0 ? -1.403 : car === 4 ? 1.403 : 0);
-  for (const { car, x, z, yaw, style } of seating) put(style, car, x, z, yaw);
+  for (const { car, x, z, yaw, style, rise } of seating)
+    put(style, car, x, z, yaw, 0, rise);
   for (const { car, z, center, width } of ionDoors)
     for (const side of [-1, 1]) {
       const single = width < 1;

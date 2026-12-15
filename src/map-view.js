@@ -70,6 +70,7 @@ export const streetStops = [
   ["UKE","University and Keats",-263.5,916.25,-277,899,"303 Westcourt Place Keats Way University Avenue West GRT 29"],
   ["USUN","University and Sunview",893.75,160.75,923.6,176,"108 University Avenue West Sunview Street Lester VIP"],
   ["UALB","University and Albert",1026.75,160.25,1049,137,"203 Albert Street 222 Albert Street University Avenue West Gladiator Burger"],
+  ["CCH","Clara Conrad Hall",1400.3,226.86,1411.21,227.03,"WLU Wilfrid Laurier University residence Conrad Hall University Avenue West"],
   ["UHAZ","Veterans’ Green",1411,158.75,1429,146,"Veterans Green Hazel Street Maple Court University Avenue West Canadian Veterans Memorial"],
   ["UREG","University and Regina",1720.3,163.11,1716,145,"20 University Avenue East Regina Street North Williams Fresh Cafe Royal Paan"],
   ["UGL","University and Glenridge",2879.36,102.58,2860,116,"Glenridge Drive Glen Royal University Avenue East Carter Mayfield Forwell Trail GRT 202"],

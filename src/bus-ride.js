@@ -1,10 +1,48 @@
 import { Vector3 } from "three";
-import { delta, groundY, Player } from "./motion.js";
+import { lfs } from "./bus-model.js";
+import { cabin } from "./cabin.js";
+import { pushOut, shell, shove } from "./hull.js";
+import { clamp, delta } from "./motion.js";
 
 const floor = 0.352;
-const front = 4.897,
-  rear = -1.137;
-const kerb = -1.95;
+const body = lfs.width / 2;
+const sill = 1.62;
+const end = lfs.length / 2;
+// Both doors open to the kerb, on local -X.
+const doors = [4.897, -1.137];
+// The clear floor for a pair of shoulders, from the model: z, then the kerb
+// and driver sides. The fare box, the driver's partition and the front wheel
+// wells narrow the way in. Two steps lead to the raised rear.
+const aisle = [
+  [5.45, -0.98, -0.45],
+  [4.7, -0.98, -0.45],
+  [4.35, -0.5, -0.15],
+  [4.15, -0.3, -0.1],
+  [4, -0.25, -0.1],
+  [3.75, -0.25, 0.25],
+  [2.75, -0.25, 0.25],
+  [2.6, -0.38, 0.38],
+  [-0.4, -0.38, 0.38],
+  [-0.8, -0.98, 0.38],
+  [-1.55, -0.98, 0.38],
+  [-1.9, -0.2, 0.2],
+  [-4.75, -0.2, 0.2],
+];
+const passable = (car, z) =>
+  car.open > 0.8 && doors.some((door) => Math.abs(z - door) < 0.34);
+function floorAt(z) {
+  if (z > -1.85) return floor;
+  if (z > -2) return 0.51;
+  return z > -2.42 ? 0.675 : 0.83;
+}
+function span(z) {
+  let i = 1;
+  while (i < aisle.length - 1 && z < aisle[i][0]) i++;
+  const [a, lo, hi] = aisle[i - 1],
+    [b, low, high] = aisle[i];
+  const t = clamp((a - z) / (a - b), 0, 1);
+  return [lo + (low - lo) * t, hi + (high - hi) * t];
+}
 const names = {
   1123: "Davis Centre",
   2515: "South Campus Hall",
@@ -24,10 +62,8 @@ for (const [x, from] of [
       z,
       y: floor + 0.446,
       yaw: x > 0 ? -Math.PI / 2 : Math.PI / 2,
-      approach: [Math.sign(x) * 0.45, z],
+      approach: [Math.sign(x) * 0.38, z],
     });
-const limit = (x, lo, hi) => Math.max(lo, Math.min(x, hi));
-const mix = (a, b, t) => a + (b - a) * t;
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const mod = (a, n) => ((a % n) + n) % n;
 const at = new Vector3();
@@ -43,225 +79,113 @@ function local(car, x, z) {
     dz = z - car.z;
   return [dx * c - dz * s, dx * s + dz * c];
 }
-function halt(p) {
-  p.vx = p.vz = p.turn = p.lean = p.speed = p.pushX = p.pushZ = p.waving = 0;
-  p.change("idle");
-}
 const remaining = (car) => car.hold - car.dwell;
-const stopped = (car) =>
-  !car.gone && !car.served && car.dwell > 0 && car.open > 0.95;
 
-function walkTo(r, steps, after) {
-  let x = r.x,
-    z = r.z,
-    length = 0;
-  const legs = [];
-  for (const [u, v] of steps) {
-    const d = Math.hypot(u - x, v - z);
-    if (d > 0.005) {
-      legs.push({ x, z, u, v, start: length, d });
-      length += d;
+const rider = cabin({
+  key: "bus",
+  seats,
+  body,
+  sill,
+  yaw: (r) => r.car.angle,
+  put: (r, x, y, z) => world(r.car, x, y, z),
+  code: (r) => r.car.code,
+  floor: floorAt,
+  side: () => -1,
+  passable: (r, z) => passable(r.car, z),
+  lost: (r) => r.car.gone || !r.car.mesh,
+  clamp(r, x, z, p) {
+    if (r.x < -0.98 && passable(r.car, r.z) && !passable(r.car, z)) z = r.z;
+    z = clamp(z, p.board ? -1.5 : -4.75, 5.45);
+    let [lo, hi] = span(z);
+    if (passable(r.car, z)) lo = -sill - 0.1;
+    // Round a corner of the aisle, but do not jump past one.
+    if (Math.abs(clamp(x, lo, hi) - x) > 1.6 * Math.abs(z - r.z) + 0.04) {
+      z = r.z;
+      [lo, hi] = span(z);
+      if (passable(r.car, z)) lo = -sill - 0.1;
     }
-    x = u;
-    z = v;
-  }
-  return {
-    legs,
-    after,
-    t: 0,
-    length,
-    duration: Math.max(0.18, length / 2.16 + 0.14),
-  };
-}
+    return [clamp(x, lo, hi), z];
+  },
+});
+const { place } = rider;
 
-function transfer(r, dt) {
-  const walk = r.walk;
-  const { legs } = walk;
-  walk.t += dt;
-  if (walk.t >= walk.duration || !legs.length) {
-    const end = legs.at(-1);
-    if (end) {
-      r.x = end.u;
-      r.z = end.v;
-    }
-    r.walk = null;
-    return walk.after;
-  }
-  const f = walk.t / walk.duration,
-    a = Math.min(0.26, 0.14 / walk.duration);
-  const path =
-    ((f < a
-      ? (f * f) / (2 * a)
-      : f > 1 - a
-        ? 1 - a - (1 - f) ** 2 / (2 * a)
-        : f - a / 2) *
-      walk.length) /
-    (1 - a);
-  const leg = legs.find((l) => path <= l.start + l.d) || legs.at(-1);
-  const u = limit((path - leg.start) / leg.d, 0, 1);
-  r.x = mix(leg.x, leg.u, u);
-  r.z = mix(leg.z, leg.v, u);
-  const target = Math.atan2(leg.u - leg.x, leg.v - leg.z);
-  r.heading += limit(delta(r.heading, target), -10 * dt, 10 * dt);
-}
-
-function sit(p, seat) {
-  const r = p.bus;
-  halt(p);
-  p.seatBlend = 0;
-  p.seated = {
-    kind: "bus",
-    t: 0,
-    leaving: false,
-    target: { angle: r.car.angle + seat.yaw },
-    local: seat,
-    origin: [r.x, r.z],
-    heading: r.heading,
-  };
-}
-
-function seating(p, dt) {
-  const s = p.seated,
-    r = p.bus,
-    seat = s.local;
-  s.t = limit(s.t + dt * (s.leaving ? -1.54 : 1.16), 0, 1);
-  const slide = ease((s.t - 0.123) / 0.733);
-  r.x = mix(s.origin[0], seat.x, slide);
-  r.z = mix(s.origin[1], seat.z, slide);
-  r.heading = s.heading + delta(s.heading, seat.yaw) * ease(s.t / 0.673);
-  s.target.angle = r.car.angle + seat.yaw;
-  p.seatBlend = ease((s.t - 0.37) / 0.63);
-  r.y = mix(floor, seat.y, p.seatBlend);
-  if (s.t === 0 && s.leaving) {
-    p.seated = null;
-    p.seatBlend = 0;
-    r.walk = walkTo(
-      r,
-      [
-        [0, r.z],
-        [0, rear],
-        [-0.6, rear],
-        [kerb, rear],
-      ],
-      "land",
-    );
-  }
-}
-
-function place(p, r = p.bus) {
-  const pos = world(r.car, r.x, r.y, r.z);
-  p.x = pos.x;
-  p.z = pos.z;
-  p.y = p.base = pos.y;
-  p.angle = r.car.angle + r.heading;
-}
-
-function clear(p) {
-  p.bus = null;
-  p.seated = null;
-  p.seatBlend = 0;
-  halt(p);
-}
-
-function land(p) {
-  const r = p.bus,
-    car = r.car;
-  if (car.mesh) {
-    const pos = world(car, kerb, floor, r.z < 1.9 ? rear : front);
-    p.x = pos.x;
-    p.z = pos.z;
-    p.y = p.base = groundY(pos.x, pos.z, car.y + 0.4);
-    p.angle = car.angle - Math.PI / 2;
-  }
-  clear(p);
-}
-
-export function busActions(plan, buses) {
+export function busActions(plan, buses, walls) {
   const { stops } = plan;
   const L = plan.road.length;
 
-  function nearestBus(p) {
-    if (
-      p.bus ||
-      p.ion ||
-      p.indoor ||
-      p.board ||
-      p.car ||
-      p.seated ||
-      p.tap ||
-      p.down ||
-      p.air ||
-      p.hop
-    )
-      return;
+  // Walls, doors and the push of a moving bus, after each step. The road
+  // traffic reports its own hits.
+  function cross(p, fromX, fromZ, dt = 1 / 60) {
+    if (p.ion || p.bus || p.indoor || p.car || p.seated || p.tap) return;
     for (const car of buses) {
-      if (!car.mesh?.root.visible || !stopped(car) || remaining(car) < 2)
-        continue;
-      if (Math.abs(p.y - car.y) > 1.3) continue;
+      if (!car.mesh?.root.visible || car.gone) continue;
+      if ((p.x - car.x) ** 2 + (p.z - car.z) ** 2 > 60) continue;
       const [x, z] = local(car, p.x, p.z);
-      if (x > -1.2 || x < -3.2 || Math.abs(z - front) > 1.3) continue;
-      return car;
-    }
-  }
-
-  function board(p, car, peers) {
-    const taken = [...(peers?.values?.() ?? [])].filter(
-      (o) => o.zone === "world",
-    );
-    const free = seats
-      .filter((seat) => {
-        const pos = world(car, seat.x, seat.y, seat.z);
-        return !taken.some(
-          (o) =>
-            Math.hypot(o.x - pos.x, o.z - pos.z) < 0.4 &&
-            Math.abs((o.y ?? 0) - pos.y) < 0.8,
-        );
-      })
-      .sort(
-        (a, b) => Math.hypot(a.x, a.z - front) - Math.hypot(b.x, b.z - front),
+      const height = p.y - car.y;
+      if (
+        Math.abs(x) >= sill ||
+        Math.abs(z) >= end + 0.3 ||
+        height > lfs.height ||
+        height < -1
+      )
+        continue;
+      if (
+        rider.ready(p) &&
+        rider.level(height - floor) &&
+        x < 0 &&
+        local(car, fromX, fromZ)[0] < x &&
+        passable(car, z)
+      ) {
+        rider.enter(p, {
+          car,
+          x,
+          y: Math.max(0, height),
+          z,
+          side: -1,
+          yaw: car.angle,
+        });
+        return;
+      }
+      pushOut(
+        p,
+        { x, z, half: sill, end: end + 0.3, angle: car.angle, speed: car.v },
+        dt,
       );
-    const seat = free[0] ?? seats[0];
-    const [x, z] = local(car, p.x, p.z);
-    const r = (p.bus = {
-      car,
-      x,
-      z,
-      y: floor,
-      heading: p.angle - car.angle,
-      yaw: car.angle,
-      rolled: false,
-    });
-    r.walk = walkTo(
-      r,
-      [[-0.8, front - 0.2], [0, front - 0.7], [0, seat.z], seat.approach],
-      seat,
-    );
-    p.vx = p.vz = p.turn = p.pushX = p.pushZ = p.waving = p.lean = 0;
-    p.change("walk");
+      return;
+    }
   }
 
-  function step(p, dt) {
-    const r = p.bus;
-    if (!r || dt <= 0) return;
-    const car = r.car;
-    if (car.gone || !car.mesh) return land(p);
-    if (car.v > 1) r.rolled = true;
-    const x = r.x,
-      z = r.z;
-    if (p.seated) seating(p, dt);
-    else if (r.walk) {
-      if (r.walk.after === "land" && !stopped(car)) return land(p);
-      const done = transfer(r, dt);
-      if (done === "land") return land(p);
-      if (done) sit(p, done);
+  // The flat ends need a bar across each corner that the long edge rounds off.
+  function solid(car, p) {
+    car.shell ??= shell(walls);
+    const at = (x, z) => {
+      const pos = world(car, x, 0, z);
+      return [pos.x, pos.z];
+    };
+    const r = 0.25;
+    const bar = (z) => [at(-body + r, z), at(body - r, z), r];
+    car.shell.set(
+      [
+        [at(0, body - end), at(0, end - body), body],
+        bar(end - r),
+        bar(r - end),
+      ],
+      car.y - 0.38,
+      car.y + lfs.height,
+      p,
+    );
+  }
+
+  function ram(own) {
+    let force = 0;
+    for (const car of buses) {
+      if (!car.shell?.edges.length) continue;
+      if ((own.x - car.x) ** 2 + (own.z - car.z) ** 2 > 110) continue;
+      const vx = car.v * Math.sin(car.angle),
+        vz = car.v * Math.cos(car.angle);
+      force = Math.max(force, shove(own, car.shell.edges, walls, vx, vz));
     }
-    place(p);
-    const moving = Math.hypot(r.x - x, r.z - z);
-    p.time += dt;
-    p.speed = p.seated ? 0 : Math.min(2.78, moving / dt);
-    p.change(p.speed < 0.095 ? "idle" : "walk");
-    if (moving)
-      p.stride = (p.stride + moving / Player.strideLength(p.speed)) % 1;
+    return force;
   }
 
   function sync(p) {
@@ -272,31 +196,6 @@ export function busActions(plan, buses) {
     const turn = delta(r.yaw, r.car.angle);
     r.yaw = r.car.angle;
     return turn;
-  }
-
-  function prompt(p, peers) {
-    const r = p.bus;
-    if (r) {
-      const s = p.seated;
-      if (!s || s.leaving || s.t < 1 || !r.rolled) return;
-      if (!stopped(r.car) || remaining(r.car) < 5) return;
-      return {
-        label: "Get off",
-        use() {
-          if (p.bus !== r || p.seated?.kind !== "bus") return;
-          if (!stopped(r.car)) return;
-          p.seated.leaving = true;
-        },
-      };
-    }
-    const car = nearestBus(p);
-    if (car)
-      return {
-        label: "Board bus",
-        use() {
-          if (nearestBus(p) === car) board(p, car, peers);
-        },
-      };
   }
 
   function label(p) {
@@ -339,9 +238,13 @@ export function busActions(plan, buses) {
     if (Math.abs(r.x) > 1.0) distance = 0;
     distance *= ease((distance - 0.64) / 0.41);
     const visible = distance > 0.73;
-    const base = p.y - (r.y - floor);
+    const base = p.y - seat * 0.446;
     const height = (visible ? 1.358 : 1.608) - seat * 0.485;
-    const h = limit(height + Math.sin(pitch) * distance, 0.658, 1.85);
+    const h = clamp(
+      height + Math.sin(pitch) * distance,
+      0.658,
+      2.5 - floorAt(r.z),
+    );
     const d = distance * Math.cos(pitch);
     camera.position.set(
       p.x + Math.sin(yaw) * d,
@@ -365,12 +268,15 @@ export function busActions(plan, buses) {
   }
 
   return {
-    prompt,
-    step,
+    prompt: rider.prompt,
+    cross,
+    solid,
+    ram,
+    step: rider.step,
     sync,
     label,
     camera,
     carry,
-    leave: (p) => p.bus && clear(p),
+    leave: rider.leave,
   };
 }

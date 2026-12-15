@@ -171,6 +171,7 @@ export async function loadModels(
           envelope ??= code === "KingUniversity" ? kingStreetAtlas() : texture("art/" + code);
           envelope.flipY = false;
           o.material.map = envelope;
+          if (code === "CCH") o.material.color.setScalar(1);
           if (code !== "LAZ" && name !== "K262 • envelope") o.material.alphaTest = 0.38;
         }
         if (name === "WLL • carpet sand" || (laurier && name === code + " • broadloom"))

@@ -17,6 +17,7 @@ import {
   studyRoomDoor,
 } from "./davis-basement-floor.js";
 import { southWing, southDoors } from "./davis-south.js";
+import { inLounge, loungeDoor, loungeWalls } from "./davis-lounge-plan.js";
 import { flight, stairEdges } from "./levels.js";
 // +Z in the local campus grid is toward the library stacks. The east and
 // west entrances don't directly oppose one another. Keep their own centres.
@@ -72,6 +73,7 @@ export const dcDoors = [
     swing: -1,
     kind: "club",
   },
+  { ...loungeDoor, y: decks[1] },
   ...quietRooms,
   ...meetingDoors,
   ...southDoors(decks),
@@ -135,6 +137,7 @@ export function davisLocation(x, z, y = 0) {
   if (lower) return lower;
   if (y > 0.424) {
     if (y < 6.35 && inClub(x, z)) return "DC 2531 · Waterloo Blockchain";
+    if (y < 6.35 && inLounge(x, z)) return "DC 2577 · SE Lounge";
     if (openFlights.some((f) => f.sample(x, z, y) !== undefined))
       return "Davis Centre · Gallery stair";
     if (x < 195.16 && z < -143.7)
@@ -199,7 +202,7 @@ function onDeck(x, z, third) {
       (x >= 145.118 && z >= -151.861 && z <= -149.603) ||
       (!third && x >= 183.1 && z >= -84.444 && z <= -82.064)
     );
-  if (x > 237.375) return !third && inClub(x, z);
+  if (x > 237.375) return !third && (inClub(x, z) || inLounge(x, z));
   if (z < -156.397 || z > -35.927) return false;
   // The offices over 1302/1304 fill the north wing between the
   // cross-halls. Only the clock atrium breaks that run of floor.
@@ -348,7 +351,10 @@ export function davisWalls(walls) {
   upper.add([195.115, -149.596], [195.115, -146.962]);
   upper.add([237.303, -151.861], [237.303, -146.963]);
   third.add([237.303, -104.027], [237.303, -35.913]);
-  mezz.add([237.303, -104.027], [237.303, -50.489]);
+  // 2577 and 2531 are the two open doorways in this run of gallery wall.
+  mezz.add([237.303, -104.027], [237.303, loungeDoor.z - 0.489]);
+  mezz.add([237.303, loungeDoor.z + 0.489], [237.303, -50.489]);
+  loungeWalls(mezz);
   mezz.add([237.303, -49.511], [237.303, -35.913]);
   mezz.poly([
     [237.303, -50.644],

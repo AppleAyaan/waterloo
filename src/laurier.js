@@ -2,6 +2,7 @@ import { osmowsLevel, osmowsName } from "./osmows.js";
 import { bhimasLevel, bhimasName } from "./bhimas-warung.js";
 import { woodsLevel, woodsName } from "./alvin-woods.js";
 import { servicesLevel, servicesName } from "./student-services.js";
+import { conradLevel, conradName } from "./conrad-hall.js";
 import { macdonaldLevel, macdonaldName } from "./macdonald-house.js";
 import { theatreLevel, theatreName } from "./theatre-auditorium.js";
 import { mortysLevel, mortysName } from "./mortys-pub.js";
@@ -34,6 +35,7 @@ const sites = [
   ["K262", bhimasLevel, bhimasName],
   ["DAWB", woodsLevel, woodsName],
   ["WSS", servicesLevel, servicesName],
+  ["CCH", conradLevel, conradName],
   ["WMD", macdonaldLevel, macdonaldName],
   ["WTA", theatreLevel, theatreName],
   ["K272", mortysLevel, mortysName],

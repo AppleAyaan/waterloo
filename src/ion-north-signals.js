@@ -84,11 +84,9 @@ function schedule(trips) {
   for (const [name, edges] of Object.entries(crossings)) {
     const passes = edges.map(([a, b], i) => {
       const trip = trips[i];
-      return [-1, 1].map((side) => {
-        const first = trip.phaseAt(a - halfLength, side);
-        const last = trip.phaseAt(b + halfLength, side);
-        return i ? [-last, -first] : [first, last];
-      });
+      const first = trip.phaseAt(a - halfLength);
+      const last = trip.phaseAt(b + halfLength);
+      return i ? [-last, -first] : [first, last];
     });
     sites[name] = {
       passes,
@@ -115,9 +113,8 @@ function aspects(clock, trips) {
       since = Infinity,
       drop = 0;
     for (const trip of trips) {
-      const pair = site.passes[trip.direction > 0 ? 0 : 1];
-      if (!pair) continue;
-      const window = pair[trip.platformSide > 0 ? 1 : 0];
+      const window = site.passes[trip.direction > 0 ? 0 : 1];
+      if (!window) continue;
       const t = trip.direction * trip.phase;
       if (t <= window[1]) until = Math.min(until, window[0] - t);
       if (t >= window[0]) since = Math.min(since, t - window[1]);

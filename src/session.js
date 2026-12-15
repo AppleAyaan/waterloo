@@ -104,7 +104,7 @@ export const holding = (p) =>
 // A rider adds the scooter or bike. A chainsaw adds 2, or 3 while it cuts,
 // and pulling bars adds 4.
 // A passenger adds the bus or train, the position and heading inside it,
-// and how far they have sat down.
+// and how far they have sat down, then the scooter or bike they are on.
 export function snapshot(p, zone) {
   const state = [
     /^[A-Za-z0-9_-]{1,20}$/.test(zone) ? zone : "world",
@@ -138,7 +138,7 @@ export function snapshot(p, zone) {
         (p.car.reverse ? 2 : 0) |
         (p.car.entry ? (p.car.entry.mode === "in" ? 4 : 8) : 0),
     );
-  else if (code !== undefined)
+  else if (code !== undefined) {
     state.push(
       code,
       round(ride.x, -4, 4),
@@ -147,6 +147,8 @@ export function snapshot(p, zone) {
       round(ride.heading % (Math.PI * 2)),
       p.seated ? round(p.seatBlend, 0, 1) : 0,
     );
+    if (p.board?.code !== undefined) state.push(p.board.code);
+  }
   else if (p.board?.code !== undefined) state.push(p.board.code);
   else if (holding(p)) state.push(p.sawing ? 3 : 2);
   else if (p.bending?.pull) state.push(4);
@@ -154,7 +156,9 @@ export function snapshot(p, zone) {
 }
 export const carOf = (s) => (s?.length === 14 ? s[11] : -1);
 export const boardOf = (s) =>
-  s?.length === 12 && s[11] >= limeCode ? s[11] : -1;
+  (s?.length === 12 || s?.length === 18) && s.at(-1) >= limeCode
+    ? s.at(-1)
+    : -1;
 export const vehicleOf = (s) => Math.max(carOf(s), boardOf(s));
 // The same player standing where the vehicle is.
 export const withoutVehicle = (s) => [
@@ -166,15 +170,16 @@ export const withoutVehicle = (s) => [
   0,
   s[9],
   s[10],
+  ...(s.length === 18 ? s.slice(11, 17) : []),
 ];
 const validBoard = (s) =>
-  Number.isInteger(s[11]) &&
-  s[11] >= limeCode &&
-  s[11] < boardLimit &&
+  Number.isInteger(s.at(-1)) &&
+  s.at(-1) >= limeCode &&
+  s.at(-1) < boardLimit &&
   s[4] >= 3 &&
   s[4] <= 7;
 export function rideOf(s) {
-  if (s?.length !== 17) return null;
+  if (s?.length !== 17 && s?.length !== 18) return null;
   const [code, x, y, z, heading, seat] = s.slice(11);
   return { code, x, y, z, heading, seat };
 }
@@ -199,6 +204,7 @@ export function validSnapshot(s) {
         s.length === 11 ||
         (s.length === 12 && ([2, 3, 4].includes(s[11]) || validBoard(s))) ||
         (s.length === 17 && validRide(s)) ||
+        (s.length === 18 && validRide(s) && s[16] === 0 && validBoard(s)) ||
         (s.length === 14 &&
           validCar(s[11]) &&
           Math.abs(s[12]) <= 1 &&

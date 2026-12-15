@@ -695,6 +695,7 @@ export function multiplayer(
           ? 0
           : Math.min(1, Math.max(0, (packet[6] - (other.jet ? 0.5 : 0)) / 0.2));
       other.lean = blend(7);
+      other.aboard = carried ? ride : null;
       const board = boardOf(packet);
       other.item =
         packet.length === 12 && board < 0 && packet[11] < 4 ? "chainsaw" : null;

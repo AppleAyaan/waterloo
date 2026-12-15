@@ -61,27 +61,18 @@ button:focus-visible {
   width: 100%;
   height: 100%;
 }
-#game {
-  cursor: grab;
-}
-#game:active {
-  cursor: grabbing;
-}
 #hud {
   pointer-events: none;
   text-shadow: 0 1px 2px #000c;
 }
 #hud button,
-#hud a,
-#stick {
+#hud a {
   pointer-events: auto;
 }
 #tools,
 #help,
 #location,
 #mini,
-#stick,
-#run,
 #target,
 #credit,
 #made,
@@ -307,10 +298,6 @@ kbd {
   border-radius: 6px;
   background: #000a;
 }
-#stick,
-#run {
-  display: none;
-}
 #loading {
   background: #11171b;
   overflow: hidden;
@@ -446,13 +433,13 @@ footer {
 footer button {
   justify-content: center;
 }
-.pad,
+#stick,
 #strike,
 #jump,
 #crouch,
-#jet,
 #items,
-#use {
+#use,
+#brake {
   display: none;
 }
 #wheel {
@@ -539,9 +526,7 @@ body {
     --right: max(16px, env(safe-area-inset-right));
     --top: max(12px, env(safe-area-inset-top));
     --bottom: max(24px, calc(9px + env(safe-area-inset-bottom)));
-    --diam: clamp(92px, min(28vw, 31dvh), 132px);
-    --key: clamp(50px, min(15vw, 15dvh), 68px);
-    --inset: clamp(4px, 2.2vw, 38px);
+    --u: clamp(0.88px, 0.13vmax, 1.2px);
   }
   #game,
   #hud,
@@ -601,110 +586,120 @@ body {
     width: min(320px, 78vw);
     font-size: 13px;
   }
-  #stick,
-  #look,
-  #strike,
-  #jump,
-  #crouch,
-  #jet,
-  #items,
-  #run,
-  #use {
-    position: absolute;
-    pointer-events: auto;
-    display: grid;
-    place-items: center;
-    width: var(--diam);
-    height: var(--diam);
-    bottom: var(--bottom);
-    border-radius: 50%;
-    color: white;
-    border: 1.5px solid #fff9;
-    background: #0b161e59;
-    box-shadow:
-      0 2px 8px #0002,
-      inset 0 0 10px #0002;
+  #tools #sound {
+    display: none;
   }
   #stick {
-    left: calc(var(--left) + var(--inset));
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: block;
+    width: 46%;
+    height: 48%;
+    pointer-events: auto;
   }
-  #look {
-    right: calc(var(--right) + var(--inset));
-  }
-  .pad div {
-    display: grid;
+  #stick > div {
+    position: absolute;
+    display: none;
     place-items: center;
-    background: #fffdf4da;
+    width: calc(124 * var(--u));
+    height: calc(124 * var(--u));
+    translate: -50% -50%;
+    border: 2px solid #fff8;
     border-radius: 50%;
-    width: 41%;
-    height: 41%;
-    box-shadow: 0 2px 9px #0003;
-    transition: transform 0.12s;
+    background: #0b161e40;
     pointer-events: none;
   }
-  .pad.active div {
+  #stick.active > div {
+    display: grid;
+  }
+  #stick i {
+    width: 42%;
+    height: 42%;
+    border-radius: 50%;
+    background: #fffdf4e0;
+  }
+  #stick .run i {
     background: var(--gold);
-    transition: none;
   }
-  .pad svg {
-    stroke: #24282c;
-    width: 52%;
-    height: 52%;
-  }
+  /* --x and --y place the centre of each key from the corner. */
   #strike,
   #jump,
   #crouch,
-  #jet,
   #items,
-  #run,
-  #use {
-    right: calc(var(--right) + var(--inset) + var(--diam) + 12px);
-    width: var(--key);
-    height: var(--key);
-    background: #101a20cd;
-    font-size: clamp(11px, 1.55vw, 14px);
-    font-weight: 850;
+  #use,
+  #brake,
+  #tools #rideCamera {
+    --s: 46;
+    position: absolute;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    right: calc(var(--right) + (var(--x) - var(--s) / 2) * var(--u));
+    bottom: calc(var(--bottom) + (var(--y) - var(--s) / 2) * var(--u));
+    width: calc(var(--s) * var(--u));
+    height: calc(var(--s) * var(--u));
+    border-radius: 50%;
+    background: #0b161e99;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  #jump,
+  #brake,
+  #tools #rideCamera {
+    --s: 74;
+    --x: 37;
+    --y: 37;
+  }
+  #strike {
+    --s: 58;
+    --x: 113;
+    --y: 29;
   }
   #use {
-    bottom: calc(var(--bottom) + var(--key) + 10px);
+    --x: 37;
+    --y: 118;
   }
-  #jump {
-    bottom: calc(var(--bottom) + 2 * var(--key) + 20px);
+  #use.available {
+    --s: 66;
   }
-  #jet {
-    bottom: calc(var(--bottom) + 3 * var(--key) + 30px);
+  #crouch {
+    --x: 102;
+    --y: 91;
+  }
+  #items {
+    --x: 37;
+    --y: 182;
   }
   #tools #rideCamera {
     position: fixed;
-    width: var(--key);
-    height: var(--key);
-    border: 1.5px solid #fff9;
   }
+  #strike svg,
+  #jump svg,
+  #crouch svg,
+  #items svg,
+  #use svg,
   #rideCamera svg {
-    width: 52%;
+    width: 50%;
   }
-  #rideCamera,
-  #strike {
-    right: calc(var(--right) + var(--inset) + (var(--diam) - var(--key)) / 2);
-    bottom: calc(var(--bottom) + var(--diam) + 10px);
+  #jump svg,
+  #rideCamera svg {
+    width: 40%;
   }
-  #crouch,
-  #items {
-    right: calc(var(--right) + var(--inset) + var(--diam) + var(--key) + 22px);
-  }
-  #items {
-    bottom: calc(var(--bottom) + var(--key) + 10px);
-  }
-  #crouch.pressed,
   #strike:active,
   #jump:active,
-  #jet[aria-pressed="true"],
+  #crouch[aria-pressed="true"],
   #use.available,
-  #run[aria-pressed="true"],
-  #run.pressed {
+  #brake.pressed {
     color: #151815;
-    border-color: #fff6aa;
     background: var(--gold);
+    text-shadow: none;
+  }
+  #strike:active svg,
+  #jump:active svg,
+  #crouch[aria-pressed="true"] svg {
+    stroke: #151815;
   }
   #use:disabled {
     visibility: hidden;
@@ -724,6 +719,10 @@ body {
     top: calc(var(--top) + 4px);
     bottom: auto;
     font-size: 12px;
+  }
+  #hud #credit,
+  #hud #made {
+    pointer-events: none;
   }
   #credit,
   #made {
@@ -813,28 +812,13 @@ body {
 }
 @media (orientation: portrait) and (any-pointer: coarse),
   (orientation: portrait) and (max-width: 730px) {
-  #rideCamera,
-  #strike {
-    right: calc(var(--right) + 2 * var(--key) + 24px);
-    bottom: calc(var(--bottom) + var(--diam) + 12px);
-  }
-  #run {
-    right: var(--right);
-    bottom: calc(var(--bottom) + var(--diam) + 12px);
-  }
-  #use {
-    right: calc(var(--right) + var(--key) + 12px);
-    bottom: calc(var(--bottom) + var(--diam) + 12px);
-  }
   #target {
     top: calc(var(--top) + 100px);
   }
 }
 @media (orientation: landscape) and (max-height: 335px) {
   body {
-    --diam: 84px;
-    --key: 46px;
-    --inset: 4px;
+    --u: 0.88px;
     --bottom: max(15px, env(safe-area-inset-bottom));
   }
   #toast {
