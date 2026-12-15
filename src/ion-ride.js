@@ -11,6 +11,8 @@ import {
   throughDoor,
   ionCenters,
   ionSeats,
+  ionCushion,
+  ionJointHalf,
   ionFloor,
 } from "./ion-model.js";
 import { delta, Player } from "./motion.js";
@@ -114,11 +116,11 @@ function place(p, r = p.ion) {
   let yaw = cars[car].rotation.y;
   const other = z > ionCenters[car] ? car - 1 : car + 1;
   const distance = Math.abs(z - joints[Math.min(car, other)]);
-  if (distance < 0.27) {
-    const w = ease((0.27 - distance) / 0.54);
+  if (distance < ionJointHalf) {
+    const w = (ionJointHalf - distance) / (2 * ionJointHalf);
     next.set(x, y, z - ionCenters[other]).applyMatrix4(cars[other].matrix);
     pos.lerp(next, w);
-    yaw += w * delta(yaw, cars[other].rotation.y);
+    yaw += ease(w) * delta(yaw, cars[other].rotation.y);
   }
   p.x = pos.x;
   p.z = pos.z;
@@ -371,7 +373,7 @@ function camera(p, camera, yaw, pitch) {
   if (Math.abs(r.x) > 0.98) distance = 0;
   distance *= ease((distance - 0.64) / 0.41);
   const visible = distance > 0.73;
-  const floor = p.y - (r.y - ionFloor);
+  const floor = p.y - seat * ionCushion;
   const height = (visible ? 1.358 : 1.608) - seat * 0.485;
   const h = limit(height + Math.sin(pitch) * distance, 0.658, 1.965);
   const d = distance * Math.cos(pitch);

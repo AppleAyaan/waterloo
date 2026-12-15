@@ -148,7 +148,7 @@ I checked the approaches in [Google Maps aerial imagery](https://www.google.com/
 | Student Life Centre | Covered terrace, glazing and the outdoor tables along the lawn. | [expansion plans](https://uwaterloo.ca/materials-nanosciences-society/news/construction-begins-slcpac-expansion), [campus views](https://uwaterloo.ca/support/2023-annual-giving-program-impact-report) |
 | Dana Porter Library | Tall vertical slots and the freestanding black lettering. | [forecourt](https://probablyalexzhu.github.io/blog/tips-for-waterloo-aif/), [library exterior](https://uwaterloo.ca/daily-bulletin/2022-07-18) |
 | University Plaza | Low brown roof, Williams gable, fascia lettering and parking in front of Lazeez. Tenants and bay widths are approximate. | [storefronts](https://universityshopsplaza.shop/), [plaza photos](https://university-shops-plaza.wheree.com/) |
-| ION | Station marker, glass shelters, tactile edge, sloping windscreen, livery and articulations. | [platform](https://cs.uwaterloo.ca/about/about-waterloo-waterloo-and-waterloo), [cab](https://thepointer.com/article/2019-07-20/part-1-can-kitchener-waterloo-s-lrt-serve-as-a-template-for-brampton), [campus stop](https://uwaterloo.ca/daily-bulletin/2024-11-07) |
+| ION | Station marker, glass shelters, tactile edge, sloping windscreen, livery, doors, raised seating and articulations. | [platform](https://cs.uwaterloo.ca/about/about-waterloo-waterloo-and-waterloo), [cab](https://thepointer.com/article/2019-07-20/part-1-can-kitchener-waterloo-s-lrt-serve-as-a-template-for-brampton), [campus stop](https://uwaterloo.ca/daily-bulletin/2024-11-07), [interior walkthrough](https://www.youtube.com/watch?v=9yWB2t9uG54&t=53s) |
 
 ## Runtime assets
 
