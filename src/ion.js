@@ -72,14 +72,16 @@ function northRun(line, south, start) {
     [c, 0],
     [c + 21, 4.2],
     [c + 166, 4.2],
-    [c + 246],
-    [line.kingTurn - 125],
+    [c + 246, 8.5],
+    [line.kingTurn - 125, 8.5],
     [line.kingTurn - 45, 4.2],
     [line.kingTurn + 45, 4.2],
     [line.kingTurn + 125],
-    [line.northfieldTurn - 125],
-    [line.northfieldTurn - 45, 4.2],
-    [n - 21, 4.2],
+    [n - 565],
+    [n - 430, 12.5],
+    [line.northfieldTurn - 131, 12.5],
+    [line.northfieldTurn - 38, 5.7],
+    [n - 30, 5.7],
     [n, 0],
   ]);
   const spur = leg(northfield + half, research - 10, [
@@ -151,6 +153,9 @@ function route(base, south, start) {
 
 function run(routes, direction, index, start) {
   const { times, north, terminal, parkTime, uptownTime } = routes[0];
+  const order = Object.keys(times).sort(
+    (a, b) => direction * (times[a][0] - times[b][0]),
+  );
   const period = end - start,
     offset = index * headway;
   return {
@@ -196,6 +201,28 @@ function run(routes, direction, index, start) {
       this.seconds = half - q;
       this.accepting = this.open === 1;
       this.warning = this.open > 0 && this.seconds < 3.86;
+    },
+    nextStop() {
+      for (const stop of order)
+        if (direction * (times[stop][0] - this.phase) > 0) return stop;
+    },
+    // Crossing controllers invert the same motion profile once at setup.
+    phaseAt(distance, side = -1) {
+      const route = routes[side > 0 ? 1 : 0];
+      if (!route?.north) return;
+      const { line } = route;
+      if (distance < line.conestoga || distance > line.station) return;
+      if (distance === line.station) return 0;
+      for (const name of ["conestoga", "northfield", "research"])
+        if (distance === line[name]) return times[name][0];
+      let a = start,
+        b = -campusDwell / 2;
+      for (let i = 0; i < 36; i++) {
+        const mid = (a + b) / 2;
+        if (route.north.distance(mid) < distance) a = mid;
+        else b = mid;
+      }
+      return (a + b) / 2;
     },
     until(stop, side) {
       if (!times[stop]) return Infinity;

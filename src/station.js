@@ -4,7 +4,7 @@ import { canvas, PI, textures as t } from "./build";
 import { point, sin, cos } from "./island.js";
 import { busPlatforms } from "./bus-platforms.js";
 import { uptownWalls } from "./ion-uptown-walls.js";
-import { allReaders } from "./ion-fare.js";
+import { allReaders, southReaders } from "./ion-fare.js";
 import { parkScenery } from "./ion-park-station.js";
 import { parkFences } from "./park-corridor.js";
 import { railFences } from "./university-rail.js";
@@ -49,7 +49,7 @@ function routeDiagram(side, index) {
   };
 }
 
-export function station(b, world, lines, paths = []) {
+export function station(b, world, lines, paths = [], city = false) {
   const angle = -Math.atan2(cos, sin);
   // The anchor wall is visible from both sides. Each wayfinding blade
   // identifies the direction of the adjacent running line.
@@ -181,13 +181,13 @@ export function station(b, world, lines, paths = []) {
   approach(b, world, lines, paths);
   uptownWalls(world);
   busPlatforms(world);
-  return farePads(b);
+  return farePads(b, city ? allReaders : southReaders);
 }
 
-function farePads(b) {
+function farePads(b, readers) {
   const lights = new Map();
-  for (const r of allReaders) {
-    const pitch = r.machine ? 0 : -Math.atan(1 / 0.71);
+  for (const r of readers) {
+    const pitch = r.machine || r.vertical ? 0 : -Math.atan(1 / 0.71);
     const yaw = Math.atan2(r.nx, r.nz);
     const face = b.panel(
       r.x,
