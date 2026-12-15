@@ -49,7 +49,14 @@ function path(points, stops) {
         (b.z - a.z) * w + g * a.tz + h * b.tz,
       );
       const here = j === 0 && i === stops[stop]?.index ? stops[stop++] : null;
-      samples.push({ x, z, angle, here });
+      samples.push({
+        x,
+        z,
+        angle,
+        here,
+        dx: Math.sin(angle),
+        dz: Math.cos(angle),
+      });
     }
   }
   return samples;
@@ -165,6 +172,7 @@ export function busLine({ points, calls, interval, offset }, names) {
     const t = Math.max(0, time - p.leave);
     const ds = t * (p.speed + 0.5 * p.accel * t);
     const f = ds / p.ds;
+    car.index = i;
     car.x = p.x + f * (q.x - p.x);
     car.z = p.z + f * (q.z - p.z);
     car.angle = p.angle + f * p.turn;

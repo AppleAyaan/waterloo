@@ -1,43 +1,10 @@
+import { yieldBuses } from "./bus-yield.js";
 import { busLine } from "./bus-line.js";
 import { lfs } from "./bus-model.js";
 
 const size = 208;
 const cell = (x, z) => (x + 128) * 256 + z;
 const mod = (x, n) => ((x % n) + n) % n;
-
-function clearance(bus, objects, buses, limit) {
-  const s = Math.sin(bus.angle),
-    c = Math.cos(bus.angle);
-  function observe(x, z, r, lead) {
-    const dx = x - bus.x,
-      dz = z - bus.z;
-    const ahead = s * dx + c * dz;
-    if (ahead <= 3 || ahead > 64 || Math.abs(dx * c - dz * s) >= 1.36 + r)
-      return;
-    const gap = ahead - 7.6 - r;
-    limit = Math.min(limit, Math.sqrt(Math.max(0, 4.6 * gap + lead * lead)));
-  }
-  for (const p of objects) {
-    if (Math.abs(p.x - bus.x) > 65 || Math.abs(p.z - bus.z) > 65) continue;
-    if (p.y != null && Math.abs(p.y - bus.y) > 1.9) continue;
-    observe(p.x, p.z, p.r, Math.max(0, (p.vx || 0) * s + (p.vz || 0) * c));
-  }
-  for (const other of buses) {
-    if (
-      other === bus ||
-      !Number.isFinite(other.x) ||
-      Math.abs(other.x - bus.x) > 70 ||
-      Math.abs(other.z - bus.z) > 70
-    )
-      continue;
-    const u = Math.sin(other.angle),
-      v = Math.cos(other.angle);
-    const lead = Math.max(0, (s * u + c * v) * other.v);
-    for (let a = -4.8; a < 5; a += 2.4)
-      observe(other.x + a * u, other.z + a * v, 1.3, lead);
-  }
-  return limit;
-}
 
 // Only the time ranges crossing the nine cells around a player are queried.
 // Each active duty keeps its own identity when the destination changes.
@@ -96,15 +63,18 @@ export function busService(data, active, make, release, signal) {
     for (const bus of active) {
       if (!bus.line) continue;
       const elapsed = clock - bus.last;
-      if (elapsed < 0 || elapsed > .4) bus.delay = 0;
+      if (elapsed < 0 || elapsed > 0.4) bus.delay = 0;
       bus.last = clock;
       bus.rate = 1;
       bus.step = elapsed > 0 && elapsed <= 0.4 ? elapsed : 0;
-      if (bus.step && bus.nominal > 0.04) {
-        const cap = clearance(bus, objects, active, signal(bus, clock));
+      bus.cap = bus.stop ? 0 : signal(bus, clock);
+    }
+    yieldBuses(active, objects);
+    for (const bus of active) {
+      if (bus.line && bus.step && bus.nominal > 0.04) {
         bus.rate = Math.min(
           (bus.v + bus.step * 1.35) / bus.nominal,
-          cap / bus.nominal,
+          bus.cap / bus.nominal,
           1 + Math.min(0.095, bus.delay / bus.step),
         );
       }
