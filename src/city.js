@@ -24,6 +24,8 @@ import { columbiaStart } from "./columbia-west-grade.js";
 import { drape } from "./paving.js";
 import { offsetLine } from "./ring-paving.js";
 import { seagramPlanting } from "./seagram-east.js";
+import { kingHighway } from "./king-highway-mesh.js";
+import { highwayLevel } from "./king-highway.js";
 import { kingGrade } from "./king-floor.js";
 import { streetHeight } from "./ion-uptown-city.js";
 import { parkTile } from "./park-city.js";
@@ -277,6 +279,7 @@ function trees(data, origin, seed, limit, widths, verge = []) {
     if (x > 642 && x < 1022 && z > 147 && z < 212) return;
     if (x > 675 && x < 785 && z >= 212 && z < 294) return;
     if (x >= 785 && x < 916 && z >= 212 && z < 278) return;
+    if (highwayLevel(x, z, 8) !== undefined) return;
     if (streetHeight(x, z) !== undefined) return;
     if (inUptown(x, z)) return;
     if (underAird(x, z) || laurierLevel(x, z) !== undefined) return;
@@ -359,13 +362,15 @@ function build(key, raw, limit, models, streets) {
   group.name = "City " + key;
   const areas = mats.areas.map((m) => new Surface(m.userData.scale ?? 2.5));
   for (const [kind, ...flat] of data.a) areas[kind].polygon(unpack(flat, origin), 0.004 + kind * 0.002);
+  const road = new Surface(textures.road.userData.scale),
+    path = new Surface(textures.path.userData.scale),
+    rail = new Surface(textures.ballast.userData.scale);
+  const frontage = [];
+  if (streets?.highway) group.add(kingHighway(road, areas[0], path, mats.paint, frontage));
   areas.forEach((sheet, i) => {
     const m = sheet.mesh(mats.areas[i]);
     if (m) group.add(m);
   });
-  const road = new Surface(textures.road.userData.scale),
-    path = new Surface(textures.path.userData.scale),
-    rail = new Surface(textures.ballast.userData.scale);
   const widths = streetWidths(data.r, streets);
   if (streets) {
     const paint = layStreets(streets, origin, Surface, Surface === Sheet, road, path, mats.paint, tileHeight);
@@ -401,7 +406,6 @@ function build(key, raw, limit, models, streets) {
     if (m) group.add(m);
   }
   const host = { details: [] };
-  const frontage = [];
   const blocks = kingFrontage(key, data, group, frontage, host.details);
   const { mesh, edges } = cityBlocks(key, blocks, origin, tileHeight, mats.building);
   for (const edge of frontage) edges.push(edge);
@@ -503,8 +507,8 @@ export function city(scene, walls, { mobile = false, trees: models } = {}) {
     tile.origin = tile.key.split("_").map((n) => +n * tileSize);
     tile.chart = chart(data, tile.origin, mobile ? 256 : 512);
     root.add(group);
-    tile.edges = edges.map(([x0, z0, x1, z1, r = 0.04, foot = -0.2]) =>
-      walls.between(foot, 300).add([x0, z0], [x1, z1], r),
+    tile.edges = edges.map(([x0, z0, x1, z1, r = 0.04, foot = -0.2, head = 300]) =>
+      walls.between(foot, head).add([x0, z0], [x1, z1], r),
     );
   }
   function drop(tile) {
