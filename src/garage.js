@@ -6,7 +6,8 @@ import { maxSteer, seatLayout } from "./car-layout.js";
 import { accessDistance, alight, drive, parkCollider } from "./driving.js";
 import { Player, clamp, groundY } from "./motion.js";
 import { entryLength, entryPose, entrySpots } from "./car-entry.js";
-import { axlePlane } from "./parking-grade.js";
+import { stepY } from "./stair-steps.js";
+import { rest, settle, stance, touch } from "./car-contact.js";
 import { showroom } from "./car-showroom.js";
 
 // Keep parked cars in their original instanced sets even if someone
@@ -344,7 +345,25 @@ export function garage(world, material, mobile = false) {
     vacate(car);
     hide(car);
   }
+  // Where a car stands once nothing moves it any more.
+  function settled(car, { x, y, z, angle }) {
+    const at = rest(
+      {
+        x,
+        y,
+        z,
+        angle,
+        length: car.length,
+        clearance: car.clearance,
+        wheelbase: car.wheelbase ?? 2.75,
+      },
+      stepY,
+    );
+    return { x, y: at.y, z, angle, slope: at.slope };
+  }
   function park(car, resting) {
+    if (!resting && car.body && !car.body.calm) resting = settled(car, car);
+    car.body = null;
     vacate(car);
     unstage(car);
     car.held = false;
@@ -390,7 +409,7 @@ export function garage(world, material, mobile = false) {
   function leave(p, travel = false) {
     if (!p.car) return false;
     if (p.car.entry && !travel) return false;
-    if (!travel && p.speed > 0.45) return false;
+    if (!travel && (p.speed > 0.45 || p.car.body?.air)) return false;
     const end = !travel && p.car.mesh.door && exitSpot(p.car);
     if (end) return begin(p.car, "out", { end });
     const spot = alight(p.car, walls);
@@ -438,15 +457,25 @@ export function garage(world, material, mobile = false) {
     car.steer = steer * maxSteer;
     car.brake = !!(flags & 1);
     car.reverse = !!(flags & 2);
-    if (changed) {
-      car.slope = axlePlane(
-        p.x,
-        p.z,
-        p.angle,
-        groundY,
-        car.wheelbase * 0.5,
-        p.y,
-      ).slope;
+    if (changed || car.body?.calm === false) {
+      // The height comes from the driver's game. The lean follows from what
+      // the car touches here.
+      const roll = Math.abs(along);
+      const on = touch(car, car, along < 0 ? -1 : 1, stepY);
+      const before =
+        car.body && roll < 3 ? car.body : stance({ ...car, body: null }, stepY);
+      const h = car.y - car.clearance;
+      const next = settle(
+        car,
+        { ...before, h, vh: 0 },
+        car,
+        on,
+        roll,
+        Math.max(gap, 1 / 240),
+        car.velocity,
+      );
+      car.slope = next.slope;
+      car.body = { ...next.body, h };
       if (car.edge) walls.remove(car.edge);
       car.edge = parkCollider(walls, car);
     }
@@ -461,13 +490,7 @@ export function garage(world, material, mobile = false) {
     }
     const car = cars[id];
     if (!car) return;
-    park(car, {
-      x,
-      z,
-      angle,
-      y,
-      slope: axlePlane(x, z, angle, groundY, 1.35, y).slope,
-    });
+    park(car, settled(car, { x, y, z, angle }));
     car.left = Date.now() - age * 1000;
   }
   // Taking a car out of traffic swaps it for a matching parked car that
@@ -486,13 +509,7 @@ export function garage(world, material, mobile = false) {
     if (!pick) return null;
     const { x, z, angle } = target;
     const y = groundY(x, z, target.y) + pick.clearance;
-    park(pick, {
-      x,
-      z,
-      angle,
-      y,
-      slope: axlePlane(x, z, angle, groundY, 1.35, y).slope,
-    });
+    park(pick, settled(pick, { x, y, z, angle }));
     if (enter(p, pick)) return pick;
     park(pick, pick.origin);
     return null;

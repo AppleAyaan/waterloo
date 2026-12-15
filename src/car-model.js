@@ -152,6 +152,7 @@ export function createCar(model, { length, paint }) {
     brake = false,
     reverse = false,
     rig,
+    body: stands,
     pitch = 0,
     roll: bank = 0,
   }) {
@@ -187,7 +188,12 @@ export function createCar(model, { length, paint }) {
     for (const wheel of far ? [...near.wheels, ...far.wheels] : near.wheels)
       wheel.pivot.position
         .copy(wheel.up)
-        .multiplyScalar(wheel.z * pitch - wheel.x * bank)
+        .multiplyScalar(
+          wheel.z * pitch -
+            wheel.x * bank +
+            (stands?.drop?.[(wheel.code[0] === "F" ? 0 : 2) + (wheel.x > 0)] ??
+              0),
+        )
         .add(wheel.rest);
     for (const mat of stops) mat.emissiveIntensity = brake ? 2.35 : 0.06;
     for (const mat of reverseLights) mat.emissiveIntensity = reverse ? 1.43 : 0;
