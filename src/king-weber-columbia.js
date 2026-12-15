@@ -1,5 +1,5 @@
 import { lobby, slopes, kingWeberLevel, lots } from "./king-weber-grade.js";
-import { asphalt, apron, stalls, belt } from "./king-weber-lots.js";
+import { apron, stalls, belt } from "./king-weber-lots.js";
 
 const first = lobby + 3.08;
 const storey = 2.645;
@@ -135,7 +135,7 @@ export function columbiaPlace(main, detail) {
   main.cap([[1767, -512], [1811.5, -512], [1812, -508.6], [1811, -501.9],
     [1807, -501], [1786, -501], [1777, -502], [1767, -502]], lobby + 0.038, "asphalt");
   main.cap([[1781, -514], [1805.5, -514], [1805.5, -510], [1781, -510]], lobby + 0.049, "paving");
-  main.cap(lots.garage, asphalt, "asphalt");
+  main.lot(lots.garage);
   stalls(detail, [1831.1, -550.7], [1845.8, -550.7], 5);
   main.cap([[1771.3, -512], [1771.3, -539.6], [1821.65, -539.6], [1821.65, -514.3],
     [1820.3, -512.7], [1816.12, -511.85], [1816.12, -510], [1821.4, -510.9],
@@ -178,7 +178,7 @@ export function bianca(main, detail) {
   f.panel(17.42, 25.24, 2.38, 3.03, "boutique", 0.03);
   for (const [l, r, skin] of [[8.3, 17.36, "pizza"], [18.1, 24.65, "boutique"]])
     main.quad(f.point(l, 0.41), f.point(r, 0.41), f.point(r, 1.28), f.point(l, 1.28), 3.12, 4.25, skin);
-  main.cap(lots.bianca, asphalt, "asphalt");
+  main.lot(lots.bianca);
   f.deck(0, f.length, -0.02, 1.64, apron, "paving");
   stalls(detail, f.point(0.32, 1.7), f.point(11.2, 1.7), 4);
   stalls(detail, f.point(14.9, 1.7), f.point(23.2, 1.7), 3);

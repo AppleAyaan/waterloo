@@ -1,8 +1,10 @@
 import * as T from "three";
 import { texture } from "./build.js";
+import { asphalt } from "./king-weber-lots.js";
 import { kingLots } from "./king-lots.js";
 import { frontageMesh } from "./king-student-mesh.js";
 import { columbiaPlace, bianca } from "./king-weber-columbia.js";
+import { billiards, sleepCountry, curex } from "./king-weber-shops.js";
 
 // prettier-ignore
 const images = {
@@ -13,6 +15,11 @@ const images = {
   flutes:[26,2,3,2], core:[29,2,3,2], glass:[0,4,4,3],
   entry:[4,4,2,3], wood:[6,4,3,1], bakery:[6,5,4,2], pizza:[10,5,6,1],
   convenience:[10,6,4,1], boutique:[16,5,3,1], drinks:[14,6,3,2],
+  pool:[19,4,4,3], poolDoor:[23,4,2,3], poolLight:[25,4,2,2], poolWindow:[27,4,2,2],
+  shingles:[29,4,3,2], siding:[25,6,2,2], shutter:[27,6,2,2], poolBand:[19,7,4,1],
+  sleep:[0,8,6,1], physio:[6,8,5,1], cheez:[11,8,5,1],
+  clinic:[16,8,6,3], slats:[22,8,3,3], health:[25,8,4,1], restore:[25,9,4,1],
+  dessert:[25,10,4,1], poolID:[29,6,2,1],
   door:[17,6,2,2], id375:[30,0,2,2], louver:[23,3,3,1],
 };
 
@@ -20,12 +27,15 @@ const sites = {
   "4_-2": [
     [1806.2, -496.3, bianca],
     [1821.3, -538.6, columbiaPlace],
+    [1901.3, -467.5, sleepCountry],
+    [1906.5, -496.7, billiards],
+    [1921.2, -555.9, curex],
   ],
 };
 
 let material;
 
-export function kingWeber(key, data, group, edges, details) {
+export function kingWeber(key, data, group, edges, details, road) {
   if (!sites[key]) return data;
   if (!material) {
     const map = texture("art/KingWeber");
@@ -34,6 +44,10 @@ export function kingWeber(key, data, group, edges, details) {
   }
   const batch = () => frontageMesh(group, edges, { images, material });
   const main = batch(), detail = batch();
+  main.lot = (ring) => {
+    if (road) road.polygon(ring, asphalt);
+    else main.cap(ring, asphalt, "asphalt");
+  };
   const result = kingLots(key, data, sites, (build, ring) => build(main, detail, ring));
   main.finish("King and Weber");
   const trim = detail.finish("King and Weber trim");
