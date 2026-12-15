@@ -1,3 +1,4 @@
+import { hagey300Parking } from "./hagey-300-city.js";
 import { coraParking } from "./cora-city.js";
 import { laurelShoppingParking } from "./laurel-shopping-city.js";
 import { harperParking } from "./harper-site.js";
@@ -60,6 +61,7 @@ export function cityParking(colors) {
     ...harperParking(colors),
     ...laurelShoppingParking(colors),
     ...coraParking(colors),
+    ...hagey300Parking(colors),
   ];
 }
 

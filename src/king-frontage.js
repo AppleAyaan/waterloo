@@ -1,3 +1,6 @@
+import { hagey300 } from "./hagey-300.js";
+import { accelerator } from "./accelerator.js";
+import { rtCommunity } from "./rt-community.js";
 import { cora } from "./cora.js";
 import { wesGraham } from "./wes-graham.js";
 import { barrelYards } from "./barrel-yards.js";
@@ -38,7 +41,10 @@ const sections = [
   factorySquare,
   evolv1,
   openText,
+  accelerator,
+  hagey300,
   cora,
+  rtCommunity,
   wesGraham,
   kciSchool,
   kingStudent,

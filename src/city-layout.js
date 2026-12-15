@@ -1,3 +1,4 @@
+import { hagey300Tile } from "./hagey-300-city.js";
 import { wesGrahamTile } from "./wes-graham-city.js";
 import { columbiaHallTile } from "./columbia-hall-city.js";
 import { harperTile } from "./harper-site.js";
@@ -156,6 +157,7 @@ export function cityLayout(key, raw) {
   data = boardwalkMedicalTile(key, data);
   data = laurelShoppingTile(key, data);
   data = wesGrahamTile(key, data);
+  data = hagey300Tile(key, data);
   data = kingTile(key, data);
   if (key === "1_-3")
     data = trimTile(key, data, {
