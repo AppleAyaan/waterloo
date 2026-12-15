@@ -537,12 +537,10 @@ function buy() {
       " in your wallet</p>",
   );
   for (const { title: item, cost } of lazeez.menu) {
-    button(item + " <b>$" + cost.toFixed(2) + "</b>", () => {
-      if (funds.money < cost) {
-        close();
-        notify("Not enough money. Study in a building to earn $5.");
-        return;
-      }
+    button(item + " <b>$" + cost.toFixed(2) + "</b>", async () => {
+      close();
+      const problem = await funds.lacks(cost);
+      if (problem) return notify(problem);
       open("Hot sauce?");
       for (const lines of [0, 2, 4, 8, 12])
         button(lines ? lines + " lines" : "No hot sauce", async () => {
@@ -586,10 +584,6 @@ function order(store) {
   for (const { title, cost, bread } of store.menu)
     button(title + " <b>$" + cost.toFixed(2) + "</b>", async () => {
       close();
-      if (funds.money < cost) {
-        notify("Not enough money. Study in a building to earn $5.");
-        return;
-      }
       if (!(await pay(store.name, title))) return;
       if (store.kind !== "retail") p.boost = 60;
       if (bread) p.bread = (p.bread || 0) + bread;
@@ -2420,6 +2414,7 @@ async function init() {
     notify,
     balance: () => funds.money,
     trouble: () => funds.trouble,
+    lacks: funds.lacks,
     pay,
     light: wash.register,
   });

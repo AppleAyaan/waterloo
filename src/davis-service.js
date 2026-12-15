@@ -174,6 +174,7 @@ export function counterService({
   notify,
   balance,
   trouble,
+  lacks,
   pay,
   light,
 }) {
@@ -204,10 +205,10 @@ export function counterService({
         " available</p>",
     );
     for (const item of store.menu) {
-      button(item.title + " <b>$" + item.cost.toFixed(2) + "</b>", () => {
+      button(item.title + " <b>$" + item.cost.toFixed(2) + "</b>", async () => {
         close();
-        if (item.cost > balance())
-          return notify("Not enough money. Study in a building to earn $5.");
+        const problem = await lacks(item.cost);
+        if (problem) return notify(problem);
         till.buy(p, item, balance());
       });
     }

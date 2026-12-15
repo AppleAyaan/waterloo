@@ -40,11 +40,13 @@ function study(profile, { site }, now) {
   };
 }
 
+const tooPoor = "Not enough money. Study in a building to earn $5.";
+
 function order(profile, { store, item }) {
   const cost = priceOf(store, item);
   if (cost === undefined) return { error: "That item is not for sale" };
   const left = cents(profile.money) - cents(cost);
-  if (left < 0) return { error: "Not enough money" };
+  if (left < 0) return { error: tooPoor };
   return {
     profile: { ...profile, money: left / 100 },
     item: store + "/" + item,
@@ -76,6 +78,7 @@ export function updateAccount(saved, input, now) {
   };
 }
 
+const signedOut = "You are signed out. Sign in to save your progress.";
 export const notAnswering = "Your account is not answering. Try again soon.";
 
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -172,7 +175,7 @@ export function wallet(display, expired, notify) {
     stuck = false;
     if (status === 401) {
       expired();
-      return "You are signed out. Sign in to save your progress.";
+      return signedOut;
     }
     if (status !== 200) {
       if (saved.profile) profile = saved.profile;
@@ -195,6 +198,24 @@ export function wallet(display, expired, notify) {
     queue = queue.then(() => submit(input));
     return queue;
   }
+  async function refresh() {
+    if (!account.signedIn || opening) return;
+    const latest = await readAccount([400, 0]);
+    if (!latest) return notAnswering;
+    if (!latest.signedIn) {
+      expired();
+      return signedOut;
+    }
+    profile = latest.profile ?? profile;
+    show();
+  }
+  // Another tab or device may have earned money since the last answer.
+  async function lacks(cost) {
+    if (!account || stuck) return notAnswering;
+    if (profile.money >= cost) return;
+    queue = queue.then(refresh);
+    return (await queue) || (profile.money < cost ? tooPoor : undefined);
+  }
   async function order(store, item) {
     const key = store + "/" + item;
     if (orders.has(key)) return "That order is still on its way";
@@ -215,6 +236,7 @@ export function wallet(display, expired, notify) {
     save: (name, look) => send({ name, look, money: profile?.money }),
     study: (site) => send({ action: "study", site }),
     order,
+    lacks,
   };
 }
 
