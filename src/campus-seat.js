@@ -1,4 +1,5 @@
 import { lazSeatNear } from "./lazaridis-seats.js";
+import { cigiSeatNear } from "./cigi-seats.js";
 import { cifSeatNear } from "./cif-floor.js";
 import { uwpCourtSeat } from "./uwp-court-floor.js";
 import { optSeatNear } from "./opt-floor.js";
@@ -71,6 +72,7 @@ export function seatNear(p) {
     gardenSeatNear(p.x, p.z, p.y) ??
     westParkSeat(p.x, p.z, p.y) ??
     arenaSeatNear(p.x, p.z, p.y) ??
+    cigiSeatNear(p.x, p.z, p.y) ??
     cifSeatNear(p.x, p.z, p.y) ??
     brhSeatNear(p.x, p.z, p.y) ??
     schoolSeatNear(p.x, p.z, p.y) ??

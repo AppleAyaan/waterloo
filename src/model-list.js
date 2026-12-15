@@ -50,6 +50,7 @@ export const models = {
   ColumbiaHomes: [760, -489],
   ColumbiaOffices: [588, -509],
   ColumbiaStation: [635, -451],
+  CIGI: [940, 1400],
   ErbLot: [1133, 1386],
   WPL: [1148, 1206],
   Knox: [1061, 1294],

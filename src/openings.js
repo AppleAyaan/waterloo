@@ -32,6 +32,7 @@ import { ec2Doors } from "./ec2-floor.js";
 import { ec4Doors } from "./ec4-frame.js";
 import { millarDoors } from "./cmh-floor.js";
 import { towerDoors } from "./uwp-floor.js";
+import { cigiDoors } from "./cigi-floor.js";
 import { uptownDoors } from "./uptown-plan.js";
 import { lakeDoors } from "./clv-centre.js";
 import { collegeDoors } from "./college-halls.js";
@@ -200,6 +201,7 @@ export const openings = [
   ...optDoors,
   ...museumDoors,
   schoolDoorway,
+  ...cigiDoors,
 ].map((d) => ({
   ...d,
   nx: Math.sin(d.angle),

@@ -34,6 +34,7 @@ import { finishKing } from "./king-finish.js";
 import { finishCaroline } from "./caroline-finish.js";
 import { finishIon } from "./ion-uptown-finish.js";
 import { finishPark } from "./park-finish.js";
+import { finishCigi } from "./cigi-finish.js";
 import { finishUptown } from "./uptown-finish.js";
 import { finishSouthRing } from "./south-finish.js";
 import { finishTatham } from "./tatham.js";
@@ -959,6 +960,7 @@ export async function loadModels(
         if (name.startsWith("King • ")) finishKing(o, code, name, textures);
         if (name.startsWith("Caroline • ")) finishCaroline(o, name, textures);
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
+        if (code === "CIGI") finishCigi(o, name, textures);
         if (name.startsWith("Mall • ")) finishUptown(o, name, textures);
         if (name.startsWith("CIF • ")) finishCif(o, name, textures);
         if (name.startsWith("OPT • ")) finishOpt(o, name, textures);
