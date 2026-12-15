@@ -1,0 +1,69 @@
+import * as T from "three";
+import { texture } from "./build.js";
+import { asphalt } from "./king-weber-lots.js";
+import { kingLots } from "./king-lots.js";
+import { frontageMesh } from "./king-student-mesh.js";
+import { columbiaPlace, bianca } from "./king-weber-columbia.js";
+import { billiards, sleepCountry, curex } from "./king-weber-shops.js";
+import { assembly, ennios, timHortons } from "./king-weber-assembly.js";
+
+// prettier-ignore
+const images = {
+  white:[0,0,1,1], metal:[0,1,1,1], concrete:[1,0,2,2], paving:[3,0,4,4],
+  soil:[0,2,3,2], roof:[7,0,2,2], brick:[9,0,3,3], cladding:[7,2,2,2],
+  asphalt:[12,0,4,4], grass:[16,0,4,4], panels:[20,0,3,2],
+  stripe:[23,0,4,2], ribbon:[27,0,3,2], recess:[20,2,3,2], guard:[23,2,3,1],
+  flutes:[26,2,3,2], core:[29,2,3,2], glass:[0,4,4,3],
+  entry:[4,4,2,3], wood:[6,4,3,1], bakery:[6,5,4,2], pizza:[10,5,6,1],
+  convenience:[10,6,4,1], boutique:[16,5,3,1], drinks:[14,6,3,2],
+  pool:[19,4,4,3], poolDoor:[23,4,2,3], poolLight:[25,4,2,2], poolWindow:[27,4,2,2],
+  shingles:[29,4,3,2], siding:[25,6,2,2], shutter:[27,6,2,2], poolBand:[19,7,4,1],
+  sleep:[0,8,6,1], physio:[6,8,5,1], cheez:[11,8,5,1],
+  clinic:[16,8,6,3], slats:[22,8,3,3], health:[25,8,4,1], restore:[25,9,4,1],
+  dessert:[25,10,4,1], poolID:[29,6,2,1],
+  tim:[0,11,5,2], timGlass:[5,11,4,2], timWall:[9,11,3,3], stone:[12,11,3,2],
+  ennios:[15,11,4,2], patio:[19,11,4,2], cross:[23,11,3,3], pale:[26,11,3,3],
+  wpa:[15,13,4,2], herring:[19,13,3,3], darkBrick:[29,8,3,3],
+  door:[17,6,2,2], id375:[30,0,2,2], louver:[23,3,3,1],
+};
+
+const sites = {
+  "4_-2": [
+    [1806.2, -496.3, bianca],
+    [1821.3, -538.6, columbiaPlace],
+    [1901.3, -467.5, sleepCountry],
+    [1906.5, -496.7, billiards],
+    [1921.2, -555.9, curex],
+    [1917.7, -594.1, ennios],
+    [1946.2, -617.4, timHortons],
+    [1851.7, -686.1, assembly],
+  ],
+};
+
+let material;
+
+export function kingWeber(key, data, group, edges, details, road) {
+  if (!sites[key]) return data;
+  if (!material) {
+    const map = texture("art/KingWeber");
+    map.flipY = false;
+    material = new T.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.73 });
+  }
+  const batch = () => frontageMesh(group, edges, { images, material });
+  const main = batch(), detail = batch();
+  main.lot = (ring) => {
+    if (road) road.polygon(ring, asphalt);
+    else main.cap(ring, asphalt, "asphalt");
+  };
+  const result = kingLots(key, data, sites, (build, ring) => build(main, detail, ring));
+  main.finish("King and Weber");
+  const trim = detail.finish("King and Weber trim");
+  if (trim) {
+    trim.geometry.computeBoundingSphere();
+    const { center, radius } = trim.geometry.boundingSphere;
+    details.push((pos, phone) => {
+      trim.visible = center.distanceToSquared(pos) < (radius + (phone ? 62 : 121)) ** 2;
+    });
+  }
+  return result;
+}
