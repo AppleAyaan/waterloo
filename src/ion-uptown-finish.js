@@ -2,7 +2,7 @@ import { DoubleSide, RepeatWrapping } from "three";
 import { animatedSigns } from "./ion-uptown-signals.js";
 import { canvas, kingStreetAtlas, texture } from "./build.js";
 
-let graphics, frit, terminal, railing;
+let graphics, frit, terminal, railing, research;
 function canopy() {
   const map = canvas(128, 128, (g) => {
     g.fillStyle = "#777";
@@ -20,8 +20,10 @@ function canopy() {
 
 export function finishIon(mesh, name, textures) {
   const m = mesh.material;
-  if (name === "ION • Conestoga" || name === "ION • perforated screen") {
-    m.map = terminal ??= texture("art/conestoga-signs");
+  if (name === "ION • Research" || name === "ION • Conestoga" || name === "ION • perforated screen") {
+    m.map = name === "ION • Research"
+      ? (research ??= texture("art/ion-research"))
+      : (terminal ??= texture("art/conestoga-signs"));
     m.map.flipY = false;
     m.map.userData.sharedCampus = true;
     m.color.set(0xffffff);
@@ -63,7 +65,7 @@ export function finishIon(mesh, name, textures) {
     m.roughness = 0.61;
     m.metalness = 0.03;
     animatedSigns(mesh);
-  } else if (name === "Heated glazing" || name === "ION • canopy frit") {
+  } else if (name === "Heated glazing" || name === "ION • station glass" || name === "ION • canopy frit") {
     const roof = name === "ION • canopy frit";
     m.transparent = true;
     m.depthWrite = false;

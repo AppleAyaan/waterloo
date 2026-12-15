@@ -79,6 +79,7 @@ import { healthHeight } from "./health-floor.js";
 import { northGrade } from "./north-grade.js";
 import { pacGrade } from "./pac-grounds.js";
 import { pacLevel } from "./pac-entry.js";
+import { researchLevel } from "./ion-research.js";
 import { stationHeight } from "./island.js";
 import { engineeringHeight } from "./engineering.js";
 import { earthLevel } from "./earth-floor.js";
@@ -832,6 +833,10 @@ export function groundY(x, z, height = 0) {
   if (x >= 2380 && x <= 2487 && z >= -2290 && z <= -2108) {
     const station = conestogaStationLevel(x, z);
     if (station !== undefined) return station;
+  }
+  if (z >= -1143 && z <= -1053 && x >= 416 && x <= 471) {
+    const platform = researchLevel(x, z);
+    if (platform !== undefined) return platform;
   }
   if (x <= -1000 && z <= -400) {
     const village = lakeLevel(x, z) ?? lakeGrade(x, z);
