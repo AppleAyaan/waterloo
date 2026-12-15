@@ -1,8 +1,9 @@
-import { MeshStandardMaterial } from "three";
+import { MeshStandardMaterial, Vector3 } from "three";
 import { texture } from "./build.js";
 import { frontageMesh } from "./king-student-mesh.js";
+import { kingJunctions } from "./king-junction-sites.js";
 import { hydro, sites } from "./university-east-fixtures-sites.js";
-import { universityEastAspect } from "./university-east-fixtures-time.js";
+import { junctionAspect } from "./king-university-signals.js";
 
 const images = {
   white: [31, 31, 1, 1], head: [0, 0, 4, 10], ped: [12, 0, 5, 6],
@@ -20,6 +21,7 @@ function hardware() {
     const emissiveMap = texture("art/UniversityEastLenses");
     map.flipY = emissiveMap.flipY = false;
     material = new MeshStandardMaterial({
+      name: "Gateway • signal faces",
       map, emissiveMap, emissive: 0xffffff, emissiveIntensity: 0.79,
       roughness: 0.72, vertexColors: true,
     });
@@ -115,7 +117,7 @@ function casing(g, rows, column, f, y) {
   f.deck(-r, r, -0.114, 0.099, y + h, color);
   f.deck(-r, r, 0.099, -0.114, y - h, color);
   f.panel(r, -r, y - h, y + h, walk ? "pedBack" : "back", -0.114);
-  rows[column].push([f, r, y - h, y + h]);
+  rows[column].push([f.point(-r, 0.099), f.point(r, 0.099), y - h, y + h]);
   if (walk) {
     f.box(-0.23, 0.23, y + h - 0.013, y + h + 0.023, 0.06, 0.245, black, black, true);
     return;
@@ -144,7 +146,7 @@ function junction(g, rows, site) {
       tube(g, p, 0.2, p, top, 0.134, "metal", 8, 0.084);
       g.collision(p, p, 0.18, -0.05, top);
     }
-    for (const [direction, u, v, y, blade] of booms) {
+    for (const [direction, u, v, y, blade, mode] of booms) {
       const column = direction === "W" || direction === "E" ? 0 : 1;
       const angle = angles[direction], nx = Math.cos(angle), nz = Math.sin(angle);
       const face = ([r, s]) => g.face([r, s], [r + nz, s - nx]);
@@ -152,8 +154,10 @@ function junction(g, rows, site) {
       const side = Math.sign((u - x) * nz - (v - z) * nx);
       const run = Math.hypot(u - x, v - z);
       const root = y - 0.063 * run;
-      tube(g, p, root, head, y, 0.094, steel, 6, 0.055);
-      casing(g, rows, column, face(head), y);
+      if (mode !== "walk") {
+        tube(g, p, root, head, y, 0.094, steel, 6, 0.055);
+        casing(g, rows, column, face(head), y);
+      }
       if (blade) {
         const half = blade === "avenue" ? 1.17 : 0.95;
         const t = (half + 0.44) / run;
@@ -167,6 +171,7 @@ function junction(g, rows, site) {
         sign.box(-half, half, h - 0.19, h + 0.19, 0.072, 0.103, blade, steel, true);
       }
 
+      if (mode === false) continue;
       const hinge = frame.point(side * 0.71, 0.042);
       const walk = frame.point(side * 0.84, 0.055);
       tube(g, p, 3.73, hinge, 3.72, 0.044, steel);
@@ -182,57 +187,106 @@ function junction(g, rows, site) {
   }
 }
 
-// Contiguous lens UVs let each loaded junction switch aspects in one small update.
-function signals(g, rows, key) {
+// Put the animated panels at the end of each mesh for a single short UV upload.
+function signals(g, groups) {
   let count = 0;
-  for (let i = 0; i < rows.length; i++) {
-    for (const [f, r, low, high] of rows[i]) {
-      f.panel(-r, r, low, high, i < 2 ? "head" : "ped", 0.099);
-      count += 4;
-    }
-  }
-  const mesh = g.finish(key + "Fixtures");
+  const panels = groups.map(({ key, rows }) => {
+    const sizes = rows.map((row, i) => {
+      for (const [a, b, low, high] of row)
+        g.wall(a, b, low, high, i < 2 ? "head" : "ped");
+      count += row.length * 4;
+      return row.length * 4;
+    });
+    return { key, sizes, end: count, seen: null };
+  });
+  const mesh = g.finish(groups[0].key + "Fixtures");
   const uv = mesh.geometry.attributes.uv, first = uv.count - count;
-  let seen;
   function change() {
-    const state = universityEastAspect(key);
-    if (state === seen) return;
-    let start = first;
-    for (let i = 0; i < rows.length; i++) {
-      const end = start + rows[i].length * 4;
-      if (state[i] !== seen?.[i]) {
-        const [x, , w] = i < 2 ? images.head : images.ped;
-        const u = x + state[i] * w;
-        const l = (u + 0.0625) / 32, r = (u + w - 0.0625) / 32;
-        for (let j = start; j < end; j += 4) {
-          uv.setX(j, l).setX(j + 1, r).setX(j + 2, r).setX(j + 3, l);
-        }
+    let start = first, dirty = false;
+    for (const group of panels) {
+      const state = junctionAspect(group.key);
+      if (state === group.seen) {
+        start = first + group.end;
+        continue;
       }
-      start = end;
+      for (let i = 0; i < 4; i++) {
+        const end = start + group.sizes[i];
+        if (start < end && state[i] !== group.seen?.[i]) {
+          const [x, , w] = i < 2 ? images.head : images.ped;
+          const u = x + state[i] * w;
+          const l = (u + 0.0625) / 32, r = (u + w - 0.0625) / 32;
+          for (let j = start; j < end; j += 4)
+            uv.setX(j, l).setX(j + 1, r).setX(j + 2, r).setX(j + 3, l);
+          dirty = true;
+        }
+        start = end;
+      }
+      group.seen = state;
     }
+    if (!dirty) return;
     uv.clearUpdateRanges();
     uv.addUpdateRange(first * 2, count * 2);
     uv.needsUpdate = true;
-    seen = state;
   }
+  mesh.castShadow = false;
   mesh.onBeforeRender = change;
   change();
   return mesh;
 }
 
-export function universityEastFixtures(key, data, group, edges, details) {
-  const site = sites[key];
-  if (!site) return data;
+export function kingUniversityFixtures(key, data, group, edges, details) {
+  const east = sites[key], north = kingJunctions[key];
+  if (!east && !north) return data;
   const g = frontageMesh(group, edges, { images, material: hardware() });
-  for (let i = site.start; i < site.end; i++) span(g, i);
-  const rows = [[], [], [], []];
-  junction(g, rows, site);
-  const mesh = signals(g, rows, site.key);
-  mesh.castShadow = false;
+  if (east) {
+    for (let i = east.start; i < east.end; i++) span(g, i);
+  }
+  const groups = (east ? [east] : north).map(site => {
+    const rows = [[], [], [], []];
+    junction(g, rows, site);
+    return { key: site.key, rows };
+  });
+  const mesh = signals(g, groups);
   mesh.geometry.computeBoundingSphere();
   const { center, radius } = mesh.geometry.boundingSphere;
   details.push((p, phone) => {
     mesh.visible = (center.x - p.x) ** 2 + (center.z - p.z) ** 2 < (radius + (phone ? 105 : 185)) ** 2;
   });
   return data;
+}
+
+// The KingUniversity model has the poles, housings and a sheet of fixed indications.
+// Move only those quads to the live atlas, preserving their exact mounting points.
+export function bindKingUniversitySignals(scene) {
+  let envelope;
+  scene.traverse(o => {
+    if (o.material?.name === "KingUniversity • envelope") envelope = o;
+  });
+  if (!envelope) return;
+  const { geometry, matrixWorld } = envelope;
+  const { position, uv } = geometry.attributes;
+  const { array } = geometry.index;
+  const university = [[], [], [], []], crossing = [[], [], [], []];
+  const keep = [];
+  const point = i => new Vector3().fromBufferAttribute(position, i).applyMatrix4(matrixWorld).sub(scene.position);
+  for (let i = 0; i < array.length; i += 6) {
+    const a = array[i], b = array[i + 1], c = array[i + 2];
+    const u = Math.round(uv.getX(a) * 2048), v = Math.round(uv.getY(a) * 2048);
+    const motor = v === 941 && (u === 6 || u === 248);
+    const walk = v === 658 && (u === 496 || u === 802);
+    if (!motor && !walk) {
+      keep.push(...array.subarray(i, i + 6));
+      continue;
+    }
+    if (Math.round(uv.getY(b) * 2048) !== v || uv.getY(c) >= uv.getY(a)) return;
+    const l = point(a), r = point(b), top = point(c);
+    const rows = l.z > 0 ? crossing : university;
+    const column = motor ? (u === 6 ? 1 : 0) : (u === 496 ? 3 : 2);
+    rows[column].push([[l.x, l.z], [r.x, r.z], l.y, top.y]);
+  }
+  if (array.length - keep.length !== 24 * 6) return;
+  geometry.setIndex(keep);
+  const g = frontageMesh(scene, [], { images, material: hardware() });
+  signals(g, [{ key: "kingUniversity", rows: university }, { key: "kingWLU", rows: crossing }]);
+  scene.updateMatrixWorld(true);
 }
