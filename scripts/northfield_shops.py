@@ -7,7 +7,9 @@ import json
 import shapely as geo
 from shapely.affinity import affine_transform
 
-LOT = json.loads((Path(__file__).resolve().parents[1] / "src/northfield-lot.json").read_text())
+SRC = Path(__file__).resolve().parents[1] / "src"
+LOT = json.loads((SRC / "northfield-lot.json").read_text())
+NORTHLAND = json.loads((SRC / "northland-lot.json").read_text())
 
 
 def combine(items):
@@ -116,9 +118,131 @@ def depot():
                   3: lip, 4: white, 5: yellow}
 
 
+def northland_lines():
+    for x, z, u, v, count, side in NORTHLAND["stalls"]:
+        dx, dz = (u-x)/count, (v-z)/count
+        depth = NORTHLAND["depth"] * side
+        for i in range(count + 1):
+            a, b = x+i*dx, z+i*dz
+            yield mark([(a, b), (a + (depth if dz else 0), b + (depth if dx else 0))])
+    for z in [-293.7, -289.2]:
+        yield mark([(27.9, z), (39.3, z)])
+        for i in range(7):
+            yield mark([(27.9+1.65*i, z), (29.3+1.65*i, z+1)])
+    for x, z, width, length in [(13.3, -294.1, 1.98, 5.4), (21.34, -207.37, 1.86, 5.4)]:
+        yield mark([(x, z), (x, z+length), (x+width, z+length), (x+width, z)])
+        for i in range(5):
+            yield mark([(x, z+i), (x+width, z+i+1)])
+    for x, z in [(19.31, -230.54), (48.12, -283.8), (48.12, -226.86)]:
+        for i in range(5):
+            yield mark([(x+i, z), (x+i+.7, z+1.2)])
+    yield mark([(40.8, -333.22), (44.98, -333.22)], .35)
+    yield mark([(-6.61, -249.24), (-6.61, -252.94)], .35)
+    for x in [17.96, 19.89, 21.82]:
+        yield mark([(x, -213.82), (x, -218.53)], .32)
+
+
+@cache
+def northland():
+    blocks = combine(geo.Polygon(NORTHLAND[key]) for key in ("staples", "king622", "king624", "king628"))
+    yard = geo.Polygon([
+        (3.9, -329.09), (35.09, -329.09), (39.94, -324.83), (40.1, -339.5),
+        (50.15, -339.5), (50.15, -325.72), (98.23, -325.65), (102.3, -318.95),
+        (105.75, -318.52), (105.75, -266.1), (103.06, -263.57), (103.06, -198.1),
+        (109.12, -192.63), (109.12, -185), (103.06, -185.08), (103.06, -180.03),
+        (54.92, -180.03), (49.33, -184.83), (37.91, -184.83), (33.78, -181.06),
+        (4.09, -181.06), (-.51, -184.85), (-.51, -218.74), (-1.3, -224.6),
+        (-1.3, -243.27), (-4.98, -248.07), (-5.49, -288.58), (.07, -292.23),
+        (-.27, -316.93), (3.9, -322.66),
+    ])
+    # King at station 2694 and the two public sidewalk spurs. Carry the
+    # sidewalk material across the driveway throat to the edge of both flares.
+    king = geo.Polygon([(-11.5, -253.11), (-7.64, -253.11), (-2.63, -256.53),
+                        (10.41, -258.68), (11.1, -253.14), (4.17, -252.86),
+                        (-4.1, -249.04), (-7.64, -245.09), (-11.5, -245.09)])
+    islands = combine([
+        rounded(5.22, -189.26, 38.3, -185.06, 1.98),
+        rounded(36.82, -207.78, 39.91, -201.61, 1.48),
+        rounded(37.02, -194.58, 39.91, -188.76, 1.34),
+        rounded(33.49, -266.16, 38.76, -260.16, 2.37),
+        rounded(49.29, -307.93, 73.61, -305.96, .93),
+        geo.Polygon([(27.13, -281.9), (30, -281.9), (37.7, -278.7),
+                     (39, -277.73), (27.13, -277.73)]).buffer(.43),
+        geo.Polygon([(76.6, -304.51), (87.5, -304.5), (92.3, -307.3),
+                     (92.3, -311.18), (89.61, -311.18), (89.61, -308.3),
+                     (86.81, -307.71), (75.67, -307.71)]).buffer(.43),
+        rounded(39.32, -328.08, 41.15, -294.7, .87),
+    ])
+    drives = [mark([(43.52, -185.95), (43.49, -184.2)], 8.14),
+              mark([(99.37, -188.96), (116.42, -189.02)], 7.78),
+              mark([(98.6, -298.21), (116.13, -298.21)], 9.61),
+              mark([(98.6, -281.22), (116.13, -281.22)], 9.93)]
+    court = combine([yard, *drives]).buffer(2.21, quad_segs=5).buffer(-2.21, quad_segs=5)
+    promenade = geo.Polygon([
+        (48.85, -302.01), (55.83, -302.01), (56.13, -300.82), (60.86, -300.64),
+        (60.53, -262.22), (55.68, -262.22), (55.68, -258.22), (58.04, -257.69),
+        (58.04, -201.86), (102.1, -201.86), (102.1, -198.96), (53.7, -198.96),
+        (53.7, -279.39), (53.9, -289.06), (48.85, -289.06),
+    ])
+    walks = combine([
+        promenade, geo.box(53.7, -262.31, 78.51, -258.04),
+        geo.box(-9.52, -253.34, -7.32, -244.87),
+        mark([(-8.46, -292.35), (-1.48, -292.35), (6.37, -294.93)], 2.08),
+        mark([(-8.45, -208.14), (26.91, -208.14)], 1.89),
+        mark([(1.44, -208.14), (1.44, -218.86), (2.95, -221.4)], 2.17),
+        geo.box(3.03, -297.58, 27.74, -294.21),
+        geo.box(3.03, -306.13, 4.82, -296.82),
+        geo.box(27.43, -314.52, 29.32, -297.26),
+        geo.box(15.42, -249.21, 17.75, -218.15),
+        geo.box(2.69, -219.24, 38.6, -216.93),
+        geo.box(15.61, -222.3, 25.1, -218.52),
+        geo.box(16.04, -214.67, 36.76, -209.24),
+        geo.box(17.6, -252.73, 39.48, -249.29),
+        mark([(39.2, -251.79), (53.96, -251.79)], 2.12),
+        mark([(35.4, -220.73), (53.9, -222.26)], 2.03),
+        mark([(37.97, -334.78), (54.18, -334.78)], 1.91),
+        *[mark([(109, z-6.8), (109, z+6.8)], 1.86) for z in (-298.21, -281.22, -189.02)],
+    ])
+    path = walks.difference(blocks)
+    road = combine([court, king]).difference(combine([blocks, islands, path]))
+    curb = combine([islands.boundary.buffer(.124), mark([(53.66, -286.73), (53.66, -200.83)], .15),
+                    mark([(17.73, -248.96), (17.73, -222.36)], .15)])
+    yellow = combine([mark([(44.97, -339.5), (44.97, -326.56)], .151),
+                      mark([(16.07, -252.9), (39.1, -252.9)], .184),
+                      mark([(49.06, -302.59), (85.12, -302.59), (94.53, -305.72), (94.53, -313.83)], .16)])
+    mask = place(combine([court, king, walks, blocks]))
+    path = place(path)
+    road = place(road).difference(path)
+    lip = place(curb).intersection(road)
+    white = place(combine(northland_lines())).intersection(road).difference(lip)
+    yellow = place(yellow).intersection(road).difference(lip.union(white).buffer(.038))
+    return mask, {0: road.difference(combine([lip, white, yellow])), 1: path,
+                  3: lip, 4: white, 5: yellow}
+
+
+@cache
+def survey():
+    sites = [depot(), northland()]
+    cut = combine(mask for mask, _ in sites)
+    layers = {key: combine(layers[key] for _, layers in sites) for key in (3, 4, 5, 1, 0)}
+    # Node the linework once. Independent grid rounding can otherwise put the
+    # tips of a parking stripe over the curb or leave a sliver of old asphalt.
+    lines = combine(p.boundary for area in [cut, *layers.values()] for p in geo.get_parts(area) if p.area)
+    faces = geo.get_parts(geo.polygonize(geo.get_parts(lines)))
+    mid = geo.point_on_surface(faces)
+    keep = geo.contains(cut, mid)
+    unassigned = keep.copy()
+    bands = {}
+    for key, layer in layers.items():
+        owned = unassigned & geo.contains(layer, mid)
+        unassigned[owned] = False
+        bands[key] = geo.coverage_union_all(faces[owned])
+    return geo.coverage_union_all(faces[keep]), bands
+
+
 def mask():
-    return depot()[0]
+    return survey()[0]
 
 
 def surfaces():
-    return depot()[1]
+    return survey()[1]
