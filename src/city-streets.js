@@ -1,3 +1,4 @@
+import { allenPlatform } from "./allen-platform.js";
 import { wayID } from "./city-plan.js";
 import { Float32BufferAttribute, ShapeUtils, Vector2 } from "three";
 import { asset } from "./asset.js";
@@ -101,6 +102,7 @@ export function layStreets(
   });
   if (detail.separators)
     cycleSeparators(detail.separators, origin, paint, colours, height);
+  if (detail.allen) allenPlatform(paint, colours);
   const markings = paint.mesh(material);
   if (markings) {
     markings.name = "Street markings and curb returns";
