@@ -42,6 +42,8 @@ import { startScreen } from "./start.js";
 import { homeScreen } from "./home.js";
 import { chatBox } from "./chat.js";
 import { hitches } from "./telemetry.js";
+import { listShown } from "./shown-children.js";
+import { cacheShadows } from "./shadow-cache.js";
 import { programGate } from "./program-gate.js";
 import { censor } from "./moderation.js";
 import {
@@ -1620,12 +1622,17 @@ function view(dt, now) {
   camera.updateProjectionMatrix();
   // Snap in the light's own XY plane so stationary edges keep the same shadow texels.
   const step = (2 * sun.shadow.camera.right) / sun.shadow.mapSize.x;
-  const aim = sun.target.position.set(p.x, p.y, p.z);
-  const along = aim.dot(lightX),
-    up = aim.dot(lightY);
-  aim.addScaledVector(lightX, Math.round(along / step) * step - along);
-  aim.addScaledVector(lightY, Math.round(up / step) * step - up);
-  sun.position.copy(aim).add(sunOffset);
+  const aim = sun.target.position;
+  // The still shadows are redrawn each time the light moves, so let the
+  // player walk a little way before it follows.
+  if (aim.distanceToSquared(p) > 6.25) {
+    aim.set(p.x, p.y, p.z);
+    const along = aim.dot(lightX),
+      up = aim.dot(lightY);
+    aim.addScaledVector(lightX, Math.round(along / step) * step - along);
+    aim.addScaledVector(lightY, Math.round(up / step) * step - up);
+    sun.position.copy(aim).add(sunOffset);
+  }
   if (!farSun) return;
   const far = farSun.target.position;
   if (Math.hypot(far.x - p.x, far.z - p.z) > 36) {
@@ -1882,14 +1889,24 @@ function primeShadows() {
     if (farSun) farSun.shadow.needsUpdate = true;
   });
 }
+let ranged = [],
+  rangedAmong = -1,
+  rangedAge = 0;
 function refreshVisibility() {
   focus.set(p.x, p.y + 1.36, p.z);
   world.visibility(focus, mobileGraphics);
   for (const group of world.details) group(focus, mobileGraphics);
-  for (const o of world.group.children)
-    if (o.userData.range && !o.userData.perInstance) {
-      o.visible = inDetailRange(o.userData, focus);
-    }
+  // Most children have no range of their own. Look for new ones when the
+  // group changes, and every two seconds in case one replaced another.
+  const { children } = world.group;
+  if (children.length !== rangedAmong || ++rangedAge > 20) {
+    rangedAmong = children.length;
+    rangedAge = 0;
+    ranged = children.filter(
+      (o) => o.userData.range && !o.userData.perInstance,
+    );
+  }
+  for (const o of ranged) o.visible = inDetailRange(o.userData, focus);
 }
 // Before the player spawns, draw the campus around the spawn point
 // off screen in eight directions. The next draw covers the canvas.
@@ -2133,6 +2150,7 @@ async function init() {
   sun.shadow.normalBias = 0.023;
   sun.shadow.radius = 2.15;
   sun.shadow.bias = -0.00015;
+  sun.position.copy(sunOffset);
   scene.add(hemi, sun, sun.target);
   if (!mobileGraphics) {
     farSun = new T.DirectionalLight(0xffffff, 0);
@@ -2162,7 +2180,9 @@ async function init() {
     .setMeshoptDecoder(MeshoptDecoder);
   prepare();
   renderFrame = film(renderer, camera, mobileGraphics);
+  listShown(renderer, scene);
   gate = programGate(renderer, scene, [sun, farSun].filter(Boolean));
+  cacheShadows(renderer, sun, gate);
   hitch = hitches(renderer, () => ({
     build: import.meta.url.split("/").pop(),
     zone: interior?.id || "world",

@@ -1,3 +1,4 @@
+import { updateVisibleBranches } from "./render-budget.js";
 import { reserveCitySpace } from "./city-population.js";
 import { cyclePrints, groundIndices, layStreets, streetTile, streetWidths } from "./city-streets.js";
 import { cityLayout } from "./city-layout.js";
@@ -504,6 +505,7 @@ export function city(scene, walls, { mobile = false, trees: models } = {}) {
     tile.details = details;
     tile.origin = tile.key.split("_").map((n) => +n * tileSize);
     tile.chart = chart(data, tile.origin, mobile ? 256 : 512);
+    group.updateMatrixWorld = updateVisibleBranches;
     root.add(group);
     tile.edges = edges.map(([x0, z0, x1, z1, r = 0.04, foot = -0.2, ceiling = 300]) =>
       walls.between(foot, ceiling).add([x0, z0], [x1, z1], r),
