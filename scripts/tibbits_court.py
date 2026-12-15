@@ -125,9 +125,13 @@ def striping(bed):
         (2372.26, 98.88, .002, 13, -5.28, 5.42),
         (2372.26, 115.56, .007, 13, -5.49, 5.39),
     ]:
+        # Separate the centre stripe from the stall ends. Joining a whole row
+        # creates near-collinear triangles as the GPU rounds to float32.
         for i in range(count + 1):
             u, v = x + 2.74 * i, z + slope * 2.74 * i
-            paint.append(stripe((u, v + front), (u - .04, v + back)))
+            if front:
+                paint.append(stripe((u, v + front), (u - .02, v - .055)))
+            paint.append(stripe((u - .02, v + (.055 if front else 0)), (u - .04, v + back)))
         if front:
             paint.append(stripe((x, z), (u, v)))
     for first, rows in [(38.46, 3), (61.22, 17)]:
