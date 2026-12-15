@@ -2,6 +2,8 @@ import { barrelYards } from "./barrel-yards.js";
 import { deltaHotel } from "./delta-hotel.js";
 import { evolv1 } from "./evolv1.js";
 import { factorySquare } from "./factory-square.js";
+import { farmersMarketGrounds } from "./farmers-market-grounds.js";
+import { stJacobsMarket } from "./st-jacobs-market.js";
 import { frederickStation } from "./frederick-station.js";
 import { frederickCorners } from "./frederick-corners.js";
 import { centralStop } from "./grt-central.js";
@@ -30,6 +32,8 @@ const sections = [
   lutherVillage,
   memorialComplex,
   midtownHospital,
+  stJacobsMarket,
+  farmersMarketGrounds,
   westmountPlace,
 ];
 

@@ -48,6 +48,7 @@ import { seagramPlanting } from "./seagram-east.js";
 import { kingHighway } from "./king-highway-mesh.js";
 import { highwayLevel } from "./king-highway.js";
 import { northfieldCut, northfieldLevel } from "./northfield-bridge.js";
+import { farmersMarketLanes, farmersMarketLot } from "./farmers-market-grounds.js";
 import { northfieldApproaches } from "./northfield-bridge-city.js";
 import { northfieldBridge } from "./northfield-bridge-mesh.js";
 import { kingGrade } from "./king-floor.js";
@@ -327,6 +328,7 @@ function trees(data, origin, seed, limit, widths, streets) {
     if (conestogaLot(x, z) || parkArea(x, z) || seagramPlanting(x, z) || villagePlanting(x, z)) return;
     if (villageGrade(x, z) !== undefined) return;
     if (kingGrade(x, z) !== undefined || kingUniversityLevel(x, z) !== undefined) return;
+    if (farmersMarketLot(x, z)) return;
     if (kingFrontageLot(x, z) || boardwalkClear(x, z)) return;
     if (weberLevel(x, z, 10) !== undefined) return;
     busy[k] = 1;
@@ -443,7 +445,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
     if (streets?.cycles?.length) group.add(cyclePrints(streets.cycles, origin, Sheet, tileHeight, mats.cycle));
     if (weber) group.add(cyclePrints(weberCycles(), [0, 0], Sheet, weberDeck, mats.cycle));
   }
-  const ribbons = northfieldApproaches(key, data.r);
+  const ribbons = farmersMarketLanes(key, northfieldApproaches(key, data.r));
   for (let i = 0; i < ribbons.length; i++) {
     if (!ribbons[i] || widths?.[i]) continue;
     const [cls, ...flat] = ribbons[i];

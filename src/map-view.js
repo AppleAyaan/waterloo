@@ -29,7 +29,8 @@ export const parkStops = [
 export const streetStops = [
   ["KCI","Kitchener-Waterloo Collegiate and Vocational School",1825.9343,2775.2905,1819.706,2780.375,"KCI 787 King Street West Kitchener GRT 7 2542"],
   ["GRH","Grand River Hospital",1616.9023,2621.1128,1590.0889,2620.4614,"WRHN Midtown Waterloo Regional Health Network 835 King Street West Kitchener Mount Hope Pine Street GRT 4 7 16"],
-  ["SJM","St. Jacobs Farmers’ Market",1073.39,-4293.24,1070,-4299,"GRT 19A 21 3833 Farmers Market Road Weber Street"],
+  ["SJM","St. Jacobs Farmers’ Market",1157.92,-4383.12,1181.54,-4366.5,"Farmers Market Road Weber Street Peddler’s Village Market Tent Market Building"],
+  ["SJB","Farmers Market Road",1073.39,-4293.24,1122.56,-4276.55,"GRT 19A 21 3833 St. Jacobs Market bus stop"],
   ["FRE","Frederick Station",3009.37,4178.68,3029.62,4180.29,"Kitchener King Street East Queen GRT ION 1088 1000"],
   ["GR6","Central Station",2403.779,3481.525,2396.974,3484.29,"Kitchener GRT 6 3226 King Street West Victoria Street North"],
   ["GR5","Daniel and Bloomingdale",6400.76,1419.03,6398,1433.1,"GRT 5 2434 Daniel Avenue Bloomingdale Road Bridgeport Kitchener"],

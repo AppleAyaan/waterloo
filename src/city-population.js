@@ -1,5 +1,6 @@
 import data from "./city-population.json" with { type: "json" };
 import { tileSize } from "./city-plan.js";
+import { farmersMarketWalks } from "./farmers-market-seats.js";
 import { weberDeck } from "./weber-bridge.js";
 import { memorialBays } from "./bauer-drive-parking.js";
 import { midtownParking } from "./midtown-hospital-city.js";
@@ -61,7 +62,9 @@ function* around(x, z, radius) {
       if (!decoded.has(key)) {
         const [walks, stops, bays] = data[key];
         const ox = i * tileSize, oz = j * tileSize;
-        const routes = [];
+        const routes = farmersMarketWalks.filter(([a, b]) =>
+          a >= ox && a < ox + tileSize && b >= oz && b < oz + tileSize,
+        );
         for (let k = 0; k < walks.length; k += 4) {
           const route = [ox + walks[k] / 8, oz + walks[k + 1] / 8,
             ox + walks[k + 2] / 8, oz + walks[k + 3] / 8];
