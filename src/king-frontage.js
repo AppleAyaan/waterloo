@@ -1,3 +1,4 @@
+import { universityHazelFronts } from "./university-hazel-fronts.js";
 import { universityWeberFronts } from "./university-weber-fronts.js";
 import { universityKeatsFronts } from "./university-keats-fronts.js";
 import { kingDupontWest } from "./king-dupont-west.js";
@@ -93,6 +94,7 @@ const sections = [
   tibbitsCampus,
   marslandCampus,
   universityKeatsFronts,
+  universityHazelFronts,
   stJacobsMarket,
   farmersMarketGrounds,
   visitorStation,
