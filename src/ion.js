@@ -13,6 +13,7 @@ import {
   cruise,
   ramp,
 } from "./rail.js";
+import { trainCode } from "./ride-code.js";
 
 export const headway = 106,
   northArrival = 64;
@@ -341,6 +342,7 @@ export function timetable(lines) {
     north.returnTrip = south;
     trips.push(south, north);
   }
+  trips.forEach((trip, i) => (trip.code = trainCode + i));
   return trips;
 }
 

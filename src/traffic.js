@@ -809,7 +809,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         !peer.car &&
         close(peer) &&
         !onOverpass(peer) &&
-        !ride.riding(peer)
+        !peer.aboard
       )
         people.push({
           x: peer.x,
