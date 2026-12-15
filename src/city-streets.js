@@ -119,7 +119,7 @@ export function layStreets(
 function cycleSeparators(rows, [ox, oz], sheet, colours, height) {
   const concrete = [2.24, 2.52, 3.01];
   const post = [4.42, 4.96, 6.03];
-  for (const [a, b, c, d] of rows) {
+  for (const [a, b, c, d, spaced] of rows) {
     const x = ox + a / 50,
       z = oz + b / 50;
     const dx = (c - a) / 50,
@@ -129,13 +129,24 @@ function cycleSeparators(rows, [ox, oz], sheet, colours, height) {
       v = dz / length;
     const grade = height(x, z);
     const slope = (height(x + dx, z + dz) - grade) / length;
-    function block(begin, end, half, low, high, bevel, tint, shade) {
+    function block(
+      begin,
+      end,
+      half,
+      low,
+      high,
+      bevel,
+      tint,
+      shade,
+      nose = bevel,
+    ) {
       const base = sheet.position.length / 3;
       for (const top of [false, true]) {
         const inset = top ? bevel : 0;
+        const tip = top ? nose : 0;
         const m = top ? 1 : shade;
         for (let i = 0; i < 4; i++) {
-          const along = i === 0 || i === 3 ? begin + inset : end - inset;
+          const along = i === 0 || i === 3 ? begin + tip : end - tip;
           const side = (i < 2 ? 1 : -1) * (half - inset);
           sheet.point(
             x + u * along - v * side,
@@ -159,8 +170,30 @@ function cycleSeparators(rows, [ox, oz], sheet, colours, height) {
         base + 4,
       );
     }
-    block(0, length, 0.108, 0.01, 0.148, 0.025, concrete, 0.47);
-    block(0.28, 0.369, 0.044, 0.148, 0.99, 0.009, post, 0.44);
+    if (spaced) {
+      const count = Math.max(1, Math.round((length - 0.65) / 1.68));
+      const step = (length - 0.65) / count;
+      for (let i = 0; i < count; i++) {
+        const at = 0.65 + (i + 0.5) * step;
+        const half = Math.min(0.39, 0.41 * step);
+        block(
+          at - half,
+          at + half,
+          0.101,
+          0.01,
+          0.117,
+          0.046,
+          [1.43, 1.58, 1.88],
+          0.14,
+          0.15,
+        );
+      }
+      block(0.264, 0.392, 0.064, 0.01, 0.146, 0.015, [0.18, 0.16, 0.17], 0.52);
+      block(0.286, 0.37, 0.042, 0.146, 1.016, 0.006, post, 0.58);
+    } else {
+      block(0, length, 0.108, 0.01, 0.148, 0.025, concrete, 0.47);
+      block(0.28, 0.369, 0.044, 0.148, 0.99, 0.009, post, 0.44);
+    }
   }
 }
 

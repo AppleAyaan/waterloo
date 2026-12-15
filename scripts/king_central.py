@@ -3,6 +3,7 @@ white-bar crossings traced from City of Waterloo Public Imagery, layer 44.
 """
 
 import shapely as geo
+from king_hickory import columbia
 from king_street import Encoder, Survey, pair_of_walks, swath
 from street_rails import rail_layers
 from university_avenue import strip
@@ -136,3 +137,4 @@ def king_south() -> Survey:
 def apply(scene: dict, district: object, result: dict, encode: Encoder) -> None:
     king_south().apply(scene, district, result, encode)
     result["3_5"]["allen"] = True
+    columbia().apply(scene, district, result, encode)
