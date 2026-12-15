@@ -9,6 +9,7 @@ function shopfronts(file = "TownSquare-shopfronts") {
     const sheet = texture("art/" + file);
     sheet.flipY = false;
     sheet.wrapS = sheet.wrapT = ClampToEdgeWrapping;
+    sheet.userData.sharedCampus = true;
     sheets.set(file, sheet);
   }
   return sheets.get(file);
@@ -74,12 +75,17 @@ export function finishUptown(o, name, textures) {
   const m = o.material;
   const erb = kind === "Erb vision" || kind === "Erb lettering";
   if (kind === "Marsland glass") {
-    m.map = shopfronts("Marsland-details");
+    m.map = m.emissiveMap = shopfronts("Marsland-details");
     m.color.setScalar(1);
+    m.emissive.setScalar(0.079);
     m.envMap = textures.windows.envMap;
     m.envMapIntensity = 1.09;
     m.roughness = 0.17;
-  } else if (kind === "civic print" || kind === "civic glass") {
+  } else if (
+    kind === "civic print" ||
+    kind === "civic glass" ||
+    kind === "BMO enamel"
+  ) {
     m.map = m.emissiveMap = shopfronts("Civic-details");
     m.color.setScalar(1);
     m.emissive.setScalar(kind === "civic glass" ? 0.115 : 0.247);

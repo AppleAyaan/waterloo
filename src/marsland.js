@@ -36,3 +36,71 @@ export function marslandName(x, z) {
     return "Waterloo Memorial Park";
   if (onPlan(u, v, outline)) return "Marsland Centre";
 }
+
+export const memorialFlags = [
+  [...site.point(-24.196, -7.497), 8.722],
+  [...site.point(-27.152, -7.453), 8.837],
+];
+
+const benches = [
+  [-30.005, -4.799, 0.16, Math.PI / 2 + 0.172],
+  [-29.828, -2.914, 0.16, Math.PI / 2 - 0.193],
+  [-22.974, -5.338, 0.16, -Math.PI / 2 - 0.156],
+  [-22.807, -3.466, 0.16, -Math.PI / 2 + 0.145],
+  [4.218, -24.165, deck, Math.PI],
+  [28.391, -24.165, deck, Math.PI],
+  [7.639, 0.594, deck, 0],
+  [23.272, 0.594, deck, 0],
+].map(([u, v, level, a], index) => {
+  const [x, z] = site.point(u, v);
+  const angle = site.angle + a;
+  return {
+    id: "BMO/" + index,
+    x,
+    z,
+    y: level + 0.4785,
+    angle,
+    approach: [x + 0.79 * Math.sin(angle), z + 0.79 * Math.cos(angle), level],
+  };
+});
+
+export function marslandSeatNear(x, z, y) {
+  if (x < 1122 || x > 1186 || z < 1279 || z > 1313) return;
+  let closest;
+  let distance = 0.61 ** 2;
+  for (const seat of benches) {
+    const [u, v, level] = seat.approach;
+    if (Math.abs(y - level) > 0.27) continue;
+    const d = (u - x) ** 2 + (v - z) ** 2;
+    if (d < distance) {
+      distance = d;
+      closest = seat;
+    }
+  }
+  return closest;
+}
+
+export const marslandShrubs = [
+  [2.644, 0.856, 0.39, deck + 0.5],
+  [12.113, 0.898, 0.41, deck + 0.5],
+  [20.454, 0.912, 0.4, deck + 0.5],
+  [29.776, 0.835, 0.38, deck + 0.5],
+  [-25.232, -12.737, 0.73],
+  [-24.566, -14.25, 0.71],
+  [-20.906, 1.447, 0.56],
+  [-20.19, 2.008, 0.49],
+  [-21.734, 2.936, 0.55],
+  [-22.166, 2.198, 0.5],
+  [-14.739, -14.799, 0.76],
+  [-13.582, -15.208, 0.7],
+  [-12.892, -14.522, 0.62],
+  [44.491, -59.838, 0.61],
+  [46.016, -59.211, 0.7],
+  [47.639, -59.384, 0.57],
+].map(([u, v, scale, y = 0.12], i) => [
+  ...site.point(u, v),
+  1.71 * i,
+  scale,
+  null,
+  y,
+]);

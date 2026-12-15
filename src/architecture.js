@@ -20,6 +20,8 @@ import { society } from "./society.js";
 import { societySite } from "./society-floor.js";
 import { campusServices } from "./campus-services.js";
 import { uptownTrees, townSquareWalls } from "./uptown-walls.js";
+import { memorialFlags } from "./marsland.js";
+import { campusFlags } from "./south-gateway.js";
 import { planWalls } from "./plan-walk.js";
 import { serviceOutlines } from "./campus-services-plan.js";
 import { wcri } from "./wcri.js";
@@ -292,6 +294,7 @@ export function architecture(b, data) {
   campusServices(b);
   planWalls(b.walls, townSquareWalls);
   data.trees.push(...uptownTrees);
+  campusFlags(b, "Waterloo Memorial Park", memorialFlags);
   wcri(b, data);
   icon(b, data);
   society(b);
