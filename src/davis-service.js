@@ -173,6 +173,7 @@ export function counterService({
   tone,
   notify,
   balance,
+  trouble,
   pay,
   light,
 }) {
@@ -194,6 +195,7 @@ export function counterService({
     },
   });
   function menu() {
+    if (trouble()) return notify(trouble());
     open(store.name);
     panel.insertAdjacentHTML(
       "beforeend",

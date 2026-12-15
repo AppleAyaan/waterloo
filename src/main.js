@@ -40,7 +40,7 @@ import { trainCode } from "./ride-code.js";
 import { actorLibrary, loadRig } from "./actor-library.js";
 import { loadMoves } from "./moves.js";
 import { savedProfile, saveProfile } from "./appearance.js";
-import { wallet, loadAccount, signInUrl } from "./account.js";
+import { awaitAccount, loadAccount, signInUrl, wallet } from "./account.js";
 import { lazeez } from "./directory.js";
 import { moveLength } from "./pose.js";
 import { startScreen } from "./start.js";
@@ -219,11 +219,16 @@ let yaw,
   funds,
   myName = "",
   signedIn = null,
+  unsaved = true,
   studioCast,
   respawning = false;
 const accountLoad = loadAccount();
 async function remember() {
-  if (!signedIn) return;
+  if (funds.trouble)
+    return notify(
+      "Your account is not answering. You cannot earn or spend money yet.",
+    );
+  if (!signedIn || !unsaved) return;
   const error = await funds.save(myName, p.appearance);
   if (error) notify(error);
 }
@@ -233,8 +238,28 @@ async function pay(store, item) {
   return !error;
 }
 function signInLink() {
-  sessionStorage.setItem("guestMoney", String(funds.money));
+  if (!funds.trouble)
+    sessionStorage.setItem("guestMoney", String(funds.money));
   return signInUrl();
+}
+// The creator may open before the account answers. A character that the
+// player did not change there must not replace the one in the account.
+function meetAccount(saved, profile) {
+  funds.connect(saved);
+  $("save").hidden = saved.signedIn;
+  if (!saved.signedIn) return;
+  signedIn = saved.email;
+  if (!saved.profile) unsaved = true;
+  else if (!profile.shown) {
+    unsaved = true;
+    if (saved.profile.name) profile.name = saved.profile.name;
+    if (saved.profile.look !== null) {
+      profile.look = saved.profile.look;
+      profile.fresh = false;
+    }
+    p.appearance = profile.look;
+  }
+  if (myName) remember();
 }
 function saveProgress() {
   open("Save your progress");
@@ -491,7 +516,7 @@ function pause() {
     button("Sign out", () => {
       location.href = "/.auth/logout";
     });
-  } else
+  } else if (!funds.trouble)
     button("Sign in to save your progress", saveProgress);
   button("Back to Davis Centre", () => {
     travel(byId.DC);
@@ -503,6 +528,7 @@ function pause() {
   );
 }
 function buy() {
+  if (funds.trouble) return notify(funds.trouble);
   open(lazeez.name);
   panel.insertAdjacentHTML(
     "beforeend",
@@ -549,6 +575,7 @@ function order(store) {
     button("Leave", close);
     return;
   }
+  if (funds.trouble) return notify(funds.trouble);
   open(store.name);
   panel.insertAdjacentHTML(
     "beforeend",
@@ -591,6 +618,9 @@ function editCharacter() {
   );
 }
 function choose(name, look) {
+  const before = savedProfile();
+  if (!before.fresh && (before.name !== name || before.look !== look))
+    unsaved = true;
   saveProfile(name, look);
   p.appearance = look;
   if (name !== myName && myName) network.rename(name);
@@ -900,7 +930,10 @@ function proximity() {
           zone.message
             ? notify(zone.message)
             : zone.balance
-              ? notify("Your WatCard has $" + funds.money.toFixed(2))
+              ? notify(
+                  funds.trouble ??
+                    "Your WatCard has $" + funds.money.toFixed(2),
+                )
             : zone.building === "LZ"
               ? buy()
               : zone.store
@@ -2227,25 +2260,18 @@ async function init() {
   const profile = savedProfile();
   const saved = await accountLoad;
   funds = wallet(
-    saved,
-    (balance) => {
-      $("cash").textContent = "$" + balance.toFixed(2);
+    ({ money }) => {
+      $("cash").textContent = money === null ? "$--" : "$" + money.toFixed(2);
     },
     () => ($("save").hidden = false),
   );
   $("save").onclick = saveProgress;
-  $("save").hidden = saved.signedIn;
-  if (saved.signedIn) {
-    signedIn = saved.email;
-    if (saved.profile) {
-      if (saved.profile.name) profile.name = saved.profile.name;
-      if (saved.profile.look !== null) {
-        profile.look = saved.profile.look;
-        profile.fresh = false;
-      }
-    }
-  }
   p.appearance = profile.look;
+  if (saved) meetAccount(saved, profile);
+  else {
+    unsaved = false;
+    awaitAccount().then((late) => meetAccount(late, profile));
+  }
   const [geo, campus, rig, moves, portrait, lime, ...trees] = await Promise.all([
     fetch(asset("/campus.json")).then((r) => r.json()),
     window.DecompressionStream
@@ -2392,6 +2418,7 @@ async function init() {
     tone,
     notify,
     balance: () => funds.money,
+    trouble: () => funds.trouble,
     pay,
     light: wash.register,
   });
@@ -2482,6 +2509,7 @@ async function init() {
     warmTurn = 0;
     if (gate) gate.paused = true;
     setTimeout(() => gate && (gate.paused = false), 1200);
+    profile.shown = true;
     choosing = startScreen(
       profile,
       { renderer, cast, avatar, pose },
@@ -2500,7 +2528,7 @@ async function init() {
           help("walk");
         });
       },
-      { signIn: signedIn ? null : signInLink },
+      { signIn: signedIn || funds.trouble ? null : signInLink },
     );
   });
   const near = camera.near;

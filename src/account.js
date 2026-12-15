@@ -76,16 +76,35 @@ export function updateAccount(saved, input, now) {
   };
 }
 
-export async function loadAccount() {
-  try {
-    const r = await fetch("/account", { cache: "no-store" });
-    return r.ok ? await r.json() : { signedIn: false };
-  } catch {
-    return { signedIn: false };
-  }
-}
+export const notAnswering = "Your account is not answering. Try again soon.";
 
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+
+// Null means the account did not answer. Only the server can say that the
+// player is signed out.
+async function readAccount(waits) {
+  for (const wait of waits) {
+    try {
+      const r = await fetch("/account", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(4000),
+      });
+      if (r.ok) return await r.json();
+    } catch {}
+    if (wait) await pause(wait);
+  }
+  return null;
+}
+
+export const loadAccount = () => readAccount([400, 1200, 0]);
+
+export async function awaitAccount() {
+  for (;;) {
+    await pause(10000);
+    const account = await readAccount([0]);
+    if (account) return account;
+  }
+}
 
 // Retries reuse the request id, so a lost reply never pays or charges twice.
 async function post(input) {
@@ -104,30 +123,41 @@ async function post(input) {
   }
 }
 
-export function wallet(account, display, expired) {
-  const { signedIn } = account;
-  const opening = signedIn && !account.profile;
-  let profile = account.profile ?? settle(
-    null,
-    { money: opening ? sessionStorage.getItem("guestMoney") : startingMoney },
-    Date.now(),
-  );
-  if (signedIn && !opening) sessionStorage.removeItem("guestMoney");
-  display(profile.money);
-  let queue = Promise.resolve(),
+// Until the account answers there is no balance, and nothing can be earned
+// or spent.
+export function wallet(display, expired) {
+  let account = null,
+    profile = null,
+    opening = false,
+    queue = Promise.resolve(),
     unanswered;
+  const show = () => display({ money: profile?.money ?? null });
+  function connect(answer) {
+    account = answer;
+    opening = account.signedIn && !account.profile;
+    const carried = opening ? sessionStorage.getItem("guestMoney") : null;
+    profile =
+      account.profile ??
+      settle(null, { money: carried ?? startingMoney }, Date.now());
+    if (account.signedIn && !opening) sessionStorage.removeItem("guestMoney");
+    show();
+  }
   function keepOnDevice(input) {
     const { profile: next, error } = updateAccount(profile, input, Date.now());
     if (error) return error;
     profile = next;
   }
   async function keepOnAccount(input) {
+    if (opening && input.action) {
+      const error = await keepOnAccount({ money: profile.money });
+      if (error) return error;
+    }
     const key = JSON.stringify(input);
     const id =
       unanswered?.key === key ? unanswered.id : crypto.randomUUID();
     const reply = await post(input.action ? { ...input, id } : input);
     unanswered = reply ? null : { key, id };
-    if (!reply) return "Could not reach your account. Try again.";
+    if (!reply) return notAnswering;
     const { status, saved } = reply;
     if (status === 401) {
       expired();
@@ -139,21 +169,30 @@ export function wallet(account, display, expired) {
     }
     profile = saved;
     if (opening) sessionStorage.removeItem("guestMoney");
+    opening = false;
   }
   async function submit(input) {
-    const error = await (signedIn ? keepOnAccount : keepOnDevice)(input);
-    display(profile.money);
+    const error = await (account.signedIn ? keepOnAccount : keepOnDevice)(
+      input,
+    );
+    show();
     return error;
   }
   function send(input) {
+    if (!account) return Promise.resolve(notAnswering);
     queue = queue.then(() => submit(input));
     return queue;
   }
+  show();
   return {
+    connect,
     get money() {
-      return profile.money;
+      return profile?.money ?? null;
     },
-    save: (name, look) => send({ name, look, money: profile.money }),
+    get trouble() {
+      return account ? undefined : notAnswering;
+    },
+    save: (name, look) => send({ name, look, money: profile?.money }),
     study: (site) => send({ action: "study", site }),
     order: (store, item) => send({ action: "order", store, item }),
   };
