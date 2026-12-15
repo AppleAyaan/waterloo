@@ -120,7 +120,7 @@ export function videoTakes(body, moves, passStep) {
     const toLocal = yaw(-degToRad(heading || 0)),
       poses = [];
     const clock = (f) => {
-      const stretch = id === "dunk" ? 1.26 : 1;
+      const stretch = id === "dunk" ? 1.31 : 1;
       const air = flight ? clamp(f - flight[0], 0, flight[1] - flight[0]) : 0;
       return (f - first + air * (stretch - 1)) / fps;
     };

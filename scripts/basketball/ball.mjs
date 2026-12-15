@@ -24,7 +24,10 @@ function handRig(body, side) {
     .normalize()
     .multiplyScalar(sign(side));
   const rest = basis(t, n).invert().multiply(body.bind.get(bone));
-  return { bone, rest, side };
+  const length =
+    at("hand").distanceTo(at("forearm")) +
+    at("forearm").distanceTo(at("upperarm"));
+  return { bone, rest, side, length };
 }
 
 function grip(hand, frame, center, normal, toward, weight) {
@@ -87,7 +90,9 @@ function secure(meta, frame, time, hands) {
         release - 0.016,
       )
     : 0;
-  const force = finish ? smoothstep(time, release - 0.23, release) : 0;
+  const force = finish
+    ? smoothstep(time, release - (dunk ? 0.157 : 0.23), release)
+    : 0;
   const exit = release
     ? 1 - smoothstep(time, release, release + 0.125)
     : smoothstep(time, receive - 0.19, receive - 0.02);
@@ -98,7 +103,8 @@ function secure(meta, frame, time, hands) {
     .addScaledVector(face, 0.131 - high * 0.042)
     .addScaledVector(up, 0.016 + high * 0.125);
   if (dunk) {
-    center.z = Math.max(center.z, frame.root.z + 0.41 * force);
+    center.z = Math.max(center.z, frame.root.z + 0.416 * force);
+    center.z -= high * (1 - force) * 0.054;
     center.x += (frame.root.x - center.x) * force * 0.77;
   }
   const level = clamp((center.y - chest.y) / (head.y - chest.y), 0, 1);
@@ -108,7 +114,7 @@ function secure(meta, frame, time, hands) {
     0.285 * (1 - smoothstep(center.y, head.y + 0.13, head.y + 0.32));
   if (projection < separation)
     center.addScaledVector(face, separation - projection);
-  for (const hand of hands) {
+  const grasps = hands.map((hand) => {
     const shooting = hand.side === "R" && shot;
     const side = sign(hand.side);
     const normal = out
@@ -140,10 +146,28 @@ function secure(meta, frame, time, hands) {
     } else if (shooting) {
       normal.lerp(up, Math.max(force, high) * 0.93).normalize();
       reach.addScaledVector(out, 0.14);
-    } else if (dunk) normal.addScaledVector(up, -0.25 * force).normalize();
-    else if (id === "bounce") normal.y -= 0.33;
+    } else if (dunk) {
+      const over = smoothstep(time, release - 0.064, release);
+      normal.addScaledVector(up, high * (0.6 - 0.93 * over)).normalize();
+      reach.addScaledVector(up, high * 0.9);
+    } else if (id === "bounce") normal.y -= 0.33;
     normal.normalize();
-    grip(hand, frame, center, normal, reach, hold * (shooting ? 1 : 1 - one));
+    const weight = hold * (shooting ? 1 : 1 - one);
+    const limit = frame.shoulder[hand.side]
+      .clone()
+      .addScaledVector(normal, radius + 0.016)
+      .addScaledVector(plane(reach, normal), 0.085);
+    return { hand, normal, reach, weight, limit, setShot };
+  });
+  // Keep the ball inside both reach spheres as the arms straighten.
+  for (let i = 0; i < 3; i++)
+    for (const { hand, limit, weight } of grasps) {
+      const d = center.distanceTo(limit);
+      const arm = hand.length - 0.002;
+      if (d > arm) center.lerp(limit, (weight * (d - arm)) / d);
+    }
+  for (const { hand, normal, reach, weight, setShot } of grasps) {
+    grip(hand, frame, center, normal, reach, weight);
     if (setShot && time > release) {
       const follow = smoothstep(R.y, head.y + 0.12, head.y + 0.34);
       orient(
