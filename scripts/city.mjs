@@ -4,7 +4,7 @@
 import { createReadStream, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createInterface } from "node:readline";
-import { tileSize, campusRect, onCampus as inside } from "../src/city-plan.js";
+import { tileSize, campusRect, onCampus as inside, wayID } from "../src/city-plan.js";
 
 const source = process.argv[2] || ".refs/city.geojsonseq";
 const out = "public/city";
@@ -160,6 +160,61 @@ const counts = { buildings: 0, roads: 0, areas: 0, skipped: 0 };
 const outerRings = (g) =>
   g.type === "Polygon" ? [g.coordinates[0]] : g.type === "MultiPolygon" ? g.coordinates.map((p) => p[0]) : [];
 
+// Keep the original rings for way IDs, doors and navigation. Independent
+// simplification can pull a shared wall up to 3 decimetres into its neighbour.
+function joinBuildings(tile) {
+  const corners = new Map();
+  const edges = new Map();
+  const stacked = new Set();
+  for (const row of tile.b) {
+    const id = wayID(row), n = (row.length - 1) / 2;
+    const point = (i) => [row[2 * i + 1], row[2 * i + 2]];
+    for (let i = 0; i < n; i++) {
+      const p = point(i), key = p.join();
+      const edge = key + "," + point((i + 1) % n);
+      const other = edges.get(edge);
+      if (other !== undefined) {
+        stacked.add(id + ":" + other);
+        stacked.add(other + ":" + id);
+      }
+      edges.set(edge, id);
+      if (!corners.has(key)) corners.set(key, []);
+      for (const dir of [-1, 1]) {
+        const j = (i + dir + n) % n;
+        const [x, z] = point(j), [u, v] = point((j + dir + n) % n);
+        const dx = x - p[0], dz = z - p[1], len = Math.hypot(dx, dz);
+        corners.get(key).push({ id, h: row[0], dir, edge: dir > 0 ? i : j, j, dx, dz, len, ux: u - x, uz: v - z });
+      }
+    }
+  }
+  for (const rays of corners.values()) for (const a of rays) for (const b of rays) {
+    if (a.id === b.id || a.len < b.len || b.len < 3) continue;
+    const dot = a.dx * b.dx + a.dz * b.dz;
+    const cross = a.dx * b.dz - a.dz * b.dx;
+    const gap = a.dir * cross / a.len;
+    if (dot < 0.999 * a.len * b.len || Math.abs(gap) > 3) continue;
+    const stack = a.dir === b.dir;
+    if (stack) {
+      if (!stacked.has(a.id + ":" + b.id) || a.h === b.h) continue;
+      if (a.h > b.h && gap >= 0) {
+        if (a.len > b.len || a.dir > 0) (tile.walls ??= []).push([b.id, a.id, b.edge, 0, 0]);
+        continue;
+      }
+      if (a.h > b.h || a.len === b.len || gap > 0) continue;
+    } else if (a.h !== b.h || gap <= 0) continue;
+
+    // Intersect the shorter outline's return with the long wall. Adjacent
+    // roofs share this point. A podium keeps just the exposed wall interval.
+    const t = -cross / (a.dx * b.uz - a.dz * b.ux);
+    if (!(t >= 0 && t < 1) || Math.hypot(b.ux, b.uz) * t > 3) continue;
+    const s = (dot + t * (a.dx * b.ux + a.dz * b.uz)) / (a.len * a.len);
+    if (s <= 0 || s >= 1) continue;
+    const f = a.dir > 0 ? s : 1 - s;
+    if (stack) (tile.walls ??= []).push([a.id, b.id, a.edge, ...(a.dir > 0 ? [f, 1] : [0, f])]);
+    else (tile.seams ??= []).push([b.id, a.id, b.j, a.edge, f, a.dir]);
+  }
+}
+
 const lines = createInterface({ input: createReadStream(source) });
 for await (const line of lines) {
   const text = line.replace(/^\x1e/, "").trim();
@@ -182,7 +237,6 @@ for await (const line of lines) {
       ring.forEach(grow);
       const k = key(...c);
       tile(k).b.push([Math.round(buildingHeight(t, area) * 10) / 10, ...pack(ring, origin(k))]);
-      counts.buildings++;
     }
     continue;
   }
@@ -241,6 +295,9 @@ const index = [],
   digest = createHash("sha256");
 for (const [k, t] of [...tiles].sort(([a], [b]) => (a < b ? -1 : 1))) {
   if (!t.b.length && !t.r.length && !t.a.length) continue;
+  t.b = [...new Map(t.b.map((row) => [row.join(), row])).values()];
+  counts.buildings += t.b.length;
+  joinBuildings(t);
   t.a.sort((a, b) => a[0] - b[0]);
   const text = JSON.stringify(t);
   writeFileSync(`${out}/t/${k}.json`, text);
