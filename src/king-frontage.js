@@ -19,6 +19,7 @@ import { lutherVillage } from "./luther-village.js";
 import { memorialComplex } from "./memorial-complex.js";
 import { midtownHospital } from "./midtown-hospital.js";
 import { laurelHeights } from "./laurel-heights.js";
+import { columbiaHall } from "./columbia-hall.js";
 import { harperLibrary } from "./harper-library.js";
 import { laurelShopping } from "./laurel-shopping.js";
 import { westmountPlace } from "./westmount-place.js";
@@ -40,6 +41,7 @@ const sections = [
   kingNorthShops,
   laurelHeights,
   harperLibrary,
+  columbiaHall,
   laurelShopping,
   lutherVillage,
   memorialComplex,

@@ -1,3 +1,4 @@
+import { columbiaHallPlanting } from "./columbia-hall-city.js";
 import { evolv1Planting } from "./evolv1.js";
 import { factoryPlanting } from "./factory-square.js";
 import { midtownPlanting } from "./midtown-hospital-city.js";
@@ -377,6 +378,7 @@ function trees(data, origin, seed, limit, widths, streets) {
   }
   if (limit && origin[0] === 0 && origin[1] === -1200) evolv1Planting(spots, limit);
   if (limit && origin[0] === 400 && origin[1] === -1200) factoryPlanting(spots, limit);
+  if (limit && origin[0] === -2400 && origin[1] === -800) columbiaHallPlanting(spots, limit);
   if (limit && origin[0] === 1600 && origin[1] === 2400) midtownPlanting(spots, limit);
   if (limit && origin[0] === -3200 && origin[1] === 2800) boardwalkPlazaPlanting(spots, limit);
   // Street trees are maples and birches. Woods and parks add spruce.

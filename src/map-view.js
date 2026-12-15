@@ -32,6 +32,7 @@ export const streetStops = [
   ["LMC","Landmark Cinemas Waterloo",-3207.90275,2372.67869,-3215.23603,2374.10134,"415 The Boardwalk Waterloo IMAX movie theatre"],
   ["LHS","Laurel Heights Secondary School",-3629.5,-1786.33,-3638.01,-1815.49,"Laurelwood Drive Sir John A. Macdonald SJAM GRT 13"],
   ["JMH","John M. Harper Branch Library and Stork Family YMCA",-1813.39,-1358.79,-1810.72,-1347.13,"WPL Laurelwood 500 Fischer-Hallman Road North book return"],
+  ["WFS2","Waterloo Fire Station 2",-2212.53,-485.37,-2213.02,-494.08,"470 Columbia Street West Waterloo Fire Rescue headquarters fire hall Gatestone"],
   ["LSC","Laurelwood Shopping Centre",-1871.41,-611.115,-1872.684,-623.047,"Sobeys LCBO TD CIBC Petro-Canada Columbia Street West Fischer-Hallman"],
   ["WSM","Westside Marketplace",-3445.69196,1266.527052,-3448.991859,1266.552792,"Goodness Me! Erb Street West Erbsville Road"],
   ["BSP","Splash Circle at The Boardwalk",-3034.05,2827.9,-3027.564,2822.237,"Water play splash pad GRT playground"],
