@@ -52,6 +52,14 @@ class Feed:
                 key = int(r["shape_id"])
                 if key in shapes:
                     self.tracks[key].append(projected(r, "shape_pt_"))
+            # Both southbound shapes repeat Albert from Weber to Longwood,
+            # adding a diagonal across the adjacent block between the copies.
+            for key in shapes.intersection({190041, 190042}):
+                path = self.tracks[key]
+                junction = [i for i, (x, z) in enumerate(path)
+                            if math.hypot(x - 1522.83, z + 1833.01) < 1]
+                if len(junction) == 2:
+                    del path[junction[0]:junction[1]]
             trips = {}
             for r in rows("trips"):
                 key = int(r["shape_id"])
@@ -153,11 +161,37 @@ def smooth(p, kernel):
     return sum(np.roll(p, i - len(kernel) // 2, axis=0) * v for i, v in enumerate(kernel)) / sum(kernel)
 
 
+def round_corners(p, stops):
+    # Close GTFS vertices at a right turn can ask the front axle to turn
+    # inside its own wheelbase. Round only the bends tighter than a bus.
+    d = along(p)
+    u = np.linspace(0, d[-1], max(4, round(d[-1] / 3.2) + 1))
+    steps = np.rint(d[list(stops)] / u[1]).astype(int)
+    moved = dict(zip(steps, stops.values()))
+    if len(moved) != len(stops):
+        raise ValueError("Coincident stops on GRT shape")
+    p = sample(p, d, u)
+    for _ in range(32):
+        chords = np.diff(p, axis=0)
+        ds = length(chords)
+        k = np.diff(unit(chords), axis=0) / ((ds[:-1] + ds[1:]) / 2)[:, None]
+        high = length(k)
+        if high.max() < .081:
+            break
+        weight = np.clip((high - .064) * 24, 0, 1)
+        weight = np.convolve(weight, [.14, .44, .14], mode="same")
+        p[1:-1] += weight[:, None] * ((p[2:] + p[:-2]) / 2 - p[1:-1])
+        d = along(p)
+        p = sample(p, d, np.linspace(0, d[-1], len(p)))
+    return p, moved
+
+
+
 def simplify(p, stops):
     # Numbered knots are the exact centre of a stationary bus.
     out = []
     for i, j in zip(sorted({0, *stops}), sorted({*stops, len(p)-1})):
-        pts = sh.simplify(sh.LineString(p[i:j+1]), .24).coords
+        pts = sh.simplify(sh.LineString(p[i:j+1]), .12).coords
         if not out:
             out.append(list(pts[0]))
         out.extend(list(x) for x in pts[1:])
@@ -220,4 +254,4 @@ class Lanes:
                 continue
             weight = np.maximum(1 - np.arange(len(view)) * step / 23, 0)
             view += (seam[:2] - view[0]) * (weight * weight * (3 - 2 * weight))[:, None]
-        return simplify(lane, stops)
+        return simplify(*round_corners(lane, stops))
