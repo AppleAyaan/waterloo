@@ -109,10 +109,40 @@
     </div>
     <dialog id="panel"></dialog>
     <section id="loading">
-      <h2>University of Waterloo</h2>
-      <div id="progress"></div>
-      <p>Loading campus</p>
+      <img src="/loading/dc.webp" alt="" fetchpriority="high" />
+      <img alt="" class="out" />
+      <div class="strip">
+        <div id="progress"></div>
+        <p>Loading</p>
+      </div>
     </section>
+    <script>
+      (() => {
+        const names = ["library", "e7", "sch", "e5", "cph", "qnc", "station", "laurier"];
+        for (let i = names.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [names[i], names[j]] = [names[j], names[i]];
+        }
+        const box = document.getElementById("loading");
+        const [front, back] = box.querySelectorAll("img");
+        let shown = front,
+          next = back,
+          turn = 0;
+        const timer = setInterval(() => {
+          if (!box.isConnected) return clearInterval(timer);
+          const image = next;
+          image.onload = () => {
+            image.style.animation = "none";
+            image.offsetWidth;
+            image.style.animation = "";
+            image.classList.remove("out");
+            shown.classList.add("out");
+            [shown, next] = [image, shown];
+          };
+          image.src = "/loading/" + names[turn++ % names.length] + ".webp";
+        }, 5000);
+      })();
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
