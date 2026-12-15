@@ -5,8 +5,7 @@ import { southParkStations } from "./south-grade.js";
 
 // X, Z in centimetres and height in millimetres. Vertices run in 24 m
 // squares. Each integer is a difference from the same column on the
-// preceding row. Indices restart at zero for each surface. See the notes
-// on editing the survey in docs/waterloo-park.md.
+// preceding row. Indices restart at zero for each surface.
 function unpack(rows, ArrayType) {
   const values = new ArrayType(rows.length);
   for (let i = 0; i < rows.length; i++)

@@ -107,7 +107,7 @@ The [roof](https://earth.google.com/web/@43.47117708,-80.54412157,341a,162d,35y,
 
 ## Science buildings
 
-- [ZAS Architects](https://www.zasa.com/science-teaching-uwaterloo) shows the stepped STC curtain walls, the patterned band and the masonry stair tower. [Teeple Architects](https://teeplearch.com/portfolio/centre-for-environmental-and-information-technology/) and the [Earth Sciences Museum](https://uwaterloo.ca/earth-sciences-museum/visitors) informed the EIT study. See the exterior elevations in the [model catalogue](https://github.com/hanzpo/waterloo/blob/main/models/README.md). Masonry uses the CC0 [Yellow Brick](https://polyhaven.com/a/yellow_brick) material.
+- [ZAS Architects](https://www.zasa.com/science-teaching-uwaterloo) shows the stepped STC curtain walls, the patterned band and the masonry stair tower. [Teeple Architects](https://teeplearch.com/portfolio/centre-for-environmental-and-information-technology/) and the [Earth Sciences Museum](https://uwaterloo.ca/earth-sciences-museum/visitors) informed the EIT study. Masonry uses the CC0 [Yellow Brick](https://polyhaven.com/a/yellow_brick) material.
 
 ### Engineering precinct
 
