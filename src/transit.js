@@ -65,6 +65,7 @@ export function train(b, data, city) {
   const signals = city ? northSignals(b) : null;
   const westPark = parkTime(line),
     eastPark = parkTime(lines[1]);
+  const riders = passengerActions(service.trips, b.walls);
   let time = -9;
   const update = (dt, player, sound, clock = null) => {
     pads.step(dt);
@@ -77,6 +78,7 @@ export function train(b, data, city) {
       gateTime(time - northArrival + eastPark),
     );
     service.tick(time, player, sound);
+    riders.solid(player, b.group.pedestrians);
     streetSignals(time, service.trips);
     if (city) {
       allenSignals(time, service.trips);
@@ -84,7 +86,7 @@ export function train(b, data, city) {
     }
     signals?.(time, service.trips, player);
   };
-  return Object.assign(update, passengerActions(service.trips), {
+  return Object.assign(update, riders, {
     lines: service.lines,
     trips: service.trips,
     validate: pads.blink,

@@ -703,6 +703,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
       world.walls.remove(car.edge);
       car.edge = null;
     }
+    car.shell?.clear();
     car.mesh.root.visible = false;
   }
   update.loadBuses = (loader, cast) =>
@@ -905,6 +906,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         world.walls.remove(car.edge);
         car.edge = null;
       }
+      if (!seen || d >= solid) car.shell?.clear();
       if (!seen) continue;
       // The front overhang is shorter than the engine overhang. Sample the
       // actual axle midpoint, then bring the datum back to the body centre.
@@ -937,18 +939,21 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         open: car.open,
       });
       if (d < solid) {
-        const r = car.width / 2,
-          end = car.length / 2 - r,
-          s = Math.sin(pose.angle),
-          c = Math.cos(pose.angle);
-        car.edge = world.walls
-          .between(car.y - 0.38, car.y + car.height)
-          .add(
-            [pose.x - s * end, pose.z - c * end],
-            [pose.x + s * end, pose.z + c * end],
-            r,
-          );
-        car.edge.vehicle = true;
+        if (car.kind === "bus") ride.solid(car, p);
+        else {
+          const r = car.width / 2,
+            end = car.length / 2 - r,
+            s = Math.sin(pose.angle),
+            c = Math.cos(pose.angle);
+          car.edge = world.walls
+            .between(car.y - 0.38, car.y + car.height)
+            .add(
+              [pose.x - s * end, pose.z - c * end],
+              [pose.x + s * end, pose.z + c * end],
+              r,
+            );
+          car.edge.vehicle = true;
+        }
         if (car.v > 1.3) {
           if (!p.ion && !p.bus && !p.car && !p.down && !p.indoor)
             touch(car, pose, p, true);
@@ -1000,7 +1005,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
     car.edge = null;
   };
   update.plan = plan;
-  const ride = busActions(plan, nearby);
+  const ride = busActions(plan, nearby, world.walls);
   Object.assign(update, ride);
   update.routes = () => service?.routes;
   update.label = (player) => ride.label(player) ?? service?.label(player);

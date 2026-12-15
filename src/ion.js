@@ -331,7 +331,8 @@ export function timetable(lines) {
 export function ionService(lines, group) {
   const trips = timetable(lines);
   const nearest = [null, null];
-  let loading;
+  let loading,
+    last = -Infinity;
   function load(loader) {
     // One model per track. Both share the same decoded parts and atlases.
     return (loading ??= loader
@@ -350,10 +351,16 @@ export function ionService(lines, group) {
     const ride = player?.ion;
     for (const trip of trips) {
       trip.wasWarning = trip.warning;
+      const { distance } = trip;
       trip.sample(clock);
+      const gone = trip.distance - distance;
+      if (clock !== last)
+        trip.speed =
+          clock - last < 1 && Math.abs(gone) < 30 ? gone / (clock - last) : 0;
       if (trip.model) trip.model.group.visible = false;
       trip.visible = false;
     }
+    last = clock;
     if (ride?.trip.wrapped) ride.trip = ride.trip.returnTrip;
     if (!player) return;
     const eye = ride ? ride.trip.position : player;

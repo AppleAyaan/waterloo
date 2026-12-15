@@ -828,7 +828,8 @@ function acceptPass(reader) {
 function proximity() {
   action = null;
   const ride =
-    !interior && (world.track.prompt(p) || traffic?.prompt(p, network.peers));
+    !interior &&
+    (world.track.prompt(p, network.peers) || traffic?.prompt(p, network.peers));
   const validator = !interior && (athletics.reader(p) || readerAt(p));
   const counter = !interior && coffee?.label();
   let lift, bay;
@@ -1158,8 +1159,13 @@ function struck(knocked) {
   if (!interior) walkers?.alarm(p.x, p.z, 10);
 }
 function hitByVehicle(from, speed, side) {
-  if (interior || p.ion || p.bus || p.seated || p.board || p.car || p.tap || p.down)
+  if (interior || p.ion || p.bus || p.seated || p.car || p.tap || p.down)
     return;
+  if (p.board) {
+    if (speed <= 4.5) return;
+    p.fallOff();
+    network?.flush?.();
+  }
   if (startGesture(p, "react", side)) network?.gesture(2 * side);
   p.knock(from.x, from.z, 1.6 + speed * 0.45);
   struck(p.hurt(speed > 4.5 ? 100 : 10 + speed * 8));
@@ -1889,7 +1895,7 @@ function hud() {
     movingLift()
   );
   $("run").textContent = p.board || p.car ? "Brake" : "Run";
-  $("run").hidden = !!(interior || p.ion || p.bus);
+  $("run").hidden = !!(interior || ((p.ion || p.bus) && !p.board));
   $("speed").hidden = !(p.board || p.car);
   if (p.board || p.car) $("speed").textContent = speed;
 }
@@ -2068,7 +2074,7 @@ function frame(now) {
   }
   acc += dt;
   const down = (a, b) => +(keys.has(a) || keys.has(b));
-  if (stopping && !p.car && !p.board) stopping = null;
+  if (stopping && ((!p.car && !p.board) || p.ion || p.bus)) stopping = null;
   if (stopping) stopping();
   if (p.speed < 0.1) keys.delete("autoBrake");
   const goal = guide(),
@@ -2102,11 +2108,15 @@ function frame(now) {
       p.crouch = damp(p.crouch, 0, 10, fixed);
     }
     if (p.ion) world.track.step(p, fixed, input, rideView.yaw ?? yaw);
-    else if (p.bus) traffic.step(p, fixed);
+    else if (p.bus) traffic.step(p, fixed, input, rideView.yaw ?? yaw);
     else if (lift) lift.advance(p, fixed);
     else if (p.tap) advanceTap(p, fixed, groundY, acceptPass);
     else if (p.seated?.kind === "campus") advanceSeat(p, fixed, input);
-    else if (p.car) world.fleet.step(p, input, fixed);
+    else if (p.car) {
+      const force = Math.max(world.track.ram(p.car), traffic.ram(p.car));
+      if (force > 1.5) tone(74, 0.3, Math.min(0.12, force * 0.015), "sawtooth");
+      world.fleet.step(p, input, fixed);
+    }
     else {
       const x = p.x, z = p.z;
       const to = guide();
@@ -2117,7 +2127,10 @@ function frame(now) {
         active.walls,
         !!interior,
       );
-      if (!interior) world.track.cross(p, x, z, notify);
+      if (!interior) {
+        world.track.cross(p, x, z, notify, hitByVehicle);
+        traffic.cross(p, x, z);
+      }
     }
     const kind = p.action;
     if (!p.ion && !p.bus && tickGesture(p, fixed) && !interior) {
