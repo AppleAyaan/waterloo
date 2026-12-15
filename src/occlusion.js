@@ -109,7 +109,7 @@ export function trackOcclusion(renderer, camera, buildings) {
     for (const update of records) update.reset?.();
   });
   let frame = 0;
-  function sight(mobile, focus = camera.position) {
+  function sight(mobile, focus = camera.position, moving = false) {
     frame++;
     camera.updateMatrixWorld();
     view.setFromProjectionMatrix(
@@ -121,6 +121,7 @@ export function trackOcclusion(renderer, camera, buildings) {
       camera.reversedDepth,
     );
     active =
+      moving ||
       lastPosition.distanceToSquared(camera.position) > 0.04 ||
       Math.abs(camera.quaternion.dot(lastRotation)) < 0.999997;
     lastPosition.copy(camera.position);

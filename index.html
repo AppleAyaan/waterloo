@@ -109,10 +109,41 @@
     </div>
     <dialog id="panel"></dialog>
     <section id="loading">
-      <h2>University of Waterloo</h2>
+      <img alt="" sizes="max(100vw, 177.78vh)" fetchpriority="high" />
+      <img alt="" sizes="max(100vw, 177.78vh)" class="out" />
+      <p>Loading</p>
       <div id="progress"></div>
-      <p>Loading campus</p>
     </section>
+    <script>
+      (() => {
+        const names = ["dc", "library", "e7", "sch", "e5", "cph", "qnc", "station", "laurier"];
+        for (let i = names.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [names[i], names[j]] = [names[j], names[i]];
+        }
+        const box = document.getElementById("loading");
+        const [front, back] = box.querySelectorAll("img");
+        const show = (image, name) =>
+          (image.srcset = `/loading/${name}-small.webp 1280w, /loading/${name}.webp 2560w`);
+        let shown = front,
+          next = back,
+          turn = 1;
+        show(front, names[0]);
+        const timer = setInterval(() => {
+          if (!box.isConnected) return clearInterval(timer);
+          const image = next;
+          image.onload = () => {
+            image.style.animation = "none";
+            image.offsetWidth;
+            image.style.animation = "";
+            image.classList.remove("out");
+            shown.classList.add("out");
+            [shown, next] = [image, shown];
+          };
+          show(image, names[turn++ % names.length]);
+        }, 5000);
+      })();
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
