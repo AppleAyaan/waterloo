@@ -1,7 +1,8 @@
 import { conestogaLevel, nearConestoga } from "./conestoga-floor.js";
-import { northfieldLevel } from "./northfield-bridge.js";
+import { northfieldLevel as northfieldBridgeLevel } from "./northfield-bridge.js";
 import { scooterGrid } from "./vehicle-grid.js";
 import { highwayLevel } from "./king-highway.js";
+import { weberLevel } from "./weber-bridge.js";
 import { kingFrontageLevel } from "./king-frontage-grade.js";
 import { kingUniversityLevel } from "./king-university.js";
 import { conestogaLevel as conestogaStationLevel } from "./conestoga-station.js";
@@ -825,7 +826,7 @@ export class Player {
 
 export function groundY(x, z, height = 0) {
   if (z < -2479) {
-    const northfield = northfieldLevel(x, z, height);
+    const northfield = northfieldBridgeLevel(x, z, height);
     if (northfield !== undefined) return northfield;
   }
   if (x > 2000 && z < -1500) {
@@ -847,6 +848,10 @@ export function groundY(x, z, height = 0) {
   if (z >= -1143 && z <= -1053 && x >= 416 && x <= 471) {
     const platform = researchLevel(x, z);
     if (platform !== undefined) return platform;
+  }
+  if (z < -1915 && x >= 1070 && x <= 1410) {
+    const weber = weberLevel(x, z, height);
+    if (weber !== undefined) return weber;
   }
   if (x <= -1000 && z <= -400) {
     const village = lakeLevel(x, z) ?? lakeGrade(x, z);
