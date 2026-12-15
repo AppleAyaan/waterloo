@@ -3,8 +3,10 @@ import { texture } from "./build.js";
 import { kingLots } from "./king-lots.js";
 import { frontageMesh } from "./king-student-mesh.js";
 import { princessTwin } from "./king-uptown-twin.js";
+import { huether } from "./king-uptown-huether.js";
 
 const sites = {
+  "3_2": [[1293.6, 1139.4, huether]],
   "3_3": [[1363.8, 1219.7, princessTwin]],
 };
 
@@ -38,6 +40,34 @@ const images = {
   lobbyTile: [0, 8, 3, 1],
   cafeWindow: [3, 8, 5, 1],
   white: [31, 10, 1, 1],
+  oldFace: [0, 12, 8, 2],
+  oldBlade: [8, 12, 5, 2],
+  oldPier: [13, 12, 1, 5],
+  oldDoor: [14, 12, 4, 5],
+  buff: [18, 12, 4, 3],
+  paleBrick: [22, 12, 5, 3],
+  creamBrick: [27, 12, 4, 3],
+  shingles: [0, 14, 4, 3],
+  brewSign: [4, 14, 9, 1],
+  sash: [4, 15, 2, 3],
+  sash2: [6, 15, 2, 3],
+  windowPair: [8, 15, 4, 3],
+  archedPair: [18, 15, 4, 4],
+  shutter: [22, 15, 2, 3],
+  archedTall: [24, 15, 2, 4],
+  dormer: [26, 15, 2, 3],
+  hotelDoor: [28, 15, 2, 3],
+  pubDoor: [30, 15, 2, 3],
+  brewDoor: [0, 18, 5, 3],
+  frieze: [5, 18, 4, 1],
+  canopy: [9, 18, 2, 1],
+  barley: [11, 18, 4, 1],
+  jazz: [15, 18, 2, 2],
+  notice: [17, 19, 6, 3],
+  wallSign: [23, 18, 1, 6],
+  cafe1842: [26, 18, 2, 2],
+  lion: [28, 18, 2, 2],
+  cloth: [30, 18, 2, 1],
 };
 
 const pane = (images.sail[2] - 0.125) / 12;

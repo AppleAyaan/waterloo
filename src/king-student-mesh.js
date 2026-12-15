@@ -57,8 +57,22 @@ function defaultMaterial() {
 }
 
 export function frontageMesh(group, edges, { images = studentImages, material } = {}) {
-  const positions = [], uv = [], index = [], colors = [];
+  const positions = [], uv = [], index = [], colors = [], normals = [];
   const tone = new T.Color();
+  const normal = new T.Vector3(), diagonal = new T.Vector3();
+  const left = new T.Vector3(), right = new T.Vector3();
+
+  function shade(hex, count) {
+    tone.setHex(hex).multiplyScalar(65535);
+    const r = Math.round(tone.r), g = Math.round(tone.g), b = Math.round(tone.b);
+    for (let j = 0; j < count; j++) colors.push(r, g, b);
+  }
+
+  function direction(n, count) {
+    const scale = 32767 / (n.length() || 1);
+    const x = Math.round(n.x * scale), y = Math.round(n.y * scale), z = Math.round(n.z * scale);
+    for (let j = 0; j < count; j++) normals.push(x, y, z);
+  }
 
   function quad(a, b, c, d, y, top, skin, tint, v = 1) {
     const solid = typeof skin === "number";
@@ -66,16 +80,27 @@ export function frontageMesh(group, edges, { images = studentImages, material } 
     const l = (x + 0.0625) / 32, r = (x + w - 0.0625) / 32;
     const t = (z + 0.0625) / 32, bottom = t + ((h - 0.125) * v) / 32;
     const i = positions.length / 3;
-    positions.push(
-      a[0], Array.isArray(y) ? y[0] : y, a[1],
-      b[0], Array.isArray(y) ? y[1] : y, b[1],
-      c[0], Array.isArray(top) ? top[0] : top, c[1],
-      d[0], Array.isArray(top) ? top[1] : top, d[1],
-    );
+    const ya = Array.isArray(y) ? y[0] : y, yb = Array.isArray(y) ? y[1] : y;
+    const yc = Array.isArray(top) ? top[0] : top, yd = Array.isArray(top) ? top[1] : top;
+    positions.push(a[0], ya, a[1], b[0], yb, b[1], c[0], yc, c[1], d[0], yd, d[1]);
     uv.push(l, bottom, r, bottom, r, t, l, t);
     index.push(i, i + 1, i + 2, i, i + 2, i + 3);
-    tone.setHex(solid ? skin : tint ?? white);
-    for (let j = 0; j < 4; j++) colors.push(tone.r, tone.g, tone.b);
+    shade(solid ? skin : tint ?? white, 4);
+    diagonal.set(c[0] - a[0], yc - ya, c[1] - a[1]);
+    if ((a === d && b === c) || y === top) {
+      normal.set(d[0] - b[0], yd - yb, d[1] - b[1]);
+      direction(normal.crossVectors(diagonal, normal), 4);
+    } else {
+      // Sloping roofs and embankments can twist across the shared diagonal.
+      left.set(b[0] - a[0], yb - ya, b[1] - a[1]).cross(diagonal);
+      right.set(d[0] - a[0], yd - ya, d[1] - a[1]);
+      right.crossVectors(diagonal, right);
+      normal.addVectors(left, right);
+      direction(normal, 1);
+      direction(left, 1);
+      direction(normal, 1);
+      direction(right, 1);
+    }
   }
 
   function wall(a, b, y, top, skin, tint, v) {
@@ -90,14 +115,14 @@ export function frontageMesh(group, edges, { images = studentImages, material } 
     const [u, v, w, h] = images[solid ? "white" : skin];
     const rect = new T.Box2().setFromPoints(p);
     const { x, y: z } = rect.min, size = rect.getSize(new T.Vector2());
-    tone.setHex(solid ? skin : tint ?? white);
+    direction(normal.set(0, 1, 0), p.length);
+    shade(solid ? skin : tint ?? white, p.length);
     for (const point of p) {
       positions.push(point.x, y, point.y);
       uv.push(
         (u + 0.0625 + (w - 0.125) * (point.x - x) / size.x) / 32,
         (v + 0.0625 + (h - 0.125) * (point.y - z) / size.y) / 32,
       );
-      colors.push(tone.r, tone.g, tone.b);
     }
     for (const [a, b, c] of triangles) index.push(i + c, i + b, i + a);
   }
@@ -148,9 +173,9 @@ export function frontageMesh(group, edges, { images = studentImages, material } 
     const geometry = new T.BufferGeometry();
     geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
     geometry.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
-    geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+    geometry.setAttribute("color", new T.Uint16BufferAttribute(colors, 3, true));
+    geometry.setAttribute("normal", new T.Int16BufferAttribute(normals, 3, true));
     geometry.setIndex(index);
-    geometry.computeVertexNormals();
     const mesh = new T.Mesh(geometry, material ?? defaultMaterial());
     mesh.name = name;
     mesh.castShadow = mesh.receiveShadow = true;
