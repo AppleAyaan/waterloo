@@ -1,0 +1,47 @@
+import { writeFileSync } from "node:fs";
+import { student } from "./rig.mjs";
+import { runs, film } from "./takes.mjs";
+import { capture } from "./library.mjs";
+import { videoTakes } from "./film.mjs";
+import { plant, cleanCapture } from "./plant.mjs";
+import { solveBall } from "./ball.mjs";
+
+const rig = await student();
+const mocap = runs.map((run) => capture(rig, run));
+const step = mocap.find((t) => t.meta.id === "102_30");
+const takes = [...videoTakes(rig, film, step.poses), ...mocap];
+const metadata = { bones: rig.parts.map((p) => p.name), moves: [] };
+const samples = [];
+for (const take of takes) {
+  const { meta, poses } = take;
+  cleanCapture(rig, take);
+  plant(rig, take);
+  solveBall(rig, take);
+  metadata.moves.push({ ...meta, count: poses.length });
+  for (const p of poses) {
+    const v = [...p.root, ...(p.ball ?? [0, 0, 0])].map((x) =>
+      Math.round(x * 1000),
+    );
+    for (const q of p.joints)
+      for (const x of q.normalize()) v.push(Math.round(x * 32767));
+    if (v.some((x) => !Number.isFinite(x) || Math.abs(x) > 32767))
+      throw Error(meta.id + " invalid bone transform");
+    samples.push(...v);
+  }
+}
+const json = Buffer.from(JSON.stringify(metadata));
+const head = Buffer.alloc(4 + Math.ceil(json.length / 4) * 4, 32);
+head.writeUInt32LE(head.length);
+head.set(json, 4);
+const data = Buffer.alloc(samples.length * 2);
+samples.forEach((s, i) => data.writeInt16LE(s, i * 2));
+writeFileSync(
+  new URL("../../src/basketball.motion", import.meta.url),
+  Buffer.concat([head, data]),
+);
+console.log(
+  takes.length,
+  "moves,",
+  Math.round((head.length + data.length) / 1024),
+  "KiB",
+);

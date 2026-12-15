@@ -1,0 +1,363 @@
+import { MathUtils, Quaternion, Vector3, Matrix4, Line3 } from "three";
+import { up, mid, unit, point, rotation } from "./rig.mjs";
+import { orient, reach, sides } from "./plant.mjs";
+import { ballRadius as radius } from "../../src/basketball-flight.js";
+
+const { clamp, smoothstep } = MathUtils;
+const sign = (side) => (side === "R" ? -1 : 1);
+const plane = (v, n) => v.addScaledVector(n, -v.dot(n)).normalize();
+
+function basis(tangent, normal) {
+  const across = tangent.clone().cross(normal).normalize();
+  return new Quaternion().setFromRotationMatrix(
+    new Matrix4().makeBasis(tangent, across.clone().cross(tangent), across),
+  );
+}
+
+function handRig(body, side) {
+  const bone = body.bones["hand_" + side];
+  const at = (n) => body.place.get(body.bones[n + "_" + side]);
+  const t = unit(at("middle_01"), at("hand"));
+  const n = t
+    .clone()
+    .cross(unit(at("index_01"), at("pinky_01")))
+    .normalize()
+    .multiplyScalar(sign(side));
+  const rest = basis(t, n).invert().multiply(body.bind.get(bone));
+  return { bone, rest, side };
+}
+
+function grip(hand, frame, center, normal, toward, weight) {
+  if (weight <= 0) return;
+  const { bone, rest, side } = hand;
+  const q = rotation(bone);
+  const tangent = plane(toward, normal);
+  const wrist = center
+    .clone()
+    .addScaledVector(normal, -radius - 0.016)
+    .addScaledVector(tangent, -0.085);
+  const pole = frame.out
+    .clone()
+    .multiplyScalar(0.55 * sign(side))
+    .addScaledVector(frame.face, -0.43)
+    .addScaledVector(up, -0.82);
+  reach(bone, wrist, pole, weight);
+  orient(bone, q.slerp(basis(tangent, normal).multiply(rest), weight));
+}
+
+function frameOf(body, pose) {
+  body.write(pose);
+  const p = (n) => point(body.bones[n]);
+  const out = p("upperarm_L").sub(p("upperarm_R")).setY(0).normalize();
+  const face = out.clone().cross(up);
+  const obstacles = [[new Line3(p("hips"), p("chest")), 0.273]];
+  for (const side of sides) {
+    const joint = (n) => p(n + "_" + side);
+    const knee = joint("calf"),
+      ankle = joint("foot");
+    obstacles.push(
+      [new Line3(joint("thigh"), knee), 0.213],
+      [new Line3(knee, ankle), 0.183],
+      [new Line3(ankle, joint("toe")), 0.177],
+    );
+  }
+  return {
+    out,
+    face,
+    obstacles,
+    root: pose.root,
+    head: p("head"),
+    chest: p("chest"),
+    L: p("hand_L"),
+    R: p("hand_R"),
+    shoulder: { L: p("upperarm_L"), R: p("upperarm_R") },
+  };
+}
+
+function secure(meta, frame, time, hands) {
+  const { id, release, receive, group } = meta;
+  const { L, R, out, face, head, chest } = frame;
+  const finish = group === "Finishing",
+    dunk = id === "dunk";
+  const shot = finish && !dunk;
+  const one = shot
+    ? smoothstep(
+        time,
+        release - (id === "layup" ? 0.25 : 0.14),
+        release - 0.016,
+      )
+    : 0;
+  const force = finish ? smoothstep(time, release - 0.23, release) : 0;
+  const exit = release
+    ? 1 - smoothstep(time, release, release + 0.125)
+    : smoothstep(time, receive - 0.19, receive - 0.02);
+  const hold = receive == null && release == null ? 1 : exit;
+  const center = mid(L, R).lerp(R, one);
+  const high = smoothstep(center.y, head.y - 0.06, head.y + 0.35);
+  center
+    .addScaledVector(face, 0.131 - high * 0.042)
+    .addScaledVector(up, 0.016 + high * 0.125);
+  if (dunk) {
+    center.z = Math.max(center.z, frame.root.z + 0.41 * force);
+    center.x += (frame.root.x - center.x) * force * 0.77;
+  }
+  const level = clamp((center.y - chest.y) / (head.y - chest.y), 0, 1);
+  const body = chest.clone().lerp(head, level);
+  const projection = center.clone().sub(body).dot(face);
+  const separation =
+    0.285 * (1 - smoothstep(center.y, head.y + 0.13, head.y + 0.32));
+  if (projection < separation)
+    center.addScaledVector(face, separation - projection);
+  for (const hand of hands) {
+    const shooting = hand.side === "R" && shot;
+    const side = sign(hand.side);
+    const normal = out
+      .clone()
+      .multiplyScalar(-side)
+      .addScaledVector(face, 0.46)
+      .normalize();
+    const reach = face.clone().addScaledVector(up, high * 0.85);
+    const setShot = shooting && id !== "layup";
+    if (setShot) {
+      // The fingers roll from under the ball to over the top on release.
+      const roll =
+        0.55 + 3.05 * smoothstep(time, release - 0.044, release + 0.128);
+      const touch = smoothstep(center.y, head.y - 0.22, head.y + 0.15);
+      normal.lerp(
+        up
+          .clone()
+          .multiplyScalar(Math.cos(roll))
+          .addScaledVector(face, Math.sin(roll)),
+        touch,
+      );
+      reach.lerp(
+        up
+          .clone()
+          .multiplyScalar(Math.sin(roll))
+          .addScaledVector(face, -Math.cos(roll)),
+        touch,
+      );
+    } else if (shooting) {
+      normal.lerp(up, Math.max(force, high) * 0.93).normalize();
+      reach.addScaledVector(out, 0.14);
+    } else if (dunk) normal.addScaledVector(up, -0.25 * force).normalize();
+    else if (id === "bounce") normal.y -= 0.33;
+    normal.normalize();
+    grip(hand, frame, center, normal, reach, hold * (shooting ? 1 : 1 - one));
+    if (setShot && time > release) {
+      const follow = smoothstep(R.y, head.y + 0.12, head.y + 0.34);
+      orient(
+        hand.bone,
+        basis(reach.normalize(), normal).multiply(hand.rest),
+        follow,
+      );
+    }
+  }
+  return center;
+}
+
+function ballAtHand(frame, side, id) {
+  const { face, root } = frame;
+  const p = frame[side]
+    .clone()
+    .addScaledVector(face, 0.082)
+    .addScaledVector(up, -radius - 0.016);
+  if (id === "wrap") p.z = root.z - 0.245;
+  if (id === "switch") {
+    p.z = root.z + (side === "L" && p.y > 0.85 ? -0.27 : 0.39);
+    if (side === "R") {
+      p.x = root.x - 0.26;
+      p.z = root.z + 0.55;
+    }
+  }
+  if (id === "split" || id === "quick") p.z = Math.max(p.z, root.z + 0.415);
+  if (id === "idle") p.z = Math.max(p.z, root.z + 0.325);
+  p.y = Math.max(0.34, p.y);
+  const closest = new Vector3();
+  for (const [line, r] of frame.obstacles) {
+    line.closestPointToPoint(p, true, closest);
+    if (p.distanceTo(closest) < r + 0.021)
+      p.sub(closest)
+        .setLength(r + 0.021)
+        .add(closest);
+  }
+  const wrist = frame.shoulder[side]
+    .clone()
+    .addScaledVector(up, -radius - 0.016)
+    .addScaledVector(face, id === "wrap" ? -0.07 : 0.07);
+  if (p.distanceTo(wrist) > 0.55) p.sub(wrist).setLength(0.55).add(wrist);
+  return p;
+}
+
+function travel(span, time) {
+  const m = time <= span.t ? span.a : span.b;
+  const u = clamp((time - m.t) / (span.t - m.t), 0, 1);
+  const center = m.p.clone().lerp(span.bounce, u);
+  const height = m.p.y - radius;
+  const gravity = Math.min(height, 4.905 * (m.t - span.t) ** 2);
+  center.y = radius + (1 - u) * (height + gravity * u);
+  return { center, m, u };
+}
+
+// Pick a clear point on the court for each bounce. Moving the point here
+// keeps both flights straight and preserves the hand and floor timings.
+function clearLegs(spans, frames, fps) {
+  const nearest = new Vector3(),
+    push = new Vector3();
+  for (const span of spans) {
+    const first = Math.max(0, Math.ceil(span.a.t * fps));
+    const last = Math.min(frames.length - 1, Math.floor(span.b.t * fps));
+    const original = span.bounce.clone();
+    let best = original.clone(),
+      score = Infinity;
+    for (let k = 0; k < 16; k++) {
+      let worst = 0,
+        error = 0;
+      for (let i = first; i <= last; i++) {
+        const { center, u } = travel(span, i / fps);
+        for (const [line, d] of frames[i].obstacles) {
+          line.closestPointToPoint(center, true, nearest);
+          const dist = center.distanceTo(nearest);
+          if (dist >= d) continue;
+          error += (d - dist) ** 2;
+          const scale = (d - dist) / Math.max(u, 0.19);
+          if (scale > worst) {
+            worst = scale;
+            push
+              .subVectors(center, nearest)
+              .setY(0)
+              .setLength(Math.min(0.215, scale * 1.04));
+          }
+        }
+      }
+      error += 0.002 * original.distanceToSquared(span.bounce);
+      if (error < score) {
+        score = error;
+        best.copy(span.bounce);
+      }
+      if (worst < 0.002) break;
+      span.bounce.add(push).sub(original).clampLength(0, 0.49).add(original);
+    }
+    span.bounce.copy(best);
+  }
+}
+
+function dribble({ meta, contacts, hold }, frames) {
+  const { fps, id } = meta;
+  const duration = (frames.length - 1) / fps;
+  const keys = contacts.slice();
+  if (!hold && keys[0][0] > 0) keys.unshift([keys[0][0] - 0.59, keys[0][1]]);
+  if (keys.at(-1)[0] < duration - 0.0001)
+    keys.push([keys.at(-1)[0] + 0.57, keys.at(-1)[1]]);
+  const marks = keys.map(([t, side]) => {
+    const i = clamp(Math.round(t * fps), 0, frames.length - 1);
+    const frame = frames[i],
+      p = ballAtHand(frame, side, id);
+    if (t < 0 || t > duration + 0.001) {
+      const j = clamp(i + (t < 0 ? 8 : -8), 0, frames.length - 1);
+      p.addScaledVector(
+        frame.root.clone().sub(frames[j].root).setY(0),
+        ((t - i / fps) * fps) / (i - j),
+      );
+    }
+    return { t, side, p };
+  });
+  const spans = [];
+  for (let i = 1; i < marks.length; i++) {
+    const a = marks[i - 1],
+      b = marks[i];
+    const f = Math.sqrt(a.p.y - radius),
+      g = Math.sqrt(b.p.y - radius);
+    const t = a.t + (b.t - a.t) * clamp(f / (f + g), 0.42, 0.58);
+    const frame = frames[clamp(Math.round(t * fps), 0, frames.length - 1)];
+    const bounce = a.p
+      .clone()
+      .lerp(b.p, (t - a.t) / (b.t - a.t))
+      .setY(radius);
+    if (id === "wrap") bounce.z = frame.root.z - 0.373;
+    else if (id === "switch" && a.side !== b.side)
+      bounce.z = frame.root.z + (b.side === "L" ? -0.063 : 0.455);
+    else if (
+      a.side !== b.side ||
+      bounce.clone().sub(frame.root).setY(0).length() < 0.27
+    ) {
+      const offset = bounce.clone().sub(frame.root).dot(frame.face);
+      if (offset < 0.38 && offset > -0.16)
+        bounce.addScaledVector(frame.face, 0.38 - offset);
+    }
+    spans.push({ a, b, t, bounce });
+  }
+  clearLegs(spans, frames, fps);
+  meta.contacts = marks
+    .filter((m) => m.t >= 0 && m.t <= duration + 0.001)
+    .map((m) => [m.t, m.side]);
+  meta.bounces = spans.map((s) => s.t).filter((t) => t >= 0 && t <= duration);
+  return (time, frame, hands) => {
+    const span = spans.find((s) => time <= s.b.t) ?? spans.at(-1);
+    const { center, m } = travel(span, time);
+    const near = 1 - smoothstep(Math.abs(time - m.t), 0.016, 0.123);
+    if (near > 0) {
+      const hand = hands.find((h) => h.side === m.side);
+      const normal = up.clone().negate();
+      const toward = frame.face
+        .clone()
+        .addScaledVector(frame.out, -0.22 * sign(m.side));
+      if (id === "wrap") toward.z = -0.42;
+      grip(hand, frame, center, normal, toward, near);
+    }
+    return center;
+  };
+}
+
+export function solveBall(body, take) {
+  const { poses, meta, contacts, hold } = take;
+  if (!contacts?.length && !hold && !meta.release && !meta.receive) return;
+  meta.ball = true;
+  const hands = sides.map((s) => handRig(body, s));
+  const frames = poses.map((pose) => frameOf(body, pose));
+  const track = contacts?.length ? dribble(take, frames) : null;
+  poses.forEach((pose, i) => {
+    body.write(pose);
+    const time = i / meta.fps;
+    const frame = frames[i];
+    const free = hold
+      ? smoothstep(
+          time,
+          hold - 0.1,
+          Math.max(hold + 0.02, contacts[0]?.[0] ?? hold),
+        )
+      : 1;
+    let center;
+    if (!track || free < 1) center = secure(meta, frame, time, hands);
+    if (track && free > 0) {
+      const before = free < 1 ? body.read() : null;
+      if (before) body.write(pose);
+      const ball = track(time, frame, hands);
+      if (before) {
+        body.parts.forEach((b, j) =>
+          b.quaternion.slerp(before.joints[j], 1 - free),
+        );
+        center.lerp(ball, free);
+      } else center = ball;
+    }
+    poses[i] = { ...body.read(), ball: center };
+  });
+
+  // A noisy radius marker can reverse the forearm twist near extension.
+  // Dampen angular spikes using the surrounding solved poses.
+  body.parts.forEach((bone, j) => {
+    if (!/^(upperarm|forearm|hand)/.test(bone.name)) return;
+    for (let k = 0; k < 3; k++) {
+      const q = poses.map((p) => p.joints[j].clone());
+      for (let i = 1; i < q.length - 1; i++) {
+        const middle = q[i - 1].clone().slerp(q[i + 1], 0.5);
+        const jerk = q[i].angleTo(middle);
+        if (jerk > 0.047)
+          poses[i].joints[j].slerp(
+            middle,
+            0.68 * smoothstep(jerk, 0.047, 0.32),
+          );
+      }
+    }
+  });
+}
