@@ -1,6 +1,7 @@
 // Input for city-streets.py. Use the same cuts and the same tile-local
 // line numbers as the playable city. Nothing here changes the map data.
 import { readFileSync } from "node:fs";
+import { boardwalkTile } from "../src/boardwalk-city.js";
 import { cityEntrances } from "../src/city-buildings.js";
 import { cityLayout } from "../src/city-layout.js";
 import { roadWidths, tileSize, wayID } from "../src/city-plan.js";
@@ -28,6 +29,8 @@ for (const key of index.tiles) {
   if (kingNorth) {
     if (x < 1200 || x > 2800 || z < -4400 || z > 0) continue;
   } else if (
+    key !== "-8_5" &&
+    key !== "-8_6" &&
     key !== "4_7" &&
     key !== "5_7" &&
     key !== "5_8" && // The walks past Wellington end at the next mapped paths.
@@ -41,7 +44,7 @@ for (const key of index.tiles) {
   )
     continue;
   const raw = read("city/t/" + key);
-  const data = cityLayout(key, parkTile(key, raw));
+  const data = boardwalkTile(key, cityLayout(key, parkTile(key, raw)));
   tiles[key] = {
     b: data.b,
     buildings: data.b.map(wayID),
