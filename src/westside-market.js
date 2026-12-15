@@ -3,6 +3,7 @@ import { texture } from "./build.js";
 import { wayID } from "./city-plan.js";
 import { frontageMesh } from "./king-student-mesh.js";
 import { axes } from "./plan.js";
+import { shopRow } from "./westside-market-shops.js";
 import { grocer } from "./westside-market-grocer.js";
 
 const images = {
@@ -94,10 +95,11 @@ export function westsideMarket(key, data, group, edges) {
   }
   const g = parts(frontageMesh(group, edges, { images, material }), edges);
   grocer(g);
+  shopRow(g);
   const obj = g.finish("Westside Marketplace");
   obj.position.set(x, 0, z);
   obj.rotation.y = angle;
   obj.updateMatrix();
   obj.matrixAutoUpdate = false;
-  return { ...data, b: data.b.filter((row) => wayID(row) !== 762160023) };
+  return { ...data, b: data.b.filter((row) => ![762160023, 688047299].includes(wayID(row))) };
 }
