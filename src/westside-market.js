@@ -2,11 +2,13 @@ import { MeshStandardMaterial } from "three";
 import { texture } from "./build.js";
 import { wayID } from "./city-plan.js";
 import { frontageMesh } from "./king-student-mesh.js";
-import { axes } from "./plan.js";
+import { marketFrame } from "./westside-market-parking.js";
 import { shopRow } from "./westside-market-shops.js";
+import { marketLot } from "./westside-market-lot.js";
 import { grocer } from "./westside-market-grocer.js";
 
 const images = {
+  mulch: [0, 31, 8, 1],
   pier: [0, 7, 2.25, 2.65],
   reveal: [0, 7, 0.94, 6],
   flank: [0, 7, 0.85, 1.32],
@@ -51,10 +53,8 @@ const images = {
   doorLamp: [29, 27, 3, 4],
 };
 
-const x = -3450,
-  z = 1245,
-  angle = 0.0078;
-const { point } = axes(x, z, angle);
+const { point, angle } = marketFrame;
+const [x, z] = point(0, 0);
 let material;
 function parts(m, edges) {
   function stop(a, b, h = 8, r = 0.04) {
@@ -86,7 +86,7 @@ function parts(m, edges) {
   }
   return { ...m, stop, side, deck, block, unit };
 }
-export function westsideMarket(key, data, group, edges) {
+export function westsideMarket(key, data, group, edges, details, road, path) {
   if (key !== "-9_3") return data;
   if (!material) {
     const map = texture("art/WestsideMarket");
@@ -96,6 +96,7 @@ export function westsideMarket(key, data, group, edges) {
   const g = parts(frontageMesh(group, edges, { images, material }), edges);
   grocer(g);
   shopRow(g);
+  marketLot(g, point, road, path);
   const obj = g.finish("Westside Marketplace");
   obj.position.set(x, 0, z);
   obj.rotation.y = angle;
