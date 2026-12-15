@@ -1,3 +1,4 @@
+import { asset } from "./asset.js";
 import { onPlan } from "./plan.js";
 import { tileSize } from "./city-plan.js";
 
@@ -58,4 +59,21 @@ export function conestogaTile(key, data) {
     a: data.a.filter((r) => r[0] !== 3 || !inLot(r)),
     r: data.r.filter(keepRoad),
   };
+}
+
+export async function conestogaPaving(key, street) {
+  if (!/^[56]_-[56]$/.test(key) && key !== "7_-5") return street;
+  const [roads, lot] = await Promise.all([
+    street,
+    fetch(asset("/city/conestoga/" + key + ".json"))
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null),
+  ]);
+  if (!lot) return roads;
+  if (!roads) return { ...lot, ways: [] };
+  const surfaces = roads.surfaces.slice();
+  lot.surfaces.forEach((layer, i) => {
+    if (layer.length) surfaces[i] = (surfaces[i] ?? []).concat(layer);
+  });
+  return { ...roads, surfaces, mallTrees: lot.mallTrees };
 }

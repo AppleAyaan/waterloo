@@ -15,7 +15,7 @@ import { texture, kingStreetAtlas, textures } from "./build.js";
 import { tileSize, roadWidths } from "./city-plan.js";
 import { lakeGrade } from "./clv-grade.js";
 import { villagePlanting, villageSheet } from "./clv-city.js";
-import { conestogaLot } from "./conestoga-city.js";
+import { conestogaLot, conestogaPaving } from "./conestoga-city.js";
 import { cityExtent } from "./city-extent.js";
 import { inUptown } from "./uptown-floor.js";
 import { eastGrade } from "./east-grade.js";
@@ -229,7 +229,8 @@ function chart(data, origin, px) {
 // and out of buildings by a coarse occupancy grid of the tile.
 const cell = 3,
   span = Math.ceil(tileSize / cell) + 2;
-function trees(data, origin, seed, limit, widths, verge = []) {
+function trees(data, origin, seed, limit, widths, streets) {
+  const verge = streets?.verge ?? [];
   const busy = new Uint8Array(span * span);
   // Include the lanes and walks from adjacent ways that entered this tile.
   for (let i = 0; i < verge.length; i += 2)
@@ -269,6 +270,14 @@ function trees(data, origin, seed, limit, widths, verge = []) {
   let state = seed || 1;
   const random = () => ((state = Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>> 0) / 4294967296;
   const spots = [];
+  const planted = streets?.mallTrees;
+  if (limit && planted)
+    for (let i = 0; i < planted.length; i += 3)
+      spots.push([
+        origin[0] + planted[i] / 50,
+        origin[1] + planted[i + 1] / 50,
+        planted[i + 2] / 100,
+      ]);
   const plant = (x, z, size, wood = false) => {
     const k = at(x, z);
     if (k < 0 || busy[k] || spots.length >= limit) return;
@@ -400,7 +409,7 @@ function build(key, raw, limit, models, streets) {
   }
   const { mesh, edges } = cityBlocks(key, data, origin, tileHeight, mats.building);
   if (mesh) group.add(mesh);
-  const grove = trees(data, origin, seed, models ? limit : 0, widths, streets?.verge);
+  const grove = trees(data, origin, seed, models ? limit : 0, widths, streets);
   const host = { details: [] };
   for (const batch of models ? treeBatches(grove.groups, models) : []) {
     group.add(batch);
@@ -477,7 +486,7 @@ export function city(scene, walls, { mobile = false, trees: models } = {}) {
     try {
       const [data, streets] = await Promise.all([
         fetch(`/city/t/${key}.json?v=${version}`).then((r) => r.json()),
-        streetTile(key),
+        conestogaPaving(key, streetTile(key)),
       ]);
       if (!tile.dropped) waiting.push([tile, data, streets]);
     } catch {
