@@ -61,6 +61,7 @@ const finish = [
   [0.03, 0.26, 0.19, 0.17],
   [0.036, 1.95, 2.28, 2.8],
   [0.028, 0.82, 0.8, 0.82],
+  [0.034, 2.12, 2.31, 2.67],
 ];
 
 export function layStreets(
@@ -89,19 +90,25 @@ export function layStreets(
     }
     if (sheet === paint) {
       const stripe = layer === 4 || layer === 5;
+      const shade =
+        layer === 16
+          ? 0.66 + 0.32 * Math.sin(points[0][0] * 31.1 + points[0][1] * 17.3)
+          : 1;
       while (colours.length < paint.position.length) {
         const i = colours.length;
         const wear = stripe
           ? 0.91 +
             0.09 *
               Math.sin(paint.position[i] * 0.29 + paint.position[i + 2] * 0.23)
-          : 1;
+          : shade;
         colours.push(r * wear, g * wear, b * wear);
       }
     }
   });
   if (detail.separators)
     cycleSeparators(detail.separators, origin, paint, colours, height);
+  if (detail.bollards)
+    cycleSeparators(detail.bollards, origin, paint, colours, height);
   if (detail.allen) allenPlatform(paint, colours);
   const markings = paint.mesh(material);
   if (markings) {
@@ -122,8 +129,8 @@ function cycleSeparators(rows, [ox, oz], sheet, colours, height) {
   for (const [a, b, c, d, spaced] of rows) {
     const x = ox + a / 50,
       z = oz + b / 50;
-    const dx = (c - a) / 50,
-      dz = (d - b) / 50;
+    const dx = c === undefined ? 1 : (c - a) / 50,
+      dz = d === undefined ? 0 : (d - b) / 50;
     const length = Math.hypot(dx, dz);
     const u = dx / length,
       v = dz / length;
@@ -170,7 +177,14 @@ function cycleSeparators(rows, [ox, oz], sheet, colours, height) {
         base + 4,
       );
     }
-    if (spaced) {
+    if (c === undefined) {
+      const black = [0.16, 0.16, 0.2];
+      block(-0.047, 0.047, 0.047, 0.014, 0.6, 0.004, black, 0.72);
+      block(-0.043, 0.043, 0.043, 0.6, 0.676, 0.002, post, 0.8);
+      block(-0.041, 0.041, 0.041, 0.676, 0.756, 0.002, black, 0.8);
+      block(-0.039, 0.039, 0.039, 0.756, 0.82, 0.002, post, 0.84);
+      block(-0.037, 0.037, 0.037, 0.82, 0.88, 0.003, black, 0.8);
+    } else if (spaced) {
       const count = Math.max(1, Math.round((length - 0.65) / 1.68));
       const step = (length - 0.65) / count;
       for (let i = 0; i < count; i++) {
