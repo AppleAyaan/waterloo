@@ -503,8 +503,8 @@ export function city(scene, walls, { mobile = false, trees: models } = {}) {
     tile.origin = tile.key.split("_").map((n) => +n * tileSize);
     tile.chart = chart(data, tile.origin, mobile ? 256 : 512);
     root.add(group);
-    tile.edges = edges.map(([x0, z0, x1, z1, r = 0.04, foot = -0.2]) =>
-      walls.between(foot, 300).add([x0, z0], [x1, z1], r),
+    tile.edges = edges.map(([x0, z0, x1, z1, r = 0.04, foot = -0.2, ceiling = 300]) =>
+      walls.between(foot, ceiling).add([x0, z0], [x1, z1], r),
     );
   }
   function drop(tile) {

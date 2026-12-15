@@ -8,8 +8,32 @@ export const commons = {
   base: 0.036, top: 1.036,
 };
 
-export function kingStudentLevel(x, z) {
-  if (x < 1628 || x > 1680 || z < -6 || z > 94) return;
+const arcade = axes(1686.8, 68.8, Math.atan2(-44.1, -14.3));
+const restaurants = axes(1635.9, 122.2, Math.atan2(21.6, 7));
+export const gallery = {
+  width: Math.hypot(44.1, 14.3), floor: 3.516, base: 0.036,
+  start: 0.56, landing: 6.56, end: 8.42, steps: 20,
+  inside: -1.63, rail: 0.46, outside: 2.08,
+};
+
+export function kingStudentLevel(x, z, height = 0) {
+  if (x < 1628 || x > 1690 || z < -6 || z > 124) return;
+  if (x > 1668 && z > 66) {
+    const [u, d] = arcade.local(x, z), g = gallery;
+    if (u < 0 || u > g.width || d < g.inside || d > g.outside) return;
+    if (d <= g.rail) return height > 2 ? g.floor : g.base;
+    const run = Math.min(u, g.width - u);
+    if (run < g.start) return g.base;
+    if (run > g.end) return;
+    const step = Math.ceil((run - g.start) * g.steps / (g.landing - g.start));
+    return g.base + (g.floor - g.base) * Math.min(step, g.steps) / g.steps;
+  }
+  if (z > 96) {
+    const [u, d] = restaurants.local(x, z);
+    if (u < 0 || u > Math.hypot(21.6, 7) || d < 0 || d > 2.16) return;
+    return 0.036 + 0.157 * Math.min(3, Math.ceil((2.16 - d) / 0.37));
+  }
+  if (z > 94 || x > 1680) return;
   const [u, s] = king.local(x, z);
   const c = commons;
   if (u < c.west || u > c.walk || s < c.north || s > c.south) return;
