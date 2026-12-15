@@ -111,10 +111,11 @@ export function uptownBusSpeed(bus, clock, trips) {
     if (d < -0.1 || d > 68 || d >= gap) continue;
     const aspect = light(bar, clock, trips);
     if (aspect === 2) continue;
-    // Keep braking once committed on amber, including the last few
-    // metres where an accelerating bus would otherwise lurch forward.
+    // A bus rolling away from a near-side stop can still wait on amber.
+    // Only let a moving bus through if it cannot brake before the line.
     if (
       aspect === 1 &&
+      bus.v > Math.max(0.14, 1.8 * (bus.step ?? 0)) &&
       bus.stoppingAt !== bar &&
       d <= (bus.v * bus.v) / 5.2 + bus.v * 0.2
     )
