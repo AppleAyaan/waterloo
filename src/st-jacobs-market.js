@@ -11,7 +11,7 @@ const images = {
   ped: [23, 13, 9, 5], red: [0, 18, 8, 6], siding: [8, 18, 7, 6], roof: [15, 18, 7, 6],
   door: [22, 18, 5, 6], other: [27, 18, 5, 6], soffit: [0, 24, 6, 5], vent: [6, 24, 4, 5],
   metal: [10, 24, 6, 5], barn: [16, 24, 5, 5], vinyl: [21, 24, 5, 5], grille: [26, 24, 6, 5],
-  batten: [0, 29, 8, 3], plinth: [8, 29, 8, 3], concrete: [16, 29, 8, 3], summer: [24, 29, 8, 3],
+  batten: [0, 29, 8, 3], stock: [8, 29, 8, 3], concrete: [16, 29, 8, 3], summer: [24, 29, 8, 3],
 };
 
 // Local axes follow the replacement hall. Roof stations come from the
@@ -394,8 +394,146 @@ function marketTent(m) {
   }
 }
 
+function stockyard(m, ring) {
+  m.cap(ring, 7.2, "stock");
+  for (let i = 1; i < ring.length; i++) {
+    const f = m.face(ring[i], ring[i - 1]), w = f.length;
+    f.stop(0, w, 0, 0.06, foot, 7.2);
+    const sections = Math.ceil(w / 10.4);
+    const side = i === 17 || i === 16 || i === 6;
+    for (let k = 0; k < sections; k++) {
+      const l = w * k / sections, r = w * (k + 1) / sections;
+      const shutter = side && r - l > 6 && k % 3 === 1;
+      if (shutter) {
+        f.panel(l, l + 1.27, foot, 4.36, "metal");
+        f.panel(l + 1.27, r - 1.27, foot, 4.36, "roll");
+        f.panel(r - 1.27, r, foot, 4.36, "metal");
+      } else f.panel(l, r, foot, 1.02, "concrete");
+      f.panel(l, r, shutter ? 4.36 : 1.02, 6.89, "metal", 0, i < 6 ? 0x9a9188 : 0xc5bbad);
+    }
+    f.panel(0, w, 6.89, 7.2, frame);
+  }
+  const partition = m.face(ring[0], ring.at(-1));
+  boards(partition, 0, partition.length, 4.16, 7.2, "metal", 8.3);
+}
+
+function peddlersEntrance(m, west) {
+  const c = 36.02, half = 3.34, d = 1.14;
+  const l = c - half, r = c + half, front = m.face(west.point(l, d), west.point(r, d));
+  for (const x of [1.84, 4.84]) {
+    doors(front, x, foot, 2.45);
+    front.panel(x - 1, x + 1, 2.3, 2.63, "fascia");
+  }
+  for (const [u, v] of [[0, 0.84], [2.84, 3.84], [5.84, 6.68]]) front.panel(u, v, foot, 2.63, "siding");
+  front.panel(0, 2 * half, 2.63, 3.41, "ped");
+  front.stop(0, 2 * half, 0, 0.04, foot, 5.45);
+  gable(m, front, 3.41, 3.65, 5.45, "siding");
+  for (const x of [l, r]) {
+    const a = west.point(x), b = west.point(x, d);
+    const p = west.point(x, -6.15);
+    const f = x === l ? m.face(a, b) : m.face(b, a);
+    f.panel(0, f.length, foot, 3.65, "red");
+    f.stop(0, f.length, 0, 0.04, foot, 3.65);
+    pitch(m, [...b, 3.65], [...west.point(c, d), 5.45], [...west.point(c, -6.15), 5.45], [...p, 3.65]);
+    m.wall(x === l ? p : a, x === l ? a : p, 2.66, 3.65, "siding");
+  }
+  const closure = m.face(west.point(r, -6.15), west.point(l, -6.15));
+  gable(m, closure, 3.26, 3.65, 5.45, "siding");
+}
+
+function peddlersFront(m, west) {
+  const end = west.length, porch = 15.8;
+  const back = m.face(west.point(0, -2.54), west.point(porch, -2.54));
+  const opening = (f, l, c, r) => {
+    boards(f, l, c - 1, foot, 2.54, "siding");
+    doors(f, c, foot, 2.69);
+    boards(f, c + 1, r, foot, 2.54, "siding");
+    f.panel(l, r, 2.54, 2.78, "batten");
+    f.stop(l, r, 0, 0.04, foot, 2.78);
+  };
+  opening(back, 0, 10.77, porch);
+  west.deck(0, porch, 0, -2.54, 2.78, "soffit");
+  const wall = m.face(back.point(porch), west.point(porch));
+  wall.panel(0, wall.length, foot, 2.78, "red");
+  wall.stop(0, wall.length, 0, 0.04, foot, 2.78);
+  const posts = m.face(west.point(0, -0.14), west.point(porch, -0.14));
+  for (const x of [1, 7.55, 14.85]) post(m, posts, x, 2.78);
+  opening(west, porch, 24.18, 32.68);
+  boards(west, 39.36, end, foot, 2.78, "red", 3.45);
+  west.stop(39.36, end, 0, 0.04, foot, 2.78);
+  west.panel(0, 32.68, 2.78, 2.96, "fascia");
+  west.panel(39.36, end, 2.78, 2.96, "fascia");
+  peddlersEntrance(m, west);
+}
+
+function peddlersVillage(m, block) {
+  // The stockyard and market are a single mapped way. Retain its
+  // irregular delivery bays and tie into the long courtyard wall.
+  const outline = [];
+  for (let i = 1; i < block.length; i += 2) {
+    const dx = 1200 + block[i] / 10 - 1198.65, dz = -4400 + block[i + 1] / 10 + 4355.85;
+    outline.push([dx * cos + dz * sin, dz * cos - dx * sin]);
+  }
+  const mix = (a, b, t) => [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+  const w = m.face(outline[0], outline[1]).length;
+  const seam = mix(outline[19], outline[18], w / m.face(outline[19], outline[18]).length);
+  stockyard(m, [...outline.slice(2, 19), seam]);
+  const west = m.face(outline[0], outline[19]), len = west.length;
+  const p = (x, z, height) => [...mix(west.point(z), mix(outline[1], seam, z / len), x / w), height];
+  const point = (x, z) => p(x, z, 0).slice(0, 2);
+  const cross = (z, a, b) => m.face(point(a, z), point(b, z));
+  const wing = 6.15, spine = 24.6, peak = 15.38;
+  peddlersFront(m, west);
+  const north = cross(0, w, 0), south = cross(len, 0, w);
+  for (const [f, start, finish] of [[north, w - wing, w], [south, wing, 0]]) {
+    const a = f.point(start), b = f.point(finish);
+    const u = start < finish ? a : b, v = start < finish ? b : a;
+    m.quad(u, v, v, u, 2.78, start < finish ? [2.96, 4.16] : [4.16, 2.96], "siding");
+  }
+  north.stop(0, w - 2.54, 0, 0.04, foot, 4.16);
+  boards(north, 0, w - 2.54, foot, 2.78, "siding");
+  boards(north, 0, w - wing, 2.78, 4.16, "metal");
+  m.wall(outline[2], outline[1], foot, 4.16, "metal");
+  m.collision(outline[2], outline[1], 0.04, foot, 4.16);
+  south.stop(0, w, 0, 0.04, foot, 4.16);
+  let start = 0;
+  for (const end of [9.73, 18.35, 27.58]) {
+    boards(south, start, end - 1, foot, 2.78);
+    doors(south, end, foot, 2.93);
+    start = end + 1;
+  }
+  boards(south, start, w, foot, 2.78);
+  boards(south, wing, w, 2.78, 4, "batten");
+  south.panel(wing, w, 4, 4.16, "fascia");
+  south.box(15.07, 27.37, 4.09, 6.32, -0.53, -0.03, "pedName", "siding", true);
+  for (const [l, r] of [[0, 16.02], [16.02, 36.02], [36.02, len]]) {
+    pitch(m, p(0, l, 2.96), p(0, r, 2.96), p(wing, r, 4.16), p(wing, l, 4.16));
+  }
+  m.cap([point(spine, 0), outline[1], outline[2], seam, point(spine, len)], 4.16, "concrete");
+  pitch(m, p(wing, 0, 4.16), p(wing, 3.5, 4.16), p(spine, 3.5, 4.16), p(spine, 0, 4.16), "roof");
+  pitch(m, p(wing, 36.02, 4.16), p(wing, len, 4.16), p(spine, len, 4.16), p(spine, 36.02, 4.16), "metal");
+  const office = [point(wing, 3.5), point(wing, 16.02), point(spine, 16.02), point(spine, 3.5)];
+  m.cap(office, 7.51, "concrete");
+  for (let i = 0; i < 4; i++) {
+    const f = m.face(office[i], office[(i + 1) % 4]);
+    boards(f, 0, f.length, 4.16, 7.31, "red");
+    f.panel(0, f.length, 7.31, 7.51, frame);
+  }
+  for (const x of [wing, spine]) {
+    pitch(m, p(x, 16.02, 4.16), p(x, 36.02, 4.16), p(peak, 36.02, 7.43), p(peak, 16.02, 7.43));
+  }
+  const closing = cross(36.02, wing, spine);
+  for (const x of [0, closing.length]) {
+    const a = closing.point(x), b = closing.point(closing.length / 2);
+    if (x === 0) m.quad(a, b, b, a, 4.13, [7.43, 4.16], "siding");
+    else m.quad(b, a, a, b, 4.13, [4.16, 7.43], "siding");
+  }
+  const plant = m.face(point(spine + 2, 5), point(w - 2, 5));
+  for (const x of [0, 5.7, 9.2]) plant.box(x, x + 2.27, 4.11, 5.42, 0, 3.07, "grille", "metal", true);
+}
 
 const blocks = {
+  "3_-11": [3331878743, peddlersVillage, "Peddler’s Village"],
   "2_-12": [2735050947, marketTent, "Market Tent"],
   "2_-11": [2928370375, hall, "Market Building"],
 };
