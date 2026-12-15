@@ -40,6 +40,8 @@ King West bus stops use [GRT open data](https://www.grt.ca/about-grt/open-data/)
 
 ## University Avenue West
 
+Keats Way, the median and cycle crossings toward Erb follow the [Region’s University Avenue plans](https://www.regionofwaterloo.ca/en/regional-government/resources/PW/APA2016-0223.pdf#page=63) and 2024 Waterloo aerials. The ends of the side streets taper to the connecting OpenStreetMap widths. The game retains its existing grades.
+
 The frontages from Lester to Albert follow [street footage](https://www.youtube.com/watch?v=Zws9JH-fi6c&t=267s), the municipal [building outlines](https://gis.waterloo.ca/maps/rest/services/Public/Public_Base/MapServer/3) and [address points](https://services.arcgis.com/ExP11I9o3OS7Krz9/ArcGIS/rest/services/Address/FeatureServer/0). The 203 Albert tower postdates the 2018 CanElevation survey. Its height uses the [25-storey permit](https://www.regionofwaterloo.ca/en/doing-business/resources/DOCS_ADMIN-3573304-v7-Appendix_of_PDL-CPL-21-12__2020_Building_Permit_Activity_and_Growth_Monitoring.pdf#page=17) and [property photographs](https://www.pmiproperties.ca/home-2-3). Rear elevations and some signs are approximate.
 
 The front of 303 Westcourt Place and its garage follow [Westcourt photographs](https://rentwoch.com/wp-content/uploads/WPL/23/img_b405-303_243.jpg), [property views](https://mapliv.com/ca/address/303-westcourt-place-waterloo-on-n2l-6p5) and the [Waterloo orthophoto](https://maps.waterloo.ca/arcgis/rest/services/Public/Public_Imagery_Current/MapServer/44). The service shed is unlabelled.
@@ -49,6 +51,8 @@ Veterans’ Green and 245 Hazel draw on the [region’s site inventory](https://
 [St. Michael’s](https://www.stmichaelw.ca/contact-us), 86 University West and Hemlock Street use [views along University](https://www.youtube.com/watch?v=lOMsoJAj_rQ&t=17s) and [Lazaridis Hall footage](https://www.youtube.com/watch?v=WTQWyGoaMZM). The tower and shop at Albert follow [222 Albert exterior views](https://f.tlcollect.com/fr2/622/20454/Brochure_222_Albert_Street.pdf#page=3) and [Gladiator Burger](https://www.gladiatorburger.com/).
 
 ## University Avenue East
+
+Forwell Trail, Carter, Mayfield and Glenridge use the [Region’s road, cycling and sidewalk data](https://services.arcgis.com/ZpeBVw5o1kjit7LT/ArcGIS/rest/services/), [regional project plans](https://www.regionofwaterloo.ca/en/regional-government/resources/Council/ACA2014-0319.pdf#page=28), 2024 aerials and GRT shapes 2020021 and 2020023.
 
 The businesses facing the college use street photographs of [Johnny Fresco](https://www.restaurantji.com/on/waterloo/johnny-fresco-/), [Dairy Queen](https://www.restaurantji.com/on/waterloo/dairy-queen-treat-/), [Popeyes](https://halalfinds.ca/waterloo/popeyes-louisiana-kitchen), [Canadian Istanbul](https://www.restaurantji.com/on/waterloo/canadian-istanbul-turkish-cuisine-/) and [Tire Team](https://www.tireteam.ca/About). [K-W Habilitation](https://kwhab.ca/progress-continues-at-115-university-avenue-east/) shows the brickwork and upper windows at 115. [Puptown](https://puptownwaterloo.ca/) identifies the building at 140. Where storefront names were uncertain the game keeps street numbers.
 

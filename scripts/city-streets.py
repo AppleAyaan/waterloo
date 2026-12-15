@@ -36,6 +36,8 @@ import grt_market_pads
 import grt_northfield_pads
 import grt_pads
 import grt_university_pads
+import university_keats
+import university_glenridge
 import hagey_circles
 import hagey_tompa
 import wes_graham
@@ -828,9 +830,11 @@ def main():
     conestoga_drives(result["6_-6"])
     grt_pads.add_pads(result, encode, grt_columbia_pads.pads)
     grt_university_pads.apply(result, encode)
+    university_keats.apply(scene, district, result, encode)
     university_regina.apply(result, encode)
     university_weber.apply(result, encode)
     tibbits_avenue.apply(result, encode)
+    university_glenridge.apply(result, encode)
     marsland_drive.apply(result, encode)
     tibbits_court.apply(result)
     grt_market_pads.apply(result, encode)
