@@ -13,6 +13,7 @@ import { woods } from "./alvin-woods.js";
 import { layers as woodsWalls } from "./alvin-woods-walls.js";
 import { services } from "./student-services.js";
 import { layers as servicesWalls } from "./student-services-walls.js";
+import { conrad, conradWalls } from "./conrad-hall.js";
 import { macdonald } from "./macdonald-house.js";
 import { layers as macdonaldWalls } from "./macdonald-house-walls.js";
 import { theatre } from "./theatre-auditorium.js";
@@ -758,6 +759,7 @@ export function outdoors(data, { city = false } = {}) {
   planWalls(b.walls, northfieldWalls, northfield.point);
   planWalls(b.walls, lazWalls, laz.point);
   planWalls(b.walls, athleticWalls, athletic.point);
+  planWalls(b.walls, conradWalls, conrad.point);
   planWalls(b.walls, musicWalls, music.point);
   planWalls(b.walls, ksrWalls, ksr.point);
   planWalls(b.walls, wllWalls, wll.point);
