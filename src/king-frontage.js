@@ -11,9 +11,9 @@ const sections = [kingStudent, kingSouth, kingWeber, kingUptown, kingNorthShops,
 
 // A section replaces only the rendered blocks. Keep the original outlines
 // for the chart, street compiler and tree clearance.
-export function kingFrontage(key, data, group, edges, details, road) {
+export function kingFrontage(key, data, group, edges, details, road, path) {
   frederickCorners(key, road);
   if (key === "7_10") frederickStation(group, edges);
-  for (const build of sections) data = build(key, data, group, edges, details, road);
+  for (const build of sections) data = build(key, data, group, edges, details, road, path);
   return data;
 }

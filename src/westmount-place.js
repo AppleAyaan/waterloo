@@ -11,7 +11,7 @@ const images = {
   white: [7, 19, 1, 1], rim: [7, 20, 5, 1], shadow: [8, 19, 4, 1], vent: [16, 18, 3, 3],
   rib: [19, 18, 4, 3], slab: [23, 18, 5, 3], grit: [28, 18, 4, 3], gravel: [0, 21, 11, 11],
   membrane: [11, 21, 11, 11], retailRoof: [22, 21, 7, 7], hvac: [29, 21, 3, 3],
-  skylight: [29, 24, 3, 4], steelDoor: [22, 28, 3, 4], mat: [25, 28, 4, 4], soffit: [29, 28, 3, 4],
+  skylight: [29, 24, 3, 4], steelDoor: [22, 28, 3, 4], accessible: [25, 28, 4, 4], soffit: [29, 28, 3, 4],
 };
 
 const replaced = new Set([3520289511, 3317343211, 191713933, 1353326311]);
@@ -61,16 +61,19 @@ function podium(m) {
   rear.stop(0, rear.length);
   m.cap([
     ...north, join, point(70.4, 78.8), point(70.4, 70.2), point(64.3, 70.2),
-    point(64.3, 49.5), point(60.95, 49.5), ...bow, point(60.95, 18.1),
+    point(64.3, 61.5), point(64.3, 49.5), point(60.95, 49.5), ...bow, point(60.95, 18.1),
     point(49.75, 18.1), point(49.75, 0),
   ], deck, "membrane");
   for (const v of [11, 55]) m.unit(76.1, 79.2, v, v + 9.8, deck, 6.55, "siding", 0xcdc9bf);
   const light = m.face(67.64, 55, 67.64, -8);
   light.bays(0, 63, deck, 6.54, 12, 1, "siding", 0, 0x858993);
+  light.panel(63, 0, deck, 5.38, 0xb9c0c1, -2.17);
+  m.wall(light.point(0, -2.17), light.point(0), deck, [6.54, 5.38], "siding");
+  m.wall(light.point(63), light.point(63, -2.17), deck, [5.38, 6.54], "siding");
   for (let i = 0; i < 14; i++) {
     const a = i * 4.5;
     m.quad(light.point(a + 4.5, -2.17), light.point(a, -2.17),
-      light.point(a), light.point(a + 4.5), deck, 6.54, "skylight");
+      light.point(a), light.point(a + 4.5), 5.38, 6.54, "skylight");
   }
 }
 
@@ -123,8 +126,10 @@ function shops(m) {
   front.stop(10.6, 11.3);
   front.stop(11.3, 21.6, -0.68);
   front.stop(21.6, 22.3);
-  front.deck(10.6, 22.3, 1.2, 0, 3.17, "soffit");
+  front.deck(10.6, 11.3, 1.2, 0, 3.17, "soffit");
+  front.deck(11.3, 21.6, 1.2, 0, 3.17, "soffit");
   front.deck(11.3, 21.6, 0, -0.68, 3.17, "soffit");
+  front.deck(21.6, 22.3, 1.2, 0, 3.17, "soffit");
   front.panel(24, 8.9, deck, 8.61, "siding", -1.65);
   m.wall(front.point(8.9, -1.65), front.point(8.9), 7.6, 8.61, "chalk");
   m.wall(front.point(24), front.point(24, -1.65), 7.6, 8.61, "chalk");
@@ -261,6 +266,9 @@ function mechanical(m) {
     f.panel(right, f === south ? 0 : 0.11, 11.24, 15.38, "vent", -0.11);
     f.deck(0, right, -0.11, 0, 15.38, 0x989d9d);
   }
+  m.wall(point(64.3, 49.5), point(60.95, 49.5), 11.24, 15.38, "vent");
+  m.wall(point(60.95, 49.61), point(64.19, 49.61), 11.24, 15.38, "vent");
+  m.plate(60.95, 64.19, 49.5, 49.61, 15.38, 0x989d9d);
   for (const u of [51.2, 54.9]) {
     m.unit(u, u + 3.12, 53, 58.7, 11.24, 15.64, "vent");
     for (const v of [53, 55.85]) m.plate(u, u + 3.12, v, v + 2.85, 15.64, "hvac");
@@ -344,7 +352,51 @@ function entrance(m, screen) {
   }
 }
 
-export function westmountPlace(key, data, group, edges, details, road) {
+// Infill only the missing parts of the path. The existing ribbon changes
+// owner at the corner and already spans both sides of the car park.
+function forecourt(m, road, path) {
+  const plan = (ring) => ring.map(([u, v]) => point(u, v));
+  const landing = plan([
+    [-10.98, 25], [-12.55, 27], [-12.55, 42.729], [-6.111, 42.78],
+    [-6.61, 65.6], [11.81, 65.14], [19.14, 64.9], [18.834, 98.932],
+    [50.12, 98.63], [50.12, 97.4], [24.17, 97.4], [24.17, 85.5],
+    [22.72, 85.5], [22.72, 83.8], [24.17, 83.8], [24.17, 83.1],
+    [24.85, 83.1], [24.85, 72.8], [24.17, 72.8], [24.17, 72.1],
+    [22.72, 72.1], [22.72, 70.4], [24.17, 70.4], [24.17, 61.5],
+    [-2.53, 61.5], [-2.53, 42], [-1.74, 41.2], [-1.74, 39.4],
+    [-4.44, 39.4], [-4.44, 29.44], [-1.74, 29.44], [-1.74, 27.4],
+    [-8.14, 27.4], [-8.13, 39.607], [-4.111, 39.759], [-4.113, 39.819],
+    [-3.918, 39.784], [-3.226, 40.266], [-3.12, 40.858], [-3.053, 40.859],
+    [-3.058, 62.179], [21.126, 62.197], [21.125, 63.297], [22.225, 63.29],
+    [22.457, 97.23], [20.255, 97.245], [20.031, 64.399], [-4.161, 64.38],
+    [-4.161, 64.313], [-4.395, 64.355], [-5.086, 63.873], [-5.192, 63.28],
+    [-5.26, 63.28], [-5.255, 41.919], [-9.273, 41.767], [-9.271, 41.707],
+    [-9.466, 41.742], [-10.158, 41.26], [-10.263, 40.669], [-10.331, 40.668],
+    [-10.366, -0.367], [-10.402, -0.422], [-10.92, -0.39],
+  ]);
+  if (path) path.polygon(landing, 0.019);
+  else m.cap(landing, 0.019, "slab");
+  road?.polygon(plan([
+    [-16, 3.436], [-14.029, 8.901], [-14.161, 8.949], [-14.024, 9.72],
+    [-13.896, 9.724], [-14.211, 21.375], [-13.755, 42.718], [-12.551, 42.729],
+    [-12.551, 27], [-10.981, 25], [-10.922, 0], [-16, 0],
+  ]), 0.022);
+  const paint = 0xe8c669;
+  for (let i = 0; i <= 6; i++) {
+    const v = 43.47 + 2.81 * i;
+    m.plate(-12.17, -6.72, v - 0.04, v + 0.04, 0.024, paint);
+    if (i < 4) m.plate(-12.08, -10.78, v + 0.76, v + 2.06, 0.024, "accessible");
+  }
+  for (let i = 0; i <= 9; i++) {
+    const u = -5.91 + 2.7 * i;
+    m.plate(u - 0.04, u + 0.04, 65.8, 71.41, 0.024, paint);
+    if (i === 7 || i === 8)
+      m.quad(point(u + 0.7, 71.39), point(u + 2, 71.39), point(u + 2, 70.09), point(u + 0.7, 70.09),
+        0.024, 0.024, "accessible");
+  }
+}
+
+export function westmountPlace(key, data, group, edges, details, road, path) {
   if (key !== "0_3") return data;
   if (!material) {
     const map = texture("art/WestmountPlace");
@@ -357,6 +409,7 @@ export function westmountPlace(key, data, group, edges, details, road) {
   }
   const mesh = survey(frontageMesh(group, edges, { images, material }));
   const screen = frontageMesh(group, edges, { images, material: glass });
+  forecourt(mesh, road, path);
   podium(mesh);
   shops(mesh);
   tower(mesh);
