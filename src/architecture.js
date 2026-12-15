@@ -20,6 +20,8 @@ import { society } from "./society.js";
 import { societySite } from "./society-floor.js";
 import { campusServices } from "./campus-services.js";
 import { cigiWalls } from "./cigi-walls.js";
+import { gallery } from "./clay-glass-floor.js";
+import { galleryWalls } from "./clay-glass-walls.js";
 import { uptownTrees, townSquareWalls } from "./uptown-walls.js";
 import { planWalls } from "./plan-walk.js";
 import { serviceOutlines } from "./campus-services-plan.js";
@@ -292,6 +294,7 @@ export function architecture(b, data) {
   collegeHalls(b, data);
   campusServices(b);
   planWalls(b.walls, townSquareWalls);
+  planWalls(b.walls, galleryWalls, gallery.point);
   data.trees.push(...uptownTrees);
   cigiWalls(b.walls, data);
   wcri(b, data);

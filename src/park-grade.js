@@ -1,3 +1,4 @@
+import { galleryGround } from "./clay-glass-floor.js";
 import { seagramName, seagramHeight } from "./seagram-east.js";
 import { perimeterLevel } from "./perimeter-floor.js";
 import { parkBallast, parkTable } from "./park-rail.js";
@@ -133,7 +134,9 @@ export function parkTerrain() {
     points[i / 3] = [
       x,
       z,
-      z === 635 && x >= -9.37 && x <= 396 ? tieRow(x) : vertices[i + 2] / 1000,
+      z === 635 && x >= -9.37 && x <= 396
+        ? tieRow(x)
+        : galleryGround(x, z, vertices[i + 2] / 1000),
     ];
   }
   const cells = new Map(),
