@@ -96,7 +96,7 @@ function landingRail(b, wood, path) {
 
 export function trailApproaches(b, t) {
   const paint = trailMarkings(b, t);
-  trailLights(b, paint);
+  trailLights(b, paint, t);
   landingRail(b, t.railtop, [
     [757.01, 1041.02],
     [756.56, 1043.43],

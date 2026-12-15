@@ -2,7 +2,7 @@
 // Give the sign painters an empty canvas. Only its dimensions are meaningful
 // here. Never use this fixture to check lettering, pixels or visual quality.
 import { registerHooks } from "node:module";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { Texture, TextureLoader } from "three";
 import { campusPlan } from "../src/footprints.js";
 
@@ -52,10 +52,13 @@ export async function offlineWorld({
     const file = new URL("../public/campus.json", import.meta.url);
     const world = outdoors(campusPlan(JSON.parse(readFileSync(file))));
     if (cityArea) {
-      const { buildCityTile } = await import("../src/city.js");
+      const { buildCityTile, outskirts } = await import("../src/city.js");
+      const { mergeMallPaving } = await import("../src/conestoga-city.js");
       const { parkTile } = await import("../src/park-city.js");
       const { tileSize } = await import("../src/city-plan.js");
       const [x0, z0, x1, z1] = cityArea;
+      if (x0 < -1400 || z0 < -1400 || x1 > 1400 || z1 > 1400)
+        world.group.add(outskirts());
       const json = (file) =>
         JSON.parse(readFileSync(new URL(file, import.meta.url)));
       const streets = new Set(json("../src/street-tiles.json"));
@@ -66,7 +69,9 @@ export async function offlineWorld({
         const detail = streets.has(key)
           ? json(`../public/city/streets/${key}.json`)
           : undefined;
-        const { group, edges } = buildCityTile(key, raw, 0, null, detail);
+        const mall = new URL(`../public/city/conestoga/${key}.json`, import.meta.url);
+        const roads = existsSync(mall) ? mergeMallPaving(detail, json(mall)) : detail;
+        const { group, edges } = buildCityTile(key, raw, 0, null, roads);
         world.group.add(group);
         for (const [a, b, c, d, r = 0.04, bottom = -0.2, top = 300] of edges)
           world.walls.between(bottom, top).add([a, b], [c, d], r);

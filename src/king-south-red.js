@@ -1,18 +1,8 @@
-import { king, site } from "./king-south-kit.js";
+import { balcony, king, site } from "./king-south-kit.js";
 
 const pane = [0xc3cbce, 0xe8e8de, 0xa8b3b4, 0xd1dadd, 0xfcf8f1];
 const chalk = 0xdeddd7;
 const floors = [4.51, 7.83, 11.15, 14.47];
-
-function balcony(mesh, face, a, b, h, depth) {
-  face.box(a, b, h - 0.272, h, 0, depth, "alum", chalk);
-  face.bays(a, b, h, h + 1.057, Math.ceil((b - a) / 5), 1, "balcony", depth - 0.046);
-  for (const x of [a, b]) {
-    const low = face.point(x, x === a ? 0 : depth - 0.046);
-    const end = face.point(x, x === a ? depth - 0.046 : 0);
-    mesh.wall(low, end, h, h + 1.057, "balcony", 0xc9d0d3);
-  }
-}
 
 function shop(kit, fine, a, b, name) {
   const bay = kit.rect(15.54, a, 18.48, b);

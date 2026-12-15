@@ -1,3 +1,4 @@
+import { conestogaDoors } from "./conestoga-floor.js";
 import { osmowsDoors } from "./osmows.js";
 import { bhimasDoors } from "./bhimas-warung.js";
 import { woodsDoors } from "./alvin-woods.js";
@@ -5,6 +6,7 @@ import { servicesDoors } from "./student-services.js";
 import { macdonaldDoors } from "./macdonald-house.js";
 import { theatreDoors } from "./theatre-auditorium.js";
 import { mortysDoors } from "./mortys-pub.js";
+import { depotDoors } from "./northfield-floor.js";
 import { diningDoors } from "./laurier-dining.js";
 import { schlegelDoors } from "./schlegel-building.js";
 import { petersDoors } from "./peters-building.js";
@@ -113,6 +115,7 @@ export const openings = [
   bookDoor,
   coffeeDoor,
   ...churchDoors,
+  ...conestogaDoors,
   ...lazDoors,
   ...athleticDoors,
   ...musicDoors,
@@ -154,6 +157,7 @@ export const openings = [
   ...ec4Doors,
   ...millarDoors,
   ...towerDoors,
+  ...depotDoors,
   ...uwpCourtDoors,
   ...villageDoors,
   ...echDoors,

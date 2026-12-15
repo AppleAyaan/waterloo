@@ -2,6 +2,8 @@
 white-bar crossings traced from City of Waterloo Public Imagery, layer 44.
 """
 
+from math import dist
+
 import shapely as geo
 from king_hickory import columbia
 from king_street import Encoder, Survey, pair_of_walks, swath
@@ -135,8 +137,82 @@ def king_south() -> Survey:
     return p
 
 
+def allen_joint(survey: Survey, tile: dict) -> None:
+    # The reserve follows a simplified five-centimetre survey. Use the
+    # actual end vertices of AllenApproach at the joint, including the
+    # separate rubber boots and steel heads. Keep the outer walks fixed.
+    west = (-8.840334, 20.666986)
+    east = (10.115133, 20.749807)
+    left = (-4.344219, 20.674249)
+    right = (5.165406, 20.730045)
+    cuts = {
+        0: [[west, left], [right, east]],
+        1: [
+            [(-11.359869, 20.804388), (-11.3598, 20.79895), (-9.163902, 20.666463), west],
+            [east, (10.443032, 20.751117), (12.867, 20.827920), (12.913780, 20.823436)],
+        ],
+        12: [[
+            left, (-3.727023, 20.681535), (-3.516545, 20.684484), (-3.332593, 20.690216),
+            (-2.682753, 20.692602), (-2.078239, 20.683818), (-2.592880, 20.694480),
+            (-2.190300, 20.696740), (-1.019622, 20.696497), (.643653, 20.710710),
+            (1.612035, 20.711360), (2.080040, 20.714130), (1.881630, 20.706736),
+            (2.347663, 20.713707), (2.506806, 20.707654), (2.717394, 20.710655),
+            (2.893059, 20.712496), (3.522434, 20.715390), (4.153977, 20.724284),
+            (4.286705, 20.721068), (4.329642, 20.726125), (4.540230, 20.729126),
+            (5.149029, 20.732469), right,
+        ]],
+        13: [
+            [(-3.516545, 20.684484), (-3.332593, 20.690216)],
+            [(-2.078239, 20.683818), (-1.900603, 20.681460)],
+            [(2.717394, 20.710655), (2.893059, 20.712496)],
+            [(4.153977, 20.724284), (4.286705, 20.721068), (4.329642, 20.726125)],
+        ],
+        14: [
+            [(-3.454806, 20.703495), (-3.391600, 20.697842)],
+            [(-2.023124, 20.684480), (-1.951630, 20.682718)],
+            [(2.772510, 20.711317), (2.840112, 20.717842)],
+            [(4.206924, 20.718938), (4.274526, 20.725463)],
+        ],
+    }
+
+    def encode(point: tuple[float, float]) -> tuple[float, float]:
+        x, z = survey.point(*point)
+        return round((x - 1200)*50, 4), round((z - 1600)*50, 4)
+
+    tolerance = .09 * 50
+    for layer, joins in cuts.items():
+        for join in joins:
+            end = [encode(p) for p in reversed(join)]
+            collar = geo.LineString(end).buffer(tolerance)
+            for row in tile["surfaces"][layer]:
+                ring = row[0] if isinstance(row[0], list) else row
+                near = geo.intersects_xy(collar, ring[::2], ring[1::2])
+                if near.sum() < 2 or near.all():
+                    continue
+                # The first stored point can lie halfway along the short edge.
+                if near[0] and near[-1]:
+                    first = next(i for i, inside in enumerate(near) if not inside)
+                    ring[:] = ring[2*first:] + ring[:2*first]
+                    near = geo.intersects_xy(collar, ring[::2], ring[1::2])
+                start, *_, stop = near.nonzero()[0]
+                edge = ring[2*start:2*stop+2]
+                if dist(edge[:2], end[0]) > tolerance or dist(edge[-2:], end[-1]) > tolerance:
+                    continue
+                ring[2*start:2*stop+2] = [v for point in end for v in point]
+
+    # The west return leaves a narrow notch inside the old curb.
+    notch = [(-9.16429, 20.66019), (-8.89678, 20.64557), (-8.839695, 20.642035),
+             (-8.83550, 20.64401), (-9.163902, 20.666463)]
+    pavement = tile["surfaces"][0]
+    patch = [v for p in notch for v in encode(p)]
+    if patch not in pavement:
+        pavement.append(patch)
+
+
 def apply(scene: dict, district: object, result: dict, encode: Encoder) -> None:
-    king_south().apply(scene, district, result, encode)
+    south = king_south()
+    south.apply(scene, district, result, encode)
+    allen_joint(south, result["3_4"])
     result["3_5"]["allen"] = True
     columbia().apply(scene, district, result, encode)
     laurier().apply(scene, district, result, encode)

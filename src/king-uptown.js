@@ -4,9 +4,10 @@ import { kingLots } from "./king-lots.js";
 import { frontageMesh } from "./king-student-mesh.js";
 import { princessTwin } from "./king-uptown-twin.js";
 import { huether } from "./king-uptown-huether.js";
+import { danceStudio } from "./king-uptown-bridgeport.js";
 
 const sites = {
-  "3_2": [[1293.6, 1139.4, huether]],
+  "3_2": [[1333.7, 1106.2, danceStudio], [1293.6, 1139.4, huether]],
   "3_3": [[1363.8, 1219.7, princessTwin]],
 };
 
@@ -68,6 +69,19 @@ const images = {
   cafe1842: [26, 18, 2, 2],
   lion: [28, 18, 2, 2],
   cloth: [30, 18, 2, 1],
+  red: [0, 23, 4, 3],
+  steelGlass: [4, 23, 3, 3],
+  steelShade: [7, 23, 3, 3],
+  frost: [10, 23, 8, 3],
+  monogram: [18, 23, 3, 3],
+  studioDoor: [21, 23, 2, 3],
+  dispensary: [23, 24, 9, 1],
+  underdog: [23, 25, 7, 1],
+  frostPair: [24, 20, 3, 3],
+  sideDoor: [27, 20, 5, 3],
+  rollUp: [8, 20, 3, 3],
+  sideNumber: [11, 20, 1, 1],
+  doorDisc: [12, 20, 1, 1],
 };
 
 const pane = (images.sail[2] - 0.125) / 12;

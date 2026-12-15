@@ -7,6 +7,8 @@ import { columbiaPlace, bianca } from "./king-weber-columbia.js";
 import { billiards, sleepCountry, curex } from "./king-weber-shops.js";
 import { assembly, ennios, timHortons } from "./king-weber-assembly.js";
 import { kingPot, dollar, strip, harvey, dulux, station } from "./king-weber-corner.js";
+import { farm, goodwill, office, wildcraft } from "./king-weber-springs.js";
+import { columbiaEight, highNine, highFive } from "./king-weber-homes.js";
 
 // prettier-ignore
 const images = {
@@ -32,11 +34,24 @@ const images = {
   forecourt:[0,20,4,3], fuel:[4,20,2,3], wash:[6,20,3,3],
   dulux:[9,20,4,1], dollar:[9,21,5,1], rowHome:[15,20,3,3],
   drive:[6,18,4,2], dark:[18,20,3,2], brickShop:[21,20,3,2],
+  farm:[0,23,5,5], farmDoor:[5,23,3,4], coursed:[8,23,2,3], timber:[10,23,1,3],
+  produce:[11,23,3,2], goodwill:[14,23,5,2], goodGlass:[19,23,4,2], trim:[23,23,3,2],
+  goodPost:[26,23,3,4], donation:[29,23,3,2],
+  wild:[0,28,6,2], wildGlass:[6,28,3,3], limestone:[9,28,3,3], slatted:[12,28,3,2],
+  office:[15,28,4,2], grey:[19,28,3,2], one:[22,28,2,2], atrium:[24,28,4,2],
+  ga:[14,25,1,2], gb:[15,25,1,2], gc:[16,25,1,2], gd:[17,25,1,2], ge:[18,25,1,2],
+  wildSign:[19,25,5,2],
+  bay:[0,13,3,3], bayDoor:[3,13,3,3], buff:[6,13,3,3],
+  brown:[0,9,3,2], whiteWindow:[3,9,2,2], balcony:[5,9,2,2], landing:[7,9,2,2],
+  smallWindow:[9,9,2,2], painted:[11,9,2,2], porchDoor:[13,9,2,2],
   door:[17,6,2,2], id375:[30,0,2,2], louver:[23,3,3,1],
 };
 
 const sites = {
   "4_-2": [
+    [1773.8, -482.4, columbiaEight],
+    [1785.9, -579.1, highNine],
+    [1857, -741.5, highFive],
     [1806.2, -496.3, bianca],
     [1821.3, -538.6, columbiaPlace],
     [1901.3, -467.5, sleepCountry],
@@ -51,6 +66,14 @@ const sites = {
     [1961.2, -729.7, harvey],
     [2004.4, -737.6, dulux],
     [1865.5, -790.6, station],
+  ],
+  "4_-3": [
+    [1893.1, -841, farm],
+    [1984.7, -984.7, wildcraft],
+  ],
+  "5_-3": [
+    [2025.8, -845.2, goodwill],
+    [2060.4, -960.3, office],
   ],
 };
 
