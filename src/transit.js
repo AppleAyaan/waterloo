@@ -1,4 +1,4 @@
-import { setUniversityEastTime } from "./university-east-fixtures-time.js";
+import { setJunctionTime } from "./king-university-signals.js";
 import { stationDatum } from "./east-grade";
 import { station } from "./station";
 import { carolineTrees } from "./caroline-street.js";
@@ -80,7 +80,7 @@ export function train(b, data, city) {
     streetSignals(time, service.trips);
     if (city) {
       allenSignals(time, service.trips);
-      setUniversityEastTime(time);
+      setJunctionTime(time);
     }
     signals?.(time, service.trips, player);
   };

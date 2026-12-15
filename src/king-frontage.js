@@ -1,6 +1,6 @@
 import { universityCarterFronts } from "./university-carter-fronts.js";
 import { universityReginaFronts } from "./university-regina-fronts.js";
-import { universityEastFixtures } from "./university-east-fixtures.js";
+import { kingUniversityFixtures } from "./king-university-fixtures.js";
 import { universitySunviewFronts } from "./university-sunview-fronts.js";
 import { universityHazelFronts } from "./university-hazel-fronts.js";
 import { universityWeberFronts } from "./university-weber-fronts.js";
@@ -98,7 +98,7 @@ const sections = [
   midtownHospital,
   tibbitsCampus,
   marslandCampus,
-  universityEastFixtures,
+  kingUniversityFixtures,
   universityKeatsFronts,
   universitySunviewFronts,
   universityHazelFronts,

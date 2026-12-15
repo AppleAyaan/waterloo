@@ -13,12 +13,19 @@ export const universityEastBars = [
   [marsland, 0, 2461.04, 161.81, -0.9985, 0.055, 51],
 ];
 
-// Simulation offsets favour the scheduled 202, 8 and 29 passages.
+// The game runs these junctions on the same cycle as the ION.
 // Phase origin, cycle, avenue green, amber, all-red, two pedestrian clearances.
 const timing = {
   [regina]: [76, 106, 60, 4, 3, 14, 18],
   [weber]: [29, 106, 51, 4, 4, 20, 22],
   [marsland]: [76, 106, 60, 4, 3, 14, 18],
+  kingColumbia: [21, 106, 46, 4, 4, 20, 22],
+  kingHickory: [70, 106, 26, 4, 3, 17, 12],
+  kingUniversity: [66, 106, 48, 4, 4, 23, 23],
+  kingWLU: [34, 106, 23, 4, 3, 17, 10],
+  kingMarshall: [25, 106, 28, 4, 3, 18, 12],
+  kingCentral: [36, 106, 24, 4, 3, 18, 12],
+  kingBridgeport: [49, 106, 35, 4, 4, 18, 19],
 };
 
 const go = [2, 0, 1, 0], through = [2, 0, 0, 0], amber = [1, 0, 0, 0];
@@ -26,11 +33,11 @@ const cross = [0, 2, 0, 1], finish = [0, 2, 0, 0], wait = [0, 1, 0, 0];
 const stop = [0, 0, 0, 0];
 let now = 0;
 
-export function setUniversityEastTime(clock) {
+export function setJunctionTime(clock) {
   now = clock;
 }
 
-export function universityEastAspect(key, clock = now) {
+export function junctionAspect(key, clock = now) {
   const row = timing[key];
   if (!row) return;
   const [offset, period, main, yellow, red, along, across] = row;

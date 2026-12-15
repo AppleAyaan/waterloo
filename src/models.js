@@ -1,3 +1,4 @@
+import { bindKingUniversitySignals } from "./king-university-fixtures.js";
 import { finishConestoga } from "./conestoga-finish.js";
 import { leafKind, leafKinds } from "./distant-mesh.js";
 import { maskLeaves } from "./leaf-cards.js";
@@ -135,6 +136,7 @@ export async function loadModels(
       scene.position.set(x, base, z);
       scene.name = code;
       scene.updateMatrixWorld(true);
+      if (code === "KingUniversity") bindKingUniversitySignals(scene);
       const colours = hasDistant ? null : skylineColours(scene);
       let envelope;
       scene.traverse((o) => {
