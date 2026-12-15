@@ -1,6 +1,7 @@
 import { PI, textures as t } from "./build.js";
 import { finish, graphite, nickel, quarter } from "./icon-interior.js";
 import { chair, television } from "./icon-furniture.js";
+import { print } from "./icon-amenity-finishes.js";
 
 function billiards(f) {
   f.block(0, 0, 1.58, 2.852);
@@ -92,10 +93,10 @@ function pingPong(f) {
 function foosball(f) {
   f.block(0, 0, 1.449, 1.214);
   f.contact(0, 0, 2.326, 1.606);
-  f.box(0, 0.707, 0, 1.35, 0.118, 0.737, 0x2b644d);
+  f.box(0, 0.707, 0, 1.35, 0.118, 0.737, 0x365c73);
   for (const side of [-1, 1]) {
-    f.box(side * 0.698, 0.784, 0, 0.046, 0.232, 0.737, 0x163575, t.painted);
-    f.box(0, 0.784, side * 0.388, 1.441, 0.232, 0.039, 0x163575, t.painted);
+    f.box(side * 0.698, 0.784, 0, 0.046, 0.232, 0.737, 0x5779bd, t.painted);
+    f.box(0, 0.784, side * 0.388, 1.441, 0.232, 0.039, 0x5779bd, t.painted);
     f.box(0, 0.906, side * 0.388, 1.441, 0.012, 0.047, nickel, t.zinc);
     for (const end of [-1, 1]) {
       f.box(
@@ -188,11 +189,12 @@ function vending(f) {
 
 export function games(b) {
   const { oak } = finish();
-  billiards(b.frame(9.613, -1.695));
-  pingPong(b.frame(12.217, -5.301));
-  foosball(b.frame(14.854, -0.476));
-  for (const z of [-5.796, -4.629]) vending(b.frame(17.69, z, -quarter));
-  const tv = b.frame(6.57, -5.75, quarter);
+  billiards(b.frame(9.62, 0.257, quarter));
+  pingPong(b.frame(10.192, -5.11));
+  foosball(b.frame(12.784, -3.473, -quarter));
+  for (const z of [-5.865, -4.698]) vending(b.frame(15.126, z, -quarter));
+  print(b, b.frame(14.681, -4.186), "bands", 0, 1.101, 0.009, 0.814, 1.473);
+  const tv = b.frame(6.055, -5.75, quarter);
   for (let i = 0; i < 13; i++) {
     const w = 4.01 + Math.sin(i * 2.23) * 0.596;
     tv.box(
@@ -209,15 +211,14 @@ export function games(b) {
   television(tv, 0, 1.592, 0.086, 1.536);
   tv.box(0, 0.502, 0.241, 3.325, 0.048, 0.31, 0x9c653d, oak);
   tv.block(0, 0.225, 3.326, 0.401);
-  const bar = b.frame(12.096, -8.818);
-  bar.box(0, 1.067, 0.274, 9.727, 0.053, 0.548, graphite, oak);
-  bar.block(0, 0.28, 9.727, 0.56);
-  for (const u of [-4.764, -1.587, 1.587, 4.764])
+  const bar = b.frame(10.548, -8.818);
+  bar.box(0, 1.067, 0.274, 8.558, 0.053, 0.548, graphite, oak);
+  bar.block(0, 0.28, 8.558, 0.56);
+  for (const u of [-4.182, -1.417, 1.417, 4.182])
     bar.box(u, 0.52, 0.238, 0.167, 1.04, 0.467, graphite, oak);
-  for (let i = 0; i < 9; i++)
-    chair(b, 12.096 + (i - 4) * 1.054, -8.011, PI, true);
-  for (let i = 0; i < 36; i++) {
-    const x = 6.871 + i * 0.299;
+  for (let i = 0; i < 8; i++) chair(b, 10.548 + (i - 3.5) * 1.064, -7.929, PI, true);
+  for (let i = 0; i < 30; i++) {
+    const x = 6.239 + i * 0.299;
     const d = 2.309 + Math.sin(1.024 * i + 0.87) * 0.767;
     for (const z of [-8.818 + d / 2, 2.18 - d / 2])
       b.box(

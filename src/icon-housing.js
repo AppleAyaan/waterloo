@@ -1,6 +1,7 @@
 import { suites, suiteOf } from "./housing.js";
 import { iconTowers } from "./places.js";
 import { lobbyAt, galleryHeight } from "./icon-floor.js";
+import { amenitiesAt, amenityLift, amenityLevel } from "./icon-amenity-floor.js";
 import { iconFloor } from "./icon-grade.js";
 import { takeSeat } from "./campus-seat.js";
 
@@ -29,6 +30,12 @@ export function residence({
     return el;
   }
   async function visit(tower, key, home) {
+    if (key === "amenities") {
+      const [x, z, walkAngle] = amenityLift(tower.tower);
+      close();
+      enter({ ...tower, walkIn: [x, z], walkHeight: amenityLevel, walkAngle });
+      return true;
+    }
     if (key === "lobby" || key === "gallery") {
       close();
       enter({
@@ -40,14 +47,13 @@ export function residence({
       return true;
     }
     const suite = suites.find((s) => s.id === key);
-    const name = suite
-      ? "ICON " + suite.name + (home ? "" : " model suite")
-      : "ICON amenities";
+    if (!suite) return false;
+    const name = "ICON " + suite.name + (home ? "" : " model suite");
     if (!build) {
       open(tower.name);
       const pending = note("Opening " + name + "…");
       try {
-        build = (await import("./icon-residence.js")).iconRoom;
+        build = (await import("./icon-suites.js")).suite;
       } catch {
         if (pending.isConnected && panel.open) {
           close();
@@ -186,7 +192,10 @@ export function residence({
   }
   function nearby(place, active) {
     if (p.air || p.down || p.action || p.vault || p.car || p.board) return;
-    if (!place) {
+    if (!place && amenitiesAt(p.x, p.z, p.y)) {
+      place = { key: "amenities" };
+      active = lobbies.amenities;
+    } else if (!place) {
       const entry = lobbyAt(p.x, p.z, p.y);
       if (!entry) return;
       const key = p.y > galleryHeight - 0.5 ? "gallery" : "lobby";
@@ -208,24 +217,27 @@ export function residence({
         best = d;
       }
     }
-    if (nearest) {
-      const point = nearest;
-      offer(point.name, () => {
-        if (point.kind === "lift") lift(place);
-        else if (point.kind === "desk") desk(towerByName(place.tower));
-        else if (point.kind === "study") study("ICON");
-      });
-    } else if (p.speed <= 2.8) {
-      best = 0.87;
+    if (p.speed <= 2.8) {
+      let seat;
+      best = Math.min(best, 0.87);
       for (const chair of active.seats) {
         if (Math.abs(chair.approach[2] - p.y) > 0.24) continue;
         const d = Math.hypot(p.x - chair.approach[0], p.z - chair.approach[1]);
         if (d < best) {
           best = d;
-          nearest = chair;
+          seat = chair;
         }
       }
-      if (nearest) offer("Sit down", () => takeSeat(p, nearest));
+      if (seat) return offer("Sit down", () => takeSeat(p, seat));
+    }
+    if (nearest) {
+      const point = nearest;
+      offer(point.name, () => {
+        if (point.kind === "lift")
+          lift(point.tower ? { ...place, tower: point.tower } : place);
+        else if (point.kind === "desk") desk(towerByName(place.tower));
+        else if (point.kind === "study") study("ICON");
+      });
     }
   }
   return { visitHome, nearby };
