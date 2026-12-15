@@ -32,6 +32,8 @@ import { ec2Doors } from "./ec2-floor.js";
 import { ec4Doors } from "./ec4-frame.js";
 import { millarDoors } from "./cmh-floor.js";
 import { towerDoors } from "./uwp-floor.js";
+import { cigiDoors } from "./cigi-floor.js";
+import { galleryDoors as clayGlassDoors } from "./clay-glass-floor.js";
 import { uptownDoors } from "./uptown-plan.js";
 import { lakeDoors } from "./clv-centre.js";
 import { collegeDoors } from "./college-halls.js";
@@ -44,6 +46,7 @@ import { lesterLobbies } from "./lester-lobbies.js";
 import { eloraDoors } from "./elora-floor.js";
 import { wcriDoors } from "./wcri-floor.js";
 import { societyDoors } from "./society-floor.js";
+import { perimeterDoors } from "./perimeter-floor.js";
 import { iconDoors } from "./icon-floor.js";
 import { residenceDoors } from "./residence-floor.js";
 import { ev1Doors } from "./ev1-floor.js";
@@ -200,6 +203,9 @@ export const openings = [
   ...optDoors,
   ...museumDoors,
   schoolDoorway,
+  ...cigiDoors,
+  ...perimeterDoors,
+  ...clayGlassDoors,
 ].map((d) => ({
   ...d,
   nx: Math.sin(d.angle),

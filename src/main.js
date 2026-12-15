@@ -4,8 +4,10 @@ import { laurierName } from "./laurier.js";
 import { cifLocation, cifCeiling, cifCameraFloor, inCif } from "./cif-floor.js";
 import { uwpCourtRoom } from "./uwp-court-floor.js";
 import { optLocation, optCeiling, optCameraFloor } from "./opt-floor.js";
+import { galleryName, galleryCeiling } from "./clay-glass-floor.js";
 import { brhLocation, brhCeiling } from "./brh-floor.js";
 import { schoolCeiling } from "./park-schoolhouse.js";
+import { perimeterLocation } from "./perimeter-floor.js";
 import { ec1Location } from "./ec1-floor.js";
 import { ec2Location } from "./ec2-floor.js";
 import { millarLocation } from "./cmh-floor.js";
@@ -291,6 +293,7 @@ function movingLift() {
 // both camera adjustments on the same set of floor plans.
 function planLocation({ x, z, y }) {
   return (
+    perimeterLocation(x, z, y) ||
     ec1Location(x, z, y) ||
     ec2Location(x, z, y) ||
     millarLocation(x, z, y) ||
@@ -1427,6 +1430,7 @@ function view(dt, now) {
         pacLocation(p.x, p.z, p.y) ||
         inCif(p.x, p.z) ||
         optLocation(p.x, p.z, p.y) ||
+        galleryName(p.x, p.z) ||
         brhLocation(p.x, p.z, p.y) ||
         schoolCeiling(p.x, p.z) !== undefined ||
         studentLocation(p.x, p.z, p.y) ||
@@ -1535,6 +1539,7 @@ function view(dt, now) {
       cifCeiling(cam.x, cam.z) ??
       optCeiling(cam.x, cam.z, p.y) ??
       schoolCeiling(cam.x, cam.z) ??
+      galleryCeiling(cam.x, cam.z) ??
       brhCeiling(cam.x, cam.z, p.y);
     if (roof !== undefined)
       camera.position.y = Math.min(camera.position.y, roof);

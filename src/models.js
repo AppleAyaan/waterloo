@@ -34,6 +34,8 @@ import { finishKing } from "./king-finish.js";
 import { finishCaroline } from "./caroline-finish.js";
 import { finishIon } from "./ion-uptown-finish.js";
 import { finishPark } from "./park-finish.js";
+import { finishCigi } from "./cigi-finish.js";
+import { finishGallery } from "./clay-glass-finish.js";
 import { finishUptown } from "./uptown-finish.js";
 import { finishSouthRing } from "./south-finish.js";
 import { finishTatham } from "./tatham.js";
@@ -959,7 +961,9 @@ export async function loadModels(
         if (name.startsWith("King • ")) finishKing(o, code, name, textures);
         if (name.startsWith("Caroline • ")) finishCaroline(o, name, textures);
         if (name.startsWith("Park • ")) finishPark(o, name, textures);
+        if (code === "CIGI") finishCigi(o, name, textures);
         if (name.startsWith("Mall • ")) finishUptown(o, name, textures);
+        if (code === "CCGG") finishGallery(o, name, textures);
         if (name.startsWith("CIF • ")) finishCif(o, name, textures);
         if (name.startsWith("OPT • ")) finishOpt(o, name, textures);
         if (name.startsWith("BRH • ")) finishBrh(o, name, textures);
@@ -996,6 +1000,7 @@ export async function loadModels(
           "Skylight frit",
           "Engineering skylight",
           "Wright vision",
+          "Gallery mullions",
           "Mall • library vision",
           "Mall • library film",
           "Mall • entry lettering",
