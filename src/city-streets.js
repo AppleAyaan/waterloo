@@ -41,19 +41,21 @@ export function streetFaces(detail, [x, z], draw) {
 }
 
 // Height above the ground mesh and diffuse reflectance relative to the
-// concrete scan. Gutters, curb lips, both paint colours and cycle dividers
+// granular scan. Gutters, curb lips, both paint colours and cycle dividers
 // share one material and one draw per tile.
 const finish = [
   [0.022],
   [0.019],
-  [0.028, 1.04, 1.15, 1.32],
-  [0.055, 1.94, 2.08, 2.35],
-  [0.033, 3.63, 4.02, 4.71],
-  [0.033, 3.86, 2.06, 0.31],
-  [0.057, 2.54, 2.69, 2.91],
-  [0.061, 1.39, 1.39, 1.48],
-  [0.068, 2.42, 2.51, 2.87],
-  [0.069, 0.68, 2.04, 0.73],
+  [0.028, 1.59, 1.79, 2.05],
+  [0.055, 2.48, 2.73, 3.2],
+  [0.033, 4.45, 4.96, 6.03],
+  [0.033, 4.56, 3.04, 0.46],
+  [0.057, 3.06, 3.32, 3.92],
+  [0.061, 1.91, 1.86, 1.98],
+  [0.068, 3.32, 3.36, 3.84],
+  [0.069, 0.88, 2.56, 1.06],
+  [0.033, 0.88, 2.56, 1.06],
+  [0.033, 1.94, 0.86, 0.8],
 ];
 
 export function layStreets(
@@ -64,6 +66,7 @@ export function layStreets(
   road,
   path,
   material,
+  height,
 ) {
   const paint = new Surface(material.userData.scale);
   const colours = [];
@@ -79,9 +82,21 @@ export function layStreets(
       for (const [i, j, k] of tris)
         sheet.polygon([points[i], points[j], points[k]], y);
     }
-    if (sheet === paint)
-      while (colours.length < paint.position.length) colours.push(r, g, b);
+    if (sheet === paint) {
+      const stripe = layer === 4 || layer === 5;
+      while (colours.length < paint.position.length) {
+        const i = colours.length;
+        const wear = stripe
+          ? 0.91 +
+            0.09 *
+              Math.sin(paint.position[i] * 0.29 + paint.position[i + 2] * 0.23)
+          : 1;
+        colours.push(r * wear, g * wear, b * wear);
+      }
+    }
   });
+  if (detail.separators)
+    cycleSeparators(detail.separators, origin, paint, colours, height);
   const markings = paint.mesh(material);
   if (markings) {
     markings.name = "Street markings and curb returns";
@@ -91,6 +106,56 @@ export function layStreets(
     );
   }
   return markings;
+}
+
+// Both the precast curb and the flexible post taper inwards. Every face
+// has a footprint, so the ground index pass keeps the sides in this batch.
+function cycleSeparators(rows, [ox, oz], sheet, colours, height) {
+  const concrete = [2.24, 2.52, 3.01];
+  const post = [4.42, 4.96, 6.03];
+  for (const [a, b, c, d] of rows) {
+    const x = ox + a / 50,
+      z = oz + b / 50;
+    const dx = (c - a) / 50,
+      dz = (d - b) / 50;
+    const length = Math.hypot(dx, dz);
+    const u = dx / length,
+      v = dz / length;
+    const grade = height(x, z);
+    const slope = (height(x + dx, z + dz) - grade) / length;
+    function block(begin, end, half, low, high, bevel, tint, shade) {
+      const base = sheet.position.length / 3;
+      for (const top of [false, true]) {
+        const inset = top ? bevel : 0;
+        const m = top ? 1 : shade;
+        for (let i = 0; i < 4; i++) {
+          const along = i === 0 || i === 3 ? begin + inset : end - inset;
+          const side = (i < 2 ? 1 : -1) * (half - inset);
+          sheet.point(
+            x + u * along - v * side,
+            grade + slope * along + (top ? high : low),
+            z + v * along + u * side,
+          );
+          colours.push(tint[0] * m, tint[1] * m, tint[2] * m);
+        }
+      }
+      for (let i = 0; i < 4; i++) {
+        const j = base + i,
+          k = base + ((i + 1) % 4);
+        sheet.index.push(j, k, j + 4, k, k + 4, j + 4);
+      }
+      sheet.index.push(
+        base + 4,
+        base + 5,
+        base + 6,
+        base + 6,
+        base + 7,
+        base + 4,
+      );
+    }
+    block(0, length, 0.108, 0.01, 0.148, 0.025, concrete, 0.47);
+    block(0.28, 0.369, 0.044, 0.148, 0.99, 0.009, post, 0.44);
+  }
 }
 
 // Clipping thin stripes to the terrain produces points closer together
