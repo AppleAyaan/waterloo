@@ -196,12 +196,15 @@ function joinBuildings(tile, rows) {
     if (dot < 0.999 * a.len * b.len || Math.abs(gap) > 3) continue;
     const stack = a.dir === b.dir;
     if (stack) {
-      if (!stacked.has(a.id + ":" + b.id) || a.h === b.h) continue;
-      if (a.h > b.h && gap >= 0) {
+      if (a.h === b.h) continue;
+      // Hiding an entire wall requires a shared edge. For a partial
+      // overlap the tower return below gives the exact end of the cut.
+      if (a.h > b.h) {
+        if (gap < 0 || !stacked.has(a.id + ":" + b.id)) continue;
         if (a.len > b.len || a.dir > 0) (tile.walls ??= []).push([b.id, a.id, b.edge, 0, 0]);
         continue;
       }
-      if (a.h > b.h || a.len === b.len || gap > 0) continue;
+      if (a.len === b.len || gap > 0) continue;
     } else if (a.h !== b.h || gap <= 0) continue;
 
     // Intersect the shorter outline's return with the long wall. Adjacent
