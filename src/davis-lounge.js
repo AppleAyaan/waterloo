@@ -1,9 +1,10 @@
-import { ExtrudeGeometry, Shape } from "three";
+import { ExtrudeGeometry, Shape, SphereGeometry } from "three";
 import { Build, PI, textures as t } from "./build";
 import {
   beanBags,
   cabinets,
   coffeeTable,
+  fig,
   lounge,
   loungeDoor,
   sofaDepth,
@@ -12,6 +13,11 @@ import {
   stools,
   workTable,
 } from "./davis-lounge-plan.js";
+import {
+  loungeBeanBag,
+  loungeSofa,
+  pottedFig,
+} from "./davis-lounge-furniture.js";
 
 const floor = 4.23;
 const plaster = 0xe9e6df,
@@ -19,6 +25,7 @@ const plaster = 0xe9e6df,
   walnut = 0x6b4a32,
   charcoal = 0x23272b,
   steel = 0x5b6063;
+const ball = new SphereGeometry(0.5, 14, 10);
 const upholstery = [0x1f5c63, 0x39424d, 0xc2902c];
 
 // Local +Z is the front of a piece of furniture. Offsets turn with it.
@@ -32,39 +39,15 @@ function frame(b, x, z, angle) {
       const [px, pz] = at(u, v);
       b.box(px, floor + y, pz, w, h, d, colour, angle, rx, 0, m);
     },
+    shape(g, u, y, v, w, h, d, colour, rx = 0, m) {
+      const [px, pz] = at(u, v);
+      b.shape(g, px, floor + y, pz, w, h, d, colour, angle, rx, 0, m);
+    },
     pole(u, y, v, d, h, colour, rx = 0) {
       const [px, pz] = at(u, v);
       b.pole(px, floor + y, pz, d, h, colour, angle, rx);
     },
   };
-}
-
-function sofa(b, x, z, angle, cushions, cloth) {
-  const f = frame(b, x, z, angle);
-  const w = sofaWidth(cushions),
-    inner = w - 0.36;
-  const shade = ((cloth >> 1) & 0x7f7f7f) + 0x101214;
-  for (const u of [-1, 1])
-    for (const v of [-1, 1])
-      f.box(u * (w / 2 - 0.07), 0.05, v * 0.36, 0.05, 0.1, 0.05, walnut);
-  f.box(0, 0.2, 0, w, 0.2, sofaDepth, shade);
-  f.box(0, 0.52, -0.34, w, 0.52, 0.2, shade);
-  for (const side of [-1, 1])
-    f.box(
-      side * (w / 2 - 0.09),
-      0.44,
-      0.02,
-      0.18,
-      0.34,
-      sofaDepth - 0.04,
-      cloth,
-    );
-  for (let i = 0; i < cushions; i++) {
-    const u = (i + 0.5 - cushions / 2) * (inner / cushions);
-    const width = inner / cushions - 0.018;
-    f.box(u, 0.375, 0.085, width, 0.15, 0.67, cloth);
-    f.box(u, 0.66, -0.2, width, 0.42, 0.15, cloth, -0.2);
-  }
 }
 
 // Screen recess, control shelf and marquee overhang in one side profile.
@@ -286,7 +269,18 @@ function cabinet(b, x, z, angle, kind) {
   // One ball-top stick and three buttons per player.
   for (const side of [-1, 1]) {
     f.pole(side * 0.16 - 0.07, 1.03, 0.22, 0.016, 0.1, steel, 0.25);
-    f.box(side * 0.16 - 0.07, 1.09, 0.235, 0.045, 0.045, 0.045, 0xd9302c);
+    f.shape(
+      ball,
+      side * 0.16 - 0.07,
+      1.095,
+      0.235,
+      0.038,
+      0.038,
+      0.038,
+      0xd9302c,
+      0,
+      t.painted,
+    );
     for (const [i, c] of [0xffd54a, 0x5aa9f0, 0xf4f1e8].entries())
       f.pole(
         side * 0.16 + 0.01 + i * 0.05,
@@ -322,7 +316,7 @@ function mural(g, w, h) {
   g.fillText("SOFTWARE ENGINEERING", 70, 232);
   g.font = "24px Arial";
   g.fillStyle = "#9fb3c4";
-  g.fillText("Undergraduate lounge · DC 2577", 70, 274);
+  g.fillText("Undergraduate lounge, DC 2577", 70, 274);
   g.font = "22px monospace";
   g.fillStyle = "#ffd54a";
   ["while (awake) {", "    ship();", "    nap(couch);", "}"].forEach(
@@ -534,7 +528,13 @@ export function seLounge(world) {
   );
 
   sofas.forEach(([x, z, angle, cushions], i) =>
-    sofa(b, x, z, angle, cushions, upholstery[i]),
+    loungeSofa(
+      frame(b, x, z, angle),
+      cushions,
+      sofaWidth(cushions),
+      sofaDepth,
+      upholstery[i],
+    ),
   );
   {
     const [x, z, w, d] = coffeeTable;
@@ -608,31 +608,9 @@ export function seLounge(world) {
       b.pole(sx, floor + 0.012, sz, 0.34, 0.024, charcoal);
     }
   }
-  for (const [x, z, r, colour] of beanBags) {
-    b.pole(x, floor + 0.17, z, r * 2, 0.34, colour);
-    b.pole(x, floor + 0.4, z, r * 1.55, 0.14, colour);
-  }
-  // A potted fig softens the corner beside the mural.
-  b.pole(243.15, floor + 0.2, -52.0, 0.36, 0.4, 0xc9c3b8);
-  b.pole(243.15, floor + 0.72, -52.0, 0.035, 0.7, 0x4a3524);
-  for (const [u, y, v, s] of [
-    [0, 1.22, 0, 0.52],
-    [0.16, 1.02, 0.1, 0.36],
-    [-0.15, 1.08, -0.08, 0.38],
-    [0.02, 1.46, -0.04, 0.34],
-  ])
-    b.box(
-      243.15 + u,
-      floor + y,
-      -52.0 + v,
-      s,
-      s * 0.8,
-      s,
-      0x2f6b3c,
-      u * 3,
-      0.4,
-      0.3,
-    );
+  for (const [x, z, r, colour, angle] of beanBags)
+    loungeBeanBag(b, x, floor + 0.006, z, r, colour, angle);
+  pottedFig(b, fig[0], floor + 0.004, fig[1], 0.6);
 
   const room = b.finish();
   room.name = "DC 2577 · SE Lounge";

@@ -48,9 +48,10 @@ export const stools = [
   [240.05, -52.42, PI - 0.14],
 ];
 export const beanBags = [
-  [242.75, -54.35, 0.48, 0x2e6f73],
-  [242.95, -55.55, 0.44, 0xd6a436],
+  [242.75, -54.35, 0.48, 0x2e6f73, -1.2],
+  [242.95, -55.55, 0.44, 0xd6a436, -1.75],
 ];
+export const fig = [243.1, -51.88];
 export function inLounge(x, z) {
   return (
     x >= lounge.west - 0.055 &&
@@ -84,4 +85,5 @@ export function loungeWalls(layer) {
   layer.rect(...workTable, false);
   for (const [x, z] of stools) layer.add([x, z], [x, z], 0.2, false);
   for (const [x, z, r] of beanBags) layer.add([x, z], [x, z], r, false);
+  layer.add(fig, fig, 0.2, false);
 }
