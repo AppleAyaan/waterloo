@@ -27,8 +27,9 @@ export function homeScreen(center, enter) {
   }
   button.onclick = go;
   addEventListener("keydown", key);
-  return (dt, camera) => {
+  return (dt, camera, turn = 0) => {
     angle += dt * 0.055;
+    const at = angle + turn;
     const t = Math.tan((camera.fov * Math.PI) / 360),
       side = 1 + (camera.aspect * t) ** 2 + t * t;
     let pitch = 0.84;
@@ -38,9 +39,9 @@ export function homeScreen(center, enter) {
     }
     const r = height / Math.tan(pitch);
     camera.position.set(
-      center.x + Math.sin(angle) * r,
+      center.x + Math.sin(at) * r,
       center.y + height,
-      center.z + Math.cos(angle) * r,
+      center.z + Math.cos(at) * r,
     );
     camera.lookAt(center);
     camera.updateMatrixWorld();

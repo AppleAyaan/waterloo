@@ -2141,19 +2141,31 @@ async function init() {
   const eye = camera.position.clone(),
     aim = camera.quaternion.clone();
   let waited = 0,
-    shown = false;
+    shown = false,
+    turn = 0,
+    missed = 0;
   const reveal = () => {
     if (shown) return;
     shown = true;
     $("loading").style.opacity = 0;
     setTimeout(() => $("loading").remove(), 400);
-    compileAll().then(primeShadows);
   };
+  // The spawn view warms up behind the character screen instead.
+  warmTurn = 600;
   const orbit = homeScreen(new T.Vector3(p.x, p.y + 8, p.z), () => {
     reveal();
     resize();
+    // The character studio compiles its own shaders first. Then start on
+    // the campus behind it.
+    warmTurn = 0;
     if (gate) gate.paused = true;
-    setTimeout(() => gate && (gate.paused = false), 1200);
+    setTimeout(
+      () => {
+        if (gate) gate.paused = false;
+        compileAll().then(primeShadows);
+      },
+      gate ? 1200 : 300,
+    );
     choosing = startScreen(
       profile,
       { renderer, cast, avatar, pose },
@@ -2182,7 +2194,9 @@ async function init() {
       : Math.max(px, Math.sqrt(5e6 / (innerWidth * innerHeight)));
     if (canvas.width !== Math.floor(innerWidth * sharp))
       renderer.setDrawingBufferSize(innerWidth, innerHeight, sharp);
-    orbit(dt, camera);
+    // Behind the loading screen, draw every side of the orbit until
+    // nothing waits for a shader. A late one would make surfaces blink.
+    orbit(dt, camera, shown ? 0 : (turn * PI) / 8);
     camera.near = 30;
     camera.updateProjectionMatrix();
     creekTime.value = performance.now() * 0.001;
@@ -2193,7 +2207,13 @@ async function init() {
     renderFrame(scene);
     uploads?.finish();
     waited += dt;
-    if (waited > 6 || (waited > 0.3 && !gate?.held)) reveal();
+    if (!shown) {
+      missed += gate?.held ?? 0;
+      if (++turn % 16 === 0) {
+        if (waited > 9 || !missed) reveal();
+        missed = 0;
+      }
+    }
     camera.near = near;
     camera.updateProjectionMatrix();
     camera.position.copy(eye);
