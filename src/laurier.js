@@ -23,6 +23,7 @@ import { ksrLevel, ksrName } from "./king-residence.js";
 import { musicLevel, musicName } from "./music-building.js";
 import { athleticLevel, athleticName } from "./athletic-complex.js";
 import { galleryLevel } from "./lazaridis-atrium.js";
+import { theatreLevel as auditoriumLevel } from "./lazaridis-theatre.js";
 import { caseLevel } from "./lazaridis-teaching.js";
 import { axes } from "./plan.js";
 
@@ -104,15 +105,7 @@ function lazLevel(x, z, height) {
   if (upper !== undefined) return upper;
   const classroom = caseLevel(u, v);
   if (classroom !== undefined) return classroom;
-  if (auditorium(u, v)) {
-    if (u < -39.14 && v > -1.73 && v < 10.69) return 0.414;
-    const dx = u + 44,
-      dz = v - 4.48;
-    const row = Math.floor((Math.hypot(dx, dz) - 10.75) / 1.515);
-    if (row >= 0 && row < 10 && Math.abs(Math.atan2(dz, dx)) < 0.62)
-      return 0.084 + 0.119 * (row + 1);
-    return 0.084;
-  }
+  if (auditorium(u, v)) return auditoriumLevel(u, v);
   return u > -44 && u < 51.65 && v > -29 && v < 33.58 ? 0.08 : 0.058;
 }
 

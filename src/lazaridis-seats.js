@@ -1,3 +1,4 @@
+import { theatreChairs } from "./lazaridis-theatre.js";
 import { loungeSeat } from "./lazaridis-lounge.js";
 import { galleryChairs } from "./lazaridis-atrium.js";
 import { caseChairs } from "./lazaridis-teaching.js";
@@ -54,14 +55,33 @@ function places() {
   caseChairs(chair);
   galleryChairs(chair);
   loungeSeat(chair);
+  theatreChairs(chair);
   return seats;
 }
 
-let seats;
+const reach = 0.472;
+const cell = (n) => Math.floor(n / 4);
+function seatIndex() {
+  const index = new Map();
+  for (const chair of places()) {
+    const [x, z] = chair.approach;
+    for (let i = cell(x - reach); i <= cell(x + reach); i++)
+      for (let j = cell(z - reach); j <= cell(z + reach); j++) {
+        const key = i * 64 + j;
+        if (!index.has(key)) index.set(key, []);
+        index.get(key).push(chair);
+      }
+  }
+  return index;
+}
+
+let nearby;
 export function lazSeatNear(x, z, y) {
   if (x < 1206 || x > 1303 || z < 88 || z > 153) return;
-  seats ??= places();
-  let nearest = 0.472 ** 2,
+  nearby ??= seatIndex();
+  const seats = nearby.get(cell(x) * 64 + cell(z));
+  if (!seats) return;
+  let nearest = reach ** 2,
     seat;
   for (const chair of seats) {
     const [u, v, h] = chair.approach;

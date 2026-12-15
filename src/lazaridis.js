@@ -45,6 +45,18 @@ export function lazaridis(b) {
     b.panel(x, 2.434, z, 5.298, 2.47, laz.angle + Math.PI, lecture(i), 768);
     study(b, center + 1.34, -14.94, "Study in LH" + (1009 + i));
   });
+  const [screenX, screenZ] = laz.point(-41.751, 4.48);
+  b.panel(
+    screenX,
+    4.375,
+    screenZ,
+    11.56,
+    3.85,
+    laz.angle + Math.PI / 2,
+    caseFinals,
+    1024,
+  );
+  study(b, -39.446, 8.117, "Present a case in LH1001", 0.414);
   const [easelX, easelZ] = laz.point(1.76, 4.052);
   b.panel(easelX, 1.376, easelZ, 0.914, 1.039, laz.angle, lectureNotes, 384);
   study(b, 1.76, 4.579, "Study a case");
@@ -161,4 +173,21 @@ function lectureNotes(g, w, h) {
   }
   g.fillStyle = "#343850";
   g.fillText("125 units", 181, 416);
+}
+
+function caseFinals(g, w, h) {
+  g.fillStyle = "#e3e2db";
+  g.fillRect(0, 0, w, h);
+  g.scale(w / 1024, h / 341);
+  g.fillStyle = "#322548";
+  g.fillRect(0, 0, 23, 341);
+  g.fillRect(93, 245, 836, 2);
+  g.font = "500 27px Jost";
+  g.fillText("Lazaridis School of Business and Economics", 94, 77);
+  g.font = "600 75px Jost";
+  g.fillText("Case competition", 91, 187);
+  g.font = "500 27px Jost";
+  g.fillText("Final presentations", 94, 294);
+  g.textAlign = "right";
+  g.fillText("LH1001", 930, 294);
 }
