@@ -16,6 +16,8 @@ function shopfronts(file = "TownSquare-shopfronts") {
 
 const surfaces = {
   "plaza sand": ["path", 1.293, 1.271, 1.234],
+  "rose piers": ["stone", 1.58, 0.83, 0.827],
+  "buff screen": ["stone", 2.03, 1.916, 1.782],
   "warm stone": ["stone", 1.73, 1.61, 1.5],
   "ash veneer": ["wood", 1.06, 0.55, 0.263],
   "pew oak": ["wood", 1.62, 1.25, 0.905],
@@ -71,7 +73,13 @@ export function finishUptown(o, name, textures) {
   const kind = name.slice("Mall • ".length);
   const m = o.material;
   const erb = kind === "Erb vision" || kind === "Erb lettering";
-  if (kind === "civic print" || kind === "civic glass") {
+  if (kind === "Marsland glass") {
+    m.map = shopfronts("Marsland-details");
+    m.color.setScalar(1);
+    m.envMap = textures.windows.envMap;
+    m.envMapIntensity = 1.09;
+    m.roughness = 0.17;
+  } else if (kind === "civic print" || kind === "civic glass") {
     m.map = m.emissiveMap = shopfronts("Civic-details");
     m.color.setScalar(1);
     m.emissive.setScalar(kind === "civic glass" ? 0.115 : 0.247);
