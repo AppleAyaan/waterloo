@@ -11,5 +11,6 @@ export function kingFrontageLevel(x, z, height) {
 
 export function kingFrontageLot(x, z) {
   if (z > 4100) return frederickLevel(x, z) !== undefined;
+  if (x > -7 && x < 2 && z > 1199 && z < 1205) return true;
   return weberPavement(x, z) || kingNorthPavement(x, z);
 }
