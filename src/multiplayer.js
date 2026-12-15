@@ -6,6 +6,7 @@ import { canvas } from "./build";
 import { human } from "./people";
 import { Player, clamp, delta } from "./motion";
 import { censor, segments } from "./moderation.js";
+import { fenceBayAt, pullBars } from "./lot-fence.js";
 import {
   playerName,
   cleanName,
@@ -566,7 +567,13 @@ export function multiplayer(
       const cycle = packet.length === 12 && packet[11] === 1;
       other.item = packet.length === 12 && packet[11] >= 2 ? "chainsaw" : null;
       other.sawing = packet.length === 12 && packet[11] === 3;
-      other.bending = packet.length === 12 && packet[11] === 4;
+      if (packet.length === 12 && packet[11] === 4) {
+        other.bending ??= {
+          bay: fenceBayAt(x, z, 1.1, (b) => b.kind === "steel" && !b.bent),
+          pull: 0,
+        };
+        if (other.bending.bay) pullBars(other, other.bending, dt);
+      } else other.bending = other.bars = null;
       if (!(packet[4] >= 3 && packet[4] <= 7)) other.board = null;
       else if (
         !other.board ||

@@ -16,9 +16,12 @@ function model() {
     return g.translate(x, y, z);
   };
   const strut = (side) =>
-    new T.BoxGeometry(0.02, 0.16, 0.02)
-      .rotateZ(-side * 1.05)
-      .translate(side * 0.13, -0.035, 0);
+    new T.CylinderGeometry(0.014, 0.014, 0.14, 8)
+      .rotateZ(side * 0.2)
+      .translate(side * 0.099, -0.066, 0);
+  const rear = new T.CylinderGeometry(0.018, 0.018, 0.258, 10)
+    .rotateX(Math.atan2(0.21, 0.15))
+    .translate(0, -0.125, -0.235);
   const paint = (color, list) =>
     list.map((g) => {
       const c = new T.Color(color),
@@ -30,23 +33,24 @@ function model() {
     });
   const plastic = mergeGeometries([
     ...paint(0xd8531b, [
-      box(0.15, 0.17, 0.29, 0, -0.13, -0.02),
-      box(0.13, 0.05, 0.2, 0, -0.035, -0.05),
-      tube(0.019, 0.16, 0, -0.01, -0.19, "z"),
-      box(0.03, 0.09, 0.03, 0, -0.06, -0.25),
+      box(0.15, 0.15, 0.29, 0, -0.15, -0.02),
+      box(0.12, 0.03, 0.11, 0, -0.07, -0.095),
     ]),
     ...paint(0x222325, [
-      tube(0.016, 0.42, 0, 0, 0, "x"),
+      rear,
+      box(0.034, 0.02, 0.205, 0, -0.212, -0.255),
+      tube(0.016, 0.21, 0, 0, 0, "x"),
       strut(-1),
       strut(1),
-      box(0.16, 0.06, 0.05, 0, -0.18, 0.155),
-      box(0.06, 0.05, 0.06, 0.09, -0.12, -0.07),
-      tube(0.024, 0.02, -0.083, -0.13, 0.04, "x"),
+      box(0.14, 0.12, 0.012, 0, -0.03, 0.1, 0.16),
+      box(0.16, 0.06, 0.05, 0, -0.19, 0.155),
+      box(0.06, 0.05, 0.06, 0.09, -0.13, -0.07),
+      tube(0.024, 0.02, -0.083, -0.14, 0.04, "x"),
     ]),
   ]);
   const steel = mergeGeometries([
-    ...paint(0xa7abaf, [box(0.018, 0.075, 0.47, 0, -0.17, 0.39)]),
-    ...paint(0x3b3c3e, [box(0.013, 0.088, 0.49, 0, -0.17, 0.392)]),
+    ...paint(0xa7abaf, [box(0.018, 0.075, 0.47, 0, -0.18, 0.39)]),
+    ...paint(0x3b3c3e, [box(0.013, 0.088, 0.49, 0, -0.18, 0.392)]),
   ]);
   parts = [
     [
@@ -67,7 +71,7 @@ function model() {
   return parts;
 }
 
-// Origin is between the two grips, +z along the bar, +y up.
+// Origin is the middle of the front handle, +z along the bar, +y up.
 export function chainsaw() {
   const saw = new T.Group();
   saw.name = "Chainsaw";
@@ -91,28 +95,12 @@ export function restingSaw(ground) {
     ground(x + fx * along + fz * across, z + fz * along - fx * across);
   const pitch = Math.atan2(at(-0.3, 0) - at(0.45, 0), 0.75),
     roll = Math.atan2(at(0, 0.15) - at(0, -0.15), 0.3);
-  saw.position.set(x, at(0, 0) + 0.215, z);
+  saw.position.set(x, at(0, 0) + 0.225, z);
   saw.rotation.set(pitch, angle, roll, "YXZ");
   saw.traverse((o) => {
     if (o.isMesh) o.receiveShadow = true;
   });
   return saw;
-}
-
-const left = new T.Vector3(),
-  right = new T.Vector3();
-// Grips sit between the hands in body space, the bar along the body's
-// forward axis, dipped into the cut while sawing.
-export function holdSaw(saw, body, hands, p, time) {
-  hands[0].updateWorldMatrix(true, false);
-  hands[1].updateWorldMatrix(true, false);
-  body.worldToLocal(left.setFromMatrixPosition(hands[0].matrixWorld));
-  body.worldToLocal(right.setFromMatrixPosition(hands[1].matrixWorld));
-  saw.position.addVectors(left, right).multiplyScalar(0.5);
-  const shake = p.sawing ? 0.006 : 0;
-  saw.position.x += Math.sin(time * 91) * shake;
-  saw.position.y += Math.sin(time * 77) * shake;
-  saw.rotation.set(p.sawing ? 0.32 : 0.12, 0, 0);
 }
 
 // A two-stroke idle under the cut. Gain stays low until the bar bites.

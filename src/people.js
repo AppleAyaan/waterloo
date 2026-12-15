@@ -12,7 +12,7 @@ import { PI, canvas, rand } from "./build";
 import { scooters } from "./places";
 import { limeRigs } from "./lime-rider.js";
 import { commuters } from "./commuters.js";
-import { chainsaw, holdSaw } from "./chainsaw.js";
+import { chainsaw } from "./chainsaw.js";
 import { holding } from "./session.js";
 
 let shadowTemplate;
@@ -44,7 +44,7 @@ export function human(scene, gltf, p, parked = scooters, camera) {
   body.traverse((o) => {
     if (o.isMesh) o.castShadow = o.receiveShadow = true;
   });
-  let card, pack, saw, hands, clock = 0;
+  let card, pack, saw;
   const animate = studentPose(gltf, p);
   const update = (dt) => {
     root.position.set(0, 0, 0);
@@ -87,10 +87,13 @@ export function human(scene, gltf, p, parked = scooters, camera) {
     const sawing = holding(p);
     if (sawing && !saw) {
       saw = chainsaw();
-      hands = [body.getObjectByName("hand_L"), body.getObjectByName("hand_R")];
-      body.add(saw);
+      root.add(saw);
     }
-    if (saw) saw.visible = sawing && !!hands[0] && !!hands[1];
+    if (saw) saw.visible = sawing;
+    if (sawing) {
+      saw.position.copy(p.saw.position);
+      saw.quaternion.copy(p.saw.quaternion);
+    }
     if (p.seatFrame) {
       p.seatFrame.decompose(root.position, root.quaternion, root.scale);
     } else {
@@ -98,7 +101,6 @@ export function human(scene, gltf, p, parked = scooters, camera) {
       root.rotation.set(0, p.angle, p.lean, "YXZ");
     }
     bikes(p, riding);
-    if (saw?.visible) holdSaw(saw, body, hands, p, (clock += dt));
   };
   update(0);
   update.root = root;

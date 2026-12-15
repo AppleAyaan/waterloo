@@ -134,6 +134,7 @@ import { restingSaw, sawSound, sawSpot, sawTime } from "./chainsaw.js";
 import {
   bendDone,
   bendFence,
+  pullBars,
   cutFence,
   fenceBayAt,
   fenceById,
@@ -625,7 +626,7 @@ function startBend(bay) {
   const { nx, nz, side, mx, mz } = across(bay);
   p.bending = {
     bay,
-    goal: [mx + nx * side * 0.55, mz + nz * side * 0.55],
+    goal: [mx + nx * side * 0.43, mz + nz * side * 0.43],
     face: Math.atan2(-nx * side, -nz * side),
     time: 0,
     pull: 0,
@@ -655,18 +656,18 @@ function pull(dt) {
     const bay = bend.bay;
     if (p.down || p.air || interior || bay.cut || bay.bent || bend.time > 6) {
       if (!bay.bent) bendFence(bay, 0);
-      p.bending = null;
+      p.bending = p.bars = null;
     } else {
       bend.time += dt;
-      if (!bend.pull && Math.hypot(p.x - bend.goal[0], p.z - bend.goal[1]) < 0.12)
+      if (!bend.pull && Math.hypot(p.x - bend.goal[0], p.z - bend.goal[1]) < 0.07)
         bend.pull = 0.001;
       if (bend.pull) {
         p.angle += delta(p.angle, bend.face) * Math.min(1, dt * 10);
-        bend.pull = Math.min(1, bend.pull + dt / 1.6);
-        bay.pull = bend.pull * bend.pull * (3 - 2 * bend.pull);
-        bendFence(bay, Math.max(0.001, bay.pull));
+        p.x = damp(p.x, bend.goal[0], 8, dt);
+        p.z = damp(p.z, bend.goal[1], 8, dt);
+        pullBars(p, bend, dt);
         if (bend.pull === 1) {
-          p.bending = null;
+          p.bending = p.bars = null;
           bendDone(bay);
           network.cut(bay.id, 0);
           tone(150, 0.3, 0.04, "triangle");

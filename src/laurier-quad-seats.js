@@ -33,6 +33,7 @@ function lawnBench(x, z, y) {
 
 const terrace = [],
   concourse = [],
+  middle = [],
   wilfs = [],
   hall = [],
   solarium = [];
@@ -57,8 +58,10 @@ for (const u of [-12.412, -7.658, -2.902])
 for (const u of [-11.279, -6.732, -2.183, 2.365, 6.913])
   table(fncc, terrace, 0.564, u, -6.752, 0, 0.922);
 for (const u of [-26.481, -20.816])
-  for (const v of [-14.483, -10.446, -1.272, 3.345, 7.962])
+  for (const v of [-14.483, -10.446, -1.272, 3.345, 7.962]) {
     table(fncc, concourse, 4.647, u, v, 1.084, 0.933);
+    middle.push(fncc.point(u, v - 0.933), fncc.point(u, v + 0.933));
+  }
 for (const u of [1.92, 5.138, 8.354, 11.571])
   for (const v of [2.017, 6.68, 11.371])
     table(fncc, wilfs, 4.722, u, v, 0.456, 0.867);
@@ -116,7 +119,7 @@ export function quadSeatNear(x, z, y) {
 }
 
 export function foodCourtChairs(walls) {
-  for (const seats of [terrace, concourse]) {
+  for (const seats of [terrace, concourse, middle]) {
     const base = seats === terrace ? 0.094 : 4.177;
     const layer = walls.between(base - 0.46, base + 0.916);
     for (const [x, z] of seats) layer.add([x, z], [x, z], 0.205, false);
