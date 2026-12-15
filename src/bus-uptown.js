@@ -1,0 +1,116 @@
+import { streetSignals } from "./ion-uptown-signals.js";
+import { allenSignals } from "./allen-wire-signals.js";
+
+// Signal, column, stop line, inward normal and distance to clear.
+// The northbound King lane meets the Spur rails before the painted line at the square.
+const bars = [
+  ["erbCaroline", 0, 1003.56, 1341.35, 1, -0.09, 62],
+  ["erbCaroline", 1, 1030.45, 1316.29, 0.07, 1, 54],
+  ["erbCaroline", 1, 1040.42, 1367.41, -0.07, -1, 71],
+  ["kingSpur", 0, 1252.92, 1443.37, -0.24, 0.97, 41],
+  ["kingSpur", 0, 1242.23, 1490.4, 0.27, -0.96, 44],
+  ["kingAllen", 0, 1255.67, 1953.44, 0.42, 0.91, 46],
+  ["kingAllenNorth", 0, 1281.24, 1978.85, -0.42, -0.91, 41],
+  ["kingUnion", 0, 1422.91, 2272.77, 0.63, 0.78, 0],
+  ["kingUnion", 0, 1455.25, 2288.47, -0.63, -0.78, 0],
+  ["kingUnion", 1, 1423.07, 2298.64, 0.78, -0.63, 47],
+  ["kingUnion", 1, 1461.24, 2266.64, -0.78, 0.63, 48],
+];
+
+const approaches = new WeakMap();
+function locate(line) {
+  const result = [];
+  const { x, z, arc } = line;
+  for (let i = 0; i + 1 < x.length; i++) {
+    if (x[i] < 960 || x[i] > 1480 || z[i] < 1300 || z[i] > 2310) continue;
+    for (const [key, column, u, v, dx, dz, clear] of bars) {
+      const a = u - x[i],
+        b = v - z[i];
+      if (Math.abs(a) > 9 || Math.abs(b) > 9) continue;
+      const start = a * dx + b * dz;
+      const end = (u - x[i + 1]) * dx + (v - z[i + 1]) * dz;
+      if (start < 0 || end >= 0 || Math.abs(a * dz - b * dx) > 5) continue;
+      const length = arc[i + 1] - arc[i];
+      if (start - end < length * 0.7) continue;
+      let at = arc[i] + (length * start) / (start - end) - 7;
+      // The front door must reach a near-side pad even if the bike rack
+      // extends onto the stripe. Finish the stop before obeying the light.
+      let j = i;
+      while (j && arc[j] > at) j--;
+      let depart = line.time[j];
+      for (const stop of line.stops) {
+        const pad = arc[stop.sample];
+        if (Math.abs(at - pad) < 4) {
+          at = pad + 0.005;
+          depart = stop.arrival + stop.hold;
+          break;
+        }
+      }
+      result.push({ key, column, at, clear, depart });
+    }
+  }
+  approaches.set(line, result);
+  return result;
+}
+
+function controls(bus, trips) {
+  if (bus.z < 1230 || bus.z > 2390 || bus.x < 910 || bus.x > 1550) return;
+  if (!trips?.[0]?.line?.allenAt) return;
+  return approaches.get(bus.line) ?? locate(bus.line);
+}
+
+function light(bar, clock, trips) {
+  const state =
+    bar.key === "kingUnion"
+      ? allenSignals(clock, trips)[1]
+      : streetSignals(clock, trips)[bar.key];
+  return state[bar.column];
+}
+
+// A player can arrive while a bus due on the far side would still be
+// waiting. Place it at the last approach knot before it becomes visible.
+export function queueUptownBus(bus, clock, trips) {
+  const list = controls(bus, trips);
+  if (!list) return;
+  bus.stoppingAt = undefined;
+  for (const bar of list) {
+    const distance = bus.travel - bar.at;
+    if (distance <= 0 || distance > bar.clear || light(bar, clock, trips) === 2)
+      continue;
+    const { lap } = bus.line;
+    const delay = clock - bus.phase - bar.depart;
+    bus.delay = delay - lap * Math.floor(delay / lap);
+    bus.line.sample(bus, clock);
+    return;
+  }
+}
+
+export function uptownBusSpeed(bus, clock, trips) {
+  const list = controls(bus, trips);
+  if (!list) return Infinity;
+  let gap = Infinity,
+    stop;
+  for (const bar of list) {
+    const d = bar.at - bus.travel;
+    if (d < -0.1 || d > 68 || d >= gap) continue;
+    const aspect = light(bar, clock, trips);
+    if (aspect === 2) continue;
+    // Keep braking once committed on amber, including the last few
+    // metres where an accelerating bus would otherwise lurch forward.
+    if (
+      aspect === 1 &&
+      bus.stoppingAt !== bar &&
+      d <= (bus.v * bus.v) / 5.2 + bus.v * 0.2
+    )
+      continue;
+    gap = d;
+    stop = bar;
+  }
+  bus.stoppingAt = stop;
+  if (!stop) return Infinity;
+  const remaining = Math.max(0, gap);
+  return Math.max(
+    Math.sqrt(3.4 * remaining),
+    Math.min(bus.v - 2.65 * (bus.step ?? 0), Math.sqrt(5.6 * remaining)),
+  );
+}
