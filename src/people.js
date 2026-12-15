@@ -432,8 +432,8 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     handset,
     contact,
     elapsed = 0;
-  p.render = (world, library, dt, range, close, batch) => {
-    const visible = range < 83;
+  p.render = (world, library, dt, range, close, batch, seen = true) => {
+    const visible = range < 83 && (seen || !p.object);
     elapsed += dt;
     if (!visible) {
       if (p.object) p.object.visible = false;
@@ -458,7 +458,7 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     const o = p.object;
     const first = !o.visible;
     o.visible = true;
-    outfit.detail(close ? range : 100);
+    const dressed = outfit.detail(close ? range : 100);
     const animateNow =
       first ||
       p.action ||
@@ -475,6 +475,9 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     }
     o.position.set(p.x, p.y, p.z);
     o.rotation.y = p.angle;
+    outfit.hold(
+      !animateNow && !dressed && !p.inLine && !handset?.visible,
+    );
     const batched =
       p.inLine &&
       batch.add(p, outfit, contact, handset, lane, close, animateNow);
@@ -505,6 +508,29 @@ export function crowd(world, library, player, phone, walls, hit, campus) {
   const nearby = [];
   let batch;
   world.pedestrians = people;
+  const view = new T.Frustum(),
+    matrix = new T.Matrix4(),
+    reach = new T.Sphere(new T.Vector3(), 5.6),
+    camera = campus?.camera;
+  // Someone behind the camera needs no pose. The radius also covers the
+  // longest shadow a person casts, which can reach into the picture.
+  function look() {
+    if (!camera) return;
+    camera.updateMatrixWorld();
+    view.setFromProjectionMatrix(
+      matrix.multiplyMatrices(
+        camera.projectionMatrix,
+        camera.matrixWorldInverse,
+      ),
+      camera.coordinateSystem,
+      camera.reversedDepth,
+    );
+  }
+  function inView(n) {
+    if (!camera) return true;
+    reach.center.set(n.x, n.y + 0.9, n.z);
+    return view.intersectsSphere(reach);
+  }
   const alarm = (x, z, radius = 14, source) => {
     for (const n of people)
       if (n !== source && Math.hypot(n.x - x, n.z - z) < radius) n.alarm();
@@ -516,6 +542,7 @@ export function crowd(world, library, player, phone, walls, hit, campus) {
       people.push(...extras.active);
     }
     nearby.length = 0;
+    look();
     let drawing;
     for (const n of people) {
       n.move(dt, p, walls, hit);
@@ -535,6 +562,8 @@ export function crowd(world, library, player, phone, walls, hit, campus) {
         }
       }
       n.range = d;
+      n.seen = n.inLine || inView(n);
+      if (!n.seen) continue;
       if (n.inLine && d > (phone ? 2.8 : 3.75)) continue;
       if (d < (phone ? 10 : 17)) nearby.push(n);
     }
@@ -546,7 +575,7 @@ export function crowd(world, library, player, phone, walls, hit, campus) {
       nearby.length = limit;
     }
     for (const n of people)
-      n.render(world, library, dt, n.range, nearby.includes(n), batch);
+      n.render(world, library, dt, n.range, nearby.includes(n), batch, n.seen);
     if (drawing) drawing.finish();
     else batch?.hide();
   };
