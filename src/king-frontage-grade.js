@@ -1,3 +1,4 @@
+import { kingBridgeLot } from "./king-bridge-fronts-lots.js";
 import { kingAllenLevel, kingAllenLot } from "./king-allen-fronts-grade.js";
 import { kingYoungLevel } from "./king-young-grade.js";
 import { kingCentralLevel } from "./king-central-fronts-grade.js";
@@ -42,6 +43,7 @@ export function kingFrontageLevel(x, z, height) {
 }
 
 export function kingFrontageLot(x, z) {
+  if (kingBridgeLot(x, z)) return true;
   if (kingAllenLot(x, z) || kciLot(x, z) || wesGrahamLot(x, z) || coraLot(x, z)) return true;
   if (rtCommunityLot(x, z) || hagey300Lot(x, z) || tobyJenkinsLot(x, z)) return true;
   if (harperLot(x, z) || columbiaHallLot(x, z)) return true;

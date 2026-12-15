@@ -1,3 +1,4 @@
+import { kingBridgeFronts } from "./king-bridge-fronts.js";
 import { kingAllenFronts } from "./king-allen-fronts.js";
 import { kingNoecker } from "./king-noecker.js";
 import { kingDupontEast } from "./king-dupont-east.js";
@@ -76,6 +77,7 @@ const sections = [
   kingWeber,
   kingUptown,
   kingNorthShops,
+  kingBridgeFronts,
   laurelHeights,
   harperLibrary,
   columbiaHall,
