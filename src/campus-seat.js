@@ -41,6 +41,7 @@ import { researchSeatNear } from "./ion-research.js";
 import { conestogaSeatNear } from "./conestoga-station.js";
 import { northfieldSeatNear } from "./ion-northfield.js";
 import { boardwalkSeatNear } from "./boardwalk-seats.js";
+import { frederickSeatNear } from "./frederick-floor.js";
 import { southBench } from "./south-benches.js";
 import { kingUptownSeatNear } from "./king-uptown-seats.js";
 import { ercSeatNear } from "./erc-floor.js";
@@ -139,6 +140,7 @@ export function seatNear(p) {
     conestogaSeatNear(p.x, p.z, p.y) ??
     northfieldSeatNear(p.x, p.z, p.y) ??
     boardwalkSeatNear(p.x, p.z, p.y) ??
+    frederickSeatNear(p.x, p.z, p.y) ??
     southBench(p.x,p.z,p.y) ??
     kingUptownSeatNear(p.x, p.z, p.y) ??
     physicsSeatNear(p.x, p.z, p.y) ??
