@@ -18,6 +18,7 @@ import numpy as np
 import shapely as geo
 from shapely.ops import substring
 
+import king_central
 import university_avenue as university
 
 CACHE = Path(".refs/street-data")
@@ -755,6 +756,7 @@ def main():
     district = District(scene)
     layers = surfacing(district)
     result = generate(scene, district, layers)
+    king_central.apply(scene, district, result, encode)
     OUT.mkdir(parents=True, exist_ok=True)
     for key, value in result.items():
         (OUT / (key + ".json")).write_text(json.dumps(value, separators=(",", ":")) + "\n")
