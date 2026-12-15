@@ -283,6 +283,8 @@ For the Huether Hotel, [Canada’s Historic Places](https://www.historicplaces.c
 
 At 71 King North, the [Underdog Dance entrance guide](https://underdogdance.com/your-first-visit) and [dkstudio architects’ storefront photographs](https://www.dkstudio.ca/sweet-seven-cannabis-co) show the steel sash windows, stepped parapet and frosted glass. The ground floor lettering follows a [photograph of the replacement sign](https://static.wixstatic.com/media/6ffe0f_2603ad26ae0f453a893024d30d448056~mv2.jpg).
 
+The [Waterloo Garage photograph](https://www.historicwaterloo.ca/buildings/56kingstreetnorth) and a [walk up King Street](https://www.youtube.com/watch?v=AfcqiEv64hk&t=855s) show the gable, painted masonry and recessed stairs at 56 King North. The signs draw on [Crown](https://crownsocial.ca/) and [Prohibition Warehouse](https://www.prohibitionwarehouse.com/). The patios follow the 2026 city aerial survey, with tables spaced for walking and the lower Princess Street frontage adapted to the game’s street grade.
+
 ## Waterloo Park
 
 The 1820 log schoolhouse draws on [Historic Waterloo](https://www.historicwaterloo.ca/buildings/waterloopark), [the gable sign](https://waterlooheritage.com/wp-content/uploads/2016/12/building_sign.jpg), a [walk past the building](https://www.youtube.com/watch?v=qXcNIXEloeo&t=224s) and the [schoolhouse interior photographs](https://logschoolhouse.blogspot.com/search/label/school). The benches and teacher’s table are placed by eye. The wood textures incorporate [Rough Wood](https://polyhaven.com/a/rough_wood) and [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks) from Poly Haven under [CC0](https://polyhaven.com/license).

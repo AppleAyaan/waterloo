@@ -1,4 +1,5 @@
 import { hotel, patio } from "./king-uptown-grade.js";
+import { umbrellas } from "./king-uptown-tables.js";
 
 const steel = 0x272829;
 const p = hotel.point;
@@ -132,7 +133,5 @@ export function barleyWorks(g, detail, f) {
   const end = g.face(p(edge, back), p(edge, leftRail));
   end.panel(0.28, end.length - 0.12, below - 0.46, floor - 0.085, "barley", 0.045);
   coveredTables(g, f);
-  setting(g, detail, f, 31.17, -23.53, 0xf2d271);
-  setting(g, detail, f, 31.17, -27.4, 0xe9e5d2);
-  setting(g, detail, f, 35.18, -23.53, 0x973c34);
+  for (const [x, z, shade] of umbrellas) setting(g, detail, f, x, z, shade);
 }

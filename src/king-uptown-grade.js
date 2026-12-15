@@ -2,6 +2,11 @@ import { axes } from "./plan.js";
 
 export const hotel = axes(1274.1624, 1158.30984, -Math.asin(0.285001746));
 export const twin = axes(1329.86943, 1209.35397, -1.84749553);
+export const garage = axes(1344.50111, 1157.74299, -1.845832217);
+export const garageEntry = {
+  left: 6.52, right: 9.94, front: 0.42, back: -2.61, steps: 5,
+  tread: 0.307, rise: 0.173, floor: 0.028,
+};
 export const foyer = {
   width: 19.49483, left: 8.32, right: 11.46, depth: 6.08, floor: 0.028,
 };
@@ -17,7 +22,20 @@ export const patio = {
 };
 
 export function kingUptownLevel(x, z, height = 0) {
-  if (x < 1273 || x > 1336 || z < 1104 || z > 1229) return;
+  if (x < 1273 || x > 1384 || z < 1104 || z > 1229) return;
+  if (x > 1336) {
+    if (z < 1141 || z > 1188) return;
+    const [u, d] = garage.local(x, z);
+    const e = garageEntry;
+    if (u >= e.left && u <= e.right && d >= e.back && d <= e.front) {
+      const step = Math.min(e.steps, Math.ceil((e.front - d) / e.tread));
+      return e.floor + step * e.rise;
+    }
+    if (u >= -16.24 && u <= 0 && d >= -26.34 && d <= 0) return e.floor;
+    if (u >= 16.46 && u <= 19.3 && d >= -38.78 && d <= 0) return e.floor;
+    if (u >= 0 && u <= 16.46 && d >= 0 && d <= 0.47 + 0.0146 * u) return e.floor;
+    return;
+  }
   if (z > 1208 && x > 1322) {
     const [u, d] = twin.local(x, z);
     if (u >= foyer.left && u <= foyer.right && d <= 0 && d >= -foyer.depth)
