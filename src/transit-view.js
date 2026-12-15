@@ -135,17 +135,15 @@ export function transitView() {
     let scale = zoom;
     if (swing && follow) {
       const arc = Math.sin(Math.min(Math.abs(swing) * 1.65, Math.PI / 2));
-      elevation += arc * clamp(2.6 - camera.aspect * 1.33, 0, 1.1);
+      const rise = p.ion.trip.stop === "conestoga" ? 0.15 : 1.1;
+      elevation += arc * clamp(2.6 - camera.aspect * 1.33, 0, rise);
       if (zoom > 1) scale -= arc * (zoom - 1);
     }
     if (yaw === undefined || (follow && p.ion?.trip.fade === 1)) {
       yaw = behind;
       pitch = elevation;
     } else if (follow) {
-      let turn = delta(yaw, behind);
-      // When the cabs swap, sweep across the tracks clear of the platform shelter.
-      if (p.ion?.trip.stop === "conestoga" && Math.abs(turn) > Math.PI - 0.02)
-        turn = -p.ion.trip.platformSide * Math.PI;
+      const turn = delta(yaw, behind);
       yaw += clamp(turn * (1 - Math.exp(-6 * dt)), -pan, pan);
       pitch = damp(pitch, elevation, 4, dt);
     }

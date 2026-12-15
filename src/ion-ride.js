@@ -492,7 +492,11 @@ export function passengerActions(trips) {
     for (const t of trips) {
       const terminal = at.stop === "conestoga";
       if (!terminal && t.direction !== at.side) continue;
-      name = terminal ? "Fairway" : t.destination;
+      name = extended
+        ? (terminal || t.direction > 0) && at.stop !== "hospital"
+          ? hospital.name
+          : conestoga.name
+        : t.destination;
       if (t.stop === at.stop && t.side === at.side) {
         if (t.accepting) return "Board now to " + name;
         if (t.seconds < 5) return "Doors closing";

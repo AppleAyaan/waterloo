@@ -258,8 +258,10 @@ function run(routes, direction, index, start, end) {
       const boundary = Math.min(phase - start, end - phase);
       this.fade = north ? 0 : 1 - ease((boundary - 0.23) / 0.89);
       this.cabTurn =
-        north && end - phase < cabHold
-          ? direction * ease((1 - (end - phase) / cabHold) / 2)
+        north && boundary < cabHold
+          ? direction *
+            (phase - start < cabHold ? -this.platformSide : 1) *
+            ease((1 - boundary / cabHold) / 2)
           : 0;
       const stop = active.stop(phase);
       const [time, half] = times[stop];
