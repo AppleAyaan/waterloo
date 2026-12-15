@@ -1,3 +1,4 @@
+import { universityEastAspect, universityEastBars } from "./university-east-fixtures-time.js";
 import { streetSignals } from "./ion-uptown-signals.js";
 import { allenSignals } from "./allen-wire-signals.js";
 import { hospital } from "./hospital-platform.js";
@@ -33,6 +34,7 @@ const bars = [
   ...king("kingKci", [391.66, -8.36], [418.81, 6.36]),
   ...king("kingAgnes", [645.84, -4.59], [668.53, 8.56]),
   ...king("kingWellington", [828.38, -2.1], [875.17, 16.4]),
+  ...universityEastBars,
 ];
 
 const approaches = new WeakMap();
@@ -40,7 +42,9 @@ function locate(line) {
   const result = [];
   const { x, z, arc } = line;
   for (let i = 0; i + 1 < x.length; i++) {
-    if (x[i] < 960 || x[i] > 2200 || z[i] < 1300 || z[i] > 3200) continue;
+    const uptown = x[i] >= 960 && x[i] <= 2200 && z[i] >= 1300 && z[i] <= 3200;
+    const university = x[i] >= 1680 && x[i] <= 2500 && z[i] >= 120 && z[i] <= 230;
+    if (!uptown && !university) continue;
     for (const [key, column, u, v, dx, dz, clear] of bars) {
       const a = u - x[i],
         b = v - z[i];
@@ -72,14 +76,18 @@ function locate(line) {
 }
 
 function controls(bus, trips) {
-  if (bus.z < 1230 || bus.z > 3295 || bus.x < 910 || bus.x > 2290) return;
+  const uptown = bus.z >= 1230 && bus.z <= 3295 && bus.x >= 910 && bus.x <= 2290;
+  const university = bus.x >= 1590 && bus.x <= 2580 && bus.z >= 30 && bus.z <= 326;
+  if (!uptown && !university) return;
   if (!trips?.[0]?.line?.allenAt) return;
   return approaches.get(bus.line) ?? locate(bus.line);
 }
 
 function light(bar, clock, trips) {
   const state =
-    allenSignals(clock, trips)[bar.key] ?? streetSignals(clock, trips)[bar.key];
+    universityEastAspect(bar.key, clock) ??
+    allenSignals(clock, trips)[bar.key] ??
+    streetSignals(clock, trips)[bar.key];
   return state[bar.column];
 }
 

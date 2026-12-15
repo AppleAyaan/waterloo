@@ -1,3 +1,4 @@
+import { setUniversityEastTime } from "./university-east-fixtures-time.js";
 import { stationDatum } from "./east-grade";
 import { station } from "./station";
 import { carolineTrees } from "./caroline-street.js";
@@ -77,7 +78,10 @@ export function train(b, data, city) {
     );
     service.tick(time, player, sound);
     streetSignals(time, service.trips);
-    if (city) allenSignals(time, service.trips);
+    if (city) {
+      allenSignals(time, service.trips);
+      setUniversityEastTime(time);
+    }
     signals?.(time, service.trips, player);
   };
   return Object.assign(update, passengerActions(service.trips), {
