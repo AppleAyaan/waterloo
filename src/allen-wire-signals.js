@@ -50,6 +50,7 @@ export function allenSignals(clock, trips) {
   }
   states[0] = john(clock);
   states[1] = union(clock);
+  return states;
 }
 
 let lenses;
