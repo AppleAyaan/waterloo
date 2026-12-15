@@ -80,9 +80,18 @@ export function lobbySeat(b, x, z, a) {
   }
 }
 
-export function table(b, x, z, a, w, d) {
+export function table(b, x, z, a, w, d, timber = false) {
   const f = b.frame(x, z, a);
-  f.box(0, 0.398, 0, w, 0.055, d, 0xe5dfd4, t.painted);
+  f.box(
+    0,
+    0.398,
+    0,
+    w,
+    0.055,
+    d,
+    timber ? 0xba865e : 0xe5dfd4,
+    timber ? finish().oak : t.painted,
+  );
   for (const k of [-1, 1]) {
     const u = k * (w / 2 - 0.041);
     f.box(u, 0.014, 0, 0.029, 0.028, d - 0.052, nickel, t.zinc);

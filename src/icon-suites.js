@@ -29,7 +29,8 @@ const tints = [0x6c928d, 0x374659, 0x9b503e, 0x827451];
 class Suite extends Interior {
   baths = [];
   constructor(w, s) {
-    super(w, depth, 2.66);
+    // Scale the published plan horizontally to a 610 mm kitchen counter.
+    super(w, depth, 2.66, null, 0.916);
     this.s = s;
     this.outlook("upper");
   }
@@ -47,7 +48,7 @@ class Suite extends Interior {
     const head = 2.386;
     const { oak } = finish();
     f.box(0, (head + this.h) / 2, 0, w, this.h - head, 0.104, plaster);
-    f.box(0, head - 0.023, 0, w, 0.046, 0.104, 0x806d63, oak);
+    f.box(0, head - 0.023, 0, w, 0.046, 0.104, 0x3e3532, oak);
     for (const side of [-1, 1]) {
       const x = side * (w / 2 - 0.018);
       f.box(
@@ -57,7 +58,7 @@ class Suite extends Interior {
         0.036,
         head - 0.046,
         0.104,
-        0x7e6b60,
+        0x393332,
         oak,
       );
       f.box(x - side * 0.021, 1.159, 0, 0.006, 2.318, 0.023, graphite);
@@ -87,7 +88,7 @@ class Suite extends Interior {
         [-w / 2, end],
       ],
       0,
-      t.wood,
+      finish().walnut,
       this.baths,
     );
     for (const side of [-1, 1])
@@ -111,7 +112,7 @@ class Suite extends Interior {
     const f = this.at(door, end, PI);
     const { oak } = finish();
     f.box(0, 1.113, 0.024, 1.069, 2.226, 0.048, graphite);
-    f.box(0, 1.095, 0.054, 0.973, 2.181, 0.021, 0x65493f, oak);
+    f.box(0, 1.095, 0.054, 0.973, 2.181, 0.021, 0x4f3c37, oak);
     for (const y of [0.469, 1.713, 1.894])
       f.box(0, y, 0.066, 0.97, 0.006, 0.003, 0x302729);
     f.box(0.261, 2.081, 0.099, 0.304, 0.075, 0.069, nickel, t.zinc);
@@ -150,23 +151,59 @@ function pair(b) {
     bed(b.at(0.842, z, rear ? 0 : PI), rear ? s : -s, tint);
     desk(b, x(3.299), rear ? 3.594 : -3.511, -s * quarter, tint);
     wardrobe(b.at(3.597, rear ? 1.731 : -1.589, -quarter), 1.04, b.h);
-    b.downlight(x(1.987), rear ? 2.949 : -2.808);
+    b.fixture(x(1.987), rear ? 2.949 : -2.808);
   }
+  const door = b.at(3.701, -1.244, quarter);
+  const { oak } = finish();
+  door.box(0, 1.203, 0.033, 1.063, 2.382, 0.066, 0x302725, oak);
+  door.box(-0.584 * s, 2.449, 0.045, 2.163, 0.094, 0.09, 0x3e3532, oak);
+  for (let i = 0; i < 4; i++)
+    door.box(0, 0.313 + i * 0.586, 0.069, 0.893, 0.479, 0.006, 0x39302d, oak);
+  door.pole(-0.447 * s, 1.037, 0.101, 0.051, 0.061, nickel, t.zinc, quarter);
+  door.box(-0.38 * s, 1.037, 0.145, 0.157, 0.023, 0.027, nickel, t.zinc);
+  const den = b.at(0, 2.815, quarter);
+  const back = b.at(1.67, end, PI);
+  for (let i = 0; i < 14; i++) {
+    const y = 0.095 + i * 0.19;
+    const c = [0x71584b, 0x6b5548, 0x826854, 0x775f52][i % 4];
+    den.box(0, y, 0.008, 3.21, 0.188, 0.016, c, oak);
+    back.box(0, y, 0.008, 3.258, 0.188, 0.016, c, oak);
+  }
+  television(back, 0.373 * s, 1.776, 0.018, 1.106);
   b.downlight(x(2.879), -0.008);
 }
 
-function living(b, u) {
+function living(b, u, wall) {
   const { s, x } = b;
   sofa(b, x(u), -3.102, -s * quarter);
   const tableU = (u + 3.405) / 2 - 0.138;
-  table(b, x(tableU), -3.121, quarter, 1.036, 0.497);
+  table(b, x(tableU), -3.121, quarter, 1.036, 0.497, true);
   magazine(b.at(tableU, -3.121, quarter), 0.178, 0.426, 0.025, 0x596459, 0.201);
   const f = b.at(3.403, -3.19, quarter);
-  television(f, 0, 1.321, 0, 1.364);
-  f.box(0, 0.414, 0.098, 1.451, 0.065, 0.196, graphite, finish().oak);
-  f.box(0, 0.488, 0.112, 0.772, 0.083, 0.099, 0x202024, t.painted);
-  f.box(0.281, 0.536, 0.121, 0.011, 0.013, 0.011, 0x935c3a, t.lit);
-  b.downlight(x(tableU), -3.407);
+  const { oak } = finish();
+  f.box(0, 1.33, 0.013, 1.945, 2.66, 0.026, 0x654b3a, oak);
+  f.box(0, 2.53, 0.165, 1.945, 0.26, 0.278, plaster);
+  f.box(0.519, 2.53, 0.309, 0.292, 0.106, 0.01, 0x9a9994);
+  for (let i = 0; i < 6; i++)
+    f.box(0.519, 2.492 + i * 0.015, 0.318, 0.268, 0.007, 0.008, 0x655f5a);
+  television(f, 0, 1.39, 0.026, 1.083);
+  for (const y of [0.388, 0.687])
+    f.box(0, y, 0.171, 1.595, 0.037, 0.29, 0x444349, oak);
+  for (const u of [-0.779, 0, 0.779])
+    f.box(u, 0.5375, 0.163, 0.037, 0.262, 0.274, 0x353439, oak);
+  magazine(f, 0.389, 0.407, 0.172, 0xb37b41, 0.17);
+  f.box(-0.376, 0.451, 0.15, 0.461, 0.089, 0.219, 0x202024, t.painted);
+  const gallery = b.at(wall, -3.056, -quarter);
+  for (let j = 0; j < 2; j++)
+    for (let i = 0; i < 3; i++)
+      b.postcard(
+        gallery,
+        (i - 1) * 0.493,
+        1.458 + 0.345 * j,
+        0.129 + i * 0.241 + j * 0.085,
+        0.421 - j * 0.102,
+      );
+  b.fixture(x(tableU), -3.407);
   b.downlight(x(tableU), -1.791);
 }
 
@@ -196,9 +233,9 @@ function third(b, l, r, s) {
 
 function bond(b) {
   pair(b);
-  living(b, 6.077);
-  laundry(b.at(3.861, end, PI), b.h);
-  fridge(b.at(3.861, 3.59, PI));
+  living(b, 6.077, b.w);
+  laundry(b.at(3.403, 3.962, quarter), b.h);
+  fridge(b.at(3.403, 3.065, quarter));
   kitchen(b.at(b.w, -0.088, -quarter), true);
   breakfast(b, b.x(5.74), -0.595, 0, true);
   b.downlight(b.x(4.921), 1.221);
@@ -214,7 +251,7 @@ function bond(b) {
 
 function rubix(b) {
   pair(b);
-  living(b, 6.498);
+  living(b, 6.498, 6.993);
   laundry(b.at(3.861, end, PI), b.h);
   third(b, 7.097, b.w, -0.817);
   bathThree(b, 8.031, 0.431, b.w, 2.84);
@@ -239,7 +276,7 @@ function rubix(b) {
 
 function quad(b) {
   pair(b);
-  living(b, 5.988);
+  living(b, 5.988, 6.459);
   third(b, 6.563, 9.694, -0.776);
   bathThree(b, 7.737, 0.609, 9.694, 2.931);
   b.wall(7.633, -0.672, 7.737, 0.609);
