@@ -1006,7 +1006,7 @@ export function groundY(x, z, height = 0) {
     const floor =
       residenceLevel(x, z) ??
       societyLevel(x, z) ??
-      iconLevel(x, z) ??
+      iconLevel(x, z, height) ??
       wcriLevel(x, z);
     if (floor !== undefined) return floor;
   }

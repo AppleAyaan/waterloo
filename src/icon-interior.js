@@ -129,11 +129,11 @@ export class Interior extends Build {
         const [x, z] = point(u, v);
         this.seats.push({
           x: x * this.scale,
-          y,
+          y: y + this.datum,
           z: z * this.scale,
           angle,
           id: "ICON/" + this.seats.length,
-          approach: [...point(u, stand).map((v) => v * this.scale), 0],
+          approach: [...point(u, stand).map((v) => v * this.scale), this.datum],
         });
       },
       decal: (u, y, v, w, h, draw, px) =>
@@ -155,7 +155,7 @@ export class Interior extends Build {
       );
     }
     this.view = views.get(view);
-    const radius = view === "street" ? 36 : 118;
+    const radius = 118;
     const position = (u, v) => {
       const lon = angle + ((u - 0.5) * 7 * PI) / 6,
         lat = (v - 0.5) * PI;

@@ -265,7 +265,6 @@ places.push(...courtArrivals);
 places.push(depotPlace);
 export const iconTowers = iconEntries.map((door) => ({
   ...door,
-  id: door.tower === "north" ? "ICON-N" : "ICON-S",
   name: door.tower === "north" ? "ICON North Tower" : "ICON South Tower",
   aliases: "330 Phillip Street student housing apartments residence lobby Bond Rubix Quad",
 }));
