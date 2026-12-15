@@ -1,3 +1,4 @@
+import { kingDupontWest } from "./king-dupont-west.js";
 import { kingBridgeFronts } from "./king-bridge-fronts.js";
 import { kingAllenFronts } from "./king-allen-fronts.js";
 import { kingNoecker } from "./king-noecker.js";
@@ -71,6 +72,7 @@ const sections = [
   kingCentralFronts,
   kingYoung,
   kingDupontEast,
+  kingDupontWest,
   kingSouth,
   kingAllenFronts,
   kingWilliamFronts,
