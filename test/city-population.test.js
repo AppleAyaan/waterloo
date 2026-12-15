@@ -10,7 +10,9 @@ test("Outer parking appends to the multiplayer fleet and leaves the campus spawn
   const cars = Array.from(cityParking([0])).flatMap(({ poses }) => poses);
   assert.ok(cars.length > 1500);
   assert.deepEqual(
-    cars.map(([x, z]) => [Math.round(x * 100), Math.round(z * 100), 3]),
+    cars.map(([x, z, , , , y = 0.033]) => [
+      Math.round(x * 100), Math.round(z * 100), Math.round(y * 100),
+    ]),
     bays.slice(-cars.length),
   );
   assert.ok(cityScooters().length > 1500);

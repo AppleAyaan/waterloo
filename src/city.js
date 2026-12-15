@@ -23,6 +23,7 @@ import { cityBlocks, cityBuildingMaterial } from "./city-buildings.js";
 import { kingFrontageLot } from "./king-frontage-grade.js";
 import { weberDeck, weberLevel } from "./weber-bridge.js";
 import { weberBridge, weberCycles } from "./weber-bridge-mesh.js";
+import { bauerDrive } from "./bauer-drive.js";
 import { kingFrontage } from "./king-frontage.js";
 import { roadsideShelters } from "./grt-market.js";
 import { westStopPad } from "./grt-west-pads.js";
@@ -453,6 +454,7 @@ export function buildCityTile(key, raw, limit, models, streets) {
   const host = { details: [] };
   if (key === "3_5" && streets?.allen) allenStation(group, frontage, host.details);
   if (key === "-8_7") boardwalkStation(group, frontage, host.details);
+  if (key === "1_2") bauerDrive(group, frontage);
   const blocks = kingFrontage(key, data, group, frontage, host.details, road, path);
   if (key === "2_-11" || key === "16_3") roadsideShelters(key, group, frontage, host.details);
   for (const [sheet, mat] of [
