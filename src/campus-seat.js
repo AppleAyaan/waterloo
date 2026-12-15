@@ -1,3 +1,4 @@
+import { kingWilliamSeatNear } from "./king-william-fronts-seats.js";
 import { rtStationSeat } from "./rt-station-site.js";
 import { rtCommunitySeat } from "./rt-community-city.js";
 import { harperSeat } from "./harper-site.js";
@@ -159,6 +160,7 @@ export function seatNear(p) {
     centralSeatNear(p.x, p.z, p.y) ??
     southBench(p.x,p.z,p.y) ??
     kingUptownSeatNear(p.x, p.z, p.y) ??
+    kingWilliamSeatNear(p.x, p.z, p.y) ??
     physicsSeatNear(p.x, p.z, p.y) ??
     e2SeatNear(p.x, p.z, p.y) ??
     northlandSeatNear(p.x, p.z, p.y) ??

@@ -1,3 +1,6 @@
+import { kingYoungLevel } from "./king-young-grade.js";
+import { kingCentralLevel } from "./king-central-fronts-grade.js";
+import { kingHickoryLevel, kingHickoryLot } from "./king-hickory-fronts-grade.js";
 import { marslandCampusLot } from "./marsland-campus-city.js";
 import { tibbitsLevel } from "./tibbits-campus-grade.js";
 import { tibbitsLot } from "./tibbits-city.js";
@@ -31,8 +34,10 @@ export function kingFrontageLevel(x, z, height) {
   if (z > 4100) return frederickLevel(x, z);
   if (z > -1100 && z < -1075 && x > 374 && x < 405) return rtStationLevel(x, z);
   if (z > -1096 && z < -1010 && x > 230 && x < 359) return evolv1Level(x, z);
-  return harperSkateLevel(x, z) ?? centralLevel(x, z) ?? kciLevel(x, z) ?? kingStudentLevel(x, z, height) ??
-    kingWeberLevel(x, z) ?? kingUptownLevel(x, z, height);
+  return harperSkateLevel(x, z) ?? centralLevel(x, z) ?? kciLevel(x, z) ??
+    kingHickoryLevel(x, z) ?? kingStudentLevel(x, z, height) ??
+    kingCentralLevel(x, z) ?? kingWeberLevel(x, z) ?? kingYoungLevel(x, z) ??
+    kingUptownLevel(x, z, height);
 }
 
 export function kingFrontageLot(x, z) {
@@ -43,5 +48,6 @@ export function kingFrontageLot(x, z) {
   if (midtownHospitalLot(x, z) || tibbitsLot(x, z) || marslandCampusLot(x, z)) return true;
   if (z > 4100) return frederickLevel(x, z) !== undefined;
   if (x > -7 && x < 2 && z > 1199 && z < 1205) return true;
-  return centralLevel(x, z) !== undefined || weberPavement(x, z) || kingNorthPavement(x, z);
+  return centralLevel(x, z) !== undefined || weberPavement(x, z) ||
+    kingHickoryLot(x, z) || kingNorthPavement(x, z);
 }

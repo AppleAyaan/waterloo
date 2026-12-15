@@ -1,3 +1,8 @@
+import { kingYoung } from "./king-young.js";
+import { kingCentralFronts } from "./king-central-fronts.js";
+import { kingHickoryFronts } from "./king-hickory-fronts.js";
+import { kingBricker } from "./king-bricker.js";
+import { kingWilliamFronts } from "./king-william-fronts.js";
 import { marslandCampus } from "./marsland-campus.js";
 import { tibbitsCampus } from "./tibbits-campus.js";
 import { rtStationGarden } from "./rt-station-garden.js";
@@ -56,7 +61,12 @@ const sections = [
   wesGraham,
   kciSchool,
   kingStudent,
+  kingHickoryFronts,
+  kingBricker,
+  kingCentralFronts,
+  kingYoung,
   kingSouth,
+  kingWilliamFronts,
   kingWeber,
   kingUptown,
   kingNorthShops,
