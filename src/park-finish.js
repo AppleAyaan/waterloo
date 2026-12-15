@@ -37,6 +37,7 @@ const palette = {
   windscreen: ["pebbled", 0.144, 2.047, 1.73, 0.099],
   "ivory block": ["stone", 1.853, 1.786, 1.421, 0.211],
   "butter brick": ["stone", 2.06, 1.935, 1.414, 0.139],
+  "terracotta roof": ["shingle", 2.8, 1.62, 1.86, 0.29],
   "auburn oak": ["wood", 0.811, 0.572, 0.408, 0.418],
   "enamel green": ["shingle", 0.128, 1.034, 0.917, 0.322],
   "smoke shingle": ["shingle", 0.398, 0.728, 0.872, 0.31],
