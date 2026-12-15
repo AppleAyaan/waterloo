@@ -272,11 +272,11 @@ export function parkLevel(x, z) {
     // The two stair runs reflect across the covered washroom landing.
     const a = u + v < 1.08 ? 1.08 - v : u;
     const b = u + v < 1.08 ? 1.08 - u : v;
-    if (b >= 2.479 && b <= 4.416 && a >= 0.601 && a < 1.549)
-      return 2.057 - 0.16 * Math.ceil((1.549 - a) / 0.316);
+    if (b >= 2.479 && b <= 4.416 && a >= 0.602 && a < 1.55)
+      return 2.057 - 0.16 * Math.ceil((1.55 - a) / 0.316);
     if (a - b >= 0.208 && a - b <= 2.502 && b >= -1.18 && b < 1.342)
       return 2.057;
-    if (a >= 1.549 && a <= 4.799 && b >= 1.342 && b <= 5.4)
+    if (a >= 1.55 && a <= 4.799 && b >= 1.342 && b <= 5.4)
       return 2.057;
   }
   // The east playground ramp has a landing and a shallow return.
