@@ -134,7 +134,7 @@ import {
   tickGesture,
   touchNearest,
 } from "./gestures.js";
-import { bindStick, cameraRate } from "./touch";
+import { bindStick } from "./touch";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
@@ -175,6 +175,8 @@ import { maps } from "./map";
 import { room } from "./inside";
 
 const touchUI = matchMedia("(any-pointer: coarse), (max-width: 730px)");
+const mouseFirst = matchMedia("(pointer: fine)");
+const inSafariTab = navigator.standalone === false && !document.fullscreenEnabled;
 const $ = (id) => document.getElementById(id);
 const rideView = transitView();
 const p = new Player(),
@@ -276,14 +278,16 @@ function saveProgress() {
   button(signedIn ? "Keep playing" : "Keep playing as a guest", close);
 }
 const keys = new Set(),
-  stick = { x: 0, y: 0 },
-  look = { x: 0, y: 0 },
+  stick = { x: 0, y: 0, run: false },
   cache = new Map();
-let touchRun = false,
-  touchCrouch = false,
+let touchCrouch = false,
   touchBrake = false,
   touchLift = false,
   clearPads = () => {},
+  standUp = () => {},
+  freedAt = -Infinity,
+  lockHinted = false,
+  helpTimer,
   orbit = null,
   lastDrag = 0,
   audio,
@@ -292,12 +296,12 @@ let touchRun = false,
   talk,
   hitch,
   lastStep = 0;
-function notify(msg) {
+function notify(msg, time = 2450) {
   msg = msg.replaceAll(" · ", " ");
   clearTimeout(timer);
   $("toast").textContent = msg;
   $("toast").style.opacity = 1;
-  timer = setTimeout(() => ($("toast").style.opacity = 0), 2450);
+  timer = setTimeout(() => ($("toast").style.opacity = 0), time);
 }
 function tone(f, d, g = 0.035, wave = "sine") {
   if (!audio || muted) return;
@@ -455,9 +459,26 @@ function enter(place, counter) {
   $("toast").style.opacity = 0;
   tone(262, 0.21);
 }
+const locked = () => document.pointerLockElement === canvas;
+function lock() {
+  if (panel.open || locked()) return;
+  canvas.requestPointerLock?.()?.catch?.(() => {});
+}
+function resumeLock() {
+  if (mouseFirst.matches) lock();
+}
+function unlock() {
+  if (locked()) document.exitPointerLock();
+}
+function hintLock() {
+  if (lockHinted || choosing || !locked()) return;
+  lockHinted = true;
+  notify("Press Esc to unlock cursor", 5000);
+}
 function close() {
   panel.close();
   keys.clear();
+  resumeLock();
 }
 function open(title = "") {
   title = title.replaceAll(" · ", " ");
@@ -470,6 +491,7 @@ function open(title = "") {
     (title ? "<h2>" + title + "</h2>" : "");
   $("close").onclick = close;
   panel.showModal();
+  unlock();
 }
 function button(label, fn, gold = false) {
   const el = document.createElement("button");
@@ -503,6 +525,19 @@ function pause() {
         }
       },
     );
+  else if (inSafariTab)
+    button("Fullscreen", () => {
+      open("Fullscreen");
+      panel.insertAdjacentHTML(
+        "beforeend",
+        "<p>Tap Share, then Add to Home Screen. Open the game from its new icon.</p>",
+      );
+    });
+  if (touchUI.matches)
+    button(muted ? "Turn sound on" : "Turn sound off", () => {
+      sound();
+      close();
+    });
   if (interior)
     button("Return outside", () => {
       travel(interior, true);
@@ -526,7 +561,10 @@ function pause() {
   });
   panel.insertAdjacentHTML(
     "beforeend",
-    '<p>Made by <a href="https://hanzpo.com" target="_blank" rel="noopener" style="color:inherit">Hanz Po</a></p>',
+    '<p>Made by <a href="https://hanzpo.com" target="_blank" rel="noopener" style="color:inherit">Hanz Po</a></p>' +
+      (touchUI.matches
+        ? '<p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap contributors</a></p>'
+        : ""),
   );
 }
 function buy() {
@@ -600,7 +638,8 @@ function order(store) {
   button("Leave", close);
 }
 function editCharacter() {
-  close();
+  panel.close();
+  keys.clear();
   choosing = startScreen(
     { name: myName, look: p.appearance },
     { renderer, cast: studioCast, avatar, pose },
@@ -608,6 +647,7 @@ function editCharacter() {
       choosing = null;
       choose(name, look);
       remember();
+      resumeLock();
     },
     { editing: true },
   );
@@ -1001,7 +1041,7 @@ function proximity() {
   }
   const label = action?.name?.replaceAll(" · ", " ") || "";
   $("ride-action").hidden = !label;
-  $("use").hidden = !!(p.ion || p.bus) && !label;
+  $("use").hidden = !!(p.ion || p.bus || p.seated) && !label;
   if (shownAction !== label) {
     shownAction = label;
     $("ride-action").lastElementChild.textContent =
@@ -1009,7 +1049,7 @@ function proximity() {
     const verb = label.split(" ")[0];
     const use = $("use");
     use.disabled = !!p.tap || (!!p.board && (!label || verb === "Brake"));
-    use.textContent = label
+    const name = label
       ? {
           Go: "Exit",
           Take: "Rest",
@@ -1025,8 +1065,10 @@ function proximity() {
         : p.board
           ? "Ride"
           : "Wave";
+    if (name === "Wave") use.innerHTML = waveIcon;
+    else use.textContent = name;
     use.classList.toggle("available", !!label && verb !== "Brake");
-    use.setAttribute("aria-label", label || use.textContent);
+    use.setAttribute("aria-label", label || name);
     $("hud").classList.toggle("braking", verb === "Brake");
     $("hud").classList.toggle("driving", !!p.car);
   }
@@ -1055,6 +1097,8 @@ function stolen(id) {
   takeWheel();
   return true;
 }
+const waveIcon =
+  '<svg viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5V4.5a1.5 1.5 0 0 1 3 0V11V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7c-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 0 1 2.6-1.5L8 15"/></svg>';
 let nextHand = 1,
   choosing,
   avatar;
@@ -1078,6 +1122,7 @@ function wave() {
 }
 function jump() {
   if (p.ion || p.bus || p.tap || movingLift()) return;
+  standUp();
   if (p.jump()) tone(200, 0.08, 0.03, "triangle");
 }
 function wearJetpack(on = !p.jet) {
@@ -1090,8 +1135,7 @@ function wearJetpack(on = !p.jet) {
   if (!on && p.air && !interior) return;
   p.jet = on;
   p.thrust = false;
-  $("jet").setAttribute("aria-pressed", String(on));
-  $("jump").textContent = on ? "Fly" : "Jump";
+  $("jump").ariaLabel = on ? "Fly" : "Jump";
   if (on) help("jet");
 }
 let pressing = 0,
@@ -1197,6 +1241,7 @@ function punch() {
     panel.open ||
     p.ion ||
     p.bus ||
+    p.car ||
     p.tap ||
     holding(p) ||
     movingLift() ||
@@ -1247,10 +1292,6 @@ function controls() {
     $("jump").onpointercancel =
     $("jump").onpointerleave =
       () => (touchLift = false);
-  $("jet").onpointerdown = (e) => {
-    e.preventDefault();
-    wearJetpack();
-  };
   panel.oncancel = (e) => {
     e.preventDefault();
     close();
@@ -1265,8 +1306,14 @@ function controls() {
         icon: "chainsaw",
         owned: () => owned.has("chainsaw"),
       },
+      {
+        id: "jetpack",
+        name: "Jetpack",
+        icon: "jetpack",
+        owned: () => p.jet || !interior,
+      },
     ],
-    equip,
+    (id) => (id === "jetpack" ? wearJetpack() : equip(id)),
     () => p.item ?? null,
   );
   $("items").onpointerdown = (e) => {
@@ -1312,7 +1359,7 @@ function controls() {
         break;
       case "Escape":
         e.preventDefault();
-        pause();
+        if (!locked() && performance.now() - freedAt > 300) pause();
         break;
       case "KeyV":
         sound();
@@ -1343,25 +1390,26 @@ function controls() {
     orbit = null;
   });
   let dragX = 0,
-    dragY = 0;
+    dragY = 0,
+    pressX = 0,
+    pressY = 0,
+    pressAt = 0;
   canvas.onpointerdown = (e) => {
+    if (e.pointerType === "mouse") {
+      if (locked()) return;
+      if (!choosing) lock();
+    }
     if (orbit !== null) return;
     orbit = e.pointerId;
-    dragX = e.clientX;
-    dragY = e.clientY;
+    pressX = dragX = e.clientX;
+    pressY = dragY = e.clientY;
+    pressAt = performance.now();
     canvas.setPointerCapture(orbit);
   };
   canvas.onlostpointercapture = () => (orbit = null);
-  let pressX = 0,
-    pressY = 0,
-    pressAt = 0;
-  canvas.addEventListener("pointerdown", (e) => {
-    pressX = e.clientX;
-    pressY = e.clientY;
-    pressAt = performance.now();
-  });
   canvas.addEventListener("pointerup", (e) => {
     if (
+      !canvas.requestPointerLock &&
       e.pointerType === "mouse" &&
       e.button === 0 &&
       performance.now() - pressAt < 280 &&
@@ -1370,73 +1418,81 @@ function controls() {
       punch();
   });
   canvas.onpointermove = (e) => {
-    if (orbit !== e.pointerId) return;
-    turnView((dragX - e.clientX) * 0.005, (e.clientY - dragY) * 0.004, performance.now());
+    const mouse = e.pointerType === "mouse";
+    if (orbit !== e.pointerId || (mouse && locked())) return;
+    const rate = mouse ? 1 : 1.4;
+    turnView(
+      (dragX - e.clientX) * 0.005 * rate,
+      (e.clientY - dragY) * 0.004 * rate,
+      performance.now(),
+    );
     dragX = e.clientX;
     dragY = e.clientY;
   };
+  canvas.addEventListener("mousedown", (e) => {
+    if (!locked()) return;
+    if (wheel.shown) wheel.close();
+    else if (e.button === 0) punch();
+  });
+  document.addEventListener("mousemove", (e) => {
+    if (!locked() || (!e.movementX && !e.movementY)) return;
+    if (wheel.shown) wheel.nudge(e.movementX, e.movementY);
+    else turnView(-e.movementX * 0.0025, e.movementY * 0.002, performance.now());
+  });
+  document.addEventListener("pointerlockchange", () => {
+    if (!locked()) {
+      freedAt = performance.now();
+      return;
+    }
+    if (panel.open) return unlock();
+    if (orbit !== null && canvas.hasPointerCapture(orbit))
+      canvas.releasePointerCapture(orbit);
+    orbit = null;
+    hintLock();
+  });
   canvas.onwheel = (e) => {
     if (!rideView.scroll(e.deltaY)) zoom = clamp(zoom + e.deltaY * 0.006, 2.3, 8);
   };
-  const resetMove = bindStick($("stick"), stick),
-    resetLook = bindStick($("look"), look);
-  const run = $("run"),
+  const resetMove = bindStick($("stick"), stick);
+  const brake = $("brake"),
     use = $("use"),
     crouch = $("crouch");
-  let crouchId = null;
-  function standUp(e) {
-    if (e && e.pointerId !== crouchId) return;
-    crouchId = null;
+  standUp = () => {
     touchCrouch = false;
-    crouch.classList.remove("pressed");
-  }
+    crouch.ariaPressed = "false";
+  };
   crouch.onpointerdown = (e) => {
     e.preventDefault();
-    if (crouchId !== null) return;
-    crouchId = e.pointerId;
-    crouch.setPointerCapture(e.pointerId);
-    touchCrouch = true;
-    crouch.classList.add("pressed");
+    touchCrouch = !touchCrouch;
+    crouch.ariaPressed = String(touchCrouch);
   };
-  crouch.onpointerup =
-    crouch.onpointercancel =
-    crouch.onlostpointercapture =
-      standUp;
   let brakeId = null;
   function liftBrake(e) {
     if (e && e.pointerId !== brakeId) return;
     brakeId = null;
     touchBrake = false;
-    run.classList.remove("pressed");
+    brake.classList.remove("pressed");
   }
   clearPads = () => {
     resetMove();
-    resetLook();
     liftBrake();
     standUp();
-    touchRun = false;
     touchLift = false;
-    run.setAttribute("aria-pressed", "false");
     orbit = null;
   };
-  run.onpointerdown = (e) => {
-    if (p.board || p.car) {
-      if (brakeId !== null) return;
-      brakeId = e.pointerId;
-      run.setPointerCapture(e.pointerId);
-      touchBrake = true;
-      run.classList.add("pressed");
-    } else {
-      touchRun = !touchRun;
-      run.setAttribute("aria-pressed", String(touchRun));
-    }
+  brake.onpointerdown = (e) => {
+    e.preventDefault();
+    if (brakeId !== null) return;
+    brakeId = e.pointerId;
+    brake.setPointerCapture(e.pointerId);
+    touchBrake = true;
+    brake.classList.add("pressed");
   };
-  run.onpointerup = run.onpointercancel = run.onlostpointercapture = liftBrake;
+  brake.onpointerup = brake.onpointercancel = brake.onlostpointercapture = liftBrake;
   use.onpointerdown = (e) => {
     e.preventDefault();
     if (action) {
-      touchRun = false;
-      run.setAttribute("aria-pressed", "false");
+      standUp();
       interact();
     } else wave();
   };
@@ -1450,7 +1506,7 @@ function controls() {
   });
   window.addEventListener("orientationchange", clearPads);
   window.addEventListener("contextmenu", (e) => {
-    if (touchUI.matches) e.preventDefault();
+    if (touchUI.matches || locked()) e.preventDefault();
   });
 }
 function resize() {
@@ -1768,7 +1824,7 @@ const controlList = {
     ["Tab", "Items"],
     ["/", "Chat"],
     ["M", "Map"],
-    ["Esc", "Pause"],
+    ["Esc", "Unlock cursor or pause"],
   ],
   car: [
     ["W", "Drive"],
@@ -1798,7 +1854,7 @@ function help(kind, again) {
   box.dataset.kind = kind;
   box.innerHTML =
     (touchUI.matches
-      ? "<p>Move with your left thumb and look around with your right. Tap the gold button to use things.</p>"
+      ? "<p>Slide your left thumb to move. Slide farther to run. Drag anywhere else to look around.</p>"
       : "<dl>" +
         controlList[kind]
           .map(
@@ -1813,14 +1869,18 @@ function help(kind, again) {
               "</dd>",
           )
           .join("") +
-        "</dl>") + "<button>Got it</button>";
+        "</dl>") + (mouseFirst.matches && canvas.requestPointerLock ? "" : "<button>Got it</button>");
   box.hidden = false;
-  box.querySelector("button").onclick = () => {
+  const done = () => {
+    clearTimeout(helpTimer);
     box.hidden = true;
     delete box.dataset.kind;
     if (!seen.includes(kind))
       localStorage.setItem("seenControls", JSON.stringify([...seen, kind]));
   };
+  box.querySelector("button")?.addEventListener("click", done);
+  clearTimeout(helpTimer);
+  helpTimer = setTimeout(done, 15000);
 }
 function hud() {
   map.tick(rideView.yaw ?? yaw, interior, active);
@@ -1885,17 +1945,10 @@ function hud() {
   const rideCamera = $("rideCamera");
   rideCamera.hidden = !(p.bus || p.ion);
   if (rideCamera.hidden && rideCamera.ariaPressed === "true") rideCamera.ariaPressed = "false";
-  $("jump").hidden = !!(p.board || p.car || p.seated || p.ion || p.bus);
-  $("crouch").hidden = !!(p.board || p.car || p.seated || p.ion || p.bus);
-  $("strike").hidden = !!(
-    p.ion ||
-    p.bus ||
-    p.board ||
-    p.seated ||
-    movingLift()
-  );
-  $("run").textContent = p.board || p.car ? "Brake" : "Run";
-  $("run").hidden = !!(interior || ((p.ion || p.bus) && !p.board));
+  const riding = !!(p.board || p.car || p.seated || p.ion || p.bus);
+  for (const id of ["jump", "crouch", "items"]) $(id).hidden = riding;
+  $("strike").hidden = riding || !!movingLift() || holding(p);
+  $("brake").hidden = !(p.board || p.car);
   $("speed").hidden = !(p.board || p.car);
   if (p.board || p.car) $("speed").textContent = speed;
 }
@@ -2069,9 +2122,7 @@ function frame(now) {
   const gap = hitch.begin(now);
   // A full-resolution selection can finish loading after Play.
   avatar.detail(0, p.appearance);
-  if (look.x || look.y) {
-    turnView(-cameraRate(look.x) * dt * 2.85, -cameraRate(look.y) * dt * 1.52, now);
-  }
+  if (stick.run && touchCrouch) standUp();
   acc += dt;
   const down = (a, b) => +(keys.has(a) || keys.has(b));
   if (stopping && ((!p.car && !p.board) || p.ion || p.bus)) stopping = null;
@@ -2086,7 +2137,7 @@ function frame(now) {
       : still
         ? 0
         : stick.y + down("KeyW", "ArrowUp") - down("KeyS", "ArrowDown"),
-    run: !still && (touchRun || down("ShiftLeft", "ShiftRight")),
+    run: !still && (stick.run || down("ShiftLeft", "ShiftRight")),
     crouch: !!p.squeezing || (!still && (touchCrouch || down("KeyC"))),
     brake: menu || touchBrake || down("Space", "autoBrake"),
     up: touchLift || down("Space", "Space"),
@@ -2485,7 +2536,9 @@ async function init() {
     stop: () => {
       keys.clear();
       clearPads();
+      unlock();
     },
+    resume: resumeLock,
   });
   $("party").onclick = pause;
   avatar = cast.make(p.appearance, true);
@@ -2596,6 +2649,10 @@ async function init() {
     turn = missed = 0;
   });
   const orbit = homeScreen(new T.Vector3(p.x, p.y + 8, p.z), () => {
+    if (navigator.standalone === undefined && !mouseFirst.matches && document.fullscreenEnabled)
+      document.documentElement
+        .requestFullscreen({ navigationUI: "hide" })
+        .catch(() => {});
     reveal();
     resize();
     // The character studio compiles its own shaders first. Then start on
@@ -2611,6 +2668,7 @@ async function init() {
         choose(name, look);
         remember();
         warmTurn = 600;
+        resumeLock();
         choosing = () => {};
         Promise.race([
           Promise.resolve(precompile?.(pose.root)).catch(() => {}),
@@ -2620,6 +2678,7 @@ async function init() {
           network.join(name);
           talk.hint();
           help("walk");
+          hintLock();
         });
       },
       { signIn: signedIn || funds.trouble ? null : signInLink },

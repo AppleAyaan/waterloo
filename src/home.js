@@ -6,7 +6,10 @@ const height = 100,
 export function homeScreen(center, enter) {
   const root = document.createElement("section");
   root.id = "home";
-  root.innerHTML = `<h1>Virtual Waterloo</h1><button type="button">Enter</button>`;
+  // Safari on iPhone folds its address bar only when the page scrolls.
+  const swipes = navigator.standalone === false && !document.fullscreenEnabled;
+  root.innerHTML = `<h1>Virtual Waterloo</h1><button type="button">${swipes ? "Swipe up to enter" : "Enter"}</button>`;
+  document.documentElement.classList.toggle("tall", swipes);
   document.body.classList.add("home");
   document.body.insertBefore(root, document.getElementById("loading"));
   const button = root.querySelector("button");
@@ -17,16 +20,19 @@ export function homeScreen(center, enter) {
     e.preventDefault();
     go();
   };
+  const swipe = () => scrollY > 40 && go();
   function go() {
     if (gone) return;
     gone = true;
     removeEventListener("keydown", key);
+    removeEventListener("touchend", swipe);
     document.body.classList.remove("home");
     root.remove();
     enter();
   }
   button.onclick = go;
   addEventListener("keydown", key);
+  if (swipes) addEventListener("touchend", swipe);
   return (dt, camera, turn = 0) => {
     angle += dt * 0.055;
     const at = angle + turn;
