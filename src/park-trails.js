@@ -1,4 +1,5 @@
 import { parkGrade } from "./park-grade.js";
+import { trailLights } from "./park-trail-lights.js";
 import { trailMarkings } from "./park-trail-paint.js";
 
 function landingRail(b, wood, path) {
@@ -94,7 +95,8 @@ function landingRail(b, wood, path) {
 }
 
 export function trailApproaches(b, t) {
-  trailMarkings(b, t);
+  const paint = trailMarkings(b, t);
+  trailLights(b, paint);
   landingRail(b, t.railtop, [
     [757.01, 1041.02],
     [756.56, 1043.43],

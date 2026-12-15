@@ -10,7 +10,7 @@ function trailPaint(t) {
   m.polygonOffsetFactor = -1;
   m.polygonOffsetUnits = -1;
   m.name = "Laurel Trail markings";
-  m.map = canvas(512, 128, (g) => {
+  m.map = canvas(512, 256, (g) => {
     g.fillStyle = g.strokeStyle = "#e4e0d5";
     const disc = (x, y, r) => {
       g.beginPath();
@@ -18,6 +18,7 @@ function trailPaint(t) {
       g.fill();
     };
     const paint = (d) => g.fill(new Path2D(d));
+    g.save();
     disc(72, 16, 10);
     paint(
       "M62 28 Q70 23 77 29 L90 48 111 53 108 61 84 56 75 45 70 64 84 80 99 113 86 117 71 86 58 75 49 92 28 119 17 113 38 85 47 63 53 40 38 46 30 62 21 58 30 38 Z",
@@ -39,6 +40,48 @@ function trailPaint(t) {
     g.translate(128, 0);
     paint("M64 5 117 56 75 43 75 122 53 122 53 43 11 56 Z");
     g.fillRect(136, 8, 112, 112);
+    g.restore();
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    for (let i = 0; i < 4; i++) {
+      g.save();
+      g.translate(i * 128, 128);
+      g.fillStyle = g.strokeStyle = "#f5f4e8";
+      disc(64, 64, 59);
+      g.fillStyle = "#14539d";
+      disc(64, 64, 56);
+      g.fillStyle = g.strokeStyle;
+      if (i < 2) {
+        g.lineWidth = 3.6;
+        for (const x of [39, 89]) {
+          g.beginPath();
+          g.arc(x, 56, 13, 0, Math.PI * 2);
+          g.stroke();
+        }
+        g.stroke(
+          new Path2D("M39 56 51 36H79L63 56Z M63 56 48 29H42 M89 56 77 26H84"),
+        );
+      } else {
+        g.lineWidth = 5.1;
+        disc(47, 27, 5);
+        disc(82, 30, 4.6);
+        g.stroke(
+          new Path2D(
+            "M30 48 35 38 46 36 41 52 32 67 M41 52 53 66 M46 36 52 44 59 47 M82 39 77 52H92L98 63 M80 44H90",
+          ),
+        );
+        g.lineWidth = 3.7;
+        g.beginPath();
+        g.arc(77, 57, 11, 0.13, 4.2);
+        g.stroke();
+      }
+      if (i % 2) {
+        g.translate(128, 0);
+        g.scale(-1, 1);
+      }
+      paint("M79 76 60 95 68 103 43 105 45 80 53 88 72 69 Z");
+      g.restore();
+    }
   });
   return m;
 }
@@ -67,7 +110,7 @@ export function trailMarkings(b, t) {
       b.face(
         q.map(point),
         m,
-        q.map(([u, v]) => [(tile + 0.5 - u * r) / 4, 0.5 + v * r]),
+        q.map(([u, v]) => [(tile + 0.5 - u * r) / 4, 0.75 + v * r * 0.5]),
       );
     }
   }
@@ -92,4 +135,5 @@ export function trailMarkings(b, t) {
   lane(906.6, 1213.28, 0.79 + Math.PI, bike, true);
   lane(1003.12, 1306.85, 0.67 + Math.PI, bike, true);
   stamp(1012.8, 1317.87, 1.047, stop, 1.82, 0.27);
+  return m;
 }
