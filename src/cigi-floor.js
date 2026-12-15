@@ -24,7 +24,6 @@ export const cigiDoors = [
   ...cigi.door("CIGI", u, v, a, 2.03, 0.49),
   kind: "shop",
   head: 2.3,
-  swing: 1,
   finish: 0x454445,
 }));
 
