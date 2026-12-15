@@ -108,7 +108,9 @@ function stair(g, f, x, run) {
   for (let i = 0; i < n; i++) {
     const y = (n - i) * rise + base;
     const start = edge(i), end = edge(i + 1);
-    f.deck(a, b, start, end, y, "lime");
+    // Treads belong to the solid sidewalk mesh, clear of the foliage alpha mask.
+    if (g.path) g.path.polygon([f.point(a, start), f.point(a, end), f.point(b, end), f.point(b, start)], y);
+    else f.deck(a, b, start, end, y, "lime");
     f.panel(a, b, y - rise, y, "warm", end);
     g.wall(f.point(a, start), f.point(a, end), base, y, "brown");
     g.wall(f.point(b, end), f.point(b, start), base, y, "brown");

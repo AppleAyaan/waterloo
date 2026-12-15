@@ -429,6 +429,7 @@ export function kingDupontWest(key, data, group, edges, details, road, path) {
     material = new MeshStandardMaterial({ map, vertexColors: true, roughness: 0.74, alphaTest: 0.29 });
   }
   const g = frontageMesh(group, edges, { material, images });
+  g.path = path;
   for (const p of parcels) if (claimed.has(p.way)) build(g, p);
   if (path && road) sidewalks(key, path, road);
   g.finish("King west at Dupont " + key);
