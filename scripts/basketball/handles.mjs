@@ -140,8 +140,7 @@ export function handles(body, take, mocap, ready) {
   return [...variants, hold];
 }
 
-// Align each wrist in the low two-ball drill with a dribble from
-// subject 102. Keep the free hand up with the approach to the catch.
+// Align each wrist in the low two-ball drill with a dribble from subject 102.
 function sequence(body, take, mocap, ready, scan, stroll, adjust) {
   const { meta, contacts, poses } = take;
   const id = meta.base ?? meta.id;
@@ -151,6 +150,7 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
   const walking = id === "walk";
   const relaxed = id === "idle";
   const guarding = id === "protect";
+  const rest = relaxed && motion(body, "idle");
   const upright = walking ? 0.87 : relaxed ? 0.73 : guarding ? 0.08 : 0.37;
   if (walking) {
     delete meta.loop;
@@ -284,6 +284,7 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
       const p = frames[i];
       const look = scan(n % 2 ? 1 - u : u);
       const stance = walking ? stroll((0.2 + 2 * u) % 1) : look;
+      const relaxedArm = relaxed ? rest(u) : stance;
       const weight = sample(pivot, offset + u * 100).root;
       const drift = pivot[offset].root
         .clone()
@@ -326,10 +327,7 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
         if (name === "hips") q.slerp(stance.joints[j], walking ? 1 : upright);
         else if (guard[j] && (walking || relaxed)) {
           const upper = /^(shoulder|upperarm)/.test(name);
-          q.slerp(
-            stance.joints[j],
-            (walking ? 0.48 : 0.27) * (upper ? 1 : 0.57),
-          );
+          q.slerp(relaxedArm.joints[j], upper ? 0.82 : 0.74);
         } else if (/^(spine|chest)/.test(name))
           q.slerp(stance.joints[j], upright * 0.75);
         else if (/^(neck|head)/.test(name))
@@ -348,23 +346,23 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
     delete meta.sections;
   }
   frames.push(last);
-  // Retain the height and width of the open hand from the catch even
-  // when the low dribble brings the shoulders forward over the knees.
   const wrist = body.bones["hand_" + free];
   body.write(ready[0]);
   const guardPoint = point(wrist).sub(ready[0].root);
   const pole = new Vector3(left ? -0.78 : 0.78, -1, -0.5);
   for (const p of frames) {
     body.write(p);
-    const palm = rotation(wrist);
-    reach(
-      wrist,
-      p.root.clone().add(guardPoint),
-      pole,
-      guarding ? 0.61 : walking ? 0.17 : relaxed ? 0.28 : 0.43,
-      0.72,
-    );
-    orient(wrist, palm, 0.65);
+    if (!relaxed && !walking) {
+      const palm = rotation(wrist);
+      reach(
+        wrist,
+        p.root.clone().add(guardPoint),
+        pole,
+        guarding ? 0.61 : 0.43,
+        0.72,
+      );
+      orient(wrist, palm, 0.65);
+    }
     faceCourt(body, p.heading ?? 0);
     p.joints = body.read().joints;
   }
