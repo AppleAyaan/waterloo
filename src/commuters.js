@@ -194,7 +194,7 @@ export function commuters({
     if (!trees.has(node)) trees.set(node, graph.tree(node));
     return trees.get(node);
   };
-  const ridersMax = phone ? 6 : 14;
+  const ridersMax = phone ? Math.min(6, people.length >> 1) : 14;
   const walkersMax = people.length - ridersMax;
   const slots = people.map((n) => ({ n, on: false, kind: null }));
   const active = [];
