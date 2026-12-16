@@ -254,6 +254,13 @@ function ballAtHand(frame, side, id) {
     }
   }
   if (id === "split" || id === "quick") p.z = Math.max(p.z, root.z + 0.415);
+  if (id === "102_11" || id === "102_15") {
+    const target = root
+      .clone()
+      .addScaledVector(frame.out, sign(side) * 0.38)
+      .addScaledVector(face, 0.415);
+    p.lerp(target, 0.7);
+  }
   if (["idle", "walk", "sizeup", "protect"].includes(id)) {
     const open = id === "idle" || id === "walk";
     p.z = clamp(p.z, root.z + (id === "walk" ? 0.41 : 0.29), root.z + 0.49);
@@ -379,7 +386,10 @@ function dribble({ meta, contacts, hold }, frames) {
   const id = meta.base ?? meta.id;
   const duration = (frames.length - 1) / fps;
   const keys = contacts.slice();
-  if (!hold && keys[0][0] > 0) keys.unshift([keys[0][0] - 0.59, keys[0][1]]);
+  if (meta.spin && keys.at(-1)[0] > duration)
+    keys[keys.length - 1] = [duration, keys.at(-2)[1]];
+  if (!hold && !meta.spin && keys[0][0] > 0)
+    keys.unshift([keys[0][0] - 0.59, keys[0][1]]);
   if (keys.at(-1)[0] < duration - 0.0001)
     keys.push([keys.at(-1)[0] + 0.57, keys.at(-1)[1]]);
   const marks = keys.map(([t, side]) => {
@@ -440,6 +450,13 @@ function dribble({ meta, contacts, hold }, frames) {
     return [before?.up.touch ?? 0, after?.down.touch ?? 0];
   });
   return (time, frame, hands) => {
+    if (meta.spin && time < marks[0].t) {
+      const start = marks[0];
+      const center = ballAtHand(frame, start.side, id);
+      const hand = hands.find((h) => h.side === start.side);
+      grip(hand, frame, center, up.clone().negate(), frame.face.clone(), 1);
+      return center;
+    }
     const span = spans.find((s) => time <= s.b.t) ?? spans.at(-1);
     const { center, m, touch } = travel(span, time);
     const near =

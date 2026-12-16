@@ -5,7 +5,7 @@ import { capture } from "./library.mjs";
 import { videoTakes, recover, setShot } from "./film.mjs";
 import { plant, cleanCapture } from "./plant.mjs";
 import { clearArms } from "./arms.mjs";
-import { handles, steadyHead } from "./handles.mjs";
+import { handles, balanceTurn } from "./handles.mjs";
 import { locomotion } from "./locomotion.mjs";
 import { solveBall } from "./ball.mjs";
 
@@ -57,13 +57,8 @@ for (const take of takes) {
   if (meta.landing) recover(rig, take, ready.poses, pivot.poses);
   cleanCapture(rig, take);
   plant(rig, take);
-  if (meta.id === "102_11" || meta.id === "102_15") {
-    for (const pose of poses) {
-      rig.write(pose);
-      steadyHead(rig, true);
-      pose.joints = rig.read().joints;
-    }
-  }
+  if (meta.id === "102_11" || meta.id === "102_15")
+    balanceTurn(rig, take, receive);
   solveBall(rig, take);
   clearArms(rig, take);
   for (const time of meta.sections ?? [])

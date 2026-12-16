@@ -51,6 +51,7 @@ for (const id of [
     duration: round(duration),
     base: clip.base,
     left: clip.left,
+    spin: clip.spin,
     speed: clip.speed
       ? round(clip.speed)
       : clip.travel
@@ -64,7 +65,7 @@ for (const id of [
     contacts: contacts?.map(([t, h]) => [round(t), h]),
   });
   const at = (t) => lib.sample(pose, clip, t);
-  if (release || receive || id === "102_11" || id === "102_15") {
+  if (release || receive || clip.spin) {
     const path = (track.path = []);
     for (let i = 0; i <= Math.ceil(duration * 20); i++) {
       const { x, z } = at(i / 20).root;

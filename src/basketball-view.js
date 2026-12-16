@@ -20,14 +20,12 @@ const { clamp, lerp, smoothstep } = MathUtils;
 const gold = new Color(0xfed34c),
   blue = new Color(0x80adff);
 
-const travel = new Set(["102_11", "102_15", "walk", "walkL"]);
-
 function blendTime(clip, mode) {
   if (mode === "jump" || mode === "reach") return 0.14;
   if (mode === "pass" || mode === "receive") return 0.195;
   if (mode === "shot" || mode === "handle") return 0.225;
   if (clip.planted) return 0.33;
-  return clip.speed || travel.has(clip.id) ? 0.21 : 0.28;
+  return clip.speed || clip.travel ? 0.21 : 0.28;
 }
 
 // A bounce must keep moving while the feet change from running to planted.
@@ -94,7 +92,11 @@ function dancer(lib, rig) {
           clipData.contacts?.length > 1
             ? carryDribble(last, t, source, clipData)
             : null;
-        footwork = !clipData.speed && !travel.has(clip) && mode !== "jump";
+        footwork =
+          !clipData.speed &&
+          !clipData.travel &&
+          !(clipData.spin && source?.speed) &&
+          mode !== "jump";
         impact = clipData.bounces?.find((time) => time >= t) ?? Infinity;
         blend = last ? blendTime(clipData, mode) : 0;
         elapsed = 0;
@@ -119,7 +121,8 @@ function dancer(lib, rig) {
         clipData.speed ||
         clipData.release ||
         clipData.receive ||
-        travel.has(clip) ||
+        clipData.travel ||
+        clipData.spin ||
         mode === "jump" ||
         mode === "board"
       )
@@ -132,7 +135,7 @@ function dancer(lib, rig) {
             const time =
               (offset + t * rate + source.duration) % source.duration;
             lib.sample(previous, source, time, flip, null, angle);
-            if (source.speed || travel.has(source.id))
+            if (source.speed || source.travel)
               center(previous, source, time, angle);
             oldBall.copy(previous.ball);
           }

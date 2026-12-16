@@ -1,5 +1,5 @@
 import { Euler, MathUtils, Quaternion, Vector3 } from "three";
-import { point, rotation, front, right, yaw } from "./rig.mjs";
+import { point, rotation, front, right, up, yaw } from "./rig.mjs";
 import { orient, reach } from "./plant.mjs";
 
 const { lerp, clamp, smoothstep } = MathUtils;
@@ -41,14 +41,54 @@ function faceCourt(body, heading) {
   steadyHead(body);
 }
 
-export function steadyHead(body, spin = false) {
+function steadyHead(body, spin = false) {
   const head = body.bones.head;
   const bind = body.bind.get(head);
   const view = rotation(head).multiply(bind.clone().invert());
   const look = new Euler().setFromQuaternion(view, "YXZ");
-  look.z *= spin ? 0.45 : 0.27;
-  if (spin) look.x *= 0.59;
+  look.z *= 0.27;
+  if (spin) look.x *= 0.38;
   orient(head, view.setFromEuler(look).multiply(bind));
+}
+
+export function balanceTurn(body, take, ready) {
+  take.meta.spin = true;
+  const { chest, spine, head, neck } = body.bones;
+  const bind = body.bind.get(chest).clone().invert();
+  body.write(ready[0]);
+  const reference = point(head).sub(point(spine));
+  const pitch = Math.atan2(reference.z, reference.y);
+  const arms = body.parts
+    .map((b, i) => [b, ready[0].joints[i]])
+    .filter(([b]) => /^(shoulder|upperarm|forearm|hand)/.test(b.name));
+  for (const pose of take.poses) {
+    body.write(pose);
+    steadyHead(body, true);
+    const gaze = rotation(head);
+    const facing = front
+      .clone()
+      .applyQuaternion(rotation(chest).multiply(bind))
+      .setY(0)
+      .normalize();
+    const axis = point(head).sub(point(spine)).normalize();
+    const target = up
+      .clone()
+      .addScaledVector(facing, Math.tan(pitch))
+      .normalize();
+    const tilt = new Quaternion().setFromUnitVectors(axis, target);
+    orient(spine, tilt.multiply(rotation(spine)), 0.68);
+    const eyes = gaze.clone().multiply(rotation(head).invert());
+    orient(neck, eyes.multiply(rotation(neck)), 0.57);
+    orient(head, gaze);
+    for (const side of ["L", "R"]) {
+      const wrist = point(body.bones["hand_" + side]).sub(pose.root);
+      const trail = 1 - smoothstep(wrist.dot(facing), -0.16, 0.32);
+      for (const [b, rest] of arms)
+        if (b.name.endsWith(side))
+          b.quaternion.slerp(rest, 0.26 + 0.54 * trail);
+    }
+    pose.joints = body.read().joints;
+  }
 }
 
 // Use the check step before the pump fake for a small foot adjustment.

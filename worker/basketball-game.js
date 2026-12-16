@@ -293,10 +293,11 @@ export class PickupGame {
         ([, side], j, marks) =>
           side === hand && marks[j + 1] && marks[j + 1][1] !== hand,
       );
-      const start = track.path ? 0 : track.contacts[i][0];
+      const start = track.spin ? 0 : track.contacts[i][0];
       play(p, id, start, false, "handle");
       p.action = {
-        end: track.path ? track.duration : track.contacts[i + 1][0],
+        end: track.spin ? track.contacts.at(-1)[0] : track.contacts[i + 1][0],
+        entry: Math.min(1, Math.hypot(p.vx, p.vz) / 3.72),
       };
       return;
     }
@@ -413,11 +414,7 @@ export class PickupGame {
     p.t += dt;
     const track = tracks[p.clip];
     const a = p.action;
-    if (
-      p.mode === "shot" ||
-      p.mode === "pass" ||
-      (p.mode === "handle" && track.path)
-    ) {
+    if (p.mode === "shot" || p.mode === "pass" || track.spin) {
       const t = track.release && !a.sent ? Math.min(p.t, track.release) : p.t;
       let dx = root(p.clip, t, 0) - root(p.clip, before, 0);
       let dz = root(p.clip, t, 1) - root(p.clip, before, 1);
@@ -426,7 +423,15 @@ export class PickupGame {
         dx += a.dx * f;
         dz += a.dz * f;
       }
-      move(p, p.flip ? -dx : dx, dz);
+      if (track.spin) {
+        const entry = clamp(t / 0.22, a.entry, 1);
+        const exit = p.dx || p.dz ? 1 : clamp((a.end - t) / 0.18, 0, 1);
+        const x = p.x,
+          z = p.z;
+        move(p, dx * entry * exit, dz * entry * exit);
+        p.vx = (p.x - x) / dt;
+        p.vz = (p.z - z) / dt;
+      } else move(p, p.flip ? -dx : dx, dz);
       if (before < track.takeoff && p.t >= track.takeoff && this.outsideArc(p))
         a.points = 3;
       if (track.release && !a.sent && p.t >= track.release) {
@@ -453,6 +458,12 @@ export class PickupGame {
     if (p.mode === "handle" && p.t >= a.end) {
       p.left = !p.left;
       p.mode = "";
+      if (track.spin && (p.dx || p.dz)) {
+        p.action = null;
+        p.driveUntil = this.time + 0.36;
+        this.locomotion(p, 0);
+        return;
+      }
     }
     if (
       (p.mode === "shot" &&
