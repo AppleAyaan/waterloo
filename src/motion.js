@@ -232,6 +232,7 @@ export class Walls {
 }
 export class Player {
   static downTime = 4.6;
+  static riseTime = 1.53;
   static lime = {
     top: 7.3,
     governor: 0.6,
@@ -304,6 +305,7 @@ export class Player {
   calm = 0;
   leap = false;
   hop = null;
+  limp = null;
   pushX = 0;
   pushZ = 0;
   crouch = 0;
@@ -345,6 +347,7 @@ export class Player {
       pushX: 0,
       pushZ: 0,
       down: 0,
+      limp: null,
       crouch: 0,
       crouching: false,
     });
@@ -465,8 +468,13 @@ export class Player {
   }
   recover(dt) {
     if (this.down) {
-      this.down = Math.max(0, this.down - dt);
+      // Nobody stands up while still rolling down the road.
+      const tumbling =
+        this.limp && (this.limp.pinned || (!this.limp.still && this.limp.age < 9));
+      const least = tumbling && this.down > Player.riseTime ? Player.riseTime + 0.01 : 0;
+      this.down = Math.max(least, this.down - dt);
       if (!this.down) {
+        this.limp = null;
         this.health = 100;
         this.change("idle");
       }
@@ -658,6 +666,7 @@ export class Player {
     this.crouch = damp(this.crouch, this.crouching ? 1 : 0, 10, dt);
     if (this.down) {
       this.vx = this.vz = this.speed = 0;
+      if (this.limp) return;
       if (!this.air) {
         this.x += this.pushX * dt;
         this.z += this.pushZ * dt;

@@ -1,6 +1,6 @@
 import { scooterGrid } from "./vehicle-grid.js";
 import { tapPhase, tapWeight } from "./ion-fare.js";
-import { Player, damp, delta, groundY } from "./motion.js";
+import { Player, clamp, damp, delta, groundY } from "./motion.js";
 import { davisCrowd } from "./davis-crowd.js";
 import { crowdLooks } from "./appearance.js";
 import { pedestrianPaths } from "./pedestrian-paths.js";
@@ -236,6 +236,7 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     mode = null;
     loose = false;
     p.down = 0;
+    p.limp = null;
     p.health = 100;
     p.action = null;
     p.speed = p.pushX = p.pushZ = 0;
@@ -245,11 +246,12 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     p.move(0);
     return p;
   };
-  p.react = (side = 1, damage = 0, from) => {
+  p.react = (side = 1, damage = 0, from, force = 0) => {
     if (p.action === "react" || p.down) return false;
     if (damage) p.provoked = true;
     if (from) p.knock(from.x, from.z, damage ? 1.7 : 1);
     if (damage && p.hurt(damage)) {
+      p.down += clamp((force - 7) * 0.5, 0, 6);
       mode = "flee";
       modeTime = 7;
       loose = true;
@@ -462,6 +464,7 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     const animateNow =
       first ||
       p.action ||
+      p.down ||
       close ||
       elapsed > (range > 39 || (p.inLine && p.speed < 0.05) ? 1 / 10 : 1 / 24);
     if (animateNow) {

@@ -551,6 +551,7 @@ export function multiplayer(
       }
       if (!pool.has(id)) {
         const other = new Player();
+        other.remote = true;
         const actor = cast.make(a.data[10] ?? id % dyes, range < 14);
         const pose = human(scene, actor, other, []);
         pool.set(id, { pose, other, actor });
@@ -578,6 +579,7 @@ export function multiplayer(
       other.change(states[packet[4]]);
       p.state = other.state;
       other.time += dt;
+      other.limp?.pull(x, z, dt);
       other.speed = p.speed;
       const riding = packet[4] >= 3 && packet[4] <= 7;
       other.ride = riding ? blend(6) : 0;
