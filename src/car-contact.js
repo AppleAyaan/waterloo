@@ -136,27 +136,30 @@ const even = (body, on, slack) =>
       Math.abs(on.wheels[k] - at(body, i * track, j * on.half)) < slack,
   );
 
-// Whether the car can be at a pose, coming from where its body is now.
-export function climbs(car, body, on, roll) {
+// How far the ground at a pose is past what the car can climb, coming from
+// where its body is now. The car can be there when this is zero.
+export function excess(car, body, on, roll) {
   const r = tyre(car);
-  if (on.step > 0.75 * r + 0.04) return false;
+  const reach = 0.75 * r + 0.04;
+  let most = on.step - reach;
   for (const [k, [i, j]] of corners.entries())
-    if (
-      on.raw[k] - at(body, i * track, j * on.half) >
-      0.75 * r + 0.04 + 0.35 * roll
-    )
-      return false;
+    most = Math.max(
+      most,
+      on.raw[k] - at(body, i * track, j * on.half) - reach - 0.35 * roll,
+    );
   // A bumper stops at a step that is higher than the gap under it.
   for (let i = 0; i < 4; i++) {
     const [a, l] = floor[i];
     const under = at(body, a, l * car.length) + 0.5 * r;
-    if (
-      on.under[i] > under + 0.08 &&
-      on.under[i] - body.under[i] > 0.2 + 0.55 * roll
-    )
-      return false;
+    most = Math.max(
+      most,
+      Math.min(
+        on.under[i] - under - 0.08,
+        on.under[i] - body.under[i] - 0.2 - 0.55 * roll,
+      ),
+    );
   }
-  return true;
+  return Math.max(0, most);
 }
 
 // Where the body is after dt at a pose it can be at.
