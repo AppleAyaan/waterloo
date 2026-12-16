@@ -3,6 +3,7 @@ import { bendCentre } from "./south-bend-stations.js";
 import { environmentRing } from "./environment-grade.js";
 import { createCar } from "./car-model.js";
 import { createBus, lfs } from "./bus-model.js";
+import { busDent } from "./bus-crush.js";
 import { asset } from "./asset.js";
 import { axlePlane } from "./parking-grade.js";
 import { groundY } from "./motion.js";
@@ -708,6 +709,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
     }
     car.shell?.clear();
     car.mesh.root.visible = false;
+    car.push = car.jolt = car.dents = car.halt = car.honk = undefined;
   }
   update.loadBuses = (loader, cast) =>
     (buses ??= Promise.all([
@@ -721,6 +723,19 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         const model = createBus(scene, serial++ % 2, cast);
         model.root.visible = false;
         world.group.add(model.root);
+        // The first damage is slow to work out, so do it while loading.
+        if (serial === 1) {
+          model.crush(
+            busDent(
+              undefined,
+              { x: 1, z: 0, nx: -1, nz: 0, speed: 20 },
+              { body: lfs.width / 2, end: lfs.length / 2 },
+            ),
+            0,
+          );
+          while (model.reshape());
+          model.crush();
+        }
         return model;
       };
       if (data) {
@@ -901,6 +916,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
       const car =
         i < vehicles.length ? vehicles[i] : nearby[i - vehicles.length];
       if (i >= vehicles.length && !car.line) continue;
+      if (car.line) ride.slide(car, dt);
       const pose = car.line ? car : plan.pose(car);
       const d = p.bus?.car === car ? 0 : Math.hypot(pose.x - p.x, pose.z - p.z);
       car.range = d;
@@ -912,6 +928,10 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
       }
       if (!seen || d >= solid) car.shell?.clear();
       if (!seen) continue;
+      if (car.kind === "bus" && car.mesh.dents !== car.dents) {
+        car.mesh.dents = car.dents;
+        car.mesh.crush(car.dents, car.code ?? 0);
+      }
       // The front overhang is shorter than the engine overhang. Sample the
       // actual axle midpoint, then bring the datum back to the body centre.
       const mid = (car.front + car.rear) / 2;

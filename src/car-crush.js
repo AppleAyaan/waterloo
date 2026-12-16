@@ -9,7 +9,7 @@ const bases = new WeakMap();
 const normal = new T.Vector3(),
   point = new T.Vector3();
 
-function read(attribute, matrix, kind) {
+export function read(attribute, matrix, kind) {
   const n = attribute.itemSize,
     out = new Float32Array(attribute.count * n);
   const turn = kind === "normal" && new T.Matrix3().getNormalMatrix(matrix);
@@ -27,8 +27,11 @@ function read(attribute, matrix, kind) {
 
 // Large flat panels have few points, and a fold needs more. Each long edge is
 // split at its middle in both faces that share it, so no gap can open.
-function split({ parts, index }) {
-  for (let pass = 0; pass < 4; pass++) {
+export function split(
+  { parts, index },
+  { passes = 4, fine: longest = fine, wanted } = {},
+) {
+  for (let pass = 0; pass < passes; pass++) {
     const { data } = parts.position;
     const middles = new Map();
     const half = (a, b) => {
@@ -37,7 +40,7 @@ function split({ parts, index }) {
         data[a * 3 + 1] - data[b * 3 + 1],
         data[a * 3 + 2] - data[b * 3 + 2],
       );
-      if (d < fine) return -1;
+      if (d < longest || (wanted && !wanted(parts, a, b))) return -1;
       const key = a < b ? a * 1e6 + b : b * 1e6 + a;
       if (!middles.has(key))
         middles.set(key, [data.length / 3 + middles.size, a, b]);
@@ -60,14 +63,13 @@ function split({ parts, index }) {
       }
     }
     if (!middles.size) break;
-    for (const part of Object.values(parts)) {
-      const { data: old, size } = part;
+    for (const [name, { data: old, size }] of Object.entries(parts)) {
       const grown = new Float32Array(old.length + middles.size * size);
       grown.set(old);
       for (const [at, a, b] of middles.values())
         for (let k = 0; k < size; k++)
           grown[at * size + k] = (old[a * size + k] + old[b * size + k]) / 2;
-      part.data = grown;
+      parts[name] = { data: grown, size };
     }
     index = next;
   }
@@ -99,23 +101,24 @@ const here = [],
   right = [],
   over = [],
   front = [];
-function bend(base, dents, seed) {
+export function bend(base, dents, seed, press = crumple, only) {
   const { position, normal: facing } = base.parts;
   const n = position.data.length / 3;
   const places = new Float32Array(position.data),
     turned = new Float32Array(facing.data),
     worn = new Float32Array(n);
   const e = 0.02;
-  for (let i = 0; i < n; i++) {
+  for (let j = 0; j < (only?.length ?? n); j++) {
+    const i = only ? only[j] : j;
     const x = places[i * 3],
       y = places[i * 3 + 1],
       z = places[i * 3 + 2];
-    worn[i] = crumple(dents, x, y, z, here, seed);
+    worn[i] = press(dents, x, y, z, here, seed);
     if (!worn[i] && here[0] === x && here[1] === y && here[2] === z) continue;
     places.set(here, i * 3);
-    crumple(dents, x + e, y, z, right, seed);
-    crumple(dents, x, y + e, z, over, seed);
-    crumple(dents, x, y, z + e, front, seed);
+    press(dents, x + e, y, z, right, seed);
+    press(dents, x, y + e, z, over, seed);
+    press(dents, x, y, z + e, front, seed);
     for (let k = 0; k < 3; k++) {
       right[k] -= here[k];
       over[k] -= here[k];
@@ -153,7 +156,7 @@ const crackPaint = new T.MeshBasicMaterial({
 });
 
 // Cracks spread from the point of the pane that is nearest to the hit.
-function cracks(places, faces, from, seed) {
+export function cracks(places, faces, from, seed, size = 1) {
   const a = new T.Vector3(),
     b = new T.Vector3(),
     c = new T.Vector3();
@@ -224,14 +227,14 @@ function cracks(places, faces, from, seed) {
     let [s, t] = best;
     let last = lift(s, t);
     const marks = [];
-    const reach = 0.35 + random() * 0.75;
+    const reach = size * (0.35 + random() * 0.75);
     for (let d = 0; d < reach; d += 0.06) {
       way += (random() - 0.5) * 0.32;
       s += Math.cos(way) * 0.06;
       t += Math.sin(way) * 0.06;
       const next = lift(s, t);
       if (!next) break;
-      if (last) line(last, next, 0.0028 * (1.2 - d));
+      if (last) line(last, next, 0.0028 * size * (1.2 - d / size));
       marks.push(next);
       last = next;
     }
@@ -241,7 +244,7 @@ function cracks(places, faces, from, seed) {
     for (let k = 0; k < rays; k++) {
       const p = rings[k][at],
         q = rings[(k + 1) % rays][at];
-      if (p && q && random() < 0.82) line(p, q, 0.0022);
+      if (p && q && random() < 0.82) line(p, q, 0.0022 * size);
     }
   if (!out.length) return null;
   const geometry = new T.BufferGeometry();
