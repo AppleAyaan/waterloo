@@ -10,6 +10,8 @@
   "walkL": {"duration":2.15,"base":"walk","speed":1.367,"contacts":[[0,"L"],[0.717,"L"],[1.433,"L"],[2.15,"L"]]},
   "runR": {"duration":2,"speed":4.23,"contacts":[[0,"R"],[0.667,"R"],[1.333,"R"],[2,"R"]]},
   "runL": {"duration":2,"speed":4.23,"contacts":[[0,"L"],[0.667,"L"],[1.333,"L"],[2,"L"]]},
+  "driveR": {"duration":2,"speed":4.23,"contacts":[[0,"R"],[0.667,"R"],[1.333,"R"],[2,"R"]]},
+  "driveL": {"duration":2,"speed":4.23,"contacts":[[0,"L"],[0.667,"L"],[1.333,"L"],[2,"L"]]},
   "runFree": {"duration":0.667,"speed":4.23},
   "ready": {"duration":6.8},
   "guard": {"duration":5.733},

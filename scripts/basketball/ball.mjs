@@ -269,12 +269,13 @@ function ballAtHand(frame, side, id) {
     const waist = root.y + (open ? 0.09 : id === "protect" ? -0.19 : -0.055);
     p.y = MathUtils.lerp(p.y, waist, open ? 0.66 : 0.5);
   }
-  if (id === "runR" || id === "runL") {
+  const drive = id === "driveR" || id === "driveL";
+  if (drive || id === "runR" || id === "runL") {
     p.x =
       frame.root.x +
       sign(side) * clamp(sign(side) * (p.x - frame.root.x), 0.36, 0.49);
     p.z = frame.root.z + clamp(p.z - frame.root.z, 0.39, 0.59);
-    p.y = MathUtils.lerp(p.y, frame.root.y + 0.061, 0.62);
+    p.y = MathUtils.lerp(p.y, frame.root.y + (drive ? -0.08 : 0.061), 0.62);
   }
   p.y = Math.max(0.34, p.y);
   const closest = new Vector3();

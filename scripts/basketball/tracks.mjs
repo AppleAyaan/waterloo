@@ -23,6 +23,8 @@ for (const id of [
   "walkL",
   "runR",
   "runL",
+  "driveR",
+  "driveL",
   "runFree",
   "ready",
   "guard",

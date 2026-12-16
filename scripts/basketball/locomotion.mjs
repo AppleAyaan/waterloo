@@ -1,7 +1,7 @@
-import { MathUtils } from "three";
+import { MathUtils, Quaternion } from "three";
 import { motion, sample } from "./handles.mjs";
-import { point, rotation, yaw } from "./rig.mjs";
-import { orient } from "./plant.mjs";
+import { front, point, right, rotation, yaw } from "./rig.mjs";
+import { orient, reach, sides } from "./plant.mjs";
 
 const { lerp, smoothstep } = MathUtils;
 
@@ -205,17 +205,89 @@ function running(body, source, side) {
   };
 }
 
+// Transfer the compression and forward lean from the first step of each
+// drive. Keep the running footfalls so a defender can close mid-stride.
+function drive(body, source, run) {
+  const side = run.contacts[0][1];
+  const left = side === "L";
+  const attack = source(left ? 14 : 13);
+  const { hips, head, spine } = body.bones;
+  const free = body.bones[left ? "hand_R" : "hand_L"];
+  const pole = right
+    .clone()
+    .multiplyScalar(left ? -1 : 1)
+    .sub(front);
+  const feet = sides.map((s) => body.bones["foot_" + s]);
+  const stride = run.contacts[1][0] * run.meta.fps;
+  const poses = run.poses.map((p, i) => {
+    const phase = (i % stride) / stride;
+    const start = left ? 27 : 14;
+    const push = sample(attack, start + phase * stride);
+    const edge = attack[start + (phase < 0.5 ? stride : 0)];
+    const overlap = 0.5 * (1 - smoothstep(Math.min(phase, 1 - phase), 0, 0.22));
+    push.root.lerp(edge.root, overlap);
+    push.joints.forEach((q, j) => q.slerp(edge.joints[j], overlap));
+    body.write(push);
+    const lean = point(head).sub(push.root);
+    const cover = sample(
+      source(22),
+      lerp(90, 112, smoothstep(p.root.y, 0.88, 0.95)),
+    );
+    body.write(cover);
+    const guard = point(free).sub(cover.root);
+    const palm = rotation(free);
+    body.write(p);
+    const gaze = rotation(head);
+    const upright = point(head).sub(p.root);
+    const angle = Math.atan2(lean.z, lean.y) - Math.atan2(upright.z, upright.y);
+    const bend = new Quaternion().setFromAxisAngle(right, angle * 0.72);
+    orient(spine, bend.multiply(rotation(spine)));
+    body.parts.forEach((bone, j) => {
+      if (
+        /^(shoulder|upperarm|forearm|hand)/.test(bone.name) &&
+        !bone.name.endsWith(side)
+      )
+        bone.quaternion.slerp(push.joints[j], 0.51);
+    });
+    const anchors = feet.map((foot) => ({
+      at: point(foot),
+      q: rotation(foot),
+    }));
+    hips.position.y = lerp(p.root.y, push.root.y, 0.55);
+    reach(free, guard.add(hips.position), pole, 0.57, 0.45);
+    orient(free, palm, 0.42);
+    feet.forEach((foot, j) => {
+      reach(foot, anchors[j].at, front, 1, 0.32);
+      orient(foot, anchors[j].q);
+    });
+    return level(body, body.read(), gaze);
+  });
+  return {
+    meta: {
+      ...run.meta,
+      id: "drive" + side,
+      title: left ? "Shield left" : "Shield right",
+    },
+    contacts: run.contacts,
+    poses,
+  };
+}
+
 export function locomotion(body, mocap, receive) {
   const source = (n) =>
     mocap.find((t) => t.meta.id === "102_" + String(n).padStart(2, "0")).poses;
   const guard = waiting(body, source, receive, true);
+  const rightRun = running(body, source, "R");
+  const leftRun = running(body, source, "L");
   return [
     waiting(body, source, receive, false),
     guard,
     slide(body, source, guard, true),
     slide(body, source, guard, false),
     running(body, source),
-    running(body, source, "R"),
-    running(body, source, "L"),
+    rightRun,
+    leftRun,
+    drive(body, source, rightRun),
+    drive(body, source, leftRun),
   ];
 }

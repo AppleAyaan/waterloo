@@ -24,6 +24,8 @@ const stance = (p) => tracks[p.clip].base ?? p.clip;
 const dribble = (id, left) => (left && tracks[id].left) || id;
 
 function dribbleStart(p, clip) {
+  if (tracks[p.clip].speed && tracks[p.clip].speed === tracks[clip].speed)
+    return p.t;
   const contacts = tracks[p.clip].contacts;
   const next = tracks[clip].contacts;
   if (!next || !contacts) return 0;
@@ -131,6 +133,7 @@ export class PickupGame {
       p.z = rim.z - distance * end;
       p.angle = offense ? face(p, rim) : end > 0 ? Math.PI : 0;
       p.vx = p.vz = 0;
+      p.driveUntil = 0;
       p.queue = p.action = null;
       p.rest = 0;
       p.left = false;
@@ -510,7 +513,15 @@ export class PickupGame {
       const walk =
         Math.hypot(p.dx, p.dz) * speed < 2.1 &&
         (pushing || stance(p) === "walk");
-      clip = own ? (walk ? "walk" : p.left ? "runL" : "runR") : "runFree";
+      if (own && !walk) {
+        const cut = p.dx * p.vx + p.dz * p.vz < 0.56 * v;
+        if (pushing && (cut || (p.run && v < 4.2)))
+          p.driveUntil = this.time + 0.48;
+        const close = pressure < (p.clip.startsWith("drive") ? 2.75 : 2.15);
+        clip =
+          (close || this.time < p.driveUntil ? "drive" : "run") +
+          (p.left ? "L" : "R");
+      } else clip = own ? "walk" : "runFree";
       if (
         guarding &&
         Math.abs(Math.sin(facing - angle)) > (squared ? 0.66 : 0.8)
