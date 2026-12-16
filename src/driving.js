@@ -126,23 +126,23 @@ export function accessDistance(person, car, walls) {
 // unsuitable even when it is less than a metre from the seat.
 export function alight(car, walls, sample = groundY) {
   for (const drop of [0.4, 1.2])
-  for (const along of [0.16, -0.94]) {
-    for (const side of [1, -1]) {
-      for (const distance of [1.47, 1.28]) {
-        const spot = carPoint(car, side * distance, along);
-        spot.y = sample(spot.x, spot.z, car.y);
-        if (
-          spot.y - car.y > 0.4 ||
-          car.y - spot.y > drop ||
-          walls.blocked(spot, 0.328, car.edge) ||
-          walls.blocked(carPoint(car, side * 1.07, along), 0.205, car.edge)
-        )
-          continue;
-        spot.angle = car.angle + (side * Math.PI) / 2;
-        return spot;
+    for (const along of [0.16, -0.94]) {
+      for (const side of [1, -1]) {
+        for (const distance of [1.47, 1.28]) {
+          const spot = carPoint(car, side * distance, along);
+          spot.y = sample(spot.x, spot.z, car.y);
+          if (
+            spot.y - car.y > 0.4 ||
+            car.y - spot.y > drop ||
+            walls.blocked(spot, 0.328, car.edge) ||
+            walls.blocked(carPoint(car, side * 1.07, along), 0.205, car.edge)
+          )
+            continue;
+          spot.angle = car.angle + (side * Math.PI) / 2;
+          return spot;
+        }
       }
     }
-  }
 }
 
 function engine(speed, throttle) {

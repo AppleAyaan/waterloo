@@ -45,8 +45,16 @@ export function pushedBy(car, p) {
   if (!at) return false;
   const spot =
     at.wide < at.long
-      ? carPoint(car, at.across + (Math.sign(at.across) || 1) * at.wide, at.along)
-      : carPoint(car, at.across, at.along + (Math.sign(at.along) || 1) * at.long);
+      ? carPoint(
+          car,
+          at.across + (Math.sign(at.across) || 1) * at.wide,
+          at.along,
+        )
+      : carPoint(
+          car,
+          at.across,
+          at.along + (Math.sign(at.along) || 1) * at.long,
+        );
   p.x = spot.x;
   p.z = spot.z;
   return true;

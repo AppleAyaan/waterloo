@@ -13,7 +13,8 @@ const v = [new Vector3(), new Vector3(), new Vector3()];
 const m = new Matrix4();
 world.group.updateMatrixWorld(true);
 world.group.traverse((o) => {
-  const at = o.isMesh && !o.userData.drawOnly && o.geometry?.attributes.position;
+  const at =
+    o.isMesh && !o.userData.drawOnly && o.geometry?.attributes.position;
   if (!at) return;
   const { index } = o.geometry;
   const n = index ? index.count : at.count;
@@ -167,7 +168,9 @@ writeFileSync(
   "[\n" + data.map((f) => JSON.stringify(f)).join(",\n") + "\n]\n",
 );
 console.log(
-  flights.length + " flights, " +
-    flights.reduce((n, f) => n + f.marks.length, 0) + " steps",
+  flights.length +
+    " flights, " +
+    flights.reduce((n, f) => n + f.marks.length, 0) +
+    " steps",
 );
 process.exit();
