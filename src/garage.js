@@ -250,6 +250,22 @@ export function garage(world, material, mobile = false) {
         point: new T.Vector3(dx * c - dz * s, at.y - pose.y, dx * s + dz * c),
       };
     } else p.reach = null;
+    p.steps = pose.steps && footing(pose, cushion);
+  }
+  // Move the feet and the seat into the driver's own frame.
+  function footing({ x, y, z, yaw, steps }, [cx, cy, cz]) {
+    const c = Math.cos(yaw),
+      s = Math.sin(yaw);
+    const local = (u, v, w) =>
+      new T.Vector3((u - x) * c - (w - z) * s, v - y, (u - x) * s + (w - z) * c);
+    const foot = (f) => ({ t: f.t, stand: local(f.x, 0, f.z) });
+    return {
+      lock: steps.lock,
+      turn: -yaw,
+      seat: local(cx, cy, cz),
+      near: foot(steps.near),
+      last: foot(steps.last),
+    };
   }
   // The body footprint in the cabin frame, for walking around the car.
   function bodyBox(mesh) {
@@ -280,7 +296,7 @@ export function garage(world, material, mobile = false) {
       p.seatFrame.multiplyMatrices(mesh.cabin.matrixWorld, car.seat);
       p.seatBlend = 1;
       p.gaitSpeed = undefined;
-      p.reach = null;
+      p.reach = p.steps = null;
     }
     p.steer = car.steer / maxSteer;
     contact(car);
@@ -332,7 +348,7 @@ export function garage(world, material, mobile = false) {
     p.seated = null;
     p.seatBlend = 0;
     p.gaitSpeed = undefined;
-    p.reach = null;
+    p.reach = p.steps = null;
     car.entry = null;
     p.car = null;
     p.steer = 0;

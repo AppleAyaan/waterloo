@@ -35,6 +35,7 @@ import { pasName, pasCeiling } from "./pas-floor.js";
 import { modernName, modernCeiling } from "./modern-floor.js";
 import { garage } from "./garage.js";
 import { needlesName, needlesCeiling } from "./needles-floor.js";
+import { limpBodies, stepBodies } from "./ragdoll.js";
 import { roadTraffic } from "./traffic.js";
 import { transitView } from "./transit-view.js";
 import { trainCode } from "./ride-code.js";
@@ -1175,7 +1176,7 @@ function separate(dt) {
     p.z = o.z + (dz / d) * r;
     return Math.sign(dx * Math.cos(o.angle) - dz * Math.sin(o.angle)) || 1;
   };
-  let touched = false;
+  let touched = limpBodies.size > 0;
   if (!interior)
     for (const n of world.group.pedestrians) {
       if (n.range > 2 || n.down || !n.object?.visible) continue;
@@ -1239,6 +1240,10 @@ function hitByPedestrian(side, from) {
   if (startGesture(p, "react", side)) network?.gesture(2 * side);
   p.knock(from.x, from.z, 1.7);
   struck(p.hurt(15));
+}
+function* onRoad() {
+  yield* world.fleet.nearby(p, 90);
+  yield* traffic.solid();
 }
 let shownHealth = -1;
 function health() {
@@ -2234,7 +2239,15 @@ function frame(now) {
     respawning = true;
     respawn();
   }
-  if (!p.ion && !p.bus && !p.car && !p.board && !p.seated) separate(dt);
+  const afoot = !p.ion && !p.bus && !p.car && !p.board && !p.seated;
+  stepBodies(dt, {
+    walls: active.walls,
+    indoor: !!interior,
+    vehicles: interior ? [] : onRoad(),
+    people: afoot && !p.down ? [p] : [],
+    mine: p.car,
+  });
+  if (afoot) separate(dt);
   health();
   if (p.car) world.fleet.sync(p.car);
   if (!network.online()) world.fleet.restock(p);
