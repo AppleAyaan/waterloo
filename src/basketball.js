@@ -1,7 +1,7 @@
 import { MathUtils, Vector3 } from "three";
 import { copyPose, blendPose } from "./basketball-motion.js";
 import { transition } from "./basketball-blend.js";
-import { shotFlight, passFlight } from "./basketball-flight.js";
+import { shotAim, shotFlight, passFlight } from "./basketball-flight.js";
 
 const { smoothstep, clamp } = MathUtils;
 const up = new Vector3(0, 1, 0);
@@ -36,7 +36,7 @@ function take(library, clip, origin, angle, flip, start = 0) {
 
 function makePlay(
   library,
-  { id, from, to, angle, flip, rim, normal, start = 0 },
+  { id, from, to, angle, flip, rim, normal, start = 0, live },
 ) {
   const clip = library.clips.get(id);
   const passer = take(library, clip, from.clone(), angle, flip, start);
@@ -71,9 +71,17 @@ function makePlay(
       play.events.push({ ...e, time: e.time + clip.release });
     play.events.push({ time: play.arrival, type: "catch" });
   } else {
+    const aim = shotAim(
+      id,
+      launch,
+      rim,
+      live && (id === "jumper" || id === "pullup"),
+    );
+    play.halfWindow = aim.half;
+    play.cue = clip.release - 0.095;
     play.shoot = (error) => {
       play.error = error;
-      play.flight = shotFlight(id, launch, rim, normal, error);
+      play.flight = shotFlight(id, launch, rim, normal, aim.offset(error));
       play.end = clip.release + play.flight.duration;
       play.events.length = 1;
       for (const e of play.flight.events)
@@ -183,6 +191,7 @@ export class Basketball {
       flip,
       rim: this.rim,
       normal: this.normal,
+      live: this.live,
       start,
     });
     if (action.early) this.play.shoot?.(-0.24);
@@ -275,8 +284,7 @@ export class Basketball {
   get meter() {
     if (!this.timed) return null;
     return clamp(
-      (this.clock - this.play.start) /
-        (this.clip.release - this.play.start - 0.095),
+      (this.clock - this.play.start) / (this.play.cue - this.play.start),
       0,
       1.18,
     );
@@ -291,14 +299,18 @@ export class Basketball {
     const { shoot, clip } = this.play;
     if (!this.timed || !shoot || this.clock >= clip.release) return;
     this.timed = false;
-    shoot(clamp(this.clock - clip.release + 0.095, -0.24, 0.16));
+    shoot(clamp(this.clock - this.play.cue, -0.24, 0.16));
   }
 
   complete() {
     const { arrival, shoot, clip, flight } = this.play;
     if (arrival) this.owner = 1 - this.owner;
     if (shoot) {
-      const result = { made: flight.score !== null, error: this.play.error };
+      const result = {
+        made: flight.score !== null,
+        error: this.play.error,
+        halfWindow: this.play.halfWindow,
+      };
       const next = this.next;
       this.reset();
       this.result = result;

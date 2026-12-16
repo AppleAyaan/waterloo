@@ -184,8 +184,8 @@ canvas:active {
 }
 #sweet {
   position: absolute;
-  left: 79%;
-  width: 10%;
+  left: 84%;
+  transform: translateX(-50%);
   inset-block: 0;
   background: var(--court);
 }
