@@ -185,7 +185,10 @@ export async function setup(canvas, lib) {
       else orientation.identity();
       lastPlay = play;
     }
-    const spin = clip.loop ? (Math.PI * 2) / clip.duration : 3.28;
+    const spin = clip.loop
+      ? (Math.PI * 2 * Math.max(1, Math.round(play.events.length / 3))) /
+        engine.duration
+      : 3.28;
     ball.quaternion
       .setFromAxisAngle(
         axis,

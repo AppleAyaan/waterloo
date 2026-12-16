@@ -41,9 +41,9 @@ export const film = [
   {
     id: "idle",
     title: "Live dribble",
-    first: 6604,
-    last: 6643,
-    contacts: [6604, 6617, 6630, 6643],
+    first: 6580,
+    last: 6682,
+    contacts: [6580, 6592, 6604, 6617, 6630, 6643, 6657, 6668, 6682],
     loop: true,
   },
   {
@@ -115,12 +115,11 @@ export const film = [
   },
   {
     id: "catch",
-    source: "chest",
+    source: "s1",
     title: "Receive and tuck",
-    first: 96,
-    last: 115,
-    receive: 108,
-    heading: -90,
+    first: 20,
+    last: 49,
+    receive: 38,
     pass: true,
   },
   {
@@ -128,7 +127,7 @@ export const film = [
     source: "s1",
     title: "Jump shot",
     first: 49,
-    last: 115,
+    last: 101,
     release: 67,
     flight: [61, 77],
   },

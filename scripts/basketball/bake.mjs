@@ -2,8 +2,10 @@ import { writeFileSync } from "node:fs";
 import { student } from "./rig.mjs";
 import { runs, film } from "./takes.mjs";
 import { capture } from "./library.mjs";
-import { videoTakes, recover } from "./film.mjs";
+import { videoTakes, recover, setShot } from "./film.mjs";
 import { plant, cleanCapture } from "./plant.mjs";
+import { clearArms } from "./arms.mjs";
+import { handles } from "./handles.mjs";
 import { solveBall } from "./ball.mjs";
 
 const rig = await student();
@@ -40,11 +42,21 @@ for (const name of [
 }
 const samples = [];
 for (const take of takes) {
+  if (take.meta.id === "jumper")
+    setShot(
+      take,
+      takes.find((t) => t.meta.id === "pullup"),
+    );
+  if (take.meta.id === "idle")
+    handles(rig, take, mocap, takes.find((t) => t.meta.receive).poses);
   const { meta, poses } = take;
   if (meta.landing) recover(rig, take, ready.poses);
   cleanCapture(rig, take);
   plant(rig, take);
   solveBall(rig, take);
+  clearArms(rig, take);
+  for (const time of meta.sections ?? [])
+    poses[Math.round(time * meta.fps)] = poses[0];
   metadata.moves.push({ ...meta, count: poses.length });
   for (const p of poses) {
     const v = [...p.root, ...(p.ball ?? [0, 0, 0])].map((x) =>

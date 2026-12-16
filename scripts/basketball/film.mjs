@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { Matrix4, Quaternion, Vector3, MathUtils } from "three";
-import { mid, unit, point, rotation, yaw } from "./rig.mjs";
+import { mid, unit, point, rotation, yaw, front, right } from "./rig.mjs";
 
-const { clamp, degToRad, smoothstep } = MathUtils;
+const { clamp, degToRad, smoothstep, lerp } = MathUtils;
 function basis(left, rise) {
   const z = left.clone().cross(rise).normalize();
   const x = rise.clone().cross(z).normalize();
@@ -134,12 +134,12 @@ export function videoTakes(body, moves, passStep) {
       );
       body.reset();
       body.bones.hips.position.set(0, 0, 0);
-      if (pass) {
+      if (pass && !receive) {
         // In profile the near arm masks the far one. The two-hand passes
         // are symmetric about the ball, so reflect the more visible arm.
         for (const j of [13, 15, 17, 19, 21]) {
           const central = mid(p[j], p[j + 1]);
-          if (id === "bounce" || id === "catch") central.lerp(p[j], 0.87);
+          if (id === "bounce") central.lerp(p[j], 0.87);
           const width = clamp((p[j].x - p[j + 1].x) / 2, 0.12, 0.33);
           const span = j === 13 ? width : 0.15;
           p[j] = central.clone().setX(span);
@@ -166,10 +166,10 @@ export function videoTakes(body, moves, passStep) {
         hip.y += 4 * t * (1 - t) * apex;
       }
       const pose = body.read();
-      if (pass) {
+      if (pass && !receive) {
         // The far leg is occluded in the side view. Use the stance and
         // forward plant from the start of subject 102’s drive.
-        const t = receive ? 1 : smoothstep(f, release - 10, release + 2);
+        const t = smoothstep(f, release - 10, release + 2);
         const step = passStep[Math.round(t * 30)];
         const absolute = pose.joints[0].clone().multiply(pose.joints[1]);
         pose.root.copy(step.root);
@@ -178,19 +178,6 @@ export function videoTakes(body, moves, passStep) {
             pose.joints[i].copy(step.joints[i]);
         });
         pose.joints[1].copy(pose.joints[0]).invert().multiply(absolute);
-      }
-      if (id === "idle") {
-        // Only the dribbling side of the two-ball drill is used.
-        const guard =
-          passStep[
-            Math.round(
-              6 + 5 * Math.sin(((f - first) / (last - first)) * Math.PI * 2),
-            )
-          ];
-        body.parts.forEach((bone, i) => {
-          if (/^(shoulder|upperarm|forearm|hand)_L/.test(bone.name))
-            pose.joints[i].copy(guard.joints[i]);
-        });
       }
       poses.push(pose);
     }
@@ -202,7 +189,10 @@ export function videoTakes(body, moves, passStep) {
       loop: move.loop,
     };
     if (release) meta.release = clock(release);
-    if (flight) meta.landing = clock(flight[1]);
+    if (flight) {
+      meta.landing = clock(flight[1]);
+      meta.takeoff = clock(flight[0]);
+    }
     if (receive) meta.receive = clock(receive);
     const resampled = [];
     const length = Math.round(clock(last) * 60);
@@ -230,29 +220,84 @@ export function videoTakes(body, moves, passStep) {
   });
 }
 
+// The frontal view loses the dip and exaggerates fore-aft motion. Take the
+// compression from the side-on pull-up and keep the flight over the feet.
+export function setShot({ meta, poses }, pullup) {
+  const start = Math.round(meta.takeoff * meta.fps);
+  const end = Math.round(meta.landing * meta.fps);
+  const lift = Math.round(pullup.meta.takeoff * pullup.meta.fps);
+  const push = pullup.poses[lift].root.y;
+  const landing = poses[end].root.z;
+  for (let i = 0; i < poses.length; i++) {
+    const p = poses[i];
+    if (i <= start) {
+      const source = pullup.poses[lift - start + i];
+      const dip = Math.max(0, push - source.root.y);
+      p.root.y = poses[start].root.y - dip;
+      p.root.z = -0.42 * dip;
+      p.joints[0].premultiply(
+        new Quaternion().setFromAxisAngle(right, 1.42 * dip),
+      );
+    } else if (i <= end) {
+      p.root.z = (landing * (i - start)) / (end - start);
+    } else p.root.z = lerp(landing, p.root.z, 0.26);
+  }
+}
+
+function shootingPlane(body, p, weight) {
+  if (weight <= 0) return;
+  body.write(p);
+  for (const side of ["R", "L"]) {
+    const upper = body.bones["upperarm_" + side];
+    const dir = unit(point(body.bones["hand_" + side]), point(upper));
+    const pitch = Math.atan2(dir.y, dir.z);
+    const cap = side === "R" ? 1.08 : 0.92;
+    const amount =
+      Math.max(0, pitch - cap) * smoothstep(dir.y, 0.5, 0.87) * weight;
+    const local = rotation(upper.parent).invert();
+    upper.quaternion.premultiply(
+      new Quaternion().setFromAxisAngle(
+        right.clone().applyQuaternion(local),
+        amount,
+      ),
+    );
+  }
+  p.joints = body.read().joints;
+}
+
 export function recover(body, { meta, poses }, ready) {
   const { id, fps, release } = meta;
   const end = poses.length - 1;
   if (id === "jumper" || id === "pullup") {
     // Let the guide arm fall first, using its own descent from the recording.
-    const lead = id === "jumper" ? 0.36 : 0.15;
-    const guide = body.parts.map((b) =>
-      /^(shoulder|upperarm|forearm|hand)_L$/.test(b.name),
-    );
-    for (let i = Math.ceil(release * fps); i < end; i++) {
-      const t = i / fps - release;
-      const shift =
-        lead * smoothstep(t, 0.04, 0.36) * smoothstep((end - i) / fps, 0, 0.7);
-      const at = i + fps * shift;
-      const a = poses[Math.floor(at)],
-        b = poses[Math.ceil(at)];
-      poses[i].joints.forEach((q, j) => {
-        if (guide[j]) q.slerpQuaternions(a.joints[j], b.joints[j], at % 1);
-      });
+    for (const [side, lead] of [
+      ["L", id === "jumper" ? 0.51 : 0.21],
+      ["R", id === "jumper" ? 0.12 : 0],
+    ]) {
+      const arm = body.parts.map(
+        (b) =>
+          b.name.endsWith("_" + side) &&
+          /^(shoulder|upperarm|forearm|hand)/.test(b.name),
+      );
+      for (let i = Math.ceil(release * fps); i < end; i++) {
+        const t = i / fps - release;
+        const at = i + fps * lead * smoothstep(t, 0.02, 0.28);
+        const a = poses[Math.min(end, Math.floor(at))],
+          b = poses[Math.min(end, Math.ceil(at))];
+        poses[i].joints.forEach((q, j) => {
+          if (!arm[j]) return;
+          q.slerpQuaternions(a.joints[j], b.joints[j], at % 1);
+          if (at > end)
+            q.slerp(ready[0].joints[j], 0.63 * smoothstep(at - end, 0, 25));
+        });
+      }
     }
+    poses.forEach((p, i) =>
+      shootingPlane(body, p, smoothstep(i / fps, release - 0.18, release)),
+    );
   }
   // Carry the landing into the measured weight shift before a closeout.
-  const overlap = Math.round(0.16 * fps);
+  const overlap = Math.round((id === "jumper" ? 0.075 : 0.16) * fps);
   const start = end - overlap;
   const landing = Math.round(meta.landing * fps);
   const touchdown = poses[landing];
@@ -271,7 +316,7 @@ export function recover(body, { meta, poses }, ready) {
   const last = poses[end];
   for (let i = 1; i <= 44; i++) {
     const p = poses[start + i] ?? last;
-    const next = ready[i];
+    const next = ready[id === "jumper" ? Math.round(i * 0.74) : i];
     const weight = smoothstep(i, 0, 32);
     const goal = next.root
       .clone()

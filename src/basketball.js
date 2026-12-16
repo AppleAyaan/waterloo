@@ -34,15 +34,22 @@ function take(library, clip, origin, angle, flip, start = 0) {
   };
 }
 
+function receiveStance(at, passer, rim, mirror) {
+  const face = yaw(at, passer);
+  const diff = face - yaw(at, rim);
+  const flip = mirror ?? Math.sin(diff) < 0;
+  return { flip, angle: face + (flip ? 0.56 : -0.56) };
+}
+
 function makePlay(
   library,
-  { id, from, to, angle, flip, rim, normal, start = 0, live },
+  { id, from, to, angle, flip, rim, normal, start = 0, live, end },
 ) {
   const clip = library.clips.get(id);
   const passer = take(library, clip, from.clone(), angle, flip, start);
-  const play = { clip, passer, start, end: clip.duration, events: [] };
+  const play = { clip, passer, start, end, events: [] };
   for (const t of clip.bounces ?? [])
-    if (t > start) play.events.push({ time: t, type: "floor" });
+    if (t > start && t <= end) play.events.push({ time: t, type: "floor" });
   if (!clip.release) return play;
   if (id === "dunk" || id === "layup") {
     const reach = passer.at(clip.release).ball;
@@ -60,7 +67,14 @@ function makePlay(
   play.events.push({ time: clip.release, type: "release" });
   if (clip.group === "Passing") {
     const receive = library.clips.get("catch");
-    const receiver = take(library, receive, to.clone(), yaw(to, from), !flip);
+    const stance = receiveStance(to, from, rim, live ? undefined : !flip);
+    const receiver = take(
+      library,
+      receive,
+      to.clone(),
+      stance.angle,
+      stance.flip,
+    );
     const hands = receiver.at(receive.receive).ball.clone();
     play.receiver = receiver;
     play.flight = passFlight(id, launch, hands);
@@ -104,7 +118,8 @@ export class Basketball {
     this.previous = [library.makePose(), library.makePose()];
     this.ball = new Vector3();
     this.beforeBall = new Vector3();
-    this.ready = library.clips.get("102_22");
+    this.ready = library.clips.get("catch");
+    this.repeats = [];
     this.reserve = library.makePose();
     this.reset();
   }
@@ -182,7 +197,18 @@ export class Basketball {
     const clip = this.lib.clips.get(id);
     const angle =
       action.angle ?? yaw(from, clip.group === "Passing" ? to : this.rim);
-    const start = action.start ?? 0;
+    let start = action.start ?? 0,
+      end = clip.duration;
+    if (this.live && clip.sections) {
+      const options = clip.sections
+        .slice(0, -1)
+        .filter((s) => !this.repeats.includes(s));
+      start = options[Math.floor(Math.random() * options.length)];
+      end = clip.sections[clip.sections.indexOf(start) + 1];
+      this.repeats = [start, this.repeats[0]];
+    }
+    const caught = blend && this.play.receiver;
+
     this.play = makePlay(this.lib, {
       id,
       from,
@@ -193,14 +219,22 @@ export class Basketball {
       normal: this.normal,
       live: this.live,
       start,
+      end,
     });
     if (action.early) this.play.shoot?.(-0.24);
     this.target = to;
-    this.partnerAngle = yaw(to, from);
+    this.partner = this.play.receiver ?? receiveStance(to, from, this.rim);
+    if (this.play.receiver) this.recovery = receiveStance(from, to, this.rim);
     this.clock = start;
     this.timed = timed;
     this.showPartner = this.live || Boolean(this.play.receiver);
-    this.blendTime = blend ? (clip.release || id === "wrap" ? 0.17 : 0.141) : 0;
+    this.blendTime = !blend
+      ? 0
+      : caught
+        ? 0.235
+        : clip.release || id === "wrap"
+          ? 0.17
+          : 0.141;
     this.render();
   }
 
@@ -345,8 +379,17 @@ export class Basketball {
       if (!this.live) break;
       if (this.next?.cut !== undefined) this.startAction(this.next);
       else if (this.clip.id === "idle" && !this.next) {
-        this.clock = 0;
-        this.blendTime = 0;
+        const { passer } = this.play;
+        this.begin(
+          {
+            id: "idle",
+            from: ground(this.players[this.owner].root),
+            to: this.target,
+            angle: passer.angle,
+            flip: passer.flip,
+          },
+          false,
+        );
       } else this.complete();
     }
   }
@@ -374,25 +417,30 @@ export class Basketball {
           this.reserve,
           this.ready,
           0.08,
-          false,
+          this.recovery.flip,
           passer.origin,
-          passer.angle,
+          this.recovery.angle,
         );
         const recovery = smoothstep(t, clip.release + 0.105, arrival + 0.185);
         blendPose(a, this.reserve, recovery);
       }
       if (!receiver || t < catchStart + 0.17) {
-        const wait = 0.095 * (1 - Math.cos(2.75 * t));
+        const wait =
+          0.051 *
+          (1 -
+            Math.cos(
+              clip.sections
+                ? (Math.PI * 2 * this.time) / this.duration
+                : 2.75 * t,
+            ));
         this.lib.sample(
           b,
           this.ready,
           wait,
-          false,
+          this.partner.flip,
           this.target,
-          this.partnerAngle,
+          this.partner.angle,
         );
-        b.root.x = this.target.x;
-        b.root.z = this.target.z;
       }
       if (receiver && t >= catchStart) {
         const dt = t - catchStart;

@@ -99,7 +99,7 @@ function anchors(path, stationary) {
 
 // Single-camera depth can place both ankles behind the hips. Centre the
 // measured stance under the landing and keep the soles planted through recovery.
-function settle(body, feet, poses, landing) {
+function settle(body, feet, poses, landing, takeoff = Infinity) {
   const stance = feet.map((f) => f.path[landing + 3].ankle);
   const mid = stance[0].clone().lerp(stance[1], 0.5);
   for (const [i, f] of feet.entries()) {
@@ -112,12 +112,19 @@ function settle(body, feet, poses, landing) {
         f.path[landing + 3].rotation.clone().multiply(bind.clone().invert()),
       );
     const flat = yaw(Math.atan2(direction.x, direction.z)).multiply(bind);
-    for (let k = landing - 11; k < poses.length; k++) {
+    for (
+      let k = Math.max(0, landing - 11);
+      k < Math.min(poses.length, takeoff + 9);
+      k++
+    ) {
       const p = f.path[k];
-      p.pin = smoothstep(k, landing - 12, landing);
+      p.pin =
+        smoothstep(k, landing - 12, landing) *
+        (1 - smoothstep(k, takeoff, takeoff + 9));
       p.plant = target.clone();
       if (k < landing)
         p.plant.y += Math.max(0, poses[k].root.y - poses[landing].root.y);
+      if (k > takeoff) p.plant.y += poses[k].root.y - poses[takeoff].root.y;
       p.rotation.slerp(flat, p.pin);
     }
   }
@@ -143,6 +150,9 @@ export function plant(body, { poses, meta }) {
     return { foot, toe, path, pins };
   });
   if (meta.landing) settle(body, feet, poses, landing);
+  if (meta.receive || meta.id === "idle") settle(body, feet, poses, 0);
+  if (meta.id === "jumper")
+    settle(body, feet, poses, 0, Math.round(meta.takeoff * meta.fps));
   const contact = feet.map((f) =>
     f.path.map((p, i) => {
       const target = p.ankle.clone().add(f.pins[i]).sub(p.toe);
