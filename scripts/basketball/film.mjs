@@ -202,6 +202,7 @@ export function videoTakes(body, moves, passStep) {
       loop: move.loop,
     };
     if (release) meta.release = clock(release);
+    if (flight) meta.landing = clock(flight[1]);
     if (receive) meta.receive = clock(receive);
     const resampled = [];
     const length = Math.round(clock(last) * 60);
@@ -227,4 +228,67 @@ export function videoTakes(body, moves, passStep) {
       contacts: contacts?.map((t) => [clock(Math.abs(t)), t > 0 ? "R" : "L"]),
     };
   });
+}
+
+export function recover(body, { meta, poses }, ready) {
+  const { id, fps, release } = meta;
+  const end = poses.length - 1;
+  if (id === "jumper" || id === "pullup") {
+    // Let the guide arm fall first, using its own descent from the recording.
+    const lead = id === "jumper" ? 0.36 : 0.15;
+    const guide = body.parts.map((b) =>
+      /^(shoulder|upperarm|forearm|hand)_L$/.test(b.name),
+    );
+    for (let i = Math.ceil(release * fps); i < end; i++) {
+      const t = i / fps - release;
+      const shift =
+        lead * smoothstep(t, 0.04, 0.36) * smoothstep((end - i) / fps, 0, 0.7);
+      const at = i + fps * shift;
+      const a = poses[Math.floor(at)],
+        b = poses[Math.ceil(at)];
+      poses[i].joints.forEach((q, j) => {
+        if (guide[j]) q.slerpQuaternions(a.joints[j], b.joints[j], at % 1);
+      });
+    }
+  }
+  // Carry the landing into the measured weight shift before a closeout.
+  const overlap = Math.round(0.16 * fps);
+  const start = end - overlap;
+  const landing = Math.round(meta.landing * fps);
+  const touchdown = poses[landing];
+  const speed = ((poses[landing - 2].root.y - touchdown.root.y) * fps) / 2;
+  // Absorb the added ballistic velocity in a damped knee bend.
+  for (let i = landing + 1; i <= end; i++) {
+    const t = (i - landing) / fps;
+    poses[i].root.y -= 0.6 * speed * t * Math.exp(-t / 0.078);
+  }
+  const angle = (p) => {
+    body.write(p);
+    const across = point(body.bones.thigh_L).sub(point(body.bones.thigh_R));
+    return Math.atan2(-across.z, across.x);
+  };
+  const turn = yaw(angle(touchdown) - angle(ready[0]));
+  const last = poses[end];
+  for (let i = 1; i <= 44; i++) {
+    const p = poses[start + i] ?? last;
+    const next = ready[i];
+    const weight = smoothstep(i, 0, 32);
+    const goal = next.root
+      .clone()
+      .sub(ready[0].root)
+      .applyQuaternion(turn)
+      .add(touchdown.root);
+    goal.y = next.root.y;
+    poses[start + i] = {
+      root: p.root.clone().lerp(goal, weight),
+      joints: p.joints.map((q, j) =>
+        q
+          .clone()
+          .slerp(
+            j === 0 ? next.joints[j].clone().premultiply(turn) : next.joints[j],
+            weight,
+          ),
+      ),
+    };
+  }
 }

@@ -74,7 +74,7 @@ function makePlay(
     play.shoot = (error) => {
       play.error = error;
       play.flight = shotFlight(id, launch, rim, normal, error);
-      play.end = Math.max(clip.duration, clip.release + play.flight.duration);
+      play.end = clip.release + play.flight.duration;
       play.events.length = 1;
       for (const e of play.flight.events)
         play.events.push({ ...e, time: e.time + clip.release });
@@ -349,7 +349,13 @@ export class Basketball {
     const a = this.players[this.owner],
       b = this.players[1 - this.owner];
     const t = this.clock;
-    passer.sample(a, t);
+    let motionTime = t;
+    if (clip.landing && t > clip.landing) {
+      // Match the recovery to the rebound without retiming the jump or release.
+      const u = (t - clip.landing) / (this.play.end - clip.landing);
+      motionTime = MathUtils.lerp(clip.landing, clip.duration, u);
+    }
+    passer.sample(a, motionTime);
     if (this.showPartner) {
       if (receiver && t > clip.release + 0.105) {
         this.lib.sample(

@@ -1,5 +1,5 @@
 import { MathUtils, Quaternion, Vector3 } from "three";
-import { point, rotation, unit, front } from "./rig.mjs";
+import { point, rotation, unit, front, yaw } from "./rig.mjs";
 
 const { clamp, smoothstep } = MathUtils;
 export const sides = ["L", "R"];
@@ -17,7 +17,7 @@ function aim(bone, child, target) {
 }
 
 // Preserve the plane of the measured elbow or knee while enforcing bone lengths.
-export function reach(end, target, pole, weight = 1) {
+export function reach(end, target, pole, weight = 1, align = 0) {
   const joint = end.parent,
     top = joint.parent;
   const a = point(top),
@@ -36,6 +36,7 @@ export function reach(end, target, pole, weight = 1) {
   const bend = b.sub(a);
   bend.addScaledVector(axis, -bend.dot(axis));
   const bias = pole.clone().addScaledVector(axis, -pole.dot(axis)).normalize();
+  if (align) bend.lerp(bias.clone().multiplyScalar(0.12), align);
   if (bend.dot(bias) < 0) bend.lerp(bias.multiplyScalar(0.07), 0.86);
   else bend.addScaledVector(bias, Math.max(0, 0.065 - bend.length()));
   const hinge = a
@@ -96,8 +97,35 @@ function anchors(path, stationary) {
   return pins;
 }
 
+// Single-camera depth can place both ankles behind the hips. Centre the
+// measured stance under the landing and keep the soles planted through recovery.
+function settle(body, feet, poses, landing) {
+  const stance = feet.map((f) => f.path[landing + 3].ankle);
+  const mid = stance[0].clone().lerp(stance[1], 0.5);
+  for (const [i, f] of feet.entries()) {
+    const target = stance[i].clone().sub(mid).add(poses[landing].root);
+    target.y = body.place.get(f.foot).y;
+    const bind = body.bind.get(f.foot);
+    const direction = front
+      .clone()
+      .applyQuaternion(
+        f.path[landing + 3].rotation.clone().multiply(bind.clone().invert()),
+      );
+    const flat = yaw(Math.atan2(direction.x, direction.z)).multiply(bind);
+    for (let k = landing - 11; k < poses.length; k++) {
+      const p = f.path[k];
+      p.pin = smoothstep(k, landing - 12, landing);
+      p.plant = target.clone();
+      if (k < landing)
+        p.plant.y += Math.max(0, poses[k].root.y - poses[landing].root.y);
+      p.rotation.slerp(flat, p.pin);
+    }
+  }
+}
+
 export function plant(body, { poses, meta }) {
   if (meta.loop) closeLoop(poses);
+  const landing = meta.landing ? Math.round(meta.landing * meta.fps) : Infinity;
   const feet = sides.map((side) => {
     const foot = body.bones["foot_" + side],
       toe = body.bones["toe_" + side];
@@ -114,6 +142,7 @@ export function plant(body, { poses, meta }) {
     const pins = anchors(path, meta.loop);
     return { foot, toe, path, pins };
   });
+  if (meta.landing) settle(body, feet, poses, landing);
   const contact = feet.map((f) =>
     f.path.map((p, i) => {
       const target = p.ankle.clone().add(f.pins[i]).sub(p.toe);
@@ -124,19 +153,24 @@ export function plant(body, { poses, meta }) {
           p.rotation.clone().multiply(body.bind.get(f.foot).clone().invert()),
         );
       pole.y = 0;
-      return { target, pole: pole.normalize() };
+      return { target: p.plant ?? target, pole: pole.normalize() };
     }),
   );
   poses.forEach((p, i) => {
     const low = Math.min(...feet.map((f) => f.path[i].low));
-    const lower = low < 0 ? low : low * (1 - smoothstep(low, 0.021, 0.074));
+    const lower = feet[0].path[i].plant
+      ? 0
+      : low * (1 - smoothstep(low, 0.021, 0.074));
     p.root.y -= lower;
     body.write(p);
     let sink = 0;
     feet.forEach(({ foot }, j) => {
       const { target } = contact[j][i];
-      const gap =
-        point(foot.parent.parent).distanceTo(target) - body.leg + 0.001;
+      const sample = feet[j].path[i];
+      const end = sample.plant
+        ? sample.ankle.clone().lerp(target, sample.pin)
+        : target;
+      const gap = point(foot.parent.parent).distanceTo(end) - body.leg + 0.001;
       sink = Math.max(sink, gap);
     });
     if (sink > 0) {
@@ -147,7 +181,7 @@ export function plant(body, { poses, meta }) {
       const { target, pole } = contact[j][i];
       const w = path[i].pin;
       if (w > 0) {
-        reach(foot, target, pole, w);
+        reach(foot, target, pole, w, path[i].plant ? w : 0);
         orient(foot, path[i].rotation);
       }
     });

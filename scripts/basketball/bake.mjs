@@ -2,12 +2,13 @@ import { writeFileSync } from "node:fs";
 import { student } from "./rig.mjs";
 import { runs, film } from "./takes.mjs";
 import { capture } from "./library.mjs";
-import { videoTakes } from "./film.mjs";
+import { videoTakes, recover } from "./film.mjs";
 import { plant, cleanCapture } from "./plant.mjs";
 import { solveBall } from "./ball.mjs";
 
 const rig = await student();
 const mocap = runs.map((run) => capture(rig, run));
+const ready = mocap.find((t) => t.meta.id === "102_22");
 const step = mocap.find((t) => t.meta.id === "102_30");
 const takes = [...videoTakes(rig, film, step.poses), ...mocap];
 const metadata = {
@@ -40,6 +41,7 @@ for (const name of [
 const samples = [];
 for (const take of takes) {
   const { meta, poses } = take;
+  if (meta.landing) recover(rig, take, ready.poses);
   cleanCapture(rig, take);
   plant(rig, take);
   solveBall(rig, take);
