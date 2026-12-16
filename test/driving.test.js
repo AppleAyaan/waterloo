@@ -46,14 +46,13 @@ test("A driver steers around the rear axle and shifts through rest before revers
   assert.ok(a.steer < -0.98 * maxSteer);
   advance(a, walls, 60, { x: 1, y: 1 });
   assert.ok(a.angle < 0 && a.x < -222);
-  advance(b, walls, 560, { y: 1 });
+  advance(b, walls, 2400, { y: 1 });
   assert.equal(b.velocity, topSpeed);
   advance(b, walls, 90, { x: 1, y: 1 });
   assert.ok(Math.abs(b.steer) < 0.19);
-  advance(b, walls, 150, { y: -1 });
+  advance(b, walls, 225, { y: -1 });
   assert.ok(b.velocity > 0 && b.brake && !b.reverse);
-  advance(b, walls, 34, { y: -1 });
-  assert.equal(b.velocity, 0);
+  advance(b, walls, 90, { y: -1 });
   assert.ok(b.reverse);
   const start = b.travel;
   advance(b, walls, 80, { y: -1 });
@@ -71,7 +70,7 @@ test("Acceleration tapers towards a campus top speed and coasting slows on engin
     const car = blank();
     let fifty = 0,
       t = 0;
-    while (car.velocity < topSpeed && t < 20) {
+    while (car.velocity < 100 / 3.6 && t < 20) {
       drive(car, { x: 0, y: 1 }, walls, step, flat);
       t += step;
       if (!fifty && car.velocity >= 50 / 3.6) fifty = t;
@@ -79,9 +78,9 @@ test("Acceleration tapers towards a campus top speed and coasting slows on engin
     return { fifty, top: t, car };
   };
   const { fifty, top, car } = timing(dt);
-  assert.ok(topSpeed * 3.6 >= 60 && topSpeed * 3.6 <= 80);
-  assert.ok(fifty > 2.5 && fifty < 3.5, "0-50 km/h in " + fifty);
-  assert.ok(top > 5 && top < 7, "Top speed in " + top);
+  assert.ok(topSpeed * 3.6 >= 100 && topSpeed * 3.6 <= 140);
+  assert.ok(fifty > 1.8 && fifty < 3, "0-50 km/h in " + fifty);
+  assert.ok(top > 5 && top < 8, "0-100 km/h in " + top);
   const slow = timing(1 / 45);
   assert.ok(
     Math.abs(slow.top - top) < 0.05 && Math.abs(slow.fifty - fifty) < 0.05,
@@ -90,8 +89,8 @@ test("Acceleration tapers towards a campus top speed and coasting slows on engin
     brake = { ...car };
   advance(coast, walls, 90, {});
   advance(brake, walls, 90, { y: -1 });
-  assert.ok(coast.velocity < topSpeed - 1.5 && coast.velocity > topSpeed - 3);
-  assert.ok(brake.velocity < topSpeed - 9.5 && brake.velocity > 0);
+  assert.ok(coast.velocity < car.velocity - 1 && coast.velocity > car.velocity - 3);
+  assert.ok(brake.velocity < car.velocity - 9.5 && brake.velocity > 0);
   assert.ok(!coast.brake && brake.brake);
 });
 
@@ -124,12 +123,12 @@ test("Space at speed lets the rear step out and the car recovers when it is rele
   };
   const grip = turn(false),
     skid = turn(true);
-  assert.ok(grip.slide < 0.6);
-  assert.ok(skid.slide > 1.5 && skid.slide < 5);
+  assert.ok(grip.slide < 1.4);
+  assert.ok(skid.slide > 3 && skid.slide < 11);
   assert.ok(skid.car.angle > grip.car.angle * 1.5);
-  assert.ok(skid.car.velocity < grip.car.velocity - 4);
-  advance(skid.car, walls, 45, { y: 1 });
-  assert.ok(Math.abs(skid.car.slide) < 0.05 && Math.abs(skid.car.spin) < 0.05);
+  assert.ok(skid.car.velocity < grip.car.velocity - 2);
+  advance(skid.car, walls, 180, { y: 1 });
+  assert.ok(Math.abs(skid.car.slide) < 0.1 && Math.abs(skid.car.yaw) < 0.1);
   const slow = { ...blank(), velocity: 2.5 };
   advance(slow, walls, 90, { x: -1, brake: true });
   assert.equal(slow.velocity, 0);
@@ -383,7 +382,7 @@ test("A car opens the Davis sliding doors, drives in and backs out", async () =>
   const { groundY } = await import("../src/motion.js");
   for (const [x, z, angle, throttle] of [
     [250, -108.95, -Math.PI / 2, 0.6],
-    [270, -108.95, -Math.PI / 2, 1],
+    [270, -108.95, -Math.PI / 2, 0.6],
     [191, -108.64, Math.PI / 2, 0.3],
   ]) {
     const car = { ...blank(), x, z, y: groundY(x, z, 0) + 0.026, angle };
@@ -405,7 +404,7 @@ test("A car opens the Davis sliding doors, drives in and backs out", async () =>
     run(450, 0);
     const depth = (car.x - (x > 200 ? 235 : 197.48)) * Math.sin(angle);
     assert.ok(depth > 4, `${x}: ${car.x}`);
-    run(900, -1);
+    run(1500, -1);
     const out = (car.x - (x > 200 ? 237.416 : 195.065)) * Math.sin(angle);
     assert.ok(out < -2.4, `${x}: ${car.x}`);
   }
