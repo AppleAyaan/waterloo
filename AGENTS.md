@@ -48,6 +48,8 @@ More than one agent works in this repo at the same time (Claude and one or two C
 - Never add or suggest TAA or any other temporal method.
 - The character randomizer gives different and normal looks.
 
+- Car crashes: `drive` in `src/driving.js` records each knock, `src/car-damage.js` turns knocks into a short list of dents, and the list alone sets how the car looks and drives. Share the list, never the mesh. The game of the driver, or of the player who hit a parked car, decides.
+
 ## UI and copy
 
 - The font is Jost, self-hosted in `public/fonts`. Do not use the system font.

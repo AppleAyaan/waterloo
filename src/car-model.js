@@ -121,9 +121,11 @@ export function createCar(model, { length, paint }) {
       pivot.add(object);
       wheel.pivot = pivot;
       wheel.rest = pivot.position.clone();
-      wheel.up = new T.Vector3(0, 1 / scale, 0).applyMatrix3(
-        new T.Matrix3().setFromMatrix4(pivot.parent.matrixWorld).invert(),
-      );
+      const local = new T.Matrix3()
+        .setFromMatrix4(pivot.parent.matrixWorld)
+        .invert();
+      wheel.up = new T.Vector3(0, 1 / scale, 0).applyMatrix3(local);
+      wheel.out = new T.Vector3(1 / scale, 0, 0).applyMatrix3(local);
     }
     root.add(hull);
     return { hull, wheels };
@@ -228,7 +230,13 @@ export function createCar(model, { length, paint }) {
             (stands?.drop?.[(wheel.code[0] === "F" ? 0 : 2) + (wheel.x > 0)] ??
               0),
         )
-        .add(wheel.rest);
+        .add(wheel.rest)
+        .addScaledVector(
+          wheel.out,
+          bent
+            ? -Math.sign(wheel.x) * Math.min(0.11, bent[wheel.code] * 0.4)
+            : 0,
+        );
     for (const mat of stops) mat.emissiveIntensity = brake ? 2.35 : 0.06;
     for (const mat of reverseLights) mat.emissiveIntensity = reverse ? 1.43 : 0;
   }
