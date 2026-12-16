@@ -27,6 +27,7 @@ for (const id of [
   "ready",
   "guard",
   "102_11",
+  "102_15",
   "slideL",
   "slideR",
   "quick",
@@ -61,7 +62,7 @@ for (const id of [
     contacts: contacts?.map(([t, h]) => [round(t), h]),
   });
   const at = (t) => lib.sample(pose, clip, t);
-  if (release || receive || id === "102_11") {
+  if (release || receive || id === "102_11" || id === "102_15") {
     const path = (track.path = []);
     for (let i = 0; i <= Math.ceil(duration * 20); i++) {
       const { x, z } = at(i / 20).root;

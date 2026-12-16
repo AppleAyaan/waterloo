@@ -20,7 +20,7 @@ const { clamp, lerp, smoothstep } = MathUtils;
 const gold = new Color(0xfed34c),
   teal = new Color(0x5be6dc);
 
-const travel = new Set(["102_11", "walk", "walkL"]);
+const travel = new Set(["102_11", "102_15", "walk", "walkL"]);
 
 function blendTime(clip, mode) {
   if (mode === "jump" || mode === "reach") return 0.14;
@@ -70,6 +70,7 @@ function dancer(lib, rig) {
   }
   let last,
     outgoing,
+    impact,
     blend = 0,
     elapsed = 0,
     footwork = false;
@@ -94,6 +95,7 @@ function dancer(lib, rig) {
             ? carryDribble(last, t, source, clipData)
             : null;
         footwork = !clipData.speed && !travel.has(clip) && mode !== "jump";
+        impact = clipData.bounces?.find((time) => time >= t) ?? Infinity;
         blend = last ? blendTime(clipData, mode) : 0;
         elapsed = 0;
       }
@@ -141,6 +143,7 @@ function dancer(lib, rig) {
             oldBall,
             weight,
             footwork ? plant : blendPose,
+            Math.min(weight, smoothstep(impact - t, 0, 0.155)),
           );
           pose.ball.copy(targetBall);
         } else if (footwork) plant(pose, previous, weight);

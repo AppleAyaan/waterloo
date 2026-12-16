@@ -38,11 +38,16 @@ function faceCourt(body, heading) {
   const aim = yaw(0.8 * (heading - Math.atan2(eye.x, eye.z)));
   aim.multiply(new Quaternion().setFromAxisAngle(right, -lift));
   orient(neck, aim.multiply(rotation(neck)));
+  steadyHead(body);
+}
+
+export function steadyHead(body, spin = false) {
   const head = body.bones.head;
   const bind = body.bind.get(head);
   const view = rotation(head).multiply(bind.clone().invert());
   const look = new Euler().setFromQuaternion(view, "YXZ");
-  look.z *= 0.27;
+  look.z *= spin ? 0.45 : 0.27;
+  if (spin) look.x *= 0.59;
   orient(head, view.setFromEuler(look).multiply(bind));
 }
 

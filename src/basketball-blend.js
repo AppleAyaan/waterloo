@@ -26,7 +26,15 @@ export function transition({ point }) {
       point(palm, pose, "foot_R").y - 0.081,
     );
   }
-  return (pose, previous, ball, before, weight, mix = blendPose) => {
+  return (
+    pose,
+    previous,
+    ball,
+    before,
+    weight,
+    mix = blendPose,
+    ballWeight = weight,
+  ) => {
     const left = point(palm, previous, "middle_01_L").distanceToSquared(before);
     const right = point(palm, previous, "middle_01_R").distanceToSquared(
       before,
@@ -38,8 +46,8 @@ export function transition({ point }) {
     mix(pose, previous, weight);
     const correction = mix === blendPose ? y - ground(pose) : 0;
     pose.root.y += correction;
-    ball.lerp(before, weight);
-    ball.y += correction;
+    ball.lerp(before, ballWeight);
+    ball.y += correction * smoothstep(ball.y, ballRadius, 0.32);
     // During a turn the palm follows an arc. Preserve its distance from
     // the ball until the hand actually lets go.
     const a = start.length(),

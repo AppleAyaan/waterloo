@@ -283,19 +283,24 @@ export class PickupGame {
     const dir = attackEnd(this.court, p.team);
     const forward = (rim.z - p.z) * dir;
     if (handles.includes(key)) {
-      play(
-        p,
-        key,
-        0,
-        p.left !== (tracks[key].contacts[0][1] === "L"),
-        "handle",
+      const id = key === "102_11" && p.left ? "102_15" : key;
+      const track = tracks[id];
+      const hand = p.left ? "L" : "R";
+      const i = track.contacts.findIndex(
+        ([, side], j, marks) =>
+          side === hand && marks[j + 1] && marks[j + 1][1] !== hand,
       );
+      const start = track.path ? 0 : track.contacts[i][0];
+      play(p, id, start, false, "handle");
+      p.action = {
+        end: track.path ? track.duration : track.contacts[i + 1][0],
+      };
       return;
     }
     if (to) {
       if (to.mode) return;
       p.angle = face(p, to);
-      play(p, key, 0, p.left, "pass");
+      play(p, key, 0, false, "pass");
       p.action = { to };
       return;
     }
@@ -405,7 +410,11 @@ export class PickupGame {
     p.t += dt;
     const track = tracks[p.clip];
     const a = p.action;
-    if (p.mode === "shot" || p.mode === "pass" || p.clip === "102_11") {
+    if (
+      p.mode === "shot" ||
+      p.mode === "pass" ||
+      (p.mode === "handle" && track.path)
+    ) {
       const t = track.release && !a.sent ? Math.min(p.t, track.release) : p.t;
       let dx = root(p.clip, t, 0) - root(p.clip, before, 0);
       let dz = root(p.clip, t, 1) - root(p.clip, before, 1);
@@ -438,15 +447,9 @@ export class PickupGame {
         }
       }
     }
-    if (p.mode === "handle") {
-      const cut = tracks[p.clip].contacts[1][0];
-      if (
-        (p.clip !== "102_11" && p.clip !== "switch" && p.t >= cut) ||
-        (p.clip === "switch" && p.t >= track.contacts[2][0])
-      ) {
-        p.left = !p.left;
-        p.mode = "";
-      }
+    if (p.mode === "handle" && p.t >= a.end) {
+      p.left = !p.left;
+      p.mode = "";
     }
     if (
       (p.mode === "shot" &&
@@ -454,7 +457,6 @@ export class PickupGame {
       ((p.mode === "jump" || p.mode === "board") && p.t >= 1.08) ||
       p.t >= track.duration
     ) {
-      if (p.clip === "102_11") p.left = !p.left;
       p.mode = "";
     }
     if (!p.mode) {
