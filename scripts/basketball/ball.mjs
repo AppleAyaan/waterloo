@@ -188,13 +188,52 @@ function secure(meta, frame, time, hands) {
     }
   for (const { hand, normal, reach, weight, setShot } of grasps) {
     grip(hand, frame, center, normal, reach, weight, jump ? 1 : 0);
-    if (setShot && time > release) {
-      const follow = smoothstep(R.y, chest.y - 0.04, head.y + 0.26);
-      orient(
-        hand.bone,
-        basis(reach.normalize(), normal).multiply(hand.rest),
-        follow,
+    if (!jump || time <= release - 0.125) continue;
+    const t = time - release;
+    if (!setShot && t > 0) {
+      const upper = hand.bone.parent.parent;
+      const start = point(upper);
+      const wrist = point(hand.bone);
+      const aim = wrist.clone();
+      const width = aim.x - head.x;
+      aim.x += clamp(width, 0.135, 0.315) - width;
+      const strength =
+        smoothstep(t, 0, 0.11) * smoothstep(wrist.y, head.y, head.y + 0.25);
+      const align = new Quaternion().setFromUnitVectors(
+        unit(wrist, start),
+        unit(aim, start),
       );
+      orient(upper, align.multiply(rotation(upper)), strength);
+    }
+    const arm = unit(point(hand.bone), point(hand.bone.parent));
+    if (!setShot) {
+      // The guide palm stays on the side of the ball as the fingers lift free.
+      const peel = smoothstep(t, -0.08, 0.13);
+      const fingers = reach.lerp(arm, peel * 0.84).normalize();
+      normal.lerp(out.clone().negate(), 0.72 * peel);
+      const follow =
+        smoothstep(t, -0.125, -0.052) *
+        (1 - smoothstep(t, 0.23, meta.landing - release + 0.39));
+      orient(hand.bone, basis(fingers, normal).multiply(hand.rest), follow);
+    } else if (t > 0) {
+      // Measure the follow-through from the forearm as the elbow extends.
+      const forward = plane(face.clone(), arm);
+      const flex = 1.45 * smoothstep(t, -0.022, 0.145);
+      const fingers = arm
+        .clone()
+        .multiplyScalar(Math.cos(flex))
+        .addScaledVector(forward, Math.sin(flex));
+      const palm = forward
+        .multiplyScalar(Math.cos(flex))
+        .addScaledVector(arm, -Math.sin(flex));
+      const follow =
+        1 -
+        smoothstep(t, meta.landing - release, meta.landing - release + 0.42);
+      const target = basis(reach, normal).slerp(
+        basis(fingers, palm),
+        smoothstep(t, 0, 0.085),
+      );
+      orient(hand.bone, target.multiply(hand.rest), follow);
     }
   }
   return center;

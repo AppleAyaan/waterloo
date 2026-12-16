@@ -309,7 +309,7 @@ export function recover(body, { meta, poses }, ready, pivot) {
       );
       for (let i = Math.ceil(release * fps); i < end; i++) {
         const t = i / fps - release;
-        const at = i + fps * lead * smoothstep(t, 0.02, 0.28);
+        const at = i + fps * lead * smoothstep(t, 0.02, 0.54);
         const a = poses[Math.min(end, Math.floor(at))],
           b = poses[Math.min(end, Math.ceil(at))];
         poses[i].joints.forEach((q, j) => {
