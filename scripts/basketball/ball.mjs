@@ -258,7 +258,14 @@ function ballAtHand(frame, side, id) {
     const open = id === "idle" || id === "walk";
     p.z = clamp(p.z, root.z + (id === "walk" ? 0.41 : 0.29), root.z + 0.49);
     if (id === "protect") p.z -= 0.14;
-    p.x = root.x - MathUtils.lerp(0.43, clamp(root.x - p.x, 0.2, 0.56), 0.36);
+    p.x =
+      root.x +
+      sign(side) *
+        MathUtils.lerp(
+          0.43,
+          clamp(sign(side) * (p.x - root.x), 0.2, 0.56),
+          0.36,
+        );
     const waist = root.y + (open ? 0.09 : id === "protect" ? -0.19 : -0.055);
     p.y = MathUtils.lerp(p.y, waist, open ? 0.66 : 0.5);
   }
@@ -367,7 +374,8 @@ function clearLegs(spans, frames, fps) {
 }
 
 function dribble({ meta, contacts, hold }, frames) {
-  const { fps, id } = meta;
+  const { fps } = meta;
+  const id = meta.base ?? meta.id;
   const duration = (frames.length - 1) / fps;
   const keys = contacts.slice();
   if (!hold && keys[0][0] > 0) keys.unshift([keys[0][0] - 0.59, keys[0][1]]);

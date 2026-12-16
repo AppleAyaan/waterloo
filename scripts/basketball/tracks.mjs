@@ -17,6 +17,10 @@ for (const id of [
   "protect",
   "hold",
   "walk",
+  "idleL",
+  "sizeupL",
+  "protectL",
+  "walkL",
   "runR",
   "runL",
   "runFree",
@@ -42,9 +46,11 @@ for (const id of [
   const { duration, release, receive, takeoff, landing, contacts } = clip;
   const track = (tracks[id] = {
     duration: round(duration),
+    base: clip.base,
+    left: clip.left,
     speed: clip.speed
       ? round(clip.speed)
-      : id === "walk"
+      : clip.travel
         ? round(clip.travel / duration)
         : undefined,
     facing: clip.facing,

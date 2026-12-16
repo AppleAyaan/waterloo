@@ -20,6 +20,9 @@ function strideRate(track, speed) {
   return track.speed ? clamp(speed / track.speed, 0.26, 1.36) : 1;
 }
 
+const stance = (p) => tracks[p.clip].base ?? p.clip;
+const dribble = (id, left) => (left && tracks[id].left) || id;
+
 function dribbleStart(p, clip) {
   const contacts = tracks[p.clip].contacts;
   const next = tracks[clip].contacts;
@@ -425,7 +428,10 @@ export class PickupGame {
       if (q && q.team !== p.team && !q.mode && gap(p, q) < 1.29) {
         const side =
           (p.x - q.x) * Math.cos(q.angle) - (p.z - q.z) * Math.sin(q.angle);
-        if (side * (q.left ? 1 : -1) > (q.clip === "protect" ? 0.46 : -0.14)) {
+        if (
+          side * (q.left ? 1 : -1) >
+          (stance(q) === "protect" ? 0.46 : -0.14)
+        ) {
           q.queue = null;
           this.possession(p, "Steal");
           return;
@@ -454,16 +460,11 @@ export class PickupGame {
     if (!p.mode) {
       p.action = null;
       p.vx = p.vz = 0;
-      play(
-        p,
-        p === this.owner
-          ? track.receive || p.clip === "jumper"
-            ? "hold"
-            : "idle"
-          : "ready",
-        0,
-        p === this.owner && p.left,
-      );
+      if (p !== this.owner) play(p, "ready");
+      else if (track.receive || p.clip === "jumper") {
+        p.left = false;
+        play(p, "hold");
+      } else play(p, dribble("idle", p.left));
     }
   }
   locomotion(p, dt) {
@@ -493,9 +494,9 @@ export class PickupGame {
     let clip = own
       ? p.clip === "hold"
         ? "hold"
-        : pressure < (p.clip === "protect" ? 1.85 : 1.55)
+        : pressure < (stance(p) === "protect" ? 1.85 : 1.55)
           ? "protect"
-          : pressure < (p.clip === "idle" ? 3 : 3.35)
+          : pressure < (stance(p) === "idle" ? 3 : 3.35)
             ? "sizeup"
             : "idle"
       : guarding
@@ -505,7 +506,8 @@ export class PickupGame {
     const angle = travelling ? Math.atan2(p.vx, p.vz) : facing;
     if (travelling) {
       const walk =
-        Math.hypot(p.dx, p.dz) * speed < 2.1 && (pushing || p.clip === "walk");
+        Math.hypot(p.dx, p.dz) * speed < 2.1 &&
+        (pushing || stance(p) === "walk");
       clip = own ? (walk ? "walk" : p.left ? "runL" : "runR") : "runFree";
       if (
         guarding &&
@@ -513,6 +515,7 @@ export class PickupGame {
       )
         clip = Math.sin(facing - angle) > 0 ? "slideR" : "slideL";
     }
+    if (own) clip = dribble(clip, p.left);
     if (clip !== p.clip) {
       const change =
         !own ||
@@ -524,7 +527,7 @@ export class PickupGame {
           clip === "guard" || clip === "ready"
             ? (this.time + p.number * 0.87) % tracks[clip].duration
             : dribbleStart(p, clip);
-        play(p, clip, start, own && p.left && clip !== "runL");
+        play(p, clip, start);
       }
     }
     const track = tracks[p.clip];

@@ -282,7 +282,10 @@ async function main() {
           (168 * play.halfWindow) / (play.cue - play.start) + "%";
       $("seek").max = String(game.duration);
       for (const [id, row] of actionRows) {
-        mark(row, id === clip.id && (id !== "hold" || game.picked));
+        mark(
+          row,
+          id === (clip.base ?? clip.id) && (id !== "hold" || game.picked),
+        );
         row.disabled = live && !game.canRequest(id);
       }
       lastPlay = play;

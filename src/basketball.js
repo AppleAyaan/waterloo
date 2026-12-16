@@ -168,8 +168,9 @@ export class Basketball {
     for (const opponent of this.defenders)
       d = Math.min(d, Math.hypot(opponent.x - p.x, opponent.z - p.z));
     // Release pressure a little farther out to avoid alternating at the boundary.
-    if (d < (this.clip.id === "protect" ? 1.85 : 1.55)) return "protect";
-    if (d < (this.clip.id === "idle" ? 3 : 3.35)) return "sizeup";
+    const id = this.clip.base ?? this.clip.id;
+    if (d < (id === "protect" ? 1.85 : 1.55)) return "protect";
+    if (d < (id === "idle" ? 3 : 3.35)) return "sizeup";
     return "idle";
   }
 
@@ -219,7 +220,10 @@ export class Basketball {
   }
 
   begin(action, blend = true) {
-    const { id, from, to, flip, timed = false } = action;
+    const { from, to, timed = false } = action;
+    const left = this.live && action.flip && this.lib.clips.get(action.id).left;
+    const id = left || action.id;
+    const flip = !left && action.flip;
     if (blend) {
       this.players.forEach((pose, i) => copyPose(this.previous[i], pose));
       this.beforeBall.copy(this.ball);
@@ -241,7 +245,7 @@ export class Basketball {
         clip.sections.length >= 5 ? [start, recent[0]] : [start],
       );
     }
-    if (id === "walk" && this.live) {
+    if (clip.travel && this.live) {
       const room = ground(from).distanceTo(ground(this.rim)) - 0.85;
       const travel = clip.travel;
       end =
@@ -253,17 +257,20 @@ export class Basketball {
     // A pivot shifts the hips without moving the player's spot on court.
     if (caught) this.spot = this.target;
     else if (!blend || !this.clip.loop) this.spot = action.spot ?? from;
-    const walk = blend && (this.clip.id === "walk" || id === "walk");
+    const walk = blend && (this.clip.travel || clip.travel);
     const set =
-      clip.loop || id === "jumper" || id === "walk" || clip.group === "Passing";
+      clip.loop || id === "jumper" || clip.travel || clip.group === "Passing";
     this.plant =
-      blend && set && (this.clip.loop || this.clip.id === "walk" || !!caught);
+      blend && set && (this.clip.loop || this.clip.travel || !!caught);
     if ((caught && (clip.loop || id === "jumper")) || (walk && this.plant)) {
       const previous = this.previous[this.owner];
       const left = this.lib.point(new Vector3(), previous, "toe_L");
       const right = this.lib.point(new Vector3(), previous, "toe_R");
-      const supportLeft =
-        id === "walk" ? !flip : caught ? caught.flip : left.y <= right.y;
+      const supportLeft = clip.travel
+        ? !flip
+        : caught
+          ? caught.flip
+          : left.y <= right.y;
       const side = supportLeft ? "toe_L" : "toe_R";
       const pivot = supportLeft ? left : right;
       const pose = take(this.lib, clip, from.clone(), angle, flip, start).at(
@@ -473,12 +480,12 @@ export class Basketball {
     if (dt <= 0) return;
     if (
       this.live &&
-      (this.clip.sections || this.clip.id === "walk") &&
+      (this.clip.sections || this.clip.travel) &&
       (!this.next || this.next.automatic)
     ) {
       const kind = this.dribble;
       const change = this.clip.sections
-        ? kind !== this.clip.id
+        ? kind !== (this.clip.base ?? this.clip.id)
         : this.defenders.length > 0 && kind !== "idle";
       if (!change) this.next = null;
       else if (!this.next) this.request(kind, { automatic: true });

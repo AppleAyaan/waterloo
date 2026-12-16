@@ -20,7 +20,7 @@ const { clamp, lerp, smoothstep } = MathUtils;
 const gold = new Color(0xfed34c),
   teal = new Color(0x5be6dc);
 
-const travel = new Set(["102_11", "walk"]);
+const travel = new Set(["102_11", "walk", "walkL"]);
 
 function blendTime(clip, mode) {
   if (mode === "jump" || mode === "reach") return 0.14;

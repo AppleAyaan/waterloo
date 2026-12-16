@@ -1,4 +1,4 @@
-import { MathUtils, Quaternion, Vector3 } from "three";
+import { Euler, MathUtils, Quaternion, Vector3 } from "three";
 import { point, rotation, front, right, yaw } from "./rig.mjs";
 import { orient, reach } from "./plant.mjs";
 
@@ -38,6 +38,12 @@ function faceCourt(body, heading) {
   const aim = yaw(0.8 * (heading - Math.atan2(eye.x, eye.z)));
   aim.multiply(new Quaternion().setFromAxisAngle(right, -lift));
   orient(neck, aim.multiply(rotation(neck)));
+  const head = body.bones.head;
+  const bind = body.bind.get(head);
+  const view = rotation(head).multiply(bind.clone().invert());
+  const look = new Euler().setFromQuaternion(view, "YXZ");
+  look.z *= 0.27;
+  orient(head, view.setFromEuler(look).multiply(bind));
 }
 
 // Use the check step before the pump fake for a small foot adjustment.
@@ -82,6 +88,18 @@ export function handles(body, take, mocap, ready) {
     mocap.find((t) => t.meta.id === "102_20").poses,
   );
   const variants = [take, size, low, walk];
+  const left = variants.map(({ meta }) => ({
+    ...variant(meta.id + "L", meta.title + " left"),
+    contacts: [14, 35, 62, 86, 114, 138, 166, 190].map((i) => [
+      i / meta.fps,
+      "L",
+    ]),
+  }));
+  for (const [i, dribble] of left.entries()) {
+    dribble.meta.base = variants[i].meta.id;
+    variants[i].meta.left = dribble.meta.id;
+  }
+  variants.push(...left);
   for (const dribble of variants)
     sequence(body, dribble, mocap, ready, scan, stroll, adjust);
 
@@ -117,13 +135,17 @@ export function handles(body, take, mocap, ready) {
   return [...variants, hold];
 }
 
-// Align the right wrist in the low two-ball drill with a dribble from
+// Align each wrist in the low two-ball drill with a dribble from
 // subject 102. Keep the free hand up with the approach to the catch.
 function sequence(body, take, mocap, ready, scan, stroll, adjust) {
   const { meta, contacts, poses } = take;
-  const walking = meta.id === "walk";
-  const relaxed = meta.id === "idle";
-  const guarding = meta.id === "protect";
+  const id = meta.base ?? meta.id;
+  const side = contacts[0][1];
+  const left = side === "L";
+  const free = left ? "R" : "L";
+  const walking = id === "walk";
+  const relaxed = id === "idle";
+  const guarding = id === "protect";
   const upright = walking ? 0.87 : relaxed ? 0.73 : guarding ? 0.08 : 0.37;
   if (walking) {
     delete meta.loop;
@@ -133,8 +155,10 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
     mocap.find((m) => m.meta.id === "102_" + String(id).padStart(2, "0"));
   const pivot = get(29).poses;
   const legs = body.parts.map((b) => /^(thigh|calf|foot|toe)/.test(b.name));
-  const guard = body.parts.map((b) =>
-    /^(shoulder|upperarm|forearm|hand)_L$/.test(b.name),
+  const guard = body.parts.map(
+    (b) =>
+      b.name.endsWith("_" + free) &&
+      /^(shoulder|upperarm|forearm|hand)/.test(b.name),
   );
 
   function beat(low, id, index, mix) {
@@ -171,26 +195,43 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
       return p;
     };
     body.write(pose(0));
-    const height = point(body.bones.hand_R).y;
+    const height = point(body.bones["hand_" + side]).y;
     return { pose, pace, height };
   }
-  const home = beat(5, 6, 0, 0.47);
-  const patterns = [
-    [beat(6, 6, 1, 0.78), beat(7, 1, 0, 0.82), beat(4, 32, 0, 0.67)],
-    [
-      beat(4, 31, 1, 0.64),
-      beat(2, 17, 1, 0.22),
-      beat(3, 17, 2, 0.19),
-      beat(4, 31, 2, 0.62),
-    ],
-    [beat(4, 1, 1, 0.54), beat(5, 33, 0, 0.89)],
-    [
-      beat(6, 2, 1, 0.53),
-      beat(7, 2, 2, 0.72),
-      beat(4, 32, 1, 0.66),
-      beat(3, 13, 0, 0.27),
-    ],
-  ];
+  const home = left ? beat(4, 19, 0, 0.47) : beat(5, 6, 0, 0.47);
+  const patterns = left
+    ? [
+        [beat(5, 21, 1, 0.72), beat(3, 5, 1, 0.65), beat(4, 19, 1, 0.69)],
+        [
+          beat(1, 21, 0, 0.54),
+          beat(2, 8, 1, 0.26),
+          beat(3, 16, 2, 0.22),
+          beat(4, 19, 0, 0.62),
+        ],
+        [beat(4, 19, 1, 0.58), beat(5, 21, 1, 0.84)],
+        [
+          beat(6, 12, 1, 0.5),
+          beat(5, 16, 2, 0.61),
+          beat(2, 8, 1, 0.38),
+          beat(3, 21, 0, 0.3),
+        ],
+      ]
+    : [
+        [beat(6, 6, 1, 0.78), beat(7, 1, 0, 0.82), beat(4, 32, 0, 0.67)],
+        [
+          beat(4, 31, 1, 0.64),
+          beat(2, 17, 1, 0.22),
+          beat(3, 17, 2, 0.19),
+          beat(4, 31, 2, 0.62),
+        ],
+        [beat(4, 1, 1, 0.54), beat(5, 33, 0, 0.89)],
+        [
+          beat(6, 2, 1, 0.53),
+          beat(7, 2, 2, 0.72),
+          beat(4, 32, 1, 0.66),
+          beat(3, 13, 0, 0.27),
+        ],
+      ];
   const phrases = walking
     ? [patterns[2]]
     : guarding
@@ -199,7 +240,7 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
         ? patterns
         : [patterns[2], patterns[1], patterns[0]];
   const frames = [],
-    marks = [[0, "R"]];
+    marks = [[0, side]];
   meta.sections = [0];
   take.step = [];
   for (const [n, phrase] of phrases.entries()) {
@@ -227,7 +268,7 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
         from.joints.forEach((q, j) => q.slerp(to.joints[j], w));
         frames.push(from);
       }
-      marks.push([frames.length / meta.fps, "R"]);
+      marks.push([frames.length / meta.fps, side]);
     }
     const end = frames.length;
     if (!walking && !guarding && n % 2 === (relaxed ? 1 : 0))
@@ -304,10 +345,10 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
   frames.push(last);
   // Retain the height and width of the open hand from the catch even
   // when the low dribble brings the shoulders forward over the knees.
-  const wrist = body.bones.hand_L;
+  const wrist = body.bones["hand_" + free];
   body.write(ready[0]);
   const guardPoint = point(wrist).sub(ready[0].root);
-  const pole = new Vector3(0.78, -1, -0.5);
+  const pole = new Vector3(left ? -0.78 : 0.78, -1, -0.5);
   for (const p of frames) {
     body.write(p);
     const palm = rotation(wrist);
