@@ -30,6 +30,19 @@ function blendTime(clip, mode) {
   return clip.speed || travel.has(clip.id) ? 0.21 : 0.28;
 }
 
+// A bounce must keep moving while the feet change from running to planted.
+function carryDribble(from, t, source, next) {
+  const marks = source.contacts;
+  const i = marks.findIndex(([time]) => time > from.t);
+  if (i < 1) return null;
+  const start = marks[i - 1][0];
+  const length = marks[i][0] - start;
+  const rate = length / next.contacts[1][0];
+  const offset =
+    start + Math.round((from.t - start - t * rate) / length) * length;
+  return { source, flip: from.flip, angle: from.angle, rate, offset };
+}
+
 function dancer(lib, rig) {
   const bones = {};
   rig.avatar.traverse((o) => {
@@ -46,8 +59,17 @@ function dancer(lib, rig) {
     horizontal = new Vector3();
   const firstArm = lib.bones.indexOf("shoulder_L"),
     lastArm = lib.bones.indexOf("hand_R");
-  let seq,
-    before = 0,
+  function center(out, data, t, angle) {
+    if (data.speed) {
+      horizontal
+        .set(Math.sin(angle), 0, Math.cos(angle))
+        .multiplyScalar(t * data.speed);
+    } else horizontal.copy(out.root).setY(0);
+    out.root.sub(horizontal);
+    out.ball.sub(horizontal);
+  }
+  let last,
+    outgoing,
     blend = 0,
     elapsed = 0,
     footwork = false;
@@ -57,14 +79,23 @@ function dancer(lib, rig) {
       const { x, z, clip, t, flip, mode } = state;
       const clipData = lib.clips.get(clip);
       const angle = state.angle - (clipData.facing ?? 0);
-      const changed = seq !== state.seq;
+      const changed = last?.seq !== state.seq;
       if (changed) {
         copyPose(previous, pose);
         oldBall.copy(pose.ball);
+        const source = last && lib.clips.get(last.clip);
+        outgoing =
+          held &&
+          !mode &&
+          !last?.mode &&
+          elapsed >= blend &&
+          source?.contacts?.length > 1 &&
+          clipData.contacts?.length > 1
+            ? carryDribble(last, t, source, clipData)
+            : null;
         footwork = !clipData.speed && !travel.has(clip) && mode !== "jump";
-        blend = seq === undefined ? 0 : blendTime(clipData, mode);
+        blend = last ? blendTime(clipData, mode) : 0;
         elapsed = 0;
-        seq = state.seq;
       }
       lib.sample(pose, clipData, Math.max(0, t), flip, null, angle);
       if (mode === "jump" || mode === "board") {
@@ -82,26 +113,27 @@ function dancer(lib, rig) {
           pose.ball.lerp(reserve.ball.sub(reserve.root).add(pose.root), w);
         }
       }
-      if (clipData.speed) {
-        horizontal
-          .set(Math.sin(angle), 0, Math.cos(angle))
-          .multiplyScalar(t * clipData.speed);
-        pose.root.sub(horizontal);
-        pose.ball.sub(horizontal);
-      } else if (
+      if (
+        clipData.speed ||
         clipData.release ||
         clipData.receive ||
         travel.has(clip) ||
         mode === "jump" ||
         mode === "board"
-      ) {
-        horizontal.copy(pose.root).setY(0);
-        pose.root.sub(horizontal);
-        pose.ball.sub(horizontal);
-      }
+      )
+        center(pose, clipData, t, angle);
       if (elapsed < blend) {
         const weight = 1 - smoothstep(elapsed, 0, blend);
         if (held) {
+          if (outgoing) {
+            const { source, rate, offset, flip, angle } = outgoing;
+            const time =
+              (offset + t * rate + source.duration) % source.duration;
+            lib.sample(previous, source, time, flip, null, angle);
+            if (source.speed || travel.has(source.id))
+              center(previous, source, time, angle);
+            oldBall.copy(previous.ball);
+          }
           mix(
             pose,
             previous,
@@ -118,11 +150,11 @@ function dancer(lib, rig) {
       if (held && !changed && clipData.bounces) {
         for (let i = 0; i < clipData.bounces.length; i++) {
           const b = clipData.bounces[i];
-          if (b <= t && (b > before || before > t))
+          if (b <= t && (b > last.t || last.t > t))
             sound("floor", clipData.impacts[i]);
         }
       }
-      before = t;
+      last = state;
       const [wx, wz] = court.point(x, z);
       rig.root.position.set(wx, court.y, wz);
       rig.root.rotation.set(0, court.angle, 0);
@@ -247,6 +279,8 @@ export async function courtView(scene, audio) {
               const length = lib.clips.get(to.clip).duration;
               state.t = lerp(from.t, to.t + length, u) % length;
             }
+          } else if (to.t > 0) {
+            state.t = Math.max(0, to.t - (b.time - a.time) * (1 - u));
           }
         }
         const held = to.id === b.owner;

@@ -16,6 +16,10 @@ const passes = ["chest", "bounce", "overhead"];
 const handles = ["quick", "switch", "wrap", "split", "102_11"];
 const shots = ["shoot", "bank", "layup", "dunk", "pullup"];
 
+function strideRate(track, speed) {
+  return track.speed ? clamp(speed / track.speed, 0.26, 1.36) : 1;
+}
+
 function dribbleStart(p, clip) {
   const contacts = tracks[p.clip].contacts;
   const next = tracks[clip].contacts;
@@ -243,14 +247,14 @@ export class PickupGame {
       this.say("No teammate available");
       return;
     }
-    const contact = tracks[p.clip].contacts?.find(
-      ([t]) => t >= p.t - 0.06,
-    )?.[0];
+    const track = tracks[p.clip];
+    const rate = strideRate(track, Math.hypot(p.vx, p.vz));
+    const contact = track.contacts?.find(([t]) => t >= p.t - 0.06)?.[0];
     p.queue = {
       key,
       to,
       pressed: this.time,
-      at: this.time + clamp((contact ?? p.t) - p.t - 0.045, 0, 0.26),
+      at: this.time + clamp(((contact ?? p.t) - p.t) / rate - 0.045, 0, 0.26),
     };
   }
   target(p, number) {
@@ -532,8 +536,7 @@ export class PickupGame {
       -maxTurn,
       maxTurn,
     );
-    const rate = track.speed ? clamp(v / track.speed, 0.26, 1.36) : 1;
-    p.t += dt * rate;
+    p.t += dt * strideRate(track, v);
     if (p.t >= track.duration) p.t -= track.duration;
     const contact = track.contacts?.findLast(([t]) => t <= p.t);
     if (contact) p.left = p.flip !== (contact[1] === "L");

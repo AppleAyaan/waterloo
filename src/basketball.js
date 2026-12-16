@@ -133,7 +133,8 @@ export class Basketball {
     this.previous = [library.makePose(), library.makePose()];
     this.ball = new Vector3();
     this.beforeBall = new Vector3();
-    this.ready = library.clips.get("catch");
+    this.ready = library.clips.get("ready");
+    this.waitClock = 0;
     this.repeats = new Map();
     this.reserve = library.makePose();
     this.reset();
@@ -290,9 +291,8 @@ export class Basketball {
     });
     if (action.early) this.play.shoot?.(-0.24);
     this.target = to;
-    this.partner = this.play.receiver ?? receiveStance(to, from, this.rim);
-    if (this.play.receiver)
-      this.recovery = receiveStance(this.spot, to, this.rim);
+    this.partner = yaw(to, from);
+    if (this.play.receiver) this.recovery = yaw(this.spot, to);
     this.clock = start;
     this.timed = timed;
     this.showPartner = this.live || Boolean(this.play.receiver);
@@ -488,6 +488,7 @@ export class Basketball {
       const step = Math.max(0, Math.min(stop - this.clock, dt));
       const before = this.clock;
       this.clock += step;
+      this.waitClock = (this.waitClock + step) % this.ready.duration;
       if (Math.abs(stop - this.clock) < 1e-7) this.clock = stop;
       dt -= step;
       if (this.timed && this.clock >= this.clip.release) {
@@ -541,30 +542,22 @@ export class Basketball {
         this.lib.sample(
           this.reserve,
           this.ready,
-          0.08,
-          this.recovery.flip,
+          this.live ? this.waitClock : t,
+          false,
           this.spot,
-          this.recovery.angle,
+          this.recovery,
         );
         const recovery = smoothstep(t, clip.release + 0.105, this.play.end);
         this.step(a, this.reserve, recovery);
       }
       if (!receiver || t < catchStart + 0.17) {
-        const wait =
-          0.051 *
-          (1 -
-            Math.cos(
-              clip.sections || clip.held
-                ? (Math.PI * 2 * this.time) / this.duration
-                : 2.75 * t,
-            ));
         this.lib.sample(
           b,
           this.ready,
-          wait,
-          this.partner.flip,
+          this.live ? this.waitClock : t,
+          false,
           this.target,
-          this.partner.angle,
+          this.partner,
         );
       }
       if (receiver && t >= catchStart) {
