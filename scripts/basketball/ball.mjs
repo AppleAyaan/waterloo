@@ -30,7 +30,7 @@ function handRig(body, side) {
   return { bone, rest, side, length };
 }
 
-function grip(hand, frame, center, normal, toward, weight) {
+function grip(hand, frame, center, normal, toward, weight, align = 0) {
   if (weight <= 0) return;
   const { bone, rest, side } = hand;
   const q = rotation(bone);
@@ -41,10 +41,10 @@ function grip(hand, frame, center, normal, toward, weight) {
     .addScaledVector(tangent, -0.085);
   const pole = frame.out
     .clone()
-    .multiplyScalar(0.55 * sign(side))
-    .addScaledVector(frame.face, -0.43)
+    .multiplyScalar((align && side === "R" ? 0.14 : 0.55) * sign(side))
+    .addScaledVector(frame.face, align ? 0.75 : -0.43)
     .addScaledVector(up, -0.82);
-  reach(bone, wrist, pole, weight);
+  reach(bone, wrist, pole, weight, align * weight);
   orient(bone, q.slerp(basis(tangent, normal).multiply(rest), weight));
 }
 
@@ -114,6 +114,15 @@ function secure(meta, frame, time, hands) {
     0.285 * (1 - smoothstep(center.y, head.y + 0.13, head.y + 0.32));
   if (projection < separation)
     center.addScaledVector(face, separation - projection);
+  const jump = id === "jumper" || id === "pullup";
+  if (jump) {
+    // Constrain noisy depth to the shooting pocket. The ball rises close to
+    // the face, then travels out towards the rim through extension.
+    const rise = smoothstep(center.y, chest.y - 0.15, head.y);
+    const extension = smoothstep(center.y, head.y + 0.06, head.y + 0.55);
+    center.x = MathUtils.lerp(center.x, head.x - 0.085, 0.83);
+    center.z = chest.z + 0.39 - 0.078 * rise + 0.135 * extension;
+  }
   const grasps = hands.map((hand) => {
     const shooting = hand.side === "R" && shot;
     const side = sign(hand.side);
@@ -127,22 +136,22 @@ function secure(meta, frame, time, hands) {
     if (setShot) {
       // The fingers roll from under the ball to over the top on release.
       const roll =
-        0.55 + 3.05 * smoothstep(time, release - 0.044, release + 0.128);
-      const touch = smoothstep(center.y, head.y - 0.22, head.y + 0.15);
-      normal.lerp(
-        up
-          .clone()
-          .multiplyScalar(Math.cos(roll))
-          .addScaledVector(face, Math.sin(roll)),
+        0.94 + 3.04 * smoothstep(time, release - 0.05, release + 0.116);
+      const touch = smoothstep(center.y, chest.y - 0.24, head.y + 0.015);
+      const palm = up
+        .clone()
+        .multiplyScalar(Math.cos(roll))
+        .addScaledVector(face, Math.sin(roll));
+      const fingers = up
+        .clone()
+        .multiplyScalar(Math.sin(roll))
+        .addScaledVector(face, -Math.cos(roll));
+      const turn = basis(plane(reach, normal), normal).slerp(
+        basis(fingers, palm),
         touch,
       );
-      reach.lerp(
-        up
-          .clone()
-          .multiplyScalar(Math.sin(roll))
-          .addScaledVector(face, -Math.cos(roll)),
-        touch,
-      );
+      normal.set(0, 1, 0).applyQuaternion(turn);
+      reach.set(1, 0, 0).applyQuaternion(turn);
     } else if (shooting) {
       normal.lerp(up, Math.max(force, high) * 0.93).normalize();
       reach.addScaledVector(out, 0.14);
@@ -152,7 +161,8 @@ function secure(meta, frame, time, hands) {
       reach.addScaledVector(up, high * 0.9);
     } else if (id === "bounce") normal.y -= 0.33;
     normal.normalize();
-    const weight = hold * (shooting ? 1 : 1 - one);
+    const guide = jump ? smoothstep(time, release - 0.052, release + 0.1) : one;
+    const weight = hold * (shooting ? 1 : 1 - guide);
     const limit = frame.shoulder[hand.side]
       .clone()
       .addScaledVector(normal, radius + 0.016)
@@ -167,9 +177,9 @@ function secure(meta, frame, time, hands) {
       if (d > arm) center.lerp(limit, (weight * (d - arm)) / d);
     }
   for (const { hand, normal, reach, weight, setShot } of grasps) {
-    grip(hand, frame, center, normal, reach, weight);
+    grip(hand, frame, center, normal, reach, weight, jump ? 1 : 0);
     if (setShot && time > release) {
-      const follow = smoothstep(R.y, head.y + 0.12, head.y + 0.34);
+      const follow = smoothstep(R.y, chest.y - 0.04, head.y + 0.26);
       orient(
         hand.bone,
         basis(reach.normalize(), normal).multiply(hand.rest),
@@ -195,7 +205,10 @@ function ballAtHand(frame, side, id) {
     }
   }
   if (id === "split" || id === "quick") p.z = Math.max(p.z, root.z + 0.415);
-  if (id === "idle") p.z = Math.max(p.z, root.z + 0.325);
+  if (id === "idle") {
+    p.z = Math.max(p.z, root.z + 0.325);
+    p.x = root.x - MathUtils.lerp(0.43, clamp(root.x - p.x, 0.2, 0.56), 0.36);
+  }
   p.y = Math.max(0.34, p.y);
   const closest = new Vector3();
   for (const [line, r] of frame.obstacles) {
@@ -320,8 +333,23 @@ function dribble({ meta, contacts, hold }, frames) {
     const span = spans.find((s) => time <= s.b.t) ?? spans.at(-1);
     const { center, m } = travel(span, time);
     const near = 1 - smoothstep(Math.abs(time - m.t), 0.016, 0.123);
+    const hand = hands.find((h) => h.side === m.side);
+    if (id === "idle") {
+      // A moving capture can sweep across the thigh between contacts.
+      // Keep the recorded downstroke over the stationary bounce.
+      const wrist = hand.bone;
+      const palm = rotation(wrist);
+      const target = center.clone().addScaledVector(frame.face, -0.08);
+      target.y = Math.max(frame[m.side].y, center.y + radius + 0.012);
+      const pole = frame.out
+        .clone()
+        .multiplyScalar(-0.68)
+        .addScaledVector(up, -0.58)
+        .addScaledVector(frame.face, -1);
+      reach(wrist, target, pole, 0.84, 0.57);
+      orient(wrist, palm, 0.83);
+    }
     if (near > 0) {
-      const hand = hands.find((h) => h.side === m.side);
       const normal = up.clone().negate();
       const toward = frame.face
         .clone()

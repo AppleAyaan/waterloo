@@ -52,14 +52,37 @@ export function passFlight(type, from, to) {
   };
 }
 
-function launch(type, from, rim, normal, error) {
-  const aim = rim.clone(),
+// Draw a single pair of normal deviates per attempt. A release can change
+// the aim before launch, but scrubbing that same attempt never re-rolls it.
+export function shotAim(type, from, rim, live) {
+  const d = flatDistance(from, rim);
+  const half =
+    MathUtils.clamp(0.047 - d * 0.0026, 0.019, 0.046) *
+    (type === "pullup" ? 0.88 : 1);
+  const radius = live ? Math.sqrt(-2 * Math.log(1 - Math.random())) : 0;
+  const angle = live ? Math.random() * 2 * Math.PI : 0;
+  const forward = rim.clone().sub(from).setY(0).normalize();
+  const side = up.clone().cross(forward);
+  const target = live ? 0.029 : 0;
+  const spread = (0.026 + 0.0049 * d) * (type === "pullup" ? 1.16 : 1);
+  return {
+    half,
+    offset(error) {
+      const timing = error / half;
+      const sigma = spread * (1 + 0.39 * Math.abs(timing));
+      return forward
+        .clone()
+        .multiplyScalar(
+          target + 0.076 * timing + sigma * radius * Math.sin(angle),
+        )
+        .addScaledVector(side, sigma * radius * Math.cos(angle));
+    },
+  };
+}
+
+function launch(type, from, rim, normal, offset) {
+  const aim = rim.clone().add(offset),
     d = flatDistance(from, rim);
-  const right = up.clone().cross(normal);
-  const miss = Math.sign(error) * Math.max(0, Math.abs(error) - 0.035);
-  aim
-    .addScaledVector(right, miss * (1.65 + 0.13 * d))
-    .addScaledVector(normal, -miss * 0.76);
   if (type === "dunk") {
     const duration = 0.07;
     return aim
@@ -84,8 +107,8 @@ function launch(type, from, rim, normal, error) {
 
 // Integrate once at release. Sampling is independent of the display rate and
 // works in either direction when reviewing a take.
-export function shotFlight(type, from, rim, normal, error = 0) {
-  const velocity = launch(type, from, rim, normal, error);
+export function shotFlight(type, from, rim, normal, offset = new Vector3()) {
+  const velocity = launch(type, from, rim, normal, offset);
   const right = up.clone().cross(normal);
   const p = from.clone(),
     delta = new Vector3(),

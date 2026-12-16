@@ -262,15 +262,18 @@ async function main() {
           (100 * (event.time - play.start)) / game.duration + "%";
         $("marks").append(tick);
       }
+      if (play.shoot)
+        $("sweet").style.width =
+          (168 * play.halfWindow) / (play.cue - play.start) + "%";
       $("seek").max = String(game.duration);
       for (const [id, row] of actionRows) mark(row, id === clip.id);
       lastPlay = play;
     }
     if (game.result && game.result !== lastResult) {
       lastResult = game.result;
-      const { error, made } = game.result;
+      const { error, made, halfWindow } = game.result;
       const label =
-        error < -0.057 ? "Early" : error > 0.057 ? "Late" : "On time";
+        error < -halfWindow ? "Early" : error > halfWindow ? "Late" : "On time";
       $("outcome").textContent = (made ? "Made" : "Missed") + " / " + label;
       $("outcome").hidden = false;
     }

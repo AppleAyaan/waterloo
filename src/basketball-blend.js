@@ -26,7 +26,7 @@ export function transition({ point }) {
       point(palm, pose, "foot_R").y - 0.081,
     );
   }
-  return (pose, previous, ball, before, weight) => {
+  return (pose, previous, ball, before, weight, mix = blendPose) => {
     const left = point(palm, previous, "middle_01_L").distanceToSquared(before);
     const right = point(palm, previous, "middle_01_R").distanceToSquared(
       before,
@@ -35,8 +35,8 @@ export function transition({ point }) {
     start.subVectors(before, point(palm, previous, side));
     finish.subVectors(ball, point(palm, pose, side));
     const y = lerp(ground(pose), ground(previous), weight);
-    blendPose(pose, previous, weight);
-    const correction = y - ground(pose);
+    mix(pose, previous, weight);
+    const correction = mix === blendPose ? y - ground(pose) : 0;
     pose.root.y += correction;
     ball.lerp(before, weight);
     ball.y += correction;

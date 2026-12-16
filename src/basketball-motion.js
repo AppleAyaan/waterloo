@@ -109,7 +109,7 @@ export function basketballLibrary(buffer) {
     }
     return out.add(pose.root);
   }
-  return { clips, makePose, sample, bind, point };
+  return { clips, bones, makePose, sample, bind, point };
 }
 
 export async function loadBasketball() {

@@ -1,7 +1,8 @@
 import { MathUtils, Vector3 } from "three";
 import { copyPose, blendPose } from "./basketball-motion.js";
+import { steps } from "./basketball-steps.js";
 import { transition } from "./basketball-blend.js";
-import { shotFlight, passFlight } from "./basketball-flight.js";
+import { shotAim, shotFlight, passFlight } from "./basketball-flight.js";
 
 const { smoothstep, clamp } = MathUtils;
 const up = new Vector3(0, 1, 0);
@@ -34,15 +35,22 @@ function take(library, clip, origin, angle, flip, start = 0) {
   };
 }
 
+function receiveStance(at, passer, rim, mirror) {
+  const face = yaw(at, passer);
+  const diff = face - yaw(at, rim);
+  const flip = mirror ?? Math.sin(diff) < 0;
+  return { flip, angle: face + (flip ? 0.56 : -0.56) };
+}
+
 function makePlay(
   library,
-  { id, from, to, angle, flip, rim, normal, start = 0 },
+  { id, from, to, angle, flip, rim, normal, start = 0, live, end },
 ) {
   const clip = library.clips.get(id);
   const passer = take(library, clip, from.clone(), angle, flip, start);
-  const play = { clip, passer, start, end: clip.duration, events: [] };
+  const play = { clip, passer, start, end, events: [] };
   for (const t of clip.bounces ?? [])
-    if (t > start) play.events.push({ time: t, type: "floor" });
+    if (t > start && t <= end) play.events.push({ time: t, type: "floor" });
   if (!clip.release) return play;
   if (id === "dunk" || id === "layup") {
     const reach = passer.at(clip.release).ball;
@@ -60,7 +68,14 @@ function makePlay(
   play.events.push({ time: clip.release, type: "release" });
   if (clip.group === "Passing") {
     const receive = library.clips.get("catch");
-    const receiver = take(library, receive, to.clone(), yaw(to, from), !flip);
+    const stance = receiveStance(to, from, rim, live ? undefined : !flip);
+    const receiver = take(
+      library,
+      receive,
+      to.clone(),
+      stance.angle,
+      stance.flip,
+    );
     const hands = receiver.at(receive.receive).ball.clone();
     play.receiver = receiver;
     play.flight = passFlight(id, launch, hands);
@@ -71,10 +86,18 @@ function makePlay(
       play.events.push({ ...e, time: e.time + clip.release });
     play.events.push({ time: play.arrival, type: "catch" });
   } else {
+    const aim = shotAim(
+      id,
+      launch,
+      rim,
+      live && (id === "jumper" || id === "pullup"),
+    );
+    play.halfWindow = aim.half;
+    play.cue = clip.release - 0.095;
     play.shoot = (error) => {
       play.error = error;
-      play.flight = shotFlight(id, launch, rim, normal, error);
-      play.end = Math.max(clip.duration, clip.release + play.flight.duration);
+      play.flight = shotFlight(id, launch, rim, normal, aim.offset(error));
+      play.end = clip.release + play.flight.duration;
       play.events.length = 1;
       for (const e of play.flight.events)
         play.events.push({ ...e, time: e.time + clip.release });
@@ -88,6 +111,7 @@ export class Basketball {
   constructor(library, { rim, normal, home, partner, onEvent }) {
     this.lib = library;
     this.transition = transition(library);
+    this.step = steps(library);
     this.rim = rim;
     this.normal = normal;
     this.home = [home, partner];
@@ -96,7 +120,8 @@ export class Basketball {
     this.previous = [library.makePose(), library.makePose()];
     this.ball = new Vector3();
     this.beforeBall = new Vector3();
-    this.ready = library.clips.get("102_22");
+    this.ready = library.clips.get("catch");
+    this.repeats = [];
     this.reserve = library.makePose();
     this.reset();
   }
@@ -174,7 +199,39 @@ export class Basketball {
     const clip = this.lib.clips.get(id);
     const angle =
       action.angle ?? yaw(from, clip.group === "Passing" ? to : this.rim);
-    const start = action.start ?? 0;
+    let start = action.start ?? 0,
+      end = clip.duration;
+    if (this.live && clip.sections) {
+      const options = clip.sections
+        .slice(0, -1)
+        .filter((s) => !this.repeats.includes(s));
+      start = options[Math.floor(Math.random() * options.length)];
+      end = clip.sections[clip.sections.indexOf(start) + 1];
+      this.repeats = [start, this.repeats[0]];
+    }
+    const caught = blend && this.play.receiver;
+    // A pivot shifts the hips without moving the player's spot on court.
+    if (caught) this.spot = this.target;
+    else if (!blend || !this.clip.loop) this.spot = action.spot ?? from;
+    const set = clip.loop || id === "jumper" || clip.group === "Passing";
+    this.plant = blend && set && (this.clip.loop || !!caught);
+    if (caught && (clip.loop || id === "jumper")) {
+      const side = caught.flip ? "toe_L" : "toe_R";
+      const pivot = this.lib.point(
+        new Vector3(),
+        this.previous[this.owner],
+        side,
+      );
+      const pose = take(this.lib, clip, from.clone(), angle, flip, start).at(
+        start,
+      );
+      const nextToe = this.lib.point(new Vector3(), pose, side);
+      from.add(pivot.sub(nextToe).setY(0));
+    }
+
+    const rotation = blend
+      ? Math.acos(Math.cos(angle - this.play.passer.angle))
+      : 0;
     this.play = makePlay(this.lib, {
       id,
       from,
@@ -183,15 +240,28 @@ export class Basketball {
       flip,
       rim: this.rim,
       normal: this.normal,
+      live: this.live,
       start,
+      end,
     });
     if (action.early) this.play.shoot?.(-0.24);
     this.target = to;
-    this.partnerAngle = yaw(to, from);
+    this.partner = this.play.receiver ?? receiveStance(to, from, this.rim);
+    if (this.play.receiver)
+      this.recovery = receiveStance(this.spot, to, this.rim);
     this.clock = start;
     this.timed = timed;
     this.showPartner = this.live || Boolean(this.play.receiver);
-    this.blendTime = blend ? (clip.release || id === "wrap" ? 0.17 : 0.141) : 0;
+    const firstBounce =
+      this.play.events.find((e) => e.type === "floor")?.time ?? Infinity;
+    const turn = caught
+      ? 0.3
+      : clip.group === "Passing"
+        ? 0.21 + 0.105 * smoothstep(rotation, 0.5, 1.45)
+        : clip.release || id === "wrap"
+          ? 0.17
+          : 0.141;
+    this.blendTime = blend ? Math.min(turn, firstBounce - start - 0.008) : 0;
     this.render();
   }
 
@@ -223,7 +293,7 @@ export class Basketball {
 
   startAction(action) {
     const from = ground(this.players[this.owner].root);
-    const to = ground(this.players[1 - this.owner].root);
+    const to = this.play.receiver ? this.spot : this.target;
     const goal = ground(this.rim);
     const d = from.distanceTo(goal);
     const { id } = action;
@@ -275,8 +345,7 @@ export class Basketball {
   get meter() {
     if (!this.timed) return null;
     return clamp(
-      (this.clock - this.play.start) /
-        (this.clip.release - this.play.start - 0.095),
+      (this.clock - this.play.start) / (this.play.cue - this.play.start),
       0,
       1.18,
     );
@@ -291,14 +360,18 @@ export class Basketball {
     const { shoot, clip } = this.play;
     if (!this.timed || !shoot || this.clock >= clip.release) return;
     this.timed = false;
-    shoot(clamp(this.clock - clip.release + 0.095, -0.24, 0.16));
+    shoot(clamp(this.clock - this.play.cue, -0.24, 0.16));
   }
 
   complete() {
     const { arrival, shoot, clip, flight } = this.play;
     if (arrival) this.owner = 1 - this.owner;
     if (shoot) {
-      const result = { made: flight.score !== null, error: this.play.error };
+      const result = {
+        made: flight.score !== null,
+        error: this.play.error,
+        halfWindow: this.play.halfWindow,
+      };
       const next = this.next;
       this.reset();
       this.result = result;
@@ -333,8 +406,18 @@ export class Basketball {
       if (!this.live) break;
       if (this.next?.cut !== undefined) this.startAction(this.next);
       else if (this.clip.id === "idle" && !this.next) {
-        this.clock = 0;
-        this.blendTime = 0;
+        const { passer } = this.play;
+        this.begin(
+          {
+            id: "idle",
+            from: ground(this.players[this.owner].root),
+            to: this.target,
+            spot: this.spot,
+            angle: passer.angle,
+            flip: passer.flip,
+          },
+          false,
+        );
       } else this.complete();
     }
   }
@@ -349,32 +432,43 @@ export class Basketball {
     const a = this.players[this.owner],
       b = this.players[1 - this.owner];
     const t = this.clock;
-    passer.sample(a, t);
+    let motionTime = t;
+    if (clip.landing && t > clip.landing) {
+      // Match the recovery to the rebound without retiming the jump or release.
+      const u = (t - clip.landing) / (this.play.end - clip.landing);
+      motionTime = MathUtils.lerp(clip.landing, clip.duration, u);
+    }
+    passer.sample(a, motionTime);
     if (this.showPartner) {
       if (receiver && t > clip.release + 0.105) {
         this.lib.sample(
           this.reserve,
           this.ready,
           0.08,
-          false,
-          passer.origin,
-          passer.angle,
+          this.recovery.flip,
+          this.spot,
+          this.recovery.angle,
         );
-        const recovery = smoothstep(t, clip.release + 0.105, arrival + 0.185);
-        blendPose(a, this.reserve, recovery);
+        const recovery = smoothstep(t, clip.release + 0.105, this.play.end);
+        this.step(a, this.reserve, recovery);
       }
       if (!receiver || t < catchStart + 0.17) {
-        const wait = 0.095 * (1 - Math.cos(2.75 * t));
+        const wait =
+          0.051 *
+          (1 -
+            Math.cos(
+              clip.sections
+                ? (Math.PI * 2 * this.time) / this.duration
+                : 2.75 * t,
+            ));
         this.lib.sample(
           b,
           this.ready,
           wait,
-          false,
+          this.partner.flip,
           this.target,
-          this.partnerAngle,
+          this.partner.angle,
         );
-        b.root.x = this.target.x;
-        b.root.z = this.target.z;
       }
       if (receiver && t >= catchStart) {
         const dt = t - catchStart;
@@ -395,6 +489,7 @@ export class Basketball {
         this.ball,
         this.beforeBall,
         amount,
+        this.plant ? this.step : blendPose,
       );
       if (this.showPartner) blendPose(b, this.previous[1 - this.owner], amount);
     }

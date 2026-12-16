@@ -775,7 +775,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
     const side = Math.sign(across) || 1;
     const from = { x: pose.x, z: pose.z };
     if (local) hit?.(from, closing, side);
-    else if (closing > 4.5) target.react?.(side, 100, from);
+    else if (closing > 4.5) target.react?.(side, 100, from, closing);
     else target.stumble?.(side, from, 2 + closing * 0.4, false);
     alarm?.(target.x, target.z);
   }
@@ -988,6 +988,12 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
       if (e.type === "horn") sound(e.car, e.car.range ?? Infinity);
     return events;
   }
+  // Everything on the road that a person can be thrown against.
+  update.obstacles = function* () {
+    for (const car of vehicles)
+      if (car.mesh?.root.visible && !car.gone) yield car;
+    for (const car of nearby) if (car.line && car.mesh?.root.visible) yield car;
+  };
   plan.lane = (car) => car.lane.at(car.u, car.offset);
   update.parked = (p, walls) => {
     let best = null,

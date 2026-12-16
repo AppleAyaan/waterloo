@@ -2,14 +2,19 @@ import { writeFileSync } from "node:fs";
 import { student } from "./rig.mjs";
 import { runs, film } from "./takes.mjs";
 import { capture } from "./library.mjs";
-import { videoTakes } from "./film.mjs";
+import { videoTakes, recover, setShot } from "./film.mjs";
 import { plant, cleanCapture } from "./plant.mjs";
+import { clearArms } from "./arms.mjs";
+import { handles } from "./handles.mjs";
 import { solveBall } from "./ball.mjs";
 
 const rig = await student();
 const mocap = runs.map((run) => capture(rig, run));
+const ready = mocap.find((t) => t.meta.id === "102_22");
+const pivot = mocap.find((t) => t.meta.id === "102_29");
 const step = mocap.find((t) => t.meta.id === "102_30");
 const takes = [...videoTakes(rig, film, step.poses), ...mocap];
+const receive = takes.find((t) => t.meta.receive).poses;
 const metadata = {
   bones: rig.parts.map((p) => p.name),
   moves: [],
@@ -39,10 +44,20 @@ for (const name of [
 }
 const samples = [];
 for (const take of takes) {
+  if (take.meta.id === "jumper")
+    setShot(
+      take,
+      takes.find((t) => t.meta.id === "pullup"),
+    );
+  if (take.meta.id === "idle") handles(rig, take, mocap, receive);
   const { meta, poses } = take;
+  if (meta.landing) recover(rig, take, ready.poses, pivot.poses);
   cleanCapture(rig, take);
   plant(rig, take);
   solveBall(rig, take);
+  clearArms(rig, take);
+  for (const time of meta.sections ?? [])
+    poses[Math.round(time * meta.fps)] = poses[0];
   metadata.moves.push({ ...meta, count: poses.length });
   for (const p of poses) {
     const v = [...p.root, ...(p.ball ?? [0, 0, 0])].map((x) =>

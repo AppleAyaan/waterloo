@@ -4,9 +4,13 @@ import {
   beanBags,
   cabinets,
   coffeeTable,
+  deckEdge,
   fig,
+  hallWall,
   lounge,
   loungeDoor,
+  partitions,
+  sideDoor,
   sofaDepth,
   sofas,
   sofaWidth,
@@ -366,126 +370,122 @@ function poster(title, sub, bg, fg) {
   };
 }
 
+function closedDoor(g, w, h) {
+  g.fillStyle = "#111d2a";
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = "#142437";
+  g.fillRect(w * 0.045, h * 0.02, w * 0.91, h * 0.98);
+  g.fillStyle = "#a9adab";
+  g.fillRect(w * 0.83, h * 0.46, w * 0.06, h * 0.085);
+  g.fillRect(w * 0.73, h * 0.535, w * 0.16, h * 0.012);
+}
+
 export function seLounge(world) {
   const b = new Build(Infinity);
-  const { west, lining, east, north, south, ceiling } = lounge;
+  const { west, east, north, south, ceiling } = lounge;
   const top = floor + ceiling;
-  const midX = (lining + east) / 2,
+  const midX = (west + east) / 2,
     midZ = (north + south) / 2,
-    wide = east - lining,
+    wide = east - west,
     long = south - north;
+  const jamb = [loungeDoor.z - 0.489, loungeDoor.z + 0.489];
   const carpet = t.broadloom.clone();
   carpet.color.set(0xa9b6bc);
   b.floor(
     [
-      [west - 0.05, north],
+      [west, north],
       [east, north],
+      [east, jamb[0]],
+      [deckEdge, jamb[0]],
+      [deckEdge, jamb[1]],
+      [east, jamb[1]],
       [east, south],
-      [west - 0.05, south],
+      [west, south],
     ],
     floor + 0.004,
     carpet,
   );
-  b.box(midX, top + 0.05, midZ, wide + 0.4, 0.1, long + 0.2, 0xf1efe9);
-  // The west lining hides the curtain-wall framing and leaves the doorway.
-  const jamb = [loungeDoor.z - 0.489, loungeDoor.z + 0.489];
-  const thick = lining - west + 0.05;
-  const wallX = (lining + west - 0.05) / 2;
-  for (const [a, c] of [
-    [north, jamb[0]],
-    [jamb[1], south],
-  ])
+  b.box(midX, top + 0.05, midZ, wide + 0.2, 0.1, long + 0.2, 0xf1efe9);
+  const wall = (l, r, n, s, colour = plaster, low = 0, high = ceiling) =>
     b.box(
-      wallX,
-      floor + ceiling / 2,
-      (a + c) / 2,
-      thick,
-      ceiling,
-      c - a,
-      plaster,
+      (l + r) / 2,
+      floor + (low + high) / 2,
+      (n + s) / 2,
+      r - l,
+      high - low,
+      s - n,
+      colour,
     );
-  b.box(
-    wallX,
-    floor + (2.28 + ceiling) / 2,
-    loungeDoor.z,
-    thick,
-    ceiling - 2.28,
-    0.978,
-    plaster,
-  );
-  for (const z of jamb)
-    b.box(wallX + 0.02, floor + 1.14, z, thick - 0.06, 2.28, 0.03, navy);
-  b.box(
-    wallX + 0.02,
-    floor + 2.265,
-    loungeDoor.z,
-    thick - 0.06,
-    0.03,
-    0.978,
-    navy,
-  );
-  b.box(east + 0.06, floor + ceiling / 2, midZ, 0.12, ceiling, long, 0x24415e);
-  b.box(
-    midX,
-    floor + ceiling / 2,
-    north - 0.06,
-    wide + 0.24,
-    ceiling,
-    0.12,
-    plaster,
-  );
-  b.box(
-    midX,
-    floor + ceiling / 2,
-    south + 0.06,
-    wide + 0.24,
-    ceiling,
-    0.12,
-    plaster,
-  );
-  // Rubber base on the three plaster walls.
-  b.box(midX, floor + 0.05, north + 0.008, wide, 0.1, 0.016, charcoal);
-  b.box(midX, floor + 0.05, south - 0.008, wide, 0.1, 0.016, charcoal);
-  for (const [x, z] of [
-    [239.3, -59.4],
-    [241.6, -59.4],
-    [239.3, -55.9],
-    [241.6, -55.9],
-    [239.3, -52.9],
-    [241.6, -52.9],
-  ])
-    b.box(x, top - 0.012, z, 1.2, 0.03, 0.3, 0xffffff, 0, 0, 0, t.lit);
+  const skin = east + 0.1;
+  wall(west - 0.12, west, north - 0.12, south + 0.12, 0x24415e);
+  wall(west, skin, north - 0.12, north);
+  wall(west, skin, south, south + 0.12);
+  wall(east, skin, north, jamb[0]);
+  wall(east, skin, jamb[1], south);
+  wall(east, skin, ...jamb, plaster, 2.13);
+  for (const [l, r, n, s] of partitions) wall(l, r, n, s);
+  // Navy reveals carry the door casing through the thick wall.
+  const casing = loungeDoor.x - 0.134;
+  wall(east - 0.012, casing, jamb[0] - 0.04, jamb[0] + 0.019, navy, 0, 2.115);
+  wall(east - 0.012, casing, jamb[1] - 0.019, jamb[1] + 0.04, navy, 0, 2.115);
+  wall(east - 0.012, casing, jamb[0] - 0.04, jamb[1] + 0.04, navy, 2.115, 2.17);
 
-  b.panel(east - 0.012, floor + 1.62, -57.4, 5.2, 2.25, -PI / 2, mural, 1024);
-  b.box(lining + 0.02, floor + 1.5, -59.6, 0.03, 1.02, 2.0, steel);
+  // Rubber base around the plaster.
+  const base = (l, r, n, s) => wall(l, r, n, s, charcoal, 0.004, 0.1);
+  const [screen, inner, shaft] = partitions;
+  base(west, east, north, north + 0.016);
+  base(inner[1], shaft[0], south - 0.016, south);
+  base(east - 0.016, east, screen[3], shaft[2]);
+  base(shaft[0] - 0.016, shaft[0], shaft[2] - 0.016, south - 0.016);
+  base(shaft[0], east - 0.016, shaft[2] - 0.016, shaft[2]);
+  for (const [l, r, n, s] of [screen, inner]) {
+    const along = r - l > s - n;
+    if (along) {
+      base(l, r, n - 0.016, n);
+      base(l, r - 0.016, s, s + 0.016);
+      base(l - 0.016, l, n - 0.016, s + 0.016);
+    } else {
+      base(l - 0.016, l, n, s);
+      base(r, r + 0.016, n, s - 0.016);
+      base(l - 0.016, r + 0.016, n - 0.016, n);
+    }
+  }
+  for (const x of [223.6, 226.2, 228.8])
+    for (const z of [-63.6, -60.9, -58.2, -55.6])
+      b.box(x, top - 0.012, z, 1.2, 0.03, 0.3, 0xffffff, 0, 0, 0, t.lit);
+  b.box(221.49, top - 0.012, -55.6, 1.2, 0.03, 0.3, 0xffffff, 0, 0, 0, t.lit);
+
+  b.panel(west + 0.012, floor + 1.62, -60.9, 5.2, 2.25, PI / 2, mural, 1024);
+  b.box(226.7, floor + 1.5, south - 0.015, 2.0, 1.02, 0.03, steel);
+  b.panel(226.7, floor + 1.5, south - 0.034, 1.92, 0.96, PI, whiteboard, 512);
   b.panel(
-    lining + 0.04,
-    floor + 1.5,
-    -59.6,
-    1.92,
-    0.96,
-    PI / 2,
-    whiteboard,
-    512,
+    sideDoor,
+    floor + 1.07,
+    south - 0.012,
+    0.978,
+    2.13,
+    PI,
+    closedDoor,
+    256,
   );
   b.sign(
-    237.118,
+    hallWall + 0.012,
     floor + 1.585,
-    -57.225,
+    -64.33,
     0.2,
     0.15,
-    -PI / 2,
+    PI / 2,
     "2577",
     "#16335c",
     "#f3f0e6",
   );
   b.panel(
-    237.24,
+    hallWall + 0.012,
     floor + 1.92,
-    -57.35,
+    -64.33,
     0.44,
     0.2,
-    -PI / 2,
+    PI / 2,
     (g, w, h) => {
       g.fillStyle = "#16283a";
       g.fillRect(0, 0, w, h);
@@ -497,7 +497,7 @@ export function seLounge(world) {
     256,
   );
   b.panel(
-    239.2,
+    221.45,
     floor + 1.6,
     north + 0.012,
     0.6,
@@ -507,7 +507,7 @@ export function seLounge(world) {
     256,
   );
   b.panel(
-    242.95,
+    225.15,
     floor + 1.6,
     north + 0.012,
     0.6,
@@ -517,7 +517,7 @@ export function seLounge(world) {
     256,
   );
   b.panel(
-    239.55,
+    225,
     floor + 1.55,
     south - 0.012,
     0.6,
