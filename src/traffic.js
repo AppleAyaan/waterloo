@@ -929,13 +929,18 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         angle: pose.angle,
         slope: ground.slope,
       });
+      if (car.kind === "bus") ride.rock(car, dt);
+      if (car.honk < clock) {
+        car.honk = undefined;
+        sound(car, d);
+      }
       car.mesh.detail?.(d, mobile);
       car.mesh.update({
         x: pose.x,
         y: car.y,
         z: pose.z,
         angle: pose.angle,
-        slope: ground.slope,
+        slope: car.slope,
         steer: pose.steer,
         travel: car.travel,
         brake: car.brake,

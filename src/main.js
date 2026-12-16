@@ -815,7 +815,9 @@ function driveNoise(dt) {
 }
 function crashed(car, hit, own, marks) {
   carEffect.crash(car, hit, marks);
-  if (own) shake = Math.min(1, shake + Math.max(0, hit.speed - 1.5) / 18);
+  const bus = traffic.bump(hit, network.clock());
+  if (own || (bus && bus === p.bus?.car))
+    shake = Math.min(1, shake + Math.max(0, hit.speed - 1.5) / 18);
   if (!audio || muted) return;
   const d = Math.hypot(car.x - camera.position.x, car.z - camera.position.z);
   carNoise?.crash(hit.speed, hit.along, marks && hit.speed > 8, d);
@@ -1815,7 +1817,7 @@ function playerView(dt, now) {
     camera.lookAt(p.x - g * sin, ty + 0.623 * g, p.z - g * cos);
   } else camera.lookAt(fx, ty, fz);
   shake *= Math.exp(-5.5 * dt);
-  if (driving && shake > 0.01) {
+  if ((driving || p.bus) && shake > 0.01) {
     const t = now * 0.001;
     camera.position.x += 0.16 * shake * Math.sin(t * 71);
     camera.position.y += 0.13 * shake * Math.sin(t * 83 + 1);

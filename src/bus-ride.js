@@ -1,4 +1,4 @@
-import { Vector3 } from "three";
+import { Matrix4, Vector3 } from "three";
 import { lfs } from "./bus-model.js";
 import { cabin } from "./cabin.js";
 import { pushOut, shell, shove } from "./hull.js";
@@ -188,6 +188,60 @@ export function busActions(plan, buses, walls) {
     return force;
   }
 
+  // A car has hit something at this point. If it is a bus, the bus rocks and
+  // the driver stops. Returns the bus.
+  function bump({ at: [x, z, nx, nz], speed }, clock) {
+    if (speed < 2) return;
+    for (const car of buses) {
+      if (!car.mesh?.root.visible) continue;
+      const [u, v] = local(car, x, z);
+      if (Math.abs(u) > body + 0.5 || Math.abs(v) > end + 0.5) continue;
+      const push = Math.min(0.5, 0.025 * speed);
+      const jolt = (car.jolt ??= { x: 0, z: 0, vx: 0, vz: 0 });
+      jolt.vx += nx * push;
+      jolt.vz += nz * push;
+      if (speed > 3) {
+        if (!(car.halt > clock)) car.honk = clock + 0.7;
+        car.halt = Math.max(
+          car.halt ?? 0,
+          clock + clamp(2 + 0.3 * speed, 3, 9),
+        );
+      }
+      return car;
+    }
+  }
+
+  // Rock the body on its springs. The hit is low, so the roof first leans
+  // toward it. The lift keeps the wheels out of the road.
+  const lean = new Matrix4(),
+    axis = new Vector3();
+  function rock(car, dt) {
+    const { jolt } = car;
+    if (!jolt) return;
+    for (let left = Math.min(dt, 0.1); left > 0; left -= 1 / 90) {
+      const h = Math.min(left, 1 / 90);
+      jolt.vx -= (46 * jolt.x + 3.2 * jolt.vx) * h;
+      jolt.vz -= (46 * jolt.z + 3.2 * jolt.vz) * h;
+      jolt.x += jolt.vx * h;
+      jolt.z += jolt.vz * h;
+    }
+    const s = Math.sin(car.angle),
+      c = Math.cos(car.angle);
+    const roll = jolt.x * c - jolt.z * s,
+      pitch = 0.4 * (jolt.x * s + jolt.z * c);
+    const tilt = Math.hypot(roll, pitch);
+    if (tilt < 3e-4 && Math.hypot(jolt.vx, jolt.vz) < 2e-3) {
+      car.jolt = null;
+      return;
+    }
+    if (tilt < 1e-6) return;
+    const x = roll * c + pitch * s,
+      z = pitch * c - roll * s;
+    lean.makeRotationAxis(axis.set(z / tilt, 0, -x / tilt), tilt);
+    car.slope = car.slope ? lean.clone().multiply(car.slope) : lean.clone();
+    car.y += body * Math.abs(Math.sin(roll)) + 3 * Math.abs(Math.sin(pitch));
+  }
+
   function sync(p) {
     const r = p.bus;
     if (!r) return 0;
@@ -271,6 +325,8 @@ export function busActions(plan, buses, walls) {
     prompt: rider.prompt,
     cross,
     solid,
+    bump,
+    rock,
     ram,
     step: rider.step,
     sync,

@@ -175,6 +175,11 @@ export function busService(data, active, make, release, signal, share) {
     }
     yieldBuses(active, objects);
     for (const bus of active) {
+      if (bus.halt > clock) {
+        const slower = Math.max(0, bus.v - 8 * bus.step);
+        bus.cap = Math.min(bus.cap, slower);
+        bus.blocked = Math.min(bus.blocked, slower);
+      }
       if (bus.told) {
         follow(bus, bus.told, focus, rider);
       } else if (bus.line && !bus.mesh && bus.v > 0) {
