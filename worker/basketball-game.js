@@ -62,14 +62,13 @@ export class PickupGame {
   score = [0, 0];
   ball = new Vector3();
   sounds = [];
-  next = [0, 0];
   constructor(court, roster, practice = false) {
     this.court = court;
     this.practice = practice;
     const numbers = [0, 0];
     this.players = roster.map(({ id, team }) => ({
       id,
-      team,
+      team: practice ? 0 : team,
       number: ++numbers[team],
       seq: 0,
       dx: 0,
@@ -78,7 +77,7 @@ export class PickupGame {
       until: 0,
       rest: 0,
     }));
-    this.check(0, true);
+    this.check();
   }
   rim(team) {
     return new Vector3(
@@ -87,23 +86,21 @@ export class PickupGame {
       attackEnd(this.court, team) * this.court.rim,
     );
   }
-  check(team, first = false) {
+  check() {
+    const team = 0;
     this.side = team;
     this.clear = false;
     this.flight = null;
     this.clock = 24;
     this.phase = "check";
-    this.wait = first && !this.practice ? 3 : 1;
+    this.wait = this.practice ? 1 : 3;
     const lineup = this.players.filter((p) => p.team === team);
-    this.owner = lineup[this.next[team]++ % lineup.length];
+    this.owner = lineup[0];
     const end = attackEnd(this.court, team);
     const rim = this.rim(team);
     for (const p of this.players) {
       const offense = p.team === team;
-      const i = offense
-        ? (lineup.indexOf(p) - lineup.indexOf(this.owner) + lineup.length) %
-          lineup.length
-        : p.number - 1;
+      const i = p.number - 1;
       const wing = [0, -0.69, 0.69, -0.76, 0.76][i];
       p.x = wing * this.court.width * end * (offense ? 1 : 0.77);
       const distance =
@@ -122,9 +119,40 @@ export class PickupGame {
     this.message = text;
     this.hide = this.time + duration;
   }
+  pass(from, to, type, passer) {
+    const angle = face(to, from);
+    const flip = Math.sin(angle - face(to, this.rim(to.team))) < 0;
+    to.angle = angle + (flip ? 0.56 : -0.56);
+    to.queue = to.action = null;
+    play(to, "catch", 0, flip, "receive");
+    to.vx = to.vz = 0;
+    const flight = passFlight(type, from, hand(to));
+    to.t = tracks.catch.receive - flight.duration;
+    this.owner = null;
+    this.flight = { flight, to, from: passer, t: 0 };
+    this.ball.copy(from);
+  }
   turnover(reason) {
-    this.say(reason);
-    this.check(this.practice ? 0 : 1 - this.side);
+    if (reason) this.say(reason);
+    if (this.owner) {
+      const p = this.owner;
+      this.ball.set(p.x, 1.08, p.z);
+      p.queue = p.action = null;
+      play(p, "102_22");
+    }
+    if (this.flight?.to) play(this.flight.to, "102_22");
+    this.side = this.practice ? 0 : 1 - this.side;
+    this.clock = 24;
+    this.clear = !!this.court.single && !this.practice;
+    let next;
+    for (const p of this.players) {
+      if (
+        p.team === this.side &&
+        (!next || gap(p, this.ball) < gap(next, this.ball))
+      )
+        next = p;
+    }
+    this.pass(this.ball.clone(), next, "chest", null);
   }
   possession(p, reason) {
     const change = this.side !== p.team;
@@ -305,14 +333,7 @@ export class PickupGame {
     this.owner = null;
     this.sounds.push(["release"]);
     if (to) {
-      const angle = face(to, p);
-      const flip = Math.sin(angle - face(to, this.rim(to.team))) < 0;
-      to.angle = angle + (flip ? 0.56 : -0.56);
-      play(to, "catch", 0, flip, "receive");
-      to.vx = to.vz = 0;
-      const flight = passFlight(p.clip, from, hand(to));
-      to.t = tracks.catch.receive - flight.duration;
-      this.flight = { flight, to, from: p, t: 0 };
+      this.pass(from, to, p.clip, p);
     } else {
       const rim = this.rim(p.team);
       const normal = new Vector3(0, 0, attackEnd(this.court, p.team));
@@ -395,7 +416,8 @@ export class PickupGame {
       }
     }
     if (
-      (p.mode === "shot" && p.t >= track.landing + 0.26) ||
+      (p.mode === "shot" &&
+        p.t >= track.landing + (Math.hypot(p.dx, p.dz) > 0.05 ? 0.12 : 0.62)) ||
       ((p.mode === "jump" || p.mode === "board") && p.t >= 1.08) ||
       p.t >= track.duration
     ) {
@@ -424,7 +446,9 @@ export class PickupGame {
     if (own)
       for (const q of this.players)
         if (q.team !== p.team) pressure = Math.min(pressure, gap(p, q));
-    const speed = p.run ? 5.65 : own ? 3.72 : 4.12;
+    const guarding =
+      !own && this.owner && this.side !== p.team && !p.run && gap(p, aim) < 4.6;
+    const speed = p.run ? 5.65 : own ? 3.72 : guarding ? 3.18 : 4.12;
     const accel = 1 - Math.exp(-dt * 14);
     p.vx += (p.dx * speed - p.vx) * accel;
     p.vz += (p.dz * speed - p.vz) * accel;
@@ -440,31 +464,56 @@ export class PickupGame {
             ? "sizeup"
             : "idle"
       : "102_22";
-    const angle = v > 0.45 ? Math.atan2(p.vx, p.vz) : face(p, aim);
+    const facing = face(p, aim);
+    const angle = v > 0.45 ? Math.atan2(p.vx, p.vz) : facing;
     p.angle +=
       Math.atan2(Math.sin(angle - p.angle), Math.cos(angle - p.angle)) *
       (1 - Math.exp(-dt * 15));
-    if (v > 0.45) clip = own ? (v > 2 ? "102_05" : "walk") : "102_10";
+    if (v > 0.45) {
+      clip = own ? (v > 2 ? "102_05" : "walk") : "102_10";
+      if (guarding && Math.abs(Math.sin(facing - angle)) > 0.75)
+        clip = Math.sin(facing - angle) > 0 ? "102_25" : "102_24";
+    }
     if (clip !== p.clip) {
       const change =
         !own ||
         moving.includes(clip) ||
         moving.includes(p.clip) ||
         tracks[p.clip].contacts?.some(([t]) => Math.abs(t - p.t) < 0.035);
-      if (change) play(p, clip, clip === "102_05" ? 0.133 : 0, p.left);
+      if (change)
+        play(
+          p,
+          clip,
+          clip === "102_05"
+            ? 0.133
+            : clip === "102_24"
+              ? 0.48
+              : clip === "102_25"
+                ? 0.79
+                : 0,
+          own && p.left,
+        );
     }
     const track = tracks[p.clip];
+    const slide = p.clip === "102_24" || p.clip === "102_25";
     const rate = moving.includes(p.clip)
-      ? clamp(v / (p.clip === "walk" ? 1.37 : 4.68), 0.45, 1.36)
+      ? clamp(v / (p.clip === "walk" ? 1.37 : slide ? 2.85 : 4.68), 0.45, 1.36)
       : 1;
     p.t += dt * rate;
-    if (p.clip === "102_22") p.t = p.t % 1.4;
+    if (p.clip === "102_22") p.t = p.t % 0.65;
+    if (slide && p.t >= (p.clip === "102_24" ? 1.56 : 1.87)) {
+      p.t -= 1.08;
+      p.seq++;
+    }
     if (p.clip === "102_05" && p.t >= 0.767) {
       p.t -= 0.634;
       p.flip = !p.flip;
       p.seq++;
     }
-    if (p.t >= track.duration) p.t -= track.duration;
+    if (p.t >= track.duration) {
+      p.t -= track.duration;
+      if (moving.includes(p.clip)) p.seq++;
+    }
     const contact = track.contacts?.findLast(([t]) => t <= p.t);
     if (contact) p.left = p.flip !== (contact[1] === "L");
   }
@@ -483,17 +532,18 @@ export class PickupGame {
     for (const e of flight.events)
       if (e.time > last && e.time <= f.t) this.sounds.push([e.type, e.speed]);
     if (to) {
-      for (const p of this.players) {
-        if (
-          p.team === from.team ||
-          gap(p, this.ball) > (p.mode === "reach" ? 1.03 : 0.5) ||
-          this.ball.y > 1.82 + jumpHeight(p) * 0.78
-        )
-          continue;
-        to.mode = "";
-        this.possession(p, "Interception");
-        return;
-      }
+      if (from)
+        for (const p of this.players) {
+          if (
+            p.team === from.team ||
+            gap(p, this.ball) > (p.mode === "reach" ? 1.03 : 0.5) ||
+            this.ball.y > 1.82 + jumpHeight(p) * 0.78
+          )
+            continue;
+          to.mode = "";
+          this.possession(p, "Interception");
+          return;
+        }
       if (f.t >= flight.duration) this.possession(to);
       return;
     }
@@ -507,7 +557,7 @@ export class PickupGame {
         if (!this.practice && this.score[from.team] >= 11) {
           this.phase = "end";
           this.wait = 4;
-        } else this.check(this.practice ? 0 : 1 - from.team);
+        } else this.turnover();
       }
       return;
     }
@@ -525,7 +575,13 @@ export class PickupGame {
     for (const p of this.players) {
       const jump = jumpHeight(p);
       const d = gap(p, this.ball);
-      if (p.mode && p.mode !== "jump" && p.mode !== "reach") continue;
+      if (
+        p.mode &&
+        p.mode !== "jump" &&
+        p.mode !== "reach" &&
+        !(p.mode === "shot" && p.t > tracks[p.clip].landing)
+      )
+        continue;
       if (
         d > 0.75 + 0.38 * jump ||
         this.ball.y > 1.69 + 1.05 * jump ||
@@ -541,10 +597,23 @@ export class PickupGame {
     this.time += dt;
     if (this.phase !== "live") {
       this.wait -= dt;
-      if (this.phase === "end" || this.wait > 0) return;
+      if (this.phase === "end") {
+        this.flight.t += dt;
+        this.flight.flight.sample(this.ball, this.flight.t);
+        for (const p of this.players) if (p.mode) this.action(p, dt);
+        return;
+      }
+      if (this.wait > 0) {
+        for (const p of this.players)
+          p.t = (p.t + dt) % (p === this.owner ? tracks.idle.duration : 0.65);
+        return;
+      }
       this.phase = "live";
     }
-    if (!this.practice && (!this.flight || this.flight.to)) {
+    if (
+      !this.practice &&
+      (!this.flight || (this.flight.to && this.flight.from))
+    ) {
       this.clock -= dt;
       if (this.clock <= 0) {
         this.turnover("Shot clock");

@@ -66,6 +66,12 @@ function dancer(lib, rig) {
         seq = state.seq;
       }
       lib.sample(pose, clipData, Math.max(0, t), flip, null, angle);
+      if (clip === "102_22") {
+        const phase = 0.13 - 0.13 * Math.cos((2 * Math.PI * t) / 0.65);
+        lib.sample(reserve, lib.clips.get("catch"), phase, false, null, angle);
+        for (let i = firstArm; i <= lastArm; i++)
+          pose.joints[i].slerp(reserve.joints[i], 0.72);
+      }
       if (mode === "jump" || mode === "board") {
         // Keep the two-hand set from the jump capture through the rebound.
         const point = Math.min(0.565, t);
