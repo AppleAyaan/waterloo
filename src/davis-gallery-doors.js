@@ -206,13 +206,42 @@ function clubDoor(pivot, d) {
   pivot.add(b.finish());
   return hingedLeaves(pivot, d, d, (side, w) => {
     const leaf = new Build(Infinity);
-    leaf.box(w / 2, 1.056, 0, w, 2.088, 0.057, 0x142437, 0, 0, 0, t.painted);
+    const from = (u) => -side * u;
+    leaf.box(
+      from(w / 2),
+      1.056,
+      0,
+      w,
+      2.088,
+      0.057,
+      0x142437,
+      0,
+      0,
+      0,
+      t.painted,
+    );
     for (const sign of [-1, 1]) {
-      leaf.box(w - 0.093, 1.039, sign * 0.037, 0.058, 0.177, 0.021, alloy);
-      leaf.box(w - 0.14, 0.963, sign * 0.071, 0.154, 0.024, 0.034, alloy);
-      leaf.box(w - 0.093, 1.196, sign * 0.041, 0.047, 0.047, 0.027, alloy);
+      leaf.box(
+        from(w - 0.093),
+        1.039,
+        sign * 0.037,
+        0.058,
+        0.177,
+        0.021,
+        alloy,
+      );
+      leaf.box(from(w - 0.14), 0.963, sign * 0.071, 0.154, 0.024, 0.034, alloy);
+      leaf.box(
+        from(w - 0.093),
+        1.196,
+        sign * 0.041,
+        0.047,
+        0.047,
+        0.027,
+        alloy,
+      );
     }
-    leaf.box(w - 0.093, 1.069, 0.05, 0.04, 0.08, 0.006, 0x202322);
+    leaf.box(from(w - 0.093), 1.069, 0.05, 0.04, 0.08, 0.006, 0x202322);
     return leaf.finish();
   });
 }
