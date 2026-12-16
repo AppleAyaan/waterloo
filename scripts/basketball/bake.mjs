@@ -87,3 +87,4 @@ console.log(
   Math.round((head.length + data.length) / 1024),
   "KiB",
 );
+await import("./tracks.mjs");

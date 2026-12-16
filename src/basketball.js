@@ -44,7 +44,7 @@ function receiveStance(at, passer, rim, mirror) {
 
 function makePlay(
   library,
-  { id, from, to, angle, flip, rim, normal, start = 0, live, end },
+  { id, from, to, angle, flip, rim, normal, start = 0, live, end, bank },
 ) {
   const clip = library.clips.get(id);
   const passer = take(library, clip, from.clone(), angle, flip, start);
@@ -98,7 +98,14 @@ function makePlay(
     play.cue = clip.release - 0.095;
     play.shoot = (error) => {
       play.error = error;
-      play.flight = shotFlight(id, launch, rim, normal, aim.offset(error));
+      play.flight = shotFlight(
+        id,
+        launch,
+        rim,
+        normal,
+        aim.offset(error),
+        bank,
+      );
       play.end = clip.release + play.flight.duration;
       play.events.length = 1;
       for (const e of play.flight.events)
@@ -277,6 +284,7 @@ export class Basketball {
       rim: this.rim,
       normal: this.normal,
       live: this.live,
+      bank: action.bank,
       start,
       end,
     });
@@ -316,7 +324,7 @@ export class Basketball {
   }
 
   // Change action in the palm, never by speeding up a falling ball.
-  request(id, { flip, timed = false, automatic = false } = {}) {
+  request(id, { flip, timed = false, bank = false, automatic = false } = {}) {
     if (!this.live) this.reset();
     if (!this.canRequest(id)) return;
     const clip = this.lib.clips.get(id);
@@ -324,6 +332,7 @@ export class Basketball {
       id,
       flip,
       automatic,
+      bank,
       timed: timed && clip.group === "Finishing",
     };
     const move = this.clip;

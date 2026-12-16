@@ -80,7 +80,7 @@ export function shotAim(type, from, rim, live) {
   };
 }
 
-function launch(type, from, rim, normal, offset) {
+function launch(type, from, rim, normal, offset, offGlass) {
   const aim = rim.clone().add(offset),
     d = flatDistance(from, rim);
   if (type === "dunk") {
@@ -90,12 +90,14 @@ function launch(type, from, rim, normal, offset) {
       .divideScalar(duration)
       .addScaledVector(up, (gravity * duration) / 2);
   }
-  const bank = type === "layup" && d < 3;
+  const bank = offGlass || (type === "layup" && d < 3);
   if (bank) {
     const reach = boardGap - ballRadius;
     aim.addScaledVector(normal, reach + reach / 0.72);
   }
-  const peak = Math.max(from.y, aim.y) + (bank ? 0.49 : 0.6 + 0.15 * d);
+  const peak =
+    Math.max(from.y, aim.y) +
+    (bank && type === "layup" ? 0.49 : 0.6 + 0.15 * d);
   const duration =
     Math.sqrt((2 * (peak - from.y)) / gravity) +
     Math.sqrt((2 * (peak - aim.y)) / gravity);
@@ -107,8 +109,16 @@ function launch(type, from, rim, normal, offset) {
 
 // Integrate once at release. Sampling is independent of the display rate and
 // works in either direction when reviewing a take.
-export function shotFlight(type, from, rim, normal, offset = new Vector3()) {
-  const velocity = launch(type, from, rim, normal, offset);
+export function shotFlight(
+  type,
+  from,
+  rim,
+  normal,
+  offset = new Vector3(),
+  offGlass = false,
+  loose = false,
+) {
+  const velocity = launch(type, from, rim, normal, offset, offGlass);
   const right = up.clone().cross(normal);
   const p = from.clone(),
     delta = new Vector3(),
@@ -127,7 +137,10 @@ export function shotFlight(type, from, rim, normal, offset = new Vector3()) {
     velocity.addScaledVector(n, -(1 + restitution) * approach);
     events.push({ time, type: kind, speed: -approach });
   };
-  while (time < 3.5 && (landing === null || time < landing + 0.48)) {
+  while (
+    time < (loose ? 6 : 3.5) &&
+    (loose || landing === null || time < landing + 0.48)
+  ) {
     const previousY = p.y;
     time += dt;
     p.addScaledVector(velocity, dt);

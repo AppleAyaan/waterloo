@@ -166,11 +166,11 @@ async function main() {
     }
     if (!visible.length) $("list").append(el("p", "No moves found"));
   }
-  function action(id, timed = false) {
+  function action(id, timed = false, bank = false) {
     if (!game.canRequest(id)) return;
     run(true);
     $("outcome").hidden = true;
-    game.request(id, { timed });
+    game.request(id, { timed, bank });
   }
   for (const [title, items] of buttons) {
     $("actions").append(el("h2", title));
@@ -186,7 +186,7 @@ async function main() {
           if (event.button !== 0) return;
           event.preventDefault();
           button.setPointerCapture(event.pointerId);
-          action(id, true);
+          action(id, true, event.shiftKey);
         });
         button.addEventListener("lostpointercapture", () => game.releaseShot());
         button.addEventListener("click", (event) => {
@@ -254,7 +254,8 @@ async function main() {
     } else if (e.code === "KeyR") restart();
     else if (game.live && id) {
       e.preventDefault();
-      if (!e.repeat) action(id, e.code === "Space");
+      if (!e.repeat)
+        action(id, e.code === "Space", e.code === "Space" && e.shiftKey);
     } else if (!game.live && (e.code === "ArrowDown" || e.code === "ArrowUp")) {
       e.preventDefault();
       step(e.code === "ArrowDown" ? 1 : -1);

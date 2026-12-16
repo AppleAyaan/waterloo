@@ -10,6 +10,7 @@ Run `npm run basketball` and open [the PAC practice court](http://127.0.0.1:5191
 | Pick up a live dribble | U |
 | Chest, bounce or overhead pass | F, B, O |
 | Jump shot | Hold Space and release at the gold mark |
+| Bank shot | Hold Shift and Space, then release Space at the mark |
 | Pull-up, layup or dunk | I, L, K |
 | Crossover, between the legs, behind the back | C, X, V |
 | Front to back or inside crossover | Z, H |
