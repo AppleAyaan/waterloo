@@ -583,6 +583,7 @@ export class PickupGame {
     for (const e of flight.events)
       if (e.time > last && e.time <= f.t) this.sounds.push([e.type, e.speed]);
     if (to) {
+      to.t = tracks.catch.receive + f.t - flight.duration;
       if (from)
         for (const p of this.players) {
           if (
@@ -675,6 +676,7 @@ export class PickupGame {
     const lastFlight = this.flight;
     for (const p of this.players) {
       if (p.until < this.time) p.dx = p.dz = 0;
+      if (p === this.flight?.to) continue;
       if (p === this.owner && p.queue?.at <= this.time) this.begin(p);
       if (p.mode) this.action(p, dt);
       else this.locomotion(p, dt);

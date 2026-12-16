@@ -187,6 +187,14 @@ export async function courtView(scene, audio) {
     local = new Vector3(),
     offset = new Vector3();
   const games = new Map();
+  const contact = lib.makePose();
+  function handAt(clip, time, from, to) {
+    const u = clamp((time - from.t) / (to.t - from.t || 1), 0, 1);
+    lib.sample(contact, clip, time, to.flip, null, to.angle);
+    contact.ball.x += lerp(from.x, to.x, u) - contact.root.x;
+    contact.ball.z += lerp(from.z, to.z, u) - contact.root.z;
+    return contact.ball;
+  }
   let soundEffect;
   function sound(type, speed) {
     const ctx = audio();
@@ -257,7 +265,8 @@ export async function courtView(scene, audio) {
       );
       let count = 0,
         visible = false,
-        dribbling = false;
+        dribbling = false,
+        airborne = !!b.ball;
       if (b.ball) {
         local.fromArray(b.ball);
         if (a.ball) local.lerp(offset.fromArray(a.ball), 1 - u);
@@ -290,14 +299,37 @@ export async function courtView(scene, audio) {
             state.t = Math.max(0, to.t - (b.time - a.time) * (1 - u));
           }
         }
-        const held = to.id === b.owner;
+        const throwing = a.owner === to.id && b.ball && from?.seq === to.seq;
+        const catching =
+          a.pass === to.id &&
+          b.owner === to.id &&
+          a.ball &&
+          from?.seq === to.seq;
+        const clip = lib.clips.get(to.clip);
+        const held = to.id === b.owner || (throwing && state.t <= clip.release);
         const hand = actor.update(dt, state, court, held, mine ? sound : quiet);
-        if (held) {
-          dribbling = lib.clips.get(state.clip).bounces?.length > 0;
+        // A release or catch can fall between two server frames. Split the
+        // interval at the palm instead of easing the first part of the flight.
+        if (catching && state.t < clip.receive && from.t < clip.receive) {
+          local
+            .fromArray(a.ball)
+            .lerp(
+              handAt(clip, clip.receive, from, to),
+              (state.t - from.t) / (clip.receive - from.t),
+            );
+          airborne = visible = true;
+        } else if (held) {
+          airborne = false;
+          dribbling = clip.bounces?.length > 0;
           local.copy(hand);
           local.x += state.x;
           local.z += state.z;
           visible = true;
+        } else if (throwing && to.t > clip.release) {
+          local.lerp(
+            handAt(clip, clip.release, from, to),
+            (to.t - state.t) / (to.t - clip.release),
+          );
         }
         if (mine) {
           const pos = rig.root.position,
@@ -320,7 +352,7 @@ export async function courtView(scene, audio) {
       const target = offset.set(x, y + local.y, z);
       if (view.owner !== b.owner) {
         view.owner = b.owner;
-        view.blend = 0.086;
+        view.blend = b.ball || a.pass === b.owner ? 0 : 0.086;
       }
       if (view.blend > 0 && ball.position.distanceToSquared(target) < 6) {
         ball.position.lerp(target, Math.min(1, dt / view.blend));
@@ -329,8 +361,8 @@ export async function courtView(scene, audio) {
         ball.position.copy(target);
         view.blend = 0;
       }
-      if (b.ball || dribbling) {
-        ball.rotation.x += dt * (b.ball ? -10 : 3.1);
+      if (airborne || dribbling) {
+        ball.rotation.x += dt * (airborne ? -10 : 3.1);
         ball.rotation.z += dt * 1.9;
       }
       shadow.position.set(ball.position.x, y + 0.014, ball.position.z);
