@@ -1,5 +1,6 @@
 import * as T from "three";
 import { crumple, dentsOf, glassState } from "./car-damage.js";
+import { engineBay, engineMaterial } from "./car-engine.js";
 
 // Bends the meshes of one car by its dents. The undamaged geometry stays
 // shared by every car, and only a damaged car gets its own copy.
@@ -299,6 +300,18 @@ function shape(base, name, dents, glass, seed) {
         hit && cracks(places, list, point.set(hit.x, hit.y, hit.z), seed);
       if (mesh) broken.push(mesh);
     }
+  } else if (/^(optics|trim|alloy)/.test(name)) {
+    // The grille, the lamps and the badge break out of a crushed end.
+    const { data } = parts.position;
+    const gone = (v) => {
+      const [x, y, z] = [data[v * 3], data[v * 3 + 1], data[v * 3 + 2]];
+      if (Math.abs(z) < 1.95 || y < 0.4 || Math.abs(x) > 0.86) return false;
+      return Math.abs(places[v * 3 + 2] - z) > 0.21;
+    };
+    index = index.filter((_, i) => {
+      const at = i - (i % 3);
+      return ![0, 1, 2].every((k) => gone(base.index[at + k]));
+    });
   } else if (/^light_rear|^reverse/.test(name))
     index = index.filter((_, i) => {
       const at = i - (i % 3);
@@ -338,14 +351,60 @@ function shape(base, name, dents, glass, seed) {
   return { geometry, broken };
 }
 
+// The parts behind the panels. The radiator and the beams fold with the body.
+// The engine only moves back a little as one piece.
+const engines = new Map();
+function engine(layout, dents, seed) {
+  if (!engines.has(layout)) {
+    const { geometry, bent } = engineBay(layout);
+    const part = (name) => ({
+      data: geometry.attributes[name].array.subarray(0, bent * 3),
+      size: 3,
+    });
+    engines.set(layout, {
+      geometry,
+      bent,
+      parts: { position: part("position"), normal: part("normal") },
+    });
+  }
+  const { geometry: whole, bent, parts } = engines.get(layout);
+  const places = new Float32Array(whole.attributes.position.array),
+    turned = new Float32Array(whole.attributes.normal.array);
+  const folded = bend({ parts }, dents, seed);
+  places.set(folded.places);
+  turned.set(folded.turned);
+  crumple(dents, 0, 0.55, 1.5, here, seed);
+  const back = Math.max(-0.1, (here[2] - 1.5) * 0.3);
+  const data = whole.attributes.position.array;
+  // A hard hit breaks the top mounts of the radiator. It drops and leaves the
+  // engine in view.
+  const fall = 0.42 * Math.min(1, Math.max(0, (1.5 - here[2] - 0.12) * 5));
+  for (let i = 0; i < bent * 3; i += 3)
+    if (data[i + 2] > 1.9 && data[i + 2] < 2.05 && Math.abs(data[i]) < 0.48)
+      places[i + 1] -= fall * Math.max(0, data[i + 1] - 0.35);
+  for (let i = bent * 3; i < data.length; i += 3) {
+    if (data[i + 2] > 1) places[i + 2] += back;
+  }
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute("position", new T.BufferAttribute(places, 3));
+  geometry.setAttribute("normal", new T.BufferAttribute(turned, 3));
+  geometry.setAttribute("color", whole.attributes.color);
+  geometry.setIndex(whole.index);
+  const mesh = new T.Mesh(geometry, engineMaterial);
+  mesh.name = "Engine bay";
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
 // One level of detail of one car. `root` is the car, whose scale turns the
 // model's own units into metres.
-export function crushable(root, hulls, dense) {
+export function crushable(root, hulls, layout) {
+  const dense = !!layout;
   const own = [],
     extra = [];
   const local = new T.Matrix4(),
     toCar = new T.Matrix4();
-  let meshes;
+  let meshes, frame;
   function collect() {
     meshes = [];
     root.updateWorldMatrix(true, true);
@@ -364,6 +423,7 @@ export function crushable(root, hulls, dense) {
       for (const child of o.children) visit(child);
     };
     for (const hull of hulls) visit(hull);
+    frame = toCar.clone().multiply(hulls[0].matrixWorld).invert();
   }
   function clear() {
     for (const geometry of own.splice(0)) geometry.dispose();
@@ -396,6 +456,11 @@ export function crushable(root, hulls, dense) {
           extra.push(crack);
         }
       }
+      if (!layout) return;
+      const bay = engine(layout, dents, seed);
+      frame.decompose(bay.position, bay.quaternion, bay.scale);
+      hulls[0].add(bay);
+      extra.push(bay);
     },
     clear,
   };

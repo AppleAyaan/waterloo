@@ -161,6 +161,13 @@ export function crumple(dents, x, y, z, out, seed = 0) {
     Y += rough * 0.6;
     worn = Math.max(worn, spread * (1 - t) * Math.min(1, 0.35 + d.deep * 3));
   }
+  // The engine at one end and the axle at the other stop the metal.
+  Z = clamp(
+    Z,
+    z - 0.06 - 0.45 * Math.max(0, z - 1),
+    z + 0.06 + 0.45 * Math.max(0, -1.2 - z),
+  );
+  X = clamp(X, x - 0.2, x + 0.2);
   out[0] = X;
   out[1] = Y;
   out[2] = Z;

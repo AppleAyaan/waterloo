@@ -136,8 +136,8 @@ export function createCar(model, { length, paint }) {
   root.add(cabin);
   if (far) far.hull.visible = false;
   const shells = [
-    crushable(root, [near.hull, cabin], true),
-    far && crushable(root, [far.hull], false),
+    crushable(root, [near.hull, cabin], layout),
+    far && crushable(root, [far.hull]),
   ];
   const stale = [false, false];
   let dents,
