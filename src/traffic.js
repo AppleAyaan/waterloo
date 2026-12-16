@@ -985,7 +985,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
     return events;
   }
   // Everything on the road that a person can be thrown against.
-  update.solid = function* () {
+  update.obstacles = function* () {
     for (const car of vehicles)
       if (car.mesh?.root.visible && !car.gone) yield car;
     for (const car of nearby) if (car.line && car.mesh?.root.visible) yield car;

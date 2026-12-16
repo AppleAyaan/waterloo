@@ -1243,7 +1243,7 @@ function hitByPedestrian(side, from) {
 }
 function* onRoad() {
   yield* world.fleet.nearby(p, 90);
-  yield* traffic.solid();
+  yield* traffic.obstacles();
 }
 let shownHealth = -1;
 function health() {
