@@ -386,7 +386,7 @@ function refuse(b, x, z, angle, flip) {
     at(-3.22, 1.211),
   ];
   loop.push(loop[0]);
-  b.walls.poly(loop);
+  b.walls.below(P + 2.17).poly(loop);
   b.contact(x, z, 8.697, 3.99, P + 0.056, angle);
 }
 export function universityLane(b, data) {

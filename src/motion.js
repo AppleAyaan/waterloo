@@ -95,6 +95,8 @@ import { davisSurface } from "./davis-floor.js";
 import { mathUpperHeight } from "./math-link.js";
 import { mathHeight } from "./mc-floor.js";
 import { smoothstep } from "./ease.js";
+import { limeLayout } from "./lime-layout.js";
+import { bikeLayout } from "./bike-layout.js";
 export const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const delta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -117,6 +119,9 @@ export class Walls {
     const layer = new Walls();
     Object.assign(layer, { cells: this.cells, lowY, highY });
     return layer;
+  }
+  below(top) {
+    return this.between(this.lowY, top);
   }
   // Index the entire travel of a moving panel once. All touched cells
   // reference the same segment so the camera and feet see the same edge.
@@ -232,6 +237,7 @@ export class Walls {
 }
 export class Player {
   static downTime = 4.6;
+  static riseTime = 1.53;
   static lime = {
     top: 7.3,
     governor: 0.6,
@@ -254,6 +260,8 @@ export class Player {
     back: 1.2,
     walk: 1.6,
   };
+  // How far a leg reaches down without a fall, and up without a jump.
+  static leg = { down: 0.3, up: 0.6 };
   static flight = 8;
   static ceiling = 90;
   static bike = {
@@ -304,6 +312,7 @@ export class Player {
   calm = 0;
   leap = false;
   hop = null;
+  limp = null;
   pushX = 0;
   pushZ = 0;
   crouch = 0;
@@ -345,6 +354,7 @@ export class Player {
       pushX: 0,
       pushZ: 0,
       down: 0,
+      limp: null,
       crouch: 0,
       crouching: false,
     });
@@ -450,7 +460,14 @@ export class Player {
     this.change(keep > 3 ? "run" : "walk");
   }
   hurt(amount) {
-    if (this.down || this.car || this.board || this.seated || this.ion || this.bus)
+    if (
+      this.down ||
+      this.car ||
+      this.board ||
+      this.seated ||
+      this.ion ||
+      this.bus
+    )
       return false;
     this.calm = 0;
     this.health = Math.max(0, this.health - amount);
@@ -465,8 +482,13 @@ export class Player {
   }
   recover(dt) {
     if (this.down) {
-      this.down = Math.max(0, this.down - dt);
+      // Nobody stands up while still rolling down the road.
+      const tumbling =
+        this.limp && (this.limp.pinned || (!this.limp.still && this.limp.age < 9));
+      const least = tumbling && this.down > Player.riseTime ? Player.riseTime + 0.01 : 0;
+      this.down = Math.max(least, this.down - dt);
       if (!this.down) {
+        this.limp = null;
         this.health = 100;
         this.change("idle");
       }
@@ -477,6 +499,7 @@ export class Player {
   }
   mount(board) {
     if (this.board || this.speed > 3) return;
+    if (this.air || this.leap || this.hop || this.down) return;
     this.board = board;
     this.mountStart = { x: this.x, z: this.z, angle: this.angle };
     this.mountWalk = clamp(
@@ -489,6 +512,8 @@ export class Player {
     this.vx = this.vz = this.speed = 0;
   }
   park() {
+    // Not in a doorway.
+    if ((this.ion ?? this.bus)?.sill) return;
     if (this.board && this.state !== "mount" && this.speed < 1.5) {
       this.speed = this.vx = this.vz = 0;
       this.change("dismount");
@@ -498,6 +523,14 @@ export class Player {
     const [x0, z0, x1, z1] = cityExtent;
     this.x = clamp(this.x, x0 + radius, x1 - radius);
     this.z = clamp(this.z, z0 + radius, z1 - radius);
+  }
+  // The step this body takes in its stride. A wheel leaves the ground at a
+  // drop deeper than its axle and climbs no more than its own height.
+  get stepLimit() {
+    if (!this.board) return Player.leg;
+    const axle =
+      this.board.kind === "bike" ? bikeLayout.front : limeLayout.frontAxle[1];
+    return { down: axle, up: 2 * axle };
   }
   grade(fx, fz) {
     const ahead = groundY(this.x + fx * 0.6, this.z + fz * 0.6, this.y),
@@ -626,9 +659,7 @@ export class Player {
     this.change("coast");
     this.gaitSpeed = undefined;
   }
-  stepOff(walls) {
-    this.ride = 1 - smoothstep(this.time / 0.7);
-    if (this.time < 0.7) return;
+  dropBoard() {
     Object.assign(this.board, {
       x: this.x,
       z: this.z,
@@ -637,6 +668,19 @@ export class Player {
     });
     if (scooterGrid.has(this.board)) scooterGrid.add(this.board);
     this.board = null;
+  }
+  // Thrown from a scooter or bike. One not yet mounted stays where it stood.
+  fallOff() {
+    if (this.state === "mount") this.board = null;
+    else this.dropBoard();
+    this.ride = this.lean = 0;
+    this.gaitSpeed = undefined;
+    this.change("idle");
+  }
+  stepOff(walls) {
+    this.ride = 1 - smoothstep(this.time / 0.7);
+    if (this.time < 0.7) return;
+    this.dropBoard();
     this.x += 0.58 * Math.cos(this.angle);
     this.z -= 0.58 * Math.sin(this.angle);
     walls.resolve(this, 0.31);
@@ -658,6 +702,7 @@ export class Player {
     this.crouch = damp(this.crouch, this.crouching ? 1 : 0, 10, dt);
     if (this.down) {
       this.vx = this.vz = this.speed = 0;
+      if (this.limp) return;
       if (!this.air) {
         this.x += this.pushX * dt;
         this.z += this.pushZ * dt;
@@ -759,7 +804,7 @@ export class Player {
     const height = this.y;
     const radius = 0.31;
     if (this.air && !flying) this.y = this.base;
-    this.vault = this.air && !flying && height - this.base > 0.3;
+    this.vault = this.air && !flying && !this.board && height - this.base > 0.3;
     this.lift = height - this.base;
     if (this.board) {
       if (!inside) {
@@ -806,10 +851,23 @@ export class Player {
     } else {
       const floor = inside ? 0 : groundY(this.x, this.z, this.y);
       const rise = floor - this.y;
-      this.y =
-        !inside && Math.abs(rise) < 0.35
-          ? this.y + clamp(rise, -4.8 * dt, 4.8 * dt)
-          : floor;
+      const { down, up } = this.stepLimit;
+      if (inside) this.y = floor;
+      else if (rise < -down && rise > -3) {
+        // Walk or roll off a ledge, such as a platform edge, and fall.
+        this.air = true;
+        this.base = floor;
+        this.vy = 0;
+      } else if (this.board && rise > up && rise < 1.5) {
+        // Wheels cannot climb one.
+        const px = this.x,
+          pz = this.z;
+        this.x = a;
+        this.z = b;
+        this.bounce(px, pz, Player.lime.bounce);
+      } else if (rise > -3 && rise <= up)
+        this.y += clamp(rise, -4.8 * dt, 4.8 * dt);
+      else this.y = floor;
     }
     const speed = Math.hypot(this.x - a, this.z - b) / dt;
     if (this.board) {

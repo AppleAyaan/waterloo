@@ -7,7 +7,7 @@ import { cphLevels } from "./cph-floor.js";
 import { dweLevels } from "./dwe-floor.js";
 import { tcLevels } from "./tatham-floor.js";
 import { schLevels } from "./sch-floor.js";
-import { trip, walkPassenger } from "./lift-trip.js";
+import { followRiders, trip, walkPassenger } from "./lift-trip.js";
 
 const steel = 0xb1b0a7,
   black = 0x282525;
@@ -319,11 +319,23 @@ export function installLift(world, { title, label, x, z, levels, names, north, s
     s.camera = a;
     if (time >= s.path.duration) cancel();
   }
+  const watch = followRiders(
+    levels,
+    (p, i) => [i < 0 ? Math.max(along(p), -1) : distance(p, i), across(p)],
+    (i, amount) => slides[i](amount),
+    (y, amount, i) => {
+      car.mesh.visible = y !== null;
+      if (y !== null) car.mesh.position.y = y;
+      car.slide(back(i) ? 0 : amount);
+      car.rear?.(back(i) ? amount : 0);
+    },
+  );
   return {
     at,
     call,
     cancel,
     advance,
+    watch,
     get moving() {
       return !!ride;
     },

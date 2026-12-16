@@ -154,7 +154,7 @@ function furniture(b, routeDiagram) {
     [64.94,65.42,0.312,true],
     [70.81,70.81,0.146,true],
   ]) platform.add(at(lo),at(hi),r,!low);
-  b.walls.add(at(12.572, -0.564), at(14.67, -0.564), 0.225, false);
+  b.walls.below(1.72).add(at(12.572, -0.564), at(14.67, -0.564), 0.225, false);
   for (const s of [19.597, 23.647])
     platform.add(at(s, -1.036), at(s, 1.036), 0.031);
 }
@@ -169,7 +169,7 @@ function fence(b, mesh, start, end, r) {
     const [x, y] = at(start + ((end - start) * i) / n, r);
     b.pole(x, 0.693, y, 0.064, 1.396, 0x272c2e);
   }
-  b.walls.add(a, z, 0.053, false).top = 1.382;
+  b.walls.below(1.382).add(a, z, 0.053, false).top = 1.382;
 }
 
 export function parkTrees(trees) {

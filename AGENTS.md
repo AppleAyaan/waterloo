@@ -48,6 +48,8 @@ More than one agent works in this repo at the same time (Claude and one or two C
 - Never add or suggest TAA or any other temporal method.
 - The character randomizer gives different and normal looks.
 
+- Car crashes: `drive` in `src/driving.js` records each knock, `src/car-damage.js` turns knocks into a short list of dents, and the list alone sets how the car looks and drives. Share the list, never the mesh. The game of the driver, or of the player who hit a parked car, decides.
+
 ## UI and copy
 
 - The font is Jost, self-hosted in `public/fonts`. Do not use the system font.
@@ -71,6 +73,7 @@ More than one agent works in this repo at the same time (Claude and one or two C
 
 - Campus map: download the OSM bbox `-80.5535,43.464,-80.535,43.477` to `.refs/osm`, then run `python3 scripts/map.py`.
 - City tiles: use osmium to make `.refs/city.geojsonseq` from the Geofabrik Ontario extract (bbox `-80.625,43.415,-80.465,43.535`), run `node scripts/city.mjs .refs/city.geojsonseq`, then run `python3 scripts/city-streets.py`.
+- Outdoor steps: after you change outdoor stairs, run `node --max-old-space-size=12000 scripts/stair-steps.mjs`. Cars and walkers stand on the steps in `src/stair-steps.json`.
 - Characters: `npm install --no-save --no-package-lock --prefix scripts/characters @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 meshoptimizer@1.3.0 sharp@0.35.6`, then `node scripts/characters/build.mjs`.
 
 ## Talking to the user

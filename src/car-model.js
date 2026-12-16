@@ -1,6 +1,8 @@
 import * as T from "three";
 import { maxSteer, seatLayout, steeringRotation } from "./car-layout.js";
 import { mountDoor } from "./car-door.js";
+import { crushable } from "./car-crush.js";
+import { wear } from "./car-damage.js";
 
 export const bodyPaint = (name) => /^paint(_body)?$|body2/.test(name);
 
@@ -119,9 +121,11 @@ export function createCar(model, { length, paint }) {
       pivot.add(object);
       wheel.pivot = pivot;
       wheel.rest = pivot.position.clone();
-      wheel.up = new T.Vector3(0, 1 / scale, 0).applyMatrix3(
-        new T.Matrix3().setFromMatrix4(pivot.parent.matrixWorld).invert(),
-      );
+      const local = new T.Matrix3()
+        .setFromMatrix4(pivot.parent.matrixWorld)
+        .invert();
+      wheel.up = new T.Vector3(0, 1 / scale, 0).applyMatrix3(local);
+      wheel.out = new T.Vector3(1 / scale, 0, 0).applyMatrix3(local);
     }
     root.add(hull);
     return { hull, wheels };
@@ -131,6 +135,33 @@ export function createCar(model, { length, paint }) {
   const far = model.scenes?.[1] && assembly(model.scenes[1]);
   root.add(cabin);
   if (far) far.hull.visible = false;
+  const shells = [
+    crushable(root, [near.hull, cabin], layout),
+    far && crushable(root, [far.hull]),
+  ];
+  const stale = [false, false];
+  let dents,
+    bent,
+    seed = 0;
+  // Bend the body to match a list of dents. The level that is out of sight
+  // waits until it is needed.
+  function crush(list, id = 0) {
+    if (list === dents) return;
+    dents = list;
+    seed = (id * 0.37) % 6.28;
+    bent = list?.length ? wear(list).wheels : null;
+    stale.fill(true);
+    reshape();
+  }
+  function reshape() {
+    const level = far?.hull.visible ? 1 : 0;
+    if (!stale[level]) return;
+    stale[level] = false;
+    const angle = door?.angle;
+    door?.set(0);
+    shells[level].set(dents, seed);
+    if (angle) door.set(angle);
+  }
   const front = near.wheels.find((wheel) => wheel.code === "FL");
   const rear = near.wheels.find((wheel) => wheel.code === "RL");
   const wheelbase = front.z - rear.z;
@@ -152,11 +183,13 @@ export function createCar(model, { length, paint }) {
     brake = false,
     reverse = false,
     rig,
+    body: stands,
     pitch = 0,
     roll: bank = 0,
+    heave = 0,
   }) {
-    if (rig !== api) pitch = bank = 0;
-    root.position.set(x, y, z);
+    if (rig !== api) pitch = bank = heave = 0;
+    root.position.set(x, y + heave, z);
     orientation.makeRotationY(angle);
     if (slope) orientation.premultiply(slope);
     tilt.set(pitch, 0, bank);
@@ -174,8 +207,11 @@ export function createCar(model, { length, paint }) {
       wheel.pivot.rotation.set(
         (wheel.pivot.rotation.x + roll * Math.hypot(side, sweep)) %
           (2 * Math.PI),
-        Math.atan2(sweep, side),
-        0,
+        Math.atan2(sweep, side) +
+          (bent
+            ? Math.sign(wheel.x) * Math.min(0.2, bent[wheel.code] * 0.5)
+            : 0),
+        bent ? Math.min(0.14, bent[wheel.code] * 0.4) : 0,
         "YXZ",
       );
     }
@@ -187,8 +223,20 @@ export function createCar(model, { length, paint }) {
     for (const wheel of far ? [...near.wheels, ...far.wheels] : near.wheels)
       wheel.pivot.position
         .copy(wheel.up)
-        .multiplyScalar(wheel.z * pitch - wheel.x * bank)
-        .add(wheel.rest);
+        .multiplyScalar(
+          wheel.z * pitch -
+            wheel.x * bank -
+            heave +
+            (stands?.drop?.[(wheel.code[0] === "F" ? 0 : 2) + (wheel.x > 0)] ??
+              0),
+        )
+        .add(wheel.rest)
+        .addScaledVector(
+          wheel.out,
+          bent
+            ? -Math.sign(wheel.x) * Math.min(0.11, bent[wheel.code] * 0.4)
+            : 0,
+        );
     for (const mat of stops) mat.emissiveIntensity = brake ? 2.35 : 0.06;
     for (const mat of reverseLights) mat.emissiveIntensity = reverse ? 1.43 : 0;
   }
@@ -200,9 +248,11 @@ export function createCar(model, { length, paint }) {
     far.hull.visible =
       distance > (mobile ? 11 : 23) + (far.hull.visible ? -1.25 : 1.25);
     near.hull.visible = cabin.visible = !far.hull.visible;
+    reshape();
   }
   function dispose() {
     root.removeFromParent();
+    for (const shell of shells) shell?.clear();
     // Only materials are per car. Geometry and texture storage are shared.
     for (const mat of materials.values()) mat.dispose();
   }
@@ -219,6 +269,7 @@ export function createCar(model, { length, paint }) {
     width: size.x * scale,
     detail,
     update,
+    crush,
     dispose,
   };
   return api;

@@ -33,12 +33,20 @@ export const studySites = new Set([
   "WDH",
 ]);
 
-const prices = new Map();
+const goods = new Map();
 for (const { name, menu } of [
   lazeez,
   ...storefronts.map((place) => place.store),
   ...Object.values(outlets).flat(),
 ])
-  for (const { title, cost } of menu) prices.set(name + "/" + title, cost);
+  for (const entry of menu) goods.set(name + "/" + entry.title, entry);
 
-export const priceOf = (store, item) => prices.get(store + "/" + item);
+export const priceOf = (store, item) => goods.get(store + "/" + item)?.cost;
+export const breadIn = (store, item) =>
+  goods.get(store + "/" + item)?.bread ?? 0;
+
+// Orders at this counter are paid first and collected later.
+export const coffeeCounter = outlets.DC[0];
+export const coffees = new Set(coffeeCounter.menu.map(({ title }) => title));
+
+export const freeItems = new Set(["chainsaw"]);

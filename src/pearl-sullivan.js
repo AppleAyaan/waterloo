@@ -189,5 +189,5 @@ function engineeringCourts(b, data) {
     else b.contact(x, z, s * 4.56, s * 3.742, 0.079);
   }
   for (const v of [-241, -231])
-    b.walls.add(station(607, v), station(900, v), 0.21, false);
+    b.walls.below(3.2).add(station(607, v), station(900, v), 0.21, false);
 }

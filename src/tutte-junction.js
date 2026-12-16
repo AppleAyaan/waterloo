@@ -348,6 +348,6 @@ function stopPosts(b) {
         "#242929",
       );
     }
-    b.walls.add([x, z], [x, z], 0.045, false);
+    b.walls.below(y + 2.8).add([x, z], [x, z], 0.045, false);
   }
 }

@@ -324,7 +324,7 @@ export function driveDoors(walls, frames, batches) {
     approach(p);
     if (peers)
       for (const peer of peers.values())
-        if (peer.zone === "world" && peer.board) approach(peer);
+        if (peer.zone === "world" && (peer.board || peer.car)) approach(peer);
     for (const bank of active) {
       let present = occupied(bank, p);
       const returns = bank.limit > Math.PI / 2;

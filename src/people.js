@@ -1,6 +1,9 @@
+import { level } from "./graphics.js";
 import { scooterGrid } from "./vehicle-grid.js";
+import { stepY } from "./stair-steps.js";
+import { byVehicle, open, pushedBy, stand, wayRound } from "./footing.js";
 import { tapPhase, tapWeight } from "./ion-fare.js";
-import { Player, damp, delta, groundY } from "./motion.js";
+import { Player, clamp, damp, delta, groundY } from "./motion.js";
 import { davisCrowd } from "./davis-crowd.js";
 import { crowdLooks } from "./appearance.js";
 import { pedestrianPaths } from "./pedestrian-paths.js";
@@ -156,7 +159,7 @@ function jetpack() {
 // Each walking leg accelerates from rest, travels at a steady pace and
 // decelerates to an exact stop. A pause at the end gives feet time to
 // settle before the turn. Use the same distance phase as the player.
-function shuttle([x, z, u, v, h = 0], height) {
+export function shuttle([x, z, u, v, h = 0], height) {
   const length = Math.hypot(u - x, v - z);
   const heading = Math.atan2(u - x, v - z);
   const pace = (1.217 + rand() * 0.492) * height;
@@ -207,7 +210,7 @@ function phoneMesh() {
   return mesh;
 }
 
-function pedestrian(look, height = 0.939 + rand() * 0.111) {
+export function pedestrian(look, height = 0.939 + rand() * 0.111) {
   let lane,
     wait = 0,
     dodge = 0,
@@ -217,7 +220,12 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     mode = null,
     modeTime = 0,
     loose = false,
+    closest = Infinity,
+    blocked = 0,
     cooldown = 0,
+    glance = rand() * 0.12,
+    halted = 0,
+    veer = 0,
     hand = 1;
   const hold = { side: -1, point: new T.Vector3(-0.11, 1.08, 0.3), w: 0 };
   const brave = rand() < 0.35;
@@ -235,7 +243,12 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     wait = dodge = greet = facing = bumped = modeTime = cooldown = 0;
     mode = null;
     loose = false;
+    closest = Infinity;
+    blocked = halted = veer = 0;
+    p.air = false;
+    p.turned = 0;
     p.down = 0;
+    p.limp = null;
     p.health = 100;
     p.action = null;
     p.speed = p.pushX = p.pushZ = 0;
@@ -245,11 +258,12 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     p.move(0);
     return p;
   };
-  p.react = (side = 1, damage = 0, from) => {
+  p.react = (side = 1, damage = 0, from, force = 0) => {
     if (p.action === "react" || p.down) return false;
     if (damage) p.provoked = true;
     if (from) p.knock(from.x, from.z, damage ? 1.7 : 1);
     if (damage && p.hurt(damage)) {
+      p.down += clamp((force - 7) * 0.5, 0, 6);
       mode = "flee";
       modeTime = 7;
       loose = true;
@@ -304,6 +318,8 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     if (p.down) {
       p.time += dt;
       p.speed = 0;
+      loose = true;
+      if (walls) drift(dt, player, walls, 0);
       return;
     }
     const contact = tickGesture(p, dt);
@@ -320,6 +336,35 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
       pz = at.z;
     const fx = Math.sin(p.angle),
       fz = Math.cos(p.angle);
+    const near = walls && !lane.keep && !p.inLine && p.object?.visible;
+    if (near && pushedBy(player.car, p)) {
+      loose = true;
+      return;
+    }
+    glance -= dt;
+    if (near && glance <= 0 && at.y === undefined) {
+      glance = 0.12;
+      const ahead = at.speed > 0 && byVehicle(walls, player.car, p.x + fx * 0.85, p.z + fz * 0.85, p.y);
+      halted = ahead ? halted + 0.12 : 0;
+      if (ahead) wait = Math.max(wait, 0.2);
+      // A car that stays on the path is walked around.
+      if (halted > 0.7) {
+        halted = 0;
+        p.x += fz * 0.01;
+        p.z -= fx * 0.01;
+        for (let i = 0; i < 12; i++) {
+          lane.step(0.5);
+          const next = lane.at();
+          if (
+            Math.hypot(next.x - p.x, next.z - p.z) > 1.5 &&
+            !byVehicle(walls, player.car, next.x, next.z, p.y, 0.4)
+          )
+            break;
+        }
+        loose = true;
+        return;
+      }
+    }
     let aside = 0;
     if (player && Math.abs(player.y - p.y) < 0.9) {
       const rx = player.x - px,
@@ -343,11 +388,22 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
         p.angle += delta(p.angle, Math.atan2(rx, rz)) * facing;
       if (greet && facing > 0.6) p.waving = Math.max(p.waving, 0.3);
     }
-    dodge = damp(dodge, aside, 2.6, dt);
+    const free = (side) =>
+      open(p, px + fz * side, pz - fx * side, walls, null) &&
+      open(p, px + fz * side + fx * 0.6, pz - fx * side + fz * 0.6, walls, null);
+    if (walls && !p.inLine && (aside || Math.abs(dodge) > 0.05)) {
+      if (aside && !free(aside)) aside = free(-aside) ? -aside : 0;
+      const next = damp(dodge, aside, 2.6, dt);
+      dodge = free(next) ? next : damp(dodge, 0, 9, dt);
+    } else dodge = damp(dodge, aside, 2.6, dt);
     p.x = px + fz * dodge;
     p.z = pz - fx * dodge;
     lane.keep?.(p, px, pz);
-    p.y = at.y ?? groundY(p.x, p.z, lane.h);
+    if (at.y === undefined) stand(p, stepY(p.x, p.z, lane.h), dt);
+    else {
+      p.y = at.y;
+      p.air = false;
+    }
     p.speed = wait > 0 ? 0 : at.speed;
     const carrying = lane.cup && !p.action;
     if (p.inLine) {
@@ -363,9 +419,31 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
       dt,
     );
     p.reach = hold.w > 0.01 ? hold : null;
-    p.change(p.speed < 0.05 ? "idle" : "walk");
+    p.change(p.air ? "jump" : p.speed < 0.05 ? "idle" : "walk");
     p.time += dt;
     p.stride += (dt * p.speed) / height / Player.strideLength(p.speed / height);
+  };
+  // Move by the walker's own speed and any push, and stop at what a person
+  // cannot walk through, climb or step off. A push can send them off a ledge.
+  const drift = (dt, player, walls, goal) => {
+    const x = p.x,
+      z = p.z,
+      pushed = Math.hypot(p.pushX, p.pushZ) > 0.6;
+    p.x += (Math.sin(p.angle) * p.speed + p.pushX) * dt;
+    p.z += (Math.cos(p.angle) * p.speed + p.pushZ) * dt;
+    p.pushX = damp(p.pushX, 0, 7, dt);
+    p.pushZ = damp(p.pushZ, 0, 7, dt);
+    pushedBy(player.car, p);
+    walls.resolve(p, 0.3);
+    let floor = groundY(p.x, p.z, p.y);
+    const rise = floor - p.y;
+    if (!p.air && (rise > Player.leg.up || (rise < -0.9 && !pushed))) {
+      p.x = x;
+      p.z = z;
+      floor = groundY(x, z, p.y);
+    }
+    stand(p, stepY(p.x, p.z, floor + 0.1), dt);
+    if (dt && goal) p.speed = Math.min(p.speed, Math.hypot(p.x - x, p.z - z) / dt);
   };
   const roam = (dt, player, walls, hit, contact) => {
     hold.w = 0;
@@ -375,9 +453,16 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     const rx = player.x - p.x,
       rz = player.z - p.z,
       range = Math.hypot(rx, rz);
-    if (mode === "fight" && (player.down || range > 15 || player.car))
+    if (
+      mode === "fight" &&
+      (player.down || range > 15 || player.car || player.bus || player.ion)
+    )
       modeTime = 0;
     if (mode && modeTime <= 0) mode = null;
+    if (mode) {
+      closest = Infinity;
+      blocked = 0;
+    }
     let goal = 0,
       heading = p.angle;
     if (mode === "flee") {
@@ -402,28 +487,42 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
       const dx = px - p.x,
         dz = pz - p.z,
         d = Math.hypot(dx, dz);
-      if (d < 0.12) {
+      // Something stands in the way back. Walk on along the path until it
+      // can be reached, or rejoin it once nobody is looking.
+      if (d < closest - 0.05) {
+        closest = d;
+        blocked = 0;
+      } else blocked += dt;
+      if (blocked > 2) lane.step(dt);
+      if (d < 0.12 || (blocked > 2 && !p.object?.visible) || blocked > 25) {
         loose = false;
+        closest = Infinity;
+        blocked = 0;
         dodge = 0;
         p.x = px;
         p.z = pz;
+        if (Math.abs(groundY(px, pz, lane.h) - p.y) > 1) stand(p, stepY(px, pz, lane.h), 0);
         wait = 0.6;
       } else {
         heading = Math.atan2(dx, dz);
         goal = Math.min(lane.pace, d * 3);
       }
     }
+    glance -= dt;
+    if (goal && walls && glance <= 0) {
+      glance = 0.1;
+      const way = wayRound(p, heading, walls, player.car, Math.min(0.9, Math.max(0.3, mode === "fight" ? range - 0.5 : 0.9)));
+      veer = way === null ? null : way - heading;
+    } else if (!goal) veer = 0;
+    if (veer === null) goal = 0;
+    else heading += veer;
     p.angle += delta(p.angle, heading) * Math.min(1, dt * 9);
     if (p.action === "react" || p.action === "stagger") goal = 0;
     p.fighting = mode === "fight";
     p.speed = damp(p.speed, goal, 6, dt);
-    p.x += (Math.sin(p.angle) * p.speed + p.pushX) * dt;
-    p.z += (Math.cos(p.angle) * p.speed + p.pushZ) * dt;
-    p.pushX = damp(p.pushX, 0, 7, dt);
-    p.pushZ = damp(p.pushZ, 0, 7, dt);
-    walls?.resolve(p, 0.3);
-    p.y = groundY(p.x, p.z, lane.h);
-    p.change(p.speed < 0.05 ? "idle" : p.speed > 3 ? "run" : "walk");
+    if (walls) drift(dt, player, walls, goal);
+    if (p.air) p.change("jump");
+    else p.change(p.speed < 0.05 ? "idle" : p.speed > 3 ? "run" : "walk");
     p.time += dt;
     p.stride += (dt * p.speed) / height / Player.strideLength(p.speed / height);
   };
@@ -462,6 +561,7 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
     const animateNow =
       first ||
       p.action ||
+      p.down ||
       close ||
       elapsed > (range > 39 || (p.inLine && p.speed < 0.05) ? 1 / 10 : 1 / 24);
     if (animateNow) {
@@ -490,7 +590,7 @@ function pedestrian(look, height = 0.939 + rand() * 0.111) {
 }
 
 export function crowd(world, library, player, phone, walls, hit, campus) {
-  const pool = campus ? (phone ? 16 : 40) : 0;
+  const pool = campus ? (phone ? (level === "low" ? 8 : 16) : 40) : 0;
   const looks = crowdLooks(pedestrianPaths.length + pool, player.appearance);
   const residents = pedestrianPaths.map((path, i) => {
     const n = pedestrian(looks[i]);

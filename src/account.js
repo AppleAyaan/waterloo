@@ -1,7 +1,11 @@
 import { validLook } from "./appearance.js";
 import {
+  breadIn,
   cents,
+  coffeeCounter,
+  coffees,
   firstCarry,
+  freeItems,
   maxMoney,
   priceOf,
   startingMoney,
@@ -40,20 +44,58 @@ function study(profile, { site }, now) {
   };
 }
 
+const tooPoor = "Not enough money. Study in a building to earn $5.";
+
 function order(profile, { store, item }) {
   const cost = priceOf(store, item);
   if (cost === undefined) return { error: "That item is not for sale" };
   const left = cents(profile.money) - cents(cost);
-  if (left < 0) return { error: "Not enough money" };
+  if (left < 0) return { error: tooPoor };
+  const bread = breadIn(store, item);
   return {
-    profile: { ...profile, money: left / 100 },
+    profile: {
+      ...profile,
+      money: left / 100,
+      ...(bread && { bread: (profile.bread ?? 0) + bread }),
+    },
     item: store + "/" + item,
   };
+}
+
+function coffee(profile, { item }) {
+  if (!coffees.has(item)) return { error: "That item is not for sale" };
+  if (coffees.has(profile.coffee))
+    return { error: "Pick up your last order first" };
+  const paid = order(profile, { store: coffeeCounter.name, item });
+  if (paid.error) return paid;
+  return { ...paid, profile: { ...paid.profile, coffee: item } };
+}
+
+function collect(profile) {
+  const { coffee: item, ...rest } = profile;
+  if (!item) return { error: "You already picked up that order" };
+  return { profile: rest, item };
+}
+
+function feed(profile) {
+  if (!profile.bread) return { error: "You have no bread left" };
+  return { profile: { ...profile, bread: profile.bread - 1 } };
+}
+
+function take(profile, { item }) {
+  if (!freeItems.has(item)) return { error: "You cannot take that" };
+  const items = profile.items ?? [];
+  if (items.includes(item)) return { profile };
+  return { profile: { ...profile, items: [...items, item] }, item };
 }
 
 const actions = new Map([
   ["study", study],
   ["order", order],
+  ["coffee", coffee],
+  ["collect", collect],
+  ["feed", feed],
+  ["take", take],
 ]);
 
 // The only way money moves. The server runs it for accounts and the browser
@@ -63,7 +105,7 @@ export function updateAccount(saved, input, now) {
   const act = actions.get(input.action);
   if (!act) return { error: "Unknown transaction" };
   const before = saved ?? settle(null, {}, now);
-  const { profile, item, error } = act(before, input, now);
+  const { profile, item = null, error } = act(before, input, now);
   if (error) return { error };
   if (profile === before) return { profile };
   return {
@@ -76,62 +118,111 @@ export function updateAccount(saved, input, now) {
   };
 }
 
-export async function loadAccount() {
-  try {
-    const r = await fetch("/account", { cache: "no-store" });
-    return r.ok ? await r.json() : { signedIn: false };
-  } catch {
-    return { signedIn: false };
-  }
-}
+const signedOut = "You are signed out. Sign in to save your progress.";
+export const notAnswering = "Your account is not answering. Try again soon.";
 
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
-// Retries reuse the request id, so a lost reply never pays or charges twice.
-async function post(input) {
+// Null means the account did not answer. Only the server can say that the
+// player is signed out.
+async function readAccount(waits) {
+  for (const wait of waits) {
+    try {
+      const r = await fetch("/account", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(4000),
+      });
+      if (r.ok) return await r.json();
+    } catch {}
+    if (wait) await pause(wait);
+  }
+  return null;
+}
+
+export const loadAccount = () => readAccount([400, 1200, 0]);
+
+export async function awaitAccount() {
+  for (;;) {
+    await pause(10000);
+    const account = await readAccount([0]);
+    if (account) return account;
+  }
+}
+
+// Asks until the account answers. Retries reuse the request id, so a lost
+// reply never pays or charges twice.
+async function post(input, late) {
   const body = JSON.stringify(input);
-  for (const wait of [600, 1800, 0]) {
+  for (let tries = 1; ; tries++) {
     try {
       const r = await fetch("/account", {
         method: "POST",
         body,
         keepalive: true,
+        signal: AbortSignal.timeout(8000),
         headers: { "content-type": "application/json" },
       });
-      if (r.status < 500) return { status: r.status, saved: await r.json() };
+      if (r.status === 200) return { status: 200, saved: await r.json() };
+      if (r.status < 500)
+        return { status: r.status, saved: await r.json().catch(() => ({})) };
     } catch {}
-    if (wait) await pause(wait);
+    if (tries === 3) late();
+    await pause(Math.min(15000, 200 * 3 ** tries));
   }
 }
 
-export function wallet(account, display, expired) {
-  const { signedIn } = account;
-  const opening = signedIn && !account.profile;
-  let profile = account.profile ?? settle(
-    null,
-    { money: opening ? sessionStorage.getItem("guestMoney") : startingMoney },
-    Date.now(),
-  );
-  if (signedIn && !opening) sessionStorage.removeItem("guestMoney");
-  display(profile.money);
-  let queue = Promise.resolve(),
-    unanswered;
+// Until the account answers there is no balance, and nothing can be earned
+// or spent.
+export function wallet(display, expired, notify) {
+  let account = null,
+    profile = null,
+    opening = false,
+    stuck = false,
+    feeding = 0,
+    collecting = false,
+    queue = Promise.resolve();
+  const orders = new Set();
+  const show = () =>
+    display({
+      money: profile?.money ?? null,
+      bread: Math.max(0, (profile?.bread ?? 0) - feeding),
+      items: profile?.items ?? [],
+    });
+  function connect(answer) {
+    account = answer;
+    opening = account.signedIn && !account.profile;
+    const carried = sessionStorage.getItem("guestMoney");
+    profile =
+      account.profile ??
+      settle(null, { money: carried ?? startingMoney }, Date.now());
+    if (!opening) sessionStorage.removeItem("guestMoney");
+    show();
+  }
   function keepOnDevice(input) {
     const { profile: next, error } = updateAccount(profile, input, Date.now());
     if (error) return error;
     profile = next;
   }
   async function keepOnAccount(input) {
-    const key = JSON.stringify(input);
-    const id =
-      unanswered?.key === key ? unanswered.id : crypto.randomUUID();
-    const reply = await post(input.action ? { ...input, id } : input);
-    unanswered = reply ? null : { key, id };
-    if (!reply) return "Could not reach your account. Try again.";
-    const { status, saved } = reply;
+    if (opening && input.action) {
+      const error = await keepOnAccount({ money: profile.money });
+      if (error) return error;
+    }
+    const { status, saved } = await post(
+      input.action ? { ...input, id: crypto.randomUUID() } : input,
+      () => {
+        stuck = true;
+        notify(
+          input.action === "order" || input.action === "coffee"
+            ? "Your account is not answering. Your order will arrive when it does."
+            : "Your account is not answering. The game keeps trying.",
+        );
+      },
+    );
+    stuck = false;
     if (status === 401) {
       expired();
-      return "You are signed out. Sign in to save your progress.";
+      return signedOut;
     }
     if (status !== 200) {
       if (saved.profile) profile = saved.profile;
@@ -139,23 +230,81 @@ export function wallet(account, display, expired) {
     }
     profile = saved;
     if (opening) sessionStorage.removeItem("guestMoney");
+    opening = false;
   }
   async function submit(input) {
-    const error = await (signedIn ? keepOnAccount : keepOnDevice)(input);
-    display(profile.money);
+    const error = await (account.signedIn ? keepOnAccount : keepOnDevice)(
+      input,
+    );
+    show();
     return error;
   }
   function send(input) {
+    if (!account || (stuck && input.action))
+      return Promise.resolve(notAnswering);
     queue = queue.then(() => submit(input));
     return queue;
   }
+  async function refresh() {
+    if (!account.signedIn || opening) return;
+    const latest = await readAccount([400, 0]);
+    if (!latest) return notAnswering;
+    if (!latest.signedIn) {
+      expired();
+      return signedOut;
+    }
+    profile = latest.profile ?? profile;
+    show();
+  }
+  // Another tab or device may have earned money since the last answer.
+  async function lacks(cost) {
+    if (!account || stuck) return notAnswering;
+    if (profile.money >= cost) return;
+    queue = queue.then(refresh);
+    return (await queue) || (profile.money < cost ? tooPoor : undefined);
+  }
+  async function purchase(input) {
+    const key = JSON.stringify(input);
+    if (orders.has(key)) return "That order is still on its way";
+    orders.add(key);
+    const error = await send(input);
+    orders.delete(key);
+    return error;
+  }
+  async function feed() {
+    feeding++;
+    show();
+    const error = await send({ action: "feed" });
+    feeding--;
+    show();
+    return error;
+  }
+  async function collect() {
+    collecting = true;
+    const error = await send({ action: "collect" });
+    collecting = false;
+    return error;
+  }
+  show();
   return {
+    connect,
     get money() {
-      return profile.money;
+      return profile?.money ?? null;
     },
-    save: (name, look) => send({ name, look, money: profile.money }),
+    get trouble() {
+      return account && !stuck ? undefined : notAnswering;
+    },
+    save: (name, look) => send({ name, look, money: profile?.money }),
     study: (site) => send({ action: "study", site }),
-    order: (store, item) => send({ action: "order", store, item }),
+    order: (store, item) => purchase({ action: "order", store, item }),
+    buyCoffee: (item) => purchase({ action: "coffee", item }),
+    get coffee() {
+      return (!collecting && profile?.coffee) || null;
+    },
+    collect,
+    feed,
+    take: (item) => send({ action: "take", item }),
+    lacks,
   };
 }
 

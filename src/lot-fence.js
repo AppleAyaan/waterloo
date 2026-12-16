@@ -324,9 +324,11 @@ function install(b, mesh, list, kind, wall) {
   for (const bay of list) {
     bay.mesh = mesh;
     bay.kind = kind;
-    bay.walls = b.walls;
     Object.assign(bay, wall);
-    bay.edge = b.walls.add(bay.a, bay.c, bay.r, bay.high);
+    bay.walls = b.walls.below(
+      Math.max(eastGrade(...bay.a) ?? 0, eastGrade(...bay.c) ?? 0) + bay.top,
+    );
+    bay.edge = bay.walls.add(bay.a, bay.c, bay.r, bay.high);
     bay.edge.top = bay.top;
     bay.cut = false;
     fenceBays.push(bay);
@@ -410,7 +412,7 @@ export function lotFences(b) {
       0,
       postWood,
     );
-    b.walls.add(p, p, 0.06, true).top = h;
+    b.walls.below(y + h).add(p, p, 0.06, true).top = h;
   }
 
   const metal = new T.MeshStandardMaterial({
@@ -474,7 +476,7 @@ export function lotFences(b) {
         0,
         t.zinc,
       );
-      b.walls.add(p, p, 0.05, false).top = h;
+      b.walls.below(y + h).add(p, p, 0.05, false).top = h;
     }
 }
 
@@ -590,12 +592,13 @@ export function squeeze(bay, through) {
 }
 
 export function bendDone(bay, fall = true, mendIn = mendTime) {
-  if (!bay || bay.cut || bay.bent) return;
+  if (!bay || bay.cut) return;
+  bay.mendAt = performance.now() / 1000 + mendIn;
+  if (bay.bent) return;
   bay.bent = true;
   bay.pull = fall ? (bay.pull ?? 0) : 1;
   bendFence(bay, Math.max(bay.pull, 0.001));
   if (fall) bending.add(bay);
-  bay.mendAt = performance.now() / 1000 + mendIn;
   down.add(bay);
 }
 
@@ -646,7 +649,9 @@ export function cutFence(
   fall = true,
   mendIn = mendTime,
 ) {
-  if (!bay || bay.cut === cut) return;
+  if (!bay) return;
+  if (cut) bay.mendAt = performance.now() / 1000 + mendIn;
+  if (bay.cut === cut) return;
   bay.cut = cut;
   if (cut) {
     bendFence(bay, 0);
@@ -656,7 +661,6 @@ export function cutFence(
     bay.side = side;
     bay.lying ??= new T.Matrix4();
     bay.fall = fall ? 0 : 1;
-    bay.mendAt = performance.now() / 1000 + mendIn;
     settle(bay);
     lay(bay, bay.fall);
     if (fall) falling.add(bay);
@@ -677,6 +681,10 @@ function mend(bay) {
     bendFence(bay, 0);
     shut(bay);
   }
+}
+
+export function mendAll() {
+  for (const bay of [...down]) mend(bay);
 }
 
 export function fenceTick(dt, p) {

@@ -3,9 +3,11 @@ import { startGesture, tickGesture, inReach } from "./gestures.js";
 import { dyes } from "./appearance.js";
 import { canvas } from "./build";
 import { human } from "./people";
-import { Player, clamp, delta } from "./motion";
+import { Player, clamp, delta, groundY } from "./motion";
 import { censor, segments } from "./moderation.js";
 import { fenceBayAt, pullBars } from "./lot-fence.js";
+import { bikeCode, limeCode } from "./ride-code.js";
+import { validDents } from "./car-damage.js";
 import {
   playerName,
   cleanName,
@@ -15,6 +17,7 @@ import {
   roomKey,
   snapshot,
   states,
+  boardOf,
   carOf,
   rideOf,
   validSnapshot,
@@ -65,6 +68,8 @@ function nameTag(name) {
 }
 
 const passenger = { kind: "passenger" };
+// The server closes this page's old connection when it comes back.
+const tab = Math.random().toString(36).slice(2, 10);
 
 export function multiplayer(
   scene,
@@ -82,6 +87,7 @@ export function multiplayer(
   noticed,
   sawed,
   carry,
+  { boards, refused, yours, traffic, joined, buses },
 ) {
   const pool = new Map(),
     peers = new Map(),
@@ -94,9 +100,13 @@ export function multiplayer(
     retries = 0,
     next = 0,
     last = "",
-    offset = 0,
+    offset = Date.now() - performance.now(),
+    ended = false,
+    words = 5,
+    spoke = 0,
     count = 0,
     shard = 0,
+    since = 0,
     self = "",
     status = "";
   const crowd = () => publicKey.test(room);
@@ -181,16 +191,48 @@ export function multiplayer(
     if (remote?.pose) remote.pose.root.visible = false;
     const rig = pool.get(id);
     if (rig?.other.car) release(rig.other);
+    if (rig?.other.board) dismount(rig.other);
     peers.delete(id);
   }
   // A park can arrive before the driver's last interpolated sample. Hold it
   // until that driver has let go, or the car would end where they faded out.
   const pending = new Map();
   function parked(packet) {
-    const car = fleet?.cars[packet?.[0]];
+    const id = packet?.[0];
+    if (id >= limeCode) {
+      if (player.board?.code === id) return;
+      if (rider(id)) pending.set(id, packet);
+      else boards.parkAt(packet);
+      return;
+    }
+    const car = fleet?.cars[id];
     if (!car || car.driver === player) return;
     if (car.driver) pending.set(car.id, packet);
     else fleet.parkAt(packet);
+  }
+  function held(id) {
+    pending.delete(id);
+    if (id >= limeCode) {
+      if (player.board?.code !== id) boards.hold(id);
+    } else if (player.car?.id !== id) fleet.hold(id);
+  }
+  function goHome(id) {
+    pending.delete(id);
+    if (id >= limeCode) boards.goHome(id);
+    else fleet.goHome(id);
+  }
+  function rider(code) {
+    for (const id of peers.keys())
+      if (pool.get(id)?.other.board?.code === code) return true;
+    return false;
+  }
+  function dismount(other) {
+    const code = other.board.code;
+    other.board = null;
+    const packet = pending.get(code);
+    if (!packet || rider(code)) return;
+    pending.delete(code);
+    boards.parkAt(packet);
   }
   function release(other) {
     const id = other.car.id;
@@ -223,6 +265,8 @@ export function multiplayer(
     if (paused()) {
       state[5] = 0;
       state[8] = 0;
+      if (player.air && !player.indoor)
+        state[9] = groundY(player.x, player.z, player.y);
       state[4] = states.indexOf(
         player.car
           ? "drive"
@@ -239,18 +283,20 @@ export function multiplayer(
     last = message;
     next = now + 80;
   }
+  function flush() {
+    next = 0;
+    send(performance.now());
+  }
   function openDoor(key) {
     if (slot < 0 || socket?.readyState !== 1 || socket.bufferedAmount > 8192)
       return;
-    next = 0;
-    send(performance.now());
+    flush();
     socket.send(JSON.stringify(["open", key]));
   }
   function gesture(hand) {
     if (slot < 0 || socket?.readyState !== 1 || socket.bufferedAmount > 8192)
       return;
-    next = 0;
-    send(performance.now());
+    flush();
     socket.send(JSON.stringify(["gesture", hand]));
   }
   function say(text) {
@@ -261,28 +307,72 @@ export function multiplayer(
       socket?.readyState !== 1 ||
       socket.bufferedAmount > 8192
     )
-      return false;
+      return "Not connected";
+    // The server has the same limit and drops what is over it.
+    const now = performance.now();
+    words = Math.min(5, words + (now - spoke) / 2100);
+    spoke = now;
+    if (words < 1) return "Wait a moment before your next message";
+    words--;
     socket.send(JSON.stringify(["chat", text]));
     heard(self, text, true);
-    return true;
+    return "";
   }
   function cut(id, side) {
     if (slot < 0 || socket?.readyState !== 1) return;
-    next = 0;
-    send(performance.now());
+    flush();
     socket.send(JSON.stringify(side ? ["cut", id, side] : ["bend", id]));
   }
   function steal(car) {
     if (slot < 0 || socket?.readyState !== 1) return;
-    next = 0;
-    send(performance.now());
+    flush();
     socket.send(JSON.stringify(["steal", car]));
+  }
+  function stealTraffic(vehicle, car) {
+    if (slot < 0 || socket?.readyState !== 1) return;
+    const { x, z } = car.origin;
+    socket.send(JSON.stringify(["traffic", vehicle, car.id, x, z]));
+    flush();
+  }
+  const round = (v) => Math.round(v * 1000) / 1000;
+  function tellCrash(packet) {
+    if (slot < 0 || socket?.readyState !== 1) return;
+    socket.send(JSON.stringify(packet));
+  }
+  function shunt({ id, x, z, angle, y, origin }) {
+    tellCrash([
+      "shunt",
+      [id, ...[x, z, angle, y].map(round)],
+      [origin.x, origin.z].map(round),
+    ]);
+  }
+  const dent = (id, list) => tellCrash(["dent", id, list]);
+  const hit = (other, { at, speed }) =>
+    tellCrash([
+      "hit",
+      other.id,
+      [at[0], at[1], -at[2], -at[3], Math.min(74, speed / 0.6)].map(round),
+    ]);
+  function sendBuses(clock, list) {
+    if (
+      !list ||
+      slot < 0 ||
+      socket?.readyState !== 1 ||
+      socket.bufferedAmount > 8192
+    )
+      return;
+    socket.send(JSON.stringify(["buses", Math.round(clock * 100) / 100, list]));
   }
   function connect() {
     status = retries ? "Reconnecting…" : "Connecting…";
     refresh();
     const ws = (socket = new WebSocket(
-      "/session?room=" + room + "&name=" + encodeURIComponent(self),
+      "/session?room=" +
+        room +
+        "&tab=" +
+        tab +
+        "&name=" +
+        encodeURIComponent(self),
     ));
     ws.onmessage = (event) => {
       if (socket !== ws) return;
@@ -318,6 +408,7 @@ export function multiplayer(
       }
       if (id === "joined" || id === "left") {
         if (!Array.isArray(data)) return;
+        if (id === "left") far.delete(data[0]);
         const [who, name] = data,
           clean = cleanName(name) || playerName(who);
         if (who !== slot && clean !== self)
@@ -338,6 +429,43 @@ export function multiplayer(
       }
       if (id === "park") {
         parked(data);
+        return;
+      }
+      if (id === "dents") {
+        if (Array.isArray(data))
+          for (const [car, list] of data)
+            if (player.car?.id !== car && validDents(list))
+              fleet.setDents(car, list, performance.now() - since < 2000);
+        return;
+      }
+      if (id === "hit") {
+        if (Array.isArray(data)) fleet.struck(player.car, data[0], data[1]);
+        return;
+      }
+      if (id === "held") {
+        if (Array.isArray(data)) data.forEach(held);
+        return;
+      }
+      if (id === "home") {
+        goHome(data);
+        return;
+      }
+      if (id === "refused") {
+        if (refused(data)) held(data);
+        return;
+      }
+      if (id === "yours") {
+        const packet = pending.get(data);
+        pending.delete(data);
+        if (!yours(data) && packet) fleet.parkAt(packet);
+        return;
+      }
+      if (id === "traffic") {
+        traffic(data);
+        return;
+      }
+      if (id === "buses") {
+        if (Array.isArray(data)) buses.hear(data);
         return;
       }
       if (id === "cut") {
@@ -383,9 +511,15 @@ export function multiplayer(
       }
       if (id === "hello") {
         slot = data;
+        since = performance.now();
         self = cleanName(label) || self;
         offset = time - performance.now();
         retries = 0;
+        pending.clear();
+        fleet.reset(player);
+        boards.reset(player.board);
+        buses.reset(slot);
+        joined();
         refresh();
         send(performance.now());
         return;
@@ -418,7 +552,7 @@ export function multiplayer(
       const sent = peer.samples.at(-1)?.data ?? data;
       if (
         peer.zone !== data[0] ||
-        Math.hypot(sent[1] - data[1], sent[2] - data[2]) > 7 ||
+        Math.hypot(sent[1] - data[1], sent[2] - data[2]) > 12 ||
         now - peer.last > 600
       ) {
         peer.samples.length = 0;
@@ -440,6 +574,7 @@ export function multiplayer(
         return;
       }
       if (e.code === 4001 || (e.code === 1008 && e.reason === "Kicked")) {
+        ended = true;
         status = e.code === 4001 ? "Room full" : "Session ended";
         refresh();
         return;
@@ -454,6 +589,7 @@ export function multiplayer(
   }
   function select(key) {
     disconnect();
+    ended = false;
     shard = 0;
     room = key || publicRoom(shard);
     retries = 0;
@@ -484,8 +620,8 @@ export function multiplayer(
       p.z = blend(2);
       p.y = (a.data[9] ?? 0) * (1 - t) + (b.data[9] ?? 0) * t;
       p.angle = a.data[3] + delta(a.data[3], b.data[3]) * t;
-      // Each browser runs its own buses, so a passenger follows the local
-      // copy of the vehicle instead of the position on their own screen.
+      // A passenger is drawn in the local copy of the vehicle, which can be
+      // a moment away from the one on their own screen.
       const ride = rideOf(packet);
       if (
         ride &&
@@ -521,6 +657,8 @@ export function multiplayer(
       p.speed = now - p.last > 450 ? 0 : blend(5);
       // Let automatic doors anticipate an approaching friend even when
       // their character is outside the current visibility radius.
+      p.car = fleet?.cars[carOf(packet)] ?? null;
+      p.seated = p.car ? "driver" : null;
       p.vx = Math.sin(p.angle) * p.speed;
       p.vz = Math.cos(p.angle) * p.speed;
       const swing = p.action === "punch";
@@ -547,10 +685,13 @@ export function multiplayer(
             fleet.remote(rig.other, packet[11], packet[12], packet[13], range);
           else release(rig.other);
         }
+        if (rig?.other.board && rig.other.board.code !== boardOf(packet))
+          dismount(rig.other);
         continue;
       }
       if (!pool.has(id)) {
         const other = new Player();
+        other.remote = true;
         const actor = cast.make(a.data[10] ?? id % dyes, range < 14);
         const pose = human(scene, actor, other, []);
         pool.set(id, { pose, other, actor });
@@ -578,6 +719,7 @@ export function multiplayer(
       other.change(states[packet[4]]);
       p.state = other.state;
       other.time += dt;
+      other.limp?.pull(x, z, dt);
       other.speed = p.speed;
       const riding = packet[4] >= 3 && packet[4] <= 7;
       other.ride = riding ? blend(6) : 0;
@@ -588,8 +730,10 @@ export function multiplayer(
           ? 0
           : Math.min(1, Math.max(0, (packet[6] - (other.jet ? 0.5 : 0)) / 0.2));
       other.lean = blend(7);
-      const cycle = packet.length === 12 && packet[11] === 1;
-      other.item = packet.length === 12 && packet[11] >= 2 ? "chainsaw" : null;
+      other.aboard = carried ? ride : null;
+      const board = boardOf(packet);
+      other.item =
+        packet.length === 12 && board < 0 && packet[11] < 4 ? "chainsaw" : null;
       other.sawing = packet.length === 12 && packet[11] === 3;
       if (packet.length === 12 && packet[11] === 4) {
         other.bending ??= {
@@ -598,15 +742,20 @@ export function multiplayer(
         };
         if (other.bending.bay) pullBars(other, other.bending, dt);
       } else other.bending = other.bars = null;
-      if (!(packet[4] >= 3 && packet[4] <= 7)) other.board = null;
-      else if (
-        !other.board ||
-        other.board.kind !== (cycle ? "bike" : undefined)
-      )
-        other.board = cycle
-          ? { x, z, angle: other.angle, kind: "bike", paint: 0x294150 }
-          : { x, z, angle: other.angle };
-      else Object.assign(other.board, { x, z, angle: other.angle });
+      if (other.board && other.board.code !== board) dismount(other);
+      if (board >= 0) {
+        const own = boards.get(board);
+        other.board ??= {
+          code: board,
+          kind: board >= bikeCode ? "bike" : undefined,
+          paint: own?.paint ?? 0x294150,
+        };
+        // Until the rider is on it, it stays where it stood.
+        const at = other.state === "mount" && own ? own : other;
+        other.board.x = at.x;
+        other.board.z = at.z;
+        other.board.angle = at.angle;
+      }
       other.action = p.action;
       other.actionSide = p.actionSide;
       other.actionTime = p.actionTime;
@@ -710,9 +859,17 @@ export function multiplayer(
     say,
     crowd,
     steal,
+    stealTraffic,
+    shunt,
+    dent,
+    hit,
+    sendBuses,
     cut,
     openDoor,
     gesture,
-    clock: () => (slot < 0 ? null : (performance.now() + offset) / 1000),
+    flush,
+    online: () => slot >= 0,
+    ready: () => slot >= 0 || ended,
+    clock: () => (performance.now() + offset) / 1000,
   };
 }

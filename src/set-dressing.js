@@ -69,7 +69,7 @@ import { Build, PI, rand, textures as tx } from "./build";
 // wheel rims. Bake those transforms once and submit one draw per material.
 const sources = new WeakMap();
 const horizontal = new T.Matrix4();
-function mergeParts(root) {
+export function mergeParts(root) {
   if (sources.has(root)) return sources.get(root);
   const groups = new Map();
   root.traverse((o) => {

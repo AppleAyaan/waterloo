@@ -248,6 +248,9 @@ function run(route, direction, index, start, end) {
       const phase = direction > 0 ? south : start + end - south;
       this.wrapped = Math.abs((cycle - this.cycle) % 2) === 1;
       this.cycle = cycle;
+      // A train runs its return trip after each turn. Number the train, so a
+      // passenger or a parked scooter keeps one code for good.
+      this.code = trainCode + 2 * index + (mod(cycle, 2) ^ (direction < 0));
       this.phase = phase;
       const boundary = Math.min(phase - start, end - phase);
       this.fade = north ? 0 : 1 - ease((boundary - 0.23) / 0.89);
@@ -324,14 +327,14 @@ export function timetable(lines) {
     north.returnTrip = south;
     trips.push(south, north);
   }
-  trips.forEach((trip, i) => (trip.code = trainCode + i));
   return trips;
 }
 
 export function ionService(lines, group) {
   const trips = timetable(lines);
   const nearest = [null, null];
-  let loading;
+  let loading,
+    last = -Infinity;
   function load(loader) {
     // One model per track. Both share the same decoded parts and atlases.
     return (loading ??= loader
@@ -350,10 +353,16 @@ export function ionService(lines, group) {
     const ride = player?.ion;
     for (const trip of trips) {
       trip.wasWarning = trip.warning;
+      const { distance } = trip;
       trip.sample(clock);
+      const gone = trip.distance - distance;
+      if (clock !== last)
+        trip.speed =
+          clock - last < 1 && Math.abs(gone) < 30 ? gone / (clock - last) : 0;
       if (trip.model) trip.model.group.visible = false;
       trip.visible = false;
     }
+    last = clock;
     if (ride?.trip.wrapped) ride.trip = ride.trip.returnTrip;
     if (!player) return;
     const eye = ride ? ride.trip.position : player;

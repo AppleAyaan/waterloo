@@ -205,7 +205,7 @@ test("Viewport orientation preserves the pixel ceiling and panel aspect ratios",
     const factor = surfaceScale(w, h, r, phone);
     assert.equal(factor, surfaceScale(h, w, r, phone));
     assert.ok(factor <= r);
-    assert.ok(w * h * factor * factor <= (phone ? 950001 : 2457601));
+    assert.ok(w * h * factor * factor <= (phone ? 1400001 : 2457601));
   }
   const [w, h] = panelSize(2048, 4096, false);
   assert.ok(w * h < 525000 && w * 2 === h);

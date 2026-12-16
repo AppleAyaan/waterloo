@@ -110,13 +110,17 @@ export function cityLayout(key, raw) {
     });
   if (key === "3_0") {
     data = trimTile(key, data, {
-      buildings: [[1298, 85], [1515.4, 209.9], [1301.1, 206.5], [1338.7, 247.3], [1289.6, 298.9], [1264.2, 245.7], [1229.5, 286.1], [1249.7, 227.6], [1241.9, 236.1]],
+      buildings: [[1298, 85], [1515.4, 209.9], [1376.4, 229.6], [1301.1, 206.5], [1338.7, 247.3], [1289.6, 298.9], [1264.2, 245.7], [1229.5, 286.1], [1249.7, 227.6], [1241.9, 236.1]],
       // The former lot extended under the new music lobby. Its depth bias
       // brought asphalt through the terrace on phones. SCM includes the retained bays.
-      areas: [[1277.4, 186.2], [1440.6, 302.1], [1273.3, 266.7]],
+      areas: [[1277.4, 186.2], [1440.6, 302.1], [1273.3, 266.7], [1446.6, 267.4], [1430.1, 224.5]],
       // The quad supplies its own recessed lawn, rim paths and Dining Hall
       // approach. The southern campus crossing stays at street level.
       roads: [
+        // Conrad Hall includes the courtyard drive and entrance walk.
+        [1457.3, 241.6, (row) => row[0] === 5],
+        [1457.3, 250.8, (row) => row[0] === 5],
+        [1392.6, 221, (row) => row[0] === 7],
         [1569.3, 388, (row) => row[0] === 5],
         [1272.4, 265, (row) => row[0] === 7],
         [1302.2, 294.7, (row) => row[0] === 7],

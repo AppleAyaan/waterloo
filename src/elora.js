@@ -184,7 +184,7 @@ function eloraCourt(b) {
   for (let j=1;j<fence.length;j++) {
     const [x,z]=fence[j-1], [u,v]=fence[j];
     const a=eastGrade(x,z), c=eastGrade(u,v);
-    b.walls.add([x,z],[u,v],.074);
+    b.walls.below(Math.max(a, c) + 1.1).add([x,z],[u,v],.074);
     for(const y of [.41,1.063]) b.tube([x,a+y,z],[u,c+y,v],.061,metal);
     const count=Math.ceil((u-x)/2.86);
     for(let i=0;i<count;i++){

@@ -90,7 +90,7 @@ export function parkFences(b, lines, mesh) {
               steel,
             );
           }
-          b.walls.add([a, d], [x, z], 0.053, false).top = 1.382;
+          b.walls.below(Math.max(h, y) + 1.382).add([a, d], [x, z], 0.053, false).top = 1.382;
         } else b.box(x, y + 0.65, z, 0.064, 1.49, 0.064, steel);
         prev = [x, y, z];
       }

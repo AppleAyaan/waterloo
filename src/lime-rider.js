@@ -2,6 +2,7 @@ import { Matrix4 } from "three";
 import { limeLayout, limeSteer } from "./lime-layout.js";
 import { createLime, parkedRange } from "./lime-model.js";
 import { createBike } from "./bike-model.js";
+import { localFrame } from "./cabin.js";
 import { clamp, damp, delta, groundY } from "./motion.js";
 
 const wheelbase = limeLayout.frontAxle[2] - limeLayout.rearAxle[2];
@@ -11,15 +12,19 @@ const wheelbase = limeLayout.frontAxle[2] - limeLayout.rearAxle[2];
 export function limeMotion(last, p, dt) {
   const s = last ?? { steer: 0, brake: 0, travel: 0, crank: 0 };
   const rolling = p.state !== "mount" && p.state !== "dismount";
+  // Aboard a bus or a train only the roll along its floor turns the wheels.
+  const inner = localFrame(p);
+  const { x, z } = inner ?? p;
+  const heading = inner?.heading ?? p.angle;
   if (dt > 0) {
     let turn = p.turn || 0;
     if (last && s.rolling && rolling) {
-      const angle = delta(s.angle, p.angle);
+      const angle = delta(s.angle, heading);
       const mid = s.angle + angle * 0.5;
-      const advance = (p.x - s.x) * Math.sin(mid) + (p.z - s.z) * Math.cos(mid);
+      const advance = (x - s.x) * Math.sin(mid) + (z - s.z) * Math.cos(mid);
       // A remote rig can be reused after a teleport. Do not spin the wheels
       // through the whole map or count lateral tyre slip as forward travel.
-      if (Math.hypot(p.x - s.x, p.z - s.z) <= 0.15 + dt * 12) {
+      if (Math.hypot(x - s.x, z - s.z) <= 0.15 + dt * 12) {
         s.travel += advance;
         if (p.state === "ride") s.crank += advance * 1.2;
         turn ||= angle / dt;
@@ -31,9 +36,9 @@ export function limeMotion(last, p, dt) {
     s.steer = damp(s.steer, steer, 18, dt);
     s.brake = damp(s.brake, p.state === "brake" ? 1 : 0, 13, dt);
   }
-  s.angle = p.angle;
-  s.x = p.x;
-  s.z = p.z;
+  s.angle = heading;
+  s.x = x;
+  s.z = z;
   s.rolling = rolling;
   // Swing the centre stand back before the rider's full weight arrives.
   s.ride = clamp((p.ride - 0.09) / 0.53, 0, 1);
@@ -66,7 +71,9 @@ export function limeRigs(scene, root, { lime, phone }, parked, camera) {
     // assigning so fast travel can reuse every rig from the previous area.
     for (const [s, model] of active) {
       if (
-        !p.indoor && s !== p.board &&
+        !p.indoor && s !== p.board && !s.held &&
+        (s.aboard || model.spot === s.x + "," + s.z) &&
+        !s.away &&
         (s.x - eye.x) ** 2 + (s.z - eye.z) ** 2 < range2
       ) continue;
       model.root.visible = false;
@@ -85,7 +92,12 @@ export function limeRigs(scene, root, { lime, phone }, parked, camera) {
         active.set(s, model);
         scene.add(model.root);
         model.root.visible = true;
-        align(model.root, x, z, angle, groundY(x, z), 0);
+        model.spot = s.aboard ? null : x + "," + z;
+        if (!s.aboard) align(model.root, x, z, angle, groundY(x, z), 0);
+      }
+      if (s.aboard) {
+        model.root.position.set(x, s.y, z);
+        model.root.rotation.set(0, angle, 0);
       }
       const d = camera
         ? camera.position.distanceTo(model.root.position)
@@ -117,7 +129,10 @@ export function limeRigs(scene, root, { lime, phone }, parked, camera) {
       // Until the rider reaches it, leave the scooter on its original patch
       // of pavement. Only the avatar turns and advances during the approach.
       const { x, z, angle } = p.board;
-      align(bike, x, z, angle, groundY(x, z), 0);
+      if (localFrame(p)) {
+        bike.position.set(x, p.y, z);
+        bike.rotation.set(0, angle, 0);
+      } else align(bike, x, z, angle, groundY(x, z), 0);
       // On a grade the rider and handlebars need a common frame before
       // the first shoe lands. Keep the wheels fixed during that weight shift.
       if (p.ride > 0) {
@@ -131,7 +146,10 @@ export function limeRigs(scene, root, { lime, phone }, parked, camera) {
     } else {
       bike.position.set(0, 0, 0);
       bike.rotation.set(0, 0, 0);
-      align(root, p.x, p.z, p.angle, p.y, p.lean);
+      if (localFrame(p)) {
+        root.position.set(p.x, p.y, p.z);
+        root.rotation.set(0, p.angle, p.lean, "YXZ");
+      } else align(root, p.x, p.z, p.angle, p.y, p.lean);
     }
   };
 }

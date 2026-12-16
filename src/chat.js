@@ -15,7 +15,7 @@ function words(text) {
   return span;
 }
 
-export function chatBox({ say, stop, notify }) {
+export function chatBox({ say, stop, resume, notify }) {
   const box = document.getElementById("chat");
   const log = box.querySelector("ol");
   const form = box.querySelector("form");
@@ -36,14 +36,17 @@ export function chatBox({ say, stop, notify }) {
     input.focus();
   }
   function close() {
+    if (form.hidden) return;
     input.value = "";
     form.hidden = true;
     input.blur();
     show(true);
+    resume();
   }
   form.onsubmit = (e) => {
     e.preventDefault();
-    if (input.value.trim() && !say(input.value)) notify("Not connected");
+    const error = input.value.trim() && say(input.value);
+    if (error) notify(error);
     close();
   };
   input.onkeydown = (e) => {

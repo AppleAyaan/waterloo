@@ -140,15 +140,16 @@ function banks(walls) {
       parkBallast(x, z) !== undefined || parkBallast(u, v) !== undefined;
     const n = Math.ceil(Math.hypot(u - x, v - z) / (rail ? 0.08 : 0.42));
     const at = (k) => [x + ((u - x) * k) / n, z + ((v - z) * k) / n];
+    const bank = walls.below(Math.max(points[i][2], points[j][2]) + 2.6);
     let start = 0;
     for (let k = 0; k < n; k++) {
       const [a, c] = at(k + 0.5);
       if (parkLevel(a, c) > parkGrade(a, c) + 0.39) {
-        if (start < k) walls.add(at(start), at(k), 0.1, false).top = Infinity;
+        if (start < k) bank.add(at(start), at(k), 0.1, false).top = Infinity;
         start = k + 1;
       }
     }
-    if (start < n) walls.add(at(start), at(n), 0.1, false).top = Infinity;
+    if (start < n) bank.add(at(start), at(n), 0.1, false).top = Infinity;
   }
 }
 

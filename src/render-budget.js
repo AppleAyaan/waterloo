@@ -1,4 +1,5 @@
 import { asset } from "./asset.js";
+import { graphics, handheld, level } from "./graphics.js";
 import { refresh } from "./still-matrices.js";
 import { showOnly } from "./shown-children.js";
 
@@ -19,7 +20,9 @@ export function updateVisibleBranches(force) {
 export function inDetailRange(
   { eyeMin, eyeMax, views, center, range, rangeDistance },
   focus,
+  reach = 1,
 ) {
+  range *= reach;
   if (
     (eyeMin !== undefined && focus.y < eyeMin) ||
     (eyeMax !== undefined && focus.y > eyeMax) ||
@@ -39,13 +42,7 @@ export function inDetailRange(
 
 // Pick once at startup. Landscape rotation must not switch texture sets or
 // allocate a second set of render targets while the old ones are still live.
-export const mobileGraphics =
-  typeof window !== "undefined" &&
-  (window.matchMedia(
-    "(any-pointer: coarse), (pointer: coarse), (max-width: 730px)",
-  ).matches ||
-    (navigator.maxTouchPoints > 1 &&
-      /iPhone|iPad|Macintosh/.test(navigator.userAgent)));
+export const mobileGraphics = level !== "high";
 
 export function materialPath(name, mobile = mobileGraphics) {
   return asset((mobile ? "/mobile/" : "/") + name + ".webp");
@@ -70,12 +67,20 @@ export function bitmapSize(w, h, phone, panel = false) {
 // Choose a stable drawing buffer for this viewport. Recreating the colour,
 // depth, MSAA and bloom targets in the middle of an orbit can cost more than
 // the original turn. Preserve the full CSS viewport on large displays.
+const surfaces = {
+  high: [2457600, 1.5],
+  medium: handheld ? [950000, 1.2] : [1400000, 1.2],
+  low: handheld ? [500000, 1] : [650000, 1],
+};
 export function surfaceScale(width, height, ratio, phone) {
-  const pixels = phone ? 950000 : 2457600;
-  return Math.min(
-    ratio,
-    phone ? 1.2 : 1.5,
-    Math.sqrt(pixels / Math.max(1, width * height)),
+  const [pixels, sharpest] =
+    surfaces[phone ? (level === "high" ? "medium" : level) : "high"];
+  return (
+    Math.min(
+      ratio,
+      sharpest,
+      Math.sqrt(pixels / Math.max(1, width * height)),
+    ) * graphics.scale
   );
 }
 

@@ -61,7 +61,7 @@ test("getting in walks to the door, opens it, sits and shuts it", () => {
   const { frames, spots, length } = play(entry);
   const walk = walkTime(entry, spots);
   assert.ok(walk > 0.25 && walk < 1.3);
-  assert.ok(Math.abs(length - (walk + 2.35)) < 1e-9);
+  assert.ok(Math.abs(length - (walk + 2.9)) < 1e-9);
   assert.deepEqual(phases(frames), ["walk", "open", "step", "sit", "shut"]);
   assert.equal(frames[0].x, 2.5);
   assertSmooth(frames);
@@ -72,13 +72,13 @@ test("getting in walks to the door, opens it, sits and shuts it", () => {
 
 test("a remote driver getting in skips the walk", () => {
   const { frames, length } = play({ mode: "in" });
-  assert.ok(Math.abs(length - 2.35) < 1e-9);
+  assert.ok(Math.abs(length - 2.9) < 1e-9);
   assert.equal(phases(frames)[0], "open");
 });
 
 test("getting out opens the door, steps out and pushes it shut", () => {
   const { frames, spots, length } = play({ mode: "out" });
-  assert.ok(Math.abs(length - 2.3) < 1e-9);
+  assert.ok(Math.abs(length - 2.75) < 1e-9);
   assert.deepEqual(phases(frames), ["open", "rise", "step", "shut"]);
   assertSmooth(frames);
   const end = frames.at(-1);

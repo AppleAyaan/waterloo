@@ -192,7 +192,7 @@ function westernStair(b, p) {
   }
   b.wall([end, south], [end, north], 4.108, high - 4.108, t.stone);
   for (const z of [north, south]) {
-    b.walls.add([foot, z], [478.46, z], 0.063, false);
+    b.walls.below(high + 0.9).add([foot, z], [478.46, z], 0.063, false);
   }
 }
 

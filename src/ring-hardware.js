@@ -77,7 +77,7 @@ export function trough(b, [x, z], yaw) {
   const h = ringGrade(x, z) ?? 0;
   b.box(x, h + 0.553, z, 0.81, 0.932, 0.651, graphite, yaw);
   b.box(x, h + 1.022, z, 0.714, 0.021, 0.576, 0x523f30, yaw);
-  b.walls.add([x, z], [x, z], 0.328);
+  b.walls.below(h + 1.04).add([x, z], [x, z], 0.328);
 }
 
 export function lamp(b, m, x, z, a) {
@@ -126,7 +126,7 @@ export function lamp(b, m, x, z, a) {
   const [X, H, Z] = p(2.76, 8.811, 0);
   b.box(X, H, Z, 0.813, 0.135, 0.32, 0x606969, a, 0, 0.161);
   b.box(X, H - 0.064, Z, 0.694, 0.046, 0.26, 0xd4d4cb, a, 0, 0.161);
-  b.walls.add([x, z], [x, z], 0.084);
+  b.walls.below(y + 8.88).add([x, z], [x, z], 0.084);
 }
 
 function grate(b, x, z, yaw) {
@@ -235,9 +235,9 @@ export function avenueHardware(b, p, east, corner, outer) {
     for (const side of [-1, 1])
       b.box(X, H + 0.45, Z + 0.409 * side, 0.041, 0.837, 0.04, steel);
     b.box(X, H + 0.868, Z, 0.044, 0.045, 0.861, steel);
-    b.walls.add([X, Z - 0.41], [X, Z + 0.41], 0.028);
+    b.walls.below(H + 0.9).add([X, Z - 0.41], [X, Z + 0.41], 0.028);
   }
-  b.walls.add([x, z], [x, z], 0.04);
+  b.walls.below(h + 2.52).add([x, z], [x, z], 0.04);
   // Concrete cubes either side of the mouth of the main walk.
   for (const [x, z] of [
     [273.237, -122.269],
@@ -246,6 +246,6 @@ export function avenueHardware(b, p, east, corner, outer) {
     const y = ringGrade(x, z);
     b.box(x, y + 0.431, z, 0.918, 0.812, 0.893, 0xa79477, 0.143);
     b.box(x, y + 0.844, z, 0.785, 0.036, 0.764, 0x473d32, 0.143);
-    b.walls.add([x, z], [x, z], 0.46);
+    b.walls.below(y + 0.87).add([x, z], [x, z], 0.46);
   }
 }

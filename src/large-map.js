@@ -458,7 +458,7 @@ export function atlasLabels(
   g.textAlign = "center";
   if (k > 0.26) {
     for (const s of scooters) {
-      if (s === player.board) continue;
+      if (s === player.board || s.held) continue;
       const [x, z] = screen(s);
       if (onScreen([x, z])) dot(x, z, k > 0.97 ? 4.6 : 3.4, mint);
     }

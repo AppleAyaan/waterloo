@@ -11,6 +11,7 @@ import { appearance } from "./appearance.js";
 import { Player } from "./motion.js";
 import { studentPose } from "./pose.js";
 import { busDisplay } from "./bus-display.js";
+import { busCrush } from "./bus-crush.js";
 
 // Nova LFS HEV, +Z toward the bike rack. Axle centres are asymmetric
 // about the centre of the bus. Keep the lane solver and rig in one frame.
@@ -70,6 +71,7 @@ export function createBus(scene, index = 0, cast) {
   }
   // The authoring scene stores pivots on each source mesh. Its local
   // transformation also decodes the 16-bit positions and must be retained.
+  let dented;
   const placement = new Matrix4(),
     rotation = new Matrix4();
   function batch(name, dynamic = true, shadow = true) {
@@ -93,7 +95,12 @@ export function createBus(scene, index = 0, cast) {
     near.add(mesh);
     const reset = (turn, spin) => {
       for (let i = 0; i < anchors.length; i++) {
-        const [x, y, z, yaw] = anchors[i];
+        let [x, y, z, yaw] = anchors[i];
+        if (dented) {
+          const [u, v] = dented(x, 0.9, z);
+          x += u;
+          z += v;
+        }
         placement.makeRotationY(turn ? turn(i) : 0);
         if (spin) placement.multiply(rotation.makeRotationX(spin));
         if (yaw) placement.multiply(rotation.makeRotationY(yaw));
@@ -113,18 +120,45 @@ export function createBus(scene, index = 0, cast) {
   glass.material.forceSinglePass = true;
   const interior = rigid("Interior", near, false);
   const display = busDisplay(body, interior, far);
-  rigid(index ? "Spare" : "Roster", near, false);
+  const number = rigid(index ? "Spare" : "Roster", near, false);
   const tail = rigid("Stop", near, false);
   tail.material = tail.material.clone();
   tail.material.emissiveMap = null;
   tail.material.emissive.set(0xee210a);
   tail.material.emissiveIntensity = 0.08;
-  batch("Chair", false, false);
+  const chairs = batch("Chair", false, false);
   const front = batch("Steer"),
     back = batch("Dual");
   const fore = batch("LeafFore"),
     aft = batch("LeafAft"),
     pane = batch("LeafGlass", true, false);
+  const crush = busCrush(
+    [body, interior, glass, number, tail],
+    glass,
+    near,
+    (shift) => {
+      dented = shift;
+      chairs();
+      lastOpen = undefined;
+    },
+  );
+  const crushFar = busCrush([far]);
+  let dents,
+    seed,
+    stale = false;
+  // Only the level of detail that shows is bent.
+  function dent(list, code) {
+    [dents, seed, stale] = [list, code, true];
+    if (list) return;
+    crush.set();
+    crushFar.set();
+  }
+  function reshape() {
+    const part = near.visible ? crush : crushFar;
+    if (stale && dents) part.set(dents, seed);
+    stale = false;
+    return part.step();
+  }
   const wheel = new Group();
   near.add(wheel);
   wheel.position.fromArray(cab.wheel);
@@ -156,8 +190,11 @@ export function createBus(scene, index = 0, cast) {
     if (!near.visible) return;
     lock = Math.max(-maxSteer, Math.min(maxSteer, steer));
     const spin = (travel / radius) % (2 * Math.PI);
+    const shift = dented;
+    dented = null;
     front(steerFront, spin);
     back(null, spin);
+    dented = shift;
     wheel.quaternion.setFromAxisAngle(axis, steeringRotation(lock));
     drive?.(lock);
     if (open !== lastOpen) {
@@ -172,17 +209,22 @@ export function createBus(scene, index = 0, cast) {
   }
   function detail(d, phone) {
     const reach = (phone ? 36 : 58) + (near.visible ? 5 : 0);
+    if (near.visible !== d < reach) stale = true;
     near.visible = d < reach;
     far.visible = !near.visible;
+    reshape();
   }
   return {
     root,
     update,
     detail,
+    crush: dent,
+    reshape,
     setRoute: display.setRoute,
     width: lfs.width,
     length: lfs.length,
     dispose() {
+      dent();
       root.removeFromParent();
       display.dispose();
       tail.material.dispose();

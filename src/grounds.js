@@ -1,3 +1,4 @@
+import { level } from "./graphics.js";
 import { conestogaCounters } from "./conestoga-actions.js";
 import { conestoga } from "./conestoga-floor.js";
 import { research } from "./ion-research.js";
@@ -13,6 +14,7 @@ import { woods } from "./alvin-woods.js";
 import { layers as woodsWalls } from "./alvin-woods-walls.js";
 import { services } from "./student-services.js";
 import { layers as servicesWalls } from "./student-services-walls.js";
+import { conrad, conradWalls } from "./conrad-hall.js";
 import { macdonald } from "./macdonald-house.js";
 import { layers as macdonaldWalls } from "./macdonald-house-walls.js";
 import { theatre } from "./theatre-auditorium.js";
@@ -684,7 +686,7 @@ function bench(b, x, z) {
     b.box(x + s, foot + height / 2, z, 0.085, height, 0.44, 0x303233);
     b.box(x + s, y + 0.67, z - 0.27, 0.07, 0.6, 0.055, 0x303233, 0, -0.12);
   }
-  b.walls.rect(x, z, 1.9, 0.58, false);
+  b.walls.below(y + 0.97).rect(x, z, 1.9, 0.58, false);
 }
 
 export function outdoors(data, { city = false } = {}) {
@@ -758,6 +760,7 @@ export function outdoors(data, { city = false } = {}) {
   planWalls(b.walls, northfieldWalls, northfield.point);
   planWalls(b.walls, lazWalls, laz.point);
   planWalls(b.walls, athleticWalls, athletic.point);
+  planWalls(b.walls, conradWalls, conrad.point);
   planWalls(b.walls, musicWalls, music.point);
   planWalls(b.walls, ksrWalls, ksr.point);
   planWalls(b.walls, wllWalls, wll.point);
@@ -799,7 +802,7 @@ export function outdoors(data, { city = false } = {}) {
   for (const p of data.water) {
     b.floor(p, p[0][0] === 324.64 ? pondLevel : 0.002, tx.water);
     for (let i = 1; i < p.length; i++)
-      b.walls.add(p[i - 1], p[i]).water = true;
+      b.walls.below(1).add(p[i - 1], p[i]).water = true;
   }
   laurel(b, data, shore);
   northwest(b);
@@ -925,7 +928,7 @@ export function outdoors(data, { city = false } = {}) {
     b.pole(x, grade + 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, grade + 5.1, z, 0.53, 0.23, 0xfdf5d4);
     b.pole(x, grade + 5.24, z, 0.71, 0.085, 0x273033);
-    b.walls.add([x, z], [x, z], 0.085);
+    b.walls.below(grade + 5.28).add([x, z], [x, z], 0.085);
   }
   for (let i = 0; i < 9; i++) {
     const x = 243 + i * 1.31;
@@ -996,6 +999,7 @@ export function outdoors(data, { city = false } = {}) {
       near = 245;
       far = 340;
     }
+    if (level === "low") near *= 0.65;
     box.min.toArray(bounds, i * 6);
     box.max.toArray(bounds, i * 6 + 3);
     ranges[0][i] = far * far;

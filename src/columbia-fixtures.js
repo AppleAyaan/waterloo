@@ -4,36 +4,6 @@ import { eastGrade as grade } from "./east-grade.js";
 import { frame, turn } from "./north-fixtures.js";
 import { signalSet } from "./north-signals.js";
 
-// Region timing sheet 20, August 2025, weekday AM pattern 1. Use full
-// calls each cycle. The main green begins at the 30 percent offset. The
-// westbound left clears before the eastbound one. The southbound advance
-// in the midday program is absent in this pattern.
-export function phillipPhase(seconds) {
-  const t = (seconds + 84) % 100;
-  if (t < 7) return 0;
-  if (t < 10) return 1;
-  if (t < 11) return 17;
-  if (t < 13) return 4;
-  if (t < 14) return 5;
-  if (t < 37) return 6;
-  if (t < 50) return Math.floor(t * 2) & 1 ? 8 : 7;
-  if (t < 54) return 9;
-  if (t < 56) return 10;
-  if (t < 66) return 11;
-  if (t < 69) return 12;
-  if (t < 70) return 10;
-  if (t < 81) return 13;
-  if (t < 94) return Math.floor(t * 2) & 1 ? 15 : 14;
-  if (t < 98) return 16;
-  return 10;
-}
-export function phillipWalk(seconds) {
-  const t = (seconds + 84) % 100;
-  if (t >= 37 && t < 50) return Math.ceil(50 - t);
-  if (t >= 81 && t < 94) return -Math.ceil(94 - t);
-  return 0;
-}
-
 const iron = 0x797f80;
 function footprint(b, x, z, r, h) {
   const y = grade(x, z);
@@ -73,13 +43,7 @@ function lamp(b, x, z, reach, h) {
 }
 
 function phillipSignals(b) {
-  const { motor, pedestrian } = signalSet(
-    b,
-    "Phillip",
-    100,
-    phillipPhase,
-    phillipWalk,
-  );
+  const { motor, pedestrian } = signalSet(b, "Phillip", "columbiaPhillip");
   // Seven independently placed masts. Long cantilevers serve turning
   // lanes. At the Shell corner the power poles carry two extra heads.
   const sw = shaft(b, 577.41, -433.69, 9.92);

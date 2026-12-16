@@ -38,14 +38,14 @@ const bed = (b, x, z, w, d, y, a = 0) => {
   );
   const over = (Math.sin(a) * (w - d)) / 2;
   if (w > d)
-    b.walls.add(
+    b.walls.below(y + 0.5).add(
       [x - (w - d) / 2, z + over],
       [x + (w - d) / 2, z - over],
       d / 2,
       false,
     );
   else
-    b.walls.add(
+    b.walls.below(y + 0.5).add(
       [x + over, z - (d - w) / 2],
       [x - over, z + (d - w) / 2],
       w / 2,
@@ -95,7 +95,7 @@ function stair(b, [l, r, z, w, y, top, n]) {
         smoke,
       );
     }
-    b.walls.add([l - 0.25, v(l - 0.25)], [r + 0.25, v(r + 0.25)], 0.041, false);
+    b.walls.below(top + 1.04).add([l - 0.25, v(l - 0.25)], [r + 0.25, v(r + 0.25)], 0.041, false);
   }
 }
 function frontage(b) {
@@ -192,9 +192,9 @@ function frontage(b) {
       0,
       t.stone,
     );
-    b.walls.add([634.051, c + 0.106], [642.616, c - 0.118], 0.141);
+    b.walls.below(8.4).add([634.051, c + 0.106], [642.616, c - 0.118], 0.141);
   }
-  b.walls.add([641.82, -39.546], [641.93, -35.058], 0.12);
+  b.walls.below(8.4).add([641.82, -39.546], [641.93, -35.058], 0.12);
   for (const f of residenceFlights) stair(b, f);
   bed(b, 617.548, -26.683, 2.058, 13.44, 5.081, 0.022);
   bed(b, 618.346, 0.039, 2.067, 12.123, 5.303, 0.026);
@@ -247,7 +247,7 @@ function frontage(b) {
     const x = 616.703 + 0.024 * z,
       y = residenceGrade(x, z);
     b.box(x, y + 0.191, z, 0.516, 0.458, 1.216, 0x988f81, 0.025, 0, 0, t.stone);
-    b.walls.add([x, z - 0.383], [x, z + 0.383], 0.272, false);
+    b.walls.below(y + 0.43).add([x, z - 0.383], [x, z + 0.383], 0.272, false);
   }
   for (const z of [-18.136, -13.264, -7.857]) {
     const x = 616.911 + 0.024 * z,
@@ -263,7 +263,7 @@ function frontage(b) {
       ];
       b.tube(p(i), p(i + 1), 0.064, c);
     }
-    b.walls.add([x, z - 0.328], [x, z + 0.328], 0.041, false);
+    b.walls.below(y + 0.93).add([x, z - 0.328], [x, z + 0.328], 0.041, false);
   }
 }
 function walks(b) {
@@ -526,7 +526,7 @@ function parking(b) {
   const rail = (x, z, u, v) => {
     const a = residenceGrade(x, z),
       c = residenceGrade(u, v);
-    b.walls.add([x, z], [u, v], 0.074);
+    b.walls.below(Math.max(a, c) + 1.1).add([x, z], [u, v], 0.074);
     for (const h of [0.41, 1.063])
       b.tube([x, a + h, z], [u, c + h, v], 0.061, smoke);
     const n = Math.ceil(Math.hypot(u - x, v - z) / 2.861);
@@ -565,7 +565,7 @@ function fixtures(b) {
     b.pole(x, h + 2.387, z, 0.094, 3.729, smoke);
     b.pole(x, h + 4.141, z, 0.272, 0.288, 0xd9d7bc);
     b.pole(x, h + 4.321, z, 0.414, 0.098, smoke);
-    b.walls.add([x - 0.081, z], [x + 0.081, z], 0.11);
+    b.walls.below(h + 4.37).add([x - 0.081, z], [x + 0.081, z], 0.11);
   }
   // The front corners of the two east lounges are lined with low planters.
   for (const [x, z] of [
