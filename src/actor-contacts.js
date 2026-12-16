@@ -402,7 +402,8 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     const angle = driver ? steeringRotation((p.steer || 0) * maxSteer) : 0;
     if (layout) cushion.fromArray(layout.cushion);
     const floor = layout ? layout.floor - cushion.y : -0.445;
-    const lean = Math.sin(Math.PI * blend);
+    const { steps } = p;
+    const lean = Math.sin(Math.PI * blend) * (steps ? 1.7 : 1);
     // Capture standing ankle transforms before changing the pelvis height.
     for (const leg of limbs) leg.foot.getWorldPosition(leg.sole);
     seatRoot.set(0, driver ? 0.094 : 0.109, 0);
@@ -410,7 +411,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
     const pitch = (driver ? -0.214 : 0.116) * blend + 0.41 * lean;
     rotate(bones.spine, pitch * 0.69, 0, 0);
     rotate(bones.spine1, pitch * 0.31, 0, 0);
-    rotate(bones.neck, -pitch * 0.7, angle * 0.093 * blend, 0);
+    rotate(bones.neck, -pitch * (steps ? 0.35 : 0.7), angle * 0.093 * blend, 0);
     for (const leg of limbs) {
       const side = leg.side;
       const pedal = driver && side < 0;
@@ -422,7 +423,21 @@ export function actorContacts(bones, { aim, reach }, rotate) {
       } else if (driver) {
         target.set(0.163, floor + 0.085, 0.665);
       } else target.set(side * 0.155, floor + 0.082, 0.422 + side * 0.047);
-      target.lerp(leg.sole, 1 - blend);
+      let planted = blend;
+      if (steps) {
+        const { t, stand } = side < 0 ? steps.near : steps.last;
+        planted = steps.lock;
+        target.applyAxisAngle(up, steps.turn).add(steps.seat);
+        const inside = smoothstep(t),
+          high = target.y;
+        target.lerp(stand, 1 - inside);
+        target.y =
+          stand.y +
+          0.081 +
+          (high - stand.y - 0.081) * smoothstep(t * 2) +
+          0.2 * Math.sin(Math.PI * t) ** 1.5;
+        target.lerp(leg.sole, 1 - planted);
+      } else target.lerp(leg.sole, 1 - blend);
       pole.set(side * 0.14, blend, 1);
       reach(leg.thigh, leg.knee, leg.foot, target, pole, 1);
       ankle.set(
@@ -430,7 +445,7 @@ export function actorContacts(bones, { aim, reach }, rotate) {
         pedal ? (layout.pedal[1] - layout.floor - 0.067) / 0.145 : -0.368,
         1,
       );
-      aim(leg.foot, bones[side > 0 ? "toe_L" : "toe_R"], ankle, blend);
+      aim(leg.foot, bones[side > 0 ? "toe_L" : "toe_R"], ankle, planted);
       if (driver) steerHands(leg, layout, angle, blend);
       else restHands(leg, blend);
     }

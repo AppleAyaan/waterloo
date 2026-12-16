@@ -625,7 +625,7 @@ export function studentPose(
     );
     if (crouch > 0.001) kneel(crouch, walk);
     riding = p.board ? limeMotion(riding, p, dt) : null;
-    if (sit) {
+    if (sit || p.steps) {
       contacts.sit(p, sit);
     } else if (riding) {
       contacts.ride(body, p, riding);

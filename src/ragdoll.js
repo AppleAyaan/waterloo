@@ -606,14 +606,17 @@ export class Ragdoll {
     this.middle(d);
     const hips = d.clone();
     const n = at.neck * 3;
-    const heading = Math.atan2(this.x[n] - hips.x, this.x[n + 2] - hips.z);
-    const s0 = Math.atan2(clipAxis.x, clipAxis.z);
-    owner.angle = heading - s0;
-    const s = Math.sin(owner.angle),
-      k = Math.cos(owner.angle);
-    owner.x = hips.x - (clipHips.x * k + clipHips.z * s) * size;
-    owner.z = hips.z - (clipHips.z * k - clipHips.x * s) * size;
-    if (!this.indoor) owner.y = groundY(owner.x, owner.z, owner.y);
+    // Another player's root already stands where their own game put it.
+    if (!owner.remote) {
+      const heading = Math.atan2(this.x[n] - hips.x, this.x[n + 2] - hips.z);
+      const s0 = Math.atan2(clipAxis.x, clipAxis.z);
+      owner.angle = heading - s0;
+      const s = Math.sin(owner.angle),
+        k = Math.cos(owner.angle);
+      owner.x = hips.x - (clipHips.x * k + clipHips.z * s) * size;
+      owner.z = hips.z - (clipHips.z * k - clipHips.x * s) * size;
+      if (!this.indoor) owner.y = groundY(owner.x, owner.z, owner.y);
+    }
     bodies.delete(this);
     const kept = Object.entries(bones).map(([name, bone]) => [
       bone,
