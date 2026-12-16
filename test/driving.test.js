@@ -274,6 +274,7 @@ test("Every outdoor parking bay can be approached, driven out of and returned to
     assert.ok(p.seatFrame.elements.every(Number.isFinite));
     assert.equal(car.edge, null);
     assert.equal(walls.blocked(car, 0.25), false, why);
+    for (const near of fleet.nearby(car, 20)) near.shunt = null;
     const options = [1, -1].map((y) => {
       const copy = { ...car };
       for (let i = 0; i < 202 && Math.abs(copy.travel) < 3.5; i++)

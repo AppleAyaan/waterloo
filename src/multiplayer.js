@@ -7,6 +7,7 @@ import { Player, clamp, delta, groundY } from "./motion";
 import { censor, segments } from "./moderation.js";
 import { fenceBayAt, pullBars } from "./lot-fence.js";
 import { bikeCode, limeCode } from "./ride-code.js";
+import { validDents } from "./car-damage.js";
 import {
   playerName,
   cleanName,
@@ -105,6 +106,7 @@ export function multiplayer(
     spoke = 0,
     count = 0,
     shard = 0,
+    since = 0,
     self = "",
     status = "";
   const crowd = () => publicKey.test(room);
@@ -332,6 +334,25 @@ export function multiplayer(
     socket.send(JSON.stringify(["traffic", vehicle, car.id, x, z]));
     flush();
   }
+  const round = (v) => Math.round(v * 1000) / 1000;
+  function tellCrash(packet) {
+    if (slot < 0 || socket?.readyState !== 1) return;
+    socket.send(JSON.stringify(packet));
+  }
+  function shunt({ id, x, z, angle, y, origin }) {
+    tellCrash([
+      "shunt",
+      [id, ...[x, z, angle, y].map(round)],
+      [origin.x, origin.z].map(round),
+    ]);
+  }
+  const dent = (id, list) => tellCrash(["dent", id, list]);
+  const hit = (other, { at, speed }) =>
+    tellCrash([
+      "hit",
+      other.id,
+      [at[0], at[1], -at[2], -at[3], Math.min(74, speed / 0.6)].map(round),
+    ]);
   function sendBuses(clock, list) {
     if (
       !list ||
@@ -410,6 +431,17 @@ export function multiplayer(
         parked(data);
         return;
       }
+      if (id === "dents") {
+        if (Array.isArray(data))
+          for (const [car, list] of data)
+            if (player.car?.id !== car && validDents(list))
+              fleet.setDents(car, list, performance.now() - since < 2000);
+        return;
+      }
+      if (id === "hit") {
+        if (Array.isArray(data)) fleet.struck(player.car, data[0], data[1]);
+        return;
+      }
       if (id === "held") {
         if (Array.isArray(data)) data.forEach(held);
         return;
@@ -479,6 +511,7 @@ export function multiplayer(
       }
       if (id === "hello") {
         slot = data;
+        since = performance.now();
         self = cleanName(label) || self;
         offset = time - performance.now();
         retries = 0;
@@ -519,7 +552,7 @@ export function multiplayer(
       const sent = peer.samples.at(-1)?.data ?? data;
       if (
         peer.zone !== data[0] ||
-        Math.hypot(sent[1] - data[1], sent[2] - data[2]) > 7 ||
+        Math.hypot(sent[1] - data[1], sent[2] - data[2]) > 12 ||
         now - peer.last > 600
       ) {
         peer.samples.length = 0;
@@ -825,6 +858,9 @@ export function multiplayer(
     crowd,
     steal,
     stealTraffic,
+    shunt,
+    dent,
+    hit,
     sendBuses,
     cut,
     openDoor,

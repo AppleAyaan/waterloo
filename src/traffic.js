@@ -831,7 +831,7 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
       const s = Math.sin(car.angle),
         c = Math.cos(car.angle),
         end = car.length / 2 - 0.95,
-        v = car.driver ? (car.velocity ?? 0) : 0;
+        v = car.driver || car.loose ? (car.velocity ?? 0) : 0;
       for (const k of [-1, 0, 1])
         people.push({
           x: car.x + s * end * k,
@@ -956,6 +956,9 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
               r,
             );
           car.edge.vehicle = true;
+          car.edge.owner = car;
+          car.yield ??= (closing) =>
+            closing > 2.5 ? update.struck?.(car) : undefined;
         }
         if (car.v > 1.3) {
           if (!p.ion && !p.bus && !p.car && !p.down && !p.indoor)
@@ -970,9 +973,10 @@ export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
         }
       }
     }
-    for (const car of fleet?.active ?? fleet?.cars ?? []) {
+    for (const car of fleet?.moving?.() ?? fleet?.cars ?? []) {
       const v = car.velocity ?? 0;
-      if (!car.driver || Math.abs(v) < 1.3 || !close(car, 12)) continue;
+      if ((!car.driver && !car.loose) || Math.abs(v) < 1.3 || !close(car, 12))
+        continue;
       const body = { width: 1.82, length: car.length, y: car.y, v };
       if (car !== p.car && !p.ion && !p.bus && !p.car && !p.down && !p.indoor)
         touch(body, car, p, true);

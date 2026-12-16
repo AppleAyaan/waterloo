@@ -1,6 +1,7 @@
 import { validLook } from "./appearance.js";
 import { cityExtent } from "./city-extent.js";
 import { carCount } from "./parking-count.js";
+import { validDents } from "./car-damage.js";
 import { bayDistance, fenceLines } from "./fence-lines.js";
 import { boardLimit, limeCode, rideLimit, trainCode } from "./ride-code.js";
 // A private room is addressed by an unlisted 128-bit invite. The public room
@@ -112,7 +113,7 @@ export function snapshot(p, zone) {
     round(p.z, cityExtent[1] - 50, cityExtent[3] + 50),
     round(p.angle % (Math.PI * 2)),
     Math.max(0, states.indexOf(p.state)),
-    round(p.speed, 0, 14),
+    round(p.speed, 0, 45),
     // Off a board this slot carries the jetpack: worn 0.5, thrusting 1.
     // A crouch adds up to 0.2, below the thresholds older clients read.
     p.board
@@ -148,8 +149,7 @@ export function snapshot(p, zone) {
       p.seated ? round(p.seatBlend, 0, 1) : 0,
     );
     if (p.board?.code !== undefined) state.push(p.board.code);
-  }
-  else if (p.board?.code !== undefined) state.push(p.board.code);
+  } else if (p.board?.code !== undefined) state.push(p.board.code);
   else if (holding(p)) state.push(p.sawing ? 3 : 2);
   else if (p.bending?.pull) state.push(4);
   return state;
@@ -225,7 +225,7 @@ export function validSnapshot(s) {
     Number.isInteger(s[4]) &&
     !!states[s[4]] &&
     s[5] >= 0 &&
-    s[5] <= 14 &&
+    s[5] <= 45 &&
     s[6] >= 0 &&
     s[6] <= 1 &&
     Math.abs(s[7]) <= 1 &&
@@ -292,8 +292,57 @@ export function validTraffic(event, state) {
     validCar(event[2]) &&
     Number.isFinite(event[3]) &&
     Number.isFinite(event[4]) &&
-    onFoot(state) &&
+    (onFoot(state) || (validSnapshot(state) && carOf(state) >= 0)) &&
     state[0] === "world"
+  );
+}
+const beside = (state, x, z, reach) =>
+  validSnapshot(state) &&
+  state[0] === "world" &&
+  Math.hypot(state[1] - x, state[2] - z) < reach;
+const numbers = (list, n) =>
+  Array.isArray(list) && list.length === n && list.every(Number.isFinite);
+// A parked car that someone hit and that now stands somewhere else, with the
+// bay it belongs in.
+export function validShunt(event, state) {
+  return (
+    Array.isArray(event) &&
+    event.length === 3 &&
+    event[0] === "shunt" &&
+    numbers(event[1], 5) &&
+    numbers(event[2], 2) &&
+    validCar(event[1][0]) &&
+    beside(state, event[1][1], event[1][2], 90) &&
+    Math.abs(event[1][3]) < 1000 &&
+    event[1][4] >= -20 &&
+    event[1][4] <= 300
+  );
+}
+export function validDent(event, state) {
+  return (
+    Array.isArray(event) &&
+    event.length === 3 &&
+    event[0] === "dent" &&
+    validCar(event[1]) &&
+    validDents(event[2]) &&
+    validSnapshot(state) &&
+    state[0] === "world"
+  );
+}
+// One driver ran into another. The server passes it to that driver only.
+export function validHit(event, state) {
+  return (
+    Array.isArray(event) &&
+    event.length === 3 &&
+    event[0] === "hit" &&
+    validCar(event[1]) &&
+    carOf(state) >= 0 &&
+    carOf(state) !== event[1] &&
+    numbers(event[2], 5) &&
+    beside(state, event[2][0], event[2][1], 12) &&
+    Math.abs(Math.hypot(event[2][2], event[2][3]) - 1) < 0.05 &&
+    event[2][4] > 0 &&
+    event[2][4] < 75
   );
 }
 // How late each bus near the sender is, and how fast that changes. A bus

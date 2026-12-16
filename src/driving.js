@@ -35,6 +35,7 @@ export function parkCollider(walls, car) {
     .between(car.y - 0.38 - reach, car.y + 1.76 + reach)
     .add([a.x, a.z], [b.x, b.z], halfWidth);
   edge.vehicle = true;
+  edge.owner = car;
   return edge;
 }
 
@@ -254,7 +255,7 @@ function spring(car, key, rate, target, dt) {
 
 // The car's own record of a knock: where on the body, which way it pushed
 // in, how hard, and whether it was a scrape along the side.
-function knock(car, { point, nx, nz, edge }, speed, along = 0) {
+export function knock(car, { point, nx, nz, edge }, speed, along = 0) {
   const s = Math.sin(car.angle),
     c = Math.cos(car.angle);
   const dx = point.x - car.x,
@@ -269,7 +270,8 @@ function knock(car, { point, nx, nz, edge }, speed, along = 0) {
     nz: s * nx + c * nz,
     speed,
     along,
-    car: !!edge?.owner,
+    other: edge?.owner,
+    at: [point.x, point.z, nx, nz],
   });
 }
 
@@ -309,18 +311,19 @@ export function drive(car, input, walls, dt, sample = stepY) {
     });
   const body = stance(car, sample);
   const { air } = body;
+  car.pushing = !!input.y && !input.brake;
   const throttle = air ? 0 : clamp(input.y, -1, 1);
   const start = car.velocity;
   const speed = Math.abs(start);
   const L = car.wheelbase,
     h = L / 2;
-  const drift = speed > 4 ? Math.atan2(car.slide, start) : 0;
+  const drift = start > 4 ? Math.atan2(car.slide, start) : 0;
   // At parking speed the front wheels can reach full lock. At road speed the
   // same input traces a wider arc. In a slide the wheels turn into it, as a
   // driver's hands do.
   const limit =
     maxSteer / (1 + 0.021 * speed * speed) + 0.07 * Math.min(1, speed / 12);
-  const counter = start > 4 && Math.abs(drift) > 0.07 ? 0.75 * drift : 0;
+  const counter = Math.abs(drift) > 0.07 ? 0.75 * drift : 0;
   car.steer = damp(
     car.steer,
     clamp(
@@ -615,8 +618,16 @@ function bounce(car, q, skid, hit) {
   if (drag) drag.add(o, -f);
   q[2] = clamp(q[2], -4, 4);
   const force = closing * (other ? 0.6 : 1);
-  if (closing > 0.6) knock(car, hit, force, Math.abs(rub));
-  if (other?.shunt) {
+  if (other) car.met = performance.now();
+  if (closing > 0.6)
+    knock(
+      car,
+      { ...hit, edge: other ? { ...hit.edge, owner: other } : hit.edge },
+      force,
+      Math.abs(rub),
+    );
+  // Leaning on a parked car does not set it rolling.
+  if (other?.shunt && (other.loose || car.pushing || closing > 0.3)) {
     [other.velocity, other.slide, other.yaw] = o;
     other.yaw = clamp(other.yaw, -4, 4);
     if (closing > 0.6)
@@ -639,4 +650,17 @@ export function meet(car, other) {
   const q = [car.velocity, car.slide, car.yaw];
   const out = bounce(car, q, 1, hit);
   if (out) [car.velocity, car.slide, car.yaw] = out;
+}
+
+// The other driver's game saw the two cars touch and this one did not.
+export function strike(car, [x, z, nx, nz, closing], other) {
+  if (performance.now() - (car.met ?? -Infinity) < 700) return;
+  car.met = performance.now();
+  const point = { x, z };
+  const normal = contact(car, 1, point)(nx, nz);
+  const q = [car.velocity, car.slide ?? 0, car.yaw ?? 0];
+  normal.add(q, (0.58 * closing) / normal.k);
+  [car.velocity, car.slide, car.yaw] = q;
+  car.yaw = clamp(car.yaw, -4, 4);
+  knock(car, { point, nx, nz, edge: { owner: other } }, 0.6 * closing);
 }

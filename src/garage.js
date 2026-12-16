@@ -3,8 +3,16 @@ import { carReturn, states } from "./session.js";
 import * as T from "three";
 import { createCar } from "./car-model.js";
 import { maxSteer, seatLayout } from "./car-layout.js";
-import { accessDistance, alight, drive, parkCollider } from "./driving.js";
-import { Player, clamp, groundY } from "./motion.js";
+import {
+  accessDistance,
+  alight,
+  drive,
+  meet,
+  parkCollider,
+  strike,
+} from "./driving.js";
+import { dent, wear } from "./car-damage.js";
+import { Player, clamp, delta, groundY } from "./motion.js";
 import { entryLength, entryPose, entrySpots } from "./car-entry.js";
 import { stepY } from "./stair-steps.js";
 import { rest, settle, stance, touch } from "./car-contact.js";
@@ -29,7 +37,25 @@ export function garage(world, material, mobile = false) {
     pose = {};
   const gone = new T.Matrix4().makeScale(0, 0, 0);
   const still = { x: 0, y: 0, run: false, brake: true };
+  const limp = { x: 0, y: 0, brake: true, locked: true };
   const active = new Set();
+  // Parked cars that a crash set moving, and parked cars with a mesh of
+  // their own: those that move, glide to a new place or carry damage.
+  const loose = new Map(),
+    solo = new Set(),
+    marked = new Set();
+  const soloLimit = mobile ? 4 : 8,
+    soloReach = mobile ? 60 : 110;
+  const on = {
+    dent() {},
+    shunt() {},
+    hit() {},
+    crash() {},
+    damaged() {},
+  };
+  const eyeAt = { x: Infinity, z: Infinity };
+  let clock = 0,
+    markedAt = 0;
   const limit = mobile ? 3 : 10,
     reach = mobile ? 6 : 16;
   const rooms = showroom(limit),
@@ -61,6 +87,7 @@ export function garage(world, material, mobile = false) {
         ...origin,
       };
       car.edge = parkCollider(walls, car);
+      car.shunt = () => shunt(car);
       cars.push(car);
       parked.add(car);
     }
@@ -88,6 +115,15 @@ export function garage(world, material, mobile = false) {
     for (const car of cars) contact(car);
     group.add(contacts);
     for (const car of cars) rooms.add(car.model);
+    // The first dent of a model has to cut its panels finer. Do it now and
+    // not in the middle of a crash.
+    const models = new Map(cars.map((car) => [car.model, car]));
+    for (const car of models.values()) {
+      const mesh = createCar(car.model, car);
+      mesh.crush([0, 5, 23, 31, 20]);
+      mesh.detail(1000);
+      mesh.dispose();
+    }
     group.add(rooms.group);
     for (const [id, packet] of waiting)
       if (packet) parkAt(packet);
@@ -101,6 +137,7 @@ export function garage(world, material, mobile = false) {
     let selected,
       distance = Infinity;
     for (const car of parked.near(p)) {
+      if (car.loose) continue;
       const d = accessDistance(p, car, walls);
       if (d < distance) {
         selected = car;
@@ -125,11 +162,16 @@ export function garage(world, material, mobile = false) {
   }
   // Swap the nearest parked cars for ones with a cabin, and back.
   function stage(eye, now) {
-    if (!contacts || now - staged < 100) return;
+    if (!contacts) return;
+    eyeAt.x = eye.x;
+    eyeAt.z = eye.z;
+    present(now);
+    if (now - staged < 100) return;
     staged = now;
+    solos(eye);
     const near = [];
     for (const car of parked.near(eye)) {
-      if (!rooms.has(car.model)) continue;
+      if (solo.has(car) || !rooms.has(car.model)) continue;
       const d = Math.hypot(car.x - eye.x, car.y - eye.y, car.z - eye.z);
       if (d < reach + (shown.has(car) ? 1.5 : 0)) near.push([d, car]);
     }
@@ -161,8 +203,212 @@ export function garage(world, material, mobile = false) {
     staged = -Infinity;
     if (shown.delete(car)) rooms.show([...shown], standing);
   }
-  function hide(car) {
+  function build(car) {
+    if (!car.mesh) {
+      car.mesh = createCar(car.model, car);
+      group.add(car.mesh.root);
+    }
+    if (!car.dents) car.mesh.crush(undefined, car.id);
+    car.shaped = undefined;
+    car.crushed = 0;
+  }
+  function lift(car) {
+    if (solo.has(car)) return;
+    build(car);
+    solo.add(car);
     unstage(car);
+    car.batch.userData.setParked(car.index, false);
+    show(car);
+  }
+  function lower(car) {
+    solo.delete(car);
+    car.mesh?.dispose();
+    car.mesh = null;
+    car.offset = null;
+  }
+  function show(car) {
+    const { offset: o, mesh } = car;
+    mesh.update(
+      o
+        ? {
+            ...car,
+            x: car.x + o.x,
+            y: car.y + o.y,
+            z: car.z + o.z,
+            angle: car.angle + o.angle,
+          }
+        : car,
+    );
+    contact(car);
+  }
+  // Bending a body takes a few milliseconds, so a long scrape updates the
+  // shape a few times a second.
+  function refit(car) {
+    if (!car.mesh || car.shaped === car.dents) return false;
+    if (clock - (car.crushed ?? 0) < 140) return false;
+    car.mesh.crush(car.dents, car.id);
+    car.shaped = car.dents;
+    car.crushed = clock;
+    return true;
+  }
+  function present(now) {
+    const dt = Math.min(0.1, (now - clock) / 1000);
+    clock = now;
+    let bent = false;
+    for (const car of active) bent ||= refit(car);
+    for (const car of solo) {
+      bent ||= refit(car);
+      const o = car.offset;
+      if (o) {
+        const k = Math.exp(-9 * dt);
+        for (const key in o) o[key] *= k;
+        if (Math.hypot(o.x, o.y, o.z) + Math.abs(o.angle) < 0.004)
+          car.offset = null;
+      }
+      if (o || car.loose) show(car);
+    }
+    for (const [car, state] of loose)
+      if (now - state.sent > 200) {
+        state.sent = now;
+        on.shunt(car);
+      }
+    if (marked.size && now - markedAt > 250) {
+      markedAt = now;
+      for (const car of marked) on.dent(car.id, car.dents);
+      marked.clear();
+    }
+  }
+  function solos(eye) {
+    const near = [];
+    for (const car of parked.near(eye)) {
+      const d = Math.hypot(car.x - eye.x, car.z - eye.z);
+      car.range = d;
+      if (car.dents && d < soloReach + (solo.has(car) ? 6 : 0)) near.push(car);
+    }
+    near.sort((a, b) => a.range - b.range);
+    const keep = new Set(near.slice(0, soloLimit));
+    for (const car of [...solo])
+      if (!keep.has(car) && !car.loose && !car.offset) {
+        lower(car);
+        car.batch.userData.setParked(car.index, true, standing(car));
+      } else car.mesh.detail(car.range ?? 0, mobile);
+    for (const car of keep)
+      if (!solo.has(car)) {
+        lift(car);
+        break;
+      }
+  }
+  function hurt(car, list) {
+    car.dents = list?.length ? list : undefined;
+    const { power, bent, engine } = wear(car.dents);
+    car.power = power;
+    car.bent = bent;
+    car.smoke = engine;
+  }
+  function mend(car) {
+    marked.delete(car);
+    hurt(car);
+    car.mesh?.crush(undefined, car.id);
+    car.shaped = undefined;
+  }
+  // What everyone else's game says about a car's damage.
+  function setDents(id, list, quiet) {
+    const car = cars[id];
+    if (!car || marked.has(car) || list.join() === car.dents?.join()) return;
+    const sum = (dents = []) =>
+      dents.reduce((n, v, i) => n + (i % 5 === 4 ? v : 0), 0);
+    const more = sum(list) - sum(car.dents);
+    hurt(car, list);
+    if (more > 0 && !quiet) on.damaged(car, more);
+  }
+  function feel(car, own) {
+    const list = car.knocks;
+    if (!list?.length) return;
+    car.knocks = [];
+    for (const hit of list) {
+      const next = dent(car.dents, hit);
+      const marks = next.length > 0 && next !== car.dents;
+      if (marks) {
+        hurt(car, next);
+        marked.add(car);
+      }
+      on.crash(car, hit, own, marks);
+      if (own && hit.other?.driver) on.hit(hit.other, hit);
+    }
+  }
+  function shunt(car) {
+    if (loose.has(car) || car.driver || car.held) return;
+    lift(car);
+    Object.assign(car, {
+      rig: car.mesh,
+      wheelbase: car.mesh.wheelbase,
+      slide: car.slide ?? 0,
+      yaw: car.yaw ?? 0,
+      velocity: car.velocity ?? 0,
+      steer: 0,
+      travel: car.travel ?? 0,
+      shift: 0,
+      spin: 0,
+      skid: 1,
+      pitch: 0,
+      roll: 0,
+      nod: 0,
+      sway: 0,
+      load: 0,
+      burn: 0,
+      heave: 0,
+      sink: 0,
+      body: null,
+      loose: true,
+    });
+    loose.set(car, { t: 0, still: 0, sent: -Infinity });
+  }
+  function settleDown(car) {
+    if (!loose.delete(car)) return;
+    car.loose = false;
+  }
+  // Moves the parked cars that were hit, and lets other cars run into the
+  // one this player drives.
+  function roll(dt, p) {
+    for (const [car, state] of loose) {
+      if (car.edge) walls.remove(car.edge);
+      car.edge = null;
+      drive(car, limp, walls, dt);
+      car.edge = parkCollider(walls, car);
+      parked.add(car);
+      state.t += dt;
+      const going =
+        Math.hypot(car.velocity, car.slide) + Math.abs(car.yaw) > 0.06;
+      state.still =
+        going || car.body?.calm === false ? 0 : state.still + dt;
+      if (state.still > 0.2 || state.t > 15) {
+        feel(car, false);
+        park(car, settled(car, car));
+        on.shunt(car);
+      }
+    }
+    const own = p?.car;
+    if (own) {
+      for (const set of [active, loose.keys()])
+        for (const car of set)
+          if (
+            car !== own &&
+            Math.abs(car.x - own.x) < 7 &&
+            Math.abs(car.z - own.z) < 7
+          )
+            meet(own, car);
+      feel(own, true);
+    }
+    for (const car of loose.keys()) feel(car, false);
+  }
+  function* moving() {
+    yield* active;
+    yield* loose.keys();
+  }
+  function hide(car) {
+    settleDown(car);
+    unstage(car);
+    if (solo.has(car)) lower(car);
     if (car.edge) walls.remove(car.edge);
     car.edge = null;
     car.batch.userData.setParked(car.index, false);
@@ -171,20 +417,26 @@ export function garage(world, material, mobile = false) {
     contacts.instanceMatrix.needsUpdate = true;
   }
   function take(car, driver) {
+    settleDown(car);
+    solo.delete(car);
+    car.offset = null;
+    car.shunt = null;
     unstage(car);
     if (car.edge) walls.remove(car.edge);
     car.edge = null;
     car.batch.userData.setParked(car.index, false);
-    const mesh = createCar(car.model, car);
-    group.add(mesh.root);
+    build(car);
+    const { mesh } = car;
     Object.assign(car, {
-      mesh,
       driver,
       wheelbase: mesh.wheelbase,
-      travel: 0,
+      rig: null,
+      travel: car.travel ?? 0,
       velocity: 0,
+      slide: undefined,
       steer: 0,
       shift: 0,
+      cog: 1,
       gear: 1,
       brake: true,
       reverse: false,
@@ -326,8 +578,14 @@ export function garage(world, material, mobile = false) {
     const p = car.driver;
     if (!p) return;
     active.delete(car);
-    car.mesh.dispose();
-    car.mesh = null;
+    car.shunt = () => shunt(car);
+    if (car.dents) {
+      car.mesh.door?.set(0);
+      solo.add(car);
+    } else {
+      car.mesh.dispose();
+      car.mesh = null;
+    }
     p.seatFrame = null;
     p.seated = null;
     p.seatBlend = 0;
@@ -363,30 +621,50 @@ export function garage(world, material, mobile = false) {
   }
   function park(car, resting) {
     if (!resting && car.body && !car.body.calm) resting = settled(car, car);
-    car.body = null;
+    settleDown(car);
+    Object.assign(car, {
+      body: null,
+      velocity: 0,
+      slide: 0,
+      yaw: 0,
+      spin: 0,
+      pitch: 0,
+      roll: 0,
+      heave: 0,
+      steer: 0,
+      brake: false,
+      reverse: false,
+    });
     vacate(car);
     unstage(car);
     car.held = false;
     if (car.edge) walls.remove(car.edge);
     if (resting) Object.assign(car, resting);
-    if (resting === car.origin) moved.delete(car);
-    else {
+    if (resting === car.origin) {
+      moved.delete(car);
+      mend(car);
+      if (solo.has(car)) lower(car);
+    } else {
       moved.add(car);
       car.left = Date.now();
     }
-    car.batch.userData.setParked(car.index, true, standing(car));
+    car.batch.userData.setParked(car.index, !solo.has(car), standing(car));
     car.edge = parkCollider(walls, car);
     parked.add(car);
-    contact(car);
+    if (solo.has(car)) show(car);
+    else contact(car);
   }
   function follow(p, car) {
     p.x = car.x;
     p.z = car.z;
     p.y = car.y;
     p.angle = car.angle;
-    p.speed = Math.abs(car.velocity);
-    p.vx = Math.sin(p.angle) * car.velocity;
-    p.vz = Math.cos(p.angle) * car.velocity;
+    const { velocity: u, slide: v = 0 } = car;
+    const s = Math.sin(p.angle),
+      c = Math.cos(p.angle);
+    p.speed = Math.hypot(u, v);
+    p.vx = s * u + c * v;
+    p.vz = c * u - s * v;
   }
   function enter(p, car) {
     if (
@@ -445,11 +723,20 @@ export function garage(world, material, mobile = false) {
     const along =
       (p.x - car.x) * Math.sin(p.angle) + (p.z - car.z) * Math.cos(p.angle);
     car.travel += along;
-    if (Math.abs(along) > 3) car.velocity = 0;
-    else if (gap > 0)
+    const across =
+      (p.x - car.x) * Math.cos(p.angle) - (p.z - car.z) * Math.sin(p.angle);
+    const swing = delta(car.angle, p.angle);
+    if (Math.abs(along) > 6) car.velocity = car.slide = car.yaw = 0;
+    else if (gap > 0) {
+      const rate = Math.min(1, gap * 8);
       car.velocity +=
-        (clamp(along / gap, -20, 20) - (car.velocity ?? 0)) *
-        Math.min(1, gap * 8);
+        (clamp(along / gap, -42, 42) - (car.velocity ?? 0)) * rate;
+      car.yaw = (car.yaw ?? 0) + (clamp(swing / gap, -4, 4) - car.yaw) * rate;
+      const slide = across / gap - car.yaw * car.wheelbase * 0.5;
+      car.slide =
+        (car.slide ?? 0) + (clamp(slide, -20, 20) - (car.slide ?? 0)) * rate;
+    }
+    car.slip = Math.abs(car.slide ?? 0);
     car.x = p.x;
     car.y = p.y;
     car.z = p.z;
@@ -463,7 +750,7 @@ export function garage(world, material, mobile = false) {
       const roll = Math.abs(along);
       const on = touch(car, car, along < 0 ? -1 : 1, stepY);
       const before =
-        car.body && roll < 3 ? car.body : stance({ ...car, body: null }, stepY);
+        car.body && roll < 6 ? car.body : stance({ ...car, body: null }, stepY);
       const h = car.y - car.clearance;
       const next = settle(
         car,
@@ -489,16 +776,40 @@ export function garage(world, material, mobile = false) {
       return;
     }
     const car = cars[id];
-    if (!car) return;
+    if (!car || loose.has(car)) return;
+    const was =
+      !car.driver &&
+      !car.held &&
+      Math.hypot(car.x - x, car.z - z) < 8 &&
+      Math.hypot(x - eyeAt.x, z - eyeAt.z) < soloReach &&
+      (car.offset
+        ? {
+            x: car.x + car.offset.x,
+            y: car.y + car.offset.y,
+            z: car.z + car.offset.z,
+            angle: car.angle + car.offset.angle,
+          }
+        : { x: car.x, y: car.y, z: car.z, angle: car.angle });
     park(car, settled(car, { x, y, z, angle }));
     car.left = Date.now() - age * 1000;
+    if (!was) return;
+    const offset = {
+      x: was.x - car.x,
+      y: was.y - car.y,
+      z: was.z - car.z,
+      angle: delta(car.angle, was.angle),
+    };
+    if (Math.hypot(offset.x, offset.z) + Math.abs(offset.angle) < 0.02) return;
+    car.offset = offset;
+    if (solo.has(car)) show(car);
+    else lift(car);
   }
   // Taking a car out of traffic swaps it for a matching parked car that
   // nobody can see. Its bay refills later like any other taken car.
-  function hijack(p, target, others = [], sight = 220) {
+  function spare(p, target, others, sight) {
     let pick = null;
     for (const car of cars) {
-      if (car.driver || car.held || moved.has(car)) continue;
+      if (car.driver || car.held || car.loose || moved.has(car)) continue;
       if (car.label !== target.label) continue;
       if (Math.hypot(car.x - p.x, car.z - p.z) < sight) continue;
       if (others.some((o) => Math.hypot(car.x - o.x, car.z - o.z) < sight))
@@ -510,6 +821,18 @@ export function garage(world, material, mobile = false) {
     const { x, z, angle } = target;
     const y = groundY(x, z, target.y) + pick.clearance;
     park(pick, settled(pick, { x, y, z, angle }));
+    return pick;
+  }
+  // A crash with a car in traffic does the same, and leaves it in the road
+  // at the speed it had.
+  function swap(p, target, others = [], sight = 220) {
+    const pick = spare(p, target, others, sight);
+    if (pick) pick.velocity = target.v ?? 0;
+    return pick;
+  }
+  function hijack(p, target, others = [], sight = 220) {
+    const pick = spare(p, target, others, sight);
+    if (!pick) return null;
     if (enter(p, pick)) return pick;
     park(pick, pick.origin);
     return null;
@@ -563,6 +886,7 @@ export function garage(world, material, mobile = false) {
     for (const car of cars)
       if (car !== p.car && (car.held || car.driver || moved.has(car)))
         park(car, car.origin);
+    if (p.car?.dents) marked.add(p.car);
   }
   return {
     cars,
@@ -590,5 +914,13 @@ export function garage(world, material, mobile = false) {
     release,
     hold,
     goHome,
+    roll,
+    moving,
+    swap,
+    setDents,
+    struck(car, by, at) {
+      if (car) strike(car, at, cars[by]);
+    },
+    on,
   };
 }

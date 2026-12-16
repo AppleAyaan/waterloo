@@ -34,6 +34,10 @@ import { m3Name, m3Ceiling } from "./math-three-floor.js";
 import { pasName, pasCeiling } from "./pas-floor.js";
 import { modernName, modernCeiling } from "./modern-floor.js";
 import { garage } from "./garage.js";
+import { carEffects } from "./car-effects.js";
+import { carSound } from "./car-sound.js";
+import { dentsOf } from "./car-damage.js";
+import { carPoint, topSpeed } from "./driving.js";
 import { needlesName, needlesCeiling } from "./needles-floor.js";
 import { roadTraffic } from "./traffic.js";
 import { transitView } from "./transit-view.js";
@@ -799,6 +803,42 @@ function saw(dt) {
   if (state) engine ??= sawSound(audio);
   engine?.set(!!state, state === "cut");
 }
+let carNoise,
+  carEffect,
+  shake = 0;
+function driveNoise(dt) {
+  if (!audio) return;
+  carNoise ??= carSound(audio);
+  const own = p.car?.entry?.mode === "in" ? null : p.car;
+  carNoise.update(dt, own, world.fleet.moving(), camera.position, muted || !!interior);
+}
+function crashed(car, hit, own, marks) {
+  carEffect.crash(car, hit, marks);
+  if (own) shake = Math.min(1, shake + Math.max(0, hit.speed - 1.5) / 18);
+  if (!audio || muted) return;
+  const d = Math.hypot(car.x - camera.position.x, car.z - camera.position.z);
+  carNoise?.crash(hit.speed, hit.along, marks && hit.speed > 8, d);
+}
+// Someone else's car got a new dent. Their game knows the crash, and this one
+// shows it from the dent.
+function damaged(car, more) {
+  const d = dentsOf(car.dents).at(-1);
+  const at = carPoint(car, d.x, d.z);
+  const s = Math.sin(car.angle), c = Math.cos(car.angle);
+  if (Math.hypot(at.x - p.x, at.z - p.z) > 90) return;
+  crashed(
+    car,
+    {
+      y: d.y,
+      z: d.z,
+      at: [at.x, at.z, c * d.nx + s * d.nz, c * d.nz - s * d.nx],
+      speed: 2 + more * 0.4,
+      along: 0,
+    },
+    false,
+    true,
+  );
+}
 function interact() {
   if (!panel.open && action) {
     action.fn();
@@ -1542,21 +1582,29 @@ function resize() {
 const sunOffset = new T.Vector3(...sunDirection);
 const lightX = new T.Vector3(sunOffset.z, 0, -sunOffset.x).normalize();
 const lightY = sunOffset.clone().cross(lightX).normalize();
-let shiftX = 0,
+let rideY = 0,
+  shiftX = 0,
   shiftZ = 0;
 function playerView(dt, now) {
   // While walking up to a car door or climbing in, follow the person, not
   // the car. Swing behind the car once they are mostly seated.
   const boarding = p.car?.entry && p.seatFrame && p.seatBlend < 0.6;
   const driving = !!p.car && !boarding;
+  const pace = driving ? Math.min(1, p.speed / topSpeed) : 0;
+  rideY =
+    driving && Math.abs(rideY - p.y) < 1.5 ? damp(rideY, p.y, 10, dt) : p.y;
   const rate = 1 - Math.exp(-6 * dt);
   shiftX += ((boarding ? p.seatFrame.elements[12] - p.x : 0) - shiftX) * rate;
   shiftZ += ((boarding ? p.seatFrame.elements[14] - p.z : 0) - shiftZ) * rate;
   const fx = p.x + shiftX,
     fz = p.z + shiftZ;
   if ((p.board || driving) && now - lastDrag > 1250 && orbit === null) {
-    yaw += delta(yaw, p.angle + PI) * (1 - Math.exp(-(driving ? 5.8 : 4) * dt));
-    if (driving) pitch = damp(pitch, 0.302, 4.5, dt);
+    // In a slide the view turns towards where the car goes.
+    const { velocity: ahead = 0, slide = 0 } = p.car ?? {};
+    const lead = driving && ahead > 4 ? 0.55 * Math.atan2(slide, ahead) : 0;
+    yaw +=
+      delta(yaw, p.angle + lead + PI) * (1 - Math.exp(-(driving ? 5.2 : 4) * dt));
+    if (driving) pitch = damp(pitch, 0.302 - 0.07 * pace, 4.5, dt);
   }
   if (
     (p.seated?.kind === "campus" ||
@@ -1579,7 +1627,7 @@ function playerView(dt, now) {
     cp = Math.cos(pitch);
   const plan = !interior && planLocation(p);
   let d = driving
-    ? Math.max(6.9, zoom + 2.2)
+    ? Math.max(6.9, zoom + 2.2) + 1.7 * pace
     : interior ||
         lobbyAt(p.x, p.z, p.y) ||
         amenitiesAt(p.x, p.z, p.y) ||
@@ -1627,11 +1675,11 @@ function playerView(dt, now) {
       d = Math.max(0.21, t - 0.15);
       break;
     }
-  cameraDistance = Math.min(d, damp(cameraDistance, d, 7, dt));
+  cameraDistance = Math.min(d, damp(cameraDistance, d, driving ? 3.2 : 7, dt));
   let r = cameraDistance;
   if (trip) r *= 1 - trip.inside;
   const ty =
-    p.y -
+    rideY -
     (p.seated?.target ? p.seatBlend * 0.441 : 0) +
     (driving
       ? 1.23
@@ -1761,6 +1809,14 @@ function playerView(dt, now) {
     const g = trip.inside;
     camera.lookAt(p.x - g * sin, ty + 0.623 * g, p.z - g * cos);
   } else camera.lookAt(fx, ty, fz);
+  shake *= Math.exp(-5.5 * dt);
+  if (driving && shake > 0.01) {
+    const t = now * 0.001;
+    camera.position.x += 0.16 * shake * Math.sin(t * 71);
+    camera.position.y += 0.13 * shake * Math.sin(t * 83 + 1);
+    camera.position.z += 0.16 * shake * Math.sin(t * 64 + 2);
+    camera.rotateZ(0.022 * shake * Math.sin(t * 57));
+  }
   if (p.ion) pose.avatar.visible = world.track.camera(p, camera, yaw, pitch);
   else if (p.bus) pose.avatar.visible = traffic.camera(p, camera, yaw, pitch);
   return trip?.inside ?? 0;
@@ -1777,7 +1833,11 @@ function view(dt, now) {
   }
   camera.fov = damp(
     camera.fov,
-    outside ? rideView.fieldOfView(fov) : fov + Math.min(p.speed * 0.8, 6) + inside * 18,
+    outside
+      ? rideView.fieldOfView(fov)
+      : fov +
+          (p.car ? 13 * Math.min(1, p.speed / topSpeed) ** 1.3 : Math.min(p.speed * 0.8, 6)) +
+          inside * 18,
     5,
     dt,
   );
@@ -2188,8 +2248,8 @@ function frame(now) {
     else if (p.tap) advanceTap(p, fixed, groundY, acceptPass);
     else if (p.seated?.kind === "campus") advanceSeat(p, fixed, input);
     else if (p.car) {
-      const force = Math.max(world.track.ram(p.car), traffic.ram(p.car));
-      if (force > 1.5) tone(74, 0.3, Math.min(0.12, force * 0.015), "sawtooth");
+      world.track.ram(p.car);
+      traffic.ram(p.car);
       world.fleet.step(p, input, fixed);
     }
     else {
@@ -2220,6 +2280,7 @@ function frame(now) {
       )
         tone(130, 0.1, 0.045, "triangle");
     }
+    if (!interior) world.fleet.roll(fixed, p);
     acc -= fixed;
   }
   hitch.lap("step");
@@ -2248,6 +2309,7 @@ function frame(now) {
     tone(90 + Math.random() * 18, 0.096, 0.052, "triangle");
   }
   saw(dt);
+  driveNoise(dt);
   pull(dt);
   fenceTick(dt, interior ? null : p);
   proximity();
@@ -2268,6 +2330,7 @@ function frame(now) {
   hitch.lap("camera");
   if (!interior) {
     world.fleet.stage(camera.position, now);
+    carEffect.update(dt, world.fleet.moving(), camera.position);
     creekTime.value = now * 0.001;
     mathHall(p);
     libraryHall.update(p);
@@ -2520,6 +2583,24 @@ async function init() {
     portrait?.scene,
     lime,
   );
+  carEffect = carEffects(scene, mobileGraphics);
+  traffic.struck = (car) => {
+    const others = [...network.everyone.values()].filter(
+      (o) => o.zone === "world",
+    );
+    traffic.take(car);
+    const mine = world.fleet.swap(p, car, others);
+    if (mine) network.stealTraffic(traffic.plan.vehicles.indexOf(car), mine);
+    else car.gone = false;
+    return mine;
+  };
+  Object.assign(world.fleet.on, {
+    crash: crashed,
+    damaged,
+    dent: (...args) => network.dent(...args),
+    shunt: (car) => network.shunt(car),
+    hit: (...args) => network.hit(...args),
+  });
   network = multiplayer(
     scene,
     cast,

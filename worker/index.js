@@ -13,6 +13,9 @@ import {
   cleanChat,
   validSteal,
   validTraffic,
+  validShunt,
+  validDent,
+  validHit,
   validCut,
   validBend,
   canSteal,
@@ -41,6 +44,9 @@ const events = new Set([
   "open",
   "cut",
   "bend",
+  "shunt",
+  "dent",
+  "hit",
 ]);
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -364,7 +370,7 @@ export class CampusRoom extends DurableObject {
     this.waiting = false;
     if (this.clients.size) this.roster(Date.now());
     else {
-      this.vehicles.records.clear();
+      this.vehicles.clear();
       this.ctx.storage.deleteAll();
     }
   }
@@ -527,6 +533,7 @@ export class CampusRoom extends DurableObject {
       ["hello", id, now, name],
       ["parked", parked],
       ["held", held],
+      ["dents", [...this.vehicles.dents]],
       ["cuts", cuts],
       ["buses", this.buses.list(now)],
     ]);
@@ -684,6 +691,46 @@ export class CampusRoom extends DurableObject {
       this.vehicles.claim(peer, id, now);
       this.vehicles.start(id, peer.state, now, [x, z]);
       this.tell(["traffic", vehicle], ws);
+      return;
+    }
+    if (validShunt(state, peer.state)) {
+      const [, spot, home] = state;
+      const [id] = spot;
+      if (
+        carOf(peer.state) === id ||
+        this.vehicles.taken(id, peer, this.clients.values(), now)
+      )
+        return;
+      const at = this.vehicles.records.get(id) ?? [id, ...home];
+      const [, x, z] = peer.state;
+      if (Math.hypot(at[1] - x, at[2] - z) > 120) return;
+      this.tell(["park", this.vehicles.move(spot, now, home)], ws);
+      return;
+    }
+    if (validDent(state, peer.state)) {
+      const [, id, dents] = state;
+      const [, x, z] = this.vehicles.records.get(id) ?? [];
+      if (
+        carOf(peer.state) !== id &&
+        (this.vehicles.taken(id, peer, this.clients.values(), now) ||
+          !(Math.hypot(x - peer.state[1], z - peer.state[2]) < 120))
+      )
+        return;
+      if (this.vehicles.damage(id, dents))
+        this.tell(["dents", [[id, dents]]], ws);
+      return;
+    }
+    if (validHit(state, peer.state)) {
+      for (const [target, other] of this.clients)
+        if (
+          other !== peer &&
+          carOf(other.state) === state[1] &&
+          Math.hypot(
+            other.state[1] - peer.state[1],
+            other.state[2] - peer.state[2],
+          ) < 20
+        )
+          this.post(target, ["hit", [carOf(peer.state), state[2]]]);
       return;
     }
     if (validCut(state, peer.state)) {
