@@ -10,7 +10,7 @@ const floor = playCourt.y;
 const metal = 0x27292b;
 function paint(rev = false) {
   const width = rev ? 28.06 : 16.58,
-    depth = rev ? 42.25 : 30.487;
+    depth = rev ? 43.16 : 30.487;
   const lines = canvas(rev ? 768 : 384, rev ? 1152 : 768, (g, w, h) => {
     g.fillStyle = rev ? "#464d53" : "#8b8784";
     g.fillRect(0, 0, w, h);
@@ -62,7 +62,7 @@ export function revPaint() {
     material: paint(true),
     uv([x, z]) {
       const [u, v] = frame.local(x, z);
-      return [0.5 + u / 28.06, 0.5 - v / 42.25];
+      return [0.5 + u / 28.06, 0.5 - v / 43.16];
     },
   };
 }

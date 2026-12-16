@@ -1,4 +1,4 @@
-import { courtAt, courtFloor } from "../src/basketball-courts.js";
+import { courtAt } from "../src/basketball-courts.js";
 import { PickupGame } from "./basketball-game.js";
 
 const inviteLife = 45000;
@@ -115,7 +115,7 @@ export class PickupRooms {
       0,
       0,
       0,
-      courtFloor(court, player.z),
+      court.y,
       peer.state[10],
     ];
     if (peer.state[1] === x && peer.state[2] === z && peer.state[3] === angle)

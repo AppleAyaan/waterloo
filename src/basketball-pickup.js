@@ -1,10 +1,5 @@
 import { MathUtils, Vector3 } from "three";
-import {
-  courtAt,
-  courtById,
-  attackEnd,
-  courtFloor,
-} from "./basketball-courts.js";
+import { courtAt, courtById, attackEnd } from "./basketball-courts.js";
 import {
   invitation,
   rosterPanel,
@@ -13,7 +8,7 @@ import {
 } from "./basketball-ui.js";
 import { censor } from "./moderation.js";
 
-const { clamp } = MathUtils;
+const { clamp, smoothstep } = MathUtils;
 const keys = {
   Space: "shoot",
   KeyG: "bank",
@@ -61,7 +56,8 @@ export function pickup({
     lastSent = 0,
     pressed = 0,
     held = "",
-    direction = 1;
+    direction = 1,
+    side = 1;
   const focus = new Vector3(),
     eye = new Vector3(),
     look = new Vector3(),
@@ -292,7 +288,7 @@ export function pickup({
     const [x, z] = ownCourt.point(player.x, player.z);
     p.x = x;
     p.z = z;
-    p.y = courtFloor(ownCourt, player.z);
+    p.y = ownCourt.y;
     p.angle = ownCourt.angle + player.angle;
     p.base = p.y;
     board.timing(match, now, pressed);
@@ -301,14 +297,19 @@ export function pickup({
     const court = ownCourt;
     const depth = player.z * direction;
     const end = court.length;
-    const pos = clamp(depth - 6.9, -end - (court.single ? 0.21 : 0.52), end);
-    const x = player.x * 0.88;
+    const pos = Math.max(depth - 6.9, -end + 0.47);
+    if (Math.abs(player.x) > 0.7) side = Math.sign(player.x);
+    const lane = court.single ? 0 : smoothstep(-depth, 5.8, 9);
+    const x =
+      player.x * 0.88 +
+      side * Math.max(0, 2.85 - Math.abs(player.x) * 0.52) * lane;
     const [cx, cz] = court.point(x, pos * direction);
     const [tx, tz] = court.point(
-      player.x * 0.8,
-      (depth + Math.min(2.25, (depth - pos) * 0.48)) * direction,
+      player.x * 0.8 + (x - player.x) * lane * 0.47,
+      (depth + Math.min(2.25, Math.max(1.35, (depth - pos) * 0.48))) *
+        direction,
     );
-    const h = courtFloor(court, player.z);
+    const h = court.y;
     const altitude = court.single ? 5.1 : 5.8;
     eye.set(cx, h + altitude, cz);
     look.set(tx, h + 1.39, tz);
@@ -325,7 +326,7 @@ export function pickup({
       if (team !== player.team || id === player.id) continue;
       const marker = board.numbers[n - 1];
       const [a, b] = court.point(x, z);
-      point.set(a, courtFloor(court, z) + 0.24, b).project(camera);
+      point.set(a, court.y + 0.24, b).project(camera);
       if (Math.abs(point.x) > 1 || Math.abs(point.y) > 1 || point.z > 1)
         continue;
       const sx = Math.round(innerWidth * (point.x + 1) * 0.5) - 12;

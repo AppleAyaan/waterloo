@@ -14,7 +14,7 @@ import { basketballMesh } from "./basketball-mesh.js";
 import { basketballSound } from "./basketball-sound.js";
 import { transition } from "./basketball-blend.js";
 import { steps } from "./basketball-steps.js";
-import { courtById, courtFloor } from "./basketball-courts.js";
+import { courtById } from "./basketball-courts.js";
 
 const { clamp, lerp, smoothstep } = MathUtils;
 const gold = new Color(0xfed34c),
@@ -123,7 +123,7 @@ function dancer(lib, rig) {
       }
       before = t;
       const [wx, wz] = court.point(x, z);
-      rig.root.position.set(wx, courtFloor(court, z), wz);
+      rig.root.position.set(wx, court.y, wz);
       rig.root.rotation.set(0, court.angle, 0);
       rig.avatar.visible = true;
       write(pose);
@@ -268,7 +268,7 @@ export async function courtView(scene, audio) {
       shadow.visible = ball.visible = visible;
       if (!visible) continue;
       const [x, z] = court.point(local.x, local.z);
-      const y = courtFloor(court, local.z);
+      const y = court.y;
       const target = offset.set(x, y + local.y, z);
       if (view.owner !== b.owner) {
         view.owner = b.owner;

@@ -36,10 +36,10 @@ export const courts = [
   court(
     "rev",
     "Ron Eydt Village",
-    -670.29,
-    -202.465,
-    east,
-    -0.721,
+    -663.19,
+    -171.831,
+    1.173,
+    -2.81,
     12.812,
     14.137,
     7.487,
@@ -78,7 +78,7 @@ export const courts = [
       "Waterloo Park",
       546.4,
       895.11,
-      east - 0.063,
+      east + 0.063,
       -8.392,
       12.411,
     ),
@@ -101,8 +101,6 @@ export const courts = [
 ];
 
 export const courtById = new Map(courts.map((c) => [c.id, c]));
-export const courtFloor = (court, z) =>
-  court.y - (court.id === "rev" ? 0.035 * z : 0);
 export const attackEnd = (court, team) => (court.single || team === 0 ? 1 : -1);
 
 export function courtAt(x, z, y) {
@@ -112,7 +110,7 @@ export function courtAt(x, z, y) {
     if (
       Math.abs(u) <= c.width &&
       Math.abs(v) <= c.length &&
-      Math.abs(y - courtFloor(c, v)) < 0.46
+      Math.abs(y - c.y) < 0.46
     )
       return c;
   }

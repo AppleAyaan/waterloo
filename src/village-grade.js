@@ -87,12 +87,12 @@ export function villageGround(b, tx, rev) {
   for (const [kind, indices] of surfaces) {
     // The community floor and courtyard stairs replace this cut in the lawn.
     if (kind === "inside") continue;
-    const mat = kind === "shore" ? tx.ballast : tx[kind];
+    const mat = kind === "shore" ? tx.ballast : kind === "pickup" ? tx.court : tx[kind];
     for (let n = 0; n < indices.length; n += 3) {
       const a = indices[n],
         c = indices[n + 1],
         d = indices[n + 2];
-      const paint = kind === "court" && points[a][0] < -600 && rev;
+      const paint = kind === "pickup" && rev;
       const vertices = [points[a], points[c], points[d]];
       b.face(
         [pos[a], pos[c], pos[d]],
