@@ -181,14 +181,17 @@ export async function setup(canvas, lib) {
         : 0;
     axis.set(1, 0, 0).applyAxisAngle(up, play.passer.angle);
     if (play !== lastPlay) {
-      if (engine.live && engine.blendTime) orientation.copy(ball.quaternion);
+      if (engine.live && (engine.blendTime || clip.held))
+        orientation.copy(ball.quaternion);
       else orientation.identity();
       lastPlay = play;
     }
-    const spin = clip.loop
-      ? (Math.PI * 2 * Math.max(1, Math.round(play.events.length / 3))) /
-        engine.duration
-      : 3.28;
+    const spin = clip.held
+      ? 0
+      : clip.loop
+        ? (Math.PI * 2 * Math.max(1, Math.round(play.events.length / 3))) /
+          engine.duration
+        : 3.28;
     ball.quaternion
       .setFromAxisAngle(
         axis,

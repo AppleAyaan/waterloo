@@ -402,8 +402,17 @@ function dribble({ meta, contacts, hold }, frames) {
         .multiplyScalar(-0.68)
         .addScaledVector(up, -0.58)
         .addScaledVector(frame.face, -1);
-      reach(wrist, target, pole, 0.84, 0.57);
-      orient(wrist, palm, 0.83);
+      const shoulder = frame.shoulder[m.side];
+      target
+        .sub(shoulder)
+        .clampLength(0, 0.96 * hand.length)
+        .add(shoulder);
+      reach(wrist, target, pole, 0.94, 0.68);
+      const normal = center.clone().sub(point(wrist)).normalize();
+      normal.lerp(up.clone().negate(), 0.56).normalize();
+      const fingers = frame.face.clone().addScaledVector(frame.out, 0.22);
+      const down = basis(plane(fingers, normal), normal).multiply(hand.rest);
+      orient(wrist, palm.slerp(down, 0.78));
     }
     if (near > 0) {
       const normal = up.clone().negate();

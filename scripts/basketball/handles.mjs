@@ -1,5 +1,5 @@
 import { MathUtils, Quaternion, Vector3 } from "three";
-import { point, rotation, front, right } from "./rig.mjs";
+import { point, rotation, front, right, yaw } from "./rig.mjs";
 import { orient, reach } from "./plant.mjs";
 
 const { lerp, clamp, smoothstep } = MathUtils;
@@ -23,8 +23,21 @@ function motion(body, name) {
   return (phase) => {
     for (const { value, curve } of tracks)
       value.fromArray(curve.evaluate(phase * clip.duration));
-    return body.read();
+    const pose = body.read();
+    const eye = front.clone().applyQuaternion(rotation(body.bones.head));
+    pose.heading = Math.atan2(eye.x, eye.z);
+    return pose;
   };
+}
+
+// The ball-side shoulder can turn away while the gaze stays upcourt.
+function faceCourt(body, heading) {
+  const eye = front.clone().applyQuaternion(rotation(body.bones.head));
+  const lift = Math.max(0, -Math.asin(clamp(eye.y, -1, 1))) * 0.8;
+  const neck = body.bones.neck;
+  const aim = yaw(0.8 * (heading - Math.atan2(eye.x, eye.z)));
+  aim.multiply(new Quaternion().setFromAxisAngle(right, -lift));
+  orient(neck, aim.multiply(rotation(neck)));
 }
 
 // Use the check step before the pump fake for a small foot adjustment.
@@ -97,7 +110,9 @@ export function handles(body, take, mocap, ready) {
       if (/^(shoulder|upperarm|forearm|hand)/.test(name))
         q.slerp(turn.joints[j], 0.31 * w);
     });
-    hold.poses.push(pose);
+    body.write(pose);
+    faceCourt(body, look.heading * 0.4);
+    hold.poses.push(body.read());
   }
   return [...variants, hold];
 }
@@ -110,7 +125,10 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
   const relaxed = meta.id === "idle";
   const guarding = meta.id === "protect";
   const upright = walking ? 0.87 : relaxed ? 0.73 : guarding ? 0.08 : 0.37;
-  if (walking) delete meta.loop;
+  if (walking) {
+    delete meta.loop;
+    meta.travel = 2 * 1.47;
+  }
   const get = (id) =>
     mocap.find((m) => m.meta.id === "102_" + String(id).padStart(2, "0"));
   const pivot = get(29).poses;
@@ -219,12 +237,21 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
       const u = (i - start) / (end - start);
       const p = frames[i];
       const look = scan(n % 2 ? 1 - u : u);
-      const stance = walking ? stroll((2 * u) % 1) : look;
+      const stance = walking ? stroll((0.2 + 2 * u) % 1) : look;
       const weight = sample(pivot, offset + u * 100).root;
       const drift = pivot[offset].root
         .clone()
         .lerp(pivot[offset + 100].root, u);
       const shift = smoothstep(Math.min(u, 1 - u), 0, 0.17);
+      const glance =
+        n === 0
+          ? scan(u * 0.5)
+          : n === 1
+            ? scan(1 - u * 0.44)
+            : n === 2
+              ? scan(0.18 * u)
+              : look;
+      p.heading = glance.heading * shift * (relaxed || walking ? 0.38 : 0.18);
       p.root.y = lerp(p.root.y, stance.root.y, upright);
       p.root.addScaledVector(
         weight.sub(drift).setY(0).multiply({ x: 1, y: 0, z: 0.45 }),
@@ -242,7 +269,7 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
       if (take.step[i]) p.root.z += 0.34 * take.step[i].z;
       if (walking) {
         p.root.copy(stance.root);
-        p.root.z += 2 * 1.47 * u;
+        p.root.z += meta.travel * u;
       }
       p.joints.forEach((q, j) => {
         if (legs[j]) {
@@ -251,10 +278,16 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
         }
         const name = body.parts[j].name;
         if (name === "hips") q.slerp(stance.joints[j], walking ? 1 : upright);
-        else if (/^(spine|chest)/.test(name))
+        else if (guard[j] && (walking || relaxed)) {
+          const upper = /^(shoulder|upperarm)/.test(name);
+          q.slerp(
+            stance.joints[j],
+            (walking ? 0.48 : 0.27) * (upper ? 1 : 0.57),
+          );
+        } else if (/^(spine|chest)/.test(name))
           q.slerp(stance.joints[j], upright * 0.75);
         else if (/^(neck|head)/.test(name))
-          q.slerp(look.joints[j], 0.28 + upright * 0.22);
+          q.slerp(glance.joints[j], 0.28 + upright * 0.22);
       });
     }
     meta.sections.push(end / meta.fps);
@@ -265,7 +298,7 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
     joints: first.joints.map((q) => q.clone()),
   };
   if (walking) {
-    last.root.z += 2 * 1.47;
+    last.root.z += meta.travel;
     delete meta.sections;
   }
   frames.push(last);
@@ -282,18 +315,11 @@ function sequence(body, take, mocap, ready, scan, stroll, adjust) {
       wrist,
       p.root.clone().add(guardPoint),
       pole,
-      guarding ? 0.61 : 0.43,
+      guarding ? 0.61 : walking ? 0.17 : relaxed ? 0.28 : 0.43,
       0.72,
     );
     orient(wrist, palm, 0.65);
-    const eye = front.clone().applyQuaternion(rotation(body.bones.head));
-    const lift = Math.max(0, -Math.asin(eye.y)) * 0.8;
-    const axis = right
-      .clone()
-      .applyQuaternion(rotation(body.bones.neck.parent).invert());
-    body.bones.neck.quaternion.premultiply(
-      new Quaternion().setFromAxisAngle(axis, -lift),
-    );
+    faceCourt(body, p.heading ?? 0);
     p.joints = body.read().joints;
   }
   take.poses = frames;

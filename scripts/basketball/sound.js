@@ -19,7 +19,7 @@ export function courtAudio(button) {
     button.textContent = enabled ? "Sound on" : "Sound off";
     button.setAttribute("aria-pressed", String(enabled));
   });
-  function play(type) {
+  function play(type, speed = 4) {
     if (!enabled || audio.state !== "running") return;
     const now = audio.currentTime;
     function strike(hz, level, length, delay = 0, noiseOnly = false) {
@@ -58,10 +58,12 @@ export function courtAudio(button) {
       strike(type === "rim" ? 1352 : 712, 0.045, 0.26);
       strike(770, 0.11, 0.114, 0, true);
     } else if (type === "floor") {
-      strike(136, 0.22, 0.178);
-      strike(187, 0.052, 0.21, 0.015);
-      strike(820, 0.19, 0.096, 0, true);
-      strike(405, 0.046, 0.145, 0.067, true);
+      const impact = Math.max(0.18, Math.min(1.4, speed / 4.6));
+      const pitch = 0.85 + 0.15 * impact;
+      strike(136 * pitch, 0.215 * impact, 0.108 + 0.072 * impact);
+      strike(187 * pitch, 0.045 * impact, 0.21, 0.015);
+      strike(820 * pitch, 0.155 * impact ** 2, 0.096, 0, true);
+      strike(405, 0.039 * impact, 0.12, 0.067, true);
     } else if (type === "catch") {
       strike(178, 0.105, 0.124);
       strike(917, 0.14, 0.105, 0, true);
