@@ -177,6 +177,48 @@ function engine(car, speed, throttle, dt) {
 // degrees, then lets go a little and keeps sliding.
 const hold = (slip) => Math.sin(1.42 * Math.atan(15 * slip));
 
+// A drift that the driver holds. Space and the wheel start it, and the gas
+// keeps it going. The wheel sets the angle: into the turn opens it, against
+// the turn closes it and swings the car over to the other side. Returns the
+// new speed along the body, rear slide and yaw.
+function powerslide(car, input, throttle, push, dt) {
+  const h = car.wheelbase / 2;
+  const across = car.slide + car.yaw * h,
+    speed = Math.hypot(car.velocity, across),
+    lag = Math.atan2(across, car.velocity);
+  const hand = input.brake && Math.abs(input.x) > 0.2;
+  const able =
+    !input.locked && car.velocity > 0 && speed > 6.5 && Math.abs(lag) < 1.3;
+  if (!car.drift) {
+    if (!able || car.skid < 0.35 || lag * car.yaw >= 0 || Math.abs(lag) < 0.06)
+      return null;
+    car.turning = Math.sign(car.yaw);
+  }
+  let into = -clamp(input.x, -1, 1) * car.turning,
+    open = -lag * car.turning;
+  if (open < 0.03 && into < -0.3 && car.drift > 0.2) {
+    car.turning *= -1;
+    into = -into;
+    open = -open;
+  }
+  const held = able && into > 0.15 && (throttle > 0.2 || hand);
+  const fade = !able ? 4 : throttle > 0.2 && into < -0.3 ? 0.7 : 1.3;
+  car.drift = clamp(car.drift + (held ? 5 : -fade) * dt, 0, 1);
+  if (!car.drift) return null;
+  const angle = clamp(0.08 + 0.5 * into + (hand ? 0.22 : 0), 0, 0.85);
+  const curve =
+    ((8.2 * clamp(open / 0.34, -1, 1) * (0.8 + 0.2 * into)) /
+      Math.max(speed, 7)) *
+    car.turning;
+  const want = clamp(curve + 3.6 * (angle - open) * car.turning, -2.4, 2.4);
+  const yaw = damp(car.yaw, want, 8, dt);
+  const gain =
+    push * 0.8 - 1.4 - 6.4 * Math.sin(Math.abs(open)) - (hand ? 3 : 0);
+  const v = Math.max(0, speed + gain * dt),
+    way = lag + (curve - (yaw + car.yaw) / 2) * dt;
+  return [v * Math.cos(way), v * Math.sin(way) - yaw * h, yaw];
+}
+
 // Integrate the rear axle, then recover the body centre. Turning in
 // reverse swings the nose around the rear wheels.
 function place(car, u, v, yaw, t, walls, sample, body, loose, shift) {
@@ -300,6 +342,7 @@ export function drive(car, input, walls, dt, sample = stepY) {
       spin: 0,
       yaw: 0,
       skid: 0,
+      drift: 0,
       pitch: 0,
       roll: 0,
       nod: 0,
@@ -327,7 +370,9 @@ export function drive(car, input, walls, dt, sample = stepY) {
   car.steer = damp(
     car.steer,
     clamp(
-      -clamp(input.x, -1, 1) * limit + counter + (car.bent ?? 0),
+      -clamp(input.x, -1, 1) * limit * (1 - 0.7 * (car.drift ?? 0)) +
+        counter +
+        (car.bent ?? 0),
       -maxSteer,
       maxSteer,
     ),
@@ -388,6 +433,9 @@ export function drive(car, input, walls, dt, sample = stepY) {
   let front = across + yaw * h;
   v = across - yaw * h;
   car.burn = 0;
+  const slide =
+    !air && powerslide(car, input, throttle, Math.max(0, push) + hill, dt);
+  const held = slide ? Math.min(1, car.drift * 3) : 0;
   if (!air) {
     const rear = clamp(0.5 + 0.012 * car.load, 0.4, 0.6);
     // The nose gives way a little before the tail, and slides along a wall
@@ -446,6 +494,11 @@ export function drive(car, input, walls, dt, sample = stepY) {
   const over = Math.abs(drift) - 0.42;
   if (!air && over > 0 && yaw * drift < 0 && !(car.skid > 0.5 && speed < 17))
     yaw *= Math.exp(-Math.min(40, 70 * over) * dt);
+  if (slide) {
+    u += (slide[0] - u) * held;
+    v += (slide[1] - v) * held;
+    yaw += (slide[2] - yaw) * held;
+  }
   if (Math.abs(v) < 1e-3) v = 0;
   if (Math.abs(yaw) < 1e-4 || (!u && !v && Math.abs(yaw) < 0.05)) yaw = 0;
   const surge = (u - start) / dt;
@@ -518,6 +571,7 @@ export function drive(car, input, walls, dt, sample = stepY) {
       if (q) {
         [u, v, yaw] = q;
         car.glance = 0.3;
+        car.drift = 0;
       } else if (!pose) {
         if (!hit && Math.abs(u) > 2.5) {
           // A step that the wheels cannot climb stops the car at its bumper.
