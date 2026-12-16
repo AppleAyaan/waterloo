@@ -7,7 +7,7 @@ import { cityExtent } from "./city-extent.js";
 // Forward is local +Z, driver is on local +X. The tyre angle is in
 // radians. Travel is signed and only accumulates accepted movement.
 // Velocity is along the body and slide is across the rear axle.
-export const topSpeed = 20;
+export const topSpeed = 34;
 export const reverseSpeed = 6;
 export const halfWidth = 0.908;
 
@@ -35,6 +35,7 @@ export function parkCollider(walls, car) {
     .between(car.y - 0.38 - reach, car.y + 1.76 + reach)
     .add([a.x, a.z], [b.x, b.z], halfWidth);
   edge.vehicle = true;
+  edge.owner = car;
   return edge;
 }
 
@@ -145,15 +146,40 @@ export function alight(car, walls, sample = groundY) {
     }
 }
 
-function engine(speed, throttle) {
-  return throttle > 0
-    ? 5.4 * (1 - (speed / 22.5) ** 2)
-    : 3.8 * (1 - (speed / 7.5) ** 2);
+// Metres a second where each gear ends, and how the pull of the engine
+// falls through it. The gears set the sound and the short cut at a shift.
+const gears = [0, 8.5, 14, 20, 27, 40];
+const shiftTime = 0.16;
+const grip = 11.4;
+const drag = 97 / topSpeed ** 3;
+
+export function engineSpeed(car) {
+  const speed = Math.abs(car.velocity ?? 0);
+  const n = car.cog ?? 1;
+  const turn = speed / gears[n];
+  return clamp(Math.max(turn, 0.16 + 0.3 * (car.burn ?? 0)), 0.16, 1.05);
 }
+function engine(car, speed, throttle, dt) {
+  if (throttle < 0) return 3.8 * (1 - (speed / 7.5) ** 2);
+  car.cog ??= 1;
+  car.shifting = Math.max(0, (car.shifting ?? 0) - dt);
+  if (!car.shifting) {
+    if (car.cog < 5 && speed > gears[car.cog] * 0.97) {
+      car.cog++;
+      car.shifting = shiftTime;
+    } else while (car.cog > 1 && speed < gears[car.cog - 1] * 0.82) car.cog--;
+  }
+  const pull = Math.min(6.9, 105 / Math.max(speed, 1)) - drag * speed * speed;
+  return pull * (car.shifting ? 0.45 : 1) * (car.power ?? 1);
+}
+
+// How much of its grip a tyre uses at a slip angle. It peaks near seven
+// degrees, then lets go a little and keeps sliding.
+const hold = (slip) => Math.sin(1.42 * Math.atan(15 * slip));
 
 // Integrate the rear axle, then recover the body centre. Turning in
 // reverse swings the nose around the rear wheels.
-function place(car, u, v, yaw, t, walls, sample, body, loose) {
+function place(car, u, v, yaw, t, walls, sample, body, loose, shift) {
   const turn = yaw * t;
   const angle = car.angle + turn;
   const mid = car.angle + turn / 2;
@@ -164,7 +190,12 @@ function place(car, u, v, yaw, t, walls, sample, body, loose) {
     car.x + t * (u * s + v * c) + h * (Math.sin(angle) - Math.sin(car.angle));
   const z =
     car.z + t * (u * c - v * s) + h * (Math.cos(angle) - Math.cos(car.angle));
-  const pose = { x, z, angle, length: car.length };
+  const pose = {
+    x: x + (shift?.x ?? 0),
+    z: z + (shift?.z ?? 0),
+    angle,
+    length: car.length,
+  };
   const roll = t * (Math.hypot(u, v) + Math.abs(yaw) * 2.5);
   const on = touch(car, pose, u < 0 ? -1 : 1, sample);
   const flying = !body.calm;
@@ -193,7 +224,8 @@ function impact(walls, pose) {
   let nx = 0,
     nz = 0,
     deepest = 0,
-    point;
+    point,
+    edge;
   for (let i = -2; i <= 2; i++) {
     const p = carPoint(pose, 0, (i * end) / 2);
     for (const s of walls.near(p.x, p.z)) {
@@ -204,6 +236,7 @@ function impact(walls, pose) {
       nz += (dz / d) * depth;
       if (depth > deepest) {
         deepest = depth;
+        edge = s;
         point = {
           x: p.x - (dx / d) * halfWidth,
           z: p.z - (dz / d) * halfWidth,
@@ -212,12 +245,51 @@ function impact(walls, pose) {
     }
   }
   const n = Math.hypot(nx, nz);
-  return n > 1e-9 && { nx: nx / n, nz: nz / n, point, depth: deepest };
+  return n > 1e-9 && { nx: nx / n, nz: nz / n, point, depth: deepest, edge };
 }
 
 function spring(car, key, rate, target, dt) {
   car[rate] += (90 * (target - car[key]) - 10.5 * car[rate]) * dt;
   car[key] = clamp(car[key] + car[rate] * dt, -0.07, 0.07);
+}
+
+// The car's own record of a knock: where on the body, which way it pushed
+// in, how hard, and whether it was a scrape along the side.
+export function knock(car, { point, nx, nz, edge }, speed, along = 0) {
+  const s = Math.sin(car.angle),
+    c = Math.cos(car.angle);
+  const dx = point.x - car.x,
+    dz = point.z - car.z;
+  const low = Math.max(edge?.lowY ?? -Infinity, car.y),
+    high = Math.min(edge?.highY ?? Infinity, car.y + 1.3);
+  (car.knocks ??= []).push({
+    x: c * dx - s * dz,
+    y: clamp((low + high) / 2 - car.y, 0.25, 0.8),
+    z: s * dx + c * dz,
+    nx: c * nx - s * nz,
+    nz: s * nx + c * nz,
+    speed,
+    along,
+    other: edge?.owner,
+    at: [point.x, point.z, nx, nz],
+  });
+}
+
+// Something moved into the car. Ease it out by the shortest way.
+function escape(car, walls) {
+  const hit = impact(walls, car);
+  if (!hit) return;
+  const step = Math.min(hit.depth + 0.004, 0.12);
+  const x = car.x + hit.nx * step,
+    z = car.z + hit.nz * step;
+  const next = impact(walls, { ...car, x, z });
+  if (next && next.depth >= hit.depth) return;
+  car.x = x;
+  car.z = z;
+  if (car.body) {
+    car.body.x = x;
+    car.body.z = z;
+  }
 }
 
 export function drive(car, input, walls, dt, sample = stepY) {
@@ -226,78 +298,158 @@ export function drive(car, input, walls, dt, sample = stepY) {
       rig: car.mesh,
       slide: 0,
       spin: 0,
+      yaw: 0,
       skid: 0,
       pitch: 0,
       roll: 0,
       nod: 0,
       sway: 0,
+      load: 0,
+      burn: 0,
+      heave: 0,
+      sink: 0,
     });
   const body = stance(car, sample);
   const { air } = body;
+  car.pushing = !!input.y && !input.brake;
   const throttle = air ? 0 : clamp(input.y, -1, 1);
   const start = car.velocity;
   const speed = Math.abs(start);
-  // At parking speed the front wheels can reach full lock. At road
-  // speed the same input traces a wider arc with a slower lateral onset.
-  const limit = maxSteer / (1 + 0.021 * speed * speed);
+  const L = car.wheelbase,
+    h = L / 2;
+  const drift = start > 4 ? Math.atan2(car.slide, start) : 0;
+  // At parking speed the front wheels can reach full lock. At road speed the
+  // same input traces a wider arc. In a slide the wheels turn into it, as a
+  // driver's hands do.
+  const limit =
+    maxSteer / (1 + 0.021 * speed * speed) + 0.07 * Math.min(1, speed / 12);
+  const counter = Math.abs(drift) > 0.07 ? 0.75 * drift : 0;
   car.steer = damp(
     car.steer,
-    -clamp(input.x, -1, 1) * limit,
-    input.x ? 7 : 10,
+    clamp(
+      -clamp(input.x, -1, 1) * limit + counter + (car.bent ?? 0),
+      -maxSteer,
+      maxSteer,
+    ),
+    input.x ? 8 : 11,
     dt,
   );
   const want = Math.sign(throttle);
   car.gear ??= start < 0 ? -1 : 1;
   if (want && want !== car.gear && (speed < 0.05 || start * want > 0)) {
     car.gear = want;
-    if (speed < 0.05) car.shift = 0.2;
+    if (speed < 0.05) car.shift = 0.12;
   }
   const reversing = want !== 0 && (want !== car.gear || start * want < 0);
   car.brake = !!input.brake || reversing || car.shift > 0;
-  car.skid = damp(
-    car.skid,
-    input.brake ? clamp((speed - 3) / 5, 0, 1) : 0,
-    input.brake ? 9 : 3,
-    dt,
-  );
-  if (air) car.skid = 0;
-  else if (car.brake || !throttle) {
-    const rate = Math.max(
-      input.brake ? 10 - 4.5 * car.skid : 0,
-      reversing ? 10 : 0,
-      0.8 + 0.08 * speed,
-    );
-    car.velocity = Math.sign(start) * Math.max(0, speed - rate * dt);
-  } else
-    car.velocity = clamp(
-      start + engine(speed, throttle) * throttle * dt,
-      -reverseSpeed,
-      topSpeed,
-    );
   car.shift = Math.max(0, car.shift - dt);
+  // Space stops the car in a straight line. With the wheel turned it locks
+  // the rear tyres and the tail comes round.
+  const tail = input.locked
+    ? 1
+    : input.brake && speed > 3
+      ? clamp(Math.abs(input.x) * 1.3 + Math.abs(drift) * 3, 0, 1)
+      : 0;
+  car.skid = air ? 0 : damp(car.skid, tail, tail > car.skid ? 14 : 5, dt);
+
+  // Forces along the body, in metres a second squared.
+  let push = 0,
+    stop = 0;
+  if (!air) {
+    if (car.brake || !throttle)
+      stop = Math.max(
+        input.brake ? 11 * (1 - car.skid) : 0,
+        reversing ? 10.5 : 0,
+        0.6 + 0.055 * speed,
+      );
+    else push = engine(car, speed, throttle, dt) * throttle;
+  }
   // Hills pull the car back or let it run on. Rolling resistance holds it
   // still on a gentle grade, and the brake holds it on any grade.
   const pull = (-6 * body.p) / Math.hypot(1, body.p);
-  if (!air && !car.brake && (throttle || speed > 0.5 || Math.abs(pull) > 1.2))
-    car.velocity = clamp(
-      car.velocity + pull * dt,
-      -reverseSpeed * 1.5,
-      topSpeed * 1.2,
-    );
-  const surge = (car.velocity - start) / dt;
-  const turn = Math.tan(car.steer) / car.wheelbase;
-  const whip = 1 + 0.8 * car.skid;
-  let yaw = (air ? 0 : car.velocity * turn * whip) + car.spin;
-  if (!air) car.spin *= Math.exp(-5 * dt);
+  const hill =
+    !air && !car.brake && (throttle || speed > 0.5 || Math.abs(pull) > 1.2)
+      ? pull
+      : 0;
+
+  // Each axle carries half of the mass. Weight moves to the rear when the
+  // car pulls away and to the front when it brakes.
+  const turn = Math.tan(car.steer) / L;
+  let yaw = car.yaw + car.spin;
+  car.spin = 0;
+  let u = start,
+    v = car.slide;
   const a = yaw * dt,
     ca = Math.cos(a),
     sa = Math.sin(a);
-  let u = car.velocity * ca + car.slide * sa;
-  let v = car.slide * ca - car.velocity * sa;
-  const grip = 360 / Math.max(Math.abs(u), 1.8);
-  if (!air) v *= Math.exp(-(grip + (2.6 - grip) * car.skid) * dt);
+  const side = v + yaw * h;
+  const across = side * ca - u * sa;
+  u = u * ca + side * sa;
+  let front = across + yaw * h;
+  v = across - yaw * h;
+  car.burn = 0;
+  if (!air) {
+    const rear = clamp(0.5 + 0.012 * car.load, 0.4, 0.6);
+    // The nose gives way a little before the tail, and slides along a wall
+    // just after it touched one.
+    car.glance = Math.max(0, (car.glance ?? 0) - dt);
+    const limitF = grip * (1 - rear) * (car.glance ? 0.2 : 0.95),
+      limitR = grip * rear * 1.08;
+    const launch = want > 0 && !car.brake ? push * 0.62 : 0;
+    const used = clamp(Math.abs(launch) / limitR, 0, 1);
+    car.burn = throttle > 0.6 && speed < 7 ? clamp((used - 0.45) * 3, 0, 1) : 0;
+    if (car.skid > 0.02 || input.locked) {
+      const total = Math.hypot(u, v) || 1;
+      const bite = Math.min(0.72 * limitR * car.skid * dt, total);
+      u -= (u / total) * bite;
+      v -= clamp((v / total) * 2 * bite, -Math.abs(v), Math.abs(v));
+    }
+    if (input.locked) {
+      const total = Math.hypot(u, front) || 1;
+      const bite = Math.min(0.72 * limitF * dt, total);
+      u -= (u / total) * bite;
+      front -= clamp(
+        (front / total) * 2 * bite,
+        -Math.abs(front),
+        Math.abs(front),
+      );
+    } else {
+      const cs = Math.cos(car.steer),
+        sn = Math.sin(car.steer);
+      const slip = front * cs - u * sn;
+      const roll = Math.max(Math.abs(u * cs + front * sn), 1.5);
+      const force =
+        clamp(
+          2 * limitF * hold(Math.atan2(Math.abs(slip), roll)) * dt,
+          0,
+          Math.abs(slip),
+        ) * Math.sign(slip);
+      front -= force * cs;
+      u += force * sn * 0.5;
+    }
+    const free =
+      Math.sqrt(Math.max(0.12, 1 - used * used)) * (1 - 0.94 * car.skid);
+    const slide = Math.atan2(Math.abs(v), Math.max(Math.abs(u), 1.5));
+    v -=
+      clamp(2 * limitR * free * hold(slide) * dt, 0, Math.abs(v)) *
+      Math.sign(v);
+    u += (push + hill) * dt;
+    if (stop) u = Math.sign(u) * Math.max(0, Math.abs(u) - stop * dt);
+    const least = -reverseSpeed * (hill < 0 ? 1.5 : 1),
+      most = topSpeed * (hill > 0 ? 1.15 : 1);
+    if (u > most) u = Math.max(most, u - 6 * dt);
+    if (u < least && start <= 0) u = Math.min(least, u + 8 * dt);
+  }
+  yaw = (front - v) / L;
+  // A slide stops growing at an angle that the driver can still hold. With
+  // the handbrake on at low speed the car may come all the way round.
+  const over = Math.abs(drift) - 0.42;
+  if (!air && over > 0 && yaw * drift < 0 && !(car.skid > 0.5 && speed < 17))
+    yaw *= Math.exp(-Math.min(40, 70 * over) * dt);
   if (Math.abs(v) < 1e-3) v = 0;
-  if (Math.abs(car.spin) < 1e-3) car.spin = 0;
+  if (Math.abs(yaw) < 1e-4 || (!u && !v && Math.abs(yaw) < 0.05)) yaw = 0;
+  const surge = (u - start) / dt;
+  car.load = damp(car.load, clamp(surge, -11, 8), 9, dt);
   if (u || v || yaw || !body.calm) {
     const loose =
       (car.stall ?? 0) > 1 && (body.grade > 0.5 || body.warp > 0.25);
@@ -309,7 +461,25 @@ export function drive(car, input, walls, dt, sample = stepY) {
         hi = 1;
       stuck = pose;
       pose = null;
-      for (let i = 0; i < 5; i++) {
+      // Slide along what the body touches. Only a move that still does not
+      // fit is cut short.
+      const shift = { x: 0, z: 0 };
+      for (let i = 0, at = stuck; i < 2 && at.blocked; i++) {
+        const hit = impact(walls, at);
+        if (!hit || hit.depth > 0.25) break;
+        shift.x += hit.nx * (hit.depth + 0.002);
+        shift.z += hit.nz * (hit.depth + 0.002);
+        at = place(car, u, v, yaw, dt, walls, sample, body, loose, shift);
+        if (
+          !at.blocked &&
+          (at.x - car.x) * (u * Math.sin(car.angle) + v * Math.cos(car.angle)) +
+            (at.z - car.z) *
+              (u * Math.cos(car.angle) - v * Math.sin(car.angle)) >
+            0.15 * (u * u + v * v) * dt
+        )
+          pose = at;
+      }
+      for (let i = 0; i < 5 && (!pose || lo); i++) {
         const mid = (lo + hi) / 2;
         const test = place(
           car,
@@ -325,17 +495,21 @@ export function drive(car, input, walls, dt, sample = stepY) {
         if (test.blocked) [hi, stuck] = [mid, test];
         else [lo, pose] = [mid, test];
       }
-      moved = lo;
+      moved = lo || (pose ? 1 : 0);
     }
     car.stall = throttle && (!pose || moved < 0.05) ? (car.stall ?? 0) + dt : 0;
+    const fall = body.vh;
     if (pose || !body.calm) {
       const spot = pose ?? { x: car.x, z: car.z, angle: car.angle };
       const on = pose?.on ?? touch(car, spot, 1, sample);
-      Object.assign(
-        car,
-        settle(car, body, spot, on, pose?.roll ?? 0, dt, car.velocity),
-      );
+      Object.assign(car, settle(car, body, spot, on, pose?.roll ?? 0, dt, u));
       if (pose) car.travel += u * dt * moved;
+    }
+    const landed = car.body ? Math.max(0, Math.min(0, car.body.vh) - fall) : 0;
+    if (landed > 1.2) {
+      car.sink -= landed * 0.4;
+      if (landed > 5)
+        knock(car, { point: { x: car.x, z: car.z }, nx: 0, nz: 0 }, landed - 3);
     }
     if (stuck) {
       const hit = impact(walls, stuck);
@@ -343,50 +517,150 @@ export function drive(car, input, walls, dt, sample = stepY) {
       const q = hit && bounce(car, [u, v, yaw], car.skid, hit);
       if (q) {
         [u, v, yaw] = q;
-        car.spin = clamp(yaw - u * turn * whip, -2.5, 2.5);
+        car.glance = 0.3;
       } else if (!pose) {
-        u = v = car.spin = 0;
+        if (!hit && Math.abs(u) > 2.5) {
+          // A step that the wheels cannot climb stops the car at its bumper.
+          const way = Math.sign(u);
+          const nose = carPoint(car, 0, (way * car.length) / 2);
+          const n = {
+            nx: -way * Math.sin(car.angle),
+            nz: -way * Math.cos(car.angle),
+          };
+          knock(
+            car,
+            { point: nose, ...n, edge: { highY: car.y + 0.3 } },
+            Math.abs(u),
+          );
+        }
+        u = v = yaw = 0;
         car.brake = true;
+        escape(car, walls);
       }
-      car.nod -= (u - before) * 0.03;
+      car.nod -= clamp(u - before, -9, 9) * 0.03;
     }
-  }
+  } else car.stall = 0;
   car.velocity = u;
   car.slide = v;
+  car.yaw = yaw;
   car.reverse = car.gear < 0;
+  car.slip = air ? 0 : Math.abs(v) + Math.abs(car.skid * u) * 0.5;
+  car.sink += (-150 * car.heave - 13 * car.sink) * dt;
+  car.heave = clamp(car.heave + car.sink * dt, -0.09, 0.05);
   spring(car, "pitch", "nod", clamp(-0.0045 * surge, -0.04, 0.04), dt);
   spring(car, "roll", "sway", clamp(0.0042 * u * yaw, -0.045, 0.045), dt);
 }
 
-// Resolve one contact in the car's own terms: speed along the body,
-// rear axle slide and yaw about the rear axle. Gripping rear tyres
-// resist a sideways shove, so a glancing nose hit turns the car
-// along the wall instead of stopping it.
-function bounce(car, q, skid, { nx, nz, point }) {
+// One contact in a car's own terms: speed along the body, rear axle slide and
+// yaw about the rear axle. Gripping rear tyres resist a sideways shove, so a
+// glancing nose hit turns the car along the wall instead of stopping it.
+function contact(car, skid, point) {
   const s = Math.sin(car.angle),
     c = Math.cos(car.angle),
     h = car.wheelbase * 0.5;
   const lx = point.x - car.x + h * s,
     lz = point.z - car.z + h * c;
   const mobility = [1, 0.2 + 0.8 * skid, 1 / 4.1];
-  const row = (x, z) => [s * x + c * z, c * x - s * z, lz * x - lx * z];
-  const push = (x, z) => {
-    const r = row(x, z);
-    const k = r.reduce((sum, e, i) => sum + e * e * mobility[i], 0);
-    const speed = r.reduce((sum, e, i) => sum + e * q[i], 0);
-    return { r, k, speed };
+  return (x, z) => {
+    const r = [s * x + c * z, c * x - s * z, lz * x - lx * z];
+    return {
+      r,
+      k: r.reduce((sum, e, i) => sum + e * e * mobility[i], 0),
+      speed: (q) => r.reduce((sum, e, i) => sum + e * q[i], 0),
+      add(q, j) {
+        for (let i = 0; i < 3; i++) q[i] += j * r[i] * mobility[i];
+      },
+    };
   };
-  const normal = push(nx, nz);
-  if (normal.speed >= 0) return null;
-  const slip = Math.abs(push(-nz, nx).speed);
+}
+
+// What a wall edge stands for when another car owns it. A parked car takes
+// its share of the hit and slides. One that someone else drives only lends
+// its weight here: their own game moves it.
+const motion = (o) => [o.velocity ?? o.v ?? 0, o.slide ?? 0, o.yaw ?? 0];
+
+function bounce(car, q, skid, hit) {
+  const { nx, nz, point } = hit;
+  let other = hit.edge?.owner;
+  const mine = contact(car, skid, point);
+  const normal = mine(nx, nz);
+  let closing = -normal.speed(q);
+  if (other) {
+    const speed = contact(
+      { wheelbase: 2.75, ...other },
+      1,
+      point,
+    )(nx, nz).speed(motion(other));
+    if (closing + speed > 0) other = other.yield?.(closing + speed) ?? other;
+  }
+  const theirs =
+    other &&
+    contact({ ...other, wheelbase: other.wheelbase ?? 2.75 }, 1, point);
+  const reply = theirs?.(nx, nz);
+  const o = other && motion(other);
+  if (reply) closing += reply.speed(o);
+  if (closing <= 0) return null;
+  const tx = -nz,
+    tz = nx;
+  const slip = Math.abs(mine(tx, tz).speed(q));
+  const k = normal.k + (reply?.k ?? 0);
   const j =
-    (-(normal.speed < -2.5 ? 1.3 : 1) * normal.speed +
-      0.3 * Math.min(1, slip)) /
-    normal.k;
-  for (let i = 0; i < 3; i++) q[i] += j * normal.r[i] * mobility[i];
-  const tangent = push(-nz, nx);
-  const f = clamp(-tangent.speed / tangent.k, -0.3 * j, 0.3 * j);
-  for (let i = 0; i < 3; i++) q[i] += f * tangent.r[i] * mobility[i];
-  q[2] = clamp(q[2], -3, 3);
+    ((closing > 2.5 ? 1.16 : 1) * closing +
+      (other ? 0 : 0.3 * Math.min(1, slip))) /
+    k;
+  normal.add(q, j);
+  if (reply) reply.add(o, -j);
+  const tangent = mine(tx, tz),
+    drag = theirs?.(tx, tz);
+  const rub = tangent.speed(q) - (drag ? drag.speed(o) : 0);
+  const f = clamp(-rub / (tangent.k + (drag?.k ?? 0)), -0.3 * j, 0.3 * j);
+  tangent.add(q, f);
+  if (drag) drag.add(o, -f);
+  q[2] = clamp(q[2], -4, 4);
+  const force = closing * (other ? 0.6 : 1);
+  if (other) car.met = performance.now();
+  if (closing > 0.6)
+    knock(
+      car,
+      { ...hit, edge: other ? { ...hit.edge, owner: other } : hit.edge },
+      force,
+      Math.abs(rub),
+    );
+  // Leaning on a parked car does not set it rolling.
+  if (other?.shunt && (other.loose || car.pushing || closing > 0.3)) {
+    [other.velocity, other.slide, other.yaw] = o;
+    other.yaw = clamp(other.yaw, -4, 4);
+    if (closing > 0.6)
+      knock(
+        other,
+        { point, nx: -nx, nz: -nz, edge: { owner: car } },
+        force,
+        Math.abs(rub),
+      );
+    other.shunt();
+  }
   return q;
+}
+
+// Another driver's car that ran into this one since the last step.
+export function meet(car, other) {
+  if (!other.edge || Math.abs(other.y - car.y) > 1.5) return;
+  const hit = impact({ near: () => [other.edge] }, car);
+  if (!hit) return;
+  const q = [car.velocity, car.slide, car.yaw];
+  const out = bounce(car, q, 1, hit);
+  if (out) [car.velocity, car.slide, car.yaw] = out;
+}
+
+// The other driver's game saw the two cars touch and this one did not.
+export function strike(car, [x, z, nx, nz, closing], other) {
+  if (performance.now() - (car.met ?? -Infinity) < 700) return;
+  car.met = performance.now();
+  const point = { x, z };
+  const normal = contact(car, 1, point)(nx, nz);
+  const q = [car.velocity, car.slide ?? 0, car.yaw ?? 0];
+  normal.add(q, (0.58 * closing) / normal.k);
+  [car.velocity, car.slide, car.yaw] = q;
+  car.yaw = clamp(car.yaw, -4, 4);
+  knock(car, { point, nx, nz, edge: { owner: other } }, 0.6 * closing);
 }

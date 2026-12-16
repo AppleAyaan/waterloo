@@ -8,10 +8,31 @@ const claimTime = 3000;
 // left on a train or bus adds the vehicle and its place and heading inside.
 export class Vehicles {
   records = new Map();
+  dents = new Map();
   constructor(kv) {
     this.kv = kv;
     for (const [, record] of kv.list({ prefix: "car:" }))
       this.records.set(record[0], record);
+    for (const [key, list] of kv.list({ prefix: "dent:" }))
+      this.dents.set(Number(key.slice(5)), list);
+  }
+  clear() {
+    this.records.clear();
+    this.dents.clear();
+  }
+  // A crash moved a car that nobody sits in.
+  move([id, x, z, angle, y], now, home) {
+    const [, , , , , , hx = home[0], hz = home[1]] = this.records.get(id) ?? [];
+    this.keep([id, x, z, angle, y, now, hx, hz]);
+    return [id, x, z, angle, y];
+  }
+  // Only a car away from its bay keeps its damage, so every mark goes when
+  // the car goes home.
+  damage(id, list) {
+    if (!this.records.has(id)) return false;
+    this.dents.set(id, list);
+    this.kv.put("dent:" + id, list);
+    return true;
   }
   keep(record) {
     this.records.set(record[0], record);
@@ -74,6 +95,7 @@ export class Vehicles {
       if (!clear) continue;
       this.records.delete(id);
       this.kv.delete("car:" + id);
+      if (this.dents.delete(id)) this.kv.delete("dent:" + id);
       done.push(id);
     }
     return done;

@@ -1,4 +1,4 @@
-import { carPoint, clearRoad, halfWidth } from "./driving.js";
+import { carPoint, clearRoad, halfWidth, knock } from "./driving.js";
 import { clamp } from "./motion.js";
 
 // The solid shell of a bus or a train section. Everything else in the world
@@ -142,5 +142,10 @@ export function shove(car, edges, walls, vx, vz) {
     -2.5,
     2.5,
   );
+  if (closing > 1) {
+    const at = carPoint(pose, 0, arm);
+    const point = { x: at.x - nx * halfWidth, z: at.z - nz * halfWidth };
+    knock(car, { point, nx, nz }, closing);
+  }
   return closing;
 }

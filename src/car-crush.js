@@ -1,0 +1,402 @@
+import * as T from "three";
+import { crumple, dentsOf, glassState } from "./car-damage.js";
+
+// Bends the meshes of one car by its dents. The undamaged geometry stays
+// shared by every car, and only a damaged car gets its own copy.
+const fine = 0.14;
+const bases = new WeakMap();
+const normal = new T.Vector3(),
+  point = new T.Vector3();
+
+function read(attribute, matrix, kind) {
+  const n = attribute.itemSize,
+    out = new Float32Array(attribute.count * n);
+  const turn = kind === "normal" && new T.Matrix3().getNormalMatrix(matrix);
+  for (let i = 0; i < attribute.count; i++) {
+    if (kind) {
+      point.fromBufferAttribute(attribute, i);
+      if (turn) point.applyMatrix3(turn).normalize();
+      else point.applyMatrix4(matrix);
+      point.toArray(out, i * 3);
+    } else
+      for (let k = 0; k < n; k++) out[i * n + k] = attribute.getComponent(i, k);
+  }
+  return out;
+}
+
+// Large flat panels have few points, and a fold needs more. Each long edge is
+// split at its middle in both faces that share it, so no gap can open.
+function split({ parts, index }) {
+  for (let pass = 0; pass < 4; pass++) {
+    const { data } = parts.position;
+    const middles = new Map();
+    const half = (a, b) => {
+      const d = Math.hypot(
+        data[a * 3] - data[b * 3],
+        data[a * 3 + 1] - data[b * 3 + 1],
+        data[a * 3 + 2] - data[b * 3 + 2],
+      );
+      if (d < fine) return -1;
+      const key = a < b ? a * 1e6 + b : b * 1e6 + a;
+      if (!middles.has(key))
+        middles.set(key, [data.length / 3 + middles.size, a, b]);
+      return middles.get(key)[0];
+    };
+    const next = [];
+    for (let i = 0; i < index.length; i += 3) {
+      let [a, b, c] = [index[i], index[i + 1], index[i + 2]];
+      let ab = half(a, b),
+        bc = half(b, c),
+        ca = half(c, a);
+      const n = (ab >= 0) + (bc >= 0) + (ca >= 0);
+      if (!n) next.push(a, b, c);
+      else if (n === 3) next.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca);
+      else {
+        while (n === 1 ? ab < 0 : ca >= 0)
+          [a, b, c, ab, bc, ca] = [b, c, a, bc, ca, ab];
+        if (n === 1) next.push(a, ab, c, ab, b, c);
+        else next.push(ab, b, bc, a, ab, bc, a, bc, c);
+      }
+    }
+    if (!middles.size) break;
+    for (const part of Object.values(parts)) {
+      const { data: old, size } = part;
+      const grown = new Float32Array(old.length + middles.size * size);
+      grown.set(old);
+      for (const [at, a, b] of middles.values())
+        for (let k = 0; k < size; k++)
+          grown[at * size + k] = (old[a * size + k] + old[b * size + k]) / 2;
+      part.data = grown;
+    }
+    index = next;
+  }
+  return { parts, index };
+}
+
+function baseOf(geometry, matrix, dense) {
+  if (bases.has(geometry)) return bases.get(geometry);
+  const parts = {};
+  for (const [name, a] of Object.entries(geometry.attributes))
+    parts[name] = {
+      size: a.itemSize,
+      data: read(
+        a,
+        matrix,
+        name === "position" || name === "normal" ? name : null,
+      ),
+    };
+  const index = geometry.index
+    ? Array.from(geometry.index.array)
+    : Array.from({ length: geometry.attributes.position.count }, (_, i) => i);
+  const base = dense ? split({ parts, index }) : { parts, index };
+  base.inverse = matrix.clone().invert();
+  bases.set(geometry, base);
+  return base;
+}
+
+const here = [],
+  right = [],
+  over = [],
+  front = [];
+function bend(base, dents, seed) {
+  const { position, normal: facing } = base.parts;
+  const n = position.data.length / 3;
+  const places = new Float32Array(position.data),
+    turned = new Float32Array(facing.data),
+    worn = new Float32Array(n);
+  const e = 0.02;
+  for (let i = 0; i < n; i++) {
+    const x = places[i * 3],
+      y = places[i * 3 + 1],
+      z = places[i * 3 + 2];
+    worn[i] = crumple(dents, x, y, z, here, seed);
+    if (!worn[i] && here[0] === x && here[1] === y && here[2] === z) continue;
+    places.set(here, i * 3);
+    crumple(dents, x + e, y, z, right, seed);
+    crumple(dents, x, y + e, z, over, seed);
+    crumple(dents, x, y, z + e, front, seed);
+    for (let k = 0; k < 3; k++) {
+      right[k] -= here[k];
+      over[k] -= here[k];
+      front[k] -= here[k];
+    }
+    const [nx, ny, nz] = [turned[i * 3], turned[i * 3 + 1], turned[i * 3 + 2]];
+    const cross = (a, b, k) =>
+      a[(k + 1) % 3] * b[(k + 2) % 3] - a[(k + 2) % 3] * b[(k + 1) % 3];
+    normal.set(
+      nx * cross(over, front, 0) +
+        ny * cross(front, right, 0) +
+        nz * cross(right, over, 0),
+      nx * cross(over, front, 1) +
+        ny * cross(front, right, 1) +
+        nz * cross(right, over, 1),
+      nx * cross(over, front, 2) +
+        ny * cross(front, right, 2) +
+        nz * cross(right, over, 2),
+    );
+    if (normal.lengthSq() > 0) normal.normalize().toArray(turned, i * 3);
+  }
+  return { places, turned, worn };
+}
+
+const paneOf = (x, z, nx, nz) =>
+  Math.abs(nx) > 0.62 ? (x > 0 ? "left" : "right") : z > 0 ? "front" : "rear";
+
+const crackPaint = new T.MeshBasicMaterial({
+  name: "cracked glass",
+  color: 0xdfe7ea,
+  transparent: true,
+  opacity: 0.62,
+  depthWrite: false,
+  side: T.DoubleSide,
+});
+
+// Cracks spread from the point of the pane that is nearest to the hit.
+function cracks(places, faces, from, seed) {
+  const a = new T.Vector3(),
+    b = new T.Vector3(),
+    c = new T.Vector3();
+  const n = new T.Vector3(),
+    mid = new T.Vector3();
+  const list = faces.map((face) => {
+    a.fromArray(places, face[0] * 3);
+    b.fromArray(places, face[1] * 3);
+    c.fromArray(places, face[2] * 3);
+    n.add(b.clone().sub(a).cross(c.clone().sub(a)));
+    mid.add(a).add(b).add(c);
+    return [a.clone(), b.clone(), c.clone()];
+  });
+  if (!list.length) return null;
+  n.normalize();
+  mid.divideScalar(list.length * 3);
+  const u = new T.Vector3(0, 1, 0).cross(n).normalize(),
+    v = n.clone().cross(u);
+  const flat = list.map((t) =>
+    t.map((p) => [p.clone().sub(mid).dot(u), p.clone().sub(mid).dot(v)]),
+  );
+  const lift = (s, t) => {
+    for (let i = 0; i < flat.length; i++) {
+      const [p, q, r] = flat[i];
+      const d = (q[1] - r[1]) * (p[0] - r[0]) + (r[0] - q[0]) * (p[1] - r[1]);
+      if (Math.abs(d) < 1e-9) continue;
+      const i0 = ((q[1] - r[1]) * (s - r[0]) + (r[0] - q[0]) * (t - r[1])) / d,
+        i1 = ((r[1] - p[1]) * (s - r[0]) + (p[0] - r[0]) * (t - r[1])) / d;
+      if (i0 < 0 || i1 < 0 || i0 + i1 > 1) continue;
+      return new T.Vector3()
+        .addScaledVector(list[i][0], i0)
+        .addScaledVector(list[i][1], i1)
+        .addScaledVector(list[i][2], 1 - i0 - i1)
+        .addScaledVector(n, 0.004);
+    }
+    return null;
+  };
+  let step = seed * 7.31 + 1;
+  const random = () => {
+    step = Math.sin(step * 127.1 + 3.7) * 43758.5453;
+    return (step -= Math.floor(step));
+  };
+  let best = flat[0][0],
+    near = Infinity;
+  for (const t of flat) {
+    const s = (t[0][0] + t[1][0] + t[2][0]) / 3,
+      w = (t[0][1] + t[1][1] + t[2][1]) / 3;
+    const at = lift(s, w);
+    const d = at ? at.distanceTo(from) + random() * 0.25 : Infinity;
+    if (d < near) [best, near] = [[s, w], d];
+  }
+  const out = [];
+  const line = (p, q, wide) => {
+    const along = q.clone().sub(p);
+    const off = along.cross(n).normalize().multiplyScalar(wide);
+    const [w, x, y, z] = [
+      p.clone().sub(off),
+      p.clone().add(off),
+      q.clone().add(off),
+      q.clone().sub(off),
+    ];
+    for (const k of [w, x, y, w, y, z]) out.push(k.x, k.y, k.z);
+  };
+  const rays = 13,
+    rings = [];
+  for (let k = 0; k < rays; k++) {
+    let way = ((k + random() * 0.7) / rays) * Math.PI * 2;
+    let [s, t] = best;
+    let last = lift(s, t);
+    const marks = [];
+    const reach = 0.35 + random() * 0.75;
+    for (let d = 0; d < reach; d += 0.06) {
+      way += (random() - 0.5) * 0.32;
+      s += Math.cos(way) * 0.06;
+      t += Math.sin(way) * 0.06;
+      const next = lift(s, t);
+      if (!next) break;
+      if (last) line(last, next, 0.0028 * (1.2 - d));
+      marks.push(next);
+      last = next;
+    }
+    rings.push(marks);
+  }
+  for (const at of [0, 1, 3, 6])
+    for (let k = 0; k < rays; k++) {
+      const p = rings[k][at],
+        q = rings[(k + 1) % rays][at];
+      if (p && q && random() < 0.82) line(p, q, 0.0022);
+    }
+  if (!out.length) return null;
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute("position", new T.Float32BufferAttribute(out, 3));
+  const mesh = new T.Mesh(geometry, crackPaint);
+  mesh.name = "Cracked glass";
+  mesh.renderOrder = 2;
+  return mesh;
+}
+
+const scratch = (x, y, z) =>
+  0.5 + 0.5 * Math.sin(x * 31 + y * 57 + Math.sin(z * 23 + x * 9) * 2.4);
+
+function shape(base, name, dents, glass, seed) {
+  const { places, turned, worn } = bend(base, dents, seed);
+  const { inverse, parts } = base;
+  let { index } = base;
+  const geometry = new T.BufferGeometry();
+  const broken = [];
+  if (name === "glass") {
+    const keep = [];
+    const faces = { front: [], rear: [], left: [], right: [] };
+    for (let i = 0; i < index.length; i += 3) {
+      const t = [index[i], index[i + 1], index[i + 2]];
+      const sum = (data, k) =>
+        (data[t[0] * 3 + k] + data[t[1] * 3 + k] + data[t[2] * 3 + k]) / 3;
+      const { data } = parts.position,
+        facing = parts.normal.data;
+      const pane = paneOf(
+        sum(data, 0),
+        sum(data, 2),
+        sum(facing, 0),
+        sum(facing, 2),
+      );
+      if (glass[pane] === 2) continue;
+      keep.push(...t);
+      if (
+        glass[pane] === 1 &&
+        sum(facing, pane === "left" ? 0 : pane === "right" ? 0 : 2) *
+          (pane === "right" || pane === "rear" ? -1 : 1) >
+          0
+      )
+        faces[pane].push(t);
+    }
+    index = keep;
+    for (const [pane, list] of Object.entries(faces)) {
+      if (!list.length) continue;
+      const hit = dents.find((d) =>
+        pane === "front"
+          ? d.nz < -0.5
+          : pane === "rear"
+            ? d.nz > 0.5
+            : Math.abs(d.nx) > 0.6 && d.x > 0 === (pane === "left"),
+      );
+      const mesh =
+        hit && cracks(places, list, point.set(hit.x, hit.y, hit.z), seed);
+      if (mesh) broken.push(mesh);
+    }
+  } else if (/^light_rear|^reverse/.test(name))
+    index = index.filter((_, i) => {
+      const at = i - (i % 3);
+      return worn[base.index[at]] < 0.3;
+    });
+  for (const [key, { data, size }] of Object.entries(parts)) {
+    if (key === "position") {
+      for (let i = 0; i < places.length; i += 3)
+        point.fromArray(places, i).applyMatrix4(inverse).toArray(places, i);
+      geometry.setAttribute(key, new T.BufferAttribute(places, 3));
+    } else if (key === "normal") {
+      const turn = new T.Matrix3().getNormalMatrix(inverse);
+      for (let i = 0; i < turned.length; i += 3)
+        point
+          .fromArray(turned, i)
+          .applyMatrix3(turn)
+          .normalize()
+          .toArray(turned, i);
+      geometry.setAttribute(key, new T.BufferAttribute(turned, 3));
+    } else if (key === "color") {
+      const colors = new Float32Array(data);
+      const lamp = name === "optics",
+        paint = /paint|body2/.test(name);
+      const { data: at } = parts.position;
+      for (let i = 0; i < worn.length; i++) {
+        if (!worn[i]) continue;
+        const marks = scratch(at[i * 3], at[i * 3 + 1], at[i * 3 + 2]);
+        const dark = lamp
+          ? 1 - 0.9 * Math.min(1, worn[i] * 1.6)
+          : 1 - worn[i] * (paint ? 0.2 + 0.55 * marks : 0.35);
+        for (let k = 0; k < 3; k++) colors[i * size + k] *= dark;
+      }
+      geometry.setAttribute(key, new T.BufferAttribute(colors, size));
+    } else geometry.setAttribute(key, new T.BufferAttribute(data, size));
+  }
+  geometry.setIndex(index);
+  return { geometry, broken };
+}
+
+// One level of detail of one car. `root` is the car, whose scale turns the
+// model's own units into metres.
+export function crushable(root, hulls, dense) {
+  const own = [],
+    extra = [];
+  const local = new T.Matrix4(),
+    toCar = new T.Matrix4();
+  let meshes;
+  function collect() {
+    meshes = [];
+    root.updateWorldMatrix(true, true);
+    const { x: scale } = root.scale;
+    toCar.copy(root.matrixWorld).invert();
+    toCar.premultiply(local.makeScale(scale, scale, scale));
+    const visit = (o) => {
+      if (/^axle_/.test(o.name) || o.name === "handwheel") return;
+      if (o.isMesh && o.material.name !== "handgrip")
+        meshes.push({
+          mesh: o,
+          whole: o.geometry,
+          matrix: new T.Matrix4().multiplyMatrices(toCar, o.matrixWorld),
+          name: o.material.name,
+        });
+      for (const child of o.children) visit(child);
+    };
+    for (const hull of hulls) visit(hull);
+  }
+  function clear() {
+    for (const geometry of own.splice(0)) geometry.dispose();
+    for (const mesh of extra.splice(0)) {
+      mesh.removeFromParent();
+      mesh.geometry.dispose();
+    }
+    for (const { mesh, whole } of meshes ?? []) mesh.geometry = whole;
+  }
+  return {
+    set(list, seed = 0) {
+      if (!list?.length && !own.length) return;
+      if (!meshes) collect();
+      clear();
+      if (!list?.length) return;
+      const dents = dentsOf(list),
+        glass = glassState(list);
+      for (const { mesh, whole, matrix, name } of meshes) {
+        const base = baseOf(
+          whole,
+          matrix,
+          dense && /^(paint|trim|body2)/.test(name),
+        );
+        const { geometry, broken } = shape(base, name, dents, glass, seed);
+        mesh.geometry = geometry;
+        own.push(geometry);
+        for (const crack of broken) {
+          crack.geometry.applyMatrix4(base.inverse);
+          mesh.add(crack);
+          extra.push(crack);
+        }
+      }
+    },
+    clear,
+  };
+}
