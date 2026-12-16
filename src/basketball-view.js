@@ -20,15 +20,15 @@ const { clamp, lerp, smoothstep } = MathUtils;
 const gold = new Color(0xfed34c),
   teal = new Color(0x5be6dc);
 
-const travel = new Set([
-  "102_05",
-  "102_10",
-  "102_11",
-  "102_22",
-  "102_24",
-  "102_25",
-  "walk",
-]);
+const travel = new Set(["102_11", "walk"]);
+
+function blendTime(clip, mode) {
+  if (mode === "jump" || mode === "reach") return 0.14;
+  if (mode === "pass" || mode === "receive") return 0.195;
+  if (mode === "shot" || mode === "handle") return 0.225;
+  if (clip.planted) return 0.33;
+  return clip.speed || travel.has(clip.id) ? 0.21 : 0.28;
+}
 
 function dancer(lib, rig) {
   const bones = {};
@@ -54,24 +54,19 @@ function dancer(lib, rig) {
   return {
     rig,
     update(dt, state, court, held, sound) {
-      const { x, z, angle, clip, t, flip, mode } = state;
+      const { x, z, clip, t, flip, mode } = state;
       const clipData = lib.clips.get(clip);
+      const angle = state.angle - (clipData.facing ?? 0);
       const changed = seq !== state.seq;
       if (changed) {
         copyPose(previous, pose);
         oldBall.copy(pose.ball);
-        footwork = !travel.has(clip) && mode !== "jump";
-        blend = seq === undefined ? 0 : footwork ? 0.17 : 0.105;
+        footwork = !clipData.speed && !travel.has(clip) && mode !== "jump";
+        blend = seq === undefined ? 0 : blendTime(clipData, mode);
         elapsed = 0;
         seq = state.seq;
       }
       lib.sample(pose, clipData, Math.max(0, t), flip, null, angle);
-      if (clip === "102_22") {
-        const phase = 0.13 - 0.13 * Math.cos((2 * Math.PI * t) / 0.65);
-        lib.sample(reserve, lib.clips.get("catch"), phase, false, null, angle);
-        for (let i = firstArm; i <= lastArm; i++)
-          pose.joints[i].slerp(reserve.joints[i], 0.72);
-      }
       if (mode === "jump" || mode === "board") {
         // Keep the two-hand set from the jump capture through the rebound.
         const point = Math.min(0.565, t);
@@ -87,7 +82,13 @@ function dancer(lib, rig) {
           pose.ball.lerp(reserve.ball.sub(reserve.root).add(pose.root), w);
         }
       }
-      if (
+      if (clipData.speed) {
+        horizontal
+          .set(Math.sin(angle), 0, Math.cos(angle))
+          .multiplyScalar(t * clipData.speed);
+        pose.root.sub(horizontal);
+        pose.ball.sub(horizontal);
+      } else if (
         clipData.release ||
         clipData.receive ||
         travel.has(clip) ||
@@ -240,8 +241,13 @@ export async function courtView(scene, audio) {
           const delta = to.angle - from.angle;
           state.angle =
             from.angle + u * Math.atan2(Math.sin(delta), Math.cos(delta));
-          if (from.seq === to.seq && to.t >= from.t)
-            state.t = lerp(from.t, to.t, u);
+          if (from.seq === to.seq) {
+            if (to.t >= from.t) state.t = lerp(from.t, to.t, u);
+            else {
+              const length = lib.clips.get(to.clip).duration;
+              state.t = lerp(from.t, to.t + length, u) % length;
+            }
+          }
         }
         const held = to.id === b.owner;
         const hand = actor.update(dt, state, court, held, mine ? sound : quiet);

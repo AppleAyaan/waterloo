@@ -15,7 +15,16 @@ const face = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 const passes = ["chest", "bounce", "overhead"];
 const handles = ["quick", "switch", "wrap", "split", "102_11"];
 const shots = ["shoot", "bank", "layup", "dunk", "pullup"];
-const moving = ["walk", "102_05", "102_10", "102_24", "102_25"];
+
+function dribbleStart(p, clip) {
+  const contacts = tracks[p.clip].contacts;
+  const next = tracks[clip].contacts;
+  if (!next || !contacts) return 0;
+  const i = contacts.findIndex(([t]) => t > p.t);
+  if (i <= 0) return 0;
+  const start = contacts[i - 1][0];
+  return (next[1][0] * (p.t - start)) / (contacts[i][0] - start);
+}
 
 function root(id, t, axis) {
   const path = tracks[id].path;
@@ -118,7 +127,11 @@ export class PickupGame {
       p.queue = p.action = null;
       p.rest = 0;
       p.left = false;
-      play(p, p === this.owner ? "idle" : "102_22");
+      play(
+        p,
+        p === this.owner ? "idle" : offense ? "ready" : "guard",
+        p === this.owner ? 0 : p.number * 0.87,
+      );
     }
   }
   say(text, duration = 1.65) {
@@ -144,9 +157,9 @@ export class PickupGame {
       const p = this.owner;
       this.ball.set(p.x, 1.08, p.z);
       p.queue = p.action = null;
-      play(p, "102_22");
+      play(p, "ready");
     }
-    if (this.flight?.to) play(this.flight.to, "102_22");
+    if (this.flight?.to) play(this.flight.to, "ready");
     this.side = this.practice ? 0 : 1 - this.side;
     this.clock = 24;
     this.clear = !!this.court.single && !this.practice;
@@ -324,7 +337,13 @@ export class PickupGame {
         -track.hand[0] - root(clip, track.release, 0) + root(clip, start, 0);
     }
     a.start = start;
-    play(p, clip, start, p.x * dir > 0, "shot");
+    play(
+      p,
+      clip,
+      start,
+      (clip === "layup" || clip === "dunk") && p.x * dir > 0,
+      "shot",
+    );
     p.action = a;
   }
   launch(p) {
@@ -437,9 +456,9 @@ export class PickupGame {
           ? track.receive || p.clip === "jumper"
             ? "hold"
             : "idle"
-          : "102_22",
+          : "ready",
         0,
-        p.left,
+        p === this.owner && p.left,
       );
     }
   }
@@ -450,74 +469,72 @@ export class PickupGame {
     if (own)
       for (const q of this.players)
         if (q.team !== p.team) pressure = Math.min(pressure, gap(p, q));
+    const squared = p.clip === "guard" || tracks[p.clip].facing !== undefined;
     const guarding =
-      !own && this.owner && this.side !== p.team && !p.run && gap(p, aim) < 4.6;
-    const speed = p.run ? 5.65 : own ? 3.72 : guarding ? 3.18 : 4.12;
-    const accel = 1 - Math.exp(-dt * 14);
+      !own &&
+      this.owner &&
+      this.side !== p.team &&
+      !p.run &&
+      gap(p, aim) < (squared ? 5.05 : 4.5);
+    const speed = p.run ? 5.65 : own ? 3.72 : guarding ? 2.72 : 4.12;
+    const pushing = p.dx !== 0 || p.dz !== 0;
+    const braking = p.vx * p.dx + p.vz * p.dz < 0;
+    const accel = 1 - Math.exp(-dt * (!pushing ? 14 : braking ? 8.6 : 10.8));
     p.vx += (p.dx * speed - p.vx) * accel;
     p.vz += (p.dz * speed - p.vz) * accel;
     p.x += p.vx * dt;
     p.z += p.vz * dt;
     const v = Math.hypot(p.vx, p.vz);
+    const travelling = v > 0.55 || pushing;
     let clip = own
       ? p.clip === "hold"
         ? "hold"
-        : pressure < 1.6
+        : pressure < (p.clip === "protect" ? 1.85 : 1.55)
           ? "protect"
-          : pressure < 3.25
+          : pressure < (p.clip === "idle" ? 3 : 3.35)
             ? "sizeup"
             : "idle"
-      : "102_22";
+      : guarding
+        ? "guard"
+        : "ready";
     const facing = face(p, aim);
-    const angle = v > 0.45 ? Math.atan2(p.vx, p.vz) : facing;
-    p.angle +=
-      Math.atan2(Math.sin(angle - p.angle), Math.cos(angle - p.angle)) *
-      (1 - Math.exp(-dt * 15));
-    if (v > 0.45) {
-      clip = own ? (v > 2 ? "102_05" : "walk") : "102_10";
-      if (guarding && Math.abs(Math.sin(facing - angle)) > 0.75)
-        clip = Math.sin(facing - angle) > 0 ? "102_25" : "102_24";
+    const angle = travelling ? Math.atan2(p.vx, p.vz) : facing;
+    if (travelling) {
+      const walk =
+        Math.hypot(p.dx, p.dz) * speed < 2.1 && (pushing || p.clip === "walk");
+      clip = own ? (walk ? "walk" : p.left ? "runL" : "runR") : "runFree";
+      if (
+        guarding &&
+        Math.abs(Math.sin(facing - angle)) > (squared ? 0.66 : 0.8)
+      )
+        clip = Math.sin(facing - angle) > 0 ? "slideR" : "slideL";
     }
     if (clip !== p.clip) {
       const change =
         !own ||
-        moving.includes(clip) ||
-        moving.includes(p.clip) ||
+        tracks[clip].speed ||
+        tracks[p.clip].speed ||
         tracks[p.clip].contacts?.some(([t]) => Math.abs(t - p.t) < 0.035);
-      if (change)
-        play(
-          p,
-          clip,
-          clip === "102_05"
-            ? 0.133
-            : clip === "102_24"
-              ? 0.48
-              : clip === "102_25"
-                ? 0.79
-                : 0,
-          own && p.left,
-        );
+      if (change) {
+        const start =
+          clip === "guard" || clip === "ready"
+            ? (this.time + p.number * 0.87) % tracks[clip].duration
+            : dribbleStart(p, clip);
+        play(p, clip, start, own && p.left && clip !== "runL");
+      }
     }
     const track = tracks[p.clip];
-    const slide = p.clip === "102_24" || p.clip === "102_25";
-    const rate = moving.includes(p.clip)
-      ? clamp(v / (p.clip === "walk" ? 1.37 : slide ? 2.85 : 4.68), 0.45, 1.36)
-      : 1;
+    const delta = angle + (track.facing ?? 0) - p.angle;
+    const turn = Math.atan2(Math.sin(delta), Math.cos(delta));
+    const maxTurn = (travelling ? 10 : 6.7) * dt;
+    p.angle += clamp(
+      turn * (1 - Math.exp(-dt * (travelling ? 12 : 7))),
+      -maxTurn,
+      maxTurn,
+    );
+    const rate = track.speed ? clamp(v / track.speed, 0.26, 1.36) : 1;
     p.t += dt * rate;
-    if (p.clip === "102_22") p.t = p.t % 0.65;
-    if (slide && p.t >= (p.clip === "102_24" ? 1.56 : 1.87)) {
-      p.t -= 1.08;
-      p.seq++;
-    }
-    if (p.clip === "102_05" && p.t >= 0.767) {
-      p.t -= 0.634;
-      p.flip = !p.flip;
-      p.seq++;
-    }
-    if (p.t >= track.duration) {
-      p.t -= track.duration;
-      if (moving.includes(p.clip)) p.seq++;
-    }
+    if (p.t >= track.duration) p.t -= track.duration;
     const contact = track.contacts?.findLast(([t]) => t <= p.t);
     if (contact) p.left = p.flip !== (contact[1] === "L");
   }
@@ -610,7 +627,7 @@ export class PickupGame {
       }
       if (this.wait > 0) {
         for (const p of this.players)
-          p.t = (p.t + dt) % (p === this.owner ? tracks.idle.duration : 0.65);
+          p.t = (p.t + dt) % tracks[p.clip].duration;
         return;
       }
       this.phase = "live";

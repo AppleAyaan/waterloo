@@ -262,6 +262,13 @@ function ballAtHand(frame, side, id) {
     const waist = root.y + (open ? 0.09 : id === "protect" ? -0.19 : -0.055);
     p.y = MathUtils.lerp(p.y, waist, open ? 0.66 : 0.5);
   }
+  if (id === "runR" || id === "runL") {
+    p.x =
+      frame.root.x +
+      sign(side) * clamp(sign(side) * (p.x - frame.root.x), 0.36, 0.49);
+    p.z = frame.root.z + clamp(p.z - frame.root.z, 0.39, 0.59);
+    p.y = MathUtils.lerp(p.y, frame.root.y + 0.061, 0.62);
+  }
   p.y = Math.max(0.34, p.y);
   const closest = new Vector3();
   for (const [line, r] of frame.obstacles) {
@@ -429,7 +436,7 @@ function dribble({ meta, contacts, hold }, frames) {
     const near =
       1 - smoothstep(Math.abs(time - m.t), 0.62 * touch, touch + 0.053);
     const hand = hands.find((h) => h.side === m.side);
-    if (meta.sections || id === "walk") {
+    if (meta.sections || id === "walk" || meta.speed) {
       // A moving capture can sweep across the thigh between contacts.
       // Keep the recorded downstroke over the stationary bounce.
       const wrist = hand.bone;
@@ -438,7 +445,7 @@ function dribble({ meta, contacts, hold }, frames) {
       target.y = Math.max(frame[m.side].y, center.y + radius + 0.012);
       const pole = frame.out
         .clone()
-        .multiplyScalar(-0.68)
+        .multiplyScalar(0.68 * sign(m.side))
         .addScaledVector(up, -0.58)
         .addScaledVector(frame.face, -1);
       const shoulder = frame.shoulder[m.side];
@@ -449,7 +456,9 @@ function dribble({ meta, contacts, hold }, frames) {
       reach(wrist, target, pole, 0.94, 0.68);
       const normal = center.clone().sub(point(wrist)).normalize();
       normal.lerp(up.clone().negate(), 0.56).normalize();
-      const fingers = frame.face.clone().addScaledVector(frame.out, 0.22);
+      const fingers = frame.face
+        .clone()
+        .addScaledVector(frame.out, -0.22 * sign(m.side));
       const down = basis(plane(fingers, normal), normal).multiply(hand.rest);
       orient(wrist, palm.slerp(down, 0.78));
     }

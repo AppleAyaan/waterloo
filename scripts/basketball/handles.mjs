@@ -4,7 +4,7 @@ import { orient, reach } from "./plant.mjs";
 
 const { lerp, clamp, smoothstep } = MathUtils;
 
-function sample(poses, frame) {
+export function sample(poses, frame) {
   const t = clamp(frame, 0, poses.length - 1);
   const a = poses[Math.floor(t)],
     b = poses[Math.ceil(t)];
@@ -14,7 +14,7 @@ function sample(poses, frame) {
   };
 }
 
-function motion(body, name) {
+export function motion(body, name) {
   const clip = body.animations.find((c) => c.name === name);
   const tracks = clip.tracks.map((track) => {
     const [bone, key] = track.name.split(".");

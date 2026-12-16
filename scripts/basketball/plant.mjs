@@ -150,7 +150,7 @@ export function plant(body, { poses, meta, stride, step }) {
     return { foot, toe, path, pins };
   });
   if (meta.landing) settle(body, feet, poses, landing);
-  if (meta.receive || meta.sections || meta.held || stride)
+  if (meta.receive || meta.sections || meta.held || meta.planted || stride)
     settle(body, feet, poses, 0);
   if (step) step.forEach((delta, i) => feet[1].path[i].plant.add(delta));
   if (stride) {
