@@ -1,3 +1,4 @@
+import { level } from "./graphics.js";
 import { scooterGrid } from "./vehicle-grid.js";
 import { stepY } from "./stair-steps.js";
 import { byVehicle, open, pushedBy, stand, wayRound } from "./footing.js";
@@ -586,7 +587,7 @@ export function pedestrian(look, height = 0.939 + rand() * 0.111) {
 }
 
 export function crowd(world, library, player, phone, walls, hit, campus) {
-  const pool = campus ? (phone ? 16 : 40) : 0;
+  const pool = campus ? (phone ? (level === "low" ? 8 : 16) : 40) : 0;
   const looks = crowdLooks(pedestrianPaths.length + pool, player.appearance);
   const residents = pedestrianPaths.map((path, i) => {
     const n = pedestrian(looks[i]);

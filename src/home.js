@@ -1,7 +1,8 @@
 import "./home.css";
+import { viewDistance } from "./graphics.js";
 
 const height = 100,
-  reach = 360;
+  reach = viewDistance - 60;
 
 export function homeScreen(center, enter) {
   const root = document.createElement("section");

@@ -2,6 +2,16 @@ import { openTextParkingCeiling } from "./open-text-parking-grade.js";
 import { conestogaName } from "./conestoga-floor.js";
 import { scooterGrid } from "./vehicle-grid.js";
 import { boardFleet } from "./board-fleet.js";
+import {
+  choices,
+  graphics,
+  handheld,
+  level,
+  nextLevel,
+  pacer,
+  saveGraphics,
+  viewDistance,
+} from "./graphics.js";
 import { amenitiesAt } from "./icon-amenity-floor.js";
 import { lobbyAt, galleryHeight } from "./icon-floor.js";
 import { iconActions } from "./icon-actions.js";
@@ -545,6 +555,7 @@ function pause() {
     });
   network.menu(button);
   button("Edit character", editCharacter);
+  button("Settings", settings);
   if (signedIn) {
     const who = document.createElement("p");
     who.className = "account";
@@ -566,6 +577,91 @@ function pause() {
         ? '<p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap contributors</a></p>'
         : ""),
   );
+}
+function settings() {
+  open("Settings");
+  panel.insertAdjacentHTML(
+    "beforeend",
+    `<div class="setting"><span>Graphics</span><b></b></div>
+<div class="levels" role="group" aria-label="Graphics"></div>
+<label class="setting" for="resolution"><span>Resolution</span><output></output></label>
+<input id="resolution" type="range" min="50" max="100" step="5">
+<label class="setting"><span>Show FPS</span><input type="checkbox"></label>`,
+  );
+  const row = panel.querySelector(".levels"),
+    actual = panel.querySelector("b"),
+    slider = $("resolution"),
+    shown = panel.querySelector("output"),
+    counter = panel.querySelector("[type=checkbox]");
+  const name = (choice) => choice[0].toUpperCase() + choice.slice(1);
+  for (const choice of choices) {
+    const el = document.createElement("button");
+    el.textContent = name(choice);
+    el.onclick = () => {
+      saveGraphics(
+        choice === "auto"
+          ? { choice, scale: 1, ownScale: false }
+          : { choice },
+      );
+      redraw();
+      update();
+    };
+    row.append(el);
+  }
+  slider.oninput = () => {
+    saveGraphics({ scale: slider.value / 100, ownScale: true });
+    redraw();
+    update();
+  };
+  counter.checked = graphics.fps;
+  counter.onchange = () => {
+    saveGraphics({ fps: counter.checked });
+    $("fps").hidden = !graphics.fps;
+  };
+  button("Reload to apply", reload, true);
+  const apply = panel.lastElementChild;
+  function update() {
+    [...row.children].forEach((el, i) =>
+      el.setAttribute("aria-pressed", String(choices[i] === graphics.choice)),
+    );
+    actual.textContent = graphics.choice === "auto" ? name(nextLevel()) : "";
+    slider.value = Math.round(graphics.scale * 100);
+    shown.textContent = slider.value + "%";
+    apply.hidden = nextLevel() === level;
+  }
+  update();
+}
+// A new drawing buffer is empty, and the menu may have stopped the frames.
+function redraw() {
+  resize();
+  signs.begin(camera.position);
+  renderFrame(scene);
+  signs.finish(renderer.initTexture);
+}
+function reload() {
+  if (!signedIn && funds.money !== null)
+    sessionStorage.setItem("guestMoney", String(funds.money));
+  location.reload();
+}
+let rescaleBy = 0,
+  tally = 0,
+  tallied = 0;
+const pace = pacer({
+  rescale: () => (rescaleBy = performance.now() + 10000),
+  relevel: () => notify("Reload the game for faster graphics", 6000),
+});
+function countFrame(now, gap) {
+  if (!graphics.fps) return;
+  if (!gap) {
+    tally = 0;
+    tallied = now;
+    return;
+  }
+  tally++;
+  if (now - tallied < 500) return;
+  $("fps").textContent = Math.round((tally * 1000) / (now - tallied)) + " FPS";
+  tally = 0;
+  tallied = now;
 }
 function buy() {
   if (funds.trouble) return notify(funds.trouble);
@@ -2070,7 +2166,8 @@ function refreshVisibility() {
       (o) => o.userData.range && !o.userData.perInstance,
     );
   }
-  for (const o of ranged) o.visible = inDetailRange(o.userData, focus);
+  const reach = level === "low" && !p.indoor ? 0.7 : 1;
+  for (const o of ranged) o.visible = inDetailRange(o.userData, focus, reach);
 }
 // Before the player spawns, draw the campus around the spawn point
 // off screen in eight directions. The next draw covers the canvas.
@@ -2139,7 +2236,13 @@ function frame(now) {
     network.tick(dt, now);
     return;
   }
-  const gap = hitch.begin(now);
+  const gap = hitch.begin(now),
+    began = performance.now();
+  countFrame(now, gap);
+  if (rescaleBy && (p.speed < 0.05 || now > rescaleBy)) {
+    rescaleBy = 0;
+    resize();
+  }
   // A full-resolution selection can finish loading after Play.
   avatar.detail(0, p.appearance);
   if (stick.run && touchCrouch) standUp();
@@ -2299,6 +2402,7 @@ function frame(now) {
   signs.finish(renderer.initTexture);
   hitch.lap("uploads");
   hitch.end(gap);
+  pace(gap, performance.now() - began);
   if (!import.meta.env.DEV) return;
   measure += dt;
   frames++;
@@ -2320,7 +2424,7 @@ function frame(now) {
 async function init() {
   renderer = new T.WebGLRenderer({
     canvas,
-    antialias: mobileGraphics,
+    antialias: mobileGraphics && (handheld || level !== "low"),
     // Keep the depth interval usable across the parking aisles. Three
     // falls back to the conventional projection without EXT_clip_control.
     reversedDepthBuffer: !mobileGraphics,
@@ -2333,7 +2437,7 @@ async function init() {
   installAtmosphere();
   installGrade();
   scene.fog = new T.FogExp2(0xffffff, 0.0021);
-  camera = new T.PerspectiveCamera(54, 1, 0.16, 420);
+  camera = new T.PerspectiveCamera(54, 1, 0.16, viewDistance);
   resize();
   addEventListener("resize", resize);
   renderer.shadowMap.enabled = true;
@@ -2345,7 +2449,7 @@ async function init() {
   camera.layers.enable(2);
   sun.shadow.camera.layers.enable(1);
   sun.castShadow = true;
-  const { span, resolution } = shadowGrid(mobileGraphics);
+  const { span, resolution } = shadowGrid(mobileGraphics, level === "low");
   Object.assign(sun.shadow.camera, {
     left: -span,
     right: span,
@@ -2394,6 +2498,8 @@ async function init() {
   cacheShadows(renderer, sun, gate);
   hitch = hitches(renderer, () => ({
     build: import.meta.url.split("/").pop(),
+    graphics: level,
+    scale: graphics.scale,
     zone: interior?.id || "world",
     at: [Math.round(p.x), Math.round(p.z), Math.round(p.y ?? 0)],
     mode: p.car ? "car" : p.board ? "board" : p.ion ? "train" : p.bus ? "bus" : "foot",
@@ -2619,6 +2725,7 @@ async function init() {
     traffic.routes,
   );
   setScene(null);
+  $("fps").hidden = !graphics.fps;
   yaw = spawn.yaw;
   p.place(spawn.x, spawn.z, yaw + PI);
   active.walls.resolve(p, 0.31);

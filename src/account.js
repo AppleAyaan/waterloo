@@ -191,11 +191,11 @@ export function wallet(display, expired, notify) {
   function connect(answer) {
     account = answer;
     opening = account.signedIn && !account.profile;
-    const carried = opening ? sessionStorage.getItem("guestMoney") : null;
+    const carried = sessionStorage.getItem("guestMoney");
     profile =
       account.profile ??
       settle(null, { money: carried ?? startingMoney }, Date.now());
-    if (account.signedIn && !opening) sessionStorage.removeItem("guestMoney");
+    if (!opening) sessionStorage.removeItem("guestMoney");
     show();
   }
   function keepOnDevice(input) {

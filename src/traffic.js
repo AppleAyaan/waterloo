@@ -1,3 +1,4 @@
+import { level } from "./graphics.js";
 import { bendCentre } from "./south-bend-stations.js";
 import { environmentRing } from "./environment-grade.js";
 import { createCar } from "./car-model.js";
@@ -694,7 +695,7 @@ const roadLevel = (x, z, h) =>
 export function roadTraffic(world, { mobile = false, tone, hit, alarm } = {}) {
   const plan = trafficPlan();
   const { vehicles } = plan;
-  const show = mobile ? 95 : 150,
+  const show = mobile ? (level === "low" ? 75 : 95) : 150,
     sense = 130,
     solid = 70;
   const nearby = vehicles.filter((car) => car.kind === "bus");
