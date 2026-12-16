@@ -87,7 +87,7 @@ export function multiplayer(
   noticed,
   sawed,
   carry,
-  { boards, refused, yours, traffic, joined, buses, pickup },
+  { boards, refused, yours, traffic, joined, buses },
 ) {
   const pool = new Map(),
     peers = new Map(),
@@ -250,12 +250,10 @@ export function multiplayer(
     far.clear();
     forget();
     slot = -1;
-    pickup?.()?.receive({kind:"disconnect"});
     last = "";
     next = 0;
   }
   function send(now) {
-    if (pickup?.()?.busy) return;
     if (
       slot < 0 ||
       socket?.readyState !== 1 ||
@@ -383,7 +381,6 @@ export function multiplayer(
       else receive(packet);
     };
     function receive([id, data, time, label]) {
-      if (id === "hoops") return pickup?.()?.receive(data);
       if (id === "gesture") {
         const [who, hand] = data,
           peer = peers.get(who);
@@ -850,11 +847,6 @@ export function multiplayer(
     join,
     rename,
     tick,
-    id: () => slot,
-    hoops(...args) {
-      if (slot >= 0 && socket?.readyState === 1)
-        socket.send(JSON.stringify(["hoops", ...args]));
-    },
     peers,
     everyone: {
       *values() {

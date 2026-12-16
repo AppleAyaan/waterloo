@@ -82,22 +82,20 @@ export function villageGrade(x, z) {
     if (l + r <= d + 1e-8) return y + (l * (h - y) + r * (k - y)) / d;
   }
 }
-export function villageGround(b, tx, rev) {
+export function villageGround(b, tx) {
   const pos = points.map(([x, z, y]) => [x, y - 0.018, z]);
   for (const [kind, indices] of surfaces) {
     // The community floor and courtyard stairs replace this cut in the lawn.
     if (kind === "inside") continue;
-    const mat = kind === "shore" ? tx.ballast : kind === "pickup" ? tx.court : tx[kind];
+    const mat = kind === "shore" ? tx.ballast : tx[kind];
     for (let n = 0; n < indices.length; n += 3) {
       const a = indices[n],
         c = indices[n + 1],
         d = indices[n + 2];
-      const paint = kind === "pickup" && rev;
-      const vertices = [points[a], points[c], points[d]];
       b.face(
         [pos[a], pos[c], pos[d]],
-        paint ? paint.material : mat,
-        paint ? vertices.map(paint.uv) : vertices,
+        mat,
+        [points[a], points[c], points[d]],
         [0, 2, 1],
       );
     }

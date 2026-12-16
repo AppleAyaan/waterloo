@@ -189,7 +189,6 @@ import {
 import { geese } from "./geese";
 import { maps } from "./map";
 import { room } from "./inside";
-import { pickup } from "./basketball-pickup.js";
 
 const touchUI = matchMedia("(any-pointer: coarse), (max-width: 730px)");
 const mouseFirst = matchMedia("(pointer: fine)");
@@ -200,7 +199,6 @@ const p = new Player(),
   panel = $("panel"),
   canvas = $("game");
 let network,
-  basketball,
   mathHall,
   libraryHall,
   elevators,
@@ -494,7 +492,6 @@ function hintLock() {
   notify("Press Esc to unlock cursor", 5000);
 }
 function close() {
-  basketball?.closing();
   panel.close();
   keys.clear();
   resumeLock();
@@ -524,7 +521,6 @@ function showMap() {
   map.open(panel, interior);
 }
 function pause() {
-  if (basketball?.active) return basketball.pause();
   open("Paused");
   button("Resume", close, true);
   button("Controls", () => {
@@ -1037,9 +1033,7 @@ function proximity() {
   const validator = !interior && (athletics.reader(p) || readerAt(p));
   const counter = !interior && coffee?.label();
   let lift, bay;
-  if (!interior && basketball?.offerGame(offer)) {
-    // A live court owns the interaction keys.
-  } else if (p.tap) {
+  if (p.tap) {
     // Complete the reach before offering a second interaction.
   } else if (
     ride &&
@@ -1492,7 +1486,6 @@ function controls() {
     else if (!panel.open) wheel.open();
   };
   addEventListener("keydown", (e) => {
-    if (!choosing && basketball.keydown(e)) return;
     if (e.code === "Tab" && e.target.tagName !== "INPUT") {
       e.preventDefault();
       if (!e.repeat && !choosing && !panel.open) wheel.open();
@@ -1551,12 +1544,10 @@ function controls() {
     }
   });
   addEventListener("keyup", (e) => {
-    basketball.keyup(e.code);
     keys.delete(e.code);
     if (e.code === "Tab") wheel.close();
   });
   addEventListener("blur", () => {
-    basketball.release();
     keys.clear();
     wheel.close(false);
     clearPads();
@@ -1937,8 +1928,7 @@ function playerView(dt, now) {
 function view(dt, now) {
   const fov = innerWidth < 680 ? 63 : 54;
   const outside = rideView.update(p, camera, active.walls, dt, now, orbit !== null, fov);
-  const inside = outside || basketball.active ? 0 : playerView(dt, now);
-  if (basketball.active) basketball.cameraView(dt);
+  const inside = outside ? 0 : playerView(dt, now);
   if (outside) pose.avatar.visible = true;
   if (p.ion) {
     const fade = world.track.fade(p);
@@ -1949,7 +1939,7 @@ function view(dt, now) {
     camera.fov,
     outside
       ? rideView.fieldOfView(fov)
-      : basketball.active ? Math.max(fov, 63) : fov +
+      : fov +
           (p.car ? 13 * Math.min(1, p.speed / topSpeed) ** 1.3 : Math.min(p.speed * 0.8, 6)) +
           inside * 18,
     5,
@@ -2303,7 +2293,7 @@ function frame(now) {
   if (now - last < 11) return;
   const dt = Math.min(0.1, (now - last) * 0.001);
   last = now;
-  const menu = panel.open && !basketball.active;
+  const menu = panel.open;
   if (document.hidden || choosing || (menu && !underway())) hitch?.pause();
   if (document.hidden || (menu && choosing)) return;
   if (choosing) {
@@ -2343,7 +2333,6 @@ function frame(now) {
     brake: menu || touchBrake || down("Space", "autoBrake"),
     up: touchLift || down("Space", "Space"),
   };
-  basketball.tick(input, dt, now);
   // Evaluate the train once before stepping the passenger in its local frame.
   if (!interior) world.track(dt, p, tone, network.clock());
   if (!interior) {
@@ -2364,8 +2353,7 @@ function frame(now) {
       p.crouching = false;
       p.crouch = damp(p.crouch, 0, 10, fixed);
     }
-    if (basketball.active) p.recover(fixed);
-    else if (p.ion) world.track.step(p, fixed, input, rideView.yaw ?? yaw);
+    if (p.ion) world.track.step(p, fixed, input, rideView.yaw ?? yaw);
     else if (p.bus) traffic.step(p, fixed, input, rideView.yaw ?? yaw);
     else if (lift) lift.advance(p, fixed);
     else if (p.tap) advanceTap(p, fixed, groundY, acceptPass);
@@ -2418,7 +2406,7 @@ function frame(now) {
     respawning = true;
     respawn();
   }
-  const afoot = !basketball.active && !p.ion && !p.bus && !p.car && !p.board && !p.seated;
+  const afoot = !p.ion && !p.bus && !p.car && !p.board && !p.seated;
   stepBodies(dt, {
     walls: active.walls,
     indoor: !!interior,
@@ -2454,7 +2442,6 @@ function frame(now) {
     );
   hitch.lap("players");
   pose(dt);
-  basketball.render(dt, now, !!interior);
   if (world.bikes)
     (bikeStands ??= parkedBikes(scene, world.bikes))(p, camera.position);
   coffee.update(dt);
@@ -2775,7 +2762,6 @@ async function init() {
         mendAll();
       },
       buses: traffic.share,
-      pickup: () => basketball,
     },
   );
   talk = chatBox({
@@ -2792,23 +2778,6 @@ async function init() {
   avatar = cast.make(p.appearance, true);
   studioCast = cast;
   pose = human(scene, avatar, p, scooters, camera);
-  basketball = pickup({
-    network, p, scene, pose, camera, panel, open, close, notify,
-    audio: () => muted ? null : audio,
-    arrive(court, team, z) {
-      talk.close();
-      wheel.close(false);
-      setScene(null);
-      p.item = null;
-      const [x, v] = court.point(team ? 1.55 : -1.55, z);
-      yaw = court.angle + (team && !court.single ? 0 : PI);
-      pitch = 0.22;
-      p.place(x, v, yaw + PI, court.y);
-      wearJetpack(false);
-      keys.clear();
-      ui = -100;
-    },
-  });
   wash = bounce(scene);
   cast.bind(wash.register, precompile);
   traffic.loadBuses(loader, cast).catch((error) => {

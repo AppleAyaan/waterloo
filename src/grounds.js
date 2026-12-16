@@ -79,8 +79,6 @@ import { optCut, optGround, optPath, optSite } from "./opt-site.js";
 import { brhCut, brhGround } from "./brh-site.js";
 import { collegeCut, collegeGrade, collegeGround } from "./college-grade.js";
 import { servicePath } from "./campus-services-plan.js";
-import { outdoorHoops, revPaint } from "./residence-court.js";
-import { courtById } from "./basketball-courts.js";
 import { outsideVillage, villageCut, villageGrade, villageGround } from "./village-grade.js";
 import { phillipTrees } from "./phillip-fittings.js";
 import { phillipReplaces } from "./phillip-profile.js";
@@ -741,8 +739,7 @@ export function outdoors(data, { city = false } = {}) {
     ],
   );
   collegeGround(lawn, tx.grass);
-  villageGround(b, tx, revPaint());
-  outdoorHoops(b, courtById.get("rev"), villageGrade);
+  villageGround(b, tx);
   cifGround(lawn, tx.grass, data);
   lakeGround(lawn, tx.grass);
   optGround(lawn, tx.grass, data);
