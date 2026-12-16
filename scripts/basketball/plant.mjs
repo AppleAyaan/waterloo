@@ -180,6 +180,8 @@ export function plant(body, { poses, meta, stride }) {
       : low * (1 - smoothstep(low, 0.021, 0.074));
     p.root.y -= lower;
     body.write(p);
+    // Flex before impact instead of locking a straight knee at touchdown.
+    const compression = 0.023 * (1 - smoothstep(Math.abs(i - landing), 0, 6));
     let sink = 0;
     feet.forEach(({ foot }, j) => {
       const { target } = contact[j][i];
@@ -187,7 +189,11 @@ export function plant(body, { poses, meta, stride }) {
       const end = sample.plant
         ? sample.ankle.clone().lerp(target, sample.pin)
         : target;
-      const gap = point(foot.parent.parent).distanceTo(end) - body.leg + 0.001;
+      const gap =
+        point(foot.parent.parent).distanceTo(end) -
+        body.leg +
+        0.001 +
+        compression;
       sink = Math.max(sink, gap);
     });
     if (sink > 0) {

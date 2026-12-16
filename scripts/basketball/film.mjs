@@ -293,7 +293,7 @@ function shootingPlane(body, p, weight) {
   p.joints = body.read().joints;
 }
 
-export function recover(body, { meta, poses }, ready) {
+export function recover(body, { meta, poses }, ready, pivot) {
   const { id, fps, release } = meta;
   const end = poses.length - 1;
   if (id === "jumper" || id === "pullup") {
@@ -340,15 +340,16 @@ export function recover(body, { meta, poses }, ready) {
     const across = point(body.bones.thigh_L).sub(point(body.bones.thigh_R));
     return Math.atan2(-across.z, across.x);
   };
-  const turn = yaw(angle(touchdown) - angle(ready[0]));
+  const stance = ready[12];
+  const turn = yaw(angle(touchdown) - angle(stance));
   const last = poses[end];
   for (let i = 1; i <= 44; i++) {
     const p = poses[start + i] ?? last;
-    const next = ready[id === "jumper" ? Math.round(i * 0.74) : i];
+    const next = ready[12 + Math.round(i * 0.78)];
     const weight = smoothstep(i, 0, 32);
     const goal = next.root
       .clone()
-      .sub(ready[0].root)
+      .sub(stance.root)
       .applyQuaternion(turn)
       .add(touchdown.root);
     goal.y = next.root.y;
@@ -363,5 +364,31 @@ export function recover(body, { meta, poses }, ready) {
           ),
       ),
     };
+  }
+
+  // Use the guard from the pivot as each arm comes down. Leave the
+  // shooting wrist alone until the follow-through is finished.
+  for (const side of ["L", "R"]) {
+    const wrist = body.bones["hand_" + side];
+    const arm = body.parts.map(
+      (bone) =>
+        bone.name.endsWith("_" + side) &&
+        /^(shoulder|upperarm|forearm|hand)/.test(bone.name),
+    );
+    let weight = 0;
+    for (let i = landing; i < poses.length; i++) {
+      const pose = poses[i];
+      body.write(pose);
+      const height = point(wrist).y - pose.root.y;
+      const down = 1 - smoothstep(height, 0.04, 0.62);
+      weight = Math.max(weight, down * smoothstep(i - landing, 0, 12));
+      const guard =
+        pivot[30 + Math.round((19 * (i - landing)) / (poses.length - landing))];
+      pose.joints.forEach((q, j) => {
+        if (!arm[j]) return;
+        const tuck = /^(forearm|hand)/.test(body.parts[j].name);
+        q.slerp(guard.joints[j], (tuck ? 0.88 : 0.53) * weight);
+      });
+    }
   }
 }

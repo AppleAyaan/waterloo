@@ -1,6 +1,6 @@
 # Basketball motion
 
-Run `npm run basketball` and open [the PAC practice court](http://127.0.0.1:5191). Practice is local. You control the player with the ball, and a pass transfers control to the person catching it. A shot starts a new possession after the first rebound. Use **Moves** for repeat playback, slow motion, mirroring and scrubbing. Drag to orbit and scroll to zoom.
+Run `npm run basketball` and open [the PAC practice court](http://127.0.0.1:5191). Practice is local. You control the player with the ball, and a pass transfers control to the person catching it. Practice resets after the first floor bounce of a shot. Players cannot collect rebounds yet. Use **Moves** for repeat playback, slow motion, mirroring and scrubbing. Drag to orbit and scroll to zoom.
 
 | Action | Keys |
 | --- | --- |
@@ -53,4 +53,8 @@ Pass individual take names to `capture.py` to retrack only those recordings. Rer
 
 `takes.mjs` records zero-based frame numbers on each source clock. Positive dribble contacts are right-handed and negative contacts are left-handed. Extra beats outside the cut carry the bounce through a clip boundary. The pack uses seconds for playback events. Ball flight after a pass or shot is computed from the destination, so the same motion can serve different court positions.
 
-Single-view poses have ambiguous depth, especially on the far side of a pass. The pass uses the measured upper body over the first step of CMU 102_30. The stationary dribble uses the right side of a two-ball drill with the unused arm drawn from that same drive. Travel is estimated in metres and adjusted to fit the game rig. The dunk stretches the airborne section to reach the rim at the game's scale.
+The stationary dribble combines the right side of the two-ball drill with CMU 102 dribbles and the weight shift from 102_29. The free arm uses the start of the catch and the guard from the pivot. Practice chooses among four sequences that share a contact pose, excluding the last two played. Moves plays all four in order.
+
+The overhead pass recording supplies the stride for all three passes, synced to each release. CMU 102_30 supplies the lower body where the far leg is hidden. The receiver uses the catch from S1, then pivots on the inside foot to face the basket. The set shot continues that recording with the dip from S9. The arms recover to a guard from 102_29 after the follow-through. Travel is estimated in metres and adjusted to fit the game rig. The dunk stretches the airborne section to reach the rim at the game's scale.
+
+In practice the timing window narrows with distance. On time describes the release, so a shot can still miss. Each jumper or pull-up samples lateral and depth errors once. Early releases bias the shot short and late releases bias it long. The simulated ball has to go through the hoop to score. Moves uses a centred aim for repeatable playback.

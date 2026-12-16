@@ -205,7 +205,10 @@ function ballAtHand(frame, side, id) {
     }
   }
   if (id === "split" || id === "quick") p.z = Math.max(p.z, root.z + 0.415);
-  if (id === "idle") p.z = Math.max(p.z, root.z + 0.325);
+  if (id === "idle") {
+    p.z = Math.max(p.z, root.z + 0.325);
+    p.x = root.x - MathUtils.lerp(0.43, clamp(root.x - p.x, 0.2, 0.56), 0.36);
+  }
   p.y = Math.max(0.34, p.y);
   const closest = new Vector3();
   for (const [line, r] of frame.obstacles) {
@@ -330,8 +333,23 @@ function dribble({ meta, contacts, hold }, frames) {
     const span = spans.find((s) => time <= s.b.t) ?? spans.at(-1);
     const { center, m } = travel(span, time);
     const near = 1 - smoothstep(Math.abs(time - m.t), 0.016, 0.123);
+    const hand = hands.find((h) => h.side === m.side);
+    if (id === "idle") {
+      // A moving capture can sweep across the thigh between contacts.
+      // Keep the recorded downstroke over the stationary bounce.
+      const wrist = hand.bone;
+      const palm = rotation(wrist);
+      const target = center.clone().addScaledVector(frame.face, -0.08);
+      target.y = Math.max(frame[m.side].y, center.y + radius + 0.012);
+      const pole = frame.out
+        .clone()
+        .multiplyScalar(-0.68)
+        .addScaledVector(up, -0.58)
+        .addScaledVector(frame.face, -1);
+      reach(wrist, target, pole, 0.84, 0.57);
+      orient(wrist, palm, 0.83);
+    }
     if (near > 0) {
-      const hand = hands.find((h) => h.side === m.side);
       const normal = up.clone().negate();
       const toward = frame.face
         .clone()

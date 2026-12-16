@@ -11,8 +11,10 @@ import { solveBall } from "./ball.mjs";
 const rig = await student();
 const mocap = runs.map((run) => capture(rig, run));
 const ready = mocap.find((t) => t.meta.id === "102_22");
+const pivot = mocap.find((t) => t.meta.id === "102_29");
 const step = mocap.find((t) => t.meta.id === "102_30");
 const takes = [...videoTakes(rig, film, step.poses), ...mocap];
+const receive = takes.find((t) => t.meta.receive).poses;
 const metadata = {
   bones: rig.parts.map((p) => p.name),
   moves: [],
@@ -47,10 +49,9 @@ for (const take of takes) {
       take,
       takes.find((t) => t.meta.id === "pullup"),
     );
-  if (take.meta.id === "idle")
-    handles(rig, take, mocap, takes.find((t) => t.meta.receive).poses);
+  if (take.meta.id === "idle") handles(rig, take, mocap, receive);
   const { meta, poses } = take;
-  if (meta.landing) recover(rig, take, ready.poses);
+  if (meta.landing) recover(rig, take, ready.poses, pivot.poses);
   cleanCapture(rig, take);
   plant(rig, take);
   solveBall(rig, take);
