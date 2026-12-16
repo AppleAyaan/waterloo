@@ -3,7 +3,7 @@
 .bb-invite,
 .bb-menu {
   font-family: Jost, sans-serif;
-  --teal: #5be6dc;
+  --blue: #80adff;
   --line: #ffffff20;
 }
 dialog.bb-lobby {
@@ -96,7 +96,7 @@ dialog.bb-lobby {
   --team: var(--gold);
 }
 .bb-team-1 {
-  --team: var(--teal);
+  --team: var(--blue);
 }
 .bb-team h3,
 .bb-side h3 {
@@ -150,7 +150,7 @@ dialog.bb-lobby {
   font-size: 12px;
 }
 .bb-slot .bb-ready {
-  color: var(--teal);
+  color: var(--team);
 }
 .bb-slot .bb-no {
   padding: 5px;
@@ -169,11 +169,6 @@ dialog.bb-lobby {
   font-size: 13px;
   padding: 8px 11px;
   color: #eef4f4;
-}
-.bb-lobby .bb-rule {
-  margin: 16px 0 0;
-  font-size: 14px;
-  line-height: 1.4;
 }
 .bb-result {
   background: #fed34c16;

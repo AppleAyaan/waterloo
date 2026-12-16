@@ -2,7 +2,7 @@ import { censor } from "./moderation.js";
 import { attackEnd, courtById } from "./basketball-courts.js";
 import "./basketball.css";
 
-const teams = ["Gold", "Teal"];
+const teams = ["Gold", "Blue"];
 function el(tag, cls, text) {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
@@ -113,13 +113,7 @@ export function rosterPanel({ panel, open, close, send, me }, lobby, summary) {
     }
     sides.append(side);
   }
-  const rule = el(
-    "p",
-    "bb-rule",
-    "First to 11. Baskets count for 2 or 3 points." +
-      (court.single ? " Clear the arc after a turnover." : ""),
-  );
-  left.append(sizes, sides, rule);
+  left.append(sizes, sides);
   const right = el("section", "bb-side");
   right.append(el("h3", null, "Players online"));
   const list = el("div", "bb-players");
@@ -208,7 +202,7 @@ function courtMap(board, frame, player) {
     ${frame.players
       .map(
         ([id, team, n]) => `<g>
-      <circle fill="var(--${team ? "teal" : "gold"})" r="${team === player.team ? 1 : 0.64}" stroke="${id === player.id ? "white" : "#10161b"}" stroke-width="${id === player.id ? 0.29 : 0.13}"/>
+      <circle fill="var(--${team ? "blue" : "gold"})" r="${team === player.team ? 1 : 0.64}" stroke="${id === player.id ? "white" : "#10161b"}" stroke-width="${id === player.id ? 0.29 : 0.13}"/>
       ${team === player.team ? `<text y=".54" fill="#10161b" text-anchor="middle" font-size="1.58" font-weight="700">${n}</text>` : ""}
     </g>`,
       )
@@ -243,7 +237,7 @@ export function scoreboard(me, action, release, menu) {
   const board = el("section", "bb-game");
   board.innerHTML = `
   <div class="bb-score">
-    <div class="bb-team-0">Gold <b>0</b></div><strong>24</strong><div class="bb-team-1"><b>0</b> Teal</div>
+    <div class="bb-team-0">${teams[0]} <b>0</b></div><strong>24</strong><div class="bb-team-1"><b>0</b> ${teams[1]}</div>
   </div>
   <div class="bb-caption"></div>
   <div class="bb-banner" role="status" hidden></div>
@@ -251,7 +245,7 @@ export function scoreboard(me, action, release, menu) {
   <div class="bb-keys"></div><div class="bb-touch"></div>`;
   hud.append(board);
   const [score, caption, banner, meter, keys, touch] = board.children;
-  const [gold, clock, teal] = score.children;
+  const [gold, clock, blue] = score.children;
   const numbers = Array.from({ length: 5 }, () => {
     const mark = el("div", "bb-number");
     mark.hidden = true;
@@ -318,16 +312,16 @@ export function scoreboard(me, action, release, menu) {
     );
     score.classList.toggle("bb-solo", practice);
     gold.classList.toggle("bb-on", frame.side === 0);
-    teal.classList.toggle("bb-on", frame.side === 1);
+    blue.classList.toggle("bb-on", frame.side === 1);
     label(gold.lastElementChild, frame.score[0]);
-    label(teal.firstElementChild, frame.score[1]);
+    label(blue.firstElementChild, frame.score[1]);
     label(clock, practice ? "Practice" : frame.clock);
     clock.classList.toggle("bb-short", !practice && frame.clock <= 5);
     label(
       caption,
       practice
         ? courtById.get(frame.court).name
-        : teams[player.team] + " #" + player.number + "  /  First to 11",
+        : teams[player.team] + " #" + player.number,
     );
     let word = frame.note;
     if (frame.phase === "end") word = teams[frame.side] + " wins";

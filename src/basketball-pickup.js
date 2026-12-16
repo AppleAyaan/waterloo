@@ -333,7 +333,7 @@ export function pickup({
       const sx = Math.round(innerWidth * (point.x + 1) * 0.5) - 12;
       const sy = Math.round(innerHeight * (1 - point.y) * 0.5);
       marker.style.transform = "translate(" + sx + "px," + sy + "px)";
-      marker.style.color = team ? "var(--teal)" : "var(--gold)";
+      marker.style.color = team ? "var(--blue)" : "var(--gold)";
       marker.textContent = n;
       marker.hidden = false;
     }

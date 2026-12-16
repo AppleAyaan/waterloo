@@ -18,7 +18,7 @@ import { courtById } from "./basketball-courts.js";
 
 const { clamp, lerp, smoothstep } = MathUtils;
 const gold = new Color(0xfed34c),
-  teal = new Color(0x5be6dc);
+  blue = new Color(0x80adff);
 
 const travel = new Set(["102_11", "102_15", "walk", "walkL"]);
 
@@ -299,7 +299,7 @@ export async function courtView(scene, audio) {
             r = to.id === me ? 1.17 : 0.92;
           matrix.makeScale(r, 1, r).setPosition(pos.x, pos.y + 0.027, pos.z);
           markers.setMatrixAt(count, matrix);
-          markers.setColorAt(count++, to.team ? teal : gold);
+          markers.setColorAt(count++, to.team ? blue : gold);
         }
       }
       markers.count = count;
