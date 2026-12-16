@@ -1,5 +1,5 @@
 import { censor } from "./moderation.js";
-import { courtById } from "./basketball-courts.js";
+import { attackEnd, courtById } from "./basketball-courts.js";
 import "./basketball.css";
 
 const teams = ["Gold", "Teal"];
@@ -37,6 +37,8 @@ export function invitation({ name, court, token }, reply) {
   const no = icon("Decline basketball invite", () => reply(false, token));
   yes.setAttribute("aria-keyshortcuts", "Y");
   no.setAttribute("aria-keyshortcuts", "N");
+  yes.append(el("kbd", null, "Y"));
+  no.append(el("kbd", null, "N"));
   card.append(by, yes, no);
   document.getElementById("hud").append(card);
   return card;
@@ -190,6 +192,51 @@ export function gameMenu({ panel, open, close, send }, practice) {
   );
 }
 
+function courtMap(board, frame, player) {
+  const court = courtById.get(frame.court);
+  const { width: w, length: l, rim, single } = court;
+  const dir = -attackEnd(court, player.team);
+  const map = el("div", "bb-court");
+  map.setAttribute("aria-hidden", "true");
+  const end = `<path d="M-2.45 ${-l}v5.8h4.9v-5.8 M${-court.arc} ${-rim}a${court.arc} ${court.arc} 0 0 0 ${2 * court.arc} 0"/>
+    <circle cy="${-rim}" r=".35" stroke="white"/>`;
+  map.innerHTML = `<svg viewBox="${-w - 1} ${-l - 1} ${w * 2 + 2} ${l * 2 + 2}">
+    <g stroke="#ffffff69" stroke-width=".14" fill="none">
+      <rect x="${-w}" y="${-l}" width="${w * 2}" height="${l * 2}"/>${end}
+      ${single ? "" : `<path d="M${-w} 0H${w}"/><circle r="1.8"/><g transform="rotate(180)">${end}</g>`}
+    </g>
+    ${frame.players
+      .map(
+        ([id, team, n]) => `<g>
+      <circle fill="var(--${team ? "teal" : "gold"})" r="${team === player.team ? 1 : 0.64}" stroke="${id === player.id ? "white" : "#10161b"}" stroke-width="${id === player.id ? 0.29 : 0.13}"/>
+      ${team === player.team ? `<text y=".54" fill="#10161b" text-anchor="middle" font-size="1.58" font-weight="700">${n}</text>` : ""}
+    </g>`,
+      )
+      .join("")}
+    <circle r=".56" stroke="white" stroke-width=".15" fill="#ed692b"/>
+  </svg>`;
+  board.append(map);
+  const dots = map.firstElementChild.children;
+  const ball = map.firstElementChild.lastElementChild;
+  return ({ players, owner, ball: pos }) => {
+    let bx, bz;
+    for (let i = 0; i < players.length; i++) {
+      const [id, , , x, z] = players[i];
+      dots[i + 1].setAttribute("transform", `translate(${dir * x} ${dir * z})`);
+      if (id === owner) {
+        bx = dir * x + 0.88;
+        bz = dir * z - 0.88;
+      }
+    }
+    ball.setAttribute("cx", pos ? dir * pos[0] : bx);
+    ball.setAttribute("cy", pos ? dir * pos[2] : bz);
+  };
+}
+
+function label(node, value) {
+  if (node.textContent !== String(value)) node.textContent = value;
+}
+
 export function scoreboard(me, action, release, menu) {
   const hud = document.getElementById("hud");
   hud.classList.add("bb-active");
@@ -211,7 +258,8 @@ export function scoreboard(me, action, release, menu) {
     board.append(mark);
     return mark;
   });
-  let previous = "";
+  let previous = "",
+    map;
   function actions(mode) {
     if (mode === previous) return;
     previous = mode;
@@ -227,8 +275,12 @@ export function scoreboard(me, action, release, menu) {
           ["Q", "Spin", "102_11"],
         ]
       : [
-          ["Space", mode === "board" ? "Rebound" : "Block", "jump"],
-          ["E", "Steal", "reach"],
+          [
+            "Space",
+            mode === "board" ? "Rebound" : mode === "cut" ? "Jump" : "Block",
+            "jump",
+          ],
+          ...(mode === "defend" ? [["E", "Steal", "reach"]] : []),
         ];
     for (const [code, name, key] of items) {
       const label = el("span");
@@ -250,20 +302,33 @@ export function scoreboard(me, action, release, menu) {
   function update(frame, player) {
     const practice = frame.clock === null;
     const own = me === frame.owner;
-    const board = frame.owner === null && frame.pass === undefined;
+    const loose = frame.owner === null && frame.pass === undefined;
+    map ??= courtMap(board, frame, player);
+    map(frame);
     actions(
-      own ? (practice ? "practice" : "attack") : board ? "board" : "defend",
+      own
+        ? practice
+          ? "practice"
+          : "attack"
+        : loose
+          ? "board"
+          : player.team === frame.side
+            ? "cut"
+            : "defend",
     );
     score.classList.toggle("bb-solo", practice);
     gold.classList.toggle("bb-on", frame.side === 0);
     teal.classList.toggle("bb-on", frame.side === 1);
-    gold.lastElementChild.textContent = frame.score[0];
-    teal.firstElementChild.textContent = frame.score[1];
-    clock.textContent = practice ? "Practice" : frame.clock;
+    label(gold.lastElementChild, frame.score[0]);
+    label(teal.firstElementChild, frame.score[1]);
+    label(clock, practice ? "Practice" : frame.clock);
     clock.classList.toggle("bb-short", !practice && frame.clock <= 5);
-    caption.textContent = practice
-      ? courtById.get(frame.court).name
-      : teams[player.team] + " #" + player.number + "  /  First to 11";
+    label(
+      caption,
+      practice
+        ? courtById.get(frame.court).name
+        : teams[player.team] + " #" + player.number + "  /  First to 11",
+    );
     let word = frame.note;
     if (frame.phase === "end") word = teams[frame.side] + " wins";
     else if (frame.phase === "check" && !word)
@@ -272,7 +337,7 @@ export function scoreboard(me, action, release, menu) {
           ? "Starting in " + Math.ceil(frame.wait)
           : "Check ball";
     else if (!word && frame.clear) word = "Clear the arc";
-    if (banner.textContent !== word) banner.textContent = word;
+    label(banner, word);
     banner.hidden = !word;
   }
   function timing(frame, now, pressed) {

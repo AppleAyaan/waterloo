@@ -2799,12 +2799,12 @@ async function init() {
       talk.close();
       wheel.close(false);
       setScene(null);
-      wearJetpack(false);
       p.item = null;
       const [x, v] = court.point(team ? 1.55 : -1.55, z);
       yaw = court.angle + (team && !court.single ? 0 : PI);
       pitch = 0.22;
       p.place(x, v, yaw + PI, court.y);
+      wearJetpack(false);
       keys.clear();
       ui = -100;
     },

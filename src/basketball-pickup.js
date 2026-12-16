@@ -227,6 +227,7 @@ export function pickup({
             board = scoreboard(me, action, release, pause);
           }
           match = data;
+          if (data.owner !== me) held = "";
           lastFrame = now;
           board.update(data, player);
         }

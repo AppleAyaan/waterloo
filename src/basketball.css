@@ -215,6 +215,24 @@ dialog.bb-lobby {
   height: 38px;
   flex: none;
 }
+.bb-invite kbd {
+  display: none;
+}
+@media (pointer: fine) {
+  .bb-invite button {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    border-radius: 6px;
+    width: 52px;
+  }
+  .bb-invite kbd {
+    display: block;
+    font:
+      600 14px Jost,
+      sans-serif;
+  }
+}
 .bb-invite .bb-yes {
   background: var(--gold);
   color: #11171c;
@@ -357,6 +375,19 @@ dialog.bb-lobby {
   text-align: center;
   text-shadow: none;
 }
+.bb-court {
+  position: absolute;
+  bottom: calc(var(--pad) + 56px);
+  right: var(--pad);
+  width: min(121px, 16vh);
+  text-shadow: none;
+  background: #10161bd9;
+  border-radius: 6px;
+}
+.bb-court svg {
+  display: block;
+  width: 100%;
+}
 .bb-actions {
   display: grid;
   grid-template-columns: auto auto;
@@ -385,6 +416,7 @@ dialog.bb-lobby {
     #location,
     #ride-action,
     #party,
+    #cash,
     #save,
     #credit,
     #made
@@ -392,6 +424,13 @@ dialog.bb-lobby {
   display: none;
 }
 @media (any-pointer: coarse), (max-width: 730px) {
+  .bb-court {
+    top: calc(var(--pad) + 42px);
+    left: var(--pad);
+    bottom: auto;
+    right: auto;
+    width: min(84px, 15vw, 18vh);
+  }
   .bb-touch {
     display: flex;
     flex-direction: row-reverse;
@@ -511,7 +550,7 @@ dialog.bb-lobby {
     top: auto;
     bottom: calc(2 * var(--pad) + 114px);
   }
-  .bb-active #hud {
+  #hud.bb-active {
     --pad: 12px;
   }
 }
