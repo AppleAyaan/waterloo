@@ -1,6 +1,6 @@
 import { maxSteer } from "./car-layout.js";
 import { clamp, damp, groundY } from "./motion.js";
-import { climbs, settle, stance, touch } from "./car-contact.js";
+import { excess, settle, stance, touch } from "./car-contact.js";
 import { stepY } from "./stair-steps.js";
 import { cityExtent } from "./city-extent.js";
 
@@ -57,6 +57,107 @@ export function clearRoad(car, walls, skip) {
       if (s !== skip && overlap(car, probe, s)) return false;
   }
   return true;
+}
+
+// How far the body is inside walls, over all its discs.
+function sunk(car, walls) {
+  const end = car.length * 0.5 - halfWidth;
+  let sum = 0;
+  for (let i = -2; i <= 2; i++) {
+    const p = carPoint(car, 0, (i * end) / 2);
+    for (const s of walls.near(p.x, p.z)) sum += overlap(car, p, s)?.depth ?? 0;
+  }
+  return sum;
+}
+
+// A car that nothing lets out, forwards or backwards, goes back the way it
+// came. `trail` has the last places it stood, about a third of a metre apart.
+function backOut(car, body, walls, dt, sample) {
+  const to = car.trail.at(-1);
+  const dx = to.x - car.x,
+    dz = to.z - car.z,
+    turn = Math.atan2(
+      Math.sin(to.angle - car.angle),
+      Math.cos(to.angle - car.angle),
+    );
+  const share = Math.min(
+    1,
+    (1.4 * dt) / Math.max(Math.hypot(dx, dz), Math.abs(turn), 1e-6),
+  );
+  const pose = {
+    x: car.x + dx * share,
+    z: car.z + dz * share,
+    angle: car.angle + turn * share,
+  };
+  if (share === 1) car.trail.pop();
+  const on = touch(car, pose, -1, sample);
+  Object.assign(car, settle(car, body, pose, on, 1.4 * dt, dt, 0));
+  if (car.trail.length) return;
+  const spot =
+    Math.hypot(car.x - car.jam.x, car.z - car.jam.z) < 0.6 &&
+    refuge(car, body, walls, sample);
+  if (spot) car.trail.push(spot);
+  else car.jam = null;
+}
+
+// The nearest level place that the car fits in.
+function refuge(car, body, walls, sample) {
+  for (let r = 1; r <= 6; r += 0.5)
+    for (let i = 0; i < 12; i++)
+      for (const turn of [0, 0.4, -0.4]) {
+        const way = car.angle + (i * Math.PI) / 6;
+        const pose = {
+          ...car,
+          x: car.x + r * Math.sin(way),
+          z: car.z + r * Math.cos(way),
+          angle: car.angle + turn,
+          p: 0,
+        };
+        const on = touch(car, pose, 1, sample);
+        pose.y = on.h + car.clearance;
+        if (
+          on.step < 0.1 &&
+          on.warp < 0.05 &&
+          Math.abs(on.h - body.h) < 0.8 &&
+          clearRoad(pose, walls)
+        )
+          return { x: pose.x, z: pose.z, angle: pose.angle };
+      }
+}
+
+// Count how long the car has pushed without success each way. Returns whether
+// it is wedged.
+function jammed(car, body, throttle, walls, dt, sample) {
+  const { jam } = car;
+  if (jam && Math.hypot(car.x - jam.x, car.z - jam.z) > jam.reach)
+    car.jam = null;
+  if (car.jam?.out) return car.trail.length > 0 && !!throttle;
+  if (!throttle || (!car.stall && Math.abs(car.velocity) > 0.4)) return false;
+  car.jam ??= { x: car.x, z: car.z, ahead: 0, back: 0, reach: 0.6 };
+  car.jam[throttle > 0 ? "ahead" : "back"] += dt;
+  if (car.jam.ahead < 0.5 || car.jam.back < 0.5) return false;
+  if (!car.trail?.length) {
+    const spot = refuge(car, body, walls, sample);
+    if (!spot) {
+      car.jam = null;
+      return false;
+    }
+    car.trail = [spot];
+  }
+  Object.assign(car.jam, { out: true, reach: 1.6 });
+  return true;
+}
+
+function follow(car) {
+  const last = (car.trail ??= []).at(-1);
+  const far = last
+    ? Math.hypot(car.x - last.x, car.z - last.z) +
+      Math.abs(car.angle - last.angle)
+    : 1;
+  if (far < 0.3) return;
+  if (far > 3) car.trail.length = 0;
+  car.trail.push({ x: car.x, z: car.z, angle: car.angle });
+  if (car.trail.length > 16) car.trail.shift();
 }
 
 // Where one disc of the body meets a wall. The body has the height it has at
@@ -221,7 +322,7 @@ function powerslide(car, input, throttle, push, dt) {
 
 // Integrate the rear axle, then recover the body centre. Turning in
 // reverse swings the nose around the rear wheels.
-function place(car, u, v, yaw, t, walls, sample, body, loose, shift) {
+function place(car, u, v, yaw, t, walls, sample, body, loose, shift, ease) {
   const turn = yaw * t;
   const angle = car.angle + turn;
   const mid = car.angle + turn / 2;
@@ -251,9 +352,9 @@ function place(car, u, v, yaw, t, walls, sample, body, loose, shift) {
       rising &&
       (grade > Math.max(0.5, body.grade + 1e-6) ||
         on.warp > Math.max(0.25, body.warp + 1e-6))) ||
-    !climbs(car, body, on, roll) ||
+    excess(car, body, on, roll) > (ease?.high ?? 0) ||
     !Number.isFinite(pose.y) ||
-    !clearRoad(pose, walls)
+    (ease?.deep ? sunk(pose, walls) > ease.deep : !clearRoad(pose, walls))
   )
     return { ...pose, blocked: true };
   return { ...pose, on, roll };
@@ -508,7 +609,30 @@ export function drive(car, input, walls, dt, sample = stepY) {
       (car.stall ?? 0) > 1 && (body.grade > 0.5 || body.warp > 0.25);
     let pose = place(car, u, v, yaw, dt, walls, sample, body, loose),
       stuck = null,
-      moved = 1;
+      moved = 1,
+      ease;
+    if (pose.blocked) {
+      // A car that is already in a wall or a step may make any move that does
+      // not take it deeper.
+      const deep = sunk(car, walls),
+        high = excess(car, body, touch(car, car, u < 0 ? -1 : 1, sample), 0);
+      if (deep || high) {
+        ease = { deep: deep && deep + 1e-4, high: high && high + 1e-4 };
+        pose = place(
+          car,
+          u,
+          v,
+          yaw,
+          dt,
+          walls,
+          sample,
+          body,
+          loose,
+          null,
+          ease,
+        );
+      }
+    }
     if (pose.blocked) {
       let lo = 0,
         hi = 1;
@@ -522,7 +646,7 @@ export function drive(car, input, walls, dt, sample = stepY) {
         if (!hit || hit.depth > 0.25) break;
         shift.x += hit.nx * (hit.depth + 0.002);
         shift.z += hit.nz * (hit.depth + 0.002);
-        at = place(car, u, v, yaw, dt, walls, sample, body, loose, shift);
+        at = place(car, u, v, yaw, dt, walls, sample, body, loose, shift, ease);
         if (
           !at.blocked &&
           (at.x - car.x) * (u * Math.sin(car.angle) + v * Math.cos(car.angle)) +
@@ -544,6 +668,8 @@ export function drive(car, input, walls, dt, sample = stepY) {
           sample,
           body,
           loose,
+          null,
+          ease,
         );
         if (test.blocked) [hi, stuck] = [mid, test];
         else [lo, pose] = [mid, test];
@@ -589,11 +715,15 @@ export function drive(car, input, walls, dt, sample = stepY) {
         }
         u = v = yaw = 0;
         car.brake = true;
-        escape(car, walls);
+        if (!car.jam?.out) escape(car, walls);
       }
       car.nod -= clamp(u - before, -9, 9) * 0.03;
     }
   } else car.stall = 0;
+  if (jammed(car, body, throttle, walls, dt, sample)) {
+    backOut(car, body, walls, dt, sample);
+    u = v = yaw = 0;
+  } else if (!car.stall) follow(car);
   car.velocity = u;
   car.slide = v;
   car.yaw = yaw;

@@ -146,11 +146,16 @@ export function bend(base, dents, seed, press = crumple, only) {
 const paneOf = (x, z, nx, nz) =>
   Math.abs(nx) > 0.62 ? (x > 0 ? "left" : "right") : z > 0 ? "front" : "rear";
 
-const crackPaint = new T.MeshBasicMaterial({
+// Broken glass shows by what it reflects. Each piece leans its own way, so it
+// catches a different part of the sky, and the cut edges glint or go dark.
+const crackPaint = new T.MeshStandardMaterial({
   name: "cracked glass",
-  color: 0xdfe7ea,
+  color: 0xffffff,
+  vertexColors: true,
   transparent: true,
-  opacity: 0.62,
+  metalness: 0,
+  roughness: 0.08,
+  envMapIntensity: 1.6,
   depthWrite: false,
   side: T.DoubleSide,
 });
@@ -208,7 +213,21 @@ export function cracks(places, faces, from, seed, size = 1) {
     const d = at ? at.distanceTo(from) + random() * 0.25 : Infinity;
     if (d < near) [best, near] = [[s, w], d];
   }
-  const out = [];
+  const out = [],
+    facing = [],
+    tints = [];
+  const paint = (lean, [shade, alpha]) => {
+    const way = random() * Math.PI * 2;
+    const m = n
+      .clone()
+      .addScaledVector(u, lean * Math.cos(way))
+      .addScaledVector(v, lean * Math.sin(way))
+      .normalize();
+    for (let i = facing.length / 3; i < out.length / 3; i++) {
+      facing.push(m.x, m.y, m.z);
+      tints.push(shade, shade, shade * 1.02, alpha);
+    }
+  };
   const line = (p, q, wide) => {
     const along = q.clone().sub(p);
     const off = along.cross(n).normalize().multiplyScalar(wide);
@@ -219,8 +238,23 @@ export function cracks(places, faces, from, seed, size = 1) {
       q.clone().sub(off),
     ];
     for (const k of [w, x, y, w, y, z]) out.push(k.x, k.y, k.z);
+    const bright = random();
+    paint(0.9, bright < 0.35 ? [0.02, 0.55] : [0.5, 0.25 + 0.4 * bright]);
   };
-  const rays = 13,
+  // Glass turns to white grain at the hit and is clear a little further out.
+  const shard = (corners, crushed) => {
+    for (const k of corners) out.push(k.x, k.y, k.z);
+    const tone = random();
+    paint(
+      0.3,
+      crushed
+        ? [0.42, 0.25 + 0.3 * tone]
+        : tone < 0.4
+          ? [0.01, 0.08 + 0.3 * tone]
+          : [0.3, 0.02 + 0.2 * tone * tone],
+    );
+  };
+  const rays = 17,
     rings = [];
   for (let k = 0; k < rays; k++) {
     let way = ((k + random() * 0.7) / rays) * Math.PI * 2;
@@ -234,21 +268,35 @@ export function cracks(places, faces, from, seed, size = 1) {
       t += Math.sin(way) * 0.06;
       const next = lift(s, t);
       if (!next) break;
-      if (last) line(last, next, 0.0028 * size * (1.2 - d / size));
+      if (last) line(last, next, 0.0025 * size * (1.2 - d / size));
       marks.push(next);
       last = next;
     }
     rings.push(marks);
   }
-  for (const at of [0, 1, 3, 6])
+  for (const at of [0, 1, 2, 4, 7, 11, 16])
     for (let k = 0; k < rays; k++) {
       const p = rings[k][at],
         q = rings[(k + 1) % rays][at];
-      if (p && q && random() < 0.82) line(p, q, 0.0022 * size);
+      if (p && q && random() < (at < 5 ? 0.85 : 0.5)) line(p, q, 0.002 * size);
     }
   if (!out.length) return null;
+  for (let k = 0; k < rays; k++) {
+    const a = rings[k],
+      b = rings[(k + 1) % rays];
+    for (let i = 0; i < 18; i += i < 2 ? 1 : 3) {
+      const j = i + (i < 2 ? 1 : 3);
+      if (!a[i] || !b[i]) break;
+      const far = a[Math.min(j, a.length - 1)],
+        side = b[Math.min(j, b.length - 1)];
+      shard([a[i], far, b[i]], i < 1);
+      shard([far, side, b[i]], i < 1);
+    }
+  }
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute(out, 3));
+  geometry.setAttribute("normal", new T.Float32BufferAttribute(facing, 3));
+  geometry.setAttribute("color", new T.Float32BufferAttribute(tints, 4));
   const mesh = new T.Mesh(geometry, crackPaint);
   mesh.name = "Cracked glass";
   mesh.renderOrder = 2;
