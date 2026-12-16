@@ -17,7 +17,12 @@ import {
   studyRoomDoor,
 } from "./davis-basement-floor.js";
 import { southWing, southDoors } from "./davis-south.js";
-import { inLounge, loungeDoor, loungeWalls } from "./davis-lounge-plan.js";
+import {
+  hallWall,
+  inLounge,
+  loungeDoor,
+  loungeWalls,
+} from "./davis-lounge-plan.js";
 import { flight, stairEdges } from "./levels.js";
 // +Z in the local campus grid is toward the library stacks. The east and
 // west entrances don't directly oppose one another. Keep their own centres.
@@ -202,7 +207,8 @@ function onDeck(x, z, third) {
       (x >= 145.118 && z >= -151.861 && z <= -149.603) ||
       (!third && x >= 183.1 && z >= -84.444 && z <= -82.064)
     );
-  if (x > 237.375) return !third && (inClub(x, z) || inLounge(x, z));
+  if (x > 237.375) return !third && inClub(x, z);
+  if (!third && inLounge(x, z)) return true;
   if (z < -156.397 || z > -35.927) return false;
   // The offices over 1302/1304 fill the north wing between the
   // cross-halls. Only the clock atrium breaks that run of floor.
@@ -336,9 +342,22 @@ export function davisWalls(walls) {
     [202.109, 230.591, -156.513, -151.744],
     [202.109, 230.591, -149.611, -129.688],
     [202.109, 230.591, -127.446, -115.501],
-    [202.148, 230.375, -102.473, -35.763],
   ])
     upper.rect((l + r) / 2, (n + b) / 2, r - l, b - n);
+  // Only 2577 opens through the rooms above the library.
+  const [north, south] = [-1, 1].map(
+    (s) => loungeDoor.z + (s * loungeDoor.width) / 2,
+  );
+  upper.poly([
+    [hallWall, north],
+    [hallWall, -102.473],
+    [202.148, -102.473],
+    [202.148, -35.763],
+    [hallWall, -35.763],
+    [hallWall, south],
+  ]);
+  walls.between(5.995, 10.051).add([hallWall, north], [hallWall, south]);
+  loungeWalls(mezz);
   upper.add([198.866, -156.402], [233.555, -156.402]);
   upper.add([202.121, -115.493], [202.121, -106.037], 0.055, false);
   upper.add([230.584, -115.493], [230.584, -106.037], 0.055, false);
@@ -351,10 +370,7 @@ export function davisWalls(walls) {
   upper.add([195.115, -149.596], [195.115, -146.962]);
   upper.add([237.303, -151.861], [237.303, -146.963]);
   third.add([237.303, -104.027], [237.303, -35.913]);
-  // 2577 and 2531 are the two open doorways in this run of gallery wall.
-  mezz.add([237.303, -104.027], [237.303, loungeDoor.z - 0.489]);
-  mezz.add([237.303, loungeDoor.z + 0.489], [237.303, -50.489]);
-  loungeWalls(mezz);
+  mezz.add([237.303, -104.027], [237.303, -50.489]);
   mezz.add([237.303, -49.511], [237.303, -35.913]);
   mezz.poly([
     [237.303, -50.644],
