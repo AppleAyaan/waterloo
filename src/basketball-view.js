@@ -1,0 +1,294 @@
+import {
+  Vector3,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  InstancedMesh,
+  CircleGeometry,
+  RingGeometry,
+  Color,
+  MathUtils,
+} from "three";
+import { loadBasketball, copyPose, blendPose } from "./basketball-motion.js";
+import { basketballMesh } from "./basketball-mesh.js";
+import { basketballSound } from "./basketball-sound.js";
+import { transition } from "./basketball-blend.js";
+import { steps } from "./basketball-steps.js";
+import { courtById, courtFloor } from "./basketball-courts.js";
+
+const { clamp, lerp, smoothstep } = MathUtils;
+const gold = new Color(0xfed34c),
+  teal = new Color(0x5be6dc);
+
+const travel = new Set([
+  "102_05",
+  "102_10",
+  "102_11",
+  "102_22",
+  "102_24",
+  "102_25",
+  "walk",
+]);
+
+function dancer(lib, rig) {
+  const bones = {};
+  rig.avatar.traverse((o) => {
+    if (o.isBone) bones[o.name] = o;
+  });
+  const write = lib.bind(bones),
+    mix = transition(lib),
+    plant = steps(lib);
+  const pose = lib.makePose(),
+    previous = lib.makePose(),
+    reserve = lib.makePose();
+  const oldBall = new Vector3(),
+    targetBall = new Vector3(),
+    horizontal = new Vector3();
+  const firstArm = lib.bones.indexOf("shoulder_L"),
+    lastArm = lib.bones.indexOf("hand_R");
+  let seq,
+    before = 0,
+    blend = 0,
+    elapsed = 0,
+    footwork = false;
+  return {
+    rig,
+    update(dt, state, court, held, sound) {
+      const { x, z, angle, clip, t, flip, mode } = state;
+      const clipData = lib.clips.get(clip);
+      const changed = seq !== state.seq;
+      if (changed) {
+        copyPose(previous, pose);
+        oldBall.copy(pose.ball);
+        footwork = !travel.has(clip) && mode !== "jump";
+        blend = seq === undefined ? 0 : footwork ? 0.17 : 0.105;
+        elapsed = 0;
+        seq = state.seq;
+      }
+      lib.sample(pose, clipData, Math.max(0, t), flip, null, angle);
+      if (mode === "jump" || mode === "board") {
+        // Keep the two-hand set from the jump capture through the rebound.
+        const point = Math.min(0.565, t);
+        lib.sample(reserve, clipData, point, flip, null, angle);
+        for (let i = firstArm; i <= lastArm; i++)
+          pose.joints[i].copy(reserve.joints[i]);
+        pose.ball.subVectors(reserve.ball, reserve.root).add(pose.root);
+        if (mode === "board" && t > 0.73) {
+          lib.sample(reserve, lib.clips.get("hold"), 0, flip, null, angle);
+          const w = smoothstep(t, 0.73, 1.08);
+          for (let i = firstArm; i <= lastArm; i++)
+            pose.joints[i].slerp(reserve.joints[i], w);
+          pose.ball.lerp(reserve.ball.sub(reserve.root).add(pose.root), w);
+        }
+      }
+      if (
+        clipData.release ||
+        clipData.receive ||
+        travel.has(clip) ||
+        mode === "jump" ||
+        mode === "board"
+      ) {
+        horizontal.copy(pose.root).setY(0);
+        pose.root.sub(horizontal);
+        pose.ball.sub(horizontal);
+      }
+      if (elapsed < blend) {
+        const weight = 1 - smoothstep(elapsed, 0, blend);
+        if (held) {
+          mix(
+            pose,
+            previous,
+            targetBall.copy(pose.ball),
+            oldBall,
+            weight,
+            footwork ? plant : blendPose,
+          );
+          pose.ball.copy(targetBall);
+        } else if (footwork) plant(pose, previous, weight);
+        else blendPose(pose, previous, weight);
+        elapsed += dt;
+      }
+      if (held && !changed && clipData.bounces) {
+        for (let i = 0; i < clipData.bounces.length; i++) {
+          const b = clipData.bounces[i];
+          if (b <= t && (b > before || before > t))
+            sound("floor", clipData.impacts[i]);
+        }
+      }
+      before = t;
+      const [wx, wz] = court.point(x, z);
+      rig.root.position.set(wx, courtFloor(court, z), wz);
+      rig.root.rotation.set(0, court.angle, 0);
+      rig.avatar.visible = true;
+      write(pose);
+      rig.bounds?.(bones);
+      return pose.ball;
+    },
+  };
+}
+
+export function unpack(row) {
+  const [id, team, number, x, z, angle, clip, t, flip, mode, seq] = row;
+  return { id, team, number, x, z, angle, clip, t, flip: !!flip, mode, seq };
+}
+
+export async function courtView(scene, audio) {
+  const lib = await loadBasketball();
+  const template = basketballMesh();
+  const ring = new RingGeometry(0.39, 0.431, 32).rotateX(-Math.PI / 2);
+  const circle = new CircleGeometry(1, 24).rotateX(-Math.PI / 2);
+  const swatch = new MeshBasicMaterial({ toneMapped: false });
+  const matrix = new Matrix4(),
+    local = new Vector3(),
+    offset = new Vector3();
+  const games = new Map();
+  let soundEffect;
+  function sound(type, speed) {
+    const ctx = audio();
+    if (ctx?.state === "running")
+      (soundEffect ??= basketballSound(ctx))(type, speed);
+  }
+  function start(court) {
+    const ball = template.clone();
+    const markers = new InstancedMesh(ring, swatch, 10);
+    markers.frustumCulled = false;
+    const shadow = new Mesh(
+      circle,
+      new MeshBasicMaterial({
+        color: 0x261608,
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+    scene.add(ball, markers, shadow);
+    return { ball, markers, shadow, court, actors: new Map(), clock: 0 };
+  }
+  function clear(id) {
+    const view = games.get(id);
+    if (!view) return;
+    scene.remove(view.ball, view.markers, view.shadow);
+    view.shadow.material.dispose();
+    view.markers.dispose();
+    games.delete(id);
+  }
+  function push(frame, now, mine) {
+    const id = frame.court;
+    if (!games.has(id)) games.set(id, start(courtById.get(id)));
+    const view = games.get(id);
+    const prior = view.latest;
+    const fresh =
+      !prior ||
+      frame.time <= prior.time ||
+      frame.time - prior.time > 0.22 ||
+      (frame.phase === "check" && prior.phase !== "check");
+    if (fresh) view.actors.clear();
+    const next = { ...frame, players: frame.players.map(unpack) };
+    view.previous = fresh ? next : prior;
+    view.latest = next;
+    view.at = now;
+    view.mine = mine;
+    if (mine) for (const [type, speed] of frame.sounds) sound(type, speed);
+  }
+  function update(dt, now, me, pose, peers, indoor) {
+    for (const [id, view] of games) {
+      if (now - view.at > 900 || indoor) {
+        clear(id);
+        continue;
+      }
+      const {
+        previous: a,
+        latest: b,
+        actors,
+        court,
+        ball,
+        shadow,
+        markers,
+        mine,
+      } = view;
+      const u = clamp(
+        (now - view.at) / Math.max(16, (b.time - a.time) * 1000),
+        0,
+        1,
+      );
+      let count = 0,
+        visible = false;
+      if (b.ball) {
+        local.fromArray(b.ball);
+        if (a.ball) local.lerp(offset.fromArray(a.ball), 1 - u);
+        visible = true;
+      }
+      for (let i = 0; i < b.players.length; i++) {
+        const to = b.players[i],
+          from = a.players[i];
+        const rig = to.id === me ? pose : peers.get(to.id)?.pose;
+        if (!rig?.root.visible) continue;
+        let actor = actors.get(to.id);
+        if (!actor || actor.rig !== rig) {
+          actor = dancer(lib, rig);
+          actors.set(to.id, actor);
+        }
+        const state = { ...to };
+        if (from?.id === to.id) {
+          state.x = lerp(from.x, to.x, u);
+          state.z = lerp(from.z, to.z, u);
+          const delta = to.angle - from.angle;
+          state.angle =
+            from.angle + u * Math.atan2(Math.sin(delta), Math.cos(delta));
+          if (from.seq === to.seq && to.t >= from.t)
+            state.t = lerp(from.t, to.t, u);
+        }
+        const held = to.id === b.owner;
+        const hand = actor.update(dt, state, court, held, mine ? sound : quiet);
+        if (held) {
+          local.copy(hand);
+          local.x += state.x;
+          local.z += state.z;
+          visible = true;
+        }
+        if (mine) {
+          const pos = rig.root.position,
+            r = to.id === me ? 1.17 : 0.92;
+          matrix.makeScale(r, 1, r).setPosition(pos.x, pos.y + 0.027, pos.z);
+          markers.setMatrixAt(count, matrix);
+          markers.setColorAt(count++, to.team ? teal : gold);
+        }
+      }
+      markers.count = count;
+      markers.visible = !!count;
+      if (count) {
+        markers.instanceMatrix.needsUpdate = true;
+        markers.instanceColor.needsUpdate = true;
+      }
+      shadow.visible = ball.visible = visible;
+      if (!visible) continue;
+      const [x, z] = court.point(local.x, local.z);
+      const y = courtFloor(court, local.z);
+      const target = offset.set(x, y + local.y, z);
+      if (view.owner !== b.owner) {
+        view.owner = b.owner;
+        view.blend = 0.086;
+      }
+      if (view.blend > 0 && ball.position.distanceToSquared(target) < 6) {
+        ball.position.lerp(target, Math.min(1, dt / view.blend));
+        view.blend -= dt;
+      } else {
+        ball.position.copy(target);
+        view.blend = 0;
+      }
+      ball.rotation.x += dt * (b.ball ? -10 : 3.1);
+      ball.rotation.z += dt * 1.9;
+      shadow.position.set(ball.position.x, y + 0.014, ball.position.z);
+      shadow.scale.setScalar(0.127 + local.y * 0.043);
+      shadow.material.opacity = 0.34 / (1 + 1.86 * local.y);
+    }
+  }
+  return {
+    push,
+    update,
+    clear,
+    reset() {
+      for (const id of games.keys()) clear(id);
+    },
+  };
+}
+function quiet() {}
