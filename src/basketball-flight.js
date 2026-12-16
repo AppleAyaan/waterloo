@@ -52,13 +52,18 @@ export function passFlight(type, from, to) {
   };
 }
 
+export function shotWindow(type, d) {
+  return (
+    MathUtils.clamp(0.047 - d * 0.0026, 0.019, 0.046) *
+    (type === "pullup" ? 0.88 : 1)
+  );
+}
+
 // Draw a single pair of normal deviates per attempt. A release can change
 // the aim before launch, but scrubbing that same attempt never re-rolls it.
 export function shotAim(type, from, rim, live) {
   const d = flatDistance(from, rim);
-  const half =
-    MathUtils.clamp(0.047 - d * 0.0026, 0.019, 0.046) *
-    (type === "pullup" ? 0.88 : 1);
+  const half = shotWindow(type, d);
   const radius = live ? Math.sqrt(-2 * Math.log(1 - Math.random())) : 0;
   const angle = live ? Math.random() * 2 * Math.PI : 0;
   const forward = rim.clone().sub(from).setY(0).normalize();
