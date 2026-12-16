@@ -210,6 +210,9 @@ export class Basketball {
       this.repeats = [start, this.repeats[0]];
     }
     const caught = blend && this.play.receiver;
+    // A pivot shifts the hips without moving the player's spot on court.
+    if (caught) this.spot = this.target;
+    else if (!blend || !this.clip.loop) this.spot = action.spot ?? from;
     const set = clip.loop || id === "jumper" || clip.group === "Passing";
     this.plant = blend && set && (this.clip.loop || !!caught);
     if (caught && (clip.loop || id === "jumper")) {
@@ -226,6 +229,9 @@ export class Basketball {
       from.add(pivot.sub(nextToe).setY(0));
     }
 
+    const rotation = blend
+      ? Math.acos(Math.cos(angle - this.play.passer.angle))
+      : 0;
     this.play = makePlay(this.lib, {
       id,
       from,
@@ -241,7 +247,8 @@ export class Basketball {
     if (action.early) this.play.shoot?.(-0.24);
     this.target = to;
     this.partner = this.play.receiver ?? receiveStance(to, from, this.rim);
-    if (this.play.receiver) this.recovery = receiveStance(from, to, this.rim);
+    if (this.play.receiver)
+      this.recovery = receiveStance(this.spot, to, this.rim);
     this.clock = start;
     this.timed = timed;
     this.showPartner = this.live || Boolean(this.play.receiver);
@@ -250,7 +257,7 @@ export class Basketball {
     const turn = caught
       ? 0.3
       : clip.group === "Passing"
-        ? 0.21
+        ? 0.21 + 0.105 * smoothstep(rotation, 0.5, 1.45)
         : clip.release || id === "wrap"
           ? 0.17
           : 0.141;
@@ -286,9 +293,7 @@ export class Basketball {
 
   startAction(action) {
     const from = ground(this.players[this.owner].root);
-    const to = this.play.receiver
-      ? ground(this.play.passer.origin)
-      : this.target;
+    const to = this.play.receiver ? this.spot : this.target;
     const goal = ground(this.rim);
     const d = from.distanceTo(goal);
     const { id } = action;
@@ -407,6 +412,7 @@ export class Basketball {
             id: "idle",
             from: ground(this.players[this.owner].root),
             to: this.target,
+            spot: this.spot,
             angle: passer.angle,
             flip: passer.flip,
           },
@@ -440,10 +446,10 @@ export class Basketball {
           this.ready,
           0.08,
           this.recovery.flip,
-          passer.origin,
+          this.spot,
           this.recovery.angle,
         );
-        const recovery = smoothstep(t, clip.release + 0.105, arrival + 0.185);
+        const recovery = smoothstep(t, clip.release + 0.105, this.play.end);
         this.step(a, this.reserve, recovery);
       }
       if (!receiver || t < catchStart + 0.17) {

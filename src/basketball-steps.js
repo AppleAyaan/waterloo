@@ -75,21 +75,25 @@ export function steps({ bones, point }) {
       point(leg.to, pose, leg.tip);
       leg.distance = Math.hypot(leg.to.x - leg.from.x, leg.to.z - leg.from.z);
     }
-    const first = legs[0].distance > legs[1].distance ? 0 : 1;
+    // Open space for the turning foot before it swings past the other shoe.
+    const left = legs[0].to.distanceTo(legs[1].from);
+    const right = legs[1].to.distanceTo(legs[0].from);
+    const first = left > right ? 0 : 1;
     const shift =
-      0.42 *
-      MathUtils.smoothstep(legs[1 - first].distance, 0.025, 0.135) *
+      0.43 *
       MathUtils.smoothstep(
-        Math.abs(legs[0].distance - legs[1].distance),
-        0,
-        0.09,
-      );
+        Math.min(legs[0].distance, legs[1].distance),
+        0.025,
+        0.135,
+      ) *
+      MathUtils.smoothstep(Math.abs(left - right), 0, 0.12);
     blendPose(pose, previous, weight);
     let sink = 0;
     for (let i = 0; i < legs.length; i++) {
       const leg = legs[i];
       const delay = i === first ? 0 : shift;
-      const u = MathUtils.smoothstep(1 - weight, delay, delay + 1 - shift);
+      const t = MathUtils.clamp((1 - weight - delay) / (1 - shift), 0, 1);
+      const u = MathUtils.lerp(t, MathUtils.smoothstep(t, 0, 1), shift);
       const height = Math.min(0.092, 0.24 * leg.distance);
       leg.goal.lerpVectors(leg.from, leg.to, u);
       leg.goal.y += 4 * height * u * (1 - u);
