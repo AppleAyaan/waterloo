@@ -22,7 +22,7 @@ export async function student() {
     },
   }));
   const f = readFileSync(new URL("../../public/student.glb", import.meta.url));
-  const { scene } = await loader.parseAsync(
+  const { scene, animations } = await loader.parseAsync(
     f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength),
     "",
   );
@@ -31,6 +31,7 @@ export async function student() {
     if (b.isBone) bones[b.name] = b;
   });
   const body = rig(scene, bones);
+  body.animations = animations;
   body.parts = body.order.filter((b) =>
     /^(hips|spine1?|chest|neck|head|(?:shoulder|upperarm|forearm|hand|thigh|calf|foot|toe)_[LR])$/.test(
       b.name,

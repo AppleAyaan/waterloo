@@ -24,6 +24,16 @@ const buttons = [
     ],
   ],
   [
+    "Possession",
+    [
+      ["J", "idle"],
+      ["M", "walk"],
+      ["Y", "sizeup"],
+      ["N", "protect"],
+      ["U", "hold"],
+    ],
+  ],
+  [
     "Handle",
     [
       ["C", "quick"],
@@ -67,8 +77,8 @@ async function main() {
   const playSound = courtAudio($("sound"));
   const game = new Basketball(lib, {
     ...pac,
-    onEvent: (type) => {
-      if (playing) playSound(type);
+    onEvent: (type, speed) => {
+      if (playing) playSound(type, speed);
     },
   });
   let selected = "quick",
@@ -157,6 +167,7 @@ async function main() {
     if (!visible.length) $("list").append(el("p", "No moves found"));
   }
   function action(id, timed = false) {
+    if (!game.canRequest(id)) return;
     run(true);
     $("outcome").hidden = true;
     game.request(id, { timed });
@@ -164,7 +175,10 @@ async function main() {
   for (const [title, items] of buttons) {
     $("actions").append(el("h2", title));
     for (const [key, id] of items) {
-      const button = el("button", lib.clips.get(id).title);
+      const button = el(
+        "button",
+        id === "hold" ? "Pick up ball" : lib.clips.get(id).title,
+      );
       button.className = "row";
       button.append(el("kbd", key));
       if (key === "Space") {
@@ -266,7 +280,10 @@ async function main() {
         $("sweet").style.width =
           (168 * play.halfWindow) / (play.cue - play.start) + "%";
       $("seek").max = String(game.duration);
-      for (const [id, row] of actionRows) mark(row, id === clip.id);
+      for (const [id, row] of actionRows) {
+        mark(row, id === clip.id && (id !== "hold" || game.picked));
+        row.disabled = live && !game.canRequest(id);
+      }
       lastPlay = play;
     }
     if (game.result && game.result !== lastResult) {
@@ -281,10 +298,20 @@ async function main() {
     const receiver = play.arrival && game.clock >= play.arrival;
     change(
       $("title"),
-      receiver ? "Receive and tuck" : live ? name.title : title(name),
+      receiver
+        ? "Receive and tuck"
+        : live
+          ? game.picked && name.held
+            ? "Ball picked up"
+            : name.title
+          : title(name),
     );
     const queued = game.next ? lib.clips.get(game.next.id).title : "";
-    const source = name.id.includes("_") ? "CMU " + name.id : "Video capture";
+    const source = name.id.includes("_")
+      ? "CMU " + name.id
+      : name.held || name.sections || name.id === "walk"
+        ? "Blended capture"
+        : "Video capture";
     change(
       $("tag"),
       !live

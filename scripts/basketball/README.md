@@ -4,6 +4,10 @@ Run `npm run basketball` and open [the PAC practice court](http://127.0.0.1:5191
 
 | Action | Keys |
 | --- | --- |
+| Start or relax the dribble | J |
+| Walk the ball up | M |
+| Size up or protect the ball | Y, N |
+| Pick up a live dribble | U |
 | Chest, bounce or overhead pass | F, B, O |
 | Jump shot | Hold Space and release at the gold mark |
 | Pull-up, layup or dunk | I, L, K |
@@ -14,7 +18,11 @@ Run `npm run basketball` and open [the PAC practice court](http://127.0.0.1:5191
 | Hesitate, fake or pivot | S, G, T |
 | Pause or reset | P, R |
 
+Practice starts with a relaxed dribble. After a catch, the receiver holds the ball in triple threat. A dribble or drive starts from there on input. Picking up an active dribble leaves the player with a pass or a jump shot. Walking covers two strides toward the hoop, shortened near the basket.
+
 `src/basketball.js` runs the possession in court-local metres. Supply two starting points, the rim centre and the unit vector pointing from the court to the backboard. Bind the two poses to the actors with `library.bind`. The controller works without the viewer or a WebGL renderer. Only the practice page currently calls `loadBasketball`.
+
+For automatic pressure, pass an array of opponents’ positions as `defenders` and update them in court-local metres. Do not include the passing partner. The controller sizes up inside 3 m and protects the ball inside 1.55 m. The defender must back off beyond 1.85 m and 3.35 m to unwind those changes. A user command takes priority over an automatic stance change. Practice has two teammates and no opponent, so J, Y and N let you try the three stances directly.
 
 The committed motion pack runs on the game's student skeleton. Source video, the CMU archive and the detector stay out of the client. The pack starts with the little-endian byte offset of the sample data and a padded JSON index. Each frame stores the hip and ball centres in millimetres and local joint quaternions as signed 16-bit components in XYZW order. Forward is +Z. Mirror playback swaps the limbs, reflects the whole path and preserves the clock.
 
@@ -53,7 +61,9 @@ Pass individual take names to `capture.py` to retrack only those recordings. Rer
 
 `takes.mjs` records zero-based frame numbers on each source clock. Positive dribble contacts are right-handed and negative contacts are left-handed. Extra beats outside the cut carry the bounce through a clip boundary. The pack uses seconds for playback events. Ball flight after a pass or shot is computed from the destination, so the same motion can serve different court positions.
 
-The stationary dribble combines the right side of the two-ball drill with CMU 102 dribbles and the weight shift from 102_29. The free arm uses the start of the catch and the guard from the pivot. Practice chooses among four sequences that share a contact pose, excluding the last two played. Moves plays all four in order.
+The stationary dribbles combine the right side of the two-ball drill with CMU 102 dribbles, the lead step from 102_20 and the weight shift from 102_29. The free arm uses the start of the catch and the guard from the pivot. The existing student’s stroll and look-around recordings supply the walking stride and independent glances. Practice selects a different sequence at each loop. Moves plays every sequence of the selected stance in order.
+
+The palm slows the ball into each apex and pushes it back out. The free part of each bounce uses gravity. The bake solves both parts to meet the recorded contact times and stores hand contact intervals and floor impact speeds. Inputs wait for the hand without accelerating the clip. Court audio uses the impact speeds to vary each bounce.
 
 The overhead pass recording supplies the stride for all three passes, synced to each release. CMU 102_30 supplies the lower body where the far leg is hidden. The receiver uses the catch from S1, then pivots on the inside foot to face the basket. The set shot continues that recording with the dip from S9. The arms recover to a guard from 102_29 after the follow-through. Travel is estimated in metres and adjusted to fit the game rig. The dunk stretches the airborne section to reach the rim at the game's scale.
 

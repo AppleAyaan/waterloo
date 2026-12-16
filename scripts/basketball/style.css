@@ -321,7 +321,11 @@ h2 {
   min-height: 42px;
   font-weight: 450;
 }
-.row:hover {
+.row:disabled {
+  opacity: 0.43;
+  cursor: default;
+}
+.row:enabled:hover {
   background: #282928;
 }
 .row[aria-current] {

@@ -43,7 +43,7 @@ export function passFlight(type, from, to) {
     .setY(ballRadius);
   return {
     duration,
-    events: [{ time: hit, type: "floor" }],
+    events: [{ time: hit, type: "floor", speed: vertical(from.y, hit) }],
     sample(out, t) {
       return t < hit
         ? arc(out, from, bounce, t, hit)
@@ -125,7 +125,7 @@ export function shotFlight(type, from, rim, normal, offset = new Vector3()) {
     const approach = velocity.dot(n);
     if (approach >= 0) return;
     velocity.addScaledVector(n, -(1 + restitution) * approach);
-    events.push({ time, type: kind });
+    events.push({ time, type: kind, speed: -approach });
   };
   while (time < 3.5 && (landing === null || time < landing + 0.48)) {
     const previousY = p.y;

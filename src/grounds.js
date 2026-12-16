@@ -1,3 +1,4 @@
+import { level } from "./graphics.js";
 import { conestogaCounters } from "./conestoga-actions.js";
 import { conestoga } from "./conestoga-floor.js";
 import { research } from "./ion-research.js";
@@ -998,6 +999,7 @@ export function outdoors(data, { city = false } = {}) {
       near = 245;
       far = 340;
     }
+    if (level === "low") near *= 0.65;
     box.min.toArray(bounds, i * 6);
     box.max.toArray(bounds, i * 6 + 3);
     ranges[0][i] = far * far;
