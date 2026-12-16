@@ -130,7 +130,7 @@ function settle(body, feet, poses, landing, takeoff = Infinity) {
   }
 }
 
-export function plant(body, { poses, meta, stride }) {
+export function plant(body, { poses, meta, stride, step }) {
   if (meta.loop) closeLoop(poses);
   const landing = meta.landing ? Math.round(meta.landing * meta.fps) : Infinity;
   const feet = sides.map((side) => {
@@ -150,8 +150,9 @@ export function plant(body, { poses, meta, stride }) {
     return { foot, toe, path, pins };
   });
   if (meta.landing) settle(body, feet, poses, landing);
-  if (meta.receive || meta.id === "idle" || stride)
+  if (meta.receive || meta.sections || meta.held || stride)
     settle(body, feet, poses, 0);
+  if (step) step.forEach((delta, i) => feet[1].path[i].plant.add(delta));
   if (stride) {
     feet[0].path.forEach(({ plant }, i) => {
       plant.z += stride[i].forward;

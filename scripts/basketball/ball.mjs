@@ -102,6 +102,16 @@ function secure(meta, frame, time, hands) {
   center
     .addScaledVector(face, 0.131 - high * 0.042)
     .addScaledVector(up, 0.016 + high * 0.125);
+  if (meta.held) {
+    center.lerp(
+      frame.root
+        .clone()
+        .addScaledVector(face, 0.376)
+        .addScaledVector(out, -0.174)
+        .addScaledVector(up, 0.18),
+      0.81,
+    );
+  }
   if (dunk) {
     center.z = Math.max(center.z, frame.root.z + 0.416 * force);
     center.z -= high * (1 - force) * 0.054;
@@ -205,9 +215,13 @@ function ballAtHand(frame, side, id) {
     }
   }
   if (id === "split" || id === "quick") p.z = Math.max(p.z, root.z + 0.415);
-  if (id === "idle") {
-    p.z = Math.max(p.z, root.z + 0.325);
+  if (["idle", "walk", "sizeup", "protect"].includes(id)) {
+    const open = id === "idle" || id === "walk";
+    p.z = clamp(p.z, root.z + (id === "walk" ? 0.41 : 0.29), root.z + 0.49);
+    if (id === "protect") p.z -= 0.14;
     p.x = root.x - MathUtils.lerp(0.43, clamp(root.x - p.x, 0.2, 0.56), 0.36);
+    const waist = root.y + (open ? 0.09 : id === "protect" ? -0.19 : -0.055);
+    p.y = MathUtils.lerp(p.y, waist, open ? 0.66 : 0.5);
   }
   p.y = Math.max(0.34, p.y);
   const closest = new Vector3();
@@ -226,14 +240,41 @@ function ballAtHand(frame, side, id) {
   return p;
 }
 
+// Guide the ball with the palm around the apex. Match position and velocity
+// to the ballistic leg at release, solving for the measured floor time.
+function stroke(mark, floor, id) {
+  const duration = Math.abs(floor - mark.t);
+  const height = mark.p.y - radius;
+  const feel =
+    id === "protect" ? 0.26 : id === "walk" || id === "idle" ? 0.4 : 0.33;
+  const free = Math.min(duration * (1 - feel), Math.sqrt(height / 6.8));
+  const touch = duration - free;
+  const acceleration =
+    (height - 4.905 * free * free) / (touch * (duration - touch / 2));
+  return {
+    mark,
+    duration,
+    touch,
+    acceleration,
+    speed: acceleration * touch + 9.81 * free,
+  };
+}
+
 function travel(span, time) {
-  const m = time <= span.t ? span.a : span.b;
-  const u = clamp((time - m.t) / (span.t - m.t), 0, 1);
+  const {
+    mark: m,
+    duration,
+    touch,
+    acceleration,
+  } = time <= span.t ? span.down : span.up;
+  const elapsed = Math.min(duration, Math.abs(time - m.t));
+  const hand = Math.min(elapsed, touch);
+  const air = elapsed - hand;
+  const u = elapsed / duration;
   const center = m.p.clone().lerp(span.bounce, u);
-  const height = m.p.y - radius;
-  const gravity = Math.min(height, 4.905 * (m.t - span.t) ** 2);
-  center.y = radius + (1 - u) * (height + gravity * u);
-  return { center, m, u };
+  center.y =
+    m.p.y - acceleration * hand * (0.5 * hand + air) - 4.905 * air * air;
+  return { center, m, u, touch };
 }
 
 // Pick a clear point on the court for each bounce. Moving the point here
@@ -322,19 +363,34 @@ function dribble({ meta, contacts, hold }, frames) {
       if (offset < 0.38 && offset > -0.16)
         bounce.addScaledVector(frame.face, 0.38 - offset);
     }
-    spans.push({ a, b, t, bounce });
+    spans.push({
+      a,
+      b,
+      t,
+      bounce,
+      down: stroke(a, t, id),
+      up: stroke(b, t, id),
+    });
   }
   clearLegs(spans, frames, fps);
   meta.contacts = marks
     .filter((m) => m.t >= 0 && m.t <= duration + 0.001)
     .map((m) => [m.t, m.side]);
-  meta.bounces = spans.map((s) => s.t).filter((t) => t >= 0 && t <= duration);
+  const impacts = spans.filter((s) => s.t >= 0 && s.t <= duration);
+  meta.bounces = impacts.map((s) => s.t);
+  meta.impacts = impacts.map((s) => s.down.speed);
+  meta.touch = meta.contacts.map(([time]) => {
+    const before = spans.find((span) => span.b.t === time);
+    const after = spans.find((span) => span.a.t === time);
+    return [before?.up.touch ?? 0, after?.down.touch ?? 0];
+  });
   return (time, frame, hands) => {
     const span = spans.find((s) => time <= s.b.t) ?? spans.at(-1);
-    const { center, m } = travel(span, time);
-    const near = 1 - smoothstep(Math.abs(time - m.t), 0.016, 0.123);
+    const { center, m, touch } = travel(span, time);
+    const near =
+      1 - smoothstep(Math.abs(time - m.t), 0.62 * touch, touch + 0.053);
     const hand = hands.find((h) => h.side === m.side);
-    if (id === "idle") {
+    if (meta.sections || id === "walk") {
       // A moving capture can sweep across the thigh between contacts.
       // Keep the recorded downstroke over the stationary bounce.
       const wrist = hand.bone;
@@ -363,7 +419,14 @@ function dribble({ meta, contacts, hold }, frames) {
 
 export function solveBall(body, take) {
   const { poses, meta, contacts, hold } = take;
-  if (!contacts?.length && !hold && !meta.release && !meta.receive) return;
+  if (
+    !contacts?.length &&
+    !hold &&
+    !meta.held &&
+    !meta.release &&
+    !meta.receive
+  )
+    return;
   meta.ball = true;
   const hands = sides.map((s) => handRig(body, s));
   const frames = poses.map((pose) => frameOf(body, pose));

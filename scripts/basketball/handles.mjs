@@ -14,10 +14,103 @@ function sample(poses, frame) {
   };
 }
 
+function motion(body, name) {
+  const clip = body.animations.find((c) => c.name === name);
+  const tracks = clip.tracks.map((track) => {
+    const [bone, key] = track.name.split(".");
+    return { value: body.bones[bone][key], curve: track.createInterpolant() };
+  });
+  return (phase) => {
+    for (const { value, curve } of tracks)
+      value.fromArray(curve.evaluate(phase * clip.duration));
+    return body.read();
+  };
+}
+
+// Use the check step before the pump fake for a small foot adjustment.
+// The support foot stays fixed while the lead shoe steps out and comes back.
+function checkStep(body, source) {
+  const path = source.slice(0, 73).map((p) => {
+    body.write(p);
+    return point(body.bones.toe_R);
+  });
+  return (frames, start, end, reach) => {
+    const length = Math.min(end - start, Math.round(72 * (1.12 + reach)));
+    const first = Math.floor((start + end - length) / 2);
+    for (let i = 0; i <= length; i++) {
+      const u = i / length;
+      const t = u * (path.length - 1);
+      const base = path[0].clone().lerp(path.at(-1), u);
+      const offset = path[Math.floor(t)]
+        .clone()
+        .lerp(path[Math.ceil(t)], t % 1)
+        .sub(base);
+      const lift = smoothstep(Math.min(u, 1 - u), 0, 0.1);
+      frames[first + i] = offset.multiplyScalar(reach * lift);
+      offset.y = Math.max(0, offset.y);
+    }
+  };
+}
+
+export function handles(body, take, mocap, ready) {
+  const scan = motion(body, "look_around");
+  const stroll = motion(body, "stroll");
+  const variant = (id, title) => ({
+    ...take,
+    meta: { ...take.meta, id, title },
+  });
+  const size = variant("sizeup", "Size up");
+  const low = variant("protect", "Protect the ball");
+  const walk = variant("walk", "Walk up");
+  const hold = variant("hold", "Triple threat");
+  const pivot = mocap.find((t) => t.meta.id === "102_29").poses;
+  const adjust = checkStep(
+    body,
+    mocap.find((t) => t.meta.id === "102_20").poses,
+  );
+  const variants = [take, size, low, walk];
+  for (const dribble of variants)
+    sequence(body, dribble, mocap, ready, scan, stroll, adjust);
+
+  const { meta } = hold;
+  meta.held = true;
+  hold.contacts = [];
+  hold.poses = [];
+  const count = Math.round(meta.fps * 4.8);
+  hold.step = [];
+  adjust(hold.step, 0, count, 0.73);
+  for (let i = 0; i <= count; i++) {
+    const u = i / count;
+    const pose = sample(ready, ready.length - 1);
+    const look = scan(u);
+    const turn = sample(pivot, 111 + 159 * u);
+    const stance = sample(pivot, 106 + (8 * (look.root.x + 0.05)) / 0.07);
+    const w = smoothstep(Math.min(u, 1 - u), 0, 0.21);
+    pose.root.x += (look.root.x + 0.02) * 1.45;
+    pose.root.y = lerp(stance.root.y, turn.root.y, 0.23 * w);
+    pose.root.z += (hold.step[i]?.z ?? 0) * 0.28;
+    pose.joints.forEach((q, j) => {
+      const name = body.parts[j].name;
+      if (/^(hips|chest|spine|foot|toe|calf|thigh)/.test(name))
+        q.slerp(stance.joints[j], 0.68);
+      if (/^(head|neck)/.test(name)) q.slerp(look.joints[j], 0.42);
+      if (/^(shoulder|upperarm|forearm|hand)/.test(name))
+        q.slerp(turn.joints[j], 0.31 * w);
+    });
+    hold.poses.push(pose);
+  }
+  return [...variants, hold];
+}
+
 // Align the right wrist in the low two-ball drill with a dribble from
 // subject 102. Keep the free hand up with the approach to the catch.
-export function handles(body, take, mocap, ready) {
+function sequence(body, take, mocap, ready, scan, stroll, adjust) {
   const { meta, contacts, poses } = take;
+  const walking = meta.id === "walk";
+  const relaxed = meta.id === "idle";
+  const guarding = meta.id === "protect";
+  const upright = walking ? 0.87 : relaxed ? 0.73 : guarding ? 0.08 : 0.37;
+  if (walking) delete meta.loop;
   const get = (id) =>
     mocap.find((m) => m.meta.id === "102_" + String(id).padStart(2, "0"));
   const pivot = get(29).poses;
@@ -64,7 +157,7 @@ export function handles(body, take, mocap, ready) {
     return { pose, pace, height };
   }
   const home = beat(5, 6, 0, 0.47);
-  const phrases = [
+  const patterns = [
     [beat(6, 6, 1, 0.78), beat(7, 1, 0, 0.82), beat(4, 32, 0, 0.67)],
     [
       beat(4, 31, 1, 0.64),
@@ -80,16 +173,32 @@ export function handles(body, take, mocap, ready) {
       beat(3, 13, 0, 0.27),
     ],
   ];
+  const phrases = walking
+    ? [patterns[2]]
+    : guarding
+      ? [patterns[1], patterns[3]]
+      : relaxed
+        ? patterns
+        : [patterns[2], patterns[1], patterns[0]];
   const frames = [],
     marks = [[0, "R"]];
   meta.sections = [0];
+  take.step = [];
   for (const [n, phrase] of phrases.entries()) {
     const beats = [home, ...phrase, home];
     const start = frames.length;
     for (const [i, a] of beats.slice(0, -1).entries()) {
       const b = beats[i + 1];
       const drop = Math.max(0, (a.height + b.height) / 2 - 0.255);
-      const duration = 0.48 * a.pace + 0.52 * 0.78 * Math.sqrt(drop);
+      const natural = 0.48 * a.pace + 0.52 * 0.78 * Math.sqrt(drop);
+      const change = clamp((a.pace - 0.43) / 0.31, 0, 1);
+      const duration = walking
+        ? 0.73 + 0.15 * (change - 0.5)
+        : relaxed
+          ? 0.4 * natural + 0.29 + 0.38 * change
+          : guarding
+            ? 0.69 * natural + 0.075
+            : natural + (change - 0.4) * 0.38;
       const length = Math.round(meta.fps * duration);
       for (let k = 0; k < length; k++) {
         const u = k / length;
@@ -103,21 +212,63 @@ export function handles(body, take, mocap, ready) {
       marks.push([frames.length / meta.fps, "R"]);
     }
     const end = frames.length;
+    if (!walking && !guarding && n % 2 === (relaxed ? 1 : 0))
+      adjust(take.step, start, end, relaxed ? 0.47 : 0.76);
     const offset = n * 87;
     for (let i = start; i < end; i++) {
       const u = (i - start) / (end - start);
+      const p = frames[i];
+      const look = scan(n % 2 ? 1 - u : u);
+      const stance = walking ? stroll((2 * u) % 1) : look;
       const weight = sample(pivot, offset + u * 100).root;
       const drift = pivot[offset].root
         .clone()
         .lerp(pivot[offset + 100].root, u);
-      frames[i].root.addScaledVector(
+      const shift = smoothstep(Math.min(u, 1 - u), 0, 0.17);
+      p.root.y = lerp(p.root.y, stance.root.y, upright);
+      p.root.addScaledVector(
         weight.sub(drift).setY(0).multiply({ x: 1, y: 0, z: 0.45 }),
-        0.26 * smoothstep(Math.min(u, 1 - u), 0, 0.17),
+        0.21 * shift,
       );
+      p.root.x += (look.root.x + 0.02) * upright;
+      if (guarding) {
+        const shield = sample(pivot, 29 + 60 * (0.87 - p.root.y));
+        p.root.y = lerp(p.root.y, get(31).poses[12].root.y, 0.48);
+        p.joints.forEach((q, j) => {
+          if (/^(hips|chest|spine)/.test(body.parts[j].name))
+            q.slerp(shield.joints[j], 0.62);
+        });
+      }
+      if (take.step[i]) p.root.z += 0.34 * take.step[i].z;
+      if (walking) {
+        p.root.copy(stance.root);
+        p.root.z += 2 * 1.47 * u;
+      }
+      p.joints.forEach((q, j) => {
+        if (legs[j]) {
+          if (walking) q.copy(stance.joints[j]);
+          return;
+        }
+        const name = body.parts[j].name;
+        if (name === "hips") q.slerp(stance.joints[j], walking ? 1 : upright);
+        else if (/^(spine|chest)/.test(name))
+          q.slerp(stance.joints[j], upright * 0.75);
+        else if (/^(neck|head)/.test(name))
+          q.slerp(look.joints[j], 0.28 + upright * 0.22);
+      });
     }
     meta.sections.push(end / meta.fps);
   }
-  frames.push(home.pose(0));
+  const first = frames[0];
+  const last = {
+    root: first.root.clone(),
+    joints: first.joints.map((q) => q.clone()),
+  };
+  if (walking) {
+    last.root.z += 2 * 1.47;
+    delete meta.sections;
+  }
+  frames.push(last);
   // Retain the height and width of the open hand from the catch even
   // when the low dribble brings the shoulders forward over the knees.
   const wrist = body.bones.hand_L;
@@ -127,7 +278,13 @@ export function handles(body, take, mocap, ready) {
   for (const p of frames) {
     body.write(p);
     const palm = rotation(wrist);
-    reach(wrist, p.root.clone().add(guardPoint), pole, 0.52, 0.72);
+    reach(
+      wrist,
+      p.root.clone().add(guardPoint),
+      pole,
+      guarding ? 0.61 : 0.43,
+      0.72,
+    );
     orient(wrist, palm, 0.65);
     const eye = front.clone().applyQuaternion(rotation(body.bones.head));
     const lift = Math.max(0, -Math.asin(eye.y)) * 0.8;
