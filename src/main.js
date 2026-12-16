@@ -10,6 +10,7 @@ import {
   nextLevel,
   pacer,
   saveGraphics,
+  smallShadows,
   viewDistance,
 } from "./graphics.js";
 import { amenitiesAt } from "./icon-amenity-floor.js";
@@ -2449,7 +2450,7 @@ async function init() {
   camera.layers.enable(2);
   sun.shadow.camera.layers.enable(1);
   sun.castShadow = true;
-  const { span, resolution } = shadowGrid(mobileGraphics, level === "low");
+  const { span, resolution } = smallShadows ?? shadowGrid(mobileGraphics);
   Object.assign(sun.shadow.camera, {
     left: -span,
     right: span,

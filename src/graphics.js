@@ -166,6 +166,9 @@ export const nextLevel = () =>
     ? cap(graphics.measured ?? "medium")
     : graphics.choice;
 export const level = browser ? nextLevel() : "high";
+// The same texel size as the phone shadow map, over a smaller area.
+export const smallShadows =
+  level === "low" ? { span: 20, resolution: 640 } : null;
 export const viewDistance = level === "low" ? 260 : 420;
 
 // Watches the frames of a game in progress for a device that the test
