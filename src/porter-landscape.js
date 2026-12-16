@@ -60,7 +60,7 @@ function bin(b, x, z, a, c) {
       0,
       PI / 2,
     );
-  b.walls.add([x, z], [x, z], 0.347, false);
+  b.walls.below(y + 1.08).add([x, z], [x, z], 0.347, false);
 }
 export function northwest(b) {
   // Grass bank, loading yard, west doors, and the foot of the NH walk.
@@ -219,7 +219,7 @@ export function northwest(b) {
   ];
   edging(b, retaining, 0.463);
   for (let i = 1; i < retaining.length; i++)
-    b.walls.add(retaining[i - 1], retaining[i], 0.107, false);
+    b.walls.below(-1.4).add(retaining[i - 1], retaining[i], 0.107, false);
   drape(
     b,
     [
@@ -236,7 +236,7 @@ export function northwest(b) {
   for (const z of [194.561, 200.148]) {
     for (const x of [33.567, 36.006]) {
       b.box(x, -1.124, z, 0.163, 2.983, 0.159, wood);
-      b.walls.rect(x, z, 0.173, 0.173);
+      b.walls.below(0.37).rect(x, z, 0.173, 0.173);
       for (const s of [-1, 1])
         b.box(
           x,
@@ -306,7 +306,7 @@ export function northwest(b) {
     b.box(x, -2.216, 172.17, 1.254, 1.473, 0.204, 0x80786c);
     b.box(x, -1.457, 172.17, 1.265, 0.078, 0.281, 0xacaa9e);
   }
-  b.walls.add([26.937, 172.171], [32.026, 172.171], 0.121);
+  b.walls.below(-1.42).add([26.937, 172.171], [32.026, 172.171], 0.121);
   // A lamp and two sign poles line the approach from the science paths.
   for (const [x, z] of [
     [17.341, 166.008],
@@ -317,6 +317,6 @@ export function northwest(b) {
     b.pole(x, y + 2.239, z, 0.126, 4.492, 0x363536);
     b.pole(x, y + 4.508, z, 0.591, 0.162, 0xefede3);
     b.pole(x, y + 4.61, z, 0.745, 0.113, 0x343434);
-    b.walls.add([x, z], [x, z], 0.089);
+    b.walls.below(y + 4.67).add([x, z], [x, z], 0.089);
   }
 }

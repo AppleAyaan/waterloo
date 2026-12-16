@@ -68,7 +68,7 @@ try {
   await page.keyboard.up("Space");
   await key("f");
   await page.locator("#speed").waitFor({ state: "hidden", timeout: 5000 });
-  assert.equal(await page.locator("#run").textContent(), "Run");
+  assert.ok(await page.locator("#brake").isHidden());
   console.log("Ride, brake and park passed");
   for (const place of places.filter(
     (p) =>

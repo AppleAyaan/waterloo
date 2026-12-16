@@ -1,3 +1,11 @@
+import { level } from "./graphics.js";
+import { conestogaCounters } from "./conestoga-actions.js";
+import { conestoga } from "./conestoga-floor.js";
+import { research } from "./ion-research.js";
+import { layers as researchWalls } from "./ion-research-walls.js";
+import { layers as stationWalls } from "./conestoga-station-walls.js";
+import { layers as northfieldWalls } from "./ion-northfield-walls.js";
+import { northfield } from "./ion-north-route.js";
 import { osmows } from "./osmows.js";
 import { layers as osmowsWalls } from "./osmows-walls.js";
 import { bhimas } from "./bhimas-warung.js";
@@ -6,6 +14,7 @@ import { woods } from "./alvin-woods.js";
 import { layers as woodsWalls } from "./alvin-woods-walls.js";
 import { services } from "./student-services.js";
 import { layers as servicesWalls } from "./student-services-walls.js";
+import { conrad, conradWalls } from "./conrad-hall.js";
 import { macdonald } from "./macdonald-house.js";
 import { layers as macdonaldWalls } from "./macdonald-house-walls.js";
 import { theatre } from "./theatre-auditorium.js";
@@ -16,11 +25,14 @@ import { quad, quadCut } from "./laurier-quad.js";
 import { layers as quadWalls } from "./laurier-quad-walls.js";
 import { dining } from "./laurier-dining.js";
 import { layers as diningWalls } from "./laurier-dining-walls.js";
+import { laurierDining } from "./laurier-dining-actions.js";
+import { foodCourtChairs } from "./laurier-quad-seats.js";
 import { schlegel, schlegelCut } from "./schlegel-building.js";
 import { layers as schlegelWalls } from "./schlegel-building-walls.js";
 import { peters } from "./peters-building.js";
 import { layers as petersWalls } from "./peters-building-walls.js";
 import { king192 } from "./king-192.js";
+import { northfieldShops } from "./northfield-shops.js";
 import { layers as king192Walls } from "./king-192-walls.js";
 import { alumni } from "./alumni-field.js";
 import { layers as alumniWalls } from "./alumni-field-walls.js";
@@ -51,6 +63,7 @@ import { layers as athleticWalls } from "./athletic-walls.js";
 import { planWalls } from "./plan-walk.js";
 import { laz } from "./laurier.js";
 import { layers as lazWalls } from "./laurier-walls.js";
+import { layers as conestogaWalls } from "./conestoga-walls.js";
 import { lionsCurbCuts } from "./lions-aprons.js";
 import { westmountTrees } from "./westmount-trees.js";
 import { westmountFixtures } from "./westmount-fixtures.js";
@@ -82,7 +95,7 @@ import { residenceWalks, residenceLots } from "./residence-floor.js";
 import { ercWalk } from "./erc-walk.js";
 import { m3Cut } from "./math-three-plan.js";
 import { pineCrown } from "./rock-planting.js";
-import { nrbGround, nrbGrade } from "./nrb-grade.js";
+import { nrbGround, nrbGrade, joinResidenceGrass } from "./nrb-grade.js";
 import { graduateGround, gradGrade } from "./grad-grade.js";
 import { artsGround, artsGrade, joinArts } from "./arts-grade.js";
 import { pasGround } from "./pas-ground.js";
@@ -95,6 +108,10 @@ import { rockCourt } from "./rock-court.js";
 import { sitePath } from "./m4-site.js";
 import { parkArea, parkGrade, joinSouthPark } from "./park-grade.js";
 import { kingStreet } from "./king-street.js";
+import { bridgeportPlaza } from "./bridgeport.js";
+import { grtFlags } from "./grt-flags.js";
+import { cityHallFlags } from "./city-hall-court.js";
+import { campusFlags } from "./south-gateway.js";
 import { waterlooPark } from "./waterloo-park.js";
 import { needlesGround } from "./needles-ground.js";
 import { needlesGrade, needlesCut } from "./needles-grade.js";
@@ -151,10 +168,11 @@ import { isPond, isLake, shoreline, isCreekSpan } from "./creek-floor.js";
 import { apronCut } from "./science-court-floor.js";
 import { healthGrade, healthGrounds, hallmanCut, healthPath } from "./health-grade";
 import { basementCut } from "./science-floor.js";
+import { tompaApproaches } from "./hagey-tompa.js";
 import { train } from "./transit";
 import { plazaFloor } from "./set-dressing";
 import * as T from "three";
-import { Build, PI, textures as tx, rand } from "./build";
+import { Build, PI, texture, textures as tx, rand } from "./build";
 import { architecture } from "./architecture";
 export function width(type) {
   return (
@@ -588,11 +606,16 @@ export function streetPlan(paths) {
   return ribbons;
 }
 
+function approachGrade(x, z) {
+  if (x >= -106 && x <= 26 && z >= 635 && z <= 752.59) return parkGrade(x, z);
+}
+
 function streets(b, paths) {
   const finish = ringPaving(
     b,
     (x, z) =>
       ringGrade(x, z) ??
+      approachGrade(x, z) ??
       collegeGrade(x, z) ??
       northGrade(x, z) ??
       scienceGrade(x, z) ??
@@ -663,10 +686,10 @@ function bench(b, x, z) {
     b.box(x + s, foot + height / 2, z, 0.085, height, 0.44, 0x303233);
     b.box(x + s, y + 0.67, z - 0.27, 0.07, 0.6, 0.055, 0x303233, 0, -0.12);
   }
-  b.walls.rect(x, z, 1.9, 0.58, false);
+  b.walls.below(y + 0.97).rect(x, z, 1.9, 0.58, false);
 }
 
-export function outdoors(data) {
+export function outdoors(data, { city = false } = {}) {
   const b = new Build(75);
   b.faceSize = 246;
   const shore = shoreline(data.water.find(isLake), data.water.find(isPond));
@@ -728,8 +751,16 @@ export function outdoors(data) {
   dweGround(b, tx);
   waterlooPark(b, tx, data);
   kingStreet(b.walls, data);
+  bridgeportPlaza(b.walls, b.actions);
+  campusFlags(b, "Waterloo City Centre", cityHallFlags, texture("art/CivicFlags"));
+  conestogaCounters(b.actions);
+  planWalls(b.walls, conestogaWalls, conestoga.point);
+  planWalls(b.walls, stationWalls);
+  planWalls(b.walls, researchWalls, research.point);
+  planWalls(b.walls, northfieldWalls, northfield.point);
   planWalls(b.walls, lazWalls, laz.point);
   planWalls(b.walls, athleticWalls, athletic.point);
+  planWalls(b.walls, conradWalls, conrad.point);
   planWalls(b.walls, musicWalls, music.point);
   planWalls(b.walls, ksrWalls, ksr.point);
   planWalls(b.walls, wllWalls, wll.point);
@@ -743,6 +774,9 @@ export function outdoors(data) {
   planWalls(b.walls, mortysWalls, mortys.point);
   planWalls(b.walls, quadWalls, quad.point);
   planWalls(b.walls, diningWalls, dining.point);
+  laurierDining(b.actions);
+  northfieldShops(b.walls, b.actions);
+  foodCourtChairs(b.walls);
   planWalls(b.walls, schlegelWalls, schlegel.point);
   planWalls(b.walls, petersWalls, peters.point);
   planWalls(b.walls, king192Walls, king192.point);
@@ -767,7 +801,8 @@ export function outdoors(data) {
   rockCourt(b, data);
   for (const p of data.water) {
     b.floor(p, p[0][0] === 324.64 ? pondLevel : 0.002, tx.water);
-    b.walls.poly(p);
+    for (let i = 1; i < p.length; i++)
+      b.walls.below(1).add(p[i - 1], p[i]).water = true;
   }
   laurel(b, data, shore);
   northwest(b);
@@ -818,7 +853,7 @@ export function outdoors(data) {
     if (p[0][0] === 623.39 || p[0][0] === 623.41) continue;
     if (!uwpLot(p) && p[0][0] !== 22.32 && !terminalLot(p) && !pacLot(p) && !courtAtHealth(p)) drape(lawn, p, 0.006, tx.road);
   }
-  streets(lawn, data.paths);
+  streets(lawn, city ? tompaApproaches(data.paths) : data.paths);
   drape(
     b,
     [
@@ -889,11 +924,11 @@ export function outdoors(data) {
       (x === 454.53 && z === 138.13)
     )
       continue;
-    const grade = collegeGrade(x,z) ?? gradGrade(x,z) ?? artsGrade(x,z) ?? southGrade(x,z) ?? physicsGrade(x, z) ?? dweGrade(x, z) ?? e2Grade(x, z) ?? pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
+    const grade = approachGrade(x,z) ?? collegeGrade(x,z) ?? gradGrade(x,z) ?? artsGrade(x,z) ?? southGrade(x,z) ?? physicsGrade(x, z) ?? dweGrade(x, z) ?? e2Grade(x, z) ?? pacGrade(x, z) ?? healthGrade(x, z) ?? scienceGrade(x, z) ?? eastGrade(x, z) ?? 0;
     b.pole(x, grade + 2.52, z, 0.12, 5, 0x303535);
     b.pole(x, grade + 5.1, z, 0.53, 0.23, 0xfdf5d4);
     b.pole(x, grade + 5.24, z, 0.71, 0.085, 0x273033);
-    b.walls.add([x, z], [x, z], 0.085);
+    b.walls.below(grade + 5.28).add([x, z], [x, z], 0.085);
   }
   for (let i = 0; i < 9; i++) {
     const x = 243 + i * 1.31;
@@ -935,31 +970,55 @@ export function outdoors(data) {
   southTrees(data);
   trailEntrance(b, data);
   architecture(b, data);
-  const track = train(b, data);
+  const track = train(b, data, city);
+  joinResidenceGrass(b, tx.grass);
+  if (city) data.trees = data.trees.filter(([x, z]) => x !== 28.78 || z !== -697.68);
+  const flags = city ? grtFlags(b) : null;
   const group = b.finish();
   // Static geometry is batched in campus coordinates. Keep distant silhouettes
   // while omitting small trim, furniture and sign text as they recede into fog.
   const cells = group.children.filter((o) => o.isMesh);
   group.updateMatrixWorld(true);
   for (const mesh of cells) fixedBounds(mesh);
-  function visibility(position, mobile) {
-    for (const mesh of cells) {
-      if (mesh.isInstancedMesh) {
-        const r =
-          mesh.geometry.type === "CylinderGeometry" ? 96 : mobile ? 121 : 173;
-        mesh.visible = mesh.boundingBox.distanceToPoint(position) < r;
-      } else if (mesh.geometry.type === "PlaneGeometry") {
-        mesh.visible = mesh.position.distanceToSquared(position) < 95 ** 2;
-      } else {
-        mesh.visible =
-          mesh.geometry.boundingBox.distanceToPoint(position) <
-          (mobile ? 245 : 340);
-      }
+  // This runs over thousands of cells, so keep their bounds packed.
+  const bounds = new Float32Array(cells.length * 6),
+    ranges = [new Float32Array(cells.length), new Float32Array(cells.length)];
+  cells.forEach((mesh, i) => {
+    let box, near, far;
+    if (mesh.isInstancedMesh) {
+      if (!mesh.boundingBox) mesh.computeBoundingBox();
+      box = mesh.boundingBox;
+      const post = mesh.geometry.type === "CylinderGeometry";
+      near = post ? 96 : 121;
+      far = post ? 96 : 173;
+    } else if (mesh.geometry.type === "PlaneGeometry") {
+      box = { min: mesh.position, max: mesh.position };
+      near = far = 95;
+    } else {
+      box = mesh.geometry.boundingBox;
+      near = 245;
+      far = 340;
+    }
+    if (level === "low") near *= 0.65;
+    box.min.toArray(bounds, i * 6);
+    box.max.toArray(bounds, i * 6 + 3);
+    ranges[0][i] = far * far;
+    ranges[1][i] = near * near;
+  });
+  function visibility({ x, y, z }, mobile) {
+    flags?.(x, z, mobile);
+    const range = ranges[+!!mobile];
+    for (let i = 0, j = 0; i < cells.length; i++, j += 6) {
+      const dx = Math.max(bounds[j] - x, 0, x - bounds[j + 3]),
+        dy = Math.max(bounds[j + 1] - y, 0, y - bounds[j + 4]),
+        dz = Math.max(bounds[j + 2] - z, 0, z - bounds[j + 5]);
+      cells[i].visible = dx * dx + dy * dy + dz * dz < range[i];
     }
   }
   return {
     group,
     walls: b.walls,
+    icon: b.icon,
     track,
     avenueSignals: avenueFittings,
     visibility,

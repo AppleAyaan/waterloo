@@ -1,6 +1,9 @@
 import { validLook } from "./appearance.js";
 import { cityExtent } from "./city-extent.js";
 import { carCount } from "./parking-count.js";
+import { validDents } from "./car-damage.js";
+import { bayDistance, fenceLines } from "./fence-lines.js";
+import { boardLimit, limeCode, rideLimit, trainCode } from "./ride-code.js";
 // A private room is addressed by an unlisted 128-bit invite. The public room
 // is split into numbered shards. The server assigns the slot. Players choose
 // a display name: letters, digits, spaces and . _ ' - only.
@@ -13,6 +16,7 @@ export const crowdLimit = 24;
 export const relayTick = 50;
 export const chatLimit = 140;
 export const carReturn = 120;
+export const carSight = 160;
 export function cleanChat(value) {
   const text = Array.from(
     String(value ?? "")
@@ -95,7 +99,13 @@ export const states = [
 ];
 const round = (x, low = -Infinity, high = Infinity) =>
   Number.isFinite(x) ? Math.round(clamp(x, low, high) * 1000) / 1000 : 0;
+export const holding = (p) =>
+  p.item === "chainsaw" && !p.car && !p.board && !p.seated && !p.ion && !p.bus;
 // A driver adds the car, the steering and the brake and reverse lamps.
+// A rider adds the scooter or bike. A chainsaw adds 2, or 3 while it cuts,
+// and pulling bars adds 4.
+// A passenger adds the bus or train, the position and heading inside it,
+// and how far they have sat down, then the scooter or bike they are on.
 export function snapshot(p, zone) {
   const state = [
     /^[A-Za-z0-9_-]{1,20}$/.test(zone) ? zone : "world",
@@ -103,7 +113,7 @@ export function snapshot(p, zone) {
     round(p.z, cityExtent[1] - 50, cityExtent[3] + 50),
     round(p.angle % (Math.PI * 2)),
     Math.max(0, states.indexOf(p.state)),
-    round(p.speed, 0, 14),
+    round(p.speed, 0, 45),
     // Off a board this slot carries the jetpack: worn 0.5, thrusting 1.
     // A crouch adds up to 0.2, below the thresholds older clients read.
     p.board
@@ -119,6 +129,8 @@ export function snapshot(p, zone) {
     round(p.y ?? 0, -20, 300),
     validLook(p.appearance) ? p.appearance : 0,
   ];
+  const ride = p.bus ?? p.ion;
+  const code = (ride?.car ?? ride?.trip)?.code;
   if (p.car)
     state.push(
       p.car.id,
@@ -127,10 +139,61 @@ export function snapshot(p, zone) {
         (p.car.reverse ? 2 : 0) |
         (p.car.entry ? (p.car.entry.mode === "in" ? 4 : 8) : 0),
     );
-  else if (p.board?.kind === "bike") state.push(1);
+  else if (code !== undefined) {
+    state.push(
+      code,
+      round(ride.x, -4, 4),
+      round(ride.y, 0, 3),
+      round(ride.z, -16, 16),
+      round(ride.heading % (Math.PI * 2)),
+      p.seated ? round(p.seatBlend, 0, 1) : 0,
+    );
+    if (p.board?.code !== undefined) state.push(p.board.code);
+  } else if (p.board?.code !== undefined) state.push(p.board.code);
+  else if (holding(p)) state.push(p.sawing ? 3 : 2);
+  else if (p.bending?.pull) state.push(4);
   return state;
 }
 export const carOf = (s) => (s?.length === 14 ? s[11] : -1);
+export const boardOf = (s) =>
+  (s?.length === 12 || s?.length === 18) && s.at(-1) >= limeCode
+    ? s.at(-1)
+    : -1;
+export const vehicleOf = (s) => Math.max(carOf(s), boardOf(s));
+// The same player standing where the vehicle is.
+export const withoutVehicle = (s) => [
+  ...s.slice(0, 4),
+  states.indexOf("idle"),
+  0,
+  0,
+  0,
+  0,
+  s[9],
+  s[10],
+  ...(s.length === 18 ? s.slice(11, 17) : []),
+];
+const validBoard = (s) =>
+  Number.isInteger(s.at(-1)) &&
+  s.at(-1) >= limeCode &&
+  s.at(-1) < boardLimit &&
+  s[4] >= 3 &&
+  s[4] <= 7;
+export function rideOf(s) {
+  if (s?.length !== 17 && s?.length !== 18) return null;
+  const [code, x, y, z, heading, seat] = s.slice(11);
+  return { code, x, y, z, heading, seat };
+}
+const validRide = (s) =>
+  Number.isInteger(s[11]) &&
+  s[11] >= 0 &&
+  s[11] < rideLimit &&
+  Math.abs(s[12]) <= 4 &&
+  s[13] >= 0 &&
+  s[13] <= 3 &&
+  Math.abs(s[14]) <= 16 &&
+  Math.abs(s[15]) <= 6.284 &&
+  s[16] >= 0 &&
+  s[16] <= 1;
 const validCar = (id) => Number.isInteger(id) && id >= 0 && id < carCount;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export function validSnapshot(s) {
@@ -139,7 +202,9 @@ export function validSnapshot(s) {
     (s.length === 9 ||
       ((s.length === 10 ||
         s.length === 11 ||
-        (s.length === 12 && s[11] === 1) ||
+        (s.length === 12 && ([2, 3, 4].includes(s[11]) || validBoard(s))) ||
+        (s.length === 17 && validRide(s)) ||
+        (s.length === 18 && validRide(s) && s[16] === 0 && validBoard(s)) ||
         (s.length === 14 &&
           validCar(s[11]) &&
           Math.abs(s[12]) <= 1 &&
@@ -160,7 +225,7 @@ export function validSnapshot(s) {
     Number.isInteger(s[4]) &&
     !!states[s[4]] &&
     s[5] >= 0 &&
-    s[5] <= 14 &&
+    s[5] <= 45 &&
     s[6] >= 0 &&
     s[6] <= 1 &&
     Math.abs(s[7]) <= 1 &&
@@ -173,7 +238,8 @@ const onFoot = (state) =>
   validSnapshot(state) &&
   !(state[4] >= 3 && state[4] <= 7) &&
   states[state[4]] !== "drive" &&
-  carOf(state) < 0;
+  carOf(state) < 0 &&
+  !rideOf(state);
 
 // The server supplies the sender's last accepted pose, never a second
 // position in the request. Clients also check reach against their own jamb.
@@ -211,6 +277,127 @@ export function validSteal(event, state) {
     event[0] === "steal" &&
     validCar(event[1]) &&
     onFoot(state)
+  );
+}
+// Taking a car out of traffic puts the thief in a parked car from far away.
+// The request names both, and the bay the parked car belongs in.
+export function validTraffic(event, state) {
+  return (
+    Array.isArray(event) &&
+    event.length === 5 &&
+    event[0] === "traffic" &&
+    Number.isInteger(event[1]) &&
+    event[1] >= 0 &&
+    event[1] < 64 &&
+    validCar(event[2]) &&
+    Number.isFinite(event[3]) &&
+    Number.isFinite(event[4]) &&
+    (onFoot(state) || (validSnapshot(state) && carOf(state) >= 0)) &&
+    state[0] === "world"
+  );
+}
+const beside = (state, x, z, reach) =>
+  validSnapshot(state) &&
+  state[0] === "world" &&
+  Math.hypot(state[1] - x, state[2] - z) < reach;
+const numbers = (list, n) =>
+  Array.isArray(list) && list.length === n && list.every(Number.isFinite);
+// A parked car that someone hit and that now stands somewhere else, with the
+// bay it belongs in.
+export function validShunt(event, state) {
+  return (
+    Array.isArray(event) &&
+    event.length === 3 &&
+    event[0] === "shunt" &&
+    numbers(event[1], 5) &&
+    numbers(event[2], 2) &&
+    validCar(event[1][0]) &&
+    beside(state, event[1][1], event[1][2], 90) &&
+    Math.abs(event[1][3]) < 1000 &&
+    event[1][4] >= -20 &&
+    event[1][4] <= 300
+  );
+}
+export function validDent(event, state) {
+  return (
+    Array.isArray(event) &&
+    event.length === 3 &&
+    event[0] === "dent" &&
+    validCar(event[1]) &&
+    validDents(event[2]) &&
+    validSnapshot(state) &&
+    state[0] === "world"
+  );
+}
+// One driver ran into another. The server passes it to that driver only.
+export function validHit(event, state) {
+  return (
+    Array.isArray(event) &&
+    event.length === 3 &&
+    event[0] === "hit" &&
+    validCar(event[1]) &&
+    carOf(state) >= 0 &&
+    carOf(state) !== event[1] &&
+    numbers(event[2], 5) &&
+    beside(state, event[2][0], event[2][1], 12) &&
+    Math.abs(Math.hypot(event[2][2], event[2][3]) - 1) < 0.05 &&
+    event[2][4] > 0 &&
+    event[2][4] < 75
+  );
+}
+// How late each bus near the sender is, and how fast that changes. A bus
+// on its own is one they no longer have.
+export function validBuses(event, state) {
+  return (
+    Array.isArray(event) &&
+    event.length === 3 &&
+    event[0] === "buses" &&
+    Number.isFinite(event[1]) &&
+    Array.isArray(event[2]) &&
+    event[2].length <= 64 &&
+    event[2].every(
+      (bus) =>
+        Array.isArray(bus) &&
+        Number.isInteger(bus[0]) &&
+        bus[0] >= 0 &&
+        bus[0] < trainCode &&
+        (bus.length === 1 ||
+          (bus.length === 3 &&
+            Number.isFinite(bus[1]) &&
+            bus[1] >= 0 &&
+            bus[1] < 20000 &&
+            Math.abs(bus[2]) <= 1)),
+    ) &&
+    state?.[0] === "world"
+  );
+}
+// The saw must be running beside a bay the client can reach. Steel bars
+// bend by hand, so a bend needs only reach.
+export function validCut(event, state) {
+  const bay = Array.isArray(event) && fenceLines().get(event[1]);
+  return (
+    !!bay &&
+    event.length === 3 &&
+    event[0] === "cut" &&
+    (event[2] === 1 || event[2] === -1) &&
+    onFoot(state) &&
+    state[0] === "world" &&
+    state.length === 12 &&
+    state[11] >= 2 &&
+    state[11] <= 3 &&
+    bayDistance(bay, state[1], state[2]) < 2.5
+  );
+}
+export function validBend(event, state) {
+  const bay = Array.isArray(event) && fenceLines().get(event[1]);
+  return (
+    !!bay &&
+    bay[2] === "steel" &&
+    event.length === 2 &&
+    event[0] === "bend" &&
+    onFoot(state) &&
+    state[0] === "world" &&
+    bayDistance(bay, state[1], state[2]) < 2.5
   );
 }
 export function canSteal(thief, driver, car) {

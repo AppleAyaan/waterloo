@@ -18,6 +18,7 @@ import { renisonDoor } from "./ren-door.js";
 import { icefieldDoors } from "./cif-doors.js";
 import { accountingLeaf } from "./hagey.js";
 import { museumDoor } from "./brh-door.js";
+import { parkDoor } from "./park-doors.js";
 import { grebelDoors } from "./grebel-doors.js";
 import { clinicSliders } from "./hs-entrance.js";
 import { echDoor } from "./ech-door.js";
@@ -47,6 +48,7 @@ import { libraryDoors } from "./davis-library-doors";
 import { davisSliders } from "./davis-entrance";
 import { mathEntrance } from "./mathematics-entrance";
 import { porterDoors } from "./porter-doors";
+import { windLobby } from "./icon-door.js";
 import { shopEntrance } from "./shop-entrances";
 
 export function installDoors(world) {
@@ -89,11 +91,15 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: museumDoor(pivot, d), d, opening: 0 });
       continue;
     }
+    if (d.building === "SH" || d.building === "FARM") {
+      frames.push({ pivot, leaves: parkDoor(pivot, d), d, opening: 0 });
+      continue;
+    }
     if (d.building === "CGR") {
       frames.push({ pivot, leaves: grebelDoors(pivot, d), d, opening: 0 });
       continue;
     }
-    if (d.building === "HS") {
+    if (d.building === "HS" || d.building === "PI") {
       frames.push({ pivot, leaves: clinicSliders(pivot, d), d, opening: 0 });
       continue;
     }
@@ -141,6 +147,10 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: tunnelPair(pivot, d), d, opening: 0 });
       continue;
     }
+    if (d.kind === "slide" && (d.building === "ICON-N" || d.building === "ICON-S")) {
+      frames.push({ pivot, leaves: windLobby(pivot, d), d, opening: 0 });
+      continue;
+    }
     if (d.kind === "shop") {
       frames.push({
         pivot,
@@ -158,7 +168,7 @@ export function installDoors(world) {
       frames.push({ pivot, leaves: libraryDoors(pivot, d), d, opening: 0 });
       continue;
     }
-    if (d.kind === "slide" && d.building === "DC") {
+    if (d.kind === "slide" && d.vestibule) {
       frames.push({ pivot, leaves: davisSliders(pivot, d), d, opening: 0 });
       continue;
     }
@@ -395,7 +405,7 @@ export function installDoors(world) {
         leaves.push([group, side, { bank, width: w, depth: 0 }]);
       }
     }
-    posts.box(0, 2.509, 0, d.width, 0.144, 0.185, hardware);
+    posts.box(0, 2.509, 0, d.width, 0.144, d.headerDepth ?? 0.185, hardware);
     pivot.add(posts.finish());
 
     frames.push({ pivot, leaves, d, opening: 0 });

@@ -4,7 +4,7 @@ import { canvas, PI, textures as t } from "./build";
 import { point, sin, cos } from "./island.js";
 import { busPlatforms } from "./bus-platforms.js";
 import { uptownWalls } from "./ion-uptown-walls.js";
-import { allReaders } from "./ion-fare.js";
+import { allReaders, southReaders } from "./ion-fare.js";
 import { parkScenery } from "./ion-park-station.js";
 import { parkFences } from "./park-corridor.js";
 import { railFences } from "./university-rail.js";
@@ -49,7 +49,7 @@ function routeDiagram(side, index) {
   };
 }
 
-export function station(b, world, lines, paths = []) {
+export function station(b, world, lines, paths = [], city = false) {
   const angle = -Math.atan2(cos, sin);
   // The anchor wall is visible from both sides. Each wayfinding blade
   // identifies the direction of the adjacent running line.
@@ -125,6 +125,7 @@ export function station(b, world, lines, paths = []) {
         : "↙ To Fairway     To Conestoga ↘",
     );
   }
+  const platform = b.walls.between(-Infinity, 5.17);
   for (const [from, to, r, low] of [
     [6.196, 6.196, 0.144, true],
     [9.53, 9.53, 0.122],
@@ -148,9 +149,9 @@ export function station(b, world, lines, paths = []) {
     [64.935, 65.421, 0.312, true],
     [70.871, 70.871, 0.144, true],
   ])
-    b.walls.add(point(from), point(to), r, !low);
+    platform.add(point(from), point(to), r, !low);
   for (const u of [20.117, 24.167])
-    b.walls.add(point(u, -1.036), point(u, 1.036), 0.031);
+    platform.add(point(u, -1.036), point(u, 1.036), 0.031);
   for (const k of [-1, 1]) {
     const [x, z] = point(45.872, k * 0.119);
     b.panel(x, 1.683, z, 1.714, 1.556, angle + (k > 0 ? PI : 0), (g, w, h) => {
@@ -176,18 +177,18 @@ export function station(b, world, lines, paths = []) {
     const x = 310.88 + i * 0.81;
     for (const z of [-81.17, -81.96]) b.pole(x, 0.44, z, 0.054, 0.88, metal);
     b.tube([x, 0.88, -81.17], [x, 0.88, -81.96], 0.054, metal);
-    b.walls.add([x, -81.17], [x, -81.96], 0.036, false);
+    b.walls.below(0.91).add([x, -81.17], [x, -81.96], 0.036, false);
   }
   approach(b, world, lines, paths);
   uptownWalls(world);
   busPlatforms(world);
-  return farePads(b);
+  return farePads(b, city ? allReaders : southReaders);
 }
 
-function farePads(b) {
+function farePads(b, readers) {
   const lights = new Map();
-  for (const r of allReaders) {
-    const pitch = r.machine ? 0 : -Math.atan(1 / 0.71);
+  for (const r of readers) {
+    const pitch = r.machine || r.vertical ? 0 : -Math.atan(1 / 0.71);
     const yaw = Math.atan2(r.nx, r.nz);
     const face = b.panel(
       r.x,
@@ -287,7 +288,7 @@ function approach(b, world, lines, paths) {
       const [x, z] = point(u, lateral);
       b.pole(x, 0.83, z, 0.061, 1.66, 0x242628);
     }
-    b.walls.add(a, c, 0.09, false).top = 1.66;
+    b.walls.below(1.66).add(a, c, 0.09, false).top = 1.66;
   }
   // The fences turn on different radii to clear Laurel Trail and the bank.
   // Leave breaks for the Ring Road steps and the lower E5 approach.

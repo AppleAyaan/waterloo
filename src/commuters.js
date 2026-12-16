@@ -1,6 +1,8 @@
 import { cityWalks } from "./city-population.js";
 import { davisLine } from "./davis-line.js";
 import { teaLine } from "./tea-line.js";
+import { quadLane, quadWalks } from "./laurier-quad-walks.js";
+import { uptownWalks } from "./uptown-walks.js";
 const rand = Math.random;
 import { byId } from "./places.js";
 import { damp, delta } from "./motion.js";
@@ -192,7 +194,7 @@ export function commuters({
     if (!trees.has(node)) trees.set(node, graph.tree(node));
     return trees.get(node);
   };
-  const ridersMax = phone ? 6 : 14;
+  const ridersMax = phone ? Math.min(6, people.length >> 1) : 14;
   const walkersMax = people.length - ridersMax;
   const slots = people.map((n) => ({ n, on: false, kind: null }));
   const active = [];
@@ -513,6 +515,21 @@ export function commuters({
     lastX = player.x;
     lastZ = player.z;
     let left = (phone ? 7 : 14) - count("city");
+    let local =
+      (phone ? 4 : 7) - slots.filter((s) => s.on && s.lane.quad).length;
+    const nearby = player.z > 1000 ? uptownWalks(player) : quadWalks(player);
+    for (const { route } of nearby) {
+      if (!left || !local) break;
+      if (slots.some((s) => s.route === route)) continue;
+      const slot = free();
+      if (!slot) break;
+      const lane = quadLane(route, slot.n.stature, player, journey, openDoor);
+      if (!lane) continue;
+      start(slot, "city", lane);
+      slot.route = route;
+      left--;
+      local--;
+    }
     for (const { route } of cityWalks(player)) {
       if (!left) break;
       if (slots.some((s) => s.route === route)) continue;

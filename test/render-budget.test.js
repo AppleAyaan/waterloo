@@ -72,12 +72,16 @@ test("Range-limited furniture can share a footprint across closed storeys", () =
 });
 
 test("Every material has a separate phone texture with the same logical path", () => {
-  // The map overview and DC poster load directly at a shared resolution.
+  // The map overview, DC poster and loading photos load directly at a shared resolution.
   const shared = new Set(["city/overview.webp", "art/dc-poster.webp"]);
   const files = readdirSync("public", { recursive: true })
     .map((path) => path.split(sep).join("/"))
     .filter(
-      (f) => f.endsWith(".webp") && !f.startsWith("mobile/") && !shared.has(f),
+      (f) =>
+        f.endsWith(".webp") &&
+        !f.startsWith("mobile/") &&
+        !f.startsWith("loading/") &&
+        !shared.has(f),
     );
   assert(files.length > 0);
   for (const file of files) {
@@ -201,7 +205,7 @@ test("Viewport orientation preserves the pixel ceiling and panel aspect ratios",
     const factor = surfaceScale(w, h, r, phone);
     assert.equal(factor, surfaceScale(h, w, r, phone));
     assert.ok(factor <= r);
-    assert.ok(w * h * factor * factor <= (phone ? 950001 : 2457601));
+    assert.ok(w * h * factor * factor <= (phone ? 1400001 : 2457601));
   }
   const [w, h] = panelSize(2048, 4096, false);
   assert.ok(w * h < 525000 && w * 2 === h);

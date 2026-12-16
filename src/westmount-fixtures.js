@@ -202,28 +202,13 @@ function areaSign(b, x, z, a) {
 }
 
 // Longfellow has stop control at the side streets, with pedestrian
-// signals across Westmount on the south leg. This is a simulated full
-// call cycle. State numbers select the Region signal atlas.
-function longfellowStep(t) {
-  if (t < 57) return 6;
-  if (t < 61) return 9;
-  if (t < 63) return 10;
-  if (t < 73) return 13;
-  if (t < 92) return Math.floor(t * 2) & 1 ? 15 : 14;
-  return 10;
-}
-function walkTime(t) {
-  return t >= 73 && t < 92 ? -Math.ceil(92 - t) : 0;
-}
-
+// signals across Westmount on the south leg.
 function longfellow(b) {
   const a = 0.498;
   const { motor, pedestrian } = signalSet(
     b,
     "Longfellow",
-    95,
-    longfellowStep,
-    walkTime,
+    "westmountLongfellow",
     a - PI / 2,
   );
   // The curb falls toward Grebel. Keep the signal arms level and

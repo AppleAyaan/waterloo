@@ -95,7 +95,7 @@ function railRun(b, [x, z], [r, s], h, finish = h) {
     }
   }
 }
-export function solidRamp(b, f, material) {
+export function solidRamp(b, f, material, inset = 0) {
   const cuts = f.landing
     ? [0, f.start, f.start + f.landing, f.run]
     : [0, f.run];
@@ -118,7 +118,7 @@ export function solidRamp(b, f, material) {
       z,
       Math.hypot(r - l, c - a),
       0.167,
-      f.width,
+      f.width - 2 * inset,
       buff,
       f.angle,
       0,

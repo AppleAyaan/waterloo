@@ -1,3 +1,5 @@
+import { installAmenities } from "./icon-amenities.js";
+import { installLobbies } from "./icon-lobby.js";
 import { textures as t } from "./build";
 import { drape } from "./paving";
 import { phillipX } from "./phillip-grade.js";
@@ -41,23 +43,6 @@ function tenants(b) {
       },
       256,
     );
-  for (const u of [-57.283, 56.073]) {
-    sign(
-      u,
-      1.923,
-      15.364,
-      2.771,
-      0.839,
-      0,
-      360,
-      109,
-      (g) => {
-        relief(g);
-        word(g, "I C O N", 180, 54, 92, 314, pale);
-      },
-      256,
-    );
-  }
   fascia(-39.769, 27.611, 6.593, (g) => {
     tile(g, 700, 100, "#dedbd4");
     g.lineCap = "round";
@@ -288,7 +273,7 @@ function walks(b) {
       0.012,
     );
   }
-  const posts = floorWalls(b.walls, f);
+  const posts = floorWalls(b.walls.below(5.3), f);
   for (const [u, v, w, d] of [
     [-52.119, 29.437, 2.84, 1.777],
     [-44.266, 29.64, 2.456, 1.612],
@@ -392,7 +377,7 @@ function parking(b) {
       t.stone,
     );
     b.box(edge(c), cap + 0.046, c, 0.36, 0.09, e - rampNorth, 0xd0cabe, 0.028);
-    b.walls.add([edge(rampNorth), rampNorth], [edge(e), e], 0.19);
+    b.walls.below(cap + 0.09).add([edge(rampNorth), rampNorth], [edge(e), e], 0.19);
   }
   const x = (rampWest(rampNorth) + rampEast(rampNorth)) * 0.5;
   // The shutter folds back into the opening at each joint. Both jambs
@@ -447,7 +432,7 @@ function parking(b) {
     slat(a + 0.029, z - 0.033, 0.079, 0.079);
     slat(z - 0.033, z, 0.079, 0.042);
   }
-  b.walls.add(
+  b.walls.below(cap + 0.09).add(
     [rampWest(rampNorth), rampNorth],
     [rampEast(rampNorth), rampNorth],
     0.269,
@@ -468,6 +453,8 @@ export function icon(b, data) {
     [612.259, -269.927, 0, 0.346, 2.05, 4.734],
   );
   iconWalls(b.walls);
+  b.icon = installLobbies(b);
+  b.icon.amenities = installAmenities(b);
   walks(b);
   parking(b);
   tenants(b);

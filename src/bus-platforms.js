@@ -47,7 +47,7 @@ export function busPlatforms(b) {
       0.292 * side,
     );
     b.box(x, h + 5.915, z + side * 2.487, 0.349, 0.133, 0.798, 0x434e55);
-    b.walls.add([x, z], [x, z], 0.086, false);
+    b.walls.below(h + 6.1).add([x, z], [x, z], 0.086, false);
   }
   const paint = (c) => {
     const m = t.painted.clone();
@@ -203,7 +203,7 @@ export function busPlatforms(b) {
     }
     for (const u of benches) {
       for (const k of [-0.847, 0.847])
-        part(u + k, 0.267, -side * 0.16, 0.062, 0.476, 0.532, 0x50595b);
+        part(u + k, 0.267, -side * 0.16, 0.062, 0.476, 0.516, 0x50595b);
       part(u, 0.486, -side * 0.137, 2.267, 0.076, 0.486, 0x946039);
       for (const y of [0.637, 0.775, 0.913])
         part(
@@ -281,6 +281,6 @@ function flags(b) {
       },
       96,
     );
-    b.walls.add([x, z], [x, z], 0.063, false);
+    b.walls.below(h + 3.11).add([x, z], [x, z], 0.063, false);
   }
 }

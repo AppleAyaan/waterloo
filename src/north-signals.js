@@ -3,62 +3,7 @@ import { DoubleSide, MeshBasicMaterial } from "three";
 import { canvas, PI, textures as t } from "./build.js";
 import { frame, turn, post } from "./north-fixtures.js";
 import { northGrade } from "./north-grade.js";
-
-// Region of Waterloo intersection 23, pattern 1. Hold each movement for
-// its maximum allocation with both pedestrian calls present. Both side
-// streets share a phase, but the two mainline left turns finish apart.
-const states = [
-  // Columbia east, west, Hagey, east left, west left, Hagey left, two walks
-  "RRRGGRSS",
-  "RRRGARSS",
-  "RRRGRRSS",
-  "GRRGRRSS",
-  "GRRARRSS",
-  "GRRRRRSS",
-  "GGRRRRWS",
-  "GGRRRRSS",
-  "GGRRRR S",
-  "AARRRRSS",
-  "RRRRRRSS",
-  "RRRRRGSS",
-  "RRRRRASS",
-  "RRGRRRSW",
-  "RRGRRRSS",
-  "RRGRRRS ",
-  "RRARRRSS",
-  "RRRARRSS", // Phillip has a one second interval after the west left arrow.
-];
-function stage(t) {
-  if (t < 8.1) return 0;
-  if (t < 11.1) return 1;
-  if (t < 12.1) return 2;
-  if (t < 20.2) return 3;
-  if (t < 23.2) return 4;
-  if (t < 24.2) return 5;
-  if (t < 33.8) return 6;
-  if (t < 57.8) return Math.floor(t * 2) & 1 ? 8 : 7;
-  if (t < 61.5) return 9;
-  if (t < 64.9) return 10;
-  if (t < 73) return 11;
-  if (t < 76) return 12;
-  if (t < 77) return 10;
-  if (t < 86) return 13;
-  if (t < 100) return Math.floor(t * 2) & 1 ? 15 : 14;
-  if (t < 102.9) return 14;
-  if (t < 106.2) return 16;
-  return 10;
-}
-function countdown(t) {
-  return t >= 33.8 && t < 57.8
-    ? Math.ceil(57.8 - t)
-    : t >= 86 && t < 100
-      ? -Math.ceil(100 - t)
-      : 0;
-}
-export function gatewayPhase(seconds) {
-  const t = seconds % 110;
-  return { state: states[stage(t)], count: countdown(t) };
-}
+import { campusCount, campusPhase, states } from "./campus-signals.js";
 
 const pixel = 24;
 const W = pixel * states.length,
@@ -164,7 +109,7 @@ function numbers(g, w, h) {
 // One material for every face at the junction and one small strip of
 // numerals per walking direction. Only the UV offset changes. No redraw
 // of the signs or per-lamp update on the main loop.
-function signalFaces(b, location = "Columbia", period = 110, step = stage, remaining = countdown) {
+function signalFaces(b, location, key) {
   function sheet(w, h, draw, offset) {
     const map = canvas(w, h, draw);
     const m = new MeshBasicMaterial({
@@ -173,17 +118,17 @@ function signalFaces(b, location = "Columbia", period = 110, step = stage, remai
       name: location + " • " + draw.name,
     });
     m.onBeforeRender = () => {
-      map.offset.x = offset((Date.now() % (period * 1000)) * 0.001);
+      map.offset.x = offset();
     };
     return m;
   }
-  const phases = sheet(W, H, paint, (t) => step(t) / states.length);
-  const digits = [1, -1].map((s) =>
+  const phases = sheet(W, H, paint, () => campusPhase(key) / states.length);
+  const digits = [0, 1].map((side) =>
     sheet(
       25 * pixel,
       pixel,
       numbers,
-      (t) => Math.max(0, s * remaining(t)) / 25,
+      () => campusCount(key, side) / 25,
     ),
   );
   const uv = (y, n, w = W, h = H) => [
@@ -482,8 +427,8 @@ function streetHardware(b, sw, se) {
 
 // The two Columbia intersections use the same Region signal hardware.
 // Their offsets, cycle lengths and pedestrian clearances are independent.
-export function signalSet(b, location, period, step, remaining, rotation = 0) {
-  const f = signalFaces(b, location, period, step, remaining);
+export function signalSet(b, location, key, rotation = 0) {
+  const f = signalFaces(b, location, key);
   return {
     motor: (dir, at, end, left) => motor(b, f, dir, at, end, left, rotation),
     pedestrian: (dir, at, to, y) => pedestrian(b, f, dir, at, to, y, rotation),
@@ -491,7 +436,7 @@ export function signalSet(b, location, period, step, remaining, rotation = 0) {
 }
 
 export function columbiaSignals(b) {
-  const f = signalFaces(b);
+  const f = signalFaces(b, "Columbia", "columbiaHagey");
   const sw = [-4.83, -439.881],
     se = [40.667, -443.203],
     ne = [43.618, -468.839],

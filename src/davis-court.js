@@ -91,7 +91,7 @@ export function davisCourt(b, data) {
       planter.pole(x + u, 0.75, z + v, 0.32, h + 0.07, 0x475f34);
       planter.pole(x + u, 0.801 + h * 0.5, z + v, 0.209, 0.114, c);
     }
-    b.walls.add([x, z], [x, z], 0.49, false);
+    b.walls.below(1.1).add([x, z], [x, z], 0.49, false);
     groundShade(b, x, z, 1.76, 1.913);
   }
   serviceLane(b);
@@ -162,7 +162,7 @@ export function davisCourt(b, data) {
     const [u, v] = p(1.585);
     b.box(u, 8.5, v, 0.309, 0.214, 0.953, 0x666e70, -turn);
     b.box(u, 8.374, v, 0.231, 0.047, 0.754, 0xf4edd3, -turn);
-    b.walls.add([x, z], [x, z], 0.164);
+    b.walls.below(8.61).add([x, z], [x, z], 0.164);
   }
   for (const [l, z, r, v] of [
     [175.31, -118.4, 189.62, -115.404],
@@ -172,7 +172,7 @@ export function davisCourt(b, data) {
     [244.13, -102.731, 253.195, -102.727],
     [236.04, -158.198, 238.47, -158.493],
   ]) {
-    b.walls.add([l, z], [r, v], 0.702, false);
+    b.walls.below(1.16).add([l, z], [r, v], 0.702, false);
     for (let x = l; x <= r; x += 1.372) {
       const a = z + ((v - z) * (x - l)) / (r - l);
       const stand = b.raised(chemistryGrade(x, a) ?? 0);

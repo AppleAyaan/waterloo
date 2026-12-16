@@ -2,7 +2,7 @@ import { clamp, delta } from "./motion.js";
 import { lerp, smoothstep as ease } from "./ease.js";
 
 // Getting in: walk to the door, pull it open by the handle, step into the
-// gap, drop into the seat and pull the door shut. Getting out runs the
+// gap, put one leg in, sit, bring the other leg in and pull the door shut. Getting out runs the
 // other way and ends with a push that swings the door closed.
 // Every position is in the car's glTF frame, +X the driver's side.
 const wide = 0.95;
@@ -12,7 +12,7 @@ export function entrySpots(door, cushion) {
   const x = door.hinge.x;
   return {
     door: { x: x + 0.4, z: door.rear - 0.25, yaw: -0.75 },
-    gap: { x: x + 0.28, z: Math.max(cushion[2] + 0.08, door.rear + 0.15) },
+    gap: { x: x + 0.2, z: Math.max(cushion[2] + 0.08, door.rear + 0.15) },
     out: { x: x + 0.75, z: door.rear - 0.1, yaw: 0.43 },
   };
 }
@@ -118,6 +118,28 @@ function move(pose, a, b, k) {
   pose.z = lerp(a.z, b.z, k);
 }
 
+// From standing in the gap (u = 0) to sitting (u = 1). The near foot goes in
+// over the sill first while the other one carries the weight. The hips drop
+// below the roof and slide across, then the last foot follows. Getting out
+// runs the same way backwards. Feet stand at fixed points beside the car.
+function settle(u, yaw, { spots: { gap }, door, cushion: [cx, cy, cz] }, pose) {
+  door.set(wide);
+  const down = ease((u - 0.15) / 0.5),
+    over = ease((u - 0.27) / 0.45);
+  pose.x = lerp(gap.x, cx, over);
+  pose.z = lerp(gap.z, cz, over);
+  pose.y = cy * down;
+  pose.yaw = yaw * (1 - over);
+  pose.seat = down;
+  const c = Math.cos(yaw) * 0.1,
+    s = Math.sin(yaw) * 0.1;
+  pose.steps = {
+    lock: ease(u / 0.12),
+    near: { x: gap.x - c, z: gap.z + s, t: clamp((u - 0.04) / 0.34, 0, 1) },
+    last: { x: gap.x + c, z: gap.z - s, t: clamp((u - 0.6) / 0.36, 0, 1) },
+  };
+}
+
 // Each phase runs from u = 0 to 1 over its duration in seconds. The walk
 // up to the door lasts as long as the distance from where the driver was.
 const phases = {
@@ -200,15 +222,9 @@ const phases = {
     },
     {
       name: "sit",
-      duration: 0.75,
-      pose(u, { spots, door, cushion: [cx, cy, cz] }, pose) {
-        door.set(wide);
-        const k = ease(u);
-        pose.x = lerp(spots.gap.x, cx, ease((u - 0.15) / 0.85));
-        pose.z = lerp(spots.gap.z, cz, k);
-        pose.y = lerp(0, cy, k);
-        pose.yaw = 0;
-        pose.seat = k;
+      duration: 1.3,
+      pose(u, scene, pose) {
+        settle(u, 0, scene, pose);
       },
     },
     {
@@ -241,15 +257,9 @@ const phases = {
     },
     {
       name: "rise",
-      duration: 0.75,
-      pose(u, { spots, door, cushion: [cx, cy, cz] }, pose) {
-        door.set(wide);
-        const k = ease(u);
-        pose.x = lerp(cx, spots.gap.x, ease(u / 0.85));
-        pose.z = lerp(cz, spots.gap.z, k);
-        pose.y = lerp(cy, 0, k);
-        pose.yaw = 0.4 * k;
-        pose.seat = 1 - k;
+      duration: 1.2,
+      pose(u, scene, pose) {
+        settle(1 - u, 0.4, scene, pose);
       },
     },
     {
@@ -311,6 +321,7 @@ export function entryPose(entry, door, cushion, pose) {
   const [phase, u] = phaseAt(entry, spots);
   pose.phase = phase.name;
   pose.reach = null;
+  pose.steps = null;
   pose.speed = 0;
   phase.pose(u, { entry, spots, door, cushion }, pose);
   return pose;

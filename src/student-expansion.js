@@ -584,7 +584,7 @@ function wing(b, walls) {
 // A centre handrail and separate window-side slope mark the approach
 // to the atrium. The low kick walls keep both sides of the run solid.
 function courtApproach(b) {
-  solidRamp(b, atriumRamp, t.slateTile);
+  solidRamp(b, atriumRamp, t.slateTile, 0.03);
   // Leave space for the long glass guard alongside the right cheek.
   // Both sets of posts otherwise share a line on the upper landing.
   staircase(b, { ...atriumSteps, width: atriumSteps.width - 0.146 }, 0.073);
@@ -610,8 +610,8 @@ function courtApproach(b) {
       [
         [a[0], 0.044, a[1]],
         [d[0], 0.044, d[1]],
-        [d[0], 0.484, d[1]],
-        [a[0], 0.052, a[1]],
+        [d[0], atriumRamp.high, d[1]],
+        [a[0], atriumRamp.low, a[1]],
       ],
       t.path,
       [

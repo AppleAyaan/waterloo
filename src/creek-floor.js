@@ -192,6 +192,7 @@ export const isPond = (p) => p.some(([x, z]) => x === -204.35 && z === 300.88);
 // Clip collision edges to the rail lines where the deck crosses the
 // bank. A single wall encircling the water would seal both bridge ends.
 export function shoreWalls(walls, ring) {
+  const shore = walls.below(1);
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i],
       b = ring[(i + 1) % ring.length];
@@ -204,17 +205,17 @@ export function shoreWalls(walls, ring) {
         continue;
       const atV = (y) => bridge.point(u + ((w - u) * (y - v)) / (t - v), y);
       if (Math.abs(v) > bridge.half)
-        walls.add(a, atV(Math.sign(v) * bridge.half), 0, false);
+        shore.add(a, atV(Math.sign(v) * bridge.half), 0, false);
       if (Math.abs(t) > bridge.half)
-        walls.add(atV(Math.sign(t) * bridge.half), b, 0, false);
+        shore.add(atV(Math.sign(t) * bridge.half), b, 0, false);
       cut = true;
       break;
     }
-    if (!cut) walls.add(a, b, 0, false);
+    if (!cut) shore.add(a, b, 0, false);
   }
   for (const bridge of crossings) {
     for (const v of [bridge.half, -bridge.half])
-      walls.add(
+      walls.below(1.55).add(
         bridge.point(0, v),
         bridge.point(bridge.length, v),
         0.051,

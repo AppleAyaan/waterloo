@@ -3,7 +3,7 @@
 import { Build, PI, textures as t } from "./build";
 import { basement, liftCut } from "./davis-basement-floor.js";
 import { decks } from "./davis-floor.js";
-import { trip, walkPassenger } from "./lift-trip.js";
+import { followRiders, trip, walkPassenger } from "./lift-trip.js";
 
 const x = 225.284,
   z = -91.306,
@@ -69,10 +69,10 @@ function entrance(b, h, lower) {
     );
   }
   for (const [a, c] of [
-    [left, l],
-    [r, right],
+    [left, l - 0.0755],
+    [r + 0.0755, right],
   ])
-    b.box((a + c) / 2, h + 0.064, z - 0.007, c - a, 0.128, 0.016, shadow);
+    b.box((a + c) / 2, h + 0.064, z - 0.008, c - a, 0.128, 0.016, shadow);
   b.box(
     (cutX + farX) / 2,
     h + (height + lintel) / 2,
@@ -86,7 +86,7 @@ function entrance(b, h, lower) {
     x,
     sill,
     (z + cutZ) / 2,
-    opening + 0.06,
+    opening,
     0.023,
     cutZ - z,
     satin,
@@ -464,11 +464,21 @@ export function installDavisLift(world) {
     s.camera = a;
     if (time >= s.path.duration) cancel();
   }
+  const watch = followRiders(
+    floors,
+    (p) => [z - p.z, p.x - x],
+    (i, amount) => landings[i].open(amount),
+    (y, amount) => {
+      if (y === null) car.mesh.visible = false;
+      else car.move(y, amount, +(y > (basement + decks[0]) / 2));
+    },
+  );
   return {
     at,
     call,
     advance,
     cancel,
+    watch,
     get moving() {
       return !!ride;
     },

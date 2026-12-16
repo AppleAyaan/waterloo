@@ -1,6 +1,7 @@
 import { PI, textures as t } from "./build";
 import { northGrade, northX, northZ } from "./quantum-floor.js";
 import { rockGarden, pergolaVines } from "./quantum-garden.js";
+import { insetRun } from "./plan.js";
 
 const steel = 0xabaeac,
   concrete = 0xc3bfb6,
@@ -47,13 +48,13 @@ const northPaving = (b) => {
       Math.atan2(h - k, c - a),
     );
   }
-  b.walls.add([-21.917, -65.751], [-21.917, -56.197], 0.113, false);
+  b.walls.below(0.98).add([-21.917, -65.751], [-21.917, -56.197], 0.113, false);
   for (const x of [-35.177, -32.938, -30.658, -28.481, -26.443]) {
     b.pole(x, 0.541, -58.371, 0.057, 1.011, steel);
     b.tube([x, 0.946, -58.355], [x - 0.227, 0.95, -58.377], 0.045, steel);
   }
-  b.walls.rect(-33.393, -58.099, 8.732, 3.562, false);
-  b.walls.rect(-32.325, -63.698, 11.549, 2.613, false);
+  b.walls.below(1.05).rect(-33.393, -58.099, 8.732, 3.562, false);
+  b.walls.below(0.9).rect(-32.325, -63.698, 11.549, 2.613, false);
   b.box(-32.134, 0.295, -62.198, 11.713, 0.217, 0.168, concrete);
   b.box(-26.332, 0.426, -64.107, 0.19, 0.391, 3.863, concrete);
   b.box(-28.653, 0.481, -58.263, 0.714, 0.839, 0.713, concrete, 0.02);
@@ -97,8 +98,8 @@ const northPaving = (b) => {
       [0, 2, 1, 0, 3, 2],
     );
   }
-  b.walls.add([-21.823, -59.111], [-21.81, -65.481], 0.042, false);
-  b.walls.add([-21.81, -65.481], [-16.436, -65.481], 0.043, false);
+  b.walls.below(0.95).add([-21.823, -59.111], [-21.81, -65.481], 0.042, false);
+  b.walls.below(0.95).add([-21.81, -65.481], [-16.436, -65.481], 0.043, false);
 };
 function loop(b, x, z, rotation) {
   const p = (u, y) => [
@@ -165,8 +166,8 @@ function west(b) {
     [-49.82, -13.107, -51.386, -28.719],
   ]) {
     b.line([x, z], [u, v], 0.338, 0.216, 0.648, 0xb9afa2);
-    b.line([x, z], [u, v], 0.664, 0.244, 0.061, 0xc2b8aa);
-    b.walls.add([x, z], [u, v], 0.103, false);
+    b.line(...insetRun([x, z], [u, v], -0.014), 0.664, 0.244, 0.061, 0xc2b8aa);
+    b.walls.below(0.7).add([x, z], [u, v], 0.103, false);
   }
   for (const z of [
     -25.186, -22.428, -19.658, -16.882, -14.096, -11.322, -8.529, -5.743,
@@ -181,9 +182,9 @@ function west(b) {
   }
   for (const x of [-49.934, -48.991, -48.048, -47.106])
     loop(b, x, -35.961, -PI / 2);
-  b.walls.rect(-48.492, -35.866, 3.753, 1.963, false);
-  b.walls.rect(-39.151, -29.963, 6.309, 1.947, false);
-  b.walls.rect(-41.003, -36.356, 12.512, 0.731, false);
+  b.walls.below(1.08).rect(-48.492, -35.866, 3.753, 1.963, false);
+  b.walls.below(1.05).rect(-39.151, -29.963, 6.309, 1.947, false);
+  b.walls.below(1.08).rect(-41.003, -36.356, 12.512, 0.731, false);
   for (const z of [-29.454, -27.328])
     b.pole(-34.953, 0.694, z, 0.097, 1.304, steel);
   // One barrier serves the whole reserved lot.
@@ -192,7 +193,7 @@ function west(b) {
   b.box(-34.734, 1.014, 0.12, 4.772, 0.131, 0.102, 0xe2e3da);
   for (const x of [-36.387, -35.141, -33.891])
     b.box(x, 1.014, 0.12, 0.389, 0.138, 0.111, 0xaa2820);
-  b.walls.add([-37.173, 0.116], [-32.139, 0.116], 0.096, false);
+  b.walls.below(1.26).add([-37.173, 0.116], [-32.139, 0.116], 0.096, false);
 }
 const lot = [
   [-40.216, -23.813, 1.593, 1.003, 0x273241, 0.042],
@@ -360,7 +361,7 @@ export function quantumCourt(b, data) {
   );
   b.floor(rectangle(41.143, -35.359, 42.476, 4.937), 0.063, t.humus);
   b.box(42.411, 0.131, -15.238, 0.139, 0.251, 40.265, 0x979589);
-  b.walls.add([42.412, -35.373], [42.414, 4.986], 0.064, false);
+  b.walls.below(0.26).add([42.412, -35.373], [42.414, 4.986], 0.064, false);
   for (const [x, z] of [
     [23.843, -52.123],
     [23.843, -44.444],

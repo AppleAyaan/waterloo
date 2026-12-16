@@ -1,5 +1,23 @@
+import { marslandCampusParking } from "./marsland-campus-city.js";
+import { tibbitsParking } from "./tibbits-city.js";
+import { tobyJenkinsParking } from "./toby-jenkins-city.js";
+import { openTextVisitorParking } from "./open-text-parking-grade.js";
+import { hagey300Parking } from "./hagey-300-city.js";
+import { coraParking } from "./cora-city.js";
+import { laurelShoppingParking } from "./laurel-shopping-city.js";
+import { harperParking } from "./harper-site.js";
 import data from "./city-population.json" with { type: "json" };
 import { tileSize } from "./city-plan.js";
+import { farmersMarketWalks } from "./farmers-market-seats.js";
+import { weberDeck } from "./weber-bridge.js";
+import { memorialBays } from "./bauer-drive-parking.js";
+import { midtownParking } from "./midtown-hospital-city.js";
+import { laurelHeightsParking } from "./laurel-heights-parking.js";
+import { westsideBays } from "./westside-market-parking.js";
+import { northfieldParking } from "./northfield-parking.js";
+import { kingNorthParking } from "./king-north-parking.js";
+import { bridgeportParking } from "./bridgeport-parking.js";
+import { conestogaParking } from "./conestoga-parking.js";
 
 // scripts/city-population.py packs positions in eighths of a metre relative
 // to the owner tile and headings in milliradians. Only decode nearby walks.
@@ -29,7 +47,30 @@ export function cityParking(colors) {
     groups.get(key).poses.push([x, z, angle, 1, color]);
     n++;
   }
-  return groups.values();
+  const dealers = [0, 1].map((type) => ({ type, poses: [] }));
+  for (const [x, z, angle] of kingNorthParking) {
+    const color = colors[(n * 5 + Math.round(Math.abs(x))) % colors.length];
+    dealers[n++ % 2].poses.push([x, z, angle, 1, color]);
+  }
+  return [
+    ...groups.values(),
+    ...bridgeportParking(colors),
+    ...dealers,
+    ...conestogaParking(colors),
+    ...northfieldParking(colors),
+    ...memorialBays().map((poses, type) => ({ type, poses })),
+    ...midtownParking(colors),
+    ...westsideBays().map((poses, type) => ({ type, poses })),
+    ...laurelHeightsParking(colors),
+    ...harperParking(colors),
+    ...laurelShoppingParking(colors),
+    ...coraParking(colors),
+    ...hagey300Parking(colors),
+    ...openTextVisitorParking(colors),
+    ...tobyJenkinsParking(colors),
+    ...tibbitsParking(colors),
+    ...marslandCampusParking(colors),
+  ];
 }
 
 const decoded = new Map();
@@ -41,10 +82,18 @@ function* around(x, z, radius) {
       if (!decoded.has(key)) {
         const [walks, stops, bays] = data[key];
         const ox = i * tileSize, oz = j * tileSize;
-        const routes = [];
-        for (let k = 0; k < walks.length; k += 4)
-          routes.push([ox + walks[k] / 8, oz + walks[k + 1] / 8,
-            ox + walks[k + 2] / 8, oz + walks[k + 3] / 8]);
+        const routes = farmersMarketWalks.filter(([a, b]) =>
+          a >= ox && a < ox + tileSize && b >= oz && b < oz + tileSize,
+        );
+        for (let k = 0; k < walks.length; k += 4) {
+          const route = [ox + walks[k] / 8, oz + walks[k + 1] / 8,
+            ox + walks[k + 2] / 8, oz + walks[k + 3] / 8];
+          if (key === "3_-6") {
+            const deck = weberDeck(route[0], route[1]);
+            if (deck !== undefined) route.push(deck);
+          }
+          routes.push(route);
+        }
         decoded.set(key, { ox, oz, routes, stops, bays });
       }
       yield decoded.get(key);

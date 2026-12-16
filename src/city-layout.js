@@ -1,12 +1,26 @@
+import { marslandCampusTile } from "./marsland-campus-city.js";
+import { tibbitsTile } from "./tibbits-city.js";
+import { hagey300Tile } from "./hagey-300-city.js";
+import { wesGrahamTile } from "./wes-graham-city.js";
+import { columbiaHallTile } from "./columbia-hall-city.js";
+import { harperTile } from "./harper-site.js";
 import { northVillageTile } from "./clvn-city.js";
+import { northfieldTile } from "./northfield-city.js";
+import { midtownHospitalTile } from "./midtown-hospital-city.js";
+import { kciTile } from "./kci-grade.js";
 import { kingUniversityTile } from "./king-university.js";
+import { conestogaTile } from "./conestoga-city.js";
 import { trimTile } from "./city-overlap.js";
 import { villageTile } from "./village-city.js";
 import { westmountTile } from "./westmount-city.js";
 import { universityTile } from "./university-city.js";
 import { townSquareTile } from "./uptown-city.js";
+import { boardwalkMedicalTile } from "./boardwalk-medical-city.js";
+import { laurelShoppingTile } from "./laurel-shopping-city.js";
 import { kingTile } from "./king-city.js";
 import { uptownTile } from "./ion-uptown-city.js";
+import { bridgeportTile } from "./bridgeport-city.js";
+import { weberTile } from "./weber-city.js";
 
 // Keep the map footprints available for navigation. These features have
 // surveyed replacements in the Community Centre and townhouse models.
@@ -50,7 +64,7 @@ function lakeTile(key, raw) {
     ],
     roads: [
       [-1323.1, -617.6],
-      [-1321.7, -470.5],
+      [-1321.7, -470.5, (row) => row[0] === 4],
       [-1422.9, -642.1],
       [-1367.3, -619.5],
       [-1337.2, -633.5],
@@ -76,6 +90,14 @@ export function cityLayout(key, raw) {
   let data = universityTile(key, raw);
   data = westmountTile(key, data);
   data = lakeTile(key, data);
+  if (key === "0_-3") data = trimTile(key, data, { roads: [[3.5, -1036]] });
+  if (key === "6_-6")
+    data = trimTile(key, data, {
+      buildings: [
+        [2420.4, -2245.7], [2423.7, -2207.1], [2415.9, -2194.5],
+        [2462.3, -2132.7], [2446.9, -2140.7], [2431.6, -2148.8],
+      ],
+    });
   data = villageTile(key, data);
   // Keep the map outlines, but use the surveyed Laurier buildings in 3D.
   if (key === "2_0")
@@ -88,13 +110,17 @@ export function cityLayout(key, raw) {
     });
   if (key === "3_0") {
     data = trimTile(key, data, {
-      buildings: [[1298, 85], [1515.4, 209.9], [1301.1, 206.5], [1338.7, 247.3], [1289.6, 298.9], [1264.2, 245.7], [1229.5, 286.1], [1249.7, 227.6], [1241.9, 236.1]],
+      buildings: [[1298, 85], [1515.4, 209.9], [1376.4, 229.6], [1301.1, 206.5], [1338.7, 247.3], [1289.6, 298.9], [1264.2, 245.7], [1229.5, 286.1], [1249.7, 227.6], [1241.9, 236.1]],
       // The former lot extended under the new music lobby. Its depth bias
       // brought asphalt through the terrace on phones. SCM includes the retained bays.
-      areas: [[1277.4, 186.2], [1440.6, 302.1], [1273.3, 266.7]],
+      areas: [[1277.4, 186.2], [1440.6, 302.1], [1273.3, 266.7], [1446.6, 267.4], [1430.1, 224.5]],
       // The quad supplies its own recessed lawn, rim paths and Dining Hall
       // approach. The southern campus crossing stays at street level.
       roads: [
+        // Conrad Hall includes the courtyard drive and entrance walk.
+        [1457.3, 241.6, (row) => row[0] === 5],
+        [1457.3, 250.8, (row) => row[0] === 5],
+        [1392.6, 221, (row) => row[0] === 7],
         [1569.3, 388, (row) => row[0] === 5],
         [1272.4, 265, (row) => row[0] === 7],
         [1302.2, 294.7, (row) => row[0] === 7],
@@ -127,8 +153,31 @@ export function cityLayout(key, raw) {
         : row,
     );
   }
+  data = conestogaTile(key, data);
+  data = midtownHospitalTile(key, data);
+  data = kciTile(key, data);
+  data = harperTile(key, data);
+  data = columbiaHallTile(key, data);
   data = kingUniversityTile(key, data);
+  data = northfieldTile(key, data);
+  data = boardwalkMedicalTile(key, data);
+  data = laurelShoppingTile(key, data);
+  data = wesGrahamTile(key, data);
+  data = hagey300Tile(key, data);
+  data = tibbitsTile(key, data);
+  data = marslandCampusTile(key, data);
   data = kingTile(key, data);
+  if (key === "1_-3")
+    data = trimTile(key, data, {
+      buildings: [[426.1, -1092.3]],
+      // The island slab, both crossings and the Laurel Trail forks.
+      roads: [
+        [408.3, -1069.5], [427.3, -1058.2], [460.9, -1136],
+        [410.8, -1165.4], [440.5, -1143.1], [418, -1117],
+      ],
+    });
+  data = bridgeportTile(key, data);
   data = uptownTile(key, data);
+  data = weberTile(key, data);
   return townSquareTile(key, data);
 }

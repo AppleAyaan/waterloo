@@ -1,4 +1,5 @@
-import { DoubleSide, SRGBColorSpace, TextureLoader } from "three";
+import { DoubleSide, SRGBColorSpace } from "three";
+import { loadTexture } from "./image-texture.js";
 import { materialPath } from "./render-budget.js";
 import { leafKinds } from "./distant-mesh.js";
 
@@ -8,7 +9,7 @@ const maps = new Map();
 export function maskLeaves(material, kind) {
   const bed = kind === leafKinds.bed;
   if (!maps.has(kind)) {
-    const map = new TextureLoader().load(
+    const map = loadTexture(
       materialPath(bed ? "art/Hagey-bed" : "art/LAZ-ficus"),
     );
     map.colorSpace = SRGBColorSpace;

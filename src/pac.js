@@ -11,7 +11,7 @@ export function pacWalls(walls) {
   const high = walls.between(-0.671, 5.11);
   // Pool and emergency stair 2834, open between the two interior jambs.
   boundary(
-    walls,
+    walls.below(13.99),
     [-13.62, -38.604],
     [-13.62, -75.18],
     [17.98, -75.18],
@@ -67,7 +67,7 @@ export function pacWalls(walls) {
   boundary(lower, [50.485, -9.024], [52.758, -9.024]);
   // A ramp from the SLC bridge enters 2821 beside the east exit.
   boundary(
-    walls,
+    walls.below(14.38),
     [38.222, 23.766],
     [38.222, 36.51],
     [21, 36.51],

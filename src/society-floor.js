@@ -89,10 +89,14 @@ export const courtPiers = [
   98.602,
 ];
 export function societyWalls(walls) {
-  const f = floorWalls(walls, societyFrame);
-  const line = (a, b) => f.add([a[0], -a[1]], [b[0], -b[1]], 0.046);
-  for (const run of [wingCorners, southWing])
-    for (let i = 1; i < run.length; i++) line(run[i - 1], run[i]);
+  const under = (top) => floorWalls(walls.below(top), societyFrame);
+  const line = (a, b, top = 66.63) =>
+    under(top).add([a[0], -a[1]], [b[0], -b[1]], 0.046);
+  for (const [run, top] of [
+    [wingCorners, 66.63],
+    [southWing, 75.58],
+  ])
+    for (let i = 1; i < run.length; i++) line(run[i - 1], run[i], top);
   const [l, r, d] = cafeBoundary,
     w = societyDoors[0].width * 0.5;
   line([l, 0], [cafePortal - w, 0]);
@@ -119,7 +123,8 @@ export function societyWalls(walls) {
     [1.655, -8.844, 0.122, 3.22],
     ...vergeBeds,
   ])
-    f.rect(u, v, a, b, false);
+    under(10).rect(u, v, a, b, false);
+  const f = under(26.42);
   for (const d of [
     8.43, 14.391, 20.362, 26.335, 32.31, 38.265, 44.239, 50.214, 56.185, 62.157,
     68.133, 74.095, 80.066, 86.042, 92.015, 97.99, 103.964, 109.938, 115.91,

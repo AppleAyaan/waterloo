@@ -10,6 +10,8 @@ import { limeMotion } from "./lime-rider.js";
 import { gestureTiming } from "./gesture-timing.js";
 import { Player, clamp, damp, delta, groundY } from "./motion.js";
 import { smoothstep } from "./ease.js";
+import { holding } from "./session.js";
+import { Ragdoll, handover, ragdollRig } from "./ragdoll.js";
 
 // The mixer only writes tracks that changed since its previous sample. Restore
 // its last output before sampling, never the bind pose. Only the additive
@@ -222,7 +224,8 @@ export const moveLength = {
   push: 2.67,
   dash: 1.1,
   knockback: 0.83,
-  get_up: 1.53,
+  get_up: Player.riseTime,
+  carry: 2,
 };
 const t = gestureTiming;
 const upperBody = [
@@ -234,6 +237,7 @@ const upperBody = [
   "dash",
   "hit_head",
   "hit_chest",
+  "carry",
 ];
 const quick = new Set(upperBody.slice(1).flatMap((n) => [n, n + "_upper"]));
 const legs = /^(hips|thigh|calf|foot|toe)_?/;
@@ -277,6 +281,7 @@ export function studentPose(
     action.weight = 0;
     actions[clip.name] = action;
   }
+  const rig = ragdollRig(bones);
   const sample = poseSampler(mixer, bones),
     plant = footPlacement(bones, p, floor);
   const rotation = new Quaternion(),
@@ -351,7 +356,30 @@ export function studentPose(
     landDepth = 0,
     guardTime = 0,
     guard = 0,
-    crouch = 0;
+    crouch = 0,
+    sawTime = 0,
+    bite = 0,
+    bars = null,
+    grip = 0,
+    fallen = false,
+    rising = null;
+  // Rolling over swings the limbs under the body. Rest them on the ground.
+  const { reach: bend } = limbSolver();
+  const spot = new Vector3(),
+    above = new Vector3(0, 1, 0.2);
+  function prop() {
+    for (const side of ["_L", "_R"])
+      for (const [top, middle, tip, low] of [
+        ["upperarm", "forearm", "hand", 0.05],
+        ["thigh", "calf", "foot", 0.07],
+      ]) {
+        bones[tip + side].getWorldPosition(spot);
+        const knee = bones[middle + side].getWorldPosition(new Vector3()).y;
+        if (spot.y >= low && knee >= low) continue;
+        spot.y = Math.max(spot.y, low);
+        bend(bones[top + side], bones[middle + side], bones[tip + side], spot, above, 1);
+      }
+  }
   function cue(name, time, weight) {
     if (weight > 0.001) want.set(name, { time, weight });
   }
@@ -366,9 +394,10 @@ export function studentPose(
     want.clear();
     if (sit || p.board) return;
     if (knocked) {
-      const rise = Player.downTime - moveLength.get_up;
-      if (p.time < rise) cue("knockback", Math.min(p.time, 0.83), 1);
-      else cue("get_up", Math.min(moveLength.get_up, p.time - rise), 1);
+      const left = p.down || Player.downTime - p.time;
+      if (p.limp) return;
+      if (left > moveLength.get_up) cue("knockback", Math.min(p.time, 0.83), 1);
+      else cue("get_up", clamp(moveLength.get_up - left, 0, moveLength.get_up), 1);
       return;
     }
     if (hopping) {
@@ -412,6 +441,8 @@ export function studentPose(
       gesture(name, remap(keys, time), amount);
     }
     gesture("guard", 0.87, guard * (1 - amount));
+    if (holding(p))
+      cue("carry_upper", ((p.stride ?? 0) % 1) * moveLength.carry, 1 - amount);
   }
   // Whole-body clips share one unit of weight with locomotion. An upper
   // layer is weighted against that unit so it owns its share of the torso.
@@ -496,7 +527,23 @@ export function studentPose(
       wave = 0;
       actions.wave.time = 0;
     }
+    if (!knocked) {
+      rising = null;
+      fallen = false;
+      if (p.limp) p.limp.end();
+    } else if (!fallen && rig) {
+      fallen = true;
+      rising = null;
+      if (p.time < 0.5)
+        p.limp = new Ragdoll(rig, p);
+    }
+    const waking =
+      p.limp && (p.down || Player.downTime - p.time) <= moveLength.get_up
+        ? p.limp
+        : null;
+    if (waking) p.limp = null;
     choose(sit, knocked, air, hopping);
+    if (waking) for (const name of layers) level.set(name, +(name === "get_up"));
     const rest = blend(dt);
     // Complete the last swing as the body settles over the supporting leg.
     settle = damp(settle, speed < 0.09 ? 0.115 : 0, 12, dt);
@@ -513,6 +560,26 @@ export function studentPose(
     actions.look_around.weight = look * (1 - walk) * (1 - wave) * rest;
     actions.idle.weight = (1 - walk) * (1 - wave) * (1 - look) * rest;
     sample(dt);
+    if (p.limp) {
+      p.limp.pose(dt);
+      if (holding(p)) {
+        p.saw ??= { position: new Vector3(), quaternion: new Quaternion() };
+        contacts.saw(p.saw, 0, 0, true);
+      }
+      updateBounds?.(bones);
+      return null;
+    }
+    if (waking) {
+      rising = waking.rise();
+      rising.time = 0;
+    }
+    if (rising) {
+      if (!handover(rising, rising.time)) rising = null;
+      else {
+        rising.time += dt;
+        prop();
+      }
+    }
 
     const yaw = dt ? delta(previousAngle, p.angle) / dt : 0;
     const accel = dt ? (speed - previousSpeed) / dt : 0;
@@ -558,7 +625,7 @@ export function studentPose(
     );
     if (crouch > 0.001) kneel(crouch, walk);
     riding = p.board ? limeMotion(riding, p, dt) : null;
-    if (sit) {
+    if (sit || p.steps) {
       contacts.sit(p, sit);
     } else if (riding) {
       contacts.ride(body, p, riding);
@@ -569,6 +636,16 @@ export function studentPose(
       if (p.tap) contacts.tap(p);
       if (p.serve) contacts.serve(p.serve);
     }
+    if (holding(p)) {
+      sawTime += dt;
+      bite = damp(bite, p.sawing ? 1 : 0, 7, dt);
+      p.saw ??= { position: new Vector3(), quaternion: new Quaternion() };
+      contacts.saw(p.saw, bite, sawTime, knocked);
+    } else bite = 0;
+    if (p.bars) bars = p.bars;
+    grip = damp(grip, p.bars ? 1 : 0, 12, dt);
+    if (bars && grip > 0.01)
+      contacts.bars(bars.points, grip, p.bars ? bars.effort : 0);
     if (p.reach)
       contacts.hold(p.reach.side, p.reach.point, p.reach.w, 0.7, p.reach.prop);
     updateBounds?.(bones);

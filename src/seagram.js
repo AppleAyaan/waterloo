@@ -5,6 +5,7 @@ import {
   Mesh,
   MeshBasicMaterial,
 } from "three";
+import { campusPhase } from "./campus-signals.js";
 import { hAngle, hPoint } from "./h-grade.js";
 import { signals, pedestrians } from "./seagram-heads.js";
 
@@ -141,19 +142,6 @@ function optics({
   return { lens, phases };
 }
 
-// Approximate daylight cycle with two all-red intervals. Use the shared
-// session clock, independent of how long a player has been in this block.
-export function seagramPhase(seconds) {
-  const t = seconds % 80;
-  if (t < 27) return 0;
-  if (t < 37) return 1 + (Math.floor(t * 2) % 2);
-  if (t < 41) return 3;
-  if (t < 43) return 4;
-  if (t < 64) return 5;
-  if (t < 74) return 6 + (Math.floor(t * 2) % 2);
-  if (t < 78) return 8;
-  return 4;
-}
 export function installSignalHeads(world, layout) {
   const { lens, phases } = optics(layout);
   world.group.add(lens);
@@ -163,9 +151,7 @@ export function installSignalHeads(world, layout) {
     lens.visible =
       Math.abs(p.x - center.x) < 255 && Math.abs(p.z - center.z) < 255;
     if (!lens.visible) return;
-    const next = seagramPhase(
-      (clock ?? performance.now() / 1000) + (layout.offset ?? 0),
-    );
+    const next = campusPhase(layout.key, clock);
     if (next === current) return;
     current = next;
     lens.geometry.setDrawRange(...phases[current]);
@@ -177,6 +163,7 @@ export function installSignalHeads(world, layout) {
 export function installSeagram(world) {
   const seagram = {
     name: "University & Seagram",
+    key: "universitySeagram",
     signals,
     pedestrians,
     point: hPoint,

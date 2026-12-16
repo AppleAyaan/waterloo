@@ -1,24 +1,34 @@
 import { asset } from "./asset.js";
+import { graphics, handheld, level } from "./graphics.js";
+import { refresh } from "./still-matrices.js";
+import { showOnly } from "./shown-children.js";
 
 // Three normally walks hidden children too. Outdoor roots have independent
-// render batches. Skip a hidden branch as a whole, then force its entire
-// transform chain current on its first visible frame, including children
-// with fixed local matrices. Explicit updateWorldMatrix calls still work.
+// render batches, so skip a hidden branch as a whole. Each object knows which
+// version of its parent it last used, so a branch catches up once shown.
 export function updateVisibleBranches(force) {
-  this.updateWorldMatrix(false, false, force);
+  refresh(this, force);
   if (!this.visible) return;
-  for (const child of this.children)
-    if (child.visible) child.updateMatrixWorld(true);
+  const children = showOnly(this);
+  for (let i = 0, l = children.length; i < l; i++)
+    if (children[i].visible) children[i].updateMatrixWorld(force);
 }
 
 // A nearby group may sit behind a whole concrete floor. Use the player's
 // focus (feet + 1.36 m), so an orbit cannot pull in a storey of desks.
 // Leave atria and other spaces with long vertical views unrestricted.
-export function inDetailRange({ eyeMin, eyeMax, views, center, range }, focus) {
+export function inDetailRange(
+  { eyeMin, eyeMax, views, center, range, rangeDistance },
+  focus,
+  reach = 1,
+) {
+  range *= reach;
   if (
     (eyeMin !== undefined && focus.y < eyeMin) ||
     (eyeMax !== undefined && focus.y > eyeMax) ||
-    center.distanceToSquared(focus) >= range * range
+    (rangeDistance
+      ? rangeDistance(focus) >= range
+      : center.distanceToSquared(focus) >= range * range)
   )
     return false;
   // Only for rooms with known lines of sight. Include the entire approach
@@ -32,13 +42,7 @@ export function inDetailRange({ eyeMin, eyeMax, views, center, range }, focus) {
 
 // Pick once at startup. Landscape rotation must not switch texture sets or
 // allocate a second set of render targets while the old ones are still live.
-export const mobileGraphics =
-  typeof window !== "undefined" &&
-  (window.matchMedia(
-    "(any-pointer: coarse), (pointer: coarse), (max-width: 730px)",
-  ).matches ||
-    (navigator.maxTouchPoints > 1 &&
-      /iPhone|iPad|Macintosh/.test(navigator.userAgent)));
+export const mobileGraphics = level !== "high";
 
 export function materialPath(name, mobile = mobileGraphics) {
   return asset((mobile ? "/mobile/" : "/") + name + ".webp");
@@ -63,12 +67,20 @@ export function bitmapSize(w, h, phone, panel = false) {
 // Choose a stable drawing buffer for this viewport. Recreating the colour,
 // depth, MSAA and bloom targets in the middle of an orbit can cost more than
 // the original turn. Preserve the full CSS viewport on large displays.
+const surfaces = {
+  high: [2457600, 1.5],
+  medium: handheld ? [950000, 1.2] : [1400000, 1.2],
+  low: handheld ? [500000, 1] : [650000, 1],
+};
 export function surfaceScale(width, height, ratio, phone) {
-  const pixels = phone ? 950000 : 2457600;
-  return Math.min(
-    ratio,
-    phone ? 1.2 : 1.5,
-    Math.sqrt(pixels / Math.max(1, width * height)),
+  const [pixels, sharpest] =
+    surfaces[phone ? (level === "high" ? "medium" : level) : "high"];
+  return (
+    Math.min(
+      ratio,
+      sharpest,
+      Math.sqrt(pixels / Math.max(1, width * height)),
+    ) * graphics.scale
   );
 }
 

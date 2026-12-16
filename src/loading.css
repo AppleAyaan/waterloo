@@ -1,295 +1,116 @@
-@import "@fontsource/barlow-condensed/latin-700.css";
-@import "@fontsource-variable/manrope/index.css";
-
 #loading {
-  --gold: #fed34c;
-  --ink: #0c1114;
-  --muted: #8d999f;
+  --edge: clamp(20px, 5vw, 96px);
   position: fixed;
   inset: 0;
-  z-index: 20;
+  z-index: 10;
   overflow: hidden;
-  background: var(--ink);
-  color: #fff;
-  font-family: "Manrope Variable", sans-serif;
-  transition:
-    opacity 0.6s ease,
-    visibility 0s 0.6s;
+  background: #081327;
+  color: #fff9ea;
+  font:
+    550 clamp(15px, 1.35vw, 24px)/1.3 Jost,
+    sans-serif;
+  transition: opacity 0.4s;
 }
-#loading.leaving {
-  opacity: 0;
-  visibility: hidden;
-}
-
-/* The map */
-#loading .map {
+#loading .scene {
   position: absolute;
   inset: 0;
-}
-#loading svg {
   width: 100%;
   height: 100%;
-  opacity: 0;
-  transform: scale(1.14) rotate(-1.5deg);
-  transition:
-    opacity 1.4s ease,
-    transform 14s cubic-bezier(0.2, 0.6, 0.2, 1);
+  object-fit: cover;
+  object-position: 72% 35%;
+  transition: opacity 1.2s ease-in-out;
+  animation: arrival 7s ease-out both;
 }
-#loading.drawn svg {
-  opacity: 1;
-  transform: none;
-}
-#loading.leaving svg {
-  transform: scale(0.97);
-  transition: transform 0.6s ease;
-}
-#loading .water polygon {
-  fill: #18313d;
-}
-#loading .lots polygon {
-  fill: #ffffff06;
-  stroke: #ffffff10;
-  stroke-width: 0.6;
-}
-#loading polyline {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 2.6s cubic-bezier(0.5, 0, 0.2, 1);
-}
-#loading.drawn polyline {
-  stroke-dashoffset: 0;
-}
-#loading .walks polyline {
-  stroke: #ffffff1c;
-  stroke-width: 0.8;
-}
-#loading .roads polyline {
-  stroke: #ffffff38;
-  stroke-width: 1.6;
-  transition-delay: 0.2s;
-}
-#loading .rail polyline {
-  stroke: #e0574a;
-  stroke-width: 1.6;
-  transition-delay: 0.5s;
-}
-#loading .blocks polygon {
-  fill: #ffffff0a;
-  stroke: #ffffff26;
-  stroke-width: 0.8;
-  transition:
-    fill 0.9s ease,
-    stroke 0.9s ease;
-}
-#loading .blocks polygon.on {
-  fill: #fed34c2e;
-  stroke: #fed34cb0;
-}
-#loading .blocks polygon.home.on {
-  fill: var(--gold);
-  stroke: var(--gold);
-}
-#loading .pin circle {
-  fill: #fff;
-  stroke: var(--ink);
-  stroke-width: 2.5;
-}
-#loading .pin .pulse {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 1.5;
-  transform-origin: center;
-  transform-box: fill-box;
-  animation: loading-pulse 2.2s ease-out infinite;
-}
-@keyframes loading-pulse {
+@keyframes arrival {
   from {
-    transform: scale(0.6);
-    opacity: 1;
+    transform: scale(1.055);
   }
   to {
-    transform: scale(3.4);
-    opacity: 0;
+    transform: scale(1);
   }
 }
-
-/* Shade the map under the text */
-#loading .shade {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(
-      ellipse 70% 60% at 50% 45%,
-      transparent 0%,
-      #0c111499 70%,
-      #0c1114 100%
-    ),
-    linear-gradient(to top, #0c1114f2 0%, #0c111400 48%);
-  pointer-events: none;
+#loading .out {
+  z-index: 1;
+  opacity: 0;
 }
-
-/* Title, progress and tips */
-#loading .card {
+#loading .wordmark,
+#loading .readout {
   position: absolute;
-  left: var(--edge);
-  right: var(--edge);
-  bottom: var(--edge);
-  --edge: clamp(22px, 4.5vw, 64px);
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: 18px 40px;
+  z-index: 2;
+  left: max(var(--edge), env(safe-area-inset-left));
+  width: clamp(288px, 32vw, 650px);
+  max-width: calc(100% - 2 * var(--edge));
 }
-#loading .brand {
+#loading .wordmark {
+  top: max(8%, env(safe-area-inset-top));
+  filter: drop-shadow(0 4px 0 #091226) drop-shadow(0 0 2px #091226);
+}
+#loading .readout {
+  bottom: max(7%, env(safe-area-inset-bottom));
+  background: #071327e8;
+  padding: 0.85em 1.1em;
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+#loading .status {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-#loading .crest {
-  display: block;
-  width: clamp(64px, 7vw, 96px);
-  height: auto;
-  margin-bottom: 16px;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 3px #fed34c,
-    0 10px 30px #000a;
-}
-#loading h2 {
-  margin: 10px 0 0;
-  font:
-    700 clamp(54px, 10.5vw, 148px) / 0.84 "Barlow Condensed",
-    sans-serif;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-}
-#loading h2 em {
-  font-style: normal;
-  color: var(--gold);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
 }
 #loading .percent {
-  font:
-    700 clamp(40px, 6vw, 84px) / 0.84 "Barlow Condensed",
-    sans-serif;
+  color: #ffce47;
   font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-#loading .percent small {
-  font-size: 0.42em;
-  color: var(--muted);
-  margin-left: 2px;
+  font-weight: 700;
 }
 #loading .bar {
-  grid-column: 1 / -1;
-  height: 3px;
-  background: #ffffff1a;
-  overflow: hidden;
+  margin: 0.6em 0;
+  height: 4px;
+  background: #ffffff38;
 }
 #loading .bar i {
   display: block;
   height: 100%;
-  background: var(--gold);
-  transform-origin: left;
+  background: #ffce47;
   transform: scaleX(0);
-  box-shadow: 0 0 14px var(--gold);
-}
-#loading .status {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
-  margin-top: -6px;
-  font-size: 13px;
-  color: var(--muted);
-}
-#loading .stage {
-  color: #fff;
-  font-weight: 600;
-  white-space: nowrap;
+  transform-origin: left;
 }
 #loading .tip {
-  text-align: right;
-}
-#loading .tip span {
-  display: inline-block;
-  opacity: 0;
-  transform: translateY(4px);
-  transition:
-    opacity 0.3s,
-    transform 0.3s;
-}
-#loading .tip span.in {
-  opacity: 1;
-  transform: none;
+  min-height: 2.6em;
+  color: #dbe2ef;
+  font-size: 0.86em;
 }
 #loading kbd {
-  display: inline-block;
-  min-width: 1.7em;
-  padding: 1px 6px;
-  border: 1px solid #ffffff38;
-  border-bottom-width: 2px;
-  border-radius: 4px;
-  font:
-    600 11px/1.4 "Manrope Variable",
-    sans-serif;
+  font: inherit;
+  font-weight: 700;
   color: #fff;
-  text-align: center;
-}
-#loading .osm {
-  position: absolute;
-  top: 14px;
-  right: 16px;
-  font-size: 11px;
-  color: #ffffff59;
-  text-decoration: none;
-}
-#loading.ready .stage {
-  color: var(--gold);
+  background: none;
+  border: 0;
+  padding: 0;
 }
 #loading.failed .bar i {
-  background: #e0574a;
-  box-shadow: none;
+  background: #ff766c;
 }
-#loading.failed .stage {
-  color: #ff8a7e;
-  white-space: normal;
+#loading.failed .tip,
+#loading.failed .percent {
+  display: none;
 }
-
-/* Phones in landscape and other short screens */
-@media (max-height: 520px) {
-  #loading .crest {
-    width: 46px;
-    margin-bottom: 8px;
+#loading.leaving {
+  opacity: 0;
+}
+@media (max-height: 420px) {
+  #loading .wordmark {
+    width: min(55vh, 42vw);
   }
-  #loading .card {
-    --edge: 18px;
-    gap: 10px 24px;
-  }
-  #loading h2 {
-    font-size: clamp(40px, 13dvh, 72px);
-  }
-  #loading .percent {
-    font-size: clamp(32px, 10dvh, 52px);
+  #loading .readout {
+    bottom: max(4%, env(safe-area-inset-bottom));
+    padding: 0.6em 0.9em;
   }
 }
-@media (max-width: 640px) {
-  #loading .tip {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  #loading *,
-  #loading {
-    transition: none !important;
-    animation: none !important;
+  #loading,
+  #loading .scene {
+    animation: none;
+    transition: none;
   }
 }

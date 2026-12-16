@@ -374,15 +374,20 @@ function roofOf({ ring, ridge, eave, top, hip }) {
   return { ...result, panels: [left, right] };
 }
 
-// Offline street generation uses these same bay centres to join a door
-// to a nearby walk. Height affects the roof and foundation only.
-export function cityEntrances(key, data, origin) {
+// The city and street compilers need the same roof type and bay centres.
+export function* cityPlans(key, data, origin) {
   const streets = frontages(data.r, origin);
-  const hints = profiles[key],
-    entries = [];
   for (const row of data.b) {
-    const plan = planOf(row, origin, streets, hints?.[wayID(row)], () => 0);
-    if (!plan || plan.service || plan.lengths[plan.front] < 1.8) continue;
+    const id = wayID(row);
+    const plan = planOf(row, origin, streets, profiles[key]?.[id], () => 0);
+    if (plan) yield [row, plan];
+  }
+}
+
+export function cityEntrances(key, data, origin) {
+  const entries = [];
+  for (const [, plan] of cityPlans(key, data, origin)) {
+    if (plan.service || plan.lengths[plan.front] < 1.8) continue;
     const { ring, front, lengths, entry } = plan;
     const a = ring[front],
       b = ring[(front + 1) % ring.length],
@@ -390,6 +395,43 @@ export function cityEntrances(key, data, origin) {
     entries.push([...entry, (b[1] - a[1]) / w, (a[0] - b[0]) / w]);
   }
   return entries;
+}
+
+// Resolve both IDs after any hand-modelled replacements. Leave the original
+// facade layout and collision edges on a podium hidden behind a tower.
+function joinPlans(data, makePlan) {
+  const plans = new Map(data.b.map((row) => [wayID(row), makePlan(row)]));
+  const flat = (plan) => plan && plan.top === plan.eave;
+  function split(plan, edge, t, p) {
+    plan.splits ??= [];
+    (plan.splits[edge] ??= []).push({ t, p });
+  }
+  for (const [low, high, edge, ...spans] of data.walls ?? []) {
+    const base = plans.get(low), tower = plans.get(high);
+    if (!flat(base) || !flat(tower) || tower.top < base.top) continue;
+    (base.visible ??= [])[edge] = spans;
+  }
+  for (const [id, other, corner, edge, fraction, dir] of data.seams ?? []) {
+    const plan = plans.get(id), next = plans.get(other);
+    if (!flat(plan) || !flat(next)) continue;
+    const ring = next.ring;
+    const p = mix(ring[edge], ring[(edge + 1) % ring.length], fraction);
+    plan.ring[corner] = p;
+    split(next, edge, fraction, p);
+    if (plan.top === next.top && plan.foot === next.foot) {
+      const n = plan.ring.length;
+      (plan.visible ??= [])[dir > 0 ? corner : (corner + n - 1) % n] = [0, 0];
+      (next.visible ??= [])[edge] = dir > 0 ? [fraction, 1] : [0, fraction];
+    }
+  }
+  // The corner and its neighbour's roof edge share one point, even in different tiles.
+  for (const [id, index, t, x, z] of data.joints ?? []) {
+    const plan = plans.get(id);
+    if (!flat(plan)) continue;
+    if (t) split(plan, index, t, [x, z]);
+    else plan.ring[index] = [x, z];
+  }
+  return plans;
 }
 
 // One indexed mesh per tile. A complete storey of glazing, door hardware
@@ -403,6 +445,7 @@ export function cityBlocks(key, data, origin, grade, material) {
     edges = [];
   const streets = frontages(data.r, origin);
   const tone = new T.Color();
+  const whole = [0, 1];
   function vertex([x, z], y, u, v, skin, floors, mode, door) {
     position.push(x, y, z);
     uv.push(u, v);
@@ -414,8 +457,10 @@ export function cityBlocks(key, data, origin, grade, material) {
     );
   }
   const hints = profiles[key];
+  const makePlan = (row) => planOf(row, origin, streets, hints?.[wayID(row)], grade);
+  const plans = data.walls || data.seams || data.joints ? joinPlans(data, makePlan) : null;
   for (const row of data.b) {
-    const plan = planOf(row, origin, streets, hints?.[wayID(row)], grade);
+    const plan = plans ? plans.get(wayID(row)) : makePlan(row);
     if (!plan) continue;
     const {
       ring,
@@ -431,6 +476,15 @@ export function cityBlocks(key, data, origin, grade, material) {
       service,
     } = plan;
     const roof = roofOf(plan);
+    if (plan.splits) {
+      const panel = [];
+      ring.forEach((p, i) => {
+        panel.push(p);
+        const cuts = plan.splits[i];
+        if (cuts) for (const cut of cuts.sort((a, b) => a.t - b.t)) panel.push(cut.p);
+      });
+      roof.panels = [panel];
+    }
     const floors =
       roof.eave === plan.eave
         ? plan.floors
@@ -454,20 +508,28 @@ export function cityBlocks(key, data, origin, grade, material) {
             ? SHOP
             : HOME;
       const phase = mode + 8 * ((seed + i * 7) % 97);
-      edges.push([...a, ...b, 0.04, foot]);
-      // The positive XZ outline runs right to left from the street.
-      const first = position.length / 3;
-      const wall = (pt, y, u) =>
-        vertex(pt, y, u, (y - datum) * scale, skin, floors, phase, doorBay);
-      wall(a, foot, count);
-      wall(a, roof.level(a), count);
-      wall(b, roof.level(b), 0);
-      wall(b, foot, 0);
-      indices.push(first, first + 1, first + 2, first, first + 2, first + 3);
-      const cut = roof.cuts.get(i);
-      if (cut) {
-        wall(cut.r, roof.level(cut.r), (1 - cut.t) * count);
-        indices.push(first + 1, first + 4, first + 2);
+      edges.push([...a, ...b, 0.04, foot, plan.top]);
+      const spans = plan.visible?.[i] ?? whole;
+      for (let j = 0; j < spans.length; j += 2) {
+        const from = spans[j], to = spans[j + 1];
+        if (from === to) continue;
+        const start = from === 0 ? a : mix(a, b, from);
+        const end = to === 1 ? b : mix(a, b, to);
+        const u0 = count * (1 - from), u1 = count * (1 - to);
+        // The positive XZ outline runs right to left from the street.
+        const first = position.length / 3;
+        const wall = (pt, y, u) =>
+          vertex(pt, y, u, (y - datum) * scale, skin, floors, phase, doorBay);
+        wall(start, foot, u0);
+        wall(start, roof.level(start), u0);
+        wall(end, roof.level(end), u1);
+        wall(end, foot, u1);
+        indices.push(first, first + 1, first + 2, first, first + 2, first + 3);
+        const cut = roof.cuts.get(i);
+        if (cut) {
+          wall(cut.r, roof.level(cut.r), (1 - cut.t) * count);
+          indices.push(first + 1, first + 4, first + 2);
+        }
       }
     }
     const tile = roof.eave === plan.top ? 3 : (seed >>> 9) % 3;

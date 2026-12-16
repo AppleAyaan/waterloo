@@ -34,6 +34,7 @@ export const ballastProfile = [
 ];
 const [[rim, top], [toe, bottom]] = ballastProfile;
 export const trackSpacing = 6.5;
+export const waterSpan = [1016.43, 1047.03];
 
 // The island and both of its crossings stay on the original datum.
 // A shallow vertical curve meets the level decks over Laurel Creek.
@@ -83,7 +84,11 @@ function lateral(line, x, z) {
 export function parkBallast(x, z) {
   if (x < 690 || x > 985 || z < east[0].z || z > east.at(-1).z + 0.025) return;
   const side = Math.max(lateral(east, x, z), -lateral(west, x, z));
-  if (side > toe) return;
+  if (side > toe) {
+    if (z >= waterSpan[0] && z <= waterSpan[1] && side <= 3.14)
+      return -7.824;
+    return;
+  }
   const t = Math.max(0, (side - rim) / (toe - rim));
   return lakeRailY(z) + top + (bottom - top) * t;
 }

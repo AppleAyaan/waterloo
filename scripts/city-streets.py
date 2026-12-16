@@ -17,6 +17,47 @@ from urllib.request import urlopen
 import numpy as np
 import shapely as geo
 from shapely.ops import substring
+import boardwalk_north
+import bridgeport_streets
+import columbia_chancery
+import columbia_salzburg
+import columbia_sundew
+import erb_circle
+import erb_court
+import erbsville
+import erbsville_columbia
+import erbsville_north
+import erbsville_south
+import fischer_columbia
+import fischer_north
+import grt_columbia_pads
+import grt_daniel
+import grt_market_pads
+import grt_northfield_pads
+import grt_pads
+import grt_university_pads
+import university_keats
+import university_glenridge
+import hagey_circles
+import hagey_tompa
+import wes_graham
+import ira_needles
+import ira_south
+import ira_station
+import king_central
+import king_hospital
+import king_north
+import laurel_erbsville
+import laurel_fischer
+import laurelwood
+import laurelwood_east
+from king_street import decode as decode_surface
+import marsland_drive
+import tibbits_avenue
+import tibbits_court
+import university_avenue as university
+import university_regina
+import university_weber
 
 CACHE = Path(".refs/street-data")
 OUT = Path("public/city/streets")
@@ -286,7 +327,10 @@ class District:
         region = combine(line.buffer(21, quad_segs=3) for line in axes)
         geo.prepare(region)
         self.hand = combine(geo.Polygon(r).buffer(0) for r in scene["reserves"])
-        self.blocks = combine(nearby(buildings + former, region))
+        # The King West survey continues beyond Waterloo's road inventory.
+        block_region = region.union(king_hospital.CORRIDOR)
+        geo.prepare(block_region)
+        self.blocks = combine(nearby(buildings + former, block_region))
         self.ground = self.hand.union(self.blocks)
         external = geo.STRtree([r.axis for r in outside])
         cuts = []
@@ -391,7 +435,7 @@ def crossings(district):
     crossings = []
     bars, gaps, entries = [], [], []
     for group in ("controlled", "crossings", "stops"):
-        for x, z, flag in controls[group]:
+        for x, z, flag in controls[group] + bridgeport_streets.CONTROLS.get(group, []):
             point = geo.Point(x, z)
             candidates = sorted(district.index.query(point, predicate="dwithin", distance=1.4))
             if not candidates or district.hand.distance(point) < 2.5:
@@ -659,20 +703,81 @@ def encode(shape, ox, oz):
     return polys
 
 
-def generate(scene, district, layers):
+def university_layers(scene: dict, district: District, layers: list[geo.Geometry]) -> tuple[geo.Geometry, list[geo.Geometry]]:
+    zone = clean(university.ZONE)
+    bed = clean(university.BED).difference(district.ground)
+    markings = university.markings()
+    entries = combine(markings.entries)
+    # Claim entire ways, including those whose other end is on the next tile.
+    # Otherwise the fallback ribbon still runs across the surveyed road.
+    drives, walks = [], []
+    geo.prepare(zone)
+    for key, tile in scene["tiles"].items():
+        origin = np.array([int(k) * scene["tileSize"] for k in key.split("_")])
+        claimed = dict(district.links[key])
+        for way, row in zip(tile["ids"], tile["r"]):
+            kind = row[0]
+            if not 5 <= kind < 9 or way in claimed:
+                continue
+            line = geo.LineString(np.array(row[1:]).reshape(-1, 2) * .1 + origin)
+            width = scene["roadWidths"][kind]
+            if not geo.dwithin(zone, line, width / 2):
+                continue
+            panel = band(line, width)
+            if not zone.intersects(panel):
+                continue
+            district.links[key].append([way, round(width * 100)])
+            (drives if kind == 5 else walks).append(panel)
+    drives = combine(drives)
+    walks = combine(walks)
+    affected = combine([zone, drives, walks])
+    size = scene["tileSize"]
+    x, z, u, v = affected.bounds
+    bounds = geo.box(floor(x/size)*size - 5, floor(z/size)*size - 5,
+                     ceil(u/size)*size + 5, ceil(v/size)*size + 5)
+    layers = [part.intersection(bounds) for part in layers]
+    road = combine([layers[0].difference(zone), bed, drives])
+    returns = combine([entries, university.sidewalks()]).difference(district.ground)
+    paths = combine([layers[1].difference(zone), walks, returns]).difference(road)
+    road = geo.snap(road, paths.intersection(zone), .018)
+    joins = combine([zone.boundary.buffer(.08), geo.box(912, 168, 914, 186),
+                     geo.box(1499.9, 166, 1501, 182.4)])
+    edge = bed.boundary.difference(combine([joins, district.drives, district.ground.buffer(.04)]))
+    lips = edge.difference(combine([entries, district.paths.buffer(.16), paths.buffer(.14)]))
+    curb = band(lips, .227)
+    gutter = band(edge, .86).intersection(bed).difference(curb.buffer(.024))
+    inside = bed.difference(gutter.buffer(.032)).difference(curb.buffer(.032))
+    white = combine(markings.white).intersection(inside)
+    yellow = combine(markings.yellow).intersection(inside).difference(white.buffer(.026))
+    green = combine(markings.green).intersection(inside).difference(white.buffer(.03)).difference(yellow.buffer(.03))
+    brick = combine(markings.brick).intersection(inside).difference(white.buffer(.03)).difference(green)
+    district.stamps = [s for s in district.stamps if not geo.intersects_xy(zone, s[0], s[1])]
+    district.stamps.extend(markings.stamps)
+    district.separators = markings.separators()
+    replacement = [clean(original.difference(zone).union(new))
+                   for original, new in zip(layers[2:6], [gutter, curb, white, yellow])]
+    return affected, [road, paths, *replacement, layers[6].difference(zone),
+                      *layers[7:], clean(green), clean(brick)]
+
+
+def generate(scene, district, original):
+    affected, surveyed = university_layers(scene, district, original)
     result = {}
     size = scene["tileSize"]
+    plaza = bridgeport_streets.surface(scene["plaza"], original)
     for key, tile in scene["tiles"].items():
         x, z = [int(k) * size for k in key.split("_")]
         box = geo.box(x, z, x + size, z + size)
+        layers = surveyed if affected.intersects(box) else original
         indices = [[tile["ids"][r.row], round(r.width * 100)] for r in district.roads if r.tile == key]
         indices.extend(district.links[key])
         if not indices and not any(p.intersects(box) for p in [*layers[:2], layers[7]]):
             continue
-        surfaces = [encode(p.intersection(box), x, z) for p in layers]
+        ground = plaza if key in bridgeport_streets.TILES else layers
+        surfaces = [encode(p.intersection(box), x, z) for p in ground]
         # Keep a tree trunk clear even at the far corner of the grid cell.
         # Mark cells using the same 3 m grid as the game's foliage pass.
-        free = combine(layer.intersection(box.buffer(5)) for layer in [*layers[:2], layers[7]]).buffer(2.33)
+        free = combine(layer.intersection(box.buffer(5)) for layer in [*ground[:2], ground[7]]).buffer(2.33)
         step = np.arange(-1, ceil(size / 3) + 1) * 3 + 1.5
         busy = geo.intersects_xy(free, x + step[None, :], z + step[:, None])
         changes = np.flatnonzero(np.diff(np.r_[False, busy.ravel(), False]))
@@ -681,7 +786,24 @@ def generate(scene, district, layers):
                   for u, v, dx, dz, raised in district.stamps if x <= u < x+size and z <= v < z+size]
         if stamps:
             result[key]["cycles"] = stamps
+        separators = [[round((x1-x)/GRID), round((z1-z)/GRID), round((x2-x)/GRID), round((z2-z)/GRID)]
+                      for (x1, z1), (x2, z2) in district.separators
+                      if x <= (x1+x2)/2 < x+size and z <= (z1+z2)/2 < z+size]
+        if separators:
+            result[key]["separators"] = separators
     return result
+
+
+def conestoga_drives(tile):
+    # The bus driveways at both roundabouts are on the separate mall tile.
+    entrances = geo.union_all([
+        geo.box(2501.3, -2312.5, 2521.8, -2306),
+        geo.box(2526.4, -2336.4, 2533.5, -2317),
+        geo.box(2737.8, -2182.5, 2744.6, -2164.4),
+    ])
+    for layer in (2, 3):
+        surface = decode_surface(tile["surfaces"][layer], 2400, -2400)
+        tile["surfaces"][layer] = encode(surface.difference(entrances), 2400, -2400)
 
 
 def main():
@@ -689,6 +811,48 @@ def main():
     district = District(scene)
     layers = surfacing(district)
     result = generate(scene, district, layers)
+    hagey_circles.apply(scene, district, result, encode)
+    hagey_tompa.apply(scene, district, result, encode)
+    wes_graham.apply(scene, district, result, encode)
+    king_central.apply(scene, district, result, encode)
+    king_hospital.apply(scene, district, result, encode)
+    # Boardwalk buildings have their own surveyed streets. Feeding those
+    # replacements into District would also pave the old terminal loop.
+    west = {**scene, "tiles": scene["west"]}
+    boardwalk_north.apply(west, district, result, encode)
+    ira_needles.apply(west, district, result, encode)
+    ira_south.apply(west, district, result, encode)
+    ira_station.apply(west, district, result, encode)
+    erb_circle.apply(west, district, result, encode)
+    erb_court.apply(west, district, result, encode)
+    erbsville.apply(west, district, result, encode)
+    king_north.apply(district, result, encode)
+    conestoga_drives(result["6_-6"])
+    grt_pads.add_pads(result, encode, grt_columbia_pads.pads)
+    grt_university_pads.apply(result, encode)
+    university_keats.apply(scene, district, result, encode)
+    university_regina.apply(result, encode)
+    university_weber.apply(result, encode)
+    tibbits_avenue.apply(result, encode)
+    university_glenridge.apply(result, encode)
+    marsland_drive.apply(result, encode)
+    tibbits_court.apply(result)
+    grt_market_pads.apply(result, encode)
+    grt_northfield_pads.apply(result, encode)
+    grt_daniel.apply(result, encode)
+    laurelwood.apply(result, encode)
+    laurel_erbsville.apply(result, encode)
+    erbsville_north.apply(west, district, result, encode)
+    erbsville_south.apply(west, district, result, encode)
+    erbsville_columbia.apply(west, district, result, encode)
+    north = {**scene, "tiles": scene["tiles"] | scene["west"]}
+    laurel_fischer.apply(north, district, result, encode)
+    laurelwood_east.apply(result, encode)
+    fischer_north.apply(north, district, result, encode)
+    fischer_columbia.apply(north, district, result, encode)
+    columbia_chancery.apply(north, district, result, encode)
+    columbia_salzburg.apply(west, district, result, encode)
+    columbia_sundew.apply(west, district, result, encode)
     OUT.mkdir(parents=True, exist_ok=True)
     for key, value in result.items():
         (OUT / (key + ".json")).write_text(json.dumps(value, separators=(",", ":")) + "\n")

@@ -54,33 +54,25 @@ button:focus-visible {
   display: none !important;
 }
 #game,
-#hud {
+#hud,
+#loading {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-#game {
-  cursor: grab;
-}
-#game:active {
-  cursor: grabbing;
 }
 #hud {
   pointer-events: none;
   text-shadow: 0 1px 2px #000c;
 }
 #hud button,
-#hud a,
-#stick {
+#hud a {
   pointer-events: auto;
 }
 #tools,
 #help,
 #location,
 #mini,
-#stick,
-#run,
 #target,
 #credit,
 #made,
@@ -112,6 +104,12 @@ h2 {
 #tools > button:hover {
   background: #000b;
 }
+#tools #rideCamera[aria-pressed="true"] {
+  background: var(--gold);
+}
+#rideCamera[aria-pressed="true"] svg {
+  stroke: #151815;
+}
 #tools svg {
   width: 17px;
 }
@@ -122,6 +120,20 @@ h2 {
   font-weight: 600;
   line-height: 34px;
   font-variant-numeric: tabular-nums;
+}
+#save {
+  position: absolute;
+  top: calc(var(--pad) + 36px);
+  right: var(--pad);
+  padding: 6px 0;
+  background: none;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#save:hover {
+  background: none;
+  color: var(--gold);
 }
 #party {
   position: absolute;
@@ -136,6 +148,15 @@ h2 {
 #party:hover {
   background: none;
   color: white;
+}
+#fps {
+  position: absolute;
+  top: calc(var(--pad) + 28px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  color: #fffd;
+  font-variant-numeric: tabular-nums;
 }
 #location {
   right: var(--pad);
@@ -267,8 +288,10 @@ kbd {
   background: #0c151de0;
   border-radius: 5px;
   font-weight: 600;
+  white-space: nowrap;
 }
 #ride-action kbd {
+  margin: 0;
   font: 750 14px Jost, sans-serif;
   color: #11171b;
   background: white;
@@ -283,10 +306,6 @@ kbd {
   padding: 6px 12px;
   border-radius: 6px;
   background: #000a;
-}
-#stick,
-#run {
-  display: none;
 }
 dialog {
   padding: 26px;
@@ -329,6 +348,39 @@ dialog .gold:hover {
 }
 dialog h2 {
   font-size: 30px;
+}
+.setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+}
+.setting input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--gold);
+}
+.levels {
+  display: flex;
+  gap: 6px;
+}
+.levels button {
+  flex: 1;
+  justify-content: center;
+  padding: 10px 4px;
+}
+.levels [aria-pressed="true"] {
+  background: white;
+  color: #13191c;
+}
+#resolution {
+  width: 100%;
+  margin: 12px 0 0;
+  accent-color: var(--gold);
+}
+dialog .setting ~ .gold {
+  margin-top: 22px;
 }
 #close {
   position: absolute;
@@ -373,13 +425,55 @@ footer {
 footer button {
   justify-content: center;
 }
-.pad,
+#stick,
 #strike,
 #jump,
 #crouch,
-#jet,
-#use {
+#items,
+#use,
+#brake {
   display: none;
+}
+#wheel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  background: #0000006b;
+  text-shadow: none;
+  animation: wheel 0.12s ease-out;
+}
+@keyframes wheel {
+  from {
+    opacity: 0;
+  }
+}
+#wheel svg {
+  width: min(560px, 82vmin);
+}
+#wheel [data-slot] > path {
+  fill: #0a0c0ea8;
+}
+#wheel .empty > path {
+  fill: #0a0c0e5c;
+}
+#wheel .on > path {
+  fill: #c9ced357;
+}
+#wheel .icon {
+  fill: white;
+  opacity: 0.62;
+}
+#wheel .on .icon {
+  opacity: 1;
+}
+#wheel .empty .icon {
+  display: none;
+}
+#wheel text {
+  fill: white;
+  font: 500 25px Jost, sans-serif;
 }
 #speed {
   position: absolute;
@@ -424,12 +518,11 @@ body {
     --right: max(16px, env(safe-area-inset-right));
     --top: max(12px, env(safe-area-inset-top));
     --bottom: max(24px, calc(9px + env(safe-area-inset-bottom)));
-    --diam: clamp(92px, min(28vw, 31dvh), 132px);
-    --key: clamp(50px, min(15vw, 15dvh), 68px);
-    --inset: clamp(4px, 2.2vw, 38px);
+    --u: clamp(0.88px, 0.13vmax, 1.2px);
   }
   #game,
-  #hud {
+  #hud,
+  #loading {
     height: 100dvh;
   }
   #hud * {
@@ -455,8 +548,23 @@ body {
     font-size: 24px;
     line-height: 38px;
   }
+  #save {
+    top: calc(var(--top) + 38px);
+    right: var(--right);
+    font-size: 12px;
+  }
+  #hud:has(#speed:not([hidden])) #save {
+    display: none;
+  }
   #party {
     top: var(--top);
+    font-size: 12px;
+  }
+  #fps {
+    top: var(--top);
+    left: auto;
+    right: calc(50% + 36px);
+    transform: none;
     font-size: 12px;
   }
   #location {
@@ -477,94 +585,120 @@ body {
     width: min(320px, 78vw);
     font-size: 13px;
   }
-  #stick,
-  #look,
-  #strike,
-  #jump,
-  #crouch,
-  #jet,
-  #run,
-  #use {
-    position: absolute;
-    pointer-events: auto;
-    display: grid;
-    place-items: center;
-    width: var(--diam);
-    height: var(--diam);
-    bottom: var(--bottom);
-    border-radius: 50%;
-    color: white;
-    border: 1.5px solid #fff9;
-    background: #0b161e59;
-    box-shadow:
-      0 2px 8px #0002,
-      inset 0 0 10px #0002;
+  #tools #sound {
+    display: none;
   }
   #stick {
-    left: calc(var(--left) + var(--inset));
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: block;
+    width: 46%;
+    height: 48%;
+    pointer-events: auto;
   }
-  #look {
-    right: calc(var(--right) + var(--inset));
-  }
-  .pad div {
-    display: grid;
+  #stick > div {
+    position: absolute;
+    display: none;
     place-items: center;
-    background: #fffdf4da;
+    width: calc(124 * var(--u));
+    height: calc(124 * var(--u));
+    translate: -50% -50%;
+    border: 2px solid #fff8;
     border-radius: 50%;
-    width: 41%;
-    height: 41%;
-    box-shadow: 0 2px 9px #0003;
-    transition: transform 0.12s;
+    background: #0b161e40;
     pointer-events: none;
   }
-  .pad.active div {
+  #stick.active > div {
+    display: grid;
+  }
+  #stick i {
+    width: 42%;
+    height: 42%;
+    border-radius: 50%;
+    background: #fffdf4e0;
+  }
+  #stick .run i {
     background: var(--gold);
-    transition: none;
   }
-  .pad svg {
-    stroke: #24282c;
-    width: 52%;
-    height: 52%;
-  }
+  /* --x and --y place the centre of each key from the corner. */
   #strike,
   #jump,
   #crouch,
-  #jet,
-  #run,
-  #use {
-    right: calc(var(--right) + var(--inset) + var(--diam) + 12px);
-    width: var(--key);
-    height: var(--key);
-    background: #101a20cd;
-    font-size: clamp(11px, 1.55vw, 14px);
-    font-weight: 850;
+  #items,
+  #use,
+  #brake,
+  #tools #rideCamera {
+    --s: 46;
+    position: absolute;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    right: calc(var(--right) + (var(--x) - var(--s) / 2) * var(--u));
+    bottom: calc(var(--bottom) + (var(--y) - var(--s) / 2) * var(--u));
+    width: calc(var(--s) * var(--u));
+    height: calc(var(--s) * var(--u));
+    border-radius: 50%;
+    background: #0b161e99;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.1;
   }
-  #use {
-    bottom: calc(var(--bottom) + var(--key) + 10px);
-  }
-  #jump {
-    bottom: calc(var(--bottom) + 2 * var(--key) + 20px);
-  }
-  #jet {
-    bottom: calc(var(--bottom) + 3 * var(--key) + 30px);
+  #jump,
+  #brake,
+  #tools #rideCamera {
+    --s: 74;
+    --x: 37;
+    --y: 37;
   }
   #strike {
-    right: calc(var(--right) + var(--inset) + (var(--diam) - var(--key)) / 2);
-    bottom: calc(var(--bottom) + var(--diam) + 10px);
+    --s: 58;
+    --x: 113;
+    --y: 29;
+  }
+  #use {
+    --x: 37;
+    --y: 118;
+  }
+  #use.available {
+    --s: 66;
   }
   #crouch {
-    right: calc(var(--right) + var(--inset) + var(--diam) + var(--key) + 22px);
+    --x: 102;
+    --y: 91;
   }
-  #crouch.pressed,
+  #items {
+    --x: 37;
+    --y: 182;
+  }
+  #tools #rideCamera {
+    position: fixed;
+  }
+  #strike svg,
+  #jump svg,
+  #crouch svg,
+  #items svg,
+  #use svg,
+  #rideCamera svg {
+    width: 50%;
+  }
+  #jump svg,
+  #rideCamera svg {
+    width: 40%;
+  }
   #strike:active,
   #jump:active,
-  #jet[aria-pressed="true"],
+  #crouch[aria-pressed="true"],
   #use.available,
-  #run[aria-pressed="true"],
-  #run.pressed {
+  #brake.pressed {
     color: #151815;
-    border-color: #fff6aa;
     background: var(--gold);
+    text-shadow: none;
+  }
+  #strike:active svg,
+  #jump:active svg,
+  #crouch[aria-pressed="true"] svg {
+    stroke: #151815;
   }
   #use:disabled {
     visibility: hidden;
@@ -584,6 +718,10 @@ body {
     top: calc(var(--top) + 4px);
     bottom: auto;
     font-size: 12px;
+  }
+  #hud #credit,
+  #hud #made {
+    pointer-events: none;
   }
   #credit,
   #made {
@@ -673,27 +811,13 @@ body {
 }
 @media (orientation: portrait) and (any-pointer: coarse),
   (orientation: portrait) and (max-width: 730px) {
-  #strike {
-    right: calc(var(--right) + 2 * var(--key) + 24px);
-    bottom: calc(var(--bottom) + var(--diam) + 12px);
-  }
-  #run {
-    right: var(--right);
-    bottom: calc(var(--bottom) + var(--diam) + 12px);
-  }
-  #use {
-    right: calc(var(--right) + var(--key) + 12px);
-    bottom: calc(var(--bottom) + var(--diam) + 12px);
-  }
   #target {
     top: calc(var(--top) + 100px);
   }
 }
 @media (orientation: landscape) and (max-height: 335px) {
   body {
-    --diam: 84px;
-    --key: 46px;
-    --inset: 4px;
+    --u: 0.88px;
     --bottom: max(15px, env(safe-area-inset-bottom));
   }
   #toast {

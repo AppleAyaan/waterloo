@@ -254,7 +254,7 @@ function surface(b) {
     crush,
   );
   // M3's only exposed support. The other one is fenced into the site.
-  b.walls.add([98.242, -194.718], [98.242, -194.718], 0.596);
+  b.walls.below(13.09).add([98.242, -194.718], [98.242, -194.718], 0.596);
   b.contact(98.242, -194.718, 3.22, 3.13);
 }
 

@@ -289,7 +289,7 @@ export function campusCourtPaving(b) {
       b.box(x + s * 0.417, h + 7.47, z, 0.84, 0.19, 0.42, 0x38383b);
       b.box(x + s * 0.457, h + 7.356, z, 0.681, 0.038, 0.326, 0xd6d3c4);
     }
-    b.walls.add([x, z], [x, z], 0.381);
+    b.walls.below(h + 7.57).add([x, z], [x, z], 0.381);
   };
   light(681.63, 113.48);
   light(709.53, 138.79);
@@ -322,7 +322,7 @@ export function campusCourtPaving(b) {
   for (const u of [-1.04, 1.04])
     b.box(x + u, h + 2.67, z, 0.157, 5.28, 0.178, 0x434038);
   b.box(x, h + 3.37, z, 2.23, 4.188, 0.184, 0x504c44);
-  b.walls.add([x - 1.07, z], [x + 1.07, z], 0.09);
+  b.walls.below(h + 5.47).add([x - 1.07, z], [x + 1.07, z], 0.09);
   b.panel(
     x,
     h + 3.37,
