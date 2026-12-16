@@ -37,11 +37,12 @@ for (const id of [
   "dunk",
 ]) {
   const clip = lib.clips.get(id);
-  const { duration, release, receive, landing, contacts } = clip;
+  const { duration, release, receive, takeoff, landing, contacts } = clip;
   const track = (tracks[id] = {
     duration: round(duration),
     release,
     receive,
+    takeoff,
     landing,
     contacts: contacts?.map(([t, h]) => [round(t), h]),
   });

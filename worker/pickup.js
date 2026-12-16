@@ -153,6 +153,7 @@ export class PickupRooms {
     }
     if (lobby.game) {
       this.advance(lobby, now);
+      if (key !== "move" || a || b) lobby.active = now;
       lobby.game.input(peer.id, key, a, b, c);
       return;
     }
@@ -289,7 +290,7 @@ export class PickupRooms {
       ) {
         this.stop(
           lobby,
-          game.phase === "end" ? "Final score" : "Session ended",
+          game.phase === "end" ? "Final score" : "Game closed after inactivity",
         );
         changed = true;
       } else this.broadcast(lobby, now);

@@ -86,6 +86,12 @@ export class PickupGame {
       attackEnd(this.court, team) * this.court.rim,
     );
   }
+  outsideArc(p) {
+    return (
+      gap(p, this.rim(p.team)) >= this.court.arc ||
+      Math.abs(p.x) >= Math.min(this.court.width - 0.75, this.court.arc)
+    );
+  }
   check() {
     const team = 0;
     this.side = team;
@@ -299,11 +305,7 @@ export class PickupGame {
       bank: key === "bank",
       dx: 0,
       dz: 0,
-      points:
-        d >= this.court.arc ||
-        Math.abs(p.x) >= Math.min(this.court.width - 0.75, this.court.arc)
-          ? 3
-          : 2,
+      points: 2,
     };
     if (clip === "layup" || clip === "dunk") {
       const distance = clip === "layup" ? d - 0.82 : d;
@@ -387,6 +389,8 @@ export class PickupGame {
         dz += a.dz * f;
       }
       move(p, p.flip ? -dx : dx, dz);
+      if (before < track.takeoff && p.t >= track.takeoff && this.outsideArc(p))
+        a.points = 3;
       if (track.release && !a.sent && p.t >= track.release) {
         p.t = track.release;
         this.bound(p);
@@ -600,6 +604,7 @@ export class PickupGame {
       if (this.phase === "end") {
         this.flight.t += dt;
         this.flight.flight.sample(this.ball, this.flight.t);
+        this.bound(this.ball);
         for (const p of this.players) if (p.mode) this.action(p, dt);
         return;
       }
@@ -642,11 +647,7 @@ export class PickupGame {
       }
       this.bound(p);
     }
-    if (
-      this.clear &&
-      this.owner &&
-      gap(this.owner, this.rim(this.side)) >= this.court.arc
-    )
+    if (this.clear && this.owner && this.outsideArc(this.owner))
       this.clear = false;
     if (lastFlight && lastFlight === this.flight) this.advanceBall(dt);
   }
