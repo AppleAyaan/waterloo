@@ -186,7 +186,7 @@ export async function setup(canvas, lib) {
       else orientation.identity();
       lastPlay = play;
     }
-    const spin = clip.held
+    const spin = !clip.bounces?.length
       ? 0
       : clip.loop
         ? (Math.PI * 2 * Math.max(1, Math.round(play.events.length / 3))) /

@@ -253,7 +253,8 @@ export async function courtView(scene, audio) {
         1,
       );
       let count = 0,
-        visible = false;
+        visible = false,
+        dribbling = false;
       if (b.ball) {
         local.fromArray(b.ball);
         if (a.ball) local.lerp(offset.fromArray(a.ball), 1 - u);
@@ -289,6 +290,7 @@ export async function courtView(scene, audio) {
         const held = to.id === b.owner;
         const hand = actor.update(dt, state, court, held, mine ? sound : quiet);
         if (held) {
+          dribbling = lib.clips.get(state.clip).bounces?.length > 0;
           local.copy(hand);
           local.x += state.x;
           local.z += state.z;
@@ -324,8 +326,10 @@ export async function courtView(scene, audio) {
         ball.position.copy(target);
         view.blend = 0;
       }
-      ball.rotation.x += dt * (b.ball ? -10 : 3.1);
-      ball.rotation.z += dt * 1.9;
+      if (b.ball || dribbling) {
+        ball.rotation.x += dt * (b.ball ? -10 : 3.1);
+        ball.rotation.z += dt * 1.9;
+      }
       shadow.position.set(ball.position.x, y + 0.014, ball.position.z);
       shadow.scale.setScalar(0.127 + local.y * 0.043);
       shadow.material.opacity = 0.34 / (1 + 1.86 * local.y);
