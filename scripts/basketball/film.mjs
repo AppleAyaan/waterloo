@@ -98,6 +98,26 @@ export function floor(b) {
   );
 }
 
+// The overhead drill keeps both shoes in view. Use its ankle separation
+// and clearance through the stride, synced to each pass's release.
+function passStride(source, time) {
+  const frame = clamp(46 + time * source.fps, 29, 45);
+  let stride = 0,
+    lift = 0,
+    weight = 0;
+  for (let i = 29; i <= 45; i++) {
+    const w = Math.max(0, 4 - Math.abs(frame - i));
+    const p = source.pose[i - source.start];
+    stride += w * (p[27][0] - p[28][0]);
+    lift += w * (p[28][1] - p[27][1]);
+    weight += w;
+  }
+  return {
+    forward: clamp((stride / weight - 0.085) * 0.77, 0, 0.5),
+    up: Math.max(0, lift / weight - 0.035),
+  };
+}
+
 export function videoTakes(body, moves, passStep) {
   const sources = JSON.parse(
     readFileSync(new URL("../../.refs/film/joints.json", import.meta.url)),
@@ -169,10 +189,12 @@ export function videoTakes(body, moves, passStep) {
       if (pass && !receive) {
         // The far leg is occluded in the side view. Use the stance and
         // forward plant from the start of subject 102’s drive.
-        const t = smoothstep(f, release - 10, release + 2);
+        const t = smoothstep(f, release - 14, release + 2);
         const step = passStep[Math.round(t * 30)];
         const absolute = pose.joints[0].clone().multiply(pose.joints[1]);
         pose.root.copy(step.root);
+        pose.root.x *= 0.42;
+        pose.root.z *= 0.61;
         body.parts.forEach((bone, i) => {
           if (/^(hips|thigh|calf|foot|toe)/.test(bone.name))
             pose.joints[i].copy(step.joints[i]);
@@ -215,6 +237,12 @@ export function videoTakes(body, moves, passStep) {
     return {
       meta,
       poses: resampled,
+      stride:
+        pass && !receive
+          ? resampled.map((_, i) =>
+              passStride(sources.overhead, i / meta.fps - meta.release),
+            )
+          : undefined,
       contacts: contacts?.map((t) => [clock(Math.abs(t)), t > 0 ? "R" : "L"]),
     };
   });
